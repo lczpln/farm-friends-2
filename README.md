@@ -1,4 +1,4 @@
-# farm-friend-2
+# farm-friends-2
 
 Jogo de fazenda no estilo de pixel da casa `casa-pedra`: isométrico 2:1, pixel 4, linha em tom, luz da esquerda alta.
 

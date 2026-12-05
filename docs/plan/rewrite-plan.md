@@ -1,4 +1,6 @@
-# farm-friend-2: rewrite plan
+# farm-friends-2: rewrite plan
+
+Repository: lczpln/farm-friends-2 (renamed from farm-friend-2).
 
 Status: **proposal, awaiting the owner's ok** (2026-12-05). Nothing here is coded yet.
 
@@ -47,7 +49,7 @@ What carries over: the **rules and data** in `shared/` (items, quality, energy, 
 and the in-memory server design from the October branch (memory is the truth, one JSONB doc per player, synchronous
 `validate -> decide -> apply` actions, flush every 5 s). Not the Nuxt app, the DOM rendering or the lock code.
 
-## 2. What changes in farm-friend-2
+## 2. What changes in farm-friends-2
 
 - A **walking character on an isometric map** (genre of Stardew Valley; mechanics only, no copied art, names, maps or
   UI). The farm, shop, forest, river and NPCs become places on maps you walk to, not screens and dialogs.
@@ -74,7 +76,7 @@ Rejected: plain PixiJS (renderer only, we would rebuild input, cameras, tweens, 
 ## 4. Architecture
 
 ```
-farm-friend-2/
+farm-friends-2/
   art/                 atelier project (style, materials, pieces, characters, tilesets) - already here
   packages/shared/     pure TS: items, quality, energy, time (fixed UTC-3), xp, actions (validate -> decide -> apply)
   apps/client/         Phaser 4 + Vite PWA

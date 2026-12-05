@@ -1,4 +1,4 @@
-# farm-friend-2: agent notes
+# farm-friends-2: agent notes
 
 A farm game in the pixel style of the `casa-pedra` house (art/pieces/casa-pedra.json, reference ref/casa.png):
 isometric 2:1, 4 screen px per art px, tone-coloured outline, light from the upper left. Every asset must look like
