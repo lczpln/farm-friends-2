@@ -160,6 +160,6 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 
 ## 8. Open questions for the owner
 
-1. Keep the online social loop (accounts, steal, chat) from M3, or ship an offline single-player first?
+1. ~~Online or solo~~ Decided 2026-12-05: online from M3 (M1-M2 offline, server and accounts in M3, steal in M5).
 2. Migrate the old players' progress at launch, or start fresh?
 3. Real-time crops (as today) or an in-game day clock (Stardew-like)? This plan keeps real time.
