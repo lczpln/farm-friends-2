@@ -18,8 +18,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:poco': [ACTION.drawWater],
 }
 
-/** Provisional bubble colours per action, so they can be told apart before the icons exist. */
-export const ACTION_BUBBLE_COLOURS: Readonly<Record<ActionId, number>> = {
+/** Provisional icon colours per action, so they can be told apart before the icons exist. */
+export const ACTION_ICON_COLOURS: Readonly<Record<ActionId, number>> = {
   till: 0x7a5538,
   plant: 0x587040,
   water: 0x3a6a8a,
@@ -27,12 +27,24 @@ export const ACTION_BUBBLE_COLOURS: Readonly<Record<ActionId, number>> = {
   talk: 0xb88cc0,
 }
 
-/** Bubble look and layout, in art px. */
-export const BUBBLE_RADIUS = 7
-export const BUBBLE_OUTLINE_COLOUR = 0x30140f
-export const BUBBLE_ICON_COLOUR = 0xf8d2aa
+/** Bubble layout, in art px. A bubble is about 2 cm across on a phone at the default zoom. */
+export const BUBBLE_RADIUS = 9
+export const BUBBLE_ICON_SIZE = 6
 /** Distance from the thing's anchor to the bubbles' centres. */
-export const BUBBLE_ARC_RADIUS = 22
+export const BUBBLE_ARC_RADIUS = 26
+/**
+ * Provisional paper look drawn in code (Lucas: bubbles are paper), until the paper texture comes from atelier:
+ * cream paper lit from the upper left, a tone outline and a few fibres.
+ */
+export const BUBBLE_PAPER_COLOURS = {
+  outline: 0x30140f,
+  paper: 0xead9b0,
+  light: 0xf6ead0,
+  shade: 0xcdb68a,
+  fibre: 0xc4a97c,
+} as const
+/** Fibre specks on the paper: one every this many pixels, placed by a fixed hash so every bubble matches. */
+export const BUBBLE_PAPER_FIBRE_SPACING = 7
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
 /** A zone's bubbles open this far above the tapped tile's centre, so they clear the character standing there. */

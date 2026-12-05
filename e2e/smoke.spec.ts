@@ -76,3 +76,13 @@ test('the action key opens the bubbles of the zone the player stands in', async 
   await page.keyboard.press('e')
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toHaveLength(3)
 })
+
+test('the camera keeps the player centred at the map edge, showing the black beyond it', async ({ page }) => {
+  await openGame(page)
+  const end = await walkTo(page, 0.5, 18)
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
+  const box = (await page.locator('canvas').boundingBox())!
+  expect(Math.abs(onPage.x - (box.x + box.width / 2))).toBeLessThan(box.width * 0.05)
+  expect(Math.abs(onPage.y - (box.y + box.height / 2))).toBeLessThan(box.height * 0.05)
+})

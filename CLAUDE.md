@@ -55,7 +55,9 @@ it was drawn by the same artist as that house.
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
 - Provisional until atelier ships them: the flat ground tileset and `maps/farm.tmj` (written by
   `pnpm map:placeholder`), collision footprints read from the sprites (`tools/lib/footprints.ts`), the farmer drawn
-  in code, and the action bubbles' look. Replace each when its atelier asset lands.
+  in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
+- Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
+  window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
 - Interaction: tapping the ground walks there; tapping a thing with actions opens action bubbles beside it (one, or
   an arc); `ACTIONS_BY_TARGET` lists them. Desktop: WASD/arrows walk, click works as tap, E/Space opens the nearest.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.

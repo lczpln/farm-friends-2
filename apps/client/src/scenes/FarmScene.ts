@@ -57,7 +57,7 @@ export class FarmScene extends Phaser.Scene {
     this.player = new Player(this, spawn, this.map.collision)
     this.walkTarget = this.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
 
-    this.cameras.main.setBounds(bounds.x, bounds.y, bounds.width, bounds.height)
+    // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
     this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
     this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)

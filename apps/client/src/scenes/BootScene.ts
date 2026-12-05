@@ -11,6 +11,7 @@ import {
 } from '../constants/assets'
 import { SCENE_KEY } from '../constants/scenes'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
+import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
 /** Loads the atelier pack and the first map, makes placeholder textures, then starts the farm. */
 export class BootScene extends Phaser.Scene {
@@ -29,6 +30,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     createPlaceholderTextures(this)
+    createPaperBubbleTextures(this)
     this.scene.start(SCENE_KEY.farm)
   }
 }

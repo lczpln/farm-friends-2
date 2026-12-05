@@ -1,4 +1,4 @@
-import { ART_SHORT_SIDE_PX, MIN_ZOOM } from '../constants/render'
+import { ART_PORTRAIT_WIDTH_PX, MAX_PORTRAIT_ASPECT, MIN_ZOOM } from '../constants/render'
 
 export interface Viewport {
   /** Game size in art pixels. */
@@ -11,16 +11,17 @@ export interface Viewport {
 }
 
 /**
- * Fits the art to a screen: the short side shows at least ART_SHORT_SIDE_PX art pixels, scaled by a whole number of
- * device pixels so every art pixel is a sharp square; the long side shows as much as the screen allows.
+ * Fits the art to a window in portrait. A window wider than a phone gets a centred portrait column
+ * (MAX_PORTRAIT_ASPECT). The zoom is the whole number of device pixels per art pixel that shows closest to
+ * ART_PORTRAIT_WIDTH_PX across, so every art pixel stays a sharp square; the height shows as much as fits.
  */
 export function computeViewport(cssWidth: number, cssHeight: number, devicePixelRatio: number): Viewport {
-  const deviceWidth = Math.round(cssWidth * devicePixelRatio)
+  const frameCssWidth = Math.min(cssWidth, cssHeight * MAX_PORTRAIT_ASPECT)
+  const deviceWidth = Math.round(frameCssWidth * devicePixelRatio)
   const deviceHeight = Math.round(cssHeight * devicePixelRatio)
-  const shortSide = Math.min(deviceWidth, deviceHeight)
-  const deviceZoom = Math.max(MIN_ZOOM, Math.floor(shortSide / ART_SHORT_SIDE_PX))
+  const deviceZoom = Math.max(MIN_ZOOM, Math.round(deviceWidth / ART_PORTRAIT_WIDTH_PX))
   return {
-    width: Math.ceil(deviceWidth / deviceZoom),
+    width: Math.floor(deviceWidth / deviceZoom),
     height: Math.ceil(deviceHeight / deviceZoom),
     deviceZoom,
     cssZoom: deviceZoom / devicePixelRatio,
