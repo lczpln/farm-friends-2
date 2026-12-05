@@ -105,7 +105,8 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   bait). This is what a solo player leans on; there is no bot neighbour.
 - **Village restoration (whole server):** *proposed:* everyone donates to rebuild the square and the bandstand;
   when it completes, the Festa da Colheita returns as an event.
-- **World and travel (decided):** every player has a fixed coordinate (lat/long) in the world database, inside
+- **World and travel (decided):** every farm has a fixed **in-game** coordinate (a simulated "lat/long" on the game world map, never the
+  player's real location) in the world database, inside
   their biome's region; weather, deforestation and geology use it (the physical world). Leaving the farm, the
   player sees a map built for them: **friends appear as neighbours along the road**, same-biome friends closest,
   friends of other biomes farther (a longer trip, where the horse helps); trip length follows the real distance
