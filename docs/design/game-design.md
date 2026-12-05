@@ -151,7 +151,7 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
 - Trees regrow by themselves after cutting (decided; details with soil).
 - A dry plot **pauses** growth instead of killing the crop (decided). *Proposed:* a late repair (well channel /
   bica) waters a group of plots by itself.
-- *Proposed:* **how long a plot stays wet** comes from the same systems, no fixed timer:
+- **How long a plot stays wet** (decided) comes from the same systems, no fixed timer:
   drying rate = evaporation demand of its weather cell (temperature, sun, wind, dry air) x soil retention
   (organic matter, texture) x cover (mulch, shade). Soil texture by biome: rio clay/silt holds water longest, mata
   humus holds well, serra thin stony soil drains fast, campo sandy acidic soil dries fastest. Rain fills the plot,
