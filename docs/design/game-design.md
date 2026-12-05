@@ -318,9 +318,10 @@ Details below are *proposed:*
 - **Food:** raw produce restores a little, cooked food from the oven much more. Minas dishes that cross biomes
   (pão de queijo, feijão tropeiro, café com rapadura, pamonha, doce de leite). A warm meal before bed can give a
   "good sleep" bonus.
-- *Proposed:* a "satisfied" cap on eating every few hours (a simple icon, no hunger bar) so energy cannot be bought
-  without limit.
-- *Proposed:* max energy and recovery speed come from house repairs (room, bed, kitchen), replacing the old bought
+- **"Satisfied" cap (decided):** eating is capped every few hours (a simple icon, no hunger bar) so energy cannot
+  be bought without limit.
+- **Max energy grows with level (decided):** every X levels the character gains stamina (experience). The house
+  does not raise max energy; it improves how fast you recover while sleeping (bed tiers). Replaces the old bought
   "Aumentar Energia" upgrade.
 - **Social:** the daily check-in becomes a coffee at Tio Cedinho's (energy + village gossip with weather, order and
   story hints); a big pot lets visitors eat at your table.
