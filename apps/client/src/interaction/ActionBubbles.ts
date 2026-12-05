@@ -37,7 +37,7 @@ export class ActionBubbles {
         const target = this.open
         const action = target?.actions[i]
         this.close()
-        if (target && action) onChoose({ target: target.target, action })
+        if (target && action) onChoose({ target: target.target, action, tile: target.tile })
       })
       this.bubbles.push({ paper, icon })
     }

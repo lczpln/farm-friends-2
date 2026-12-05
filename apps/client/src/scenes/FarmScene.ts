@@ -13,14 +13,16 @@ import { FARM_MAP_KEY, PLACEHOLDER_GROUND_TILESET, WALK_TARGET_KEY } from '../co
 import { CAMERA_FOLLOW_LERP } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import { ACTION_KEYS } from '../constants/input'
+import { ACTION } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
+import { CameraPan } from '../input/CameraPan'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import type { ChosenAction, Interactable } from '../interaction/Interactable'
+import type { ChosenAction } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { createGroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
@@ -34,6 +36,8 @@ export class FarmScene extends Phaser.Scene {
   private bubbles!: ActionBubbles
   private keyboard: KeyboardDirection | undefined
   private walkTarget!: Phaser.GameObjects.Image
+  private pan!: CameraPan
+  private followingPlayer = false
   private readonly keyDirection = vec2()
   private readonly scratch = vec2()
   /** The last action chosen in the bubbles; read by the debug API until M2 gives actions their rules. */
@@ -58,7 +62,18 @@ export class FarmScene extends Phaser.Scene {
     this.walkTarget = this.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
 
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
-    this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
+    this.followPlayer()
+    // A one-finger drag from a bubble is not a pan: it will paint tiles with that action (M2).
+    const startsOnBubble = (over: readonly Phaser.GameObjects.GameObject[]) => over.some((o) => this.bubbles.owns(o))
+    this.pan = new CameraPan(
+      this,
+      (over) => !startsOnBubble(over),
+      () => {
+        this.cameras.main.stopFollow()
+        this.followingPlayer = false
+        this.bubbles.close()
+      },
+    )
     this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)
     })
@@ -78,6 +93,7 @@ export class FarmScene extends Phaser.Scene {
     const path = findPath(this.map.collision, this.player.position, vec2(u, v))
     if (path.length === 0) return false
     this.player.walkPath(path)
+    this.followPlayer()
     const destination = path[path.length - 1]!
     tileToWorld(destination.x, destination.y, this.scratch)
     this.walkTarget.setPosition(this.scratch.x, this.scratch.y).setVisible(true)
@@ -86,22 +102,26 @@ export class FarmScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (this.keyboard) this.keyboard.read(this.keyDirection)
+    if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) this.followPlayer()
     this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
     if (!this.player.isWalkingPath && this.walkTarget.visible) this.walkTarget.setVisible(false)
   }
 
   /**
-   * A tap on a bubble is handled by the bubble. Anywhere else closes open bubbles; a tap on a thing with actions
-   * opens its bubbles; the player walks towards where was tapped either way.
+   * A tap never walks by itself: it opens bubbles where it landed, "walk" first (Lucas, 2026-12-05). A tap on a
+   * bubble is the bubble's; a drag that panned is not a tap.
    */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (over.some((gameObject) => this.bubbles.owns(gameObject))) return
-    this.bubbles.close()
+    if (this.pan.consumedGesture || over.some((gameObject) => this.bubbles.owns(gameObject))) return
     const tile = worldToTile(worldX, worldY, this.scratch)
-    const target: Interactable | undefined =
-      this.interactions.pieceUnder(over) ?? this.interactions.zoneAt(tile.x, tile.y)
-    if (target) this.bubbles.show(target)
-    this.walkTo(tile.x, tile.y)
+    this.bubbles.show(this.interactions.at(tile, over))
+  }
+
+  /** The camera follows the player again after a pan, as soon as the player walks. */
+  private followPlayer(): void {
+    if (this.followingPlayer) return
+    this.followingPlayer = true
+    this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
   }
 
   private openNearest(): void {
@@ -111,5 +131,6 @@ export class FarmScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.lastAction = choice
+    if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
   }
 }

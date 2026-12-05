@@ -23,6 +23,7 @@ export interface DebugApi {
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
   lastAction(): { target: string; action: string } | null
+  cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
 }
@@ -58,7 +59,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return worldToPage(world.x, world.y)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
-    lastAction: () => scene.lastAction ?? null,
+    lastAction: () => (scene.lastAction ? { target: scene.lastAction.target, action: scene.lastAction.action } : null),
+    cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
   }

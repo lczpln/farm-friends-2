@@ -58,8 +58,12 @@ it was drawn by the same artist as that house.
   in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
 - Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
-- Interaction: tapping the ground walks there; tapping a thing with actions opens action bubbles beside it (one, or
-  an arc); `ACTIONS_BY_TARGET` lists them. Desktop: WASD/arrows walk, click works as tap, E/Space opens the nearest.
+- Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
+  first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
+  two fingers always, one finger unless the drag starts on a bubble (that will paint tiles in M2). The camera
+  follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
+  works as one finger, E/Space opens the nearest. Next (M2, spec in the interface doc): drag from a bubble paints
+  tiles, single tap on a bubble puts the tool in hand until "Pronto", double tap on a ripe plot harvests.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).

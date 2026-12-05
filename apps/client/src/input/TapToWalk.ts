@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { TAP_MAX_TRAVEL_PX } from '../constants/input'
+import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 
 export type TapHandler = (worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]) => void
 
@@ -9,7 +9,7 @@ export function listenForTaps(scene: Phaser.Scene, onTap: TapHandler): void {
     Phaser.Input.Events.POINTER_UP,
     (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       const travel = Math.hypot(pointer.upX - pointer.downX, pointer.upY - pointer.downY)
-      if (travel > TAP_MAX_TRAVEL_PX) return
+      if (travel > TAP_MAX_TRAVEL_ART_PX) return
       const world = pointer.positionToCamera(scene.cameras.main) as Phaser.Math.Vector2
       onTap(world.x, world.y, over)
     },
