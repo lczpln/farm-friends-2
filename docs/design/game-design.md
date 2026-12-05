@@ -89,6 +89,10 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   on the farm ("vizinho vigia"), reaches and taps the thief during it, the thief drops everything taken in this
   visit (back to the owner), is sent off the farm for some hours and loses more reputation. Earlier visits are not
   undone. The dog's bark sends the owner a notification so they can run there.
+  **Friends choose sides (decided):** a friend on the farm can help catch the thief or steal along with them.
+  Group stealing: each thief has their own bar, loot and limits, but the victim's daily cap (~25 %) is shared by
+  all thieves together, so a group cannot sweep a farm; the dog chases one thief at a time (a group can distract
+  it); each caught thief drops only their own loot and loses reputation.
   *Future idea:* playful, non-violent scare tools (water bucket, broom, throwing an overripe tomato, a good use for
   spoiled produce): a hit makes the thief drop items on the ground and slows them; no health or damage; usable only
   on a player who is stealing right now, never on ordinary visitors.
