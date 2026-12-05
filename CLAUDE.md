@@ -9,9 +9,6 @@ it was drawn by the same artist as that house.
 - Art is made with asset-atelier (`mlab`), used from https://github.com/lczpln/asset-atelier, never copied or
   vendored into this repository. Clone it beside this one (`git clone https://github.com/lczpln/asset-atelier
   ../asset-atelier`) or attach it to the session, then pull before starting work so you use its latest main.
-- Until asset-atelier's round 38 is merged to its main, the art here needs its branch `claude/project-thread-afy0xf`
-  (crownRound, scaleDome, polish holes/tones, kit mouths). Check `git -C ../asset-atelier log main --oneline | grep
-  "round 38D"`; if it is missing, check out that branch. Remove this note once round 38 is on main.
 - Read `../asset-atelier/SKILL.md` and its `docs/` before making art. `MLAB` = `node ../asset-atelier/mlab.mjs`.
 - Engine changes (new keys, kit fixes, tests) go to the asset-atelier repository on a branch, with a check in its
   `test/`, never patched here. This repository only holds the game and its art project.
