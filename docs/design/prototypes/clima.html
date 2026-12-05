@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo de clima</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderno de campo do tio, curioso e claro
+   IDEA: um almanaque de estação meteorológica de sítio: um ano inteiro, quatro céus
+   PICTURE: quatro faixas anuais (temperatura, chuva, umidade) que você toca pra ler os instrumentos do dia
+   COLOUR and TYPE: papel #f4ecd8, tinta #23201a, chuva azul #2f6fae, calor laranja #d9622b; Pixelify Sans nos títulos, Atkinson no texto
+   LAYOUT: título, controles, faixas grandes, leitura do dia, tabela-resumo */
+:root{color-scheme:light dark;--bg:light-dark(#f4ecd8,#17150f);--ink:light-dark(#23201a,#efe6cf);--mut:light-dark(#6b6250,#b3a88d);--line:light-dark(#d8ccb0,#3a3426);--rain:light-dark(#2f6fae,#6fa8e0);--hot:#d9622b;--card:light-dark(#fffaf0,#211e16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+h1{font:700 clamp(30px,5vw,46px)/1.05 "Pixelify Sans",system-ui;margin:0 0 8px;text-wrap:balance}
+h2{font:700 22px/1.2 "Pixelify Sans",system-ui;margin:28px 0 8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:0 0 14px}
+label{display:flex;gap:10px;align-items:center}
+input[type=range]{width:min(260px,60vw);accent-color:var(--hot)}
+button{font:inherit;min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.fig{position:relative;height:clamp(460px,62vw,600px);background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:pan-y}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.inst{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.inst b{font-family:"Pixelify Sans",system-ui;font-size:18px}
+.inst span{display:block;color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.note{color:var(--mut);font-size:14px}
+ul{padding-left:1.2em;max-width:75ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Um ano de clima, nascido da física</h1>
+<p class="sub">Os quatro biomas começam iguais (22 °C, mesma umidade, céu limpo). Nada de chuva sorteada: sol, evaporação, condensação, nuvem e vento decidem. Toque num dia pra ler os instrumentos.</p>
+<div class="ctl">
+  <label for="cut">Desmatar a mata <input id="cut" type="range" min="0" max="100" step="10" value="0"> <b id="cutv">0%</b></label>
+  <button id="ano">Outro ano</button>
+  <span class="note" id="seedv"></span>
+</div>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Gráfico anual de temperatura, chuva e umidade por bioma"></canvas></div>
+<div class="read" id="read"></div>
+<h2>Resumo do ano</h2>
+<div class="scroll"><table id="tab"></table></div>
+<p class="note">Verão = dezembro a fevereiro. Inverno = junho a agosto. Dia de chuva = mais de 1 mm. Entre parênteses, a diferença em relação ao ano sem desmatamento.</p>
+<h2>Como funciona</h2>
+<ul>
+<li><b>Temperatura</b>: o sol esquenta conforme a hora e a estação (hemisfério sul, horário de Brasília). À noite esfria; nuvem segura o calor.</li>
+<li><b>Umidade</b>: rio, mata e solo molhado evaporam; ar de fora chega mais úmido no verão. Ar quente aguenta mais vapor.</li>
+<li><b>Condensação</b>: passou de 100% de umidade relativa, vira nuvem; de noite vira orvalho no chão.</li>
+<li><b>Chuva</b>: nuvem acumulada além do limite chove, esfria o ar e molha o solo. A serra força o ar a subir e chove mais.</li>
+<li><b>Vento</b>: o ar do bioma mais frio corre pro mais quente, levando umidade e nuvem. Frentes de chuva passam de um bioma pro outro.</li>
+<li><b>Geada</b>: noite limpa abaixo de 1 °C (aparece na serra, no inverno).</li>
+</ul>
+<p class="note">Protótipo de balanceamento: os números ainda vão ser ajustados. O efeito do desmatamento hoje é pequeno (cerca de 10% menos chuva na mata) e dá pra deixar mais forte.</p>
+</div>
+<script>
+{
+function makeSim(opt){
+const BI=[
+ {n:'Beira do rio',water:.55,f:.35,alt:0},
+ {n:'Mata',water:.08,f:.9,alt:0},
+ {n:'Serra',water:.08,f:.4,alt:-7,lift:2.2},
+ {n:'Campo',water:0,f:.15,alt:1}];
+const K=Object.assign({ev:0.205,qxB:18.1,qxA:9.68,conv:0.1048,thr:0.892,dw:0.1145,dd:0.2112,rk:0.2192,mc:0.704,fr:12.8},opt.K||{});
+const cut=opt.cut||0,seed=opt.seed||1,dt=opt.dt||1/6;
+let r=seed>>>0||1;const rnd=()=>{r^=r<<13;r>>>=0;r^=r>>17;r^=r<<5;r>>>=0;return r/4294967296};
+const qs=T=>3.8*Math.exp(17.27*T/(T+237.3));
+const C=BI.map(b=>({lift:1,fr:0,...b,f:b.n==='Mata'?b.f*(1-cut):b.f,T:22,q:10,c:0,s:.5}));
+const days=[];
+const steps=Math.round(24/dt);
+for(let d=0;d<365;d++){
+ const S=1+.2*Math.cos(2*Math.PI*(d-355)/365);
+ const acc=C.map(()=>({tmin:99,tmax:-99,tsum:0,rh:0,rain:0,cc:0,dew:0,frost:0,fog:0}));
+ for(let k=0;k<steps;k++){
+  const h=k*dt,sun=Math.max(0,Math.sin(Math.PI*(h-6)/12));
+  for(let i=0;i<4;i++){const c=C[i],a=acc[i];
+   const cc=Math.min(1,c.c/K.thr);
+   const Tb=11+c.alt+4*(S-1)*5;
+   c.T+=dt*(2.3*sun*S*(1-.6*cc)-.12*(c.T-Tb)*(1-.45*cc)-(sun?0:.25*(1-cc)*(1-Math.min(1,c.q/12))));
+   const Q=qs(c.T);let rh=c.q/Q;
+   c.fr+=dt*(-c.fr/60)+Math.sqrt(dt)*.09*(rnd()*2-1)*1.7;
+   const src=c.water+1.3*c.f*Math.min(1,c.s*1.6)+.4*c.s*(1-c.f);
+   const ev=K.ev*src*Math.max(0,1-rh)*(.25+sun)*dt;
+   c.q+=ev;if(c.water<.5)c.s=Math.max(0,c.s-ev*.05*(1-c.water));c.T-=ev*.6;
+   const qx=K.qxB+K.qxA*(S-1)/.2+K.fr*c.fr;c.q+=.012*(qx-c.q)*dt;
+   rh=c.q/Q;
+   const conv=K.conv*c.lift*sun*S*Math.max(0,rh-.55+.3*c.fr)*c.q*(.6+.8*rnd())*dt;c.q-=conv;c.c+=conv;c.T+=conv*.8;
+   if(c.q>Q){const x=(c.q-Q)*.7;c.q-=x;c.c+=x*.5;c.T+=x*.5;if(sun===0){a.dew++;c.s=Math.min(1,c.s+x*.01)}if(x>.3)a.fog++}
+   let rain=0;if(c.c>K.thr){rain=(c.c-K.thr*.45)*K.rk*dt;c.c-=rain;c.s=Math.min(1,c.s+rain*.06);c.T-=rain*.5;a.rain+=rain*4}
+   c.c=Math.max(0,c.c-(c.q/Q<.6?K.dd:K.dw)*c.c*dt);
+   if(c.T<=1&&cc<.3&&sun===0)a.frost++;
+   a.tmin=Math.min(a.tmin,c.T);a.tmax=Math.max(a.tmax,c.T);a.tsum+=c.T;a.rh+=c.q/qs(c.T);a.cc+=cc}
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const A=C[i],B=C[j];const w=Math.min(.2,.006*Math.abs(A.T-B.T)+.004)*dt;
+   const [up,dn]=A.T<B.T?[A,B]:[B,A];dn.q+=w*(up.q-dn.q);const mc=w*up.c*K.mc;up.c-=mc;dn.c+=mc}
+ }
+ days.push(acc.map(a=>({tmin:a.tmin,tmax:a.tmax,tmean:a.tsum/steps,rh:a.rh/steps,rain:a.rain,cc:a.cc/steps,dew:a.dew>0,frost:a.frost>0,fog:a.fog>0})));
+}
+return {names:BI.map(b=>b.n),days};}
+const COL=['#2f8fa0','#3f8f3a','#8a6d55','#c99a2e'],MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MD=[31,28,31,30,31,30,31,31,30,31,30,31];
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),fig=document.getElementById('fig');
+let seed=3,cut=0,sim=null,base=null,sel=15;
+function dateOf(d){let m=0;while(d>=MD[m]){d-=MD[m];m++}return (d+1)+' de '+MES[m]}
+function run(){sim=makeSim({seed,cut:cut/100});base=cut?makeSim({seed,cut:0}):sim;table();draw();readout()}
+function stats(s,i){const D=s.days,dj=[],jj=[];for(let d=0;d<365;d++){if(d<59||d>334)dj.push(d);if(d>=151&&d<243)jj.push(d)}
+ const rd=ds=>ds.filter(d=>D[d][i].rain>1).length;let dry=0,mx=0,tot=0,fz=0,dw=0;
+ D.forEach(x=>{const y=x[i];tot+=y.rain;fz+=y.frost;dw+=y.dew;if(y.rain>1)dry=0;else mx=Math.max(mx,++dry)});
+ return{s:rd(dj),w:rd(jj),tot:Math.round(tot),mx,fz,dw}}
+function table(){const rows=sim.names.map((n,i)=>{const a=stats(sim,i),b=stats(base,i);const df=(x,y)=>cut&&x!==y?` (${x>y?'+':''}${x-y})`:'';
+ return `<tr><td><span style="color:${COL[i]}">■</span> ${n}</td><td>${a.s}${df(a.s,b.s)}</td><td>${a.w}${df(a.w,b.w)}</td><td>${a.tot} mm${df(a.tot,b.tot)}</td><td>${a.mx} dias</td><td>${a.fz}</td><td>${a.dw}</td></tr>`}).join('');
+ document.getElementById('tab').innerHTML='<thead><tr><th>Bioma</th><th>Dias de chuva no verão (de 90)</th><th>No inverno (de 92)</th><th>Total no ano</th><th>Maior seca</th><th>Geadas</th><th>Orvalho</th></tr></thead><tbody>'+rows+'</tbody>'}
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(v){probe.style.color='var('+v+')';return getComputedStyle(probe).color}
+function draw(){const W=fig.clientWidth,H=fig.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const ink=col('--ink'),mut=col('--mut'),line=col('--line'),rain=col('--rain');
+ const L=W<520?8:112,R=10,T=8,B=24,rh=(H-T-B)/4,x=d=>L+(W-L-R)*(d+.5)/365;
+ g.font='13px "Atkinson Hyperlegible",system-ui';
+ let acc=0;for(let m=0;m<12;m++){const xx=x(acc)-(W-L-R)/730;g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,H-B);g.stroke();g.fillStyle=mut;g.textAlign='left';if(W>=520||m%2===0)g.fillText(MES[m],xx+3,H-7);acc+=MD[m]}
+ sim.names.forEach((n,i)=>{const y0=T+i*rh,top=y0+18,bot=y0+rh-8,D=sim.days;
+  g.fillStyle=COL[i];g.textAlign='left';g.font='700 14px "Atkinson Hyperlegible",system-ui';
+  if(W<520)g.fillText(n,L+4,y0+14);else g.fillText(n,8,y0+rh/2);g.font='13px "Atkinson Hyperlegible",system-ui';
+  const ty=t=>bot-(t+2)/36*(bot-top);
+  g.fillStyle='rgba(217,98,43,.22)';g.beginPath();D.forEach((d,k)=>{k?g.lineTo(x(k),ty(d[i].tmax)):g.moveTo(x(k),ty(d[i].tmax))});for(let k=364;k>=0;k--)g.lineTo(x(k),ty(D[k][i].tmin));g.closePath();g.fill();
+  g.strokeStyle='#d9622b';g.lineWidth=1.5;g.beginPath();D.forEach((d,k)=>{k?g.lineTo(x(k),ty(d[i].tmean)):g.moveTo(x(k),ty(d[i].tmean))});g.stroke();
+  const bw=Math.max(1,(W-L-R)/365-.3);g.fillStyle=rain;D.forEach((d,k)=>{const r=Math.min(1,d[i].rain/40);if(r>.02)g.fillRect(x(k)-bw/2,bot-r*(bot-top)*.9,bw,r*(bot-top)*.9)});
+  g.strokeStyle=ink;g.globalAlpha=.55;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();D.forEach((d,k)=>{const yy=bot-d[i].rh*(bot-top);k?g.lineTo(x(k),yy):g.moveTo(x(k),yy)});g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  D.forEach((d,k)=>{if(d[i].frost){g.fillStyle='#7fb8e6';g.fillRect(x(k)-1.5,bot+2,3,3)}});
+  g.strokeStyle=line;g.beginPath();g.moveTo(L,bot+.5);g.lineTo(W-R,bot+.5);g.stroke()});
+ g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x(sel),T);g.lineTo(x(sel),H-B);g.stroke();
+ if(W>=520){g.fillStyle=mut;g.textAlign='right';g.fillText('escala de temperatura: -2 a 34 °C · faixa laranja: mín–máx · barras: chuva · tracejado: umidade relativa · pontos azuis: geada',W-R,T+12)}
+ cv._map=px=>Math.max(0,Math.min(364,Math.round((px-L)/(W-L-R)*365-.5)))}
+function readout(){const D=sim.days[sel];document.getElementById('read').innerHTML='<div class="inst" style="grid-column:1/-1"><b>'+dateOf(sel)+'</b><span>Leitura dos instrumentos em cada bioma</span></div>'+sim.names.map((n,i)=>{const d=D[i];
+ const ceu=d.rain>10?'Chuva forte':d.rain>1?'Chuva':d.cc>.6?'Nublado':d.cc>.25?'Parcialmente nublado':'Céu limpo';
+ return `<div class="inst"><b style="color:${COL[i]}">${n}</b><span>Termômetro: ${d.tmin.toFixed(0)} a ${d.tmax.toFixed(0)} °C</span><span>Higrômetro: ${Math.round(Math.min(1,d.rh)*100)}% de umidade</span><span>Pluviômetro: ${d.rain.toFixed(0)} mm</span><span>${ceu}${d.dew?' · orvalho':''}${d.fog?' · neblina':''}${d.frost?' · geada':''}</span></div>`}).join('')}
+function pick(e){const r=cv.getBoundingClientRect();sel=cv._map(e.clientX-r.left);draw();readout()}
+cv.addEventListener('pointerdown',pick);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')pick(e)});
+document.getElementById('cut').addEventListener('input',e=>{cut=+e.target.value;document.getElementById('cutv').textContent=cut+'%'});
+document.getElementById('cut').addEventListener('change',run);
+document.getElementById('ano').onclick=()=>{seed=(seed*7919+13)%100000;document.getElementById('seedv').textContent='Ano nº '+seed;run()};
+const ro=new ResizeObserver(()=>sim&&draw());ro.observe(fig);
+document.getElementById('seedv').textContent='Ano nº '+seed;run();
+}
+</script>
+</body>
+</html>
