@@ -1,0 +1,21 @@
+{
+ "atelier": {
+  "files": [
+   {
+    "type": "atlas",
+    "key": "pecas",
+    "textureURL": "phaser/pecas.png",
+    "atlasURL": "phaser/pecas.json"
+   }
+  ]
+ },
+ "meta": {
+  "shadow": {
+   "color": "#2b1b0c",
+   "alpha": 0.35,
+   "note": "the _sombra frames of the atlas are flat masks in this colour: add them to one layer (a Container, or a RenderTexture drawn each frame) under every sprite, and set that layer's alpha (this value, or tune it to the ground); per-sprite alpha would darken twice where two shadows overlap. Or blendMode MULTIPLY with a lighter colour"
+  },
+  "generated": "asset-atelier",
+  "note": "this.load.setPath('<the export folder>/'); this.load.pack('atelier', 'phaser/pack.json'). Every url is relative to the export folder. Art pixels: run the game with pixelArt: true and a zoom (or roundPixels). A tilemap: const map = this.make.tilemap({ key: 'mapa_<tileset>' }); const ts = map.addTilesetImage('<tileset>', 'tiles_<tileset>'); map.createLayer(0, ts). Iso states: tiles_<tileset>_info.stateOf[state][index] is the tile to lay instead (Phaser tile index = that + firstgid 1)"
+ }
+}

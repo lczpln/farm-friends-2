@@ -217,3 +217,6 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 - Watering is mandatory; weather (rain, etc.) will interact with it, to be designed.
 - Skill minigames (fishing first) must stay easy for casual and older players (40+): forgiving windows, no fail on
   the first tries, optional assists.
+- Auth (2026-12-05): Google only, through Better Auth. Development gets a login bypass, enabled only by an env var,
+  left out of production builds, with a test asserting it is absent there. Add Sign in with Apple if the game ships
+  to iOS (App Store rule for apps offering third-party login). Lands in M3 with the server.
