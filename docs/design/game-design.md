@@ -182,7 +182,18 @@ The model is parked at prototype v3. Before shipping it, tune it on the real gam
 
 ## 6b. Soil and underground
 
-Same idea as weather: data that changes by itself. *Proposed:*
+Same idea as weather: data that changes by itself, but the player **tends** the soil (the craft layer) while the
+weather is only influenced.
+
+Decided: **soil data per map tile** (a plot is a tile; the land around it has data too), shown as three gauges:
+water, plant food ("folha", "raiz", "fruto") and soil life (organic matter + acidity); the real numbers stay
+underneath. Plants show symptoms the player learns to read (yellow leaves = lacks "folha", small fruit = lacks
+"fruto", moss = acidic); a soil probe (Tia Lurdinha) gives numbers. Soil visibly climbs from "terra cansada" (grey,
+cracked) to "terra boa" to "terra preta" (dark, earthworms): restoring the soil is restoring the farm. Neighbour
+effects: heavy rain washes nutrients from bare slopes into the tiles below; trees on borders stop erosion; beans
+next to corn feed it; a compost bin turns leftovers and manure into fertiliser.
+
+Details below are *proposed:*
 
 - **Per plot:** nutrients N, P, K (shown in game as "folha", "raiz", "fruto"), organic matter, acidity (pH) and
   moisture (from weather and watering).
