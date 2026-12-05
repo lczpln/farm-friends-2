@@ -402,7 +402,7 @@ send a letter (farm mailbox) or walk to your farm for a short dialogue, and in i
 (a genre mechanic; our own NPCs, letters and lines). The level opens the door; the physical step still happens in
 the world: e.g. at level N Seu Zeca visits about the broken bridge, and repairing it opens fishing. Levels also
 unlock seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
-*Proposed:* each NPC delivers its own system (Mané: workshops and big repairs; Seu Zeca: river and fishing; Tia
+**Each NPC delivers its own system (decided; no mayor, Tio Cedinho is the informal one):** (Mané: workshops and big repairs; Seu Zeca: river and fishing; Tia
 Lurdinha: shop, fair, recipes; the blacksmith: tools; Tio Cedinho: story and general unlocks).
 
 **Open ends for future seasons (decided: the story must leave room to continue).** The story is built in
