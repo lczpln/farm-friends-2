@@ -1,0 +1,32 @@
+{
+ "id": "plain",
+ "label": "Liso (dos moldes)",
+ "size": [
+  160,
+  160
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains",
+  "border",
+  "frame"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.18,
+  "grainAmount": 0.02,
+  "noiseAmount": 0.04,
+  "edgeDark": 0,
+  "edgeWidth": 0
+ },
+ "ops": [
+  {
+   "op": "noise",
+   "scale": 30,
+   "amount": 0.12
+  }
+ ]
+}

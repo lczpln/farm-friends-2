@@ -1,0 +1,1184 @@
+{
+ "id": "casa-pedra",
+ "label": "Casa de pedra",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma da cabana (px de arte)",
+   "params": [
+    {
+     "id": "W",
+     "label": "Largura da empena",
+     "type": "range",
+     "min": 40,
+     "max": 140,
+     "step": 1,
+     "default": 76
+    },
+    {
+     "id": "D",
+     "label": "Profundidade",
+     "type": "range",
+     "min": 40,
+     "max": 140,
+     "step": 1,
+     "default": 92
+    },
+    {
+     "id": "H",
+     "label": "Altura do beiral",
+     "type": "range",
+     "min": 30,
+     "max": 100,
+     "step": 1,
+     "default": 58
+    },
+    {
+     "id": "base",
+     "label": "Altura da base de pedra",
+     "type": "range",
+     "min": 0,
+     "max": 30,
+     "step": 1,
+     "default": 14
+    },
+    {
+     "id": "roofH",
+     "label": "Altura do telhado",
+     "type": "range",
+     "min": 10,
+     "max": 90,
+     "step": 1,
+     "default": 40
+    },
+    {
+     "id": "eave",
+     "label": "Beiral lateral",
+     "type": "range",
+     "min": 0,
+     "max": 12,
+     "step": 1,
+     "default": 4
+    },
+    {
+     "id": "gable",
+     "label": "Beiral da empena",
+     "type": "range",
+     "min": 0,
+     "max": 12,
+     "step": 1,
+     "default": 3
+    },
+    {
+     "id": "deck",
+     "label": "Altura do deque",
+     "type": "range",
+     "min": 4,
+     "max": 20,
+     "step": 1,
+     "default": 10
+    },
+    {
+     "id": "porchD",
+     "label": "Fundo da varanda",
+     "type": "range",
+     "min": 8,
+     "max": 40,
+     "step": 1,
+     "default": 16
+    },
+    {
+     "id": "chimH",
+     "label": "Altura da chamin\u00e9",
+     "type": "range",
+     "min": 60,
+     "max": 160,
+     "step": 1,
+     "default": 94
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "material": "pedra-base",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "$W * $art",
+     "$base * $art",
+     "$D * $art"
+    ],
+    "at": [
+     0,
+     "$base * $art / 2",
+     0
+    ]
+   },
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  {
+   "id": "paredes",
+   "material": "pedra-base",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "$W * $art",
+       "($H - $base) * $art",
+       "$D * $art"
+      ],
+      "at": [
+       0,
+       "($H + $base) * $art / 2",
+       0
+      ]
+     },
+     {
+      "solid": "extrude",
+      "profile": [
+       [
+        "0 - $W * $art / 2",
+        0
+       ],
+       [
+        "$W * $art / 2",
+        0
+       ],
+       [
+        0,
+        "$roofH * $art"
+       ]
+      ],
+      "depth": "$D * $art",
+      "at": [
+       0,
+       "$H * $art - 1",
+       0
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "cantos",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($H - $base) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "($W / 2 - 1) * $art",
+       "($H + $base) * $art / 2",
+       "($D / 2 - 1) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($H - $base) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "(1 - $W / 2) * $art",
+       "($H + $base) * $art / 2",
+       "($D / 2 - 1) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($H - $base) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "($W / 2 - 1) * $art",
+       "($H + $base) * $art / 2",
+       "(1 - $D / 2) * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "telhado",
+   "material": "telha",
+   "uv": "slope",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "roof",
+      "size": [
+       "($W + 2 * $eave) * $art",
+       "$roofH * ($W + 2 * $eave) / $W * $art",
+       "($D + 2 * $gable) * $art"
+      ],
+      "ridge": "z",
+      "at": [
+       0,
+       "($H - $roofH * $eave / ($W / 2) + 3) * $art",
+       0
+      ]
+     },
+     {
+      "solid": "roof",
+      "size": [
+       "($W + 2 * $eave) * $art",
+       "$roofH * ($W + 2 * $eave) / $W * $art",
+       "($D + 2 * $gable + 20) * $art"
+      ],
+      "ridge": "z",
+      "at": [
+       0,
+       "($H - $roofH * $eave / ($W / 2)) * $art",
+       0
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@ardosia"
+   }
+  },
+  {
+   "id": "beiral",
+   "material": "@telhado",
+   "values": {
+    "color": "@ardosia",
+    "brightness": 0.25
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * $art",
+       "2.5 * $art",
+       "2 * $art"
+      ],
+      "rot": [
+       0,
+       0,
+       "atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
+      ],
+      "at": [
+       "0 - ($W / 2 + $eave) * $art / 2",
+       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * $art",
+       "($D / 2 + $gable) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * $art",
+       "2.5 * $art",
+       "2 * $art"
+      ],
+      "rot": [
+       0,
+       0,
+       "0 - atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
+      ],
+      "at": [
+       "($W / 2 + $eave) * $art / 2",
+       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * $art",
+       "($D / 2 + $gable) * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chamine",
+   "material": "pedra-base",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "11 * $art",
+     "38 * $art",
+     "11 * $art"
+    ],
+    "at": [
+     "20 * $art",
+     "($chimH - 21) * $art",
+     "-22 * $art"
+    ]
+   }
+  },
+  {
+   "id": "chamine-topo",
+   "material": "@pedra",
+   "values": {
+    "brightness": 0.1
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "12.5 * $art",
+     "2 * $art",
+     "12.5 * $art"
+    ],
+    "at": [
+     "20 * $art",
+     "($chimH - 1) * $art",
+     "-22 * $art"
+    ]
+   }
+  },
+  {
+   "id": "chamine-boca",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "7 * $art",
+     "0.5 * $art",
+     "7 * $art"
+    ],
+    "at": [
+     "20 * $art",
+     "$chimH * $art",
+     "-22 * $art"
+    ]
+   }
+  },
+  {
+   "id": "deque",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "($W + 6) * $art",
+     "4 * $art",
+     "$porchD * $art"
+    ],
+    "at": [
+     "-3 * $art",
+     "($deck - 2) * $art",
+     "($D + $porchD) * $art / 2"
+    ]
+   },
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.15
+   }
+  },
+  {
+   "id": "pernas",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($deck - 4) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "(0 - $W / 2 - 4) * $art",
+       "($deck - 4) * $art / 2",
+       "($D / 2 + $porchD - 2) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($deck - 4) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "($W / 2 - 2) * $art",
+       "($deck - 4) * $art / 2",
+       "($D / 2 + $porchD - 2) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "3 * $art",
+       "($deck - 4) * $art",
+       "3 * $art"
+      ],
+      "at": [
+       "-8 * $art",
+       "($deck - 4) * $art / 2",
+       "($D / 2 + $porchD - 2) * $art"
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  {
+   "id": "porta",
+   "pixels": {
+    "at": [
+     "-8 * $art",
+     "$deck * $art",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "FL"
+    },
+    "legend": {
+     "L": "@madeira",
+     "F": "@madeira-escura",
+     "D": "@madeira-escura+1",
+     "d": "@madeira-escura-1",
+     "G": "@janela",
+     "h": "@janela+1",
+     "k": "@janela-2",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "LLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLL",
+     ".FFFFFFFFFFFFF.",
+     ".FDDDDDDDDDDDF.",
+     ".FDdddddddddDF.",
+     ".FDdGGGdGGGdDF.",
+     ".FDdGhGdGGGdDF.",
+     ".FDdGGGdGGhdDF.",
+     ".FDdddddddddDF.",
+     ".FDdGGGdGGGdDF.",
+     ".FDdGGGdGGGdDF.",
+     ".FDdGGgdGGgdDF.",
+     ".FDdddddddddDF.",
+     ".FDDDDDDDDDDDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDkdDF.",
+     ".FDdDDDDDDkdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDdDDDDDDDdDF.",
+     ".FDDDDDDDDDDDF.",
+     ".FFFFFFFFFFFFF."
+    ]
+   }
+  },
+  {
+   "id": "janela-frente",
+   "pixels": {
+    "at": [
+     "22 * $art",
+     "33 * $art",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "FFFFFFFFFFF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FkkkkkkkkkF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FGgggkGgggF",
+     "FFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-sotao",
+   "pixels": {
+    "at": [
+     "-2 * $art",
+     "62 * $art",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "FFFFFFFFFFF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FkkkkkkkkkF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FGgggkGgggF",
+     "FFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-lado",
+   "pixels": {
+    "at": [
+     "$W * $art / 2",
+     "34 * $art",
+     "-5 * $art"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "FFFFFFFFFFF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FkkkkkkkkkF",
+     "FGGGGkGGGGF",
+     "FGhGGkGhGGF",
+     "FGGGGkGGGGF",
+     "FGGGgkGGGgF",
+     "FGGggkGGggF",
+     "FGgggkGgggF",
+     "FFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "lanterna",
+   "pixels": {
+    "at": [
+     "-32 * $art",
+     "38 * $art",
+     0
+    ],
+    "mount": {
+     "part": "paredes",
+     "face": "front",
+     "out": 3,
+     "arm": "@ferro-1"
+    },
+    "legend": {
+     "i": "@ferro-1",
+     "I": "@ferro+1",
+     "y": "@janela",
+     "Y": "@janela+1",
+     "w": "@janela+3"
+    },
+    "rows": [
+     ".iii.",
+     "iIIIi",
+     "iYwYi",
+     "iYwYi",
+     "iyYyi",
+     "iiiii",
+     ".iii."
+    ]
+   }
+  },
+  {
+   "id": "hera-a",
+   "pixels": {
+    "at": [
+     "$W * $art / 2",
+     "14 * $art",
+     "25 * $art"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true
+    },
+    "legend": {
+     "a": "@hera-2",
+     "b": "@hera",
+     "c": "@hera+2",
+     "s": "@hera-3"
+    },
+    "rows": [
+     "...c..sc.......",
+     "..cbb.cbb..c...",
+     "...ba.sba.cbb..",
+     ".....cs....bac.",
+     "....cbb..c..cbb",
+     ".....ba.cbb..ba",
+     "..c...s..ba....",
+     ".cbb..cs.......",
+     "..ba.cbb...c...",
+     "......ba..cbb..",
+     "....c..s...ba..",
+     "...cbb.s.c.....",
+     "....ba.scbb..c.",
+     ".......s.ba.cbb",
+     "......c.s....ba",
+     "..c..cbbs......",
+     ".cbb..bas.c....",
+     "..ba....scbb...",
+     ".....c..s.ba...",
+     "....cbb.s...c..",
+     ".....ba.s..cbb.",
+     "......s.c...ba.",
+     "...c..scbb.....",
+     "..cbb.s.ba.....",
+     "...ba.s...c....",
+     "......s..cbb...",
+     "......c...ba...",
+     ".....cbb....c..",
+     "......ba...cbb.",
+     "....c..s....ba.",
+     "...cbb.s.c.....",
+     "....ba.scbb....",
+     ".......s.ba....",
+     ".......c.......",
+     "......cbb..c...",
+     ".......ba.cbb..",
+     "....c...s..ba..",
+     "...cbb..s......",
+     "....ba..c......",
+     ".......cbb.....",
+     "......c.ba.....",
+     ".....cbbs......",
+     "......ba......."
+    ]
+   }
+  },
+  {
+   "id": "hera-b",
+   "pixels": {
+    "at": [
+     "$W * $art / 2",
+     "34 * $art",
+     "-28 * $art"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true
+    },
+    "legend": {
+     "a": "@hera-2",
+     "b": "@hera",
+     "c": "@hera+2",
+     "s": "@hera-3"
+    },
+    "rows": [
+     ".c..sc.....s.c...s..c.",
+     "cbb.cbb..c.scbb..c.cbb",
+     ".ba.sba.cbbs.ba.cbb.ba",
+     "...cs....bac.....bac..",
+     "..cbb..c..cbb..c.scbb.",
+     "...ba.cbb..ba.cbbs.ba.",
+     ".c..s..ba..s...bas....",
+     "cbb.sc...c.s.c..sc....",
+     ".ba.cbb.cbbscbb.cbb...",
+     ".....ba..bas.ba.sba...",
+     "...c.s.....c....s.....",
+     "..cbbs.c..cbb..cs..c..",
+     "...bascbb..ba.cbb.cbb.",
+     ".....s.ba..s...ba..ba.",
+     ".....c...c.s.c...s....",
+     "....cbb.cbbscbb..c....",
+     "....sba..bas.ba.cbb...",
+     "...cs......s.....ba...",
+     "..cbb..c...c...c......",
+     "...ba.cbb.cbb.cbb.....",
+     "....s..ba..ba..ba.....",
+     "....sc.....s..........",
+     "....cbb..c.s.c........",
+     "....sba.cbbscbb.......",
+     ".....s...ba..ba.......",
+     "...c.s................",
+     "..cbbs.c...c..........",
+     "...bascbb.cbb.........",
+     ".....s.ba..ba.........",
+     ".....c................",
+     "....cbb...............",
+     ".....ba..............."
+    ]
+   }
+  },
+  {
+   "id": "floreira-frente",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "14 * $art",
+     "4 * $art",
+     "4 * $art"
+    ],
+    "at": [
+     "22 * $art",
+     "30 * $art",
+     "($D / 2 + 2) * $art"
+    ]
+   }
+  },
+  {
+   "id": "flores-frente",
+   "pixels": {
+    "at": [
+     "22 * $art",
+     "30 * $art",
+     0
+    ],
+    "on": {
+     "part": "floreira-frente",
+     "face": "front",
+     "reach": true,
+     "depth": -2
+    },
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "W": "@janela+2",
+     "h": "@hera",
+     "H": "@hera+2"
+    },
+    "rows": [
+     "..ff...ww..ff.",
+     ".fFf.hwWh.fFf.",
+     "hhfhhhhwhhhfhh",
+     "hHhhHhhhHhhHhh",
+     "hhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhh"
+    ]
+   }
+  },
+  {
+   "id": "floreira-lado",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "4 * $art",
+     "4 * $art",
+     "14 * $art"
+    ],
+    "at": [
+     "($W / 2 + 2) * $art",
+     "31 * $art",
+     "-5 * $art"
+    ]
+   }
+  },
+  {
+   "id": "flores-lado",
+   "pixels": {
+    "at": [
+     "($W / 2 + 4) * $art",
+     "31 * $art",
+     "-5 * $art"
+    ],
+    "on": {
+     "part": "floreira-lado",
+     "face": "right",
+     "reach": true,
+     "depth": -2
+    },
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "W": "@janela+2",
+     "h": "@hera",
+     "H": "@hera+2"
+    },
+    "rows": [
+     "..ff...ww..ff.",
+     ".fFf.hwWh.fFf.",
+     "hhfhhhhwhhhfhh",
+     "hHhhHhhhHhhHhh",
+     "hhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhh"
+    ]
+   }
+  },
+  {
+   "id": "capacho",
+   "material": "@capacho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     "14 * $art",
+     "1 * $art",
+     "8 * $art"
+    ],
+    "at": [
+     "-4 * $art",
+     "($deck + 0.5) * $art",
+     "($D / 2 + 6) * $art"
+    ]
+   },
+   "values": {
+    "brightness": -0.35
+   }
+  },
+  {
+   "id": "barril",
+   "material": "tabuas",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.05
+   },
+   "shape": {
+    "solid": "lathe",
+    "curve": true,
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      "5.6 * $art",
+      0
+     ],
+     [
+      "6.6 * $art",
+      "6.5 * $art"
+     ],
+     [
+      "5.6 * $art",
+      "13 * $art"
+     ],
+     [
+      0,
+      "13 * $art"
+     ]
+    ],
+    "at": [
+     "-34 * $art",
+     "$deck * $art",
+     "($D / 2 + 7) * $art"
+    ]
+   }
+  },
+  {
+   "id": "aros",
+   "material": "ferro-fino",
+   "shape": {
+    "union": [
+     {
+      "solid": "torus",
+      "r": "6.2 * $art",
+      "tube": "0.7 * $art",
+      "at": [
+       "-34 * $art",
+       "($deck + 2.5) * $art",
+       "($D / 2 + 7) * $art"
+      ]
+     },
+     {
+      "solid": "torus",
+      "r": "6.2 * $art",
+      "tube": "0.7 * $art",
+      "at": [
+       "-34 * $art",
+       "($deck + 10.5) * $art",
+       "($D / 2 + 7) * $art"
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  {
+   "id": "tampa",
+   "material": "assoalho",
+   "shape": {
+    "solid": "cylinder",
+    "r": "5.2 * $art",
+    "h": "0.6 * $art",
+    "at": [
+     "-34 * $art",
+     "($deck + 13.1) * $art",
+     "($D / 2 + 7) * $art"
+    ]
+   }
+  },
+  {
+   "id": "banco",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "17 * $art",
+       "1.5 * $art",
+       "5 * $art"
+      ],
+      "at": [
+       "18 * $art",
+       "($deck + 5) * $art",
+       "($D / 2 + 4.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "17 * $art",
+       "1.5 * $art",
+       "1 * $art"
+      ],
+      "at": [
+       "18 * $art",
+       "($deck + 8.5) * $art",
+       "($D / 2 + 1.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "17 * $art",
+       "1.5 * $art",
+       "1 * $art"
+      ],
+      "at": [
+       "18 * $art",
+       "($deck + 11) * $art",
+       "($D / 2 + 1.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "1.2 * $art",
+       "12 * $art",
+       "1.2 * $art"
+      ],
+      "at": [
+       "10.2 * $art",
+       "($deck + 6) * $art",
+       "($D / 2 + 1.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "1.2 * $art",
+       "12 * $art",
+       "1.2 * $art"
+      ],
+      "at": [
+       "25.8 * $art",
+       "($deck + 6) * $art",
+       "($D / 2 + 1.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "1.2 * $art",
+       "4.5 * $art",
+       "1.2 * $art"
+      ],
+      "at": [
+       "10.2 * $art",
+       "($deck + 2.25) * $art",
+       "($D / 2 + 6.5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "1.2 * $art",
+       "4.5 * $art",
+       "1.2 * $art"
+      ],
+      "at": [
+       "25.8 * $art",
+       "($deck + 2.25) * $art",
+       "($D / 2 + 6.5) * $art"
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.22
+   }
+  },
+  {
+   "id": "vaso",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      "3 * $art",
+      0
+     ],
+     [
+      "4.5 * $art",
+      "7 * $art"
+     ],
+     [
+      "4.5 * $art",
+      "8 * $art"
+     ],
+     [
+      0,
+      "8 * $art"
+     ]
+    ],
+    "at": [
+     "38 * $art",
+     "$deck * $art",
+     "($D / 2 + 14) * $art"
+    ]
+   }
+  },
+  {
+   "id": "flores-vaso",
+   "pixels": {
+    "at": [
+     "38 * $art",
+     "($deck + 7.5) * $art",
+     "($D / 2 + 14) * $art"
+    ],
+    "shade": true,
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "h": "@hera"
+    },
+    "rows": [
+     ".ff.ff.",
+     "fFfwfFf",
+     ".fhfwf.",
+     "hhfhhhh",
+     "hhhhhh.",
+     ".hhhh.."
+    ]
+   }
+  },
+  {
+   "id": "degraus",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "24 * $art",
+       "($deck / 2) * $art",
+       "10 * $art"
+      ],
+      "at": [
+       "-10 * $art",
+       "($deck / 4) * $art",
+       "($D / 2 + $porchD + 5) * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "24 * $art",
+       "$deck * $art",
+       "5 * $art"
+      ],
+      "at": [
+       "-10 * $art",
+       "($deck / 2) * $art",
+       "($D / 2 + $porchD + 2.5) * $art"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "contact": {
+  "under": -2,
+  "reach": "6 * $art",
+  "foot": -1,
+  "footHeight": "3 * $art"
+ },
+ "accept": [
+  {
+   "axis": "stray",
+   "why": "pontinhos de flor (roxo e branco) nas floreiras: s\u00e3o as flores, de prop\u00f3sito, como na refer\u00eancia"
+  }
+ ]
+}

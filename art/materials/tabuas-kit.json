@@ -1,0 +1,50 @@
+{
+ "id": "tabuas-kit",
+ "label": "tabuas-kit",
+ "size": [
+  192,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "L": "@madeira+1",
+   "m": "@madeira",
+   "d": "@madeira-1",
+   "j": "@madeira-3"
+  },
+  "rows": [
+   "LLLLLLLLLLLLLLLLLLLLLLLL",
+   "mmmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmddddmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj",
+   "LLLLLLLLLLLjLLLLLLLLLLLL",
+   "mmmmmmmmmmmjmmmmmmmmmmmm",
+   "mmmddmmmmmmjmmmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  "variants": [
+   [
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmddmmmmmmmmmmmmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj",
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmddmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj"
+   ]
+  ],
+  "mix": 0.3
+ },
+ "surface": "boards"
+}

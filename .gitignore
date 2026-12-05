@@ -1,0 +1,5 @@
+art/.cache/
+art/_try/
+art/_export/
+node_modules/
+.DS_Store

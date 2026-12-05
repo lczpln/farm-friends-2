@@ -1,0 +1,39 @@
+{
+ "id": "pinheiro",
+ "label": "pinheiro",
+ "kit": "tree",
+ "colors": {
+  "leaf": "folha",
+  "shade": "pinho",
+  "tip": "grama",
+  "bark": "madeira-escura",
+  "ridge": "madeira"
+ },
+ "values": {
+  "tiers": 4,
+  "tierStep": 1,
+  "crownW": 40,
+  "crownH": 64,
+  "trunkH": 28,
+  "trunkW": 7,
+  "scale": 5,
+  "scaleShape": "1",
+  "scaleTall": 1.5,
+  "scaleFan": 50,
+  "scaleHang": 2,
+  "scaleTop": 1.5,
+  "scaleUnder": 1.5,
+  "scaleSun": 0.03,
+  "barkFlat": 1,
+  "roots": 2,
+  "branches": 0,
+  "scaleDome": 2,
+  "scaleDark": 0.45,
+  "scaleCast": 2,
+  "scaleGrade": 0.6,
+  "crownRound": 1
+ },
+ "polish": {
+  "holes": true
+ }
+}

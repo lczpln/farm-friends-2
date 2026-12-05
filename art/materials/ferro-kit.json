@@ -1,0 +1,34 @@
+{
+ "id": "ferro-kit",
+ "label": "Ferro fino",
+ "size": [
+  160,
+  160
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@ferro",
+  "amplitude": 0.12,
+  "brightness": -0.2
+ },
+ "ops": [
+  {
+   "op": "noise",
+   "scale": 30,
+   "amount": 0.05
+  }
+ ],
+ "light": {
+  "contrast": 1.7,
+  "midtones": 0.15,
+  "shine": {
+   "size": 10,
+   "tint": 0.35
+  }
+ },
+ "surface": "metal"
+}

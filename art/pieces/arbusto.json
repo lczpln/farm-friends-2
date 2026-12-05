@@ -1,0 +1,28 @@
+{
+ "id": "arbusto",
+ "label": "arbusto",
+ "kit": "bush",
+ "colors": {
+  "leaf": "folha",
+  "shade": "pinho",
+  "tip": "grama",
+  "fruit": "flor"
+ },
+ "values": {
+  "w": 26,
+  "h": 18,
+  "scale": 6,
+  "scaleShape": "1",
+  "scaleCast": 2,
+  "scaleGrade": 0.6,
+  "scaleGlint": 1,
+  "scaleDome": 2,
+  "scaleDark": 0.5,
+  "scaleLight": 0.25,
+  "scaleSun": 0.08,
+  "depth": 1.6
+ },
+ "polish": {
+  "holes": true
+ }
+}

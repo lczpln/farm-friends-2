@@ -1,0 +1,31 @@
+{
+ "id": "poco",
+ "label": "poco",
+ "kit": "roofed",
+ "colors": {
+  "roof": "telhado",
+  "wood": "madeira-escura",
+  "stone": "pedra",
+  "shade": "madeira-escura",
+  "metal": "ferro"
+ },
+ "values": {
+  "base": "1",
+  "baseW": 36,
+  "baseH": 12,
+  "ringDepth": 1,
+  "postH": 30,
+  "postW": 4,
+  "roofW": 46,
+  "roofH": 16,
+  "roofD": 24,
+  "eave": 1,
+  "backPanel": 0,
+  "mid": 1,
+  "mouth": 1
+ },
+ "polish": {
+  "tones": 4,
+  "drawn": true
+ }
+}

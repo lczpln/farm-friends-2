@@ -1,0 +1,38 @@
+{
+ "id": "pedra-kit",
+ "label": "pedra-kit",
+ "size": [
+  192,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@pedra",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "l": "@pedra+2",
+   "p": "@pedra+1",
+   "d": "@pedra",
+   "j": "@pedra-3"
+  },
+  "rows": [
+   "llllllljlllllllj",
+   "pppdpppjpppppdpj",
+   "ppppppdjpdpppppj",
+   "jjjjjjjjjjjjjjjj",
+   "llljllllllljllll",
+   "pdpjppppdppjpppp",
+   "dppjpppppppjppdp",
+   "jjjjjjjjjjjjjjjj"
+  ],
+  "mix": 0
+ },
+ "surface": "stone"
+}

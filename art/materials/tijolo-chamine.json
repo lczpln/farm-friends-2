@@ -1,0 +1,35 @@
+{
+ "id": "tijolo-chamine",
+ "label": "Tijolo da chaminé",
+ "size": [
+  192,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@tijolo",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "l": "@tijolo+1",
+   "b": "@tijolo",
+   "d": "@tijolo-1",
+   "j": "@tijolo-3"
+  },
+  "rows": [
+   "llllljlllllj",
+   "bbbdbjbbbbbj",
+   "jjjjjjjjjjjj",
+   "lljllllljlll",
+   "bbjbbbbbjbdb",
+   "jjjjjjjjjjjj"
+  ],
+  "mix": 0
+ }
+}

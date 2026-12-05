@@ -1,0 +1,18 @@
+{
+ "id": "cerca",
+ "label": "cerca",
+ "kit": "fence",
+ "colors": {
+  "wood": "madeira",
+  "post": "madeira-escura",
+  "nail": "ferro"
+ },
+ "values": {
+  "posts": 4,
+  "gap": 13,
+  "h": 18,
+  "postW": 5,
+  "rails": 2,
+  "railH": 3
+ }
+}

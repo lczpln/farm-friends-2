@@ -1,0 +1,120 @@
+{
+ "name": "Fazenda (estilo da casa)",
+ "builtins": false,
+ "order": [],
+ "settings": {
+  "screenHeight": 1080,
+  "interface": [
+   480,
+   270
+  ],
+  "normals": "gl",
+  "style": {
+   "description": "cabana de madeira em pixel art isometrica 2:1, tons quentes, luz da esquerda alta, linha marrom escura em tom",
+   "locked": false,
+   "palette": {
+    "madeira": "#ae6331",
+    "madeira-escura": "#7f4430",
+    "telhado": "#6d3027",
+    "tijolo": "#96523c",
+    "pedra": "#7d5a4c",
+    "janela": "#f8d2aa",
+    "hera": "#587040",
+    "flor": "#b88cc0",
+    "ferro": "#5a4c4c",
+    "capacho": "#9a8762",
+    "contorno": "#30140f",
+    "sombra": "#bba693",
+    "ardosia": "#566070",
+    "folha": "#587040",
+    "pinho": "#34482a",
+    "grama": "#8a9a48",
+    "agua": "#3a6a8a",
+    "palha": "#c89a4a"
+   },
+   "ramp": {
+    "levels": 8,
+    "shift": 9,
+    "shadowHue": 30,
+    "lightHue": 50,
+    "saturation": 1,
+    "drawnAmplitude": 0.5,
+    "floor": 0.03,
+    "ceil": 0.985,
+    "colors": {
+     "madeira": {
+      "shadowHue": 35,
+      "lightHue": 55,
+      "shadowChroma": 0.8,
+      "lightChroma": 1.2,
+      "floor": 0.2,
+      "ceil": 0.74
+     },
+     "telhado": {
+      "shadowHue": 22,
+      "lightHue": 31,
+      "shadowChroma": 0.79,
+      "lightChroma": 1.02,
+      "floor": 0.18,
+      "ceil": 0.55
+     }
+    }
+   },
+   "material": {
+    "dither": 0
+   },
+   "piece": {
+    "projection": "iso",
+    "groundDepth": 1,
+    "outlineDark": 0,
+    "outlineWidth": 1,
+    "outlineLight": 0.2,
+    "outlineGap": 0.12,
+    "outlinePlace": "inside",
+    "shadowKind": "cast",
+    "pitch": 30,
+    "lightAzimuth": -60,
+    "lightElevation": 62,
+    "ambient": 0.22,
+    "shadeBands": 4,
+    "lightDepth": 0.17,
+    "lightSteps": 2,
+    "ao": 0.5,
+    "bump": 0,
+    "selfShadow": true,
+    "outline": "tone",
+    "outlineColor": "@contorno",
+    "innerLines": true,
+    "edgeLight": 1,
+    "groundShadow": true,
+    "shadowColor": "@sombra",
+    "shadowAlpha": 1,
+    "shadowLength": 0.5,
+    "uvSpace": "local",
+    "drawnGrid": "screen",
+    "drawnRecolour": "all",
+    "uv": "auto",
+    "shading": "banded",
+    "drawnRelief": 1,
+    "polish": 1,
+    "maxSize": 0,
+    "volumeFirst": true,
+    "drawnMax": 0,
+    "shadeKeepColour": true
+   },
+   "export": {
+    "presets": true,
+    "screen": true,
+    "glb": true,
+    "turns": 1,
+    "lean": true
+   },
+   "effect": {
+    "smooth": false
+   },
+   "text": {
+    "titleCase": "upper"
+   }
+  }
+ }
+}

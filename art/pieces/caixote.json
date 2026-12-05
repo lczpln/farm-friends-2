@@ -1,0 +1,24 @@
+{
+ "id": "caixote",
+ "label": "caixote",
+ "kit": "container",
+ "colors": {
+  "wood": "madeira",
+  "band": "ferro",
+  "dark": "madeira-escura"
+ },
+ "values": {
+  "form": "2",
+  "hoop": "1",
+  "w": 16,
+  "h": 14,
+  "depth": 0.62,
+  "frame": 2,
+  "bar": 1,
+  "plank": 4
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "id": "aduelas",
+ "label": "Aduelas",
+ "size": [
+  96,
+  192
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "L": "@madeira+1",
+   "m": "@madeira",
+   "d": "@madeira-1",
+   "j": "@madeira-3"
+  },
+  "rows": [
+   "Lmmmj",
+   "Lmmmj",
+   "Lmdmj",
+   "Lmmmj",
+   "Lmmmj",
+   "Lmmdj",
+   "Lmmmj",
+   "Lmmmj",
+   "Ldmmj",
+   "Lmmmj",
+   "Lmmmj",
+   "Lmmmj"
+  ],
+  "mix": 0
+ },
+ "surface": "staves"
+}

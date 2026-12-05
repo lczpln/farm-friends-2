@@ -1,0 +1,38 @@
+{
+ "id": "arvore",
+ "label": "arvore",
+ "kit": "tree",
+ "colors": {
+  "leaf": "folha",
+  "shade": "pinho",
+  "tip": "grama",
+  "bark": "madeira-escura",
+  "ridge": "madeira"
+ },
+ "values": {
+  "crownW": 60,
+  "crownH": 54,
+  "trunkH": 30,
+  "trunkW": 10,
+  "flare": 1.5,
+  "roots": 2,
+  "scale": 9,
+  "scaleTall": 1.2,
+  "scaleShape": "1",
+  "scaleRim": 1,
+  "scaleDark": 0.5,
+  "scaleLight": 0.25,
+  "scaleSun": 0.08,
+  "scaleTop": 0.6,
+  "scaleCast": 2,
+  "scaleGrade": 0.6,
+  "scaleGlint": 1,
+  "barkFlat": 1,
+  "taper": 0.8,
+  "scaleDome": 2,
+  "crownRound": 1
+ },
+ "polish": {
+  "holes": true
+ }
+}

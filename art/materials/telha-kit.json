@@ -1,0 +1,45 @@
+{
+ "id": "telha-kit",
+ "label": "telha-kit",
+ "size": [
+  192,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@telhado",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "l": "@telhado+2",
+   "m": "@telhado+1",
+   "s": "@telhado",
+   "j": "@telhado-3"
+  },
+  "rows": [
+   "lllllllljllllllllj",
+   "mmmmmmmmjmmmmmmmmj",
+   "mmmmmmmmjmmmmmmmmj",
+   "mmmmmmmmjmmmmmmmmj",
+   "mmmmmmmmjmmmmmmmmj",
+   "ssssssssjssssssssj",
+   "jjjjjjjjjjjjjjjjjj",
+   "lllljlllllllljllll",
+   "mmmmjmmmmmmmmjmmmm",
+   "mmmmjmmmmmmmmjmmmm",
+   "mmmmjmmmmmmmmjmmmm",
+   "mmmmjmmmmmmmmjmmmm",
+   "ssssjssssssssjssss",
+   "jjjjjjjjjjjjjjjjjj"
+  ],
+  "mix": 0,
+  "grid": "surface"
+ },
+ "surface": "roof"
+}
