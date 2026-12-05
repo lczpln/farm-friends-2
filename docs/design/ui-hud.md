@@ -10,6 +10,19 @@ Chosen by the owner on 2026-12-05 from three low-fi directions (docs/design/prot
 - Action bubbles and their labels are paper (`materials/papel.json`, presets `Bolha` and `Etiqueta`, dark
   `fonts/rotulo.json` text). HUD panels stay wood.
 
+## Soil work and camera (owner, 2026-12-05)
+Chosen after comparing three ways in docs/design/prototypes/plantio ("way 3"):
+- Tap a tile: its action bubbles open. Empty ground shows "Andar" (walk) first, then "Arar".
+- Press a bubble and slide over tiles: every tile the finger crosses gets that action (drag-from-menu, as in
+  Hay Day/Township); lift to end. A plain tap on a bubble instead holds the tool: a paper strip "Na mão" replaces
+  the bottom menu, taps or drags paint tiles, "Pronto" ends.
+- Plantar opens an arc of seeds with counts; the watering can has charges, refilled at the well.
+- The farmer works through the marked tiles on their own, nearest first; the energy cost shows over the finger.
+- Better tool tier = bigger brush (level 3 = 3x3). Double-tap a ripe plot harvests it.
+- No hotbar. Menu (Bolsa, Cartas, Mapa, Amigos) at the bottom, in thumb reach; the top bar is information only.
+- Camera: two fingers drag the camera (owner's idea); one finger dragged on the ground also pans. The camera
+  follows the farmer again when they are told to walk.
+
 ## Interaction
 - Tap the ground to walk. Tap an object: the character walks to it, then its actions open as bubbles.
 - One action: one bubble above the object, label above it. Several: an arc above the object, labels outside the

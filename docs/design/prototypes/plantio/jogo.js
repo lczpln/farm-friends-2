@@ -20,11 +20,12 @@ const COST = {arar: 2, plantar: 1, regar: 1, colher: 0};
 const SEEDS = {milho: {label: 'Milho', icon: 'semente', fruit: '#e0b840', count: 12},
                tomate: {label: 'Tomate', icon: 'fruta', fruit: '#c0473a', count: 8}};
 const TOOL = {arar: {icon: 'enxada', label: 'Arar', hand: 'Enxada', tiered: true}, regar: {icon: 'regador', label: 'Regar', hand: 'Regador', tiered: true},
-              plantar: {icon: 'broto', label: 'Plantar'}, colher: {icon: 'cesta', label: 'Colher', hand: 'Cesta'}, encher: {icon: 'balde-agua', label: 'Encher regador'}};
+              andar: {icon: 'andar', label: 'Andar'}, plantar: {icon: 'broto', label: 'Plantar'}, colher: {icon: 'cesta', label: 'Colher', hand: 'Cesta'}, encher: {icon: 'balde-agua', label: 'Encher regador'}};
 const C = {grass: ['#8a9a48', '#86964a', '#8e9e4c'], flower: ['#f8d2aa', '#b88cc0'], soilDry: '#9a6640', furDry: '#7f5032',
            soilWet: '#5f3826', furWet: '#4a2a1c', edgeL: '#6e3f28', edgeR: '#55301f', line: '#30140f', paper: '#f8d2aa',
            leaf: '#587040', leafLit: '#7a9450', dust: '#c8a070', water: '#5a9ac8', seed: '#e8d8a0', void: '#000'};
-const BUBBLE = 24, ARC_R = 32, ARC_STEP = 1.0, LABEL_H = 12, DOUBLE_TAP = 0.32, TAP_SLOP = 6;
+const PAN_SLOP = 8;                                     // HUD px a finger moves before the ground drag pans the camera
+const BUBBLE = 24, ARC_R = 36, LABEL_H = 12, DOUBLE_TAP = 0.32, TAP_SLOP = 6;
 
 // ---------- canvas and art ----------
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -76,7 +77,13 @@ for (let r = 7; r <= 9; r++) for (let c = 7; c <= 10; c++) Object.assign(tile(c,
 
 const start = tileCenter(8, 6);
 const player = {x: start.x, y: start.y, tx: start.x, ty: start.y, dir: 1, work: 0, bob: 0};
-const cam = {x: start.x, y: start.y - 30};
+const cam = {x: start.x, y: start.y - 30, follow: true};
+const CAM_BOUNDS = {x0: -MAP_N * TW / 2, x1: MAP_N * TW / 2, y0: 0, y1: MAP_N * TH};   // the camera centre stays over the map
+function panBy(dx, dy) {   // HUD px moved by the fingers -> the world moves with them
+  cam.follow = false;
+  cam.x = Math.min(CAM_BOUNDS.x1, Math.max(CAM_BOUNDS.x0, cam.x - dx * HUD_PX / WORLD_PX));
+  cam.y = Math.min(CAM_BOUNDS.y1, Math.max(CAM_BOUNDS.y0, cam.y - dy * HUD_PX / WORLD_PX));
+}
 const state = {mode: 3, tier: 1, energy: 64, can: 6, reis: 1340, bag: 0, bagBump: 0, seeds: {milho: SEEDS.milho.count, tomate: SEEDS.tomate.count},
   queue: [], current: null, bubbles: null, paint: null, drag: null, toast: '', toastT: 0, fx: [], flyers: [], time: 0, regen: 0,
   lastTap: {t: -9, tile: null}, finger: null};
@@ -85,7 +92,7 @@ const state = {mode: 3, tier: 1, energy: 64, can: 6, reis: 1340, bag: 0, bagBump
 function actionsFor(t) {
   if (!t) return [];
   if (t.prop) return t.prop.action ? [t.prop.action] : [];
-  if (t.kind === 'grama') return ['arar'];
+  if (t.kind === 'grama') return ['andar', 'arar'];   // walking first on empty ground (owner's call)
   const list = [];
   if (t.seed && t.stage >= 3) return ['colher'];
   if (!t.seed) list.push('plantar');
@@ -135,13 +142,13 @@ function sound(kind) {
 function burst(x, y, color, n, up = 30) { for (let i = 0; i < n; i++) state.fx.push({x, y, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * up - 10, life: 0.5 + Math.random() * 0.3, color}); }
 
 // ---------- player and work ----------
-function walkTo(p) { player.tx = p.x; player.ty = p.y; }
+function walkTo(p) { player.tx = p.x; player.ty = p.y; cam.follow = true; }
 function stepWork(dt) {
   if (!state.current && state.queue.length) {   // nearest queued tile next, so painting order does not matter
     let best = 0, bd = 1e9;
     state.queue.forEach((q, i) => { const p = tileCenter(q.t.c, q.t.r), d = Math.hypot(p.x - player.x, p.y + 6 - player.y); if (d < bd) { bd = d; best = i; } });
     state.current = state.queue.splice(best, 1)[0]; state.current.work = 0;
-    const p = tileCenter(state.current.t.c, state.current.t.r); walkTo({x: p.x + (state.current.tool === 'encher' ? 0 : -6), y: p.y + 6});
+    const p = tileCenter(state.current.t.c, state.current.t.r); player.tx = p.x + (state.current.tool === 'encher' ? 0 : -6); player.ty = p.y + 6;   // keeps a panned camera where it is
   }
   const q = state.current; if (!q) return;
   const d = Math.hypot(player.tx - player.x, player.ty - player.y);
@@ -185,7 +192,9 @@ function openBubbles(t) {
   sound('pop');
 }
 function arc(items, cx, cy) {
-  const n = items.length, span = ARC_STEP * (n - 1);
+  // neighbours sit far enough apart for both bubbles and their paper labels
+  const need = Math.max(BUBBLE + 6, ...items.map((it) => textWidth('rotulo', it.label) + 8 + 4));
+  const n = items.length, span = Math.min(Math.PI, 2 * Math.asin(Math.min(1, need / (2 * ARC_R)))) * (n - 1);
   return items.map((it, i) => { const ang = -Math.PI / 2 - span / 2 + (n > 1 ? span * i / (n - 1) : 0);
     return {...it, x: Math.round(Math.min(HUD_W - 20, Math.max(20, cx + (n > 1 ? Math.cos(ang) * ARC_R : 0)))), y: Math.round(Math.max(60, cy + (n > 1 ? Math.sin(ang) * ARC_R + 10 : 0)))}; });
 }
@@ -199,9 +208,14 @@ const bubbleAt = (p) => state.bubbles?.items.find((b) => Math.hypot(p.x - b.x, p
 function hudPoint(e) { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width * HUD_W, y: (e.clientY - r.top) / r.height * HUD_H}; }
 function worldTileAt(p) { const q = hudToWorld(p.x, p.y); return tileAt(q.x, q.y); }
 
+const pointers = new Map();
+const centroid = () => { let x = 0, y = 0; for (const p of pointers.values()) { x += p.x; y += p.y; } return {x: x / pointers.size, y: y / pointers.size}; };
+function cancelGesture() { state.drag = null; state.pressBubble = null; state.pick = null; state.pressTile = null; state.finger = null; }
 cv.addEventListener('pointerdown', (e) => {
-  cv.setPointerCapture(e.pointerId);
-  const p = hudPoint(e); state.finger = {...p, down: {...p}, moved: false};
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+  const p = hudPoint(e); pointers.set(e.pointerId, p);
+  if (pointers.size >= 2) { cancelGesture(); state.pan = {at: centroid(), two: true}; return; }   // two fingers: camera
+  state.finger = {...p, down: {...p}, moved: false};
   if (state.paint) {
     if (inRect(p, doneRect())) { state.paint = null; sound('pop'); return; }
     if (inRect(p, stripRect())) return;
@@ -212,6 +226,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (b) {
     if (b.tool === 'plantar' && !b.seed) { openSeeds(state.bubbles.t, b); return; }
     if (b.tool === 'encher') { doNow('encher'); state.bubbles = null; return; }
+    if (b.tool === 'andar') { const c = tileCenter(state.bubbles.t.c, state.bubbles.t.r); walkTo({x: c.x, y: c.y + 4}); state.bubbles = null; sound('mark'); return; }
     if (state.mode === 2) startDrag(b);
     else if (state.mode === 3) state.pressBubble = b;   // drag or tap decided by the move
     else state.pick = b;
@@ -221,13 +236,27 @@ cv.addEventListener('pointerdown', (e) => {
   state.pressTile = worldTileAt(p);
 });
 cv.addEventListener('pointermove', (e) => {
+  const p = hudPoint(e);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  if (state.pan) { const c = state.pan.two ? centroid() : p; panBy(c.x - state.pan.at.x, c.y - state.pan.at.y); state.pan.at = c; return; }
   if (!state.finger) return;
-  const p = hudPoint(e); Object.assign(state.finger, p);
+  Object.assign(state.finger, p);
+  // one finger dragged on the ground (not from a bubble, not while painting) moves the camera too
+  if (state.pressTile && !state.paint && Math.hypot(p.x - state.finger.down.x, p.y - state.finger.down.y) > PAN_SLOP) {
+    state.pressTile = null; state.pan = {at: p, two: false}; state.finger = null; return;
+  }
   if (Math.hypot(p.x - state.finger.down.x, p.y - state.finger.down.y) > TAP_SLOP) state.finger.moved = true;
   if (state.pressBubble && state.finger.moved) { startDrag(state.pressBubble); state.pressBubble = null; }
   if (state.drag?.painting) paintAt(p);
 });
+const endPointer = (e) => {
+  pointers.delete(e.pointerId);
+  if (state.pan) { if (!pointers.size) state.pan = null; else if (state.pan.two) state.pan.at = centroid(); return true; }
+  return false;
+};
+cv.addEventListener('pointercancel', (e) => { endPointer(e); cancelGesture(); });
 cv.addEventListener('pointerup', (e) => {
+  if (endPointer(e)) return;
   const p = hudPoint(e), f = state.finger; state.finger = null;
   if (state.drag) { state.drag = null; return; }
   if (state.pressBubble) { state.pick = state.pressBubble; state.pressBubble = null; }   // mode 3: a plain tap
@@ -260,7 +289,7 @@ function update(dt) {
   const dx = player.tx - player.x, dy = player.ty - player.y, d = Math.hypot(dx, dy);
   if (d > 1) { const s = Math.min(d, WALK_SPEED * dt); player.x += dx / d * s; player.y += dy / d * s; player.bob += dt * 12; if (Math.abs(dx) > 0.5) player.dir = Math.sign(dx); }
   stepWork(dt);
-  cam.x += (player.x - cam.x) * Math.min(1, dt * 4); cam.y += (player.y - 30 - cam.y) * Math.min(1, dt * 4);
+  if (cam.follow) { cam.x += (player.x - cam.x) * Math.min(1, dt * 4); cam.y += (player.y - 30 - cam.y) * Math.min(1, dt * 4); }
   for (const t of tiles) {
     t.hop = Math.max(0, t.hop - dt);
     if (t.seed && t.stage < 3 && state.time < t.wetUntil) { t.grow += dt; if (t.grow >= STAGE_TIME) { t.grow = 0; t.stage++; if (t.stage === 3) t.hop = 0.2; } }
@@ -414,6 +443,7 @@ for (const b of document.querySelectorAll('[data-tier]')) b.addEventListener('cl
 });
 window.__state = state;   // for the automated check
 window.__tile = tile;
+window.__cam = () => ({x: Math.round(cam.x), y: Math.round(cam.y), follow: cam.follow});
 window.__hudOf = (c, r) => { const p = tileCenter(c, r); return worldToHud(p.x, p.y); };
 Promise.all(IMAGES.map(load)).then(() => { fitCanvas(); toast('Toque no chão'); requestAnimationFrame(frame); });
 }
