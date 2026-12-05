@@ -145,15 +145,18 @@ Key choices:
 
 Each milestone ends with a playable web build, its tests, and a judge's pass on the new art beside the house.
 
-| # | Goal | Done when |
+Rules and systems come from the design doc (`docs/design/game-design.md`), which overrides section 1.1 where they
+differ (for example: no night energy bonus, steal loot all to the thief with limits, mandatory watering).
+
+| # | Goal | Status (2026-12-05) |
 |---|---|---|
-| **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, a Tiled iso map painted with an atelier iso tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
-| M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/water/harvest (watering is mandatory; rain and weather will affect it later) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
-| M3 | **Server + accounts + presence.** `GameStore` in memory flushed to JSONB, Better Auth, Colyseus farm room: same shared actions on the server, prediction on the client, a visitor walks on your farm and you see each other. | Two browsers, same account, no desync; concurrent buy/steal tests. |
-| M4 | **Town: shop + NPCs.** Walkable town map, shop counter, NPCs standing with dialogue (regional lines kept), sell/buy. | All shop rules from the old game. |
-| M5 | **Social.** Visit a friend's farm (join their farm room, live with the owner if online), steal ripe crops, dog guard, notifications, reputation. | Old steal/dog tests ported. |
-| M6 | **Forest + fishing.** Forest map with trees to cut (axe), river with Seu Zeca and group expeditions. | Old forest/fishing tests ported. |
-| M7 | **Meta + launch.** Check-in, achievements, leaderboard, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Staging run with bots; owner's ok to switch. |
+| **M1** | **Walk the farm.** pnpm monorepo, Phaser 4 + Vite + TS; iso math, collision, A*, Tiled loader in `packages/shared`; portrait on phones (~180 art px across, whole scale); tap opens action bubbles ("Andar" first), drag pans; farm map in Tiled with atelier pieces; farmer walking with y-sort; HUD direction A (Tábua rústica); Playwright smoke + perf baseline in CI. | **In progress.** Foundation in PR 2, HUD in PR 3, character base body (paperdoll for clothes) in its own thread. Still provisional: ground tileset (needs grama/terra/terra-arada materials), farm map, final farmer. |
+| M2 | **Farm loop offline.** `packages/shared` rules (items, quality, energy, time, soil per tile); till/plant/water/harvest by dragging from a bubble over tiles; dry plot pauses growth; 3 crop stages; inventory; local save as the `PlayerState` doc. | Next. |
+| M3 | **Server + accounts + presence.** `GameStore` in memory flushed to Postgres JSONB every ~5 s (never write-through), Better Auth with Google only (dev bypass by env var, absent from prod), Colyseus farm room: shared actions on the server, prediction on the client, visitors and owner see each other walk. | Planned. |
+| M4 | **Village.** Walkable town, NPCs with dialogue, shop, daily fair stall with new items, unlock letters in the farm mailbox, Mané's timed repairs. | Planned. |
+| M5 | **Social.** Friends by invite link, lat/long world (friends as neighbours, travel by distance), steal live in the owner's room (limits, 3 s bar, caught red-handed, 3-day newbie protection), dog, reputation bar. | Planned. |
+| M6 | **Living world.** Forest (trees regrow, axe tiers), fishing (Aim minigame, easy default, group boat), weather sim on the world grid, minerals. | Planned. |
+| M7 | **Meta + launch.** Workshops, animals and player trade if not earlier; check-in, achievements, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Planned. M6-M7 likely split again once M2 sets the pace. |
 
 ## 6. Assets to make with atelier (casa-pedra style)
 

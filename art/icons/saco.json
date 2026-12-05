@@ -1,0 +1,32 @@
+{
+ "id": "saco",
+ "label": "Adubar",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@capacho",
+   "b": "@madeira-escura",
+   "c": "@capacho+1",
+   "d": "@folha"
+  },
+  "rows": [
+   "................",
+   "................",
+   "........c.......",
+   ".....ccccccc....",
+   "....abbbcbbba...",
+   "....aaaaaaaaa...",
+   "....aaaaaaaaa...",
+   "....aaaaaaaaa...",
+   "....aaaadaaaa...",
+   "...aaaadddaaa...",
+   "...aaadddddaaa..",
+   "...aaaadddaaaa..",
+   "...aaaaadaaaaa..",
+   "...aaaaaaaaaaa..",
+   "...aaaaaaaaaaa..",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "id": "enxada",
+ "label": "Enxada",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@madeira+1",
+   "b": "@madeira",
+   "c": "@madeira+2",
+   "d": "@madeira-2",
+   "e": "@madeira-1",
+   "f": "@madeira-4",
+   "g": "@madeira-3",
+   "h": "@ardosia+2",
+   "i": "@ardosia",
+   "j": "@ardosia-2",
+   "k": "@ardosia-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "..........hhhhh.",
+   "..........iiiij.",
+   "..........iiiij.",
+   ".........ciiiij.",
+   "........caikkkk.",
+   "........aeg.....",
+   ".......abg......",
+   "......cbd.......",
+   ".....cbd........",
+   "....caef........",
+   "....aef.........",
+   "...aeg..........",
+   "...bg...........",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "id": "mock-chao-retrato",
+ "label": "Mock retrato: chão",
+ "mode": "screen",
+ "size": [
+  720,
+  1280
+ ],
+ "layers": [
+  "chao"
+ ],
+ "background": {
+  "material": "grama",
+  "preset": "Normal"
+ },
+ "items": []
+}

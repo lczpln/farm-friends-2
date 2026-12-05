@@ -1,0 +1,94 @@
+{
+ "id": "mock-coisas-retrato",
+ "label": "Mock retrato: coisas",
+ "mode": "screen",
+ "size": [
+  720,
+  1280
+ ],
+ "layers": [
+  "coisas"
+ ],
+ "items": [
+  {
+   "piece": "cerca",
+   "at": [
+    160,
+    560
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca",
+   "at": [
+    340,
+    472
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    600,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pinheiro",
+   "at": [
+    80,
+    860
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    380,
+    780
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "poco",
+   "at": [
+    540,
+    1020
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "barril",
+   "at": [
+    200,
+    1088
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "caixote",
+   "at": [
+    256,
+    1144
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  }
+ ]
+}

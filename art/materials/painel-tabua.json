@@ -1,0 +1,65 @@
+{
+ "id": "painel-tabua",
+ "label": "Painel de tábua",
+ "size": [
+  240,
+  64
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "border",
+  "frame"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.05,
+  "borderType": "straight",
+  "borderDepth": 4,
+  "borderCorner": 8,
+  "edgeDark": 3,
+  "edgeWidth": 2,
+  "outline": true,
+  "outlineColor": "@contorno"
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "L": "@madeira+1",
+   "m": "@madeira",
+   "d": "@madeira-1",
+   "j": "@madeira-3"
+  },
+  "rows": [
+   "LLLLLLLLLLLLLLLLLLLLLLLL",
+   "mmmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmddddmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj",
+   "LLLLLLLLLLLjLLLLLLLLLLLL",
+   "mmmmmmmmmmmjmmmmmmmmmmmm",
+   "mmmddmmmmmmjmmmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  "variants": [
+   [
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmddmmmmmmmmmmmmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj",
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmddmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj"
+   ]
+  ],
+  "mix": 0.3
+ },
+ "polish": false,
+ "presets": {
+  "HUD": {},
+  "Bolha": {
+   "borderCorner": 48
+  }
+ }
+}

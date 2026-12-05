@@ -1,0 +1,108 @@
+{
+ "id": "mock-mundo",
+ "label": "Mock: sítio (fundo do teste de interface)",
+ "mode": "screen",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": [
+  "chao",
+  "coisas"
+ ],
+ "background": {
+  "color": "@grama"
+ },
+ "items": [
+  {
+   "piece": "pinheiro",
+   "at": [
+    150,
+    470
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "casa-pedra",
+   "at": [
+    520,
+    520
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    860,
+    470
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "poco",
+   "at": [
+    1000,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    1330,
+    560
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "barril",
+   "at": [
+    760,
+    640
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "caixote",
+   "at": [
+    690,
+    690
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca",
+   "at": [
+    420,
+    860
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca",
+   "at": [
+    1560,
+    860
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  }
+ ]
+}

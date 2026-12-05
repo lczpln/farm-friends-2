@@ -1,0 +1,32 @@
+{
+ "id": "lupa",
+ "label": "Ver",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@madeira-escura",
+   "b": "@ferro",
+   "c": "@agua+2",
+   "d": "@janela+2"
+  },
+  "rows": [
+   "................",
+   "......b.........",
+   "...bbbbbbb......",
+   "..bbbbcbbbb.....",
+   "..bbcdcccbb.....",
+   "..bbdddccbb.....",
+   ".bbccdccccbb....",
+   "..bbcccccbb.....",
+   "..bbcccccbb.....",
+   "..bbbbcbbbb.....",
+   "...bbbbbbbaa....",
+   "......b...aaa...",
+   "...........aaa..",
+   "............aaa.",
+   ".............aaa",
+   "..............aa"
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "id": "broto",
+ "label": "Plantar",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@madeira-escura",
+   "b": "@folha",
+   "c": "@hera+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...........ccc..",
+   "..ccc.....ccccc.",
+   ".ccccc...cccccc.",
+   ".cccccc.ccccc...",
+   "..ccccccbcc.....",
+   "....cccbb.......",
+   ".......bb.......",
+   ".......bb.......",
+   ".......bb.......",
+   "..aaaaabbaaaaa..",
+   ".aaaaaaaaaaaaaa.",
+   ".aaaaaaaaaaaaaa.",
+   "..aaaaaaaaaaaa..",
+   "................"
+  ]
+ }
+}

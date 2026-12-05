@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direções de interface</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de teste, direto, curioso
+   IDEA: a tela do jogo numa moldura, com três "peles" de interface pra comparar
+   PICTURE: o próprio jogo em 480x270 ampliado em pixel, com toque e bolhas de ação
+   COLOUR and TYPE: paleta do projeto (madeira #ae6331, contorno #30140f, grama #8a9a48, janela #f8d2aa); Pixelify Sans + Atkinson
+   LAYOUT: título, tela grande, botões de direção, notas por direção */
+:root{color-scheme:light dark;--bg:light-dark(#f1e4cc,#1a120c);--ink:light-dark(#30140f,#f3e4c6);--mut:light-dark(#6d5338,#bfa982);--line:light-dark(#d9c6a2,#3a2a1c);--card:light-dark(#fff6e6,#24190f);--acc:#ae6331}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,12px)}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Pixelify Sans",system-ui;margin:0 0 6px;text-wrap:balance}
+h2{font:700 20px/1.2 "Pixelify Sans",system-ui;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;max-width:72ch}
+.frame{background:#30140f;padding:8px;border-radius:12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;touch-action:none;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card p,.card li{color:var(--mut);margin:0;font-size:15px}
+ul{padding-left:1.1em;margin:6px 0 0}
+.note{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Interface: três direções pra testar</h1>
+<p class="sub">Toque no chão pra andar. Toque num canteiro, na árvore, na vaca ou no poço: o personagem vai até lá e aparecem as bolhas de ação (uma sozinha, ou um arco quando há várias). Troque a direção abaixo. Desenho provisório; a arte final sai do atelier, na paleta do projeto.</p>
+<div class="frame"><canvas id="c" width="480" height="270" aria-label="Tela de teste da interface"></canvas></div>
+<div class="bar" role="group" aria-label="Direção">
+ <button data-s="A" aria-pressed="true">A · Tábua rústica</button>
+ <button data-s="B" aria-pressed="false">B · Caderno do tio</button>
+ <button data-s="C" aria-pressed="false">C · Quase sem interface</button>
+ <button id="lab" aria-pressed="true">Nomes nas bolhas</button>
+</div>
+<div class="grid">
+ <div class="card"><h2>A · Tábua rústica</h2><p>Painéis de tábua com contorno marrom, como a casa. Lê bem em qualquer fundo, é a mais "jogo". Pesa um pouco a tela.</p></div>
+ <div class="card"><h2>B · Caderno do tio</h2><p>Papel creme com tinta marrom, como as páginas do caderno da história. Liga a interface à narrativa; precisa de bom contraste sobre a grama.</p></div>
+ <div class="card"><h2>C · Quase sem interface</h2><p>Só ícones flutuando em pílulas escuras; o resto aparece quando precisa. Mais espaço pro mundo; menos óbvia pra quem joga pouco.</p></div>
+ <div class="card"><h2>Igual nas três</h2><ul>
+  <li>Em cima à esquerda: energia e réis. À direita: hora de Brasília, tempo e temperatura.</li>
+  <li>Embaixo: barra de itens (ferramentas e sementes), grande pro dedo.</li>
+  <li>Canto direito: bolsa, cartas (com aviso), mapa, amigos.</li>
+  <li>Bolhas com ícone e nome curto: ajuda quem tem 40+; dá pra desligar o nome.</li>
+  <li>Andar tocando no chão (sem joystick), mais fácil pra quem joga pouco.</li></ul></div>
+</div>
+<p class="note">Tamanho de toque: na tela de 480×270, cada bolha tem 22 px de arte; num celular deitado isso vira uns 40 px reais, perto do mínimo confortável. Por isso as bolhas são grandes e o arco abre bem espaçado.</p>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const P={mad:'#ae6331',madE:'#7f4430',tel:'#6d3027',ped:'#7d5a4c',jan:'#f8d2aa',hera:'#587040',ct:'#30140f',grama:'#8a9a48',agua:'#3a6a8a',palha:'#c89a4a',ferro:'#5a4c4c',flor:'#b88cc0',terra:'#8a5a3a',terraE:'#6b4329'};
+let S='A',labels=true,t=0,last=performance.now();
+const ICON={ // 9x9 bitmaps: 1=main 2=dark
+ colher:['.........','..11111..','.1.....1.','.1.....1.','222222222','.2111112.','.2111112.','..22222..','.........'],
+ plantar:['....1....','...121...','...121...','....1....','....2....','..22222..','.2222222.','.........','.........'],
+ adubar:['..2...2..','..22222..','.2111112.','.2111112.','.2121212.','.2111112.','.2111112.','..22222..','.........'],
+ regar:['....1....','....1....','...111...','..11111..','.1111111.','.1111111.','..11111..','...111...','.........'],
+ praga:['..2...2..','...2.2...','..11111..','.1121211.','..11111..','.1121211.','..11111..','.2.....2.','.........'],
+ ver:['..2222...','.2....2..','2......2.','2......2.','2......2.','.2....2..','..2222.2.','.......22','........2'],
+ cortar:['.2222....','222222...','.22221...','....1....','....1....','....1....','....1....','....1....','.........'],
+ fruta:['....2....','...22.1..','..1111...','.111111..','.111111..','.111111..','..1111...','.........','.........'],
+ balde:['.........','..2222...','.2....2..','211111112','.1111111.','.1111111.','..11111..','..11111..','.........'],
+ carinho:['.........','.11...11.','1111.1111','111111111','.1111111.','..11111..','...111...','....1....','.........'],
+ feno:['.........','..1.1.1..','.1.1.1.1.','.1111111.','.2222222.','.1111111.','.1.1.1.1.','.........','.........'],
+ bolsa:['...222...','..2...2..','.2222222.','211111112','211121112','211111112','211111112','.2222222.','.........'],
+ cartas:['.........','222222222','22.....22','2.2...2.2','2..2.2..2','2...2...2','2.......2','222222222','.........'],
+ mapa:['.........','2112112..','2112112..','21121122.','2112112..','2112112..','2112112..','.........','.........'],
+ amigos:['.........','..2...2..','.111.111.','.111.111.','..1...1..','.111.111.','11111111.','11111111.','.........']};
+const ICOL={colher:[P.palha,P.madE],plantar:['#7ab048',P.terraE],adubar:[P.palha,P.madE],regar:['#5aa0d0',P.agua],praga:['#7ab048',P.ct],ver:[P.jan,P.ct],cortar:[P.mad,P.ferro],fruta:['#d0503a',P.hera],balde:['#a9b8c8',P.ferro],carinho:['#e06a7a',P.ct],feno:[P.palha,P.madE],bolsa:[P.mad,P.ct],cartas:[P.jan,P.ct],mapa:['#d8c890',P.madE],amigos:['#e0a070',P.ct]};
+const OBJ=[
+ {id:'c1',kind:'plot',state:'pronto',x:150,y:150},{id:'c2',kind:'plot',state:'crescendo',x:182,y:166},{id:'c3',kind:'plot',state:'vazio',x:118,y:166},
+ {id:'arv',kind:'tree',x:330,y:130},{id:'vaca',kind:'cow',x:380,y:190},{id:'poco',kind:'well',x:250,y:110}];
+const ACT={pronto:[['colher','Colher']],crescendo:[['regar','Regar'],['praga','Catar'],['ver','Ver']],vazio:[['plantar','Plantar'],['adubar','Adubar']],
+ tree:[['cortar','Cortar'],['fruta','Frutas'],['ver','Ver']],cow:[['balde','Ordenhar'],['carinho','Carinho'],['feno','Dar feno'],['ver','Ver']],well:[['balde','Tirar água']]};
+let pl={x:240,y:200,tx:240,ty:200},target=null,bubbles=null,toast='',toastT=0;
+function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function diamond(cx,cy,w,h,fill,line){g.fillStyle=fill;g.beginPath();g.moveTo(cx,cy-h/2);g.lineTo(cx+w/2,cy);g.lineTo(cx,cy+h/2);g.lineTo(cx-w/2,cy);g.closePath();g.fill();if(line){g.strokeStyle=line;g.lineWidth=1;g.stroke()}}
+function txt(s,x,y,sz,col,al,bold){g.font=(bold?'700 ':'400 ')+sz+'px "Pixelify Sans",monospace';g.textAlign=al||'left';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
+function icon(name,cx,cy,sc){const b=ICON[name],c=ICOL[name];for(let j=0;j<9;j++)for(let i=0;i<9;i++){const ch=b[j][i];if(ch==='.')continue;px(cx-4.5*sc+i*sc,cy-4.5*sc+j*sc,sc,sc,ch==='1'?c[0]:c[1])}}
+function world(){px(0,0,480,270,P.grama);for(let y=0;y<270;y+=4)for(let x=(y/4)%2*2;x<480;x+=7)if((x*13+y*7)%5===0)px(x,y,1,1,'#7a8a3e');
+ for(let i=0;i<14;i++)diamond(40+i*32,236-i*6,34,14,'#b08a5a');
+ for(const o of OBJ){if(o.kind==='plot'){diamond(o.x,o.y,32,16,o.state==='vazio'?P.terra:P.terraE,P.ct);
+   if(o.state!=='vazio'){const h=o.state==='pronto'?10:6;for(const [dx,dy] of [[-6,-1],[0,-3],[6,-1],[0,2]]){px(o.x+dx,o.y+dy-h,2,h,'#5a8a30');if(o.state==='pronto')px(o.x+dx-1,o.y+dy-h-2,4,3,'#d0503a')}}}}}
+function objs(){const list=[...OBJ.filter(o=>o.kind!=='plot'),{kind:'player'}].sort((a,b)=>(a.kind==='player'?pl.y:a.y)-(b.kind==='player'?pl.y:b.y));
+ for(const o of list){if(o.kind==='player'){const b=Math.abs(pl.tx-pl.x)+Math.abs(pl.ty-pl.y)>1?Math.round(Math.sin(t*14)):0;px(pl.x-6,pl.y-2,12,3,'rgba(48,20,15,.3)');px(pl.x-3,pl.y-10+b,6,8,'#3f6fb0');px(pl.x-3,pl.y-16+b,6,6,'#e8b48a');px(pl.x-5,pl.y-18+b,10,3,P.palha);px(pl.x-3,pl.y-21+b,6,3,P.palha)}
+  else if(o.kind==='tree'){px(o.x-12,o.y-2,24,5,'rgba(48,20,15,.25)');px(o.x-3,o.y-22,6,22,P.madE);for(const [dx,dy,r] of [[0,-40,16],[-11,-30,11],[11,-30,11]]){g.fillStyle=P.hera;g.beginPath();g.arc(o.x+dx,o.y+dy,r,0,7);g.fill()}px(o.x-8,o.y-44,3,3,'#d0503a');px(o.x+6,o.y-36,3,3,'#d0503a');px(o.x-2,o.y-30,3,3,'#d0503a')}
+  else if(o.kind==='cow'){px(o.x-14,o.y-1,28,4,'rgba(48,20,15,.25)');px(o.x-12,o.y-14,22,10,'#efe6d6');px(o.x-6,o.y-12,6,5,P.ct);px(o.x+8,o.y-17,8,8,'#efe6d6');px(o.x+13,o.y-14,2,2,P.ct);for(const lx of [-11,-5,3,8])px(o.x+lx,o.y-4,3,5,'#c9b8a0')}
+  else if(o.kind==='well'){px(o.x-14,o.y-2,28,5,'rgba(48,20,15,.25)');px(o.x-12,o.y-12,24,12,P.ped);px(o.x-12,o.y-12,24,2,'#9a7a6a');px(o.x-11,o.y-30,2,18,P.madE);px(o.x+9,o.y-30,2,18,P.madE);px(o.x-14,o.y-33,28,4,P.tel)}}}
+function hitObj(x,y){for(const o of OBJ){const d=o.kind==='plot'?Math.abs(x-o.x)/16+Math.abs(y-o.y)/8<=1:Math.abs(x-o.x)<18&&y<o.y+4&&y>o.y-(o.kind==='tree'?56:34);if(d)return o}return null}
+function actsOf(o){return o.kind==='plot'?ACT[o.state]:ACT[o.kind]}
+const BUBBLE_R=12,ARC_R=44,ARC_STEP=.66,LABEL_GAP=16,ARC_MIN_TOP=86; // ARC_MIN_TOP keeps the arc and its labels below the top HUD
+function bubblePos(o){const acts=actsOf(o),n=acts.length,top0=o.kind==='plot'?o.y-30:o.y-(o.kind==='tree'?66:46),top=n>1?Math.max(ARC_MIN_TOP,top0):top0;
+ return acts.map((a,i)=>{if(n===1)return{x:o.x,y:top,a,ang:Math.PI/2};const span=ARC_STEP*(n-1);const ang=-Math.PI/2-span/2+span*i/(n-1);return{x:o.x+Math.cos(ang)*ARC_R,y:top+20+Math.sin(ang)*ARC_R,a,ang}})}
+// label sits outside the arc, on the side the bubble points to, so neighbours never overlap
+function bubbleLabel(b,x,y){g.font='700 8px "Pixelify Sans",monospace';const w=g.measureText(b.a[1]).width+6,c=Math.cos(b.ang),sn=Math.sin(b.ang);
+ let lx,ly=y+sn*LABEL_GAP;if(c<-.25)lx=x-BUBBLE_R-2-w;else if(c>.25)lx=x+BUBBLE_R+2;else lx=x-w/2;if(sn<-.5)ly-=6;lx=Math.max(2,Math.min(442-w,lx));
+ px(lx,ly-5,w,10,S==='B'?P.jan:'rgba(30,16,10,.85)');txt(b.a[1],lx+w/2,ly,8,S==='B'?P.ct:'#f8e6c8','center',true)}
+function drawBubbles(){if(!bubbles)return;const k=Math.min(1,bubbles.t/0.15);for(const b of bubbles.list){const x=bubbles.o.x+(b.x-bubbles.o.x)*k,y=bubbles.o.y-20+(b.y-bubbles.o.y+20)*k;
+  if(S==='C'){g.fillStyle='rgba(30,16,10,.82)';g.beginPath();g.arc(x,y,BUBBLE_R-1,0,7);g.fill()}else{g.fillStyle=P.ct;g.beginPath();g.arc(x,y,BUBBLE_R,0,7);g.fill();g.fillStyle=S==='B'?P.jan:P.mad;g.beginPath();g.arc(x,y,10.5,0,7);g.fill();if(S==='A'){g.fillStyle=P.madE;g.fillRect(x-9,y+2,18,1)}}
+  icon(b.a[0],x,y,2);if(labels&&k===1)bubbleLabel(b,x,y)}}
+function panel(x,y,w,h){if(S==='A'){px(x,y,w,h,P.ct);px(x+1,y+1,w-2,h-2,P.mad);for(let yy=y+4;yy<y+h-2;yy+=5)px(x+2,yy,w-4,1,P.madE);px(x+1,y+1,w-2,1,'#c8804a')}
+ else if(S==='B'){px(x,y,w,h,P.ct);px(x+1,y+1,w-2,h-2,P.jan);for(let xx=x+3;xx<x+w-2;xx+=6)px(xx,y+h-2,3,1,'#e0b890')}
+ else{g.fillStyle='rgba(30,16,10,.78)';g.beginPath();g.roundRect(x,y,w,h,h/2);g.fill()}}
+function ink(){return S==='B'?P.ct:'#f8e6c8'}
+function hud(){// energy + reis
+ panel(6,6,112,26);px(12,12,8,7,'#f0c040');px(13,11,6,1,'#f0c040');txt('78/100',24,15,9,ink(),'left',true);px(64,12,46,6,P.ct);px(65,13,Math.round(44*.78),4,'#7ab048');
+ px(12,22,6,6,'#e0c050');px(13,23,4,4,'#b89030');txt('1.240 réis',24,25,8,ink(),'left',true);
+ // clock weather
+ panel(362,6,112,26);txt('14:32',370,15,10,ink(),'left',true);g.fillStyle='#f0c040';g.beginPath();g.arc(420,15,4,0,7);g.fill();g.fillStyle='#eee';g.beginPath();g.arc(426,17,4,0,7);g.arc(430,16,3,0,7);g.fill();txt('27°',440,15,9,ink(),'left',true);txt('sáb · águas',370,25,7,ink(),'left');
+ // hotbar
+ const items=['plantar','regar','cortar','colher','adubar','balde'];const sw=26,bx=240-items.length*sw/2;panel(bx-4,236,items.length*sw+8,30);
+ items.forEach((n,i)=>{const x=bx+i*sw;px(x+1,240,sw-2,22,S==='C'?'rgba(255,255,255,.08)':S==='B'?'#f3dcb8':P.madE);if(i===0){g.strokeStyle='#f0c040';g.lineWidth=2;g.strokeRect(x+1,240,sw-2,22)}icon(n,x+sw/2,251,2);txt(String(i+1),x+3,243,6,ink(),'left')});
+ // menu buttons
+ const btn=[['Bolsa',0,'bolsa'],['Cartas',2,'cartas'],['Mapa',0,'mapa'],['Amigos',0,'amigos']];btn.forEach((b,i)=>{const y=60+i*36;panel(446,y,28,28);icon(b[2],460,y+11,2);if(b[1]){g.fillStyle='#d04030';g.beginPath();g.arc(472,y+3,5,0,7);g.fill();txt(String(b[1]),472,y+3,7,'#fff','center',true)}txt(b[0],460,y+24,6,ink(),'center',true)});
+ if(toastT>0){g.font='700 9px "Pixelify Sans",monospace';const w=g.measureText(toast).width+14;panel(240-w/2,40,w,18);txt(toast,240,49,9,ink(),'center',true)}}
+function toCanvas(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*480,y:(e.clientY-r.top)/r.height*270}}
+cv.addEventListener('pointerdown',e=>{const p=toCanvas(e);
+ if(bubbles){for(const b of bubbles.list)if(Math.hypot(p.x-b.x,p.y-b.y)<BUBBLE_R+1){act(bubbles.o,b.a);bubbles=null;return}}
+ if(p.y>234||p.x>440)return;bubbles=null;const o=hitObj(p.x,p.y);
+ if(o){target=o;pl.tx=o.x+(pl.x<o.x?-22:22);pl.ty=o.y+6}else{target=null;pl.tx=p.x;pl.ty=Math.max(60,p.y)}});
+function act(o,a){toast=a[1]+(o.kind==='plot'?' no canteiro':o.kind==='tree'?' na árvore':o.kind==='cow'?' na vaca':' no poço');toastT=1.6;
+ if(o.kind==='plot'){if(a[0]==='colher')o.state='vazio';else if(a[0]==='plantar')o.state='crescendo';}}
+function update(dt){t+=dt;toastT-=dt;const dx=pl.tx-pl.x,dy=pl.ty-pl.y,d=Math.hypot(dx,dy);if(d>1){const s=Math.min(d,70*dt);pl.x+=dx/d*s;pl.y+=dy/d*s}else if(target){bubbles={o:target,list:bubblePos(target),t:0};target=null}
+ if(bubbles)bubbles.t+=dt}
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);world();objs();drawBubbles();hud();requestAnimationFrame(loop)}
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{S=b.dataset.s;for(const o of document.querySelectorAll('[data-s]'))o.setAttribute('aria-pressed',o===b)};
+document.getElementById('lab').onclick=e=>{labels=!labels;e.currentTarget.setAttribute('aria-pressed',labels)};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

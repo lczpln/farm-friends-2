@@ -1,0 +1,32 @@
+{
+ "id": "moeda",
+ "label": "Réis",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@palha",
+   "b": "@palha-2",
+   "c": "@palha+2",
+   "d": "@palha+3"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".....aaaaaa.....",
+   "....acdccaaa....",
+   "...acdaaaaaab...",
+   "...adabbbbaab...",
+   "...acabaaabab...",
+   "...aaabaaabab...",
+   "...aaabaaabab...",
+   "...aaabaaabab...",
+   "...aaaabbbbab...",
+   "....aaaaaaab....",
+   ".....bbbbbb.....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}
