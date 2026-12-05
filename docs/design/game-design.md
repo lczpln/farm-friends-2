@@ -281,6 +281,27 @@ Details below are *proposed:*
 - **Village blacksmith NPC (decided; name and character later):** sells forge work to players without a forge, at
   a high price.
 
+## 6f. Economy
+
+- **Currency: "réis"** (working name, decided). *Brainstorm note:* revisit the name with alternatives (tostão,
+  pataca, cruzado...) when the economy is implemented.
+- **Fixed, clear prices (decided):** each item has one price at Tia Lurdinha's shop, changed only by quality
+  (stars, x1 / 1.25 / 1.75 / 2.5 as in the old game). No supply-driven quotation going up and down: too complex for
+  older players. The shop always buys everything at that price, so nobody is stuck with goods.
+- **Demand only adds bonuses, never losses:** a "Procura-se" board at the shop ("today I pay double for
+  tomatoes"), Tio Cedinho's orders and the village project pay above shop price, festivals (corn and peanuts at
+  Festa Junina), off-season goods (greenhouse) and processed goods are worth more than raw.
+- **Money in:** shop sales, orders, the NPC fair buying the day's wanted items, village project rewards.
+- **Money out (sinks):** seeds and saplings, Mané's labour, the blacksmith, NPC fair items, market fee, repairs
+  (parts + coins), later decoration (the biggest sink).
+- **Between players:**
+  - **Direct trade, face to face (decided):** both in the same farm room, each puts items in, both confirm. No fee.
+  - **Stalls at the village market (decided):** async sales, a 5-10 % fee (a sink), price limited to between half
+    and double the shop price; stall slots grow with repairs/upgrades.
+  - **Request board:** "need 40 roof tiles, paying X"; the payment is held until someone delivers.
+  - **Anti-abuse:** daily gift cap, new accounts cannot trade for a few days (stops funnelling from alt accounts).
+- One market per server for now; regional markets only if the map grows.
+
 ## 7. Progression (acts)
 
 1. **Chegada:** clear the land, fix the well, first plots.
