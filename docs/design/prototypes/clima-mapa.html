@@ -45,7 +45,7 @@ ul{padding-left:1.2em;max-width:76ch}
 <body>
 <div class="wrap">
 <h1>O céu da região, ao vivo</h1>
-<p class="sub">Começa tudo neutro em 1º de janeiro. O ar úmido entra pelo leste (o lado do mar), a mata e o rio devolvem água pro ar, as nuvens nascem, andam com o vento e chovem. No inverno, frentes frias sobem do sul. Toque numa célula pra ler os instrumentos, ou escolha Desmatar e arraste sobre a mata.</p>
+<p class="sub">Começa tudo neutro em 1º de janeiro. O ar úmido entra pelo leste (o lado do mar), a mata e o rio devolvem água pro ar. Quando o ar sobe (calor da tarde, serra, frente fria) e esfria até o ponto de orvalho, nasce a nuvem; ela anda com o vento do alto e chove. Frentes frias sobem do sudoeste, mais no inverno. Toque numa célula pra ler os instrumentos, ou escolha Desmatar e arraste sobre a mata.</p>
 <div class="main">
 <div>
  <div class="map" id="map"><canvas id="cv" aria-label="Mapa da região com clima simulado"></canvas></div>
@@ -69,89 +69,112 @@ ul{padding-left:1.2em;max-width:76ch}
   <button id="cutall">Desmatar a mata toda</button>
   <button id="reset">Recomeçar</button>
  </div>
- <div class="legend"><span><i class="sw" style="background:#3f8f3a"></i>Mata</span><span><i class="sw" style="background:#2f8fa0"></i>Rio</span><span><i class="sw" style="background:#8a6d55"></i>Serra</span><span><i class="sw" style="background:#c9b25e"></i>Campo</span><span>Branco: nuvem · azul: chuva · setas: vento · pontinhos escuros: árvores</span></div>
+ <div class="legend"><span><i class="sw" style="background:#3f8f3a"></i>Mata</span><span><i class="sw" style="background:#2f8fa0"></i>Rio</span><span><i class="sw" style="background:#8a6d55"></i>Serra</span><span><i class="sw" style="background:#c9b25e"></i>Campo</span><span>Cinza: nuvem baixa · branco: nuvem alta · azul: chuva · linha azul com triângulos: frente fria · setas: vento · pontinhos: árvores</span></div>
 </div>
 <aside class="side" id="side" aria-live="polite"></aside>
 </div>
 <h2>Um ano inteiro, medido</h2>
-<p class="note">Simulei um ano completo duas vezes: normal, e com a mata toda cortada sem rebrotar (o pior caso). Média das células de cada bioma.</p>
+<p class="note">Um ano completo simulado, média das células de cada bioma. Cortando a mata toda sem rebrotar (pior caso): mata -22% de chuva, serra -11%, campo logo a oeste da mata -6%, rio e resto do campo quase nada.</p>
 <div class="scroll"><table>
-<thead><tr><th>Bioma</th><th>Chuva no ano</th><th>Desmatado</th><th>Dias de chuva verão</th><th>Dias de chuva inverno</th><th>Maior seca</th><th>Geadas</th></tr></thead>
+<thead><tr><th>Bioma</th><th>Chuva no ano</th><th>Dias de chuva verão</th><th>Dias de chuva inverno</th><th>Maior seca</th><th>Geadas</th></tr></thead>
 <tbody>
-<tr><td>Beira do rio</td><td>969 mm</td><td>-1%</td><td>74%</td><td>7%</td><td>80 dias</td><td>0</td></tr>
-<tr><td>Mata</td><td>608 mm</td><td><b>-37%</b></td><td>74%</td><td>5%</td><td>105 dias</td><td>0</td></tr>
-<tr><td>Serra (a oeste, depois da mata)</td><td>1.345 mm</td><td><b>-17%</b></td><td>93%</td><td>10%</td><td>62 dias</td><td>6</td></tr>
-<tr><td>Campo</td><td>721 mm</td><td>-2%</td><td>48%</td><td>7%</td><td>106 dias</td><td>0</td></tr>
+<tr><td>Beira do rio</td><td>997 mm</td><td>54%</td><td>15%</td><td>38 dias</td><td>0</td></tr>
+<tr><td>Mata</td><td>1.109 mm</td><td>80%</td><td>25%</td><td>18 dias</td><td>0</td></tr>
+<tr><td>Serra (a oeste da mata)</td><td>2.344 mm</td><td>78%</td><td>32%</td><td>40 dias</td><td>3</td></tr>
+<tr><td>Campo</td><td>1.149 mm</td><td>57%</td><td>19%</td><td>72 dias</td><td>0</td></tr>
 </tbody></table></div>
-<h2>O que mudou do protótipo anterior</h2>
+<h2>O que mudou nesta versão</h2>
 <ul>
-<li>O céu agora é um <b>mapa em grade</b> (32 × 20 células), não uma célula por bioma. Cada célula conta o que tem dentro: árvores, água, solo.</li>
-<li>A umidade <b>entra pelo leste</b> e é carregada pelo vento. A mata recicla essa água pro ar; quem está a oeste dela recebe essa chuva. Cortar a mata seca a própria mata e quem está depois dela.</li>
-<li><b>Frentes frias</b> sobem do sul no inverno e trazem as poucas chuvas da seca, além de esfriar a serra (geada).</li>
-<li>Árvore cortada <b>rebrota</b> sozinha em alguns meses; replantar adianta.</li>
+<li><b>Duas camadas de ar</b>: chão e alto. A nuvem só nasce quando o ar sobe e esfria até o ponto de orvalho; a altura da base sai da conta (cerca de 125 m por grau entre temperatura e ponto de orvalho). Nuvem baixa e neblina aparecem diferentes de nuvem alta.</li>
+<li>O ar sobe por três motivos: <b>calor da tarde</b> (mais forte sobre a mata, que transpira), <b>serra</b> (o vento bate e sobe) e <b>frente fria</b>.</li>
+<li><b>Frentes frias são objetos</b>: uma linha ondulada que nasce no sudoeste, atravessa o mapa e perde força pelo caminho. Atrás dela o ar esfria e o vento vira do sul.</li>
+<li><b>Vento por célula</b>: desvia da serra e corre do frio pro quente (brisa). As nuvens viajam no vento do alto, mais rápido que o do chão.</li>
+<li>Chuva caindo em ar seco <b>evapora antes de chegar no chão</b>, como na seca de verdade.</li>
 </ul>
 </div>
 <script>
 {
 function makeWorld(opt){
 const GW=32,GH=20,N=GW*GH,seed=opt.seed||3;
-const K=Object.assign({ev:1.0,qxB:10.5,qxA:7.5,conv:.09,thr:1.15,dw:.12,dd:.25,rk:.22,fr:6,rx:.003,tr:2.2,u0:.45,dif:.05,dwT:.12,inflow:.25,lift:1.3,alt:-9,cf:1.2,cfq:10},opt.K||{});
+const K=Object.assign({ev:1.81332,tr:2.02552,qxB:8.0176,qxA:5.44958,qxN:4.0,rx:0.00081,inflow:0.45429,u0:0.45,uUp:1.6,wb:0.08,dif:0.08,wt:0.01354,stab:12.40835,wo:0.13725,wf:0.31791,mix:0.00281,ce:0.38372,thr:0.98593,rk:0.36917,virga:0.5758,fr0:0.01065,fl:3.39342,fs:0.3,fd:14.0,fw:1.6,fcool:0.5,fv:0.6,cfq:24.87264,dwT:0.182,frostT:3.0},opt.K||{});
 let r=seed>>>0||1;const rnd=()=>{r^=r<<13;r>>>=0;r^=r>>17;r^=r<<5;r>>>=0;return r/4294967296};
 const qs=T=>3.8*Math.exp(17.27*T/(T+237.3));
+const dewPt=q=>{const g=Math.log(Math.max(.05,q)/3.8);return 237.3*g/(17.27-g)};
 const riverX=y=>22+2.2*Math.sin(y*.45);
 const cells=[];
 for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
  const n=Math.sin(x*.7+y*.3)*.8+Math.sin(x*.23-y*.61)*1.1;
  const dr=Math.abs(x-riverX(y)),dm=Math.hypot(x-16,(y-10)*1.2)+n,ds=Math.hypot(x-6,(y-6)*1.1)+n;
  let b='campo';if(ds<5.5)b='serra';else if(dr<1.6)b='rio';else if(dm<6.5)b='mata';
- const c={x,y,b,water:b==='rio'?(dr<.8?.7:.4):.05,f:b==='mata'?.9:b==='serra'?.4:b==='rio'?.35:.15,alt:b==='serra'?K.alt+Math.min(3,ds*.5):0,lift:b==='serra'?K.lift:1,
-  T:22,q:10,c:0,s:.5,fr:0,rain:0,rainY:0,rain30:[],dew:0,frost:0,cc:0};
- c.f0=c.f;cells.push(c)}
+ const elev=b==='serra'?Math.max(.3,1-ds/6):0;
+ cells.push({x,y,b,elev,water:b==='rio'?(dr<.8?.7:.4):.05,f:b==='mata'?.9:b==='serra'?.4:b==='rio'?.35:.15,
+  T:22,Tu:12,q:10,qu:6,c:0,s:.5,u:0,v:0,F:0,rain:0,rainY:0,rain30:[],dew:0,frost:0,cc:0,base:0,rd:0,dry:0,mx:0})}
+for(const c of cells)c.f0=c.f;
 const at=(x,y)=>cells[Math.max(0,Math.min(GH-1,y))*GW+Math.max(0,Math.min(GW-1,x))];
-const samp=(k,x,y)=>{const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+const samp=(k,x,y)=>{x=Math.max(0,Math.min(GW-1,x));y=Math.max(0,Math.min(GH-1,y));const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
  return at(x0,y0)[k]*(1-fx)*(1-fy)+at(x0+1,y0)[k]*fx*(1-fy)+at(x0,y0+1)[k]*(1-fx)*fy+at(x0+1,y0+1)[k]*fx*fy};
-let t=0,front=0,windDir=0;const tmpq=new Float64Array(N),tmpc=new Float64Array(N);
-function step(dt){const d=Math.floor(t/24),h=t%24;const S=1+.2*Math.cos(2*Math.PI*(d-355)/365);const sun=Math.max(0,Math.sin(Math.PI*(h-6)/12));
- front+=dt*(-front/72)+Math.sqrt(dt)*.12*(rnd()*2-1);windDir+=dt*(-windDir/48)+Math.sqrt(dt)*.05*(rnd()*2-1);
- const qx=K.qxB+K.qxA*(S-1)/.2+K.fr*front;
- const win=Math.max(0,(1-S)/.2),cf=Math.max(0,front-.15)*win;const u=-K.u0*(1+.4*(S-1)/.2)*(1-Math.min(.8,cf*2)),v=windDir*1.5-cf*K.cf;const qS=qx+K.cfq*cf;
- for(const c of cells){const cc=Math.min(1,c.c/K.thr);c.cc=cc;
-  const Tb=11+c.alt+4*(S-1)*5;
-  c.T+=dt*(2.3*sun*S*(1-.6*cc)-.12*(c.T-Tb)*(1-.45*cc)-(sun?0:.25*(1-cc)*(1-Math.min(1,c.q/12))));
-  const Q=qs(c.T);let rh=c.q/Q;
+let t=0,pulse=0;const fronts=[];
+const A=new Float64Array(N),B=new Float64Array(N),C=new Float64Array(N);
+function frontY(f,x){return GH+1-f.p+1.6*Math.sin(x*.28+f.ph)+(x-GW/2)*f.sl}
+function step(dt){const d=Math.floor(t/24),h=t%24,S=1+.2*Math.cos(2*Math.PI*(d-355)/365),sun=Math.max(0,Math.sin(Math.PI*(h-6)/12));
+ const win=Math.max(0,(1-S)/.2),sum=Math.max(0,(S-1)/.2);
+ pulse+=dt*(-pulse/96)+Math.sqrt(dt)*.1*(rnd()*2-1);
+ const qx=K.qxB+K.qxA*(S-1)/.2+K.qxN*pulse;
+ // fronts: spawn, move, decay
+ if(rnd()<K.fr0*(.25+.75*win)*dt)fronts.push({p:0,s0:.6+.7*rnd(),ph:rnd()*6,sl:(rnd()-.3)*.25});
+ for(const f of fronts){f.p+=K.fs*dt;f.s=f.s0*Math.exp(-f.p/K.fd)}
+ for(let i=fronts.length-1;i>=0;i--)if(fronts[i].p>GH+6||fronts[i].s<.05)fronts.splice(i,1);
+ // per-cell wind + front field
+ for(const c of cells){let F=0,cold=0;for(const f of fronts){const dy=c.y-frontY(f,c.x);F+=f.s*Math.exp(-((dy/K.fw)**2));if(dy>0)cold+=f.s*Math.exp(-dy/6)}
+  c.F=F;c.cold=cold;
+  const dTx=(at(c.x+1,c.y).T-at(c.x-1,c.y).T)/2,dTy=(at(c.x,c.y+1).T-at(c.x,c.y-1).T)/2;
+  let u=-K.u0*(1+.4*(S-1)/.2)*(1-Math.min(.8,cold))+K.wb*dTx,v=K.wb*dTy-K.fv*(F+cold*.5);
+  const de=(at(c.x+1,c.y).elev-at(c.x-1,c.y).elev)/2,dn=(at(c.x,c.y+1).elev-at(c.x,c.y-1).elev)/2;
+  const into=u*de+v*dn;if(into>0){u-=de*into*1.2;v-=dn*into*1.2}
+  const sp=1-.4*c.elev;c.u=u*sp;c.v=v*sp}
+ for(const c of cells){
+  const cc=Math.min(1,c.c/K.thr);c.cc=cc;
+  const Tb=11-8*c.elev+4*(S-1)*5;
+  c.T+=dt*(2.3*sun*S*(1-.6*cc)-.12*(c.T-Tb)*(1-.45*cc)-(sun?0:.25*(1-cc)*(1-Math.min(1,c.q/12)))-K.fcool*c.cold*.3);
+  const TuE=Tb-6+2*c.elev;c.Tu+=dt*.06*(TuE-c.Tu);
+  let Q=qs(c.T),rh=c.q/Q;
   const src=c.water+K.tr*c.f*(.5+.5*Math.min(1,c.s*1.6))+.4*c.s*(1-c.f);
-  const ev=K.ev*src*Math.max(0,1-rh)*(.25+sun)*dt;
-  c.q+=ev;if(c.water<.5)c.s=Math.max(0,c.s-ev*.012);c.T-=ev*.6;
-  c.q+=K.rx*(qx*(1+c.alt*.05)-c.q)*dt;
-  rh=c.q/Q;
-  const conv=K.conv*c.lift*sun*S*Math.max(0,rh-.55+.15*front)*c.q*(.6+.8*rnd())*dt;c.q-=conv;c.c+=conv;c.T+=conv*.8;
-  if(c.q>Q){const x=(c.q-Q)*.7;c.q-=x;c.c+=x*.5;c.T+=x*.5;if(!sun&&x>K.dwT){c.dewNow=1;c.s=Math.min(1,c.s+x*.01)}}
-  let rain=0;if(c.c>K.thr){rain=(c.c-K.thr*.45)*K.rk*dt;c.c-=rain;c.s=Math.min(1,c.s+rain*.06);c.T-=rain*.5}
-  c.rainNow=rain*4/dt;c.rainDay=(c.rainDay||0)+rain*4;
-  c.c=Math.max(0,c.c-(c.q/Q<.6?K.dd:K.dw)*c.c*dt);
-  if(c.T<=3&&cc<.3&&!sun)c.frostNow=1;
-  c.f=Math.min(c.f0,c.f+(c.cut?0:.0004*dt*(c.f0-c.f+.02)))}
- // advection (semi-Lagrangian) + diffusion
- for(let i=0;i<N;i++){const c=cells[i];let sx=c.x-u*dt,sy=c.y-v*dt;
-  if(sx>GW-1){tmpq[i]=c.q+(qx-c.q)*K.inflow;tmpc[i]=c.c*.5;continue}
-  if(sy>GH-1){tmpq[i]=c.q+(qS-c.q)*K.inflow;tmpc[i]=c.c+cf*.3*dt;c.T-=cf*.8*dt;continue}
-  tmpq[i]=samp('q',Math.max(0,sx),Math.max(0,Math.min(GH-1,sy)));tmpc[i]=samp('c',Math.max(0,sx),Math.max(0,Math.min(GH-1,sy)))}
- for(let i=0;i<N;i++){const c=cells[i];c.q=tmpq[i];c.c=tmpc[i]}
- for(let i=0;i<N;i++){const c=cells[i];const m=(at(c.x-1,c.y).q+at(c.x+1,c.y).q+at(c.x,c.y-1).q+at(c.x,c.y+1).q)/4;tmpq[i]=c.q+K.dif*dt*(m-c.q)}
- for(let i=0;i<N;i++)cells[i].q=tmpq[i];
+  const ev=K.ev*src*Math.max(0,1-rh)*(.25+sun)*dt;c.q+=ev;if(c.water<.5)c.s=Math.max(0,c.s-ev*.012);c.T-=ev*.6;
+  c.q+=K.rx*(qx-c.q)*dt;c.qu+=K.rx*(qx*.55-c.qu)*dt;
+  // uplift: thermal, orographic, frontal
+  const eUp=samp('elev',c.x-c.u,c.y-c.v);
+  const w=Math.min(.5,K.wt*(1+K.fl*c.f)*Math.max(0,c.T-c.Tu-K.stab)*sun*(.6+.8*rnd())+K.wo*Math.max(0,c.elev-eUp)*Math.hypot(c.u,c.v)*3+K.wf*c.F);
+  const fl=(w+K.mix)*dt*(c.q-c.qu);c.q-=fl;c.qu+=fl;c.w=w;
+  // condensation aloft
+  const Qu=qs(c.Tu);if(c.qu>Qu){const x=(c.qu-Qu)*.7;c.qu-=x;c.c+=x;c.Tu+=x*.8}
+  else if(c.c>0){const e=Math.min(c.c,K.ce*(1-c.qu/Qu)*c.c*dt*(1+2*(1-w*2)));c.c-=e;c.qu+=e}
+  // rain with evaporation below cloud
+  let mm=0;if(c.c>K.thr){const R=(c.c-K.thr*.45)*K.rk*dt;c.c-=R;Q=qs(c.T);const fe=K.virga*Math.max(0,1-c.q/Q);const ev2=R*fe;c.q+=ev2;c.T-=ev2*.6;const g=R-ev2;c.s=Math.min(1,c.s+g*.06);c.T-=g*.4;mm=g*4}
+  c.rainNow=mm/dt;c.rainDay=(c.rainDay||0)+mm;
+  // surface condensation: dew / fog
+  Q=qs(c.T);c.fog=0;if(c.q>Q){const x=(c.q-Q)*.7;c.q-=x;c.T+=x*.5;if(!sun&&x>K.dwT){c.dewNow=1;c.s=Math.min(1,c.s+x*.01)}if(x>.25)c.fog=1}
+  c.base=Math.max(0,125*(c.T-dewPt(c.q)));
+  if(c.T<=K.frostT&&cc<.3&&!sun)c.frostNow=1;
+  c.f=Math.min(c.f0,c.f+.0004*dt*(c.f0-c.f+.02))}
+ // advection: surface q with surface wind, qu and c with upper wind
+ for(let i=0;i<N;i++){const c=cells[i];const sx=c.x-c.u*dt,sy=c.y-c.v*dt,ux=c.x-c.u*K.uUp*dt,uy=c.y-c.v*K.uUp*dt;
+  A[i]=sx>GW-1?c.q+(qx-c.q)*K.inflow:sy>GH-1?c.q+(qx+K.cfq*c.F-c.q)*K.inflow:samp('q',sx,sy);
+  B[i]=ux>GW-1?c.qu+(qx*.55-c.qu)*K.inflow:samp('qu',ux,uy);
+  C[i]=ux>GW-1?c.c*.6:samp('c',ux,uy)}
+ for(let i=0;i<N;i++){const c=cells[i];c.q=A[i];c.qu=B[i];c.c=C[i]}
+ for(const k of ['q','qu','c']){for(let i=0;i<N;i++){const c=cells[i];A[i]=c[k]+K.dif*dt*((at(c.x-1,c.y)[k]+at(c.x+1,c.y)[k]+at(c.x,c.y-1)[k]+at(c.x,c.y+1)[k])/4-c[k])}for(let i=0;i<N;i++)cells[i][k]=A[i]}
  t+=dt;
- if(Math.floor(t/24)!==d){for(const c of cells){c.rain30.push(c.rainDay||0);if(c.rain30.length>30)c.rain30.shift();c.rainY+=c.rainDay||0;if((c.rainDay||0)>1)c.rd=(c.rd||0)+1;c.dew+=c.dewNow||0;c.frost+=c.frostNow||0;c.dry=(c.rainDay||0)>1?0:(c.dry||0)+1;c.mx=Math.max(c.mx||0,c.dry);c.lastDay={rain:c.rainDay||0,dew:!!c.dewNow,frost:!!c.frostNow};c.rainDay=0;c.dewNow=0;c.frostNow=0}}
- lastWind={u,v};return lastWind}
-let lastWind={u:0,v:0};
-return {cells,GW,GH,step,get t(){return t},get wind(){return lastWind},K,riverX,qs}}
+ if(Math.floor(t/24)!==d){for(const c of cells){const rr=c.rainDay||0;c.rain30.push(rr);if(c.rain30.length>30)c.rain30.shift();c.rainY+=rr;if(rr>1){c.rd++;c.dry=0}else c.dry++;c.mx=Math.max(c.mx,c.dry);c.dew+=c.dewNow||0;c.frost+=c.frostNow||0;c.lastDay={rain:rr,dew:!!c.dewNow,frost:!!c.frostNow};c.rainDay=0;c.dewNow=0;c.frostNow=0}}
+}
+return {cells,GW,GH,step,get t(){return t},fronts,K,qs,dewPt}}
 const BC={mata:'#3f8f3a',rio:'#2f8fa0',serra:'#8a6d55',campo:'#c9b25e'},BN={mata:'Mata',rio:'Beira do rio',serra:'Serra',campo:'Campo'};
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MD=[31,28,31,30,31,30,31,31,30,31,30,31];
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),mapEl=document.getElementById('map');
 let W=null,play=true,spdI=1,ly='ceu',tl='ver',sel=null,acc=0;const SP=[[.25,'6 h/s'],[1,'1 dia/s'],[5,'5 dias/s']];
 const $=id=>document.getElementById(id);
-function reset(){W=makeWorld({seed:3});sel=W.cells[10*W.GW+16];for(let i=0;i<24;i++)W.step(.5)}
+function reset(){W=makeWorld({seed:3});sel=W.cells[10*W.GW+16];for(let i=0;i<24;i++)W.step(1)}
 function dateStr(t){let d=Math.floor(t/24)%365,m=0;while(d>=MD[m]){d-=MD[m];m++}return (d+1)+' '+MES[m]+' · '+String(Math.floor(t%24)).padStart(2,'0')+'h'}
-function advance(hours){let n=Math.round(hours/.5);for(let i=0;i<n;i++)W.step(.5)}
+function advance(hours){let n=Math.round(hours);for(let i=0;i<n;i++)W.step(1)}
 function cellAt(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W.GW),y=Math.floor((e.clientY-r.top)/r.height*W.GH);return W.cells[Math.max(0,Math.min(W.GH-1,y))*W.GW+Math.max(0,Math.min(W.GW-1,x))]}
 function apply(c){if(tl==='cut'){for(const o of W.cells)if(Math.abs(o.x-c.x)<=0&&Math.abs(o.y-c.y)<=0)o.f=Math.min(o.f,.03)}else if(tl==='plant'){c.f=Math.max(c.f,c.f0*.6)}sel=c;side()}
 let painting=false;
@@ -175,24 +198,31 @@ function draw(){const cw=mapEl.clientWidth,ch=mapEl.clientHeight,dpr=Math.min(2,
    if(c.water>.5){g.fillStyle='rgba(120,200,230,.55)';g.fillRect(x,y+sy*.3,sx+.5,sy*.4)}
    const n=Math.round(c.f*4);g.fillStyle='rgba(20,50,20,.55)';for(let k=0;k<n;k++)g.fillRect(x+sx*(.15+.2*k),y+sy*(.25+.35*(k%2)),Math.max(2,sx*.16),Math.max(2,sx*.16));
    if(c.f<c.f0*.3&&c.f0>.6){g.fillStyle='rgba(150,100,60,.55)';g.fillRect(x,y,sx+.5,sy+.5)}
-   const cc=c.cc;if(cc>.05){g.fillStyle=`rgba(255,255,255,${Math.min(.85,cc*.9)})`;g.fillRect(x,y,sx+.5,sy+.5)}
+   const cc=c.cc;if(cc>.05){const low=c.base<900;g.fillStyle=low?`rgba(150,158,168,${Math.min(.8,cc*.85)})`:`rgba(255,255,255,${Math.min(.8,cc*.8)})`;g.fillRect(x,y,sx+.5,sy+.5)}
+   if(c.fog){g.fillStyle='rgba(235,235,235,.55)';g.fillRect(x,y,sx+.5,sy+.5)}
    if(c.rainNow>.2){g.fillStyle=`rgba(40,90,190,${Math.min(.75,.25+c.rainNow/8)})`;g.fillRect(x,y,sx+.5,sy+.5)}}
   else{let v=0;if(ly==='temp')v=(c.T+2)/36;else if(ly==='umid')v=1-Math.min(1,c.q/W.qs(c.T));else{const s=c.rain30.reduce((a,b)=>a+b,0);v=1-Math.min(1,s/250)}
    g.fillStyle=heat(v);g.fillRect(x,y,sx+.5,sy+.5)}}
  g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=1;for(let i=1;i<W.GW;i++){g.beginPath();g.moveTo(i*sx,0);g.lineTo(i*sx,ch);g.stroke()}
- const w=W.wind,ang=Math.atan2(w.v,w.u),len=Math.min(1,Math.hypot(w.u,w.v))*sx*1.6;g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=1.5;
- for(let y=2;y<W.GH;y+=4)for(let x=2;x<W.GW;x+=4){const cx=x*sx,cy=y*sy,ex=cx+Math.cos(ang)*len,ey=cy+Math.sin(ang)*len;g.beginPath();g.moveTo(cx,cy);g.lineTo(ex,ey);g.lineTo(ex-Math.cos(ang-.5)*5,ey-Math.sin(ang-.5)*5);g.moveTo(ex,ey);g.lineTo(ex-Math.cos(ang+.5)*5,ey-Math.sin(ang+.5)*5);g.stroke()}
+ g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=1.5;
+ for(let y=1;y<W.GH;y+=3)for(let x=1;x<W.GW;x+=3){const c=W.cells[y*W.GW+x],ang=Math.atan2(c.v,c.u),len=Math.min(1.2,Math.hypot(c.u,c.v))*sx*1.4+3,cx=(x+.5)*sx,cy=(y+.5)*sy,ex=cx+Math.cos(ang)*len,ey=cy+Math.sin(ang)*len;
+  g.beginPath();g.moveTo(cx,cy);g.lineTo(ex,ey);g.lineTo(ex-Math.cos(ang-.5)*5,ey-Math.sin(ang-.5)*5);g.moveTo(ex,ey);g.lineTo(ex-Math.cos(ang+.5)*5,ey-Math.sin(ang+.5)*5);g.stroke()}
+ for(const f of W.fronts){const fy=x=>(W.GH+1-f.p+1.6*Math.sin(x*.28+f.ph)+(x-W.GW/2)*f.sl);g.strokeStyle=`rgba(30,80,200,${Math.min(1,.3+f.s)})`;g.lineWidth=3;g.beginPath();
+  for(let x=0;x<=W.GW;x+=.5){const yy=(fy(x)+.5)*sy;x?g.lineTo(x*sx,yy):g.moveTo(0,yy)}g.stroke();g.fillStyle=g.strokeStyle;
+  for(let x=1;x<W.GW;x+=3){const yy=(fy(x)+.5)*sy;g.beginPath();g.moveTo(x*sx-5,yy);g.lineTo(x*sx+5,yy);g.lineTo(x*sx,yy-8);g.closePath();g.fill()}}
  if(sel){g.strokeStyle='#d9622b';g.lineWidth=3;g.strokeRect(sel.x*sx+1.5,sel.y*sy+1.5,sx-3,sy-3)}
  $('clock').textContent=dateStr(W.t)}
+function dirName(u,v){const a=(Math.atan2(-u,v)*180/Math.PI+360)%360;return ['de norte','de nordeste','de leste','de sudeste','de sul','de sudoeste','de oeste','de noroeste'][Math.round(a/45)%8]}
 function side(){if(!sel)return;const c=sel,rh=Math.min(100,Math.round(c.q/W.qs(c.T)*100)),r30=Math.round(c.rain30.reduce((a,b)=>a+b,0));
- const ceu=c.rainNow>4?'Chuva forte':c.rainNow>.2?'Chovendo':c.cc>.6?'Nublado':c.cc>.2?'Algumas nuvens':'Céu limpo';
+ const ceu=c.fog?'Neblina':c.rainNow>4?'Chuva forte':c.rainNow>.2?'Chovendo':c.cc>.6?'Nublado':c.cc>.2?'Algumas nuvens':'Céu limpo';
  $('side').innerHTML=`<h3 style="color:${BC[c.b]}">${BN[c.b]}</h3><p class="note" style="margin:0 0 6px">Célula ${c.x}, ${c.y}</p>
  <div class="row"><span>Termômetro</span><b>${c.T.toFixed(1)} °C</b></div><div class="row"><span>Higrômetro</span><b>${rh}%</b></div>
- <div class="row"><span>Céu</span><b>${ceu}</b></div><div class="row"><span>Pluviômetro (30 dias)</span><b>${r30} mm</b></div>
+ <div class="row"><span>Ponto de orvalho</span><b>${W.dewPt(c.q).toFixed(1)} °C</b></div><div class="row"><span>Céu</span><b>${ceu}</b></div>
+ <div class="row"><span>Base da nuvem</span><b>${c.cc>.05?(Math.round(c.base/50)*50+' m'):'sem nuvem'}</b></div><div class="row"><span>Vento</span><b>${dirName(c.u,c.v)} · ${Math.round(Math.hypot(c.u,c.v)*25)} km/h</b></div><div class="row"><span>Pluviômetro (30 dias)</span><b>${r30} mm</b></div>
  <div class="row"><span>Umidade do solo</span><b>${Math.round(c.s*100)}%</b></div><div class="row"><span>Árvores</span><b>${Math.round(c.f/Math.max(.01,c.f0)*100)}% do natural</b></div>
  <div class="row"><span>Ontem</span><b>${c.lastDay?(c.lastDay.rain.toFixed(0)+' mm'+(c.lastDay.dew?' · orvalho':'')+(c.lastDay.frost?' · geada':'')):'—'}</b></div>`}
 let last=performance.now(),sideT=0;
-function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(play){acc+=dt*SP[spdI][0]*24;const k=Math.floor(acc/.5);if(k>0){for(let i=0;i<Math.min(k,240);i++)W.step(.5);acc-=k*.5}}
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(play){acc+=dt*SP[spdI][0]*24;const k=Math.floor(acc);if(k>0){for(let i=0;i<Math.min(k,120);i++)W.step(1);acc-=k}}
  draw();sideT+=dt;if(sideT>.25){side();sideT=0}requestAnimationFrame(loop)}
 reset();side();requestAnimationFrame(loop);
 new ResizeObserver(()=>draw()).observe(mapEl);

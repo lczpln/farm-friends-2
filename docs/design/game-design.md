@@ -115,9 +115,15 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
   a new farm gets the next free coordinate inside its biome's region, so farms of a biome sit near each other. Each
   cell computes evaporation from what is inside it (trees, water, wet plots, bare soil). Stepped on the server
   (1 min); a pure function `stepWeather(state, dt)` in `packages/shared` with tests.
+- **Two air layers** (ground and aloft). Clouds form only when air rises and cools to its dew point; cloud base
+  height comes from the spread (about 125 m per degree between temperature and dew point), so low cloud and fog
+  differ from high cloud. Air rises from afternoon heat (stronger over forest, which transpires), mountains (wind
+  forced up the serra) and fronts. Rain falling through dry air partly evaporates before reaching the ground.
 - **Moisture comes from the east (sea side)** on the prevailing wind; forests recycle it, so land downwind of a
-  forest gets that rain. **Cold fronts** come from the south in winter, bring the few dry-season rains and the
-  serra's frost. Map prototype: [Mapa do clima](https://claude.ai/artifact/4F2iMFNcQcocnZ7kkKgXUY), source
+  forest gets that rain. **Cold fronts are moving objects**: a wavy line born in the south-west that crosses the
+  map, weakens as it travels, cools the air behind it and turns the wind to the south; more frequent in winter.
+- **Wind per cell:** prevailing wind, bent around the serra and drawn from cold to warm cells (breezes); clouds
+  travel on the faster wind aloft. Map prototype: [Mapa do clima](https://claude.ai/artifact/4F2iMFNcQcocnZ7kkKgXUY), source
   `docs/design/prototypes/clima-mapa.html`.
 - **Temperature:** sun by real Brasília hour and real season (southern hemisphere calendar); cooling at night;
   clouds keep heat in at night and block it by day; altitude makes the serra colder.
@@ -138,10 +144,10 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
   longest dry spell and frost nights per biome (target: summer rain on about half the days, a dry winter, no dry
   spell much past two months). First tuning, from the prototype (rain days summer/winter, longest dry spell):
   per-biome prototype rio 60/9, 60 d; mata 46/11, 48 d; serra 64/5, 43 d and 14 frosts; campo 32/2, 65 d.
-  Grid prototype (% of days summer/winter, longest dry spell, effect of cutting the whole forest without regrowth):
-  rio 74/7, 80 d, -1 %; mata 74/5, 105 d, -37 %; serra (downwind) 93/10, 62 d, -17 %, 6 frosts; campo 48/7, 106 d,
-  -2 %. Open tuning: dry spells over ~60 days are too harsh with required watering; serra rains too often in
-  summer.
+  Grid v3 prototype (% of days with rain summer/winter, longest dry spell): rio 54/15, 38 d; mata 80/25, 18 d;
+  serra 78/32, 40 d, 3 frosts; campo 57/19, 72 d. Cutting the whole forest without regrowth: mata -22 %, serra
+  -11 %, campo just west of the forest -6 %. Open tuning: winter a bit wet, campo dry spell still ~70 d, few
+  frosts, mata summer rain too frequent.
 - Trees regrow by themselves after cutting (decided; details with soil).
 - *Proposed:* a dry plot **pauses** growth instead of killing the crop; a late repair (well channel / bica) waters a
   group of plots by itself.
