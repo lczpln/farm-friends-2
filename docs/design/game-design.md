@@ -80,8 +80,10 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
 ## 6. Social: needing each other
 
 - **Visit and live presence:** one Colyseus room per farm; owner and visitors see each other (rewrite plan).
-- **Steal stays on for everyone, family included.** Ripe crops, the dog guards, thief and owner split the yield as
-  in the old game (60/40).
+- **Steal stays on for everyone, family included.** Only ready items (ripe plots, ready eggs/milk). **Everything
+  stolen goes to the thief (decided; the old 60/40 split is gone)**, so limits protect the owner (decided, numbers
+  to balance): up to 3 items/plots per visit, then leave; the same victim again only after about 6 h; at most about
+  25 % of what was ready per victim per day; a daily cap per thief on top of the energy cost (12).
 - **Help:** on a friend's farm you can water, scare off pests, or give a hand in a mutirão. Help costs your energy and
   raises your reputation.
 - **Mutirão:** *proposed:* big repairs accept one hand per friend per day; each hand shortens the work.
@@ -403,8 +405,7 @@ once.
 
 ## 10. Open
 
-- **Stealing balance round:** crops and animal produce; caps per visit, per day and per victim; dog and owner
-  presence; reputation effects.
+- **Stealing:** caught red-handed by an online owner? newbie protection? exact numbers.
 
 - Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
