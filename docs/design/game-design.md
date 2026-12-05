@@ -75,8 +75,7 @@ crops, fish) and coins.
   steal), buy at the fair.
 - **Night** (energy regenerates faster, as in the old game): fishing, group boat, mutirão, the fair.
 
-Watering is **required** for crops to grow; rain waters every plot, drought asks for more water. Weather details
-are open (section 9).
+Watering is **required** for crops to grow; rain waters every plot, drought asks for more water (section 6a).
 
 ## 6. Social: needing each other
 
@@ -103,6 +102,58 @@ are open (section 9).
 - **Both sides have perks** (decided): Bom Vizinho gets NPC discounts, friends' dogs let them pass, mutirão
   yields more; Malandro steals faster and other dogs notice later, but everyone sees the reputation on their sign.
 - The old titles (Lenda do Crime, Rei dos Ladrões, ...) become ranges on the bar.
+
+## 6a. Weather: a physical simulation
+
+Decided: weather is **simulated, not scripted**. No rain table, no forecast schedule: rain emerges from
+temperature, humidity, condensation and wind. Everything starts neutral and settles by itself, like a real biome.
+
+Prototype (one simulated year, deforestation slider, instrument readings per day):
+[Protótipo de clima](https://claude.ai/artifact/P3ww6FQU4mrJTpcWXcTUGE), source `docs/design/prototypes/clima.html`.
+
+- *Proposed:* **one air cell per biome**, shared by every farm of that biome, stepped on the server (1 min); a pure
+  function `stepWeather(state, dt)` in `packages/shared` with tests. A finer grid can come later.
+- **Temperature:** sun by real Brasília hour and real season (southern hemisphere calendar); cooling at night;
+  clouds keep heat in at night and block it by day; altitude makes the serra colder.
+- **Humidity:** evaporation from water (river), transpiration from trees (forest), wet soil and wet plots; moister
+  outside air in the wet season (Oct-Mar), dry air in the dry season (Apr-Sep).
+- **Condensation:** above 100 % relative humidity vapour becomes cloud; at night near the ground it becomes dew
+  (a little water on the plots) or fog.
+- **Rain:** clouds past a threshold rain; rain wets the soil and cools the air. Mountains lift air (more rain in
+  the serra).
+- **Frost:** clear night at or below 1 °C (serra in winter); unprotected crops suffer, the greenhouse protects.
+- **Wind:** air moves from the colder cell to the warmer one, carrying humidity and clouds, so rain fronts travel
+  between biomes.
+- **Players shape it:** cutting many trees in the forest lowers transpiration and rain; replanting restores it.
+  Lots of watering adds a little local humidity.
+- **In the game:** thermometer, hygrometer, rain gauge and barometer are repairs/items on the farm, and a station
+  in the village square. Tio Cedinho's "forecast" is a guess from the instruments and can be wrong.
+- **Guardrails:** model constants are tuned by simulating years offline and checking rain days per season, the
+  longest dry spell and frost nights per biome (target: summer rain on about half the days, a dry winter, no dry
+  spell much past two months). First tuning, from the prototype (rain days summer/winter, longest dry spell):
+  rio 60/9, 60 d; mata 46/11, 48 d; serra 64/5, 43 d and 14 frosts; campo 32/2, 65 d. Deforestation effect
+  today is mild (about -10 % rain in the forest) and should be made stronger.
+- *Proposed:* a dry plot **pauses** growth instead of killing the crop; a late repair (well channel / bica) waters a
+  group of plots by itself.
+
+## 6b. Soil and underground
+
+Same idea as weather: data that changes by itself. *Proposed:*
+
+- **Per plot:** nutrients N, P, K (shown in game as "folha", "raiz", "fruto"), organic matter, acidity (pH) and
+  moisture (from weather and watering).
+- Each crop consumes its own nutrients: planting the same crop again and again drains the plot, so crop rotation
+  emerges. Beans give nitrogen back (the resting crop).
+- Compost (crop leftovers), manure (corral), ash and charcoal raise nutrients; ground limestone corrects acidity
+  (the campo/cerrado is acidic).
+- **Erosion:** heavy rain on bare soil washes nutrients; deforested land erodes more.
+- Harvest quality (the old 4 tiers) comes from soil balance instead of fertiliser weights; fertilisers become real
+  nutrients.
+- **Deposits per biome:** serra iron, limestone, quartz, rare gold (Tio Cedinho's old collapsed mine is a repair and
+  a story chapter); rio sand, clay, gravel and gold panning (a possible minigame); campo good clay (bricks, roof
+  tiles) and limestone; mata almost no ore but wood for the charcoal kiln.
+- **Chains:** the forge needs iron (serra) and charcoal (mata) for tools and repair parts; roofs need clay (campo
+  or rio). Deposits deplete slowly: exploit or preserve.
 
 ## 7. Progression (acts)
 
@@ -155,7 +206,8 @@ once.
 
 ## 10. Open
 
-- Weather: rain, drought, wind; how much it affects watering and growth; per-biome odds.
+- Weather: cell per biome vs grid; tuning; dry plot pause vs death.
+- Soil: per plot vs per area; nutrient numbers; ore depletion rates.
 - Family group: how families form, adjacency on the map.
 - Market fees and price bands; mutirão limits; repair costs and timers.
 - Fishing balance (window, speeds, ring width) after play tests.
