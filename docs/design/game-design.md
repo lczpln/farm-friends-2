@@ -219,6 +219,40 @@ Details below are *proposed:*
 - **Chains:** the forge needs iron (serra) and charcoal (mata) for tools and repair parts; roofs need clay (campo
   or rio). Deposits deplete slowly: exploit or preserve.
 
+## 6c. Trees
+
+- **A tree is a living entity on a tile** with a real-time life cycle (weeks): seed, sapling, young, adult, old,
+  falls. Growth speed comes from the tile's soil (water, food, life) and the weather cell. An old tree that falls
+  gives a lot of wood and leaves a clearing that closes again.
+- **Natural regrowth:** adult trees drop seeds on neighbour tiles (never on plots or paths). Selective cutting
+  recovers fast; clear-cutting recovers slowly, from the edges in. A stump resprouts unless it is pulled out
+  (more wood, no regrowth): the player's choice.
+- **Species by biome** (own names, Brazilian): mata ipê, jatobá, angico; serra araucária; campo pequizeiro and
+  twisted cerrado trees; rio ingá. Each wood has its use (firewood, planks, charcoal).
+- **Fruit trees (decided):** the old game's fruits (apple, cherry, orange, grape) become trees or vines that
+  produce by season, plus native ones (mango, jabuticaba). They are no longer plot seeds.
+- **Trees touch everything:** leaf litter feeds soil life, roots stop erosion, shade keeps moisture but slows sun
+  crops beside it, transpiration feeds rain (section 6a).
+- **Nursery (viveiro)** repair: grows saplings to plant or give to family.
+
+## 6d. Crops and pests
+
+- **Each crop has a sheet:** water need, temperature range (its season: wet or dry), food profile (folha, raiz,
+  fruto), sun or shade, growth time. Growth runs only while the plot is wet and runs faster when the rest fits.
+  Off-season crops grow slowly; the greenhouse fixes that.
+- **Visible stages:** seed, sprout, growing, flowering, ready. After ready, quality drops slowly if not harvested
+  (a window for stealing and a reason to come back).
+- **Quality (stars)** comes from balanced soil, steady water and no pests.
+- **Pests emerge from conditions:** caterpillars (humid heat, many plots of one crop together), aphids (hot
+  drought), fungus (too much rain, waterlogged soil with little life), leaf-cutter ants (at night, near
+  deforested land), birds (ripe grain and fruit). Untreated, a pest spreads to neighbour plots of the same crop.
+- **Pests only slow growth and lower quality and yield; they never kill a crop (decided).**
+- **Pests stay on their own farm (decided):** they do not cross to a neighbour's farm; cross-farm effects already
+  come from weather and erosion.
+- **Control:** by hand (a quick tap to pick caterpillars); natural (chickens eat caterpillars, sunflowers and
+  flowers bring ladybirds, mixed crops reduce pests, scarecrow for birds); Tia Lurdinha's spray (fast, but overuse
+  lowers soil life); friends and family can help pick pests and gain reputation.
+
 ## 7. Progression (acts)
 
 1. **Chegada:** clear the land, fix the well, first plots.
