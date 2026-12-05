@@ -302,6 +302,29 @@ Details below are *proposed:*
   - **Anti-abuse:** daily gift cap, new accounts cannot trade for a few days (stops funnelling from alt accounts).
 - One market per server for now; regional markets only if the map grows.
 
+## 6g. Energy, sleep and food
+
+- **Energy bar (100) regenerates in real time at the same rate day and night (decided).** The old night bonus
+  and the old -25 % night action discount are removed: the night is special for real reasons (night fish, dew,
+  frost, stars), not for energy.
+- **Only work costs energy:** tilling, planting, watering (little), cutting, mining, casting, the workshop care
+  action. Walking, talking, trading, selling and visiting are free; harvesting stays free. Better tool tiers cost
+  less energy; big trees and hard ore cost more.
+- **Sleep (decided):** lying in bed recovers much faster (e.g. 3x). Logging out in bed leaves the character asleep
+  and recovering at that rate while offline; logging out elsewhere recovers at the normal rate. Waking is
+  instant on login; sleep is never forced. Beds come from house repairs (mat, wooden bed, good bed with mattress),
+  each sleeping better; a hammock on the porch gives a small nap. A sleeping owner is visible to visitors (lights
+  off), which makes night stealing and the dog matter.
+- **Food:** raw produce restores a little, cooked food from the oven much more. Minas dishes that cross biomes
+  (pão de queijo, feijão tropeiro, café com rapadura, pamonha, doce de leite). A warm meal before bed can give a
+  "good sleep" bonus.
+- *Proposed:* a "satisfied" cap on eating every few hours (a simple icon, no hunger bar) so energy cannot be bought
+  without limit.
+- *Proposed:* max energy and recovery speed come from house repairs (room, bed, kitchen), replacing the old bought
+  "Aumentar Energia" upgrade.
+- **Social:** the daily check-in becomes a coffee at Tio Cedinho's (energy + village gossip with weather, order and
+  story hints); a big pot lets visitors eat at your table.
+
 ## 7. Progression (acts)
 
 1. **Chegada:** clear the land, fix the well, first plots.
