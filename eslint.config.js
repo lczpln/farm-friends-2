@@ -4,7 +4,18 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['**/dist/', 'art/', 'apps/client/public/', 'maps/', 'perf/', 'test-results/', 'playwright-report/', 'docs/'] },
+  {
+    ignores: [
+      '**/dist/',
+      'art/',
+      'apps/client/public/',
+      'maps/',
+      'perf/',
+      'test-results/',
+      'playwright-report/',
+      'docs/',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
