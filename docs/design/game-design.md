@@ -371,15 +371,43 @@ Details below are *proposed:*
   thief cannot sweep a whole farm (caps per visit, per day, per victim; what the dog and the owner's presence
   change).
 
-## 7. Progression (acts)
+## 7. Story and progression (decided)
 
-1. **Chegada:** clear the land, fix the well, first plots.
-2. **Pôr de pé:** fence, doghouse and dog, barn.
-3. **O rio:** the bridge, fishing with Seu Zeca.
-4. **Engenho:** monjolo and oven, processing, selling at the fair and market.
-5. **A vila:** the server's village restoration and the Festa da Colheita.
+**The mystery and its answer.** Years ago, to feed the forge and the serra mine, Tio Cedinho and others cut the
+forest on the hill for charcoal. What our weather model simulates followed: less rain, erosion silting the river,
+the fish gone, the mine collapsed, bad harvests, people leaving. Seu Zeca never forgave the uncle for the river.
+With no harvest and a divided village, the Festa da Colheita ended. The uncle carries that guilt; that is why he
+hands his land to his nephews and nieces. No villain, only people who got it wrong. Theme: **"a terra cuida de
+quem cuida dela"**. The mechanics tell the story: replanting really brings the rain back in the simulation.
 
-Level and XP stay (crop XP as in the old game) but most unlocks come from repairs.
+**Chapters (the acts, with the story on top):**
+1. **Chegada:** clear the land, fix the well. First notebook page: "the well dried the year we cut the hill".
+2. **Pôr de pé:** fence, barn, the dog (a pup of Mané's dog); pages about the old village and the festival.
+3. **O rio:** the bridge; grumpy Seu Zeca tells his side: the silted river.
+4. **Engenho e mina:** workshops and the collapsed mine; the notebook reveals the uncle's guilt. The player's
+   choice: charcoal the old way (fast, deforests) or managed (slower, replants). Both work, with real
+   consequences in the weather.
+5. **A vila (collective, per map region):** players of a region replant the hill and rebuild the bandstand. When
+   the region's rain returns (measured by the weather model) and the work is done, the Festa da Colheita returns
+   and Tio Cedinho and Seu Zeca make peace.
+
+The story is the same for everyone; choices change the path, not the ending.
+
+**Delivery, short for all ages:** notebook pages found while repairing, the daily coffee with Tio Cedinho (gossip
+and hints), short regional NPC lines (no long cutscenes), the uncle's orders as daily goals.
+
+**What unlocks what:** repairs unlock systems (well: watering; bridge: fishing; mine: deep layer); levels unlock
+seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
+
+**Open ends for future seasons (decided: the story must leave room to continue).** The story is built in
+seasons; chapter 5 closes the first one and leaves hooks, for example:
+- the notebook's last page is torn out: someone kept it;
+- the uncle mentions a sibling who left for the city/coast long ago and never wrote back;
+- the collapsed deep gallery of the mine shows something old behind the rubble;
+- Seu Zeca says the river is still weak: its spring (nascente) is beyond the serra, in a region no one visits;
+- a stranger arrives at the Festa with a letter from another village that also stopped its festival.
+After chapter 5 the Festa becomes a yearly event on the real calendar (June), with new collective works (chapel,
+school) and seasonal festivals between story seasons.
 
 ## 8. Fishing: live minigame (aim)
 
