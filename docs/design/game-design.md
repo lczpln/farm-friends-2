@@ -310,10 +310,10 @@ Details below are *proposed:*
 - **Only work costs energy:** tilling, planting, watering (little), cutting, mining, casting, the workshop care
   action. Walking, talking, trading, selling and visiting are free; harvesting stays free. Better tool tiers cost
   less energy; big trees and hard ore cost more.
-- **Sleep (decided):** lying in bed recovers much faster (e.g. 3x). Logging out in bed leaves the character asleep
-  and recovering at that rate while offline; logging out elsewhere recovers at the normal rate. Waking is
-  instant on login; sleep is never forced. Beds come from house repairs (mat, wooden bed, good bed with mattress),
-  each sleeping better; a hammock on the porch gives a small nap. A sleeping owner is visible to visitors (lights
+- **Sleep (decided):** lying in bed recovers faster, and the bed sets how much (decided: modest tiers, e.g. mat
+  1.1x, wooden bed 1.3x, good bed 1.6x, best bed 2x; numbers to balance). Logging out in bed leaves the character
+  asleep and recovering at that rate while offline; logging out elsewhere recovers at the normal rate. Waking is
+  instant on login; sleep is never forced. Beds come from house repairs and crafting, each tier sleeping better; a hammock on the porch gives a small nap. A sleeping owner is visible to visitors (lights
   off), which makes night stealing and the dog matter.
 - **Food:** raw produce restores a little, cooked food from the oven much more. Minas dishes that cross biomes
   (pão de queijo, feijão tropeiro, café com rapadura, pamonha, doce de leite). A warm meal before bed can give a
