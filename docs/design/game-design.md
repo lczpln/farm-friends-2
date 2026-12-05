@@ -204,7 +204,16 @@ Details below are *proposed:*
 - **Erosion:** heavy rain on bare soil washes nutrients; deforested land erodes more.
 - Harvest quality (the old 4 tiers) comes from soil balance instead of fertiliser weights; fertilisers become real
   nutrients.
-- **Deposits per biome:** serra iron, limestone, quartz, rare gold (Tio Cedinho's old collapsed mine is a repair and
+- **Resources rule (decided): everyone has a little of everything, each biome leans to something.** Three tiers:
+  basics (stone, clay, wood, water) on every farm, enough to start and progress slowly alone; middle (iron,
+  limestone, quartz, big fish, charcoal) mostly where the biome leans, scarce elsewhere; rare (gold) only in
+  spots. Alone you can do everything basic, slowly; trading makes it faster; rare things need trade or the fair.
+- **Geology layer (decided):** deposits come from a geology layer on the world grid (veins and beds cross biome
+  borders); the biome only sets the odds. Rock deposits run out; river sediment (sand, clay, fine gold) is
+  renewed by heavy rain and floods and piles up in river bends. Two depths: shallow (pickaxe) and deep (repaired
+  mine + forge tools). Surface signs (rusty stones, quartz glints, red earth) hint at what is below; erosion of
+  bare land exposes stones over time.
+- **Deposits per biome (tendencies):** serra iron, limestone, quartz, rare gold (Tio Cedinho's old collapsed mine is a repair and
   a story chapter); rio sand, clay, gravel and gold panning (a possible minigame); campo good clay (bricks, roof
   tiles) and limestone; mata almost no ore but wood for the charcoal kiln.
 - **Chains:** the forge needs iron (serra) and charcoal (mata) for tools and repair parts; roofs need clay (campo
