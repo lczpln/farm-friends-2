@@ -148,12 +148,12 @@ Each milestone ends with a playable web build, its tests, and a judge's pass on 
 | # | Goal | Done when |
 |---|---|---|
 | **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, a Tiled iso map painted with an atelier iso tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
-| M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/harvest (watering optional, a balance call) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
+| M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/water/harvest (watering is mandatory; rain and weather will affect it later) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
 | M3 | **Server + accounts + presence.** `GameStore` in memory flushed to JSONB, Better Auth, Colyseus farm room: same shared actions on the server, prediction on the client, a visitor walks on your farm and you see each other. | Two browsers, same account, no desync; concurrent buy/steal tests. |
 | M4 | **Town: shop + NPCs.** Walkable town map, shop counter, NPCs standing with dialogue (regional lines kept), sell/buy. | All shop rules from the old game. |
 | M5 | **Social.** Visit a friend's farm (join their farm room, live with the owner if online), steal ripe crops, dog guard, notifications, reputation. | Old steal/dog tests ported. |
 | M6 | **Forest + fishing.** Forest map with trees to cut (axe), river with Seu Zeca and group expeditions. | Old forest/fishing tests ported. |
-| M7 | **Meta + launch.** Check-in, achievements, leaderboard, chat, push, seasonal themes; PWA; data migration from the old database (if wanted). | Staging run with bots; owner's ok to switch. |
+| M7 | **Meta + launch.** Check-in, achievements, leaderboard, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Staging run with bots; owner's ok to switch. |
 
 ## 6. Assets to make with atelier (casa-pedra style)
 
@@ -193,10 +193,24 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 - **Scale.** The house is ~150 art px wide; tile 32x16 and a ~23 px character must look right beside it. M1 decides.
 - **Rules drift.** Port `shared/` with its tests first; game feel changes (e.g. walking to plant) may need rebalancing
   of energy and grow times.
-- **Two games in production.** The old game keeps running until M7; decide whether its players' data migrates.
+- **Two games in production.** The old game keeps running until M7; nothing migrates (decided), so the launch is a
+  fresh start for everyone and needs its own invitation to old players.
 
 ## 8. Open questions for the owner
 
 1. ~~Online or solo~~ Decided 2026-12-05: online from M3 (M1-M2 offline, server and accounts in M3, steal in M5).
-2. Migrate the old players' progress at launch, or start fresh?
+2. ~~Migrate progress~~ Decided 2026-12-05: no migration, it is a new game.
 3. Real-time crops (as today) or an in-game day clock (Stardew-like)? This plan keeps real time.
+
+## 9. Design decisions (2026-12-05, from the design thread)
+
+- Tio Cedinho is the uncle who hands the player the farm (story premise).
+- Repairs: small restorations are done by the player, instant (seconds); big ones (a house) are paid to Mané, who
+  walks to the farm and works for a real-time duration.
+- Stealing stays on, including within a family.
+- Solo players: a daily fair in the town centre, with an NPC selling new items every day.
+- The "Malandro" side of reputation has its own perks too.
+- The farm's biome is drawn at random once and kept forever; biomes may repeat between players.
+- Watering is mandatory; weather (rain, etc.) will interact with it, to be designed.
+- Skill minigames (fishing first) must stay easy for casual and older players (40+): forgiving windows, no fail on
+  the first tries, optional assists.
