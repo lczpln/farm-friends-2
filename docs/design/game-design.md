@@ -149,8 +149,15 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
   -11 %, campo just west of the forest -6 %. Open tuning: winter a bit wet, campo dry spell still ~70 d, few
   frosts, mata summer rain too frequent.
 - Trees regrow by themselves after cutting (decided; details with soil).
-- *Proposed:* a dry plot **pauses** growth instead of killing the crop; a late repair (well channel / bica) waters a
-  group of plots by itself.
+- A dry plot **pauses** growth instead of killing the crop (decided). *Proposed:* a late repair (well channel /
+  bica) waters a group of plots by itself.
+- *Proposed:* **how long a plot stays wet** comes from the same systems, no fixed timer:
+  drying rate = evaporation demand of its weather cell (temperature, sun, wind, dry air) x soil retention
+  (organic matter, texture) x cover (mulch, shade). Soil texture by biome: rio clay/silt holds water longest, mata
+  humus holds well, serra thin stony soil drains fast, campo sandy acidic soil dries fastest. Rain fills the plot,
+  dew adds a little, night dries slowly. Guardrail: one full watering lasts between about 6 h (hot dry afternoon
+  in the campo) and 36 h (cool cloudy day in the rio), so watering once or twice a day keeps crops growing and
+  nobody has to log in every hour. Mulch (palha) and organic matter are the player's levers.
 
 ### Weather tuning backlog (do when the game map exists)
 
@@ -243,7 +250,7 @@ once.
 
 ## 10. Open
 
-- Weather: tuning (dry spells, serra summer rain, deforestation strength); dry plot pause vs death.
+- Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
 - Family group: how families form, adjacency on the map.
 - Market fees and price bands; mutirão limits; repair costs and timers.
