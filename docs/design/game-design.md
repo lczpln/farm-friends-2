@@ -111,8 +111,14 @@ temperature, humidity, condensation and wind. Everything starts neutral and sett
 Prototype (one simulated year, deforestation slider, instrument readings per day):
 [Protótipo de clima](https://claude.ai/artifact/P3ww6FQU4mrJTpcWXcTUGE), source `docs/design/prototypes/clima.html`.
 
-- *Proposed:* **one air cell per biome**, shared by every farm of that biome, stepped on the server (1 min); a pure
-  function `stepWeather(state, dt)` in `packages/shared` with tests. A finer grid can come later.
+- **World grid (decided):** the region is a grid of sky cells (prototype 32 x 20). Biomes are regions of that map;
+  a new farm gets the next free coordinate inside its biome's region, so farms of a biome sit near each other. Each
+  cell computes evaporation from what is inside it (trees, water, wet plots, bare soil). Stepped on the server
+  (1 min); a pure function `stepWeather(state, dt)` in `packages/shared` with tests.
+- **Moisture comes from the east (sea side)** on the prevailing wind; forests recycle it, so land downwind of a
+  forest gets that rain. **Cold fronts** come from the south in winter, bring the few dry-season rains and the
+  serra's frost. Map prototype: [Mapa do clima](https://claude.ai/artifact/4F2iMFNcQcocnZ7kkKgXUY), source
+  `docs/design/prototypes/clima-mapa.html`.
 - **Temperature:** sun by real Brasília hour and real season (southern hemisphere calendar); cooling at night;
   clouds keep heat in at night and block it by day; altitude makes the serra colder.
 - **Humidity:** evaporation from water (river), transpiration from trees (forest), wet soil and wet plots; moister
@@ -131,8 +137,12 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
 - **Guardrails:** model constants are tuned by simulating years offline and checking rain days per season, the
   longest dry spell and frost nights per biome (target: summer rain on about half the days, a dry winter, no dry
   spell much past two months). First tuning, from the prototype (rain days summer/winter, longest dry spell):
-  rio 60/9, 60 d; mata 46/11, 48 d; serra 64/5, 43 d and 14 frosts; campo 32/2, 65 d. Deforestation effect
-  today is mild (about -10 % rain in the forest) and should be made stronger.
+  per-biome prototype rio 60/9, 60 d; mata 46/11, 48 d; serra 64/5, 43 d and 14 frosts; campo 32/2, 65 d.
+  Grid prototype (% of days summer/winter, longest dry spell, effect of cutting the whole forest without regrowth):
+  rio 74/7, 80 d, -1 %; mata 74/5, 105 d, -37 %; serra (downwind) 93/10, 62 d, -17 %, 6 frosts; campo 48/7, 106 d,
+  -2 %. Open tuning: dry spells over ~60 days are too harsh with required watering; serra rains too often in
+  summer.
+- Trees regrow by themselves after cutting (decided; details with soil).
 - *Proposed:* a dry plot **pauses** growth instead of killing the crop; a late repair (well channel / bica) waters a
   group of plots by itself.
 
@@ -206,7 +216,7 @@ once.
 
 ## 10. Open
 
-- Weather: cell per biome vs grid; tuning; dry plot pause vs death.
+- Weather: tuning (dry spells, serra summer rain, deforestation strength); dry plot pause vs death.
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
 - Family group: how families form, adjacency on the map.
 - Market fees and price bands; mutirão limits; repair costs and timers.
