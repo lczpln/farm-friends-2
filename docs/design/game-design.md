@@ -85,6 +85,13 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   to balance): up to 3 items/plots per visit, then leave; the same victim again only after about 6 h; at most about
   25 % of what was ready per victim per day; a daily cap per thief on top of the energy cost (12).
   **New players are protected from stealing for their first 3 days (decided).**
+  **Caught red-handed (decided):** stealing a plot takes a ~3 s bar; if the owner, or a friend of the owner who is
+  on the farm ("vizinho vigia"), reaches and taps the thief during it, the thief drops everything taken in this
+  visit (back to the owner), is sent off the farm for some hours and loses more reputation. Earlier visits are not
+  undone. The dog's bark sends the owner a notification so they can run there.
+  *Future idea:* playful, non-violent scare tools (water bucket, broom, throwing an overripe tomato, a good use for
+  spoiled produce): a hit makes the thief drop items on the ground and slows them; no health or damage; usable only
+  on a player who is stealing right now, never on ordinary visitors.
 - **Help:** on a friend's farm you can water, scare off pests, or give a hand in a mutirão. Help costs your energy and
   raises your reputation.
 - **Mutirão:** *proposed:* big repairs accept one hand per friend per day; each hand shortens the work.
@@ -412,7 +419,7 @@ once.
 
 ## 10. Open
 
-- **Stealing:** caught red-handed rules (proposed in thread); exact numbers.
+- **Stealing:** exact numbers; future scare tools.
 
 - Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
