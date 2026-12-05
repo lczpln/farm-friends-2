@@ -42,3 +42,22 @@ it was drawn by the same artist as that house.
   rendering and feel). Never scatter literals through the code.
 - Write for the next reader: clear names, short functions, explicit types, no clever tricks. A comment says why,
   not what. Prefer the simplest code that keeps the performance budget.
+
+## The game (apps/, packages/, maps/)
+
+- pnpm monorepo: `packages/shared` (pure TS rules, no Phaser: iso math, collision, movement, pathfinding, Tiled map
+  loader; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). The server (Colyseus) comes in M3.
+- Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
+  perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
+- Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
+  `apps/client/public/assets/atelier/`). Never hand-edit those files.
+- Maps are Tiled iso `.tmj` in `maps/` (layers `ground`, `pieces`, `collision`, `spawns`, `zones`, `doors`; names in
+  `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
+- Provisional until atelier ships them: the flat ground tileset and `maps/farm.tmj` (written by
+  `pnpm map:placeholder`), collision footprints read from the sprites (`tools/lib/footprints.ts`), the farmer drawn
+  in code, and the action bubbles' look. Replace each when its atelier asset lands.
+- Interaction: tapping the ground walks there; tapping a thing with actions opens action bubbles beside it (one, or
+  an arc); `ACTIONS_BY_TARGET` lists them. Desktop: WASD/arrows walk, click works as tap, E/Space opens the nearest.
+- Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
+- Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
+  (`docs/perf/baseline.md`).

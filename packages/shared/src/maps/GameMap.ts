@@ -1,0 +1,34 @@
+import type { CollisionGrid } from '../collision/CollisionGrid'
+import type { GroundPolygon } from '../collision/polygon'
+import type { Vec2 } from '../iso/vector'
+
+/** A piece of art standing on the map; `position` is its foot on the ground, in tiles. */
+export interface MapPiece {
+  id: number
+  piece: string
+  position: Vec2
+}
+
+export interface MapZone {
+  name: string
+  kind: string
+  area: GroundPolygon
+}
+
+export interface MapDoor {
+  name: string
+  targetMap: string
+  targetSpawn: string
+  area: GroundPolygon
+}
+
+/** The game's view of a map: what scenes and the server use, never raw Tiled data. */
+export interface GameMap {
+  widthTiles: number
+  heightTiles: number
+  collision: CollisionGrid
+  pieces: MapPiece[]
+  spawns: ReadonlyMap<string, Vec2>
+  zones: MapZone[]
+  doors: MapDoor[]
+}

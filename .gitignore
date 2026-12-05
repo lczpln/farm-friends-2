@@ -3,3 +3,8 @@ art/_try/
 art/_export/
 node_modules/
 .DS_Store
+art/export/
+perf/results/
+test-results/
+playwright-report/
+apps/client/dist/

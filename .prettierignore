@@ -1,0 +1,10 @@
+art/
+maps/
+apps/client/public/
+pnpm-lock.yaml
+**/dist/
+perf/
+test-results/
+playwright-report/
+*.md
+tools/*.py

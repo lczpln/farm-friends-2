@@ -1,0 +1,40 @@
+{
+  "name": "farm-friends-2",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @ff2/client dev",
+    "build": "pnpm --filter @ff2/client build",
+    "preview": "pnpm --filter @ff2/client preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint . --fix && prettier --write .",
+    "check:maps": "tsx tools/check-maps.ts",
+    "e2e": "playwright test --trace off",
+    "perf": "pnpm build && tsx e2e/perf-walk.ts",
+    "art:export": "tsx tools/export-art.ts",
+    "map:placeholder": "tsx tools/make-placeholder-map.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@ff2/shared": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^26.6.11",
+    "@types/pngjs": "^6.0.5",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

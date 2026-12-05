@@ -10,7 +10,21 @@ repositório dele, sem cópia congelada aqui.
 - `ref/casa.png`: a referência de estilo. `ref/conjunto-atual.png`: o conjunto como o motor desenha hoje.
 - `tools/bench-casa.py`: a folha de comparação (casa da referência + casas + props lado a lado).
 
-## Uso
+## Jogo
+
+Monorepo pnpm (Node 22+): `packages/shared` (regras puras em TS) e `apps/client` (Phaser 4 + Vite). Mapas Tiled em
+`maps/`. Plano: `docs/plan/rewrite-plan.md`.
+
+```sh
+pnpm install
+pnpm dev            # http://localhost:5173 (?debug mostra a colisão; F2 liga/desliga)
+pnpm test           # Vitest
+pnpm e2e            # Playwright (desktop + celular)
+pnpm perf           # caminhada roteirizada: fps, p95, draw calls, heap
+pnpm art:export     # exporta a arte com o atelier para o jogo
+```
+
+## Arte (uso do atelier)
 
 ```sh
 git clone https://github.com/lczpln/asset-atelier ../asset-atelier
