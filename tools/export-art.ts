@@ -1,5 +1,6 @@
 /**
- * Exports the art project with asset-atelier and copies the Phaser files the game loads into the client.
+ * Exports the art project with asset-atelier, copies the Phaser files the game loads into the client and the Tiled
+ * pieces tileset into maps/ (where map makers place pieces).
  * usage: pnpm art:export [--mlab ../asset-atelier/mlab.mjs]
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
@@ -12,6 +13,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ART_DIR = join(ROOT, 'art')
 const EXPORT_DIR = join(ART_DIR, 'export')
 const CLIENT_ASSETS_DIR = join(ROOT, 'apps/client/public/assets/atelier')
+/** Atelier's Tiled tileset of the pieces (images + footprints), for placing pieces in Tiled. */
+const TILED_EXPORT_DIR = join(EXPORT_DIR, 'tiled')
+const MAPS_TILESET_DIR = join(ROOT, 'maps/tilesets/atelier')
 const PACK_FILE = 'phaser/pack.json'
 
 interface PackFile {
@@ -44,3 +48,7 @@ for (const url of urls) {
   cpSync(join(EXPORT_DIR, url), target)
 }
 console.log(`copied ${urls.size} files to ${CLIENT_ASSETS_DIR}`)
+
+rmSync(MAPS_TILESET_DIR, { recursive: true, force: true })
+cpSync(TILED_EXPORT_DIR, MAPS_TILESET_DIR, { recursive: true })
+console.log(`copied the Tiled pieces tileset to ${MAPS_TILESET_DIR}`)

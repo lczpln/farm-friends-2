@@ -5,6 +5,7 @@ import { vec2, type Vec2 } from '../iso/vector'
 import type { GameMap, MapDoor, MapPiece, MapZone } from './GameMap'
 import { DEFAULT_SPAWN, ELLIPSE_POLYGON_CORNERS, MAP_LAYER, MAP_PROPERTY } from './mapSchema'
 import type { TiledMap, TiledObject, TiledObjectLayer } from './tiled'
+import { gidOf, readPieceTiles } from './tiledPieces'
 
 export class MapFormatError extends Error {
   constructor(readonly problems: string[]) {
@@ -40,14 +41,22 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
     collision.blockPolygon(areaOf(object))
   }
 
+  // Pieces are tile objects from atelier's pieces tileset: the point is the foot, the tile names the atlas frame,
+  // and the tile's footprint blocks the ground around the foot.
+  const pieceTiles = readPieceTiles(tiled)
   const pieces: MapPiece[] = []
   for (const object of objectsOf(tiled, MAP_LAYER.pieces)) {
-    const piece = stringProperty(object, MAP_PROPERTY.piece)
-    if (!piece) {
-      problems.push(`piece object ${object.id} has no "${MAP_PROPERTY.piece}" property`)
+    const gid = gidOf(object)
+    const tile = gid === undefined ? undefined : pieceTiles.get(gid)
+    if (!tile) {
+      problems.push(`piece object ${object.id} is not a tile of a pieces tileset with a "${MAP_PROPERTY.frame}"`)
       continue
     }
-    pieces.push({ id: object.id, piece, position: toTile(object.x, object.y) })
+    const position = toTile(object.x, object.y)
+    pieces.push({ id: object.id, piece: tile.frame, position })
+    if (tile.footprint.length > 0) {
+      collision.blockPolygon(tile.footprint.map((point) => vec2(position.x + point.x, position.y + point.y)))
+    }
   }
 
   const spawns = new Map<string, Vec2>()

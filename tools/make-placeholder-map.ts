@@ -2,21 +2,21 @@
  * Writes the provisional farm map (maps/farm.tmj) and its flat placeholder ground tileset.
  *
  * Provisional on purpose: the real ground tileset (grama, terra, terra-arada) comes from asset-atelier's iso tileset
- * export, and piece footprints from atelier's manifest once it writes them. Until then this script lays the ground,
- * places the exported pieces and writes each piece's collision footprint as read from its sprite (lib/footprints.ts).
- * Run `pnpm art:export` first so the atlas is current.
+ * export. Pieces are tile objects of atelier's pieces tileset (maps/tilesets/atelier/pecas.tsj), embedded in the map
+ * as Phaser needs; their footprints come with the tileset, so the collision layer holds only extra blockers.
+ * Run `pnpm art:export` first so the tileset is current. Once a map is edited by hand in Tiled, stop regenerating it.
  * usage: pnpm map:placeholder
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_SPAWN, MAP_LAYER, MAP_OBJECT_CLASS, MAP_PROPERTY, TILE_HEIGHT, TILE_WIDTH } from '@ff2/shared'
 import { PNG } from 'pngjs'
-import { footprintsOfAtlas } from './lib/footprints'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MAPS_DIR = join(ROOT, 'maps')
-const ATLAS_DIR = join(ROOT, 'apps/client/public/assets/atelier/phaser')
+const PIECES_TILESET_DIR = 'tilesets/atelier'
+const PIECES_TILESET_FILE = join(MAPS_DIR, PIECES_TILESET_DIR, 'pecas.tsj')
 const MAP_FILE = 'farm.tmj'
 const TILESET_NAME = 'placeholder-ground'
 const TILESET_IMAGE = `tilesets/${TILESET_NAME}.png`
@@ -32,6 +32,7 @@ const GROUND_TILES = [
 ] as const
 type GroundTileName = (typeof GROUND_TILES)[number]['name']
 const FIRST_GID = 1
+const PIECES_FIRST_GID = FIRST_GID + 100
 const gidOf = (name: GroundTileName) => FIRST_GID + GROUND_TILES.findIndex((tile) => tile.name === name)
 
 /** Where pieces stand: their foot, in tiles. */
@@ -97,35 +98,46 @@ let nextObjectId = 1
 const toPixels = (tiles: number) => tiles * TILE_HEIGHT
 const property = (name: string, value: string) => ({ name, type: 'string', value })
 
-function pieceObjects() {
-  return PLACED_PIECES.map(([piece, u, v]) => ({
-    id: nextObjectId++,
-    name: '',
-    type: MAP_OBJECT_CLASS.piece,
-    x: toPixels(u),
-    y: toPixels(v),
-    width: 0,
-    height: 0,
-    point: true,
-    rotation: 0,
-    visible: true,
-    properties: [property(MAP_PROPERTY.piece, piece)],
-  }))
+interface PiecesTileset {
+  objectalignment: string
+  tiles: {
+    id: number
+    image: string
+    imagewidth: number
+    imageheight: number
+    properties: { name: string; value: string }[]
+  }[]
+  [key: string]: unknown
 }
 
-function collisionObjects() {
-  const footprints = footprintsOfAtlas(join(ATLAS_DIR, 'pecas.json'), join(ATLAS_DIR, 'pecas.png'))
+const piecesTileset = JSON.parse(readFileSync(PIECES_TILESET_FILE, 'utf8')) as PiecesTileset
+/** Image paths in the tileset are relative to it; in the map they are relative to the map. */
+const embeddedPiecesTileset = {
+  ...piecesTileset,
+  firstgid: PIECES_FIRST_GID,
+  tiles: piecesTileset.tiles.map((tile) => ({ ...tile, image: `${PIECES_TILESET_DIR}/${tile.image}` })),
+}
+
+function pieceTile(frame: string) {
+  const tile = piecesTileset.tiles.find((candidate) =>
+    candidate.properties.some((property) => property.name === MAP_PROPERTY.frame && property.value === frame),
+  )
+  if (!tile) throw new Error(`piece "${frame}" is not in atelier's pieces tileset; run pnpm art:export`)
+  return tile
+}
+
+function pieceObjects() {
   return PLACED_PIECES.map(([piece, u, v]) => {
-    const footprint = footprints.get(piece)
-    if (!footprint) throw new Error(`piece "${piece}" is not in the atelier atlas`)
+    const tile = pieceTile(piece)
     return {
       id: nextObjectId++,
-      name: piece,
-      type: '',
-      x: toPixels(u + footprint.uMin),
-      y: toPixels(v + footprint.vMin),
-      width: toPixels(footprint.uMax - footprint.uMin),
-      height: toPixels(footprint.vMax - footprint.vMin),
+      name: '',
+      type: MAP_OBJECT_CLASS.piece,
+      gid: PIECES_FIRST_GID + tile.id,
+      x: toPixels(u),
+      y: toPixels(v),
+      width: tile.imagewidth,
+      height: tile.imageheight,
       rotation: 0,
       visible: true,
     }
@@ -138,7 +150,6 @@ function objectLayer(id: number, name: string, objects: object[]) {
 
 function writeMap(): void {
   const pieces = pieceObjects()
-  const collision = collisionObjects()
   const spawn = {
     id: nextObjectId++,
     name: DEFAULT_SPAWN,
@@ -191,6 +202,7 @@ function writeMap(): void {
         margin: 0,
         spacing: 0,
       },
+      embeddedPiecesTileset,
     ],
     layers: [
       {
@@ -206,7 +218,7 @@ function writeMap(): void {
         y: 0,
       },
       objectLayer(2, MAP_LAYER.pieces, pieces),
-      objectLayer(3, MAP_LAYER.collision, collision),
+      objectLayer(3, MAP_LAYER.collision, []),
       objectLayer(4, MAP_LAYER.spawns, [spawn]),
       objectLayer(5, MAP_LAYER.zones, [field]),
       objectLayer(6, MAP_LAYER.doors, []),

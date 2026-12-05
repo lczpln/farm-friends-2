@@ -1,0 +1,542 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "pecas",
+ "tilewidth": 160,
+ "tileheight": 154,
+ "tilecount": 9,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottom",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "pecas/arbusto.png",
+   "imagewidth": 34,
+   "imageheight": 27,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "arbusto"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "arbusto"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 17,
+      "y": 27,
+      "polygon": [
+       {
+        "x": -1.61,
+        "y": -4.81
+       },
+       {
+        "x": 13.39,
+        "y": 2.69
+       },
+       {
+        "x": 0.42,
+        "y": 9.17
+       },
+       {
+        "x": -14.58,
+        "y": 1.67
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 1,
+   "image": "pecas/arvore.png",
+   "imagewidth": 90,
+   "imageheight": 97,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "arvore"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "arvore"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 45,
+      "y": 97,
+      "polygon": [
+       {
+        "x": -3.23,
+        "y": -4.86
+       },
+       {
+        "x": 10.44,
+        "y": 1.98
+       },
+       {
+        "x": 2.58,
+        "y": 5.9
+       },
+       {
+        "x": -11.09,
+        "y": -0.93
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "image": "pecas/barril.png",
+   "imagewidth": 30,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "barril"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "barril"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 15,
+      "y": 28,
+      "polygon": [
+       {
+        "x": 1.89,
+        "y": -3.97
+       },
+       {
+        "x": 11.43,
+        "y": 0.8
+       },
+       {
+        "x": 0.01,
+        "y": 6.5
+       },
+       {
+        "x": -9.53,
+        "y": 1.73
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "image": "pecas/caixote.png",
+   "imagewidth": 34,
+   "imageheight": 27,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "caixote"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "caixote"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 17,
+      "y": 27,
+      "polygon": [
+       {
+        "x": -0.04,
+        "y": -5.43
+       },
+       {
+        "x": 11.51,
+        "y": 0.35
+       },
+       {
+        "x": 0.04,
+        "y": 6.08
+       },
+       {
+        "x": -11.51,
+        "y": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "image": "pecas/casa-pedra.png",
+   "imagewidth": 158,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "casa-pedra"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "casa-pedra"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 79,
+      "y": 144,
+      "polygon": [
+       {
+        "x": 1.42,
+        "y": -32.01
+       },
+       {
+        "x": 61.78,
+        "y": -1.83
+       },
+       {
+        "x": -21.73,
+        "y": 39.93
+       },
+       {
+        "x": -82.1,
+        "y": 9.75
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 5,
+   "image": "pecas/casa.png",
+   "imagewidth": 160,
+   "imageheight": 154,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "casa"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "casa"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 80,
+      "y": 154,
+      "polygon": [
+       {
+        "x": -7.81,
+        "y": -31.29
+       },
+       {
+        "x": 58.6,
+        "y": 1.91
+       },
+       {
+        "x": -17.68,
+        "y": 40.05
+       },
+       {
+        "x": -84.09,
+        "y": 6.84
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 6,
+   "image": "pecas/cerca.png",
+   "imagewidth": 42,
+   "imageheight": 35,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "cerca"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "cerca"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 21,
+      "y": 35,
+      "polygon": [
+       {
+        "x": -14.02,
+        "y": -8.74
+       },
+       {
+        "x": 17.14,
+        "y": 6.84
+       },
+       {
+        "x": 13.78,
+        "y": 8.52
+       },
+       {
+        "x": -17.38,
+        "y": -7.06
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "image": "pecas/pinheiro.png",
+   "imagewidth": 54,
+   "imageheight": 95,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "pinheiro"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "pinheiro"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 27,
+      "y": 95,
+      "polygon": [
+       {
+        "x": -3.4,
+        "y": -3.26
+       },
+       {
+        "x": 7.08,
+        "y": 1.98
+       },
+       {
+        "x": 2.59,
+        "y": 4.23
+       },
+       {
+        "x": -7.89,
+        "y": -1.01
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "image": "pecas/poco.png",
+   "imagewidth": 72,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "poco"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "poco"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 36,
+      "y": 74,
+      "polygon": [
+       {
+        "x": -0.12,
+        "y": -10.04
+       },
+       {
+        "x": 23.48,
+        "y": 1.76
+       },
+       {
+        "x": 0,
+        "y": 13.5
+       },
+       {
+        "x": -23.6,
+        "y": 1.7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

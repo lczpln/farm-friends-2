@@ -51,11 +51,13 @@ it was drawn by the same artist as that house.
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
   `apps/client/public/assets/atelier/`). Never hand-edit those files.
+- Pieces are tile objects of atelier's Tiled pieces tileset (`maps/tilesets/atelier/pecas.tsj`, copied by
+  `pnpm art:export`), embedded in each map: the tile names the atlas `frame` and carries the footprint that blocks
+  the ground around the foot. The `collision` layer holds only extra blockers.
 - Maps are Tiled iso `.tmj` in `maps/` (layers `ground`, `pieces`, `collision`, `spawns`, `zones`, `doors`; names in
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
 - Provisional until atelier ships them: the flat ground tileset and `maps/farm.tmj` (written by
-  `pnpm map:placeholder`), collision footprints read from the sprites (`tools/lib/footprints.ts`), the farmer drawn
-  in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
+  `pnpm map:placeholder`), the farmer drawn in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
 - Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"

@@ -17,8 +17,8 @@ export const MAP_OBJECT_CLASS = {
 } as const
 
 export const MAP_PROPERTY = {
-  /** On a piece: the atelier piece id (its atlas frame). */
-  piece: 'piece',
+  /** On a tile of atelier's pieces tileset: the atlas frame to draw. */
+  frame: 'frame',
   /** On a zone: what the zone is for (plot, shop, talk, fishing...). */
   zoneKind: 'kind',
   /** On a door: the map it leads to and the spawn there. */
@@ -28,6 +28,9 @@ export const MAP_PROPERTY = {
 
 /** The spawn a map is entered at when no door names one. */
 export const DEFAULT_SPAWN = 'start'
+
+/** Tiled keeps flip flags in a gid's top bits. */
+export const TILED_GID_MASK = 0x1fffffff
 
 /** Corners used to approximate a Tiled ellipse as a polygon. */
 export const ELLIPSE_POLYGON_CORNERS = 12

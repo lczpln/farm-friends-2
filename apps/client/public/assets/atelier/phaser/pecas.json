@@ -22,6 +22,36 @@
    "pivot": {
     "x": 0.51515,
     "y": 0.7037
+   },
+   "footprint": {
+    "points": [
+     [
+      -1.61,
+      -4.81
+     ],
+     [
+      13.39,
+      2.69
+     ],
+     [
+      0.42,
+      9.17
+     ],
+     [
+      -14.58,
+      1.67
+     ]
+    ],
+    "ground": {
+     "x": [
+      -7.94,
+      13.27
+     ],
+     "z": [
+      -5.67,
+      12.67
+     ]
+    }
    }
   },
   "arbusto_sombra": {
@@ -70,6 +100,36 @@
    "pivot": {
     "x": 0.4,
     "y": 0.82474
+   },
+   "footprint": {
+    "points": [
+     [
+      -3.23,
+      -4.86
+     ],
+     [
+      10.44,
+      1.98
+     ],
+     [
+      2.58,
+      5.9
+     ],
+     [
+      -11.09,
+      -0.93
+     ]
+    ],
+    "ground": {
+     "x": [
+      -9.15,
+      10.17
+     ],
+     "z": [
+      -4.59,
+      6.52
+     ]
+    }
    }
   },
   "arvore_sombra": {
@@ -118,6 +178,36 @@
    "pivot": {
     "x": 0.4,
     "y": 0.78571
+   },
+   "footprint": {
+    "points": [
+     [
+      1.89,
+      -3.97
+     ],
+     [
+      11.43,
+      0.8
+     ],
+     [
+      0.01,
+      6.5
+     ],
+     [
+      -9.53,
+      1.73
+     ]
+    ],
+    "ground": {
+     "x": [
+      -4.29,
+      9.21
+     ],
+     "z": [
+      -6.95,
+      9.19
+     ]
+    }
    }
   },
   "barril_sombra": {
@@ -166,6 +256,36 @@
    "pivot": {
     "x": 0.43333,
     "y": 0.7037
+   },
+   "footprint": {
+    "points": [
+     [
+      -0.04,
+      -5.43
+     ],
+     [
+      11.51,
+      0.35
+     ],
+     [
+      0.04,
+      6.08
+     ],
+     [
+      -11.51,
+      0.3
+     ]
+    ],
+    "ground": {
+     "x": [
+      -7.71,
+      8.63
+     ],
+     "z": [
+      -7.64,
+      8.57
+     ]
+    }
    }
   },
   "caixote_sombra": {
@@ -214,6 +334,36 @@
    "pivot": {
     "x": 0.49032,
     "y": 0.73611
+   },
+   "footprint": {
+    "points": [
+     [
+      1.42,
+      -32.01
+     ],
+     [
+      61.78,
+      -1.83
+     ],
+     [
+      -21.73,
+      39.93
+     ],
+     [
+      -82.1,
+      9.75
+     ]
+    ],
+    "ground": {
+     "x": [
+      -43.97,
+      41.4
+     ],
+     "z": [
+      -45.97,
+      72.14
+     ]
+    }
    }
   },
   "casa-pedra_sombra": {
@@ -262,6 +412,36 @@
    "pivot": {
     "x": 0.49367,
     "y": 0.75325
+   },
+   "footprint": {
+    "points": [
+     [
+      -7.81,
+      -31.29
+     ],
+     [
+      58.6,
+      1.91
+     ],
+     [
+      -17.68,
+      40.05
+     ],
+     [
+      -84.09,
+      6.84
+     ]
+    ],
+    "ground": {
+     "x": [
+      -49.78,
+      44.14
+     ],
+     "z": [
+      -38.73,
+      69.14
+     ]
+    }
    }
   },
   "casa_sombra": {
@@ -310,6 +490,36 @@
    "pivot": {
     "x": 0.475,
     "y": 0.71429
+   },
+   "footprint": {
+    "points": [
+     [
+      -14.02,
+      -8.74
+     ],
+     [
+      17.14,
+      6.84
+     ],
+     [
+      13.78,
+      8.52
+     ],
+     [
+      -17.38,
+      -7.06
+     ]
+    ],
+    "ground": {
+     "x": [
+      -21.94,
+      22.12
+     ],
+     "z": [
+      -2.12,
+      2.64
+     ]
+    }
    }
   },
   "cerca_sombra": {
@@ -358,6 +568,36 @@
    "pivot": {
     "x": 0.4375,
     "y": 0.87368
+   },
+   "footprint": {
+    "points": [
+     [
+      -3.4,
+      -3.26
+     ],
+     [
+      7.08,
+      1.98
+     ],
+     [
+      2.59,
+      4.23
+     ],
+     [
+      -7.89,
+      -1.01
+     ]
+    ],
+    "ground": {
+     "x": [
+      -7.02,
+      7.81
+     ],
+     "z": [
+      -2.2,
+      4.15
+     ]
+    }
    }
   },
   "pinheiro_sombra": {
@@ -406,6 +646,36 @@
    "pivot": {
     "x": 0.41935,
     "y": 0.78378
+   },
+   "footprint": {
+    "points": [
+     [
+      -0.12,
+      -10.04
+     ],
+     [
+      23.48,
+      1.76
+     ],
+     [
+      0,
+      13.5
+     ],
+     [
+      -23.6,
+      1.7
+     ]
+    ],
+    "ground": {
+     "x": [
+      -14.28,
+      19.09
+     ],
+     "z": [
+      -14.12,
+      19.1
+     ]
+    }
    }
   },
   "poco_sombra": {
@@ -443,6 +713,6 @@
    "h": 512
   },
   "scale": "1",
-  "note": "art pixels; pivot = the foot (the point on the ground) as a fraction of the frame, which a Phaser Sprite takes as its origin; a _sombra frame is the piece's ground shadow, the same size and pivot: a flat mask in one dark colour, fully opaque; draw every _sombra into one shadow layer under all sprites and show the layer at an alpha (pack.json meta.shadow)"
+  "note": "art pixels; pivot = the foot (the point on the ground) as a fraction of the frame, which a Phaser Sprite takes as its origin; footprint (round 42) = where the piece meets the ground, for collision: points in art px from the pivot (Phaser keeps it in frame.customData.footprint); a _sombra frame is the piece's ground shadow, the same size and pivot: a flat mask in one dark colour, fully opaque; draw every _sombra into one shadow layer under all sprites and show the layer at an alpha (pack.json meta.shadow)"
  }
 }
