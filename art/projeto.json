@@ -30,7 +30,8 @@
     "pinho": "#34482a",
     "grama": "#8a9a48",
     "agua": "#3a6a8a",
-    "palha": "#c89a4a"
+    "palha": "#c89a4a",
+    "fruta": "#c0473a"
    },
    "ramp": {
     "levels": 8,
@@ -70,6 +71,11 @@
     "outlineWidth": 1,
     "outlineLight": 0.2,
     "outlineGap": 0.12,
+    "outlineHue": "mid",
+    "outlineFloor": 0.05,
+    "elementMin": 0,
+    "elementFloor": "drop",
+    "islands": 0,
     "outlinePlace": "inside",
     "shadowKind": "cast",
     "pitch": 30,
@@ -100,7 +106,10 @@
     "maxSize": 0,
     "volumeFirst": true,
     "drawnMax": 0,
-    "shadeKeepColour": true
+    "shadeKeepColour": true,
+    "shadowFoot": "ellipse",
+    "shadowTint": "",
+    "drawnLattice": "fit"
    },
    "export": {
     "presets": true,
@@ -109,11 +118,11 @@
     "turns": 1,
     "lean": true
    },
-   "effect": {
-    "smooth": false
-   },
    "text": {
     "titleCase": "upper"
+   },
+   "effect": {
+    "smooth": false
    }
   }
  }

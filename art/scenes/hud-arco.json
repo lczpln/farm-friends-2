@@ -1,0 +1,525 @@
+{
+ "id": "hud-arco",
+ "label": "HUD A: arco de bolhas (árvore)",
+ "mode": "screen",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": [
+  "interface"
+ ],
+ "background": [
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    24,
+    24
+   ],
+   "size": [
+    624,
+    96
+   ]
+  },
+  {
+   "color": "@contorno",
+   "at": [
+    112,
+    60
+   ],
+   "size": [
+    208,
+    28
+   ]
+  },
+  {
+   "color": "@hera",
+   "at": [
+    116,
+    64
+   ],
+   "size": [
+    160,
+    20
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    1416,
+    24
+   ],
+   "size": [
+    480,
+    96
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    1728,
+    160
+   ],
+   "size": [
+    168,
+    144
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    1728,
+    320
+   ],
+   "size": [
+    168,
+    144
+   ]
+  },
+  {
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "borderCorner": 24,
+    "borderDepth": 0,
+    "outline": true,
+    "outlineColor": "@contorno",
+    "edgeDark": 2,
+    "edgeWidth": 1
+   },
+   "at": [
+    1856,
+    304
+   ],
+   "size": [
+    56,
+    56
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    1728,
+    480
+   ],
+   "size": [
+    168,
+    144
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    1728,
+    640
+   ],
+   "size": [
+    168,
+    144
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    684,
+    944
+   ],
+   "size": [
+    552,
+    112
+   ]
+  },
+  {
+   "color": "@palha",
+   "at": [
+    692,
+    952
+   ],
+   "size": [
+    96,
+    96
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    700,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    788,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    876,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    964,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    1052,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "encaixe",
+   "preset": "Normal",
+   "at": [
+    1140,
+    960
+   ],
+   "size": [
+    80,
+    80
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "Bolha",
+   "at": [
+    1172,
+    208
+   ],
+   "size": [
+    96,
+    96
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "Bolha",
+   "at": [
+    1280,
+    168
+   ],
+   "size": [
+    96,
+    96
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "Bolha",
+   "at": [
+    1388,
+    208
+   ],
+   "size": [
+    96,
+    96
+   ]
+  }
+ ],
+ "items": [
+  {
+   "icon": "energia",
+   "at": [
+    72,
+    72
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "78",
+   "font": "hud",
+   "at": [
+    336,
+    72
+   ],
+   "anchor": "left",
+   "layer": "interface"
+  },
+  {
+   "icon": "moeda",
+   "at": [
+    448,
+    72
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "1.340",
+   "font": "hud",
+   "at": [
+    488,
+    72
+   ],
+   "anchor": "left",
+   "layer": "interface"
+  },
+  {
+   "icon": "sol-nuvem",
+   "at": [
+    1464,
+    72
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "27°",
+   "font": "hud",
+   "at": [
+    1512,
+    72
+   ],
+   "anchor": "left",
+   "layer": "interface"
+  },
+  {
+   "text": "Sáb 14:32",
+   "font": "hud",
+   "at": [
+    1616,
+    72
+   ],
+   "anchor": "left",
+   "layer": "interface"
+  },
+  {
+   "icon": "bolsa",
+   "at": [
+    1812,
+    212
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Bolsa",
+   "font": "hud",
+   "at": [
+    1812,
+    272
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "carta",
+   "at": [
+    1812,
+    372
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Cartas",
+   "font": "hud",
+   "at": [
+    1812,
+    432
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "2",
+   "font": "hud",
+   "at": [
+    1884,
+    332
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "mapa",
+   "at": [
+    1812,
+    532
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Mapa",
+   "font": "hud",
+   "at": [
+    1812,
+    592
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "amigos",
+   "at": [
+    1812,
+    692
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Amigos",
+   "font": "hud",
+   "at": [
+    1812,
+    752
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "semente",
+   "at": [
+    740,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "regador",
+   "at": [
+    828,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "enxada",
+   "at": [
+    916,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "machado",
+   "at": [
+    1004,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "cesta",
+   "at": [
+    1092,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "balde-agua",
+   "at": [
+    1180,
+    1000
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "icon": "machado",
+   "at": [
+    1220,
+    256
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Cortar",
+   "font": "hud",
+   "at": [
+    1160,
+    256
+   ],
+   "anchor": "right",
+   "layer": "interface"
+  },
+  {
+   "icon": "fruta",
+   "at": [
+    1328,
+    216
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Frutas",
+   "font": "hud",
+   "at": [
+    1328,
+    152
+   ],
+   "anchor": "bottom",
+   "layer": "interface"
+  },
+  {
+   "icon": "lupa",
+   "at": [
+    1436,
+    256
+   ],
+   "anchor": "center",
+   "layer": "interface"
+  },
+  {
+   "text": "Ver",
+   "font": "hud",
+   "at": [
+    1496,
+    256
+   ],
+   "anchor": "left",
+   "layer": "interface"
+  }
+ ]
+}

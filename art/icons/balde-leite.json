@@ -1,0 +1,33 @@
+{
+ "id": "balde-leite",
+ "label": "Ordenhar",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@ferro",
+   "e": "@janela+1",
+   "b": "@madeira",
+   "c": "@madeira-1",
+   "d": "@madeira-2"
+  },
+  "rows": [
+   "................",
+   ".......aa.......",
+   "......a..a......",
+   ".....a....a.....",
+   "....a......a....",
+   "...eeeeeeeeee...",
+   "...eeeeeeeeee...",
+   "...bbbbbbcccd...",
+   "...aaaaaaaaaa...",
+   "...bbbbbbcccd...",
+   "...bbbbbbcccd...",
+   "...bbbbbbcccd...",
+   "...aaaaaaaaaa...",
+   "....bbbbbcccd...",
+   "....bbbbbccd....",
+   "................"
+  ]
+ }
+}

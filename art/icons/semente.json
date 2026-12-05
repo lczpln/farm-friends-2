@@ -1,0 +1,33 @@
+{
+ "id": "semente",
+ "label": "Sementes",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@janela",
+   "b": "@capacho",
+   "c": "@palha",
+   "d": "@palha+2",
+   "e": "@folha"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "....bbbbbbbbb...",
+   "....aaaaaaaaa...",
+   "....aaaaeaaaa...",
+   "....aaaaeaaaa...",
+   "....aaadccaaa...",
+   "....aadddcaaa...",
+   "....aacdcccaa...",
+   "....aaacccaaa...",
+   "....aaacccaaa...",
+   "....aaaacaaaa...",
+   "....aaaaaaaaa...",
+   "....aaaaaaaaa...",
+   "................"
+  ]
+ }
+}

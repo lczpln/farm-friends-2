@@ -1,0 +1,33 @@
+{
+ "id": "feno",
+ "label": "Dar feno",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@palha+2",
+   "b": "@palha",
+   "c": "@palha-2",
+   "d": "@palha-3",
+   "e": "@madeira-escura"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "................",
+   "..aaaeaaaaaeaaa.",
+   "..bbbebbbbbebbc.",
+   "..bbbebbbbbebbc.",
+   "..bcceccccceccc.",
+   "..bbbebbbbbebbc.",
+   "..bbbebbbbbebbc.",
+   "..bcceccccceccc.",
+   "..bbbebbbbbebbc.",
+   "..bddedddddeddd.",
+   "................",
+   "................"
+  ]
+ }
+}

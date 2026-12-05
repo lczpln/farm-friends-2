@@ -1,0 +1,32 @@
+{
+ "id": "amigos",
+ "label": "Amigos",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@palha+2",
+   "b": "@palha+1",
+   "c": "@agua+1",
+   "d": "@hera+1"
+  },
+  "rows": [
+   "................",
+   ".........bbbb...",
+   "........bbbbbb..",
+   "..aaaa..bbbbbb..",
+   ".aaaaaa.bbbbbb..",
+   ".aaaaaa..bbbb...",
+   ".aaaaaa.dddddd..",
+   "..aaaa.dddddddd.",
+   ".cccccc.dddddddd",
+   "cccccccc.ddddddd",
+   "cccccccc.ddddddd",
+   "cccccccc.ddddddd",
+   "cccccccc.ddddddd",
+   "cccccccc........",
+   "................",
+   "................"
+  ]
+ }
+}

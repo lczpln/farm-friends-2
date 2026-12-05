@@ -1,0 +1,34 @@
+{
+ "id": "carta",
+ "label": "Cartas",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@janela+2",
+   "b": "@janela",
+   "c": "@janela-2",
+   "d": "@janela-3",
+   "e": "@capacho",
+   "f": "@fruta"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "..eaaaaaaaaaaae.",
+   "..bebbbbbbbbbec.",
+   "..bbebbbbbbbebc.",
+   "..bbbebbbbbebbc.",
+   "..bbbbebfbebbbc.",
+   "..bbbbbfffbbbbc.",
+   "..bbbbbbfbbbbbc.",
+   "..bbbbbbbbbbbbc.",
+   "..bdddddddddddd.",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

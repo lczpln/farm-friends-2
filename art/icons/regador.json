@@ -1,0 +1,33 @@
+{
+ "id": "regador",
+ "label": "Regar",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@ardosia",
+   "b": "@ardosia+2",
+   "c": "@ardosia-1",
+   "d": "@ardosia-3",
+   "e": "@ardosia-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....ccccc....b.",
+   ".....c...c...bbb",
+   "....c.....c...b.",
+   "....c.....c..a..",
+   "..aaaaaddde.a...",
+   "..aaaaadddea....",
+   "..aaaaaddde.....",
+   "..aaaaaddde.....",
+   "..aaaaaddde.....",
+   "..aaaaaddde.....",
+   "..aaaaaddde.....",
+   "..aaaaaddde.....",
+   "................"
+  ]
+ }
+}

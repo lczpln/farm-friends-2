@@ -1,0 +1,32 @@
+{
+ "id": "sol-nuvem",
+ "label": "Tempo",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "y": "@palha+1",
+   "Y": "@palha+3",
+   "w": "@janela+1",
+   "W": "@janela-1"
+  },
+  "rows": [
+   "................",
+   "....yyyy........",
+   "...yYYyyy.......",
+   "..yYYyyyyy......",
+   "..yYyyyyyy......",
+   "..yyyyyyyy......",
+   "..yyyyyyy.www...",
+   "...yyyyywwwwww..",
+   "....yyywwwwwwww.",
+   "......wwwwwwwww.",
+   "....wwwwwwwwwwww",
+   "....wwwwwwwwwwww",
+   ".....WWWWWWWWWW.",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}
