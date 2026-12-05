@@ -326,6 +326,30 @@ Details below are *proposed:*
 - **Social:** the daily check-in becomes a coffee at Tio Cedinho's (energy + village gossip with weather, order and
   story hints); a big pot lets visitors eat at your table.
 
+## 6h. Animals
+
+- **Chicken:** eggs daily; free in the yard, eats caterpillars (pest control); light manure.
+- **Cow:** milk (queijo minas, doce de leite) and strong manure for the soil; needs pasture (campo tendency).
+- **Goat:** the serra's animal; milk, and it eats scrub (helps clear land).
+- **Bees:** honey; pollinate fruit trees and sunflowers nearby so they yield more; strongest near forest.
+- **Horse (decided, for now):** the player rides faster. No cart for now.
+- **Cat:** keeps rats away from the barn (rats show up when the barn is full and neglected).
+- **Dog:** the guard (below).
+- **Care, systemic:** water (trough fed by the well, or the river); food from **pasture, a living tile** that grows
+  with rain and good soil (overgrazing wears it and the soil) or feed (corn, fubá); **hay** made at home (cut
+  grass dried in sun and wind, spoiled by rain if left out, stored in the barn) or bought at the shop at a higher
+  price, so dry winters and pasture-poor biomes can plan; shelter (henhouse, corral: repairs); affection (daily
+  care raises mood, which raises quality).
+- **No slaughter, no meat (decided):** animals only produce (eggs, milk, honey, wool).
+- **Neglected animals only stop producing (decided):** they never die or fall seriously ill.
+- **Offspring** come with good care, to grow the herd or give to family.
+- **Dog:** needs food, treats and affection; care and training raise its alert level. It patrols while the owner
+  sleeps or is away and scares thieves; it lets Bom Vizinho friends pass. The old game's treats return as
+  training food.
+- **Animal produce can be stolen too (decided)**, like ripe crops. **Open:** a balancing round for stealing so a
+  thief cannot sweep a whole farm (caps per visit, per day, per victim; what the dog and the owner's presence
+  change).
+
 ## 7. Progression (acts)
 
 1. **Chegada:** clear the land, fix the well, first plots.
@@ -377,6 +401,9 @@ once.
 | Blacksmith *(new, decided; name later)* | Forge work for players without a forge, expensive |
 
 ## 10. Open
+
+- **Stealing balance round:** crops and animal produce; caps per visit, per day and per victim; dog and owner
+  presence; reputation effects.
 
 - Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
