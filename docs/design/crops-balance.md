@@ -63,59 +63,91 @@ Proposal for each:
 pauses (never dies); one full watering lasts about 6–36 h by weather and soil. Biome fit and season fit only speed
 growth up or slow it down (e.g. ±15–25 %), they never lock a crop.
 
-**How the numbers were made** (`python3 tools/crop-ladder.py` prints the table; change its constants and re-run):
-- **Time:** real order kept; game times on a ladder of about ×1.6 per step, from 2 min (rabanete, the tutorial
-  crop) to 72 h (café's first crop). Fast crops are for active play; from tomate on, a crop lasts a session gap
-  or a night.
-- **Profit per plot-hour** grows ×1.105 per step (120 → about 500 réis/h). Slower = more profit per hour,
-  as asked.
+**How the numbers were made** (`tools/crops/ladder.py` holds the constants; `python3 tools/crops/table.py` prints
+the table):
+- **Time:** real order kept; game times on a ladder of about ×1.5 per step, from 2 min (rabanete) to **18 h**
+  (café; Lucas 2026-12-05: cap around 18 h). The real cycles (25 days to 2 years) only set the **order**; the game
+  times are a design choice so the slowest crop covers a night plus a working day.
+- **Profit per plot-hour** grows ×1.12 per step (about 110 → 610 réis/h). Slower = more profit per hour.
 - **Seed cost** ≈ 60 % of the harvest's profit, so a failed or stolen harvest hurts, but not too much.
-- **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 22 per hour). Result: active players
-  level up with fast crops, and the slow crops pay the money. Each crop has a reason to be planted.
-- **Waterings** = how many full waterings the crop needs, from the best case (36 h) to the worst (6 h); high-water
-  crops dry ×0.7 faster, low-water ones ×1.3 slower.
+- **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 30 per hour): fast crops level you up,
+  slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 4 (section 4).
+- **Waterings** = full waterings needed, from the best case (one watering lasts 36 h) to the worst (6 h);
+  high-water crops dry ×0.7 faster, low-water ones ×1.3 slower.
 
 Prices are base price at quality ★ (stars multiply later). Currency "réis" (provisional name, design 6f).
 
 | Crop | Grow time | Unlock level | Seed | Sell / unit | Units | Profit / harvest | Profit / h | XP | XP / h | Waterings |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Rabanete | 2 min | 1 | 2 | 2 | 3 | 4 | 120 | 3 | 90 | 1 |
-| Alface | 5 min | 1 | 5 | 16 | 1 | 11 | 132 | 7 | 84 | 1 |
-| Feijão | 10 min | 2 | 10 | 9 | 4 | 26 | 156 | 13 | 78 | 1 |
-| Couve | 15 min | 3 | 20 | 20 | 3 | 40 | 160 | 17 | 68 | 1 |
-| Melancia | 25 min | 5 | 35 | 105 | 1 | 70 | 168 | 26 | 62 | 1 |
-| Cenoura | 40 min | 7 | 65 | 45 | 4 | 115 | 172 | 38 | 57 | 1 |
-| Amendoim | 1 h | 9 | 110 | 60 | 5 | 190 | 190 | 53 | 53 | 1 |
-| Girassol | 1.5 h | 11 | 180 | 480 | 1 | 300 | 200 | 73 | 49 | 1 |
-| Milho | 2 h | 13 | 270 | 360 | 2 | 450 | 225 | 92 | 46 | 1 |
-| Abóbora | 3 h | 15 | 440 | 1200 | 1 | 760 | 253 | 127 | 42 | 1 |
-| Batata | 4 h | 18 | 650 | 430 | 4 | 1070 | 268 | 160 | 40 | 1 |
-| Tomate | 6 h | 21 | 1100 | 580 | 5 | 1800 | 300 | 222 | 37 | 1–2 |
-| Morango | 8 h | 24 | 1600 | 710 | 6 | 2660 | 332 | 279 | 35 | 1–2 |
-| Batata-doce | 12 h | 27 | 2650 | 1750 | 4 | 4350 | 362 | 386 | 32 | 1–2 |
-| Mandioca | 24 h | 30 | 5850 | 3100 | 5 | 9650 | 402 | 673 | 28 | 1–4 |
-| Cana | 48 h | 34 | 13000 | 8600 | 4 | 21400 | 446 | 1171 | 24 | 2–8 |
-| Café | 72 h | 38 | 21500 | 7150 | 8 | 35700 | 496 | 1620 | 22 | 2–12 |
+| Alface | 5 min | 1 | 6 | 15 | 1 | 9 | 108 | 7 | 84 | 1 |
+| Feijão | 8 min | 2 | 10 | 7 | 4 | 18 | 135 | 11 | 82 | 1 |
+| Couve | 12 min | 3 | 15 | 15 | 3 | 30 | 150 | 15 | 75 | 1 |
+| Melancia | 20 min | 5 | 30 | 80 | 1 | 50 | 150 | 22 | 66 | 1 |
+| Cenoura | 30 min | 7 | 55 | 35 | 4 | 85 | 170 | 30 | 60 | 1 |
+| Amendoim | 45 min | 9 | 90 | 50 | 5 | 160 | 213 | 42 | 56 | 1 |
+| Girassol | 1 h | 11 | 130 | 350 | 1 | 220 | 220 | 53 | 53 | 1 |
+| Milho | 1.5 h | 13 | 220 | 300 | 2 | 380 | 253 | 73 | 49 | 1 |
+| Abóbora | 2 h | 15 | 330 | 880 | 1 | 550 | 275 | 92 | 46 | 1 |
+| Batata | 3 h | 18 | 560 | 370 | 4 | 920 | 307 | 127 | 42 | 1 |
+| Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 342 | 160 | 40 | 1 |
+| Morango | 6 h | 24 | 1400 | 620 | 6 | 2320 | 387 | 222 | 37 | 1–2 |
+| Batata-doce | 8 h | 27 | 2100 | 1400 | 4 | 3500 | 438 | 279 | 35 | 1–2 |
+| Mandioca | 10 h | 30 | 2950 | 1550 | 5 | 4800 | 480 | 334 | 33 | 1–2 |
+| Cana | 12 h | 33 | 3950 | 2650 | 4 | 6650 | 554 | 386 | 32 | 1–2 |
+| Café | 18 h | 36 | 6600 | 2200 | 8 | 11000 | 611 | 534 | 30 | 1–3 |
 
 **Trees** are not on this ladder: they come from the nursery (viveiro repair), take days of real time to the first
 fruit (proposed: uva 3 days, jabuticaba 5, laranja 6, manga 7), then give a harvest every 1–2 days in their season,
 with no new seed cost. Their value is the long tail, plus wood, shade and rain (6a, 6c).
 
-## 4. Open questions for Lucas
+## 4. Does it work? Simulation
 
-1. **Ladder span:** 2 min → 72 h, 17 crops, unlocks up to level 38. Too long or too short at the top?
+"Profit per hour rises with slower crops" is only half the story: what a player earns is profit **until they come
+back**. A 2 h crop planted at 22:30 waits until 7:30 the next day, so for that player it really pays per 9 h. So the
+test is: with real schedules, does each player still move up the ladder, and does every crop have its moment?
+
+`python3 tools/crops/sim.py` runs 90 days for three player types. Each check-in the player harvests, sells, waters
+every plot and replants each empty plot with the crop that pays most per hour until the check-in where they can
+harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (6–36 h × the crop's
+water factor), so plots dry and pause between visits. Plots: 4 at start, +1 every 2 levels, up to 20.
+
+| Player | Check-ins | Café unlocked (level 36) after |
+|---|---|---|
+| Ativo | 3 sessions (7:30, 12:30, 19:30–21:30), every 2 min inside | 22 days |
+| Casual | 7:30, 12:30, 19:00, 22:30 | 29–30 days |
+| Mínimo | 8:00, 21:00 | 48 days |
+
+What it shows (stable across 5 weather seeds, ±0.5 day):
+- **Progression works for all three.** The crops planted move up the ladder level band by band, e.g. casual:
+  amendoim/cenoura/melancia (levels 1–10) → abóbora/batata/girassol (11–20) → tomate/batata-doce/morango (21–30)
+  → café/cana/mandioca (31–40).
+- **Every crop is worth planting for someone.** The schedule picks the crop: the active player uses rabanete and
+  couve in short sessions and cana overnight; the 2x-a-day player lives on the slow crops. No crop is dead.
+  (In the 72 h version with a 5-minute active check, rabanete was dead: a crop shorter than the gap between looks
+  is never worth it. The sim caught that.)
+- **Leveling speed needed tuning.** With the old game's curve as is, the casual player unlocked everything in
+  8 days. ×4 gives the times above; ×8 gives about 57 days (casual) and over 90 (mínimo). Proposed: ×4.
+- `python3 tools/crops/sim.py --check` asserts the rules (planting climbs the ladder until the last unlock, every
+  crop is chosen by some player, all reach the last crop within 90 days); run it after any balance change.
+
+**What it does not prove yet:** money has no sinks in the sim (repairs, tools, food), so the totals only grow;
+energy, stealing, quality stars, pests, seasons and biome bonuses are left out; players are perfect planners.
+Those come in when the systems exist; the real proof is playtesting with the numbers in `packages/shared`.
+
+## 5. Open questions for Lucas
+
+1. **Leveling pace:** casual unlocks the last crop in about a month (curve ×4). Faster or slower?
 2. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
-3. **Fast crops and watering:** with watering required, a 2-minute rabanete is "plant, water, harvest" in one
-   visit. Good as a tutorial; is it fine as a grind crop, or should the first crops be 5–10 min?
-4. **XP vs money split** (fast = XP, slow = money): keep it?
-5. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
-6. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
+3. **XP vs money split** (fast = XP, slow = money): keep it?
+4. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
+5. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
 
-Next step after Lucas's answers: put the table in `packages/shared` as crop data with a test that checks the
-rules (profit/h rises along the ladder, XP/h falls, unlock levels ascend).
+Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same
+rules as `--check` (profit/h rises along the ladder, XP/h falls, unlock levels ascend).
 
-## 5. Sources
+## 6. Sources
 
 1. Rabanete 25–30 days after sowing (harvest at 28 days in the trial): UFMG, Caderno de Ciências Agrárias,
    https://periodicos.ufmg.br/index.php/ccaufmg/article/download/16063/18763/133520?inline=1
