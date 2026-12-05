@@ -397,8 +397,13 @@ The story is the same for everyone; choices change the path, not the ending.
 **Delivery, short for all ages:** notebook pages found while repairing, the daily coffee with Tio Cedinho (gossip
 and hints), short regional NPC lines (no long cutscenes), the uncle's orders as daily goals.
 
-**What unlocks what:** repairs unlock systems (well: watering; bridge: fishing; mine: deep layer); levels unlock
-seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
+**What unlocks what (decided): unlocks come with level, delivered in person.** Reaching a level makes an NPC
+send a letter (farm mailbox) or walk to your farm for a short dialogue, and in it you learn or unlock something
+(a genre mechanic; our own NPCs, letters and lines). The level opens the door; the physical step still happens in
+the world: e.g. at level N Seu Zeca visits about the broken bridge, and repairing it opens fishing. Levels also
+unlock seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
+*Proposed:* each NPC delivers its own system (Mané: workshops and big repairs; Seu Zeca: river and fishing; Tia
+Lurdinha: shop, fair, recipes; the blacksmith: tools; Tio Cedinho: story and general unlocks).
 
 **Open ends for future seasons (decided: the story must leave room to continue).** The story is built in
 seasons; chapter 5 closes the first one and leaves hooks, for example:
