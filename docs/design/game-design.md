@@ -152,6 +152,27 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
 - *Proposed:* a dry plot **pauses** growth instead of killing the crop; a late repair (well channel / bica) waters a
   group of plots by itself.
 
+### Weather tuning backlog (do when the game map exists)
+
+The model is parked at prototype v3. Before shipping it, tune it on the real game map:
+
+1. **Real map first:** run the model on the game's real world grid (biome shapes and sizes, river course, farm
+   coordinates, cell size in km). Today's numbers come from a made-up 32 x 20 map.
+2. **Constants to a config file** in `packages/shared`, and a Vitest check that simulates a year over several
+   seeds (only seed 3 was checked so far) and asserts per-biome bounds.
+3. **Targets for that check:**
+   - summer rain on 50-70 % of days; mata today 80 %, lower it to about 65 %;
+   - winter rain on 5-15 % of days (today 15-32 %, too wet);
+   - longest dry spell at most about 60 days (campo today about 70);
+   - serra 8-15 frost nights (today 3): colder clear winter nights;
+   - dew on 10-50 % of nights in every biome; fog mostly at dawn in valleys and river;
+   - cutting the whole forest: mata -25 to -30 % rain, downwind neighbours about -10 %.
+4. **Fixed step:** the prototype was tuned with a 1 h step; the server steps every minute, so retune or sub-step
+   at 1 h and interpolate for display.
+5. **Player effects:** watering adds local humidity; tree regrowth speed comes from the soil model (section 6b).
+6. **Readability:** the in-game instruments and Tio Cedinho's forecast read the same model, so check that a
+   player can learn the signs (humidity rising + hot morning means afternoon rain).
+
 ## 6b. Soil and underground
 
 Same idea as weather: data that changes by itself. *Proposed:*
