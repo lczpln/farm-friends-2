@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo de pesca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão, de beira de rio, curto
+   IDEA: uma tela de jogo numa moldura de madeira, como um fliperama de feira
+   PICTURE: o próprio jogo, rio ao entardecer em pixel art
+   COLOUR and TYPE: madeira #6b3f22, água #2f7f8f, palha #f3d9a4, acento laranja #ff8a3d; Pixelify Sans
+   LAYOUT: título curto, jogo grande, controles abaixo, regras por variante */
+:root{color-scheme:light dark;--bg:light-dark(#f3d9a4,#1c140e);--ink:light-dark(#2a1a0e,#f3e4c6);--wood:#6b3f22;--wood2:#4a2a15;--acc:#ff8a3d;--muted:light-dark(#6d5338,#bfa982)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,12px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.cab{background:var(--wood);border:6px solid var(--wood2);border-radius:14px;padding:10px;box-shadow:0 8px 0 var(--wood2)}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;touch-action:none;cursor:pointer;background:#2f7f8f;user-select:none;-webkit-user-select:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;align-items:center}
+button,select{font:inherit;font-size:17px;min-height:44px;padding:6px 14px;border-radius:10px;border:3px solid var(--wood2);background:light-dark(#fff3dc,#2c1f15);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#2a1a0e}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.how{margin:8px 0 0;min-height:3em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:22px}
+.card{border-top:4px solid var(--wood);padding-top:8px}
+.card h2{font-size:20px;margin:0 0 4px}
+.card p{margin:0;color:var(--muted)}
+.log{color:var(--muted);font-size:15px}
+@media(prefers-reduced-motion:reduce){.cab{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Pesca: qual é mais divertida?</h1>
+<p class="sub">Protótipo pra testar no celular. "Tranquilo" é o modo pensado pra quem não joga muito. Toque e segure na tela (ou espaço no teclado). Mesma isca, mesmo arremesso, três jeitos de brigar com o peixe.</p>
+<div class="cab"><canvas id="c" width="480" height="270" tabindex="0" aria-label="Jogo de pesca"></canvas></div>
+<div class="bar" role="group" aria-label="Variante">
+  <button id="mA" aria-pressed="true">A · Tensão</button>
+  <button id="mB" aria-pressed="false">B · Mira</button>
+  <button id="mC" aria-pressed="false">C · Ritmo</button>
+  <select id="lvl" aria-label="Dificuldade"><option value="1">Tranquilo</option><option value="0">Normal</option></select>
+  <select id="fish" aria-label="Peixe">
+    <option value="auto">Peixe: pelo arremesso</option>
+    <option value="0">Sardinha (calma)</option>
+    <option value="1">Bagre (puxa pro fundo)</option>
+    <option value="2">Dourado (dá saltos)</option>
+    <option value="3">Arraia (some e volta)</option>
+    <option value="4">Pirarucu (pesado)</option>
+  </select>
+</div>
+<p class="how" id="how"></p>
+<p class="log" id="log">Nenhum peixe ainda.</p>
+<div class="grid">
+  <div class="card"><h2>Igual nas três</h2><p>Segure pra carregar o arremesso e solte. Mais longe, peixe maior. Espere a boia: ela treme de mentira. Quando afundar com o "!", toque rápido. Cedo demais ou tarde demais, o peixe vai embora.</p></div>
+  <div class="card"><h2>A · Tensão</h2><p>Segure pra puxar, solte pra dar linha. Tensão no vermelho arrebenta. Linha frouxa por muito tempo, o peixe escapa. O dourado dá trancos quando salta.</p></div>
+  <div class="card"><h2>B · Mira</h2><p>Arraste o dedo pra deixar o anel em cima do peixe. Em cima, a barra enche. Fora, esvazia. A arraia some de vez em quando.</p></div>
+  <div class="card"><h2>C · Ritmo</h2><p>Quando o anel encolher até o círculo, toque. Acerto cansa o peixe, erro deixa ele fugir. Anel vermelho é finta: não toque.</p></div>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const W=480,H=270;
+const FISH=[
+ {n:'Sardinha',k:'calm',pull:.3,st:1,col:'#c9d6de',len:14,spd:.35,beat:1.15,hits:4},
+ {n:'Bagre',k:'deep',pull:.6,st:1.4,col:'#7a6a55',len:20,spd:.3,beat:1.05,hits:5},
+ {n:'Dourado',k:'jump',pull:.5,st:1.4,col:'#f0b429',len:22,spd:.55,beat:.95,hits:6},
+ {n:'Arraia',k:'vanish',pull:.55,st:1.5,col:'#5b6b7a',len:22,spd:.45,beat:1,hits:6},
+ {n:'Pirarucu',k:'heavy',pull:.8,st:1.8,col:'#a63d2a',len:34,spd:.4,beat:.9,hits:9}];
+const HOW={A:'Tensão: segure pra puxar, solte pra dar linha. Não deixe estourar nem afrouxar.',
+ B:'Mira: arraste o dedo (ou setas) pra manter o anel em cima do peixe.',
+ C:'Ritmo: toque quando o anel branco encostar no círculo. Anel vermelho é finta.'};
+let mode='A',st='idle',t=0,down=false,pw=0,pwDir=1,castX=300,f=FISH[0],timer=0,nib=0,msg='Toque e segure pra arremessar',caught=[];
+let T=.4,prog=.3,slack=0,spike=0,spikeT=0,phase=0,fx=.5,ftx=.5,hx=.5,vis=1,ring=1,fake=false,tapped=false,esc=0,stam=1,flash=0,fb='';
+const $=id=>document.getElementById(id);const ez=()=>$('lvl').value==='1';
+function setMode(m){mode=m;for(const k of 'ABC')$('m'+k).setAttribute('aria-pressed',k===m);$('how').textContent=HOW[m];reset('Toque e segure pra arremessar')}
+for(const k of 'ABC')$('m'+k).onclick=()=>setMode(k);
+function reset(m){st='idle';msg=m;down=false}
+function pickFish(){const v=$('fish').value;if(v!=='auto')return FISH[+v];const r=Math.random()*.6+pw*.6;return FISH[Math.min(4,Math.floor(r*4.2))]}
+function startFight(){st='fight';t=0;T=.4;prog=.3;slack=0;spike=0;spikeT=1+Math.random();phase=0;fx=.5;ftx=Math.random();hx=.5;vis=1;esc=0;stam=1;newBeat();msg=''}
+function newBeat(){ring=1;tapped=false;fake=f.k==='vanish'||f.k==='jump'?Math.random()<.25:false}
+function end(ok,why){st=ok?'win':'lost';msg=why;timer=0;if(ok){caught.push(f.n);$('log').textContent='Pescados ('+caught.length+'): '+caught.join(', ')}}
+function press(){down=true;
+ if(st==='idle'){st='charge';pw=0;pwDir=1}
+ else if(st==='wait'){end(false,'Puxou cedo! O peixe se assustou.')}
+ else if(st==='bite'){f=pickFish();startFight()}
+ else if(st==='fight'&&mode==='C'){tap()}
+ else if(st==='win'||st==='lost'){if(timer>.4)reset('Toque e segure pra arremessar');down=false}}
+function release(){down=false;if(st==='charge'){st='cast';timer=0;castX=170+pw*270}}
+function tap(){if(tapped)return;tapped=true;const d=Math.abs(ring-.3)/(ez()?1.6:1);
+ if(fake){esc+=.3;fb='Era finta!';flash=.5;return}
+ if(d<.05){stam-=.22*4/f.hits;fb='Perfeito!'}else if(d<.12){stam-=.13*4/f.hits;fb='Bom'}else{esc+=.2;fb='Errou'}flash=.5}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);aim(e);press()});
+cv.addEventListener('pointerup',e=>{e.preventDefault();release()});
+cv.addEventListener('pointercancel',()=>release());
+cv.addEventListener('pointermove',e=>{if(down)aim(e)});
+function aim(e){const r=cv.getBoundingClientRect();hx=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width-.1)/.8))}
+let keyL=false,keyR=false;
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}if(e.code==='ArrowLeft')keyL=true;if(e.code==='ArrowRight')keyR=true});
+addEventListener('keyup',e=>{if(e.code==='Space')release();if(e.code==='ArrowLeft')keyL=false;if(e.code==='ArrowRight')keyR=false});
+function pullNow(dt){const p=f.pull;phase+=dt;
+ switch(f.k){case 'calm':return p*(.6+.4*Math.sin(phase*1.5));
+ case 'deep':return p*(.85+.15*Math.sin(phase*.7));
+ case 'heavy':return p*(1+.2*Math.sin(phase*.9));
+ case 'vanish':return Math.sin(phase*1.3)>0?p*1.3:0;
+ case 'jump':spikeT-=dt;if(spikeT<0){spike=.45;spikeT=1.5+Math.random()}if(spike>0){spike-=dt;return p*2.4}return p*.5}}
+function fightA(dt){const pl=pullNow(dt);
+ const k=ez()?.6:1;if(down){T+=(.25+pl*.6)*k*dt;prog+=.22/f.st*dt}else{T-=(.7-pl*.3)*dt;prog-=pl*.03/f.st*dt}
+ T=Math.max(0,T);slack=T<.08?slack+dt:0;
+ if(T>=1)end(false,'A linha arrebentou!');else if(slack>(ez()?3:1.5))end(false,'Linha frouxa, o peixe escapou.');else if(prog>=1)end(true,f.n+'!')}
+function fightB(dt){if(keyL)hx-=dt*.9;if(keyR)hx+=dt*.9;hx=Math.max(0,Math.min(1,hx));
+ phase+=dt;if(Math.abs(fx-ftx)<.03||Math.random()<dt*.4)ftx=Math.random();
+ let s=f.spd*(ez()?.6:1);if(f.k==='jump'){spikeT-=dt;if(spikeT<0){spike=.3;spikeT=1.6+Math.random();ftx=Math.random()}if(spike>0){spike-=dt;s*=3.5}}
+ fx+=Math.sign(ftx-fx)*Math.min(Math.abs(ftx-fx),s*dt);
+ if(f.k==='heavy')hx+=(hx>fx?1:-1)*(ez()?.05:.12)*dt;
+ vis=f.k==='vanish'?(Math.sin(phase*1.1)>.55?.15:1):1;
+ const w=(f.k==='heavy'?.16:.2)*(ez()?1.6:1),on=Math.abs(hx-fx)<w/2;
+ prog+=(on?.26/f.st:(ez()?-.08:-.16))*dt;
+ if(prog>=1)end(true,f.n+'!');else if(prog<=0)end(false,'O peixe escapou.')}
+function fightC(dt){const bd=f.k==='jump'?f.beat*(.7+Math.random()*.0):f.beat;ring-=dt/bd;
+ if(ring<=0){if(!tapped&&!fake){esc+=.25;fb='Perdeu o tempo';flash=.5}newBeat();if(f.k==='jump')f.beatJ=0}
+ flash-=dt;esc=Math.max(0,esc-dt*.03);
+ if(stam<=0)end(true,f.n+'!');else if(esc>=1)end(false,'O peixe se soltou.')}
+function update(dt){t+=dt;timer+=dt;
+ if(st==='charge'){pw+=pwDir*dt*1.1;if(pw>1){pw=1;pwDir=-1}if(pw<0){pw=0;pwDir=1}}
+ else if(st==='cast'&&timer>.5){st='wait';timer=0;nib=1.5+Math.random()*3;msg='Espera a boia afundar...'}
+ else if(st==='wait'&&timer>nib){st='bite';timer=0;msg='Agora!'}
+ else if(st==='bite'&&timer>(ez()?1.2:.65)){end(false,'Demorou! O peixe soltou a isca.')}
+ else if(st==='fight'){mode==='A'?fightA(dt):mode==='B'?fightB(dt):fightC(dt)}}
+function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(s,x,y,sz,c,al){g.font='700 '+sz+'px "Pixelify Sans",monospace';g.textAlign=al||'center';g.fillStyle='#2a1a0e';g.fillText(s,x+1,y+1);g.fillStyle=c||'#fff3dc';g.fillText(s,x,y)}
+function meter(x,y,w,h,v,c,lab){px(x-2,y-2,w+4,h+4,'#2a1a0e');px(x,y,w,h,'#4a2a15');px(x,y,Math.max(0,Math.min(1,v))*w,h,c);if(lab)text(lab,x,y-6,10,'#fff3dc','left')}
+function scene(){const sk=g.createLinearGradient(0,0,0,90);sk.addColorStop(0,'#f6a35c');sk.addColorStop(1,'#ffd7a0');g.fillStyle=sk;g.fillRect(0,0,W,90);
+ px(380,30,22,22,'#fff0c8');
+ for(let i=0;i<12;i++){const x=i*44-10,h=18+((i*37)%14);px(x,76-h,40,h,'#4f7a3a');px(x+6,72-h,28,6,'#6b9a4a')}
+ px(0,82,W,10,'#3f6a30');
+ const wa=g.createLinearGradient(0,90,0,H);wa.addColorStop(0,'#3d97a6');wa.addColorStop(1,'#1f5966');g.fillStyle=wa;g.fillRect(0,90,W,H-90);
+ for(let i=0;i<26;i++){const y=100+(i*29)%160,x=((i*97+t*12*(1+i%3))%(W+40))-20;px(x,y,10+(i%3)*4,1,'rgba(255,255,255,.35)')}
+ px(0,196,120,10,'#8a5a32');px(0,206,120,4,'#5e3a1e');for(let x=6;x<120;x+=22)px(x,206,6,40,'#5e3a1e');
+ px(70,160,12,14,'#e8b48a');px(66,156,20,6,'#d9a441');px(70,150,12,6,'#d9a441');px(68,174,16,14,'#3f6fb0');px(68,188,6,8,'#6b4a2a');px(78,188,6,8,'#6b4a2a')}
+function rodTip(){let a=st==='charge'?-.9-pw*.5:-.35;if(st==='fight'&&down)a=-.75;const L=46;return[84+Math.cos(a)*L,166+Math.sin(a)*L]}
+function draw(){scene();const[tx,ty]=rodTip();g.strokeStyle='#4a2a15';g.lineWidth=2;g.beginPath();g.moveTo(80,170);g.lineTo(tx,ty);g.stroke();
+ let bx=castX,by=150+(castX-170)*.12;
+ if(st==='cast'){const k=Math.min(1,timer/.5);bx=tx+(castX-tx)*k;by=ty+(by-ty)*k-Math.sin(k*Math.PI)*50}
+ if(st==='wait'){by+=Math.sin(t*3)*1+(Math.sin(t*17)>.92?2:0)}
+ if(st==='bite')by+=5;
+ if(st==='fight'){bx=mode==='B'?40+fx*400:castX-12+Math.sin(t*(f.k==='heavy'?2:6))*8;by+=4}
+ if(st!=='idle'&&st!=='charge'){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo((tx+bx)/2,(ty+by)/2+(st==='fight'&&mode==='A'?(1-T)*30:20),bx,by);g.stroke();
+  if(st!=='fight'){px(bx-3,by-3,6,6,'#e53b2c');px(bx-3,by,6,3,'#fff3dc')}}
+ if(st==='bite')text('!',bx,by-12,22,'#ff8a3d');
+ if(st==='fight'){const a=mode==='B'?vis:1;g.globalAlpha=a*.9;const jy=(f.k==='jump'&&spike>0)?-18:0;px(bx-f.len/2,by+6+jy,f.len,6,f.col);px(bx+f.len/2,by+5+jy,5,8,f.col);g.globalAlpha=1}
+ if(st==='charge'){meter(150,30,180,12,pw,'#ff8a3d','Força');text(pw>.75?'Longe: peixe grande':'Solte pra arremessar',240,64,12)}
+ if(st==='fight'){text(f.n,240,22,14);
+  if(mode==='A'){const c=T>.82?'#e53b2c':T<.12?'#9fb3bf':'#7ccf5a';meter(130,36,220,12,T,c,'Tensão');px(130+.82*220,34,2,16,'#fff3dc');meter(130,66,220,8,prog,'#f0b429','Puxada');if(slack>.5)text('Frouxa!',240,96,12,'#cfe8ff')}
+  if(mode==='B'){meter(130,36,220,8,prog,'#f0b429','Puxada');const y=246;px(40,y,400,6,'rgba(0,0,0,.35)');const w=(f.k==='heavy'?.16:.2)*(ez()?1.6:1)*400;g.strokeStyle='#fff3dc';g.lineWidth=2;g.strokeRect(40+hx*400-w/2,y-8,w,22);g.globalAlpha=vis;px(40+fx*400-4,y-1,8,8,f.col);g.globalAlpha=1}
+  if(mode==='C'){meter(130,36,220,8,1-stam,'#f0b429','Cansaço do peixe');meter(130,70,220,6,esc,'#e53b2c','Fuga');const cx=240,cy=150;g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(cx,cy,.3*70,0,7);g.stroke();g.strokeStyle=fake?'#e53b2c':'#fff3dc';g.lineWidth=3;g.beginPath();g.arc(cx,cy,Math.max(1,ring*70),0,7);g.stroke();if(flash>0)text(fb,cx,cy+50,14,'#ff8a3d')}}
+ if(msg)text(msg,240,st==='win'||st==='lost'?130:120,st==='win'?20:14,st==='win'?'#ffe08a':'#fff3dc');
+ if((st==='win'||st==='lost')&&timer>.4)text('Toque pra pescar de novo',240,152,11)}
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
+window.dbg=()=>st;
+setMode('A');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
