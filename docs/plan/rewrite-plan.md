@@ -83,8 +83,9 @@ farm-friends-2/
     scenes/            Boot (load atlases), Farm, Town, Forest, River, FriendFarm; UI scene on top
     world/             iso math (tile <-> screen), map loader, y-sort layer, collision footprints, camera
     entities/          Player, NPC, Crop plot, Tree, Dog - plain classes, pooled sprites
-    net/               API client + socket, client-side prediction with the same shared actions
-  apps/server/         Node (Fastify or plain Nitro), in-memory store, Postgres JSONB docs, Socket.IO
+    net/               Colyseus client (rooms), client-side prediction with the same shared actions
+  apps/server/         Node + Colyseus (rooms) + a small HTTP layer (auth, REST reads); GameStore in memory,
+                       Postgres JSONB docs flushed every few seconds
   maps/                Tiled project, maps (.tmj) and custom types
   tools/               bench-casa.py, export script (atelier -> apps/client/public/assets), map check
   docs/plan/           this plan
@@ -94,6 +95,24 @@ Key choices:
 - **Shared actions.** Each action is a pure synchronous function on a `PlayerState` doc, run on the client for
   instant feedback and on the server for authority (the server's result wins). This is the October branch's design,
   extended to the client.
+- **Memory is the truth, the database is storage** (core rule, decided 2026-12-05). A `GameStore` holds every
+  player's `PlayerState` doc in memory; actions change memory only and mark the player dirty; a flusher writes the
+  dirty docs to Postgres JSONB every few seconds (5 s default) and on shutdown. No action ever writes through to
+  the database. This is the old game's biggest mistake fixed (the October branch measured it).
+- **Live world: Colyseus** (decided 2026-12-05, replaces Socket.IO). The map is walkable and shared:
+  - one room per farm (`farm:<ownerId>`): the owner and any visitors see each other walk; stealing happens live in
+    the owner's room, so the owner can see the thief and the dog can react;
+  - shared rooms for the town and fishing spots (expeditions become players standing together at the river).
+  - Rooms are **views, not owners of data**: a room reads and changes player docs through the `GameStore` and the
+    shared actions; it never keeps game data of its own. The Colyseus schema mirrors only what clients need to
+    render (positions, facing, animation, plot states, dog), never rule logic. Rules live once, in
+    `packages/shared`.
+  - Movement: the client moves its own character at once (game feel) and sends position at ~10-15 Hz; the server
+    checks speed and collision and corrects on cheating or desync; remote players are drawn interpolated ~100 ms
+    behind. Actions (plant, harvest, steal) are room messages that run the shared action on the server; the client
+    predicts the deterministic part, the server sends the random rolls (quality, yield).
+  - Risk: Colyseus rooms are per process, and the `GameStore` is in one process. Start as a single process (as the
+    old game); scaling past it means sharding players by process later, noted, not built.
 - **Iso world.** Logic in tile coordinates (x, y on the ground), drawing in screen space: `sx = (x - y) * 16`,
   `sy = (x + y) * 8` for a 32x16 art-px tile. Player moves freely (8 directions, WASD/arrows/joystick) in tile space;
   collisions against each piece's ground footprint (atelier knows the box of every solid). Depth = ground y of the
@@ -128,9 +147,9 @@ Each milestone ends with a playable web build, its tests, and a judge's pass on 
 |---|---|---|
 | **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, a Tiled iso map painted with an atelier iso tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
 | M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/harvest (watering optional, a balance call) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
-| M3 | **Server + accounts.** In-memory store with JSONB docs (October design), Better Auth, same shared actions on the server, prediction on the client. | Two browsers, same account, no desync; concurrent buy/steal tests. |
+| M3 | **Server + accounts + presence.** `GameStore` in memory flushed to JSONB, Better Auth, Colyseus farm room: same shared actions on the server, prediction on the client, a visitor walks on your farm and you see each other. | Two browsers, same account, no desync; concurrent buy/steal tests. |
 | M4 | **Town: shop + NPCs.** Walkable town map, shop counter, NPCs standing with dialogue (regional lines kept), sell/buy. | All shop rules from the old game. |
-| M5 | **Social.** Visit a friend's farm (load their map), steal ripe crops, dog guard, notifications, reputation. | Old steal/dog tests ported. |
+| M5 | **Social.** Visit a friend's farm (join their farm room, live with the owner if online), steal ripe crops, dog guard, notifications, reputation. | Old steal/dog tests ported. |
 | M6 | **Forest + fishing.** Forest map with trees to cut (axe), river with Seu Zeca and group expeditions. | Old forest/fishing tests ported. |
 | M7 | **Meta + launch.** Check-in, achievements, leaderboard, chat, push, seasonal themes; PWA; data migration from the old database (if wanted). | Staging run with bots; owner's ok to switch. |
 
