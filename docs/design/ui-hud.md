@@ -4,7 +4,8 @@ Chosen by the owner on 2026-12-05 from three low-fi directions (docs/design/prot
 
 ## Portrait and camera (owner, 2026-12-05)
 - The game is played on a phone held upright: HUD 270x480 art px (1080x1920 screen).
-- The world is drawn at a bigger zoom than the HUD (mock: 2x, world art px = 8 screen px).
+- The world is drawn at a bigger zoom than the HUD: 180 world art px across the portrait width (6 screen px each
+  on a 1080-wide phone; the HUD stays 270 art px, 4 screen px each). The owner found 2x (135 px) too close.
 - The camera follows the player up to the map's edge; past the map the screen shows black.
 - Action bubbles and their labels are paper (`materials/papel.json`, presets `Bolha` and `Etiqueta`, dark
   `fonts/rotulo.json` text). HUD panels stay wood.
@@ -35,7 +36,7 @@ hotbar at the bottom centre within thumb reach.
 ## Rendering the mock
 `python3 tools/hud-mock.py` writes `art/scenes/hud-arco.json` and `hud-bolha.json` from one layout table;
 `mlab scene art <id>` renders them and `art/scenes/mock-mundo.json` (the world behind);
-`tools/hud-compose.py` lays them together (`--world`, or `--ground`/`--things` with `--zoom 2 --edge 110` for the
+`tools/hud-compose.py` lays them together (`--world`, or `--ground`/`--things` with `--world-pixel 6 --edge 140` for the
 portrait mock: the ground past the map's iso edge turns black). Portrait scenes: `hud-retrato-arco`,
 `hud-retrato-bolha`, `mock-chao-retrato`, `mock-coisas-retrato`; `materials/grama.json` is the mock ground.
 

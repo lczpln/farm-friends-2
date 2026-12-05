@@ -3,8 +3,8 @@
  "label": "Mock retrato: chão",
  "mode": "screen",
  "size": [
-  540,
-  960
+  720,
+  1280
  ],
  "layers": [
   "chao"

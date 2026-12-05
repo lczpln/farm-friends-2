@@ -211,8 +211,8 @@
    "material": "papel",
    "preset": "Bolha",
    "at": [
-    404,
-    496
+    412,
+    624
    ],
    "size": [
     96,
@@ -223,8 +223,8 @@
    "material": "papel",
    "preset": "Etiqueta",
    "at": [
-    228,
-    520
+    236,
+    648
    ],
    "size": [
     160,
@@ -235,8 +235,8 @@
    "material": "papel",
    "preset": "Bolha",
    "at": [
-    512,
-    416
+    520,
+    544
    ],
    "size": [
     96,
@@ -247,8 +247,8 @@
    "material": "papel",
    "preset": "Etiqueta",
    "at": [
-    480,
-    352
+    488,
+    480
    ],
    "size": [
     160,
@@ -259,8 +259,8 @@
    "material": "papel",
    "preset": "Bolha",
    "at": [
-    620,
-    496
+    628,
+    624
    ],
    "size": [
     96,
@@ -271,8 +271,8 @@
    "material": "papel",
    "preset": "Etiqueta",
    "at": [
-    732,
-    520
+    740,
+    648
    ],
    "size": [
     88,
@@ -491,8 +491,8 @@
   {
    "icon": "machado",
    "at": [
-    452,
-    544
+    460,
+    672
    ],
    "anchor": "center",
    "layer": "interface"
@@ -501,8 +501,8 @@
    "text": "Cortar",
    "font": "rotulo",
    "at": [
-    308,
-    544
+    316,
+    672
    ],
    "anchor": "center",
    "layer": "interface"
@@ -510,8 +510,8 @@
   {
    "icon": "fruta",
    "at": [
-    560,
-    464
+    568,
+    592
    ],
    "anchor": "center",
    "layer": "interface"
@@ -520,8 +520,8 @@
    "text": "Frutas",
    "font": "rotulo",
    "at": [
-    560,
-    376
+    568,
+    504
    ],
    "anchor": "center",
    "layer": "interface"
@@ -529,8 +529,8 @@
   {
    "icon": "lupa",
    "at": [
-    668,
-    544
+    676,
+    672
    ],
    "anchor": "center",
    "layer": "interface"
@@ -539,8 +539,8 @@
    "text": "Ver",
    "font": "rotulo",
    "at": [
-    776,
-    544
+    784,
+    672
    ],
    "anchor": "center",
    "layer": "interface"

@@ -149,7 +149,7 @@ def landscape_single():
 
 # --- portrait (phone upright, world at 2x zoom, paper bubbles) -----------------------------------------------
 PORT = (270, 480)
-WORLD_ZOOM = 2              # world art px drawn as 2x2 HUD art px
+WORLD_PIXEL = 6             # screen px per world art px on a 1080-wide phone: 180 world art px across (HUD: 4)
 LABEL_GAP = 4               # space between a bubble and its paper label
 
 
@@ -166,7 +166,7 @@ def portrait():
 
 
 def portrait_arc():
-    h, t, r = portrait(), (140, 150), 27   # arc centre over the tree crown (HUD art px)
+    h, t, r = portrait(), (142, 182), 27   # arc centre over the tree crown (HUD art px)
     half = BUBBLE / 2 + LABEL_GAP
     for ic, lab, dx, dy, side in [('machado', 'Cortar', -r, -14, 'right'), ('fruta', 'Frutas', 0, -r - 7, 'top'),
                                   ('lupa', 'Ver', r, -14, 'left')]:
@@ -180,17 +180,17 @@ def portrait_arc():
 
 
 def portrait_single():
-    h, w = portrait(), (205, 262)
+    h, w = portrait(), (204, 298)
     h.bubble('balde-agua', *w, PAPER)
     h.label('Tirar água', w[0], w[1] - BUBBLE / 2 - LABEL_GAP - LABEL_H / 2, 'center')
     return h.scene('hud-retrato-bolha', 'HUD retrato: bolha única de papel (poço)')
 
 
-# The world behind the portrait HUD, in world art px (135x240 = the portrait screen at 2x zoom). The map's
-# north-west edge crosses the top left: tools/hud-compose.py turns the ground past it black (MAP_EDGE).
-WORLD = (PORT[0] // WORLD_ZOOM, PORT[1] // WORLD_ZOOM)
-WORLD_PIECES = [('cerca', 30, 112), ('cerca', 62, 96), ('arbusto', 108, 120), ('pinheiro', 16, 172),
-                ('arvore', 70, 150), ('poco', 100, 198), ('barril', 40, 212), ('caixote', 52, 224)]
+# The world behind the portrait HUD, in world art px (180x320 = the portrait screen at WORLD_PIXEL). The map's
+# north-west edge crosses the top left: tools/hud-compose.py --edge 140 turns the ground past it black.
+WORLD = (PORT[0] * PX // WORLD_PIXEL, PORT[1] * PX // WORLD_PIXEL)
+WORLD_PIECES = [('cerca', 40, 140), ('cerca', 85, 118), ('arbusto', 150, 150), ('pinheiro', 20, 215),
+                ('arvore', 95, 195), ('poco', 135, 255), ('barril', 50, 272), ('caixote', 64, 286)]
 
 
 def world_scenes():

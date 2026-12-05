@@ -211,8 +211,8 @@
    "material": "papel",
    "preset": "Bolha",
    "at": [
-    772,
-    1000
+    768,
+    1144
    ],
    "size": [
     96,
@@ -223,8 +223,8 @@
    "material": "papel",
    "preset": "Etiqueta",
    "at": [
-    692,
-    936
+    688,
+    1080
    ],
    "size": [
     256,
@@ -443,8 +443,8 @@
   {
    "icon": "balde-agua",
    "at": [
-    820,
-    1048
+    816,
+    1192
    ],
    "anchor": "center",
    "layer": "interface"
@@ -453,8 +453,8 @@
    "text": "Tirar água",
    "font": "rotulo",
    "at": [
-    820,
-    960
+    816,
+    1104
    ],
    "anchor": "center",
    "layer": "interface"
