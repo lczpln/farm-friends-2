@@ -2,6 +2,7 @@
 //   1 "escolher e pintar": tap a tile, pick the action in its bubble, then paint tiles; a paper strip shows what is in
 //     hand and "Pronto" ends it.
 //   2 "arrastar da bolha": tap a tile, press a bubble and slide over the tiles in one gesture; lift to end.
+//   3 "os dois": slide from a bubble works as 2; a plain tap on a bubble holds the tool and paints as 1.
 // Art from asset-atelier (icons, paper, wood, pieces, fonts). Ground tiles, crops and the farmer are placeholders.
 {
 // ---------- constants ----------
@@ -76,7 +77,7 @@ for (let r = 7; r <= 9; r++) for (let c = 7; c <= 10; c++) Object.assign(tile(c,
 const start = tileCenter(8, 6);
 const player = {x: start.x, y: start.y, tx: start.x, ty: start.y, dir: 1, work: 0, bob: 0};
 const cam = {x: start.x, y: start.y - 30};
-const state = {mode: 2, tier: 1, energy: 64, can: 6, reis: 1340, bag: 0, bagBump: 0, seeds: {milho: SEEDS.milho.count, tomate: SEEDS.tomate.count},
+const state = {mode: 3, tier: 1, energy: 64, can: 6, reis: 1340, bag: 0, bagBump: 0, seeds: {milho: SEEDS.milho.count, tomate: SEEDS.tomate.count},
   queue: [], current: null, bubbles: null, paint: null, drag: null, toast: '', toastT: 0, fx: [], flyers: [], time: 0, regen: 0,
   lastTap: {t: -9, tile: null}, finger: null};
 
@@ -168,7 +169,8 @@ function hudToWorld(x, y) { return {x: x * HUD_PX / WORLD_PX + viewX0(), y: y * 
 // ---------- HUD layout (HUD art px) ----------
 const MENU = [['bolsa', 'Bolsa'], ['carta', 'Cartas'], ['mapa', 'Mapa'], ['amigos', 'Amigos']];
 function menuRects() {
-  if (state.mode === 2) return MENU.map((m, i) => ({id: m[0], label: m[1], x: 6 + i * 66, y: HUD_H - 6 - 32, w: 60, h: 32, img: 'botao-baixo'}));
+  if (state.mode === 3 && state.paint) return [];   // the strip takes the bottom while painting
+  if (state.mode !== 1) return MENU.map((m, i) => ({id: m[0], label: m[1], x: 6 + i * 66, y: HUD_H - 6 - 32, w: 60, h: 32, img: 'botao-baixo'}));
   return MENU.map((m, i) => ({id: m[0], label: m[1], x: HUD_W - 46, y: 38 + i * 40, w: 40, h: 36, img: 'botao-lado'}));
 }
 const stripRect = () => ({x: 6, y: HUD_H - 6 - 38, w: 258, h: 38});
@@ -200,7 +202,7 @@ function worldTileAt(p) { const q = hudToWorld(p.x, p.y); return tileAt(q.x, q.y
 cv.addEventListener('pointerdown', (e) => {
   cv.setPointerCapture(e.pointerId);
   const p = hudPoint(e); state.finger = {...p, down: {...p}, moved: false};
-  if (state.mode === 1 && state.paint) {
+  if (state.paint) {
     if (inRect(p, doneRect())) { state.paint = null; sound('pop'); return; }
     if (inRect(p, stripRect())) return;
     state.drag = {tool: state.paint.tool, seed: state.paint.seed, painting: true, last: null};
@@ -210,8 +212,9 @@ cv.addEventListener('pointerdown', (e) => {
   if (b) {
     if (b.tool === 'plantar' && !b.seed) { openSeeds(state.bubbles.t, b); return; }
     if (b.tool === 'encher') { doNow('encher'); state.bubbles = null; return; }
-    if (state.mode === 2) { state.drag = {tool: b.tool, seed: b.seed, painting: true, last: null}; enqueue(b.tool, b.seed, state.bubbles.t); state.drag.last = state.bubbles.t; state.bubbles = null; }
-    else { state.pick = b; }
+    if (state.mode === 2) startDrag(b);
+    else if (state.mode === 3) state.pressBubble = b;   // drag or tap decided by the move
+    else state.pick = b;
     return;
   }
   for (const m of menuRects()) if (inRect(p, m)) { toast(m.label + ': só visual no protótipo'); return; }
@@ -221,12 +224,14 @@ cv.addEventListener('pointermove', (e) => {
   if (!state.finger) return;
   const p = hudPoint(e); Object.assign(state.finger, p);
   if (Math.hypot(p.x - state.finger.down.x, p.y - state.finger.down.y) > TAP_SLOP) state.finger.moved = true;
+  if (state.pressBubble && state.finger.moved) { startDrag(state.pressBubble); state.pressBubble = null; }
   if (state.drag?.painting) paintAt(p);
 });
 cv.addEventListener('pointerup', (e) => {
   const p = hudPoint(e), f = state.finger; state.finger = null;
   if (state.drag) { state.drag = null; return; }
-  if (state.pick) {   // mode 1: a bubble picked: hold that tool and paint
+  if (state.pressBubble) { state.pick = state.pressBubble; state.pressBubble = null; }   // mode 3: a plain tap
+  if (state.pick) {   // modes 1 and 3: a bubble picked: hold that tool and paint
     const b = state.pick, t = state.bubbles.t; state.pick = null; state.bubbles = null;
     state.paint = {tool: b.tool, seed: b.seed}; enqueue(b.tool, b.seed, t); return;
   }
@@ -234,11 +239,15 @@ cv.addEventListener('pointerup', (e) => {
   const t = state.pressTile; state.pressTile = null;
   if (!t) return;
   // double tap on a ripe plot harvests at once (mode 2)
-  if (state.mode === 2 && t.seed && t.stage >= 3 && state.lastTap.tile === t && state.time - state.lastTap.t < DOUBLE_TAP) { state.bubbles = null; enqueue('colher', null, t); return; }
+  if (state.mode !== 1 && t.seed && t.stage >= 3 && state.lastTap.tile === t && state.time - state.lastTap.t < DOUBLE_TAP) { state.bubbles = null; enqueue('colher', null, t); return; }
   state.lastTap = {t: state.time, tile: t};
   if (state.bubbles && state.bubbles.t === t) { state.bubbles = null; return; }
   openBubbles(t);
 });
+function startDrag(b) {
+  const t = state.bubbles.t;
+  state.drag = {tool: b.tool, seed: b.seed, painting: true, last: t}; enqueue(b.tool, b.seed, t); state.bubbles = null;
+}
 function paintAt(p) {
   const d = state.drag, t = worldTileAt({x: p.x, y: p.y});
   if (!t || t === d.last) return; d.last = t; enqueue(d.tool, d.seed, t);
@@ -354,11 +363,11 @@ function drawHud() {
   for (const m of menuRects()) {
     const bump = m.id === 'bolsa' && state.bagBump ? -2 : 0;
     h.drawImage(IMG[m.img], m.x, m.y + bump);
-    if (state.mode === 2) { icon(h, m.id, m.x + 14, m.y + m.h / 2 + bump); text(h, 'hud', m.label.slice(0, 6), m.x + 24, m.y + m.h / 2 + bump); }
+    if (state.mode !== 1) { icon(h, m.id, m.x + 14, m.y + m.h / 2 + bump); text(h, 'hud', m.label.slice(0, 6), m.x + 24, m.y + m.h / 2 + bump); }
     else { icon(h, m.id, m.x + m.w / 2, m.y + 13 + bump); text(h, 'hud', m.label, m.x + m.w / 2, m.y + m.h - 8 + bump, 'center'); }
     if (m.id === 'bolsa' && state.bag) { h.fillStyle = '#c0473a'; h.fillRect(m.x + m.w - 12, m.y - 3 + bump, 13, 10); text(h, 'hud', String(state.bag), m.x + m.w - 6, m.y + 2 + bump, 'center'); }
   }
-  if (state.mode === 1 && state.paint) {
+  if (state.paint) {
     const s = stripRect(), d = doneRect(), tool = state.paint.tool, seed = state.paint.seed;
     h.drawImage(IMG.faixa, s.x, s.y);
     const label = seed ? SEEDS[seed].label + ' (' + state.seeds[seed] + ')' : (TOOL[tool].hand || TOOL[tool].label) + (tool === 'regar' ? ' (' + state.can + ')' : '');
