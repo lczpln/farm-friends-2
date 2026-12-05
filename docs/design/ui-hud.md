@@ -2,6 +2,13 @@
 
 Chosen by the owner on 2026-12-05 from three low-fi directions (docs/design/prototypes/interface.html).
 
+## Portrait and camera (owner, 2026-12-05)
+- The game is played on a phone held upright: HUD 270x480 art px (1080x1920 screen).
+- The world is drawn at a bigger zoom than the HUD (mock: 2x, world art px = 8 screen px).
+- The camera follows the player up to the map's edge; past the map the screen shows black.
+- Action bubbles and their labels are paper (`materials/papel.json`, presets `Bolha` and `Etiqueta`, dark
+  `fonts/rotulo.json` text). HUD panels stay wood.
+
 ## Interaction
 - Tap the ground to walk. Tap an object: the character walks to it, then its actions open as bubbles.
 - One action: one bubble above the object, label above it. Several: an arc above the object, labels outside the
@@ -22,9 +29,14 @@ Chosen by the owner on 2026-12-05 from three low-fi directions (docs/design/prot
 - Right column: Bolsa, Cartas (badge with count), Mapa, Amigos; 42x36 buttons with icon and label.
 - Bottom centre: 6-slot hotbar, selected slot framed in `palha`.
 
+Portrait layout: one wood bar across the top (energy, money, weather, clock), side menu on the right below it,
+hotbar at the bottom centre within thumb reach.
+
 ## Rendering the mock
 `python3 tools/hud-mock.py` writes `art/scenes/hud-arco.json` and `hud-bolha.json` from one layout table;
 `mlab scene art <id>` renders them and `art/scenes/mock-mundo.json` (the world behind);
-`python3 tools/hud-compose.py <world.png> <hud.png> <out.png>` lays the HUD over the world.
+`tools/hud-compose.py` lays them together (`--world`, or `--ground`/`--things` with `--zoom 2 --edge 110` for the
+portrait mock: the ground past the map's iso edge turns black). Portrait scenes: `hud-retrato-arco`,
+`hud-retrato-bolha`, `mock-chao-retrato`, `mock-coisas-retrato`; `materials/grama.json` is the mock ground.
 
 Open: player character art, plots and ground (M1), bubble open animation.

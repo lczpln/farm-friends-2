@@ -1,0 +1,48 @@
+{
+ "id": "grama",
+ "label": "Grama (chão do mock)",
+ "size": [
+  540,
+  960
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@grama",
+  "amplitude": 0.2,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.05
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 40,
+   "amount": 0.12,
+   "steps": 3
+  },
+  {
+   "op": "speckles",
+   "density": 6,
+   "amount": 0.18
+  },
+  {
+   "op": "bits",
+   "count": 0.6,
+   "size": 2,
+   "shape": "flower",
+   "colors": [
+    "@janela",
+    "@flor"
+   ],
+   "center": "@palha"
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}

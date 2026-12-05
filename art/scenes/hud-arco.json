@@ -40,7 +40,7 @@
     64
    ],
    "size": [
-    160,
+    164,
     20
    ]
   },
@@ -232,6 +232,18 @@
    ]
   },
   {
+   "material": "papel",
+   "preset": "Etiqueta",
+   "at": [
+    1000,
+    232
+   ],
+   "size": [
+    160,
+    48
+   ]
+  },
+  {
    "material": "painel-tabua",
    "preset": "Bolha",
    "at": [
@@ -253,6 +265,18 @@
    "size": [
     96,
     96
+   ]
+  },
+  {
+   "material": "papel",
+   "preset": "Etiqueta",
+   "at": [
+    1496,
+    232
+   ],
+   "size": [
+    88,
+    48
    ]
   }
  ],
@@ -475,12 +499,12 @@
   },
   {
    "text": "Cortar",
-   "font": "hud",
+   "font": "rotulo",
    "at": [
-    1160,
+    1080,
     256
    ],
-   "anchor": "right",
+   "anchor": "center",
    "layer": "interface"
   },
   {
@@ -513,12 +537,12 @@
   },
   {
    "text": "Ver",
-   "font": "hud",
+   "font": "rotulo",
    "at": [
-    1496,
+    1540,
     256
    ],
-   "anchor": "left",
+   "anchor": "center",
    "layer": "interface"
   }
  ]
