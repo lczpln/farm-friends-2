@@ -85,7 +85,8 @@ farm-friends-2/
     entities/          Player, NPC, Crop plot, Tree, Dog - plain classes, pooled sprites
     net/               API client + socket, client-side prediction with the same shared actions
   apps/server/         Node (Fastify or plain Nitro), in-memory store, Postgres JSONB docs, Socket.IO
-  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets)
+  maps/                Tiled project, maps (.tmj) and custom types
+  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets), map check
   docs/plan/           this plan
 ```
 
@@ -99,8 +100,21 @@ Key choices:
   sprite's foot (y-sort).
 - **Pixel-perfect.** Art exported at 1 art px, the game renders at a fixed internal size (480x270, the art project's
   `interface` size) scaled by an integer factor (x4 on 1080p), `pixelArt: true`, `roundPixels: true`.
-- **Maps.** Ground from atelier tilesets, objects from atelier pieces; the map file is atelier's scene JSON (ground +
-  items with `at`), so the art tool and the game read the same layout. No Tiled needed at first.
+- **Maps: Tiled** (decided 2026-12-05). Isometric Tiled maps (`orientation: isometric`, tile 32x16 art px), saved
+  as JSON (`.tmj`) and loaded by Phaser's tilemap loader. Layers:
+  - tile layers for the ground, painted with an atelier **iso** tileset exported as a Tiled tileset (`.tsx` with a
+    corner Wang set), so the terrain brush picks the transitions;
+  - an object layer `pieces` with atelier pieces (house, props, trees) as tile objects from an image-collection
+    tileset, each with its foot pivot from the atelier manifest; the game y-sorts them with the player;
+  - object layers for logic: `collision` (polygons on the ground; default footprint generated from the manifest),
+    `doors` (warp to map + spawn), `zones` (plots, shop counter, NPC talk area, fishing spot) and `spawns`, with typed
+    custom properties (Tiled custom types file in `maps/`).
+  A loader turns the Tiled JSON into the game's map model (collision grid, zones, doors), so scenes never read raw
+  Tiled data. A check script validates every map (known pieces, doors point to real maps and spawns, no unnamed
+  zones) and runs in CI.
+- **Atelier -> Tiled export.** Atelier writes `.tsx` today only for square tilesets; an iso diamond tileset (32x16,
+  corner Wang) and an image-collection `.tsx` for pieces are engine changes in asset-atelier (branch + test), done at
+  the start of M1.
 - **Performance budget:** 60 fps on a mid-range phone; one texture atlas per map + one for characters + one for UI;
   culling outside the camera; object pooling for crops, drops, particles; no allocation in `update()`; timers derived
   from timestamps (no per-plot intervals). Measure with a fixed scripted walk (FPS, frame time p95, draw calls, heap)
@@ -112,7 +126,7 @@ Each milestone ends with a playable web build, its tests, and a judge's pass on 
 
 | # | Goal | Done when |
 |---|---|---|
-| **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, iso ground from an atelier tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
+| **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, a Tiled iso map painted with an atelier iso tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
 | M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/harvest (watering optional, a balance call) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
 | M3 | **Server + accounts.** In-memory store with JSONB docs (October design), Better Auth, same shared actions on the server, prediction on the client. | Two browsers, same account, no desync; concurrent buy/steal tests. |
 | M4 | **Town: shop + NPCs.** Walkable town map, shop counter, NPCs standing with dialogue (regional lines kept), sell/buy. | All shop rules from the old game. |
