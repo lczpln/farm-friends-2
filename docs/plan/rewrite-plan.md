@@ -83,9 +83,11 @@ farm-friends-2/
     scenes/            Boot (load atlases), Farm, Town, Forest, River, FriendFarm; UI scene on top
     world/             iso math (tile <-> screen), map loader, y-sort layer, collision footprints, camera
     entities/          Player, NPC, Crop plot, Tree, Dog - plain classes, pooled sprites
-    net/               API client + socket, client-side prediction with the same shared actions
-  apps/server/         Node (Fastify or plain Nitro), in-memory store, Postgres JSONB docs, Socket.IO
-  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets)
+    net/               Colyseus client (rooms), client-side prediction with the same shared actions
+  apps/server/         Node + Colyseus (rooms) + a small HTTP layer (auth, REST reads); GameStore in memory,
+                       Postgres JSONB docs flushed every few seconds
+  maps/                Tiled project, maps (.tmj) and custom types
+  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets), map check
   docs/plan/           this plan
 ```
 
@@ -93,14 +95,47 @@ Key choices:
 - **Shared actions.** Each action is a pure synchronous function on a `PlayerState` doc, run on the client for
   instant feedback and on the server for authority (the server's result wins). This is the October branch's design,
   extended to the client.
+- **Memory is the truth, the database is storage** (core rule, decided 2026-12-05). A `GameStore` holds every
+  player's `PlayerState` doc in memory; actions change memory only and mark the player dirty; a flusher writes the
+  dirty docs to Postgres JSONB every few seconds (5 s default) and on shutdown. No action ever writes through to
+  the database. This is the old game's biggest mistake fixed (the October branch measured it).
+- **Live world: Colyseus** (decided 2026-12-05, replaces Socket.IO). The map is walkable and shared:
+  - one room per farm (`farm:<ownerId>`): the owner and any visitors see each other walk; stealing happens live in
+    the owner's room, so the owner can see the thief and the dog can react;
+  - shared rooms for the town and fishing spots (expeditions become players standing together at the river).
+  - Rooms are **views, not owners of data**: a room reads and changes player docs through the `GameStore` and the
+    shared actions; it never keeps game data of its own. The Colyseus schema mirrors only what clients need to
+    render (positions, facing, animation, plot states, dog), never rule logic. Rules live once, in
+    `packages/shared`.
+  - Movement: the client moves its own character at once (game feel) and sends position at ~10-15 Hz; the server
+    checks speed and collision and corrects on cheating or desync; remote players are drawn interpolated ~100 ms
+    behind. Actions (plant, harvest, steal) are room messages that run the shared action on the server; the client
+    predicts the deterministic part, the server sends the random rolls (quality, yield).
+  - Risk: Colyseus rooms are per process, and the `GameStore` is in one process. Start as a single process (as the
+    old game); scaling past it means sharding players by process later, noted, not built.
 - **Iso world.** Logic in tile coordinates (x, y on the ground), drawing in screen space: `sx = (x - y) * 16`,
   `sy = (x + y) * 8` for a 32x16 art-px tile. Player moves freely (8 directions, WASD/arrows/joystick) in tile space;
   collisions against each piece's ground footprint (atelier knows the box of every solid). Depth = ground y of the
   sprite's foot (y-sort).
 - **Pixel-perfect.** Art exported at 1 art px, the game renders at a fixed internal size (480x270, the art project's
   `interface` size) scaled by an integer factor (x4 on 1080p), `pixelArt: true`, `roundPixels: true`.
-- **Maps.** Ground from atelier tilesets, objects from atelier pieces; the map file is atelier's scene JSON (ground +
-  items with `at`), so the art tool and the game read the same layout. No Tiled needed at first.
+- **Maps: Tiled** (decided 2026-12-05). Isometric Tiled maps (`orientation: isometric`, tile 32x16 art px), saved
+  as JSON (`.tmj`) and loaded by Phaser's tilemap loader. Layers:
+  - tile layers for the ground, painted with an atelier **iso** tileset exported as a Tiled tileset (`.tsx` with a
+    corner Wang set), so the terrain brush picks the transitions;
+  - an object layer `pieces` with atelier pieces (house, props, trees) as tile objects from an image-collection
+    tileset, each with its foot pivot from the atelier manifest; the game y-sorts them with the player;
+  - object layers for logic: `collision` (polygons on the ground; default footprint generated from the manifest),
+    `doors` (warp to map + spawn), `zones` (plots, shop counter, NPC talk area, fishing spot) and `spawns`, with typed
+    custom properties (Tiled custom types file in `maps/`).
+  A loader turns the Tiled JSON into the game's map model (collision grid, zones, doors), so scenes never read raw
+  Tiled data. A check script validates every map (known pieces, doors point to real maps and spawns, no unnamed
+  zones) and runs in CI.
+- **Atelier -> Tiled export.** Atelier writes `.tsx` today only for square tilesets; an iso diamond tileset (32x16,
+  corner Wang) and an image-collection `.tsx` for pieces are engine changes in asset-atelier. **External
+  dependency:** another project is building them in asset-atelier; this repo does not duplicate that work. M1
+  starts with the code skeleton (walking, camera, Tiled loader on a placeholder map) and switches to the real
+  tileset when it lands on atelier's main.
 - **Performance budget:** 60 fps on a mid-range phone; one texture atlas per map + one for characters + one for UI;
   culling outside the camera; object pooling for crops, drops, particles; no allocation in `update()`; timers derived
   from timestamps (no per-plot intervals). Measure with a fixed scripted walk (FPS, frame time p95, draw calls, heap)
@@ -110,15 +145,18 @@ Key choices:
 
 Each milestone ends with a playable web build, its tests, and a judge's pass on the new art beside the house.
 
-| # | Goal | Done when |
+Rules and systems come from the design doc (`docs/design/game-design.md`), which overrides section 1.1 where they
+differ (for example: no night energy bonus, steal loot all to the thief with limits, mandatory watering).
+
+| # | Goal | Status (2026-12-05) |
 |---|---|---|
-| **M1** | **Walk the farm.** Vite + Phaser 4 + TS skeleton, iso ground from an atelier tileset, the casa-pedra house and the 7 props placed, the farmer (atelier character, 4 directions, idle + walk) walking with collisions and y-sort, camera follow, integer scaling. Offline, no server. | Walk around the house on desktop and phone at 60 fps; Playwright smoke (loads, moves, no console errors); perf baseline recorded. |
-| M2 | **Farm loop offline.** `packages/shared` with items, quality, energy, time; till/plant/harvest (watering optional, a balance call) on plots by walking up and pressing act; real-time growth with 3 crop stages; inventory bar; local save. | Shared rules ported from the old `shared/` with their tests passing; 5 crops' art in 3 stages. |
-| M3 | **Server + accounts.** In-memory store with JSONB docs (October design), Better Auth, same shared actions on the server, prediction on the client. | Two browsers, same account, no desync; concurrent buy/steal tests. |
-| M4 | **Town: shop + NPCs.** Walkable town map, shop counter, NPCs standing with dialogue (regional lines kept), sell/buy. | All shop rules from the old game. |
-| M5 | **Social.** Visit a friend's farm (load their map), steal ripe crops, dog guard, notifications, reputation. | Old steal/dog tests ported. |
-| M6 | **Forest + fishing.** Forest map with trees to cut (axe), river with Seu Zeca and group expeditions. | Old forest/fishing tests ported. |
-| M7 | **Meta + launch.** Check-in, achievements, leaderboard, chat, push, seasonal themes; PWA; data migration from the old database (if wanted). | Staging run with bots; owner's ok to switch. |
+| **M1** | **Walk the farm.** pnpm monorepo, Phaser 4 + Vite + TS; iso math, collision, A*, Tiled loader in `packages/shared`; portrait on phones (~180 art px across, whole scale); tap opens action bubbles ("Andar" first), drag pans; farm map in Tiled with atelier pieces; farmer walking with y-sort; HUD direction A (Tábua rústica); Playwright smoke + perf baseline in CI. | **In progress.** Foundation in PR 2, HUD in PR 3, character base body (paperdoll for clothes) in its own thread. Still provisional: ground tileset (needs grama/terra/terra-arada materials), farm map, final farmer. |
+| M2 | **Farm loop offline.** `packages/shared` rules (items, quality, energy, time, soil per tile); till/plant/water/harvest by dragging from a bubble over tiles; dry plot pauses growth; 3 crop stages; inventory; local save as the `PlayerState` doc. | Next. |
+| M3 | **Server + accounts + presence.** `GameStore` in memory flushed to Postgres JSONB every ~5 s (never write-through), Better Auth with Google only (dev bypass by env var, absent from prod), Colyseus farm room: shared actions on the server, prediction on the client, visitors and owner see each other walk. | Planned. |
+| M4 | **Village.** Walkable town, NPCs with dialogue, shop, daily fair stall with new items, unlock letters in the farm mailbox, Mané's timed repairs. | Planned. |
+| M5 | **Social.** Friends by invite link, lat/long world (friends as neighbours, travel by distance), steal live in the owner's room (limits, 3 s bar, caught red-handed, 3-day newbie protection), dog, reputation bar. | Planned. |
+| M6 | **Living world.** Forest (trees regrow, axe tiers), fishing (Aim minigame, easy default, group boat), weather sim on the world grid, minerals. | Planned. |
+| M7 | **Meta + launch.** Workshops, animals and player trade if not earlier; check-in, achievements, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Planned. M6-M7 likely split again once M2 sets the pace. |
 
 ## 6. Assets to make with atelier (casa-pedra style)
 
@@ -158,10 +196,24 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 - **Scale.** The house is ~150 art px wide; tile 32x16 and a ~23 px character must look right beside it. M1 decides.
 - **Rules drift.** Port `shared/` with its tests first; game feel changes (e.g. walking to plant) may need rebalancing
   of energy and grow times.
-- **Two games in production.** The old game keeps running until M7; decide whether its players' data migrates.
+- **Two games in production.** The old game keeps running until M7; nothing migrates (decided), so the launch is a
+  fresh start for everyone and needs its own invitation to old players.
 
 ## 8. Open questions for the owner
 
 1. ~~Online or solo~~ Decided 2026-12-05: online from M3 (M1-M2 offline, server and accounts in M3, steal in M5).
-2. Migrate the old players' progress at launch, or start fresh?
+2. ~~Migrate progress~~ Decided 2026-12-05: no migration, it is a new game.
 3. Real-time crops (as today) or an in-game day clock (Stardew-like)? This plan keeps real time.
+
+## 9. Design decisions (2026-12-05, from the design thread)
+
+- Tio Cedinho is the uncle who hands the player the farm (story premise).
+- Repairs: small restorations are done by the player, instant (seconds); big ones (a house) are paid to Mané, who
+  walks to the farm and works for a real-time duration.
+- Stealing stays on, including within a family.
+- Solo players: a daily fair in the town centre, with an NPC selling new items every day.
+- The "Malandro" side of reputation has its own perks too.
+- The farm's biome is drawn at random once and kept forever; biomes may repeat between players.
+- Watering is mandatory; weather (rain, etc.) will interact with it, to be designed.
+- Skill minigames (fishing first) must stay easy for casual and older players (40+): forgiving windows, no fail on
+  the first tries, optional assists.

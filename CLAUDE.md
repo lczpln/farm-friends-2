@@ -32,3 +32,13 @@ it was drawn by the same artist as that house.
 - Never push to main without the owner's explicit ok; work on a branch. Commit messages in English.
 - Reply to the owner in Portuguese, terse. Model-facing text (docs, prompts, this file) in English.
 - Third-party references are for style only; the owner's own art may be followed closely.
+
+## Code rules
+
+- Componentize: small, focused modules and classes with one job each (scenes, entities, systems, UI widgets).
+  Reuse a component instead of copying code; extract one when the same logic appears twice.
+- Constants, not magic values: game rules, tuning numbers, sizes, timings, colours, keys and asset ids live in named
+  constants (`packages/shared/src/constants/` for rules shared with the server, the client's `constants/` for
+  rendering and feel). Never scatter literals through the code.
+- Write for the next reader: clear names, short functions, explicit types, no clever tricks. A comment says why,
+  not what. Prefer the simplest code that keeps the performance budget.
