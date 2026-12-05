@@ -1,0 +1,30 @@
+{
+ "id": "coracao",
+ "label": "Carinho",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@fruta",
+   "b": "@fruta+3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....a.....a....",
+   "...aabaa.aaaaa..",
+   "...abbba.aaaaa..",
+   "..aaabaaaaaaaaa.",
+   "..aaaaaaaaaaaaa.",
+   "..aaaaaaaaaaaa..",
+   "...aaaaaaaaaa...",
+   "....aaaaaaaa....",
+   ".....aaaaaa.....",
+   "......aaaa......",
+   ".......aa.......",
+   "........a.......",
+   "................"
+  ]
+ }
+}

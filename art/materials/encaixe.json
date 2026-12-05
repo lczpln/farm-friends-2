@@ -1,0 +1,62 @@
+{
+ "id": "encaixe",
+ "label": "Encaixe (fundo de espaço da barra)",
+ "size": [
+  80,
+  80
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "border",
+  "frame"
+ ],
+ "defaults": {
+  "color": "@madeira-escura",
+  "amplitude": 0.05,
+  "borderType": "straight",
+  "borderDepth": 2,
+  "borderCorner": 4,
+  "edgeDark": 3,
+  "edgeWidth": 2,
+  "outline": true,
+  "outlineColor": "@contorno"
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "L": "@madeira-escura",
+   "m": "@madeira-escura-1",
+   "d": "@madeira-escura-2",
+   "j": "@madeira-escura-3"
+  },
+  "rows": [
+   "LLLLLLLLLLLLLLLLLLLLLLLL",
+   "mmmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmddddmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj",
+   "LLLLLLLLLLLjLLLLLLLLLLLL",
+   "mmmmmmmmmmmjmmmmmmmmmmmm",
+   "mmmddmmmmmmjmmmmmmmmmmmm",
+   "jjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  "variants": [
+   [
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmddmmmmmmmmmmmmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj",
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmddmmmm",
+    "jjjjjjjjjjjjjjjjjjjjjjjj"
+   ]
+  ],
+  "mix": 0.3
+ },
+ "polish": false,
+ "presets": {
+  "Normal": {}
+ }
+}

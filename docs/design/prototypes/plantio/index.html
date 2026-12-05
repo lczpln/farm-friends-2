@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arar, plantar e regar</title>
+<style>
+/* VOICE: a toy to hold, nothing around it
+   IDEA: the phone itself: the game fills the screen upright
+   PICTURE: the game canvas, full height
+   COLOUR and TYPE: the game's own palette; system sans for the two switches
+   LAYOUT: one thin switch row on top, the game below, a phone frame on desktop */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1a0f0b;color:#f8d2aa;font:14px/1.3 system-ui,sans-serif;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{display:flex;flex-direction:column;align-items:center;height:100%}
+.bar{display:flex;gap:6px;padding:6px;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;border:2px solid #f8d2aa;border-radius:10px;overflow:hidden}
+.seg button{font:600 14px system-ui,sans-serif;min-height:40px;padding:6px 12px;border:0;background:transparent;color:#f8d2aa;cursor:pointer}
+.seg button[aria-pressed=true]{background:#f8d2aa;color:#30140f}
+.seg button:focus-visible{outline:3px solid #c89a4a;outline-offset:-3px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+canvas{image-rendering:pixelated;touch-action:none;display:block;background:#000;border-radius:10px}
+@media (min-width:700px){canvas{border:6px solid #3a241b;border-radius:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="bar">
+  <div class="seg" role="group" aria-label="Jeito de trabalhar a terra">
+   <button data-mode="1" aria-pressed="false">Jeito 1: pintar</button>
+   <button data-mode="2" aria-pressed="false">Jeito 2: arrastar</button>
+   <button data-mode="3" aria-pressed="true">Jeito 3: os dois</button>
+  </div>
+  <div class="seg" role="group" aria-label="Nível da enxada e do regador">
+   <button data-tier="1" aria-pressed="true">Ferramenta nv 1</button>
+   <button data-tier="3" aria-pressed="false">nv 3 (3×3)</button>
+  </div>
+ </div>
+ <div class="stage"><canvas id="c" width="540" height="960" aria-label="Protótipo do jogo: toque no chão para ver as ações"></canvas></div>
+</div>
+<script src="atlas.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

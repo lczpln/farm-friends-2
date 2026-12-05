@@ -1,0 +1,31 @@
+{
+ "id": "mapa",
+ "label": "Mapa",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@janela",
+   "b": "@capacho",
+   "c": "@fruta"
+  },
+  "rows": [
+   "................",
+   "................",
+   "....aaba....aaa.",
+   "..aaaabaaabaaaa.",
+   "..aaaabaaabaaaa.",
+   "..aaaabaaabcaca.",
+   "..aaaabaaabacaa.",
+   "..aaaabacabcaca.",
+   "..aaaabcaabaaaa.",
+   "..aaaccaaabaaaa.",
+   "..aacabaaabaaaa.",
+   "..acaabaaabaaaa.",
+   "..aaaabaaabaaaa.",
+   "..aa.abaaaba.aa.",
+   "..aaa....abaa...",
+   "................"
+  ]
+ }
+}

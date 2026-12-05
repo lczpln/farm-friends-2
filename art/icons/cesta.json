@@ -1,0 +1,33 @@
+{
+ "id": "cesta",
+ "label": "Colher",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@fruta",
+   "b": "@fruta+1",
+   "c": "@palha",
+   "d": "@palha-2",
+   "e": "@palha+2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "........b.......",
+   "......abbba.....",
+   ".....abbbbba....",
+   "....aaabbbaaa...",
+   "..eeeeeeeeeeeee.",
+   "..ccccccccccc.c.",
+   "..ddddddddddddd.",
+   "...ccccccccccc..",
+   "...ddddddddddd..",
+   "....ccccccccc...",
+   "....ccccccccc...",
+   "................"
+  ]
+ }
+}

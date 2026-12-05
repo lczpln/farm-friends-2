@@ -1,0 +1,36 @@
+{
+ "id": "bolsa",
+ "label": "Bolsa",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@madeira-escura",
+   "c": "@madeira-escura-2",
+   "d": "@madeira-escura-3",
+   "e": "@madeira+2",
+   "f": "@madeira",
+   "g": "@madeira-2",
+   "h": "@madeira-3",
+   "i": "@palha+2"
+  },
+  "rows": [
+   "................",
+   "......aaaaa.....",
+   "......a...a.....",
+   "...eeeeeeeeeee..",
+   "...ffffffffffg..",
+   "...ffffffffffg..",
+   "...ffffffffffg..",
+   "...ffffiiifffg..",
+   "...fhhhiiihhhh..",
+   "...aaaaiiiaaac..",
+   "...aaaaaaaaaac..",
+   "...aaaaaaaaaac..",
+   "...aaaaaaaaaac..",
+   "...aaaaaaaaaac..",
+   "...adddddddddd..",
+   "................"
+  ]
+ }
+}

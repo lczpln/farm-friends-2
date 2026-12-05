@@ -1,0 +1,37 @@
+{
+ "id": "fruta",
+ "label": "Frutas",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@fruta+2",
+   "b": "@fruta+1",
+   "c": "@fruta",
+   "d": "@fruta-1",
+   "e": "@fruta-2",
+   "f": "@fruta-3",
+   "g": "@fruta-4",
+   "h": "@madeira-escura",
+   "i": "@folha"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".........h.i....",
+   ".........iiiii..",
+   "........h..i....",
+   ".....aaaabbc....",
+   "....aaabbbbcc...",
+   "....bbbbbcccd...",
+   "....bbbccccdd...",
+   "...ccccccdddee..",
+   "....cccddddee...",
+   "....dddddeeef...",
+   "....edeeeeffg...",
+   ".....eeefffg....",
+   "........g.......",
+   "................"
+  ]
+ }
+}
