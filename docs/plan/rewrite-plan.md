@@ -132,8 +132,10 @@ Key choices:
   Tiled data. A check script validates every map (known pieces, doors point to real maps and spawns, no unnamed
   zones) and runs in CI.
 - **Atelier -> Tiled export.** Atelier writes `.tsx` today only for square tilesets; an iso diamond tileset (32x16,
-  corner Wang) and an image-collection `.tsx` for pieces are engine changes in asset-atelier (branch + test), done at
-  the start of M1.
+  corner Wang) and an image-collection `.tsx` for pieces are engine changes in asset-atelier. **External
+  dependency:** another project is building them in asset-atelier; this repo does not duplicate that work. M1
+  starts with the code skeleton (walking, camera, Tiled loader on a placeholder map) and switches to the real
+  tileset when it lands on atelier's main.
 - **Performance budget:** 60 fps on a mid-range phone; one texture atlas per map + one for characters + one for UI;
   culling outside the camera; object pooling for crops, drops, particles; no allocation in `update()`; timers derived
   from timestamps (no per-plot intervals). Measure with a fixed scripted walk (FPS, frame time p95, draw calls, heap)
