@@ -84,6 +84,7 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   stolen goes to the thief (decided; the old 60/40 split is gone)**, so limits protect the owner (decided, numbers
   to balance): up to 3 items/plots per visit, then leave; the same victim again only after about 6 h; at most about
   25 % of what was ready per victim per day; a daily cap per thief on top of the energy cost (12).
+  **New players are protected from stealing for their first 3 days (decided).**
 - **Help:** on a friend's farm you can water, scare off pests, or give a hand in a mutirão. Help costs your energy and
   raises your reputation.
 - **Mutirão:** *proposed:* big repairs accept one hand per friend per day; each hand shortens the work.
@@ -93,7 +94,13 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   bait). This is what a solo player leans on; there is no bot neighbour.
 - **Village restoration (whole server):** *proposed:* everyone donates to rebuild the square and the bandstand;
   when it completes, the Festa da Colheita returns as an event.
-- **Family:** *proposed:* a family group whose farms sit side by side on the map with a gate between them.
+- **World and travel (decided):** every player has a fixed coordinate (lat/long) in the world database, inside
+  their biome's region; weather, deforestation and geology use it (the physical world). Leaving the farm, the
+  player sees a map built for them: **friends appear as neighbours along the road**, same-biome friends closest,
+  friends of other biomes farther (a longer trip, where the horse helps); trip length follows the real distance
+  between coordinates. The village is the hub, the same distance from everyone.
+- **No separate "family" group (decided): everyone is a friend.** Friends join by an invite link (shareable on
+  WhatsApp) that makes them friends at once.
 
 ### Reputation: one bar
 
@@ -405,11 +412,10 @@ once.
 
 ## 10. Open
 
-- **Stealing:** caught red-handed by an online owner? newbie protection? exact numbers.
+- **Stealing:** caught red-handed rules (proposed in thread); exact numbers.
 
 - Weather: tuning backlog (section 6a).
 - Soil: per plot vs per area; nutrient numbers; ore depletion rates.
-- Family group: how families form, adjacency on the map.
 - Market fees and price bands; mutirão limits; repair costs and timers.
 - Fishing balance (window, speeds, ring width) after play tests.
 - The biome set (4 proposed) and their exact numbers.
