@@ -253,6 +253,34 @@ Details below are *proposed:*
   flowers bring ladybirds, mixed crops reduce pests, scarecrow for birds); Tia Lurdinha's spray (fast, but overuse
   lowers soil life); friends and family can help pick pests and gain reputation.
 
+## 6e. Workshops, crafting and repairs
+
+- **Workshops are repairs of the uncle's farm.** Restore one first, then it turns resources into goods in real
+  time, like a plot (load, wait, collect). Chains stay short (3 steps at most).
+- **Workshops and chains:**
+  - Workbench (carpentry): wood to planks, handles, crates.
+  - Charcoal kiln: wood to charcoal (about a day); the forest's strength.
+  - Forge: iron ore + charcoal to iron bars; bars to nails, hinges, buckets, tools.
+  - Pottery + oven: clay to bricks and roof tiles (burns firewood).
+  - Oven: limestone to lime; lime + sand to mortar; quartz to glass (greenhouse, lamps); roasted coffee; bread and
+    food.
+  - Monjolo: corn to fubá; limestone to ground limestone (soil acidity fix).
+  - Sugar mill and flour house: **new crops sugarcane and cassava (decided)** to rapadura and farinha.
+  - Later, with animals: milk to queijo minas.
+- **Repairs need parts that cross biomes:** well = stone + mortar + iron bucket; roof = tiles (clay) + planks;
+  bridge = planks + nails (iron + charcoal) + stone; greenhouse = glass (quartz) + planks. Small repairs are instant,
+  big ones are Mané's with a timer (section 4).
+- **Optional care action** at each workshop (strike the iron on time, keep the kiln's fire, pound with the monjolo's
+  rhythm) raises quality; never required, so nobody is excluded.
+- **Tools have no durability (decided); they improve by tiers** (wood, iron, steel...). Tiers gate content: better
+  axes fell bigger and harder trees, better pickaxes reach better ores and the deep layer.
+- **Social:** parts are trade items at the fair and on the request board ("need 40 tiles"). A player can open a
+  workshop to family and friends: they bring the fuel, the owner gets a small fee and reputation; the best forge
+  of a region becomes the group's blacksmith. Fuel (firewood, charcoal) is the big wood sink, tied to trees and
+  deforestation.
+- **Village blacksmith NPC (decided; name and character later):** sells forge work to players without a forge, at
+  a high price.
+
 ## 7. Progression (acts)
 
 1. **Chegada:** clear the land, fix the well, first plots.
@@ -301,6 +329,7 @@ once.
 | Mané | Woodsman and carpenter: axe, big repairs, rod upgrades |
 | Seu Zeca | River and boats: fishing, group boat |
 | Fair vendor *(new, proposed)* | The daily stall with new items |
+| Blacksmith *(new, decided; name later)* | Forge work for players without a forge, expensive |
 
 ## 10. Open
 
