@@ -1,6 +1,8 @@
 # Economy: prices of everything beyond crops
 
-Status: **proposal** (2026-12-06), pending Lucas. Decided: naps and regen, food buffs and cooking skill (section 2, Lucas 2026-12-06). Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
+Status: **accepted for now** (Lucas, 2026-12-06): naps and regen, food buffs and cooking skill, the Livro de Ouro as the
+endless sink, and the animal and fruit-tree payback times are decided; the other numbers stay as they are until
+playtests. Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
 section 6 daily progression). Design context: `game-design.md` sections 4, 6e (workshops), 6f (economy), 6g (energy,
 sleep, food), 6h (animals), 7 (village).
 
@@ -324,7 +326,8 @@ stars, decoration and food buffs; the workshop chains for parts (bars, tiles, gl
 (repairs still use wood, stone and coins). The DAY table comes from the casual's measured income; re-measure it if the
 crop ladder changes a lot.
 
-## 4. Open questions for Lucas
+## 4. Next
 
-1. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
-2. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?
+Put these numbers in `packages/shared` as item data next to the crop table, with a Vitest test for the rules that
+`spending_sim.py --check` asserts (prices rise with level, earners pay back within their window). Model food buffs
+in the sim once fishing, cutting and mining get their own sims.
