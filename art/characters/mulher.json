@@ -50,11 +50,21 @@
    },
    "forel": {
     "r": 1.05,
-    "r2": 1.05
+    "r2": 1.05,
+    "move": [
+     0.5,
+     0,
+     0.55
+    ]
    },
    "forer": {
     "r": 1.05,
-    "r2": 1.05
+    "r2": 1.05,
+    "move": [
+     0.5,
+     0,
+     -0.55
+    ]
    },
    "chest": {
     "r": 3.0,
@@ -77,6 +87,24 @@
     "solid": {
      "solid": "sphere",
      "r": 5.2
+    }
+   },
+   {
+    "on": "forel",
+    "at": "end",
+    "color": "skin",
+    "solid": {
+     "solid": "sphere",
+     "r": 1.45
+    }
+   },
+   {
+    "on": "forer",
+    "at": "end",
+    "color": "skin",
+    "solid": {
+     "solid": "sphere",
+     "r": 1.45
     }
    }
   ],
