@@ -18,7 +18,7 @@ price is "N DAY at the unlock level", so:
 Things that make money (animals, fruit trees, food workshops) are priced by **payback**: they must pay back in 1–5
 weeks and together add only about a tenth of the income, so crops stay the core.
 
-Code: `tools/crops/catalogue.py` (all constants and price formulas), `python3 tools/crops/catalogue_table.py`
+Code: `tools/crops/items_catalogue.py` (all constants and price formulas), `python3 tools/crops/items_table.py`
 (prints the tables below), `python3 tools/crops/spending_sim.py` (section 3).
 
 ### DAY by level (one day of a casual player's income)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Prints the price tables of docs/design/economy-balance.md from catalogue.py. Usage: python3 catalogue_table.py"""
-import catalogue as cat
+"""Prints the price tables of docs/design/economy-balance.md from items_catalogue.py. Usage: python3 items_table.py"""
+import items_catalogue as cat
 from economy_sim import REPAIRS, repair_coins
 
 

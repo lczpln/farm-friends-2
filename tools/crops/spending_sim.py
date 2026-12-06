@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""economy_sim.py plus everything to buy beyond plots and repairs (catalogue.py, docs/design/economy-balance.md).
+"""economy_sim.py plus everything to buy beyond plots and repairs (items_catalogue.py, docs/design/economy-balance.md).
 
 Same two players (non-stop 7:00-23:00, casual four 10-minute visits), same farming, gathering and repairs. On top:
 tools by tier (less energy, big trees), beds (wake with the bar above max), animals with shelters and feed, fruit
@@ -11,7 +11,7 @@ Usage: python3 spending_sim.py [days] [biome]    prints the tables of economy-ba
 """
 import sys
 
-import catalogue as cat
+import items_catalogue as cat
 from economy_sim import ALL_DAY, CASUAL, REPAIRS, Player, max_energy, repair_coins, run
 
 RESERVE_DAYS = 0.5       # coins kept back for seeds before buying anything (days of income at the player's level)
