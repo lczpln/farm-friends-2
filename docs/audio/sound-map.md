@@ -1,0 +1,185 @@
+# farm-friends-2: sound map
+
+Every sound the game needs, from `docs/design/game-design.md` (sections 4-9) and the interface/fishing prototypes.
+Sources live in `audio/*.cx.js` (chirp DSL, see "Engine"); `pnpm audio:export` writes `.ogg` + `.m4a` to
+`apps/client/public/assets/audio/`. Ids are Portuguese, like the art pieces. Status: **v1** = first pass made,
+**later** = waits for its system.
+
+## Direction
+
+- **Cozy interior of Minas.** Warm and acoustic in feel: plucked strings (viola caipira, violão, cavaquinho),
+  accordion (sanfona), pífano/flute, zabumba, triângulo, wooden percussion. No harsh chiptune squares in the
+  foreground: soft waves, filtered noise, a little room reverb.
+- **Family audience, 40+ players.** Nothing shrill or startling; alerts (bite, caught thief) are clear but short.
+  Feedback sounds say what happened: up = gain (harvest, sale, level), down = loss (fish escaped, denied).
+- **Variants** for anything that repeats (steps, tool hits, harvests): `_1.._3`, picked at random by the client,
+  plus a small random pitch (±1 semitone) at play time.
+- **Families share a timbre:** UI is wood (soft "toc"), money is small bells/coins, tools are body + noise
+  transient, water is filtered noise + sine bubbles.
+
+## Mix targets
+
+| Bus | Peak | Notes |
+|---|---|---|
+| Music | ≤ -2 dBFS (limiter) | Ducks ~6 dB under jingles and dialogue |
+| Ambience/weather | ≈ -30 to -34 dBFS RMS (heavy rain, strong wind louder) | Crossfade 2 s between biomes / day-night / weather |
+| SFX | -6 to -12 dBFS | Similar sounds at similar levels |
+| UI | ≈ -12 dBFS | Quieter than world SFX |
+
+Loops are seamless (tail wraps onto the start). Ambience loops are 20-30 s so the repeat is hard to hear; the
+client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
+
+## UI and feedback (`audio/ui.cx.js`)
+
+| Id | When | Status |
+|---|---|---|
+| `ui_toque` | Any button/tap | v1 |
+| `ui_bolha` | Action bubbles open (arc of paper bubbles) | v1 |
+| `ui_confirmar` / `ui_voltar` | Confirm / back, "Pronto" | v1 |
+| `ui_abrir` / `ui_fechar` | Panel (inventory, shop, notebook) open/close: paper | v1 |
+| `ui_aba` | Tab switch | v1 |
+| `ui_negado` | Not allowed (no energy, full, locked) | v1 |
+| `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
+| `moeda` / `venda` / `compra` | One coin / sale at Tia Lurdinha / purchase | v1 |
+| `item_pegar` | Item to inventory | v1 |
+| `inventario_cheio` | Barn/inventory full | v1 |
+| `energia_baixa` | Energy under 15 | v1 |
+| `carta` | Letter in the farm mailbox (level unlocks) | v1 |
+| `pagina_caderno` | Notebook page found | v1 |
+| `fala_<npc>_1..9` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js` | v2 |
+| `jingle_nivel` | Level up | v1 |
+| `jingle_missao` | Tio Cedinho's order done | v1 |
+| `jingle_conserto` | A repair finishes (instant or Mané's timer) | v1 |
+| `jingle_capitulo` | Chapter / story unlock | v1 |
+
+## Movement (`audio/acoes.cx.js`)
+
+| Id | When | Status |
+|---|---|---|
+| `passo_terra_1..3`, `passo_grama_1..3`, `passo_madeira_1..3`, `passo_pedra_1..3`, `passo_agua_1..3` | Footsteps by ground tile (from the map's ground layer) | v1 |
+| `porta_abrir` / `porta_fechar` | House, barn, shop doors | v1 |
+| `porteira` | Farm gate (enter a friend's farm) | v1 |
+| `cavalo_trote_loop` | Riding (horse, decided) | later |
+| `deitar` | Going to bed / hammock | v1 |
+
+## Farm actions (`audio/acoes.cx.js`)
+
+| Id | When | Status |
+|---|---|---|
+| `enxada_1..3` | Till (hoe) | v1 |
+| `plantar_1..2` | Seed in the hole | v1 |
+| `regar` | Watering can pour | v1 |
+| `colher_1..3` | Harvest a plot (pop out of the soil) | v1 |
+| `colher_fruta` | Pick from a fruit tree | v1 |
+| `adubar` | Compost/fertiliser | v1 |
+| `palha` | Mulch | v1 |
+| `praga_catar` | Pick a caterpillar by hand | v1 |
+| `borrifar` | Tia Lurdinha's spray | v1 |
+| `muda_plantar` | Plant a sapling (trees regrow) | v1 |
+| `ordenhar`, `ovo_pegar`, `mel_colher`, `tosquiar` | Animal produce | v1 (`ovo_pegar`), later |
+
+## Clearing, mining, workshops (`audio/acoes.cx.js`)
+
+| Id | When | Status |
+|---|---|---|
+| `machado_1..3` | Axe on a trunk | v1 |
+| `arvore_cai` | Tree falls (creak + crash) | v1 |
+| `toco_arrancar` | Pull a stump | v1 |
+| `foice_1..2` | Cut scrub/tall weeds | v1 |
+| `galhos` | Pick up twigs | v1 |
+| `picareta_1..3` | Pickaxe on rock | v1 |
+| `pedra_quebra` | Rock breaks | v1 |
+| `martelo_1..2` | Repair, carpentry | v1 |
+| `serrote` | Workbench | v1 |
+| `bigorna_1..2` | Forge (care action: strike on time) | v1 |
+| `fole` | Forge bellows | v1 |
+| `fogo_loop` | Oven, kiln, forge fire | v1 |
+| `monjolo` | Monjolo pounding (care action: rhythm) | v1 |
+| `oficina_pronta` | Workshop output ready to collect | v1 |
+| `comer` / `cafe` | Eat food / Tio Cedinho's coffee | v1 |
+
+## Social and stealing (`audio/social.cx.js`)
+
+| Id | When | Status |
+|---|---|---|
+| `cachorro_late_1..2` | Dog notices a thief (also sends the owner a notification) | v1 |
+| `cachorro_rosna` | Dog guarding, thief near | v1 |
+| `cachorro_feliz` | Owner/Bom Vizinho friend arrives, treat, affection | v1 |
+| `roubo_loop` | The ~3 s steal bar (tense, quiet) | v1 |
+| `roubo_ok` | Item stolen | v1 |
+| `roubo_pego` | Caught red-handed: thief drops loot | v1 |
+| `visita_chega` | A friend enters your farm | v1 |
+| `emote` | Emote/sticker pop | v1 |
+| `mutirao` | A hand given on a mutirão | v1 |
+
+## Animals (`audio/social.cx.js`)
+
+`galinha_1..2`, `pintinho`, `galo` (dawn), `vaca`, `cabra`, `ovelha`, `gato`, `cavalo`, `abelhas_loop`: v1 (stylised,
+short). The client plays them at random near the animal, never in sync.
+
+## Fishing minigame, Aim variant (`audio/pesca.cx.js`)
+
+| Id | Step | Status |
+|---|---|---|
+| `pesca_carregar` | Hold: power bar charging (rising, 1.2 s, stop it on release) | v1 |
+| `pesca_lancar` | Release: rod whoosh + line zip | v1 |
+| `boia_cai` | Bobber lands (plop) | v1 |
+| `boia_belisca` | Fake nibble twitch | v1 |
+| `pesca_fisgou` | It sinks with "!": tap now (0.65 s window) | v1 |
+| `carretilha_loop` | Fight: reel clicking (rate follows the catch bar) | v1 |
+| `linha_tensao_loop` | Ring off the fish: line strains (volume follows the drain) | v1 |
+| `peixe_pula` | Dourado dash / jump splash | v1 |
+| `peixe_escapou` | Catch bar empty: line snaps | v1 |
+| `pesca_pegou` | Fish caught (sardinha, bagre) | v1 |
+| `jingle_peixe_grande` | Big fish (dourado, arraia, pirarucu) | v1 |
+
+## Weather (`audio/clima.cx.js`)
+
+Driven by the weather model per cell (section 6a): volume follows rain rate and wind speed, so these are loops
+plus one-shots.
+
+| Id | Status |
+|---|---|
+| `chuva_fraca_loop` (garoa), `chuva_forte_loop`, `chuva_telhado_loop` (indoors / under the porch) | v1 |
+| `trovao_perto`, `trovao_longe` (play with a delay after the flash: farther = later, softer) | v1 |
+| `vento_fraco_loop`, `vento_forte_loop` (gusts; cold front) | v1 |
+| `gotas` (drips after rain) | v1 |
+| `geada` (frost morning sparkle), `granizo` | later |
+
+## Ambience beds (`audio/ambiente.cx.js`)
+
+One day bed per biome, one night bed, the village. Crossfade at dusk/dawn (real Brasília hour).
+
+| Id | Content | Status |
+|---|---|---|
+| `amb_rio` | Water flowing, frogs, sabiá-like birds | v1 |
+| `amb_mata` | Dense birds, insects, leaves | v1 |
+| `amb_serra` | Open wind, a hawk now and then, few birds | v1 |
+| `amb_campo` | Cicadas, dry breeze, sparse birds | v1 |
+| `amb_noite` | Crickets, frogs, an owl now and then | v1 |
+| `amb_vila` | Distant chatter murmur, a church bell, chickens | v1 |
+
+## Music (`audio/musica.cx.js`)
+
+Looping, light enough to play for an hour. Brazilian country colours, own melodies.
+
+| Id | Where | Feel | Status |
+|---|---|---|---|
+| `tema` | Title / loading | Viola caipira + flute, warm | v1 |
+| `fazenda_dia` | Own farm, day | Calm toada, viola + violão, light zabumba | v1 |
+| `fazenda_noite` | Farm at night | Slow, music-box/viola harmonics, sparse | v1 |
+| `vila` | Village, shop, fair | Lively baião-ish: sanfona, zabumba, triângulo | v1 |
+| `pesca` | Fishing at the river | Gentle cavaquinho, flowing | v1 |
+| `chuva` | Rainy days (under ambience) | Soft, minor | v1 |
+| `festa_colheita` | Festa da Colheita (chapter 5, June event) | Quadrilha/forró, joyful | v1 |
+| `jingle_amanhecer` / `jingle_anoitecer` | Day/night turns | Short | v1 |
+
+## Engine
+
+chirp (the `game-audio` skill, `~/.claude/skills/game-audio`, clone of github.com/uilianks/chirp). Changes made for
+this game on its local branch `feat/pluck-wave` (not pushed upstream): `wave: "pluck"` (Karplus-Strong string, for
+viola/violão/cavaquinho) and `--m4a` output (Safari/iOS before 18.4 cannot decode Ogg Vorbis). Set `CHIRP` to the
+`bin/chirp.js` to use another checkout.
+
+Engine ideas not done yet: a bowed/reed model for a truer sanfona; formant filter for animal voices; per-sound
+loudness normalisation (LUFS) in `build`.
