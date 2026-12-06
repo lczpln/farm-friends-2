@@ -143,27 +143,29 @@ Those come in when the systems exist; the real proof is playtesting with the num
 
 Lucas (2026-12-06): the old costs spend too much. `python3 tools/crops/energy_sim.py` checks it minute by minute for
 7 days: a player who farms **non-stop from 7:00 to 23:00** (sleeps in bed at night) and a casual one (four 10-minute
-visits). Energy: bar 100 (+10 every 5 levels), regen 1 per minute day and night (design 6g). Each cycle costs
-planting + one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
+visits). Energy: bar 100 (+10 every 5 levels); **regen 0.5 per minute awake and 1 per minute × bed while asleep, at
+any hour** (Lucas, 2026-12-06, decided in the prices thread; both players log out in bed). Each cycle costs planting +
+one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
 
-| Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Casual ever runs out? |
-|---|---|---|---|
-| Old: 6 / 2 / 4 | **10 min** | **99 %** | yes, from minute 7 |
-| Half: 3 / 1 / 3 | 55 min | 40 % | no |
-| **Proposed: 2 / 1 / 2** | **115 min** | **14 %** | **no** |
-| Minimum: 1 / 1 / 1 | never | 0 % | no |
+| Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Day 3 | Casual ever runs out? |
+|---|---|---|---|---|
+| Old: 6 / 2 / 4 | **10 min** | **99 %** | 93 % | yes, from minute 7 |
+| Half: 3 / 1 / 3 | 31 min | 97 % | 0 % | no |
+| **Decided: 2 / 1 / 2** | **67 min** | **90 %** | **0 %** | **no** |
+| Minimum: 1 / 1 / 1 | 151 min | 18 % | 0 % | no |
 
-**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** The old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
-energy comes back at 1 per minute). The **proposal (plant 2, water 1, till 2)** lets a full bar last about two hours of
-non-stop farming, never stops a casual player, and still paces the player who grinds the fast crops on day 1.
-`--check` asserts these three rules.
+**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** With the slower awake regen, a full bar lasts about an hour
+of non-stop farming on day 1; after that a non-stop beginner farms at the regen pace (or naps). From day 2 the
+non-stop player's slow crops need little energy and nobody is blocked; the casual player is never blocked.
+(The first version of this table used regen 1/min awake: the bar lasted 115 min and day 1 was 14 % blocked.)
+`--check` asserts: casual never runs out, a full bar lasts 1–3 hours non-stop, less spending than the old costs.
 
-What the non-stop player gets with the proposal: day 1 level 11, about 21,000 réis; day 7 level 26, about 125,000
-réis a day, against level 13 and about 10,000 réis a day for the casual player (about 12× the money for about 24×
+What the non-stop player gets: day 1 level 9, about 10,000 réis; day 7 level 25, about 100,000
+réis a day, against level 13 and about 10,000 réis a day for the casual player (about 10× the money for about 24×
 the play time).
 
 **What energy is for, then:** from day 2 the non-stop player plants slow crops and farming uses only 200–400 of the
-~1,400 energy a day brings. The rest is the budget for **cutting, mining and fishing**, which are the real energy
+~960 energy a day brings (480 awake + 480 asleep). The rest is the budget for **cutting, mining and fishing**, which are the real energy
 sinks. Starting points until those systems get their own simulation: half the old prices, so small tree 4 (old 8),
 big tree 8, rock 4, ore 6, a fishing cast 2 (a lost fish costs nothing, decided), steal 6 (old 12).
 

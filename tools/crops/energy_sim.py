@@ -2,7 +2,8 @@
 """Energy balance: simulates a player who farms all day without stopping, and a casual one, minute by minute.
 
 Each awake minute the player harvests what is ready (free), waters dry plots and replants empty ones, paying the
-action costs in energy. Energy regenerates in real time, the same day and night (design 6g); at night the
+action costs in energy. Energy regenerates in real time: 0.5 per minute awake, 1 per minute x bed while asleep
+(Lucas, 2026-12-06; naps count); at night the
 all-day player sleeps in bed. A plot is worth replanting with the crop that pays most per "real cost" of a cycle:
 the longer of its growth time and the time it takes to regenerate the energy it costs.
 
@@ -22,14 +23,15 @@ START_MONEY = 50
 ENERGY_START_MAX = 100
 ENERGY_MAX_PER_5_LEVELS = 10  # max energy grows with level (design 6g); proposed +10 every 5 levels
 BED_MULTIPLIER = 1.0          # first bed (mat 1.1x later); 1.0 keeps the test conservative
+SLEEP_REGEN_PER_MIN = 1.0     # asleep (logged out in bed), before the bed multiplier
 ACTIONS_PER_MINUTE = 20       # a person can tap/drag about this many plot actions in a minute
 
-# Cost sets to compare. regen = energy per minute; till is paid once, when a new plot is opened.
+# Cost sets to compare. regen = energy per minute while awake; till is paid once, when a new plot is opened.
 COST_SETS = {
-    "antigo (plantar 6, regar 2)": dict(plant=6, water=2, till=4, regen=1.0),
-    "metade (plantar 3, regar 1)": dict(plant=3, water=1, till=3, regen=1.0),
-    "proposta (plantar 2, regar 1)": dict(plant=2, water=1, till=2, regen=1.0),
-    "mínima (plantar 1, regar 1)": dict(plant=1, water=1, till=1, regen=1.0),
+    "antigo (plantar 6, regar 2)": dict(plant=6, water=2, till=4, regen=0.5),
+    "metade (plantar 3, regar 1)": dict(plant=3, water=1, till=3, regen=0.5),
+    "proposta (plantar 2, regar 1)": dict(plant=2, water=1, till=2, regen=0.5),
+    "mínima (plantar 1, regar 1)": dict(plant=1, water=1, till=1, regen=0.5),
 }
 PROPOSED = "proposta (plantar 2, regar 1)"
 TYPICAL_WET_HOURS = 18
@@ -59,8 +61,8 @@ def run(costs, sessions, days=DAYS, seed=1):
     for minute in range(days * 1440):
         day, tod = divmod(minute, 1440)
         awake = any(a <= tod < b for a, b in sessions)
-        # regen (bed at night for the all-day player; normal elsewhere), capped at max
-        rate = costs["regen"] * (BED_MULTIPLIER if not awake else 1)
+        # regen: awake rate while playing, bed rate while away (both players log out in bed)
+        rate = costs["regen"] if awake else SLEEP_REGEN_PER_MIN * BED_MULTIPLIER
         energy = min(max_energy(level), energy + rate)
         # growth: one minute while wet
         for p in plots:
@@ -155,7 +157,7 @@ def next_return(sessions, minute, tod):
 
 def main():
     for name, costs in COST_SETS.items():
-        print(f"\n## {name}, regen {costs['regen']}/min")
+        print(f"\n## {name}, regen {costs['regen']}/min awake, {SLEEP_REGEN_PER_MIN * BED_MULTIPLIER}/min asleep")
         for label, sessions in (("o dia todo (7h–23h)", ALL_DAY), ("casual (4 visitas de 10 min)", CASUAL)):
             r = run(costs, sessions)
             fe = r["first_empty"]
