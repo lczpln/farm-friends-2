@@ -1,0 +1,176 @@
+/**
+ * The player document: everything about one player's game, kept in memory on the server (the truth) and stored
+ * as one JSONB value in Postgres (`player_docs.doc`), flushed every few seconds. The client keeps the same shape
+ * for prediction and, offline in M2, as its local save.
+ *
+ * Format rules:
+ * - Times are epoch milliseconds (cheap to compare, no timezone in JSON).
+ * - Plain JSON only (no Map, Set, Date, undefined): the doc must survive JSON round trips unchanged.
+ * - Any change of shape bumps PLAYER_DOC_VERSION and adds a step in upgradePlayerDoc.ts.
+ * - Fields marked "provisional" follow design that is still open; their shape may change through a migration.
+ */
+import type { Biome, CharacterLook } from '../account'
+import type { CRAFT_IDS } from '../constants/player'
+
+export const PLAYER_DOC_VERSION = 1
+
+/** Epoch milliseconds. */
+export type EpochMs = number
+/** A player's id is their auth user id. */
+export type PlayerId = string
+export type CraftId = (typeof CRAFT_IDS)[number]
+/** Harvest quality tier, 0 (plain) to QUALITY_TIERS - 1. */
+export type Quality = number
+
+export interface PlayerDoc {
+  v: typeof PLAYER_DOC_VERSION
+  id: PlayerId
+  createdAt: EpochMs
+  /** Body, skin and worn outfit (paperdoll layers). */
+  look: CharacterLook
+  farm: FarmInfo
+  /** Where the character was when they left; sleeping in bed is in `energy.sleep`. */
+  location: Location
+  progress: LevelProgress
+  crafts: Record<CraftId, CraftProgress>
+  wallet: Wallet
+  energy: EnergyState
+  /** Eating is capped: no food restores energy before this time (design 6g, decided). */
+  satisfiedUntil: EpochMs
+  /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
+  reputation: number
+  inventory: ItemStack[]
+  /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
+  tiles: Record<string, FarmTile>
+  /** Map piece ids the player cleared (weeds, rocks, stumps); provisional until clearables regrow. */
+  clearedPieces: string[]
+  /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
+  repairs: Record<string, RepairState>
+  steal: StealLedger
+  story: StoryProgress
+  /** Letters from NPCs in the farm mailbox; unlocks arrive this way (design 7, decided). */
+  mailbox: Letter[]
+}
+
+export interface FarmInfo {
+  name: string
+  /** Drawn at random once, never changes. */
+  biome: Biome
+  /** Fixed in-game world coordinate, inside the biome's region (never the player's real location). */
+  world: WorldPoint
+}
+
+/** A point on the simulated world map, in world kilometres (provisional unit until the world map exists). */
+export interface WorldPoint {
+  x: number
+  y: number
+}
+
+export interface Location {
+  mapId: string
+  /** Ground position in tile units. */
+  x: number
+  y: number
+}
+
+export interface LevelProgress {
+  /** Farm Nível, 1-40+. */
+  level: number
+  /** XP inside the current level. */
+  xp: number
+  /** Rested XP pool filled while away (economy doc, proposed). */
+  restedXp: number
+}
+
+export interface CraftProgress {
+  level: number
+  xp: number
+}
+
+export interface Wallet {
+  /** Currency "réis" (working name). */
+  reis: number
+}
+
+export interface EnergyState {
+  current: number
+  max: number
+  /** When `current` was last brought up to date; regeneration is derived from elapsed time. */
+  updatedAt: EpochMs
+  /** Set while lying in bed (online or logged out in bed); regen is multiplied by the bed tier. */
+  sleep: SleepState | null
+}
+
+export interface SleepState {
+  /** Bed tier index into the bed multipliers (economy doc). */
+  bedTier: number
+  since: EpochMs
+}
+
+export interface ItemStack {
+  itemId: string
+  quality: Quality
+  qty: number
+}
+
+/** A farm tile the player worked. Growth runs only while the tile is wet (dry pauses, decided). */
+export interface FarmTile {
+  tilled: boolean
+  /** The tile stays wet until this time (watering or rain); 0 when dry. */
+  wetUntil: EpochMs
+  crop: CropState | null
+  /** Provisional: soil gauges (design 6b), numbers still open. */
+  soil?: SoilGauges
+}
+
+export interface CropState {
+  cropId: string
+  plantedAt: EpochMs
+  /** Growth accumulated up to `checkedAt`, in ms of wet time. */
+  grownMs: number
+  checkedAt: EpochMs
+}
+
+/** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
+export interface SoilGauges {
+  water: number
+  food: { folha: number; raiz: number; fruto: number }
+  life: number
+}
+
+export type RepairState = { status: 'done'; doneAt: EpochMs } | { status: 'working'; finishesAt: EpochMs }
+
+/** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
+export interface StealLedger {
+  /** Nobody can steal from this player before this time (newbie protection). */
+  protectedUntil: EpochMs
+  /** Last visit that stole from each victim, for the ~6 h per-victim wait. */
+  lastStoleFrom: Record<PlayerId, EpochMs>
+  /** What this player stole today, for the daily cap per thief. */
+  takenToday: DailyCount
+  /** What was stolen from this player today, for the ~25 % per-victim cap shared by all thieves. */
+  lostToday: DailyCount
+}
+
+export interface DailyCount {
+  day: number
+  count: number
+}
+
+export interface StoryProgress {
+  chapter: number
+  /** Story beats seen, by id (dialogues, letters, cut scenes). */
+  seen: string[]
+}
+
+export interface Letter {
+  id: string
+  from: string
+  receivedAt: EpochMs
+  readAt: EpochMs | null
+}
+
+/** The key of a tile in `PlayerDoc.tiles`. */
+export function tileKey(x: number, y: number): string {
+  return `${x},${y}`
+}
