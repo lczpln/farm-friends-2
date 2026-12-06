@@ -1,0 +1,29 @@
+{
+ "id": "site-faixa-biomas",
+ "label": "Site: faixa \"Qual vai ser o seu chão?\"",
+ "mode": "screen",
+ "size": [
+  688,
+  72
+ ],
+ "layers": [
+  "fundo",
+  "texto"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": [
+  {
+   "text": "Qual vai ser o seu chão?",
+   "font": "hud",
+   "at": [
+    344,
+    36
+   ],
+   "anchor": "center",
+   "layer": "texto"
+  }
+ ]
+}

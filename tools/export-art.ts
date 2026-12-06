@@ -5,8 +5,8 @@
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   ATELIER_FONT,
@@ -31,19 +31,67 @@ const MAPS_TILESET_DIR = join(ROOT, 'maps/tilesets/atelier')
 const GROUND_TILESET_FILES = ['chao.tsj', 'chao.tsx', 'chao.png']
 const GROUND_EXPORT_DIR = join(EXPORT_DIR, 'tiles')
 const PACK_FILE = 'phaser/pack.json'
-/**
- * Files the game loads that atelier's Phaser pack does not list: the fonts (atlas + glyph table), the icon sheet and
- * the entry screens' scene pictures.
- */
+/** Files the game loads that atelier's Phaser pack does not list: the fonts (atlas + glyph table) and the icon sheet. */
 const EXTRA_CLIENT_FILES = [
   ...Object.values(ATELIER_FONT).flatMap((font) => [fontImageFile(font), fontInfoFile(font)]),
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
-  ...ENTRY_SCENE_IDS.map(sceneFile),
 ]
-/** The website (apps/site) shows the art too: the panorama, the logo and the biome cards, in art pixels. */
+const MANIFEST_FILE = 'manifest.json'
+/**
+ * The website (apps/site) shows the art too, in art pixels: the panorama, the logo, the play button, the section
+ * headings, the biome cards and the game's icon sheet.
+ */
 const SITE_ART_DIR = join(ROOT, 'apps/site/public/arte')
-const SITE_SCENE_IDS = ['site-panorama', ENTRY_SCENE.logo, ...Object.values(BIOME_SCENE)]
+const SITE_SCENE_IDS = [
+  'site-panorama',
+  'site-botao-jogar',
+  'site-faixa-historia',
+  'site-faixa-biomas',
+  'site-faixa-como',
+  ENTRY_SCENE.logo,
+  ...Object.values(BIOME_SCENE),
+]
+/** The icon sheet keeps its export name, and its json tells the site where each icon sits. */
+const SITE_ICON_FILES = [ICONS_IMAGE_FILE, ICONS_INFO_FILE]
+
+interface ManifestScene {
+  scene: string
+  /** The picture, in art pixels. Atelier writes one file for scenes that look alike, so it may be another's name. */
+  file: string
+}
+
+/** One file to copy: from the export, to where the game or the site loads it. */
+interface CopyJob {
+  from: string
+  to: string
+}
+
+/** Each scene's picture as the manifest names it, copied under the scene's own name (`cenas/<id>.png`). */
+function scenePictureJobs(
+  manifest: { scenes: ManifestScene[] },
+  sceneIds: readonly string[],
+  toDir: string,
+  name: (id: string) => string,
+): CopyJob[] {
+  return sceneIds.map((id) => {
+    const entry = manifest.scenes.find((scene) => scene.scene === id)
+    if (!entry) throw new Error(`the export has no scene ${id}`)
+    return { from: join(EXPORT_DIR, entry.file), to: join(toDir, name(id)) }
+  })
+}
+
+/** Checks every source first, so a missing file leaves the old copies in place instead of half a folder. */
+function copyInto(dir: string, jobs: readonly CopyJob[]): void {
+  const missing = jobs.filter((job) => !existsSync(job.from)).map((job) => job.from)
+  if (missing.length > 0) throw new Error(`missing in the export:\n${missing.join('\n')}`)
+  rmSync(dir, { recursive: true, force: true })
+  for (const job of jobs) {
+    mkdirSync(dirname(job.to), { recursive: true })
+    cpSync(job.from, job.to)
+  }
+  console.log(`copied ${jobs.length} files to ${dir}`)
+}
 
 interface PackFile {
   url?: string | string[]
@@ -68,20 +116,18 @@ for (const section of Object.values(pack)) {
   }
 }
 
-rmSync(CLIENT_ASSETS_DIR, { recursive: true, force: true })
-for (const url of urls) {
-  const target = join(CLIENT_ASSETS_DIR, url)
-  mkdirSync(dirname(target), { recursive: true })
-  cpSync(join(EXPORT_DIR, url), target)
-}
-console.log(`copied ${urls.size} files to ${CLIENT_ASSETS_DIR}`)
+const manifest = JSON.parse(readFileSync(join(EXPORT_DIR, MANIFEST_FILE), 'utf8')) as { scenes: ManifestScene[] }
+copyInto(CLIENT_ASSETS_DIR, [
+  ...[...urls].map((url) => ({ from: join(EXPORT_DIR, url), to: join(CLIENT_ASSETS_DIR, url) })),
+  ...scenePictureJobs(manifest, ENTRY_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
+])
 
 rmSync(MAPS_TILESET_DIR, { recursive: true, force: true })
 cpSync(TILED_EXPORT_DIR, MAPS_TILESET_DIR, { recursive: true })
 for (const file of GROUND_TILESET_FILES) cpSync(join(GROUND_EXPORT_DIR, file), join(MAPS_TILESET_DIR, file))
 console.log(`copied the Tiled pieces and ground tilesets to ${MAPS_TILESET_DIR}`)
 
-rmSync(SITE_ART_DIR, { recursive: true, force: true })
-mkdirSync(SITE_ART_DIR, { recursive: true })
-for (const sceneId of SITE_SCENE_IDS) cpSync(join(EXPORT_DIR, sceneFile(sceneId)), join(SITE_ART_DIR, `${sceneId}.png`))
-console.log(`copied ${SITE_SCENE_IDS.length} pictures to ${SITE_ART_DIR}`)
+copyInto(SITE_ART_DIR, [
+  ...scenePictureJobs(manifest, SITE_SCENE_IDS, SITE_ART_DIR, (id) => `${id}.png`),
+  ...SITE_ICON_FILES.map((file) => ({ from: join(EXPORT_DIR, file), to: join(SITE_ART_DIR, basename(file)) })),
+])

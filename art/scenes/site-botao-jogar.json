@@ -1,0 +1,29 @@
+{
+ "id": "site-botao-jogar",
+ "label": "Site: botão \"Jogar agora\"",
+ "mode": "screen",
+ "size": [
+  480,
+  88
+ ],
+ "layers": [
+  "fundo",
+  "texto"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": [
+  {
+   "text": "Jogar agora",
+   "font": "hud",
+   "at": [
+    240,
+    44
+   ],
+   "anchor": "center",
+   "layer": "texto"
+  }
+ ]
+}
