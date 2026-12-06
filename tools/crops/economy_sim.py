@@ -107,6 +107,9 @@ class Player:
     def sale_value(self, crop):
         return crop["price"] * crop["units"]
 
+    def regen_rate(self, tod):
+        return REGEN_PER_MIN
+
     def can_cut_big(self):
         return self.level >= IRON_AXE_LEVEL
 
@@ -148,7 +151,7 @@ class Player:
         tod = minute % 1440
         cap = max_energy(self.level)
         if self.energy < cap:  # a bar filled above max (bed bonus) is kept until spent
-            self.energy = min(cap, self.energy + REGEN_PER_MIN)
+            self.energy = min(cap, self.energy + self.regen_rate(tod))
         for p in self.plots:
             if p["crop"] and p["wet_until"] > minute:
                 p["grown"] += 1

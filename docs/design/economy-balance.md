@@ -45,7 +45,7 @@ Code: `tools/crops/items_catalogue.py` (all constants and price formulas), `pyth
 
 ### Beds
 
-| Bed | Level | DAY | Réis | Planks | Wool | Wake with the bar at |
+| Bed | Level | DAY | Réis | Planks | Wool | Sleep regen |
 |---|---|---|---|---|---|---|
 | Esteira | 1 | 0 | 0 | 0 | 0 | ×1.1 |
 | Cama de madeira | 9 | 0.6 | 1.900 | 12 | 0 | ×1.3 |
@@ -197,10 +197,12 @@ trade with serra and mata players) worth it. Each tier cuts the energy of that t
 opens content: the iron axe fells big trees, the steel pickaxe reaches quartz and the deep layer. The hoe and the
 watering can grow in area, which fits the drag-to-paint controls (UI doc).
 
-**Beds: a finding.** Energy regenerates 1 per minute (decided), so a night refills a 100–180 bar several times over;
-a bed that only "regenerates faster while sleeping" would change nothing. **Proposal:** the bed's multiplier is how
-full the bar is when you wake: ×1.1 mat, ×1.3, ×1.6, ×2.0 of max energy, kept above max until spent. Same numbers
-Lucas chose, and the effect is felt every morning. Food buffs can add to it (canjica).
+**Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
+any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,
+wooden 1.3, wool 1.6, jacarandá 2.0). For a nap to be worth lying down, sleeping must be clearly faster than
+standing: with the decided 1/min awake, a mat nap gains 10 % and costs the time you are not playing. **Proposal:
+awake regen 0.5 per minute** (half), asleep 1/min × bed, so a nap is 2.2× (mat) to 4× (best bed) faster than
+waiting awake. Energy costs stay as decided (2/1/2). See section 3 for what it changes.
 
 **Animals.** Shelters are repairs with three sizes (4, 8, 12 animals; ×1, ×2, ×4 the price, 6 and 12 levels later).
 With good care one young per species per week fills the shelter for free, so buying animals is the start, not a
@@ -244,32 +246,52 @@ more is only about 5 tiers ahead.
 four 10-minute visits) with everything above for sale. The player buys the next unlocked thing as soon as they can
 while keeping half a day of income for seeds and saving for the next repair; animals and trees add income each
 morning; food workshops sell their crop for more within their slots. The economy sim gained small hooks for this
-(`cost`, `sale_value`, `can_cut_big`, `end_of_day`, `player_class`) and its own output is unchanged.
+(`cost`, `sale_value`, `regen_rate`, `can_cut_big`, `end_of_day`, `player_class`) and its own output is unchanged.
 
-Mata farm, finite sinks only (no donations). Pocket = réis in hand at day end, also in days of the player's own income.
+Mata farm, finite sinks only (no donations); the non-stop player naps 10 minutes in bed whenever work waits and the
+bar is empty. Pocket = réis in hand at day end, also in days of the player's own income.
 
 | Day | Level (non-stop / casual) | Earned that day | Spent on items (total) | Pocket | Pocket in days of income | Animals | Trees |
 |---|---|---|---|---|---|---|---|
-| 1 | 8 / 3 | 12,253 / 365 | 5,620 / 0 | 3,630 / 75 | 0.3 / 0.2 | 4 / 0 | 0 / 0 |
-| 3 | 14 / 7 | 28,197 / 1,022 | 30,020 / 400 | 39,295 / 1,183 | 1.4 / 1.2 | 4 / 0 | 6 / 0 |
-| 7 | 20 / 12 | 66,337 / 6,044 | 239,870 / 6,770 | 52,435 / 4,781 | 0.8 / 0.8 | 20 / 4 | 10 / 0 |
-| 14 | 28 / 21 | 149,604 / 41,388 | 942,970 / 86,420 | 129,372 / 71,915 | 0.9 / 1.7 | 32 / 8 | 16 / 7 |
-| 30 | 40 / 37 | 323,408 / 193,631 | 2,487,970 / 1,819,970 | 1,942,737 / 240,225 | 6.0 / 1.2 | 40 / 43 | 20 / 18 |
-| 60 | 55 / 51 | 338,947 / 287,386 | 4,304,370 / 4,950,870 | 10,436,735 / 5,181,860 | 30.8 / 18.0 | 56 / 60 | 20 / 20 |
+| 1 | 8 / 3 | 11,050 / 277 | 4,470 / 0 | 3,577 / 287 | 0.3 / 1.0 | 4 / 0 | 0 / 0 |
+| 3 | 13 / 7 | 25,132 / 942 | 30,020 / 400 | 30,502 / 945 | 1.2 / 1.0 | 4 / 0 | 6 / 0 |
+| 7 | 19 / 12 | 60,115 / 4,848 | 218,470 / 5,470 | 47,463 / 2,116 | 0.8 / 0.4 | 16 / 3 | 10 / 0 |
+| 14 | 27 / 20 | 140,743 / 38,968 | 865,370 / 117,820 | 136,016 / 49,760 | 1.0 / 1.3 | 29 / 16 | 16 / 8 |
+| 30 | 40 / 37 | 319,068 / 202,041 | 2,463,970 / 1,663,320 | 1,637,208 / 296,545 | 5.1 / 1.5 | 40 / 40 | 20 / 19 |
+| 60 | 55 / 51 | 335,876 / 287,334 | 4,280,370 / 4,936,220 | 9,970,554 / 5,079,760 | 29.7 / 17.7 | 56 / 60 | 20 / 20 |
 
 With donations (keep 2 days of income, donate the rest): Livro de Ouro tier on day 30 is 10 (non-stop) / 0 (casual),
-on day 60 is 15 / 13.
+on day 60 is 14 / 13.
+
+**Naps (awake 0.5/min, asleep 1/min × bed).** Non-stop player, mata. "Out of energy" = awake minutes with work
+waiting (a dry or empty plot, a tree or rock ready) and no energy.
+
+| Day | With naps: level, earned, minutes napping | No naps: level, earned, minutes out of energy | Today (1/min awake, no naps) |
+|---|---|---|---|
+| 1 | 8, 11,050, 770 | 6, 4,278, 955 | 8, 12,205, 727 out of energy |
+| 3 | 13, 25,132, 230 | 12, 17,085, 16 | 14, 28,099 |
+| 7 | 19, 60,115, 170 | 19, 56,050, 285 | 20, 66,109 |
+| 14 | 27, 140,743, 70 | 26, 116,601, 153 | 28, 145,766 |
+
+Best bed from day 1 instead of the mat: naps on day 1 drop from 770 to 370 minutes, day 7 from 220 to 120.
+
+- **Napping is the smart play, and the bed sets how much of the day it takes.** A player who naps keeps today's
+  pace; one who never lies down loses about a quarter of day 1–3 income and a level. A better bed halves the time in
+  bed, so the bed is a time saver, felt most by heavy players.
+- **The casual player does not notice:** offline in bed they refill at the bed's rate and never run out (0 minutes).
+- **Day 1 is energy-bound either way:** a new farm has 30+ trees and rocks ready, so the non-stop player always has
+  work waiting; that is true today too (727 minutes out of energy).
 
 What it shows:
 - **Money no longer piles up after day 7.** Before (crops-balance.md section 6) the pocket held 4–10 days of income
-  from day 7. Now it stays at 0.3–1.7 days for both players through day 14, and for the casual through day 30.
+  from day 7. Now it stays at 0.3–1.9 days for both players through day 14 (all biomes), and for the casual through day 30.
 - **The finite catalogue lasts about four weeks for the non-stop player** (pocket passes 3 days of income on day
-  26–30 across the four biomes) **and five to six weeks for the casual** (day 36–42). After that the village
-  donations and decoration take the surplus; their geometric tiers keep the two players close (15 vs 13 on day 60).
-- **Always something new to buy:** the casual player never goes more than 2 days without a new purchase in the first
+  28–33 across the four biomes) **and five to six weeks for the casual** (day 36–45). After that the village
+  donations and decoration take the surplus; their geometric tiers keep the two players close (14 vs 13 on day 60).
+- **Always something new to buy:** the casual player never goes more than 3 days without a new purchase in the first
   30 days (all biomes).
 - **Levels are untouched:** the non-stop player stays at most 2× the casual's level from day 3 (same as before;
-  serra is still 2.3× on day 3, the known biome issue of section 6). Animals, trees and processing together add
+  serra is 2.2× on day 3, the known biome issue of section 6). Animals, trees and processing together add
   about a tenth of the income by day 30 (10 % casual, 12 % non-stop), so crops stay the core.
 
 `python3 tools/crops/spending_sim.py --check` asserts: level ratio at most 2× on days 3, 7, 14, 30; pocket at most 3,
@@ -284,7 +306,7 @@ crop ladder changes a lot.
 
 ## 4. Open questions for Lucas
 
-1. **Beds:** the multiplier as "wake with the bar at ×1.1–2.0" (section 2)?
+1. **Naps:** awake regen 0.5/min and asleep 1/min × bed (section 2, 3)? It halves the decided awake rate.
 2. **Food:** dishes give short buffs (not just energy), since energy is not scarce after day 2?
 3. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
 4. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?

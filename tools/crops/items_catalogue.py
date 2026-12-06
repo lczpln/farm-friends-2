@@ -67,10 +67,12 @@ OWN_FORGE_COIN_SHARE = 1 / 3  # with your own forge you pay a third of the coins
 TOOL_ACTIONS = {"enxada": ("till",), "regador": ("water",), "machado": ("cut_small", "cut_big"),
                 "picareta": ("rock",), "vara": ("cast",)}
 
-# --- Beds (design 6g: 1.1x, 1.3x, 1.6x, 2x) ---
-# The multiplier is how full the bar is when you wake: regen 1/min refills a 100-180 bar in under 3 h, so a
-# faster sleep regen alone would change nothing. Waking with the bar above max is what the bed gives.
-BEDS = [  # (name, level, DAY, planks, wool, wake-up bar multiplier)
+# --- Beds (design 6g: 1.1x, 1.3x, 1.6x, 2x; Lucas 2026-12-06: you can sleep during the day to refill) ---
+# Lying in bed, at night, in a nap, or logged out in bed, energy comes back at SLEEP_REGEN x the bed's multiplier;
+# awake it comes back at AWAKE_REGEN. A nap trades playing time for a faster refill.
+AWAKE_REGEN = 0.5  # energy per minute awake (proposal: half the decided 1/min, so a nap in bed pays)
+SLEEP_REGEN = 1.0  # energy per minute asleep, before the bed's multiplier
+BEDS = [  # (name, level, DAY, planks, wool, sleep regen multiplier)
     ("Esteira", 1, 0, 0, 0, 1.1),
     ("Cama de madeira", 9, 0.6, 12, 0, 1.3),
     ("Cama com colchão de lã", 22, 0.8, 20, 8, 1.6),

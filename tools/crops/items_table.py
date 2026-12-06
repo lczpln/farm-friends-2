@@ -28,7 +28,7 @@ table(["Tool"] + [t[0] for t in cat.TOOL_TIERS],
       [[name] + list(tiers) for name, tiers in cat.TOOLS.values()])
 
 print("### Beds\n")
-table(["Bed", "Level", "DAY", "Réis", "Planks", "Wool", "Wake with the bar at"],
+table(["Bed", "Level", "DAY", "Réis", "Planks", "Wool", "Sleep regen"],
       [[n, lv, d, r(cat.price(d, lv)), p, w, f"×{m}"] for n, lv, d, p, w, m in cat.BEDS])
 
 print("### Farm animals\n")

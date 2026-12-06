@@ -2,7 +2,7 @@
 """economy_sim.py plus everything to buy beyond plots and repairs (items_catalogue.py, docs/design/economy-balance.md).
 
 Same two players (non-stop 7:00-23:00, casual four 10-minute visits), same farming, gathering and repairs. On top:
-tools by tier (less energy, big trees), beds (wake with the bar above max), animals with shelters and feed, fruit
+tools by tier (less energy, big trees), beds (sleep regen x bed; the non-stop player naps when out of energy), animals with shelters and feed, fruit
 trees, workshops and their slots (food workshops sell processed crops for more), and village donations as the
 endless sink. The player buys the next thing as soon as it is unlocked and they still keep a seed reserve.
 
@@ -18,10 +18,15 @@ RESERVE_DAYS = 0.5       # coins kept back for seeds before buying anything (day
 DONATE_KEEP_DAYS = 2     # with donations on, the player keeps this many days of their own income and donates the rest
 INCOME_WINDOW = 3        # days averaged for "own income"
 CHECK_DAYS = (7, 14, 30)
+MAX_NAP_MINUTES = 10     # a short nap: lie down, come back when the bar is (nearly) full or after this long
+NAP_UNTIL_SHARE = 0.9
 
 
 class Spender(Player):
     donate = True
+    naps = True
+    awake_regen = cat.AWAKE_REGEN
+    sleep_regen = cat.SLEEP_REGEN
 
     def __init__(self, sessions, biome, rested, seed):
         super().__init__(sessions, biome, rested, seed)
@@ -43,6 +48,9 @@ class Spender(Player):
         self.donated = 0
         self.daily_earned = []
         self.was_awake = False
+        self.nap_until = 0
+        self.nap_minutes = 0
+        self.blocked_minutes = 0
         self.day = 0
         self.first_session = min(a for a, _ in sessions)
 
@@ -72,13 +80,46 @@ class Spender(Player):
         self.processing_bonus += bonus
         return value + bonus
 
+    def regen_rate(self, tod):
+        """Awake: the base rate. Asleep in bed (night, a nap, or logged out in bed): the bed's rate."""
+        return self.sleep_rate() if not self.awake(tod) else self.awake_regen
+
+    def sleep_rate(self):
+        return self.sleep_regen * self.bed
+
     def tick(self, minute, wet_hours):
         tod = minute % 1440
+        if minute < self.nap_until:
+            self.nap(minute)
+            return
         awake = self.awake(tod)
         if awake and not self.was_awake and tod == self.first_session:
             self.wake_up()
         self.was_awake = awake
         super().tick(minute, wet_hours)
+        if awake and self.energy < self.farm_reserve() and self.has_work(minute):
+            if self.naps:
+                self.nap_until = minute + 1 + MAX_NAP_MINUTES
+            else:
+                self.blocked_minutes += 1
+
+    def nap(self, minute):
+        """Lying in bed during the day: no actions, the bed's regen, crops keep growing; up when the bar is full."""
+        self.nap_minutes += 1
+        cap = max_energy(self.level)
+        self.energy = min(cap, self.energy + self.sleep_rate())
+        for p in self.plots:
+            if p["crop"] and p["wet_until"] > minute:
+                p["grown"] += 1
+        if self.energy >= cap * NAP_UNTIL_SHARE:
+            self.nap_until = minute
+
+    def has_work(self, minute):
+        """Something waits for energy: an empty or dry plot, or a tree or rock ready to cut."""
+        if any(not p["crop"] or p["wet_until"] <= minute for p in self.plots):
+            return True
+        nodes = self.small_ready + self.rock_ready + (self.big_ready if self.can_cut_big() else [])
+        return any(ready <= minute for ready in nodes)
 
     def build(self):
         super().build()
@@ -86,7 +127,6 @@ class Spender(Player):
 
     # --- the day ---
     def wake_up(self):
-        self.energy = max(self.energy, max_energy(self.level) * self.bed)
         income = sum(n * cat.animal_net_per_day(a) for n, a in zip(self.herd, cat.ANIMALS))
         income += sum(cat.tree_net_per_day(cat.TREES[i]) for i, planted in self.trees
                       if self.day - planted >= cat.TREES[i][3])
@@ -109,7 +149,7 @@ class Spender(Player):
         snap.update(side=self.side_income, processing=int(self.processing_bonus), spent_by=dict(self.spent_by),
                     money=int(self.money), income=income, spent=self.spent, donated=self.donated,
                     tier=self.donation_tier(), herd=sum(self.herd), trees=len(self.trees), bed=self.bed,
-                    tools=sum(self.tool_tier.values()), last_buy=self.purchase_days[-1] if self.purchase_days else 0,
+                    tools=sum(self.tool_tier.values()), nap=self.nap_minutes, blocked=self.blocked_minutes, last_buy=self.purchase_days[-1] if self.purchase_days else 0,
                     buys_today=sum(1 for d in self.purchase_days if d == self.day))
         self.day += 1
         self.processed_today = {}
