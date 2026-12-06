@@ -226,7 +226,8 @@ export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs)
   for (const [key, tile] of Object.entries(doc.tiles)) {
     const [u, v] = key.split(',').map(Number) as [number, number]
     let touched = false
-    if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled) touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
+    if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled)
+      touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
     const wet = tile.tilled && isTileWet(tile, now)
     if (ground.isWet(u, v) !== wet) touched = ground.setWet(u, v, wet) || touched
     if (touched) changed.push({ u, v })
