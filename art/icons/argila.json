@@ -1,0 +1,34 @@
+{
+ "id": "argila",
+ "label": "Argila",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@tijolo+2",
+   "B": "@tijolo",
+   "C": "@tijolo-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAAB.....",
+   "...AABBBBCBAB...",
+   "..ABCBBBBBBBBB..",
+   ".ABBBBBBBBBBBBB.",
+   ".BBBBBBBBBBBBBC.",
+   "..BCCCCCCCCCCC..",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "id": "tomate",
+ "label": "Tomate",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama-1",
+   "B": "@grama",
+   "C": "@fruta+2",
+   "D": "@fruta-2",
+   "E": "@fruta+3",
+   "F": "@fruta+1",
+   "G": "@fruta",
+   "H": "@fruta-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".......A........",
+   ".......A........",
+   ".....B.B.B......",
+   "......BAB.......",
+   "....CBDDDBD.....",
+   "...CEFDGGDDG....",
+   "..CGCGGGGGGGG...",
+   "..CGGGGGGGGGH...",
+   "..CGGGGGGGGGH...",
+   "..GGGGGGGGGGH...",
+   "...GGGGGGGGH....",
+   "....GHHHHHH.....",
+   "................",
+   "................"
+  ]
+ }
+}

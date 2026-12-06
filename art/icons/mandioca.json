@@ -1,0 +1,39 @@
+{
+ "id": "mandioca",
+ "label": "Mandioca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+1",
+   "B": "@algodao",
+   "C": "@madeira-escura+3",
+   "D": "@palha+1",
+   "E": "@madeira-escura+1",
+   "F": "@algodao-1",
+   "G": "@madeira-escura-2",
+   "H": "@madeira-escura"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "...........AAB..",
+   ".........CABDBB.",
+   ".......CCEBBBBF.",
+   "......CEEEGBFF..",
+   "....CCEEEEHH....",
+   "...CEEEGHH......",
+   "..CEEEGH........",
+   ".CEEGH..........",
+   ".CHH............",
+   ".E..............",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

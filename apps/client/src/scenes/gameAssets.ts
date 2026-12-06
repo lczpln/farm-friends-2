@@ -1,0 +1,31 @@
+import type Phaser from 'phaser'
+import {
+  ATELIER_PACK_KEY,
+  ATELIER_PACK_URL,
+  ATELIER_PATH,
+  FARM_MAP_KEY,
+  FARM_MAP_URL,
+  FOOT_SHADOW_KEY,
+  MAPS_PATH,
+} from '../constants/assets'
+import { AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL, AUDIO_PATH } from '../constants/audio'
+import { createPlaceholderTextures } from '../entities/placeholderTextures'
+import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
+
+/** Queues what the farm needs (the atelier pack and the first map); the title screen shows its progress. */
+export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
+  load.setPath(AUDIO_PATH)
+  load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
+  load.setPath(MAPS_PATH)
+  load.tilemapTiledJSON(FARM_MAP_KEY, FARM_MAP_URL)
+  // Last: the pack's own files are queued once it loads, relative to the loader path at that time.
+  load.setPath(ATELIER_PATH)
+  load.pack(ATELIER_PACK_KEY, ATELIER_PACK_URL)
+}
+
+/** Makes the textures drawn in code, once the game assets are in. Only the first call draws them. */
+export function prepareGameAssets(scene: Phaser.Scene): void {
+  if (scene.textures.exists(FOOT_SHADOW_KEY)) return
+  createPlaceholderTextures(scene)
+  createPaperBubbleTextures(scene)
+}

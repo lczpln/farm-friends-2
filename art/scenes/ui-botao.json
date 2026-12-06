@@ -1,0 +1,17 @@
+{
+ "id": "ui-botao",
+ "label": "Entrada: Botão de tábua",
+ "mode": "screen",
+ "size": [
+  480,
+  88
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

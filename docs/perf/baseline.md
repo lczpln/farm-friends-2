@@ -15,3 +15,21 @@ game with `?perf` and read `window.__ff2.perfStats()` after walking.
 
 | 2026-12-05 | portrait, ~180 art px wide, camera unclamped, paper bubbles | desktop 1280x720 (portrait column, 202x360 art px, x2) | 60.0 | 16.67 | 16.68 | 2 / 2 | 17.4 |
 | 2026-12-05 | portrait, ~180 art px wide, camera unclamped, paper bubbles | phone (Pixel 7 profile, 180x373 art px, x6) | 60.0 | 16.67 | 16.68 | 7 / 7 | 19.6 |
+| 2026-12-06 | before closing M1: provisional map 40x40, code-drawn farmer | desktop 1280x720 (portrait column, x2) | 60.0 | 16.67 | 16.68 | 2 / 2 | 24.8 |
+| 2026-12-06 | before closing M1: provisional map 40x40, code-drawn farmer | phone (Pixel 7 profile, x6) | 60.0 | 16.67 | 16.68 | 7 / 7 | 28.0 |
+| 2026-12-06 | basic farm 36x36 on atelier ground, 112 pieces, paperdoll as 6 sprites | phone (Pixel 7 profile, x6) | 60.0 | 16.67 | 16.68 | 12 / 12 | 28.0 |
+| 2026-12-06 | same, paperdoll baked into one texture (one sprite) | desktop 1280x720 (portrait column, x2) | 60.0 | 16.67 | 16.68 | 2 / 2 | 29.8 |
+| 2026-12-06 | same, paperdoll baked into one texture (one sprite) | phone (Pixel 7 profile, x6) | 60.0 | 16.67 | 16.68 | 7 / 7 | 37.8 |
+| 2026-12-06 | main before the M2 farm loop (same machine, same route) | desktop / phone | 60.0 / 60.0 | 16.67 / 16.68 | 16.68 / 16.68 | 2 / 13 | 35.6 / 31.6 |
+| 2026-12-06 | M2 farm loop: HUD bar, bag button, crops; field empty (`pnpm perf -- --empty`) | desktop / phone | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 2 / 13 | 35.6 / 29.8 |
+| 2026-12-06 | M2 farm loop, whole field planted (64 crops, every stage; `pnpm perf`) | desktop / phone | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 2 / 13 | 28.0 / 31.6 |
+
+The new route (e2e/perf-walk.ts) walks the basic farm: behind the house, the well, round the field and through its
+opening, down the path. Six paperdoll layers cost 5 draw calls on the phone profile; baking them into one texture
+brings it back to 7. Heap grew with the boot loading every character sheet in atelier's pack (2 bodies x 3 skins x
+all wear): load only the sheets a scene needs once the character creator lands.
+
+M2 farm loop (2026-12-06): `pnpm perf` now plants the whole field first (`fillField` in the debug API, 64 crops at
+every stage) so the walk draws the worst case; `--empty` walks the farm as handed over. No change from main on this
+machine: crops share the pieces atlas, so they batch with the other pieces; the HUD, bag and growth refresh (once a
+second, a pass over the worked tiles) cost nothing measurable. Heap moves a few MB between runs either way (GC timing).

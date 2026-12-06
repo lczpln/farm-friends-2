@@ -10,14 +10,13 @@ export const SHADOW_FRAME_SUFFIX = '_sombra'
 export const MAPS_PATH = 'maps/'
 export const FARM_MAP_KEY = 'farm'
 export const FARM_MAP_URL = 'farm.tmj'
-/** The provisional flat ground tileset, until atelier's iso ground tileset lands. */
-export const PLACEHOLDER_GROUND_TILESET = 'placeholder-ground'
-export const PLACEHOLDER_GROUND_URL = 'tilesets/placeholder-ground.png'
+/** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */
+export const GROUND_TILESET_TEXTURE_KEY = 'tiles_chao'
+export const GROUND_TILESET_INFO_KEY = 'tiles_chao_info'
 
-/** Textures generated at boot for the provisional farmer, until the atelier character exists. */
-export const FARMER_PLACEHOLDER_FRONT_KEY = 'farmer-placeholder-front'
-export const FARMER_PLACEHOLDER_BACK_KEY = 'farmer-placeholder-back'
+/** Textures generated at boot for things atelier does not export yet. */
 export const FOOT_SHADOW_KEY = 'foot-shadow'
 export const WALK_TARGET_KEY = 'walk-target'
+/** The walk target's diamond outline (palha, from art/projeto.json). */
+export const WALK_TARGET_COLOUR = 0xc89a4a
 export const BUBBLE_PAPER_KEY = 'bubble-paper'
-export const BUBBLE_ICON_KEY = 'bubble-icon'

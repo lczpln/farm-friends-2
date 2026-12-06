@@ -1,0 +1,36 @@
+{
+ "id": "minerio-de-ferro",
+ "label": "Minério de ferro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra+1",
+   "B": "@pedra-1",
+   "C": "@pedra",
+   "D": "@fruta-2",
+   "E": "@pedra-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAB......",
+   "...AABBAACAB....",
+   "..ABBAACCBBDB...",
+   ".ABBCCCBDBBBBB..",
+   ".ABBDBBBBBBBBBB.",
+   ".BBBBBBBBBDBBBE.",
+   "..BEBBDBBBBBEE..",
+   "....BEEEEEEE....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

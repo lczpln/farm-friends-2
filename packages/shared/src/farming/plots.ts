@@ -1,0 +1,247 @@
+import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
+import { GROUND_TERRAIN } from '../ground/constants'
+import type { Ground } from '../ground/Ground'
+import { addItem, countOf, removeItem } from '../inventory/inventory'
+import { cropById, cropOfSeed, itemInfo } from '../items/catalogue'
+import { ITEM_KIND, type CropSheet } from '../items/types'
+import { WATERING_CAN_CHARGES } from '../constants/tools'
+import { addHarvestXp } from '../progress/level'
+import { priceAtQuality } from '../quality/quality'
+import { careOf, rollQuality } from '../quality/harvestQuality'
+import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
+import {
+  grownMsAt,
+  isRipe,
+  isTileWet,
+  NORMAL_GROWTH,
+  REWATER_BELOW_SHARE,
+  settleGrowth,
+  wateringLastsMs,
+  type GrowthSpeed,
+} from './growth'
+import { canTill, till } from './soil'
+
+/**
+ * Farm actions on the player doc, as synchronous rules: `check*` validates (null = allowed, else why not) and the
+ * action applies it. They run on the client now (offline M2, and for prediction later) and on the server from M3.
+ * Where an action may happen (the plot zone, collisions) is the caller's: it knows the map.
+ */
+export interface FarmContext {
+  doc: PlayerDoc
+  /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
+  ground: Ground
+  now: EpochMs
+  growth?: GrowthSpeed
+  /** Dice for harvest quality (tests pass a fixed one). */
+  random?: () => number
+}
+
+export const FARM_REFUSAL = {
+  noEnergy: 'no-energy',
+  cannotTill: 'cannot-till',
+  notTilled: 'not-tilled',
+  occupied: 'occupied',
+  noSeed: 'no-seed',
+  locked: 'locked',
+  canEmpty: 'can-empty',
+  stillWet: 'still-wet',
+  nothingToHarvest: 'nothing-to-harvest',
+  notRipe: 'not-ripe',
+  notSellable: 'not-sellable',
+  notEnoughItems: 'not-enough-items',
+  notEnoughMoney: 'not-enough-money',
+} as const
+export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
+
+/** The doc's record of a cell, or what the map gives an untouched cell. Read-only: never stored by this call. */
+export function tileOf(ctx: FarmContext, u: number, v: number): FarmTile {
+  return ctx.doc.tiles[tileKey(u, v)] ?? untouchedTile(ctx.ground, u, v)
+}
+
+function untouchedTile(ground: Ground, u: number, v: number): FarmTile {
+  return { tilled: ground.terrainOf(u, v) === GROUND_TERRAIN.tilled, wetUntil: 0, crop: null }
+}
+
+/** The doc's record of a cell, created (from the map) when the player first changes it. */
+function ownTile(ctx: FarmContext, u: number, v: number): FarmTile {
+  const key = tileKey(u, v)
+  return (ctx.doc.tiles[key] ??= untouchedTile(ctx.ground, u, v))
+}
+
+function sheetOf(tile: FarmTile): CropSheet | undefined {
+  return tile.crop ? cropById(tile.crop.cropId) : undefined
+}
+
+// --- Till ---------------------------------------------------------------------------------------------------------
+
+export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill
+  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+export function tillPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const refusal = checkTill(ctx, u, v)
+  if (refusal) return refusal
+  spendEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)
+  till(ctx.ground, u, v)
+  ownTile(ctx, u, v).tilled = true
+  return null
+}
+
+// --- Plant --------------------------------------------------------------------------------------------------------
+
+export function checkPlant(ctx: FarmContext, u: number, v: number, seedId: string): FarmRefusal | null {
+  const tile = tileOf(ctx, u, v)
+  if (!tile.tilled) return FARM_REFUSAL.notTilled
+  if (tile.crop) return FARM_REFUSAL.occupied
+  const sheet = cropOfSeed(seedId)
+  if (!sheet || countOf(ctx.doc.inventory, seedId) < 1) return FARM_REFUSAL.noSeed
+  if (sheet.unlockLevel > ctx.doc.progress.level) return FARM_REFUSAL.locked
+  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.plant, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+export function plantSeed(ctx: FarmContext, u: number, v: number, seedId: string): FarmRefusal | null {
+  const refusal = checkPlant(ctx, u, v, seedId)
+  if (refusal) return refusal
+  const sheet = cropOfSeed(seedId)!
+  spendEnergy(ctx.doc.energy, ENERGY_COST.plant, ctx.now)
+  removeItem(ctx.doc.inventory, seedId, 1)
+  ownTile(ctx, u, v).crop = { cropId: sheet.id, plantedAt: ctx.now, grownMs: 0, checkedAt: ctx.now }
+  return null
+}
+
+// --- Water --------------------------------------------------------------------------------------------------------
+
+export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const tile = tileOf(ctx, u, v)
+  if (!tile.tilled) return FARM_REFUSAL.notTilled
+  if (tile.wetUntil - ctx.now >= wateringLastsMs(sheetOf(tile)) * REWATER_BELOW_SHARE) return FARM_REFUSAL.stillWet
+  if (ctx.doc.tools.canCharges < 1) return FARM_REFUSAL.canEmpty
+  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const refusal = checkWater(ctx, u, v)
+  if (refusal) return refusal
+  const tile = ownTile(ctx, u, v)
+  const sheet = sheetOf(tile)
+  // Growth so far ran on the old water; settle it before the new watering starts counting.
+  if (sheet) settleGrowth(tile, sheet, ctx.now, ctx.growth)
+  spendEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)
+  ctx.doc.tools.canCharges -= 1
+  tile.wetUntil = ctx.now + wateringLastsMs(sheet)
+  ctx.ground.setWet(u, v, true)
+  return null
+}
+
+/** Fills the watering can at the well (free). */
+export function refillCan(doc: PlayerDoc): void {
+  doc.tools.canCharges = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
+}
+
+// --- Harvest ------------------------------------------------------------------------------------------------------
+
+/** What a plot gives when harvested now. */
+export interface HarvestYield {
+  itemId: string
+  qty: number
+  quality: number
+  xp: number
+  levelsGained: number
+}
+
+export function cropGrownMs(ctx: FarmContext, u: number, v: number): number {
+  const tile = tileOf(ctx, u, v)
+  const sheet = sheetOf(tile)
+  if (!tile.crop || !sheet) return 0
+  return grownMsAt(tile.crop, tile, sheet, ctx.now, ctx.growth ?? NORMAL_GROWTH)
+}
+
+export function checkHarvest(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const tile = tileOf(ctx, u, v)
+  const sheet = sheetOf(tile)
+  if (!tile.crop || !sheet) return FARM_REFUSAL.nothingToHarvest
+  if (!isRipe(cropGrownMs(ctx, u, v), sheet)) return FARM_REFUSAL.notRipe
+  return null
+}
+
+/**
+ * Harvests a ripe plot (free, decided): units into the bag at the decided quality, farm XP. The plot stays tilled
+ * and keeps its water. `quality` comes from the caller's quality rule (the server's roll from M3).
+ */
+export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYield | FarmRefusal {
+  const refusal = checkHarvest(ctx, u, v)
+  if (refusal) return refusal
+  const tile = ownTile(ctx, u, v)
+  const sheet = sheetOf(tile)!
+  settleGrowth(tile, sheet, ctx.now, ctx.growth)
+  const crop = tile.crop!
+  const quality = rollQuality(
+    { care: careOf(crop.grownMs, crop.dryMs ?? 0), levelsAbove: ctx.doc.progress.level - sheet.unlockLevel },
+    ctx.random ?? Math.random,
+  )
+  tile.crop = null
+  addItem(ctx.doc.inventory, sheet.id, sheet.units, quality)
+  const restedBefore = ctx.doc.progress.restedXp
+  const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
+  const xp = sheet.xp + restedBefore - ctx.doc.progress.restedXp
+  return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained }
+}
+
+// --- Buy and sell -------------------------------------------------------------------------------------------------
+
+export function checkSell(doc: PlayerDoc, itemId: string, qty: number, quality: number): FarmRefusal | null {
+  const info = itemInfo(itemId)
+  if (!info || info.kind !== ITEM_KIND.crop) return FARM_REFUSAL.notSellable
+  if (qty < 1 || countOf(doc.inventory, itemId, quality) < qty) return FARM_REFUSAL.notEnoughItems
+  return null
+}
+
+/** Sells at the fixed shop price for its quality (design 6f). Returns réis earned, or why not. */
+export function sellItem(doc: PlayerDoc, itemId: string, qty: number, quality: number): number | FarmRefusal {
+  const refusal = checkSell(doc, itemId, qty, quality)
+  if (refusal) return refusal
+  const earned = priceAtQuality(itemInfo(itemId)!.sellPrice, quality) * qty
+  removeItem(doc.inventory, itemId, qty, quality)
+  doc.wallet.reis += earned
+  return earned
+}
+
+export function checkBuySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusal | null {
+  const sheet = cropOfSeed(seedId)
+  if (!sheet || qty < 1) return FARM_REFUSAL.noSeed
+  if (sheet.unlockLevel > doc.progress.level) return FARM_REFUSAL.locked
+  if (doc.wallet.reis < sheet.seedPrice * qty) return FARM_REFUSAL.notEnoughMoney
+  return null
+}
+
+export function buySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusal | null {
+  const refusal = checkBuySeed(doc, seedId, qty)
+  if (refusal) return refusal
+  doc.wallet.reis -= cropOfSeed(seedId)!.seedPrice * qty
+  addItem(doc.inventory, seedId, qty)
+  return null
+}
+
+// --- Ground in step with the doc ----------------------------------------------------------------------------------
+
+/**
+ * Lays the doc's tiles onto the ground read from the map (tilled cells, wet now or not). Returns the cells whose
+ * look changed, for the caller to redraw.
+ */
+export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs): { u: number; v: number }[] {
+  const changed: { u: number; v: number }[] = []
+  for (const [key, tile] of Object.entries(doc.tiles)) {
+    const [u, v] = key.split(',').map(Number) as [number, number]
+    let touched = false
+    if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled)
+      touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
+    const wet = tile.tilled && isTileWet(tile, now)
+    if (ground.isWet(u, v) !== wet) touched = ground.setWet(u, v, wet) || touched
+    if (touched) changed.push({ u, v })
+  }
+  return changed
+}

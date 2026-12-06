@@ -1,0 +1,39 @@
+{
+ "id": "prato-cafe-com-rapadura",
+ "label": "Café com rapadura",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+1",
+   "B": "@ardosia+3",
+   "C": "@cabelo-1",
+   "D": "@ardosia+1",
+   "E": "@ardosia",
+   "F": "@madeira+2",
+   "G": "@madeira",
+   "H": "@madeira-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "....A...........",
+   ".....A..........",
+   "...A............",
+   "................",
+   "..BCCCCD........",
+   ".BCCCCCCDEE.....",
+   ".BDDDDDDE.E.....",
+   ".BDDDDDDEEFFFFG.",
+   ".DDDDDDDEFGGGGH.",
+   "..DEEEEE.FGGGGH.",
+   ".........GHHHH..",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

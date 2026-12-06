@@ -1,0 +1,17 @@
+{
+ "id": "ui-escritura",
+ "label": "Entrada: Escritura do sítio",
+ "mode": "screen",
+ "size": [
+  672,
+  496
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

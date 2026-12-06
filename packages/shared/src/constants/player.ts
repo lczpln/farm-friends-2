@@ -7,7 +7,8 @@
 export const START_LEVEL = 1
 
 /** The four light crafts (ofícios), each 1-10 (levels PR 8, decided). */
-export const CRAFT_IDS = ['pesca', 'cozinha', 'lenha', 'mineracao'] as const
+/** The crafts (ofícios): only fishing and cooking (Lucas, 2026-12-06); cutting and mining feed the Nível. */
+export const CRAFT_IDS = ['pesca', 'cozinha'] as const
 export const START_CRAFT_LEVEL = 1
 
 /** Energy bar (design 6g, decided: 100 at start, grows every few levels). */
@@ -32,3 +33,9 @@ export const START_STORY_CHAPTER = 1
 
 /** The map a new player wakes up on. */
 export const START_MAP_ID = 'farm'
+
+/**
+ * Seeds in the bag Tio Cedinho hands over with the deed, so the first harvest needs no shop. Proposed: enough for
+ * the 16 plots the farm starts with.
+ */
+export const STARTER_SEEDS: Readonly<Record<string, number>> = { 'semente-rabanete': 10, 'semente-alface': 6 }

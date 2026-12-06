@@ -1,0 +1,39 @@
+{
+ "id": "rapadura",
+ "label": "Rapadura",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho+1",
+   "B": "@madeira+3",
+   "C": "@madeira+1",
+   "D": "@madeira",
+   "E": "@madeira-3",
+   "F": "@madeira-2",
+   "G": "@madeira-1",
+   "H": "@madeira+2"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".......A........",
+   ".....AA.........",
+   "...AA...........",
+   "..A.BBBBBBBBBC..",
+   "...BCCCCCCCCD...",
+   "..CDDDDDDDDDE...",
+   "..CFFFFFFFFFGD..",
+   "..HDDDDDDFDDDF..",
+   "..HDFDDDDDDDDF..",
+   "..HDDDDDDDDFDF..",
+   "..DFFFFFFFFFFF..",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

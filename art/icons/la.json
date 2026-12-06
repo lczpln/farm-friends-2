@@ -1,0 +1,35 @@
+{
+ "id": "la",
+ "label": "Lã",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@algodao",
+   "C": "@algodao-2",
+   "D": "@algodao-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "....AAAAAB......",
+   "..AABBBBBBAB....",
+   ".ABCBBBCBBBCB...",
+   ".ABBBCBBBCBBC...",
+   ".ACBBBCBBBCBC...",
+   ".BBBCBBBCBBBCDD.",
+   "..BCBBBBBBCCD...",
+   "....BCCCCC.D....",
+   "..........D.....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

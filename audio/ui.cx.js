@@ -1,0 +1,102 @@
+// UI and feedback: wood for taps, paper for panels, small bells for money and rewards.
+
+const ROOM = () => reverb({ size: 0.3, damp: 0.5, mix: 0.12 })
+
+sfx("ui_toque", { norm: -12 }, toc(1100))
+sfx("ui_bolha", { norm: -12, fx: [ROOM()] },
+  bolha(520, { up: 1.6, slide: 0.05, dur: 0.05, vol: 0.5 }),
+  at(0.035, toc(1250, { vol: 0.6 })))
+sfx("ui_confirmar", { norm: -12, fx: [ROOM()] }, toc(880), at(0.07, toc(1320)))
+sfx("ui_voltar", { norm: -12, fx: [ROOM()] }, toc(1320), at(0.07, toc(880)))
+sfx("ui_aba", { norm: -12 }, toc(980, { vol: 0.8 }))
+
+// Paper: a quick swish of filtered noise (open rises, close falls).
+const papel = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.01, dur * 0.6, 0.3, 0.05], filter: { type: "bp", from, to, q: 0.9 }, seed })
+sfx("ui_abrir", { norm: -12 }, papel(1200, 4200, 0.14, 3), at(0.1, papel(3000, 2000, 0.05, 4)), at(0.12, toc(1400, { vol: 0.4 })))
+sfx("ui_fechar", { norm: -12 }, papel(4000, 1300, 0.12, 5), at(0.1, toc(900, { vol: 0.5 })))
+
+// Denied: two low wooden knocks, a little dull, falling.
+sfx("ui_negado", { norm: -12 }, toc(420, { vol: 1 }), at(0.09, toc(330, { vol: 0.9 })),
+  tone({ wave: "triangle", freq: 220, to: 180, dur: 0.12, env: [0.003, 0.08, 0.3, 0.06], vol: 0.25 }))
+
+sfx("notificacao", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
+  sino("E6", { decay: 0.35, vol: 0.6 }), at(0.11, sino("B6", { decay: 0.5, vol: 0.5 })))
+
+// Money: one coin; a sale is a cascade of coins; a purchase is coins going out (down).
+sfx("moeda", { norm: -11, fx: [ROOM()] },
+  sino("B6", { ratio: 2.76, index: 1.8, decay: 0.12, vol: 0.6 }),
+  at(0.05, sino("E7", { ratio: 2.76, index: 1.4, decay: 0.3, vol: 0.5 })))
+sfx("venda", { norm: -9, fx: [ROOM()] },
+  espalhar(7, 0.32, 11, (r, i) => sino(["B6", "D7", "E7", "G7"][i % 4], { ratio: 2.76, index: 1.6, decay: 0.12 + r() * 0.1, vol: 0.35 + r() * 0.2, pan: r() * 0.6 - 0.3 })),
+  at(0.36, sino("B7", { ratio: 2.76, index: 1.2, decay: 0.45, vol: 0.45 })))
+sfx("compra", { norm: -11, fx: [ROOM()] },
+  sino("E7", { ratio: 2.76, decay: 0.1, vol: 0.5 }), at(0.07, sino("B6", { ratio: 2.76, decay: 0.12, vol: 0.45 })),
+  at(0.12, toc(700, { vol: 0.6 })))
+
+sfx("item_pegar", { norm: -11, fx: [ROOM()] },
+  bolha(600, { up: 2, slide: 0.06, dur: 0.06, vol: 0.55 }), at(0.05, sino("A6", { decay: 0.18, vol: 0.35 })))
+sfx("inventario_cheio", { norm: -11 }, toc(500), at(0.08, toc(500)), at(0.16, toc(400)))
+// Low energy: a slow tired sigh down, soft.
+sfx("energia_baixa", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
+  tone({ wave: "triangle", freq: "E5", to: "A4", slide: 0.4, dur: 0.4, env: [0.02, 0.2, 0.5, 0.2], vibrato: { rate: 6, depth: 0.15 } }),
+  at(0.18, tone({ wave: "sine", freq: "C5", to: "F4", slide: 0.4, dur: 0.35, env: [0.02, 0.2, 0.4, 0.2], vol: 0.6 })))
+
+// Letter in the mailbox: the metal flap + paper.
+sfx("carta", { norm: -11, fx: [ROOM()] },
+  tone({ wave: "fm", freq: 640, fm: { ratio: 1.7, index: 3, decay: 0.05 }, dur: 0.02, env: [0.001, 0.12, 0, 0.1], vol: 0.5 }),
+  at(0.12, papel(2000, 3500, 0.1, 21)), at(0.25, sino("G6", { decay: 0.3, vol: 0.3 })), at(0.34, sino("D7", { decay: 0.4, vol: 0.3 })))
+sfx("pagina_caderno", { norm: -11, fx: [reverb({ size: 0.5, mix: 0.22 })] },
+  papel(1500, 3800, 0.22, 31), at(0.15, papel(3800, 2200, 0.12, 32)),
+  at(0.2, [["C6", 0], ["E6", 0.08], ["G6", 0.16], ["C7", 0.26]].map(([n, t]) => at(t, sino(n, { ratio: 4, index: 1, decay: 0.5, vol: 0.22 })))))
+
+// Dialogue voices: an invented language (Lucas, 2026-12-06), built from Lucas's own voice, as voiced-gibberish
+// games do. audio/voz/lucas2.wav holds "mmm aaa eee iii ooo uuu la na ba" (f0 about 90 Hz). Each syllable is a slice
+// of one of them (consonant syllables keep their onset), repitched to the NPC's voice; slices overlap (legato).
+// The client plays a random syllable (fala_<npc>_1..9) every 2-3 letters, shifts each WORD's pitch a little
+// (declining over the line, rising on "?"), and leaves a short gap between words (see demo-falas.cx.js).
+const VOZ = "voz/lucas2.wav", VOZ_ROOT = 90
+// [start, length] of each recorded sound; onset: true keeps the consonant at the start of the slice.
+const GRAVADAS = [
+  { id: "ma", m: [0.97, 0.4], v: [1.93, 0.3] }, { id: "a", v: [1.93, 0.3] }, { id: "e", v: [2.98, 0.34] },
+  { id: "i", v: [4.14, 0.32] }, { id: "o", v: [5.54, 0.3] }, { id: "u", v: [6.64, 0.26] },
+  { id: "la", v: [7.81, 0.5], onset: true }, { id: "na", v: [8.79, 0.6], onset: true }, { id: "ba", v: [10.5, 0.4], onset: true },
+]
+const LIMPA = { type: "hp", cutoff: 55, q: 0.7 }    // the phone's rumble
+const silaba = (g, o, k) => {
+  const fatia = (start, dur, env, vol = 1) => sample(VOZ, { root: VOZ_ROOT, freq: o.f, start, dur, env, filter: LIMPA, vol })
+  const env = [0.015, 0.02, 0.9, 0.045]
+  if (g.onset) return fatia(g.v[0], o.dur + 0.04, [0.006, 0.02, 0.9, 0.045])
+  const off = (k * 0.041) % Math.max(0.01, g.v[1] - o.dur)
+  if (g.m) return [fatia(g.m[0] + ((k * 0.07) % (g.m[1] - 0.06)), 0.045, [0.01, 0.01, 0.9, 0.025], 0.9), at(0.035, fatia(g.v[0] + off, o.dur, env))]
+  return fatia(g.v[0] + off, o.dur, env)
+}
+const VOZES = {
+  tio: { f: 80, dur: 0.085 },         // Tio Cedinho: lower, unhurried
+  tia: { f: 128, dur: 0.07 },         // Tia Lurdinha: higher, quick
+  mane: { f: 92, dur: 0.075 },        // Mané: Lucas's own voice
+  zeca: { f: 72, dur: 0.09 },         // Seu Zeca: low, slow
+  ferreiro: { f: 67, dur: 0.085 },    // blacksmith: deepest
+  feirante: { f: 112, dur: 0.065 },   // fair vendor: fast
+}
+for (const [npc, o] of Object.entries(VOZES))
+  GRAVADAS.forEach((g, i) => sfx(`fala_${npc}_${i + 1}`, { norm: -13 }, silaba(g, o, i + npc.length)))
+
+// ---- jingles (short songs) --------------------------------------------------------------
+
+song("jingle_nivel", { bpm: 132, loop: false, vol: 0.75, fx: [reverb({ size: 0.45, mix: 0.18 }), limiter({ ceiling: 0.9 })] },
+  track("viola", "G4 B4 D5 G5 . D5 G5 - B5 - - - - - - -"),
+  track("violao", "G3+D4+G4 . . . . . . . G3+B3+D4+G4! - - - - - - -"),
+  track("pifano", ". . . . . . . . D6 - - - - - - -", { vol: 0.8 }),
+  track("triangulo", ". . . . . . . . X . . . . . . ."))
+song("jingle_missao", { bpm: 120, loop: false, vol: 0.75, fx: [reverb({ size: 0.45, mix: 0.18 }), limiter({ ceiling: 0.9 })] },
+  track("viola", "C5 E5 G5 . E5 . C6 - - - - -"),
+  track("baixo", "C3 . . . G2 . C3 - - - - -"),
+  track("zabumba", "X . . . x . X . . . . ."))
+song("jingle_conserto", { bpm: 120, loop: false, vol: 0.75, fx: [reverb({ size: 0.5, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+  track("bloco", "x . x . X . . . . . . ."),
+  track("viola", ". . . . F4 A4 C5 F5 - - - -"),
+  track("violao", ". . . . . . . . F3+C4+F4+A4 - - -"))
+song("jingle_capitulo", { bpm: 84, loop: false, vol: 0.75, fx: [reverb({ size: 0.7, mix: 0.3 }), limiter({ ceiling: 0.9 })] },
+  track("pifano", "A4 - C5 - E5 - - - D5 - C5 - D5 - - - E5 - - - - - - -"),
+  track("violao", "A2+E3+A3+C4 - - - - - - - F2+C3+F3+A3 - - - - - - - E2+B2+E3+G#3 - - - - - - -"),
+  track("pad", "A3+C4+E4 - - - - - - - F3+A3+C4 - - - - - - - E3+G#3+B3 - - - - - - -"))

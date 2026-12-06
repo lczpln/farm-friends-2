@@ -1,0 +1,46 @@
+{
+ "id": "cafe",
+ "label": "Café",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pinho+3",
+   "B": "@pinho+2",
+   "C": "@pinho+1",
+   "D": "@madeira-escura",
+   "E": "@pinho",
+   "F": "@fruta+3",
+   "G": "@fruta+1",
+   "H": "@pinho-1",
+   "I": "@fruta+2",
+   "J": "@fruta",
+   "K": "@madeira-escura-2",
+   "L": "@fruta-1",
+   "M": "@fruta-2",
+   "N": "@fruta-3",
+   "O": "@fruta-4"
+  },
+  "rows": [
+   "................",
+   "......AB........",
+   "....AABCAC......",
+   "..AABBBDACAC....",
+   ".ABBBCCDCCCCAC..",
+   ".BBBC..D.CECCCC.",
+   "..BC...D.FGHECE.",
+   ".....IJKFFGG.CE.",
+   "....IFJJGGGJ....",
+   "....JJJL.GIJ....",
+   ".....JLIJIFJJ...",
+   "....GLJFJJJGL...",
+   "...GFLLMJNGFLL..",
+   "...LLLMOL.LLLM..",
+   "....LM.....LM...",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { addItem, countOf } from '../inventory/inventory'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { collectShipping, shipItem, shippingValue, unshipItem } from './shipping'
+import { FARM_REFUSAL } from './plots'
+
+/** 2026-12-06 22:00 in Brasília (01:00 UTC on the 7th). */
+const EVENING = Date.UTC(2026, 11, 7, 1)
+const HOUR = 3_600_000
+
+function doc() {
+  const d = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('homem'),
+    farm: { name: 'S', biome: 'rio', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 0, y: 0 },
+    now: EVENING,
+  })
+  addItem(d.inventory, 'milho', 4)
+  addItem(d.inventory, 'milho', 1, 3)
+  return d
+}
+
+describe('shipping box', () => {
+  it('pays at the next Brasília midnight, not before', () => {
+    const d = doc()
+    expect(shipItem(d, 'milho', 4, 0, EVENING)).toBeNull()
+    expect(shipItem(d, 'milho', 1, 3, EVENING)).toBeNull()
+    expect(shippingValue(d)).toBe(4 * 300 + 750)
+    expect(collectShipping(d, EVENING + HOUR)).toBe(0)
+    expect(d.wallet.reis).toBe(0)
+    // 00:30 the next day.
+    expect(collectShipping(d, EVENING + 2.5 * HOUR)).toBe(1950)
+    expect(d.wallet.reis).toBe(1950)
+    expect(d.shipping.items).toEqual([])
+    expect(d.shipping.lastPayout).toMatchObject({ reis: 1950 })
+  })
+
+  it('collects what was waiting before taking new items for the next night', () => {
+    const d = doc()
+    shipItem(d, 'milho', 1, 0, EVENING)
+    shipItem(d, 'milho', 1, 0, EVENING + 3 * HOUR)
+    expect(d.wallet.reis).toBe(300)
+    expect(d.shipping.items).toEqual([{ itemId: 'milho', quality: 0, qty: 1 }])
+  })
+
+  it('takes only what the bag holds, and only sellable items', () => {
+    const d = doc()
+    expect(shipItem(d, 'milho', 9, 0, EVENING)).toBe(FARM_REFUSAL.notEnoughItems)
+    addItem(d.inventory, 'semente-milho', 1)
+    expect(shipItem(d, 'semente-milho', 1, 0, EVENING)).toBe(FARM_REFUSAL.notSellable)
+  })
+
+  it('gives units back before midnight, and nothing it does not hold', () => {
+    const d = doc()
+    shipItem(d, 'milho', 4, 0, EVENING)
+    expect(unshipItem(d, 'milho', 4, 0, EVENING + HOUR)).toBeNull()
+    expect(countOf(d.inventory, 'milho')).toBe(4)
+    expect(d.shipping.items).toEqual([])
+    expect(unshipItem(d, 'milho', 1, 0, EVENING + HOUR)).toBe(FARM_REFUSAL.notEnoughItems)
+  })
+})

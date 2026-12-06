@@ -1,0 +1,43 @@
+{
+ "id": "cerca-lado",
+ "label": "cerca (lado)",
+ "note": "A straight run of the farm fence turned on the ground, so a field can be fenced on its four sides (Tiled cannot turn iso pieces): preset desce-direita runs down to the right like cerca-curta, desce-esquerda down to the left.",
+ "groups": [
+  {
+   "id": "lado",
+   "label": "Lado",
+   "params": [
+    {
+     "id": "giro",
+     "label": "Giro (graus)",
+     "type": "range",
+     "min": 0,
+     "max": 90,
+     "step": 90,
+     "default": 90
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "desce-direita": {
+   "giro": 0
+  },
+  "desce-esquerda": {
+   "giro": 90
+  }
+ },
+ "parts": [
+  {
+   "id": "cerca",
+   "use": {
+    "piece": "cerca-curta",
+    "at": [0, 0, 0],
+    "rot": [0, "$giro", 0]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

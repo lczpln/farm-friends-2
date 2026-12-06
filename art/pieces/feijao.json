@@ -1,0 +1,260 @@
+{
+ "id": "feijao",
+ "label": "Feijão",
+ "note": "Crop: bean by stage (seed mound, two heart leaves, trifoliate bush, bush in lilac flower, drying bush with pods). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "feijao-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "feijao-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-4",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     "AB...AB",
+     "BBB.ABC",
+     ".BCBCC.",
+     "...D...",
+     "...C...",
+     "...C...",
+     "..EFE..",
+     ".FFFFF."
+    ]
+   }
+  },
+  {
+   "id": "feijao-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@folha-1",
+     "D": "@folha",
+     "E": "@folha+1",
+     "F": "@grama-1",
+     "G": "@folha-4",
+     "H": "@folha-2",
+     "I": "@grama",
+     "J": "@grama-4",
+     "K": "@grama-3",
+     "L": "@grama-2",
+     "M": "@terra-arada+2",
+     "N": "@terra-arada-2"
+    },
+    "rows": [
+     ".....AB.AB.....",
+     "....BBBABBBCD..",
+     "..ED.BBBBFGHDD.",
+     ".DDDEHBBFGHDH..",
+     "..DDDDGB.HDH...",
+     ".BIHBI.J.BI.BI.",
+     "IIIBIIIKIIIBIII",
+     ".IIIIL.K.IIIIL.",
+     "..IIL..F..IIL..",
+     "...I...F...I...",
+     ".....MMNMM.....",
+     "....NNNNNNN...."
+    ]
+   }
+  },
+  {
+   "id": "feijao-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@flor+2",
+     "D": "@flor",
+     "E": "@grama-1",
+     "F": "@folha-4",
+     "G": "@folha+1",
+     "H": "@folha",
+     "I": "@flor-2",
+     "J": "@folha-1",
+     "K": "@folha-2",
+     "L": "@folha-3",
+     "M": "@grama-4",
+     "N": "@grama",
+     "O": "@grama-3",
+     "P": "@grama-2",
+     "Q": "@terra-arada+2",
+     "R": "@terra-arada-2"
+    },
+    "rows": [
+     "......AB.AB......",
+     ".....BBBABBB.....",
+     "...CD.BBBBEF.GH..",
+     "..GDIJKBBEFKGHHH.",
+     ".HHJJJHKB.KHCDL..",
+     "..HHHHABMABKDI...",
+     ".BNKBBBBABBBO.NN.",
+     "NNNBNPBBBBEMPBNNN",
+     ".NNNNP.BBE.PNNNP.",
+     ".CDEP..CD...NNCD.",
+     ".DIP...DI....NDI.",
+     "........O........",
+     "......QQRQQ......",
+     ".....RRRRRRR....."
+    ]
+   }
+  },
+  {
+   "id": "feijao-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@palha+1",
+     "D": "@palha",
+     "E": "@grama",
+     "F": "@grama-4",
+     "G": "@folha-4",
+     "H": "@folha+1",
+     "I": "@folha",
+     "J": "@folha-2",
+     "K": "@grama-2",
+     "L": "@palha-1",
+     "M": "@palha-2",
+     "N": "@grama-1",
+     "O": "@palha-4",
+     "P": "@grama-3",
+     "Q": "@terra-arada+2",
+     "R": "@terra-arada-2"
+    },
+    "rows": [
+     "......AB.AB......",
+     ".....BBBACDE.....",
+     "......BBBDFG.HI..",
+     "..HI.HJBBKGJHIII.",
+     ".IILIIIJB.JIIIJ..",
+     "..LMJIABFABJIJ...",
+     ".BNGEBBBABBBK.BE.",
+     "EEEBEKBBBBNFKBEEE",
+     ".EEEEK.BBN.KEEEK.",
+     "..EEK.M.B..MEEK..",
+     "...EO.D.PM.DMEO..",
+     "....O.DDKD..M.MD.",
+     ".......MPDD....M.",
+     "......QQRQQ......",
+     ".....RRRRRRR....."
+    ]
+   }
+  }
+ ]
+}

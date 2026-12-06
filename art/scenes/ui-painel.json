@@ -1,0 +1,17 @@
+{
+ "id": "ui-painel",
+ "label": "Entrada: Painel de papel (opções)",
+ "mode": "screen",
+ "size": [
+  672,
+  592
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

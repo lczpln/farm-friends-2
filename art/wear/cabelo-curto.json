@@ -21,6 +21,11 @@
    "colors": {
     "fio": "@ferro"
    }
+  },
+  "branco": {
+   "colors": {
+    "fio": "@algodao"
+   }
   }
  },
  "attach": [

@@ -20,16 +20,22 @@ const URL = `http://localhost:${PORT}/?perf`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2
+/** `pnpm perf -- --empty` walks the farm as handed over, without the planted field. */
+const FILL_FIELD = !process.argv.includes('--empty')
 
-/** Ground waypoints (tiles): around the house, past the well and the fence, across the field and back. */
+/**
+ * Ground waypoints (tiles) on the basic farm: behind the house, past the well, round the fenced field, in through
+ * its opening, down the path to the entrance and back.
+ */
 const ROUTE: readonly (readonly [number, number])[] = [
-  [11, 10],
-  [12, 17],
-  [21, 13],
-  [28, 16],
-  [26, 23],
-  [16, 25],
-  [18.5, 19.5],
+  [11, 7],
+  [12.5, 16.5],
+  [21, 12],
+  [27, 16],
+  [26, 26],
+  [20, 21],
+  [11.5, 30],
+  [12.5, 16.5],
 ]
 
 const PROFILES: Record<string, BrowserContextOptions> = {
@@ -57,6 +63,8 @@ async function walkProfile(name: string, options: BrowserContextOptions): Promis
     const page = await (await browser.newContext(options)).newPage()
     await page.goto(URL)
     await page.waitForFunction(() => window.__ff2?.ready === true)
+    // Worst case to draw: every plot of the field planted (M2 farm loop).
+    if (FILL_FIELD) await page.evaluate(() => window.__ff2!.fillField())
     await page.evaluate(() => window.__ff2!.perfReset())
     for (let lap = 0; lap < LAPS; lap++) {
       for (const [u, v] of ROUTE) {

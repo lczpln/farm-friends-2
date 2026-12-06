@@ -40,6 +40,10 @@ export interface PlayerDoc {
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
   reputation: number
   inventory: ItemStack[]
+  /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
+  shipping: ShippingBox
+  /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
+  tools: ToolsState
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
   tiles: Record<string, FarmTile>
   /** Map piece ids the player cleared (weeds, rocks, stumps); provisional until clearables regrow. */
@@ -78,8 +82,10 @@ export interface LevelProgress {
   level: number
   /** XP inside the current level. */
   xp: number
-  /** Rested XP pool filled while away (economy doc, proposed). */
+  /** Rested XP pool filled while away (crops-balance.md, decided by Lucas 2026-12-06): doubles harvest XP. */
   restedXp: number
+  /** When the game last saw the player playing (rested XP counts the time away from it). */
+  seenAt?: EpochMs
 }
 
 export interface CraftProgress {
@@ -107,6 +113,24 @@ export interface SleepState {
   since: EpochMs
 }
 
+export interface ShippingBox {
+  items: ItemStack[]
+  /** Brazil day (brazilDay) the items went in; the next midnight collects them. */
+  day: number
+  /** The last collection, for the morning notice; null before the first. */
+  lastPayout: { day: number; reis: number } | null
+}
+
+/** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara. */
+export type ToolId = 'enxada' | 'regador' | 'machado' | 'picareta' | 'vara'
+
+export interface ToolsState {
+  /** Tier per tool: 0 madeira (bambu for the rod), 1 ferro, 2 aço, 3 aço temperado. */
+  tiers: Record<ToolId, number>
+  /** Waterings left in the can; refilled at the well. */
+  canCharges: number
+}
+
 export interface ItemStack {
   itemId: string
   quality: Quality
@@ -129,6 +153,8 @@ export interface CropState {
   /** Growth accumulated up to `checkedAt`, in ms of wet time. */
   grownMs: number
   checkedAt: EpochMs
+  /** Time spent dry before ripening, up to `checkedAt` (harvest quality: care). Missing in older saves = 0. */
+  dryMs?: number
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */

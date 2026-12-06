@@ -1,0 +1,39 @@
+{
+ "id": "peixe-lambari",
+ "label": "Lambari",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho",
+   "B": "@ardosia+3",
+   "C": "@ardosia+2",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@ardosia+1",
+   "G": "@algodao",
+   "H": "@algodao-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".......AA.......",
+   "......BBBC......",
+   "....DBCCCCC..C..",
+   "...BECCCCBCC.C..",
+   "..CCCCCCCCECCF..",
+   "...GGGGGGGGG.C..",
+   "....GHHHHHH..C..",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

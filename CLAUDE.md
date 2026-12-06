@@ -23,9 +23,19 @@ it was drawn by the same artist as that house.
   are built about 1.3x true scale so details reach 2 art px (barrel 16x20, crate 16x14, well ring 36).
 - Foliage beside buildings: kit tree `crownRound: 1` (bush `depth` about 1.6), `scaleDome` 2, no `facing`, and
   `"polish": {"holes": true}`. See art/pieces/arvore.json, pinheiro.json, arbusto.json for tuned values.
-- After every asset change: `MLAB check art`, render the asset, and run `python3 tools/bench-casa.py
+- After every asset change: `MLAB check art`, render the asset, and run `pnpm exec tsx tools/bench-casa.ts
   ../asset-atelier/mlab.mjs art /tmp/banco.png --zoom 1` to judge it beside the house by eye (silhouette,
   readability, material, consistency with the set). Report concrete fixes, and engine ideas for asset-atelier.
+
+## Audio (audio/)
+
+- Sounds and music are code: chirp `.cx.js` files in `audio/` (entry `audio/jogo.cx.js`, shared timbres in
+  `audio/kit.cx.js`), made with the `game-audio` skill (chirp, `~/.claude/skills/game-audio`, never vendored here).
+  The sound map and mix targets are in `docs/audio/sound-map.md`; keep it in step when adding a sound.
+- `pnpm audio:export` builds everything (needs ffmpeg) and writes `.ogg` + `.m4a` and `manifest.json` to
+  `apps/client/public/assets/audio/`; never hand-edit those files. Set levels with `norm` (target peak dBFS) per
+  sound, music with `vol` + a limiter. To listen: `node ~/.claude/skills/game-audio/bin/chirp.js serve audio/jogo.cx.js`.
+- Engine changes (new waves, flags) go to the chirp checkout on a branch with a test in its `test/`.
 
 ## Working rules
 
@@ -42,6 +52,10 @@ it was drawn by the same artist as that house.
   rendering and feel). Never scatter literals through the code.
 - Write for the next reader: clear names, short functions, explicit types, no clever tricks. A comment says why,
   not what. Prefer the simplest code that keeps the performance budget.
+- Tools are TypeScript, never Python (Lucas, 2026-12-06): balance sims, art generators and benches live in `tools/`,
+  run with `pnpm exec tsx tools/<path>.ts`, and their balance checks are Vitest tests (`tools/**/*.test.ts`). Shared
+  helpers are in `tools/lib/` (PNG pictures, atelier rendering, Python-compatible random and rounding that keep the
+  numbers in docs/design). Ask the owner before adding a new script, tool, language or dependency.
 
 ## The game (apps/, packages/, maps/)
 
@@ -58,16 +72,52 @@ it was drawn by the same artist as that house.
   the ground around the foot. The `collision` layer holds only extra blockers.
 - Maps are Tiled iso `.tmj` in `maps/` (layers `ground`, `pieces`, `collision`, `spawns`, `zones`, `doors`; names in
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
-- Provisional until atelier ships them: the flat ground tileset and `maps/farm.tmj` (written by
-  `pnpm map:placeholder`), the farmer drawn in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
+- The farm map `maps/farm.tmj` is written by `pnpm map:farm` (tools/make-farm-map.ts) until it is edited by hand in
+  Tiled; then stop regenerating it. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). The truth is the
+  terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
+  place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
+  cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
+- Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
+  `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 26 art
+  units = 1.15 tiles (a tile's side is 16 * sqrt 2 art units on the ground).
+- Character: atelier's paperdoll (`entities/Paperdoll.ts`): the body and worn items (`constants/character.ts`,
+  order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
+  frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
+- Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
+  (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
-  two fingers always, one finger unless the drag starts on a bubble (that will paint tiles in M2). The camera
+  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
   follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
-  works as one finger, E/Space opens the nearest. Next (M2, spec in the interface doc): drag from a bubble paints
-  tiles, single tap on a bubble puts the tool in hand until "Pronto", double tap on a ripe plot harvests.
+  works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
+  the cells crossed; a tap on it holds the tool ("Na mão" strip, "Pronto" ends it) and taps or one-finger drags mark
+  cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`). Still
+  M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
+- Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
+  Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
+  (`apps/client/src/account/`): `VITE_ACCOUNT_BACKEND=local` (default, localStorage) or `http` (apps/server's routes).
+  `?debug`/`?perf` skip the entry screens; `?debug&entrada` shows them.
+- Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
+  into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
+- Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
+  `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
+  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and a
+  `GrowthSpeed` hook (1 for now) waits for seasons. The client keeps the doc in `state/PlayerStore` (local save
+  `ff2.jogador`, every 5 s when dirty and on page hide); `farm/FarmPlots` runs the rules and keeps ground and
+  `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
+  a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
+  the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
+  hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
+  (`collectShipping` on refresh); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
+  shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
+- UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
+  value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
+  `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
+- Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
+  random, ±1 semitone); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).

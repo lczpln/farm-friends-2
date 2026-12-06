@@ -1,4 +1,4 @@
-import { tileToWorld, vec2 } from '@ff2/shared'
+import { addItem, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -23,6 +23,51 @@ export interface DebugApi {
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
   lastAction(): { target: string; action: string } | null
+  /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
+  soil(u: number, v: number): { terrain: string | null; wet: boolean }
+  /** Cells marked for work, not yet done. */
+  pendingWork(): number
+  /** The action held as a tool ("Na mão"), or null. */
+  toolInHand(): string | null
+  /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
+  doneButtonOnPage(): ScreenPoint | null
+  /** What each open bubble does (action, and the seed and count on the planting arc). */
+  bubbleOptions(): { action: string; seedId?: string; count?: number }[]
+  /** The player doc's numbers (offline save). */
+  player(): {
+    energy: number
+    maxEnergy: number
+    reis: number
+    level: number
+    xp: number
+    canCharges: number
+    inventory: { itemId: string; quality: number; qty: number }[]
+    /** What waits in the shipping box for the midnight collection. */
+    shipping: { itemId: string; quality: number; qty: number }[]
+  }
+  /** Puts items in the bag (to set up checks). */
+  giveItem(itemId: string, qty: number, quality?: number): void
+  /** The doc's record of a cell (null when untouched). */
+  tile(u: number, v: number): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean } | null
+  /** Moves the game clock forward (crops grow, water dries, energy refills) and redraws. */
+  advanceTime(ms: number): void
+  /** Sets the energy now (to check refusals). */
+  setEnergy(value: number): void
+  bagButtonOnPage(): ScreenPoint
+  /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
+  bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
+  /** The notice shown under the top bar, or null. */
+  noticeText(): string | null
+  /** The open panel's tab index, -1 when closed. */
+  bagTab(): number
+  bagCellOnPage(index: number): ScreenPoint | null
+  bagTabOnPage(index: number): ScreenPoint | null
+  /** The energy cost shown over the finger, or null when hidden. */
+  energyTagCost(): number | null
+  /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
+  fillField(): number
+  /** Writes the save now. */
+  save(): void
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
@@ -48,6 +93,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
     }
   }
+  // Screen-fixed UI is placed in canvas art px, not world px.
+  const screenToPage = (point: ScreenPoint): ScreenPoint => {
+    const canvas = game.canvas.getBoundingClientRect()
+    const cssPerArtPixel = canvas.width / game.scale.width
+    return { x: canvas.left + point.x * cssPerArtPixel, y: canvas.top + point.y * cssPerArtPixel }
+  }
   window.__ff2 = {
     ready: true,
     position: () => ({ u: player.position.x, v: player.position.y }),
@@ -60,6 +111,71 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     lastAction: () => (scene.lastAction ? { target: scene.lastAction.target, action: scene.lastAction.action } : null),
+    soil: (u, v) => {
+      const soil = scene.soilAt(u, v)
+      return { terrain: soil.terrain ?? null, wet: soil.wet }
+    },
+    pendingWork: () => scene.pendingWork,
+    toolInHand: () => scene.toolInHand ?? null,
+    doneButtonOnPage: () => {
+      const button = scene.doneButtonCentre()
+      return button ? screenToPage(button) : null
+    },
+    bubbleOptions: () => bubbles.shownOptions().map(({ action, seedId, count }) => ({ action, seedId, count })),
+    player: () => {
+      const store = scene.playerStore
+      const doc = store.doc
+      return {
+        energy: energyAt(doc.energy, store.now()),
+        maxEnergy: doc.energy.max,
+        reis: doc.wallet.reis,
+        level: doc.progress.level,
+        xp: doc.progress.xp,
+        canCharges: doc.tools.canCharges,
+        inventory: doc.inventory.map((stack) => ({ ...stack })),
+        shipping: doc.shipping.items.map((stack) => ({ ...stack })),
+      }
+    },
+    giveItem: (itemId, qty, quality = 0) => {
+      addItem(scene.playerStore.doc.inventory, itemId, qty, quality)
+      scene.playerStore.changed()
+    },
+    tile: (u, v) => {
+      const store = scene.playerStore
+      const tile = store.doc.tiles[tileKey(u, v)]
+      if (!tile) return null
+      return {
+        tilled: tile.tilled,
+        wet: tile.wetUntil > store.now(),
+        crop: tile.crop?.cropId ?? null,
+        ripe: scene.isRipe(u, v),
+      }
+    },
+    advanceTime: (ms) => {
+      scene.playerStore.clock.advance(ms)
+      scene.refreshNow()
+    },
+    setEnergy: (value) => {
+      const store = scene.playerStore
+      store.doc.energy.current = value
+      store.doc.energy.updatedAt = store.now()
+      store.changed()
+    },
+    bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
+    bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
+    bagTab: () => scene.bagPanel.shownTab,
+    noticeText: () => scene.notice.shownText,
+    bagCellOnPage: (index) => {
+      const centre = scene.bagPanel.cellCentre(index)
+      return centre && screenToPage(centre)
+    },
+    bagTabOnPage: (index) => {
+      const centre = scene.bagPanel.tabCentre(index)
+      return centre && screenToPage(centre)
+    },
+    energyTagCost: () => scene.energyTag.shownCost,
+    save: () => scene.playerStore.flush(),
+    fillField: () => scene.fillField(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,

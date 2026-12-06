@@ -1,0 +1,58 @@
+{
+ "id": "ferramenta-picareta",
+ "label": "Picareta",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro+1",
+   "C": "@ferro",
+   "D": "@madeira+1",
+   "E": "@madeira-2",
+   "F": "@madeira-1"
+  },
+  "rows": [
+   "................",
+   "...AB...........",
+   "..BBBB..........",
+   "...BCBAB........",
+   ".....BCBAB......",
+   ".......BCBAB....",
+   ".........BCBB...",
+   "........DE.BBB..",
+   ".......DF...BC..",
+   "......DF.....B..",
+   ".....DF.........",
+   "....DF..........",
+   "...DF...........",
+   "..DF............",
+   ".DF.............",
+   "................"
+  ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Picareta de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Picareta de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Picareta de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
+ }
+}

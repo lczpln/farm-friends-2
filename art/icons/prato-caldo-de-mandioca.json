@@ -1,0 +1,40 @@
+{
+ "id": "prato-caldo-de-mandioca",
+ "label": "Caldo de mandioca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+1",
+   "B": "@milho",
+   "C": "@milho-1",
+   "D": "@couve",
+   "E": "@couve+1",
+   "F": "@tijolo+2",
+   "G": "@tijolo+1",
+   "H": "@tijolo",
+   "I": "@tijolo-2"
+  },
+  "rows": [
+   "................",
+   "........A.......",
+   "......A.........",
+   ".......A........",
+   "................",
+   "....BBBBBBBC....",
+   "..BBDECCCDECBC..",
+   ".FCCCCCDECCCCCG.",
+   ".GGGGGGGGGGGGGH.",
+   ".HHHHHHHHHHHHHI.",
+   "..GHHHHHHHHHHI..",
+   "..HHHHHHHHHHHI..",
+   "...HIHHHHHHII...",
+   ".....HIIIII.....",
+   "................",
+   "................"
+  ]
+ }
+}

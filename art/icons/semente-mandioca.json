@@ -1,0 +1,43 @@
+{
+ "id": "semente-mandioca",
+ "label": "Maniva de mandioca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@madeira-escura",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@madeira-escura+3",
+   "I": "@algodao-1",
+   "J": "@madeira-escura+2",
+   "K": "@madeira-escura+1",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDDDHDIDE...",
+   "...GDDDHJKEDE...",
+   "...GDDHJKLIDE...",
+   "...GDHKKLIDDE...",
+   "...GDJLEIDDDE...",
+   "...DDIIDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

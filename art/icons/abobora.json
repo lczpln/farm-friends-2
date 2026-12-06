@@ -1,0 +1,40 @@
+{
+ "id": "abobora",
+ "label": "Abóbora",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+2",
+   "B": "@folha+1",
+   "C": "@grama-1",
+   "D": "@folha",
+   "E": "@grama",
+   "F": "@grama-2",
+   "G": "@laranja+2",
+   "H": "@laranja",
+   "I": "@laranja-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".........AAB....",
+   ".......CBDBD....",
+   "......EF..B.....",
+   ".....GC.GH......",
+   "...GIGHIHHIH....",
+   "..GGIHHIHHIHH...",
+   ".GGHIHHIHHIHHH..",
+   ".GHHIHHIHHIHHI..",
+   ".HHHIHHIHHIHHI..",
+   "..HHIHHIHHIHI...",
+   "...HIIIIIIII....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

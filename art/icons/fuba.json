@@ -1,0 +1,39 @@
+{
+ "id": "fuba",
+ "label": "Fubá",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+2",
+   "B": "@milho",
+   "C": "@capacho+2",
+   "D": "@capacho+1",
+   "E": "@milho-1",
+   "F": "@capacho",
+   "G": "@capacho-1",
+   "H": "@capacho-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "......AAAB......",
+   "....AABBBBAB....",
+   "...ABBBBBBBBB...",
+   "..BCCCCCCCCCDE..",
+   "..DFFFFFFFFFFD..",
+   ".DGHHHHHHHHHHHG.",
+   ".DFFHFFFFFFFFFH.",
+   ".DFFFFFFFHFFFFH.",
+   ".FFFFFFFFFFFFFH.",
+   "..FFFFHFFFFFFH..",
+   "...FHHHHHHHHH...",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}
