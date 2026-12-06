@@ -23,7 +23,7 @@ it was drawn by the same artist as that house.
   are built about 1.3x true scale so details reach 2 art px (barrel 16x20, crate 16x14, well ring 36).
 - Foliage beside buildings: kit tree `crownRound: 1` (bush `depth` about 1.6), `scaleDome` 2, no `facing`, and
   `"polish": {"holes": true}`. See art/pieces/arvore.json, pinheiro.json, arbusto.json for tuned values.
-- After every asset change: `MLAB check art`, render the asset, and run `python3 tools/bench-casa.py
+- After every asset change: `MLAB check art`, render the asset, and run `pnpm exec tsx tools/bench-casa.ts
   ../asset-atelier/mlab.mjs art /tmp/banco.png --zoom 1` to judge it beside the house by eye (silhouette,
   readability, material, consistency with the set). Report concrete fixes, and engine ideas for asset-atelier.
 
@@ -52,6 +52,10 @@ it was drawn by the same artist as that house.
   rendering and feel). Never scatter literals through the code.
 - Write for the next reader: clear names, short functions, explicit types, no clever tricks. A comment says why,
   not what. Prefer the simplest code that keeps the performance budget.
+- Tools are TypeScript, never Python (Lucas, 2026-12-06): balance sims, art generators and benches live in `tools/`,
+  run with `pnpm exec tsx tools/<path>.ts`, and their balance checks are Vitest tests (`tools/**/*.test.ts`). Shared
+  helpers are in `tools/lib/` (PNG pictures, atelier rendering, Python-compatible random and rounding that keep the
+  numbers in docs/design). Ask the owner before adding a new script, tool, language or dependency.
 
 ## The game (apps/, packages/, maps/)
 

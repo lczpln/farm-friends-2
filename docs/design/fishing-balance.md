@@ -3,7 +3,7 @@
 Status: **proposal** (2026-12-06). Decided: the 13 species below (Lucas, card 2026-12-06), a bamboo rod to start that
 needs no level (Lucas, 2026-12-06). Everything else here waits for Lucas's ok.
 Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, bait price, fish dishes) and
-`levels.md` (the pesca craft opens spots and fish). Numbers: `tools/fish/fish_catalogue.py` (prints these tables;
+`levels.md` (the pesca craft opens spots and fish). Numbers: `tools/fish/fish-catalogue.ts` (prints these tables;
 `--check` asserts the rules below).
 
 ## Rules
@@ -66,7 +66,7 @@ Difficulty sets the minigame per fish: ★ calm and slow (the prototype's sardin
 
 ## What it pays: réis per energy (day / night)
 
-A cast costs 2 energy and lands 70 % of bites (`economy_sim.py`, PR 8).
+A cast costs 2 energy and lands 70 % of bites (`economy-sim.ts`, PR 8).
 
 | Lugar (pesca) | Bambu (Nível 1) | Ferro (Nível 8) | Aço (Nível 18) | Aço temperado (Nível 30) |
 |---|---|---|---|---|

@@ -8,7 +8,7 @@ repositório dele, sem cópia congelada aqui.
 - `art/`: o projeto de arte (estilo, paleta, materiais e peças). Hoje: `casa-pedra`, `casa` e 7 props (barril,
   caixote, poço, cerca, árvore, pinheiro, arbusto). É a base de estilo de todo asset novo.
 - `ref/casa.png`: a referência de estilo. `ref/conjunto-atual.png`: o conjunto como o motor desenha hoje.
-- `tools/bench-casa.py`: a folha de comparação (casa da referência + casas + props lado a lado).
+- `tools/bench-casa.ts`: a folha de comparação (casa da referência + casas + props lado a lado).
 
 ## Jogo
 
@@ -30,7 +30,7 @@ pnpm art:export     # exporta a arte com o atelier para o jogo
 git clone https://github.com/lczpln/asset-atelier ../asset-atelier
 node ../asset-atelier/mlab.mjs piece art arvore --out /tmp/arvore.png
 node ../asset-atelier/mlab.mjs check art
-python3 tools/bench-casa.py ../asset-atelier/mlab.mjs art /tmp/banco.png --zoom 1
+pnpm exec tsx tools/bench-casa.ts ../asset-atelier/mlab.mjs art /tmp/banco.png --zoom 1
 ```
 
-Node 20+. O motor não tem dependências; o banco usa Python 3 + Pillow.
+Node 22+. O motor não tem dependências; as ferramentas de `tools/` são TypeScript (rodam com `pnpm exec tsx`).
