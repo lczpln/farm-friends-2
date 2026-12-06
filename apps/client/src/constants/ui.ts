@@ -51,6 +51,9 @@ export const BAG = {
   titleHeight: 12,
   /** The count sits at the cell's lower right. */
   countInset: 1,
+  /** Space between tab titles; tabs not shown are faded to this. */
+  tabGap: 8,
+  inactiveTabAlpha: 0.45,
 } as const
 
 /** The energy cost tag over the finger while painting: offset up and left so the finger does not hide it. */
@@ -68,6 +71,14 @@ export const HUD_TEXT = {
   level: 'Nível',
   bag: 'Bolsa',
   emptyBag: 'Bolsa vazia',
+  /** The provisional seed tab of the bag, until the village shop (Lucas, 2026-12-06). */
+  seeds: 'Sementes',
+  /** The shipping box: what it pays at midnight. */
+  shipping: 'Caixa',
+  shippingEmpty: 'Nada a vender',
+  inBox: 'Na caixa',
+  /** After a sum in réis (the label font has no "$"). */
+  reis: 'réis',
   /** Quality stars after an item's count. */
   star: '*',
 } as const

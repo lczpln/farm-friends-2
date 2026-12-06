@@ -50,6 +50,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     reputation: START_REPUTATION,
     inventory: [],
     tools: startTools(),
+    shipping: { items: [], day: 0, lastPayout: null },
     tiles: {},
     clearedPieces: [],
     repairs: {},

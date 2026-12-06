@@ -40,6 +40,8 @@ export interface PlayerDoc {
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
   reputation: number
   inventory: ItemStack[]
+  /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
+  shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
   tools: ToolsState
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
@@ -107,6 +109,14 @@ export interface SleepState {
   /** Bed tier index into the bed multipliers (economy doc). */
   bedTier: number
   since: EpochMs
+}
+
+export interface ShippingBox {
+  items: ItemStack[]
+  /** Brazil day (brazilDay) the items went in; the next midnight collects them. */
+  day: number
+  /** The last collection, for the morning notice; null before the first. */
+  lastPayout: { day: number; reis: number } | null
 }
 
 /** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara. */

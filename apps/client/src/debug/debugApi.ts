@@ -1,4 +1,4 @@
-import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { addItem, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -42,7 +42,11 @@ export interface DebugApi {
     xp: number
     canCharges: number
     inventory: { itemId: string; quality: number; qty: number }[]
+    /** What waits in the shipping box for the midnight collection. */
+    shipping: { itemId: string; quality: number; qty: number }[]
   }
+  /** Puts items in the bag (to set up checks). */
+  giveItem(itemId: string, qty: number, quality?: number): void
   /** The doc's record of a cell (null when untouched). */
   tile(u: number, v: number): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean } | null
   /** Moves the game clock forward (crops grow, water dries, energy refills) and redraws. */
@@ -50,7 +54,12 @@ export interface DebugApi {
   /** Sets the energy now (to check refusals). */
   setEnergy(value: number): void
   bagButtonOnPage(): ScreenPoint
-  bagStacks(): { itemId: string; quality: number; qty: number }[]
+  /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
+  bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
+  /** The open panel's tab index, -1 when closed. */
+  bagTab(): number
+  bagCellOnPage(index: number): ScreenPoint | null
+  bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
   /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
@@ -122,7 +131,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         xp: doc.progress.xp,
         canCharges: doc.tools.canCharges,
         inventory: doc.inventory.map((stack) => ({ ...stack })),
+        shipping: doc.shipping.items.map((stack) => ({ ...stack })),
       }
+    },
+    giveItem: (itemId, qty, quality = 0) => {
+      addItem(scene.playerStore.doc.inventory, itemId, qty, quality)
+      scene.playerStore.changed()
     },
     tile: (u, v) => {
       const store = scene.playerStore
@@ -146,7 +160,16 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       store.changed()
     },
     bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
-    bagStacks: () => scene.bagPanel.shownStacks().map((stack) => ({ ...stack })),
+    bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
+    bagTab: () => scene.bagPanel.shownTab,
+    bagCellOnPage: (index) => {
+      const centre = scene.bagPanel.cellCentre(index)
+      return centre && screenToPage(centre)
+    },
+    bagTabOnPage: (index) => {
+      const centre = scene.bagPanel.tabCentre(index)
+      return centre && screenToPage(centre)
+    },
     energyTagCost: () => scene.energyTag.shownCost,
     save: () => scene.playerStore.flush(),
     fillField: () => scene.fillField(),

@@ -119,3 +119,48 @@ test('the farm is saved in this browser and comes back after a reload', async ({
   expect(await api(page, () => window.__ff2!.tile(19, 19))).toMatchObject({ crop: 'alface' })
   expect(await api(page, () => window.__ff2!.soil(19, 19).terrain)).toBe('terra-arada')
 })
+
+const DAY_MS = 24 * 60 * MINUTE_MS
+
+test('the shipping box takes harvests and pays them at midnight; the seed tab buys seeds', async ({ page }) => {
+  await api(page, () => window.__ff2!.giveItem('rabanete', 3))
+  await walkTo(page, 16.5, 12.5)
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  // A point on the box's sprite, a little above its foot.
+  await tapTile(page, 15.4, 11)
+  const ship = await bubbleOf(page, 'ship')
+  await page.mouse.click(ship.x, ship.y)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
+  expect(await api(page, () => window.__ff2!.bagStacks())).toEqual([
+    { itemId: 'rabanete', quality: 0, qty: 3, label: '3' },
+  ])
+  const cell = (await api(page, () => window.__ff2!.bagCellOnPage(0)))!
+  await page.mouse.click(cell.x, cell.y)
+  // Phaser handles input on its next step.
+  await page.waitForFunction(() => window.__ff2!.player().shipping.length > 0)
+  const shipped = await api(page, () => window.__ff2!.player())
+  expect(shipped.shipping).toEqual([{ itemId: 'rabanete', quality: 0, qty: 3 }])
+  expect(shipped.inventory.some((s) => s.itemId === 'rabanete')).toBe(false)
+
+  // The next midnight someone collects and pays.
+  await page.evaluate((ms) => window.__ff2!.advanceTime(ms), DAY_MS)
+  const paid = await api(page, () => window.__ff2!.player())
+  expect(paid.shipping).toEqual([])
+  expect(paid.reis).toBeGreaterThan(shipped.reis)
+
+  // Seed tab: a tap buys one seed for its price.
+  // The Bolsa button closes the box's panel, then opens the bag's.
+  const bagButton = await api(page, () => window.__ff2!.bagButtonOnPage())
+  await page.mouse.click(bagButton.x, bagButton.y)
+  await page.mouse.click(bagButton.x, bagButton.y)
+  const tabs = await api(page, () => window.__ff2!.bagTabOnPage(1))
+  await page.mouse.click(tabs!.x, tabs!.y)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
+  const seedCell = (await api(page, () => window.__ff2!.bagCellOnPage(0)))!
+  const before = paid.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
+  await page.mouse.click(seedCell.x, seedCell.y)
+  await page.waitForFunction((reis) => window.__ff2!.player().reis < reis, paid.reis)
+  const bought = await api(page, () => window.__ff2!.player())
+  expect(bought.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty).toBe(before + 1)
+  expect(bought.reis).toBeLessThan(paid.reis)
+})

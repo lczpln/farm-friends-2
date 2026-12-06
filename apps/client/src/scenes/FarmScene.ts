@@ -1,4 +1,5 @@
 import {
+  collectShipping,
   addItem,
   applyTilesToGround,
   cropOfSeed,
@@ -63,6 +64,7 @@ import { loadLocalPlayer } from '../state/localPlayerSave'
 import { PlayerStore } from '../state/PlayerStore'
 import { startPlayer } from '../state/startPlayer'
 import { BagPanel } from '../ui/BagPanel'
+import { createFarmBagViews, type FarmBagViews } from '../farm/bagViews'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
 import { createDiamondTexture, createPaperPanelTexture } from '../ui/paperPanelTexture'
@@ -82,8 +84,10 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.water]: SOUND.water,
   [ACTION.harvest]: SOUND.harvest,
 }
-/** The farmer refills the can when they stop this close to the well (tiles). */
-const WELL_REACH_TILES = 2.5
+/** The farmer uses the well or the box when they stop this close to it (tiles). */
+const PIECE_REACH_TILES = 2.5
+const WELL_PIECE = 'poco'
+const SHIPPING_BOX_PIECE = 'caixote'
 
 /**
  * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays on the
@@ -106,6 +110,7 @@ export class FarmScene extends Phaser.Scene {
   private work!: WorkQueue
   private hud!: FarmHud
   private bag!: BagPanel
+  private bagViews!: FarmBagViews
   private costTag!: EnergyCostTag
   private audio!: GameAudio
   private soundscape!: FarmSoundscape
@@ -161,12 +166,9 @@ export class FarmScene extends Phaser.Scene {
     this.strip = new ToolStrip(this, () => this.putToolDown())
     this.hud = new FarmHud(this)
     this.costTag = new EnergyCostTag(this)
-    this.bag = new BagPanel(
-      this,
-      () => this.store.doc.inventory,
-      (open) => this.audio.play(open ? SOUND.open : SOUND.close),
-    )
     this.audio = new GameAudio(this)
+    this.bagViews = createFarmBagViews(this.store, (id) => this.audio.play(id))
+    this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
     this.soundscape = new FarmSoundscape(this.audio, this.ground, this.store.doc.farm.biome)
     this.audio.load(FarmSoundscape.soundIds(this.store.doc.farm.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
@@ -244,10 +246,14 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
-  /** Once a second: water runs out, crops move on, energy refills, music follows the hour. */
+  /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
   private refresh(): void {
     const now = this.store.now()
     this.plots.refresh()
+    if (collectShipping(this.store.doc, now) > 0) {
+      this.audio.play(SOUND.sell)
+      this.store.changed()
+    }
     this.hud.update(this.store.doc, now)
     this.soundscape.updateClock(now)
   }
@@ -419,6 +425,7 @@ export class FarmScene extends Phaser.Scene {
     if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) this.walkTo(choice.tile.x, choice.tile.y, () => this.drawWater())
+    else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
   }
 
   private toolLabel(choice: ChosenAction): string {
@@ -507,13 +514,23 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private drawWater(): void {
-    const well = this.map.pieces.find((piece) => piece.piece === 'poco')
-    if (!well) return
-    const { x, y } = this.player.position
-    if (Math.hypot(well.position.x - x, well.position.y - y) > WELL_REACH_TILES) return
+    if (!this.isNearPiece(WELL_PIECE)) return
     refillCan(this.store.doc)
     this.store.changed()
     this.audio.play(SOUND.drawWater)
+  }
+
+  /** At the box: the panel opens on what can go in it. */
+  private openShippingBox(): void {
+    if (!this.isNearPiece(SHIPPING_BOX_PIECE)) return
+    this.bag.open(this.bagViews.shipping)
+  }
+
+  private isNearPiece(pieceId: string): boolean {
+    const piece = this.map.pieces.find((p) => p.piece === pieceId)
+    if (!piece) return false
+    const { x, y } = this.player.position
+    return Math.hypot(piece.position.x - x, piece.position.y - y) <= PIECE_REACH_TILES
   }
 
   private putToolDown(): void {
