@@ -1,0 +1,11 @@
+{
+ "id": "logo",
+ "label": "Logo (placa de tábua)",
+ "mode": "screen",
+ "size": [464, 120],
+ "layers": ["placa", "texto"],
+ "background": {"material": "painel-tabua", "preset": "HUD", "at": [0, 12], "size": [464, 96]},
+ "items": [
+  {"text": "Farm Friends", "font": "titulo", "at": [232, 60], "anchor": "center", "layer": "texto"}
+ ]
+}

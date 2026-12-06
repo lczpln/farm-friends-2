@@ -83,6 +83,13 @@ export class Interactions {
     )
   }
 
+  /** Whether a cell (whole tiles) lies in a zone of this kind (its centre is inside the zone's area). */
+  cellInZone(u: number, v: number, kind: string): boolean {
+    const centreU = u + TILE_CENTRE_OFFSET
+    const centreV = v + TILE_CENTRE_OFFSET
+    return this.map.zones.some((zone) => zone.kind === kind && isPointInPolygon(centreU, centreV, zone.area))
+  }
+
   /** The zone with actions at a ground point; bubbles open over the centre of that tile. */
   private zoneAt(tile: Vec2): Interactable | undefined {
     for (const zone of this.map.zones) {

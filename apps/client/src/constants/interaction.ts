@@ -13,14 +13,43 @@ export const ACTION = {
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
+/** Zone kinds the client acts on. */
+export const ZONE_KIND = { plot: 'plot' } as const
+
 /**
  * Actions by target: `zone:<zone kind>` or `piece:<atelier piece id>`. Every bubble list starts with "walk there"
  * (Lucas: a tap never walks by itself; on empty ground "walk" is the only bubble).
  */
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
-  'zone:plot': [ACTION.till, ACTION.plant, ACTION.water],
+  [`zone:${ZONE_KIND.plot}`]: [ACTION.till, ACTION.plant, ACTION.water],
   'piece:poco': [ACTION.drawWater],
 }
+/** Action names shown to the player (pt-BR). */
+export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
+  walk: 'Andar',
+  till: 'Arar',
+  plant: 'Plantar',
+  water: 'Regar',
+  'draw-water': 'Tirar água',
+  talk: 'Conversar',
+}
+
+/**
+ * Actions that paint tiles (way 3): drag from their bubble over tiles, or tap the bubble to hold the tool until
+ * "Pronto". Planting joins them in M2, with its arc of seeds.
+ */
+export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.till, ACTION.water])
+
+/** The farmer works a marked tile from this close (tiles from its centre), then takes this long. */
+export const WORK_REACH_TILES = 1.1
+export const WORK_DURATION_MS = 400
+/** Marked tiles waiting for the farmer, at most (a fixed pool of markers). */
+export const MAX_WORK_MARKS = 64
+export const WORK_MARKER_KEY = 'work-marker'
+/** Marker: a paper-coloured diamond over the tile, half see-through. */
+export const WORK_MARKER_COLOUR = 0xead9b0
+export const WORK_MARKER_ALPHA = 0.45
+
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'
 

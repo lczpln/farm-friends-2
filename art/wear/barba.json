@@ -1,0 +1,44 @@
+{
+ "id": "barba",
+ "label": "Barba",
+ "slot": "beard",
+ "layer": 6,
+ "colors": {
+  "fio": "@cabelo"
+ },
+ "variants": {
+  "grisalho": {
+   "colors": {
+    "fio": "@algodao"
+   }
+  }
+ },
+ "attach": [
+  {
+   "on": "head",
+   "at": [
+    0.3,
+    3.8,
+    0
+   ],
+   "color": "fio",
+   "solid": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       4.0,
+       4.4,
+       7.0
+      ],
+      "at": [
+       4.0,
+       -1.6,
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

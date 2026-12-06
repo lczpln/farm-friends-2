@@ -1,36 +1,43 @@
 import Phaser from 'phaser'
+import { ATELIER_PATH } from '../constants/assets'
+import { HUD_FONT_INFO_KEY, HUD_FONT_KEY, ICONS_INFO_KEY, ICONS_KEY } from '../constants/entry'
 import {
-  ATELIER_PACK_KEY,
-  ATELIER_PACK_URL,
-  ATELIER_PATH,
-  FARM_MAP_KEY,
-  FARM_MAP_URL,
-  MAPS_PATH,
-  PLACEHOLDER_GROUND_TILESET,
-  PLACEHOLDER_GROUND_URL,
-} from '../constants/assets'
+  ATELIER_FONT,
+  ENTRY_SCENE_IDS,
+  ICONS_IMAGE_FILE,
+  ICONS_INFO_FILE,
+  ICON_CELL_PX,
+  fontImageFile,
+  fontInfoFile,
+  sceneFile,
+} from '../constants/entryArt'
 import { SCENE_KEY } from '../constants/scenes'
-import { createPlaceholderTextures } from '../entities/placeholderTextures'
-import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
+import { LABEL_FONT_INFO_KEY, LABEL_FONT_KEY } from '../constants/ui'
+import { registerAtelierFont } from '../ui/atelierFont'
 
-/** Loads the atelier pack and the first map, makes placeholder textures, then starts the farm. */
+/**
+ * Loads only what the first screen shows (the entry pictures, the fonts, the icons: small files), then hands over to
+ * the title screen, which loads the rest of the game behind its loading bar.
+ */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super(SCENE_KEY.boot)
   }
 
   preload(): void {
-    this.load.setPath(MAPS_PATH)
-    this.load.tilemapTiledJSON(FARM_MAP_KEY, FARM_MAP_URL)
-    this.load.image(PLACEHOLDER_GROUND_TILESET, PLACEHOLDER_GROUND_URL)
-    // Last: the pack's own files are queued once it loads, relative to the loader path at that time.
     this.load.setPath(ATELIER_PATH)
-    this.load.pack(ATELIER_PACK_KEY, ATELIER_PACK_URL)
+    for (const sceneId of ENTRY_SCENE_IDS) this.load.image(sceneId, sceneFile(sceneId))
+    this.load.image(HUD_FONT_KEY, fontImageFile(ATELIER_FONT.hud))
+    this.load.json(HUD_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.hud))
+    this.load.image(LABEL_FONT_KEY, fontImageFile(ATELIER_FONT.label))
+    this.load.json(LABEL_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.label))
+    this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
+    this.load.json(ICONS_INFO_KEY, ICONS_INFO_FILE)
   }
 
   create(): void {
-    createPlaceholderTextures(this)
-    createPaperBubbleTextures(this)
-    this.scene.start(SCENE_KEY.farm)
+    registerAtelierFont(this, HUD_FONT_KEY, HUD_FONT_INFO_KEY)
+    registerAtelierFont(this, LABEL_FONT_KEY, LABEL_FONT_INFO_KEY)
+    this.scene.start(SCENE_KEY.title)
   }
 }

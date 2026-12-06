@@ -1,0 +1,246 @@
+/*
+ * Landing site. Pictures are atelier exports at 1 image px per art px, drawn at a whole number of screen px per
+ * art px (--px) so every pixel stays square and sharp. Colours are sampled from the same exports.
+ */
+:root {
+  --px: 2px;
+  --grama: #909e4d;
+  --grama-escura: #6f7d36;
+  --papel: #f4cda5;
+  --papel-claro: #ffe2c7;
+  --contorno: #30140f;
+  --tabua: #bb6d39;
+  --tabua-escura: #723018;
+  --vantagem: #3f6b1f;
+  --desafio: #8a2c17;
+  --texto-claro: #ffe2c7;
+  --coluna: calc(172 * var(--px));
+  --panorama-largura: 480;
+  --panorama-altura: 270;
+  /* A phone sees about 195 of the panorama's 480 art px: keep the house and the well in view. */
+  --panorama-foco: 42%;
+  --icone: 16;
+  --espaco: calc(8 * var(--px));
+  --borda: calc(1 * var(--px));
+}
+
+@media (min-width: 720px) {
+  :root {
+    --px: 3px;
+    --panorama-foco: center;
+  }
+
+  body {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --px: 4px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--grama);
+  color: var(--contorno);
+  font:
+    500 1.05rem/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+img[data-arte] {
+  display: block;
+  width: calc(var(--art-w, 0) * var(--px));
+  max-width: none;
+  margin-inline: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.heroi {
+  height: calc(var(--panorama-altura) * var(--px));
+  padding-top: calc(10 * var(--px));
+  background: var(--grama) url('/arte/site-panorama.png') var(--panorama-foco) top /
+    calc(var(--panorama-largura) * var(--px)) auto no-repeat;
+  image-rendering: pixelated;
+}
+
+main {
+  display: grid;
+  gap: calc(16 * var(--px));
+  padding: var(--espaco) var(--espaco) calc(16 * var(--px));
+}
+
+.convite,
+.secao {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco);
+  width: min(100%, var(--coluna));
+  margin-inline: auto;
+  text-align: center;
+}
+
+.convite {
+  margin-top: calc(-24 * var(--px));
+}
+
+.chamada,
+.papel,
+.intro,
+.bioma {
+  background: var(--papel);
+  border: var(--borda) solid var(--contorno);
+  box-shadow: inset var(--borda) var(--borda) 0 var(--papel-claro);
+}
+
+.chamada {
+  margin: 0;
+  padding: calc(4 * var(--px)) calc(6 * var(--px));
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.nota {
+  margin: 0;
+  color: var(--texto-claro);
+  text-shadow: 0 var(--borda) 0 var(--contorno);
+}
+
+.botao-jogar {
+  display: block;
+  transition: transform 80ms steps(1);
+}
+
+.botao-jogar:hover,
+.botao-jogar:focus-visible {
+  transform: translateY(calc(-1 * var(--px)));
+}
+
+.botao-jogar:active {
+  transform: translateY(var(--px));
+}
+
+.botao-jogar:focus-visible {
+  outline: var(--borda) dashed var(--texto-claro);
+  outline-offset: var(--borda);
+}
+
+.papel {
+  width: 100%;
+  margin: 0;
+  padding: calc(4 * var(--px)) calc(6 * var(--px));
+  text-align: left;
+}
+
+.papel p {
+  margin: 0.4em 0;
+}
+
+.intro {
+  margin: 0;
+  padding: calc(3 * var(--px)) calc(5 * var(--px));
+}
+
+.biomas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bioma {
+  padding: calc(3 * var(--px)) calc(3 * var(--px)) calc(4 * var(--px));
+  text-align: left;
+}
+
+.bioma img {
+  border: var(--borda) solid var(--contorno);
+}
+
+.bioma h3 {
+  margin: calc(3 * var(--px)) 0 calc(1 * var(--px));
+  font-size: 1.2rem;
+}
+
+.bioma p {
+  margin: 0;
+}
+
+.vantagem span:first-child {
+  color: var(--vantagem);
+  font-weight: 800;
+}
+
+.desafio span:first-child {
+  color: var(--desafio);
+  font-weight: 800;
+}
+
+.passos {
+  display: grid;
+  gap: calc(3 * var(--px));
+  padding-left: calc(6 * var(--px));
+  list-style: none;
+}
+
+.passos li {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--px));
+}
+
+.icone {
+  flex: none;
+  width: calc(var(--icone) * var(--px));
+  height: calc(var(--icone) * var(--px));
+  background: url('/arte/icones.png') no-repeat;
+  background-size: calc(var(--icon-sheet-w, 0) * var(--px)) calc(var(--icon-sheet-h, 0) * var(--px));
+  background-position: calc(var(--icon-x, 0) * -1 * var(--px)) calc(var(--icon-y, 0) * -1 * var(--px));
+  image-rendering: pixelated;
+}
+
+.rodape {
+  padding: var(--espaco);
+  background: var(--tabua-escura);
+  color: var(--texto-claro);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Two biome cards a row once the column is wide enough (3 px per art px). */
+@media (min-width: 720px) {
+  :root {
+    --coluna: calc(310 * var(--px));
+  }
+
+  .biomas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-jogar {
+    transition: none;
+  }
+}

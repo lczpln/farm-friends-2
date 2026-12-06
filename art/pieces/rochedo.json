@@ -1,0 +1,147 @@
+{
+ "id": "rochedo",
+ "label": "Rochedo (serra)",
+ "note": "A big outcrop of rough stone, too big to clear: scenery of the serra biome.",
+ "polish": {
+  "tones": 4
+ },
+ "parts": [
+  {
+   "id": "pedra",
+   "material": "pedra-bruta",
+   "shape": {
+    "smooth": "3 * $art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "22 * $art",
+       "26 * $art",
+       "18 * $art"
+      ],
+      "round": "5 * $art",
+      "at": [
+       "-2 * $art",
+       "13 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       20,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "16 * $art",
+       "16 * $art",
+       "14 * $art"
+      ],
+      "round": "4 * $art",
+      "at": [
+       "12 * $art",
+       "8 * $art",
+       "6 * $art"
+      ],
+      "rot": [
+       3,
+       35,
+       -6
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "14 * $art",
+       "11 * $art",
+       "12 * $art"
+      ],
+      "round": "3.5 * $art",
+      "at": [
+       "-14 * $art",
+       "5.5 * $art",
+       "4 * $art"
+      ],
+      "rot": [
+       0,
+       -15,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "10 * $art",
+       "7 * $art",
+       "9 * $art"
+      ],
+      "round": "2.5 * $art",
+      "at": [
+       "4 * $art",
+       "3.5 * $art",
+       "14 * $art"
+      ],
+      "rot": [
+       0,
+       10,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "musgo",
+   "material": "plain",
+   "values": {
+    "color": "@hera",
+    "amplitude": 0.12
+   },
+   "shape": {
+    "smooth": "1 * $art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       "12 * $art",
+       "3 * $art",
+       "9 * $art"
+      ],
+      "at": [
+       "-3 * $art",
+       "25.5 * $art",
+       "-2 * $art"
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       "8 * $art",
+       "2.5 * $art",
+       "7 * $art"
+      ],
+      "at": [
+       "12 * $art",
+       "15.5 * $art",
+       "5 * $art"
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       "7 * $art",
+       "2.5 * $art",
+       "6 * $art"
+      ],
+      "at": [
+       "-14 * $art",
+       "10.5 * $art",
+       "4 * $art"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

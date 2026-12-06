@@ -10,6 +10,9 @@
     "dev": "pnpm --filter @ff2/client dev",
     "build": "pnpm --filter @ff2/client build",
     "preview": "pnpm --filter @ff2/client preview",
+    "site": "pnpm --filter @ff2/site dev",
+    "site:build": "pnpm --filter @ff2/site build",
+    "site:preview": "pnpm --filter @ff2/site preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
@@ -19,7 +22,7 @@
     "e2e": "playwright test --trace off",
     "perf": "pnpm build && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
-    "map:placeholder": "tsx tools/make-placeholder-map.ts"
+    "map:farm": "tsx tools/make-farm-map.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
