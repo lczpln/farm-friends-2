@@ -59,7 +59,7 @@ import {
   REGROW_DAYS_SMALL,
   REPAIRS,
   RESTED_CAP_SPANS,
-  RESTED_SPAN_PER_HOUR,
+  RESTED_SHARE_PER_HOUR,
   ROCK_RESPAWN_DAYS,
   SIDE_XP_SHARE,
   SLEEP_REGEN,
@@ -294,7 +294,7 @@ export class Player {
         const restedCap = RESTED_CAP_SPANS * levelSpan(this.level)
         this.rested = Math.min(
           restedCap,
-          this.rested + (RESTED_SPAN_PER_HOUR * levelSpan(this.level)) / MINUTES_PER_HOUR,
+          this.rested + (RESTED_SHARE_PER_HOUR * levelSpan(this.level)) / MINUTES_PER_HOUR,
         )
       }
       return

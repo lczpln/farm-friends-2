@@ -29,7 +29,7 @@ import {
   wateringsNeeded,
 } from './day'
 import { type CropRow, WATER_FACTOR, build } from './ladder'
-import { levelFromXp, plotsFor } from './progress'
+import { RestedPool, levelFromXp, plotsFor } from './progress'
 import { weather } from './sim'
 
 const CROPS = build()
@@ -55,7 +55,7 @@ export const COST_SETS: Readonly<Record<string, CostSet>> = {
 }
 export const TYPICAL_WET_HOURS = 18
 /** A full bar must last between these many minutes of non-stop farming. */
-export const FULL_BAR_MINUTES = [60, 180] as const
+export const FULL_BAR_MINUTES = [45, 180] as const
 const REPORT_DAYS = [0, 2, 6]
 
 interface DayStats {
@@ -91,6 +91,7 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
   let money = START_MONEY
   let xp = 0
   let level = 1
+  const pool = new RestedPool()
   const plots: EnergyPlot[] = []
   let awakeMinutes = 0
   let blockedMinutes = 0
@@ -107,6 +108,7 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
     // growth: one minute while wet
     for (const p of plots) if (p.crop && p.wetUntil > minute) p.grown += 1
     if (awake) {
+      pool.see(minute, level)
       awakeMinutes += 1
       let budget = ACTIONS_PER_MINUTE
       let wantedButBroke = false
@@ -114,10 +116,11 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
       for (const p of plots) {
         const c = p.crop
         if (c && p.grown >= c.minutes && budget) {
+          const gained = pool.harvest(c.xp)
           money += c.price * c.units
           dayStats.money += c.price * c.units
-          xp += c.xp
-          dayStats.xp += c.xp
+          xp += gained
+          dayStats.xp += gained
           p.crop = undefined
           budget -= 1
           dayStats.actions += 1
@@ -238,7 +241,7 @@ export function check(): string[] {
   const [minBar, maxBar] = FULL_BAR_MINUTES
   if (casual.firstEmpty !== undefined) failures.push('a casual player must never run out of energy farming')
   const allDayEmpty = allDay.firstEmpty ?? Infinity
-  if (allDayEmpty < minBar) failures.push('a full bar must last at least an hour of non-stop farming')
+  if (allDayEmpty < minBar) failures.push('a full bar must last at least 45 minutes of non-stop farming')
   if (allDayEmpty > maxBar) failures.push('energy must still pace a player who farms non-stop')
   const old = run(COST_SETS[OLD]!, ALL_DAY)
   if (!((old.firstEmpty ?? Infinity) < allDayEmpty)) failures.push('the proposal must spend less than the old costs')

@@ -12,19 +12,9 @@ import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, signedFixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
 import { type CropRow, WATER_FACTOR } from './ladder'
-import { levelFromXp } from './progress'
+import { RestedPool, levelFromXp } from './progress'
 import { type Biome, BIOMES, speed } from './seasons'
-import {
-  CROPS,
-  MINUTES_PER_DAY,
-  type Plot,
-  SIM_LEVEL_SCALE,
-  START_MONEY,
-  addPlots,
-  checkIns,
-  markLevels,
-  weather,
-} from './sim'
+import { CROPS, MINUTES_PER_DAY, type Plot, START_MONEY, addPlots, checkIns, markLevels, weather } from './sim'
 
 export const DEFAULT_DAYS = 60
 const DAYS_PER_MONTH = 365 / 12
@@ -71,10 +61,12 @@ export function run(
   const levelDay = new Map<number, number>([[1, 0]])
   const picks = new Counter<string>()
   const wet = weather(rng, days + 2)
+  const pool = new RestedPool()
   const rate = (crop: CropRow, minute: number): number =>
     seasons ? speed(crop.name, biome, monthOf(minute, startMonth)) : 1
 
   checks.forEach((now, idx) => {
+    pool.see(now, level)
     for (const p of plots) {
       if (p.crop) p.progress += Math.max(0, Math.min(now, p.wetUntil) - p.last) * rate(p.crop, p.last)
       p.last = now
@@ -83,11 +75,11 @@ export function run(
       const c = p.crop
       if (c && p.progress >= c.minutes) {
         money += c.price * c.units
-        xp += c.xp
+        xp += pool.harvest(c.xp)
         p.crop = undefined
       }
     }
-    const newLevel = levelFromXp(xp, SIM_LEVEL_SCALE)
+    const newLevel = levelFromXp(xp)
     markLevels(levelDay, level, newLevel, now)
     level = newLevel
     addPlots(plots, level, now)
