@@ -1,0 +1,185 @@
+{
+ "character": "homem",
+ "variant": null,
+ "frameArt": [
+  29,
+  34
+ ],
+ "pivot": [
+  14,
+  28
+ ],
+ "pixelScale": 4,
+ "rows": [
+  "down",
+  "up",
+  "left",
+  "right",
+  "down-left",
+  "down-right",
+  "up-left",
+  "up-right"
+ ],
+ "cycles": [
+  {
+   "name": "idle",
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "walk",
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  }
+ ],
+ "body": {
+  "atlas": "personagens/homem/corpo.png",
+  "atlasScreen": "personagens/homem/corpo@4x.png",
+  "sheet": "personagens/homem/corpo.json",
+  "shadow": "personagens/homem/corpo_sombra.png"
+ },
+ "layers": [
+  {
+   "item": "botas",
+   "slot": "feet",
+   "layer": 1,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/botas.png",
+     "atlasScreen": "personagens/homem/botas@4x.png",
+     "sheet": "personagens/homem/botas.json"
+    },
+    {
+     "variant": "claras",
+     "atlas": "personagens/homem/botas_claras.png",
+     "atlasScreen": "personagens/homem/botas_claras@4x.png",
+     "sheet": "personagens/homem/botas_claras.json"
+    }
+   ]
+  },
+  {
+   "item": "calca",
+   "slot": "bottom",
+   "layer": 2,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/calca.png",
+     "atlasScreen": "personagens/homem/calca@4x.png",
+     "sheet": "personagens/homem/calca.json"
+    },
+    {
+     "variant": "marrom",
+     "atlas": "personagens/homem/calca_marrom.png",
+     "atlasScreen": "personagens/homem/calca_marrom@4x.png",
+     "sheet": "personagens/homem/calca_marrom.json"
+    },
+    {
+     "variant": "caqui",
+     "atlas": "personagens/homem/calca_caqui.png",
+     "atlasScreen": "personagens/homem/calca_caqui@4x.png",
+     "sheet": "personagens/homem/calca_caqui.json"
+    }
+   ]
+  },
+  {
+   "item": "camisa",
+   "slot": "top",
+   "layer": 3,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/camisa.png",
+     "atlasScreen": "personagens/homem/camisa@4x.png",
+     "sheet": "personagens/homem/camisa.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/homem/camisa_azul.png",
+     "atlasScreen": "personagens/homem/camisa_azul@4x.png",
+     "sheet": "personagens/homem/camisa_azul.json"
+    },
+    {
+     "variant": "verde",
+     "atlas": "personagens/homem/camisa_verde.png",
+     "atlasScreen": "personagens/homem/camisa_verde@4x.png",
+     "sheet": "personagens/homem/camisa_verde.json"
+    },
+    {
+     "variant": "creme",
+     "atlas": "personagens/homem/camisa_creme.png",
+     "atlasScreen": "personagens/homem/camisa_creme@4x.png",
+     "sheet": "personagens/homem/camisa_creme.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-curto",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/cabelo-curto.png",
+     "atlasScreen": "personagens/homem/cabelo-curto@4x.png",
+     "sheet": "personagens/homem/cabelo-curto.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem/cabelo-curto_loiro.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_loiro@4x.png",
+     "sheet": "personagens/homem/cabelo-curto_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem/cabelo-curto_ruivo.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_ruivo@4x.png",
+     "sheet": "personagens/homem/cabelo-curto_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/cabelo-curto_grisalho.png",
+     "atlasScreen": "personagens/homem/cabelo-curto_grisalho@4x.png",
+     "sheet": "personagens/homem/cabelo-curto_grisalho.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/chapeu.png",
+     "atlasScreen": "personagens/homem/chapeu@4x.png",
+     "sheet": "personagens/homem/chapeu.json"
+    }
+   ]
+  }
+ ],
+ "draw": "the body's shadow, then the body, then one variant of each item the character wears, in the order of layers (lowest layer first: each is laid over the ones before), all with the same frame, at the same pivot. Every sheet has the same tags, frames and pivot, so one animation plays them together (Phaser: one Sprite per layer in a Container, the same animation key suffix on each). Two items of one slot are not worn together; an item left off shows the body under it"
+}
