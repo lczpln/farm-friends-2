@@ -36,7 +36,9 @@
     "cabelo": "#4a2c20",
     "algodao": "#ddd3bf",
     "pele-morena": "#b07a52",
-    "pele-escura": "#704c3c"
+    "pele-escura": "#704c3c",
+    "terra": "#94704a",
+    "terra-arada": "#5e3f2b"
    },
    "ramp": {
     "levels": 8,

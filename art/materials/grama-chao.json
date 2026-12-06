@@ -1,0 +1,46 @@
+{
+ "id": "grama-chao",
+ "label": "Grama (ch\u00e3o do mapa)",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@grama",
+  "amplitude": 0.2,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.05
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 28,
+   "amount": 0.13,
+   "steps": 3
+  },
+  {
+   "op": "fibers",
+   "density": 22,
+   "length": 3,
+   "amount": 0.16,
+   "angle": 90,
+   "spread": 35
+  },
+  {
+   "op": "speckles",
+   "density": 5,
+   "amount": 0.15,
+   "light": 0.5
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}

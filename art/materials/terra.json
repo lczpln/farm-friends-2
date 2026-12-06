@@ -1,0 +1,49 @@
+{
+ "id": "terra",
+ "label": "Terra batida (caminho)",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@terra",
+  "amplitude": 0.18,
+  "grainAmount": 0.04,
+  "noiseAmount": 0.05
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 26,
+   "amount": 0.1,
+   "steps": 3
+  },
+  {
+   "op": "speckles",
+   "density": 12,
+   "amount": 0.22,
+   "light": 0.4
+  },
+  {
+   "op": "bits",
+   "count": 0.9,
+   "size": 2,
+   "sizeVary": 0.5,
+   "shape": "pebble",
+   "colors": [
+    "@pedra",
+    "@capacho"
+   ]
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}

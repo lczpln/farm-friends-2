@@ -162,7 +162,7 @@
    "legend": {
     "e": "@contorno"
    },
-   "lift": 1,
+   "lift": 0,
    "down": {
     "rows": [
      "e...e",

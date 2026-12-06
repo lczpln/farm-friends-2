@@ -1,0 +1,50 @@
+{
+ "id": "terra-arada",
+ "label": "Terra arada",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@terra-arada",
+  "amplitude": 0.22,
+  "grainAmount": 0.04,
+  "noiseAmount": 0.04
+ },
+ "ops": [
+  {
+   "op": "ridges",
+   "spacing": 5,
+   "amount": 0.38,
+   "angle": 45,
+   "wobble": 0.2,
+   "valley": 0.4
+  },
+  {
+   "op": "speckles",
+   "density": 10,
+   "amount": 0.2,
+   "light": 0.45
+  },
+  {
+   "op": "bits",
+   "count": 0.5,
+   "size": 2,
+   "sizeVary": 0.4,
+   "shape": "pebble",
+   "colors": [
+    "@terra"
+   ]
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}
