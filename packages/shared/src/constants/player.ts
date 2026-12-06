@@ -7,7 +7,8 @@
 export const START_LEVEL = 1
 
 /** The four light crafts (ofícios), each 1-10 (levels PR 8, decided). */
-export const CRAFT_IDS = ['pesca', 'cozinha', 'lenha', 'mineracao'] as const
+/** The crafts (ofícios): only fishing and cooking (Lucas, 2026-12-06); cutting and mining feed the Nível. */
+export const CRAFT_IDS = ['pesca', 'cozinha'] as const
 export const START_CRAFT_LEVEL = 1
 
 /** Energy bar (design 6g, decided: 100 at start, grows every few levels). */

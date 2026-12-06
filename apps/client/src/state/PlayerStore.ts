@@ -29,6 +29,11 @@ export class PlayerStore {
     for (const listener of this.listeners) listener()
   }
 
+  /** Marks the doc for saving without telling listeners (bookkeeping the HUD does not show). */
+  touch(): void {
+    this.dirty = true
+  }
+
   onChange(listener: Listener): () => void {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)

@@ -82,8 +82,10 @@ export interface LevelProgress {
   level: number
   /** XP inside the current level. */
   xp: number
-  /** Rested XP pool filled while away (economy doc, proposed). */
+  /** Rested XP pool filled while away (crops-balance.md, decided by Lucas 2026-12-06): doubles harvest XP. */
   restedXp: number
+  /** When the game last saw the player playing (rested XP counts the time away from it). */
+  seenAt?: EpochMs
 }
 
 export interface CraftProgress {

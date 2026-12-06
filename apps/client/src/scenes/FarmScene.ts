@@ -1,5 +1,6 @@
 import {
   collectShipping,
+  seePlayer,
   addItem,
   applyTilesToGround,
   cropOfSeed,
@@ -249,6 +250,10 @@ export class FarmScene extends Phaser.Scene {
   /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
   private refresh(): void {
     const now = this.store.now()
+    const restedBefore = this.store.doc.progress.restedXp
+    seePlayer(this.store.doc.progress, now)
+    if (this.store.doc.progress.restedXp !== restedBefore) this.store.changed()
+    else this.store.touch()
     this.plots.refresh()
     if (collectShipping(this.store.doc, now) > 0) {
       this.audio.play(SOUND.sell)

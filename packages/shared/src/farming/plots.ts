@@ -5,7 +5,7 @@ import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { cropById, cropOfSeed, itemInfo } from '../items/catalogue'
 import { ITEM_KIND, type CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
-import { addFarmXp } from '../progress/level'
+import { addHarvestXp } from '../progress/level'
 import { priceAtQuality } from '../quality/quality'
 import { careOf, rollQuality } from '../quality/harvestQuality'
 import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
@@ -185,8 +185,10 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   )
   tile.crop = null
   addItem(ctx.doc.inventory, sheet.id, sheet.units, quality)
-  const levelsGained = addFarmXp(ctx.doc.progress, sheet.xp)
-  return { itemId: sheet.id, qty: sheet.units, quality, xp: sheet.xp, levelsGained }
+  const restedBefore = ctx.doc.progress.restedXp
+  const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
+  const xp = sheet.xp + restedBefore - ctx.doc.progress.restedXp
+  return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained }
 }
 
 // --- Buy and sell -------------------------------------------------------------------------------------------------

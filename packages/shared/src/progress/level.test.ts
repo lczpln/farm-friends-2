@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelProgress } from '../player/PlayerDoc'
-import { addFarmXp, LEVEL_XP_SCALE, levelSpan, totalXpToReach } from './level'
+import { addFarmXp, addHarvestXp, AWAY_AFTER_MS, LEVEL_XP_SCALE, levelSpan, seePlayer, totalXpToReach } from './level'
 
 const fresh = (): LevelProgress => ({ level: 1, xp: 0, restedXp: 0 })
 
@@ -24,5 +24,28 @@ describe('farm level', () => {
     const p = fresh()
     addFarmXp(p, totalXpToReach(80))
     expect(p.level).toBe(80)
+  })
+})
+
+describe('rested XP', () => {
+  const HOUR = 3_600_000
+
+  it('fills 4 % of the level span per hour away, up to one span, and ignores short gaps', () => {
+    const progress = { level: 5, xp: 0, restedXp: 0 }
+    seePlayer(progress, 0)
+    seePlayer(progress, AWAY_AFTER_MS - 1)
+    expect(progress.restedXp).toBe(0)
+    seePlayer(progress, AWAY_AFTER_MS - 1 + 10 * HOUR)
+    expect(progress.restedXp).toBe(Math.floor(0.4 * levelSpan(5)))
+    seePlayer(progress, 100 * HOUR)
+    expect(progress.restedXp).toBe(levelSpan(5))
+  })
+
+  it('doubles harvest XP while the pool lasts', () => {
+    const progress = { level: 1, xp: 0, restedXp: 15 }
+    addHarvestXp(progress, 10)
+    expect(progress).toMatchObject({ xp: 20, restedXp: 5 })
+    addHarvestXp(progress, 10)
+    expect(progress).toMatchObject({ xp: 35, restedXp: 0 })
   })
 })
