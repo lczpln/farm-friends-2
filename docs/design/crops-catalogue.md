@@ -2,7 +2,7 @@
 
 Status: research catalogue (2026-12-06), the pool to pick new crops from. The playable ladder and its balance
 live in `crops-balance.md`; when a crop moves from here into the game, it gets a game time from its **real order**
-(the ladder rule) and a check with `tools/crops/sim.py --check`.
+(the ladder rule) and a check with `tools/crops/sim.ts --check`.
 
 107 crops in three groups: vegetables and herbs (36), field crops (29), fruit trees, vines and perennials (42).
 Already in `crops-balance.md` and not repeated: rabanete, alface, feijão, couve, melancia, cenoura, amendoim,

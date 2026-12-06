@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type JsonValue, pyJson } from '../lib/pyJson'
-import { ART_DIR, JSON_INDENT } from './paths'
+import { ART_DIR, JSON_INDENT } from '../lib/paths'
 
 /** Shared legend entries: letters keep one meaning across every crop. */
 export const BASE: ReadonlyMap<string, string> = new Map([

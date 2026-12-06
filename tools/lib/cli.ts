@@ -32,3 +32,9 @@ export function intArg(args: readonly string[], index: number, fallback: number)
   const text = args[index]
   return text !== undefined && /^\d+$/.test(text) ? Number(text) : fallback
 }
+
+/** Says how to run a tool and stops. */
+export function usage(text: string): never {
+  console.error(`usage: ${text}`)
+  process.exit(2)
+}

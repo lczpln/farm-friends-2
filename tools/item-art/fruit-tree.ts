@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type JsonValue, pyJson } from '../lib/pyJson'
 import { PyRandom } from '../lib/pyRandom'
-import { ART_DIR, JSON_INDENT } from './paths'
+import { ART_DIR, JSON_INDENT } from '../lib/paths'
 
 /** The look of arvore.json (tuned beside the house), shared by every fruit tree. */
 export const LOOK = {

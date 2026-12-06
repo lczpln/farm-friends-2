@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isMain, scriptArgs } from '../lib/cli'
 import { type JsonValue, pyJson } from '../lib/pyJson'
-import { ART_DIR, JSON_INDENT } from './paths'
+import { ART_DIR, JSON_INDENT } from '../lib/paths'
 import { type Canvas, center, grid } from './painter'
 
 /** The drawing must leave this many art px of the cell free for the outline. */

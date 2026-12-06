@@ -87,7 +87,7 @@ farm-friends-2/
   apps/server/         Node + Colyseus (rooms) + a small HTTP layer (auth, REST reads); GameStore in memory,
                        Postgres JSONB docs flushed every few seconds
   maps/                Tiled project, maps (.tmj) and custom types
-  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets), map check
+  tools/               bench-casa.ts, export script (atelier -> apps/client/public/assets), map check
   docs/plan/           this plan
 ```
 
@@ -187,7 +187,7 @@ Materials first: reuse the project's (tabuas, telha, pedra-base, aduelas, *-kit)
 13. River: water tiles (animated), dock, 3 boats, 7 fish icons.
 14. Dog (quadruped rig: idle, walk, sleep, alert), chicken/cow later.
 
-Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py`, judge by eye, export to
+Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.ts`, judge by eye, export to
 `apps/client/public/assets/` (PNG atlas + Aseprite JSON + manifest).
 
 ## 7. Risks
