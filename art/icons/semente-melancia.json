@@ -1,0 +1,44 @@
+{
+ "id": "semente-melancia",
+ "label": "Semente de melancia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@pinho",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@pinho+3",
+   "I": "@pinho+2",
+   "J": "@algodao-1",
+   "K": "@grama",
+   "L": "@pinho+1",
+   "M": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDHHHHIJDE...",
+   "...GHKIKIKIJE...",
+   "...GIIKIKILEE...",
+   "...GJILLLLMJE...",
+   "...GDJEEEEJDE...",
+   "...DDDDDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "id": "ferramenta-vara",
+ "label": "Vara de pescar",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro-1",
+   "B": "@algodao",
+   "C": "@ferro+1",
+   "D": "@ardosia+2",
+   "E": "@ardosia",
+   "F": "@fruta",
+   "G": "@ardosia-1"
+  },
+  "rows": [
+   "................",
+   ".............AB.",
+   "............C.B.",
+   "...........C..B.",
+   "..........C...B.",
+   ".........A....B.",
+   "........C.....B.",
+   ".......C......B.",
+   "...DE.C.......F.",
+   "..DEEE..........",
+   "..EEEG..........",
+   "...EG...........",
+   "..C.............",
+   ".A..............",
+   "................",
+   "................"
+  ]
+ },
+ "variants": {
+  "bambu": {
+   "label": "Vara de pescar de bambu",
+   "swap": {
+    "ferro": "palha"
+   }
+  },
+  "aco": {
+   "label": "Vara de pescar de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Vara de pescar de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
+ }
+}

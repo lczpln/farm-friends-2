@@ -22,7 +22,11 @@ export class ActionBubbles {
   private readonly centres: Vec2[] = Array.from({ length: MAX_BUBBLES }, () => vec2())
   private open: Interactable | undefined
 
-  constructor(scene: Phaser.Scene, onChoose: (choice: ChosenAction) => void) {
+  /**
+   * `onChoose` gets a bubble tapped (finger lifted on it); `onPress` gets a finger put down on one, so a drag from a
+   * paint bubble can start painting before it lifts.
+   */
+  constructor(scene: Phaser.Scene, onChoose: (choice: ChosenAction) => void, onPress: (choice: ChosenAction) => void) {
     for (let i = 0; i < MAX_BUBBLES; i++) {
       const paper = scene.add
         .image(0, 0, BUBBLE_PAPER_KEY)
@@ -33,6 +37,11 @@ export class ActionBubbles {
         )
         .setVisible(false)
       const icon = scene.add.image(0, 0, BUBBLE_ICON_KEY).setDepth(DEPTH.bubbles).setVisible(false)
+      paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        const target = this.open
+        const action = target?.actions[i]
+        if (target && action) onPress({ target: target.target, action, tile: target.tile })
+      })
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         const target = this.open
         const action = target?.actions[i]

@@ -1,0 +1,36 @@
+{
+ "id": "prato-bolo-de-fuba",
+ "label": "Bolo de fubá",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@milho-1",
+   "C": "@algodao+1",
+   "D": "@madeira-1",
+   "E": "@milho-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "....AAAAAAAB....",
+   "..ACBBDDDDCBAB..",
+   ".ACBBDDDDDDBBBB.",
+   ".ABBBBDDDDBEBBE.",
+   ".ABEBBBBBBBBBBE.",
+   ".BBBBBBBBBEBBBE.",
+   "..BEEBEBBBBBEE..",
+   "....BEEEEEEE....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

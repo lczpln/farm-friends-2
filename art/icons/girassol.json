@@ -1,0 +1,44 @@
+{
+ "id": "girassol",
+ "label": "Girassol",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho",
+   "B": "@milho+1",
+   "C": "@madeira-escura",
+   "D": "@madeira-escura-1",
+   "E": "@milho-1",
+   "F": "@madeira-escura+1",
+   "G": "@madeira-escura-2",
+   "H": "@milho-2",
+   "I": "@milho-3",
+   "J": "@milho-4",
+   "K": "@grama-1",
+   "L": "@grama+1",
+   "M": "@grama"
+  },
+  "rows": [
+   "................",
+   ".....A.A.A......",
+   "...BBABABABA....",
+   "..BAACCCCDEAA...",
+   ".AAACFDDDFDEAA..",
+   "..BACDDFDDGHH...",
+   ".AAADDFDDDGHAA..",
+   "..AAEDGGFGIEH...",
+   "...AHEJHJHIH....",
+   ".....A.A.A......",
+   ".......K........",
+   ".......K..LM....",
+   ".......K.LMK....",
+   ".......KMKK.....",
+   "................",
+   "................"
+  ]
+ }
+}

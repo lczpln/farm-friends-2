@@ -1,0 +1,33 @@
+{
+ "id": "bioma-campo",
+ "label": "Campo",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@milho",
+   "b": "@milho+2",
+   "c": "@milho-2",
+   "f": "@folha",
+   "g": "@folha+2"
+  },
+  "rows": [
+   "................",
+   "......bb........",
+   "......bab.......",
+   "......aba.......",
+   ".....bbac.......",
+   ".ff...aba....ff.",
+   ".fgf..bac...fgf.",
+   "..fgf.aba..fgf..",
+   "...fgfbac.fgf...",
+   "....fgfacfgf....",
+   ".....fgffgf.....",
+   "......fggf......",
+   "......ffff......",
+   ".......ff.......",
+   ".......ff.......",
+   "................"
+  ]
+ }
+}

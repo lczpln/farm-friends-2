@@ -1,0 +1,29 @@
+{
+ "id": "site-faixa-historia",
+ "label": "Site: faixa \"A história\"",
+ "mode": "screen",
+ "size": [
+  480,
+  72
+ ],
+ "layers": [
+  "fundo",
+  "texto"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": [
+  {
+   "text": "A história",
+   "font": "hud",
+   "at": [
+    240,
+    36
+   ],
+   "anchor": "center",
+   "layer": "texto"
+  }
+ ]
+}

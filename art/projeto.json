@@ -39,7 +39,11 @@
     "pele-escura": "#704c3c",
     "terra": "#94704a",
     "terra-arada": "#5e3f2b",
-    "milho": "#e2b53c"
+    "milho": "#e2b53c",
+    "laranja": "#d97a2e",
+    "couve": "#4a7560",
+    "rabanete": "#b83c5c",
+    "uva": "#5c3a62"
    },
    "ramp": {
     "levels": 8,

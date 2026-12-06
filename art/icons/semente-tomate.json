@@ -1,0 +1,44 @@
+{
+ "id": "semente-tomate",
+ "label": "Semente de tomate",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@fruta-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@grama",
+   "I": "@algodao-1",
+   "J": "@fruta+2",
+   "K": "@fruta",
+   "L": "@fruta+1",
+   "M": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDHIHIDDE...",
+   "...GDDJHKEDDE...",
+   "...GDJLLLLIDE...",
+   "...GDLLLLKEDE...",
+   "...GDILKKMIDE...",
+   "...DDDIEEIDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

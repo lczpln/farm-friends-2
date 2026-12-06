@@ -1,0 +1,39 @@
+{
+ "id": "alface",
+ "label": "Alface",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama-1",
+   "B": "@grama+1",
+   "C": "@grama-2",
+   "D": "@grama+3",
+   "E": "@grama-3",
+   "F": "@grama-4",
+   "G": "@grama",
+   "H": "@grama+2"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".....A.A.A......",
+   "....BABABAA.....",
+   "..C.AADDBEEF.C..",
+   ".GCGFDBBBBFFGCC.",
+   ".CCCCBBBBAFCCCF.",
+   "..CFFFBAA.FFFF..",
+   "...A.BA..BA.A...",
+   "..BABGEGAGEBAA..",
+   ".AAAHGHGHGGEAAA.",
+   "..AEGGGGGGCFEE..",
+   ".....GCCCC......",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

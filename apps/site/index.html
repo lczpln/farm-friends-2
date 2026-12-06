@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Farm Friends: um sítio pra cuidar com a família</title>
+    <meta
+      name="description"
+      content="Herde um sítio largado do Tio Cedinho e faça ele florescer: plante, regue, conserte e visite os amigos. Jogo de fazenda em pixel art, de graça no celular."
+    />
+    <meta name="theme-color" content="#909e4d" />
+    <link rel="icon" href="/arte/bioma-campo.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="heroi">
+      <h1><img src="/arte/logo.png" alt="Farm Friends" data-arte /></h1>
+    </header>
+
+    <main>
+      <section class="convite">
+        <p class="chamada">Herde um sítio largado e faça ele florescer, junto com a família e os amigos.</p>
+        <a class="botao-jogar" href="/jogar/" data-jogar>
+          <img src="/arte/site-botao-jogar.png" alt="Jogar agora" data-arte />
+        </a>
+        <p class="nota">De graça, no navegador do celular. É só entrar com a conta Google.</p>
+      </section>
+
+      <section class="secao" aria-labelledby="historia">
+        <h2 id="historia"><img src="/arte/site-faixa-historia.png" alt="A história" data-arte /></h2>
+        <div class="papel">
+          <p>Tio Cedinho cansou da lida. Mudou pra vila e repartiu o sítio velho entre os sobrinhos.</p>
+          <p>O seu pedaço está largado: mato alto, cerca caída, poço entupido. Mas a terra é boa, uai.</p>
+          <p>E ninguém explica por que a vila parou de fazer a Festa da Colheita...</p>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="biomas">
+        <h2 id="biomas"><img src="/arte/site-faixa-biomas.png" alt="Qual vai ser o seu chão?" data-arte /></h2>
+        <p class="intro">
+          Cada sítio cai num chão sorteado, e ele é seu pra sempre. Cada um tem o seu lado bom e o seu desafio.
+        </p>
+        <ul id="biomas-lista" class="biomas"></ul>
+        <template id="bioma-cartao">
+          <li class="bioma">
+            <img data-campo="figura" data-arte alt="" />
+            <h3 data-campo="nome"></h3>
+            <p class="vantagem"><span aria-hidden="true">+</span> <span data-campo="vantagem"></span></p>
+            <p class="desafio"><span aria-hidden="true">−</span> <span data-campo="desafio"></span></p>
+          </li>
+        </template>
+      </section>
+
+      <section class="secao" aria-labelledby="como">
+        <h2 id="como"><img src="/arte/site-faixa-como.png" alt="Como se joga" data-arte /></h2>
+        <ol class="papel passos">
+          <li><span class="icone" data-icone="enxada"></span>Roce o mato e prepare a terra.</li>
+          <li><span class="icone" data-icone="regador"></span>Plante e regue. A chuva também ajuda.</li>
+          <li><span class="icone" data-icone="cesta"></span>Colha e venda na feira da vila.</li>
+          <li><span class="icone" data-icone="machado"></span>Conserte o sítio: cada reparo traz novidade.</li>
+          <li><span class="icone" data-icone="amigos"></span>Chame os amigos pro mutirão. E fique de olho na horta!</li>
+        </ol>
+        <a class="botao-jogar" href="/jogar/" data-jogar>
+          <img src="/arte/site-botao-jogar.png" alt="Jogar agora" data-arte />
+        </a>
+      </section>
+    </main>
+
+    <footer class="rodape">Farm Friends. Feito com carinho, pixel por pixel.</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

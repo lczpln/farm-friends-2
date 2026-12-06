@@ -1,0 +1,35 @@
+{
+ "id": "leite",
+ "label": "Leite",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro",
+   "B": "@ferro+2",
+   "C": "@ferro+1",
+   "D": "@ferro+3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "......AA........",
+   "......BBBC......",
+   ".....CAAAAC.....",
+   ".....BCCCCA.....",
+   "....DBBBBBBB....",
+   "....AAAAAAAA....",
+   "....DBBBBBBC....",
+   "....DBBBBBBC....",
+   "....DBBBBBBC....",
+   "....BBBBBBBC....",
+   ".....BCCCCC.....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "id": "pedra",
+ "label": "Pedra",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra+2",
+   "B": "@pedra",
+   "C": "@pedra+1",
+   "D": "@pedra-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAB......",
+   "...AABBAACAB....",
+   "..ABBAACCBBBB...",
+   ".ABBCCCBBBBBBB..",
+   ".ABBBBBBBBBBBBB.",
+   ".BBBBBBBBBBBBBD.",
+   "..BDBBBBBBBBDD..",
+   "....BDDDDDDD....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

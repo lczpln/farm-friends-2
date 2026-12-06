@@ -1,0 +1,40 @@
+{
+ "id": "fruta-laranja",
+ "label": "Laranja",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pinho+3",
+   "B": "@pinho+2",
+   "C": "@pinho+1",
+   "D": "@madeira-escura",
+   "E": "@laranja+2",
+   "F": "@laranja+1",
+   "G": "@laranja",
+   "H": "@laranja+3",
+   "I": "@laranja-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "........AAAB....",
+   ".......BBBC.....",
+   ".......DBC......",
+   "...EEEEEFGFG....",
+   "..EHEGGGGGGGG...",
+   ".EGGGGGGGGIGGG..",
+   ".EGGIGGGGGGGGI..",
+   ".EGGGGGGGGGGGI..",
+   ".GGGGGGGIGGGGI..",
+   "..GGGGGGGGGGI...",
+   "...GIIIIIIII....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

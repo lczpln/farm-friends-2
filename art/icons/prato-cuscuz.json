@@ -1,0 +1,40 @@
+{
+ "id": "prato-cuscuz",
+ "label": "Cuscuz",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@algodao",
+   "C": "@algodao-1",
+   "D": "@milho-2",
+   "E": "@milho-3",
+   "F": "@milho",
+   "G": "@milho-1",
+   "H": "@algodao-2",
+   "I": "@algodao+1"
+  },
+  "rows": [
+   "................",
+   ".......AB.......",
+   "......BCCB......",
+   "....AADEEEFG....",
+   "...AGGGGGGGGG...",
+   "..AGGGGAGGGGGG..",
+   "..AGAGGGGAGGGD..",
+   "..GGGGGGGGAGGD..",
+   "...ADDADDDDDD...",
+   "....CCCCCCCH....",
+   "..IIBBBBBBBBIB..",
+   ".BBBBBBBBBBBBBB.",
+   "..BHBBBBBBBBHH..",
+   "....BHHHHHHH....",
+   "................",
+   "................"
+  ]
+ }
+}

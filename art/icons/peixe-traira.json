@@ -1,0 +1,39 @@
+{
+ "id": "peixe-traira",
+ "label": "Traíra",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-2",
+   "B": "@folha",
+   "C": "@folha-1",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@pinho",
+   "G": "@capacho",
+   "H": "@capacho-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "........AAAA....",
+   ".......BBBBBC...",
+   "....DBBCCCCCCC..",
+   "..BBEFCCCCCFCA..",
+   ".EDCCCCCFCCCCCC.",
+   "..GGGGGFGGFGGA..",
+   "...GHHHHHHHHA...",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

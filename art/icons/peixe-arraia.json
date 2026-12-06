@@ -1,0 +1,37 @@
+{
+ "id": "peixe-arraia",
+ "label": "Arraia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra+2",
+   "B": "@pedra",
+   "C": "@contorno",
+   "D": "@milho-1",
+   "E": "@pedra-1",
+   "F": "@algodao-1"
+  },
+  "rows": [
+   "................",
+   ".....AAAAAB.....",
+   "...AABCBBCBAB...",
+   "..ABDCBBDCBBBB..",
+   ".ABBBBBBBBBDCBB.",
+   ".ABBBBDCBBBBBBE.",
+   ".BBDCBBBBDCBBBE.",
+   "..BBBBBBBBBBDC..",
+   "...BEDCBDCBEE...",
+   ".....BEEEEE.....",
+   "........E.......",
+   "........E.......",
+   ".........E......",
+   ".........E......",
+   ".........F......",
+   "................"
+  ]
+ }
+}

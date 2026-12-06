@@ -1,0 +1,37 @@
+{
+ "id": "capim",
+ "label": "Capim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+1",
+   "B": "@palha-1",
+   "C": "@madeira-1",
+   "D": "@madeira-2",
+   "E": "@palha",
+   "F": "@palha-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".......AB.......",
+   "....B..BAB.AB...",
+   "...ABA.BAB.AB...",
+   "..BABA.BAB.ABA..",
+   "...ABABABABAB...",
+   "...ABABABABAB...",
+   "...CCCCCCCCCC...",
+   "...DDDDDDDDDD...",
+   "...BABABABABA...",
+   "...BABABABABA...",
+   "...EFEFEFEFEF...",
+   "...EFEFEFEFEF...",
+   "................",
+   "................"
+  ]
+ }
+}

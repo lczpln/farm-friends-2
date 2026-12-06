@@ -1,6 +1,7 @@
 art/
 maps/
 apps/client/public/
+apps/site/public/
 pnpm-lock.yaml
 **/dist/
 perf/

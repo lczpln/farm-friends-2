@@ -258,7 +258,7 @@ Details below are *proposed:*
 
 ## 6d. Crops and pests
 
-- **Each crop has a sheet:** water need, temperature range (its season: wet or dry), food profile (folha, raiz,
+- **Each crop has a sheet** (real cycles and the first balance pass: `crops-balance.md`): water need, temperature range (its season: wet or dry), food profile (folha, raiz,
   fruto), sun or shade, growth time. Growth runs only while the plot is wet and runs faster when the rest fits.
   Off-season crops grow slowly; the greenhouse fixes that.
 - **Visible stages:** seed, sprout, growing, flowering, ready. After ready, quality drops slowly if not harvested
@@ -303,6 +303,8 @@ Details below are *proposed:*
   a high price.
 
 ## 6f. Economy
+
+Prices of everything beyond crops (proposal): `economy-balance.md`.
 
 - **Currency: "réis"** (working name, decided). *Brainstorm note:* revisit the name with alternatives (tostão,
   pataca, cruzado...) when the economy is implemented.

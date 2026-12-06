@@ -1,0 +1,38 @@
+{
+ "id": "queijo-minas",
+ "label": "Queijo minas",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@algodao",
+   "C": "@algodao+1",
+   "D": "@algodao-1",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "....AAAAAAAB....",
+   "..AABBBCCCCCCB..",
+   ".ABBBCCBBBBBBBB.",
+   ".BBBBBBBBBBBBBD.",
+   ".EBDDDDDDDDDDDF.",
+   ".EGFGFFGFFFFFFF.",
+   "..EEEEEEEEGEEF..",
+   "...EFFFFFFFFF...",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "ui-barra",
+ "label": "Entrada: Moldura da barra de carregar",
+ "mode": "screen",
+ "size": [
+  496,
+  40
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

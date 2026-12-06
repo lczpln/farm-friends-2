@@ -1,0 +1,239 @@
+{
+ "id": "batata-doce",
+ "label": "Batata-doce",
+ "note": "Crop: sweet potato by stage (seed mound, sprout, young vine, sprawling vine with heart leaves on purple stems, vine with the rose-purple root out of the soil). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Rama"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Rama": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "batata-doce-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "batata-doce-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@uva-3",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     "AB.AB",
+     "BBABC",
+     ".BCC.",
+     "..D..",
+     ".EFE.",
+     "FFFFF"
+    ]
+   }
+  },
+  {
+   "id": "batata-doce-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama",
+     "E": "@grama-2",
+     "F": "@uva-1",
+     "G": "@uva-4",
+     "H": "@uva-3",
+     "I": "@terra-arada+2",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     ".....AB.AB.......",
+     ".....ABABC.......",
+     "BD.BDBBBBC.BD.BD.",
+     "BDBDE.BBC..BDBDE.",
+     "DDDAB.AB...DDDDE.",
+     ".DDABABC....DDE..",
+     "..DBBBBC.....D...",
+     "FF..BBCG...FFH...",
+     "..FFHB..FFF...FFF",
+     "......IIJII......",
+     ".....JJJJJJJ....."
+    ]
+   }
+  },
+  {
+   "id": "batata-doce-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama",
+     "E": "@grama-2",
+     "F": "@grama+3",
+     "G": "@grama-3",
+     "H": "@grama-4",
+     "I": "@uva-1",
+     "J": "@uva-4",
+     "K": "@uva-3",
+     "L": "@terra-arada+2",
+     "M": "@terra-arada-2"
+    },
+    "rows": [
+     ".......AB.AB.........",
+     ".......ABABC.........",
+     "BD.BD..BBBBC...BD.BD.",
+     "BDBDE...FAGFA..BDBDE.",
+     "DDDAB.ABFAFADG.ABEDE.",
+     ".DDABABCAAAADGABCHE..",
+     "..DBBBBC.AADHCBBCH...",
+     "II..BBCJ..AJJBBC.JKI.",
+     "..IIKB..IIK...BJK...I",
+     "........LLMLL........",
+     ".......MMMMMMM......."
+    ]
+   }
+  },
+  {
+   "id": "batata-doce-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama",
+     "E": "@grama-2",
+     "F": "@grama+3",
+     "G": "@grama-3",
+     "H": "@grama-4",
+     "I": "@rabanete+1",
+     "J": "@rabanete-1",
+     "K": "@uva-1",
+     "L": "@uva-4",
+     "M": "@uva-3",
+     "N": "@rabanete-2",
+     "O": "@terra-arada+2",
+     "P": "@terra-arada-2"
+    },
+    "rows": [
+     ".......AB.AB.........",
+     ".......ABABC.........",
+     "BD.BD..BBBBC...BD.BD.",
+     "BDBDE...FAGFA..BDBDE.",
+     "DDDAB.ABFAFADG.ABEDE.",
+     ".DDABABCAAAADGABCHE..",
+     "..DBBBBC.IIIJEBBCH...",
+     "KK..BBCLIJJJJJDC.LMK.",
+     "..KKMB.JJJJJJNCLM...K",
+     ".....OOOOOOOOOOO.....",
+     "....PPPPPPPPPPPPP...."
+    ]
+   }
+  }
+ ]
+}

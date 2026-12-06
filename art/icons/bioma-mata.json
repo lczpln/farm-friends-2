@@ -1,0 +1,32 @@
+{
+ "id": "bioma-mata",
+ "label": "Mata",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@folha",
+   "b": "@folha+2",
+   "c": "@folha-2",
+   "t": "@madeira-escura"
+  },
+  "rows": [
+   "................",
+   ".....aaaaa......",
+   "...aabbbaaaa....",
+   "..abbbbaaaaaa...",
+   "..abbaaaaaaac...",
+   ".aabaaaaaaaacc..",
+   ".aaaaaaaaaaccc..",
+   ".aaaaaaaaaccc...",
+   "..aaaaaaacccc...",
+   "..cccccccccc....",
+   "....cccttcc.....",
+   "......ttt.......",
+   "......ttt.......",
+   "......ttt.......",
+   ".....ttttt......",
+   "................"
+  ]
+ }
+}

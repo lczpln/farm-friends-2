@@ -1,0 +1,45 @@
+{
+ "id": "mel",
+ "label": "Mel",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+2",
+   "B": "@madeira+1",
+   "C": "@madeira",
+   "D": "@capacho+1",
+   "E": "@capacho",
+   "F": "@capacho-1",
+   "G": "@capacho-2",
+   "H": "@capacho-3",
+   "I": "@milho-2",
+   "J": "@milho-4",
+   "K": "@milho",
+   "L": "@milho+2",
+   "M": "@milho-3",
+   "N": "@milho+1"
+  },
+  "rows": [
+   "................",
+   "............AB..",
+   "...........AC...",
+   "..........AC....",
+   ".........ABC....",
+   "...DDDDDBCCC....",
+   "..EFFFFFGHHG....",
+   "...IIIIIIIJ.....",
+   "..KIIIIIIIII....",
+   "..KILIIIIIIM....",
+   "..KINIIIIIIM....",
+   "..KIIIIIIIIM....",
+   "..IIIIIIIIIM....",
+   "...IMMMMMMM.....",
+   "................",
+   "................"
+  ]
+ }
+}

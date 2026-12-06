@@ -1,0 +1,40 @@
+{
+ "id": "cana",
+ "label": "Cana",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao",
+   "B": "@grama+1",
+   "C": "@grama",
+   "D": "@uva+1",
+   "E": "@grama+2",
+   "F": "@palha+1",
+   "G": "@palha",
+   "H": "@palha-1",
+   "I": "@palha+2"
+  },
+  "rows": [
+   "................",
+   "..AAA..AAA......",
+   "..BCD..EBD......",
+   "..FGH..IFG......",
+   "..BCD..EBD......",
+   "..BCD..EBD......",
+   "..BCD..EBD.BBB..",
+   "..FGH..IFGB.....",
+   "..BCD..EBB......",
+   "..BCD..EBD......",
+   "..BCD..EBD......",
+   "..FGH..IFG......",
+   "..BCD..EBD......",
+   "..BCD..EBD......",
+   "................",
+   "................"
+  ]
+ }
+}

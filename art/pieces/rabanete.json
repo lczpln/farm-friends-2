@@ -1,0 +1,198 @@
+{
+ "id": "rabanete",
+ "label": "Rabanete",
+ "note": "Crop: radish by stage (seed mound, kidney-leaf sprout, rosette, rosette with the pink root out of the soil). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Maduro"
+      ]
+     ],
+     "default": "3"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Maduro": {
+   "fase": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "rabanete-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "rabanete-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-3",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     ".AB...AB.",
+     "BBBB.BBBB",
+     ".BC.D.BC.",
+     "....C....",
+     "....C....",
+     "...EFE...",
+     "..FFFFF.."
+    ]
+   }
+  },
+  {
+   "id": "rabanete-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama",
+     "C": "@folha+1",
+     "D": "@folha",
+     "E": "@folha-1",
+     "F": "@grama-1",
+     "G": "@grama-2",
+     "H": "@folha-4",
+     "I": "@grama+2",
+     "J": "@folha-2",
+     "K": "@terra-arada+2",
+     "L": "@terra-arada-2"
+    },
+    "rows": [
+     "......AB.....",
+     "..CD.ABBBED..",
+     ".DDDDAFBGHDD.",
+     "AIIAJBFBGIIIA",
+     ".BBAAHBGIABG.",
+     "..AGFHFHIGF..",
+     "....B.F.B....",
+     ".....B.B.....",
+     "....KKLKK....",
+     "...LLLLLLL..."
+    ]
+   }
+  },
+  {
+   "id": "rabanete-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama",
+     "C": "@folha+2",
+     "D": "@folha+1",
+     "E": "@folha",
+     "F": "@grama-1",
+     "G": "@folha-1",
+     "H": "@folha-4",
+     "I": "@grama+2",
+     "J": "@folha-3",
+     "K": "@folha-2",
+     "L": "@grama-2",
+     "M": "@rabanete+2",
+     "N": "@rabanete",
+     "O": "@rabanete-1",
+     "P": "@terra-arada+2",
+     "Q": "@terra-arada-2",
+     "R": "@algodao"
+    },
+    "rows": [
+     "......AB.......",
+     ".....ABBCD.....",
+     "..DE.AFCDDDGE..",
+     ".EEEEBFCEDGHEE.",
+     ".IAJEKBDEDGIA..",
+     "AAAAHKF.DGIAAA.",
+     ".BBAAJF.EIABL..",
+     "..ALF.J.EILF...",
+     "....B.MN.B.....",
+     ".....MNNN......",
+     ".....NNNO......",
+     "......NO.......",
+     "....PPPPPP.....",
+     "...QQQQRQQQ...."
+    ]
+   }
+  }
+ ]
+}

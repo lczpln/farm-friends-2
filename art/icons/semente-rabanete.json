@@ -1,0 +1,43 @@
+{
+ "id": "semente-rabanete",
+ "label": "Semente de rabanete",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@rabanete-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@rabanete+2",
+   "I": "@rabanete+1",
+   "J": "@algodao-1",
+   "K": "@rabanete",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDHHIEDDE...",
+   "...GDHIIIIJDE...",
+   "...GDIIIIKEDE...",
+   "...GDJIIKLJDE...",
+   "...GDDJILJDDE...",
+   "...DDDDJJDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

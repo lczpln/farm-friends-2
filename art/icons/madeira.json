@@ -1,0 +1,44 @@
+{
+ "id": "madeira",
+ "label": "Madeira",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira",
+   "C": "@capacho+2",
+   "D": "@capacho+1",
+   "E": "@capacho-1",
+   "F": "@capacho",
+   "G": "@madeira-2",
+   "H": "@madeira-1",
+   "I": "@madeira-4",
+   "J": "@capacho-4",
+   "K": "@madeira-3",
+   "L": "@capacho-2",
+   "M": "@capacho-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "......AAAB......",
+   ".....ACCDBB.....",
+   "....ACDEDDBB....",
+   "....ADEDEFBG....",
+   "....BBDFFBBG....",
+   "...AHBBBBBGIG...",
+   "..ACCEBGGGJEBB..",
+   ".ACDEDEKLMMDDBB.",
+   ".ADEDEFADEDEFBG.",
+   ".BBDFFBBBDFFBBG.",
+   "..BBBBBIBBBBBG..",
+   "...BGGG..BGGG...",
+   "................",
+   "................"
+  ]
+ }
+}

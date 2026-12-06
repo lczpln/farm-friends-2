@@ -10,6 +10,7 @@ export default tseslint.config(
       'art/',
       'audio/',
       'apps/client/public/',
+      'apps/site/public/',
       'maps/',
       'perf/',
       'test-results/',

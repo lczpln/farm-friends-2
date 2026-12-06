@@ -1,0 +1,45 @@
+{
+ "id": "semente-cenoura",
+ "label": "Semente de cenoura",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@laranja-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@laranja+2",
+   "I": "@laranja+1",
+   "J": "@grama",
+   "K": "@algodao-1",
+   "L": "@laranja",
+   "M": "@grama-2",
+   "N": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDDHHIJKE...",
+   "...GDDHILMNKE...",
+   "...GDHLLNEKDE...",
+   "...GDINEKDDDE...",
+   "...GDKKDDDDDE...",
+   "...DDDDDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

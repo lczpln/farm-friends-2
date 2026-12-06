@@ -1,0 +1,36 @@
+{
+ "id": "tijolo",
+ "label": "Tijolo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@tijolo+3",
+   "B": "@tijolo+1",
+   "C": "@tijolo",
+   "D": "@tijolo-1",
+   "E": "@tijolo-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....AAAAAAAAAB.",
+   "...AABBBBBBBBBC.",
+   ".AABBBBBBBBBBCC.",
+   ".ABBBBBBBBBCC...",
+   ".CCCCCCCCCD.....",
+   ".CDDDDDDDDDCD...",
+   ".DEDDDDDDDDDDCD.",
+   "...DEDDDDDDDDDE.",
+   ".....DEEEEEEEEE.",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

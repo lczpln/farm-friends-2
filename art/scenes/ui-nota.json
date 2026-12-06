@@ -1,0 +1,17 @@
+{
+ "id": "ui-nota",
+ "label": "Entrada: Nota do bioma (lado bom e desafio)",
+ "mode": "screen",
+ "size": [
+  624,
+  248
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

@@ -1,0 +1,280 @@
+{
+ "id": "girassol",
+ "label": "Girassol",
+ "note": "Crop: sunflower by stage (seed mound, sprout, leafy stalk, tall stalk with a closed bud, big open head). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Botão"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Botão": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "girassol-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "girassol-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-3",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     ".AB.AB.",
+     "ABC.BBB",
+     "BC.D.BC",
+     "...C...",
+     "...C...",
+     "..EFE..",
+     ".FFFFF."
+    ]
+   }
+  },
+  {
+   "id": "girassol-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-4",
+     "E": "@folha-4",
+     "F": "@grama",
+     "G": "@folha-1",
+     "H": "@grama-3",
+     "I": "@grama-2",
+     "J": "@terra-arada+2",
+     "K": "@terra-arada-2"
+    },
+    "rows": [
+     ".....AAB.....",
+     "....BBBBB....",
+     ".....BCC.....",
+     "......DE.BBF.",
+     "..BBF.CGBFFFF",
+     ".BFFFFHGFFFII",
+     ".FIFFIDG.FI..",
+     "...BI.HG.BBF.",
+     "..BBF.CGBFFFF",
+     ".BFFFFHGFFFII",
+     ".FIFFIDG.FI..",
+     "...BI.HG..F..",
+     "...F..CG.....",
+     "......CG.....",
+     "....JJKJJ....",
+     "...KKKKKKK..."
+    ]
+   }
+  },
+  {
+   "id": "girassol-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@milho",
+     "B": "@grama+1",
+     "C": "@grama",
+     "D": "@grama-2",
+     "E": "@grama-4",
+     "F": "@folha-4",
+     "G": "@grama-1",
+     "H": "@folha-1",
+     "I": "@grama-3",
+     "J": "@terra-arada+2",
+     "K": "@terra-arada-2"
+    },
+    "rows": [
+     "....A.A.A....",
+     ".....BBC.....",
+     "....BCCCC....",
+     "....CCCCD....",
+     ".....CDD.....",
+     "......EF.....",
+     "......GH.BBC.",
+     "......GHBCCCC",
+     "..BBC.GHCCCDD",
+     ".BCCCCIH.CD..",
+     ".CDCCDEH..C..",
+     "...BD.IH.BGD.",
+     "...C..GHBCCCC",
+     "..BGD.GHCCCDD",
+     ".BCCCCIH.CD..",
+     ".CDCCDEH..C..",
+     "...BD.IH.....",
+     "...C..GH.....",
+     "......GH.....",
+     "......GH.....",
+     "......GH.....",
+     "......GH.....",
+     "....JJKJJ....",
+     "...KKKKKKK..."
+    ]
+   }
+  },
+  {
+   "id": "girassol-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@milho",
+     "B": "@milho+1",
+     "C": "@madeira-escura",
+     "D": "@madeira-escura-1",
+     "E": "@milho-1",
+     "F": "@madeira-escura+1",
+     "G": "@madeira-escura-2",
+     "H": "@milho-2",
+     "I": "@milho-3",
+     "J": "@folha-4",
+     "K": "@grama-3",
+     "L": "@folha-3",
+     "M": "@grama-1",
+     "N": "@folha-1",
+     "O": "@grama+1",
+     "P": "@grama",
+     "Q": "@grama-2",
+     "R": "@grama-4",
+     "S": "@terra-arada+2",
+     "T": "@terra-arada-2"
+    },
+    "rows": [
+     "....A.A.A....",
+     "...BABABAA...",
+     "..BAACCDEAA..",
+     ".AAACFDDDEAA.",
+     "..BACDDFGHE..",
+     ".AAADDFDGHAA.",
+     "..AAEDGGIEE..",
+     "...AAHHIEE...",
+     "....A.AJA....",
+     "......KL.....",
+     "......MN.....",
+     "......MN.OOP.",
+     "......MNOPPPP",
+     "..OOP.MNPPPQQ",
+     ".OPPPPKN.PQ..",
+     ".PQPPQRN..P..",
+     "...OQ.KN.....",
+     "...P..MN.OOP.",
+     "......MNOPPPP",
+     "..OOP.MNPPPQQ",
+     ".OPPPPKN.PQ..",
+     ".PQPPQRN..P..",
+     "...OQ.KN.....",
+     "...P..MN.....",
+     "......MN.....",
+     "......MN.....",
+     "......MN.....",
+     "......MN.....",
+     "....SSTSS....",
+     "...TTTTTTT..."
+    ]
+   }
+  }
+ ]
+}

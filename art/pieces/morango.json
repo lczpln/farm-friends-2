@@ -1,0 +1,231 @@
+{
+ "id": "morango",
+ "label": "Morango",
+ "note": "Crop: strawberry by stage (seed mound, sprout, low rosette, rosette in white flower, rosette with red berries hanging out). One plant per plot tile; picked many times.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "morango-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "morango-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha+2",
+     "C": "@folha",
+     "D": "@grama-4",
+     "E": "@grama-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-2"
+    },
+    "rows": [
+     "AB.AB",
+     "BCBCC",
+     "..D..",
+     "..E..",
+     ".FGF.",
+     "GGGGG"
+    ]
+   }
+  },
+  {
+   "id": "morango-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha+2",
+     "C": "@folha",
+     "D": "@folha+1",
+     "E": "@folha-1",
+     "F": "@folha-3",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada-2"
+    },
+    "rows": [
+     "....AB.AB....",
+     "....BBABC....",
+     ".....BBC.....",
+     "BD.BD.B.CD.BD",
+     "DDBDE...DDBDE",
+     ".DAB.AAB.ABF.",
+     "..BBABBBABC..",
+     "...BBC.BBC...",
+     "....GGHGG....",
+     "...HHHHHHH..."
+    ]
+   }
+  },
+  {
+   "id": "morango-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha+2",
+     "C": "@folha",
+     "D": "@algodao",
+     "E": "@milho+1",
+     "F": "@folha+1",
+     "G": "@folha-2",
+     "H": "@folha-1",
+     "I": "@terra-arada+2",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     ".....AB.AB.....",
+     ".....BBABC.....",
+     "..D...BBC......",
+     "BDEDC..B..BF.BF",
+     "FCDGG.....FFBDG",
+     ".FBF.AB.AB.ADED",
+     "..BBABC.DFABHD.",
+     "...BBC.DEDFC...",
+     "....B...D.F....",
+     ".....IIJII.....",
+     "....JJJJJJJ...."
+    ]
+   }
+  },
+  {
+   "id": "morango-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha+2",
+     "C": "@folha",
+     "D": "@folha+1",
+     "E": "@folha-1",
+     "F": "@grama",
+     "G": "@fruta+2",
+     "H": "@fruta",
+     "I": "@milho+1",
+     "J": "@fruta-1",
+     "K": "@terra-arada+2",
+     "L": "@terra-arada-2"
+    },
+    "rows": [
+     "......AB.AB......",
+     "......BBABC......",
+     ".......BBC.......",
+     "BD.BD...B...BD.BD",
+     "DDBDE.......DDBDE",
+     ".DFB.AB...AB.ABF.",
+     "GGHDABC...BBAGGH.",
+     "HIJCBCF....BFHIJ.",
+     ".H..GGH...GGH.H..",
+     "....HIJ...HIJ....",
+     ".....HKKLKKH.....",
+     ".....LLLLLLL....."
+    ]
+   }
+  }
+ ]
+}

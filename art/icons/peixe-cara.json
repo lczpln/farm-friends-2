@@ -1,0 +1,41 @@
+{
+ "id": "peixe-cara",
+ "label": "Cará",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha",
+   "B": "@folha-1",
+   "C": "@folha-2",
+   "D": "@folha+1",
+   "E": "@folha-3",
+   "F": "@algodao+1",
+   "G": "@contorno",
+   "H": "@pinho-1",
+   "I": "@palha",
+   "J": "@palha-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "....AAAAAAAB....",
+   "...BCDDDDAEC....",
+   "...DFAAAAAA.....",
+   "..DAGAAAHAAA.A..",
+   "..DAAAAAGAAAA...",
+   "..IIIIIIIIII.A..",
+   "...IJIIIIIJ.....",
+   ".....IJJJJ......",
+   "......EEEEC.....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

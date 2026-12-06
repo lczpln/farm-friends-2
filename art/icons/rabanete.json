@@ -1,0 +1,41 @@
+{
+ "id": "rabanete",
+ "label": "Rabanete",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama",
+   "C": "@grama+2",
+   "D": "@grama-1",
+   "E": "@grama-2",
+   "F": "@rabanete+2",
+   "G": "@rabanete",
+   "H": "@rabanete+3",
+   "I": "@rabanete-1",
+   "J": "@algodao"
+  },
+  "rows": [
+   "................",
+   "...AB....CA.....",
+   "...ABB..CAB.....",
+   "...BBD..CAB.....",
+   "....BD..CB......",
+   ".....B.DE.......",
+   "......FFFG......",
+   ".....HFGGGG.....",
+   "....FGGGGGGG....",
+   "....GGGGGGGI....",
+   ".....GGGGGI.....",
+   "......GIII......",
+   ".......JJ.......",
+   "........J.......",
+   "........J.......",
+   "................"
+  ]
+ }
+}
