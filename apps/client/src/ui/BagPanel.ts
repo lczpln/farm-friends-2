@@ -134,12 +134,13 @@ export class BagPanel {
     const maxRows = Math.max(1, Math.floor((this.scene.scale.height - titleHeight - padding * 4) / cell) - 2)
     const shown = Math.min(this.entries.length, columns * maxRows)
     const rows = Math.max(1, Math.ceil(shown / columns))
-    const width = padding * 2 + columns * cell
+    const tabsWidth = this.writeTabs()
+    const width = padding * 2 + Math.max(columns * cell, tabsWidth)
     const height = padding * 2 + titleHeight + rows * cell
     const left = Math.round((this.scene.scale.width - width) / 2)
     const top = Math.round((this.scene.scale.height - height) / 2)
     this.panel.setSize(width, height).setPosition(left, top).setVisible(true)
-    this.drawTabs(left + padding, top + padding)
+    this.placeTabs(left + padding, top + padding)
     this.grid = { left: left + padding, top: top + padding + titleHeight, shown }
     while (this.cells.length < shown) this.cells.push(this.makeCell())
     this.cells.forEach((c, i) => {
@@ -156,20 +157,30 @@ export class BagPanel {
     })
   }
 
-  /** The views' titles in a row; the open one full strength, the others faded (tap one to show it). */
-  private drawTabs(left: number, top: number): void {
+  /** The views' titles; the open one full strength, the others faded (tap one to show it). Returns the row's width. */
+  private writeTabs(): number {
     while (this.tabs.length < this.views.length) this.tabs.push(this.makeTab())
-    let x = left
+    let width = 0
     this.tabs.forEach((tab, i) => {
       const view = this.views[i]
       tab.setVisible(view !== undefined)
       if (!view) return
       const active = i === this.viewIndex
       const empty = active && this.entries.length === 0
-      tab.setText(empty ? view.emptyTitle : view.title())
-      tab.setPosition(x, top).setAlpha(active ? 1 : BAG.inactiveTabAlpha)
-      x += tab.width + BAG.tabGap
+      tab.setText(empty ? view.emptyTitle : view.title()).setAlpha(active ? 1 : BAG.inactiveTabAlpha)
+      width += (i > 0 ? BAG.tabGap : 0) + tab.width
     })
+    return width
+  }
+
+  /** Lays the titles in a row from the panel's top left. */
+  private placeTabs(left: number, top: number): void {
+    let x = left
+    for (const tab of this.tabs) {
+      if (!tab.visible) continue
+      tab.setPosition(x, top)
+      x += tab.width + BAG.tabGap
+    }
   }
 
   private makeTab(): Phaser.GameObjects.BitmapText {
