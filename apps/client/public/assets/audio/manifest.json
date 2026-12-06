@@ -351,58 +351,328 @@
         "audio/sfx/enxada_3.m4a"
       ]
     },
-    "fala_feirante": {
+    "fala_feirante_1": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_feirante.ogg",
-        "audio/sfx/fala_feirante.m4a"
+        "audio/sfx/fala_feirante_1.ogg",
+        "audio/sfx/fala_feirante_1.m4a"
       ]
     },
-    "fala_ferreiro": {
+    "fala_feirante_2": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_ferreiro.ogg",
-        "audio/sfx/fala_ferreiro.m4a"
+        "audio/sfx/fala_feirante_2.ogg",
+        "audio/sfx/fala_feirante_2.m4a"
       ]
     },
-    "fala_mane": {
+    "fala_feirante_3": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_mane.ogg",
-        "audio/sfx/fala_mane.m4a"
+        "audio/sfx/fala_feirante_3.ogg",
+        "audio/sfx/fala_feirante_3.m4a"
       ]
     },
-    "fala_tia": {
+    "fala_feirante_4": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_tia.ogg",
-        "audio/sfx/fala_tia.m4a"
+        "audio/sfx/fala_feirante_4.ogg",
+        "audio/sfx/fala_feirante_4.m4a"
       ]
     },
-    "fala_tio": {
+    "fala_feirante_5": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_tio.ogg",
-        "audio/sfx/fala_tio.m4a"
+        "audio/sfx/fala_feirante_5.ogg",
+        "audio/sfx/fala_feirante_5.m4a"
       ]
     },
-    "fala_zeca": {
+    "fala_feirante_6": {
       "kind": "sfx",
       "loop": false,
       "bus": "ui",
       "urls": [
-        "audio/sfx/fala_zeca.ogg",
-        "audio/sfx/fala_zeca.m4a"
+        "audio/sfx/fala_feirante_6.ogg",
+        "audio/sfx/fala_feirante_6.m4a"
+      ]
+    },
+    "fala_ferreiro_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_1.ogg",
+        "audio/sfx/fala_ferreiro_1.m4a"
+      ]
+    },
+    "fala_ferreiro_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_2.ogg",
+        "audio/sfx/fala_ferreiro_2.m4a"
+      ]
+    },
+    "fala_ferreiro_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_3.ogg",
+        "audio/sfx/fala_ferreiro_3.m4a"
+      ]
+    },
+    "fala_ferreiro_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_4.ogg",
+        "audio/sfx/fala_ferreiro_4.m4a"
+      ]
+    },
+    "fala_ferreiro_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_5.ogg",
+        "audio/sfx/fala_ferreiro_5.m4a"
+      ]
+    },
+    "fala_ferreiro_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_6.ogg",
+        "audio/sfx/fala_ferreiro_6.m4a"
+      ]
+    },
+    "fala_mane_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_1.ogg",
+        "audio/sfx/fala_mane_1.m4a"
+      ]
+    },
+    "fala_mane_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_2.ogg",
+        "audio/sfx/fala_mane_2.m4a"
+      ]
+    },
+    "fala_mane_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_3.ogg",
+        "audio/sfx/fala_mane_3.m4a"
+      ]
+    },
+    "fala_mane_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_4.ogg",
+        "audio/sfx/fala_mane_4.m4a"
+      ]
+    },
+    "fala_mane_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_5.ogg",
+        "audio/sfx/fala_mane_5.m4a"
+      ]
+    },
+    "fala_mane_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_6.ogg",
+        "audio/sfx/fala_mane_6.m4a"
+      ]
+    },
+    "fala_tia_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_1.ogg",
+        "audio/sfx/fala_tia_1.m4a"
+      ]
+    },
+    "fala_tia_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_2.ogg",
+        "audio/sfx/fala_tia_2.m4a"
+      ]
+    },
+    "fala_tia_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_3.ogg",
+        "audio/sfx/fala_tia_3.m4a"
+      ]
+    },
+    "fala_tia_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_4.ogg",
+        "audio/sfx/fala_tia_4.m4a"
+      ]
+    },
+    "fala_tia_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_5.ogg",
+        "audio/sfx/fala_tia_5.m4a"
+      ]
+    },
+    "fala_tia_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_6.ogg",
+        "audio/sfx/fala_tia_6.m4a"
+      ]
+    },
+    "fala_tio_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_1.ogg",
+        "audio/sfx/fala_tio_1.m4a"
+      ]
+    },
+    "fala_tio_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_2.ogg",
+        "audio/sfx/fala_tio_2.m4a"
+      ]
+    },
+    "fala_tio_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_3.ogg",
+        "audio/sfx/fala_tio_3.m4a"
+      ]
+    },
+    "fala_tio_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_4.ogg",
+        "audio/sfx/fala_tio_4.m4a"
+      ]
+    },
+    "fala_tio_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_5.ogg",
+        "audio/sfx/fala_tio_5.m4a"
+      ]
+    },
+    "fala_tio_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_6.ogg",
+        "audio/sfx/fala_tio_6.m4a"
+      ]
+    },
+    "fala_zeca_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_1.ogg",
+        "audio/sfx/fala_zeca_1.m4a"
+      ]
+    },
+    "fala_zeca_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_2.ogg",
+        "audio/sfx/fala_zeca_2.m4a"
+      ]
+    },
+    "fala_zeca_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_3.ogg",
+        "audio/sfx/fala_zeca_3.m4a"
+      ]
+    },
+    "fala_zeca_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_4.ogg",
+        "audio/sfx/fala_zeca_4.m4a"
+      ]
+    },
+    "fala_zeca_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_5.ogg",
+        "audio/sfx/fala_zeca_5.m4a"
+      ]
+    },
+    "fala_zeca_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_6.ogg",
+        "audio/sfx/fala_zeca_6.m4a"
       ]
     },
     "fazenda_dia": {
@@ -1270,6 +1540,54 @@
       "enxada_1",
       "enxada_2",
       "enxada_3"
+    ],
+    "fala_feirante": [
+      "fala_feirante_1",
+      "fala_feirante_2",
+      "fala_feirante_3",
+      "fala_feirante_4",
+      "fala_feirante_5",
+      "fala_feirante_6"
+    ],
+    "fala_ferreiro": [
+      "fala_ferreiro_1",
+      "fala_ferreiro_2",
+      "fala_ferreiro_3",
+      "fala_ferreiro_4",
+      "fala_ferreiro_5",
+      "fala_ferreiro_6"
+    ],
+    "fala_mane": [
+      "fala_mane_1",
+      "fala_mane_2",
+      "fala_mane_3",
+      "fala_mane_4",
+      "fala_mane_5",
+      "fala_mane_6"
+    ],
+    "fala_tia": [
+      "fala_tia_1",
+      "fala_tia_2",
+      "fala_tia_3",
+      "fala_tia_4",
+      "fala_tia_5",
+      "fala_tia_6"
+    ],
+    "fala_tio": [
+      "fala_tio_1",
+      "fala_tio_2",
+      "fala_tio_3",
+      "fala_tio_4",
+      "fala_tio_5",
+      "fala_tio_6"
+    ],
+    "fala_zeca": [
+      "fala_zeca_1",
+      "fala_zeca_2",
+      "fala_zeca_3",
+      "fala_zeca_4",
+      "fala_zeca_5",
+      "fala_zeca_6"
     ],
     "foice": [
       "foice_1",

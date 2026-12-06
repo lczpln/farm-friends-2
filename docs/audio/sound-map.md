@@ -46,7 +46,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `energia_baixa` | Energy under 15 | v1 |
 | `carta` | Letter in the farm mailbox (level unlocks) | v1 |
 | `pagina_caderno` | Notebook page found | v1 |
-| `fala_tio`, `fala_tia`, `fala_mane`, `fala_zeca`, `fala_ferreiro`, `fala_feirante` | Dialogue text blips, one voice per NPC (play every 2-3 letters) | v1 |
+| `fala_<npc>_1..6` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language (Lucas, 2026-12-06): while a line types out, play a random syllable of that NPC every 2-3 letters with ±1 semitone; don't overlap syllables. Listen in context with `audio/demo-falas.cx.js` | v2 |
 | `jingle_nivel` | Level up | v1 |
 | `jingle_missao` | Tio Cedinho's order done | v1 |
 | `jingle_conserto` | A repair finishes (instant or Mané's timer) | v1 |

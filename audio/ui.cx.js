@@ -49,14 +49,37 @@ sfx("pagina_caderno", { norm: -11, fx: [reverb({ size: 0.5, mix: 0.22 })] },
   papel(1500, 3800, 0.22, 31), at(0.15, papel(3800, 2200, 0.12, 32)),
   at(0.2, [["C6", 0], ["E6", 0.08], ["G6", 0.16], ["C7", 0.26]].map(([n, t]) => at(t, sino(n, { ratio: 4, index: 1, decay: 0.5, vol: 0.22 })))))
 
-// Dialogue blips: one wooden/plucked voice per NPC, at their pitch. Play every 2-3 letters with a small random pitch.
-const fala = (name, freq, timbre) => sfx(name, { norm: -14 }, timbre(freq))
-fala("fala_tio", 196, (f) => [corda(f, 0.05, { bright: 0.4, damp: 0.6, ring: 0.15, vol: 0.9 }), toc(f * 2, { vol: 0.3 })])    // Tio Cedinho: low, warm
-fala("fala_tia", 440, (f) => [corda(f, 0.04, { bright: 0.6, damp: 0.5, ring: 0.12, vol: 0.8 }), toc(f * 1.5, { vol: 0.3 })]) // Tia Lurdinha: brighter
-fala("fala_mane", 247, (f) => toc(f * 1.6, { vol: 1 }))                                                                       // Mané: woody knock
-fala("fala_zeca", 165, (f) => [bolha(f * 1.5, { up: 1.4, vol: 0.5 }), toc(f * 2.2, { vol: 0.4 })])                           // Seu Zeca: watery, grumpy-low
-fala("fala_ferreiro", 147, (f) => [toc(f * 2, { vol: 0.6 }), tone({ wave: "fm", freq: f * 4, fm: { ratio: 1.4, index: 1.5, decay: 0.03 }, dur: 0.01, env: [0.0005, 0.05, 0, 0.04], vol: 0.2 })])
-fala("fala_feirante", 349, (f) => [corda(f, 0.04, { bright: 0.8, damp: 0.35, ring: 0.1, vol: 0.8 })])
+// Dialogue voices: an invented language. Each NPC speaks in short syllables (a consonant onset + a vowel made of
+// formants over their own pitch). The client plays a random syllable (fala_<npc>_1..6) every 2-3 letters with a
+// small random pitch, so a line sounds like speech in a language nobody knows.
+const VOGAIS = { a: [800, 1250], e: [480, 1950], i: [320, 2350], o: [520, 920], u: [360, 800] }
+const SILABAS = [["", "a"], ["t", "e"], ["m", "o"], ["s", "i"], ["k", "a"], ["b", "u"]]
+const consoante = (c, seed) => ({
+  "": null,
+  t: noise({ dur: 0.006, env: [0.0005, 0.008, 0, 0.006], filter: { type: "bp", cutoff: 3800, q: 1.5 }, vol: 0.25, seed }),
+  k: noise({ dur: 0.008, env: [0.0005, 0.01, 0, 0.008], filter: { type: "bp", cutoff: 1900, q: 1.5 }, vol: 0.25, seed }),
+  s: noise({ dur: 0.022, env: [0.004, 0.015, 0.5, 0.008], filter: { type: "hp", cutoff: 5000 }, vol: 0.07, seed }),
+  b: tone({ wave: "sine", freq: 150, dur: 0.015, env: [0.001, 0.01, 0.5, 0.005], vol: 0.5 }),
+  m: tone({ wave: "sine", freq: 220, dur: 0.02, env: [0.005, 0.01, 0.8, 0.008], filter: { type: "lp", cutoff: 400 }, vol: 0.4 }),
+})[c]
+/** One syllable: f = speaking pitch, shift scales the formants (smaller head = higher), dur = vowel length. */
+const silaba = ([c, v], f, o, seed) => {
+  const [f1, f2] = VOGAIS[v].map((x) => x * o.shift), t0 = c === "s" || c === "m" ? 0.018 : c ? 0.006 : 0
+  const glide = f * (o.glide ?? 0.97), env = [0.01, 0.03, 0.8, 0.025], dur = o.dur
+  const src = (cut, q, vol) => tone({ wave: o.wave ?? "saw", duty: 0.3, freq: f, to: glide, dur, env, filter: { type: "bp", cutoff: cut, q }, vibrato: o.vib ? { rate: o.vib, depth: 0.4 } : undefined, vol })
+  return [consoante(c, seed), at(t0, [src(f1, 3, 1), src(f2, 5, 0.45), src(2700 * o.shift, 6, 0.15),
+    noise({ color: "pink", dur, env, filter: { type: "bp", cutoff: f2, q: 2 }, vol: o.breath ?? 0.06, seed: seed + 1 })])]
+}
+const VOZES = {
+  tio: { f: 125, shift: 0.97, dur: 0.065, glide: 0.95, breath: 0.07 },   // Tio Cedinho: low, warm
+  tia: { f: 220, shift: 1.12, dur: 0.055, glide: 1.0 },                  // Tia Lurdinha: bright, quick
+  mane: { f: 145, shift: 1, dur: 0.06, glide: 0.97 },                     // Mané: steady
+  zeca: { f: 108, shift: 0.93, dur: 0.07, glide: 0.93, breath: 0.09 },   // Seu Zeca: gruff
+  ferreiro: { f: 98, shift: 0.9, dur: 0.065, glide: 0.96 },              // blacksmith: deep
+  feirante: { f: 190, shift: 1.06, dur: 0.05, glide: 1.02 },             // fair vendor: fast
+}
+for (const [npc, o] of Object.entries(VOZES))
+  SILABAS.forEach((sil, i) => sfx(`fala_${npc}_${i + 1}`, { norm: -13 }, silaba(sil, o.f, o, 900 + i * 3)))
 
 // ---- jingles (short songs) --------------------------------------------------------------
 
