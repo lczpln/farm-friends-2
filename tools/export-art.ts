@@ -1,6 +1,6 @@
 /**
  * Exports the art project with asset-atelier, copies the Phaser files the game loads into the client and the Tiled
- * pieces tileset into maps/ (where map makers place pieces).
+ * pieces and ground tilesets into maps/ (where map makers place pieces and paint the ground).
  * usage: pnpm art:export [--mlab ../asset-atelier/mlab.mjs]
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
@@ -16,7 +16,12 @@ const CLIENT_ASSETS_DIR = join(ROOT, 'apps/client/public/assets/atelier')
 /** Atelier's Tiled tileset of the pieces (images + footprints), for placing pieces in Tiled. */
 const TILED_EXPORT_DIR = join(EXPORT_DIR, 'tiled')
 const MAPS_TILESET_DIR = join(ROOT, 'maps/tilesets/atelier')
+/** Atelier's iso ground tileset, for painting maps in Tiled with its terrain (corner) brush. */
+const GROUND_TILESET_FILES = ['chao.tsj', 'chao.tsx', 'chao.png']
+const GROUND_EXPORT_DIR = join(EXPORT_DIR, 'tiles')
 const PACK_FILE = 'phaser/pack.json'
+/** Files the game loads that atelier's Phaser pack does not list: the label font (atlas + glyph table). */
+const EXTRA_CLIENT_FILES = ['fontes/rotulo.png', 'fontes/rotulo.json']
 
 interface PackFile {
   url?: string | string[]
@@ -32,7 +37,7 @@ console.log(`exporting ${ART_DIR} with ${mlab}`)
 execFileSync('node', [mlab, 'export', ART_DIR], { stdio: 'inherit' })
 
 const pack = JSON.parse(readFileSync(join(EXPORT_DIR, PACK_FILE), 'utf8')) as Record<string, { files?: PackFile[] }>
-const urls = new Set<string>([PACK_FILE])
+const urls = new Set<string>([PACK_FILE, ...EXTRA_CLIENT_FILES])
 for (const section of Object.values(pack)) {
   for (const file of section.files ?? []) {
     for (const url of [file.url, file.textureURL, file.atlasURL, file.normalMap].flat()) {
@@ -51,4 +56,5 @@ console.log(`copied ${urls.size} files to ${CLIENT_ASSETS_DIR}`)
 
 rmSync(MAPS_TILESET_DIR, { recursive: true, force: true })
 cpSync(TILED_EXPORT_DIR, MAPS_TILESET_DIR, { recursive: true })
-console.log(`copied the Tiled pieces tileset to ${MAPS_TILESET_DIR}`)
+for (const file of GROUND_TILESET_FILES) cpSync(join(GROUND_EXPORT_DIR, file), join(MAPS_TILESET_DIR, file))
+console.log(`copied the Tiled pieces and ground tilesets to ${MAPS_TILESET_DIR}`)
