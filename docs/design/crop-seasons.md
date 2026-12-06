@@ -104,12 +104,12 @@ Fruit-tree months follow the sources in `crops-balance.md` and `crops-catalogue.
 ## 5. Does it break the pace? Simulation
 
 `pnpm exec tsx tools/crops/season-sim.ts` runs the `sim.ts` model for 60 days with the speed above, for every biome and
-four start months (players join at any time), against a world without seasons. XP curve ×8 with rested XP, as
-the game plays it (Lucas, 2026-12-06).
+four start months (players join at any time), against a world without seasons. Crops, XP curve (×8) and rested XP are
+the game's own (@ff2/shared).
 
 | Player | Days later to the last crop (café) | Money after 60 days | Plantings below full speed |
 |---|---|---|---|
-| Casual (4 looks a day) | −0.6 to +3.0 | 0 to −5 % | 10–65 % |
+| Casual (4 looks a day) | −0.6 to +2.4 | −1 to −6 % | 9–65 % |
 | Mínimo (2 looks a day) | 0 to +1.5 | 0 to −7 % | 19–75 % |
 
 - Seasons change **what** players plant (up to 3 in 4 plantings in some biome-months are not at full speed), but

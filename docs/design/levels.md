@@ -4,8 +4,9 @@ Status: **structure decided** (Lucas, 2026-12-06: "Nível + 4 ofícios leves"); 
 
 **Changed (Lucas, 2026-12-06, later):** only **two** crafts remain, **pesca** and **cozinha**. Lenha and mineração
 are no longer crafts: cutting and mining are plain work that feeds the Nível (side-work share, §2) and their tools'
-tiers still open trees and rocks. There is no farming craft either: crop quality uses the Nível. The lenha and
-mineração rows below, their titles and the sim's biome checks for them are kept only until the sim is updated.
+tiers still open trees and rocks. There is no farming craft either: crop quality uses the Nível. The sim follows
+this (only pesca is a gathering craft; wood and stone give only Nível XP); the lenha and mineração rows in
+section 3 are kept as the record of the dropped design.
 Builds on `crops-balance.md` (farm XP curve ×8, rested XP) and `economy-balance.md` (cooking, dish buffs, tool tiers).
 Code: `tools/crops/economy-sim.ts` (constants under "Level and crafts"), `items-catalogue.ts` (cooking).
 
@@ -80,18 +81,17 @@ then shapes its crafts, which fits the biome design (each has an advantage):
 
 | Craft level 10 reached on day (non-stop / casual) | Mata | Serra | Rio | Campo |
 |---|---|---|---|---|
-| Pesca (after the bridge; rio from day 1) | 14 / 36 | 14 / 36 | 13 / 30 | 14 / 36 |
-| Lenha | 32 / 31 | — | — | — |
-| Mineração | — | 21 / 17 | 45 / 45 | 36 / 35 |
+| Pesca (after the bridge; rio from day 1) | 13 / 36 | 14 / 36 | 13 / 30 | 14 / 36 |
 
-(— = not within 45 days on the farm's own nodes.) A craft the farm's land lacks is mastered by working elsewhere:
+(Lenha and mineração were dropped as crafts, see the top of this page.) A craft the farm's land lacks is mastered by working elsewhere:
 friends' farms, mutirão, the village's wild areas (not simulated yet). That gives family and friends a reason to
 visit (decided: yes, section 5).
 
 ## 4. Checks
 
-`pnpm exec tsx tools/crops/economy-sim.ts --check` now also asserts, for each biome's own craft (mata lenha, serra
-mineração, rio pesca): the non-stop player masters it no sooner than day 10, the casual between days 14 and 45. The
+`pnpm exec tsx tools/crops/economy-sim.ts --check` now also asserts, for rio's craft (pesca): the non-stop player
+masters it no sooner than day 10, the casual between days 14 and 45 (the mata lenha and serra mineração checks
+went with those crafts). The
 older checks still pass (level ratio ≤ 2× from day 3, casual's last crop on days 20–45), and so does
 `spending-sim.ts --check`.
 
@@ -106,8 +106,8 @@ Decided (Lucas, 2026-12-06):
 2. **Bonus size: kept** at +3 % per craft level (+30 % at 10), added to dish buffs (up to +40 %).
 3. **No level cap.** The Nível goes on forever; game updates keep adding content above the top player's level (the
    crop list is meant to pass 100 crops), so high-level players always have something new. Consequences:
-   - the XP curve stays open-ended (L³ + 4L, ×8): `MAX_LEVEL = 60` in `tools/crops/progress.ts` is only a limit of
-     the simulations;
+   - the XP curve stays open-ended (L³ + 4L, ×8): the simulations play the game's own curve (@ff2/shared), with no
+     cap either;
    - new crops go on the same ladder rules (profit per hour rises, XP per hour falls, unlock levels ascend), so
      `ladder.ts` and its checks extend to them; prices stay "N DAY at the Nível", which needs DAY measured past 36;
    - between updates, levels past the newest content still give max energy every 5 levels, titles and cosmetic

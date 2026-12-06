@@ -4,19 +4,20 @@
  * Model: real-time growth that only runs while the plot is wet; every check-in the player harvests, sells, waters
  * every plot and replants each empty plot with the crop that pays the most money per hour *until the check-in where
  * they can harvest it* (a player who knows when they will be back). Weather sets how long a watering lasts each day
- * (6–36 h, times the crop's water factor). Level curve from the old game: total XP for level L = (L^3 + 4L) x 8, with rested XP (time
- * away doubles harvest XP until the pool runs out, as the game does).
+ * (6–36 h, times the crop's water factor). Crops, the Nível curve and rested XP are the
+ * game's own (@ff2/shared, via game-crops.ts and progress.ts).
  *
- * Usage: pnpm tsx tools/crops/sim.ts [days] [level_scale]   |   pnpm tsx tools/crops/sim.ts --check
+ * Usage: pnpm exec tsx tools/crops/sim.ts [days]   |   pnpm exec tsx tools/crops/sim.ts --check
  */
 import { Counter } from '../lib/counter'
 import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
-import { type CropRow, WATER_FACTOR, build } from './ladder'
-import { LEVEL_SCALE, RestedPool, levelFromXp, plotsFor } from './progress'
+import { GAME_CROPS } from './game-crops'
+import { type CropRow, WATER_FACTOR } from './ladder'
+import { Progress, plotsFor } from './progress'
 
-export const CROPS = build()
+export const CROPS = GAME_CROPS
 export const DEFAULT_DAYS = 90
 export const START_MONEY = 50
 export const MINUTES_PER_DAY = 1440
@@ -83,20 +84,19 @@ export function addPlots(plots: Plot[], level: number, now: number): void {
   while (plots.length < plotsFor(level)) plots.push({ crop: undefined, progress: 0, wetUntil: 0, last: now })
 }
 
-export function run(profile: string, days: number, levelScale = LEVEL_SCALE, seed = 1, rested = true): SimResult {
+export function run(profile: string, days: number, seed = 1): SimResult {
   const rng = new PyRandom(seed)
   const checks = checkIns(profile, days)
   let money = START_MONEY
-  let xp = 0
+  const progress = new Progress()
   let level = 1
   const plots: Plot[] = []
   const picks = new Counter<string>()
   const picksByBand = new Map<number, Counter<string>>()
   const levelDay = new Map<number, number>([[1, 0]])
   const wetHoursByDay = weather(rng, days + 2)
-  const pool = new RestedPool(levelScale)
   checks.forEach((now, idx) => {
-    if (rested) pool.see(now, level)
+    progress.see(now)
     // 1. grow every plot from its last update to now, only while wet
     for (const p of plots) {
       if (p.crop) p.progress += Math.max(0, Math.min(now, p.wetUntil) - p.last)
@@ -107,11 +107,11 @@ export function run(profile: string, days: number, levelScale = LEVEL_SCALE, see
       const c = p.crop
       if (c && p.progress >= c.minutes) {
         money += c.price * c.units
-        xp += rested ? pool.harvest(c.xp) : c.xp
+        progress.harvest(c.xp)
         p.crop = undefined
       }
     }
-    const newLevel = levelFromXp(xp, levelScale)
+    const newLevel = progress.level
     markLevels(levelDay, level, newLevel, now)
     level = newLevel
     addPlots(plots, level, now)
@@ -155,11 +155,11 @@ function sortedBands(r: SimResult): [number, Counter<string>][] {
   return [...r.picksByBand.entries()].sort((a, b) => a[0] - b[0])
 }
 
-export function report(days: number, levelScale: number): string[] {
+export function report(days: number): string[] {
   const lines: string[] = []
   const usedSomewhere = new Set<string>()
   for (const profile of Object.keys(PROFILES)) {
-    const r = run(profile, days, levelScale)
+    const r = run(profile, days)
     for (const name of r.picks.counts.keys()) usedSomewhere.add(name)
     lines.push(`\n## ${profile}: após ${days} dias nível ${r.level}, ${r.money} réis`)
     const marks = LEVEL_MARKS.filter((lv) => r.levelDay.has(lv))
@@ -207,8 +207,6 @@ if (isMain(import.meta.url)) {
   const args = scriptArgs()
   if (args.includes('--check')) reportCheck(check())
   else {
-    const scaleText = args[1]
-    const scale = scaleText !== undefined && /^\d/.test(scaleText) ? Number(scaleText) : LEVEL_SCALE
-    console.log(report(intArg(args, 0, DEFAULT_DAYS), scale).join('\n'))
+    console.log(report(intArg(args, 0, DEFAULT_DAYS)).join('\n'))
   }
 }

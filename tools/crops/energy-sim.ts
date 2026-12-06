@@ -28,14 +28,16 @@ import {
   waitUntilBack,
   wateringsNeeded,
 } from './day'
-import { type CropRow, WATER_FACTOR, build } from './ladder'
-import { RestedPool, levelFromXp, plotsFor } from './progress'
+import { ENERGY_COST, ENERGY_REGEN_ASLEEP_PER_MINUTE, ENERGY_REGEN_AWAKE_PER_MINUTE } from '@ff2/shared'
+import { GAME_CROPS } from './game-crops'
+import { type CropRow, WATER_FACTOR } from './ladder'
+import { Progress, plotsFor } from './progress'
 import { weather } from './sim'
 
-const CROPS = build()
+const CROPS = GAME_CROPS
 export const DAYS = 7
 export const BED_MULTIPLIER = 1.0 // first bed (mat 1.1x later); 1.0 keeps the test conservative
-export const SLEEP_REGEN_PER_MIN = 1.0 // asleep (logged out in bed), before the bed multiplier
+export const SLEEP_REGEN_PER_MIN = ENERGY_REGEN_ASLEEP_PER_MINUTE // asleep (logged out in bed), before the bed
 
 /** regen = energy per minute while awake; till is paid once, when a new plot is opened. */
 export interface CostSet {
@@ -50,7 +52,7 @@ export const PROPOSED = 'proposta (plantar 2, regar 1)'
 export const COST_SETS: Readonly<Record<string, CostSet>> = {
   [OLD]: { plant: 6, water: 2, till: 4, regen: 0.5 },
   'metade (plantar 3, regar 1)': { plant: 3, water: 1, till: 3, regen: 0.5 },
-  [PROPOSED]: { plant: 2, water: 1, till: 2, regen: 0.5 },
+  [PROPOSED]: { ...ENERGY_COST, regen: ENERGY_REGEN_AWAKE_PER_MINUTE }, // the game's costs
   'mínima (plantar 1, regar 1)': { plant: 1, water: 1, till: 1, regen: 0.5 },
 }
 export const TYPICAL_WET_HOURS = 18
@@ -89,9 +91,8 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
   const regenPerHour = costs.regen * MINUTES_PER_HOUR
   let energy = ENERGY_START_MAX
   let money = START_MONEY
-  let xp = 0
+  const progress = new Progress()
   let level = 1
-  const pool = new RestedPool()
   const plots: EnergyPlot[] = []
   let awakeMinutes = 0
   let blockedMinutes = 0
@@ -108,7 +109,7 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
     // growth: one minute while wet
     for (const p of plots) if (p.crop && p.wetUntil > minute) p.grown += 1
     if (awake) {
-      pool.see(minute, level)
+      progress.see(minute)
       awakeMinutes += 1
       let budget = ACTIONS_PER_MINUTE
       let wantedButBroke = false
@@ -116,17 +117,16 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
       for (const p of plots) {
         const c = p.crop
         if (c && p.grown >= c.minutes && budget) {
-          const gained = pool.harvest(c.xp)
+          const gained = progress.harvest(c.xp)
           money += c.price * c.units
           dayStats.money += c.price * c.units
-          xp += gained
           dayStats.xp += gained
           p.crop = undefined
           budget -= 1
           dayStats.actions += 1
         }
       }
-      level = levelFromXp(xp)
+      level = progress.level
       // open new plots (till once)
       while (plots.length < plotsFor(level)) {
         if (energy < costs.till) {

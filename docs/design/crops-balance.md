@@ -110,7 +110,8 @@ with no new seed cost. Their value is the long tail, plus wood, shade and rain (
 back**. A 2 h crop planted at 22:30 waits until 7:30 the next day, so for that player it really pays per 9 h. So the
 test is: with real schedules, does each player still move up the ladder, and does every crop have its moment?
 
-`pnpm exec tsx tools/crops/sim.ts` runs 90 days for three player types. Each check-in the player harvests, sells, waters
+`pnpm exec tsx tools/crops/sim.ts` runs 90 days for three player types, with the game's own crops, Nível curve
+and rested XP (@ff2/shared). Each check-in the player harvests, sells, waters
 every plot and replants each empty plot with the crop that pays most per hour until the check-in where they can
 harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (6–36 h × the crop's
 water factor), so plots dry and pause between visits. Plots: 4 at start, +1 every 2 levels, up to 20.
@@ -163,7 +164,7 @@ non-stop player's slow crops need little energy and nobody is blocked; the casua
 `--check` asserts: casual never runs out, a full bar lasts 45 min to 3 hours non-stop, less spending than the old costs.
 
 What the non-stop player gets (curve ×8 with rested XP): day 1 level 6, about 5,000 réis; day 7 level 20, about
-74,000 réis a day, against level 12 and about 9,000 réis a day for the casual player (about 8× the money for about
+74,000 réis a day, against level 13 and about 9,000 réis a day for the casual player (about 8× the money for about
 24× the play time).
 
 **What energy is for, then:** from day 2 the non-stop player plants slow crops and farming uses only 200–400 of the
@@ -232,7 +233,8 @@ less, without taking anything from who plays more, and it fits the bed and the n
 | 30 | 40 / 37 | 355,148 / 80,684 | 3,465,372 / 1,400,477 | 9.8 / 17.4 | 20 / 20 | 11 / 11 |
 
 (Mata farm, regen 0.5/min awake and 1/min × mat asleep; the non-stop player naps 10 min in bed when out of energy
-with work waiting. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
+with work waiting. The last crop unlocks on day 18 non-stop and day 26 casual with the game's own rules, 2026-12-06; other biomes
+within a day of that.)
 
 What it shows:
 - **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5, first run at
