@@ -19,7 +19,7 @@
     "e2e": "playwright test --trace off",
     "perf": "pnpm build && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
-    "map:placeholder": "tsx tools/make-placeholder-map.ts"
+    "map:farm": "tsx tools/make-farm-map.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

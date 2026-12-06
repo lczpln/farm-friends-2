@@ -23,6 +23,14 @@ export interface DebugApi {
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
   lastAction(): { target: string; action: string } | null
+  /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
+  soil(u: number, v: number): { terrain: string | null; wet: boolean }
+  /** Cells marked for work, not yet done. */
+  pendingWork(): number
+  /** The action held as a tool ("Na mão"), or null. */
+  toolInHand(): string | null
+  /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
+  doneButtonOnPage(): ScreenPoint | null
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
@@ -60,6 +68,20 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     lastAction: () => (scene.lastAction ? { target: scene.lastAction.target, action: scene.lastAction.action } : null),
+    soil: (u, v) => {
+      const soil = scene.soilAt(u, v)
+      return { terrain: soil.terrain ?? null, wet: soil.wet }
+    },
+    pendingWork: () => scene.pendingWork,
+    toolInHand: () => scene.toolInHand ?? null,
+    doneButtonOnPage: () => {
+      const button = scene.doneButtonCentre()
+      if (!button) return null
+      // The strip is fixed to the screen: its position is in canvas art px, not world px.
+      const canvas = game.canvas.getBoundingClientRect()
+      const cssPerArtPixel = canvas.width / game.scale.width
+      return { x: canvas.left + button.x * cssPerArtPixel, y: canvas.top + button.y * cssPerArtPixel }
+    },
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
