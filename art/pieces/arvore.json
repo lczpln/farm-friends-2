@@ -30,10 +30,53 @@
   "barkFlat": 1,
   "taper": 0.8,
   "scaleDome": 2,
-  "crownRound": 1
+  "crownRound": 1,
+  "crownIrregular": 0.7,
+  "lump": 0.32,
+  "lobes": 6
  },
  "polish": {
   "holes": true
  },
- "density": 2
+ "density": 2,
+ "presets": {
+  "Redonda": {
+   "seed": 2
+  },
+  "Larga": {
+   "seed": 3,
+   "crownW": 160,
+   "crownH": 88,
+   "trunkH": 52,
+   "lobes": 5,
+   "lump": 0.36,
+   "crownIrregular": 0.8
+  },
+  "Alta": {
+   "seed": 5,
+   "crownW": 92,
+   "crownH": 136,
+   "trunkH": 56,
+   "trunkW": 16,
+   "lobes": 7,
+   "lump": 0.3
+  },
+  "Torta": {
+   "seed": 4,
+   "crownIrregular": 1,
+   "lump": 0.38,
+   "lobes": 5,
+   "crownW": 128,
+   "crownH": 104
+  },
+  "Pequena": {
+   "seed": 6,
+   "crownW": 80,
+   "crownH": 76,
+   "trunkH": 36,
+   "trunkW": 14,
+   "lobes": 5,
+   "lump": 0.34
+  }
+ }
 }

@@ -1,4 +1,9 @@
+import os
 from arvores import tree, scatter, dots, on_crown
+
+# ITEM_ART_SCALE=2 (density 2): the overlays are laid on a crown twice as many art px across, so they are drawn on that
+# grid, fruit and flowers redrawn with the new pixels (not blown up) and spread over the whole crown
+K = int(os.environ.get('ITEM_ART_SCALE', '1'))
 
 GREEN = {"leaf": "folha", "shade": "pinho", "tip": "grama", "bark": "madeira-escura", "ridge": "madeira"}
 DARK = {"leaf": "pinho", "shade": "pinho", "tip": "folha", "bark": "madeira-escura", "ridge": "madeira"}
@@ -7,6 +12,24 @@ PALE_BARK = {"leaf": "pinho", "shade": "pinho", "tip": "folha", "bark": "pedra",
 ORANGE = ['.oo.', 'oOoo', 'oooo', '.oo.']
 MANGO = ['.s', 'mm.', 'mMm', 'mmr', '.rr']
 BERRY = ['jj', 'jJ']
+if K == 2:
+    ORANGE = ['.oooo.', 'oOOooo', 'oOoooo', 'oooood', 'oooodd', '.oddd.']
+    MANGO = ['..s.', '.mm.', 'mMMm', 'mMmm', 'mmmr', 'mmrr', 'mmrr', '.rr.']
+    BERRY = ['.jj.', 'jJjj', 'jjjj', '.jj.']
+BLOSSOM = ['f', 'fF'] if K == 1 else ['.f.', 'fFf', '.f.']
+SPIKE = ['.p.', 'pPp', '.p.'] if K == 1 else ['.p.', 'pPp', '.p.', 'pPp', '.p.']
+TRUNK_FLOWER = ['f'] if K == 1 else ['f.', 'ff']
+
+
+def crown_field(a):
+    """The overlay's field over the crown, art px of this density: as wide and tall as the crown, less a rim."""
+    return a['crownW'] * K - 2 * K, a['crownH'] * K - 2 * K
+
+
+def spread(w, h, n, seed, motif, low=0.0, gap=2):
+    """n motifs spread over the whole crown field (to its rim), none touching."""
+    size = max(len(motif), len(motif[0]))
+    return dots(w, h, scatter(w, h, n * K * K // (2 if K > 1 else 1), seed, size=size, low=low, gap=gap * K, reach=0.95), motif)
 
 
 def grown(adult, sapling, young):
@@ -18,11 +41,11 @@ def grown(adult, sapling, young):
 def laranjeira():
     a = dict(crownW=40, crownH=36, trunkH=14, trunkW=6)
     st = grown(a, dict(crownW=16, crownH=16, trunkH=6, trunkW=3, roots=0), dict(crownW=28, crownH=26, trunkH=10, trunkW=4))
-    w, h = a['crownW'] - 4, a['crownH'] - 4
-    flores = dots(w, h, scatter(w, h, 22, 3, size=2), ['f', 'fF'])
-    frutas = dots(w, h, scatter(w, h, 10, 7, size=4, low=0.15), ORANGE)
+    w, h = crown_field(a)
+    flores = spread(w, h, 26, 3, BLOSSOM)
+    frutas = spread(w, h, 12, 7, ORANGE, low=0.05)
     ov = [('flores', [3], on_crown(a, flores, {"f": "@algodao+1", "F": "@algodao+3"}, line=False)),
-          ('frutas', [4], on_crown(a, frutas, {"o": "@laranja", "O": "@laranja+2"}))]
+          ('frutas', [4], on_crown(a, frutas, {"o": "@laranja", "O": "@laranja+2", "d": "@laranja-1"}))]
     tree('laranjeira', 'Laranjeira', 'Fruit tree: orange tree by stage (sapling, young, adult, white blossom, oranges '
          'on the crown).', GREEN, st, ov)
 
@@ -30,9 +53,9 @@ def laranjeira():
 def mangueira():
     a = dict(crownW=50, crownH=40, trunkH=14, trunkW=8)
     st = grown(a, dict(crownW=16, crownH=18, trunkH=6, trunkW=3, roots=0), dict(crownW=32, crownH=28, trunkH=10, trunkW=5))
-    w, h = a['crownW'] - 4, a['crownH'] - 4
-    flores = dots(w, h, scatter(w, h, 16, 11, size=3, low=0.0), ['.p.', 'pPp', '.p.'])
-    frutas = dots(w, h, scatter(w, h, 9, 5, size=4, low=0.35), MANGO)
+    w, h = crown_field(a)
+    flores = spread(w, h, 18, 11, SPIKE)
+    frutas = spread(w, h, 11, 5, MANGO, low=0.2)
     ov = [('flores', [3], on_crown(a, flores, {"p": "@milho-1", "P": "@milho+1"}, line=False)),
           ('frutas', [4], on_crown(a, frutas, {"m": "@milho", "M": "@milho+2", "r": "@laranja", "s": "@madeira-escura"}))]
     tree('mangueira', 'Mangueira', 'Fruit tree: mango tree by stage (sapling, young, adult with a broad dark crown, '
@@ -43,13 +66,13 @@ def jabuticabeira():
     # jabuticaba fruits grow straight on the trunk and limbs: a short, wide trunk shows under a low crown
     a = dict(crownW=40, crownH=28, trunkH=18, trunkW=9, branches=3, fork=8)
     st = grown(a, dict(crownW=16, crownH=14, trunkH=6, trunkW=3, roots=0), dict(crownW=28, crownH=22, trunkH=12, trunkW=6))
-    tw, th = a['trunkW'] + 4, a['trunkH'] + 2
+    tw, th = (a['trunkW'] + 4) * K, (a['trunkH'] + 2) * K
     on_trunk = lambda rows, legend, line: {"at": [0, 0, 0], "on": {"part": "tronco", "face": "view", "cell": 1, "line": line},
                                            "legend": legend, "rows": rows}
-    flor_tr = dots(tw, th, scatter(tw, th, 16, 2, size=1), ['f'])
-    frut_tr = dots(tw, th, scatter(tw, th, 18, 4, size=2, gap=1), BERRY)
-    w, h = a['crownW'] - 4, a['crownH'] - 4
-    frut_cr = dots(w, h, [p for p in scatter(w, h, 4, 9, size=2, low=0.6)], BERRY)
+    flor_tr = dots(tw, th, scatter(tw, th, 16 * K, 2, size=len(TRUNK_FLOWER)), TRUNK_FLOWER)
+    frut_tr = dots(tw, th, scatter(tw, th, 18 * K, 4, size=len(BERRY), gap=1), BERRY)
+    w, h = crown_field(a)
+    frut_cr = spread(w, h, 6, 9, BERRY, low=0.3)
     ov = [('flores', [3], on_trunk(flor_tr, {"f": "@algodao+2"}, False)),
           ('frutas', [4], on_trunk(frut_tr, {"j": "@uva-2", "J": "@uva+1"}, True)),
           ('frutas-copa', [4], on_crown(a, frut_cr, {"j": "@uva-2", "J": "@uva+1"}))]

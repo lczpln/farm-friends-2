@@ -11,15 +11,16 @@ LOOK = {"flare": 1.5, "roots": 2, "scale": 7, "scaleTall": 1.2, "scaleShape": "1
 STAGE_KEYS = ('crownW', 'crownH', 'trunkH', 'trunkW')
 
 
-def scatter(w, h, n, seed, size=2, rim_only=False, low=0.0, gap=2):
-    """Dots spread over an ellipse w x h (art px): fruit or flowers on a crown, none touching."""
+def scatter(w, h, n, seed, size=2, rim_only=False, low=0.0, gap=2, reach=0.8):
+    """Dots spread over an ellipse w x h (art px): fruit or flowers on a crown, none touching. reach: how far out
+    (squared share of the ellipse's radius) a dot may sit."""
     rnd = random.Random(seed); cells = [['.'] * w for _ in range(h)]; placed = []; tries = 0
     while len(placed) < n and tries < 4000:
         tries += 1
         x, y = rnd.randrange(1, w - size), rnd.randrange(1, h - size)
         dx, dy = (x + size / 2 - w / 2) / (w / 2), (y + size / 2 - h / 2) / (h / 2)
         r = dx * dx + dy * dy
-        if r > 0.8 or (rim_only and r < 0.35) or (y / h) < low: continue
+        if r > reach or (rim_only and r < 0.35) or (y / h) < low: continue
         if any(abs(x - px) < size + gap and abs(y - py) < size + gap for px, py in placed): continue
         placed.append((x, y))
     return placed
