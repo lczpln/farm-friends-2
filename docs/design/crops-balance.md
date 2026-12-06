@@ -199,6 +199,7 @@ Lucas (2026-12-06): progress must be smooth and fun; a non-stop player must not 
 here are **proposals** in named constants at the top of the file.
 
 **Gathering (proposal).** Wood and stone are limited by what the farm has and how fast it comes back, not by energy:
+
 | Node | Energy | Gives | Comes back in | Per farm (mata / serra / rio / campo) |
 |---|---|---|---|---|
 | Small tree | 4 | 3 wood | 3 days (stump resprouts) | 30 / 15 / 10 / 6 |
