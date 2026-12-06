@@ -20,8 +20,8 @@
   "scaleTall": 1.2,
   "scaleShape": "1",
   "scaleRim": 1,
-  "scaleDark": 0.5,
-  "scaleLight": 0.25,
+  "scaleDark": 0.55,
+  "scaleLight": 0.28,
   "scaleSun": 0.08,
   "scaleTop": 0.6,
   "scaleCast": 4,
@@ -36,7 +36,7 @@
   "lobes": 6,
   "limbs": 7,
   "limbLen": 0.7,
-  "tuft": 0.42,
+  "tuft": 0.56,
   "limbSpread": 58,
   "branchW": 0.5
  },
@@ -74,7 +74,7 @@
    "trunkH": 40,
    "trunkW": 14,
    "limbs": 4,
-   "tuft": 0.5
+   "tuft": 0.62
   }
  }
 }
