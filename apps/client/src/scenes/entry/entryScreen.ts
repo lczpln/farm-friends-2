@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { CharacterLook } from '@ff2/shared'
-import type { PlayerProfile } from '../../account/AccountGateway'
+import type { FarmSummary, PlayerProfile } from '../../account/AccountGateway'
 import type { EntryStep } from '../../account/entryRoute'
 import { COLOUR, ENTRY_DEPTH, ENTRY_QUERY_FLAG, LAYOUT, TIMING } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
@@ -14,6 +14,8 @@ export const ENTRY_SKIPPED = (query.has(DEBUG_QUERY_FLAG) || query.has(PERF_QUER
 /** What the farm scene is started with. */
 export interface FarmSceneData {
   look?: CharacterLook
+  /** The farm made on the creation screen; a new save starts from it. */
+  farm?: FarmSummary
 }
 
 /** Goes to the screen of an entry step, handing it the profile it needs. */
@@ -22,7 +24,10 @@ export function goToStep(scene: Phaser.Scene, step: EntryStep, profile: PlayerPr
     if (step === 'login') scene.scene.start(SCENE_KEY.login)
     else if (step === 'character') scene.scene.start(SCENE_KEY.character, {})
     else if (step === 'farm-creation') scene.scene.start(SCENE_KEY.farmCreation, { look: profile?.character })
-    else scene.scene.start(SCENE_KEY.farm, { look: profile?.character ?? undefined } satisfies FarmSceneData)
+    else {
+      const data: FarmSceneData = { look: profile?.character ?? undefined, farm: profile?.farm ?? undefined }
+      scene.scene.start(SCENE_KEY.farm, data)
+    }
   })
 }
 

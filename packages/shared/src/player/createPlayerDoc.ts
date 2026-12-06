@@ -1,0 +1,80 @@
+import type { CharacterLook } from '../account'
+import {
+  CRAFT_IDS,
+  NEWBIE_STEAL_PROTECTION_DAYS,
+  START_CRAFT_LEVEL,
+  START_ENERGY_MAX,
+  START_LEVEL,
+  START_MAP_ID,
+  START_REIS,
+  START_REPUTATION,
+  START_STORY_CHAPTER,
+} from '../constants/player'
+import { DAY_MS } from '../constants/time'
+import {
+  PLAYER_DOC_VERSION,
+  type CraftId,
+  type CraftProgress,
+  type EpochMs,
+  type FarmInfo,
+  type Location,
+  type PlayerDoc,
+  type PlayerId,
+  type ToolsState,
+} from './PlayerDoc'
+import { WATERING_CAN_CHARGES } from '../constants/tools'
+
+export interface NewPlayer {
+  id: PlayerId
+  look: CharacterLook
+  farm: FarmInfo
+  /** Where the farmer wakes up on the first visit (the farm map's spawn). */
+  spawn: Location
+  now: EpochMs
+}
+
+/** The document of a player who has just created their farm. */
+export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): PlayerDoc {
+  return {
+    v: PLAYER_DOC_VERSION,
+    id,
+    createdAt: now,
+    look,
+    farm,
+    location: { ...spawn, mapId: spawn.mapId || START_MAP_ID },
+    progress: { level: START_LEVEL, xp: 0, restedXp: 0 },
+    crafts: startCrafts(),
+    wallet: { reis: START_REIS },
+    energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
+    satisfiedUntil: 0,
+    reputation: START_REPUTATION,
+    inventory: [],
+    tools: startTools(),
+    shipping: { items: [], day: 0, lastPayout: null },
+    tiles: {},
+    clearedPieces: [],
+    repairs: {},
+    steal: {
+      protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,
+      lastStoleFrom: {},
+      takenToday: { day: 0, count: 0 },
+      lostToday: { day: 0, count: 0 },
+    },
+    story: { chapter: START_STORY_CHAPTER, seen: [] },
+    mailbox: [],
+  }
+}
+
+/** The wooden starting kit with a full can. */
+function startTools(): ToolsState {
+  return {
+    tiers: { enxada: 0, regador: 0, machado: 0, picareta: 0, vara: 0 },
+    canCharges: WATERING_CAN_CHARGES[0]!,
+  }
+}
+
+function startCrafts(): Record<CraftId, CraftProgress> {
+  const crafts = {} as Record<CraftId, CraftProgress>
+  for (const craft of CRAFT_IDS) crafts[craft] = { level: START_CRAFT_LEVEL, xp: 0 }
+  return crafts
+}

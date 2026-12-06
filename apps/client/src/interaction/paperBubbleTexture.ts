@@ -1,11 +1,6 @@
 import type Phaser from 'phaser'
-import { BUBBLE_ICON_KEY, BUBBLE_PAPER_KEY } from '../constants/assets'
-import {
-  BUBBLE_ICON_SIZE,
-  BUBBLE_PAPER_COLOURS,
-  BUBBLE_PAPER_FIBRE_SPACING,
-  BUBBLE_RADIUS,
-} from '../constants/interaction'
+import { BUBBLE_PAPER_KEY } from '../constants/assets'
+import { BUBBLE_PAPER_COLOURS, BUBBLE_PAPER_FIBRE_SPACING, BUBBLE_RADIUS } from '../constants/interaction'
 
 /** Light comes from the upper left: the lit and shaded crescents are offset by this many art px. */
 const CRESCENT_OFFSET_PX = 1
@@ -13,7 +8,7 @@ const FIBRE_HASH_A = 73856093
 const FIBRE_HASH_B = 19349663
 
 /**
- * Draws the provisional paper bubble and a white icon square (tinted per action) as textures, once at boot.
+ * Draws the provisional paper bubble as a texture, once at boot (the icons on it are atelier's).
  * Replace with atelier's paper material when it exists; the bubbles only use the texture keys.
  */
 export function createPaperBubbleTextures(scene: Phaser.Scene): void {
@@ -38,8 +33,5 @@ export function createPaperBubbleTextures(scene: Phaser.Scene): void {
     }
   }
   g.generateTexture(BUBBLE_PAPER_KEY, size, size)
-  g.clear()
-  g.fillStyle(0xffffff).fillRect(0, 0, BUBBLE_ICON_SIZE, BUBBLE_ICON_SIZE)
-  g.generateTexture(BUBBLE_ICON_KEY, BUBBLE_ICON_SIZE, BUBBLE_ICON_SIZE)
   g.destroy()
 }

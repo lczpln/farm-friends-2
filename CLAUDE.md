@@ -100,6 +100,22 @@ it was drawn by the same artist as that house.
   `?debug`/`?perf` skip the entry screens; `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
+- Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
+  `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
+  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and a
+  `GrowthSpeed` hook (1 for now) waits for seasons. The client keeps the doc in `state/PlayerStore` (local save
+  `ff2.jogador`, every 5 s when dirty and on page hide); `farm/FarmPlots` runs the rules and keeps ground and
+  `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
+  a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
+  the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
+  hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
+  (`collectShipping` on refresh); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
+  shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
+- UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
+  value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
+  `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
+- Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
+  random, ±1 semitone); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).
