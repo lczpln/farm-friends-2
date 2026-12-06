@@ -1,0 +1,35 @@
+{
+ "id": "calcario",
+ "label": "Calcário",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@sombra+2",
+   "B": "@sombra",
+   "C": "@sombra+1",
+   "D": "@sombra-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAB......",
+   "...AABBAACAB....",
+   "..ABBAACCBBBB...",
+   ".ABBCCCBBBBBBB..",
+   ".ABBBBBBBBBBBBB.",
+   ".BBBBBBBBBBBBBD.",
+   "..BDBBBBBBBBDD..",
+   "....BDDDDDDD....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

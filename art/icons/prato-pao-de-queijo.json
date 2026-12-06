@@ -1,0 +1,42 @@
+{
+ "id": "prato-pao-de-queijo",
+ "label": "Pão de queijo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+3",
+   "B": "@palha+1",
+   "C": "@palha+2",
+   "D": "@palha",
+   "E": "@palha-1",
+   "F": "@palha-2",
+   "G": "@palha-3",
+   "H": "@capacho+1",
+   "I": "@capacho-4",
+   "J": "@capacho",
+   "K": "@capacho-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".......AAB......",
+   "..CCD.ABBBB.....",
+   ".CDDDDBBBBDCCD..",
+   ".DDDDE.BDDCDDDD.",
+   "..DEEAAB.CCDFDE.",
+   "....ABBBCDDDDG..",
+   "..HHBBBBDDDDEI..",
+   ".JJJKBDDIDEEIKJ.",
+   "..JKJKIIKKIIIK..",
+   "....JKKKKKKK....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

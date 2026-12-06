@@ -1,0 +1,40 @@
+{
+ "id": "prato-doce-de-leite",
+ "label": "Doce de leite (prato)",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro+2",
+   "C": "@madeira+2",
+   "D": "@madeira+1",
+   "E": "@madeira+3",
+   "F": "@algodao+1",
+   "G": "@algodao",
+   "H": "@algodao-1",
+   "I": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "............ABB.",
+   "..........ABB...",
+   "........BBB.....",
+   "....CCCCCCCD....",
+   "..CCDEDDDDDDCD..",
+   ".FDDDDDDDDDDDDG.",
+   ".GGGGGGGGGGGGGH.",
+   ".HHHHHHHHHHHHHI.",
+   "..GHHHHHHHHHHI..",
+   "..HHHHHHHHHHHI..",
+   "...HIHHHHHHII...",
+   ".....HIIIII.....",
+   "................",
+   "................"
+  ]
+ }
+}

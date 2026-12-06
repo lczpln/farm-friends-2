@@ -1,0 +1,41 @@
+{
+ "id": "doce-de-leite",
+ "label": "Doce de leite",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+1",
+   "B": "@fruta",
+   "C": "@fruta-1",
+   "D": "@janela+2",
+   "E": "@janela",
+   "F": "@madeira+2",
+   "G": "@madeira+1",
+   "H": "@janela-1",
+   "I": "@madeira+3",
+   "J": "@madeira"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "...AAAAAAAAAB...",
+   "..BCCCCCCCCCCB..",
+   "...C.C.C.C.C.C..",
+   "...DDDDDDDDDE...",
+   "..DEEEEEEEEEEE..",
+   "..DFFFFFFFFFGH..",
+   "..DFIGGGGGGGJH..",
+   "..DFIGGGGGGGJH..",
+   "..EGGGGGGGGGJH..",
+   "...EGJJJJJJJH...",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "semente-batata-doce",
+ "label": "Rama de batata-doce",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@rabanete-2",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@rabanete+1",
+   "I": "@rabanete",
+   "J": "@algodao-1",
+   "K": "@rabanete-1",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDDDHIJDE...",
+   "...GDDHHIKEDE...",
+   "...GDHIKKLJDE...",
+   "...GDIKLEJDDE...",
+   "...GDJEJDDDDE...",
+   "...DDDDDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

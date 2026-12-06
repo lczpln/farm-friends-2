@@ -1,0 +1,40 @@
+{
+ "id": "fruta-jabuticaba",
+ "label": "Jabuticaba",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@uva-1",
+   "B": "@uva-3",
+   "C": "@uva",
+   "D": "@uva-4",
+   "E": "@madeira-escura",
+   "F": "@madeira-escura-4",
+   "G": "@madeira-escura-1",
+   "H": "@madeira-escura-3",
+   "I": "@madeira-escura-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "......AAB.......",
+   "..AABACBBBAAB...",
+   ".ACBBBBBBACBBB..",
+   ".BBBBDBDDBBBBD..",
+   "..BDAAB.AABDD...",
+   "...ACBBACBBB....",
+   ".EEBBBBBBBBDF...",
+   ".GGHBDDFBDDFH...",
+   ".GIIFFFFFFFFI...",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

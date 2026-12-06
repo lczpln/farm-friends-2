@@ -1,0 +1,43 @@
+{
+ "id": "semente-alface",
+ "label": "Semente de alface",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@grama-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@grama+1",
+   "I": "@algodao-1",
+   "J": "@grama+2",
+   "K": "@grama",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDHIHIDDE...",
+   "...GDJHJHHIDE...",
+   "...GDJHHHKEDE...",
+   "...GDHHHHKEDE...",
+   "...GDIHKKLIDE...",
+   "...DDDIEEIDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

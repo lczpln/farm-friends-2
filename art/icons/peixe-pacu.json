@@ -1,0 +1,38 @@
+{
+ "id": "peixe-pacu",
+ "label": "Pacu",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ardosia-1",
+   "B": "@ardosia-2",
+   "C": "@ardosia",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@laranja",
+   "G": "@laranja-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".......AAAB.....",
+   ".....CCCCCA.....",
+   "...CCAAAAAAA....",
+   "..CDAAAAAAAB.A..",
+   ".CAEAAAAAAAAA...",
+   ".FFFFFFFFFFF.A..",
+   "..FFFFFFFFFG....",
+   "...FGFFFFGG.....",
+   ".....FGGG.......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

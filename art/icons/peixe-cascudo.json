@@ -1,0 +1,39 @@
+{
+ "id": "peixe-cascudo",
+ "label": "Cascudo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@cabelo+1",
+   "B": "@cabelo",
+   "C": "@cabelo-1",
+   "D": "@cabelo+2",
+   "E": "@algodao+1",
+   "F": "@palha-1",
+   "G": "@contorno",
+   "H": "@pele-escura"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".......AAAAAB...",
+   ".....AABBBBBC...",
+   "....BCCCCCCCC...",
+   ".......DDDA.....",
+   "....EDDAFAAA..A.",
+   "...DGAAAAAFAA.A.",
+   ".DDAAAAFAAAAAAB.",
+   ".ABAAAFAAAAFB.A.",
+   ".HHABBBBBBBBB.A.",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

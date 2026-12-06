@@ -1,0 +1,39 @@
+{
+ "id": "cafe-torrado",
+ "label": "Café torrado",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@cabelo+3",
+   "B": "@cabelo+1",
+   "C": "@capacho+2",
+   "D": "@capacho+1",
+   "E": "@cabelo",
+   "F": "@capacho",
+   "G": "@capacho-1",
+   "H": "@capacho-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "....A.AAAB......",
+   "....AAABBBAB....",
+   "...ABBBBBBBBB...",
+   "..BCCCCCCCCCDE..",
+   "..DFFFFFFFFFFD..",
+   ".DGHHHHHHHHHHHG.",
+   ".DFFHFFFFFFFFFH.",
+   ".DFFFFFFFHFFFFH.",
+   ".FFFFFFFFFFFFFH.",
+   "..FFFFHFFFFFFH..",
+   "...FHHHHHHHHH...",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

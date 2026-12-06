@@ -1,0 +1,36 @@
+{
+ "id": "barra-de-ferro",
+ "label": "Barra de ferro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro",
+   "C": "@ferro-2",
+   "D": "@ferro-1",
+   "E": "@ferro+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAAAAAB..",
+   "...AABBBBBBBBC..",
+   "..ABBBBBBBBCC...",
+   "..BCCCCCCCC.....",
+   "....DDDDDDDEE...",
+   "..AAEEEEEEEED...",
+   ".AEEEEEEEEDD....",
+   ".EDDDDDDDD......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

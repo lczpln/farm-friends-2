@@ -1,0 +1,48 @@
+{
+ "id": "prato-feijao-tropeiro",
+ "label": "Feijão tropeiro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@algodao",
+   "C": "@fruta",
+   "D": "@fruta-1",
+   "E": "@ferro+1",
+   "F": "@algodao-1",
+   "G": "@madeira-escura",
+   "H": "@palha+1",
+   "I": "@palha",
+   "J": "@palha-1",
+   "K": "@madeira-escura-2",
+   "L": "@palha-2",
+   "M": "@ferro",
+   "N": "@couve+1",
+   "O": "@ferro-1",
+   "P": "@ferro-2",
+   "Q": "@ferro-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".......AB.CD....",
+   "....EEBFFBD.....",
+   "..EEGHIJJKLMN...",
+   ".EHHINGIIIIGIMO.",
+   ".EIGIIIGIINIIP..",
+   ".OMMMMMMMMMMMO..",
+   "..OOOOOOOOOOQ...",
+   "...OQQQQQQQQ....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

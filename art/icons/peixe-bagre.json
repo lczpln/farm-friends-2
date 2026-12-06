@@ -1,0 +1,39 @@
+{
+ "id": "peixe-bagre",
+ "label": "Bagre",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra",
+   "B": "@pedra-1",
+   "C": "@pedra+1",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@pele-escura-1",
+   "G": "@capacho+1",
+   "H": "@capacho"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".......AB.......",
+   "......CCCCA.....",
+   "....CCAAAAACA.A.",
+   "..CDAAAAAAAAB.A.",
+   ".CAEAAAAAAAAAAB.",
+   ".FGGGGGGGGGGG.A.",
+   ".FGHHHHHHHHH..A.",
+   "..FF............",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

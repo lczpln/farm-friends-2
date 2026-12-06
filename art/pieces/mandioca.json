@@ -1,0 +1,285 @@
+{
+ "id": "mandioca",
+ "label": "Mandioca",
+ "note": "Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with the soil heaved by its roots). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Maniva"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Crescida"
+      ],
+      [
+       "4",
+       "Madura"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Maniva": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Crescida": {
+   "fase": "3"
+  },
+  "Madura": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "mandioca-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@algodao-1",
+     "B": "@madeira",
+     "C": "@terra-arada+2",
+     "D": "@terra-arada-2"
+    },
+    "rows": [
+     "...A...",
+     "...B...",
+     "...B...",
+     ".CCDCC.",
+     "DDDDDDD"
+    ]
+   }
+  },
+  {
+   "id": "mandioca-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama+2",
+     "C": "@grama-1",
+     "D": "@madeira-2",
+     "E": "@madeira-1",
+     "F": "@madeira",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada-2"
+    },
+    "rows": [
+     "A.A....",
+     "ABC.A.A",
+     ".A.DABC",
+     "...E.A.",
+     "...F...",
+     "...F...",
+     "..GHG..",
+     ".HHHHH."
+    ]
+   }
+  },
+  {
+   "id": "mandioca-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+2",
+     "B": "@folha+3",
+     "C": "@folha",
+     "D": "@folha+1",
+     "E": "@folha-1",
+     "F": "@folha-4",
+     "G": "@fruta-1",
+     "H": "@madeira-2",
+     "I": "@madeira-4",
+     "J": "@madeira-1",
+     "K": "@madeira-3",
+     "L": "@madeira",
+     "M": "@terra-arada+2",
+     "N": "@terra-arada-2"
+    },
+    "rows": [
+     "....A.A.A....",
+     "....A.A.A....",
+     "....ABABC.D.D",
+     "D.D.EAACF.D.D",
+     "D.D.D.G.EADAE",
+     "DADAE.HI.DDE.",
+     ".DDE..JK..G..",
+     "..G...LH.....",
+     "......LH.....",
+     "......JK.....",
+     "......LH.....",
+     "......LH.....",
+     "....MMNMM....",
+     "...NNNNNNN..."
+    ]
+   }
+  },
+  {
+   "id": "mandioca-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+2",
+     "B": "@folha+3",
+     "C": "@folha",
+     "D": "@folha+1",
+     "E": "@folha-1",
+     "F": "@folha-4",
+     "G": "@fruta-1",
+     "H": "@madeira-2",
+     "I": "@madeira-1",
+     "J": "@madeira-3",
+     "K": "@madeira",
+     "L": "@fruta-3",
+     "M": "@terra-arada+2",
+     "N": "@terra-arada-2"
+    },
+    "rows": [
+     ".......A.A.A.......",
+     ".......A.A.A.......",
+     ".......ABABC.A.A...",
+     "...D.D.EAACF.A.A...",
+     "...D.D.D.G.CBABC...",
+     "...DADAE.H..AAC....",
+     "....DDE..IJ..G.....",
+     ".....G...KH..E.D.D.",
+     "D.D.D....KH..D.D.D.",
+     "D.D.D....IJ..DADAE.",
+     "DADAE....KH...DDE..",
+     ".DDE.....KH...DLD..",
+     "..D.D....IJ...DAE..",
+     "..DAE....KH....G...",
+     "...G.....KH........",
+     ".........IJ........",
+     ".........KH........",
+     ".........KH........",
+     ".........IJ........",
+     ".........KH........",
+     ".......MMNMM.......",
+     "......NNNNNNN......"
+    ]
+   }
+  },
+  {
+   "id": "mandioca-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+2",
+     "B": "@folha-2",
+     "C": "@folha+3",
+     "D": "@folha",
+     "E": "@folha-3",
+     "F": "@fruta-1",
+     "G": "@madeira-4",
+     "H": "@folha-4",
+     "I": "@folha+1",
+     "J": "@folha-1",
+     "K": "@madeira-1",
+     "L": "@madeira-3",
+     "M": "@madeira",
+     "N": "@madeira-2",
+     "O": "@madeira-escura",
+     "P": "@terra-arada+2",
+     "Q": "@terra-arada+1",
+     "R": "@terra-arada-2"
+    },
+    "rows": [
+     "........A.A.A........",
+     "........A.ABAB.A.....",
+     ".....A.AACACDB.A.....",
+     ".....A.A.AADEDCD.....",
+     ".....ACACBF.DAD......",
+     "......AAD.G..FH.I.I..",
+     "..I.I.JF..KL..J.I.I..",
+     "..I.I.I...IGI.IDIAJ..",
+     "..IAIAI.I.IGI.IEIJ...",
+     "...IIJI.I.IAIAJ.F....",
+     "....F.IAIAEIIJ.......",
+     ".......IIJGGF..D.D.D.",
+     "D.D.D...F.LL...D.D.D.",
+     "D.D.D.....MN...DIDIB.",
+     "DIDIB.....MN....DDB..",
+     ".DDB......KL.....F...",
+     "..F.......MN.....I.I.",
+     ".I.I......MN.....IAJ.",
+     ".IAJ......KL......F..",
+     "..F.......MN.........",
+     "..........MN.........",
+     "..........KL.........",
+     "..........MN.........",
+     "..........MN.........",
+     "..........KL.........",
+     "......O.PPPQ..O......",
+     ".......OPPRPPO.......",
+     ".......RRRRRRR......."
+    ]
+   }
+  }
+ ]
+}

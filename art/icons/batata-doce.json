@@ -1,0 +1,38 @@
+{
+ "id": "batata-doce",
+ "label": "Batata-doce",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@rabanete+1",
+   "C": "@palha+1",
+   "D": "@rabanete-1",
+   "E": "@rabanete-3",
+   "F": "@rabanete-2",
+   "G": "@uva"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "............AA..",
+   ".........BBAAC..",
+   ".......BBDDACD..",
+   ".....BBDDEDDF...",
+   "...BBDEDDDDF....",
+   "..BDDDDDDFF.....",
+   "..DDEDDFF.......",
+   ".GGDFFF.........",
+   ".G..............",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}
