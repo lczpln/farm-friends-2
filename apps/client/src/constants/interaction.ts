@@ -1,3 +1,5 @@
+import { atDensity } from '@ff2/shared'
+
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
  * one bubble for one action, an arc for several. Provisional set until M2 gives actions their rules; bubble art
@@ -63,11 +65,11 @@ export const ACTION_ICON_COLOURS: Readonly<Record<ActionId, number>> = {
   talk: 0xb88cc0,
 }
 
-/** Bubble layout, in art px. A bubble is about 2 cm across on a phone at the default zoom. */
-export const BUBBLE_RADIUS = 9
-export const BUBBLE_ICON_SIZE = 6
+/** Bubble layout, in art px (designed at density 1). A bubble is about 2 cm across on a phone at the default zoom. */
+export const BUBBLE_RADIUS = atDensity(9)
+export const BUBBLE_ICON_SIZE = atDensity(6)
 /** Distance from the thing's anchor to the bubbles' centres. */
-export const BUBBLE_ARC_RADIUS = 26
+export const BUBBLE_ARC_RADIUS = atDensity(26)
 /**
  * Provisional paper look drawn in code (Lucas: bubbles are paper), until the paper texture comes from atelier:
  * cream paper lit from the upper left, a tone outline and a few fibres.
@@ -80,10 +82,10 @@ export const BUBBLE_PAPER_COLOURS = {
   fibre: 0xc4a97c,
 } as const
 /** Fibre specks on the paper: one every this many pixels, placed by a fixed hash so every bubble matches. */
-export const BUBBLE_PAPER_FIBRE_SPACING = 7
+export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
 /** Ground and zone bubbles open this far above the tapped point, so they clear a character standing there. */
-export const GROUND_BUBBLE_LIFT_PX = 18
+export const GROUND_BUBBLE_LIFT_PX = atDensity(18)
 /** The keyboard action key opens the bubbles of the nearest thing within this many tiles. */
 export const KEYBOARD_REACH_TILES = 1.5

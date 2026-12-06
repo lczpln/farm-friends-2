@@ -25,3 +25,11 @@ The new route (e2e/perf-walk.ts) walks the basic farm: behind the house, the wel
 opening, down the path. Six paperdoll layers cost 5 draw calls on the phone profile; baking them into one texture
 brings it back to 7. Heap grew with the boot loading every character sheet in atelier's pack (2 bodies x 3 skins x
 all wear): load only the sheets a scene needs once the character creator lands.
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-06 | art density 2 (tile 64x32, 2x art, fonts blown up) | desktop 1280x720 (portrait column, x1) | 59.4 | 18.33 | 20.01 | 2 / 2 | 23.4 |
+| 2026-12-06 | art density 2 (tile 64x32, 2x art, fonts blown up) | phone (Pixel 7 profile, 360x801 art px, x3) | 60.0 | 16.67 | 16.68 | 7 / 7 | 33.5 |
+
+Density 2 keeps the frame rate and draw calls. GPU memory for the game's textures grows about 3.7x (39 to 145 MB,
+measured in the density test); the heap above is JS only. Measure on a low-end phone before closing M2.

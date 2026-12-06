@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { ART_DENSITY, atDensity } from '@ff2/shared'
 import { ART_PORTRAIT_WIDTH_PX, MAX_PORTRAIT_ASPECT } from '../constants/render'
 import { computeViewport } from './viewport'
 
+/** At density 2 a whole zoom step is twice as coarse, so a phone can land up to about 11% off the target width. */
+const WIDTH_TOLERANCE = 0.12
+
 describe('computeViewport', () => {
-  it('shows about 180 art px across an upright phone, at a whole device zoom', () => {
+  it('shows about 180 density-1 art px across an upright phone, at a whole device zoom', () => {
     const viewport = computeViewport(412, 915, 2.625)
-    expect(viewport.deviceZoom).toBe(6)
-    expect(viewport.width).toBe(180)
-    expect(viewport.height).toBe(401)
-    expect(viewport.cssZoom).toBeCloseTo(6 / 2.625)
+    expect(viewport.deviceZoom).toBe(6 / ART_DENSITY)
+    expect(viewport.width).toBe(atDensity(180))
+    expect(viewport.height).toBe(801)
+    expect(viewport.cssZoom).toBeCloseTo(6 / ART_DENSITY / 2.625)
   })
 
   it('keeps the art width near the target on other phones', () => {
@@ -19,7 +23,7 @@ describe('computeViewport', () => {
     ] as const) {
       const viewport = computeViewport(width, height, ratio)
       expect(Number.isInteger(viewport.deviceZoom)).toBe(true)
-      expect(Math.abs(viewport.width - ART_PORTRAIT_WIDTH_PX)).toBeLessThan(ART_PORTRAIT_WIDTH_PX * 0.1)
+      expect(Math.abs(viewport.width - ART_PORTRAIT_WIDTH_PX)).toBeLessThan(ART_PORTRAIT_WIDTH_PX * WIDTH_TOLERANCE)
     }
   })
 
