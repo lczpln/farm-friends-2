@@ -1,6 +1,7 @@
 # Crops: real cycles and first balance pass
 
-Status: research + **first-pass proposal** for balance (2026-12-05). Nothing here is decided until Lucas says so.
+Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
+More crops to pick from: `crops-catalogue.md` (108 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
 Goal (Lucas): players start with the fastest crops and move to slower, more profitable ones. So the ladder follows
@@ -127,7 +128,8 @@ What it shows (stable across 5 weather seeds, ±0.5 day):
   (In the 72 h version with a 5-minute active check, rabanete was dead: a crop shorter than the gap between looks
   is never worth it. The sim caught that.)
 - **Leveling speed needed tuning.** With the old game's curve as is, the casual player unlocked everything in
-  8 days. ×4 gives the times above; ×8 gives about 57 days (casual) and over 90 (mínimo). Proposed: ×4.
+  8 days. ×4 gives the times above; ×8 gives about 57 days (casual) and over 90 (mínimo). **Decided ×4** (Lucas,
+  2026-12-06: casual unlocks the last crop in about a month; more crops will be added).
 - `python3 tools/crops/sim.py --check` asserts the rules (planting climbs the ladder until the last unlock, every
   crop is chosen by some player, all reach the last crop within 90 days); run it after any balance change.
 
@@ -137,12 +139,11 @@ Those come in when the systems exist; the real proof is playtesting with the num
 
 ## 5. Open questions for Lucas
 
-1. **Leveling pace:** casual unlocks the last crop in about a month (curve ×4). Faster or slower?
-2. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
+1. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
-3. **XP vs money split** (fast = XP, slow = money): keep it?
-4. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
-5. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
+2. **XP vs money split** (fast = XP, slow = money): keep it?
+3. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
+4. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
 
 Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same
 rules as `--check` (profit/h rises along the ladder, XP/h falls, unlock levels ascend).
