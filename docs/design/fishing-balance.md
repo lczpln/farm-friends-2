@@ -1,7 +1,9 @@
 # Fishing: species, spots, rods, prices and XP
 
-Status: **proposal** (2026-12-06; second pass in the thread "Balancear a pesca"). Decided: the 13 species below (Lucas, card 2026-12-06), a bamboo rod to start that
-needs no level (Lucas, 2026-12-06). Everything else here waits for Lucas's ok.
+Status: **proposal** (2026-12-06; second pass in the thread "Balancear a pesca"). Decided: the 13 species below
+(Lucas, card 2026-12-06), a bamboo rod to start that needs no level (Lucas, 2026-12-06), and (Lucas, 2026-12-06)
+prices, rarity, difficulty and landing odds as in the tables below, plus the XP section. Spots, baits, records,
+piracema and the new fight kinds still wait for Lucas's ok.
 Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, bait price, fish dishes) and
 `levels.md` (the pesca craft opens spots and fish). Numbers: `tools/fish/fish_catalogue.py` (prints these tables;
 `--check` asserts the rules below).
