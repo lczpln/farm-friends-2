@@ -157,13 +157,6 @@ def cafe_rapadura():
     return c
 
 
-def prato_doce_de_leite():
-    c = bowl(c16(), 4, 'algodao', -1, 'madeira', 1)
-    c.stamp(['....###', '..###..', '###....'], 8, 1, 'ferro', base=2, light=1, dark=0, shadow=0)   # a spoon
-    c.dot(5, 5, 'madeira', 3)
-    return c
-
-
 def queijo_doce_laranja():
     c = c16()
     c.stamp(['....######', '..########', '##########', '##########', '##########'], 1, 6, 'janela', base=-1,
@@ -195,7 +188,6 @@ ICONS = [
     ('prato-pao-de-queijo', 'Pão de queijo', pao_de_queijo), ('prato-feijao-tropeiro', 'Feijão tropeiro', feijao_tropeiro),
     ('prato-galinhada', 'Galinhada', galinhada), ('prato-moqueca', 'Moqueca de peixe', moqueca),
     ('prato-cafe-com-rapadura', 'Café com rapadura', cafe_rapadura),
-    ('prato-doce-de-leite', 'Doce de leite (prato)', prato_doce_de_leite),
     ('prato-queijo-com-doce-de-laranja', 'Queijo com doce de laranja', queijo_doce_laranja),
     ('prato-mesa-farta', 'Mesa farta', mesa_farta),
 ]
