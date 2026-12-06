@@ -1,7 +1,7 @@
 # Crops: real cycles and first balance pass
 
 Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
-More crops to pick from: `crops-catalogue.md` (108 crops: vegetables, field crops, fruit trees).
+More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
 Goal (Lucas): players start with the fastest crops and move to slower, more profitable ones. So the ladder follows

@@ -4,7 +4,7 @@ Status: research catalogue (2026-12-06), the pool to pick new crops from. The pl
 live in `crops-balance.md`; when a crop moves from here into the game, it gets a game time from its **real order**
 (the ladder rule) and a check with `tools/crops/sim.py --check`.
 
-108 crops in three groups: vegetables and herbs (36), field crops (30), fruit trees, vines and perennials (42).
+107 crops in three groups: vegetables and herbs (36), field crops (29), fruit trees, vines and perennials (42).
 Already in `crops-balance.md` and not repeated: rabanete, alface, feijão, couve, melancia, cenoura, amendoim,
 girassol, milho, abóbora, batata, tomate, morango, batata-doce, mandioca, cana, café, manga, jabuticaba, laranja.
 
@@ -82,7 +82,6 @@ girassol, milho, abóbora, batata, tomate, morango, batata-doce, mandioca, cana,
 | Aveia | 110–130 d (cut earlier for feed) | seca (Mar–May) | medium | folha | grain, feed, cover | serra | lenta, ração | — |
 | Mamona | **120 d** (BRS Energia) | águas | **low (≥ 500 mm)** | fruto | oil (seed is toxic) | campo | lenta | G12 |
 | Linhaça | 120–150 d | seca | low–medium | fruto | oil, fibre | serra | lenta | — |
-| Fumo de corda | **first leaf harvest 45–50 DAT**; curing the rope **90–120 d** more | Oct transplant in Minas (not sourced) | medium | folha | leaf (fumo de rolo) | campo | lenta (see note) | G19 |
 | Quinoa | **145 d** (BRS Piabiru); species **80–150 d** | safrinha / seca | **low** | fruto | grain | campo | lenta | G14 |
 | Algodão | **150–160 d** (BRS 286; **first bolls 105–119 d**) | **águas (Nov–Dec)** | medium | fruto | fibre (cloth), oil | campo | lenta | G11 |
 | Mucuna-preta | ~140–180 d | **start of the rains** | low | fixes N | green manure | any | solo | G18 |
@@ -162,8 +161,7 @@ All become **tile entities** (design 6c): plant a seedling, wait for the first f
 and baru (campo identity), caqui, pêssego, figo and amora (serra identity), cacau and cupuaçu (mata shade), coco and
 buriti (rio).
 
-**Notes:** fumo de corda is real Minas tradition but tobacco in a family game is Lucas's call (could be decor or left
-out). Cold-needing crops (pêssego, maçã, mirtilo, amora, alho) are a natural serra exclusive through the weather sim
+**Notes:** tobacco (fumo de corda) is left out on purpose (Lucas, 2026-12-06: family game). Cold-needing crops (pêssego, maçã, mirtilo, amora, alho) are a natural serra exclusive through the weather sim
 (design 6a). Name "inhame": in Minas it means taro; use "inhame" for taro and "cará" for Dioscorea.
 
 ## 5. Sources
@@ -193,8 +191,7 @@ G8 grão-de-bico https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1165686
 https://www.repositorio.unb.br/bitstream/10482/6756/1/ARTIGO_QuinoaBRSPiabiru.pdf; G15 taro (UFV)
 https://serieconhecimento.cead.ufv.br/wp-content/uploads/2021/08/taro-cead.pdf; G16 *Manual de produção de hortaliças
 tradicionais* …/doc/983087/1/MANUAL-DE-PRODUCAO-DE-HORTALICAS-TRADICIONAIS.pdf; G17 capim BRS Capiaçu
-…/doc/1134720/1/COT-263-2021.pdf; G18 adubos verdes …/doc/360273/1/CircularT19.pdf; G19 fumo
-…/doc/903222/1/SIDDOCUMENTOS75SISTEMASDEPRODUCAOPARAACULTURADOFUMO.pdf.
+…/doc/1134720/1/COT-263-2021.pdf; G18 adubos verdes …/doc/360273/1/CircularT19.pdf.
 
 Fruit: F1 mamão …/doc/642741/1/ocultivodomamaoNiltonSanchesCircularTecnica341999.pdf;
 F2 maracujá …/doc/1061917/1/Maracuja500perguntas500respostasebookpdf.pdf; F3 abacaxi
@@ -217,7 +214,7 @@ https://revistacultivar.com.br/artigos/novas-culturas; F21 noz-pecã
 https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1169648/1/Nogueira-peca-Cultivares-cap-11.pdf.
 
 **Caveats:** cycles depend on cultivar, altitude and sowing date. Some regional data come from outside Minas (açaí and
-cupuaçu from the Amazon, pitaya from Mato Grosso, fumo from an old non-MG Embrapa system). Several native-fruit ages
+cupuaçu from the Amazon, pitaya from Mato Grosso). Several native-fruit ages
 come from one Embrapa trial (F6); wild trees are much slower. Pruning sets the season of goiaba, atemoia, uva and
 acerola. Where an older scanned PDF was garbled, those numbers were not used. Sources were read through a summarising
 fetch tool on 2026-12-06, so spot-check a number before it becomes a hard rule.
