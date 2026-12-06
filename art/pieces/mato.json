@@ -1,0 +1,109 @@
+{
+ "id": "mato",
+ "label": "Mato alto (limpar com foice)",
+ "note": "Clearable: tall weeds, outlined, taller and darker than the grass tufts, with a ground shadow.",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "capim",
+   "relief": false,
+   "compose": {
+    "shade": 0.8,
+    "items": [
+     {
+      "shape": "leaf-blade",
+      "size": "l",
+      "at": [
+       -3,
+       0
+      ],
+      "flip": true,
+      "colors": {
+       "a": "@folha"
+      }
+     },
+     {
+      "shape": "leaf-blade",
+      "size": "l",
+      "at": [
+       3,
+       0
+      ],
+      "colors": {
+       "a": "@folha"
+      }
+     },
+     {
+      "shape": "leaf-blade",
+      "size": "xl",
+      "at": [
+       -1,
+       0
+      ],
+      "flip": true,
+      "colors": {
+       "a": "@hera"
+      }
+     },
+     {
+      "shape": "leaf-blade",
+      "size": "xl",
+      "at": [
+       1,
+       0
+      ],
+      "colors": {
+       "a": "@hera"
+      }
+     },
+     {
+      "shape": "stem-straight",
+      "size": "l",
+      "at": [
+       0,
+       0
+      ],
+      "colors": {
+       "a": "@hera"
+      }
+     },
+     {
+      "shape": "grain-head",
+      "size": "s",
+      "at": [
+       0,
+       9
+      ],
+      "colors": {
+       "a": "@palha"
+      }
+     },
+     {
+      "shape": "leaf-arch",
+      "size": "m",
+      "at": [
+       -1,
+       1
+      ],
+      "flip": true,
+      "colors": {
+       "a": "@folha"
+      }
+     },
+     {
+      "shape": "leaf-arch",
+      "size": "m",
+      "at": [
+       1,
+       1
+      ],
+      "colors": {
+       "a": "@folha"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

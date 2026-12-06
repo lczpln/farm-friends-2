@@ -1,0 +1,239 @@
+{
+ "id": "mulher",
+ "label": "Corpo base (mulher)",
+ "note": "Bare body for the paperdoll: clothes are layers (wear/*.json). Neutral cotton undershirt and shorts painted on the body.",
+ "body": {
+  "species": "person",
+  "height": 23,
+  "limbs": "apart",
+  "build": {
+   "head": 0.13,
+   "legs": 0.31,
+   "torso": 0.28,
+   "girth": 0.13,
+   "arms": 0.31,
+   "shoulders": 0.2,
+   "hips": 0.4
+  },
+  "colors": {
+   "skin": "@pele",
+   "top": "@pele",
+   "bottom": "@pele",
+   "feet": "@pele",
+   "hair": "@cabelo",
+   "hat": "@palha"
+  },
+  "parts": {
+   "head": {
+    "off": true
+   },
+   "hair": {
+    "off": true
+   },
+   "arml": {
+    "r": 1.15,
+    "r2": 1.05,
+    "move": [
+     0.3,
+     0,
+     0.75
+    ]
+   },
+   "armr": {
+    "r": 1.15,
+    "r2": 1.05,
+    "move": [
+     0.3,
+     0,
+     -0.75
+    ]
+   },
+   "forel": {
+    "r": 1.05,
+    "r2": 1.05,
+    "move": [
+     0.5,
+     0,
+     0.55
+    ]
+   },
+   "forer": {
+    "r": 1.05,
+    "r2": 1.05,
+    "move": [
+     0.5,
+     0,
+     -0.55
+    ]
+   },
+   "chest": {
+    "r": 3.0,
+    "r2": 2.8
+   },
+   "pelvis": {
+    "r": 3.2,
+    "r2": 3.0
+   }
+  },
+  "attach": [
+   {
+    "on": "head",
+    "at": [
+     0.3,
+     3.8,
+     0
+    ],
+    "color": "skin",
+    "solid": {
+     "solid": "sphere",
+     "r": 5.2
+    }
+   },
+   {
+    "on": "forel",
+    "at": "end",
+    "color": "skin",
+    "solid": {
+     "solid": "sphere",
+     "r": 1.45
+    }
+   },
+   {
+    "on": "forer",
+    "at": "end",
+    "color": "skin",
+    "solid": {
+     "solid": "sphere",
+     "r": 1.45
+    }
+   }
+  ],
+  "paint": [
+   {
+    "on": [
+     "chest"
+    ],
+    "color": "@algodao"
+   },
+   {
+    "on": "pelvis",
+    "color": "@capacho",
+    "box": {
+     "at": [
+      0,
+      -0.6,
+      0
+     ],
+     "size": [
+      10,
+      4.6,
+      10
+     ]
+    }
+   },
+   {
+    "on": [
+     "hipl",
+     "hipr"
+    ],
+    "color": "@capacho"
+   },
+   {
+    "on": [
+     "thighl",
+     "thighr"
+    ],
+    "color": "@capacho",
+    "box": {
+     "at": [
+      0,
+      -0.6,
+      0
+     ],
+     "size": [
+      6,
+      2.6,
+      6
+     ]
+    }
+   }
+  ],
+  "face": {
+   "legend": {
+    "e": "@contorno",
+    "w": "@algodao+2"
+   },
+   "lift": -1.5,
+   "margin": 1,
+   "down": {
+    "rows": [
+     "we..we",
+     "ee..ee"
+    ],
+    "anchor": [
+     3,
+     1
+    ]
+   },
+   "three": {
+    "rows": [
+     "we.w",
+     "ee.e"
+    ],
+    "anchor": [
+     2,
+     1
+    ]
+   },
+   "side": {
+    "rows": [
+     "w",
+     "e"
+    ]
+   }
+  },
+  "pitch": 20
+ },
+ "directions": 8,
+ "finish": {
+  "clean": true
+ },
+ "cycles": {
+  "idle": {
+   "motion": "idle",
+   "frames": 4,
+   "fps": 4,
+   "breath": "shift"
+  },
+  "walk": {
+   "motion": "walk",
+   "frames": 8,
+   "fps": 10
+  }
+ },
+ "wardrobe": [
+  "botas",
+  "calca",
+  "camisa",
+  "cabelo-longo",
+  "chapeu"
+ ],
+ "variants": {
+  "morena": {
+   "colors": {
+    "skin": "@pele-morena",
+    "top": "@pele-morena",
+    "bottom": "@pele-morena",
+    "feet": "@pele-morena"
+   }
+  },
+  "escura": {
+   "colors": {
+    "skin": "@pele-escura",
+    "top": "@pele-escura",
+    "bottom": "@pele-escura",
+    "feet": "@pele-escura"
+   }
+  }
+ }
+}

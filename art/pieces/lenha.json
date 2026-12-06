@@ -1,0 +1,322 @@
+{
+ "id": "lenha",
+ "label": "pilha de lenha",
+ "note": "Firewood stacked beside the house: bark logs with pale cut ends.",
+ "groups": [],
+ "defaults": {},
+ "outline": {
+  "scope": "both"
+ },
+ "parts": [
+  {
+   "id": "toras",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "-5.3 * $art",
+       "2.6 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "0.0 * $art",
+       "2.6 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "5.3 * $art",
+       "2.6 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "-2.65 * $art",
+       "7.0 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "2.65 * $art",
+       "7.0 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.6 * $art",
+      "h": "12 * $art",
+      "at": [
+       "0.0 * $art",
+       "11.4 * $art",
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pontas",
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
+   },
+   "outline": false,
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "-5.3 * $art",
+       "2.6 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "0.0 * $art",
+       "2.6 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "5.3 * $art",
+       "2.6 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "-2.65 * $art",
+       "7.0 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "2.65 * $art",
+       "7.0 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.1 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "0.0 * $art",
+       "11.4 * $art",
+       "6.0 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cerne",
+   "material": "plain",
+   "values": {
+    "color": "@madeira",
+    "amplitude": 0.04
+   },
+   "outline": false,
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "-5.3 * $art",
+       "2.6 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "0.0 * $art",
+       "2.6 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "5.3 * $art",
+       "2.6 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "-2.65 * $art",
+       "7.0 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "2.65 * $art",
+       "7.0 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "0.8 * $art",
+      "h": "0.6 * $art",
+      "at": [
+       "0.0 * $art",
+       "11.4 * $art",
+       "6.3 * $art"
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

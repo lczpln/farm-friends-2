@@ -1,0 +1,261 @@
+{
+ "id": "milho",
+ "label": "Milho",
+ "note": "Crop: corn by stage (seed mound, sprout, young, tasselling, ripe with ears). One plant per plot tile; the plot tile carries dry or wet.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Pendao"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Pendao": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "milho-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "milho-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "H": "@grama+2",
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     "HL.ll",
+     "LL.ld",
+     "..l..",
+     "..l..",
+     ".tut.",
+     "uuuuu"
+    ]
+   }
+  },
+  {
+   "id": "milho-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "m": "@folha+1",
+     "d": "@folha"
+    },
+    "rows": [
+     ".........L...",
+     "........Ll...",
+     "...LL.LLllm..",
+     "..mllLLLl....",
+     "..m.llLLl....",
+     ".....lLllLL..",
+     ".....lLlLllL.",
+     "...LLdlllllmm",
+     "..LllLldl...m",
+     ".mmlllLll....",
+     ".m...llld....",
+     ".....lld.....",
+     ".....lLd....."
+    ]
+   }
+  },
+  {
+   "id": "milho-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "m": "@folha+1",
+     "d": "@folha",
+     "k": "@milho+1",
+     "K": "@milho"
+    },
+    "rows": [
+     ".........k.........",
+     "........kKk........",
+     ".......KKKKK.......",
+     "......K..K..K......",
+     "........KKK........",
+     ".......K.K.K.......",
+     "......KLLLd.K......",
+     ".....LlllLd........",
+     "....mml.lld........",
+     "....m...dld........",
+     ".........LdLLLLL...",
+     ".........Ldlllll...",
+     ".........Llld...mm.",
+     ".........Lld.....m.",
+     "....LLLL.Ld........",
+     "...LllllLLd........",
+     "..ll...dlld........",
+     ".mm.....dld........",
+     ".m.......Ld.LLLL...",
+     ".........LdLllllL..",
+     ".........Llld...ll.",
+     ".........Lld.....mm",
+     ".........Ld.......m",
+     "....LLLLLLd........",
+     "...LlllllLd........",
+     "..ll...dlld........",
+     ".mm.....lLd........",
+     ".m......lLd........",
+     "........lLd........"
+    ]
+   }
+  },
+  {
+   "id": "milho-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "m": "@folha+1",
+     "d": "@folha",
+     "D": "@folha-2",
+     "Y": "@palha",
+     "b": "@palha-2",
+     "g": "@grama+1",
+     "k": "@milho+1",
+     "K": "@milho",
+     "j": "@milho-2"
+    },
+    "rows": [
+     ".........Y.........",
+     "........YbY........",
+     ".......bbbbb.......",
+     "......b..b..b......",
+     "........bbb........",
+     ".......b.b.b.......",
+     "......b..Ld.b......",
+     ".........Ld........",
+     "......LLLLd........",
+     ".....LlllLd........",
+     "....mbl.lld........",
+     "....mbj.dld........",
+     "....Dlg..LdLLLLL...",
+     ".....Kkg.Ldlllll...",
+     ".....Kkg.Llld.b.mm.",
+     ".....Kkg.Lld.jb..m.",
+     "....LLdkgLd..glD...",
+     "...LlldlgLd.gkK....",
+     "..ll..dlgld.gkK....",
+     ".mm.....dld.gkK....",
+     ".m.......LdgkdLL...",
+     ".........LdgldllL..",
+     ".........Llgld..YY.",
+     ".........Lld.....YY",
+     ".........Ld.......Y",
+     "....LLLLLLd........",
+     "...LlllllLd........",
+     "..YY...dlld........",
+     ".YY.....lLd........",
+     ".Y......lLd........",
+     "........lLd........"
+    ]
+   }
+  }
+ ]
+}

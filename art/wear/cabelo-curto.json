@@ -1,0 +1,76 @@
+{
+ "id": "cabelo-curto",
+ "label": "Cabelo curto",
+ "slot": "hair",
+ "layer": 4,
+ "colors": {
+  "fio": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "fio": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "fio": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "fio": "@ferro"
+   }
+  }
+ },
+ "attach": [
+  {
+   "on": "head",
+   "at": [
+    0.3,
+    3.8,
+    0
+   ],
+   "color": "fio",
+   "solid": {
+    "subtract": [
+     {
+      "solid": "sphere",
+      "r": 5.8,
+      "at": [
+       -0.3,
+       0.3,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       11.6,
+       12.6,
+       16
+      ],
+      "at": [
+       5,
+       -4.1,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       16,
+       10,
+       16
+      ],
+      "at": [
+       0,
+       -9.2,
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "id": "rocha",
+ "label": "Rocha (limpar com picareta)",
+ "polish": {
+  "tones": 4
+ },
+ "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one.",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "tam",
+     "label": "Tamanho",
+     "type": "select",
+     "options": [
+      [
+       "1",
+       "Pequena"
+      ],
+      [
+       "2",
+       "Grande"
+      ]
+     ],
+     "default": "1"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Pequena": {
+   "tam": "1"
+  },
+  "Grande": {
+   "tam": "2"
+  }
+ },
+ "parts": [
+  {
+   "id": "rocha-p",
+   "if": "$tam == 1",
+   "material": "pedra-bruta",
+   "shape": {
+    "smooth": "1.5 * $art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "9 * $art",
+       "6 * $art",
+       "8 * $art"
+      ],
+      "round": "2.2 * $art",
+      "at": [
+       0,
+       "3 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       18,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "6 * $art",
+       "4 * $art",
+       "6 * $art"
+      ],
+      "round": "1.6 * $art",
+      "at": [
+       "-4 * $art",
+       "2 * $art",
+       "2 * $art"
+      ],
+      "rot": [
+       0,
+       -20,
+       -5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rocha-g",
+   "if": "$tam == 2",
+   "material": "pedra-bruta",
+   "shape": {
+    "smooth": "3 * $art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "15 * $art",
+       "10 * $art",
+       "13 * $art"
+      ],
+      "round": "4.5 * $art",
+      "at": [
+       "-1 * $art",
+       "5 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       14,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "8 * $art",
+       "5 * $art",
+       "8 * $art"
+      ],
+      "round": "2.2 * $art",
+      "at": [
+       "7 * $art",
+       "2.5 * $art",
+       "4 * $art"
+      ],
+      "rot": [
+       4,
+       30,
+       5
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

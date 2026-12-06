@@ -1,0 +1,115 @@
+{
+ "id": "caixa-correio",
+ "label": "caixa de correio",
+ "note": "Mailbox at the farm gate: letters from the village arrive here.",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "poste",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "3 * $art",
+     "13 * $art",
+     "3 * $art"
+    ],
+    "round": "0.4 * $art",
+    "at": [
+     "0 * $art",
+     "6.5 * $art",
+     "0 * $art"
+    ]
+   }
+  },
+  {
+   "id": "caixa",
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.05
+   },
+   "shape": {
+    "smooth": "0.3 * $art",
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "11 * $art",
+       "4 * $art",
+       "7 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "0 * $art",
+       "15 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "3.5 * $art",
+      "h": "11 * $art",
+      "at": [
+       0,
+       "17 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bandeira",
+   "material": "plain",
+   "values": {
+    "color": "@fruta",
+    "amplitude": 0.05
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "1 * $art",
+       "7 * $art",
+       "1 * $art"
+      ],
+      "round": "0.2 * $art",
+      "at": [
+       "-3 * $art",
+       "18 * $art",
+       "4.2 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "3.5 * $art",
+       "2.5 * $art",
+       "1 * $art"
+      ],
+      "round": "0.2 * $art",
+      "at": [
+       "-1.5 * $art",
+       "20.5 * $art",
+       "4.2 * $art"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

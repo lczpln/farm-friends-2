@@ -1,0 +1,38 @@
+{
+ "id": "gravetos",
+ "label": "Gravetos (catar)",
+ "note": "Clearable: a few dry twigs, drawn and outlined so they stand apart from the flat decoration.",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "galhos",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "g": "@madeira",
+     "G": "@madeira+2",
+     "d": "@madeira-escura"
+    },
+    "rows": [
+     "..............Gg",
+     "............Ggd.",
+     "..........Ggd...",
+     "........Ggd.....",
+     "...G..Ggd.......",
+     "....gGd.........",
+     "...Ggd......Gg..",
+     ".Ggd......Ggd...",
+     "Gd......Ggd.....",
+     "......Ggd.......",
+     "......dd........"
+    ]
+   }
+  }
+ ]
+}

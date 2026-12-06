@@ -31,7 +31,15 @@
     "grama": "#8a9a48",
     "agua": "#3a6a8a",
     "palha": "#c89a4a",
-    "fruta": "#c0473a"
+    "fruta": "#c0473a",
+    "pele": "#d9a07a",
+    "cabelo": "#4a2c20",
+    "algodao": "#ddd3bf",
+    "pele-morena": "#b07a52",
+    "pele-escura": "#704c3c",
+    "terra": "#94704a",
+    "terra-arada": "#5e3f2b",
+    "milho": "#e2b53c"
    },
    "ramp": {
     "levels": 8,

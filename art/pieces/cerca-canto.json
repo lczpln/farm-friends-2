@@ -1,0 +1,73 @@
+{
+ "id": "cerca-canto",
+ "label": "cerca (canto)",
+ "note": "Two short runs of the farm fence meeting on one corner post; a preset for each of the four corners.",
+ "groups": [
+  {
+   "id": "canto",
+   "label": "Canto",
+   "params": [
+    {
+     "id": "giro",
+     "label": "Giro (graus)",
+     "type": "range",
+     "min": 0,
+     "max": 270,
+     "step": 90,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "fundo": {
+   "giro": 0
+  },
+  "esquerda": {
+   "giro": 90
+  },
+  "frente": {
+   "giro": 180
+  },
+  "direita": {
+   "giro": 270
+  }
+ },
+ "parts": [
+  {
+   "id": "lado-x",
+   "use": {
+    "piece": "cerca-curta",
+    "at": [
+     "13 * cos($giro) * $art",
+     0,
+     "0 - 13 * sin($giro) * $art"
+    ],
+    "rot": [
+     0,
+     "$giro",
+     0
+    ]
+   }
+  },
+  {
+   "id": "lado-z",
+   "use": {
+    "piece": "cerca-curta",
+    "at": [
+     "13 * sin($giro) * $art",
+     0,
+     "13 * cos($giro) * $art"
+    ],
+    "rot": [
+     0,
+     "$giro - 90",
+     0
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

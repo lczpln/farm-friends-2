@@ -1,0 +1,44 @@
+{
+ "id": "botas",
+ "label": "Botas",
+ "slot": "feet",
+ "layer": 1,
+ "colors": {
+  "couro": "@madeira-escura"
+ },
+ "variants": {
+  "claras": {
+   "colors": {
+    "couro": "@madeira"
+   }
+  }
+ },
+ "paint": [
+  {
+   "on": [
+    "footl",
+    "footr"
+   ],
+   "color": "couro"
+  },
+  {
+   "on": [
+    "shinl",
+    "shinr"
+   ],
+   "color": "couro",
+   "box": {
+    "at": [
+     0,
+     -1.9,
+     0
+    ],
+    "size": [
+     5,
+     2.2,
+     5
+    ]
+   }
+  }
+ ]
+}

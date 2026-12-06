@@ -1,0 +1,162 @@
+{
+ "id": "banco-props",
+ "label": "Banco: cerca, porteira, caixa de correio, placa, lenha, balde (retrato)",
+ "mode": "screen",
+ "size": [
+  720,
+  960
+ ],
+ "layers": [
+  "chao",
+  "coisas"
+ ],
+ "background": {
+  "material": "grama-chao"
+ },
+ "items": [
+  {
+   "piece": "casa-pedra",
+   "at": [
+    330,
+    430
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "poco",
+   "at": [
+    610,
+    470
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-canto",
+   "preset": "esquerda",
+   "at": [
+    90,
+    560
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-curta",
+   "at": [
+    190,
+    610
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "porteira",
+   "at": [
+    330,
+    615
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-quebrada",
+   "at": [
+    470,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-canto",
+   "preset": "fundo",
+   "at": [
+    620,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "caixa-correio",
+   "at": [
+    90,
+    760
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "placa",
+   "at": [
+    230,
+    760
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "lenha",
+   "at": [
+    380,
+    760
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "balde",
+   "at": [
+    500,
+    750
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "barril",
+   "at": [
+    600,
+    760
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-canto",
+   "preset": "frente",
+   "at": [
+    120,
+    900
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "cerca-canto",
+   "preset": "direita",
+   "at": [
+    620,
+    900
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "id": "cabelo-longo",
+ "label": "Cabelo longo",
+ "slot": "hair",
+ "layer": 4,
+ "colors": {
+  "fio": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "fio": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "fio": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "fio": "@ferro"
+   }
+  }
+ },
+ "attach": [
+  {
+   "on": "head",
+   "at": [
+    0.3,
+    3.8,
+    0
+   ],
+   "color": "fio",
+   "solid": {
+    "union": [
+     {
+      "subtract": [
+       {
+        "solid": "sphere",
+        "r": 5.9,
+        "at": [
+         -0.3,
+         0.3,
+         0
+        ]
+       },
+       {
+        "solid": "box",
+        "size": [
+         11.6,
+         12.6,
+         16
+        ],
+        "at": [
+         5,
+         -4.1,
+         0
+        ]
+       },
+       {
+        "solid": "box",
+        "size": [
+         16,
+         10,
+         16
+        ],
+        "at": [
+         0,
+         -10.5,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       4.2,
+       9,
+       9.6
+      ],
+      "at": [
+       -3.4,
+       -4.2,
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

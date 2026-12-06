@@ -1,0 +1,185 @@
+{
+ "character": "mulher",
+ "variant": null,
+ "frameArt": [
+  29,
+  32
+ ],
+ "pivot": [
+  14,
+  27
+ ],
+ "pixelScale": 4,
+ "rows": [
+  "down",
+  "up",
+  "left",
+  "right",
+  "down-left",
+  "down-right",
+  "up-left",
+  "up-right"
+ ],
+ "cycles": [
+  {
+   "name": "idle",
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "walk",
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  }
+ ],
+ "body": {
+  "atlas": "personagens/mulher/corpo.png",
+  "atlasScreen": "personagens/mulher/corpo@4x.png",
+  "sheet": "personagens/mulher/corpo.json",
+  "shadow": "personagens/mulher/corpo_sombra.png"
+ },
+ "layers": [
+  {
+   "item": "botas",
+   "slot": "feet",
+   "layer": 1,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/botas.png",
+     "atlasScreen": "personagens/mulher/botas@4x.png",
+     "sheet": "personagens/mulher/botas.json"
+    },
+    {
+     "variant": "claras",
+     "atlas": "personagens/mulher/botas_claras.png",
+     "atlasScreen": "personagens/mulher/botas_claras@4x.png",
+     "sheet": "personagens/mulher/botas_claras.json"
+    }
+   ]
+  },
+  {
+   "item": "calca",
+   "slot": "bottom",
+   "layer": 2,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/calca.png",
+     "atlasScreen": "personagens/mulher/calca@4x.png",
+     "sheet": "personagens/mulher/calca.json"
+    },
+    {
+     "variant": "marrom",
+     "atlas": "personagens/mulher/calca_marrom.png",
+     "atlasScreen": "personagens/mulher/calca_marrom@4x.png",
+     "sheet": "personagens/mulher/calca_marrom.json"
+    },
+    {
+     "variant": "caqui",
+     "atlas": "personagens/mulher/calca_caqui.png",
+     "atlasScreen": "personagens/mulher/calca_caqui@4x.png",
+     "sheet": "personagens/mulher/calca_caqui.json"
+    }
+   ]
+  },
+  {
+   "item": "camisa",
+   "slot": "top",
+   "layer": 3,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/camisa.png",
+     "atlasScreen": "personagens/mulher/camisa@4x.png",
+     "sheet": "personagens/mulher/camisa.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/mulher/camisa_azul.png",
+     "atlasScreen": "personagens/mulher/camisa_azul@4x.png",
+     "sheet": "personagens/mulher/camisa_azul.json"
+    },
+    {
+     "variant": "verde",
+     "atlas": "personagens/mulher/camisa_verde.png",
+     "atlasScreen": "personagens/mulher/camisa_verde@4x.png",
+     "sheet": "personagens/mulher/camisa_verde.json"
+    },
+    {
+     "variant": "creme",
+     "atlas": "personagens/mulher/camisa_creme.png",
+     "atlasScreen": "personagens/mulher/camisa_creme@4x.png",
+     "sheet": "personagens/mulher/camisa_creme.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-longo",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/cabelo-longo.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo@4x.png",
+     "sheet": "personagens/mulher/cabelo-longo.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/mulher/cabelo-longo_loiro.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo_loiro@4x.png",
+     "sheet": "personagens/mulher/cabelo-longo_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/mulher/cabelo-longo_ruivo.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo_ruivo@4x.png",
+     "sheet": "personagens/mulher/cabelo-longo_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/mulher/cabelo-longo_grisalho.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@4x.png",
+     "sheet": "personagens/mulher/cabelo-longo_grisalho.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/chapeu.png",
+     "atlasScreen": "personagens/mulher/chapeu@4x.png",
+     "sheet": "personagens/mulher/chapeu.json"
+    }
+   ]
+  }
+ ],
+ "draw": "the body's shadow, then the body, then one variant of each item the character wears, in the order of layers (lowest layer first: each is laid over the ones before), all with the same frame, at the same pivot. Every sheet has the same tags, frames and pivot, so one animation plays them together (Phaser: one Sprite per layer in a Container, the same animation key suffix on each). Two items of one slot are not worn together; an item left off shows the body under it"
+}

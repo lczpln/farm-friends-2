@@ -1,0 +1,135 @@
+{
+ "id": "florzinhas",
+ "label": "Florzinhas (enfeite)",
+ "note": "Decoration only: tiny flowers in the grass, no outline or shadow, no footprint.",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "tam",
+     "label": "Tamanho",
+     "type": "select",
+     "options": [
+      [
+       "1",
+       "P"
+      ],
+      [
+       "2",
+       "M"
+      ],
+      [
+       "3",
+       "G"
+      ]
+     ],
+     "default": "2"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "P": {
+   "tam": "1"
+  },
+  "M": {
+   "tam": "2"
+  },
+  "G": {
+   "tam": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "florzinhas-p",
+   "if": "$tam == 1",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "f": "@flor",
+     "y": "@palha+2",
+     "w": "@algodao+2",
+     "s": "@grama-2",
+     "a": "@grama-1",
+     "b": "@grama-3"
+    },
+    "rows": [
+     ".f..",
+     "fyf.",
+     ".s.a",
+     ".bs."
+    ]
+   }
+  },
+  {
+   "id": "florzinhas-m",
+   "if": "$tam == 2",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "f": "@flor",
+     "y": "@palha+2",
+     "w": "@algodao+2",
+     "s": "@grama-2",
+     "a": "@grama-1",
+     "b": "@grama-3"
+    },
+    "rows": [
+     ".f.....",
+     "fyf..w.",
+     ".f..wyw",
+     ".s.a.w.",
+     ".sa.as.",
+     "..bsb.."
+    ]
+   }
+  },
+  {
+   "id": "florzinhas-g",
+   "if": "$tam == 3",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "f": "@flor",
+     "y": "@palha+2",
+     "w": "@algodao+2",
+     "s": "@grama-2",
+     "a": "@grama-1",
+     "b": "@grama-3"
+    },
+    "rows": [
+     "..f........",
+     ".fyf...w...",
+     "..f...wyw..",
+     "..s.f..w...",
+     ".a.fyf.s.a.",
+     "..as.f.sa..",
+     "..bas.as...",
+     "...bbsbb..."
+    ]
+   }
+  }
+ ]
+}
