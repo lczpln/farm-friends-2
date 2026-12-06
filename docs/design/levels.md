@@ -10,7 +10,7 @@ Code: `tools/crops/economy_sim.py` (constants under "Level and crafts"), `items_
 
 | | Nível (farm level) | Ofícios: pesca, cozinha, lenha, mineração |
 |---|---|---|
-| Range | 1 to 60 (last crop at 36) | 1 to 10 each |
+| Range | 1 and up, no cap (last crop today at 36) | 1 to 10 each |
 | On screen | the only number on the HUD | the "caderneta" page, a small badge each |
 | Grows from | all work: harvests in full, other work in part (section 2) | doing that activity |
 | Opens | seeds, repairs and the uncle's letters, tool tiers, beds, animals, max energy | only things inside its own activity: recipes (cozinha), fishing spots and fish (pesca) |
@@ -99,6 +99,12 @@ Decided (Lucas, 2026-12-06):
 1. **Crafts away from home: yes.** Players can cut, mine and fish on friends' farms (with the owner's ok) and in
    the village's wild areas, and earn craft XP there. That is how a campo farm masters lenha.
 2. **Bonus size: kept** at +3 % per craft level (+30 % at 10), added to dish buffs (up to +40 %).
-
-Open:
-3. **Past level 36** (last crop): what do levels 37–60 give, or is the Nível capped at 40?
+3. **No level cap.** The Nível goes on forever; game updates keep adding content above the top player's level (the
+   crop list is meant to pass 100 crops), so high-level players always have something new. Consequences:
+   - the XP curve stays open-ended (L³ + 4L, ×8): `MAX_LEVEL = 60` in `tools/crops/progress.py` is only a limit of
+     the simulations;
+   - new crops go on the same ladder rules (profit per hour rises, XP per hour falls, unlock levels ascend), so
+     `ladder.py` and its checks extend to them; prices stay "N DAY at the Nível", which needs DAY measured past 36;
+   - between updates, levels past the newest content still give max energy every 5 levels, titles and cosmetic
+     rewards in the uncle's letters, so the number never feels empty;
+   - crafts keep their 1–10 range for now; raising their cap is an update like any other.
