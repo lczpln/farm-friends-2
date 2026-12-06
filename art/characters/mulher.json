@@ -167,32 +167,29 @@
    "margin": 2,
    "down": {
     "rows": [
-     "wwee....wwee",
-     "wwee....wwee",
-     "eeee....eeee",
-     "eeee....eeee"
+     "we......we",
+     "ee......ee",
+     "ee......ee"
     ],
     "anchor": [
-     7,
-     3
+     5,
+     1
     ]
    },
    "three": {
     "rows": [
-     "wwee..ww",
-     "wwee..ww",
-     "eeee..ee",
-     "eeee..ee"
+     "we...we",
+     "ee...ee",
+     "ee...ee"
     ],
     "anchor": [
-     5,
-     3
+     3,
+     1
     ]
    },
    "side": {
     "rows": [
-     "ww",
-     "ww",
+     "we",
      "ee",
      "ee"
     ]
