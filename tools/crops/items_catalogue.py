@@ -8,7 +8,7 @@ Things that make money (animals, fruit trees, food workshops) are priced by thei
 also in DAY, against what they cost. They must pay back, but slowly, and add less than crops do.
 """
 
-from economy_sim import CASUAL_INCOME_PER_DAY
+from economy_sim import CASUAL_INCOME_PER_DAY, CRAFT_MAX_LEVEL, CRAFT_XP_BASE
 from ladder import nice
 
 INCOME_LEVELS = sorted(CASUAL_INCOME_PER_DAY)
@@ -136,9 +136,10 @@ WORKSHOP_MAX_SLOTS = 4
 # --- Food (design 6g). Energy is not scarce after day 2, so dishes give buffs, not just energy. ---
 FOOD_CAP = (100, 3)  # "satisfeito": at most 100 energy from food every 3 h
 # Cooking skill (Lucas 2026-12-06): every recipe is known from the start, shown in the kitchen with its level; making it
-# needs that cooking level. Cooking a dish gives cooking XP; the skill has its own curve, apart from the farm level.
-COOKING_MAX_LEVEL = 10
-COOKING_XP_BASE = 20      # total cooking XP for cooking level L = COOKING_XP_BASE x (L - 1)^2
+# needs that cooking level. Cooking a dish gives cooking XP; cooking is one of the four crafts and uses their curve
+# (economy_sim.py, docs/design/levels.md). It spends no energy, so it gives no farm XP directly.
+COOKING_MAX_LEVEL = CRAFT_MAX_LEVEL
+COOKING_XP_BASE = CRAFT_XP_BASE  # total cooking XP for cooking level L = COOKING_XP_BASE x (L - 1)^2
 COOKING_XP_PER_DISH = (4, 3)  # a dish gives a + b x its cooking level
 # Buffs: one per kind at a time (a stronger one replaces a weaker one); they last real minutes, also offline.
 BUFF_KINDS = ("pesca", "corte", "mineração", "lavoura", "xp", "sono", "andar", "sorte", "visita")
