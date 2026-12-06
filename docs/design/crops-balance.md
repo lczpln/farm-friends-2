@@ -66,7 +66,7 @@ Proposal for each:
 pauses (never dies); one full watering lasts about 6–36 h by weather and soil. Biome fit and season fit only speed
 growth up or slow it down (e.g. ±15–25 %), they never lock a crop.
 
-**How the numbers were made** (`tools/crops/ladder.py` holds the constants; `python3 tools/crops/table.py` prints
+**How the numbers were made** (`tools/crops/ladder.ts` holds the constants; `pnpm exec tsx tools/crops/table.ts` prints
 the table):
 - **Time:** real order kept; game times on a ladder of about ×1.5 per step, from 2 min (rabanete) to **18 h**
   (café; Lucas 2026-12-05: cap around 18 h). The real cycles (25 days to 2 years) only set the **order**; the game
@@ -110,7 +110,7 @@ with no new seed cost. Their value is the long tail, plus wood, shade and rain (
 back**. A 2 h crop planted at 22:30 waits until 7:30 the next day, so for that player it really pays per 9 h. So the
 test is: with real schedules, does each player still move up the ladder, and does every crop have its moment?
 
-`python3 tools/crops/sim.py` runs 90 days for three player types. Each check-in the player harvests, sells, waters
+`pnpm exec tsx tools/crops/sim.ts` runs 90 days for three player types. Each check-in the player harvests, sells, waters
 every plot and replants each empty plot with the crop that pays most per hour until the check-in where they can
 harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (6–36 h × the crop's
 water factor), so plots dry and pause between visits. Plots: 4 at start, +1 every 2 levels, up to 20.
@@ -132,7 +132,7 @@ What it shows (stable across 5 weather seeds, ±0.5 day):
 - **Leveling speed needed tuning.** With the old game's curve as is, the casual player unlocked everything in
   8 days. ×4 gives the times above; ×8 gives about 57 days (casual) and over 90 (mínimo). **Decided ×4** (Lucas,
   2026-12-06: casual unlocks the last crop in about a month; more crops will be added).
-- `python3 tools/crops/sim.py --check` asserts the rules (planting climbs the ladder until the last unlock, every
+- `pnpm exec tsx tools/crops/sim.ts --check` asserts the rules (planting climbs the ladder until the last unlock, every
   crop is chosen by some player, all reach the last crop within 90 days); run it after any balance change.
 
 **What it does not prove yet:** money has no sinks in the sim (repairs, tools, food), so the totals only grow;
@@ -141,7 +141,7 @@ Those come in when the systems exist; the real proof is playtesting with the num
 
 ## 5. Energy per action
 
-Lucas (2026-12-06): the old costs spend too much. `python3 tools/crops/energy_sim.py` checks it minute by minute for
+Lucas (2026-12-06): the old costs spend too much. `pnpm exec tsx tools/crops/energy-sim.ts` checks it minute by minute for
 7 days: a player who farms **non-stop from 7:00 to 23:00** (sleeps in bed at night) and a casual one (four 10-minute
 visits). Energy: bar 100 (+10 every 5 levels); **regen 0.5 per minute awake and 1 per minute × bed while asleep, at
 any hour** (Lucas, 2026-12-06, decided in the prices thread; both players log out in bed). Each cycle costs planting +
@@ -196,7 +196,7 @@ ladder, never down. (Proposed costs, typical weather with one watering lasting 1
 ## 6. Daily progression (farming + gathering + spending)
 
 Lucas (2026-12-06): progress must be smooth and fun; a non-stop player must not be level 100 and rich on day 3.
-`python3 tools/crops/economy_sim.py [days] [biome]` adds to the energy sim: cutting trees, breaking rocks and fishing
+`pnpm exec tsx tools/crops/economy-sim.ts [days] [biome]` adds to the energy sim: cutting trees, breaking rocks and fishing
 (which share the energy bar), new plots and repairs that cost coins, wood and stone, and the village fair. All numbers
 here are **proposals** in named constants at the top of the file.
 
@@ -243,10 +243,10 @@ What it shows:
 - **Money still piles up from about day 7** (pocket 4–10 days of income): eleven repairs and plots are not enough
   sink. The missing sinks are systems not designed in numbers yet: tool tiers, beds, animals, recipes, seedlings,
   decoration, Mané's fees, and an open-ended one (village restoration donations, design 4). **Priced in
-  `economy-balance.md`** (tools, beds, animals, trees, workshops, food, fair, decoration, donations; `spending_sim.py`). Tried and dropped: a daily
+  `economy-balance.md`** (tools, beds, animals, trees, workshops, food, fair, decoration, donations; `spending-sim.ts`). Tried and dropped: a daily
   full-price sales quota per crop barely changed the gap and adds a rule players must learn.
 
-`python3 tools/crops/economy_sim.py --check` asserts: from day 3 the non-stop player's level is at most 2× the casual's
+`pnpm exec tsx tools/crops/economy-sim.ts --check` asserts: from day 3 the non-stop player's level is at most 2× the casual's
 (days 3, 7, 14, 30, mata), and the casual unlocks the last crop between days 20 and 45.
 
 ## 7. Open questions for Lucas
@@ -254,7 +254,8 @@ What it shows:
 1. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
 2. **XP vs money split** (fast = XP, slow = money): keep it?
-3. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
+3. ~~**Seasons**~~ Decided 2026-12-06, see `crop-seasons.md`: real calendar, each crop's temperature range sets its
+   speed per biome and month (never below half), nothing locks or dies; the greenhouse removes it.
 4. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
 
 Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same

@@ -2,7 +2,7 @@ import type { Biome } from '@ff2/shared'
 
 /**
  * Atelier art the entry screens draw (title, login, character and farm creation). Each widget and backdrop is an
- * atelier screen scene exported as one picture, `cenas/<id>.png` (tools/entry-ui.py writes the widget scenes):
+ * atelier screen scene exported as one picture, `cenas/<id>.png` (tools/entry-ui.ts writes the widget scenes):
  * panels are drawn at their exact size, never stretched. The texture key is the scene id.
  * Plain data, no Phaser: tools/export-art.ts reads it to copy these files into the client.
  */

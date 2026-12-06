@@ -260,7 +260,7 @@ Details below are *proposed:*
 
 - **Each crop has a sheet** (real cycles and the first balance pass: `crops-balance.md`): water need, temperature range (its season: wet or dry), food profile (folha, raiz,
   fruto), sun or shade, growth time. Growth runs only while the plot is wet and runs faster when the rest fits.
-  Off-season crops grow slowly; the greenhouse fixes that.
+  Off-season crops grow slowly; the greenhouse fixes that. Seasons in detail (decided 2026-12-06): `crop-seasons.md`.
 - **Visible stages:** seed, sprout, growing, flowering, ready. After ready, quality drops slowly if not harvested
   (a window for stealing and a reason to come back).
 - **Quality (stars)** comes from balanced soil, steady water and no pests.
