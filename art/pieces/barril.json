@@ -10,13 +10,14 @@
  "values": {
   "form": "0",
   "hoop": "1",
-  "w": 16,
-  "h": 20,
+  "w": 32,
+  "h": 40,
   "depth": 1,
   "mouth": 0.3
  },
  "polish": {
   "tones": 3,
   "drawn": true
- }
+ },
+ "density": 2
 }

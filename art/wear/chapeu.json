@@ -1,6 +1,6 @@
 {
  "id": "chapeu",
- "label": "Chap\u00e9u de palha",
+ "label": "Chapéu de palha",
  "slot": "hat",
  "layer": 5,
  "colors": {
@@ -11,8 +11,8 @@
   {
    "on": "head",
    "at": [
-    0.3,
-    3.8,
+    0.6,
+    7.6,
     0
    ],
    "color": "palha",
@@ -20,22 +20,22 @@
     "union": [
      {
       "solid": "cylinder",
-      "r": 6.2,
-      "h": 0.8,
+      "r": 12.4,
+      "h": 1.6,
       "at": [
        0,
-       4.4,
+       8.8,
        0
       ]
      },
      {
       "solid": "cylinder",
-      "r": 4.1,
-      "h": 3.2,
-      "round": 1.1,
+      "r": 8.2,
+      "h": 6.4,
+      "round": 2.2,
       "at": [
-       -0.2,
-       6.2,
+       -0.4,
+       12.4,
        0
       ]
      }
@@ -45,18 +45,18 @@
   {
    "on": "head",
    "at": [
-    0.3,
-    3.8,
+    0.6,
+    7.6,
     0
    ],
    "color": "fita",
    "solid": {
     "solid": "cylinder",
-    "r": 4.25,
-    "h": 0.8,
+    "r": 8.5,
+    "h": 1.6,
     "at": [
-     -0.2,
-     5.2,
+     -0.4,
+     10.4,
      0
     ]
    }

@@ -1,7 +1,7 @@
 {
  "id": "mapa",
  "label": "Mapa",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -10,22 +10,38 @@
    "c": "@fruta"
   },
   "rows": [
-   "................",
-   "................",
-   "....aaba....aaa.",
-   "..aaaabaaabaaaa.",
-   "..aaaabaaabaaaa.",
-   "..aaaabaaabcaca.",
-   "..aaaabaaabacaa.",
-   "..aaaabacabcaca.",
-   "..aaaabcaabaaaa.",
-   "..aaaccaaabaaaa.",
-   "..aacabaaabaaaa.",
-   "..acaabaaabaaaa.",
-   "..aaaabaaabaaaa.",
-   "..aa.abaaaba.aa.",
-   "..aaa....abaa...",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........aaaabbaa........aaaaaa..",
+   "........aaaabbaa........aaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbccaaccaa..",
+   "....aaaaaaaabbaaaaaabbccaaccaa..",
+   "....aaaaaaaabbaaaaaabbaaccaaaa..",
+   "....aaaaaaaabbaaaaaabbaaccaaaa..",
+   "....aaaaaaaabbaaccaabbccaaccaa..",
+   "....aaaaaaaabbaaccaabbccaaccaa..",
+   "....aaaaaaaabbccaaaabbaaaaaaaa..",
+   "....aaaaaaaabbccaaaabbaaaaaaaa..",
+   "....aaaaaaccccaaaaaabbaaaaaaaa..",
+   "....aaaaaaccccaaaaaabbaaaaaaaa..",
+   "....aaaaccaabbaaaaaabbaaaaaaaa..",
+   "....aaaaccaabbaaaaaabbaaaaaaaa..",
+   "....aaccaaaabbaaaaaabbaaaaaaaa..",
+   "....aaccaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaaaaaabbaaaaaabbaaaaaaaa..",
+   "....aaaa..aabbaaaaaabbaa..aaaa..",
+   "....aaaa..aabbaaaaaabbaa..aaaa..",
+   "....aaaaaa........aabbaaaa......",
+   "....aaaaaa........aabbaaaa......",
+   "................................",
+   "................................"
   ]
  }
 }

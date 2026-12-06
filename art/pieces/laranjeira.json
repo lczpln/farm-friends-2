@@ -13,7 +13,7 @@
  "values": {
   "flare": 1.5,
   "roots": 2,
-  "scale": 7,
+  "scale": 14,
   "scaleTall": 1.2,
   "scaleShape": "1",
   "scaleRim": 1,
@@ -21,17 +21,17 @@
   "scaleLight": 0.25,
   "scaleSun": 0.08,
   "scaleTop": 0.6,
-  "scaleCast": 2,
+  "scaleCast": 4,
   "scaleGrade": 0.6,
-  "scaleGlint": 1,
+  "scaleGlint": 2,
   "barkFlat": 1,
   "taper": 0.8,
   "scaleDome": 2,
   "crownRound": 1,
-  "crownW": 40,
-  "crownH": 36,
-  "trunkH": 14,
-  "trunkW": 6
+  "crownW": 80,
+  "crownH": 72,
+  "trunkH": 28,
+  "trunkW": 12
  },
  "addGroups": [
   {
@@ -72,39 +72,39 @@
  "presets": {
   "Muda": {
    "fase": 0,
-   "crownW": 16,
-   "crownH": 16,
-   "trunkH": 6,
-   "trunkW": 3,
+   "crownW": 32,
+   "crownH": 32,
+   "trunkH": 12,
+   "trunkW": 6,
    "roots": 0
   },
   "Jovem": {
    "fase": 1,
-   "crownW": 28,
-   "crownH": 26,
-   "trunkH": 10,
-   "trunkW": 4
+   "crownW": 56,
+   "crownH": 52,
+   "trunkH": 20,
+   "trunkW": 8
   },
   "Adulta": {
    "fase": 2,
-   "crownW": 40,
-   "crownH": 36,
-   "trunkH": 14,
-   "trunkW": 6
+   "crownW": 80,
+   "crownH": 72,
+   "trunkH": 28,
+   "trunkW": 12
   },
   "Flor": {
    "fase": 3,
-   "crownW": 40,
-   "crownH": 36,
-   "trunkH": 14,
-   "trunkW": 6
+   "crownW": 80,
+   "crownH": 72,
+   "trunkH": 28,
+   "trunkW": 12
   },
   "Com fruta": {
    "fase": 4,
-   "crownW": 40,
-   "crownH": 36,
-   "trunkH": 14,
-   "trunkW": 6
+   "crownW": 80,
+   "crownH": 72,
+   "trunkH": 28,
+   "trunkW": 12
   }
  },
  "addParts": [
@@ -115,7 +115,7 @@
    "pixels": {
     "at": [
      0,
-     "16 * $art",
+     "16 * (2 * $art)",
      0
     ],
     "on": {
@@ -171,7 +171,7 @@
    "pixels": {
     "at": [
      0,
-     "16 * $art",
+     "16 * (2 * $art)",
      0
     ],
     "on": {
@@ -223,5 +223,6 @@
  ],
  "polish": {
   "holes": true
- }
+ },
+ "density": 2
 }

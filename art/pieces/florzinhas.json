@@ -64,10 +64,14 @@
      "b": "@grama-3"
     },
     "rows": [
-     ".f..",
-     "fyf.",
-     ".s.a",
-     ".bs."
+     "..ff....",
+     "..ff....",
+     "ffyyff..",
+     "ffyyff..",
+     "..ss..aa",
+     "..ss..aa",
+     "..bbss..",
+     "..bbss.."
     ]
    }
   },
@@ -91,12 +95,18 @@
      "b": "@grama-3"
     },
     "rows": [
-     ".f.....",
-     "fyf..w.",
-     ".f..wyw",
-     ".s.a.w.",
-     ".sa.as.",
-     "..bsb.."
+     "..ff..........",
+     "..ff..........",
+     "ffyyff....ww..",
+     "ffyyff....ww..",
+     "..ff....wwyyww",
+     "..ff....wwyyww",
+     "..ss..aa..ww..",
+     "..ss..aa..ww..",
+     "..ssaa..aass..",
+     "..ssaa..aass..",
+     "....bbssbb....",
+     "....bbssbb...."
     ]
    }
   },
@@ -120,14 +130,22 @@
      "b": "@grama-3"
     },
     "rows": [
-     "..f........",
-     ".fyf...w...",
-     "..f...wyw..",
-     "..s.f..w...",
-     ".a.fyf.s.a.",
-     "..as.f.sa..",
-     "..bas.as...",
-     "...bbsbb..."
+     "....ff................",
+     "....ff................",
+     "..ffyyff......ww......",
+     "..ffyyff......ww......",
+     "....ff......wwyyww....",
+     "....ff......wwyyww....",
+     "....ss..ff....ww......",
+     "....ss..ff....ww......",
+     "..aa..ffyyff..ss..aa..",
+     "..aa..ffyyff..ss..aa..",
+     "....aass..ff..ssaa....",
+     "....aass..ff..ssaa....",
+     "....bbaass..aass......",
+     "....bbaass..aass......",
+     "......bbbbssbbbb......",
+     "......bbbbssbbbb......"
     ]
    }
   }

@@ -10,19 +10,19 @@
    "id": "pedra",
    "material": "pedra-bruta",
    "shape": {
-    "smooth": "3 * $art",
+    "smooth": "3 * (2 * $art)",
     "union": [
      {
       "solid": "box",
       "size": [
-       "22 * $art",
-       "26 * $art",
-       "18 * $art"
+       "22 * (2 * $art)",
+       "26 * (2 * $art)",
+       "18 * (2 * $art)"
       ],
-      "round": "5 * $art",
+      "round": "5 * (2 * $art)",
       "at": [
-       "-2 * $art",
-       "13 * $art",
+       "-2 * (2 * $art)",
+       "13 * (2 * $art)",
        0
       ],
       "rot": [
@@ -34,15 +34,15 @@
      {
       "solid": "box",
       "size": [
-       "16 * $art",
-       "16 * $art",
-       "14 * $art"
+       "16 * (2 * $art)",
+       "16 * (2 * $art)",
+       "14 * (2 * $art)"
       ],
-      "round": "4 * $art",
+      "round": "4 * (2 * $art)",
       "at": [
-       "12 * $art",
-       "8 * $art",
-       "6 * $art"
+       "12 * (2 * $art)",
+       "8 * (2 * $art)",
+       "6 * (2 * $art)"
       ],
       "rot": [
        3,
@@ -53,15 +53,15 @@
      {
       "solid": "box",
       "size": [
-       "14 * $art",
-       "11 * $art",
-       "12 * $art"
+       "14 * (2 * $art)",
+       "11 * (2 * $art)",
+       "12 * (2 * $art)"
       ],
-      "round": "3.5 * $art",
+      "round": "3.5 * (2 * $art)",
       "at": [
-       "-14 * $art",
-       "5.5 * $art",
-       "4 * $art"
+       "-14 * (2 * $art)",
+       "5.5 * (2 * $art)",
+       "4 * (2 * $art)"
       ],
       "rot": [
        0,
@@ -72,15 +72,15 @@
      {
       "solid": "box",
       "size": [
-       "10 * $art",
-       "7 * $art",
-       "9 * $art"
+       "10 * (2 * $art)",
+       "7 * (2 * $art)",
+       "9 * (2 * $art)"
       ],
-      "round": "2.5 * $art",
+      "round": "2.5 * (2 * $art)",
       "at": [
-       "4 * $art",
-       "3.5 * $art",
-       "14 * $art"
+       "4 * (2 * $art)",
+       "3.5 * (2 * $art)",
+       "14 * (2 * $art)"
       ],
       "rot": [
        0,
@@ -99,45 +99,45 @@
     "amplitude": 0.12
    },
    "shape": {
-    "smooth": "1 * $art",
+    "smooth": "1 * (2 * $art)",
     "union": [
      {
       "solid": "ellipsoid",
       "size": [
-       "12 * $art",
-       "3 * $art",
-       "9 * $art"
+       "12 * (2 * $art)",
+       "3 * (2 * $art)",
+       "9 * (2 * $art)"
       ],
       "at": [
-       "-3 * $art",
-       "25.5 * $art",
-       "-2 * $art"
+       "-3 * (2 * $art)",
+       "25.5 * (2 * $art)",
+       "-2 * (2 * $art)"
       ]
      },
      {
       "solid": "ellipsoid",
       "size": [
-       "8 * $art",
-       "2.5 * $art",
-       "7 * $art"
+       "8 * (2 * $art)",
+       "2.5 * (2 * $art)",
+       "7 * (2 * $art)"
       ],
       "at": [
-       "12 * $art",
-       "15.5 * $art",
-       "5 * $art"
+       "12 * (2 * $art)",
+       "15.5 * (2 * $art)",
+       "5 * (2 * $art)"
       ]
      },
      {
       "solid": "ellipsoid",
       "size": [
-       "7 * $art",
-       "2.5 * $art",
-       "6 * $art"
+       "7 * (2 * $art)",
+       "2.5 * (2 * $art)",
+       "6 * (2 * $art)"
       ],
       "at": [
-       "-14 * $art",
-       "10.5 * $art",
-       "4 * $art"
+       "-14 * (2 * $art)",
+       "10.5 * (2 * $art)",
+       "4 * (2 * $art)"
       ]
      }
     ]

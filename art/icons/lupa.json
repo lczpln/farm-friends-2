@@ -1,7 +1,7 @@
 {
  "id": "lupa",
  "label": "Ver",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "d": "@janela+2"
   },
   "rows": [
-   "................",
-   "......b.........",
-   "...bbbbbbb......",
-   "..bbbbcbbbb.....",
-   "..bbcdcccbb.....",
-   "..bbdddccbb.....",
-   ".bbccdccccbb....",
-   "..bbcccccbb.....",
-   "..bbcccccbb.....",
-   "..bbbbcbbbb.....",
-   "...bbbbbbbaa....",
-   "......b...aaa...",
-   "...........aaa..",
-   "............aaa.",
-   ".............aaa",
-   "..............aa"
+   "................................",
+   "................................",
+   "............bb..................",
+   "............bb..................",
+   "......bbbbbbbbbbbbbb............",
+   "......bbbbbbbbbbbbbb............",
+   "....bbbbbbbbccbbbbbbbb..........",
+   "....bbbbbbbbccbbbbbbbb..........",
+   "....bbbbccddccccccbbbb..........",
+   "....bbbbccddccccccbbbb..........",
+   "....bbbbddddddccccbbbb..........",
+   "....bbbbddddddccccbbbb..........",
+   "..bbbbccccddccccccccbbbb........",
+   "..bbbbccccddccccccccbbbb........",
+   "....bbbbccccccccccbbbb..........",
+   "....bbbbccccccccccbbbb..........",
+   "....bbbbccccccccccbbbb..........",
+   "....bbbbccccccccccbbbb..........",
+   "....bbbbbbbbccbbbbbbbb..........",
+   "....bbbbbbbbccbbbbbbbb..........",
+   "......bbbbbbbbbbbbbbaaaa........",
+   "......bbbbbbbbbbbbbbaaaa........",
+   "............bb......aaaaaa......",
+   "............bb......aaaaaa......",
+   "......................aaaaaa....",
+   "......................aaaaaa....",
+   "........................aaaaaa..",
+   "........................aaaaaa..",
+   "..........................aaaaaa",
+   "..........................aaaaaa",
+   "............................aaaa",
+   "............................aaaa"
   ]
  }
 }

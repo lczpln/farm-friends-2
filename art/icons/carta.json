@@ -1,7 +1,7 @@
 {
  "id": "carta",
  "label": "Cartas",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -13,22 +13,38 @@
    "f": "@fruta"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "................",
-   "..eaaaaaaaaaaae.",
-   "..bebbbbbbbbbec.",
-   "..bbebbbbbbbebc.",
-   "..bbbebbbbbebbc.",
-   "..bbbbebfbebbbc.",
-   "..bbbbbfffbbbbc.",
-   "..bbbbbbfbbbbbc.",
-   "..bbbbbbbbbbbbc.",
-   "..bdddddddddddd.",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "....eeaaaaaaaaaaaaaaaaaaaaaaee..",
+   "....eeaaaaaaaaaaaaaaaaaaaaaaee..",
+   "....bbeebbbbbbbbbbbbbbbbbbeecc..",
+   "....bbeebbbbbbbbbbbbbbbbbbeecc..",
+   "....bbbbeebbbbbbbbbbbbbbeebbcc..",
+   "....bbbbeebbbbbbbbbbbbbbeebbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbbbeebbffbbeebbbbbbcc..",
+   "....bbbbbbbbeebbffbbeebbbbbbcc..",
+   "....bbbbbbbbbbffffffbbbbbbbbcc..",
+   "....bbbbbbbbbbffffffbbbbbbbbcc..",
+   "....bbbbbbbbbbbbffbbbbbbbbbbcc..",
+   "....bbbbbbbbbbbbffbbbbbbbbbbcc..",
+   "....bbbbbbbbbbbbbbbbbbbbbbbbcc..",
+   "....bbbbbbbbbbbbbbbbbbbbbbbbcc..",
+   "....bbdddddddddddddddddddddddd..",
+   "....bbdddddddddddddddddddddddd..",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

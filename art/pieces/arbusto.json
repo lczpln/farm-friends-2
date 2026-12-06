@@ -9,13 +9,13 @@
   "fruit": "flor"
  },
  "values": {
-  "w": 26,
-  "h": 18,
-  "scale": 6,
+  "w": 52,
+  "h": 36,
+  "scale": 12,
   "scaleShape": "1",
-  "scaleCast": 2,
+  "scaleCast": 4,
   "scaleGrade": 0.6,
-  "scaleGlint": 1,
+  "scaleGlint": 2,
   "scaleDome": 2,
   "scaleDark": 0.5,
   "scaleLight": 0.25,
@@ -24,5 +24,6 @@
  },
  "polish": {
   "holes": true
- }
+ },
+ "density": 2
 }

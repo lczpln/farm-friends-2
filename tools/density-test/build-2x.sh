@@ -23,7 +23,7 @@ for t in ['laranjeira', 'mangueira', 'jabuticabeira', 'parreira']:
         if p['id'] in gp and 'pixels' in p: p['pixels']['rows'] = gp[p['id']]['pixels']['rows']; p['pixels']['legend'] = gp[p['id']]['pixels']['legend']
     json.dump(d, open(f'{out}/pieces/{t}.json', 'w'), indent=1, ensure_ascii=False)
 PY
-# samples redrawn by hand at 2x: three icons and the house's stone, shingle and plank materials
+# hand redraws at 2x: three sample icons and every drawn material (materiais2x.py)
 ITEM_ART_SCALE=1 ITEM_ART_DETAIL=0 python3 icons_build.py amostras2x >/dev/null
 python3 "$HERE/materiais2x.py" "$OUT" >/dev/null
 echo "built $OUT: node $ATELIER/mlab.mjs check $OUT; compare with shots.mjs + pair.py"
