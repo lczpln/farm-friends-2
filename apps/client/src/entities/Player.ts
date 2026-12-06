@@ -28,8 +28,8 @@ export class Player {
   /** Ground position of the foot, in tiles. */
   readonly position: Vec2
   facing: Facing = 'down'
-  /** What the camera follows: the paperdoll's container, on the foot. */
-  readonly sprite: Phaser.GameObjects.Container
+  /** What the camera follows: the paperdoll's sprite, on the foot. */
+  readonly sprite: Phaser.GameObjects.Sprite
   private readonly doll: Paperdoll
   private readonly shadow: Phaser.GameObjects.Image
   private readonly walker = new PathWalker()
@@ -46,7 +46,7 @@ export class Player {
     this.position = vec2(start.x, start.y)
     this.shadow = scene.add.image(0, 0, FOOT_SHADOW_KEY).setAlpha(SHADOW_ALPHA).setDepth(DEPTH.shadows)
     this.doll = new Paperdoll(scene, look)
-    this.sprite = this.doll.container
+    this.sprite = this.doll.sprite
     this.syncSprites(false)
   }
 

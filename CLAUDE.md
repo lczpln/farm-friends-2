@@ -56,16 +56,30 @@ it was drawn by the same artist as that house.
   the ground around the foot. The `collision` layer holds only extra blockers.
 - Maps are Tiled iso `.tmj` in `maps/` (layers `ground`, `pieces`, `collision`, `spawns`, `zones`, `doors`; names in
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
-- Provisional until atelier ships them: the flat ground tileset and `maps/farm.tmj` (written by
-  `pnpm map:placeholder`), the farmer drawn in code, and the action bubbles' paper texture (drawn in code until atelier's paper material exists). Replace each when its atelier asset lands.
+- The farm map `maps/farm.tmj` is written by `pnpm map:farm` (tools/make-farm-map.ts) until it is edited by hand in
+  Tiled; then stop regenerating it. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). The truth is the
+  terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
+  place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
+  cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
+- Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
+  `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 26 art
+  units = 1.15 tiles (a tile's side is 16 * sqrt 2 art units on the ground).
+- Character: atelier's paperdoll (`entities/Paperdoll.ts`): the body and worn items (`constants/character.ts`,
+  order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
+  frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
+- Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
+  (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
-  two fingers always, one finger unless the drag starts on a bubble (that will paint tiles in M2). The camera
+  two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
   follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
-  works as one finger, E/Space opens the nearest. Next (M2, spec in the interface doc): drag from a bubble paints
-  tiles, single tap on a bubble puts the tool in hand until "Pronto", double tap on a ripe plot harvests.
+  works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
+  the cells crossed; a tap on it holds the tool ("Na mão" strip, "Pronto" ends it) and taps or one-finger drags mark
+  cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`). Still
+  M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).

@@ -1,65 +1,74 @@
 import type { Facing } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
-import { cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
+import { BAKED_CHARACTER_PREFIX } from '../constants/character'
+import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 
 const MS_PER_SECOND = 1000
 const LOOP_FOREVER = -1
+const WHOLE_SOURCE_FRAME = '__BASE'
 
-/** The part of an Aseprite sheet (hash format) the animations need. */
+/** The part of an Aseprite sheet (hash format) the game needs. */
 interface AsepriteSheet {
-  frames: Record<string, { duration: number }>
-  meta: { frameTags: { name: string; from: number; to: number }[] }
+  frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; duration: number }>
+  meta: { size: { w: number; h: number }; frameTags: { name: string; from: number; to: number }[] }
 }
 
 /**
- * Gives a sprite its sheet's tags as its own animations (the tag names repeat across the layers' sheets). Built
- * here rather than with Phaser's createFromAseprite, which expects frames named by their number; atelier names
- * them `<tag> <n>`, so the frames are taken in the sheet's order.
+ * A character drawn as atelier's paperdoll: the bare body and the clothes worn, by their layer. Every layer sheet
+ * has the same frames at the same places, so the look is baked once into one texture (each sheet stamped over the
+ * one below): one sprite and one texture per character, whatever it wears.
  */
-function addSheetAnimations(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, key: string): void {
-  const sheet = scene.cache.json.get(key) as AsepriteSheet | undefined
-  if (!sheet) throw new Error(`no sheet "${key}": run pnpm art:export`)
+export class Paperdoll {
+  readonly sprite: Phaser.GameObjects.Sprite
+  private playing = ''
+
+  constructor(scene: Phaser.Scene, look: CharacterLook) {
+    const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
+    if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
+    const sheet = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
+    if (!sheet) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
+    const keys = layerKeys(look, info)
+    const textureKey = `${BAKED_CHARACTER_PREFIX}${keys.join('+')}`
+    if (!scene.textures.exists(textureKey)) bake(scene, textureKey, keys, sheet)
+    const [frameWidth, frameHeight] = info.frameArt
+    const [footX, footY] = info.pivot
+    this.sprite = scene.add.sprite(0, 0, textureKey).setOrigin(footX / frameWidth, footY / frameHeight)
+    addSheetAnimations(this.sprite, textureKey, sheet)
+  }
+
+  /** Plays a cycle facing a direction; a no-op when it is already playing. */
+  play(cycle: CharacterCycle, facing: Facing): void {
+    const tag = cycleTag(cycle, facing)
+    if (tag === this.playing) return
+    this.playing = tag
+    this.sprite.play(tag)
+  }
+}
+
+/** Stamps the layer sheets bottom first into one texture and gives it the sheets' frames. */
+function bake(scene: Phaser.Scene, textureKey: string, layerKeys: readonly string[], sheet: AsepriteSheet): void {
+  const texture = scene.textures.addDynamicTexture(textureKey, sheet.meta.size.w, sheet.meta.size.h)
+  if (!texture) throw new Error(`cannot make texture "${textureKey}"`)
+  for (const key of layerKeys) texture.stamp(key, WHOLE_SOURCE_FRAME, 0, 0, { originX: 0, originY: 0 })
+  texture.render()
+  for (const [name, { frame }] of Object.entries(sheet.frames)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
+}
+
+/**
+ * Gives the sprite the sheet's tags as animations. Built here rather than with Phaser's createFromAseprite, which
+ * expects frames named by their number; atelier names them `<tag> <n>`, so the frames are taken in the sheet's order.
+ */
+function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey: string, sheet: AsepriteSheet): void {
   const names = Object.keys(sheet.frames)
   for (const tag of sheet.meta.frameTags) {
     const frames = names.slice(tag.from, tag.to + 1)
     const frameMs = sheet.frames[frames[0]!]!.duration
     sprite.anims.create({
       key: tag.name,
-      frames: frames.map((frame) => ({ key, frame })),
+      frames: frames.map((frame) => ({ key: textureKey, frame })),
       frameRate: MS_PER_SECOND / frameMs,
       repeat: LOOP_FOREVER,
     })
-  }
-}
-
-/**
- * A character drawn as atelier's paperdoll: one sprite per layer (bare body, then clothes), all on the same frame
- * so the clothes move with the body. The container sits on the foot; y-sorting sets its depth.
- */
-export class Paperdoll {
-  readonly container: Phaser.GameObjects.Container
-  private readonly sprites: Phaser.GameObjects.Sprite[]
-  private playing = ''
-
-  constructor(scene: Phaser.Scene, look: CharacterLook) {
-    const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
-    if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
-    const [frameWidth, frameHeight] = info.frameArt
-    const [footX, footY] = info.pivot
-    this.sprites = layerKeys(look, info).map((key) => {
-      const sprite = scene.add.sprite(0, 0, key).setOrigin(footX / frameWidth, footY / frameHeight)
-      addSheetAnimations(scene, sprite, key)
-      return sprite
-    })
-    this.container = scene.add.container(0, 0, this.sprites)
-  }
-
-  /** Plays a cycle facing a direction on every layer, from the same frame; a no-op when it is already playing. */
-  play(cycle: CharacterCycle, facing: Facing): void {
-    const tag = cycleTag(cycle, facing)
-    if (tag === this.playing) return
-    this.playing = tag
-    for (const sprite of this.sprites) sprite.play(tag)
   }
 }
