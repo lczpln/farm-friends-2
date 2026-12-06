@@ -254,7 +254,8 @@ What it shows:
 1. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
 2. **XP vs money split** (fast = XP, slow = money): keep it?
-3. **Seasons:** off-season slows growth (proposed −25 %); the greenhouse removes it (design 6d). Confirm the size.
+3. ~~**Seasons**~~ Decided 2026-12-06, see `crop-seasons.md`: real calendar, each crop's temperature range sets its
+   speed per biome and month (never below half), nothing locks or dies; the greenhouse removes it.
 4. Biome bonus size (proposed +15 % speed in its biome) and whether it also adds yield or quality.
 
 Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same
