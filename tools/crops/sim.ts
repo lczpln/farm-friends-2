@@ -4,7 +4,8 @@
  * Model: real-time growth that only runs while the plot is wet; every check-in the player harvests, sells, waters
  * every plot and replants each empty plot with the crop that pays the most money per hour *until the check-in where
  * they can harvest it* (a player who knows when they will be back). Weather sets how long a watering lasts each day
- * (6–36 h, times the crop's water factor). Level curve from the old game: total XP for level L = L^3 + 4L.
+ * (6–36 h, times the crop's water factor). Level curve from the old game: total XP for level L = (L^3 + 4L) x 8, with rested XP (time
+ * away doubles harvest XP until the pool runs out, as the game does).
  *
  * Usage: pnpm tsx tools/crops/sim.ts [days] [level_scale]   |   pnpm tsx tools/crops/sim.ts --check
  */
@@ -13,12 +14,11 @@ import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
 import { type CropRow, WATER_FACTOR, build } from './ladder'
-import { levelFromXp, plotsFor } from './progress'
+import { LEVEL_SCALE, RestedPool, levelFromXp, plotsFor } from './progress'
 
 export const CROPS = build()
 export const DEFAULT_DAYS = 90
 export const START_MONEY = 50
-export const SIM_LEVEL_SCALE = 4 // XP curve multiplier
 export const MINUTES_PER_DAY = 1440
 const MINUTES_PER_HOUR = 60
 /** Weather: one full watering lasts this many hours on a day, drawn evenly. */
@@ -83,7 +83,7 @@ export function addPlots(plots: Plot[], level: number, now: number): void {
   while (plots.length < plotsFor(level)) plots.push({ crop: undefined, progress: 0, wetUntil: 0, last: now })
 }
 
-export function run(profile: string, days: number, levelScale = SIM_LEVEL_SCALE, seed = 1): SimResult {
+export function run(profile: string, days: number, levelScale = LEVEL_SCALE, seed = 1, rested = true): SimResult {
   const rng = new PyRandom(seed)
   const checks = checkIns(profile, days)
   let money = START_MONEY
@@ -94,7 +94,9 @@ export function run(profile: string, days: number, levelScale = SIM_LEVEL_SCALE,
   const picksByBand = new Map<number, Counter<string>>()
   const levelDay = new Map<number, number>([[1, 0]])
   const wetHoursByDay = weather(rng, days + 2)
+  const pool = new RestedPool(levelScale)
   checks.forEach((now, idx) => {
+    if (rested) pool.see(now, level)
     // 1. grow every plot from its last update to now, only while wet
     for (const p of plots) {
       if (p.crop) p.progress += Math.max(0, Math.min(now, p.wetUntil) - p.last)
@@ -105,7 +107,7 @@ export function run(profile: string, days: number, levelScale = SIM_LEVEL_SCALE,
       const c = p.crop
       if (c && p.progress >= c.minutes) {
         money += c.price * c.units
-        xp += c.xp
+        xp += rested ? pool.harvest(c.xp) : c.xp
         p.crop = undefined
       }
     }
@@ -206,7 +208,7 @@ if (isMain(import.meta.url)) {
   if (args.includes('--check')) reportCheck(check())
   else {
     const scaleText = args[1]
-    const scale = scaleText !== undefined && /^\d/.test(scaleText) ? Number(scaleText) : SIM_LEVEL_SCALE
+    const scale = scaleText !== undefined && /^\d/.test(scaleText) ? Number(scaleText) : LEVEL_SCALE
     console.log(report(intArg(args, 0, DEFAULT_DAYS), scale).join('\n'))
   }
 }

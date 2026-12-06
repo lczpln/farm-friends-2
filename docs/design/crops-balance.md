@@ -1,6 +1,6 @@
 # Crops: real cycles and first balance pass
 
-Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
+Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×8 with rested XP.
 Decided: energy costs in section 5 (plant 2, water 1, till 2; Lucas 2026-12-06).
 Proposed: daily progression in section 6 (rested XP + curve ×8, gathering, plots and repairs as sinks).
 Game numbers for every crop: `crops-game-table.md`. More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
@@ -74,7 +74,7 @@ the table):
 - **Profit per plot-hour** grows ×1.12 per step (about 110 → 610 réis/h). Slower = more profit per hour.
 - **Seed cost** ≈ 60 % of the harvest's profit, so a failed or stolen harvest hurts, but not too much.
 - **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 30 per hour): fast crops level you up,
-  slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 4 (section 4).
+  slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 8, with rested XP (sections 4 and 6).
 - **Waterings** = full waterings needed, from the best case (one watering lasts 36 h) to the worst (6 h);
   high-water crops dry ×0.7 faster, low-water ones ×1.3 slower.
 
@@ -117,7 +117,7 @@ water factor), so plots dry and pause between visits. Plots: 4 at start, +1 ever
 
 | Player | Check-ins | Café unlocked (level 36) after |
 |---|---|---|
-| Ativo | 3 sessions (7:30, 12:30, 19:30–21:30), every 2 min inside | 22 days |
+| Ativo | 3 sessions (7:30, 12:30, 19:30–21:30), every 2 min inside | 24 days |
 | Casual | 7:30, 12:30, 19:00, 22:30 | 29–30 days |
 | Mínimo | 8:00, 21:00 | 48 days |
 
@@ -130,8 +130,10 @@ What it shows (stable across 5 weather seeds, ±0.5 day):
   (In the 72 h version with a 5-minute active check, rabanete was dead: a crop shorter than the gap between looks
   is never worth it. The sim caught that.)
 - **Leveling speed needed tuning.** With the old game's curve as is, the casual player unlocked everything in
-  8 days. ×4 gives the times above; ×8 gives about 57 days (casual) and over 90 (mínimo). **Decided ×4** (Lucas,
-  2026-12-06: casual unlocks the last crop in about a month; more crops will be added).
+  8 days. ×4 alone gave the times above; ×8 alone about 57 days (casual) and over 90 (mínimo). First decided ×4
+  (casual unlocks the last crop in about a month); then **×8 with rested XP** (section 6, Lucas 2026-12-06), which
+  gives the times in the table: time away doubles harvest XP until the pool runs out, so the 2-looks player keeps
+  their pace and the active player (no time away inside a session) lands about two days later than with ×4.
 - `pnpm exec tsx tools/crops/sim.ts --check` asserts the rules (planting climbs the ladder until the last unlock, every
   crop is chosen by some player, all reach the last crop within 90 days); run it after any balance change.
 
@@ -149,20 +151,20 @@ one watering per time the plot dries; tilling is paid once when a plot is opened
 
 | Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Day 3 | Casual ever runs out? |
 |---|---|---|---|---|
-| Old: 6 / 2 / 4 | **10 min** | **99 %** | 93 % | yes, from minute 7 |
-| Half: 3 / 1 / 3 | 31 min | 97 % | 0 % | no |
-| **Decided: 2 / 1 / 2** | **67 min** | **90 %** | **0 %** | **no** |
-| Minimum: 1 / 1 / 1 | 151 min | 18 % | 0 % | no |
+| Old: 6 / 2 / 4 | **10 min** | **99 %** | 96 % | yes, from minute 7 |
+| Half: 3 / 1 / 3 | 25 min | 97 % | 66 % | no |
+| **Decided: 2 / 1 / 2** | **49 min** | **95 %** | **0 %** | **no** |
+| Minimum: 1 / 1 / 1 | 141 min | 60 % | 0 % | no |
 
-**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** With the slower awake regen, a full bar lasts about an hour
-of non-stop farming on day 1; after that a non-stop beginner farms at the regen pace (or naps). From day 2 the
+**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** With the slower awake regen, a full bar lasts about 50 min
+of non-stop farming on day 1 (67 min with the ×4 curve: with ×8 the non-stop beginner levels up slower); after that a non-stop beginner farms at the regen pace (or naps). From day 2 the
 non-stop player's slow crops need little energy and nobody is blocked; the casual player is never blocked.
 (The first version of this table used regen 1/min awake: the bar lasted 115 min and day 1 was 14 % blocked.)
-`--check` asserts: casual never runs out, a full bar lasts 1–3 hours non-stop, less spending than the old costs.
+`--check` asserts: casual never runs out, a full bar lasts 45 min to 3 hours non-stop, less spending than the old costs.
 
-What the non-stop player gets: day 1 level 9, about 10,000 réis; day 7 level 25, about 100,000
-réis a day, against level 13 and about 10,000 réis a day for the casual player (about 10× the money for about 24×
-the play time).
+What the non-stop player gets (curve ×8 with rested XP): day 1 level 6, about 5,000 réis; day 7 level 20, about
+74,000 réis a day, against level 12 and about 9,000 réis a day for the casual player (about 8× the money for about
+24× the play time).
 
 **What energy is for, then:** from day 2 the non-stop player plants slow crops and farming uses only 200–400 of the
 ~960 energy a day brings (480 awake + 480 asleep). The rest is the budget for **cutting, mining and fishing**, which are the real energy
