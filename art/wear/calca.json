@@ -1,0 +1,35 @@
+{
+ "id": "calca",
+ "label": "Cal\u00e7a",
+ "slot": "bottom",
+ "layer": 2,
+ "colors": {
+  "pano": "@agua"
+ },
+ "variants": {
+  "marrom": {
+   "colors": {
+    "pano": "@madeira-escura"
+   }
+  },
+  "caqui": {
+   "colors": {
+    "pano": "@capacho"
+   }
+  }
+ },
+ "paint": [
+  {
+   "on": [
+    "pelvis",
+    "hipl",
+    "hipr",
+    "thighl",
+    "thighr",
+    "shinl",
+    "shinr"
+   ],
+   "color": "pano"
+  }
+ ]
+}

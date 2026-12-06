@@ -1,0 +1,65 @@
+{
+ "id": "chapeu",
+ "label": "Chap\u00e9u de palha",
+ "slot": "hat",
+ "layer": 5,
+ "colors": {
+  "palha": "@palha",
+  "fita": "@madeira-escura"
+ },
+ "attach": [
+  {
+   "on": "head",
+   "at": [
+    0.3,
+    3.8,
+    0
+   ],
+   "color": "palha",
+   "solid": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": 6.8,
+      "h": 0.8,
+      "at": [
+       0,
+       4.4,
+       0
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": 4.2,
+      "h": 3.8,
+      "round": 1.2,
+      "at": [
+       -0.2,
+       6.5,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "on": "head",
+   "at": [
+    0.3,
+    3.8,
+    0
+   ],
+   "color": "fita",
+   "solid": {
+    "solid": "cylinder",
+    "r": 4.35,
+    "h": 0.9,
+    "at": [
+     -0.2,
+     5.3,
+     0
+    ]
+   }
+  }
+ ]
+}

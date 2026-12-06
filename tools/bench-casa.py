@@ -3,11 +3,15 @@
 # Row 1: the reference house (scaled to the project's art pixel), casa-pedra and casa as the engine draws them now.
 # Row 2: the same 7 farm props every round, at true relative size, standing on one ground line, so the set can be
 # judged against the house: barril, caixote, poco, cerca, arvore, pinheiro, arbusto. --suffix s renders <id>-s if present.
+# --chars a,b adds row 3: those characters (idle front, 3/4 and back, two walk frames) at the same scale, beside the door;
+# a character dressed in items of art/wear/: homem/botas+calca+camisa.
 import sys, subprocess, os, tempfile
 from PIL import Image, ImageDraw
 a = sys.argv[1:]; Z = 2; suf = None
 if '--zoom' in a: i = a.index('--zoom'); Z = int(a[i + 1]); del a[i:i + 2]
 if '--suffix' in a: i = a.index('--suffix'); suf = a[i + 1]; del a[i:i + 2]
+chars = []
+if '--chars' in a: i = a.index('--chars'); chars = [c for c in a[i + 1].split(',') if c]; del a[i:i + 2]
 mlab, proj, out = a
 here = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp()
 def render(pid):
@@ -28,5 +32,13 @@ def strip(cells, gap=24):
 row1 = strip([('ref (casa)', ref), ('casa-pedra', render('casa-pedra')), ('casa', render('casa'))])
 props = ['barril', 'caixote', 'poco', 'cerca', 'arvore', 'pinheiro', 'arbusto']
 row2 = strip([(n, im) for n in props if (im := render(n)) is not None])
-S = Image.new('RGBA', (max(row1.width, row2.width), row1.height + row2.height), BG); S.paste(row1, (0, 0)); S.paste(row2, (0, row1.height))
+def char(spec):
+    cid, _, wear = spec.partition('/'); p = os.path.join(tmp, 'char-' + spec.replace('/', '-') + '.png')
+    r = subprocess.run(["node", os.path.join(here, 'char-frames.mjs'), mlab, proj, cid, p, "--zoom", str(Z)] + (["--wear", wear.replace('+', ',')] if wear else []), capture_output=True, text=True)
+    if r.returncode or not os.path.exists(p): print('fail', cid, r.stdout[-300:], r.stderr[-300:]); return None
+    return Image.open(p).convert('RGBA')
+rows = [row1, row2]
+if chars: rows.append(strip([('casa-pedra', render('casa-pedra'))] + [(c.split('/')[0], im) for c in chars if (im := char(c)) is not None]))
+S = Image.new('RGBA', (max(r.width for r in rows), sum(r.height for r in rows)), BG); y = 0
+for r in rows: S.paste(r, (0, y)); y += r.height
 S.save(out); print(out, S.size)

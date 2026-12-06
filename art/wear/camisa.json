@@ -1,0 +1,71 @@
+{
+ "id": "camisa",
+ "label": "Camisa",
+ "slot": "top",
+ "layer": 3,
+ "colors": {
+  "pano": "@fruta"
+ },
+ "variants": {
+  "azul": {
+   "colors": {
+    "pano": "@ardosia"
+   }
+  },
+  "verde": {
+   "colors": {
+    "pano": "@hera"
+   }
+  },
+  "creme": {
+   "colors": {
+    "pano": "@algodao"
+   }
+  }
+ },
+ "paint": [
+  {
+   "on": [
+    "chest",
+    "shoulderl",
+    "shoulderr"
+   ],
+   "color": "pano"
+  },
+  {
+   "on": "pelvis",
+   "color": "pano",
+   "box": {
+    "at": [
+     0,
+     2.6,
+     0
+    ],
+    "size": [
+     10,
+     3.2,
+     10
+    ]
+   }
+  },
+  {
+   "on": [
+    "arml",
+    "armr"
+   ],
+   "color": "pano",
+   "box": {
+    "at": [
+     0,
+     -1.1,
+     0
+    ],
+    "size": [
+     5,
+     3.4,
+     5
+    ]
+   }
+  }
+ ]
+}
