@@ -5,6 +5,8 @@ Compares a player who plays non-stop from 7:00 to 23:00 with a casual one (four 
 progress is smooth: the non-stop player may be ahead, but within a set ratio of the casual player.
 All numbers below are proposals (docs/design/crops-balance.md, section 6). Energy costs are decided (section 5).
 
+Also tracks the farm level fed by all work and the gathering crafts (docs/design/levels.md).
+
 Usage: python3 economy_sim.py [days] [biome]     biome: mata, serra, rio, campo (default mata)
        python3 economy_sim.py --check
 """
@@ -66,6 +68,33 @@ def repair_coins(level):
     return int(REPAIR_DAYS_OF_INCOME * CASUAL_INCOME_PER_DAY[level])
 
 
+# --- Level and crafts (proposal, docs/design/levels.md) ---
+# The farm level (Nível) is the only gate for the farm: seeds, repairs, tool tiers, energy. Every kind of work feeds
+# it: harvests give their crop XP; work outside farming gives SIDE_XP_SHARE of the XP per energy of the newest seed
+# unlocked, per energy of the action (base cost, so a better tool never lowers XP). Crafts (ofícios: pesca, cozinha,
+# lenha, mineração) measure how well the player does one activity. All four share one curve (cooking uses it too,
+# items_catalogue.py); the three gathering crafts grow by base energy spent. Trees and rocks are limited per farm,
+# so wood and stone give more craft XP per energy than fishing, which is unlimited.
+SIDE_XP_SHARE = 0.1
+CRAFT_OF = dict(cut_small="lenha", cut_big="lenha", rock="mineração", cast="pesca")
+CRAFT_XP_PER_ENERGY = {"pesca": 0.35, "lenha": 1.0, "mineração": 1.5}
+CRAFT_XP_BASE, CRAFT_MAX_LEVEL = 20, 10   # total craft XP for craft level L = CRAFT_XP_BASE x (L - 1)^2
+BIOME_CRAFT = {"mata": "lenha", "serra": "mineração", "rio": "pesca"}  # the craft each biome's land favours
+
+
+def crop_xp_per_energy(level):
+    """XP per energy of the newest seed unlocked: planting plus one watering."""
+    newest = max((c for c in CROPS if c["level"] <= level), key=lambda c: c["level"])
+    return newest["xp"] / (ENERGY["plant"] + ENERGY["water"])
+
+
+def craft_level(xp):
+    level = 1
+    while level < CRAFT_MAX_LEVEL and CRAFT_XP_BASE * level ** 2 <= xp:
+        level += 1
+    return level
+
+
 # --- Rested XP (proposal): time away fills a bonus pool; harvest XP counts double while it lasts ---
 RESTED_SPAN_PER_HOUR = 0.04  # share of the current level's XP span added per offline hour
 RESTED_CAP_SPANS = 1.0       # pool holds at most one level span
@@ -108,6 +137,9 @@ class Player:
         self.nap_until = 0
         self.nap_minutes = 0
         self.blocked_minutes = 0  # awake, work waiting, no energy, not napping
+        self.side_xp_on = True
+        self.craft_xp = {craft: 0.0 for craft in set(CRAFT_OF.values())}
+        self.xp_by_source = {"lavoura": 0.0, "fora": 0.0}
 
     # --- hooks (spending_sim.py overrides these to add tools, workshops and other purchases) ---
     def cost(self, action):
@@ -133,7 +165,9 @@ class Player:
         """Called at 23:59; returns the day's snapshot."""
         return dict(level=self.level, money=self.money, earned=self.earned, wood=self.wood, stone=self.stone,
                     fish=self.fish, plots=len(self.plots), repairs=len(self.repairs_done), nap=self.nap_minutes,
-                    blocked=self.blocked_minutes)
+                    blocked=self.blocked_minutes, xp_crops=self.xp_by_source["lavoura"],
+                    xp_side=self.xp_by_source["fora"],
+                    crafts={craft: craft_level(xp) for craft, xp in self.craft_xp.items()})
 
     # --- helpers ---
     def awake(self, tod):
@@ -151,7 +185,18 @@ class Player:
                     return max(ready, t) - tod
         return grow
 
+    def work(self, action):
+        """Work outside farming: craft XP, and a share of farm XP (no rested bonus: rest doubles harvests only)."""
+        energy, craft = ENERGY[action], CRAFT_OF[action]
+        self.craft_xp[craft] += CRAFT_XP_PER_ENERGY[craft] * energy
+        if self.side_xp_on:
+            amount = SIDE_XP_SHARE * energy * crop_xp_per_energy(self.level)
+            self.xp_by_source["fora"] += amount
+            self.xp += amount
+            self.level = level_from_xp(self.xp, LEVEL_SCALE)
+
     def gain_xp(self, amount):
+        self.xp_by_source["lavoura"] += amount
         bonus = min(self.rested, amount) if self.rested_on else 0
         self.rested -= bonus
         self.xp += amount + bonus
@@ -284,9 +329,10 @@ class Player:
         return self.cost("plant") + self.cost("water") * 2
 
     def gather(self, minute, budget):
-        for nodes, energy, gain, kind in ((self.small_ready, self.cost("cut_small"), WOOD_SMALL, "wood"),
-                                          (self.big_ready, self.cost("cut_big"), WOOD_BIG, "wood"),
-                                          (self.rock_ready, self.cost("rock"), STONE_PER_ROCK, "stone")):
+        for nodes, action, gain, kind in ((self.small_ready, "cut_small", WOOD_SMALL, "wood"),
+                                          (self.big_ready, "cut_big", WOOD_BIG, "wood"),
+                                          (self.rock_ready, "rock", STONE_PER_ROCK, "stone")):
+            energy = self.cost(action)
             if nodes is self.big_ready and not self.can_cut_big():
                 continue
             regrow = {id(self.small_ready): REGROW_DAYS_SMALL, id(self.big_ready): REGROW_DAYS_BIG,
@@ -295,6 +341,7 @@ class Player:
                 if ready > minute or not budget or self.energy - energy < self.farm_reserve():
                     continue
                 self.spend(energy)
+                self.work(action)
                 nodes[i] = minute + regrow
                 setattr(self, kind, getattr(self, kind) + gain)
                 budget -= 1
@@ -304,6 +351,7 @@ class Player:
                 if self.energy - self.cost("cast") < self.farm_reserve():
                     break
                 self.spend(self.cost("cast"))
+                self.work("cast")
                 if self.rng.random() < FISH_CATCH_RATE:
                     self.money += FISH_VALUE
                     self.earned += FISH_VALUE
@@ -337,7 +385,21 @@ def report(days, biome, rested=True):
     first = {name: next((i + 1 for i, d in enumerate(r) if d["level"] >= CROPS[-1]["level"]), None)
              for name, r in (("todo dia", a), ("casual", c))}
     print(f"último cultivo (nível {CROPS[-1]['level']}) liberado no dia: {first}")
+    print(f"XP de fora da lavoura no dia 14: {side_share(a[13]):.0%} (todo dia) / {side_share(c[13]):.0%} (casual)")
+    print("| Ofício | Nível 5 no dia (todo dia / casual) | Nível 10 no dia (todo dia / casual) |")
+    print("|---|---|---|")
+    for craft in CRAFT_XP_PER_ENERGY:
+        print(f"| {craft} | {craft_day(a, craft, 5)} / {craft_day(c, craft, 5)} | "
+              f"{craft_day(a, craft, 10)} / {craft_day(c, craft, 10)} |")
     return a, c
+
+
+def side_share(day):
+    return day["xp_side"] / (day["xp_side"] + day["xp_crops"])
+
+
+def craft_day(days_out, craft, level):
+    return next((i + 1 for i, d in enumerate(days_out) if d["crafts"][craft] >= level), "—")
 
 
 def check():
@@ -347,6 +409,11 @@ def check():
         assert ratio <= 2.05, f"day {d}: non-stop player is {ratio:.1f}x the casual's level (target ≤ 2x)"
     casual_last = next((i + 1 for i, d in enumerate(c) if d["level"] >= CROPS[-1]["level"]), None)
     assert casual_last and 20 <= casual_last <= 45, f"casual unlocks the last crop on day {casual_last} (target 20–45)"
+    for biome, craft in BIOME_CRAFT.items():
+        fast, slow = run(ALL_DAY, 60, biome), run(CASUAL, 60, biome)
+        day_fast, day_slow = craft_day(fast, craft, CRAFT_MAX_LEVEL), craft_day(slow, craft, CRAFT_MAX_LEVEL)
+        assert day_fast != "—" and day_fast >= 10, f"{biome}: non-stop masters {craft} on day {day_fast} (target ≥ 10)"
+        assert day_slow != "—" and 14 <= day_slow <= 45, f"{biome}: casual masters {craft} on day {day_slow} (14–45)"
     print("check ok")
 
 
