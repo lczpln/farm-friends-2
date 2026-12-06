@@ -143,28 +143,29 @@ Those come in when the systems exist; the real proof is playtesting with the num
 
 Lucas (2026-12-06): the old costs spend too much. `python3 tools/crops/energy_sim.py` checks it minute by minute for
 7 days: a player who farms **non-stop from 7:00 to 23:00** (sleeps in bed at night) and a casual one (four 10-minute
-visits). Energy: bar 100 (+10 every 5 levels), regen 1 per minute day and night (design 6g). Each cycle costs
-planting + one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
+visits). Energy: bar 100 (+10 every 5 levels); **regen 0.5 per minute awake and 1 per minute × bed while asleep, at
+any hour** (Lucas, 2026-12-06, decided in the prices thread; both players log out in bed). Each cycle costs planting +
+one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
 
-| Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Casual ever runs out? |
-|---|---|---|---|
-| Old: 6 / 2 / 4 | **10 min** | **99 %** | yes, from minute 7 |
-| Half: 3 / 1 / 3 | 55 min | 40 % | no |
-| **Proposed: 2 / 1 / 2** | **115 min** | **14 %** | **no** |
-| Minimum: 1 / 1 / 1 | never | 0 % | no |
+| Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Day 3 | Casual ever runs out? |
+|---|---|---|---|---|
+| Old: 6 / 2 / 4 | **10 min** | **99 %** | 93 % | yes, from minute 7 |
+| Half: 3 / 1 / 3 | 31 min | 97 % | 0 % | no |
+| **Decided: 2 / 1 / 2** | **67 min** | **90 %** | **0 %** | **no** |
+| Minimum: 1 / 1 / 1 | 151 min | 18 % | 0 % | no |
 
-**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** **Update (Lucas, 2026-12-06): regen is 0.5/min awake and 1/min × bed while
-sleeping at any hour (naps); see `economy-balance.md` section 2.** The runs below used 1/min awake. The old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
-energy comes back at 1 per minute). The **proposal (plant 2, water 1, till 2)** lets a full bar last about two hours of
-non-stop farming, never stops a casual player, and still paces the player who grinds the fast crops on day 1.
-`--check` asserts these three rules.
+**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** With the slower awake regen, a full bar lasts about an hour
+of non-stop farming on day 1; after that a non-stop beginner farms at the regen pace (or naps). From day 2 the
+non-stop player's slow crops need little energy and nobody is blocked; the casual player is never blocked.
+(The first version of this table used regen 1/min awake: the bar lasted 115 min and day 1 was 14 % blocked.)
+`--check` asserts: casual never runs out, a full bar lasts 1–3 hours non-stop, less spending than the old costs.
 
-What the non-stop player gets with the proposal: day 1 level 11, about 21,000 réis; day 7 level 26, about 125,000
-réis a day, against level 13 and about 10,000 réis a day for the casual player (about 12× the money for about 24×
+What the non-stop player gets: day 1 level 9, about 10,000 réis; day 7 level 25, about 100,000
+réis a day, against level 13 and about 10,000 réis a day for the casual player (about 10× the money for about 24×
 the play time).
 
 **What energy is for, then:** from day 2 the non-stop player plants slow crops and farming uses only 200–400 of the
-~1,400 energy a day brings. The rest is the budget for **cutting, mining and fishing**, which are the real energy
+~960 energy a day brings (480 awake + 480 asleep). The rest is the budget for **cutting, mining and fishing**, which are the real energy
 sinks. Starting points until those systems get their own simulation: half the old prices, so small tree 4 (old 8),
 big tree 8, rock 4, ore 6, a fishing cast 2 (a lost fish costs nothing, decided), steal 6 (old 12).
 
@@ -222,18 +223,19 @@ less, without taking anything from who plays more, and it fits the bed and the n
 
 | Day | Level (non-stop / casual) | Earned that day (réis) | In pocket (réis) | Pocket in days of income | Plots | Repairs |
 |---|---|---|---|---|---|---|
-| 1 | 8 / 3 | 12,205 / 321 | 6,802 / 31 | 0.6 / 0.1 | 8 / 5 | 3 / 1 |
-| 3 | 14 / 7 | 39,285 / 1,581 | 66,883 / 1,389 | 1.7 / 0.9 | 11 / 7 | 4 / 2 |
-| 7 | 20 / 12 | 66,516 / 5,868 | 242,187 / 8,922 | 3.6 / 1.5 | 14 / 10 | 6 / 4 |
-| 14 | 28 / 21 | 129,776 / 44,049 | 738,492 / 134,039 | 5.7 / 3.0 | 18 / 14 | 8 / 6 |
-| 30 | 40 / 37 | 357,188 / 80,744 | 3,619,043 / 1,424,800 | 10.1 / 17.6 | 20 / 20 | 11 / 11 |
+| 1 | 8 / 3 | 11,050 / 277 | 5,782 / 287 | 0.5 / 1.0 | 8 / 5 | 3 / 0 |
+| 3 | 13 / 7 | 36,616 / 1,581 | 60,535 / 1,345 | 1.7 / 0.9 | 10 / 7 | 4 / 2 |
+| 7 | 19 / 11 | 66,866 / 4,592 | 227,260 / 7,026 | 3.4 / 1.5 | 13 / 9 | 6 / 4 |
+| 14 | 27 / 20 | 124,488 / 44,458 | 713,259 / 122,558 | 5.7 / 2.8 | 17 / 14 | 8 / 6 |
+| 30 | 40 / 37 | 355,148 / 80,684 | 3,465,372 / 1,400,477 | 9.8 / 17.4 | 20 / 20 | 11 / 11 |
 
-(Mata farm. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
+(Mata farm, regen 0.5/min awake and 1/min × mat asleep; the non-stop player naps 10 min in bed when out of energy
+with work waiting. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
 
 What it shows:
-- **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5); with it, **2.0×**
-  on day 3 (14 vs 7), 1.7× on day 7, 1.3× on day 14, and they meet by day 30. Nobody is near level 100: the
-  non-stop player is level 14 on day 3.
+- **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5, first run at
+  1/min awake); with it, **1.9×** on day 3 (13 vs 7), 1.7× on day 7, 1.4× on day 14, and they meet by day 30. Nobody
+  is near level 100: the non-stop player is level 13 on day 3.
 - **Money per hour played is about even early:** on day 3 the non-stop player earns ~25× the casual for ~24× the play
   time. From day 14 the casual earns more per hour played (long crops work while they are away), as designed.
 - **Wood and stone pace the repairs, not money:** each biome is short of one, which the fair (dear) or friends (cheap)

@@ -246,7 +246,8 @@ more is only about 5 tiers ahead.
 four 10-minute visits) with everything above for sale. The player buys the next unlocked thing as soon as they can
 while keeping half a day of income for seeds and saving for the next repair; animals and trees add income each
 morning; food workshops sell their crop for more within their slots. The economy sim gained small hooks for this
-(`cost`, `sale_value`, `regen_rate`, `can_cut_big`, `end_of_day`, `player_class`) and its own output is unchanged.
+(`cost`, `sale_value`, `regen_rate`, `can_cut_big`, `end_of_day`, `player_class`) and the regen and nap model
+(0.5/min awake, 1/min × bed in bed, 10-minute naps when out of energy with work waiting).
 
 Mata farm, finite sinks only (no donations); the non-stop player naps 10 minutes in bed whenever work waits and the
 bar is empty. Pocket = réis in hand at day end, also in days of the player's own income.
@@ -255,10 +256,10 @@ bar is empty. Pocket = réis in hand at day end, also in days of the player's ow
 |---|---|---|---|---|---|---|---|
 | 1 | 8 / 3 | 11,050 / 277 | 4,470 / 0 | 3,577 / 287 | 0.3 / 1.0 | 4 / 0 | 0 / 0 |
 | 3 | 13 / 7 | 25,132 / 942 | 30,020 / 400 | 30,502 / 945 | 1.2 / 1.0 | 4 / 0 | 6 / 0 |
-| 7 | 19 / 12 | 60,115 / 4,848 | 218,470 / 5,470 | 47,463 / 2,116 | 0.8 / 0.4 | 16 / 3 | 10 / 0 |
-| 14 | 27 / 20 | 140,743 / 38,968 | 865,370 / 117,820 | 136,016 / 49,760 | 1.0 / 1.3 | 29 / 16 | 16 / 8 |
-| 30 | 40 / 37 | 319,068 / 202,041 | 2,463,970 / 1,663,320 | 1,637,208 / 296,545 | 5.1 / 1.5 | 40 / 40 | 20 / 19 |
-| 60 | 55 / 51 | 335,876 / 287,334 | 4,280,370 / 4,936,220 | 9,970,554 / 5,079,760 | 29.7 / 17.7 | 56 / 60 | 20 / 20 |
+| 7 | 20 / 12 | 61,159 / 4,848 | 218,470 / 5,470 | 49,818 / 2,116 | 0.8 / 0.4 | 16 / 3 | 10 / 0 |
+| 14 | 27 / 20 | 140,803 / 38,965 | 881,370 / 117,820 | 118,925 / 49,751 | 0.8 / 1.3 | 31 / 16 | 16 / 8 |
+| 30 | 40 / 37 | 319,056 / 202,041 | 2,463,970 / 1,663,320 | 1,639,570 / 296,536 | 5.1 / 1.5 | 40 / 40 | 20 / 19 |
+| 60 | 55 / 51 | 335,884 / 287,334 | 4,280,370 / 4,936,220 | 9,972,964 / 5,079,751 | 29.7 / 17.7 | 56 / 60 | 20 / 20 |
 
 With donations (keep 2 days of income, donate the rest): Livro de Ouro tier on day 30 is 10 (non-stop) / 0 (casual),
 on day 60 is 14 / 13.
@@ -270,8 +271,8 @@ waiting (a dry or empty plot, a tree or rock ready) and no energy.
 |---|---|---|---|
 | 1 | 8, 11,050, 770 | 6, 4,278, 955 | 8, 12,205, 727 out of energy |
 | 3 | 13, 25,132, 230 | 12, 17,085, 16 | 14, 28,099 |
-| 7 | 19, 60,115, 170 | 19, 56,050, 285 | 20, 66,109 |
-| 14 | 27, 140,743, 70 | 26, 116,601, 153 | 28, 145,766 |
+| 7 | 20, 61,159, 170 | 19, 56,468, 285 | 20, 66,109 |
+| 14 | 27, 140,803, 70 | 26, 118,873, 153 | 28, 145,766 |
 
 Best bed from day 1 instead of the mat: naps on day 1 drop from 770 to 370 minutes, day 7 from 220 to 120.
 
