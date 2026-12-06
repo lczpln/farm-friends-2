@@ -5,7 +5,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
-import { countOf } from '../inventory/inventory'
+import { addItem, countOf } from '../inventory/inventory'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey } from '../player/PlayerDoc'
@@ -123,8 +123,9 @@ describe('farm actions', () => {
     tillPlot(ctx, 2, 2)
     plantSeed(ctx, 2, 2, sheet.seedId)
     waterPlot(ctx, 2, 2)
-    const later = at(ctx, sheet.growMs)
-    const result = harvestPlot(later, 2, 2, 2)
+    // A roll of 0.04 under a 20 % star chance lands in the two-star band (care 1, at the unlock level).
+    const later = { ...at(ctx, sheet.growMs), random: () => 0.04 }
+    const result = harvestPlot(later, 2, 2)
     expect(result).toMatchObject({ itemId: 'alface', qty: 1, quality: 2, xp: sheet.xp })
     expect(ctx.doc.tiles[tileKey(2, 2)]!.crop).toBeNull()
     expect(ctx.doc.progress.xp).toBe(sheet.xp)
@@ -132,6 +133,24 @@ describe('farm actions', () => {
     expect(sellItem(ctx.doc, 'alface', 1, 2)).toBe(Math.floor(15 * 1.75))
     expect(ctx.doc.wallet.reis).toBe(reis + 26)
     expect(sellItem(ctx.doc, 'semente-alface', 1, 0)).toBe(FARM_REFUSAL.notSellable)
+  })
+
+  it('counts the time a growing crop sat dry, which takes its stars away', () => {
+    const ctx = farm()
+    const sheet = cropById('tomate')!
+    ctx.doc.progress.level = sheet.unlockLevel
+    addItem(ctx.doc.inventory, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    const tile = ctx.doc.tiles[tileKey(2, 2)]!
+    // Wet for half the growing time, then dry as long again before the next watering.
+    tile.wetUntil = ctx.now + sheet.growMs / 2
+    const rewater = at(ctx, sheet.growMs * 1.5 + WATERING_LASTS_MS)
+    ctx.doc.tools.canCharges = 1
+    expect(waterPlot(rewater, 2, 2)).toBeNull()
+    expect(tile.crop!.dryMs).toBe(sheet.growMs + WATERING_LASTS_MS)
+    const ripe = { ...at(ctx, sheet.growMs * 2.5 + WATERING_LASTS_MS), random: () => 0 }
+    expect(harvestPlot(ripe, 2, 2)).toMatchObject({ quality: 0 })
   })
 
   it('refuses work without energy', () => {

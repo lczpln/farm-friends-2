@@ -58,6 +58,9 @@ export function settleGrowth(tile: FarmTile, sheet: CropSheet, now: EpochMs, spe
   const crop = tile.crop
   if (!crop || now <= crop.checkedAt) return
   crop.grownMs = grownMsAt(crop, tile, sheet, now, speed)
+  // A crop that ripened while wet stops counting; one still growing was dry from the water's end until now.
+  if (!isRipe(crop.grownMs, sheet))
+    crop.dryMs = (crop.dryMs ?? 0) + Math.max(0, now - Math.max(crop.checkedAt, tile.wetUntil))
   crop.checkedAt = now
 }
 

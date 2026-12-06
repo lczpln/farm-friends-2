@@ -7,6 +7,7 @@ import { ITEM_KIND, type CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { addFarmXp } from '../progress/level'
 import { priceAtQuality } from '../quality/quality'
+import { careOf, rollQuality } from '../quality/harvestQuality'
 import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import {
   grownMsAt,
@@ -31,6 +32,8 @@ export interface FarmContext {
   ground: Ground
   now: EpochMs
   growth?: GrowthSpeed
+  /** Dice for harvest quality (tests pass a fixed one). */
+  random?: () => number
 }
 
 export const FARM_REFUSAL = {
@@ -169,11 +172,17 @@ export function checkHarvest(ctx: FarmContext, u: number, v: number): FarmRefusa
  * Harvests a ripe plot (free, decided): units into the bag at the decided quality, farm XP. The plot stays tilled
  * and keeps its water. `quality` comes from the caller's quality rule (the server's roll from M3).
  */
-export function harvestPlot(ctx: FarmContext, u: number, v: number, quality: number): HarvestYield | FarmRefusal {
+export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYield | FarmRefusal {
   const refusal = checkHarvest(ctx, u, v)
   if (refusal) return refusal
   const tile = ownTile(ctx, u, v)
   const sheet = sheetOf(tile)!
+  settleGrowth(tile, sheet, ctx.now, ctx.growth)
+  const crop = tile.crop!
+  const quality = rollQuality(
+    { care: careOf(crop.grownMs, crop.dryMs ?? 0), levelsAbove: ctx.doc.progress.level - sheet.unlockLevel },
+    ctx.random ?? Math.random,
+  )
   tile.crop = null
   addItem(ctx.doc.inventory, sheet.id, sheet.units, quality)
   const levelsGained = addFarmXp(ctx.doc.progress, sheet.xp)

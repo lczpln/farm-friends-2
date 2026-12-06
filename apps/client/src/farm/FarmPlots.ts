@@ -20,7 +20,6 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { CropLayer } from './CropLayer'
-import { rollHarvestQuality } from './harvestQuality'
 
 /** Plot work the farmer can be sent to do (way 3 marks, the seed arc, double-tap harvest). */
 export interface PlotJob {
@@ -90,7 +89,7 @@ export class FarmPlots {
     else if (job.action === ACTION.water) refusal = waterPlot(ctx, job.u, job.v)
     else if (job.action === ACTION.plant) refusal = plantSeed(ctx, job.u, job.v, job.seedId ?? '')
     else if (job.action === ACTION.harvest) {
-      const result = harvestPlot(ctx, job.u, job.v, rollHarvestQuality())
+      const result = harvestPlot(ctx, job.u, job.v)
       refusal = typeof result === 'string' ? result : null
       if (typeof result !== 'string') harvest = result
     } else refusal = 'cannot-till'

@@ -151,6 +151,8 @@ export interface CropState {
   /** Growth accumulated up to `checkedAt`, in ms of wet time. */
   grownMs: number
   checkedAt: EpochMs
+  /** Time spent dry before ripening, up to `checkedAt` (harvest quality: care). Missing in older saves = 0. */
+  dryMs?: number
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
