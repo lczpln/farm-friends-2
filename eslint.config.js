@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/dist/',
       'art/',
       'apps/client/public/',
+      'apps/site/public/',
       'maps/',
       'perf/',
       'test-results/',

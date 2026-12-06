@@ -20,6 +20,7 @@ export const ENTRY_SCENE = {
   textField: 'ui-campo',
   loadingBarFrame: 'ui-barra',
   biomeCardFrame: 'ui-cartao',
+  biomeNote: 'ui-nota',
 } as const
 
 /** The picture of each biome on its reveal card. */

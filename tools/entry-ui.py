@@ -25,6 +25,7 @@ WIDGETS = {
     'ui-campo': ('Campo de texto', SLOT, None, 140, 18),
     'ui-barra': ('Moldura da barra de carregar', SLOT, None, 124, 10),
     'ui-cartao': ('Moldura do cartão de bioma', WOOD, 'HUD', 156, 108),
+    'ui-nota': ('Nota do bioma (lado bom e desafio)', PAPER, 'Etiqueta', 156, 62),
 }
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -50,9 +50,11 @@ export const LAYOUT = {
   /** The "Nome do sítio:" line's top, above the field's middle. */
   deedLabelAbove: 24,
   deedMessageTop: 72,
-  cardTop: 40,
+  cardTop: 24,
   cardPictureInset: 6,
   cardTextGap: 6,
+  /** Inside the biome note: the text's distance from the paper's edges. */
+  notePadding: 5,
   textLineGap: 2,
 } as const
 

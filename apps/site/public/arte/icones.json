@@ -1,260 +1,260 @@
 {
-  "file": "icones/icones.png",
-  "fileScreen": "icones/icones@4x.png",
-  "cell": 16,
-  "columns": 8,
-  "icons": [
-    {
-      "id": "amigos",
-      "label": "Amigos",
-      "index": 0,
-      "x": 0,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "andar",
-      "label": "Andar",
-      "index": 1,
-      "x": 16,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "balde-agua",
-      "label": "Tirar água",
-      "index": 2,
-      "x": 32,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "balde-leite",
-      "label": "Ordenhar",
-      "index": 3,
-      "x": 48,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "bioma-campo",
-      "label": "Campo",
-      "index": 4,
-      "x": 64,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "bioma-mata",
-      "label": "Mata",
-      "index": 5,
-      "x": 80,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "bioma-rio",
-      "label": "Beira do rio",
-      "index": 6,
-      "x": 96,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "bioma-serra",
-      "label": "Serra",
-      "index": 7,
-      "x": 112,
-      "y": 0,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "bolsa",
-      "label": "Bolsa",
-      "index": 8,
-      "x": 0,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "broto",
-      "label": "Plantar",
-      "index": 9,
-      "x": 16,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "carta",
-      "label": "Cartas",
-      "index": 10,
-      "x": 32,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "cesta",
-      "label": "Colher",
-      "index": 11,
-      "x": 48,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "coracao",
-      "label": "Carinho",
-      "index": 12,
-      "x": 64,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "energia",
-      "label": "Energia",
-      "index": 13,
-      "x": 80,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "enxada",
-      "label": "Enxada",
-      "index": 14,
-      "x": 96,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "feno",
-      "label": "Dar feno",
-      "index": 15,
-      "x": 112,
-      "y": 16,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "fruta",
-      "label": "Frutas",
-      "index": 16,
-      "x": 0,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "lagarta",
-      "label": "Catar",
-      "index": 17,
-      "x": 16,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "lupa",
-      "label": "Ver",
-      "index": 18,
-      "x": 32,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "machado",
-      "label": "Cortar",
-      "index": 19,
-      "x": 48,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "mapa",
-      "label": "Mapa",
-      "index": 20,
-      "x": 64,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "moeda",
-      "label": "Réis",
-      "index": 21,
-      "x": 80,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "regador",
-      "label": "Regar",
-      "index": 22,
-      "x": 96,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "saco",
-      "label": "Adubar",
-      "index": 23,
-      "x": 112,
-      "y": 32,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "semente",
-      "label": "Sementes",
-      "index": 24,
-      "x": 0,
-      "y": 48,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "seta-direita",
-      "label": "Próximo",
-      "index": 25,
-      "x": 16,
-      "y": 48,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "seta-esquerda",
-      "label": "Anterior",
-      "index": 26,
-      "x": 32,
-      "y": 48,
-      "size": 16,
-      "fits": true
-    },
-    {
-      "id": "sol-nuvem",
-      "label": "Tempo",
-      "index": 27,
-      "x": 48,
-      "y": 48,
-      "size": 16,
-      "fits": true
-    }
-  ]
+ "file": "icones/icones.png",
+ "fileScreen": "icones/icones@4x.png",
+ "cell": 16,
+ "columns": 8,
+ "icons": [
+  {
+   "id": "amigos",
+   "label": "Amigos",
+   "index": 0,
+   "x": 0,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "andar",
+   "label": "Andar",
+   "index": 1,
+   "x": 16,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "balde-agua",
+   "label": "Tirar água",
+   "index": 2,
+   "x": 32,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "balde-leite",
+   "label": "Ordenhar",
+   "index": 3,
+   "x": 48,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "bioma-campo",
+   "label": "Campo",
+   "index": 4,
+   "x": 64,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "bioma-mata",
+   "label": "Mata",
+   "index": 5,
+   "x": 80,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "bioma-rio",
+   "label": "Beira do rio",
+   "index": 6,
+   "x": 96,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "bioma-serra",
+   "label": "Serra",
+   "index": 7,
+   "x": 112,
+   "y": 0,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "bolsa",
+   "label": "Bolsa",
+   "index": 8,
+   "x": 0,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "broto",
+   "label": "Plantar",
+   "index": 9,
+   "x": 16,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "carta",
+   "label": "Cartas",
+   "index": 10,
+   "x": 32,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "cesta",
+   "label": "Colher",
+   "index": 11,
+   "x": 48,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "coracao",
+   "label": "Carinho",
+   "index": 12,
+   "x": 64,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "energia",
+   "label": "Energia",
+   "index": 13,
+   "x": 80,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "enxada",
+   "label": "Enxada",
+   "index": 14,
+   "x": 96,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "feno",
+   "label": "Dar feno",
+   "index": 15,
+   "x": 112,
+   "y": 16,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "fruta",
+   "label": "Frutas",
+   "index": 16,
+   "x": 0,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "lagarta",
+   "label": "Catar",
+   "index": 17,
+   "x": 16,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "lupa",
+   "label": "Ver",
+   "index": 18,
+   "x": 32,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "machado",
+   "label": "Cortar",
+   "index": 19,
+   "x": 48,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "mapa",
+   "label": "Mapa",
+   "index": 20,
+   "x": 64,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "moeda",
+   "label": "Réis",
+   "index": 21,
+   "x": 80,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "regador",
+   "label": "Regar",
+   "index": 22,
+   "x": 96,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "saco",
+   "label": "Adubar",
+   "index": 23,
+   "x": 112,
+   "y": 32,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "semente",
+   "label": "Sementes",
+   "index": 24,
+   "x": 0,
+   "y": 48,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "seta-direita",
+   "label": "Próximo",
+   "index": 25,
+   "x": 16,
+   "y": 48,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "seta-esquerda",
+   "label": "Anterior",
+   "index": 26,
+   "x": 32,
+   "y": 48,
+   "size": 16,
+   "fits": true
+  },
+  {
+   "id": "sol-nuvem",
+   "label": "Tempo",
+   "index": 27,
+   "x": 48,
+   "y": 48,
+   "size": 16,
+   "fits": true
+  }
+ ]
 }

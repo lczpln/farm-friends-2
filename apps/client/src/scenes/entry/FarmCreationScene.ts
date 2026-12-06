@@ -20,7 +20,7 @@ import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
 import { Paperdoll } from '../../entities/Paperdoll'
 import { DialogBox } from '../../ui/DialogBox'
-import { MessageLine, addText, placeWhole } from '../../ui/entryText'
+import { MessageLine, addText } from '../../ui/entryText'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
@@ -220,13 +220,18 @@ export class FarmCreationScene extends Phaser.Scene {
     )
     addIcon(this, nameLine.x - nameLine.width / 2 - 10, banner.y, BIOME_ICON[farm.biome]).setDepth(ENTRY_DEPTH.overlay)
     y = banner.y + banner.height / 2 + LAYOUT.cardTextGap
-    const lines = [`${ENTRY_TEXT.advantage} ${text.advantage}`, `${ENTRY_TEXT.drawback} ${text.drawback}`]
-    const maxWidth = this.scale.width - LAYOUT.margin * 2
-    for (const line of lines) {
-      const shown = this.add.bitmapText(0, 0, HUD_FONT_KEY, line).setMaxWidth(maxWidth).setCenterAlign()
-      placeWhole(shown.setOrigin(0.5, 0), centreX, y).setDepth(ENTRY_DEPTH.overlay)
-      y += shown.height + LAYOUT.textLineGap
+    const note = this.add.image(centreX, 0, ENTRY_SCENE.biomeNote).setDepth(ENTRY_DEPTH.overlay)
+    note.y = y + Math.round(note.height / 2)
+    const noteLeft = Math.round(centreX - note.width / 2) + LAYOUT.notePadding
+    let lineTop = y + LAYOUT.notePadding
+    for (const line of [`${ENTRY_TEXT.advantage} ${text.advantage}`, `${ENTRY_TEXT.drawback} ${text.drawback}`]) {
+      const shown = addText(this, noteLeft, lineTop, LABEL_FONT_KEY, '', 0, 0)
+        .setMaxWidth(note.width - LAYOUT.notePadding * 2)
+        .setText(line)
+        .setDepth(ENTRY_DEPTH.overlay)
+      lineTop += shown.height + LAYOUT.textLineGap
     }
+    y = note.y + note.height / 2
     box.say([text.uncle], () => goToStep(this, 'farm', { character: this.look, farm }))
     const start = new PictureButton(
       this,
