@@ -164,6 +164,12 @@
      "atlas": "personagens/homem/cabelo-curto_grisalho.png",
      "atlasScreen": "personagens/homem/cabelo-curto_grisalho@4x.png",
      "sheet": "personagens/homem_morena/cabelo-curto_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-curto_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-curto_branco@4x.png",
+     "sheet": "personagens/homem/cabelo-curto_branco.json"
     }
    ]
   },
@@ -177,6 +183,25 @@
      "atlas": "personagens/homem/chapeu.png",
      "atlasScreen": "personagens/homem/chapeu@4x.png",
      "sheet": "personagens/homem_morena/chapeu.json"
+    }
+   ]
+  },
+  {
+   "item": "barba",
+   "slot": "beard",
+   "layer": 6,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/barba.png",
+     "atlasScreen": "personagens/homem/barba@4x.png",
+     "sheet": "personagens/homem_escura/barba.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem/barba_grisalho.png",
+     "atlasScreen": "personagens/homem/barba_grisalho@4x.png",
+     "sheet": "personagens/homem_morena/barba_grisalho.json"
     }
    ]
   }

@@ -1,0 +1,17 @@
+{
+ "id": "ui-cartao",
+ "label": "Entrada: Moldura do cartão de bioma",
+ "mode": "screen",
+ "size": [
+  624,
+  432
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

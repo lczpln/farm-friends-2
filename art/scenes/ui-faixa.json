@@ -1,0 +1,17 @@
+{
+ "id": "ui-faixa",
+ "label": "Entrada: Faixa de título",
+ "mode": "screen",
+ "size": [
+  576,
+  72
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

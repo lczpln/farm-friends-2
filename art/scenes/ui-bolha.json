@@ -1,0 +1,17 @@
+{
+ "id": "ui-bolha",
+ "label": "Entrada: Botão redondo (setas)",
+ "mode": "screen",
+ "size": [
+  80,
+  80
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "Bolha"
+ },
+ "items": []
+}
