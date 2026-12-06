@@ -1,7 +1,8 @@
 """Write crop pieces (art/pieces/<id>.json) from compact stage drawings, in the format of milho.json."""
 import json, sys, os, importlib
+from painter import blow
 
-PROJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
+PROJ = os.environ.get('ITEM_ART_PROJ') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
 
 # Shared legend entries: letters keep one meaning across every crop.
 BASE = {
@@ -24,6 +25,7 @@ def piece(cid, label, note, stages, shade=0.2):
     for i, st in enumerate(stages):
         key, slabel, rows, legend = st[:4]
         opts = st[4] if len(st) > 4 else {}
+        if not opts.get('own'): rows = blow(rows)   # rows typed by hand (the seed mound): drawn at one drawing px each
         wmax = max(len(r) for r in rows); rows = [r.ljust(wmax, '.') for r in rows]
         check_rows(cid, key, rows)
         options.append([str(i), slabel]); presets[slabel] = {'fase': str(i)}

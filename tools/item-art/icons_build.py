@@ -2,7 +2,7 @@
 import json, os, sys, importlib
 from painter import grid, center
 
-PROJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
+PROJ = os.environ.get('ITEM_ART_PROJ') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
 
 
 def write(iid, label, cv, note=None, variants=None):
@@ -10,9 +10,9 @@ def write(iid, label, cv, note=None, variants=None):
     data = {'id': iid, 'label': label, 'outline': {'place': 'outside'}}
     xs = [x for r in rows for x, ch in enumerate(r) if ch != '.']; ys = [y for y, r in enumerate(rows) if r.strip('.')]
     w, h = max(xs) - min(xs) + 1, ys[-1] - ys[0] + 1
-    if max(w, h) > cv.w - 2: print(f'  {iid}: drawing {w}x{h} art px, over {cv.w - 2}: the line will be cut at the cell')
+    if max(w, h) > cv.W - 2: print(f'  {iid}: drawing {w}x{h} art px, over {cv.W - 2}: the line will be cut at the cell')
     if note: data['note'] = note
-    data.update({'size': cv.w, 'pixels': {'shade': False, 'legend': legend, 'rows': rows}})
+    data.update({'size': cv.W, 'pixels': {'shade': False, 'legend': legend, 'rows': rows}})
     if variants: data['variants'] = variants
     path = os.path.join(PROJ, 'icons', iid + '.json')
     with open(path, 'w') as f:

@@ -2,7 +2,7 @@
 ("fase" presets set the kit's sizes), with flowers and fruit drawn over the crown (addParts, atelier round 47)."""
 import json, os, random
 
-PROJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
+PROJ = os.environ.get('ITEM_ART_PROJ') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
 
 # The look of arvore.json (tuned beside the house), shared by every fruit tree.
 LOOK = {"flare": 1.5, "roots": 2, "scale": 7, "scaleTall": 1.2, "scaleShape": "1", "scaleRim": 1, "scaleDark": 0.5,
