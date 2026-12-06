@@ -182,7 +182,9 @@ lendário ~65 (about three quarters of a day of a casual's income, before qualit
 
 ## XP
 
-- **Farm XP (Nível):** as `levels.md`: 10 % of the newest seed's XP per energy, per energy spent casting.
+- **Farm XP (Nível):** as `levels.md`: 10 % of the newest seed's XP per energy, per energy spent casting. A rare
+  catch gives no farm-XP bonus (Lucas, 2026-12-06): it already pays in réis, and a bonus would let fishers outlevel
+  farmers.
 - **Pesca XP:** `levels.md`'s 0.35 per energy, plus a bonus per catch by difficulty (species table), plus 10 the first
   time a species is caught (the fisher's album). On average 0.38–0.45 per energy. `levels.md`'s sim still passes
   with 0.50.
@@ -224,5 +226,7 @@ tempered steel), still over the 15 % floor (`--check` asserts it).
 
 ## Open
 
-1. The two new fight kinds (`nibble`, `strike`) in the minigame.
-2. Should a rare catch also give a farm-XP bonus? (asked, no answer yet)
+1. The two new fight kinds in the minigame, in the prototype (`docs/design/prototypes/pesca.html`, Mira):
+   `nibble` (cará) takes quick little steps around a slow anchor, so the ring is best kept still; `strike` (traíra)
+   waits 1.5–3 s, warns with a shake and "!" (0.45 s Normal, 0.7 s Tranquilo), then darts far. Waiting for Lucas
+   to try them.
