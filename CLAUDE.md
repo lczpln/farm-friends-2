@@ -66,6 +66,12 @@ it was drawn by the same artist as that house.
   follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Next (M2, spec in the interface doc): drag from a bubble paints
   tiles, single tap on a bubble puts the tool in hand until "Pronto", double tap on a ripe plot harvests.
+- Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
+  Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
+  (`apps/client/src/account/`): `VITE_ACCOUNT_BACKEND=local` (default, localStorage) or `http` (apps/server's routes).
+  `?debug`/`?perf` skip the entry screens; `?debug&entrada` shows them.
+- Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
+  into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).
