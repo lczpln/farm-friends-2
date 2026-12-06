@@ -87,7 +87,7 @@ farm-friends-2/
   apps/server/         Node + Colyseus (rooms) + a small HTTP layer (auth, REST reads); GameStore in memory,
                        Postgres JSONB docs flushed every few seconds
   maps/                Tiled project, maps (.tmj) and custom types
-  tools/               bench-casa.py, export script (atelier -> apps/client/public/assets), map check
+  tools/               bench-casa.ts, export script (atelier -> apps/client/public/assets), map check
   docs/plan/           this plan
 ```
 
@@ -187,7 +187,7 @@ Materials first: reuse the project's (tabuas, telha, pedra-base, aduelas, *-kit)
 13. River: water tiles (animated), dock, 3 boats, 7 fish icons.
 14. Dog (quadruped rig: idle, walk, sleep, alert), chicken/cow later.
 
-Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py`, judge by eye, export to
+Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.ts`, judge by eye, export to
 `apps/client/public/assets/` (PNG atlas + Aseprite JSON + manifest).
 
 ## 7. Risks
@@ -205,7 +205,9 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 
 1. ~~Online or solo~~ Decided 2026-12-05: online from M3 (M1-M2 offline, server and accounts in M3, steal in M5).
 2. ~~Migrate progress~~ Decided 2026-12-05: no migration, it is a new game.
-3. Real-time crops (as today) or an in-game day clock (Stardew-like)? This plan keeps real time.
+3. ~~Real-time crops or an in-game day clock~~ Decided 2026-12-06: crops grow in real time, no in-game day clock.
+   Seasons follow the real calendar (águas Oct-Mar, seca Apr-Sep) with something new every month; see
+   `docs/design/crop-seasons.md`.
 
 ## 9. Design decisions (2026-12-05, from the design thread)
 

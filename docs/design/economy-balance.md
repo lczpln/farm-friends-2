@@ -11,7 +11,7 @@ the casual one.
 
 ## 1. One rule prices everything: DAY
 
-**1 DAY = what a casual player earns in a day at that level** (measured by `economy_sim.py`, table below). Every
+**1 DAY = what a casual player earns in a day at that level** (measured by `economy-sim.ts`, table below). Every
 price is "N DAY at the unlock level", so:
 - each new thing is a goal of a few hours to two days for the casual player, at any point of the game;
 - prices rise with the crop ladder by themselves, and a change to the crop table moves every price with it;
@@ -20,8 +20,8 @@ price is "N DAY at the unlock level", so:
 Things that make money (animals, fruit trees, food workshops) are priced by **payback**: they must pay back in 1–5
 weeks and together add only about a tenth of the income, so crops stay the core.
 
-Code: `tools/crops/items_catalogue.py` (all constants and price formulas), `python3 tools/crops/items_table.py`
-(prints the tables below), `python3 tools/crops/spending_sim.py` (section 3).
+Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm exec tsx tools/crops/items-table.ts`
+(prints the tables below), `pnpm exec tsx tools/crops/spending-sim.ts` (section 3).
 
 ### DAY by level (one day of a casual player's income)
 
@@ -263,7 +263,7 @@ more is only about 5 tiers ahead.
 
 ## 3. Simulation
 
-`python3 tools/crops/spending_sim.py [days] [biome]` runs `economy_sim.py`'s two players (non-stop 7:00–23:00; casual,
+`pnpm exec tsx tools/crops/spending-sim.ts [days] [biome]` runs `economy-sim.ts`'s two players (non-stop 7:00–23:00; casual,
 four 10-minute visits) with everything above for sale. The player buys the next unlocked thing as soon as they can
 while keeping half a day of income for seeds and saving for the next repair; animals and trees add income each
 morning; food workshops sell their crop for more within their slots. The economy sim gained small hooks for this
@@ -316,7 +316,7 @@ What it shows:
   serra is 2.2× on day 3, the known biome issue of section 6). Animals, trees and processing together add
   about a tenth of the income by day 30 (10 % casual, 12 % non-stop), so crops stay the core.
 
-`python3 tools/crops/spending_sim.py --check` asserts: level ratio at most 2× on days 3, 7, 14, 30; pocket at most 3,
+`pnpm exec tsx tools/crops/spending-sim.ts --check` asserts: level ratio at most 2× on days 3, 7, 14, 30; pocket at most 3,
 4 and 8 days of income on days 7, 14 and 30 for both players; the casual never waits more than 3 days for something
 new in the first 30 days; the casual still unlocks the last crop between days 20 and 45. Run it after any change to
 crops or prices, with the other `--check`s.
@@ -329,5 +329,5 @@ crop ladder changes a lot.
 ## 4. Next
 
 Put these numbers in `packages/shared` as item data next to the crop table, with a Vitest test for the rules that
-`spending_sim.py --check` asserts (prices rise with level, earners pay back within their window). Model food buffs
+`spending-sim.ts --check` asserts (prices rise with level, earners pay back within their window). Model food buffs
 in the sim once fishing, cutting and mining get their own sims.

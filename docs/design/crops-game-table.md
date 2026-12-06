@@ -1,7 +1,7 @@
 # Crops: game numbers for every crop
 
 Status: **first-pass numbers** (2026-12-06) for every crop in `crops-catalogue.md`, made by
-`python3 tools/crops/catalogue.py beds|trees`. Change a rule in the script and re-run; never hand-edit a row.
+`pnpm exec tsx tools/crops/catalogue.ts beds|trees`. Change a rule in the script and re-run; never hand-edit a row.
 Lucas (2026-12-06): the crop ladder is good; this file gives time, price, level and XP for everything else.
 
 ## How the numbers are made

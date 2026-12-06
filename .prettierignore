@@ -8,6 +8,5 @@ perf/
 test-results/
 playwright-report/
 *.md
-tools/*.py
 docs/
 audio/

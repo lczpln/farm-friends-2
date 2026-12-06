@@ -47,9 +47,9 @@ Portrait layout: one wood bar across the top (energy, money, weather, clock), si
 hotbar at the bottom centre within thumb reach.
 
 ## Rendering the mock
-`python3 tools/hud-mock.py` writes `art/scenes/hud-arco.json` and `hud-bolha.json` from one layout table;
+`pnpm exec tsx tools/hud-mock.ts` writes `art/scenes/hud-arco.json` and `hud-bolha.json` from one layout table;
 `mlab scene art <id>` renders them and `art/scenes/mock-mundo.json` (the world behind);
-`tools/hud-compose.py` lays them together (`--world`, or `--ground`/`--things` with `--world-pixel 6 --edge 140` for the
+`tools/hud-compose.ts` lays them together (`--world`, or `--ground`/`--things` with `--world-pixel 6 --edge 140` for the
 portrait mock: the ground past the map's iso edge turns black). Portrait scenes: `hud-retrato-arco`,
 `hud-retrato-bolha`, `mock-chao-retrato`, `mock-coisas-retrato`; `materials/grama.json` is the mock ground.
 
