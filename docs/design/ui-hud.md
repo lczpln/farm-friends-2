@@ -53,4 +53,6 @@ hotbar at the bottom centre within thumb reach.
 portrait mock: the ground past the map's iso edge turns black). Portrait scenes: `hud-retrato-arco`,
 `hud-retrato-bolha`, `mock-chao-retrato`, `mock-coisas-retrato`; `materials/grama.json` is the mock ground.
 
-Open: player character art, plots and ground (M1), bubble open animation.
+Done in M1: player character (paperdoll), ground and plots (atelier's `chao` tileset), way 3 soil work.
+Open: the bubbles and the "Na mão" strip still use code-drawn paper and colour squares; move them to a HUD layer
+with atelier's icons and labels (as in the hi-fi mock), bubble open animation.

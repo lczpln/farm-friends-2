@@ -70,7 +70,7 @@ export class CharacterScene extends Phaser.Scene {
     addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.characterTitle, 0.5, 0.5).setDepth(ENTRY_DEPTH.widgets)
 
     this.doll = new Paperdoll(this, this.draft.look())
-    this.doll.container
+    this.doll.sprite
       .setPosition(Math.round(centreX), LAYOUT.previewFoot)
       .setScale(LAYOUT.previewScale)
       .setDepth(ENTRY_DEPTH.characters)

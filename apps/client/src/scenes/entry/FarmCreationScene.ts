@@ -90,7 +90,7 @@ export class FarmCreationScene extends Phaser.Scene {
     const left = backdrop.x - Math.floor(backdrop.width / 2)
     const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
       const doll = new Paperdoll(this, look)
-      doll.container.setPosition(left + foot.x, foot.y).setDepth(ENTRY_DEPTH.characters)
+      doll.sprite.setPosition(left + foot.x, foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
     }
     place(UNCLE_LOOK, LAYOUT.uncleFoot, 'down-right')

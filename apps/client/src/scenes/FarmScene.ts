@@ -120,8 +120,7 @@ export class FarmScene extends Phaser.Scene {
       this,
       (over) => !startsOnUi(over) && !this.painter.paintsOnDrag,
       () => {
-        this.cameras.main.stopFollow()
-        this.followingPlayer = false
+        this.stopFollowing()
         this.bubbles.close()
       },
     )
@@ -193,6 +192,11 @@ export class FarmScene extends Phaser.Scene {
     this.bubbles.show(this.interactions.at(tile, over))
   }
 
+  private stopFollowing(): void {
+    this.cameras.main.stopFollow()
+    this.followingPlayer = false
+  }
+
   /** The camera follows the player again after a pan, as soon as the player walks. */
   private followPlayer(): void {
     if (this.followingPlayer) return
@@ -220,6 +224,9 @@ export class FarmScene extends Phaser.Scene {
   private onBubblePress(choice: ChosenAction): void {
     if (!PAINT_ACTIONS.has(choice.action)) return
     this.putToolDown()
+    // The camera holds still while painting: the farmer starts working at once, and a camera that followed them
+    // would slide the ground under the finger.
+    this.stopFollowing()
     this.painter.press(choice.action, cellOf(choice.tile.x, choice.tile.y))
   }
 

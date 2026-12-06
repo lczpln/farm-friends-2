@@ -9,6 +9,8 @@ export const CHARACTER_KEY_PREFIX = 'personagem_'
 export const CHARACTER_ITEM_SEPARATOR = '__'
 export const CHARACTER_BODY_ITEM = 'corpo'
 export const CHARACTER_LAYERS_ITEM = 'camadas'
+/** A look baked into one texture (body and clothes stamped together) is kept under this prefix + its layers. */
+export const BAKED_CHARACTER_PREFIX = 'paperdoll:'
 
 /** Base bodies and skin tones atelier exports (art/characters/*.json); no tone is the default skin. */
 export const CHARACTER_BODY = { man: 'homem', woman: 'mulher' } as const satisfies Record<string, CharacterBody>
