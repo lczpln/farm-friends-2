@@ -4,9 +4,10 @@
  * Energy costs are decided (section 5); the rest are proposals.
  */
 import { type CropRow, build } from './ladder'
-import { xpForLevel } from './progress'
+import { LEVEL_SCALE, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, levelSpan } from './progress'
 
-export const LEVEL_SCALE = 8 // XP curve multiplier: x8 with rested XP keeps the casual's last crop near day 30
+// x8 with rested XP keeps the casual's last crop near day 30
+export { LEVEL_SCALE, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, levelSpan }
 
 export const CROPS = build()
 
@@ -134,12 +135,4 @@ export function craftLevel(xp: number): number {
   let level = 1
   while (level < CRAFT_MAX_LEVEL && CRAFT_XP_BASE * level ** 2 <= xp) level += 1
   return level
-}
-
-// --- Rested XP (proposal): time away fills a bonus pool; harvest XP counts double while it lasts ---
-export const RESTED_SPAN_PER_HOUR = 0.04 // share of the current level's XP span added per offline hour
-export const RESTED_CAP_SPANS = 1.0 // pool holds at most one level span
-
-export function levelSpan(level: number): number {
-  return xpForLevel(level + 1, LEVEL_SCALE) - xpForLevel(level, LEVEL_SCALE)
 }
