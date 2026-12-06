@@ -223,25 +223,27 @@ less, without taking anything from who plays more, and it fits the bed and the n
 
 | Day | Level (non-stop / casual) | Earned that day (réis) | In pocket (réis) | Pocket in days of income | Plots | Repairs |
 |---|---|---|---|---|---|---|
-| 1 | 8 / 3 | 12,205 / 321 | 6,802 / 31 | 0.6 / 0.1 | 8 / 5 | 3 / 1 |
-| 3 | 14 / 7 | 39,285 / 1,581 | 66,883 / 1,389 | 1.7 / 0.9 | 11 / 7 | 4 / 2 |
-| 7 | 20 / 12 | 66,516 / 5,868 | 242,187 / 8,922 | 3.6 / 1.5 | 14 / 10 | 6 / 4 |
-| 14 | 28 / 21 | 129,776 / 44,049 | 738,492 / 134,039 | 5.7 / 3.0 | 18 / 14 | 8 / 6 |
-| 30 | 40 / 37 | 357,188 / 80,744 | 3,619,043 / 1,424,800 | 10.1 / 17.6 | 20 / 20 | 11 / 11 |
+| 1 | 8 / 3 | 11,050 / 277 | 5,782 / 287 | 0.5 / 1.0 | 8 / 5 | 3 / 0 |
+| 3 | 13 / 7 | 36,616 / 1,581 | 60,535 / 1,345 | 1.7 / 0.9 | 10 / 7 | 4 / 2 |
+| 7 | 19 / 11 | 66,866 / 4,592 | 227,260 / 7,026 | 3.4 / 1.5 | 13 / 9 | 6 / 4 |
+| 14 | 27 / 20 | 124,488 / 44,458 | 713,259 / 122,558 | 5.7 / 2.8 | 17 / 14 | 8 / 6 |
+| 30 | 40 / 37 | 355,148 / 80,684 | 3,465,372 / 1,400,477 | 9.8 / 17.4 | 20 / 20 | 11 / 11 |
 
-(Mata farm. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
+(Mata farm, regen 0.5/min awake and 1/min × mat asleep; the non-stop player naps 10 min in bed when out of energy
+with work waiting. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
 
 What it shows:
-- **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5); with it, **2.0×**
-  on day 3 (14 vs 7), 1.7× on day 7, 1.3× on day 14, and they meet by day 30. Nobody is near level 100: the
-  non-stop player is level 14 on day 3.
+- **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5, first run at
+  1/min awake); with it, **1.9×** on day 3 (13 vs 7), 1.7× on day 7, 1.4× on day 14, and they meet by day 30. Nobody
+  is near level 100: the non-stop player is level 13 on day 3.
 - **Money per hour played is about even early:** on day 3 the non-stop player earns ~25× the casual for ~24× the play
   time. From day 14 the casual earns more per hour played (long crops work while they are away), as designed.
 - **Wood and stone pace the repairs, not money:** each biome is short of one, which the fair (dear) or friends (cheap)
   cover. In serra the day-3 level ratio is 2.3×, a little above target: tune when biomes get their real numbers.
 - **Money still piles up from about day 7** (pocket 4–10 days of income): eleven repairs and plots are not enough
   sink. The missing sinks are systems not designed in numbers yet: tool tiers, beds, animals, recipes, seedlings,
-  decoration, Mané's fees, and an open-ended one (village restoration donations, design 4). Tried and dropped: a daily
+  decoration, Mané's fees, and an open-ended one (village restoration donations, design 4). **Priced in
+  `economy-balance.md`** (tools, beds, animals, trees, workshops, food, fair, decoration, donations; `spending_sim.py`). Tried and dropped: a daily
   full-price sales quota per crop barely changed the gap and adds a rule players must learn.
 
 `python3 tools/crops/economy_sim.py --check` asserts: from day 3 the non-stop player's level is at most 2× the casual's

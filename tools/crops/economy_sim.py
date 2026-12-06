@@ -21,7 +21,11 @@ CROPS = build()
 
 # --- Energy (decided, section 5) ---
 ENERGY = dict(plant=2, water=1, till=2, cut_small=4, cut_big=8, rock=4, cast=2)
-REGEN_PER_MIN = 1.0
+AWAKE_REGEN = 0.5      # energy per minute awake (decided, Lucas 2026-12-06)
+SLEEP_REGEN = 1.0      # energy per minute in bed at any hour (night, nap, logged out in bed), times the bed
+MAT_BED = 1.1          # the starting bed (esteira); better beds in items_catalogue.py
+MAX_NAP_MINUTES = 10   # out of energy with work waiting, the non-stop player lies down this long at most
+NAP_UNTIL_SHARE = 0.9  # ... or until the bar is this full
 ENERGY_START_MAX = 100
 ENERGY_MAX_PER_5_LEVELS = 10
 ACTIONS_PER_MINUTE = 20
@@ -99,6 +103,37 @@ class Player:
         self.earned = 0
         self.fair_bought = {"wood": 0, "stone": 0}
         self.spent_fair = 0
+        self.bed = MAT_BED
+        self.naps = True
+        self.nap_until = 0
+        self.nap_minutes = 0
+        self.blocked_minutes = 0  # awake, work waiting, no energy, not napping
+
+    # --- hooks (spending_sim.py overrides these to add tools, workshops and other purchases) ---
+    def cost(self, action):
+        return ENERGY[action]
+
+    def sale_value(self, crop):
+        return crop["price"] * crop["units"]
+
+    def regen_rate(self, tod):
+        """Awake: AWAKE_REGEN. In bed (night, logged out in bed): SLEEP_REGEN x the bed."""
+        return self.awake_regen() if self.awake(tod) else self.sleep_rate()
+
+    def awake_regen(self):
+        return AWAKE_REGEN
+
+    def sleep_rate(self):
+        return SLEEP_REGEN * self.bed
+
+    def can_cut_big(self):
+        return self.level >= IRON_AXE_LEVEL
+
+    def end_of_day(self):
+        """Called at 23:59; returns the day's snapshot."""
+        return dict(level=self.level, money=self.money, earned=self.earned, wood=self.wood, stone=self.stone,
+                    fish=self.fish, plots=len(self.plots), repairs=len(self.repairs_done), nap=self.nap_minutes,
+                    blocked=self.blocked_minutes)
 
     # --- helpers ---
     def awake(self, tod):
@@ -131,10 +166,42 @@ class Player:
     # --- one minute ---
     def tick(self, minute, wet_hours):
         tod = minute % 1440
-        self.energy = min(max_energy(self.level), self.energy + REGEN_PER_MIN)
+        if minute < self.nap_until:
+            self.nap(minute)
+            return
+        self.minute(minute, tod, wet_hours)
+        if self.awake(tod) and self.energy < self.farm_reserve() and self.has_work(minute):
+            if self.naps:
+                self.nap_until = minute + 1 + MAX_NAP_MINUTES
+            else:
+                self.blocked_minutes += 1
+
+    def nap(self, minute):
+        """Lying in bed during the day: no actions, the bed's regen, crops keep growing; up when the bar is full."""
+        self.nap_minutes += 1
+        cap = max_energy(self.level)
+        self.energy = min(cap, self.energy + self.sleep_rate())
+        self.grow(minute)
+        if self.energy >= cap * NAP_UNTIL_SHARE:
+            self.nap_until = minute
+
+    def has_work(self, minute):
+        """Something waits for energy: an empty or dry plot, or a tree or rock ready to cut."""
+        if any(not p["crop"] or p["wet_until"] <= minute for p in self.plots):
+            return True
+        nodes = self.small_ready + self.rock_ready + (self.big_ready if self.can_cut_big() else [])
+        return any(ready <= minute for ready in nodes)
+
+    def grow(self, minute):
         for p in self.plots:
             if p["crop"] and p["wet_until"] > minute:
                 p["grown"] += 1
+
+    def minute(self, minute, tod, wet_hours):
+        cap = max_energy(self.level)
+        if self.energy < cap:
+            self.energy = min(cap, self.energy + self.regen_rate(tod))
+        self.grow(minute)
         if not self.awake(tod):
             if self.rested_on:
                 cap = RESTED_CAP_SPANS * level_span(self.level)
@@ -149,14 +216,14 @@ class Player:
         for p in self.plots:
             c = p["crop"]
             if c and p["grown"] >= c["minutes"] and budget:
-                value = c["price"] * c["units"]
+                value = self.sale_value(c)
                 self.money += value
                 self.earned += value
                 self.gain_xp(c["xp"])
                 p["crop"] = None
                 budget -= 1
         for p in self.plots:
-            if p["crop"] and p["wet_until"] <= minute and budget and self.spend(ENERGY["water"]):
+            if p["crop"] and p["wet_until"] <= minute and budget and self.spend(self.cost("water")):
                 p["wet_until"] = minute + wet_hours * 60 * WATER_FACTOR[p["crop"]["water"]]
                 budget -= 1
         for p in self.plots:
@@ -166,11 +233,11 @@ class Player:
             for c in CROPS:
                 if c["level"] > self.level or c["seed"] > self.money:
                     continue
-                energy = ENERGY["plant"] + ENERGY["water"] * waterings(c, wet_hours)
-                hours = max(self.wait_until_back(tod, c["minutes"]) / 60, energy / (REGEN_PER_MIN * 60))
+                energy = self.cost("plant") + self.cost("water") * waterings(c, wet_hours)
+                hours = max(self.wait_until_back(tod, c["minutes"]) / 60, energy / (self.awake_regen() * 60))
                 if c["profit"] / hours > best_score:
                     best, best_score = c, c["profit"] / hours
-            if not best or not self.spend(ENERGY["plant"] + ENERGY["water"]):
+            if not best or not self.spend(self.cost("plant") + self.cost("water")):
                 break
             self.money -= best["seed"]
             self.earned -= best["seed"]
@@ -182,7 +249,7 @@ class Player:
         allowed = min(MAX_PLOTS, START_PLOTS + int(self.level * PLOTS_PER_LEVEL))
         while len(self.plots) < allowed:
             cost = int(PLOT_COST_BASE * PLOT_COST_GROWTH ** self.extra_plots)
-            if self.money < cost or self.wood < PLOT_WOOD or not self.spend(ENERGY["till"]):
+            if self.money < cost or self.wood < PLOT_WOOD or not self.spend(self.cost("till")):
                 break
             self.money -= cost
             self.wood -= PLOT_WOOD
@@ -214,13 +281,13 @@ class Player:
         setattr(self, kind, getattr(self, kind) + units)
 
     def farm_reserve(self):
-        return ENERGY["plant"] + ENERGY["water"] * 2
+        return self.cost("plant") + self.cost("water") * 2
 
     def gather(self, minute, budget):
-        for nodes, energy, gain, kind in ((self.small_ready, ENERGY["cut_small"], WOOD_SMALL, "wood"),
-                                          (self.big_ready, ENERGY["cut_big"], WOOD_BIG, "wood"),
-                                          (self.rock_ready, ENERGY["rock"], STONE_PER_ROCK, "stone")):
-            if nodes is self.big_ready and self.level < IRON_AXE_LEVEL:
+        for nodes, energy, gain, kind in ((self.small_ready, self.cost("cut_small"), WOOD_SMALL, "wood"),
+                                          (self.big_ready, self.cost("cut_big"), WOOD_BIG, "wood"),
+                                          (self.rock_ready, self.cost("rock"), STONE_PER_ROCK, "stone")):
+            if nodes is self.big_ready and not self.can_cut_big():
                 continue
             regrow = {id(self.small_ready): REGROW_DAYS_SMALL, id(self.big_ready): REGROW_DAYS_BIG,
                       id(self.rock_ready): ROCK_RESPAWN_DAYS}[id(nodes)] * 1440
@@ -234,26 +301,25 @@ class Player:
         if self.can_fish():
             casts = int(1 / CAST_MINUTES)
             for _ in range(casts):
-                if self.energy - ENERGY["cast"] < self.farm_reserve():
+                if self.energy - self.cost("cast") < self.farm_reserve():
                     break
-                self.spend(ENERGY["cast"])
+                self.spend(self.cost("cast"))
                 if self.rng.random() < FISH_CATCH_RATE:
                     self.money += FISH_VALUE
                     self.earned += FISH_VALUE
                     self.fish += 1
 
 
-def run(sessions, days, biome="mata", rested=True, seed=1):
+def run(sessions, days, biome="mata", rested=True, seed=1, player_class=Player):
     rng = random.Random(seed)
     wet = [rng.uniform(6, 36) for _ in range(days + 1)]
-    p = Player(sessions, biome, rested, seed)
+    p = player_class(sessions, biome, rested, seed)
     days_out = []
     for minute in range(days * 1440):
         p.tick(minute, wet[minute // 1440])
         if minute % 1440 == 1439:
             p.fair_bought = {"wood": 0, "stone": 0}
-            days_out.append(dict(level=p.level, money=p.money, earned=p.earned, wood=p.wood, stone=p.stone,
-                                 fish=p.fish, plots=len(p.plots), repairs=len(p.repairs_done)))
+            days_out.append(p.end_of_day())
     return days_out
 
 
