@@ -13,28 +13,12 @@ import sys
 from collections import Counter
 
 from ladder import WATER_FACTOR, build
+from progress import level_from_xp, plots_for
 
 CROPS = build()
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 90
 START_MONEY = 50
-MAX_LEVEL = 60
-LEVEL_SCALE = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2][0].isdigit() else 4  # multiplies the old game's XP curve (proposed 4)
-
-
-def plots_for(level):
-    """Plots grow as the player clears land (design 4); assumed 4 at start, +1 every 2 levels, up to 20."""
-    return min(20, 4 + level // 2)
-
-
-def xp_for_level(level):
-    return LEVEL_SCALE * (level ** 3 + 4 * level)
-
-
-def level_from_xp(xp):
-    level = 1
-    while level < MAX_LEVEL and xp_for_level(level + 1) <= xp:
-        level += 1
-    return level
+LEVEL_SCALE = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2][0].isdigit() else 4  # XP curve multiplier
 
 
 def sessions(start_h, end_h, every_min):
@@ -76,7 +60,7 @@ def run(profile, days, seed=1):
                 money += c["price"] * c["units"]
                 xp += c["xp"]
                 p["crop"] = None
-        new_level = level_from_xp(xp)
+        new_level = level_from_xp(xp, LEVEL_SCALE)
         for lv in range(level + 1, new_level + 1):
             level_day.setdefault(lv, now / 1440)
         level = new_level

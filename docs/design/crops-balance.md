@@ -1,6 +1,7 @@
 # Crops: real cycles and first balance pass
 
 Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
+Proposed: energy costs in section 5.
 More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
@@ -137,7 +138,59 @@ What it shows (stable across 5 weather seeds, ±0.5 day):
 energy, stealing, quality stars, pests, seasons and biome bonuses are left out; players are perfect planners.
 Those come in when the systems exist; the real proof is playtesting with the numbers in `packages/shared`.
 
-## 5. Open questions for Lucas
+## 5. Energy per action
+
+Lucas (2026-12-06): the old costs spend too much. `python3 tools/crops/energy_sim.py` checks it minute by minute for
+7 days: a player who farms **non-stop from 7:00 to 23:00** (sleeps in bed at night) and a casual one (four 10-minute
+visits). Energy: bar 100 (+10 every 5 levels), regen 1 per minute day and night (design 6g). Each cycle costs
+planting + one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
+
+| Costs (plant / water / till) | Full bar runs out after (non-stop) | Day 1 non-stop: time without energy | Casual ever runs out? |
+|---|---|---|---|
+| Old: 6 / 2 / 4 | **10 min** | **99 %** | yes, from minute 7 |
+| Half: 3 / 1 / 3 | 55 min | 40 % | no |
+| **Proposed: 2 / 1 / 2** | **115 min** | **14 %** | **no** |
+| Minimum: 1 / 1 / 1 | never | 0 % | no |
+
+**Result:** the old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
+energy comes back at 1 per minute). The **proposal (plant 2, water 1, till 2)** lets a full bar last about two hours of
+non-stop farming, never stops a casual player, and still paces the player who grinds the fast crops on day 1.
+`--check` asserts these three rules.
+
+What the non-stop player gets with the proposal: day 1 level 11, about 21,000 réis; day 7 level 26, about 125,000
+réis a day, against level 13 and about 10,000 réis a day for the casual player (about 12× the money for about 24×
+the play time).
+
+**What energy is for, then:** from day 2 the non-stop player plants slow crops and farming uses only 200–400 of the
+~1,400 energy a day brings. The rest is the budget for **cutting, mining and fishing**, which are the real energy
+sinks. Starting points until those systems get their own simulation: half the old prices, so small tree 4 (old 8),
+big tree 8, rock 4, ore 6, a fishing cast 2 (a lost fish costs nothing, decided), steal 6 (old 12).
+
+**Gain per action.** Gold comes only from selling the harvest, and XP only from harvesting (crop XP), so every action
+stays simple. Per energy, slow crops pay far more, in both réis and XP: if energy ever binds, it pushes players up the
+ladder, never down. (Proposed costs, typical weather with one watering lasting 18 h.)
+
+| Crop | Energy per cycle | Réis per energy | XP per energy |
+|---|---|---|---|
+| Rabanete | 3 | 1 | 1.0 |
+| Alface | 3 | 3 | 2.3 |
+| Feijão | 3 | 6 | 3.7 |
+| Couve | 3 | 10 | 5.0 |
+| Melancia | 3 | 17 | 7.3 |
+| Cenoura | 3 | 28 | 10.0 |
+| Amendoim | 3 | 53 | 14.0 |
+| Girassol | 3 | 73 | 17.7 |
+| Milho | 3 | 127 | 24.3 |
+| Abóbora | 3 | 183 | 30.7 |
+| Batata | 3 | 307 | 42.3 |
+| Tomate | 3 | 457 | 53.3 |
+| Morango | 3 | 773 | 74.0 |
+| Batata-doce | 3 | 1167 | 93.0 |
+| Mandioca | 3 | 1600 | 111.3 |
+| Cana | 3 | 2217 | 128.7 |
+| Café | 3 | 3667 | 178.0 |
+
+## 6. Open questions for Lucas
 
 1. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
@@ -148,7 +201,7 @@ Those come in when the systems exist; the real proof is playtesting with the num
 Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same
 rules as `--check` (profit/h rises along the ladder, XP/h falls, unlock levels ascend).
 
-## 6. Sources
+## 7. Sources
 
 1. Rabanete 25–30 days after sowing (harvest at 28 days in the trial): UFMG, Caderno de Ciências Agrárias,
    https://periodicos.ufmg.br/index.php/ccaufmg/article/download/16063/18763/133520?inline=1
