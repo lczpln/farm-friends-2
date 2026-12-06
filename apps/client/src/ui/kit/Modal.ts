@@ -58,6 +58,11 @@ export class Modal {
     return this.panel.visible
   }
 
+  /** Open and done rising (scripted checks aim only at a still modal). */
+  get isSettled(): boolean {
+    return this.isOpen && this.offset === 0
+  }
+
   get activeTab(): number {
     return this.active
   }

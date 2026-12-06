@@ -97,14 +97,15 @@ export class BagPanel {
     return this.isOpen ? this.viewIndex : -1
   }
 
-  /** Centre of a cell or a tab on the screen (for scripted checks). */
+  /** Centre of a cell or a tab on the screen, once the panel stopped moving (for scripted checks). */
   cellCentre(index: number): { x: number; y: number } | null {
+    if (!this.modal.isSettled) return null
     const icon = this.cells[index]?.icon
     return icon?.visible ? { x: icon.x, y: icon.y } : null
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
-    return this.modal.tabCentre(index)
+    return this.modal.isSettled ? this.modal.tabCentre(index) : null
   }
 
   buttonCentre(): { x: number; y: number } {

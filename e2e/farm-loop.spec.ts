@@ -10,6 +10,11 @@ const RABANETE_GROW_MS = 2 * MINUTE_MS
 const DOUBLE_TAP_GAP_MS = 120
 
 const api = <T>(page: Page, call: () => T) => page.evaluate(call)
+/** Where a bag cell or tab is once the panel stopped rising. */
+const settled = async (page: Page, find: (index: number) => { x: number; y: number } | null, index: number) => {
+  const handle = await page.waitForFunction(find, index)
+  return (await handle.jsonValue())!
+}
 const tileOnPage = (page: Page, u: number, v: number) =>
   page.evaluate(([tu, tv]) => window.__ff2!.tileToPage(tu!, tv!), [u, v])
 const waitForWorkDone = (page: Page) =>
@@ -134,7 +139,7 @@ test('the shipping box takes harvests and pays them at midnight; the seed tab bu
   expect(await api(page, () => window.__ff2!.bagStacks())).toEqual([
     { itemId: 'rabanete', quality: 0, qty: 3, label: '3' },
   ])
-  const cell = (await api(page, () => window.__ff2!.bagCellOnPage(0)))!
+  const cell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(cell.x, cell.y)
   // Phaser handles input on its next step.
   await page.waitForFunction(() => window.__ff2!.player().shipping.length > 0)
@@ -154,10 +159,10 @@ test('the shipping box takes harvests and pays them at midnight; the seed tab bu
   const bagButton = await api(page, () => window.__ff2!.bagButtonOnPage())
   await page.mouse.click(bagButton.x, bagButton.y)
   await page.mouse.click(bagButton.x, bagButton.y)
-  const tabs = await api(page, () => window.__ff2!.bagTabOnPage(1))
-  await page.mouse.click(tabs!.x, tabs!.y)
+  const tabs = await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 1)
+  await page.mouse.click(tabs.x, tabs.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
-  const seedCell = (await api(page, () => window.__ff2!.bagCellOnPage(0)))!
+  const seedCell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   const before = paid.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
   await page.mouse.click(seedCell.x, seedCell.y)
   await page.waitForFunction((reis) => window.__ff2!.player().reis < reis, paid.reis)
