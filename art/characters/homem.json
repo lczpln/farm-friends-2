@@ -162,7 +162,8 @@
    "legend": {
     "e": "@contorno"
    },
-   "lift": 0,
+   "lift": -1.5,
+   "margin": 1,
    "down": {
     "rows": [
      "e...e",
@@ -171,12 +172,12 @@
    },
    "three": {
     "rows": [
-     "e..e",
-     "e..e"
+     "e.e",
+     "e.e"
     ],
     "anchor": [
-     2,
-     0
+     1,
+     1
     ]
    },
    "side": {
