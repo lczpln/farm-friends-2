@@ -20,7 +20,9 @@ import {
   type Location,
   type PlayerDoc,
   type PlayerId,
+  type ToolsState,
 } from './PlayerDoc'
+import { WATERING_CAN_CHARGES } from '../constants/tools'
 
 export interface NewPlayer {
   id: PlayerId
@@ -47,6 +49,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
     inventory: [],
+    tools: startTools(),
     tiles: {},
     clearedPieces: [],
     repairs: {},
@@ -58,6 +61,14 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     mailbox: [],
+  }
+}
+
+/** The wooden starting kit with a full can. */
+function startTools(): ToolsState {
+  return {
+    tiers: { enxada: 0, regador: 0, machado: 0, picareta: 0, vara: 0 },
+    canCharges: WATERING_CAN_CHARGES[0]!,
   }
 }
 

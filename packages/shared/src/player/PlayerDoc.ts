@@ -40,6 +40,8 @@ export interface PlayerDoc {
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
   reputation: number
   inventory: ItemStack[]
+  /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
+  tools: ToolsState
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
   tiles: Record<string, FarmTile>
   /** Map piece ids the player cleared (weeds, rocks, stumps); provisional until clearables regrow. */
@@ -105,6 +107,16 @@ export interface SleepState {
   /** Bed tier index into the bed multipliers (economy doc). */
   bedTier: number
   since: EpochMs
+}
+
+/** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara. */
+export type ToolId = 'enxada' | 'regador' | 'machado' | 'picareta' | 'vara'
+
+export interface ToolsState {
+  /** Tier per tool: 0 madeira (bambu for the rod), 1 ferro, 2 aço, 3 aço temperado. */
+  tiers: Record<ToolId, number>
+  /** Waterings left in the can; refilled at the well. */
+  canCharges: number
 }
 
 export interface ItemStack {
