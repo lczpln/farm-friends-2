@@ -27,7 +27,7 @@ it was drawn by the same artist as that house.
 
 ## The art project (art/)
 
-- `art/projeto.json` is the locked style: palette, light, camera (iso), outline, pixel 4. Do not change the style to
+- `art/projeto.json` is the locked style: palette, light, camera (iso), outline, 2 screen px per art px at density 2. Do not change the style to
   fit one asset; fit the asset to the style.
 - Materials first: reuse the project's materials (tabuas, telha, pedra-base, aduelas, *-kit surfaces). Create a
   missing one before building the asset that needs it.

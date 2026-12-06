@@ -6,6 +6,13 @@ const CAMERA_SETTLE_MS = 600
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
 const DRAG_STEPS = 8
+/** The till drag crosses these two field cells (u, v), through their centres. */
+const DRAGGED_CELLS = [
+  [23, 20],
+  [23, 21],
+] as const
+const DRAGGED_CELL_CENTRES = DRAGGED_CELLS.map(([u, v]) => [u + 0.5, v + 0.5] as [number, number])
+const TILLED = 'terra-arada'
 const WORK_TIMEOUT_MS = 15_000
 
 test('loads the farm without console errors', async ({ page }) => {
@@ -177,11 +184,15 @@ test('dragging from the "till" bubble marks the cells crossed and the farmer til
   const field = await page.evaluate(() => window.__ff2!.tileToPage(23.5, 20.5))
   await page.mouse.click(field.x, field.y)
   expect(await bubbleActions(page)).toEqual(['walk', 'till'])
-  await dragFromBubble(page, await bubbleOf(page, 'till'), [
-    [23.5, 20.5],
-    [23.5, 21.5],
-  ])
-  expect(await page.evaluate(() => window.__ff2!.pendingWork())).toBeGreaterThanOrEqual(2)
+  await dragFromBubble(page, await bubbleOf(page, 'till'), DRAGGED_CELL_CENTRES)
+  // The farmer starts on the first cell while the finger still drags, so on a slow runner it can be tilled already:
+  // both cells count as marked whether they wait in the queue or are done.
+  const marked = await page.evaluate(
+    ([cells, tilled]) =>
+      window.__ff2!.pendingWork() + cells.filter(([u, v]) => window.__ff2!.soil(u!, v!).terrain === tilled).length,
+    [DRAGGED_CELLS, TILLED] as const,
+  )
+  expect(marked).toBeGreaterThanOrEqual(DRAGGED_CELLS.length)
   expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBeNull()
   await waitForWorkDone(page)
   expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('terra-arada')
