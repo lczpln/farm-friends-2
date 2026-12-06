@@ -20,7 +20,7 @@ export interface WearChoice {
 export interface CharacterLook {
   body: CharacterBody
   tone?: CharacterTone
-  wearing: WearChoice[]
+  wearing: readonly WearChoice[]
 }
 
 /** The places a new character's wear goes, in the order the creation screen lists them. */

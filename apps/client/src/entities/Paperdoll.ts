@@ -39,25 +39,42 @@ function addSheetAnimations(scene: Phaser.Scene, sprite: Phaser.GameObjects.Spri
  */
 export class Paperdoll {
   readonly container: Phaser.GameObjects.Container
-  private readonly sprites: Phaser.GameObjects.Sprite[]
+  private sprites: Phaser.GameObjects.Sprite[] = []
   private playing = ''
 
-  constructor(scene: Phaser.Scene, look: CharacterLook) {
-    const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
+  constructor(
+    private readonly scene: Phaser.Scene,
+    look: CharacterLook,
+  ) {
+    this.container = scene.add.container(0, 0)
+    this.setLook(look)
+  }
+
+  /** Dresses the doll again (character creation): the layers are rebuilt and the current cycle keeps playing. */
+  setLook(look: CharacterLook): void {
+    const info = this.scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
     if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
     const [frameWidth, frameHeight] = info.frameArt
     const [footX, footY] = info.pivot
-    this.sprites = layerKeys(look, info).map((key) => {
-      const sprite = scene.add.sprite(0, 0, key).setOrigin(footX / frameWidth, footY / frameHeight)
-      addSheetAnimations(scene, sprite, key)
+    const keys = layerKeys(look, info)
+    for (const sprite of this.sprites) sprite.destroy()
+    this.sprites = keys.map((key) => {
+      const sprite = this.scene.add.sprite(0, 0, key).setOrigin(footX / frameWidth, footY / frameHeight)
+      addSheetAnimations(this.scene, sprite, key)
       return sprite
     })
-    this.container = scene.add.container(0, 0, this.sprites)
+    this.container.add(this.sprites)
+    const playing = this.playing
+    this.playing = ''
+    if (playing) this.playTag(playing)
   }
 
   /** Plays a cycle facing a direction on every layer, from the same frame; a no-op when it is already playing. */
   play(cycle: CharacterCycle, facing: Facing): void {
-    const tag = cycleTag(cycle, facing)
+    this.playTag(cycleTag(cycle, facing))
+  }
+
+  private playTag(tag: string): void {
     if (tag === this.playing) return
     this.playing = tag
     for (const sprite of this.sprites) sprite.play(tag)

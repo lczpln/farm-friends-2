@@ -20,7 +20,7 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, WALK_TARGET_KEY } from '../constants/assets'
-import { DEFAULT_LOOK } from '../constants/character'
+import { DEFAULT_LOOK, type CharacterLook } from '../constants/character'
 import { CAMERA_FOLLOW_LERP } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
@@ -34,6 +34,7 @@ import {
 } from '../constants/interaction'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { SCENE_KEY } from '../constants/scenes'
+import type { FarmSceneData } from './entry/entryScreen'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -71,8 +72,15 @@ export class FarmScene extends Phaser.Scene {
   /** The last action chosen in the bubbles; read by the debug API until M2 gives actions their rules. */
   lastAction: ChosenAction | undefined
 
+  /** The player's look, from their profile (entry screens), or the default farmer. */
+  private look: CharacterLook = DEFAULT_LOOK
+
   constructor() {
     super(SCENE_KEY.farm)
+  }
+
+  init(data: FarmSceneData): void {
+    this.look = data.look ?? DEFAULT_LOOK
   }
 
   create(): void {
@@ -94,7 +102,7 @@ export class FarmScene extends Phaser.Scene {
     )
 
     const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
-    this.player = new Player(this, spawn, this.map.collision, DEFAULT_LOOK)
+    this.player = new Player(this, spawn, this.map.collision, this.look)
     this.walkTarget = this.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)

@@ -134,9 +134,27 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-curto_branco",
+    "textureURL": "personagens/homem/cabelo-curto_branco.png",
+    "atlasURL": "personagens/homem/cabelo-curto_branco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__chapeu",
     "textureURL": "personagens/homem/chapeu.png",
     "atlasURL": "personagens/homem/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__barba",
+    "textureURL": "personagens/homem/barba.png",
+    "atlasURL": "personagens/homem/barba.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__barba_grisalho",
+    "textureURL": "personagens/homem/barba_grisalho.png",
+    "atlasURL": "personagens/homem/barba_grisalho.json"
    },
    {
     "type": "aseprite",
@@ -229,9 +247,27 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__cabelo-curto_branco",
+    "textureURL": "personagens/homem_morena/cabelo-curto_branco.png",
+    "atlasURL": "personagens/homem/cabelo-curto_branco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__chapeu",
     "textureURL": "personagens/homem/chapeu.png",
     "atlasURL": "personagens/homem_morena/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__barba",
+    "textureURL": "personagens/homem/barba.png",
+    "atlasURL": "personagens/homem_escura/barba.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__barba_grisalho",
+    "textureURL": "personagens/homem/barba_grisalho.png",
+    "atlasURL": "personagens/homem_morena/barba_grisalho.json"
    },
    {
     "type": "aseprite",
@@ -324,9 +360,27 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_escura__cabelo-curto_branco",
+    "textureURL": "personagens/homem_escura/cabelo-curto_branco.png",
+    "atlasURL": "personagens/homem/cabelo-curto_branco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__chapeu",
     "textureURL": "personagens/homem_escura/chapeu.png",
     "atlasURL": "personagens/homem/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__barba",
+    "textureURL": "personagens/homem/barba.png",
+    "atlasURL": "personagens/homem_escura/barba.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__barba_grisalho",
+    "textureURL": "personagens/homem_escura/barba_grisalho.png",
+    "atlasURL": "personagens/homem/barba_grisalho.json"
    },
    {
     "type": "aseprite",

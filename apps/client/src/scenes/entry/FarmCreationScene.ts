@@ -1,0 +1,244 @@
+import { BIOMES, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome, type CharacterLook } from '@ff2/shared'
+import Phaser from 'phaser'
+import { AccountError, type FarmSummary } from '../../account/AccountGateway'
+import { accountGateway } from '../../account/gateway'
+import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
+import {
+  BIOME_TEXT,
+  ENTRY_DEPTH,
+  ENTRY_TEXT,
+  FARM_NAME_PROBLEM_TEXT,
+  HUD_FONT_KEY,
+  LAYOUT,
+  NEPHEW_WORD,
+  TIMING,
+  UNCLE_BEFORE_DRAW,
+  UNCLE_LINES,
+} from '../../constants/entry'
+import { BIOME_SCENE, ENTRY_SCENE } from '../../constants/entryArt'
+import { UNCLE_LOOK } from '../../constants/npcs'
+import { SCENE_KEY } from '../../constants/scenes'
+import { LABEL_FONT_KEY } from '../../constants/ui'
+import { Paperdoll } from '../../entities/Paperdoll'
+import { DialogBox } from '../../ui/DialogBox'
+import { MessageLine, addText, placeWhole } from '../../ui/entryText'
+import { addIcon } from '../../ui/icons'
+import { PictureButton } from '../../ui/PictureButton'
+import { TextField } from '../../ui/TextField'
+import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+
+const VEIL_ALPHA = 0.35
+const BIOME_ICON: Record<Biome, string> = {
+  rio: 'bioma-rio',
+  mata: 'bioma-mata',
+  serra: 'bioma-serra',
+  campo: 'bioma-campo',
+}
+
+type Step = 'story' | 'deed' | 'reveal'
+
+interface FarmCreationData {
+  look?: CharacterLook | null
+  step?: Step
+  name?: string
+  farm?: FarmSummary
+  /** The biome was just drawn: play the draw before showing it. */
+  draw?: boolean
+}
+
+/**
+ * Farm creation: Tio Cedinho hands over his run-down land (a short talk on the farm itself), the player names the
+ * sítio on the deed, then the biome is drawn (by the backend) and revealed on a card. Then into the farm.
+ */
+export class FarmCreationScene extends Phaser.Scene {
+  private look: CharacterLook = DEFAULT_LOOK
+  private step: Step = 'story'
+  private name = ''
+  private farm: FarmSummary | undefined
+  private field: TextField | undefined
+  private drawPending = false
+
+  constructor() {
+    super(SCENE_KEY.farmCreation)
+  }
+
+  init(data: FarmCreationData): void {
+    this.look = data.look ?? DEFAULT_LOOK
+    this.step = data.step ?? 'story'
+    this.name = data.name ?? ''
+    this.farm = data.farm
+    this.field = undefined
+    this.drawPending = data.draw ?? false
+  }
+
+  create(): void {
+    fadeIn(this)
+    const backdrop = addBackdrop(this, ENTRY_SCENE.abandonedFarm)
+    this.addCharacters(backdrop)
+    if (this.step === 'story') this.tellStory()
+    else if (this.step === 'deed') this.showDeed()
+    else if (this.farm) this.reveal(this.farm, this.drawPending)
+    relayoutOnResize(this, () => ({
+      look: this.look,
+      step: this.step,
+      name: this.field?.value ?? this.name,
+      farm: this.farm,
+    }))
+  }
+
+  /** The uncle by the porch, the player in front of him, facing each other. */
+  private addCharacters(backdrop: Phaser.GameObjects.Image): void {
+    const left = backdrop.x - Math.floor(backdrop.width / 2)
+    const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
+      const doll = new Paperdoll(this, look)
+      doll.container.setPosition(left + foot.x, foot.y).setDepth(ENTRY_DEPTH.characters)
+      doll.play(CHARACTER_CYCLE.idle, facing)
+    }
+    place(UNCLE_LOOK, LAYOUT.uncleFoot, 'down-right')
+    place(this.look, LAYOUT.playerFoot, 'up-left')
+  }
+
+  private dialog(): DialogBox {
+    const box = new DialogBox(
+      this,
+      this.scale.width / 2,
+      this.scale.height - LAYOUT.dialogFromBottom,
+      ENTRY_TEXT.uncleName,
+    )
+    box.container.setDepth(ENTRY_DEPTH.overlay)
+    return box
+  }
+
+  private tellStory(): void {
+    const nephew = NEPHEW_WORD[this.look.body]
+    const lines = UNCLE_LINES.map((line) => line.replace('{sobrinho}', nephew))
+    const box = this.dialog()
+    box.say(lines, () => {
+      box.container.destroy()
+      this.step = 'deed'
+      this.showDeed()
+    })
+  }
+
+  private showDeed(): void {
+    addVeil(this, VEIL_ALPHA)
+    const centreX = this.scale.width / 2
+    const paper = this.add.image(centreX, Math.round(this.scale.height / 2), ENTRY_SCENE.deed)
+    const top = paper.y - Math.floor(paper.height / 2)
+    const left = paper.x - Math.floor(paper.width / 2)
+    const banner = this.add.image(centreX, top, ENTRY_SCENE.banner)
+    const title = addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.deedTitle, 0.5, 0.5)
+    const labelY = top + LAYOUT.deedFieldTop - LAYOUT.deedLabelAbove
+    const label = addText(this, left + LAYOUT.optionLabelX, labelY, LABEL_FONT_KEY, ENTRY_TEXT.deedLabel, 0, 0)
+    const message = new MessageLine(this, centreX, top + LAYOUT.deedMessageTop, LABEL_FONT_KEY, 0)
+    const submit = () => void this.sign(field, message, button)
+    const field = new TextField(
+      this,
+      centreX,
+      top + LAYOUT.deedFieldTop,
+      ENTRY_TEXT.deedPlaceholder,
+      FARM_NAME_MAX_LENGTH,
+      submit,
+    )
+    field.value = this.name
+    this.field = field
+    const buttonY = paper.y + Math.floor(paper.height / 2) - LAYOUT.deedTitleTop
+    const button = new PictureButton(this, centreX, buttonY, ENTRY_SCENE.button, ENTRY_TEXT.sign, HUD_FONT_KEY, submit)
+    button.container.y -= Math.round(button.height / 2)
+    for (const object of [paper, banner, title, label, message.line, button.container])
+      object.setDepth(ENTRY_DEPTH.overlay)
+    field.setDepth(ENTRY_DEPTH.overlay)
+  }
+
+  private async sign(field: TextField, message: MessageLine, button: PictureButton): Promise<void> {
+    const check = validateFarmName(field.value)
+    if (!check.ok) {
+      message.set(FARM_NAME_PROBLEM_TEXT[check.problem])
+      return
+    }
+    button.setEnabled(false)
+    message.set(ENTRY_TEXT.saving)
+    try {
+      const farm = await accountGateway().createFarm(check.name)
+      this.scene.restart({
+        look: this.look,
+        step: 'reveal',
+        name: farm.name,
+        farm,
+        draw: true,
+      } satisfies FarmCreationData)
+    } catch (error) {
+      button.setEnabled(true)
+      if (error instanceof AccountError && error.code === 'fazenda-existe') {
+        const profile = await accountGateway().getProfile()
+        goToStep(this, 'farm', profile)
+        return
+      }
+      const problem =
+        error instanceof AccountError ? (error.details.problem as keyof typeof FARM_NAME_PROBLEM_TEXT) : undefined
+      message.set(problem ? FARM_NAME_PROBLEM_TEXT[problem] : ENTRY_TEXT.saveFailed)
+    }
+  }
+
+  /** The card: the four biome pictures flash by and slow down, then the drawn one lands and its text shows. */
+  private reveal(farm: FarmSummary, animate: boolean): void {
+    addVeil(this, VEIL_ALPHA)
+    const centreX = this.scale.width / 2
+    const frame = this.add.image(centreX, 0, ENTRY_SCENE.biomeCardFrame).setDepth(ENTRY_DEPTH.overlay)
+    frame.y = LAYOUT.cardTop + Math.round(frame.height / 2)
+    const picture = this.add.image(centreX, frame.y, BIOME_SCENE[farm.biome]).setDepth(ENTRY_DEPTH.overlay)
+    const box = this.dialog()
+    box.say([UNCLE_BEFORE_DRAW], () => {})
+
+    const land = () => {
+      picture.setTexture(BIOME_SCENE[farm.biome])
+      this.tweens.add({ targets: [frame, picture], scale: { from: 1.08, to: 1 }, duration: TIMING.revealPopMs })
+      this.showBiomeText(farm, frame, box)
+    }
+    if (!animate) {
+      land()
+      return
+    }
+    let delay = TIMING.drawFirstStepMs
+    let at = 0
+    for (let step = 0; step < TIMING.drawSpinSteps; step++) {
+      const biome = BIOMES[step % BIOMES.length] ?? farm.biome
+      at += delay
+      this.time.delayedCall(at, () => picture.setTexture(BIOME_SCENE[biome]))
+      delay *= TIMING.drawStepGrowth
+    }
+    this.time.delayedCall(at + delay, land)
+  }
+
+  private showBiomeText(farm: FarmSummary, frame: Phaser.GameObjects.Image, box: DialogBox): void {
+    const text = BIOME_TEXT[farm.biome]
+    const centreX = this.scale.width / 2
+    let y = frame.y + frame.height / 2 + LAYOUT.cardTextGap
+    const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner).setDepth(ENTRY_DEPTH.overlay)
+    banner.y = y + Math.round(banner.height / 2)
+    const nameLine = addText(this, centreX + 9, banner.y, HUD_FONT_KEY, text.name, 0.5, 0.5).setDepth(
+      ENTRY_DEPTH.overlay,
+    )
+    addIcon(this, nameLine.x - nameLine.width / 2 - 10, banner.y, BIOME_ICON[farm.biome]).setDepth(ENTRY_DEPTH.overlay)
+    y = banner.y + banner.height / 2 + LAYOUT.cardTextGap
+    const lines = [`${ENTRY_TEXT.advantage} ${text.advantage}`, `${ENTRY_TEXT.drawback} ${text.drawback}`]
+    const maxWidth = this.scale.width - LAYOUT.margin * 2
+    for (const line of lines) {
+      const shown = this.add.bitmapText(0, 0, HUD_FONT_KEY, line).setMaxWidth(maxWidth).setCenterAlign()
+      placeWhole(shown.setOrigin(0.5, 0), centreX, y).setDepth(ENTRY_DEPTH.overlay)
+      y += shown.height + LAYOUT.textLineGap
+    }
+    box.say([text.uncle], () => goToStep(this, 'farm', { character: this.look, farm }))
+    const start = new PictureButton(
+      this,
+      centreX,
+      y + LAYOUT.cardTextGap,
+      ENTRY_SCENE.button,
+      ENTRY_TEXT.start,
+      HUD_FONT_KEY,
+      () => goToStep(this, 'farm', { character: this.look, farm }),
+    )
+    start.container.y += Math.round(start.height / 2)
+    start.container.setDepth(ENTRY_DEPTH.overlay)
+  }
+}

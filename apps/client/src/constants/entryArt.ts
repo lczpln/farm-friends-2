@@ -1,0 +1,48 @@
+import type { Biome } from '@ff2/shared'
+
+/**
+ * Atelier art the entry screens draw (title, login, character and farm creation). Each widget and backdrop is an
+ * atelier screen scene exported as one picture, `cenas/<id>.png` (tools/entry-ui.py writes the widget scenes):
+ * panels are drawn at their exact size, never stretched. The texture key is the scene id.
+ * Plain data, no Phaser: tools/export-art.ts reads it to copy these files into the client.
+ */
+export const ENTRY_SCENE = {
+  logo: 'logo',
+  titleBackdrop: 'titulo-sitio',
+  abandonedFarm: 'sitio-abandonado',
+  button: 'ui-botao',
+  paperButton: 'ui-botao-papel',
+  roundButton: 'ui-bolha',
+  banner: 'ui-faixa',
+  optionsPanel: 'ui-painel',
+  dialogBox: 'ui-dialogo',
+  deed: 'ui-escritura',
+  textField: 'ui-campo',
+  loadingBarFrame: 'ui-barra',
+  biomeCardFrame: 'ui-cartao',
+} as const
+
+/** The picture of each biome on its reveal card. */
+export const BIOME_SCENE: Record<Biome, string> = {
+  rio: 'bioma-rio',
+  mata: 'bioma-mata',
+  serra: 'bioma-serra',
+  campo: 'bioma-campo',
+}
+
+export const SCENES_DIR = 'cenas/'
+export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
+
+/** Every scene picture the entry screens load. */
+export const ENTRY_SCENE_IDS: readonly string[] = [...Object.values(ENTRY_SCENE), ...Object.values(BIOME_SCENE)]
+
+/** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
+export const ATELIER_FONT = { hud: 'hud', label: 'rotulo' } as const
+export const FONTS_DIR = 'fontes/'
+export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
+export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`
+
+/** The icon sheet (export `icones/icones.png`, 16 art px cells) and its table of ids. */
+export const ICONS_IMAGE_FILE = 'icones/icones.png'
+export const ICONS_INFO_FILE = 'icones/icones.json'
+export const ICON_CELL_PX = 16
