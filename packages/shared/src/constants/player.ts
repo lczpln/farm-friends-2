@@ -32,3 +32,9 @@ export const START_STORY_CHAPTER = 1
 
 /** The map a new player wakes up on. */
 export const START_MAP_ID = 'farm'
+
+/**
+ * Seeds in the bag Tio Cedinho hands over with the deed, so the first harvest needs no shop. Proposed: enough for
+ * the 16 plots the farm starts with.
+ */
+export const STARTER_SEEDS: Readonly<Record<string, number>> = { 'semente-rabanete': 10, 'semente-alface': 6 }

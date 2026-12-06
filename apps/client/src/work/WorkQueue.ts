@@ -18,6 +18,8 @@ const CELL_CENTRE = 0.5
 /** A marked cell and what to do there. */
 export interface WorkJob extends Job {
   action: ActionId
+  /** The seed to plant, for planting jobs. */
+  seedId?: string
 }
 
 type State = 'idle' | 'walking' | 'working'

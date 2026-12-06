@@ -29,3 +29,45 @@ export const TEXT = {
   toolInHand: 'Na mão:',
   done: 'Pronto',
 } as const
+
+/** The top bar on the farm (information only, interface doc): energy, réis, Nível. */
+export const HUD_BAR = {
+  margin: 4,
+  height: 20,
+  padding: 4,
+  /** Space between an icon and its value, and between groups. */
+  iconGap: 2,
+  groupGap: 8,
+  iconSize: 16,
+} as const
+
+/** The bag (Bolsa): a button at the bottom right, a paper grid of item cells. */
+export const BAG = {
+  buttonSize: 24,
+  margin: 6,
+  columns: 5,
+  cell: 22,
+  padding: 6,
+  titleHeight: 12,
+  /** The count sits at the cell's lower right. */
+  countInset: 1,
+} as const
+
+/** The energy cost tag over the finger while painting: offset up and left so the finger does not hide it. */
+export const ENERGY_TAG = {
+  offsetX: -26,
+  offsetY: -22,
+  padding: 3,
+  height: 18,
+} as const
+
+/** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
+export const LOW_ENERGY = 15
+
+export const HUD_TEXT = {
+  level: 'Nível',
+  bag: 'Bolsa',
+  emptyBag: 'Bolsa vazia',
+  /** Quality stars after an item's count. */
+  star: '*',
+} as const

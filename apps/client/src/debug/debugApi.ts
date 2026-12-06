@@ -1,4 +1,4 @@
-import { tileToWorld, vec2 } from '@ff2/shared'
+import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -31,6 +31,30 @@ export interface DebugApi {
   toolInHand(): string | null
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
+  /** What each open bubble does (action, and the seed and count on the planting arc). */
+  bubbleOptions(): { action: string; seedId?: string; count?: number }[]
+  /** The player doc's numbers (offline save). */
+  player(): {
+    energy: number
+    maxEnergy: number
+    reis: number
+    level: number
+    xp: number
+    canCharges: number
+    inventory: { itemId: string; quality: number; qty: number }[]
+  }
+  /** The doc's record of a cell (null when untouched). */
+  tile(u: number, v: number): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean } | null
+  /** Moves the game clock forward (crops grow, water dries, energy refills) and redraws. */
+  advanceTime(ms: number): void
+  /** Sets the energy now (to check refusals). */
+  setEnergy(value: number): void
+  bagButtonOnPage(): ScreenPoint
+  bagStacks(): { itemId: string; quality: number; qty: number }[]
+  /** The energy cost shown over the finger, or null when hidden. */
+  energyTagCost(): number | null
+  /** Writes the save now. */
+  save(): void
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
@@ -56,6 +80,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
     }
   }
+  // Screen-fixed UI is placed in canvas art px, not world px.
+  const screenToPage = (point: ScreenPoint): ScreenPoint => {
+    const canvas = game.canvas.getBoundingClientRect()
+    const cssPerArtPixel = canvas.width / game.scale.width
+    return { x: canvas.left + point.x * cssPerArtPixel, y: canvas.top + point.y * cssPerArtPixel }
+  }
   window.__ff2 = {
     ready: true,
     position: () => ({ u: player.position.x, v: player.position.y }),
@@ -76,12 +106,47 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     toolInHand: () => scene.toolInHand ?? null,
     doneButtonOnPage: () => {
       const button = scene.doneButtonCentre()
-      if (!button) return null
-      // The strip is fixed to the screen: its position is in canvas art px, not world px.
-      const canvas = game.canvas.getBoundingClientRect()
-      const cssPerArtPixel = canvas.width / game.scale.width
-      return { x: canvas.left + button.x * cssPerArtPixel, y: canvas.top + button.y * cssPerArtPixel }
+      return button ? screenToPage(button) : null
     },
+    bubbleOptions: () => bubbles.shownOptions().map(({ action, seedId, count }) => ({ action, seedId, count })),
+    player: () => {
+      const store = scene.playerStore
+      const doc = store.doc
+      return {
+        energy: energyAt(doc.energy, store.now()),
+        maxEnergy: doc.energy.max,
+        reis: doc.wallet.reis,
+        level: doc.progress.level,
+        xp: doc.progress.xp,
+        canCharges: doc.tools.canCharges,
+        inventory: doc.inventory.map((stack) => ({ ...stack })),
+      }
+    },
+    tile: (u, v) => {
+      const store = scene.playerStore
+      const tile = store.doc.tiles[tileKey(u, v)]
+      if (!tile) return null
+      return {
+        tilled: tile.tilled,
+        wet: tile.wetUntil > store.now(),
+        crop: tile.crop?.cropId ?? null,
+        ripe: scene.isRipe(u, v),
+      }
+    },
+    advanceTime: (ms) => {
+      scene.playerStore.clock.advance(ms)
+      scene.refreshNow()
+    },
+    setEnergy: (value) => {
+      const store = scene.playerStore
+      store.doc.energy.current = value
+      store.doc.energy.updatedAt = store.now()
+      store.changed()
+    },
+    bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
+    bagStacks: () => scene.bagPanel.shownStacks().map((stack) => ({ ...stack })),
+    energyTagCost: () => scene.energyTag.shownCost,
+    save: () => scene.playerStore.flush(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
