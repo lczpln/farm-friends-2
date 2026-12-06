@@ -1,10 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { openGame, position, walkTo } from './game'
 
 /** The camera eases after the player stops; bubble positions on the page are read once it settles. */
 const CAMERA_SETTLE_MS = 600
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
+const DRAG_STEPS = 8
+const WORK_TIMEOUT_MS = 15_000
 
 test('loads the farm without console errors', async ({ page }) => {
   const errors = await openGame(page)
@@ -29,9 +31,9 @@ test('walks with the keyboard and turns to face the way it goes', async ({ page,
 test('walks to a tapped point around the house', async ({ page }) => {
   await openGame(page)
   // Behind the house: the straight line from the spawn crosses it, so this needs a path.
-  const end = await walkTo(page, 11, 10)
+  const end = await walkTo(page, 11, 7)
   expect(end.u).toBeCloseTo(11, 0)
-  expect(end.v).toBeCloseTo(10, 0)
+  expect(end.v).toBeCloseTo(7, 0)
 })
 
 test('a tap on empty ground opens a single "walk" bubble, and choosing it walks there', async ({ page }) => {
@@ -52,9 +54,9 @@ test('a tap on empty ground opens a single "walk" bubble, and choosing it walks 
 
 test('a tap on the well opens "walk" and its action, and choosing the action sends it', async ({ page }) => {
   await openGame(page)
-  await walkTo(page, 19, 13)
+  await walkTo(page, 19, 12.5)
   // A point on the well's sprite, a little above its foot.
-  const well = await page.evaluate(() => window.__ff2!.tileToPage(20.6, 10.6))
+  const well = await page.evaluate(() => window.__ff2!.tileToPage(18.6, 9.1))
   await page.mouse.click(well.x, well.y)
   const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
   expect(bubbles).toHaveLength(2)
@@ -65,7 +67,7 @@ test('a tap on the well opens "walk" and its action, and choosing the action sen
 
 test('a tap on the field opens an arc of bubbles', async ({ page }) => {
   await openGame(page)
-  const field = await page.evaluate(() => window.__ff2!.tileToPage(22.5, 20.5))
+  const field = await page.evaluate(() => window.__ff2!.tileToPage(18.5, 21.5))
   await page.mouse.click(field.x, field.y)
   const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
   expect(bubbles).toHaveLength(4)
@@ -76,7 +78,7 @@ test('a tap on the field opens an arc of bubbles', async ({ page }) => {
 test('the action key opens the bubbles of the zone the player stands in', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard is desktop only')
   await openGame(page)
-  await walkTo(page, 24, 22)
+  await walkTo(page, 20, 22)
   await page.keyboard.press('e')
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toHaveLength(4)
 })
@@ -128,8 +130,66 @@ test('a one-finger drag on the ground pans the camera, and a walk order brings i
   expect(after.x).toBeLessThan(before.x - 10)
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
 
-  const end = await walkTo(page, 17, 21)
+  const end = await walkTo(page, 15, 21)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
   expect(Math.abs(onPage.x - (box.x + box.width / 2))).toBeLessThan(box.width * 0.05)
+})
+
+/** Press a bubble and drag the finger (mouse) over ground points (tiles), then lift. */
+async function dragFromBubble(page: Page, bubble: { x: number; y: number }, over: readonly [number, number][]) {
+  await page.mouse.move(bubble.x, bubble.y)
+  await page.mouse.down()
+  for (const [u, v] of over) {
+    const point = await page.evaluate(([tu, tv]) => window.__ff2!.tileToPage(tu!, tv!), [u, v])
+    await page.mouse.move(point.x, point.y, { steps: DRAG_STEPS })
+  }
+  await page.mouse.up()
+}
+
+const waitForWorkDone = (page: Page) =>
+  page.waitForFunction(() => window.__ff2!.pendingWork() === 0, null, { timeout: WORK_TIMEOUT_MS })
+
+test('dragging from the "till" bubble marks the cells crossed and the farmer tills them', async ({ page }) => {
+  await openGame(page)
+  await walkTo(page, 21, 22)
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('grama')
+  const field = await page.evaluate(() => window.__ff2!.tileToPage(23.5, 20.5))
+  await page.mouse.click(field.x, field.y)
+  const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
+  expect(bubbles).toHaveLength(4)
+  await dragFromBubble(page, bubbles[1]!, [
+    [23.5, 20.5],
+    [23.5, 21.5],
+  ])
+  expect(await page.evaluate(() => window.__ff2!.pendingWork())).toBeGreaterThanOrEqual(2)
+  expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBeNull()
+  await waitForWorkDone(page)
+  expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('terra-arada')
+  expect(await page.evaluate(() => window.__ff2!.soil(23, 21).terrain)).toBe('terra-arada')
+})
+
+test('a tap on the "water" bubble holds the can: taps mark cells until "Pronto", then the farmer waters', async ({
+  page,
+}) => {
+  await openGame(page)
+  await walkTo(page, 19.5, 21.5)
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  const first = await page.evaluate(() => window.__ff2!.tileToPage(19.5, 19.5))
+  await page.mouse.click(first.x, first.y)
+  const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
+  await page.mouse.click(bubbles[3]!.x, bubbles[3]!.y)
+  expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBe('water')
+  const second = await page.evaluate(() => window.__ff2!.tileToPage(20.5, 19.5))
+  await page.mouse.click(second.x, second.y)
+  // With the tool in hand a tap marks the cell; it opens no bubbles.
+  expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
+  const done = (await page.evaluate(() => window.__ff2!.doneButtonOnPage()))!
+  await page.mouse.click(done.x, done.y)
+  expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBeNull()
+  await waitForWorkDone(page)
+  expect(await page.evaluate(() => window.__ff2!.soil(19, 19).wet)).toBe(true)
+  expect(await page.evaluate(() => window.__ff2!.soil(20, 19).wet)).toBe(true)
+  expect(await page.evaluate(() => window.__ff2!.soil(21, 19).wet)).toBe(false)
 })

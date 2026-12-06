@@ -10,42 +10,43 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { FARMER_PLACEHOLDER_BACK_KEY, FARMER_PLACEHOLDER_FRONT_KEY, FOOT_SHADOW_KEY } from '../constants/assets'
+import { FOOT_SHADOW_KEY } from '../constants/assets'
+import { CHARACTER_CYCLE, type CharacterLook } from '../constants/character'
 import { DEPTH } from '../constants/depth'
-import { WALK_BOB_HEIGHT_PX, WALK_BOBS_PER_TILE } from '../constants/player'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
+import { Paperdoll } from './Paperdoll'
 
 const MS_PER_SECOND = 1000
-const FACES_AWAY: ReadonlySet<Facing> = new Set(['up', 'up-left', 'up-right'])
-const FACES_LEFT: ReadonlySet<Facing> = new Set(['left', 'up-left', 'down-left'])
 
 /**
- * The local player's character: a ground position in tiles (the truth) and the sprites that show it.
+ * The local player's character: a ground position in tiles (the truth) and the paperdoll that shows it.
  * Moves by keyboard direction or along a tapped path; keyboard input cancels the path.
  */
 export class Player {
   /** Ground position of the foot, in tiles. */
   readonly position: Vec2
   facing: Facing = 'down'
-  readonly sprite: Phaser.GameObjects.Image
+  /** What the camera follows: the paperdoll's container, on the foot. */
+  readonly sprite: Phaser.GameObjects.Container
+  private readonly doll: Paperdoll
   private readonly shadow: Phaser.GameObjects.Image
   private readonly walker = new PathWalker()
   private readonly world = vec2()
   private readonly moved = vec2()
   private readonly direction = vec2()
-  private walkedTiles = 0
-  private textureKey = FARMER_PLACEHOLDER_FRONT_KEY
 
   constructor(
     scene: Phaser.Scene,
     start: Vec2,
     private readonly grid: CollisionGrid,
+    look: CharacterLook,
   ) {
     this.position = vec2(start.x, start.y)
     this.shadow = scene.add.image(0, 0, FOOT_SHADOW_KEY).setAlpha(SHADOW_ALPHA).setDepth(DEPTH.shadows)
-    this.sprite = scene.add.image(0, 0, FARMER_PLACEHOLDER_FRONT_KEY).setOrigin(0.5, 1)
+    this.doll = new Paperdoll(scene, look)
+    this.sprite = this.doll.container
     this.syncSprites(false)
   }
 
@@ -80,29 +81,20 @@ export class Player {
     const du = this.position.x - startU
     const dv = this.position.y - startV
     const walking = du !== 0 || dv !== 0
-    if (walking) {
-      this.facing = facingOfTileDelta(du, dv, this.facing)
-      this.walkedTiles += Math.hypot(du, dv)
-    } else {
-      this.walkedTiles = 0
-    }
+    if (walking) this.facing = facingOfTileDelta(du, dv, this.facing)
     this.syncSprites(walking)
+  }
+
+  /** Turns to face a ground point (tiles), e.g. the tile being worked. */
+  face(u: number, v: number): void {
+    this.facing = facingOfTileDelta(u - this.position.x, v - this.position.y, this.facing)
+    this.syncSprites(false)
   }
 
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
-    const bob = walking
-      ? Math.round(Math.abs(Math.sin(this.walkedTiles * WALK_BOBS_PER_TILE * Math.PI)) * WALK_BOB_HEIGHT_PX)
-      : 0
-    const textureKey = FACES_AWAY.has(this.facing) ? FARMER_PLACEHOLDER_BACK_KEY : FARMER_PLACEHOLDER_FRONT_KEY
-    if (textureKey !== this.textureKey) {
-      this.textureKey = textureKey
-      this.sprite.setTexture(textureKey)
-    }
-    this.sprite
-      .setFlipX(FACES_LEFT.has(this.facing))
-      .setPosition(this.world.x, this.world.y - bob)
-      .setDepth(depthOfFoot(this.world.y))
+    this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
+    this.sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
     this.shadow.setPosition(this.world.x, this.world.y)
   }
 }
