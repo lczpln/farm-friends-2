@@ -1,0 +1,187 @@
+{
+ "id": "cerca-quebrada",
+ "label": "cerca quebrada (consertar)",
+ "note": "Repair target: the farm fence with a leaning post, a hanging rail and a fallen plank.",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "postes",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "16 * $art",
+       "5 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "-13 * $art",
+       "8 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "16 * $art",
+       "5 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "0 * $art",
+       "8 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "14 * $art",
+       "5 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "13.5 * $art",
+       "6.6 * $art",
+       "0 * $art"
+      ],
+      "rot": [
+       0,
+       0,
+       -18
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tampas",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "cone",
+      "r1": "2.75 * $art",
+      "r2": "1.5 * $art",
+      "h": "2 * $art",
+      "at": [
+       "-13 * $art",
+       "17 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "cone",
+      "r1": "2.75 * $art",
+      "r2": "1.5 * $art",
+      "h": "2 * $art",
+      "at": [
+       "0 * $art",
+       "17 * $art",
+       "0 * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "travessas",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "18 * $art",
+       "3 * $art",
+       "1 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "-6.5 * $art",
+       "12.6 * $art",
+       "-1 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "18 * $art",
+       "3 * $art",
+       "1 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "-6.5 * $art",
+       "4.5 * $art",
+       "-1 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "15 * $art",
+       "3 * $art",
+       "1 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "6.8 * $art",
+       "8 * $art",
+       "-1 * $art"
+      ],
+      "rot": [
+       0,
+       0,
+       -22
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tabua-caida",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "14 * $art",
+     "1 * $art",
+     "3 * $art"
+    ],
+    "round": "0.4 * $art",
+    "at": [
+     "4 * $art",
+     "0.5 * $art",
+     "6 * $art"
+    ],
+    "rot": [
+     0,
+     25,
+     0
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

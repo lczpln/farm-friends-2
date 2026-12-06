@@ -1,0 +1,23 @@
+{
+ "id": "balde",
+ "label": "balde",
+ "kit": "container",
+ "colors": {
+  "wood": "madeira",
+  "band": "ferro",
+  "dark": "madeira-escura"
+ },
+ "values": {
+  "form": "1",
+  "hoop": "1",
+  "handle": "1",
+  "w": 10,
+  "h": 8,
+  "depth": 1,
+  "mouth": 0.3
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}

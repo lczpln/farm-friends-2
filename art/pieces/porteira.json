@@ -1,0 +1,191 @@
+{
+ "id": "porteira",
+ "label": "porteira",
+ "note": "A farm gate: light rails and stiles with a dark diagonal brace, between two posts as tall as the fence's.",
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "postes",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "19 * $art",
+       "5 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "-13.0 * $art",
+       "9.5 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "5 * $art",
+       "19 * $art",
+       "5 * $art"
+      ],
+      "round": "0.5 * $art",
+      "at": [
+       "13.0 * $art",
+       "9.5 * $art",
+       "0 * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tampas",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "cone",
+      "r1": "2.75 * $art",
+      "r2": "1.5 * $art",
+      "h": "2 * $art",
+      "at": [
+       "-13.0 * $art",
+       "20 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "cone",
+      "r1": "2.75 * $art",
+      "r2": "1.5 * $art",
+      "h": "2 * $art",
+      "at": [
+       "13.0 * $art",
+       "20 * $art",
+       "0 * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "porta",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "20 * $art",
+       "2.5 * $art",
+       "1.5 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "0 * $art",
+       "3.5 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "20 * $art",
+       "2.5 * $art",
+       "1.5 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "0 * $art",
+       "8 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "20 * $art",
+       "2.5 * $art",
+       "1.5 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "0 * $art",
+       "12.5 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "2.5 * $art",
+       "13 * $art",
+       "1.5 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "-8.75 * $art",
+       "8 * $art",
+       "0 * $art"
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       "2.5 * $art",
+       "13 * $art",
+       "1.5 * $art"
+      ],
+      "round": "0.4 * $art",
+      "at": [
+       "8.75 * $art",
+       "8 * $art",
+       "0 * $art"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mao-francesa",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "shape": {
+    "solid": "box",
+    "size": [
+     "21 * $art",
+     "3 * $art",
+     "1 * $art"
+    ],
+    "round": "0.3 * $art",
+    "at": [
+     "0 * $art",
+     "8 * $art",
+     "1.1 * $art"
+    ],
+    "rot": [
+     0,
+     0,
+     -24
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3
+ }
+}

@@ -1,0 +1,291 @@
+{
+ "id": "tomate",
+ "label": "Tomate",
+ "note": "Crop: tomato by stage (seed mound, sprout, young bush, flowering on a stake, green fruit, ripe). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Verde"
+      ],
+      [
+       "5",
+       "Maduro"
+      ]
+     ],
+     "default": "5"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Verde": {
+   "fase": "4"
+  },
+  "Maduro": {
+   "fase": "5"
+  }
+ },
+ "parts": [
+  {
+   "id": "tomate-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "tomate-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "H": "@grama+2",
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     "HL.ll",
+     "LL.ld",
+     "..l..",
+     "..l..",
+     ".tut.",
+     "uuuuu"
+    ]
+   }
+  },
+  {
+   "id": "tomate-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "D": "@folha-2"
+    },
+    "rows": [
+     "...LLL...",
+     "..LLlll..",
+     ".LlllddL.",
+     "LLldddDll",
+     "llldDDldd",
+     "ldddldddD",
+     ".dDDddDD.",
+     "....d....",
+     "....D...."
+    ]
+   }
+  },
+  {
+   "id": "tomate-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "D": "@folha-2",
+     "w": "@madeira",
+     "W": "@madeira-escura",
+     "k": "@milho+1",
+     "K": "@milho"
+    },
+    "rows": [
+     "......k......",
+     "......KW.....",
+     "......wLLl...",
+     "....Llllld...",
+     ".k..lldddD.k.",
+     ".KLLddDW..LK.",
+     ".LLlllDW.Lll.",
+     ".lllddwWllldd",
+     ".ldddDwWDdddk",
+     "k.dDDDDD.LDLK",
+     "KLLL..wWLLlll",
+     "LLlll.wWllldd",
+     "llldd.wWldddD",
+     "ldddDkDD.dDD.",
+     ".dDD.KDW.LLL.",
+     ".LLL..wWLLlll",
+     "LLlll.wWllldd",
+     "llldd.wWldddD",
+     "ldddD.DD.dDD.",
+     ".dDD.DDW....."
+    ]
+   }
+  },
+  {
+   "id": "tomate-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "H": "@grama+2",
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "D": "@folha-2",
+     "w": "@madeira",
+     "W": "@madeira-escura",
+     "v": "@grama+3"
+    },
+    "rows": [
+     "......W......",
+     "......wW.....",
+     "......wLLl...",
+     "....Llllld...",
+     "....lldDdD...",
+     "..LLddDvH.L..",
+     ".LLlllDHLLll.",
+     ".lllddwWllldd",
+     ".ldddDwWDddd.",
+     "..dDDvHD.LDL.",
+     ".LLL.HLvHLlll",
+     "LLlll.wHLlldd",
+     "llldd.wWldddD",
+     "DdddD.DDDdDD.",
+     "vHDDvHDWvHLL.",
+     "HLLLHLwWHLlll",
+     "LLlll.wWllldd",
+     "llldd.wWldddD",
+     "ldddD.DD.dDD.",
+     ".dDD.DDW.....",
+     "......wW....."
+    ]
+   }
+  },
+  {
+   "id": "tomate-5",
+   "if": "$fase == 5",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "L": "@grama+1",
+     "l": "@grama",
+     "d": "@folha",
+     "D": "@folha-2",
+     "r": "@fruta+2",
+     "R": "@fruta",
+     "Q": "@fruta-2",
+     "w": "@madeira",
+     "W": "@madeira-escura"
+    },
+    "rows": [
+     "......W......",
+     "......wW.....",
+     "......wLLl...",
+     "....Llllld...",
+     "....lldDdD...",
+     "..LLddDrR.L..",
+     ".LLlllDRQLll.",
+     ".lllddwWllldd",
+     ".ldddDwWDddd.",
+     "..dDDrRD.LDL.",
+     ".LLL.RQrRLlll",
+     "LLlll.wRQlldd",
+     "llldd.wWldddD",
+     "DdddD.DDDdDD.",
+     "rRDDrRDWrRLL.",
+     "RQLLRQwWRQlll",
+     "LLlll.wWllldd",
+     "llldd.wWldddD",
+     "ldddD.DD.dDD.",
+     ".dDD.DDW.....",
+     "......wW....."
+    ]
+   }
+  }
+ ]
+}
