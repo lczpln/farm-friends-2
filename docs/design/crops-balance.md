@@ -1,7 +1,7 @@
 # Crops: real cycles and first balance pass
 
 Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
-Proposed: energy costs in section 5.
+Decided: energy costs in section 5 (plant 2, water 1, till 2; Lucas 2026-12-06).
 More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
@@ -152,7 +152,7 @@ planting + one watering per time the plot dries; tilling is paid once when a plo
 | **Proposed: 2 / 1 / 2** | **115 min** | **14 %** | **no** |
 | Minimum: 1 / 1 / 1 | never | 0 % | no |
 
-**Result:** the old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
+**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** The old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
 energy comes back at 1 per minute). The **proposal (plant 2, water 1, till 2)** lets a full bar last about two hours of
 non-stop farming, never stops a casual player, and still paces the player who grinds the fast crops on day 1.
 `--check` asserts these three rules.
