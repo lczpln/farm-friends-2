@@ -1,13 +1,13 @@
 {
- "id": "chao-rio",
- "label": "Chão com rio (teste de luz)",
- "shape": "iso",
- "tile": 128,
- "seed": 7,
- "period": 4,
- "terrains": [
-  {"id": "agua", "material": "agua"},
-  {"id": "terra", "material": "terra", "wobble": 0.25, "lip": 0.4},
-  {"id": "grama", "material": "grama-chao", "wobble": 0.3, "ragged": 0.25, "rim": 0.7, "fringe": 2}
- ]
+  "id": "chao-rio",
+  "label": "Chão com rio (teste de luz)",
+  "shape": "iso",
+  "tile": 128,
+  "seed": 7,
+  "period": 4,
+  "terrains": [
+    { "id": "agua", "material": "agua" },
+    { "id": "terra", "material": "terra", "wobble": 0.25, "lip": 0.4 },
+    { "id": "grama", "material": "grama-chao", "wobble": 0.3, "ragged": 0.25, "rim": 0.7, "fringe": 2 }
+  ]
 }
