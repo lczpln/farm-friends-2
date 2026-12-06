@@ -9,3 +9,4 @@ playwright-report/
 *.md
 tools/*.py
 docs/
+audio/

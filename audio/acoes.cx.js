@@ -1,0 +1,144 @@
+// Movement, farm work, clearing, mining, workshops, food. Variants _1.._3 for anything that repeats.
+
+const V3 = [0, 1, 2]
+const NORMS = { enxada: -9, colher: -10, machado: -7, picareta: -8, plantar: -12, foice: -11, martelo: -8, bigorna: -9 }
+
+// ---- footsteps --------------------------------------------------------------------------
+// Each ground: a soft low thud + its own texture. Keep them quiet: they play constantly.
+V3.forEach((i) => {
+  const n = i + 1, s = 100 + i * 7
+  sfx("passo_terra_" + n, { norm: -15 },
+    baque(95 + i * 9, { body: 0.02, decay: 0.05, crack: 0.03, cutoff: 700 + i * 120, color: "brown", noise: 1.2, vol: 0.7, seed: s }))
+  sfx("passo_grama_" + n, { norm: -15 },
+    baque(110 + i * 8, { body: 0.015, decay: 0.04, crack: 0.01, cutoff: 600, vol: 0.4, seed: s + 1 }),
+    noise({ dur: 0.06, env: [0.006, 0.05, 0.2, 0.04], filter: { type: "bp", cutoff: 3800 + i * 500, q: 0.8 }, vol: 0.35, seed: s + 2 }))
+  sfx("passo_madeira_" + n, { norm: -15, fx: [reverb({ size: 0.25, mix: 0.12 })] },
+    toc(240 + i * 22, { vol: 0.9, seed: s + 3 }),
+    tone({ wave: "triangle", freq: 120 + i * 10, to: 90, dur: 0.02, env: [0.001, 0.06, 0, 0.04], vol: 0.45 }))
+  sfx("passo_pedra_" + n, { norm: -15 },
+    baque(140 + i * 12, { body: 0.01, decay: 0.03, crack: 0.012, cutoff: 3200 + i * 300, q: 1.6, noise: 0.9, vol: 0.6, seed: s + 4 }),
+    at(0.012, noise({ dur: 0.008, env: [0.0005, 0.01, 0, 0.01], filter: { type: "hp", cutoff: 5000 }, vol: 0.2, seed: s + 5 })))
+  sfx("passo_agua_" + n, { norm: -15 },
+    noise({ color: "pink", dur: 0.08, env: [0.004, 0.08, 0.2, 0.06], filter: { type: "bp", from: 900, to: 2600, q: 0.8 }, vol: 0.55, seed: s + 6 }),
+    at(0.03, bolha(380 + i * 70, { up: 1.7, vol: 0.4 })), at(0.07, bolha(620 + i * 50, { up: 1.5, vol: 0.25 })))
+})
+
+// Doors: hinge creak (bowed-ish saw through a band) + latch.
+const rangido = (from, to, dur, o = {}) => tone({ wave: "saw", freq: from, to, slide: dur, dur, env: [0.03, 0.05, 0.7, 0.05], vibrato: { rate: 27, depth: 0.9 }, filter: { type: "bp", cutoff: o.cutoff ?? 900, q: 2.5 }, vol: o.vol ?? 0.35 })
+sfx("porta_abrir", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] }, toc(520, { vol: 0.7 }), at(0.05, rangido(140, 210, 0.35)))
+sfx("porta_fechar", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] }, rangido(200, 150, 0.2, { vol: 0.25 }),
+  at(0.2, baque(110, { body: 0.03, decay: 0.12, crack: 0.02, cutoff: 1200, vol: 0.9 })), at(0.23, toc(600, { vol: 0.5 })))
+sfx("porteira", { norm: -10, fx: [reverb({ size: 0.4, mix: 0.18 })] }, rangido(110, 170, 0.5, { cutoff: 700, vol: 0.3 }),
+  at(0.55, baque(130, { body: 0.02, decay: 0.1, crack: 0.02, cutoff: 1500, vol: 0.7 })), at(0.58, toc(420, { vol: 0.5 })))
+// Lying down: cloth/straw rustle + a contented low sigh.
+sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
+  noise({ color: "pink", dur: 0.35, env: [0.05, 0.2, 0.3, 0.15], filter: { type: "bp", from: 1400, to: 700, q: 0.7 }, vol: 0.4 }),
+  at(0.3, tone({ wave: "sine", freq: "E4", to: "C4", slide: 0.5, dur: 0.5, env: [0.1, 0.2, 0.4, 0.3], vol: 0.18 })))
+
+// ---- farm work --------------------------------------------------------------------------
+// Hoe: metal blade into soil (a bright tick) + a crumbly earth chunk.
+V3.forEach((i) => sfx("enxada_" + (i + 1), { norm: -9 },
+  tone({ wave: "fm", freq: 1700 + i * 140, fm: { ratio: 1.43, index: 2, decay: 0.01 }, dur: 0.004, env: [0.0005, 0.02, 0, 0.02], vol: 0.18 }),
+  baque(85 + i * 6, { body: 0.03, decay: 0.08, crack: 0.05, cutoff: 900 + i * 150, color: "brown", noise: 1.6, vol: 0.8, seed: 200 + i }),
+  at(0.05, noise({ color: "pink", dur: 0.1, env: [0.005, 0.08, 0.1, 0.05], filter: { type: "lp", cutoff: 1800 }, vol: 0.25, seed: 210 + i }))))
+// Seed drop: tiny tick + soft earth pat.
+;[0, 1].forEach((i) => sfx("plantar_" + (i + 1), { norm: -12 },
+  toc(1500 + i * 200, { vol: 0.25 }),
+  at(0.06, baque(140 + i * 15, { body: 0.01, decay: 0.04, crack: 0.03, cutoff: 900, color: "brown", noise: 1, vol: 0.5, seed: 220 + i })),
+  at(0.12, baque(125 + i * 10, { body: 0.01, decay: 0.03, crack: 0.02, cutoff: 800, color: "brown", noise: 0.8, vol: 0.35, seed: 225 + i }))))
+// Watering can: a pour (band-limited noise with a slight wobble) and droplets landing.
+sfx("regar", { norm: -12 },
+  noise({ color: "pink", dur: 0.9, env: [0.08, 0.2, 0.75, 0.25], filter: { type: "bp", from: 1800, to: 2600, q: 0.7 }, vol: 0.5, seed: 230 }),
+  noise({ dur: 0.9, env: [0.1, 0.2, 0.6, 0.25], filter: { type: "hp", cutoff: 6000 }, vol: 0.08, seed: 231 }),
+  espalhar(14, 0.9, 232, (r) => bolha(500 + r() * 900, { up: 1.5 + r() * 0.6, vol: 0.12 + r() * 0.12, pan: r() * 0.4 - 0.2 })))
+// Harvest: the plant pops out of the soil, upward and happy.
+V3.forEach((i) => sfx("colher_" + (i + 1), { norm: -10, fx: [reverb({ size: 0.3, mix: 0.12 })] },
+  noise({ color: "brown", dur: 0.05, env: [0.004, 0.05, 0, 0.04], filter: { type: "lp", cutoff: 1200 }, vol: 0.6, seed: 240 + i }),
+  at(0.03, tone({ wave: "sine", freq: 300 + i * 40, to: 900 + i * 80, slide: 0.07, dur: 0.06, env: [0.002, 0.05, 0.3, 0.04], vol: 0.55 })),
+  at(0.08, sino(["E6", "G6", "A6"][i], { decay: 0.12, vol: 0.18 }))))
+sfx("colher_fruta", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] },
+  noise({ color: "pink", dur: 0.12, env: [0.01, 0.08, 0.2, 0.05], filter: { type: "bp", cutoff: 3500, q: 0.8 }, vol: 0.3 }),
+  at(0.1, tone({ wave: "sine", freq: 500, to: 1100, slide: 0.04, dur: 0.03, env: [0.001, 0.04, 0, 0.03], vol: 0.5 })),
+  at(0.13, sino("B6", { decay: 0.15, vol: 0.2 })))
+sfx("adubar", { norm: -12 },
+  noise({ color: "brown", dur: 0.35, env: [0.03, 0.15, 0.5, 0.15], filter: { type: "lp", from: 2200, to: 700 }, vol: 0.6, seed: 250 }),
+  espalhar(6, 0.3, 251, (r) => baque(150 + r() * 60, { body: 0.008, decay: 0.03, crack: 0.01, cutoff: 1500, vol: 0.2 + r() * 0.15 })))
+sfx("palha", { norm: -13 },
+  noise({ dur: 0.4, env: [0.04, 0.2, 0.4, 0.15], filter: { type: "bp", from: 5000, to: 3000, q: 0.8 }, vol: 0.4, seed: 260 }),
+  espalhar(10, 0.35, 261, (r) => noise({ dur: 0.008, env: [0.0005, 0.01, 0, 0.01], filter: { type: "hp", cutoff: 4000 + r() * 3000 }, vol: 0.15 + r() * 0.2 })))
+// Picking a caterpillar: a soft squish + a little "pluck" off the leaf.
+sfx("praga_catar", { norm: -12 },
+  noise({ color: "pink", dur: 0.06, env: [0.005, 0.05, 0.2, 0.04], filter: { type: "bp", from: 600, to: 1500, q: 2 }, vol: 0.5 }),
+  at(0.06, tone({ wave: "sine", freq: 700, to: 1300, slide: 0.05, dur: 0.04, env: [0.001, 0.04, 0, 0.03], vol: 0.35 })))
+sfx("borrifar", { norm: -13 },
+  [0, 0.22].map((t, i) => at(t, noise({ dur: 0.16, env: [0.005, 0.05, 0.5, 0.06], filter: { type: "hp", cutoff: 3500 }, vol: 0.5, seed: 270 + i }))),
+  [0, 0.22].map((t) => at(t, toc(900, { vol: 0.25 }))))
+sfx("muda_plantar", { norm: -11, fx: [reverb({ size: 0.35, mix: 0.15 })] },
+  play("enxada_2", { vol: 0.6 }), at(0.2, play("plantar_1")),
+  at(0.38, [["C6", 0], ["E6", 0.07], ["G6", 0.14]].map(([n, t]) => at(t, sino(n, { ratio: 4, index: 1, decay: 0.2, vol: 0.2 })))))
+sfx("ovo_pegar", { norm: -12, fx: [reverb({ size: 0.3, mix: 0.12 })] },
+  noise({ dur: 0.08, env: [0.01, 0.06, 0.2, 0.04], filter: { type: "bp", cutoff: 4000, q: 0.8 }, vol: 0.25 }),
+  at(0.06, toc(1800, { vol: 0.4 })), at(0.09, sino("D7", { decay: 0.12, vol: 0.18 })))
+
+// ---- clearing and mining ---------------------------------------------------------------
+// Axe: a hard knock into wood (bright crack, woody body), with a tiny ring of the blade.
+V3.forEach((i) => sfx("machado_" + (i + 1), { norm: -7, fx: [reverb({ size: 0.4, mix: 0.15 })] },
+  baque(170 + i * 15, { body: 0.03, decay: 0.12, crack: 0.025, cutoff: 2200 + i * 200, q: 1.3, noise: 1, vol: 0.9, seed: 300 + i }),
+  toc(380 + i * 30, { vol: 0.7 }),
+  tone({ wave: "fm", freq: 2100 + i * 90, fm: { ratio: 1.41, index: 1.5, decay: 0.02 }, dur: 0.005, env: [0.0005, 0.12, 0, 0.08], vol: 0.06 })))
+// Tree falls: creaking, a rush of leaves, the trunk hits the ground.
+sfx("arvore_cai", { norm: -5, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+  rangido(70, 50, 0.9, { cutoff: 500, vol: 0.35 }),
+  at(0.5, noise({ color: "pink", dur: 0.7, env: [0.1, 0.3, 0.6, 0.3], filter: { type: "bp", from: 2000, to: 5000, q: 0.6 }, vol: 0.45, seed: 310 })),
+  at(1.15, baque(60, { body: 0.1, decay: 0.35, slide: 0.2, crack: 0.08, cutoff: 600, color: "brown", noise: 1.4, vol: 1, seed: 311 })),
+  at(1.2, espalhar(8, 0.5, 312, (r) => noise({ dur: 0.01, env: [0.001, 0.03, 0, 0.02], filter: { type: "bp", cutoff: 2500 + r() * 2000, q: 1 }, vol: 0.12 + r() * 0.15 }))))
+sfx("toco_arrancar", { norm: -8 },
+  rangido(90, 70, 0.4, { cutoff: 400, vol: 0.3 }),
+  noise({ color: "brown", dur: 0.45, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "lp", from: 600, to: 1600 }, vol: 0.5, seed: 320 }),
+  at(0.45, baque(120, { body: 0.03, decay: 0.12, crack: 0.05, cutoff: 1200, color: "brown", vol: 0.8, seed: 321 })),
+  at(0.5, espalhar(6, 0.3, 322, (r) => baque(160 + r() * 80, { body: 0.008, decay: 0.03, crack: 0.01, cutoff: 1400, vol: 0.2 }))))
+// Scythe: a fast swish then grass cut.
+;[0, 1].forEach((i) => sfx("foice_" + (i + 1), { norm: -11 },
+  noise({ dur: 0.16, env: [0.03, 0.08, 0.3, 0.05], filter: { type: "bp", from: 1200 + i * 300, to: 5500, q: 1.4 }, vol: 0.5, seed: 330 + i }),
+  at(0.12, noise({ dur: 0.08, env: [0.002, 0.06, 0.1, 0.04], filter: { type: "hp", cutoff: 3500 }, vol: 0.4, seed: 335 + i }))))
+sfx("galhos", { norm: -11 }, espalhar(5, 0.15, 340, (r) => [toc(600 + r() * 600, { vol: 0.4 }), noise({ dur: 0.006, env: [0.0005, 0.015, 0, 0.01], filter: { type: "bp", cutoff: 3000, q: 1 }, vol: 0.4 })]))
+// Pickaxe on rock: metal clink (inharmonic FM ring) + stone crack.
+V3.forEach((i) => sfx("picareta_" + (i + 1), { norm: -8, fx: [reverb({ size: 0.4, mix: 0.15 })] },
+  tone({ wave: "fm", freq: 1250 + i * 110, fm: { ratio: 2.76, index: 3, decay: 0.03 }, dur: 0.01, env: [0.0005, 0.18, 0, 0.12], vol: 0.3 }),
+  baque(200 + i * 20, { body: 0.01, decay: 0.05, crack: 0.02, cutoff: 3000, q: 1.5, noise: 1.2, vol: 0.7, seed: 350 + i })))
+sfx("pedra_quebra", { norm: -6, fx: [reverb({ size: 0.45, mix: 0.18 }), limiter({ ceiling: 0.9 })] },
+  baque(90, { body: 0.05, decay: 0.2, crack: 0.06, cutoff: 1800, color: "brown", noise: 1.5, vol: 1, seed: 360 }),
+  at(0.04, espalhar(12, 0.4, 361, (r) => baque(220 + r() * 300, { body: 0.006, decay: 0.03, crack: 0.01, cutoff: 2500 + r() * 2000, noise: 1, vol: 0.15 + r() * 0.25 }))))
+
+// ---- repairs and workshops ---------------------------------------------------------------
+;[0, 1].forEach((i) => sfx("martelo_" + (i + 1), { norm: -8, fx: [reverb({ size: 0.4, mix: 0.15 })] },
+  tone({ wave: "fm", freq: 1800 + i * 150, fm: { ratio: 1.41, index: 2.2, decay: 0.01 }, dur: 0.004, env: [0.0005, 0.05, 0, 0.04], vol: 0.25 }),
+  toc(330 + i * 40, { vol: 1 }), baque(150 + i * 15, { body: 0.01, decay: 0.05, crack: 0.01, cutoff: 1800, vol: 0.5, seed: 400 + i })))
+// Hand saw: strokes of band-passed noise going back and forth.
+sfx("serrote", { norm: -12 },
+  [0, 0.22, 0.44, 0.66].map((t, i) => at(t, noise({ dur: 0.18, env: [0.03, 0.05, 0.7, 0.04], filter: { type: "bp", from: i % 2 ? 2600 : 1900, to: i % 2 ? 1900 : 2600, q: 2.5 }, vol: 0.5, seed: 410 + i }))))
+;[0, 1].forEach((i) => sfx("bigorna_" + (i + 1), { norm: -9, fx: [reverb({ size: 0.5, mix: 0.2 })] },
+  tone({ wave: "fm", freq: 980 + i * 60, fm: { ratio: 2.76, index: 3.5, decay: 0.05 }, dur: 0.01, env: [0.0005, 0.6, 0, 0.4], vol: 0.35 }),
+  tone({ wave: "sine", freq: 2600 + i * 120, dur: 0.01, env: [0.0005, 0.4, 0, 0.3], vol: 0.08 }),
+  baque(180, { body: 0.01, decay: 0.04, crack: 0.01, cutoff: 3500, noise: 0.8, vol: 0.5, seed: 420 + i })))
+sfx("fole", { norm: -13 }, noise({ color: "pink", dur: 0.5, env: [0.12, 0.2, 0.6, 0.18], filter: { type: "lp", from: 500, to: 1400 }, vol: 0.6, seed: 430 }),
+  at(0.05, noise({ color: "brown", dur: 0.45, env: [0.1, 0.2, 0.5, 0.15], filter: { type: "lp", cutoff: 300 }, vol: 0.5, seed: 431 })))
+// Fire: low roar + random crackles (loop for oven, kiln, forge, campfire).
+sfx("fogo_loop", { dur: 6, loop: true, norm: -12 },
+  noise({ color: "brown", dur: 6.5, env: [0.2, 0, 1, 0.2], filter: { type: "lp", cutoff: 700 }, vol: 0.55, tremolo: { rate: 0.7, depth: 0.25 } }),
+  espalhar(70, 6, 440, (r, i) => noise({ dur: 0.003 + r() * 0.01, env: [0, 0.01, 0, 0.015], filter: { type: "hp", cutoff: 2000 + r() * 5000 }, vol: 0.2 + r() * 0.5, seed: 450 + i, pan: r() * 0.6 - 0.3 })))
+// Monjolo: the wooden arm drops into the pilão: a deep woody thump.
+sfx("monjolo", { norm: -7, fx: [reverb({ size: 0.5, mix: 0.18 })] },
+  rangido(95, 120, 0.25, { cutoff: 500, vol: 0.12 }),
+  at(0.3, baque(75, { body: 0.05, decay: 0.25, crack: 0.03, cutoff: 900, color: "brown", noise: 0.9, vol: 1, seed: 460 })),
+  at(0.3, toc(220, { vol: 0.8 })))
+sfx("oficina_pronta", { norm: -10, fx: [reverb({ size: 0.45, mix: 0.2 })] },
+  toc(900, { vol: 0.6 }), at(0.08, [["G5", 0], ["C6", 0.08], ["E6", 0.16]].map(([n, t]) => at(t, sino(n, { ratio: 3.5, index: 1.4, decay: 0.3, vol: 0.35 })))))
+
+// ---- food ------------------------------------------------------------------------------
+sfx("comer", { norm: -13 }, [0, 0.16, 0.3].map((t, i) => at(t, noise({ color: "pink", dur: 0.05, env: [0.005, 0.04, 0.2, 0.03], filter: { type: "bp", cutoff: 1400 + i * 300, q: 1.5 }, vol: 0.5, seed: 470 + i }))),
+  at(0.45, tone({ wave: "sine", freq: "C5", to: "E5", slide: 0.15, dur: 0.15, env: [0.02, 0.1, 0.4, 0.1], vol: 0.2 })))
+sfx("cafe", { norm: -13, fx: [reverb({ size: 0.35, mix: 0.15 })] },
+  noise({ color: "pink", dur: 0.5, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "bp", from: 1200, to: 2200, q: 1 }, vol: 0.35 }),
+  espalhar(6, 0.45, 480, (r) => bolha(400 + r() * 400, { vol: 0.15 })),
+  at(0.6, toc(700, { vol: 0.5 })), at(0.75, tone({ wave: "sine", freq: "G4", to: "C5", slide: 0.2, dur: 0.2, env: [0.03, 0.1, 0.5, 0.2], vol: 0.18 })))
