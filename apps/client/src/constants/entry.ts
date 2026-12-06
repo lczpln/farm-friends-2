@@ -2,7 +2,7 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import type { Biome, CharacterBody, FarmNameProblem, WearSlot } from '@ff2/shared'
+import type { CharacterBody, FarmNameProblem, WearSlot } from '@ff2/shared'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
 export const ENTRY_QUERY_FLAG = 'entrada'
@@ -120,33 +120,6 @@ export const UNCLE_LINES: readonly string[] = [
 ]
 export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
-
-export const BIOME_TEXT: Record<Biome, { name: string; advantage: string; drawback: string; uncle: string }> = {
-  rio: {
-    name: 'Beira do rio',
-    advantage: 'Peixe no quintal, terra molhada.',
-    drawback: 'Pouca madeira e pouca terra seca.',
-    uncle: 'Beira do rio! Água não falta, sô.',
-  },
-  mata: {
-    name: 'Mata',
-    advantage: 'Madeira de sobra, café na sombra.',
-    drawback: 'Muito mato pra roçar.',
-    uncle: 'Mata fechada! Machado vai trabalhar.',
-  },
-  serra: {
-    name: 'Serra',
-    advantage: 'Pedra de sobra, café da serra.',
-    drawback: 'Chão inclinado, água difícil.',
-    uncle: 'Serra! Vista bonita e pedra à vontade.',
-  },
-  campo: {
-    name: 'Campo',
-    advantage: 'Muita terra plana pro milho.',
-    drawback: 'Seco, sem madeira e sem peixe.',
-    uncle: 'Campo aberto! Dá milho que é uma beleza.',
-  },
-}
 
 /** Character creation: the rows of the options panel, in order. */
 export type CharacterOption = 'corpo' | 'pele' | WearSlot

@@ -1,10 +1,9 @@
-import { BIOMES, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome, type CharacterLook } from '@ff2/shared'
+import { BIOMES, BIOME_TEXT, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome, type CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
 import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
 import {
-  BIOME_TEXT,
   ENTRY_DEPTH,
   ENTRY_TEXT,
   FARM_NAME_PROBLEM_TEXT,
