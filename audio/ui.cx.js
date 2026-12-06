@@ -49,37 +49,37 @@ sfx("pagina_caderno", { norm: -11, fx: [reverb({ size: 0.5, mix: 0.22 })] },
   papel(1500, 3800, 0.22, 31), at(0.15, papel(3800, 2200, 0.12, 32)),
   at(0.2, [["C6", 0], ["E6", 0.08], ["G6", 0.16], ["C7", 0.26]].map(([n, t]) => at(t, sino(n, { ratio: 4, index: 1, decay: 0.5, vol: 0.22 })))))
 
-// Dialogue voices: an invented language. Each NPC speaks in short syllables (a consonant onset + a vowel made of
-// formants over their own pitch). The client plays a random syllable (fala_<npc>_1..6) every 2-3 letters with a
-// small random pitch, so a line sounds like speech in a language nobody knows.
-const VOGAIS = { a: [800, 1250], e: [480, 1950], i: [320, 2350], o: [520, 920], u: [360, 800] }
-const SILABAS = [["", "a"], ["t", "e"], ["m", "o"], ["s", "i"], ["k", "a"], ["b", "u"]]
-const consoante = (c, seed) => ({
-  "": null,
-  t: noise({ dur: 0.006, env: [0.0005, 0.008, 0, 0.006], filter: { type: "bp", cutoff: 3800, q: 1.5 }, vol: 0.25, seed }),
-  k: noise({ dur: 0.008, env: [0.0005, 0.01, 0, 0.008], filter: { type: "bp", cutoff: 1900, q: 1.5 }, vol: 0.25, seed }),
-  s: noise({ dur: 0.022, env: [0.004, 0.015, 0.5, 0.008], filter: { type: "hp", cutoff: 5000 }, vol: 0.07, seed }),
-  b: tone({ wave: "sine", freq: 150, dur: 0.015, env: [0.001, 0.01, 0.5, 0.005], vol: 0.5 }),
-  m: tone({ wave: "sine", freq: 220, dur: 0.02, env: [0.005, 0.01, 0.8, 0.008], filter: { type: "lp", cutoff: 400 }, vol: 0.4 }),
-})[c]
-/** One syllable: f = speaking pitch, shift scales the formants (smaller head = higher), dur = vowel length. */
-const silaba = ([c, v], f, o, seed) => {
-  const [f1, f2] = VOGAIS[v].map((x) => x * o.shift), t0 = c === "s" || c === "m" ? 0.018 : c ? 0.006 : 0
-  const glide = f * (o.glide ?? 0.97), env = [0.01, 0.03, 0.8, 0.025], dur = o.dur
-  const src = (cut, q, vol) => tone({ wave: o.wave ?? "saw", duty: 0.3, freq: f, to: glide, dur, env, filter: { type: "bp", cutoff: cut, q }, vibrato: o.vib ? { rate: o.vib, depth: 0.4 } : undefined, vol })
-  return [consoante(c, seed), at(t0, [src(f1, 3, 1), src(f2, 5, 0.45), src(2700 * o.shift, 6, 0.15),
-    noise({ color: "pink", dur, env, filter: { type: "bp", cutoff: f2, q: 2 }, vol: o.breath ?? 0.06, seed: seed + 1 })])]
+// Dialogue voices: an invented language (Lucas, 2026-12-06), built from Lucas's own voice, as voiced-gibberish
+// games do. audio/voz/lucas2.wav holds "mmm aaa eee iii ooo uuu la na ba" (f0 about 90 Hz). Each syllable is a slice
+// of one of them (consonant syllables keep their onset), repitched to the NPC's voice; slices overlap (legato).
+// The client plays a random syllable (fala_<npc>_1..9) every 2-3 letters, shifts each WORD's pitch a little
+// (declining over the line, rising on "?"), and leaves a short gap between words (see demo-falas.cx.js).
+const VOZ = "voz/lucas2.wav", VOZ_ROOT = 90
+// [start, length] of each recorded sound; onset: true keeps the consonant at the start of the slice.
+const GRAVADAS = [
+  { id: "ma", m: [0.97, 0.4], v: [1.93, 0.3] }, { id: "a", v: [1.93, 0.3] }, { id: "e", v: [2.98, 0.34] },
+  { id: "i", v: [4.14, 0.32] }, { id: "o", v: [5.54, 0.3] }, { id: "u", v: [6.64, 0.26] },
+  { id: "la", v: [7.81, 0.5], onset: true }, { id: "na", v: [8.79, 0.6], onset: true }, { id: "ba", v: [10.5, 0.4], onset: true },
+]
+const LIMPA = { type: "hp", cutoff: 55, q: 0.7 }    // the phone's rumble
+const silaba = (g, o, k) => {
+  const fatia = (start, dur, env, vol = 1) => sample(VOZ, { root: VOZ_ROOT, freq: o.f, start, dur, env, filter: LIMPA, vol })
+  const env = [0.015, 0.02, 0.9, 0.045]
+  if (g.onset) return fatia(g.v[0], o.dur + 0.04, [0.006, 0.02, 0.9, 0.045])
+  const off = (k * 0.041) % Math.max(0.01, g.v[1] - o.dur)
+  if (g.m) return [fatia(g.m[0] + ((k * 0.07) % (g.m[1] - 0.06)), 0.045, [0.01, 0.01, 0.9, 0.025], 0.9), at(0.035, fatia(g.v[0] + off, o.dur, env))]
+  return fatia(g.v[0] + off, o.dur, env)
 }
 const VOZES = {
-  tio: { f: 125, shift: 0.97, dur: 0.065, glide: 0.95, breath: 0.07 },   // Tio Cedinho: low, warm
-  tia: { f: 220, shift: 1.12, dur: 0.055, glide: 1.0 },                  // Tia Lurdinha: bright, quick
-  mane: { f: 145, shift: 1, dur: 0.06, glide: 0.97 },                     // Mané: steady
-  zeca: { f: 108, shift: 0.93, dur: 0.07, glide: 0.93, breath: 0.09 },   // Seu Zeca: gruff
-  ferreiro: { f: 98, shift: 0.9, dur: 0.065, glide: 0.96 },              // blacksmith: deep
-  feirante: { f: 190, shift: 1.06, dur: 0.05, glide: 1.02 },             // fair vendor: fast
+  tio: { f: 80, dur: 0.085 },         // Tio Cedinho: lower, unhurried
+  tia: { f: 128, dur: 0.07 },         // Tia Lurdinha: higher, quick
+  mane: { f: 92, dur: 0.075 },        // Mané: Lucas's own voice
+  zeca: { f: 72, dur: 0.09 },         // Seu Zeca: low, slow
+  ferreiro: { f: 67, dur: 0.085 },    // blacksmith: deepest
+  feirante: { f: 112, dur: 0.065 },   // fair vendor: fast
 }
 for (const [npc, o] of Object.entries(VOZES))
-  SILABAS.forEach((sil, i) => sfx(`fala_${npc}_${i + 1}`, { norm: -13 }, silaba(sil, o.f, o, 900 + i * 3)))
+  GRAVADAS.forEach((g, i) => sfx(`fala_${npc}_${i + 1}`, { norm: -13 }, silaba(g, o, i + npc.length)))
 
 // ---- jingles (short songs) --------------------------------------------------------------
 

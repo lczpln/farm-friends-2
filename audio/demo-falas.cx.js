@@ -10,22 +10,26 @@ const FALAS = { tio: "Bom dia, sô! O poço secou de novo, uai.", tia: "Tomate b
 for (const [npc, linha] of Object.entries(FALAS)) {
   const r = rng(npc.length * 7), letras = [...linha].filter((c) => c !== " ")
   sfx("demo_" + npc, { norm: -10 },
-    letras.filter((_, i) => i % 2 === 0).map((_, i) => at(i * (VOZES[npc].dur + 0.012), play(`fala_${npc}_${1 + Math.floor(r() * 6)}`, { pitch: Math.round(r() * 2 - 1) }))))
+    letras.filter((_, i) => i % 2 === 0).map((_, i) => at(i * VOZES[npc].dur * 0.85, play(`fala_${npc}_${1 + Math.floor(r() * 9)}`, { pitch: Math.round(r() * 2 - 1) }))))
 }
 
 // A whole conversation in the village: balloons open, each NPC speaks in turn, commas pause, questions rise.
 const linha = (npc, texto, seed) => {
-  const o = VOZES[npc], r = rng(seed), passo = o.dur + 0.012, itens = [], palavras = texto.split(" ")
+  // Word-level prosody, as in voiced-gibberish games: each word gets its own pitch (small random step), the line
+  // declines toward its end, a question rises on its last word; syllables overlap inside a word, a gap between words.
+  const o = VOZES[npc], r = rng(seed), passo = o.dur * 0.85, itens = [], palavras = texto.split(" ")
   let t = 0
   palavras.forEach((p, w) => {
     const fim = w === palavras.length - 1, pergunta = fim && p.endsWith("?")
-    const n = Math.max(1, Math.round(p.replace(/[^\p{L}]/gu, "").length / 2))
+    const n = Math.max(1, Math.round(p.replace(/[^\p{L}]/gu, "").length / 2.5))
+    const tomPalavra = (r() * 2 - 1) * 1.2 - (w / palavras.length) * 1.5 + (w === 0 ? 0.8 : 0)
     for (let i = 0; i < n; i++) {
-      const sobe = pergunta && i === n - 1 ? 2 : 0, cai = fim && !pergunta ? -(i / n) * 1.2 : 0
-      itens.push(at(t, play(`fala_${npc}_${1 + Math.floor(r() * 6)}`, { pitch: r() * 0.8 - 0.4 + sobe + cai })))
+      const sobe = pergunta ? (i / Math.max(1, n - 1)) * 3 : 0
+      const cai = fim && !pergunta ? -(i / n) * 1.5 : 0
+      itens.push(at(t, play(`fala_${npc}_${1 + Math.floor(r() * 9)}`, { pitch: tomPalavra + sobe + cai })))
       t += passo
     }
-    t += /[,.!?…]$/.test(p) ? 0.18 : 0.035
+    t += /[,.!?…]$/.test(p) ? 0.2 : 0.06
   })
   return { itens, dur: t }
 }

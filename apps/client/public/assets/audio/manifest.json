@@ -405,6 +405,33 @@
         "audio/sfx/fala_feirante_6.m4a"
       ]
     },
+    "fala_feirante_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_feirante_7.ogg",
+        "audio/sfx/fala_feirante_7.m4a"
+      ]
+    },
+    "fala_feirante_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_feirante_8.ogg",
+        "audio/sfx/fala_feirante_8.m4a"
+      ]
+    },
+    "fala_feirante_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_feirante_9.ogg",
+        "audio/sfx/fala_feirante_9.m4a"
+      ]
+    },
     "fala_ferreiro_1": {
       "kind": "sfx",
       "loop": false,
@@ -457,6 +484,33 @@
       "urls": [
         "audio/sfx/fala_ferreiro_6.ogg",
         "audio/sfx/fala_ferreiro_6.m4a"
+      ]
+    },
+    "fala_ferreiro_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_7.ogg",
+        "audio/sfx/fala_ferreiro_7.m4a"
+      ]
+    },
+    "fala_ferreiro_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_8.ogg",
+        "audio/sfx/fala_ferreiro_8.m4a"
+      ]
+    },
+    "fala_ferreiro_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_ferreiro_9.ogg",
+        "audio/sfx/fala_ferreiro_9.m4a"
       ]
     },
     "fala_mane_1": {
@@ -513,6 +567,33 @@
         "audio/sfx/fala_mane_6.m4a"
       ]
     },
+    "fala_mane_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_7.ogg",
+        "audio/sfx/fala_mane_7.m4a"
+      ]
+    },
+    "fala_mane_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_8.ogg",
+        "audio/sfx/fala_mane_8.m4a"
+      ]
+    },
+    "fala_mane_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_mane_9.ogg",
+        "audio/sfx/fala_mane_9.m4a"
+      ]
+    },
     "fala_tia_1": {
       "kind": "sfx",
       "loop": false,
@@ -565,6 +646,33 @@
       "urls": [
         "audio/sfx/fala_tia_6.ogg",
         "audio/sfx/fala_tia_6.m4a"
+      ]
+    },
+    "fala_tia_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_7.ogg",
+        "audio/sfx/fala_tia_7.m4a"
+      ]
+    },
+    "fala_tia_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_8.ogg",
+        "audio/sfx/fala_tia_8.m4a"
+      ]
+    },
+    "fala_tia_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tia_9.ogg",
+        "audio/sfx/fala_tia_9.m4a"
       ]
     },
     "fala_tio_1": {
@@ -621,6 +729,33 @@
         "audio/sfx/fala_tio_6.m4a"
       ]
     },
+    "fala_tio_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_7.ogg",
+        "audio/sfx/fala_tio_7.m4a"
+      ]
+    },
+    "fala_tio_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_8.ogg",
+        "audio/sfx/fala_tio_8.m4a"
+      ]
+    },
+    "fala_tio_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_tio_9.ogg",
+        "audio/sfx/fala_tio_9.m4a"
+      ]
+    },
     "fala_zeca_1": {
       "kind": "sfx",
       "loop": false,
@@ -673,6 +808,33 @@
       "urls": [
         "audio/sfx/fala_zeca_6.ogg",
         "audio/sfx/fala_zeca_6.m4a"
+      ]
+    },
+    "fala_zeca_7": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_7.ogg",
+        "audio/sfx/fala_zeca_7.m4a"
+      ]
+    },
+    "fala_zeca_8": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_8.ogg",
+        "audio/sfx/fala_zeca_8.m4a"
+      ]
+    },
+    "fala_zeca_9": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/fala_zeca_9.ogg",
+        "audio/sfx/fala_zeca_9.m4a"
       ]
     },
     "fazenda_dia": {
@@ -1547,7 +1709,10 @@
       "fala_feirante_3",
       "fala_feirante_4",
       "fala_feirante_5",
-      "fala_feirante_6"
+      "fala_feirante_6",
+      "fala_feirante_7",
+      "fala_feirante_8",
+      "fala_feirante_9"
     ],
     "fala_ferreiro": [
       "fala_ferreiro_1",
@@ -1555,7 +1720,10 @@
       "fala_ferreiro_3",
       "fala_ferreiro_4",
       "fala_ferreiro_5",
-      "fala_ferreiro_6"
+      "fala_ferreiro_6",
+      "fala_ferreiro_7",
+      "fala_ferreiro_8",
+      "fala_ferreiro_9"
     ],
     "fala_mane": [
       "fala_mane_1",
@@ -1563,7 +1731,10 @@
       "fala_mane_3",
       "fala_mane_4",
       "fala_mane_5",
-      "fala_mane_6"
+      "fala_mane_6",
+      "fala_mane_7",
+      "fala_mane_8",
+      "fala_mane_9"
     ],
     "fala_tia": [
       "fala_tia_1",
@@ -1571,7 +1742,10 @@
       "fala_tia_3",
       "fala_tia_4",
       "fala_tia_5",
-      "fala_tia_6"
+      "fala_tia_6",
+      "fala_tia_7",
+      "fala_tia_8",
+      "fala_tia_9"
     ],
     "fala_tio": [
       "fala_tio_1",
@@ -1579,7 +1753,10 @@
       "fala_tio_3",
       "fala_tio_4",
       "fala_tio_5",
-      "fala_tio_6"
+      "fala_tio_6",
+      "fala_tio_7",
+      "fala_tio_8",
+      "fala_tio_9"
     ],
     "fala_zeca": [
       "fala_zeca_1",
@@ -1587,7 +1764,10 @@
       "fala_zeca_3",
       "fala_zeca_4",
       "fala_zeca_5",
-      "fala_zeca_6"
+      "fala_zeca_6",
+      "fala_zeca_7",
+      "fala_zeca_8",
+      "fala_zeca_9"
     ],
     "foice": [
       "foice_1",
