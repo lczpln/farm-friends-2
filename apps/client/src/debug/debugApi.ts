@@ -53,6 +53,8 @@ export interface DebugApi {
   bagStacks(): { itemId: string; quality: number; qty: number }[]
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
+  /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
+  fillField(): number
   /** Writes the save now. */
   save(): void
   cameraScroll(): ScreenPoint
@@ -147,6 +149,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     bagStacks: () => scene.bagPanel.shownStacks().map((stack) => ({ ...stack })),
     energyTagCost: () => scene.energyTag.shownCost,
     save: () => scene.playerStore.flush(),
+    fillField: () => scene.fillField(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
