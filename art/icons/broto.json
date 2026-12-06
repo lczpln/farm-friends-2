@@ -1,7 +1,7 @@
 {
  "id": "broto",
  "label": "Plantar",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -10,22 +10,38 @@
    "c": "@hera+1"
   },
   "rows": [
-   "................",
-   "................",
-   "...........ccc..",
-   "..ccc.....ccccc.",
-   ".ccccc...cccccc.",
-   ".cccccc.ccccc...",
-   "..ccccccbcc.....",
-   "....cccbb.......",
-   ".......bb.......",
-   ".......bb.......",
-   ".......bb.......",
-   "..aaaaabbaaaaa..",
-   ".aaaaaaaaaaaaaa.",
-   ".aaaaaaaaaaaaaa.",
-   "..aaaaaaaaaaaa..",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "......................cccccc....",
+   "......................cccccc....",
+   "....cccccc..........cccccccccc..",
+   "....cccccc..........cccccccccc..",
+   "..cccccccccc......cccccccccccc..",
+   "..cccccccccc......cccccccccccc..",
+   "..cccccccccccc..cccccccccc......",
+   "..cccccccccccc..cccccccccc......",
+   "....ccccccccccccbbcccc..........",
+   "....ccccccccccccbbcccc..........",
+   "........ccccccbbbb..............",
+   "........ccccccbbbb..............",
+   "..............bbbb..............",
+   "..............bbbb..............",
+   "..............bbbb..............",
+   "..............bbbb..............",
+   "..............bbbb..............",
+   "..............bbbb..............",
+   "....aaaaaaaaaabbbbaaaaaaaaaa....",
+   "....aaaaaaaaaabbbbaaaaaaaaaa....",
+   "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "....aaaaaaaaaaaaaaaaaaaaaaaa....",
+   "....aaaaaaaaaaaaaaaaaaaaaaaa....",
+   "................................",
+   "................................"
   ]
  }
 }

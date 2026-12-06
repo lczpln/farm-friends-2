@@ -1,7 +1,7 @@
 {
  "id": "coracao",
  "label": "Carinho",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -9,22 +9,38 @@
    "b": "@fruta+3"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   ".....a.....a....",
-   "...aabaa.aaaaa..",
-   "...abbba.aaaaa..",
-   "..aaabaaaaaaaaa.",
-   "..aaaaaaaaaaaaa.",
-   "..aaaaaaaaaaaa..",
-   "...aaaaaaaaaa...",
-   "....aaaaaaaa....",
-   ".....aaaaaa.....",
-   "......aaaa......",
-   ".......aa.......",
-   "........a.......",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........aa..........aa........",
+   "..........aa..........aa........",
+   "......aaaabbaaaa..aaaaaaaaaa....",
+   "......aaaabbaaaa..aaaaaaaaaa....",
+   "......aabbbbbbaa..aaaaaaaaaa....",
+   "......aabbbbbbaa..aaaaaaaaaa....",
+   "....aaaaaabbaaaaaaaaaaaaaaaaaa..",
+   "....aaaaaabbaaaaaaaaaaaaaaaaaa..",
+   "....aaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "....aaaaaaaaaaaaaaaaaaaaaaaaaa..",
+   "....aaaaaaaaaaaaaaaaaaaaaaaa....",
+   "....aaaaaaaaaaaaaaaaaaaaaaaa....",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaa........",
+   "........aaaaaaaaaaaaaaaa........",
+   "..........aaaaaaaaaaaa..........",
+   "..........aaaaaaaaaaaa..........",
+   "............aaaaaaaa............",
+   "............aaaaaaaa............",
+   "..............aaaa..............",
+   "..............aaaa..............",
+   "................aa..............",
+   "................aa..............",
+   "................................",
+   "................................"
   ]
  }
 }

@@ -1,7 +1,7 @@
 {
  "id": "bolsa",
  "label": "Bolsa",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -15,22 +15,38 @@
    "i": "@palha+2"
   },
   "rows": [
-   "................",
-   "......aaaaa.....",
-   "......a...a.....",
-   "...eeeeeeeeeee..",
-   "...ffffffffffg..",
-   "...ffffffffffg..",
-   "...ffffffffffg..",
-   "...ffffiiifffg..",
-   "...fhhhiiihhhh..",
-   "...aaaaiiiaaac..",
-   "...aaaaaaaaaac..",
-   "...aaaaaaaaaac..",
-   "...aaaaaaaaaac..",
-   "...aaaaaaaaaac..",
-   "...adddddddddd..",
-   "................"
+   "................................",
+   "................................",
+   "............aaaaaaaaaa..........",
+   "............aaaaaaaaaa..........",
+   "............aa......aa..........",
+   "............aa......aa..........",
+   "......eeeeeeeeeeeeeeeeeeeeee....",
+   "......eeeeeeeeeeeeeeeeeeeeee....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffffffffffffffgg....",
+   "......ffffffffiiiiiiffffffgg....",
+   "......ffffffffiiiiiiffffffgg....",
+   "......ffhhhhhhiiiiiihhhhhhhh....",
+   "......ffhhhhhhiiiiiihhhhhhhh....",
+   "......aaaaaaaaiiiiiiaaaaaacc....",
+   "......aaaaaaaaiiiiiiaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aaaaaaaaaaaaaaaaaaaacc....",
+   "......aadddddddddddddddddddd....",
+   "......aadddddddddddddddddddd....",
+   "................................",
+   "................................"
   ]
  }
 }

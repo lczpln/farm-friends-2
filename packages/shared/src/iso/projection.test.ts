@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../constants/world'
 import { facingOfTileDelta } from './facing'
 import { screenDirectionToTile, tileToWorld, worldToTile } from './projection'
 import { vec2 } from './vector'
 
 describe('iso projection', () => {
   it('puts the first tile centre half a tile below the map top corner', () => {
-    expect(tileToWorld(0.5, 0.5, vec2())).toEqual({ x: 0, y: 8 })
+    expect(tileToWorld(0.5, 0.5, vec2())).toEqual({ x: 0, y: TILE_HALF_HEIGHT })
   })
 
   it('moves one tile along u to the lower right and along v to the lower left', () => {
-    expect(tileToWorld(1, 0, vec2())).toEqual({ x: 16, y: 8 })
-    expect(tileToWorld(0, 1, vec2())).toEqual({ x: -16, y: 8 })
+    expect(tileToWorld(1, 0, vec2())).toEqual({ x: TILE_HALF_WIDTH, y: TILE_HALF_HEIGHT })
+    expect(tileToWorld(0, 1, vec2())).toEqual({ x: -TILE_HALF_WIDTH, y: TILE_HALF_HEIGHT })
   })
 
   it('round-trips world and tile coordinates', () => {

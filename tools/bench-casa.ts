@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { Atelier } from './lib/atelier'
 import { type Rgba, RgbaImage, stackRows } from './lib/image'
-import { REPO_ROOT } from './lib/paths'
+import { ART_DENSITY, REPO_ROOT } from './lib/paths'
 import { ART_PIXEL } from './lib/scene'
 import { usage } from './lib/cli'
 
@@ -28,6 +28,8 @@ const FOOT = 2 // px below the ground line
 // The reference house (ref/casa.png): where it sits in the picture and how many screen px it draws per art px.
 const REF_BOX = [480, 160, 900, 612] as const
 const REF_PIXEL = 2.87
+/** The reference is drawn at density 1: one of its art px spans ART_DENSITY of ours. */
+const REF_ART_PX = ART_DENSITY
 
 type Cell = readonly [string, RgbaImage]
 
@@ -65,7 +67,7 @@ async function main(): Promise<void> {
     return atelier.piece(use, zoom)?.image ?? null
   }
 
-  const k = (ART_PIXEL * zoom) / REF_PIXEL
+  const k = (ART_PIXEL * REF_ART_PX * zoom) / REF_PIXEL
   const refFull = RgbaImage.read(join(REPO_ROOT, 'ref', 'casa.png')).crop(...REF_BOX)
   const ref = refFull.resized(Math.round(refFull.width * k), Math.round(refFull.height * k))
   const rows = [

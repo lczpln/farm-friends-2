@@ -1,7 +1,7 @@
 {
  "id": "regador",
  "label": "Regar",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -12,22 +12,38 @@
    "e": "@ardosia-2"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   ".....ccccc....b.",
-   ".....c...c...bbb",
-   "....c.....c...b.",
-   "....c.....c..a..",
-   "..aaaaaddde.a...",
-   "..aaaaadddea....",
-   "..aaaaaddde.....",
-   "..aaaaaddde.....",
-   "..aaaaaddde.....",
-   "..aaaaaddde.....",
-   "..aaaaaddde.....",
-   "..aaaaaddde.....",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........cccccccccc........bb..",
+   "..........cccccccccc........bb..",
+   "..........cc......cc......bbbbbb",
+   "..........cc......cc......bbbbbb",
+   "........cc..........cc......bb..",
+   "........cc..........cc......bb..",
+   "........cc..........cc....aa....",
+   "........cc..........cc....aa....",
+   "....aaaaaaaaaaddddddee..aa......",
+   "....aaaaaaaaaaddddddee..aa......",
+   "....aaaaaaaaaaddddddeeaa........",
+   "....aaaaaaaaaaddddddeeaa........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "....aaaaaaaaaaddddddee..........",
+   "................................",
+   "................................"
   ]
  }
 }

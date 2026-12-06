@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -17,22 +17,38 @@
    "G": "@algodao-3"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "................",
-   "....AAAAAAAB....",
-   "..AABBBCCCCCCB..",
-   ".ABBBCCBBBBBBBB.",
-   ".BBBBBBBBBBBBBD.",
-   ".EBDDDDDDDDDDDF.",
-   ".EGFGFFGFFFFFFF.",
-   "..EEEEEEEEGEEF..",
-   "...EFFFFFFFFF...",
-   "................",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........AAAAAAAAAAAAAAAB........",
+   "........ACCCCCCCCCCCCCBD........",
+   "....AAAABBBBBBCCCCCCCCCCCCAB....",
+   "....ACCCBBCCBBCCCCCCCCCCCCBD....",
+   "..AABBBBBBCCCCBBBBBBBBBBBBBBAB..",
+   "..ACBBBBBBCCCCBBBBBBBBBBBBBBBD..",
+   "..ABBBBBBBBBBBBBBBBBBBBBBBBBDD..",
+   "..BDBBBBBBBBBBBBBBBBBBBBBBBBDD..",
+   "..EFABDBDBDBDBDBDBDBDBDBDBDDFF..",
+   "..DDBDDDDDDDDDDDDDDDDDDDDDDDFF..",
+   "..DEGFFFGGFFFFGGFFFFFFFFFFFFFF..",
+   "..EFEEEEGGEEEEGGEEEEEEEEEEEEFF..",
+   "....DEEEEEEEEEEEEEEEGGEEEEGF....",
+   "....EFEEEEEEEEEEEEEEGGEEEEFF....",
+   "......DEGGGGGGGGGGGGGGGGGF......",
+   "......EFFFFFFFFFFFFFFFFFFF......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

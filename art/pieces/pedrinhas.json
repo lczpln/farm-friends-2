@@ -64,9 +64,12 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     ".lp",
-     "lpd",
-     ".dd"
+     "..llpp",
+     "..llpp",
+     "llppdd",
+     "llppdd",
+     "..dddd",
+     "..dddd"
     ]
    }
   },
@@ -90,11 +93,16 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     "..llp...",
-     ".lppd.LP",
-     "..ddd.DD",
-     "lp......",
-     "dd......"
+     "....llllpp......",
+     "....llllpp......",
+     "..llppppdd..LLPP",
+     "..llppppdd..LLPP",
+     "....dddddd..DDDD",
+     "....dddddd..DDDD",
+     "llpp............",
+     "llpp............",
+     "dddd............",
+     "dddd............"
     ]
    }
   },
@@ -118,13 +126,20 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     "....llp....",
-     "...lppd..LP",
-     "LP..ddd..DD",
-     "DD.........",
-     ".....lp.llp",
-     ".....dd.ppd",
-     ".........dd"
+     "........llllpp........",
+     "........llllpp........",
+     "......llppppdd....LLPP",
+     "......llppppdd....LLPP",
+     "LLPP....dddddd....DDDD",
+     "LLPP....dddddd....DDDD",
+     "DDDD..................",
+     "DDDD..................",
+     "..........llpp..llllpp",
+     "..........llpp..llllpp",
+     "..........dddd..ppppdd",
+     "..........dddd..ppppdd",
+     "..................dddd",
+     "..................dddd"
     ]
    }
   }

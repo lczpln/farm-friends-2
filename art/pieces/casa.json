@@ -89,7 +89,7 @@
     },
     {
      "id": "chimH",
-     "label": "Altura da chamin\u00e9",
+     "label": "Altura da chaminé",
      "type": "range",
      "min": 60,
      "max": 160,
@@ -106,13 +106,13 @@
    "shape": {
     "solid": "box",
     "size": [
-     "$W * $art",
-     "$base * $art",
-     "$D * $art"
+     "$W * (2 * $art)",
+     "$base * (2 * $art)",
+     "$D * (2 * $art)"
     ],
     "at": [
      0,
-     "$base * $art / 2",
+     "$base * (2 * $art) / 2",
      0
     ]
    }
@@ -125,13 +125,13 @@
      {
       "solid": "box",
       "size": [
-       "$W * $art",
-       "($H - $base) * $art",
-       "$D * $art"
+       "$W * (2 * $art)",
+       "($H - $base) * (2 * $art)",
+       "$D * (2 * $art)"
       ],
       "at": [
        0,
-       "($H + $base) * $art / 2",
+       "($H + $base) * (2 * $art) / 2",
        0
       ]
      },
@@ -139,22 +139,22 @@
       "solid": "extrude",
       "profile": [
        [
-        "0 - $W * $art / 2",
+        "0 - $W * (2 * $art) / 2",
         0
        ],
        [
-        "$W * $art / 2",
+        "$W * (2 * $art) / 2",
         0
        ],
        [
         0,
-        "$roofH * $art"
+        "$roofH * (2 * $art)"
        ]
       ],
-      "depth": "$D * $art",
+      "depth": "$D * (2 * $art)",
       "at": [
        0,
-       "$H * $art - 1",
+       "$H * (2 * $art) - 1",
        0
       ]
      }
@@ -169,40 +169,40 @@
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($H - $base) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($H - $base) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "($W / 2 - 1) * $art",
-       "($H + $base) * $art / 2",
-       "($D / 2 - 1) * $art"
+       "($W / 2 - 1) * (2 * $art)",
+       "($H + $base) * (2 * $art) / 2",
+       "($D / 2 - 1) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($H - $base) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($H - $base) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "(1 - $W / 2) * $art",
-       "($H + $base) * $art / 2",
-       "($D / 2 - 1) * $art"
+       "(1 - $W / 2) * (2 * $art)",
+       "($H + $base) * (2 * $art) / 2",
+       "($D / 2 - 1) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($H - $base) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($H - $base) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "($W / 2 - 1) * $art",
-       "($H + $base) * $art / 2",
-       "(1 - $D / 2) * $art"
+       "($W / 2 - 1) * (2 * $art)",
+       "($H + $base) * (2 * $art) / 2",
+       "(1 - $D / 2) * (2 * $art)"
       ]
      }
     ]
@@ -220,28 +220,28 @@
      {
       "solid": "roof",
       "size": [
-       "($W + 2 * $eave) * $art",
-       "$roofH * ($W + 2 * $eave) / $W * $art",
-       "($D + 2 * $gable) * $art"
+       "($W + 2 * $eave) * (2 * $art)",
+       "$roofH * ($W + 2 * $eave) / $W * (2 * $art)",
+       "($D + 2 * $gable) * (2 * $art)"
       ],
       "ridge": "z",
       "at": [
        0,
-       "($H - $roofH * $eave / ($W / 2) + 3) * $art",
+       "($H - $roofH * $eave / ($W / 2) + 3) * (2 * $art)",
        0
       ]
      },
      {
       "solid": "roof",
       "size": [
-       "($W + 2 * $eave) * $art",
-       "$roofH * ($W + 2 * $eave) / $W * $art",
-       "($D + 2 * $gable + 20) * $art"
+       "($W + 2 * $eave) * (2 * $art)",
+       "$roofH * ($W + 2 * $eave) / $W * (2 * $art)",
+       "($D + 2 * $gable + 20) * (2 * $art)"
       ],
       "ridge": "z",
       "at": [
        0,
-       "($H - $roofH * $eave / ($W / 2)) * $art",
+       "($H - $roofH * $eave / ($W / 2)) * (2 * $art)",
        0
       ]
      }
@@ -259,9 +259,9 @@
      {
       "solid": "box",
       "size": [
-       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * $art",
-       "2.5 * $art",
-       "2 * $art"
+       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * (2 * $art)",
+       "2.5 * (2 * $art)",
+       "2 * (2 * $art)"
       ],
       "rot": [
        0,
@@ -269,17 +269,17 @@
        "atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
       ],
       "at": [
-       "0 - ($W / 2 + $eave) * $art / 2",
-       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * $art",
-       "($D / 2 + $gable) * $art"
+       "0 - ($W / 2 + $eave) * (2 * $art) / 2",
+       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * (2 * $art)",
+       "($D / 2 + $gable) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * $art",
-       "2.5 * $art",
-       "2 * $art"
+       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * (2 * $art)",
+       "2.5 * (2 * $art)",
+       "2 * (2 * $art)"
       ],
       "rot": [
        0,
@@ -287,9 +287,9 @@
        "0 - atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
       ],
       "at": [
-       "($W / 2 + $eave) * $art / 2",
-       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * $art",
-       "($D / 2 + $gable) * $art"
+       "($W / 2 + $eave) * (2 * $art) / 2",
+       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * (2 * $art)",
+       "($D / 2 + $gable) * (2 * $art)"
       ]
      }
     ]
@@ -301,14 +301,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "11 * $art",
-     "38 * $art",
-     "11 * $art"
+     "11 * (2 * $art)",
+     "38 * (2 * $art)",
+     "11 * (2 * $art)"
     ],
     "at": [
-     "20 * $art",
-     "($chimH - 21) * $art",
-     "-22 * $art"
+     "20 * (2 * $art)",
+     "($chimH - 21) * (2 * $art)",
+     "-22 * (2 * $art)"
     ]
    },
    "values": {
@@ -324,14 +324,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "12.5 * $art",
-     "2 * $art",
-     "12.5 * $art"
+     "12.5 * (2 * $art)",
+     "2 * (2 * $art)",
+     "12.5 * (2 * $art)"
     ],
     "at": [
-     "20 * $art",
-     "($chimH - 1) * $art",
-     "-22 * $art"
+     "20 * (2 * $art)",
+     "($chimH - 1) * (2 * $art)",
+     "-22 * (2 * $art)"
     ]
    }
   },
@@ -341,14 +341,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "7 * $art",
-     "0.5 * $art",
-     "7 * $art"
+     "7 * (2 * $art)",
+     "0.5 * (2 * $art)",
+     "7 * (2 * $art)"
     ],
     "at": [
-     "20 * $art",
-     "$chimH * $art",
-     "-22 * $art"
+     "20 * (2 * $art)",
+     "$chimH * (2 * $art)",
+     "-22 * (2 * $art)"
     ]
    }
   },
@@ -358,14 +358,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "($W + 6) * $art",
-     "4 * $art",
-     "$porchD * $art"
+     "($W + 6) * (2 * $art)",
+     "4 * (2 * $art)",
+     "$porchD * (2 * $art)"
     ],
     "at": [
-     "-3 * $art",
-     "($deck - 2) * $art",
-     "($D + $porchD) * $art / 2"
+     "-3 * (2 * $art)",
+     "($deck - 2) * (2 * $art)",
+     "($D + $porchD) * (2 * $art) / 2"
     ]
    },
    "values": {
@@ -380,40 +380,40 @@
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($deck - 4) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($deck - 4) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "(0 - $W / 2 - 4) * $art",
-       "($deck - 4) * $art / 2",
-       "($D / 2 + $porchD - 2) * $art"
+       "(0 - $W / 2 - 4) * (2 * $art)",
+       "($deck - 4) * (2 * $art) / 2",
+       "($D / 2 + $porchD - 2) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($deck - 4) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($deck - 4) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "($W / 2 - 2) * $art",
-       "($deck - 4) * $art / 2",
-       "($D / 2 + $porchD - 2) * $art"
+       "($W / 2 - 2) * (2 * $art)",
+       "($deck - 4) * (2 * $art) / 2",
+       "($D / 2 + $porchD - 2) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "3 * $art",
-       "($deck - 4) * $art",
-       "3 * $art"
+       "3 * (2 * $art)",
+       "($deck - 4) * (2 * $art)",
+       "3 * (2 * $art)"
       ],
       "at": [
-       "-8 * $art",
-       "($deck - 4) * $art / 2",
-       "($D / 2 + $porchD - 2) * $art"
+       "-8 * (2 * $art)",
+       "($deck - 4) * (2 * $art) / 2",
+       "($D / 2 + $porchD - 2) * (2 * $art)"
       ]
      }
     ]
@@ -426,8 +426,8 @@
    "id": "porta",
    "pixels": {
     "at": [
-     "-8 * $art",
-     "$deck * $art",
+     "-8 * (2 * $art)",
+     "$deck * (2 * $art)",
      0
     ],
     "on": {
@@ -448,36 +448,66 @@
      "g": "@janela-2"
     },
     "rows": [
-     "LLLLLLLLLLLLLLL",
-     "LLLLLLLLLLLLLLL",
-     ".FFFFFFFFFFFFF.",
-     ".FDDDDDDDDDDDF.",
-     ".FDdddddddddDF.",
-     ".FDdGGGdGGGdDF.",
-     ".FDdGhGdGGGdDF.",
-     ".FDdGGGdGGhdDF.",
-     ".FDdddddddddDF.",
-     ".FDdGGGdGGGdDF.",
-     ".FDdGGGdGGGdDF.",
-     ".FDdGGgdGGgdDF.",
-     ".FDdddddddddDF.",
-     ".FDDDDDDDDDDDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDkdDF.",
-     ".FDdDDDDDDkdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDdDDDDDDDdDF.",
-     ".FDDDDDDDDDDDF.",
-     ".FFFFFFFFFFFFF."
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGhhGGddGGGGGGddDDFF..",
+     "..FFDDddGGhhGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGGGddGGGGhhddDDFF..",
+     "..FFDDddGGGGGGddGGGGhhddDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGGGddGGGGGGddDDFF..",
+     "..FFDDddGGGGggddGGGGggddDDFF..",
+     "..FFDDddGGGGggddGGGGggddDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDddddddddddddddddddDDFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDkkddDDFF..",
+     "..FFDDddDDDDDDDDDDDDkkddDDFF..",
+     "..FFDDddDDDDDDDDDDDDkkddDDFF..",
+     "..FFDDddDDDDDDDDDDDDkkddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDddDDDDDDDDDDDDDDddDDFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFDDDDDDDDDDDDDDDDDDDDDDFF..",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF.."
     ]
    }
   },
@@ -485,8 +515,8 @@
    "id": "janela-frente",
    "pixels": {
     "at": [
-     "22 * $art",
-     "33 * $art",
+     "22 * (2 * $art)",
+     "33 * (2 * $art)",
      0
     ],
     "on": {
@@ -504,21 +534,36 @@
      "g": "@janela-2"
     },
     "rows": [
-     "FFFFFFFFFFF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FkkkkkkkkkF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FGgggkGgggF",
-     "FFFFFFFFFFF"
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF"
     ]
    }
   },
@@ -526,8 +571,8 @@
    "id": "janela-sotao",
    "pixels": {
     "at": [
-     "-2 * $art",
-     "70 * $art",
+     "-2 * (2 * $art)",
+     "70 * (2 * $art)",
      0
     ],
     "on": {
@@ -545,21 +590,36 @@
      "g": "@janela-2"
     },
     "rows": [
-     "FFFFFFFFFFF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FkkkkkkkkkF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FGgggkGgggF",
-     "FFFFFFFFFFF"
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF"
     ]
    }
   },
@@ -567,9 +627,9 @@
    "id": "janela-lado",
    "pixels": {
     "at": [
-     "$W * $art / 2",
-     "34 * $art",
-     "-5 * $art"
+     "$W * (2 * $art) / 2",
+     "34 * (2 * $art)",
+     "-5 * (2 * $art)"
     ],
     "on": {
      "part": "paredes",
@@ -586,21 +646,36 @@
      "g": "@janela-2"
     },
     "rows": [
-     "FFFFFFFFFFF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FkkkkkkkkkF",
-     "FGGGGkGGGGF",
-     "FGhGGkGhGGF",
-     "FGGGGkGGGGF",
-     "FGGGgkGGGgF",
-     "FGGggkGGggF",
-     "FGgggkGgggF",
-     "FFFFFFFFFFF"
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFkkkkkkkkkkkkkkkkkkFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGhhGGGGkkGGhhGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGGGkkGGGGGGGGFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGGGggkkGGGGGGggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGGGggggkkGGGGggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFGGggggggkkGGggggggFF",
+     "FFFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFFF"
     ]
    }
   },
@@ -608,8 +683,8 @@
    "id": "lanterna",
    "pixels": {
     "at": [
-     "-32 * $art",
-     "38 * $art",
+     "-32 * (2 * $art)",
+     "38 * (2 * $art)",
      0
     ],
     "mount": {
@@ -626,13 +701,20 @@
      "w": "@janela+3"
     },
     "rows": [
-     ".iii.",
-     "iIIIi",
-     "iYwYi",
-     "iYwYi",
-     "iyYyi",
-     "iiiii",
-     ".iii."
+     "..iiiiii..",
+     "..iiiiii..",
+     "iiIIIIIIii",
+     "iiIIIIIIii",
+     "iiYYwwYYii",
+     "iiYYwwYYii",
+     "iiYYwwYYii",
+     "iiYYwwYYii",
+     "iiyyYYyyii",
+     "iiyyYYyyii",
+     "iiiiiiiiii",
+     "iiiiiiiiii",
+     "..iiiiii..",
+     "..iiiiii.."
     ]
    }
   },
@@ -640,9 +722,9 @@
    "id": "hera-a",
    "pixels": {
     "at": [
-     "$W * $art / 2",
-     "14 * $art",
-     "25 * $art"
+     "$W * (2 * $art) / 2",
+     "14 * (2 * $art)",
+     "25 * (2 * $art)"
     ],
     "on": {
      "part": "paredes",
@@ -656,49 +738,92 @@
      "s": "@hera-3"
     },
     "rows": [
-     "...c..sc.......",
-     "..cbb.cbb..c...",
-     "...ba.sba.cbb..",
-     ".....cs....bac.",
-     "....cbb..c..cbb",
-     ".....ba.cbb..ba",
-     "..c...s..ba....",
-     ".cbb..cs.......",
-     "..ba.cbb...c...",
-     "......ba..cbb..",
-     "....c..s...ba..",
-     "...cbb.s.c.....",
-     "....ba.scbb..c.",
-     ".......s.ba.cbb",
-     "......c.s....ba",
-     "..c..cbbs......",
-     ".cbb..bas.c....",
-     "..ba....scbb...",
-     ".....c..s.ba...",
-     "....cbb.s...c..",
-     ".....ba.s..cbb.",
-     "......s.c...ba.",
-     "...c..scbb.....",
-     "..cbb.s.ba.....",
-     "...ba.s...c....",
-     "......s..cbb...",
-     "......c...ba...",
-     ".....cbb....c..",
-     "......ba...cbb.",
-     "....c..s....ba.",
-     "...cbb.s.c.....",
-     "....ba.scbb....",
-     ".......s.ba....",
-     ".......c.......",
-     "......cbb..c...",
-     ".......ba.cbb..",
-     "....c...s..ba..",
-     "...cbb..s......",
-     "....ba..c......",
-     ".......cbb.....",
-     "......c.ba.....",
-     ".....cbbs......",
-     "......ba......."
+     "......cc....sscc..............",
+     "......cc....sscc..............",
+     "....ccbbbb..ccbbbb....cc......",
+     "....ccbbbb..ccbbbb....cc......",
+     "......bbaa..ssbbaa..ccbbbb....",
+     "......bbaa..ssbbaa..ccbbbb....",
+     "..........ccss........bbaacc..",
+     "..........ccss........bbaacc..",
+     "........ccbbbb....cc....ccbbbb",
+     "........ccbbbb....cc....ccbbbb",
+     "..........bbaa..ccbbbb....bbaa",
+     "..........bbaa..ccbbbb....bbaa",
+     "....cc......ss....bbaa........",
+     "....cc......ss....bbaa........",
+     "..ccbbbb....ccss..............",
+     "..ccbbbb....ccss..............",
+     "....bbaa..ccbbbb......cc......",
+     "....bbaa..ccbbbb......cc......",
+     "............bbaa....ccbbbb....",
+     "............bbaa....ccbbbb....",
+     "........cc....ss......bbaa....",
+     "........cc....ss......bbaa....",
+     "......ccbbbb..ss..cc..........",
+     "......ccbbbb..ss..cc..........",
+     "........bbaa..ssccbbbb....cc..",
+     "........bbaa..ssccbbbb....cc..",
+     "..............ss..bbaa..ccbbbb",
+     "..............ss..bbaa..ccbbbb",
+     "............cc..ss........bbaa",
+     "............cc..ss........bbaa",
+     "....cc....ccbbbbss............",
+     "....cc....ccbbbbss............",
+     "..ccbbbb....bbaass..cc........",
+     "..ccbbbb....bbaass..cc........",
+     "....bbaa........ssccbbbb......",
+     "....bbaa........ssccbbbb......",
+     "..........cc....ss..bbaa......",
+     "..........cc....ss..bbaa......",
+     "........ccbbbb..ss......cc....",
+     "........ccbbbb..ss......cc....",
+     "..........bbaa..ss....ccbbbb..",
+     "..........bbaa..ss....ccbbbb..",
+     "............ss..cc......bbaa..",
+     "............ss..cc......bbaa..",
+     "......cc....ssccbbbb..........",
+     "......cc....ssccbbbb..........",
+     "....ccbbbb..ss..bbaa..........",
+     "....ccbbbb..ss..bbaa..........",
+     "......bbaa..ss......cc........",
+     "......bbaa..ss......cc........",
+     "............ss....ccbbbb......",
+     "............ss....ccbbbb......",
+     "............cc......bbaa......",
+     "............cc......bbaa......",
+     "..........ccbbbb........cc....",
+     "..........ccbbbb........cc....",
+     "............bbaa......ccbbbb..",
+     "............bbaa......ccbbbb..",
+     "........cc....ss........bbaa..",
+     "........cc....ss........bbaa..",
+     "......ccbbbb..ss..cc..........",
+     "......ccbbbb..ss..cc..........",
+     "........bbaa..ssccbbbb........",
+     "........bbaa..ssccbbbb........",
+     "..............ss..bbaa........",
+     "..............ss..bbaa........",
+     "..............cc..............",
+     "..............cc..............",
+     "............ccbbbb....cc......",
+     "............ccbbbb....cc......",
+     "..............bbaa..ccbbbb....",
+     "..............bbaa..ccbbbb....",
+     "........cc......ss....bbaa....",
+     "........cc......ss....bbaa....",
+     "......ccbbbb....ss............",
+     "......ccbbbb....ss............",
+     "........bbaa....cc............",
+     "........bbaa....cc............",
+     "..............ccbbbb..........",
+     "..............ccbbbb..........",
+     "............cc..bbaa..........",
+     "............cc..bbaa..........",
+     "..........ccbbbbss............",
+     "..........ccbbbbss............",
+     "............bbaa..............",
+     "............bbaa.............."
     ]
    }
   },
@@ -706,9 +831,9 @@
    "id": "hera-b",
    "pixels": {
     "at": [
-     "$W * $art / 2",
-     "34 * $art",
-     "-28 * $art"
+     "$W * (2 * $art) / 2",
+     "34 * (2 * $art)",
+     "-28 * (2 * $art)"
     ],
     "on": {
      "part": "paredes",
@@ -722,38 +847,70 @@
      "s": "@hera-3"
     },
     "rows": [
-     ".c..sc.....s.c...s..c.",
-     "cbb.cbb..c.scbb..c.cbb",
-     ".ba.sba.cbbs.ba.cbb.ba",
-     "...cs....bac.....bac..",
-     "..cbb..c..cbb..c.scbb.",
-     "...ba.cbb..ba.cbbs.ba.",
-     ".c..s..ba..s...bas....",
-     "cbb.sc...c.s.c..sc....",
-     ".ba.cbb.cbbscbb.cbb...",
-     ".....ba..bas.ba.sba...",
-     "...c.s.....c....s.....",
-     "..cbbs.c..cbb..cs..c..",
-     "...bascbb..ba.cbb.cbb.",
-     ".....s.ba..s...ba..ba.",
-     ".....c...c.s.c...s....",
-     "....cbb.cbbscbb..c....",
-     "....sba..bas.ba.cbb...",
-     "...cs......s.....ba...",
-     "..cbb..c...c...c......",
-     "...ba.cbb.cbb.cbb.....",
-     "....s..ba..ba..ba.....",
-     "....sc.....s..........",
-     "....cbb..c.s.c........",
-     "....sba.cbbscbb.......",
-     ".....s...ba..ba.......",
-     "...c.s................",
-     "..cbbs.c...c..........",
-     "...bascbb.cbb.........",
-     ".....s.ba..ba.........",
-     ".....c................",
-     "....cbb...............",
-     ".....ba..............."
+     "..cc....sscc..........ss..cc......ss....cc..",
+     "..cc....sscc..........ss..cc......ss....cc..",
+     "ccbbbb..ccbbbb....cc..ssccbbbb....cc..ccbbbb",
+     "ccbbbb..ccbbbb....cc..ssccbbbb....cc..ccbbbb",
+     "..bbaa..ssbbaa..ccbbbbss..bbaa..ccbbbb..bbaa",
+     "..bbaa..ssbbaa..ccbbbbss..bbaa..ccbbbb..bbaa",
+     "......ccss........bbaacc..........bbaacc....",
+     "......ccss........bbaacc..........bbaacc....",
+     "....ccbbbb....cc....ccbbbb....cc..ssccbbbb..",
+     "....ccbbbb....cc....ccbbbb....cc..ssccbbbb..",
+     "......bbaa..ccbbbb....bbaa..ccbbbbss..bbaa..",
+     "......bbaa..ccbbbb....bbaa..ccbbbbss..bbaa..",
+     "..cc....ss....bbaa....ss......bbaass........",
+     "..cc....ss....bbaa....ss......bbaass........",
+     "ccbbbb..sscc......cc..ss..cc....sscc........",
+     "ccbbbb..sscc......cc..ss..cc....sscc........",
+     "..bbaa..ccbbbb..ccbbbbssccbbbb..ccbbbb......",
+     "..bbaa..ccbbbb..ccbbbbssccbbbb..ccbbbb......",
+     "..........bbaa....bbaass..bbaa..ssbbaa......",
+     "..........bbaa....bbaass..bbaa..ssbbaa......",
+     "......cc..ss..........cc........ss..........",
+     "......cc..ss..........cc........ss..........",
+     "....ccbbbbss..cc....ccbbbb....ccss....cc....",
+     "....ccbbbbss..cc....ccbbbb....ccss....cc....",
+     "......bbaassccbbbb....bbaa..ccbbbb..ccbbbb..",
+     "......bbaassccbbbb....bbaa..ccbbbb..ccbbbb..",
+     "..........ss..bbaa....ss......bbaa....bbaa..",
+     "..........ss..bbaa....ss......bbaa....bbaa..",
+     "..........cc......cc..ss..cc......ss........",
+     "..........cc......cc..ss..cc......ss........",
+     "........ccbbbb..ccbbbbssccbbbb....cc........",
+     "........ccbbbb..ccbbbbssccbbbb....cc........",
+     "........ssbbaa....bbaass..bbaa..ccbbbb......",
+     "........ssbbaa....bbaass..bbaa..ccbbbb......",
+     "......ccss............ss..........bbaa......",
+     "......ccss............ss..........bbaa......",
+     "....ccbbbb....cc......cc......cc............",
+     "....ccbbbb....cc......cc......cc............",
+     "......bbaa..ccbbbb..ccbbbb..ccbbbb..........",
+     "......bbaa..ccbbbb..ccbbbb..ccbbbb..........",
+     "........ss....bbaa....bbaa....bbaa..........",
+     "........ss....bbaa....bbaa....bbaa..........",
+     "........sscc..........ss....................",
+     "........sscc..........ss....................",
+     "........ccbbbb....cc..ss..cc................",
+     "........ccbbbb....cc..ss..cc................",
+     "........ssbbaa..ccbbbbssccbbbb..............",
+     "........ssbbaa..ccbbbbssccbbbb..............",
+     "..........ss......bbaa....bbaa..............",
+     "..........ss......bbaa....bbaa..............",
+     "......cc..ss................................",
+     "......cc..ss................................",
+     "....ccbbbbss..cc......cc....................",
+     "....ccbbbbss..cc......cc....................",
+     "......bbaassccbbbb..ccbbbb..................",
+     "......bbaassccbbbb..ccbbbb..................",
+     "..........ss..bbaa....bbaa..................",
+     "..........ss..bbaa....bbaa..................",
+     "..........cc................................",
+     "..........cc................................",
+     "........ccbbbb..............................",
+     "........ccbbbb..............................",
+     "..........bbaa..............................",
+     "..........bbaa.............................."
     ]
    }
   },
@@ -766,14 +923,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "14 * $art",
-     "4 * $art",
-     "4 * $art"
+     "14 * (2 * $art)",
+     "4 * (2 * $art)",
+     "4 * (2 * $art)"
     ],
     "at": [
-     "22 * $art",
-     "30 * $art",
-     "($D / 2 + 2) * $art"
+     "22 * (2 * $art)",
+     "30 * (2 * $art)",
+     "($D / 2 + 2) * (2 * $art)"
     ]
    }
   },
@@ -781,8 +938,8 @@
    "id": "flores-frente",
    "pixels": {
     "at": [
-     "22 * $art",
-     "30 * $art",
+     "22 * (2 * $art)",
+     "30 * (2 * $art)",
      0
     ],
     "on": {
@@ -800,12 +957,18 @@
      "H": "@hera+2"
     },
     "rows": [
-     "..ff...ww..ff.",
-     ".fFf.hwWh.fFf.",
-     "hhfhhhhwhhhfhh",
-     "hHhhHhhhHhhHhh",
-     "hhhhhhhhhhhhhh",
-     "hhhhhhhhhhhhhh"
+     "....ffff......wwww....ffff..",
+     "....ffff......wwww....ffff..",
+     "..ffFFff..hhwwWWhh..ffFFff..",
+     "..ffFFff..hhwwWWhh..ffFFff..",
+     "hhhhffhhhhhhhhwwhhhhhhffhhhh",
+     "hhhhffhhhhhhhhwwhhhhhhffhhhh",
+     "hhHHhhhhHHhhhhhhHHhhhhHHhhhh",
+     "hhHHhhhhHHhhhhhhHHhhhhHHhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh"
     ]
    }
   },
@@ -818,14 +981,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "4 * $art",
-     "4 * $art",
-     "14 * $art"
+     "4 * (2 * $art)",
+     "4 * (2 * $art)",
+     "14 * (2 * $art)"
     ],
     "at": [
-     "($W / 2 + 2) * $art",
-     "31 * $art",
-     "-5 * $art"
+     "($W / 2 + 2) * (2 * $art)",
+     "31 * (2 * $art)",
+     "-5 * (2 * $art)"
     ]
    }
   },
@@ -833,9 +996,9 @@
    "id": "flores-lado",
    "pixels": {
     "at": [
-     "($W / 2 + 4) * $art",
-     "31 * $art",
-     "-5 * $art"
+     "($W / 2 + 4) * (2 * $art)",
+     "31 * (2 * $art)",
+     "-5 * (2 * $art)"
     ],
     "on": {
      "part": "floreira-lado",
@@ -852,12 +1015,18 @@
      "H": "@hera+2"
     },
     "rows": [
-     "..ff...ww..ff.",
-     ".fFf.hwWh.fFf.",
-     "hhfhhhhwhhhfhh",
-     "hHhhHhhhHhhHhh",
-     "hhhhhhhhhhhhhh",
-     "hhhhhhhhhhhhhh"
+     "....ffff......wwww....ffff..",
+     "....ffff......wwww....ffff..",
+     "..ffFFff..hhwwWWhh..ffFFff..",
+     "..ffFFff..hhwwWWhh..ffFFff..",
+     "hhhhffhhhhhhhhwwhhhhhhffhhhh",
+     "hhhhffhhhhhhhhwwhhhhhhffhhhh",
+     "hhHHhhhhHHhhhhhhHHhhhhHHhhhh",
+     "hhHHhhhhHHhhhhhhHHhhhhHHhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+     "hhhhhhhhhhhhhhhhhhhhhhhhhhhh"
     ]
    }
   },
@@ -867,14 +1036,14 @@
    "shape": {
     "solid": "box",
     "size": [
-     "14 * $art",
-     "1 * $art",
-     "8 * $art"
+     "14 * (2 * $art)",
+     "1 * (2 * $art)",
+     "8 * (2 * $art)"
     ],
     "at": [
-     "-4 * $art",
-     "($deck + 0.5) * $art",
-     "($D / 2 + 6) * $art"
+     "-4 * (2 * $art)",
+     "($deck + 0.5) * (2 * $art)",
+     "($D / 2 + 6) * (2 * $art)"
     ]
    },
    "values": {
@@ -898,26 +1067,26 @@
       0
      ],
      [
-      "5.6 * $art",
+      "5.6 * (2 * $art)",
       0
      ],
      [
-      "6.6 * $art",
-      "6.5 * $art"
+      "6.6 * (2 * $art)",
+      "6.5 * (2 * $art)"
      ],
      [
-      "5.6 * $art",
-      "13 * $art"
+      "5.6 * (2 * $art)",
+      "13 * (2 * $art)"
      ],
      [
       0,
-      "13 * $art"
+      "13 * (2 * $art)"
      ]
     ],
     "at": [
-     "-34 * $art",
-     "$deck * $art",
-     "($D / 2 + 7) * $art"
+     "-34 * (2 * $art)",
+     "$deck * (2 * $art)",
+     "($D / 2 + 7) * (2 * $art)"
     ]
    }
   },
@@ -928,22 +1097,22 @@
     "union": [
      {
       "solid": "torus",
-      "r": "6.2 * $art",
-      "tube": "0.7 * $art",
+      "r": "6.2 * (2 * $art)",
+      "tube": "0.7 * (2 * $art)",
       "at": [
-       "-34 * $art",
-       "($deck + 2.5) * $art",
-       "($D / 2 + 7) * $art"
+       "-34 * (2 * $art)",
+       "($deck + 2.5) * (2 * $art)",
+       "($D / 2 + 7) * (2 * $art)"
       ]
      },
      {
       "solid": "torus",
-      "r": "6.2 * $art",
-      "tube": "0.7 * $art",
+      "r": "6.2 * (2 * $art)",
+      "tube": "0.7 * (2 * $art)",
       "at": [
-       "-34 * $art",
-       "($deck + 10.5) * $art",
-       "($D / 2 + 7) * $art"
+       "-34 * (2 * $art)",
+       "($deck + 10.5) * (2 * $art)",
+       "($D / 2 + 7) * (2 * $art)"
       ]
      }
     ]
@@ -957,12 +1126,12 @@
    "material": "assoalho",
    "shape": {
     "solid": "cylinder",
-    "r": "5.2 * $art",
-    "h": "0.6 * $art",
+    "r": "5.2 * (2 * $art)",
+    "h": "0.6 * (2 * $art)",
     "at": [
-     "-34 * $art",
-     "($deck + 13.1) * $art",
-     "($D / 2 + 7) * $art"
+     "-34 * (2 * $art)",
+     "($deck + 13.1) * (2 * $art)",
+     "($D / 2 + 7) * (2 * $art)"
     ]
    }
   },
@@ -974,92 +1143,92 @@
      {
       "solid": "box",
       "size": [
-       "17 * $art",
-       "1.5 * $art",
-       "5 * $art"
+       "17 * (2 * $art)",
+       "1.5 * (2 * $art)",
+       "5 * (2 * $art)"
       ],
       "at": [
-       "18 * $art",
-       "($deck + 5) * $art",
-       "($D / 2 + 4.5) * $art"
+       "18 * (2 * $art)",
+       "($deck + 5) * (2 * $art)",
+       "($D / 2 + 4.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "17 * $art",
-       "1.5 * $art",
-       "1 * $art"
+       "17 * (2 * $art)",
+       "1.5 * (2 * $art)",
+       "1 * (2 * $art)"
       ],
       "at": [
-       "18 * $art",
-       "($deck + 8.5) * $art",
-       "($D / 2 + 1.5) * $art"
+       "18 * (2 * $art)",
+       "($deck + 8.5) * (2 * $art)",
+       "($D / 2 + 1.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "17 * $art",
-       "1.5 * $art",
-       "1 * $art"
+       "17 * (2 * $art)",
+       "1.5 * (2 * $art)",
+       "1 * (2 * $art)"
       ],
       "at": [
-       "18 * $art",
-       "($deck + 11) * $art",
-       "($D / 2 + 1.5) * $art"
+       "18 * (2 * $art)",
+       "($deck + 11) * (2 * $art)",
+       "($D / 2 + 1.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "1.2 * $art",
-       "12 * $art",
-       "1.2 * $art"
+       "1.2 * (2 * $art)",
+       "12 * (2 * $art)",
+       "1.2 * (2 * $art)"
       ],
       "at": [
-       "10.2 * $art",
-       "($deck + 6) * $art",
-       "($D / 2 + 1.5) * $art"
+       "10.2 * (2 * $art)",
+       "($deck + 6) * (2 * $art)",
+       "($D / 2 + 1.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "1.2 * $art",
-       "12 * $art",
-       "1.2 * $art"
+       "1.2 * (2 * $art)",
+       "12 * (2 * $art)",
+       "1.2 * (2 * $art)"
       ],
       "at": [
-       "25.8 * $art",
-       "($deck + 6) * $art",
-       "($D / 2 + 1.5) * $art"
+       "25.8 * (2 * $art)",
+       "($deck + 6) * (2 * $art)",
+       "($D / 2 + 1.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "1.2 * $art",
-       "4.5 * $art",
-       "1.2 * $art"
+       "1.2 * (2 * $art)",
+       "4.5 * (2 * $art)",
+       "1.2 * (2 * $art)"
       ],
       "at": [
-       "10.2 * $art",
-       "($deck + 2.25) * $art",
-       "($D / 2 + 6.5) * $art"
+       "10.2 * (2 * $art)",
+       "($deck + 2.25) * (2 * $art)",
+       "($D / 2 + 6.5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "1.2 * $art",
-       "4.5 * $art",
-       "1.2 * $art"
+       "1.2 * (2 * $art)",
+       "4.5 * (2 * $art)",
+       "1.2 * (2 * $art)"
       ],
       "at": [
-       "25.8 * $art",
-       "($deck + 2.25) * $art",
-       "($D / 2 + 6.5) * $art"
+       "25.8 * (2 * $art)",
+       "($deck + 2.25) * (2 * $art)",
+       "($D / 2 + 6.5) * (2 * $art)"
       ]
      }
     ]
@@ -1079,26 +1248,26 @@
       0
      ],
      [
-      "3 * $art",
+      "3 * (2 * $art)",
       0
      ],
      [
-      "4.5 * $art",
-      "7 * $art"
+      "4.5 * (2 * $art)",
+      "7 * (2 * $art)"
      ],
      [
-      "4.5 * $art",
-      "8 * $art"
+      "4.5 * (2 * $art)",
+      "8 * (2 * $art)"
      ],
      [
       0,
-      "8 * $art"
+      "8 * (2 * $art)"
      ]
     ],
     "at": [
-     "38 * $art",
-     "$deck * $art",
-     "($D / 2 + 14) * $art"
+     "38 * (2 * $art)",
+     "$deck * (2 * $art)",
+     "($D / 2 + 14) * (2 * $art)"
     ]
    }
   },
@@ -1106,9 +1275,9 @@
    "id": "flores-vaso",
    "pixels": {
     "at": [
-     "38 * $art",
-     "($deck + 7.5) * $art",
-     "($D / 2 + 14) * $art"
+     "38 * (2 * $art)",
+     "($deck + 7.5) * (2 * $art)",
+     "($D / 2 + 14) * (2 * $art)"
     ],
     "shade": true,
     "legend": {
@@ -1118,12 +1287,18 @@
      "h": "@hera"
     },
     "rows": [
-     ".ff.ff.",
-     "fFfwfFf",
-     ".fhfwf.",
-     "hhfhhhh",
-     "hhhhhh.",
-     ".hhhh.."
+     "..ffff..ffff..",
+     "..ffff..ffff..",
+     "ffFFffwwffFFff",
+     "ffFFffwwffFFff",
+     "..ffhhffwwff..",
+     "..ffhhffwwff..",
+     "hhhhffhhhhhhhh",
+     "hhhhffhhhhhhhh",
+     "hhhhhhhhhhhh..",
+     "hhhhhhhhhhhh..",
+     "..hhhhhhhh....",
+     "..hhhhhhhh...."
     ]
    }
   },
@@ -1135,27 +1310,27 @@
      {
       "solid": "box",
       "size": [
-       "24 * $art",
-       "($deck / 2) * $art",
-       "10 * $art"
+       "24 * (2 * $art)",
+       "($deck / 2) * (2 * $art)",
+       "10 * (2 * $art)"
       ],
       "at": [
-       "-10 * $art",
-       "($deck / 4) * $art",
-       "($D / 2 + $porchD + 5) * $art"
+       "-10 * (2 * $art)",
+       "($deck / 4) * (2 * $art)",
+       "($D / 2 + $porchD + 5) * (2 * $art)"
       ]
      },
      {
       "solid": "box",
       "size": [
-       "24 * $art",
-       "$deck * $art",
-       "5 * $art"
+       "24 * (2 * $art)",
+       "$deck * (2 * $art)",
+       "5 * (2 * $art)"
       ],
       "at": [
-       "-10 * $art",
-       "($deck / 2) * $art",
-       "($D / 2 + $porchD + 2.5) * $art"
+       "-10 * (2 * $art)",
+       "($deck / 2) * (2 * $art)",
+       "($D / 2 + $porchD + 2.5) * (2 * $art)"
       ]
      }
     ]
@@ -1167,14 +1342,14 @@
  ],
  "contact": {
   "under": -2,
-  "reach": "6 * $art",
+  "reach": "6 * (2 * $art)",
   "foot": -1,
-  "footHeight": "3 * $art"
+  "footHeight": "3 * (2 * $art)"
  },
  "accept": [
   {
    "axis": "stray",
-   "why": "pontinhos de flor (roxo e branco) nas floreiras: s\u00e3o as flores, de prop\u00f3sito, como na refer\u00eancia"
+   "why": "pontinhos de flor (roxo e branco) nas floreiras: são as flores, de propósito, como na referência"
   }
  ]
 }

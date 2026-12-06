@@ -5,8 +5,8 @@
  "settings": {
   "screenHeight": 1080,
   "interface": [
-   480,
-   270
+   960,
+   540
   ],
   "normals": "gl",
   "style": {
@@ -136,6 +136,7 @@
    "effect": {
     "smooth": false
    }
-  }
+  },
+  "density": 2
  }
 }

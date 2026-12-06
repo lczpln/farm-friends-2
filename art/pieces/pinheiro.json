@@ -12,15 +12,15 @@
  "values": {
   "tiers": 4,
   "tierStep": 1,
-  "crownW": 40,
-  "crownH": 64,
-  "trunkH": 28,
-  "trunkW": 7,
-  "scale": 5,
+  "crownW": 80,
+  "crownH": 128,
+  "trunkH": 56,
+  "trunkW": 14,
+  "scale": 10,
   "scaleShape": "1",
   "scaleTall": 1.5,
   "scaleFan": 50,
-  "scaleHang": 2,
+  "scaleHang": 4,
   "scaleTop": 1.5,
   "scaleUnder": 1.5,
   "scaleSun": 0.03,
@@ -29,11 +29,12 @@
   "branches": 0,
   "scaleDome": 2,
   "scaleDark": 0.45,
-  "scaleCast": 2,
+  "scaleCast": 4,
   "scaleGrade": 0.6,
   "crownRound": 1
  },
  "polish": {
   "holes": true
- }
+ },
+ "density": 2
 }

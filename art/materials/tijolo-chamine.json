@@ -17,18 +17,25 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "l": "@tijolo+1",
+   "l": "@tijolo+2",
+   "L": "@tijolo+1",
    "b": "@tijolo",
    "d": "@tijolo-1",
    "j": "@tijolo-3"
   },
   "rows": [
-   "llllljlllllj",
-   "bbbdbjbbbbbj",
-   "jjjjjjjjjjjj",
-   "lljllllljlll",
-   "bbjbbbbbjbdb",
-   "jjjjjjjjjjjj"
+   "lllllllllljjlllllllllljj",
+   "LbLLLLLLLdjjLLbbbbLLbdjj",
+   "LbbbbbdbbdjjLbbbbbbbbdjj",
+   "LbbbbbbbbdjjLbbbbbdbbdjj",
+   "bdddddddddjjbdddddddddjj",
+   "jjjjjjjjjjjjjjjjjjjjjjjj",
+   "lllljjlllllllllljjllllll",
+   "bLLdjjLbbbLbLbbdjjLLLLLb",
+   "bbbdjjLbbdbbbbbdjjLbbbbb",
+   "bbbdjjLbbbbbbbbdjjLbbbbb",
+   "ddddjjbdddddddddjjbddddd",
+   "jjjjjjjjjjjjjjjjjjjjjjjj"
   ],
   "mix": 0
  }

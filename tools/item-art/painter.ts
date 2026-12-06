@@ -7,6 +7,7 @@
  * forced highlight, '-' a forced shadow, '=' body that keeps the base tone (no light), digits 0-7 an absolute tone
  * step (-4..+3 as 0..7) for hand-toned spots.
  */
+import { ART_DENSITY } from '../lib/paths'
 import { pyRound } from '../lib/pyFormat'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+/:;<=>?@^_~'
@@ -16,6 +17,16 @@ const MAX_TONE = 3
 const DIGIT_TONE_OFFSET = 4 // '0' is tone -4
 const LINE_STEP = 1 // '|'
 const FORCED_STEP = 2 // '+' and '-'
+/**
+ * Art pixels per drawing pixel: the generators place stamps on a grid of drawing pixels, and each is laid
+ * SCALE x SCALE art px, lit on the finer grid (the lit rim, the dark rim and the contact shadow one art px wide).
+ */
+const SCALE = ART_DENSITY
+/** A canvas drawn directly in art pixels (a drawing made by hand at the project's density): one art px a pixel. */
+export const ART_PIXELS = 1
+/** the glint: lit stamps of at least this many art px a side, at this share of their height and width */
+const GLINT_MIN_SIZE = 6
+const GLINT_AT = [0.28, 0.3] as const
 /** owner of a pixel already darkened by a contact shadow (shaded once) */
 const SHADED_ONCE = -2
 
@@ -44,23 +55,44 @@ export interface StampOptions {
 const clampTone = (t: number): number => Math.max(MIN_TONE, Math.min(MAX_TONE, t))
 const isDigit = (c: string): boolean => c >= '0' && c <= '9'
 
+/** Rows of a drawing blown up s x s (a drawing typed by hand, laid on the finer grid). */
+export const blow = (rows: readonly string[], s = SCALE): string[] =>
+  rows.flatMap((r) => new Array<string>(s).fill([...r].map((c) => c.repeat(s)).join('')))
+
 export class Canvas {
+  /** the art pixels (W x H) */
   px: (Pixel | undefined)[][]
   readonly owner: number[][]
   n = 0
+  /** art pixels: the drawing pixels (w x h, what the generators place things by) times SCALE */
+  readonly W: number
+  readonly H: number
+
+  /**
+   * Above one art px a drawing px, the finer pixels are also spent on light: a soft second ring inside the lit and
+   * shaded rims (whole tones on strongly lit stamps, a checker on the others) and a glint on round lit lumps.
+   */
+  readonly detail: boolean
 
   constructor(
     readonly w: number,
     readonly h: number,
+    /** art px per drawing px: the project's density, or ART_PIXELS for a canvas drawn in art px */
+    readonly scale: number = SCALE,
   ) {
-    this.px = Array.from({ length: h }, () => new Array<Pixel | undefined>(w).fill(undefined))
-    this.owner = Array.from({ length: h }, () => new Array<number>(w).fill(-1))
+    this.W = w * scale
+    this.H = h * scale
+    this.detail = scale > 1
+    this.px = Array.from({ length: this.H }, () => new Array<Pixel | undefined>(this.W).fill(undefined))
+    this.owner = Array.from({ length: this.H }, () => new Array<number>(this.W).fill(-1))
   }
 
   /** Lays a stamp with its top-left at (x, y). */
-  stamp(stampRows: readonly string[], x: number, y: number, family: string, options: StampOptions = {}): this {
+  stamp(stampRows: readonly string[], x0: number, y0: number, family: string, options: StampOptions = {}): this {
     const { base = 0, light = 1, dark = 1, flip = false, shadow = 1, grad = 0, rim } = options
-    const flipped = flip ? stampRows.map((r) => [...r].reverse().join('')) : stampRows
+    const flipped = blow(flip ? stampRows.map((r) => [...r].reverse().join('')) : stampRows, this.scale)
+    const x = x0 * this.scale
+    const y = y0 * this.scale
     const h = flipped.length
     const w = Math.max(...flipped.map((r) => r.length))
     const rows = flipped.map((r) => r.padEnd(w, EMPTY))
@@ -82,6 +114,7 @@ export class Canvas {
             const shade = !inside(i + 1, j) || !inside(i, j + 1)
             if (lit && !shade) t += rim ?? light
             else if (shade && !lit) t -= dark
+            else if (this.detail && c === '#') t += innerRing(inside, i, j, X + Y, light, dark)
             if (grad && h > 1) t += pyRound(grad * (0.5 - i / (h - 1)))
           }
           if (c === '|') t -= LINE_STEP
@@ -92,6 +125,7 @@ export class Canvas {
         this.owner[Y]![X] = sid
       }
     }
+    if (this.detail && light >= 2 && h >= GLINT_MIN_SIZE && w >= GLINT_MIN_SIZE) this.glint(rows, x, y, inside)
     // contact shadow on what was there before, just below and right of this stamp
     if (shadow) {
       for (let i = 0; i < h; i++) {
@@ -117,12 +151,35 @@ export class Canvas {
     return this
   }
 
+  /** One drawing pixel: scale x scale art px of one tone. */
   dot(x: number, y: number, family: string, tone: number): this {
-    if (this.contains(x, y)) {
-      this.px[y]![x] = [family, tone]
-      this.owner[y]![x] = this.n++
+    for (let Y = y * this.scale; Y < (y + 1) * this.scale; Y++) {
+      for (let X = x * this.scale; X < (x + 1) * this.scale; X++) {
+        if (!this.contains(X, Y)) continue
+        this.px[Y]![X] = [family, tone]
+        this.owner[Y]![X] = this.n
+      }
     }
+    this.n++
     return this
+  }
+
+  /** What lies at a drawing pixel (its top-left art px), as the generators read the canvas. */
+  at(x: number, y: number): Pixel | undefined {
+    const X = x * this.scale
+    const Y = y * this.scale
+    return this.contains(X, Y) ? this.px[Y]![X] : undefined
+  }
+
+  /** A glint on a round lit lump (fruit, bead, bottle): two body pixels near its top left a tone lighter. */
+  private glint(rows: readonly string[], x: number, y: number, inside: (i: number, j: number) => boolean): void {
+    const gi = pyRound(rows.length * GLINT_AT[0])
+    const gj = pyRound(Math.max(...rows.map((r) => r.length)) * GLINT_AT[1])
+    for (const dj of [0, 1]) {
+      const p = this.contains(x + gj + dj, y + gi) ? this.px[y + gi]![x + gj + dj] : undefined
+      if (inside(gi, gj + dj) && rows[gi]![gj + dj] === '#' && p)
+        this.px[y + gi]![x + gj + dj] = [p[0], clampTone(p[1] + 1)]
+    }
   }
 
   /** Trimmed rows and legend: empty rows on top and the same number of empty columns on both sides go. */
@@ -132,17 +189,37 @@ export class Canvas {
     // trim empty columns/rows (keep the bottom row: the foot)
     while (out.length && /^\.*$/.test(out[0]!)) out.shift()
     const cols: number[] = []
-    for (let j = 0; j < this.w; j++) if (out.some((r) => r[j] !== EMPTY)) cols.push(j)
+    for (let j = 0; j < this.W; j++) if (out.some((r) => r[j] !== EMPTY)) cols.push(j)
     if (cols.length) {
-      const cut = Math.min(cols[0]!, this.w - 1 - cols[cols.length - 1]!) // the middle column stays the foot
-      return [out.map((r) => r.slice(cut, this.w - cut)), legend]
+      const cut = Math.min(cols[0]!, this.W - 1 - cols[cols.length - 1]!) // the middle column stays the foot
+      return [out.map((r) => r.slice(cut, this.W - cut)), legend]
     }
     return [out, legend]
   }
 
   contains(x: number, y: number): boolean {
-    return x >= 0 && x < this.w && y >= 0 && y < this.h
+    return x >= 0 && x < this.W && y >= 0 && y < this.H
   }
+}
+
+/**
+ * The soft second ring of a body pixel (DETAIL): a step lighter two px inside the lit edge, darker inside the shaded
+ * one; on a stamp lit or shaded by one step only, every other pixel (a checker), so the ring reads as a soft blend.
+ */
+function innerRing(
+  inside: (i: number, j: number) => boolean,
+  i: number,
+  j: number,
+  parity: number,
+  light: number,
+  dark: number,
+): number {
+  const lit2 = !inside(i - 2, j) || !inside(i, j - 2)
+  const shade2 = !inside(i + 2, j) || !inside(i, j + 2)
+  const soft = parity % 2 === 0
+  if (lit2 && !shade2 && light && (light >= 2 || soft)) return 1
+  if (shade2 && !lit2 && dark && (dark >= 2 || soft)) return -1
+  return 0
 }
 
 function pixelKey([family, tone]: Pixel): string {
@@ -175,16 +252,16 @@ export function grid(cv: Canvas): Drawing {
 /** Moves the drawing to the middle of the canvas. */
 export function center(cv: Canvas): Canvas {
   const ys: number[] = []
-  for (let y = 0; y < cv.h; y++) if (cv.px[y]!.some(Boolean)) ys.push(y)
+  for (let y = 0; y < cv.H; y++) if (cv.px[y]!.some(Boolean)) ys.push(y)
   const xs: number[] = []
-  for (let x = 0; x < cv.w; x++) if (cv.px.some((row) => row[x])) xs.push(x)
+  for (let x = 0; x < cv.W; x++) if (cv.px.some((row) => row[x])) xs.push(x)
   if (!xs.length) return cv
   const w = xs[xs.length - 1]! - xs[0]! + 1
   const h = ys[ys.length - 1]! - ys[0]! + 1
-  const dx = Math.floor((cv.w - w) / 2) - xs[0]!
-  const dy = Math.floor((cv.h - h) / 2) - ys[0]!
-  const px: (Pixel | undefined)[][] = Array.from({ length: cv.h }, () =>
-    new Array<Pixel | undefined>(cv.w).fill(undefined),
+  const dx = Math.floor((cv.W - w) / 2) - xs[0]!
+  const dy = Math.floor((cv.H - h) / 2) - ys[0]!
+  const px: (Pixel | undefined)[][] = Array.from({ length: cv.H }, () =>
+    new Array<Pixel | undefined>(cv.W).fill(undefined),
   )
   for (const y of ys) {
     for (const x of xs) {

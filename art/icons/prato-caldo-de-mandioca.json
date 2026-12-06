@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -16,25 +16,42 @@
    "F": "@tijolo+2",
    "G": "@tijolo+1",
    "H": "@tijolo",
-   "I": "@tijolo-2"
+   "I": "@tijolo-2",
+   "J": "@tijolo-1"
   },
   "rows": [
-   "................",
-   "........A.......",
-   "......A.........",
-   ".......A........",
-   "................",
-   "....BBBBBBBC....",
-   "..BBDECCCDECBC..",
-   ".FCCCCCDECCCCCG.",
-   ".GGGGGGGGGGGGGH.",
-   ".HHHHHHHHHHHHHI.",
-   "..GHHHHHHHHHHI..",
-   "..HHHHHHHHHHHI..",
-   "...HIHHHHHHII...",
-   ".....HIIIII.....",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................AA..............",
+   "................AA..............",
+   "............AA..................",
+   "............AA..................",
+   "..............AA................",
+   "..............AA................",
+   "................................",
+   "................................",
+   "........BBBBBBBBBBBBBBBC........",
+   "........BBCBCBCBCBCBCBCC........",
+   "....BBBBDDEECCCCCCDDEECCBBBC....",
+   "....BBCBDDEECCCCCCDDEECCCBCC....",
+   "..FFBCCCCCCCCCDDEECCCCCCCCCCFG..",
+   "..FFCCCCCCCCCCDDEECCCCCCCCCCGH..",
+   "..GGGGGGGGGGGGGGGGGGGGGGGGGGGH..",
+   "..GGHGHGHGHGHGHGHGHGHGHGHGHGHI..",
+   "..GHHHHHHHHHHHHHHHHHHHHHHHHHJI..",
+   "..HIHHHHHHHHHHHHHHHHHHHHHHHHII..",
+   "....GHHHHHHHHHHHHHHHHHHHHHJI....",
+   "....GGHHHHHHHHHHHHHHHHHHHHJI....",
+   "....GHHHHHHHHHHHHHHHHHHHHHJI....",
+   "....HIHHHHHHHHHHHHHHHHHHHHII....",
+   "......GHJJHHHHHHHHHHHHJJJI......",
+   "......HIIIHHHHHHHHHHHHIIII......",
+   "..........GHJJJJJJJJJI..........",
+   "..........HIIIIIIIIIII..........",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

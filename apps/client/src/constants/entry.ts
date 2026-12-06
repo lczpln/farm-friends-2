@@ -2,7 +2,7 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import type { CharacterBody, FarmNameProblem, WearSlot } from '@ff2/shared'
+import { atDensity, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
 export const ENTRY_QUERY_FLAG = 'entrada'
@@ -23,39 +23,42 @@ export const ENTRY_DEPTH = {
 
 export const LAYOUT = {
   /** Space kept free at every screen edge. */
-  margin: 6,
-  logoTop: 14,
+  margin: atDensity(6),
+  logoTop: atDensity(14),
   /** Title screen: the loading bar / the "tap" line, measured from the bottom. */
-  titlePromptFromBottom: 46,
-  buttonGap: 6,
+  titlePromptFromBottom: atDensity(46),
+  buttonGap: atDensity(6),
   /** Login: the buttons sit this far up from the bottom. */
-  loginButtonsFromBottom: 40,
+  loginButtonsFromBottom: atDensity(40),
   /** Character creation. */
-  bannerTop: 8,
-  previewFoot: 98,
+  bannerTop: atDensity(8),
+  previewFoot: atDensity(98),
   previewScale: 2,
-  turnButtonOffsetX: 46,
-  optionRowHeight: 16,
-  optionLabelX: 10,
-  optionValueX: 110,
-  optionArrowOffset: 40,
-  panelGap: 6,
+  turnButtonOffsetX: atDensity(46),
+  optionRowHeight: atDensity(16),
+  optionLabelX: atDensity(10),
+  optionValueX: atDensity(110),
+  optionArrowOffset: atDensity(40),
+  panelGap: atDensity(6),
   /** Farm creation: where the two characters stand on the backdrop (art px from its top-left). */
-  uncleFoot: { x: 92, y: 206 },
-  playerFoot: { x: 118, y: 218 },
-  dialogFromBottom: 6,
-  dialogPadding: 7,
-  deedTitleTop: 10,
-  deedFieldTop: 56,
+  uncleFoot: { x: atDensity(92), y: atDensity(206) },
+  playerFoot: { x: atDensity(118), y: atDensity(218) },
+  dialogFromBottom: atDensity(6),
+  dialogPadding: atDensity(7),
+  deedTitleTop: atDensity(10),
+  deedFieldTop: atDensity(56),
   /** The "Nome do sítio:" line's top, above the field's middle. */
-  deedLabelAbove: 24,
-  deedMessageTop: 72,
-  cardTop: 24,
-  cardPictureInset: 6,
-  cardTextGap: 6,
+  deedLabelAbove: atDensity(24),
+  deedMessageTop: atDensity(72),
+  cardTop: atDensity(24),
+  cardPictureInset: atDensity(6),
+  cardTextGap: atDensity(6),
   /** Inside the biome note: the text's distance from the paper's edges. */
-  notePadding: 5,
-  textLineGap: 2,
+  notePadding: atDensity(5),
+  textLineGap: atDensity(2),
+  /** Reveal card: the biome name sits this far right of centre, its icon this far left of the name. */
+  biomeNameShift: atDensity(9),
+  biomeIconGap: atDensity(10),
 } as const
 
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
