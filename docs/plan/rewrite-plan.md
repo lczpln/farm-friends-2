@@ -205,7 +205,9 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.py
 
 1. ~~Online or solo~~ Decided 2026-12-05: online from M3 (M1-M2 offline, server and accounts in M3, steal in M5).
 2. ~~Migrate progress~~ Decided 2026-12-05: no migration, it is a new game.
-3. Real-time crops (as today) or an in-game day clock (Stardew-like)? This plan keeps real time.
+3. ~~Real-time crops or an in-game day clock~~ Decided 2026-12-06: crops grow in real time, no in-game day clock.
+   Seasons follow the real calendar (águas Oct-Mar, seca Apr-Sep) with something new every month; see
+   `docs/design/crop-seasons.md`.
 
 ## 9. Design decisions (2026-12-05, from the design thread)
 
