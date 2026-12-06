@@ -3,7 +3,7 @@
 Status: **direction decided** (Lucas, 2026-12-06); numbers are proposals until playtests.
 Builds on `crops-balance.md` (the crop ladder and its sims), `game-design.md` 6a (weather), 6b (soil), 6d (crops and
 pests), `economy-balance.md` (greenhouse, fruit trees) and `fishing-balance.md` (piracema).
-Code: `tools/crops/seasons.py` (data and the speed formula), `tools/crops/season_sim.py` (sim and `--check`).
+Code: `tools/crops/seasons.ts` (data and the speed formula), `tools/crops/season-sim.ts` (sim and `--check`).
 
 ## 1. Decisions
 
@@ -40,7 +40,7 @@ Code: `tools/crops/seasons.py` (data and the speed formula), `tools/crops/season
 ## 3. The M2 model
 
 Until the weather sim runs in the game, each biome has a mean temperature and a wet/dry character per real month
-(`seasons.py`, Minas-like; serra about 1,200 m, campo the hot cerrado side):
+(`seasons.ts`, Minas-like; serra about 1,200 m, campo the hot cerrado side):
 
 | Biome | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Wet months |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ Fruit-tree months follow the sources in `crops-balance.md` and `crops-catalogue.
 
 ## 5. Does it break the pace? Simulation
 
-`python3 tools/crops/season_sim.py` runs the `sim.py` model for 60 days with the speed above, for every biome and
+`pnpm exec tsx tools/crops/season-sim.ts` runs the `sim.ts` model for 60 days with the speed above, for every biome and
 four start months (players join at any time), against a world without seasons.
 
 | Player | Days later to the last crop (café) | Money after 60 days | Plantings below full speed |
@@ -121,7 +121,7 @@ four start months (players join at any time), against a world without seasons.
   hardy crop in real life too). **Rule for every new crop:** every biome, every month, at least one crop of 8 h or
   more grows at full speed.
 
-`python3 tools/crops/season_sim.py --check` asserts that rule, at most +4 days (casual) and +6 days (mínimo) to the
+`pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +4 days (casual) and +6 days (mínimo) to the
 last crop, and at most 15 % less money, for every biome and start month. Run it after any crop or climate change.
 
 **Not simulated yet:** stars (the ★★ cap), pests, the greenhouse and the off-season bonus; the real weather instead

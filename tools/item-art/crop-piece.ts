@@ -1,0 +1,102 @@
+/** Crop pieces (art/pieces/<id>.json) from compact stage drawings, in the format of milho.json. */
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { type JsonValue, pyJson } from '../lib/pyJson'
+import { ART_DIR, JSON_INDENT } from '../lib/paths'
+
+/** Shared legend entries: letters keep one meaning across every crop. */
+export const BASE: ReadonlyMap<string, string> = new Map([
+  ['H', '@grama+2'],
+  ['L', '@grama+1'],
+  ['l', '@grama'],
+  ['g', '@grama-1'],
+  ['m', '@folha+1'],
+  ['d', '@folha'],
+  ['D', '@folha-2'],
+  ['t', '@terra-arada+2'],
+  ['u', '@terra-arada-2'],
+])
+export const MOUND = ['.ttutt.', 'uuuuuuu']
+const DEFAULT_SHADE = 0.2
+
+export interface StageOptions {
+  /** the legend is the stage's own (no BASE letters) */
+  own?: boolean
+  outline?: boolean
+  shade?: number
+}
+export type Legend = ReadonlyMap<string, string> | Readonly<Record<string, string>>
+/** key, label, rows, extra legend, options */
+export type Stage = readonly [
+  key: string,
+  label: string,
+  rows: readonly string[],
+  legend: Legend,
+  options?: StageOptions,
+]
+/** id, label, note, stages */
+export type CropPiece = readonly [id: string, label: string, note: string, stages: readonly Stage[]]
+
+const entriesOf = (legend: Legend): [string, string][] =>
+  legend instanceof Map ? [...legend.entries()] : Object.entries(legend as Record<string, string>)
+
+function checkRows(cid: string, sid: string, rows: readonly string[]): void {
+  const w = rows[0]!.length
+  rows.forEach((r, i) => {
+    if (r.length !== w) throw new Error(`${cid} ${sid}: row ${i} is ${r.length} wide, expected ${w}: '${r}'`)
+  })
+}
+
+/** The piece's JSON: one drawn part per stage, picked by the "fase" select. */
+export function piece(cid: string, label: string, note: string, stages: readonly Stage[], shade = DEFAULT_SHADE) {
+  const options: JsonValue[] = []
+  const presets = new Map<string, JsonValue>()
+  const parts: JsonValue[] = []
+  stages.forEach(([key, stageLabel, stageRows, legend, opts = {}], i) => {
+    const width = Math.max(...stageRows.map((r) => r.length))
+    const rows = stageRows.map((r) => r.padEnd(width, '.'))
+    checkRows(cid, key, rows)
+    options.push([String(i), stageLabel])
+    presets.set(stageLabel, { fase: String(i) })
+    const used = new Set([...rows.join('')].filter((c) => c !== '.'))
+    const merged = new Map(opts.own ? entriesOf(legend) : [...BASE, ...entriesOf(legend)])
+    const leg = new Map([...merged].filter(([k]) => used.has(k)))
+    const missing = [...used].filter((c) => !leg.has(c))
+    if (missing.length) throw new Error(`${cid} ${key}: no legend for ${missing.join(', ')}`)
+    const part = new Map<string, JsonValue>([
+      ['id', `${cid}-${i}`],
+      ['if', `$fase == ${i}`],
+      ['relief', false],
+    ])
+    if (opts.outline === false) part.set('outline', false)
+    part.set('pixels', { at: [0, 0, 0], shade: opts.shade ?? shade, legend: leg, rows })
+    parts.push(part)
+  })
+  return {
+    id: cid,
+    label,
+    note,
+    footprint: false,
+    outline: { place: 'outside' },
+    groups: [
+      {
+        id: 'fase',
+        label: 'Fase',
+        params: [{ id: 'fase', label: 'Fase', type: 'select', options, default: String(stages.length - 1) }],
+      },
+    ],
+    defaults: {},
+    presets,
+    parts,
+  }
+}
+
+export function writePiece(...args: CropPiece): string {
+  const path = join(ART_DIR, 'pieces', `${args[0]}.json`)
+  writeFileSync(path, pyJson(piece(...args), JSON_INDENT) + '\n')
+  return path
+}
+
+export function seedStage(): Stage {
+  return ['semente', 'Semente', MOUND, {}, { outline: false }]
+}

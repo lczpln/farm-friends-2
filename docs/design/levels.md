@@ -2,7 +2,7 @@
 
 Status: **structure decided** (Lucas, 2026-12-06: "Nível + 4 ofícios leves"); numbers are proposals until playtests.
 Builds on `crops-balance.md` (farm XP curve ×8, rested XP) and `economy-balance.md` (cooking, dish buffs, tool tiers).
-Code: `tools/crops/economy_sim.py` (constants under "Level and crafts"), `items_catalogue.py` (cooking).
+Code: `tools/crops/economy-sim.ts` (constants under "Level and crafts"), `items-catalogue.ts` (cooking).
 
 ## 1. The rule
 
@@ -85,10 +85,10 @@ visit (decided: yes, section 5).
 
 ## 4. Checks
 
-`python3 tools/crops/economy_sim.py --check` now also asserts, for each biome's own craft (mata lenha, serra
+`pnpm exec tsx tools/crops/economy-sim.ts --check` now also asserts, for each biome's own craft (mata lenha, serra
 mineração, rio pesca): the non-stop player masters it no sooner than day 10, the casual between days 14 and 45. The
 older checks still pass (level ratio ≤ 2× from day 3, casual's last crop on days 20–45), and so does
-`spending_sim.py --check`.
+`spending-sim.ts --check`.
 
 The tables in `crops-balance.md` section 6 and `economy-balance.md` section 3 were measured before farm XP from
 other work; levels there run up to 2 lower from day 7 on.
@@ -101,10 +101,10 @@ Decided (Lucas, 2026-12-06):
 2. **Bonus size: kept** at +3 % per craft level (+30 % at 10), added to dish buffs (up to +40 %).
 3. **No level cap.** The Nível goes on forever; game updates keep adding content above the top player's level (the
    crop list is meant to pass 100 crops), so high-level players always have something new. Consequences:
-   - the XP curve stays open-ended (L³ + 4L, ×8): `MAX_LEVEL = 60` in `tools/crops/progress.py` is only a limit of
+   - the XP curve stays open-ended (L³ + 4L, ×8): `MAX_LEVEL = 60` in `tools/crops/progress.ts` is only a limit of
      the simulations;
    - new crops go on the same ladder rules (profit per hour rises, XP per hour falls, unlock levels ascend), so
-     `ladder.py` and its checks extend to them; prices stay "N DAY at the Nível", which needs DAY measured past 36;
+     `ladder.ts` and its checks extend to them; prices stay "N DAY at the Nível", which needs DAY measured past 36;
    - between updates, levels past the newest content still give max energy every 5 levels, titles and cosmetic
      rewards in the uncle's letters, so the number never feels empty;
    - crafts keep their 1–10 range for now; raising their cap is an update like any other.
