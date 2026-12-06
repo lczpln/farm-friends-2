@@ -1,0 +1,132 @@
+{
+ "id": "pedrinhas",
+ "label": "Pedrinhas (enfeite)",
+ "note": "Decoration only: pebbles flat on the ground, no outline or shadow, no footprint (the rocks to clear are outlined volumes).",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "tam",
+     "label": "Tamanho",
+     "type": "select",
+     "options": [
+      [
+       "1",
+       "P"
+      ],
+      [
+       "2",
+       "M"
+      ],
+      [
+       "3",
+       "G"
+      ]
+     ],
+     "default": "2"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "P": {
+   "tam": "1"
+  },
+  "M": {
+   "tam": "2"
+  },
+  "G": {
+   "tam": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "pedrinhas-p",
+   "if": "$tam == 1",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     ".lp",
+     "lpd",
+     ".dd"
+    ]
+   }
+  },
+  {
+   "id": "pedrinhas-m",
+   "if": "$tam == 2",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     "..llp...",
+     ".lppd.LP",
+     "..ddd.DD",
+     "lp......",
+     "dd......"
+    ]
+   }
+  },
+  {
+   "id": "pedrinhas-g",
+   "if": "$tam == 3",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     "....llp....",
+     "...lppd..LP",
+     "LP..ddd..DD",
+     "DD.........",
+     ".....lp.llp",
+     ".....dd.ppd",
+     ".........dd"
+    ]
+   }
+  }
+ ]
+}

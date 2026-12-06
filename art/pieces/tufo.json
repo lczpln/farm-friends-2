@@ -1,0 +1,129 @@
+{
+ "id": "tufo",
+ "label": "Tufo de grama (enfeite)",
+ "note": "Decoration only: low, no outline, no shadow, no footprint, so it never reads as a weed to clear.",
+ "footprint": false,
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "tam",
+     "label": "Tamanho",
+     "type": "select",
+     "options": [
+      [
+       "1",
+       "P"
+      ],
+      [
+       "2",
+       "M"
+      ],
+      [
+       "3",
+       "G"
+      ]
+     ],
+     "default": "2"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "P": {
+   "tam": "1"
+  },
+  "M": {
+   "tam": "2"
+  },
+  "G": {
+   "tam": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "tufo-p",
+   "if": "$tam == 1",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3"
+    },
+    "rows": [
+     "..c..",
+     "c.a.c",
+     ".aAa.",
+     "..b.."
+    ]
+   }
+  },
+  {
+   "id": "tufo-m",
+   "if": "$tam == 2",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3"
+    },
+    "rows": [
+     "...c....",
+     ".c.a..c.",
+     "..aa.a..",
+     "c.aAaA.c",
+     ".aAAAAa.",
+     "..bbbb.."
+    ]
+   }
+  },
+  {
+   "id": "tufo-g",
+   "if": "$tam == 3",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3"
+    },
+    "rows": [
+     ".....c.....",
+     "..c..a..c..",
+     "...a.a.a...",
+     "c..a.A.a..c",
+     ".a.AaAaA.a.",
+     "..aAAAAAa..",
+     "...bAbAb...",
+     "....bbb...."
+    ]
+   }
+  }
+ ]
+}

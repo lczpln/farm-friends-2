@@ -1,0 +1,352 @@
+{
+ "id": "banco-mapa",
+ "label": "Banco: sítio com enfeites e limpáveis (retrato)",
+ "mode": "screen",
+ "size": [
+  720,
+  960
+ ],
+ "layers": [
+  "chao",
+  "coisas"
+ ],
+ "background": {
+  "material": "grama-chao"
+ },
+ "items": [
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    88,
+    508
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "P",
+   "at": [
+    234,
+    526
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "G",
+   "at": [
+    84,
+    530
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pedrinhas",
+   "preset": "G",
+   "at": [
+    214,
+    594
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "G",
+   "at": [
+    664,
+    601
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pedrinhas",
+   "preset": "P",
+   "at": [
+    551,
+    619
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    690,
+    642
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "P",
+   "at": [
+    477,
+    655
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    109,
+    659
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "florzinhas",
+   "preset": "M",
+   "at": [
+    426,
+    714
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    354,
+    725
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "florzinhas",
+   "preset": "G",
+   "at": [
+    496,
+    731
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "G",
+   "at": [
+    425,
+    731
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    255,
+    762
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "P",
+   "at": [
+    91,
+    788
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "P",
+   "at": [
+    267,
+    807
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pedrinhas",
+   "preset": "M",
+   "at": [
+    664,
+    814
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pedrinhas",
+   "preset": "G",
+   "at": [
+    181,
+    819
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    24,
+    839
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "florzinhas",
+   "preset": "G",
+   "at": [
+    105,
+    862
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "P",
+   "at": [
+    571,
+    914
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "tufo",
+   "preset": "M",
+   "at": [
+    130,
+    933
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "casa-pedra",
+   "at": [
+    330,
+    430
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "poco",
+   "at": [
+    610,
+    470
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    620,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "gravetos",
+   "at": [
+    420,
+    600
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "rocha",
+   "preset": "Grande",
+   "at": [
+    150,
+    640
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "rocha",
+   "preset": "Pequena",
+   "at": [
+    520,
+    700
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "toco",
+   "at": [
+    300,
+    780
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    660,
+    780
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    90,
+    800
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  }
+ ]
+}

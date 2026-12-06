@@ -1,0 +1,38 @@
+{
+ "id": "pedra-bruta",
+ "label": "Pedra bruta (rochas soltas)",
+ "size": [
+  128,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@pedra",
+  "amplitude": 0.16,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.04
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 14,
+   "amount": 0.12,
+   "steps": 3
+  },
+  {
+   "op": "speckles",
+   "density": 6,
+   "amount": 0.18,
+   "light": 0.55
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}
