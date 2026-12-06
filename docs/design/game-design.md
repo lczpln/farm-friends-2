@@ -304,6 +304,8 @@ Details below are *proposed:*
 
 ## 6f. Economy
 
+Prices of everything beyond crops (proposal): `economy-balance.md`.
+
 - **Currency: "réis"** (working name, decided). *Brainstorm note:* revisit the name with alternatives (tostão,
   pataca, cruzado...) when the economy is implemented.
 - **Fixed, clear prices (decided):** each item has one price at Tia Lurdinha's shop, changed only by quality
