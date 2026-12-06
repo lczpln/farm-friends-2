@@ -1,6 +1,6 @@
 # Economy: prices of everything beyond crops
 
-Status: **proposal** (2026-12-06), pending Lucas. Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
+Status: **proposal** (2026-12-06), pending Lucas. Decided: naps and regen (section 2, Lucas 2026-12-06). Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
 section 6 daily progression). Design context: `game-design.md` sections 4, 6e (workshops), 6f (economy), 6g (energy,
 sleep, food), 6h (animals), 7 (village).
 
@@ -200,8 +200,8 @@ watering can grow in area, which fits the drag-to-paint controls (UI doc).
 **Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
 any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,
 wooden 1.3, wool 1.6, jacarandá 2.0). For a nap to be worth lying down, sleeping must be clearly faster than
-standing: with the decided 1/min awake, a mat nap gains 10 % and costs the time you are not playing. **Proposal:
-awake regen 0.5 per minute** (half), asleep 1/min × bed, so a nap is 2.2× (mat) to 4× (best bed) faster than
+standing: with 1/min awake, a mat nap gains 10 % and costs the time you are not playing. **Decided (Lucas,
+2026-12-06): awake regen 0.5 per minute** (half the earlier 1/min), asleep 1/min × bed, so a nap is 2.2× (mat) to 4× (best bed) faster than
 waiting awake. Energy costs stay as decided (2/1/2). See section 3 for what it changes.
 
 **Animals.** Shelters are repairs with three sizes (4, 8, 12 animals; ×1, ×2, ×4 the price, 6 and 12 levels later).
@@ -306,7 +306,6 @@ crop ladder changes a lot.
 
 ## 4. Open questions for Lucas
 
-1. **Naps:** awake regen 0.5/min and asleep 1/min × bed (section 2, 3)? It halves the decided awake rate.
-2. **Food:** dishes give short buffs (not just energy), since energy is not scarce after day 2?
-3. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
-4. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?
+1. **Food:** dishes give short buffs (not just energy), since energy is not scarce after day 2?
+2. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
+3. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?

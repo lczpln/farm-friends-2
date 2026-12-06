@@ -70,7 +70,7 @@ TOOL_ACTIONS = {"enxada": ("till",), "regador": ("water",), "machado": ("cut_sma
 # --- Beds (design 6g: 1.1x, 1.3x, 1.6x, 2x; Lucas 2026-12-06: you can sleep during the day to refill) ---
 # Lying in bed, at night, in a nap, or logged out in bed, energy comes back at SLEEP_REGEN x the bed's multiplier;
 # awake it comes back at AWAKE_REGEN. A nap trades playing time for a faster refill.
-AWAKE_REGEN = 0.5  # energy per minute awake (proposal: half the decided 1/min, so a nap in bed pays)
+AWAKE_REGEN = 0.5  # energy per minute awake (decided, Lucas 2026-12-06: half, so a nap in bed pays)
 SLEEP_REGEN = 1.0  # energy per minute asleep, before the bed's multiplier
 BEDS = [  # (name, level, DAY, planks, wool, sleep regen multiplier)
     ("Esteira", 1, 0, 0, 0, 1.1),

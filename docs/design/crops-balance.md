@@ -153,7 +153,8 @@ planting + one watering per time the plot dries; tilling is paid once when a plo
 | **Proposed: 2 / 1 / 2** | **115 min** | **14 %** | **no** |
 | Minimum: 1 / 1 / 1 | never | 0 % | no |
 
-**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** The old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
+**Decided (Lucas, 2026-12-06): plant 2, water 1, till 2.** **Update (Lucas, 2026-12-06): regen is 0.5/min awake and 1/min × bed while
+sleeping at any hour (naps); see `economy-balance.md` section 2.** The runs below used 1/min awake. The old costs block a new player almost the whole first day (a 2-minute crop costs 8 energy and
 energy comes back at 1 per minute). The **proposal (plant 2, water 1, till 2)** lets a full bar last about two hours of
 non-stop farming, never stops a casual player, and still paces the player who grinds the fast crops on day 1.
 `--check` asserts these three rules.
