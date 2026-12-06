@@ -1,4 +1,5 @@
 /** The player's day shared by the minute-by-minute simulations (energy-sim.ts, economy-sim.ts). */
+import { ENERGY_BASE_MAX, maxEnergyForLevel } from '@ff2/shared'
 import { type CropRow, WATER_FACTOR } from './ladder'
 
 /** [start, end) minutes of the day the player is in the game. */
@@ -7,9 +8,8 @@ export type Session = readonly [start: number, end: number]
 export const MINUTES_PER_DAY = 1440
 export const MINUTES_PER_HOUR = 60
 export const START_MONEY = 50
-export const ENERGY_START_MAX = 100
-export const ENERGY_MAX_PER_5_LEVELS = 10 // max energy grows with level (design 6g); proposed +10 every 5 levels
-const LEVELS_PER_ENERGY_STEP = 5
+/** The game's energy bar (@ff2/shared energy.ts): 100, +10 every 5 levels. */
+export const ENERGY_START_MAX = ENERGY_BASE_MAX
 export const ACTIONS_PER_MINUTE = 20 // a person can tap/drag about this many plot actions in a minute
 /** Days ahead searched for the player's return. */
 const LOOKAHEAD_DAYS = 4
@@ -22,9 +22,7 @@ export const CASUAL: readonly Session[] = [7 * 60 + 30, 12 * 60 + 30, 19 * 60, 2
   (t) => [t, t + CASUAL_VISIT_MINUTES] as const,
 )
 
-export function maxEnergy(level: number): number {
-  return ENERGY_START_MAX + ENERGY_MAX_PER_5_LEVELS * Math.floor(level / LEVELS_PER_ENERGY_STEP)
-}
+export const maxEnergy = maxEnergyForLevel
 
 export function isAwake(sessions: readonly Session[], tod: number): boolean {
   return sessions.some(([a, b]) => a <= tod && tod < b)
