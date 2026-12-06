@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest'
+import { BIOMES, rollBiome } from './biomes'
+import {
+  MAX_WEAR_ITEMS,
+  STARTER_WEAR,
+  defaultStarterLook,
+  isCharacterLook,
+  isStarterLook,
+  type CharacterLook,
+} from './characterLook'
+import { FARM_NAME_MAX_LENGTH, validateFarmName } from './farmName'
+
+describe('rollBiome', () => {
+  it('maps the unit interval evenly onto the four biomes', () => {
+    expect(BIOMES.map((_, i) => rollBiome((i + 0.5) / BIOMES.length))).toEqual([...BIOMES])
+  })
+
+  it('stays in range at the edges and beyond', () => {
+    expect(rollBiome(0)).toBe('rio')
+    expect(rollBiome(0.999999)).toBe('campo')
+    expect(rollBiome(1)).toBe('campo')
+    expect(rollBiome(-3)).toBe('rio')
+    expect(rollBiome(Number.NaN)).toBe('rio')
+  })
+})
+
+describe('validateFarmName', () => {
+  it('accepts Portuguese names and tidies spaces', () => {
+    expect(validateFarmName('  Sítio   do Zé ')).toEqual({ ok: true, name: 'Sítio do Zé' })
+    expect(validateFarmName("Recanto D'Água-2")).toEqual({ ok: true, name: "Recanto D'Água-2" })
+  })
+
+  it('counts characters, not bytes, against the limits', () => {
+    expect(validateFarmName('Ã')).toEqual({ ok: false, problem: 'curto' })
+    expect(validateFarmName('ç'.repeat(FARM_NAME_MAX_LENGTH)).ok).toBe(true)
+    expect(validateFarmName('a'.repeat(FARM_NAME_MAX_LENGTH + 1))).toEqual({ ok: false, problem: 'longo' })
+  })
+
+  it('refuses symbols, markup and emoji', () => {
+    expect(validateFarmName('<b>Sítio</b>')).toEqual({ ok: false, problem: 'caracteres' })
+    expect(validateFarmName('Sítio 🌽')).toEqual({ ok: false, problem: 'caracteres' })
+  })
+})
+
+describe('character looks', () => {
+  it('starts each body with every required starter slot', () => {
+    const look = defaultStarterLook('mulher')
+    const required = STARTER_WEAR.filter((slot) => !slot.optional).length
+    expect(look.wearing).toHaveLength(required)
+    expect(look.wearing.map((w) => w.item)).toContain('cabelo-longo')
+    expect(isStarterLook(look)).toBe(true)
+  })
+
+  it('accepts a starter look with variants, a tone and the optional hat', () => {
+    const look: CharacterLook = {
+      body: 'homem',
+      tone: 'escura',
+      wearing: [
+        { item: 'chapeu' },
+        { item: 'cabelo-curto', variant: 'grisalho' },
+        { item: 'camisa', variant: 'verde' },
+        { item: 'calca', variant: 'caqui' },
+        { item: 'botas', variant: 'claras' },
+      ],
+    }
+    expect(isStarterLook(look)).toBe(true)
+  })
+
+  it('refuses a missing slot, an unknown variant, another body’s hair or an extra item', () => {
+    const base = defaultStarterLook('homem')
+    expect(isStarterLook({ ...base, wearing: base.wearing.slice(1) })).toBe(false)
+    expect(
+      isStarterLook({ ...base, wearing: [...base.wearing.slice(1), { item: 'cabelo-curto', variant: 'azul' }] }),
+    ).toBe(false)
+    expect(isStarterLook({ ...base, wearing: [...base.wearing.slice(1), { item: 'cabelo-longo' }] })).toBe(false)
+    expect(isStarterLook({ ...base, wearing: [...base.wearing, { item: 'coroa' }] })).toBe(false)
+    expect(isStarterLook({ ...base, wearing: [...base.wearing, { item: 'botas' }] })).toBe(false)
+  })
+
+  it('checks the stored shape without knowing the catalogue', () => {
+    expect(isCharacterLook({ body: 'homem', wearing: [{ item: 'coroa', variant: 'ouro' }] })).toBe(true)
+    expect(isCharacterLook({ body: 'robô', wearing: [] })).toBe(false)
+    expect(isCharacterLook({ body: 'homem', tone: 'verde', wearing: [] })).toBe(false)
+    expect(isCharacterLook({ body: 'homem', wearing: [{ item: '' }] })).toBe(false)
+    const tooMany = Array.from({ length: MAX_WEAR_ITEMS + 1 }, () => ({ item: 'x' }))
+    expect(isCharacterLook({ body: 'homem', wearing: tooMany })).toBe(false)
+  })
+})
