@@ -1,0 +1,44 @@
+{
+ "id": "semente-batata",
+ "label": "Batata-semente",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@terra",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@terra+3",
+   "I": "@terra+2",
+   "J": "@algodao-1",
+   "K": "@terra-2",
+   "L": "@terra+1",
+   "M": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDHHIJDDE...",
+   "...GDHKIIIJDE...",
+   "...GDIIIKLEDE...",
+   "...GDJILLMJDE...",
+   "...GDDJEEJDDE...",
+   "...DDDDDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "semente-couve",
+ "label": "Semente de couve",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@couve-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@couve+2",
+   "I": "@couve+1",
+   "J": "@algodao-1",
+   "K": "@couve",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDDHHIJDE...",
+   "...GDDHIIKEDE...",
+   "...GDHIIIKEDE...",
+   "...GDHKKKLJDE...",
+   "...GDILEEJDDE...",
+   "...DDJJDDDDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

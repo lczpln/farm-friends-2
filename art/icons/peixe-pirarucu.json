@@ -1,0 +1,40 @@
+{
+ "id": "peixe-pirarucu",
+ "label": "Pirarucu",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta-2",
+   "B": "@pinho+2",
+   "C": "@pinho+1",
+   "D": "@fruta-1",
+   "E": "@algodao+1",
+   "F": "@pinho",
+   "G": "@contorno",
+   "H": "@algodao-2",
+   "I": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "..........AAA...",
+   ".......BBBBC....",
+   "...BBBBCDCDCD...",
+   "..BECCCCCDCDF.C.",
+   ".CCGCCCCDCDCDBF.",
+   "..HHHHHHHDHDHD..",
+   "...HIIHHDHDID.C.",
+   "......HIII......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

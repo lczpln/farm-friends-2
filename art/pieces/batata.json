@@ -1,0 +1,271 @@
+{
+ "id": "batata",
+ "label": "Batata",
+ "note": "Crop: potato by stage (seed mound, sprout, leafy bush, bush in white flower, yellowing bush with potatoes dug at the foot). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "batata-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "batata-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+2",
+     "B": "@folha+1",
+     "C": "@folha+3",
+     "D": "@folha-1",
+     "E": "@grama-4",
+     "F": "@folha",
+     "G": "@grama-3",
+     "H": "@grama-1",
+     "I": "@terra-arada+2",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     ".AB.CA.",
+     "BBBAAAA",
+     ".BDEAF.",
+     "...G...",
+     "...H...",
+     "..IJI..",
+     ".JJJJJ."
+    ]
+   }
+  },
+  {
+   "id": "batata-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha+2",
+     "C": "@folha",
+     "D": "@folha-3",
+     "E": "@folha+1",
+     "F": "@folha-1",
+     "G": "@grama-4",
+     "H": "@folha-4",
+     "I": "@grama-3",
+     "J": "@grama+1",
+     "K": "@grama",
+     "L": "@grama-1",
+     "M": "@grama-2",
+     "N": "@terra-arada+2",
+     "O": "@terra-arada-2"
+    },
+    "rows": [
+     ".....AB......",
+     "....ABBB.....",
+     "....ABCAB....",
+     "...ABBABBB...",
+     "..BBBBBBBCD..",
+     ".BEFBCGBCHFE.",
+     ".EEED.I.DFEF.",
+     ".JKD..L..EJK.",
+     "JKKK..L..JKKK",
+     "KKKMNNONNKKKM",
+     ".KMOOOOOOOKM."
+    ]
+   }
+  },
+  {
+   "id": "batata-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@algodao+2",
+     "C": "@algodao",
+     "D": "@folha+2",
+     "E": "@milho+1",
+     "F": "@folha",
+     "G": "@folha+1",
+     "H": "@folha-2",
+     "I": "@grama+2",
+     "J": "@grama+1",
+     "K": "@folha-1",
+     "L": "@folha-4",
+     "M": "@grama",
+     "N": "@grama-1",
+     "O": "@folha-3",
+     "P": "@grama-3",
+     "Q": "@grama-2",
+     "R": "@grama-4",
+     "S": "@terra-arada+2",
+     "T": "@terra-arada-2"
+    },
+    "rows": [
+     "......ABC......",
+     "...BCDDCE......",
+     "...CEFFGHDDBC..",
+     "...DFGDHADDCE..",
+     "..DDDDIJFDDKL..",
+     ".DGKDBCMJFFLKG.",
+     ".GGIJCENNIJOGK.",
+     ".JIJJMPQIJJJNM.",
+     "JMJJJN.RJJJNRMM",
+     "MMQJN..N.JNRQMQ",
+     ".MQ....N....MQ.",
+     ".....SSTSS.....",
+     "....TTTTTTT...."
+    ]
+   }
+  },
+  {
+   "id": "batata-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@palha+1",
+     "B": "@palha",
+     "C": "@folha+2",
+     "D": "@folha+1",
+     "E": "@palha-2",
+     "F": "@folha-1",
+     "G": "@folha+3",
+     "H": "@folha-3",
+     "I": "@folha",
+     "J": "@folha-2",
+     "K": "@folha-4",
+     "L": "@grama+1",
+     "M": "@grama",
+     "N": "@palha-1",
+     "O": "@grama-2",
+     "P": "@grama-4",
+     "Q": "@grama-3",
+     "R": "@palha-4",
+     "S": "@grama-1",
+     "T": "@capacho+3",
+     "U": "@capacho+1",
+     "V": "@capacho-2",
+     "W": "@capacho",
+     "X": "@terra-arada-4",
+     "Y": "@terra-arada-2"
+    },
+    "rows": [
+     ".......AB........",
+     "......ABBB.......",
+     "....CDEBBE.CD....",
+     "...CDDDEE.CDDD...",
+     "..DDDDFGC.DDDFH..",
+     ".DIJDFGCCC.DFKFD.",
+     ".IIILMICCIABKFDF.",
+     ".BNLMMMIIABBBFLM.",
+     "BNNMMMO.PBBBEQMMM",
+     "NNNRMO..S.BE.OMMO",
+     ".NTTU...S...TTUP.",
+     ".UUVUU.TTU.UUVUU.",
+     "..UWWXUUVUUYUWW..",
+     ".YXXXXXUWWXXXXX..",
+     "................."
+    ]
+   }
+  }
+ ]
+}

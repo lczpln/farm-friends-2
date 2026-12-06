@@ -1,0 +1,59 @@
+{
+ "id": "ferramenta-enxada",
+ "label": "Enxada",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro+1",
+   "C": "@ferro",
+   "D": "@madeira-4",
+   "E": "@madeira-1",
+   "F": "@madeira-3",
+   "G": "@madeira+1"
+  },
+  "rows": [
+   "................",
+   "..........AAAB..",
+   ".........ABBBC..",
+   ".........ABBBC..",
+   ".........ABBC...",
+   ".........BCCD...",
+   "..........EF....",
+   ".........GE.....",
+   "........GE......",
+   ".......GE.......",
+   "......GE........",
+   ".....GE.........",
+   "....GE..........",
+   "...GE...........",
+   "..GE............",
+   "................"
+  ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Enxada de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Enxada de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Enxada de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
+ }
+}

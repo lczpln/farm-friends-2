@@ -1,0 +1,39 @@
+{
+ "id": "peixe-pintado",
+ "label": "Pintado",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ardosia+1",
+   "B": "@ardosia",
+   "C": "@ardosia+2",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@pedra-1",
+   "G": "@algodao-1",
+   "H": "@algodao-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "........AB......",
+   "......CCCCCA....",
+   "...DECAAAAEAA.A.",
+   ".CCEAAAEAAAAEA..",
+   ".CAAAAEAAEAEAEA.",
+   ".FGGGGGGGGGGGG..",
+   ".F.GHHHHHHHHH.A.",
+   "..FF............",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "id": "telha",
+ "label": "Telha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@telhado+3",
+   "B": "@telhado+1",
+   "C": "@telhado-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "....AAAAAAAB....",
+   "..AABBBABBBBAB..",
+   ".ABBBBBABBBBBBB.",
+   ".ABBBBBABBBBBBC.",
+   ".ABCBBBABBBBCBC.",
+   ".AC.BCBBBBCC.BC.",
+   ".B....BCCC....B.",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

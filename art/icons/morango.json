@@ -1,0 +1,41 @@
+{
+ "id": "morango",
+ "label": "Morango",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama-1",
+   "B": "@grama",
+   "C": "@grama+1",
+   "D": "@fruta+2",
+   "E": "@fruta",
+   "F": "@fruta-4",
+   "G": "@fruta-2",
+   "H": "@milho-1",
+   "I": "@fruta-1",
+   "J": "@milho+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".......A........",
+   ".......A........",
+   "....B.B.B.B.....",
+   "....BCACACA.....",
+   "...DEBFBFBFG....",
+   "...DEHGGHGGI....",
+   "...EEEEEEEJI....",
+   "....JEEJEEI.....",
+   "....EEEEEJI.....",
+   ".....EJEEI......",
+   "......EEJ.......",
+   ".......J........",
+   "................",
+   "................"
+  ]
+ }
+}

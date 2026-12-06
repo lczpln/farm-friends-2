@@ -1,0 +1,38 @@
+{
+ "id": "tabua",
+ "label": "Tábua",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+2",
+   "B": "@madeira",
+   "C": "@madeira-1",
+   "D": "@madeira-2",
+   "E": "@madeira-3",
+   "F": "@madeira+1",
+   "G": "@madeira+3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAAAAAB..",
+   "...AABBBBBCBDD..",
+   ".AABBBCBBBDD....",
+   ".BDDDDDDDDECFF..",
+   "...CCEEEECCFCC..",
+   ".GGFFCFFFFCC....",
+   ".FCCCCCCCC......",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

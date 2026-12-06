@@ -1,0 +1,45 @@
+{
+ "id": "prato-galinhada",
+ "label": "Galinhada",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+3",
+   "B": "@madeira+1",
+   "C": "@ferro",
+   "D": "@madeira",
+   "E": "@ferro+1",
+   "F": "@milho-2",
+   "G": "@milho",
+   "H": "@milho-1",
+   "I": "@grama+1",
+   "J": "@milho+1",
+   "K": "@laranja",
+   "L": "@ferro-1",
+   "M": "@ferro-2",
+   "N": "@ferro-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".........AB.....",
+   "....AB..ABBB....",
+   "...ABBBCBDD.....",
+   "..EBDDFGGHFCI...",
+   ".EJGFFHIGGGKGCL.",
+   ".EGGKGKGGGGGGM..",
+   ".LCCCCCCCCCCCL..",
+   "..LLLLLLLLLLN...",
+   "...LNNNNNNNN....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

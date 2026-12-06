@@ -1,0 +1,49 @@
+{
+ "id": "prato-mesa-farta",
+ "label": "Mesa farta",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro+1",
+   "C": "@ferro",
+   "D": "@palha+2",
+   "E": "@palha",
+   "F": "@palha-1",
+   "G": "@madeira-escura+1",
+   "H": "@fruta+1",
+   "I": "@fruta-1",
+   "J": "@fruta-3",
+   "K": "@fruta-4",
+   "L": "@algodao-4",
+   "M": "@fruta-2",
+   "N": "@fruta",
+   "O": "@algodao",
+   "P": "@tijolo",
+   "Q": "@algodao-2",
+   "R": "@tijolo-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "..........AAB...",
+   ".........ABBBC..",
+   "..DDDE...BBBBCC.",
+   ".EEEEEE...BCC...",
+   "..EFFFGGHHIJK...",
+   "..ILKGGGGMNONN..",
+   ".HONPPPPPPQNNNN.",
+   ".NNNQPRRRKMNONI.",
+   "..NIIJKKKJIIII..",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

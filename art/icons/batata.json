@@ -1,0 +1,35 @@
+{
+ "id": "batata",
+ "label": "Batata",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@terra+3",
+   "B": "@terra+1",
+   "C": "@terra-2",
+   "D": "@terra"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...AAAAB........",
+   "..ABBBBBB.......",
+   ".ABCBBBBBB......",
+   ".BBBBBBCBD......",
+   "..BBBBBBD.......",
+   "...BDCDD.AAAB...",
+   "........ABBBBB..",
+   ".......ABBCBBBB.",
+   ".......BBBBBBBD.",
+   "........BBBBCD..",
+   ".........BDDD...",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

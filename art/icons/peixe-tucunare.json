@@ -1,0 +1,41 @@
+{
+ "id": "peixe-tucunare",
+ "label": "Tucunaré",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama",
+   "B": "@grama-1",
+   "C": "@grama+1",
+   "D": "@grama-3",
+   "E": "@grama-2",
+   "F": "@algodao+1",
+   "G": "@laranja",
+   "H": "@contorno",
+   "I": "@milho",
+   "J": "@milho-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".....AAAAAB.....",
+   "...BBCCCCAD.....",
+   "...CCEAAEAEA..A.",
+   "..CFAEAAEAEAG.A.",
+   ".AAHAEAAEAEGHAB.",
+   "..IIIEIIEIEII.A.",
+   "...IJEIIEJEJ..A.",
+   "......IJJ.......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

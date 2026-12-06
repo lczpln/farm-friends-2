@@ -1,0 +1,221 @@
+{
+ "id": "melancia",
+ "label": "Melancia",
+ "note": "Crop: watermelon by stage (seed mound, sprout, runner vine, vine in yellow flower, striped melon on the ground). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Rama"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Rama": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "melancia-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "melancia-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-3",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     "AAB.AAB",
+     "BCC.BCC",
+     "...D...",
+     "...C...",
+     "..EFE..",
+     ".FFFFF."
+    ]
+   }
+  },
+  {
+   "id": "melancia-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama",
+     "B": "@grama+1",
+     "C": "@grama-2",
+     "D": "@grama-3",
+     "E": "@grama-4",
+     "F": "@grama-1",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada-2"
+    },
+    "rows": [
+     "........A.BA.......",
+     "..BA.A.AABAAA......",
+     ".BAABAA.AAAAC.A.BA.",
+     ".AAAAC...AAC.AABAAA",
+     ".DAACEDF..AEDDAAAAC",
+     "..DAE...FFD...DAAC.",
+     ".......GGHGG....A..",
+     "......HHHHHHH......"
+    ]
+   }
+  },
+  {
+   "id": "melancia-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@milho",
+     "B": "@milho+2",
+     "C": "@grama+1",
+     "D": "@grama",
+     "E": "@grama-3",
+     "F": "@grama-1",
+     "G": "@grama-2",
+     "H": "@grama-4",
+     "I": "@terra-arada+2",
+     "J": "@terra-arada-2"
+    },
+    "rows": [
+     "......ABA.CD...........",
+     ".......AEDDDDABA.CD....",
+     "..CD.D..FDDDG.AEDDDD...",
+     ".CDDCDD..DDG...FDDCD.D.",
+     ".DDDDG....D.....DCDDCDD",
+     ".EDDG.EFF...FFF..DDDDG.",
+     "...DHE...FFF...FFHDDGH.",
+     ".........IIJII.....D...",
+     "........JJJJJJJ........"
+    ]
+   }
+  },
+  {
+   "id": "melancia-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama",
+     "B": "@grama+1",
+     "C": "@grama-2",
+     "D": "@pinho",
+     "E": "@grama-1",
+     "F": "@grama+2",
+     "G": "@pinho-2",
+     "H": "@grama-3",
+     "I": "@grama-4"
+    },
+    "rows": [
+     "....A.BA.................",
+     "...AABAAA..........A.BA..",
+     ".BA.AAAACBDDDDBE..AABAAA.",
+     "BAABCAADFFEEEEDDDD.AAAAC.",
+     "AAAAC.BFEEDDDDDEEED.AAC..",
+     ".AFB.BGDDEEEEEDDDDH..A...",
+     ".FBBFBBHEDDDDDEEEEDIE....",
+     ".BBBBE.GDDDEEEEDDD...EEE.",
+     "..BBE....EHHHHHH.........",
+     "...B....................."
+    ]
+   }
+  }
+ ]
+}

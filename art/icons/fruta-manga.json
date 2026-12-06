@@ -1,0 +1,40 @@
+{
+ "id": "fruta-manga",
+ "label": "Manga",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pinho+3",
+   "B": "@pinho+2",
+   "C": "@pinho+1",
+   "D": "@madeira-escura",
+   "E": "@milho+1",
+   "F": "@fruta+1",
+   "G": "@fruta",
+   "H": "@milho-2",
+   "I": "@milho-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...........AAB..",
+   "..........ABCC..",
+   ".........DBC....",
+   ".....EFFGDH.....",
+   "...EFFGGIIII....",
+   "..EGGGIIIIIH....",
+   ".EIIIIIIIIIH....",
+   ".EIIIIIIIIIH....",
+   ".IIIIIIIIIH.....",
+   "..IHIIIIHH......",
+   "....IHHH........",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

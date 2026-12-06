@@ -1,0 +1,40 @@
+{
+ "id": "peixe-tilapia",
+ "label": "Tilápia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ardosia",
+   "B": "@ardosia-1",
+   "C": "@ardosia+1",
+   "D": "@ardosia-2",
+   "E": "@fruta-1",
+   "F": "@algodao+1",
+   "G": "@fruta-3",
+   "H": "@contorno",
+   "I": "@ardosia+2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....AAAAB......",
+   "....BCCCCCA.....",
+   "...CCADAAADAEE..",
+   "..CFAADADADBGA..",
+   ".CAHAADADADAA...",
+   ".IIIIIDIDIDI.A..",
+   "..IIIIDIDIDC....",
+   "...ICIIIDCC.....",
+   ".....ICCC.......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

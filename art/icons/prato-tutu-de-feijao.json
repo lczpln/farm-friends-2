@@ -1,0 +1,43 @@
+{
+ "id": "prato-tutu-de-feijao",
+ "label": "Tutu de feijão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@couve",
+   "B": "@madeira-escura+1",
+   "C": "@couve-1",
+   "D": "@madeira-escura-1",
+   "E": "@madeira-escura",
+   "F": "@palha+1",
+   "G": "@madeira-escura-2",
+   "H": "@palha",
+   "I": "@tijolo+2",
+   "J": "@tijolo+1",
+   "K": "@tijolo",
+   "L": "@tijolo-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".......A........",
+   "....BBACDBBE....",
+   "..BBFEDGHEEEBE..",
+   ".IEEEEEEEEEFEEJ.",
+   ".JJJJJJJJJJJJJK.",
+   ".KKKKKKKKKKKKKL.",
+   "..JKKKKKKKKKKL..",
+   "..KKKKKKKKKKKL..",
+   "...KLKKKKKKLL...",
+   ".....KLLLLL.....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

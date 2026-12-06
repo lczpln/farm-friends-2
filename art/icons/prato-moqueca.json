@@ -1,0 +1,42 @@
+{
+ "id": "prato-moqueca",
+ "label": "Moqueca de peixe",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja",
+   "B": "@grama+1",
+   "C": "@laranja-1",
+   "D": "@algodao",
+   "E": "@algodao+1",
+   "F": "@laranja-2",
+   "G": "@cabelo+2",
+   "H": "@laranja-4",
+   "I": "@cabelo+1",
+   "J": "@cabelo",
+   "K": "@cabelo-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "....AAAABAAC....",
+   "..AADEDFCDEDCC..",
+   ".GCBFDHBCFDHBCI.",
+   ".IIIIIIIIIIIIIJ.",
+   ".JJJJJJJJJJJJJK.",
+   "..IJJJJJJJJJJK..",
+   "..JJJJJJJJJJJK..",
+   "...JKJJJJJJKK...",
+   ".....JKKKKK.....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

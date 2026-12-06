@@ -1,0 +1,39 @@
+{
+ "id": "feijao",
+ "label": "Feijão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho+3",
+   "B": "@capacho+1",
+   "C": "@madeira-1",
+   "D": "@capacho+2",
+   "E": "@capacho-1",
+   "F": "@algodao",
+   "G": "@capacho",
+   "H": "@algodao-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...AAAB.........",
+   "..ACBBBB........",
+   ".ABBCBCBBAAAD...",
+   ".BCBBCEEACDDDD..",
+   "..BFEE.ADDCDCDD.",
+   ".......DCDDCGG..",
+   ".....AAADHGG....",
+   "....ACDDDD......",
+   "...ADDCDCDD.....",
+   "...DCDDCGG......",
+   "....DFGG........",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

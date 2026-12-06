@@ -1,0 +1,40 @@
+{
+ "id": "milho",
+ "label": "Milho",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha",
+   "B": "@milho",
+   "C": "@milho+2",
+   "D": "@milho-2",
+   "E": "@grama",
+   "F": "@grama-1",
+   "G": "@grama+1",
+   "H": "@milho-1",
+   "I": "@grama-2"
+  },
+  "rows": [
+   "................",
+   "......A.A.......",
+   ".......AB.......",
+   "......CDBB......",
+   ".....CBDBDBD....",
+   "...E.CDBDBD.F...",
+   "..GF.CBDBDHDEF..",
+   "..GF.CDBDBD.EI..",
+   "..EEEHBDBDHEFI..",
+   "...GF.DBDHDEI...",
+   "...EEE.BH.EFI...",
+   "....EEE..EFI....",
+   ".....EFFFII.....",
+   "........F.......",
+   "................",
+   "................"
+  ]
+ }
+}

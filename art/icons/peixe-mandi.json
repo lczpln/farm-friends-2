@@ -1,0 +1,41 @@
+{
+ "id": "peixe-mandi",
+ "label": "Mandi",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra+1",
+   "B": "@palha-3",
+   "C": "@palha",
+   "D": "@palha-1",
+   "E": "@algodao+1",
+   "F": "@palha-2",
+   "G": "@contorno",
+   "H": "@madeira-escura",
+   "I": "@palha+2",
+   "J": "@palha+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....A..........",
+   ".....A..........",
+   "......BCCCB.....",
+   "....CCBDDDBCD.D.",
+   "..CEDDBDDDBDF.D.",
+   ".CDGDDBDDDBDDDF.",
+   ".HIIIIBIIIBII.D.",
+   ".HIJJJJJJJJJ..D.",
+   "..H.............",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

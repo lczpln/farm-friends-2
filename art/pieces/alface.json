@@ -1,0 +1,184 @@
+{
+ "id": "alface",
+ "label": "Alface",
+ "note": "Crop: lettuce by stage (seed mound, three-leaf sprout, loose rosette, full head). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Maduro"
+      ]
+     ],
+     "default": "3"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Maduro": {
+   "fase": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "alface-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "alface-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+3",
+     "B": "@grama+2",
+     "C": "@grama-1",
+     "D": "@grama+1",
+     "E": "@grama",
+     "F": "@grama-4",
+     "G": "@grama-3",
+     "H": "@terra-arada+2",
+     "I": "@terra-arada-2"
+    },
+    "rows": [
+     "..AB...",
+     ".BBBBC.",
+     "DCBEFCD",
+     ".DGFCC.",
+     "...G...",
+     "..HIH..",
+     ".IIIII."
+    ]
+   }
+  },
+  {
+   "id": "alface-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-3",
+     "E": "@grama",
+     "F": "@grama-2",
+     "G": "@grama-4",
+     "H": "@terra-arada+2",
+     "I": "@terra-arada-2"
+    },
+    "rows": [
+     "....AAB....",
+     "...ABBBB...",
+     ".BBBBBBCDE.",
+     "BEEFBCCGFEE",
+     "EEAAB.AABFF",
+     ".ABBBABBBB.",
+     ".BBBBBBBBC.",
+     "..BHHIHHC..",
+     "..IIIIIII.."
+    ]
+   }
+  },
+  {
+   "id": "alface-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama-1",
+     "B": "@grama+1",
+     "C": "@grama+3",
+     "D": "@grama-2",
+     "E": "@grama-3",
+     "F": "@grama-4",
+     "G": "@grama",
+     "H": "@grama+2"
+    },
+    "rows": [
+     "......A.A.A......",
+     ".....BABABAA.....",
+     "....BBACCBABA....",
+     "..DBAACBBBBEAAF..",
+     ".GDAAABBBBAFAEFD.",
+     ".DDFAEFBAAFFEFFF.",
+     "..AFBAG.G.GEFBA..",
+     ".BABAHGHGHGGAAAA.",
+     "AAAAAGGGGGGDFAAAA",
+     ".AEEEFGDDDDFFEEE.",
+     "................."
+    ]
+   }
+  }
+ ]
+}

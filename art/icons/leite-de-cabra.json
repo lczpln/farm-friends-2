@@ -1,0 +1,39 @@
+{
+ "id": "leite-de-cabra",
+ "label": "Leite de cabra",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho+2",
+   "B": "@capacho+1",
+   "C": "@capacho",
+   "D": "@agua+2",
+   "E": "@algodao+2",
+   "F": "@algodao",
+   "G": "@algodao+1",
+   "H": "@algodao-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   ".......AB.......",
+   ".......AC.......",
+   "......BDDB......",
+   "......EDDF......",
+   ".....EFFFFF.....",
+   "....EGFFFFFF....",
+   "....EGFFFFFH....",
+   "....EFFFFFFH....",
+   "....EFFFFFFH....",
+   "....FFFFFFFH....",
+   ".....FHHHHH.....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

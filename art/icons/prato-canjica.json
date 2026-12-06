@@ -1,0 +1,38 @@
+{
+ "id": "prato-canjica",
+ "label": "Canjica",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@madeira",
+   "C": "@algodao+1",
+   "D": "@janela-2",
+   "E": "@algodao",
+   "F": "@algodao-1",
+   "G": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "....ABAABAAC....",
+   "..AADCCDCDCCAC..",
+   ".CCDCCDCCCCDCCE.",
+   ".EEEEEEEEEEEEEF.",
+   ".FFFFFFFFFFFFFG.",
+   "..EFFFFFFFFFFG..",
+   "..FFFFFFFFFFFG..",
+   "...FGFFFFFFGG...",
+   ".....FGGGGG.....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

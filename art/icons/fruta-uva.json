@@ -1,0 +1,40 @@
+{
+ "id": "fruta-uva",
+ "label": "Uva",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama",
+   "C": "@grama-1",
+   "D": "@madeira-escura",
+   "E": "@uva+2",
+   "F": "@uva",
+   "G": "@uva+3",
+   "H": "@uva-1",
+   "I": "@uva-2"
+  },
+  "rows": [
+   "................",
+   "..........AB....",
+   ".........ABC....",
+   ".......DBCC.....",
+   "...EF.EF.EF.....",
+   "..EGFEGFEGFF....",
+   "..FFFFFFFFFH....",
+   "...FEFIEFIEF....",
+   "...EGFEGFEGFF...",
+   "...FFFFFFFFFH...",
+   "....FEFIEFIH....",
+   "....EGFEGFF.....",
+   "....FFFFFFH.....",
+   ".....FH.FH......",
+   "................",
+   "................"
+  ]
+ }
+}
