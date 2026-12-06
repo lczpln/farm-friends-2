@@ -2,7 +2,8 @@
 
 Status: **decided** by Lucas on 2026-12-06 except the last section: the 13 species (card), a bamboo rod to start that
 needs no level, prices/rarity/difficulty/landing odds and XP ("Aprovado"), spots by biome with a public river,
-quality from size, and baits ("Sim"). Still open: records and contest, piracema, the two new fight kinds.
+quality from size, and baits ("Sim"), records, the weekly contest and the piracema ("Sim"). Still open: the two new
+fight kinds.
 Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
 (the pesca craft opens spots and fish). Numbers: `tools/fish/fish_catalogue.py` (prints these tables; `--check`
 asserts the rules below). Never hand-edit the tables: change the script and paste its output.
@@ -186,9 +187,42 @@ lendário ~65 (about three quarters of a day of a casual's income, before qualit
   time a species is caught (the fisher's album). On average 0.38–0.45 per energy. `levels.md`'s sim still passes
   with 0.50.
 
+## Records and the weekly contest
+
+- **Album:** keeps each player's biggest fish of each species (size in cm and its quality). The village board shows
+  the server's record per species.
+- **Concurso do Seu Zeca:** each Monday a species is drawn among those that bite at the public river, so no biome is
+  left out (never the boat's fish). The biggest catch by Sunday wins. Prizes are a trophy decoration and a title for
+  the top 3 and a keepsake for everyone who enters; little money.
+
+## Piracema
+
+As the real closed season: 1 November to 28 February, opening with the weather sim's first heavy rains after
+1 November (so it can start a few days late). Native migratory fish still bite but go back to the water: a released
+fish gives XP, counts in the album and for records, and cannot be sold. Fish from elsewhere (tilápia, tucunaré) can
+be kept, as under the real law.
+
+| Peixe | Piracema (1/nov–28/fev) | Concurso da semana |
+|---|---|---|
+| Lambari | pode levar | sim |
+| Tilápia | pode levar (de fora) | sim |
+| Cará | pode levar | sim |
+| Piau | soltar | sim |
+| Cascudo | soltar | sim |
+| Bagre | pode levar | sim |
+| Mandi | soltar | sim |
+| Traíra | pode levar | sim |
+| Dourado | soltar | sim |
+| Pacu | soltar | sim |
+| Tucunaré | pode levar (de fora) | sim |
+| Pintado | soltar | — |
+| Arraia | pode levar | — |
+| Pirarucu | pode levar | — |
+
+In the piracema fishing pays about half (best open spot: 22 % of farming with the iron rod, 17 % with steel and
+tempered steel), still over the 15 % floor (`--check` asserts it).
+
 ## Open
 
-1. Records by size for the album and a weekly village contest.
-2. Piracema: some fish rest in the real closed season (Nov–Feb), tied to the weather.
-3. The two new fight kinds (`nibble`, `strike`) in the minigame.
-4. Should a rare catch also give a farm-XP bonus? (asked, no answer yet)
+1. The two new fight kinds (`nibble`, `strike`) in the minigame.
+2. Should a rare catch also give a farm-XP bonus? (asked, no answer yet)

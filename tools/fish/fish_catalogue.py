@@ -16,7 +16,7 @@ Rules the numbers follow (decided by Lucas, 2026-12-06):
 - Bait chooses fish, it does not multiply profit: the bought bait loses money with a weak rod and pays with the best.
 """
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 # --- Fixed inputs from the other design docs ---
 CAST_ENERGY = 2            # economy_sim.ENERGY["cast"] (PR 8)
@@ -143,6 +143,25 @@ BAITS = [
 ]
 BAIT = {b.id: b for b in BAITS}
 NO_BAIT = BAIT["minhoca"]
+
+# --- Piracema (real closed season, 1 Nov - 28 Feb): native migratory fish still bite but go back to the water.
+# A released fish gives XP, counts in the album and for records, and cannot be sold. Fish from elsewhere (tilápia,
+# tucunaré) can be kept, as under the real law. The start follows the weather sim's first heavy rains of the season.
+PIRACEMA_START = (11, 1)        # (month, day), earliest; the first heavy rain after it opens the season
+PIRACEMA_END = (2, 28)
+PIRACEMA_FISH = {"piau", "dourado", "pacu", "pintado", "cascudo", "mandi"}
+EXOTIC_FISH = {"tilapia", "tucunare"}
+
+# --- Records and the weekly contest (Concurso do Seu Zeca) ---
+# The album keeps each player's biggest fish of each species; the village board shows the server's record.
+# Each Monday a species is drawn among those that bite at the public river (nobody is left out by biome);
+# the biggest catch by Sunday wins. Prizes: trophy decoration + title for the top 3, a keepsake for everyone who enters.
+CONTEST_TOP = 3
+
+
+def contest_species():
+    return [f for f in FISH if PUBLIC_SPOT in f.spots and sum(f.spots[PUBLIC_SPOT]) > 0]
+
 
 # --- XP (levels.md) ---
 PESCA_XP_PER_ENERGY = 0.35
@@ -305,8 +324,18 @@ def prizes():
               f"{f.price / CASUAL_DAY[nivel]:.2f} |")
 
 
+def seasons_table():
+    print("| Peixe | Piracema (1/nov–28/fev) | Concurso da semana |")
+    print("|---|---|---|")
+    contest = {f.id for f in contest_species()}
+    for f in FISH:
+        closed = "soltar" if f.id in PIRACEMA_FISH else ("pode levar (de fora)" if f.id in EXOTIC_FISH else "pode levar")
+        print(f"| {f.name} | {closed} | {'sim' if f.id in contest else '—'} |")
+
+
 def tables():
-    for table in (species_table, quality_table, spot_matrix, rule_table, home_vs_public, bait_table, prizes):
+    for table in (species_table, quality_table, spot_matrix, rule_table, home_vs_public, bait_table, prizes,
+                  seasons_table):
         table()
         print()
 
@@ -314,6 +343,7 @@ def tables():
 # --- Check ---
 
 def check():
+    global FISH  # the piracema check swaps the catalogue for a while
     errors = []
     prev = 0
     for r in RODS:
@@ -368,6 +398,25 @@ def check():
             spot, _ = best_spot(r.id, pesca)
             if best(spot, r.id, pesca, b) > best(spot, r.id, pesca) * 1.34:
                 errors.append(f"{b.name} adds over a third at the best spot with the {r.name}")
+    # Piracema and contest sets name real fish; exotic fish are never closed.
+    ids = {f.id for f in FISH}
+    for name, group in (("piracema", PIRACEMA_FISH), ("exotic", EXOTIC_FISH)):
+        if not group <= ids:
+            errors.append(f"{name} names unknown fish: {sorted(group - ids)}")
+    if PIRACEMA_FISH & EXOTIC_FISH:
+        errors.append("a fish from elsewhere is closed in the piracema")
+    # In the piracema released fish sell for nothing, yet fishing still pays the rule's floor.
+    full = FISH
+    FISH = [replace(f, price=0) if f.id in PIRACEMA_FISH else f for f in full]
+    for r in RODS[1:]:
+        pesca = PESCA_AT_NIVEL[r.nivel]
+        spot, night = best_spot(r.id, pesca)
+        share = reis_per_energy(spot, r.id, night, pesca) / FARM_REIS_PER_ENERGY[r.nivel]
+        if share < FARM_SHARE[0]:
+            errors.append(f"piracema: {r.name} pays {share:.0%} of farming (floor 15 %)")
+    FISH = full
+    if any(f.rarity == "lendário" for f in contest_species()):
+        errors.append("the contest can draw a fish only the boat reaches")
     # Quality odds with no bonus are the crops' base odds.
     base = [round(p, 2) for p in quality_odds(0, perfect_share=0)]
     if base != [0.60, 0.25, 0.12, 0.03]:
