@@ -1,0 +1,172 @@
+{
+ "id": "bioma-mata",
+ "label": "Bioma: mata",
+ "mode": "screen",
+ "size": [
+  576,
+  384
+ ],
+ "layers": [
+  "chao",
+  "coisas"
+ ],
+ "background": {
+  "material": "grama-chao"
+ },
+ "items": [
+  {
+   "piece": "pedrinhas",
+   "at": [
+    160,
+    344
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    280,
+    352
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    400,
+    360
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "preset": "G",
+   "at": [
+    300,
+    360
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pinheiro",
+   "at": [
+    288,
+    160
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    120,
+    184
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    448,
+    208
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "pinheiro",
+   "at": [
+    560,
+    248
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    216,
+    248
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arbusto",
+   "at": [
+    384,
+    296
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    32,
+    328
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "toco",
+   "at": [
+    296,
+    336
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    496,
+    344
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "gravetos",
+   "at": [
+    184,
+    360
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    88,
+    368
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "agua",
+ "label": "Água parada (lagoa, rio)",
+ "size": [
+  128,
+  128
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain"
+ ],
+ "defaults": {
+  "color": "@agua",
+  "amplitude": 0.24,
+  "grainAmount": 0.02,
+  "noiseAmount": 0.03,
+  "brightness": -0.3,
+  "contrast": 0.1
+ },
+ "ops": [
+  {
+   "op": "ridges",
+   "spacing": 6,
+   "amount": 0.18,
+   "angle": 0,
+   "wobble": 0.5,
+   "valley": 0.2,
+   "bend": "parallel"
+  },
+  {
+   "op": "speckles",
+   "density": 5,
+   "amount": 0.35,
+   "light": 0.9
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}
