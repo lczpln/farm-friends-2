@@ -6,8 +6,8 @@ export interface Cell {
   v: number
 }
 
-/** Marks a cell with an action; returns false where the action cannot be done there. */
-export type MarkCell = (cell: Cell, action: ActionId) => boolean
+/** Marks a cell with an action (and the seed, for planting); returns false where it cannot be done there. */
+export type MarkCell = (cell: Cell, action: ActionId, seedId?: string) => boolean
 
 type Mode = 'idle' | 'pressed' | 'dragging' | 'holding'
 
@@ -20,6 +20,7 @@ type Mode = 'idle' | 'pressed' | 'dragging' | 'holding'
 export class SoilPainter {
   private mode: Mode = 'idle'
   private pressedAction: ActionId | undefined
+  private pressedSeed: string | undefined
   private origin: Cell | undefined
   private lastU = Number.NaN
   private lastV = Number.NaN
@@ -29,6 +30,11 @@ export class SoilPainter {
   /** The action in hand while holding the tool or painting, else undefined. */
   get action(): ActionId | undefined {
     return this.mode === 'idle' ? undefined : this.pressedAction
+  }
+
+  /** The seed in hand while planting. */
+  get seedId(): string | undefined {
+    return this.mode === 'idle' ? undefined : this.pressedSeed
   }
 
   get isHolding(): boolean {
@@ -41,8 +47,9 @@ export class SoilPainter {
   }
 
   /** A finger went down on a paint bubble opened over `origin`. */
-  press(action: ActionId, origin: Cell): void {
+  press(action: ActionId, origin: Cell, seedId?: string): void {
     this.pressedAction = action
+    this.pressedSeed = seedId
     this.origin = origin
     this.mode = 'pressed'
     this.forgetLastCell()
@@ -55,14 +62,14 @@ export class SoilPainter {
     if (cell.u === this.lastU && cell.v === this.lastV) return
     this.lastU = cell.u
     this.lastV = cell.v
-    this.mark(cell, this.pressedAction)
+    this.mark(cell, this.pressedAction, this.pressedSeed)
   }
 
   /** The finger lifted. A press that never travelled was a tap on the bubble: hold the tool. */
   release(): void {
     if (this.mode === 'pressed' && this.pressedAction && this.origin) {
       this.mode = 'holding'
-      this.mark(this.origin, this.pressedAction)
+      this.mark(this.origin, this.pressedAction, this.pressedSeed)
     } else if (this.mode === 'dragging') {
       this.mode = 'idle'
     }
@@ -72,7 +79,7 @@ export class SoilPainter {
   /** A tap on the ground while holding the tool marks that cell. Returns whether the tap was the painter's. */
   tap(cell: Cell): boolean {
     if (this.mode !== 'holding' || !this.pressedAction) return false
-    this.mark(cell, this.pressedAction)
+    this.mark(cell, this.pressedAction, this.pressedSeed)
     return true
   }
 
@@ -80,6 +87,7 @@ export class SoilPainter {
   done(): void {
     this.mode = 'idle'
     this.pressedAction = undefined
+    this.pressedSeed = undefined
     this.origin = undefined
     this.forgetLastCell()
   }

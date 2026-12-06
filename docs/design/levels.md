@@ -1,6 +1,11 @@
 # Levels: one farm level and four crafts
 
 Status: **structure decided** (Lucas, 2026-12-06: "Nível + 4 ofícios leves"); numbers are proposals until playtests.
+
+**Changed (Lucas, 2026-12-06, later):** only **two** crafts remain, **pesca** and **cozinha**. Lenha and mineração
+are no longer crafts: cutting and mining are plain work that feeds the Nível (side-work share, §2) and their tools'
+tiers still open trees and rocks. There is no farming craft either: crop quality uses the Nível. The lenha and
+mineração rows below, their titles and the sim's biome checks for them are kept only until the sim is updated.
 Builds on `crops-balance.md` (farm XP curve ×8, rested XP) and `economy-balance.md` (cooking, dish buffs, tool tiers).
 Code: `tools/crops/economy-sim.ts` (constants under "Level and crafts"), `items-catalogue.ts` (cooking).
 
