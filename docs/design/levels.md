@@ -81,7 +81,7 @@ then shapes its crafts, which fits the biome design (each has an advantage):
 
 (— = not within 45 days on the farm's own nodes.) A craft the farm's land lacks is mastered by working elsewhere:
 friends' farms, mutirão, the village's wild areas (not simulated yet). That gives family and friends a reason to
-visit, and is the open question below.
+visit (decided: yes, section 5).
 
 ## 4. Checks
 
@@ -93,10 +93,12 @@ older checks still pass (level ratio ≤ 2× from day 3, casual's last crop on d
 The tables in `crops-balance.md` section 6 and `economy-balance.md` section 3 were measured before farm XP from
 other work; levels there run up to 2 lower from day 7 on.
 
-## 5. Open questions for Lucas
+## 5. Decisions and open questions
 
-1. **Crafts away from home:** can players cut, mine and fish on friends' farms (with the owner's ok) and in the
-   village's wild areas, and does that give craft XP? Proposed: yes, which is how a campo farm masters lenha.
-2. **Past level 36** (last crop): what do levels 37–60 give? Proposed: max energy every 5 levels as now, plus
-   cosmetic rewards from the uncle's letters; or cap the Nível at 40.
-3. **Bonus size:** +3 % per craft level (+30 % at 10) on top of dish buffs (up to +40 %). Enough, or too much?
+Decided (Lucas, 2026-12-06):
+1. **Crafts away from home: yes.** Players can cut, mine and fish on friends' farms (with the owner's ok) and in
+   the village's wild areas, and earn craft XP there. That is how a campo farm masters lenha.
+2. **Bonus size: kept** at +3 % per craft level (+30 % at 10), added to dish buffs (up to +40 %).
+
+Open:
+3. **Past level 36** (last crop): what do levels 37–60 give, or is the Nível capped at 40?
