@@ -1,6 +1,6 @@
 # Fishing: species, spots, rods, prices and XP
 
-Status: **proposal** (2026-12-06). Decided: the 13 species below (Lucas, card 2026-12-06), a bamboo rod to start that
+Status: **proposal** (2026-12-06; second pass in the thread "Balancear a pesca"). Decided: the 13 species below (Lucas, card 2026-12-06), a bamboo rod to start that
 needs no level (Lucas, 2026-12-06). Everything else here waits for Lucas's ok.
 Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, bait price, fish dishes) and
 `levels.md` (the pesca craft opens spots and fish). Numbers: `tools/fish/fish_catalogue.py` (prints these tables;
@@ -53,31 +53,59 @@ multiply later, as crops). Fight kinds: `calm`, `deep`, `jump`, `vanish`, `heavy
 | Cascudo | comum | corredeira 35/35 | deep | ★★ | bambu | 15–30 cm | 20 | +0.1 |
 | Bagre | comum | rio 0/35, barco 0/30 | deep | ★★ | bambu | 30–60 cm | 24 | +0.1 |
 | Mandi | comum | rio 0/25 | nibble | ★★ | bambu | 15–30 cm | 22 | +0.1 |
-| Traíra | incomum | rio 3/12, lagoa 15/25 | strike | ★★★ | ferro | 30–60 cm | 40 | +0.3 |
-| Dourado | raro | rio 2/0, corredeira 8/3, barco 8/5 | jump | ★★★★ | ferro | 50–100 cm | 50 | +0.5 |
-| Pacu | raro | lagoa 6/6 | heavy | ★★★ | aco | 30–60 cm | 260 | +0.3 |
-| Tucunaré | raro | lagoa 5/2 | strike | ★★★★ | aco | 30–70 cm | 380 | +0.5 |
-| Pintado | raro | barco 8/12 | heavy | ★★★★ | aco | 80–150 cm | 650 | +0.5 |
-| Arraia | muito raro | barco 3/5 | vanish | ★★★★★ | aco | 50–100 cm | 1100 | +0.8 |
-| Pirarucu | lendário | barco 2/2 | heavy | ★★★★★ | temperado | 150–300 cm | 9000 | +0.8 |
+| Traíra | incomum | rio 2/3, lagoa 12/20 | strike | ★★★ | ferro | 30–60 cm | 80 | +0.3 |
+| Dourado | raro | rio 1/0, corredeira 3/1, barco 4/2 | jump | ★★★★ | ferro | 50–100 cm | 220 | +0.5 |
+| Pacu | raro | lagoa 4/4 | heavy | ★★★ | aco | 30–60 cm | 1500 | +0.3 |
+| Tucunaré | raro | lagoa 3/1 | strike | ★★★★ | aco | 30–70 cm | 2500 | +0.5 |
+| Pintado | raro | barco 3/4 | heavy | ★★★★ | aco | 80–150 cm | 2500 | +0.5 |
+| Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | aco | 50–100 cm | 7700 | +0.8 |
+| Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | temperado | 150–300 cm | 110000 | +0.8 |
 
 Difficulty sets the minigame per fish: ★ calm and slow (the prototype's sardinha), ★★★ the bagre/dourado range,
 ★★★★★ narrower ring and fast or vanishing (arraia, pirarucu). Tuned in play tests.
 
 ## What it pays: réis per energy (day / night)
 
-A cast costs 2 energy and lands 70 % of bites (`economy_sim.py`, PR 8).
+A cast costs 2 energy. A fair player (40+, Normal) lands 95 % of ★ bites, 90 % ★★, 80 % ★★★, 65 % ★★★★ and 50 %
+★★★★★; a wider ring divides the escapes (aço temperado: a ★★★★★ fish escapes 34 % instead of 50 %).
 
-| Lugar (pesca) | Bambu (Nível 1) | Ferro (Nível 8) | Aço (Nível 18) | Aço temperado (Nível 30) |
+| Lugar (pesca) | Vara de bambu (Nível 1) | Vara de ferro (Nível 8) | Vara de aço (Nível 18) | Vara de aço temperado (Nível 30) |
 |---|---|---|---|---|
-| Rio (1) | 4 / 7 | 5 / 8 | 5 / 8 | 5 / 8 |
-| Corredeira (3) | 5 / 6 | 6 / 6 | 6 / 6 | 7 / 7 |
-| Lagoa (5) | 5 / 4 | 6 / 8 | 20 / 19 | 20 / 19 |
-| Barco do Seu Zeca (7) | 6 / 8 | 9 / 9 | 74 / 76 | 283 / 241 |
-| Farming at that Nível | 3 | 28 | 307 | 1370 |
+| Rio (quintal do rio ou ponte) (1) | 6 / 9 | 7 / 10 | 7 / 10 | 8 / 10 |
+| Corredeira (3) | 7 / 7 | 9 / 8 | 10 / 9 | 12 / 10 |
+| Lagoa (5) | 6 / 6 | 11 / 16 | 77 / 72 | 79 / 74 |
+| Barco do Seu Zeca (7) | 8 / 10 | 18 / 13 | 144 / 128 | 381 / 324 |
+| Lavoura no Nível da vara | 3 | 28 | 307 | 1370 |
 
-The river stays a small steady income (and the night is better: bagre, mandi); the lagoon and the boat grow with the
-rod. The best spot pays 32 % (ferro), 25 % (aço) and 21 % (aço temperado) of farming at the rod's level.
+**The rule is measured where the player can fish:** a casual player reaching the rod's Nível has about pesca 2 at
+Nível 8, 5 at Nível 18 and 8 at Nível 30 (`economy_sim.py`, mata casual; a rio farm runs 1–2 pesca levels ahead).
+So the vara de aço's spot is the lagoa, not the boat:
+
+| Vara | Nível | Pesca | Melhor lugar aberto | Réis por energia | % da lavoura no nível | Pesca XP por energia |
+|---|---|---|---|---|---|---|
+| Vara de bambu | 1 | 1 | rio (noite) | 8.8 | 293 % | 0.38 |
+| Vara de ferro | 8 | 2 | rio (noite) | 9.6 | 34 % | 0.39 |
+| Vara de aço | 18 | 5 | lagoa | 76.7 | 25 % | 0.38 |
+| Vara de aço temperado | 30 | 8 | barco | 380.6 | 28 % | 0.45 |
+
+The river stays a small steady income (better at night: bagre, mandi). At level 1 it pays more than the first crops:
+that is the river farm's head start (PR 8's sim with these fish still passes its checks; a rio casual has about 1.7×
+the coins on days 1–3, the same level).
+
+## Prizes: rare fish are rare and worth it
+
+Price of a ★★★+ fish = energy of farming at its rod's Nível, by rarity: incomum ~3, raro 5–8, muito raro ~25,
+lendário ~80 (about one day of a casual's income). Odds keep each spot inside the 15–35 % rule.
+
+| Peixe | Lugar, vara | 1 em N lances | Preço ★ | Energia de lavoura | Dias de renda (DAY) |
+|---|---|---|---|---|---|
+| Traíra | lagoa, ferro | 7 | 80 | 2.9 | 0.03 |
+| Dourado | barco, ferro | 10 | 220 | 7.9 | 0.08 |
+| Pacu | lagoa, aco | 23 | 1500 | 4.9 | 0.05 |
+| Tucunaré | lagoa, aco | 36 | 2500 | 8.1 | 0.08 |
+| Pintado | barco, aco | 15 | 2500 | 8.1 | 0.08 |
+| Arraia | barco, aco | 88 | 7700 | 25.1 | 0.26 |
+| Pirarucu | barco, temperado | 385 | 110000 | 80.3 | 0.92 |
 
 ## XP
 

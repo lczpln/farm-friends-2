@@ -14,9 +14,16 @@ import sys
 
 # --- Fixed inputs from the other design docs ---
 CAST_ENERGY = 2            # economy_sim.ENERGY["cast"] (PR 8)
-CATCH_RATE = 0.7           # economy_sim.FISH_CATCH_RATE: share of bites landed by a fair player
+# Share of bites a fair player (40+, Normal difficulty) lands, by the fish's difficulty stars. The flat 0.7 of
+# economy_sim.FISH_CATCH_RATE is about the average of a river day. A wider ring (better rod) cuts the escapes.
+LAND_RATE_BY_STARS = {1: 0.95, 2: 0.90, 3: 0.80, 4: 0.65, 5: 0.50}
+# Pesca level a casual player has when reaching a Nível (economy_sim.py run, mata casual: the slowest fisher that
+# still fishes; a rio farm is 1-2 levels ahead). The 15-35 % rule is measured at the best spot open at that level.
+PESCA_AT_NIVEL = {1: 1, 8: 2, 18: 5, 30: 8}
 # Farming réis per energy of the newest crop at a level: profit / (plant 2 + waterings), crops-balance.md section 3.
 FARM_REIS_PER_ENERGY = {1: 3, 8: 28, 18: 307, 30: 1370}
+# Casual player's income per day at a Nível ("DAY", economy-balance.md; items_catalogue.day interpolation).
+CASUAL_DAY = {1: 200, 8: 2_700, 18: 30_000, 30: 120_000}
 
 # --- Rods (Lucas 2026-12-06: a bamboo rod to start, no level needed; the rest are PR 7's tool tiers) ---
 RODS = [  # (id, name, farm level, ring width factor)
@@ -48,14 +55,14 @@ FISH = [
     ("cascudo", "Cascudo", "deep", 2, "bambu", (15, 30), 20, {"corredeira": (35, 35)}, "comum"),
     ("bagre", "Bagre", "deep", 2, "bambu", (30, 60), 24, {"rio": (0, 35), "barco": (0, 30)}, "comum"),
     ("mandi", "Mandi", "nibble", 2, "bambu", (15, 30), 22, {"rio": (0, 25)}, "comum"),
-    ("traira", "Traíra", "strike", 3, "ferro", (30, 60), 40, {"rio": (3, 12), "lagoa": (15, 25)}, "incomum"),
-    ("dourado", "Dourado", "jump", 4, "ferro", (50, 100), 50, {"rio": (2, 0), "corredeira": (8, 3), "barco": (8, 5)},
+    ("traira", "Traíra", "strike", 3, "ferro", (30, 60), 80, {"rio": (2, 3), "lagoa": (12, 20)}, "incomum"),
+    ("dourado", "Dourado", "jump", 4, "ferro", (50, 100), 220, {"rio": (1, 0), "corredeira": (3, 1), "barco": (4, 2)},
      "raro"),
-    ("pacu", "Pacu", "heavy", 3, "aco", (30, 60), 260, {"lagoa": (6, 6)}, "raro"),
-    ("tucunare", "Tucunaré", "strike", 4, "aco", (30, 70), 380, {"lagoa": (5, 2)}, "raro"),
-    ("pintado", "Pintado", "heavy", 4, "aco", (80, 150), 650, {"barco": (8, 12)}, "raro"),
-    ("arraia", "Arraia", "vanish", 5, "aco", (50, 100), 1100, {"barco": (3, 5)}, "muito raro"),
-    ("pirarucu", "Pirarucu", "heavy", 5, "temperado", (150, 300), 9000, {"barco": (2, 2)}, "lendário"),
+    ("pacu", "Pacu", "heavy", 3, "aco", (30, 60), 1500, {"lagoa": (4, 4)}, "raro"),
+    ("tucunare", "Tucunaré", "strike", 4, "aco", (30, 70), 2500, {"lagoa": (3, 1)}, "raro"),
+    ("pintado", "Pintado", "heavy", 4, "aco", (80, 150), 2500, {"barco": (3, 4)}, "raro"),
+    ("arraia", "Arraia", "vanish", 5, "aco", (50, 100), 7700, {"barco": (0.6, 1)}, "muito raro"),
+    ("pirarucu", "Pirarucu", "heavy", 5, "temperado", (150, 300), 110000, {"barco": (0.08, 0.08)}, "lendário"),
 ]
 # A better rod draws big fish (80 cm or more) more often: "peixe grande" of PR 7's rod tiers.
 BIG_FISH_CM = 80
@@ -91,17 +98,31 @@ def pool(spot, rod, night=False):
     return [(f, w / total) for f, w in ws if w]
 
 
+RING = {r[0]: r[3] for r in RODS}
+
+
+def land_rate(fish, rod):
+    """Share of this fish's bites landed with this rod: a wider ring divides the escapes."""
+    return 1 - (1 - LAND_RATE_BY_STARS[fish[3]]) / RING[rod]
+
+
 def reis_per_energy(spot, rod, night=False):
-    return sum(share * f[6] for f, share in pool(spot, rod, night)) * CATCH_RATE / CAST_ENERGY
+    return sum(share * f[6] * land_rate(f, rod) for f, share in pool(spot, rod, night)) / CAST_ENERGY
 
 
 def xp_per_energy(spot, rod, night=False):
-    bonus = sum(share * CATCH_BONUS_BY_STARS[f[3]] for f, share in pool(spot, rod, night)) * CATCH_RATE
+    bonus = sum(share * CATCH_BONUS_BY_STARS[f[3]] * land_rate(f, rod) for f, share in pool(spot, rod, night))
     return PESCA_XP_PER_ENERGY + bonus / CAST_ENERGY
 
 
-def best_spot(rod):
-    return max(((s[0], n) for s in SPOTS for n in (False, True) if pool(s[0], rod, n)),
+def casts_per_catch(fish, spot, rod, night=False):
+    share = dict((f[0], sh) for f, sh in pool(spot, rod, night)).get(fish[0], 0)
+    return 1 / (share * land_rate(fish, rod)) if share else None
+
+
+def best_spot(rod, pesca=10):
+    open_spots = [s[0] for s in SPOTS if s[2] <= pesca]
+    return max(((s, n) for s in open_spots for n in (False, True) if pool(s, rod, n)),
                key=lambda sn: reis_per_energy(sn[0], rod, sn[1]))
 
 
@@ -113,15 +134,31 @@ def tables():
         print(f"| {f[1]} | {rarity(f)} | {where} | {f[2]} | {'★' * f[3]} | {f[4]} | {f[5][0]}–{f[5][1]} cm "
               f"| {f[6]} | +{CATCH_BONUS_BY_STARS[f[3]]:g} |")
     print()
-    print("| Vara | Nível | Melhor lugar | Réis por energia | % da lavoura no nível | Pesca XP por energia |")
-    print("|---|---|---|---|---|---|")
+    print("| Vara | Nível | Pesca | Melhor lugar aberto | Réis por energia | % da lavoura no nível | Pesca XP por energia |")
+    print("|---|---|---|---|---|---|---|")
     for rid, name, lvl, _ in RODS:
-        spot, night = best_spot(rid)
+        spot, night = best_spot(rid, PESCA_AT_NIVEL[lvl])
         r = reis_per_energy(spot, rid, night)
-        print(f"| {name} | {lvl} | {spot}{' (noite)' if night else ''} | {r:.1f} | "
+        print(f"| {name} | {lvl} | {PESCA_AT_NIVEL[lvl]} | {spot}{' (noite)' if night else ''} | {r:.1f} | "
               f"{100 * r / FARM_REIS_PER_ENERGY[lvl]:.0f} % | {xp_per_energy(spot, rid, night):.2f} |")
     print()
     spot_matrix()
+    print()
+    prizes()
+
+
+def prizes():
+    """How rare each prize fish is, and what it is worth in energy of farming at its rod's level."""
+    print("| Peixe | Lugar, vara | 1 em N lances | Preço ★ | Energia de lavoura | Dias de renda (DAY) |")
+    print("|---|---|---|---|---|---|")
+    for f in FISH:
+        if f[3] < 3: continue
+        rod = f[4]
+        lvl = RODS[ROD_RANK[rod]][2]
+        spot = max(f[7], key=lambda s: f[7][s][0] + f[7][s][1])
+        n = casts_per_catch(f, spot, rod) or casts_per_catch(f, spot, rod, True)
+        print(f"| {f[1]} | {spot}, {rod} | {n:.0f} | {f[6]} | {f[6] / FARM_REIS_PER_ENERGY[lvl]:.1f} | "
+              f"{f[6] / CASUAL_DAY[lvl]:.2f} |")
 
 
 def spot_matrix():
@@ -140,7 +177,7 @@ def check():
     errors = []
     prev = 0
     for rid, name, lvl, _ in RODS:
-        spot, night = best_spot(rid)
+        spot, night = best_spot(rid, PESCA_AT_NIVEL[lvl])
         r = reis_per_energy(spot, rid, night)
         share = r / FARM_REIS_PER_ENERGY[lvl]
         if lvl > 1 and not 0.15 <= share <= 0.35:
