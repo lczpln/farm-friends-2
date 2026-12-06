@@ -2,6 +2,7 @@
 
 Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
 Decided: energy costs in section 5 (plant 2, water 1, till 2; Lucas 2026-12-06).
+Proposed: daily progression in section 6 (rested XP + curve ×8, gathering, plots and repairs as sinks).
 More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
@@ -190,7 +191,60 @@ ladder, never down. (Proposed costs, typical weather with one watering lasting 1
 | Cana | 3 | 2217 | 128.7 |
 | Café | 3 | 3667 | 178.0 |
 
-## 6. Open questions for Lucas
+## 6. Daily progression (farming + gathering + spending)
+
+Lucas (2026-12-06): progress must be smooth and fun; a non-stop player must not be level 100 and rich on day 3.
+`python3 tools/crops/economy_sim.py [days] [biome]` adds to the energy sim: cutting trees, breaking rocks and fishing
+(which share the energy bar), new plots and repairs that cost coins, wood and stone, and the village fair. All numbers
+here are **proposals** in named constants at the top of the file.
+
+**Gathering (proposal).** Wood and stone are limited by what the farm has and how fast it comes back, not by energy:
+| Node | Energy | Gives | Comes back in | Per farm (mata / serra / rio / campo) |
+|---|---|---|---|---|
+| Small tree | 4 | 3 wood | 3 days (stump resprouts) | 30 / 15 / 10 / 6 |
+| Big tree (iron axe, level 10) | 8 | 10 wood | 7 days | 10 / 5 / 3 / 1 |
+| Rock | 4 | 2 stone | 2 days | 10 / 30 / 12 / 15 |
+| Fishing cast (rio from day 1, others after the bridge) | 2 | 70 % a fish, 12 réis | — | unlimited |
+
+The fair sells wood (15 réis) and stone (20) up to 40 of each a day, so a biome short of one can still progress alone,
+but trading with friends is cheaper.
+
+**Spending (proposal).** A new plot is allowed every 2 levels (the uncle's letter) and costs 40 × 1.45^k coins, 2 wood
+and tilling. Eleven repairs in order (poço, cerca, celeiro, ponte, monjolo, forno, casa, estufa, engenho, viveiro, bica)
+cost wood and stone, plus coins worth **1.5 days of a casual player's income at that level**, so each one is a goal.
+
+**Rested XP (proposal), the main lever for a fair pace.** Time away from the game fills a bonus pool (4 % of the
+current level's XP per hour away, up to one level); while it lasts, harvest XP counts double. It favours whoever plays
+less, without taking anything from who plays more, and it fits the bed and the night. With it, the XP curve goes from
+×4 to **×8** so the casual player still gets the last crop in about a month.
+
+| Day | Level (non-stop / casual) | Earned that day (réis) | In pocket (réis) | Pocket in days of income | Plots | Repairs |
+|---|---|---|---|---|---|---|
+| 1 | 8 / 3 | 12,205 / 321 | 6,802 / 31 | 0.6 / 0.1 | 8 / 5 | 3 / 1 |
+| 3 | 14 / 7 | 39,285 / 1,581 | 66,883 / 1,389 | 1.7 / 0.9 | 11 / 7 | 4 / 2 |
+| 7 | 20 / 12 | 66,516 / 5,868 | 242,187 / 8,922 | 3.6 / 1.5 | 14 / 10 | 6 / 4 |
+| 14 | 28 / 21 | 129,776 / 44,049 | 738,492 / 134,039 | 5.7 / 3.0 | 18 / 14 | 8 / 6 |
+| 30 | 40 / 37 | 357,188 / 80,744 | 3,619,043 / 1,424,800 | 10.1 / 17.6 | 20 / 20 | 11 / 11 |
+
+(Mata farm. The last crop unlocks on day 24 non-stop and day 28 casual; other biomes within a day of that.)
+
+What it shows:
+- **Levels:** without rested XP the non-stop player is 2.6× the casual's level on day 3 (13 vs 5); with it, **2.0×**
+  on day 3 (14 vs 7), 1.7× on day 7, 1.3× on day 14, and they meet by day 30. Nobody is near level 100: the
+  non-stop player is level 14 on day 3.
+- **Money per hour played is about even early:** on day 3 the non-stop player earns ~25× the casual for ~24× the play
+  time. From day 14 the casual earns more per hour played (long crops work while they are away), as designed.
+- **Wood and stone pace the repairs, not money:** each biome is short of one, which the fair (dear) or friends (cheap)
+  cover. In serra the day-3 level ratio is 2.3×, a little above target: tune when biomes get their real numbers.
+- **Money still piles up from about day 7** (pocket 4–10 days of income): eleven repairs and plots are not enough
+  sink. The missing sinks are systems not designed in numbers yet: tool tiers, beds, animals, recipes, seedlings,
+  decoration, Mané's fees, and an open-ended one (village restoration donations, design 4). Tried and dropped: a daily
+  full-price sales quota per crop barely changed the gap and adds a rule players must learn.
+
+`python3 tools/crops/economy_sim.py --check` asserts: from day 3 the non-stop player's level is at most 2× the casual's
+(days 3, 7, 14, 30, mata), and the casual unlocks the last crop between days 20 and 45.
+
+## 7. Open questions for Lucas
 
 1. **Multi-pick crops** (couve, tomate, morango, café): harvest once and replant (simple, as in the table), or
    regrow after picking (e.g. 3 picks at half the time)? Regrow is more real but needs its own numbers.
@@ -201,7 +255,7 @@ ladder, never down. (Proposed costs, typical weather with one watering lasting 1
 Next step after Lucas's answers: put the table in `packages/shared` as crop data with a Vitest test for the same
 rules as `--check` (profit/h rises along the ladder, XP/h falls, unlock levels ascend).
 
-## 7. Sources
+## 8. Sources
 
 1. Rabanete 25–30 days after sowing (harvest at 28 days in the trial): UFMG, Caderno de Ciências Agrárias,
    https://periodicos.ufmg.br/index.php/ccaufmg/article/download/16063/18763/133520?inline=1
