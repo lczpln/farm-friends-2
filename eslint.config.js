@@ -8,7 +8,9 @@ export default tseslint.config(
     ignores: [
       '**/dist/',
       'art/',
+      'audio/',
       'apps/client/public/',
+      'apps/site/public/',
       'maps/',
       'perf/',
       'test-results/',

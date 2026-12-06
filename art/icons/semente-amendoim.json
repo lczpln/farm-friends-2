@@ -1,0 +1,43 @@
+{
+ "id": "semente-amendoim",
+ "label": "Semente de amendoim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho",
+   "B": "@capacho+1",
+   "C": "@palha-1",
+   "D": "@algodao",
+   "E": "@algodao-2",
+   "F": "@algodao-4",
+   "G": "@algodao+1",
+   "H": "@palha+2",
+   "I": "@palha+1",
+   "J": "@algodao-1",
+   "K": "@palha",
+   "L": "@algodao-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...ABABABABAA...",
+   "....A.A.A.A.A...",
+   "...CCCCCCCCCC...",
+   "...DEEEEEEEEF...",
+   "...GDDDDDDDDE...",
+   "...GDDDHIJDDE...",
+   "...GDDIIKEDDE...",
+   "...GDDJILJDDE...",
+   "...GDDIIIJDDE...",
+   "...GDDJIKEDDE...",
+   "...DDDDJEJDDE...",
+   "...CCCCCCCCCC...",
+   "................",
+   "................"
+  ]
+ }
+}

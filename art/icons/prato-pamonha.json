@@ -1,0 +1,39 @@
+{
+ "id": "prato-pamonha",
+ "label": "Pamonha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha",
+   "B": "@grama+3",
+   "C": "@palha+1",
+   "D": "@grama+1",
+   "E": "@grama-1",
+   "F": "@milho",
+   "G": "@milho+1",
+   "H": "@grama"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "..AA............",
+   ".A.A.BBCD.......",
+   "...BBDDCDBD.....",
+   "..BDEDDCDDEBE...",
+   "..DEDDECDEDEFG..",
+   "...DHDDCDDDDDH..",
+   ".....DHHDDDDHH..",
+   "........DHHH....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": "prato-peixe-frito",
+ "label": "Peixe frito",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@palha",
+   "C": "@contorno",
+   "D": "@palha-2",
+   "E": "@grama+2",
+   "F": "@grama+1",
+   "G": "@palha-1",
+   "H": "@grama",
+   "I": "@algodao-1",
+   "J": "@algodao-3",
+   "K": "@algodao+1",
+   "L": "@algodao",
+   "M": "@algodao-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".....AAAAAB..B..",
+   "...CADBDBDBB.B..",
+   "..BBBBBBBBBBBEF.",
+   "...BGDBDBDBGFFH.",
+   "....IBGGGGGJ.FH.",
+   "..KKLIMMMMMIKM..",
+   ".LLLLLLLLLLLLLL.",
+   "..LMLLLLLLLLMM..",
+   "....LMMMMMMM....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

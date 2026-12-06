@@ -1,0 +1,39 @@
+{
+ "id": "cal",
+ "label": "Cal",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+3",
+   "B": "@algodao+1",
+   "C": "@sombra+1",
+   "D": "@sombra",
+   "E": "@algodao",
+   "F": "@sombra-1",
+   "G": "@sombra-2",
+   "H": "@sombra-3"
+  },
+  "rows": [
+   "................",
+   "................",
+   "......AAAB......",
+   "....AABBBBAB....",
+   "...ABBBBBBBBB...",
+   "..BCCCCCCCCCDE..",
+   "..DFFFFFFFFFFD..",
+   ".DGHHHHHHHHHHHG.",
+   ".DFFHFFFFFFFFFH.",
+   ".DFFFFFFFHFFFFH.",
+   ".FFFFFFFFFFFFFH.",
+   "..FFFFHFFFFFFH..",
+   "...FHHHHHHHHH...",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

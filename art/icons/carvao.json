@@ -1,0 +1,36 @@
+{
+ "id": "carvao",
+ "label": "Carvão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+1",
+   "B": "@ferro-2",
+   "C": "@ferro",
+   "D": "@ferro-3",
+   "E": "@ferro-4"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".......AAAB.....",
+   "......ABBBBB....",
+   "..CCCDBBBBDD....",
+   ".CDDDDEBDDCCCD..",
+   ".DDDDAAABBDDDDD.",
+   "..DEABBBBBEDDEE.",
+   "....BBBBDDEEE...",
+   ".....BDD........",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

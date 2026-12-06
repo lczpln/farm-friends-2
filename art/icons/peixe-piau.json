@@ -1,0 +1,38 @@
+{
+ "id": "peixe-piau",
+ "label": "Piau",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha-2",
+   "B": "@palha",
+   "C": "@palha-1",
+   "D": "@algodao+1",
+   "E": "@contorno",
+   "F": "@palha+2",
+   "G": "@palha+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "................",
+   ".......AA.......",
+   ".....BBBBC......",
+   "...BBCCCCCBC..C.",
+   "..BDCCCCCCCCC.C.",
+   ".CCECCECCECCECA.",
+   "..FFFFFFFFFFF.C.",
+   "...FGGFFFGGG..C.",
+   "......FGG.......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

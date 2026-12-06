@@ -1,0 +1,333 @@
+# Economy: prices of everything beyond crops
+
+Status: **accepted for now** (Lucas, 2026-12-06): naps and regen, food buffs and cooking skill, the Livro de Ouro as the
+endless sink, and the animal and fruit-tree payback times are decided; the other numbers stay as they are until
+playtests. Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
+section 6 daily progression). Design context: `game-design.md` sections 4, 6e (workshops), 6f (economy), 6g (energy,
+sleep, food), 6h (animals), 7 (village).
+
+Goal (Lucas): money must not pile up after day 7; progression smooth and fun; a non-stop player at most about 2×
+the casual one.
+
+## 1. One rule prices everything: DAY
+
+**1 DAY = what a casual player earns in a day at that level** (measured by `economy-sim.ts`, table below). Every
+price is "N DAY at the unlock level", so:
+- each new thing is a goal of a few hours to two days for the casual player, at any point of the game;
+- prices rise with the crop ladder by themselves, and a change to the crop table moves every price with it;
+- the non-stop player, who earns more, buys the same things sooner, which is the reward for playing more.
+
+Things that make money (animals, fruit trees, food workshops) are priced by **payback**: they must pay back in 1–5
+weeks and together add only about a tenth of the income, so crops stay the core.
+
+Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm exec tsx tools/crops/items-table.ts`
+(prints the tables below), `pnpm exec tsx tools/crops/spending-sim.ts` (section 3).
+
+### DAY by level (one day of a casual player's income)
+
+| Level | 2 | 5 | 8 | 10 | 13 | 15 | 18 | 20 | 25 | 30 | 36 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 DAY (réis) | 200 | 922 | 2.258 | 4.500 | 12.000 | 16.869 | 29.326 | 43.000 | 100.000 | 120.000 | 200.000 |
+
+### Tools (price per tool at the village blacksmith)
+
+| Tier | Level | DAY | Blacksmith (réis) | At your own forge | Energy of its work |
+|---|---|---|---|---|---|
+| Ferro | 8 | 0.5 | 1.150 | 383 + 3 bars + 2 charcoal | ×0.85 |
+| Aço | 18 | 0.6 | 17.500 | 5.833 + 6 bars + 6 charcoal | ×0.7 |
+| Aço temperado | 30 | 0.8 | 96.000 | 32.000 + 10 bars + 12 charcoal | ×0.55 |
+
+| Tool | Madeira | Ferro | Aço | Aço temperado |
+|---|---|---|---|---|
+| Enxada | 1 canteiro | 3 em linha | 5 em cruz | 3×3 |
+| Regador | 10 cargas | 20 cargas, 3 em linha | 40 cargas, 5 em cruz | 80 cargas, 3×3 |
+| Machado | árvore pequena | + árvore grande | + madeira de lei (ipê, jatobá) | + arranca toco num golpe |
+| Picareta | pedra, argila, calcário | + minério de ferro | + quartzo e camada funda | + ouro e pedras raras |
+| Vara de pescar | anel normal | anel +15 %, lança mais longe | anel +30 %, peixe grande | anel +45 %, pirarucu |
+
+### Beds
+
+| Bed | Level | DAY | Réis | Planks | Wool | Sleep regen |
+|---|---|---|---|---|---|---|
+| Esteira | 1 | 0 | 0 | 0 | 0 | ×1.1 |
+| Cama de madeira | 9 | 0.6 | 1.900 | 12 | 0 | ×1.3 |
+| Cama com colchão de lã | 22 | 0.8 | 48.000 | 20 | 8 | ×1.6 |
+| Cama de jacarandá com colcha | 32 | 1.2 | 181.500 | 30 | 16 | ×2.0 |
+
+### Farm animals
+
+| Animal | Level | Shelter (for 4) | Price | Makes (value) | Bought feed | Net / day | Pays back in |
+|---|---|---|---|---|---|---|---|
+| Galinha | 6 | Galinheiro 970 | 150 | Ovo: 1 every 1 d, 35 | 30% | 26 | 6 d |
+| Abelha (colmeia) | 12 | Apiário 5.200 | 2.600 | Mel: 1 every 2 d, 690 | 0% | 346 | 8 d |
+| Cabra | 14 | Cabril 11.500 | 5.000 | Leite de cabra: 1 every 1 d, 570 | 30% | 398 | 13 d |
+| Vaca | 17 | Curral 24.000 | 14.500 | Leite: 1 every 1 d, 1.200 | 30% | 848 | 17 d |
+| Ovelha | 22 | Aprisco 48.000 | 24.000 | Lã: 1 every 3 d, 7.250 | 30% | 1.687 | 14 d |
+
+| Shelter size | Holds | Cost | Level |
+|---|---|---|---|
+| 1 | 4 | ×1 the shelter | +0 |
+| 2 | 8 | ×2 the shelter | +6 |
+| 3 | 12 | ×4 the shelter | +12 |
+
+| Utility animal | Level | Where | Réis | Upkeep / day | What for |
+|---|---|---|---|---|---|
+| Cachorro | 4 | Casinha (com a cerca) | 0 | 7 | filhote do cachorro do Mané; guarda contra ladrão |
+| Gato | 8 | Celeiro | 450 | 11 | afasta ratos do celeiro |
+| Cavalo | 15 | Estábulo | 33.500 | 337 | anda 1,6× mais rápido; viagens a amigos longe |
+
+| Dog training | Level | Réis |
+|---|---|---|
+| alert 1 | 4 | 210 |
+| alert 2 | 8 | 900 |
+| alert 3 | 12 | 4.350 |
+| alert 4 | 18 | 17.500 |
+| alert 5 | 25 | 80.000 |
+
+### Fruit trees
+
+| Tree | Level | Sapling | First fruit | Harvest every | Per harvest | Net / day (with season) | Pays back in | Max |
+|---|---|---|---|---|---|---|---|---|
+| Uva (parreira) | 12 | 2.150 | 3 d | 1 d | 216 | 108 | 23 d | 6 |
+| Jabuticabeira | 18 | 8.800 | 5 d | 2 d | 1.466 | 367 | 29 d | 4 |
+| Laranjeira | 22 | 21.000 | 6 d | 2 d | 3.013 | 753 | 34 d | 6 |
+| Mangueira | 28 | 44.500 | 7 d | 2 d | 6.694 | 1.673 | 34 d | 4 |
+
+### Workshops (not in the repair list) and slots
+
+| Workshop | Level | Réis | Wood | Stone | 2nd slot | 3rd slot | 4th slot |
+|---|---|---|---|---|---|---|---|
+| bancada | 3 | 190 | 10 | 0 | 150 | 300 | 600 |
+| carvoaria | 8 | 1.800 | 20 | 30 | 900 | 1.800 | 3.600 |
+| olaria | 12 | 8.650 | 30 | 40 | 3.450 | 6.900 | 14.000 |
+| forja | 15 | 20.000 | 30 | 60 | 6.750 | 13.500 | 27.000 |
+| casa de farinha | 30 | 120.000 | 80 | 40 | 48.000 | 96.000 | 192.000 |
+| cozinha | 17 | 19.500 | 40 | 40 | 9.700 | 19.500 | 38.500 |
+
+| Output | Workshop | In | Time | Out |
+|---|---|---|---|---|
+| Tábua | Bancada | 2 madeira | 0.5 h | 1 |
+| Carvão | Carvoaria | 5 madeira | 12 h | 3 |
+| Barra de ferro | Forja | 2 minério + 2 carvão | 2 h | 1 |
+| Tijolo | Olaria | 2 argila + 1 madeira | 4 h | 4 |
+| Telha | Olaria | 2 argila + 1 madeira | 4 h | 3 |
+| Cal | Forno | 3 calcário + 1 madeira | 6 h | 2 |
+| Vidro | Forno | 2 quartzo + 1 areia + 2 carvão | 4 h | 1 |
+| Fubá | Monjolo | 1 milho | 1 h | 2 |
+| Café torrado | Forno | 1 café | 2 h | 1 |
+| Rapadura | Engenho | 1 cana | 6 h | 2 |
+| Farinha | Casa de farinha | 1 mandioca | 4 h | 3 |
+| Queijo minas | Cozinha | 4 leite | 24 h | 1 |
+| Doce de leite | Cozinha | 3 leite + 1 rapadura | 6 h | 2 |
+
+### Materials
+
+| Material | Shop pays | Fair asks |
+|---|---|---|
+| Madeira | 5 | 15 |
+| Pedra | 6 | 20 |
+| Argila | 4 | 12 |
+| Areia | 2 | 8 |
+| Calcário | 8 | 25 |
+| Minério de ferro | 20 | 60 |
+| Quartzo | 30 | 90 |
+| Capim (feno) | 3 | 10 |
+
+### Mané's repairs
+
+| Repair | Level | Réis | Wood | Stone | Mané's time |
+|---|---|---|---|---|---|
+| poço | 2 | 300 | 10 | 20 | 1 h |
+| cerca | 4 | 1.050 | 30 | 0 | instant |
+| celeiro | 7 | 2.400 | 60 | 30 | 4 h |
+| ponte | 10 | 6.750 | 50 | 40 | 8 h |
+| monjolo | 13 | 18.000 | 40 | 60 | 4 h |
+| forno | 16 | 30.000 | 30 | 100 | 6 h |
+| casa | 20 | 64.500 | 150 | 150 | 24 h |
+| estufa | 25 | 150.000 | 60 | 50 | 12 h |
+| engenho | 30 | 180.000 | 120 | 80 | 12 h |
+| viveiro | 33 | 255.000 | 80 | 60 | 6 h |
+| bica | 36 | 300.000 | 60 | 120 | 8 h |
+
+### Food (all known from the start; making a dish needs its cooking level)
+
+| Dish | Cooking level | Ingredients | Energy | Buff kind | Buff | Lasts |
+|---|---|---|---|---|---|---|
+| Fruta ou legume cru | — | 1 colheita | 5 | — | — | — |
+| Ovo cozido | 1 | 1 ovo | 10 | — | — | — |
+| Pamonha | 1 | 2 milho | 30 | lavoura | plantar e regar −20 % energia | 1 h |
+| Cuscuz | 2 | 2 fubá + 1 ovo | 30 | corte | cortar árvore −20 % energia | 1 h |
+| Caldo de mandioca | 2 | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
+| Peixe frito | 3 | 2 peixe + 1 fubá | 35 | pesca | janela da fisgada +20 % | 1 h |
+| Bolo de fubá | 3 | 2 fubá + 2 ovo + 1 leite | 45 | xp | +10 % XP de colheita | 2 h |
+| Tutu de feijão | 4 | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
+| Canjica | 4 | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
+| Pão de queijo | 5 | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
+| Feijão tropeiro | 5 | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
+| Galinhada | 6 | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
+| Moqueca de peixe | 7 | 3 peixe + 1 tomate + 1 abóbora | 60 | pesca | fisgada +40 %, peixe grande +15 % | 3 h |
+| Café com rapadura | 7 | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
+| Doce de leite | 8 | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
+| Queijo com doce de laranja | 9 | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
+| Mesa farta (para 4) | 10 | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
+
+| Cooking level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Total cooking XP | 20 | 80 | 180 | 320 | 500 | 720 | 980 | 1280 | 1620 |
+| XP per dish of that level | 10 | 13 | 16 | 19 | 22 | 25 | 28 | 31 | 34 |
+
+### Fair
+
+| Item | Price |
+|---|---|
+| Semente rara ★★ (colheita sai ★★) | 3× a semente comum |
+| Muda de árvore frutífera (antes do viveiro) | 1,5× a muda do viveiro |
+| Peça de conserto (tábua, telha, prego, vidro) | 2,5× o valor de venda |
+| Madeira e pedra (até 40 de cada por dia) | 3× o valor de venda |
+| Isca boa | 40 réis × nível de vara |
+| Decoração da semana | 0,3–2 DIA no nível do jogador |
+| Procura-se: compra 2–3 produtos do dia | paga 1,5–2× o preço da venda, até 20 unidades |
+
+### Decoration
+
+| Family | Examples | DAY at the player's level |
+|---|---|---|
+| Pequenos | vaso de flor, banco, lampião, placa com nome | 0.1 |
+| Médios | caramanchão, carrinho de mão, espantalho enfeitado, fonte | 0.4 |
+| Grandes | capela de quintal, gazebo, moinho de vento, roda d'água | 1.5 |
+| Sazonais (festa junina, Natal) | bandeirinhas, fogueira, presépio; só na época | 0.5 |
+
+### Livro de Ouro (village donations)
+
+| Tier | 1 | 4 | 7 | 10 | 13 | 16 |
+|---|---|---|---|---|---|---|
+| Cost (réis) | 5.000 | 20.500 | 84.000 | 343.500 | 1.407.500 | 5.764.500 |
+
+## 2. Notes on the tables
+
+**Tools.** No durability (decided); four tiers, the wooden one is the starting kit. The blacksmith sells for coins
+only; with your own forge you pay a third of the coins and bring iron bars and charcoal, which makes the forge (and
+trade with serra and mata players) worth it. Each tier cuts the energy of that tool's work (×0.85, ×0.7, ×0.55) and
+opens content: the iron axe fells big trees, the steel pickaxe reaches quartz and the deep layer. The hoe and the
+watering can grow in area, which fits the drag-to-paint controls (UI doc).
+
+**Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
+any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,
+wooden 1.3, wool 1.6, jacarandá 2.0). For a nap to be worth lying down, sleeping must be clearly faster than
+standing: with 1/min awake, a mat nap gains 10 % and costs the time you are not playing. **Decided (Lucas,
+2026-12-06): awake regen 0.5 per minute** (half the earlier 1/min), asleep 1/min × bed, so a nap is 2.2× (mat) to 4× (best bed) faster than
+waiting awake. Energy costs stay as decided (2/1/2). See section 3 for what it changes.
+
+**Animals.** Shelters are repairs with three sizes (4, 8, 12 animals; ×1, ×2, ×4 the price, 6 and 12 levels later).
+With good care one young per species per week fills the shelter for free, so buying animals is the start, not a
+treadmill. Bought feed takes 30 % of the produce; pasture and home-made hay cost only work (design 6h). Bees need no
+feed and boost nearby fruit trees and sunflowers. Neglect only stops production (decided). Payback 6–17 days.
+The dog is a free pup from Mané (cerca repair); its training (alert 1–5, petiscos) is a sink that also protects
+against theft. The horse is the dearest utility (2 DAY with stable), worth it for players with far friends.
+
+**Fruit trees.** A sapling pays back in 3–5 weeks (fruit only in season, about half the year) and then produces for
+good, without seeds or plots. A long-tail investment, as designed (6c).
+
+**Workshops.** Building materials (planks, charcoal, bars, bricks, tiles, lime, glass) sell for little (×1.3 their
+inputs): they exist for repairs, tools and trade, not for money. Food workshops sell processed crops for ×1.4
+(fubá, café torrado, rapadura, farinha, queijo, doce de leite); their capacity is limited by slots, and slots are a
+growing sink (0.4, 0.8, 1.6 DAY).
+
+**Food (decided, Lucas 2026-12-06: dishes give buffs for fishing, woodcutting, mining and the like; recipes exist
+from the start and need a cooking level).** From day 2 energy is not scarce, so dishes are for their **buffs**, and
+energy is a side gain. Raw produce restores a little. Every recipe shows in the kitchen from day 1 with its cooking
+level, so players see what they are working towards. **Cooking** is its own skill (1–10): each dish gives cooking XP
+(4 + 3 × its level), level L needs 20 × (L − 1)² in total, so about 80 dishes reach level 10 (four weeks at three
+dishes a day). Buff kinds: fishing, woodcutting, mining, farming, XP, sleep (adds to the bed), walking, luck (quality),
+visit (reputation); one buff of each kind at a time, a stronger one replaces a weaker one, timers run in real time.
+Ingredients gate the dishes too: rapadura needs the engenho, queijo the cow and kitchen, so the best dishes come
+late and cross biomes (fish from rio, cassava from campo). A dish sells for ×1.3 its ingredients, so cooking pays
+through the buff, not the shop. "Satisfied" cap: at most 100 energy from food every 3 h (decided cap, number
+proposed); buffs are not capped by it. The sim does not model buffs yet.
+
+**Mané's repairs.** Coins and materials as in crops-balance.md section 6 (1.5 DAY each); proposed timers from instant
+(fence) to 24 h (house). Mutirão: each friend's hand takes 10 % off, one hand per friend per day, at most half.
+
+**Fair.** Six new items a day. It sells what a player lacks at a premium (×2.5–3 the sale value, 40 of each material
+a day), so friends stay the cheaper source; its "Procura-se" buys 2–3 products of the day at ×1.5–2, up to 20 units
+(money in, capped).
+
+**Decoration** is pure looks in families (0.1 to 1.5 DAY at the player's level when bought): the biggest open sink in
+design 6f, and the place for seasonal items.
+
+**Village donations (the endless sink).** Each region rebuilds the village together (coreto, praça, capela, escola,
+...). Each work has stages that ask the region for coins and goods (crops, planks, tiles), so donations also absorb
+produce. A player's coin donations fill their **Livro de Ouro**: tier n costs 5,000 × 1.6^n réis and gives reputation,
+a plaque, a title and an exclusive decoration every 3 tiers. The geometric tiers mean that a player who donates 10×
+more is only about 5 tiers ahead.
+
+## 3. Simulation
+
+`pnpm exec tsx tools/crops/spending-sim.ts [days] [biome]` runs `economy-sim.ts`'s two players (non-stop 7:00–23:00; casual,
+four 10-minute visits) with everything above for sale. The player buys the next unlocked thing as soon as they can
+while keeping half a day of income for seeds and saving for the next repair; animals and trees add income each
+morning; food workshops sell their crop for more within their slots. The economy sim gained small hooks for this
+(`cost`, `sale_value`, `regen_rate`, `can_cut_big`, `end_of_day`, `player_class`) and the regen and nap model
+(0.5/min awake, 1/min × bed in bed, 10-minute naps when out of energy with work waiting).
+
+Mata farm, finite sinks only (no donations); the non-stop player naps 10 minutes in bed whenever work waits and the
+bar is empty. Pocket = réis in hand at day end, also in days of the player's own income.
+
+| Day | Level (non-stop / casual) | Earned that day | Spent on items (total) | Pocket | Pocket in days of income | Animals | Trees |
+|---|---|---|---|---|---|---|---|
+| 1 | 8 / 3 | 11,050 / 277 | 4,470 / 0 | 3,577 / 287 | 0.3 / 1.0 | 4 / 0 | 0 / 0 |
+| 3 | 13 / 7 | 25,132 / 942 | 30,020 / 400 | 30,502 / 945 | 1.2 / 1.0 | 4 / 0 | 6 / 0 |
+| 7 | 20 / 12 | 61,159 / 4,848 | 218,470 / 5,470 | 49,818 / 2,116 | 0.8 / 0.4 | 16 / 3 | 10 / 0 |
+| 14 | 27 / 20 | 140,803 / 38,965 | 881,370 / 117,820 | 118,925 / 49,751 | 0.8 / 1.3 | 31 / 16 | 16 / 8 |
+| 30 | 40 / 37 | 319,056 / 202,041 | 2,463,970 / 1,663,320 | 1,639,570 / 296,536 | 5.1 / 1.5 | 40 / 40 | 20 / 19 |
+| 60 | 55 / 51 | 335,884 / 287,334 | 4,280,370 / 4,936,220 | 9,972,964 / 5,079,751 | 29.7 / 17.7 | 56 / 60 | 20 / 20 |
+
+With donations (keep 2 days of income, donate the rest): Livro de Ouro tier on day 30 is 10 (non-stop) / 0 (casual),
+on day 60 is 14 / 13.
+
+**Naps (awake 0.5/min, asleep 1/min × bed).** Non-stop player, mata. "Out of energy" = awake minutes with work
+waiting (a dry or empty plot, a tree or rock ready) and no energy.
+
+| Day | With naps: level, earned, minutes napping | No naps: level, earned, minutes out of energy | Today (1/min awake, no naps) |
+|---|---|---|---|
+| 1 | 8, 11,050, 770 | 6, 4,278, 955 | 8, 12,205, 727 out of energy |
+| 3 | 13, 25,132, 230 | 12, 17,085, 16 | 14, 28,099 |
+| 7 | 20, 61,159, 170 | 19, 56,468, 285 | 20, 66,109 |
+| 14 | 27, 140,803, 70 | 26, 118,873, 153 | 28, 145,766 |
+
+Best bed from day 1 instead of the mat: naps on day 1 drop from 770 to 370 minutes, day 7 from 220 to 120.
+
+- **Napping is the smart play, and the bed sets how much of the day it takes.** A player who naps keeps today's
+  pace; one who never lies down loses about a quarter of day 1–3 income and a level. A better bed halves the time in
+  bed, so the bed is a time saver, felt most by heavy players.
+- **The casual player does not notice:** offline in bed they refill at the bed's rate and never run out (0 minutes).
+- **Day 1 is energy-bound either way:** a new farm has 30+ trees and rocks ready, so the non-stop player always has
+  work waiting; that is true today too (727 minutes out of energy).
+
+What it shows:
+- **Money no longer piles up after day 7.** Before (crops-balance.md section 6) the pocket held 4–10 days of income
+  from day 7. Now it stays at 0.3–1.9 days for both players through day 14 (all biomes), and for the casual through day 30.
+- **The finite catalogue lasts about four weeks for the non-stop player** (pocket passes 3 days of income on day
+  28–33 across the four biomes) **and five to six weeks for the casual** (day 36–45). After that the village
+  donations and decoration take the surplus; their geometric tiers keep the two players close (14 vs 13 on day 60).
+- **Always something new to buy:** the casual player never goes more than 3 days without a new purchase in the first
+  30 days (all biomes).
+- **Levels are untouched:** the non-stop player stays at most 2× the casual's level from day 3 (same as before;
+  serra is 2.2× on day 3, the known biome issue of section 6). Animals, trees and processing together add
+  about a tenth of the income by day 30 (10 % casual, 12 % non-stop), so crops stay the core.
+
+`pnpm exec tsx tools/crops/spending-sim.ts --check` asserts: level ratio at most 2× on days 3, 7, 14, 30; pocket at most 3,
+4 and 8 days of income on days 7, 14 and 30 for both players; the casual never waits more than 3 days for something
+new in the first 30 days; the casual still unlocks the last crop between days 20 and 45. Run it after any change to
+crops or prices, with the other `--check`s.
+
+**What it does not prove yet:** players are perfect shoppers; it ignores trade between players, stealing, quality
+stars, decoration and food buffs; the workshop chains for parts (bars, tiles, glass) are only priced, not simulated
+(repairs still use wood, stone and coins). The DAY table comes from the casual's measured income; re-measure it if the
+crop ladder changes a lot.
+
+## 4. Next
+
+Put these numbers in `packages/shared` as item data next to the crop table, with a Vitest test for the rules that
+`spending-sim.ts --check` asserts (prices rise with level, earners pay back within their window). Model food buffs
+in the sim once fishing, cutting and mining get their own sims.

@@ -1,0 +1,238 @@
+{
+ "id": "amendoim",
+ "label": "Amendoim",
+ "note": "Crop: peanut by stage (seed mound, sprout, low clover bush, bush with small yellow flowers, yellowing bush with pods at the foot). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "amendoim-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "amendoim-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-4",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     "AB.AB",
+     "BCBCC",
+     "..D..",
+     "..C..",
+     ".EFE.",
+     "FFFFF"
+    ]
+   }
+  },
+  {
+   "id": "amendoim-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama",
+     "E": "@grama-2",
+     "F": "@grama-4",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada-2"
+    },
+    "rows": [
+     "...AB.AB...",
+     "...BBABC...",
+     "....BBC....",
+     "BD.BEBFE.BD",
+     "DDBDEFEDBDE",
+     ".DABABCABF.",
+     "..BBBBABC..",
+     "...BCBBC...",
+     "....BFB....",
+     "...GGHGG...",
+     "..HHHHHHH.."
+    ]
+   }
+  },
+  {
+   "id": "amendoim-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@milho+2",
+     "E": "@grama-2",
+     "F": "@grama",
+     "G": "@grama+3",
+     "H": "@grama-4",
+     "I": "@grama-3",
+     "J": "@terra-arada+2",
+     "K": "@terra-arada-2"
+    },
+    "rows": [
+     "....AB.AB....",
+     "....BBABC....",
+     ".....BDE.....",
+     "BD.BF.F.CF.BF",
+     "FCFFGAHGAEDCE",
+     ".FABAAGAFEFH.",
+     "..BBFAAFHCC..",
+     "...BBIAHCC...",
+     "...DF.H.BD...",
+     "......C......",
+     "....JJKJJ....",
+     "...KKKKKKK..."
+    ]
+   }
+  },
+  {
+   "id": "amendoim-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@palha+1",
+     "B": "@palha",
+     "C": "@palha-2",
+     "D": "@palha-1",
+     "E": "@grama-1",
+     "F": "@grama",
+     "G": "@grama+1",
+     "H": "@grama+2",
+     "I": "@grama-4",
+     "J": "@grama-2",
+     "K": "@palha-3",
+     "L": "@palha-4",
+     "M": "@grama-3",
+     "N": "@palha+2",
+     "O": "@terra-arada+2",
+     "P": "@terra-arada-2"
+    },
+    "rows": [
+     "....AB.AB....",
+     "....BBABC....",
+     ".....BBC.....",
+     "BD.BD.B.EF.GF",
+     "DDBDHGIHGJGFJ",
+     ".DHGGGHGEKBI.",
+     "..GGFGGELCC..",
+     "...GGMGLCC...",
+     "....G.I.B....",
+     "......E......",
+     "..NA..E..NA..",
+     "..DBOOPOODB..",
+     "...PPPPPPP..."
+    ]
+   }
+  }
+ ]
+}

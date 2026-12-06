@@ -1,0 +1,42 @@
+{
+ "id": "melancia",
+ "label": "Melancia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+2",
+   "B": "@fruta+1",
+   "C": "@fruta+3",
+   "D": "@fruta",
+   "E": "@contorno",
+   "F": "@fruta-1",
+   "G": "@algodao-1",
+   "H": "@grama-2",
+   "I": "@grama-1",
+   "J": "@grama-3",
+   "K": "@pinho"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "...AAAAAAAAAB...",
+   "..BBCCBBBBBBDB..",
+   "..BDEDDEDDEDDD..",
+   ".BEDDDDDDDDDEDD.",
+   ".DDDDEDDEDDDDDF.",
+   ".GGGGGGGGGGGGGG.",
+   ".HIIIIIIIIIIIIH.",
+   "..HJHHHHHHHHJJ..",
+   "....HJKKKKKJ....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

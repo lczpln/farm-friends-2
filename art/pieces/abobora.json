@@ -1,0 +1,232 @@
+{
+ "id": "abobora",
+ "label": "Abóbora",
+ "note": "Crop: pumpkin by stage (seed mound, sprout, runner vine with big leaves, vine with a yellow flower, ribbed orange pumpkin on the ground). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Rama"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Rama": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "abobora-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "abobora-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama-1",
+     "D": "@grama-3",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     ".AB.AB.",
+     "ABC.BBB",
+     "BC.D.BC",
+     "...C...",
+     "..EFE..",
+     ".FFFFF."
+    ]
+   }
+  },
+  {
+   "id": "abobora-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+2",
+     "B": "@folha+1",
+     "C": "@folha-1",
+     "D": "@grama-4",
+     "E": "@grama-3",
+     "F": "@grama-1",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada-2"
+    },
+    "rows": [
+     "........AB.AB........",
+     ".......ABBABBB.......",
+     ".AB.AB.BBBBBBC.AB.AB.",
+     "ABBABBB.BBBBC.ABBABBB",
+     "BBBBBBC..BBC..BBBBBBC",
+     ".BBBBCDE..BDEF.BBBBC.",
+     "..BBC...FFE...FEBBC..",
+     "...B....GGHGG....B...",
+     ".......HHHHHHH......."
+    ]
+   }
+  },
+  {
+   "id": "abobora-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@milho",
+     "B": "@folha+2",
+     "C": "@folha+1",
+     "D": "@milho+1",
+     "E": "@milho-1",
+     "F": "@folha",
+     "G": "@folha-2",
+     "H": "@folha-1",
+     "I": "@grama-4",
+     "J": "@grama-3",
+     "K": "@grama-1",
+     "L": "@terra-arada+2",
+     "M": "@terra-arada-2"
+    },
+    "rows": [
+     "............A.A.A......",
+     "........BC.BADADE......",
+     ".......BCCBCFAAE.......",
+     ".......CCCCCCGA.CC.BC..",
+     ".BC.BC..CCCCH..CCCBCCC.",
+     "BCCBCCC..CCH...CCCCCCH.",
+     "CCCCCCH...C.....CCCCH..",
+     ".CCCCHIJK...KKK..CCHI..",
+     "..CCHI...KKK...KKJC..K.",
+     "...C.....LLMLL.........",
+     "........MMMMMMM........"
+    ]
+   }
+  },
+  {
+   "id": "abobora-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama-1",
+     "B": "@folha+2",
+     "C": "@folha+1",
+     "D": "@laranja",
+     "E": "@laranja+2",
+     "F": "@laranja-2",
+     "G": "@folha-1",
+     "H": "@folha+3",
+     "I": "@folha-3",
+     "J": "@laranja-4",
+     "K": "@folha",
+     "L": "@grama-4",
+     "M": "@grama-3"
+    },
+    "rows": [
+     "............A............",
+     "............A.....BC.BC..",
+     ".BC.BC.....D.D...BCCBCCC.",
+     "BCCBCCC..EFDEDFD.CCCCCCG.",
+     "CCCCCCG.EFDDFDDFD.CCCCG..",
+     ".CCHBIHBFFDDFDDFDD.CCG...",
+     "..HBBHBBBJDDFDDFDF..C....",
+     ".ABBBBBBKJDDFDDFDFLAM....",
+     "...BBBBKJFFDDDFDFL...AAA.",
+     "....BBK..DFFFFFF.........",
+     ".....B..................."
+    ]
+   }
+  }
+ ]
+}

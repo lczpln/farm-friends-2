@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest'
+import { check as economyCheck } from './economy-sim'
+import { check as energyCheck } from './energy-sim'
+import { check as seasonCheck } from './season-sim'
+import { check as simCheck } from './sim'
+import { check as spendingCheck } from './spending-sim'
+
+// The balance rules of docs/design (each tool's --check). A failure lists the broken rules.
+describe('crop and economy balance', () => {
+  it('climbs the crop ladder for every player type (sim)', () => expect(simCheck()).toEqual([]))
+  it('keeps seasons within the allowed delay and loss (season-sim)', () => expect(seasonCheck()).toEqual([]))
+  it('paces energy without starving the casual player (energy-sim)', () => expect(energyCheck()).toEqual([]))
+  it('keeps the non-stop player within 2x of the casual one (economy-sim)', () => expect(economyCheck()).toEqual([]))
+  it('leaves something to buy and little idle money (spending-sim)', () => expect(spendingCheck()).toEqual([]))
+})

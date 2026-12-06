@@ -1,0 +1,38 @@
+{
+ "id": "ovo",
+ "label": "Ovo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho+3",
+   "B": "@capacho+2",
+   "C": "@algodao+2",
+   "D": "@algodao",
+   "E": "@capacho+1",
+   "F": "@algodao-1",
+   "G": "@algodao-2"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   ".........AAB....",
+   "........ABBBB...",
+   "....CCDABBBBBB..",
+   "...CDDDABBBBBE..",
+   "..CDDDDABBBBBE..",
+   "..CDDDDBBBBBBE..",
+   "..CDDDDFBBBBE...",
+   "..DDDDDDGBEE....",
+   "...DDDDF........",
+   "....DFF.........",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

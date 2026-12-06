@@ -7,4 +7,5 @@ art/export/
 perf/results/
 test-results/
 playwright-report/
-apps/client/dist/
+apps/*/dist/
+audio/out/

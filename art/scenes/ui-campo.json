@@ -1,0 +1,16 @@
+{
+ "id": "ui-campo",
+ "label": "Entrada: Campo de texto",
+ "mode": "screen",
+ "size": [
+  560,
+  72
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

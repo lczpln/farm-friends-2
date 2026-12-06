@@ -1,0 +1,59 @@
+{
+ "id": "ferramenta-machado",
+ "label": "Machado",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+3",
+   "B": "@ferro+1",
+   "C": "@ferro",
+   "D": "@madeira",
+   "E": "@madeira-3",
+   "F": "@madeira+1",
+   "G": "@madeira-1"
+  },
+  "rows": [
+   "................",
+   ".........AAB....",
+   ".........ABBB...",
+   ".........ABBBB..",
+   ".........ABBBC..",
+   ".........ABBC...",
+   ".........BCC....",
+   ".........DE.....",
+   "........FG......",
+   ".......FG.......",
+   "......FG........",
+   ".....FG.........",
+   "....FG..........",
+   "...FG...........",
+   "..FG............",
+   "................"
+  ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Machado de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Machado de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Machado de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
+ }
+}

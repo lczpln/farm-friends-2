@@ -1,0 +1,32 @@
+{
+ "id": "bioma-serra",
+ "label": "Serra",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@pedra",
+   "b": "@pedra+2",
+   "c": "@pedra-2",
+   "p": "@pinho"
+  },
+  "rows": [
+   "................",
+   "................",
+   "......b.........",
+   ".....bba........",
+   "....bbbaa.......",
+   "....bbaaac......",
+   "...bbaaaac..b...",
+   "...baaaaacbba...",
+   "..bbaaaaacbaac..",
+   "..baaaaaaccaac..",
+   ".bbaaaaaaccaaac.",
+   ".baaaaaaaccaaac.",
+   "bbaaaaaaacaaaacc",
+   "cccccccccccccccc",
+   "................",
+   "................"
+  ]
+ }
+}

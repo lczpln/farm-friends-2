@@ -67,6 +67,16 @@ importers:
         specifier: ^4.1.1
         version: 4.1.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
 
+  apps/site:
+    dependencies:
+      '@ff2/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+    devDependencies:
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)
+
   packages/shared: {}
 
 packages:

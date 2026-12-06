@@ -5,8 +5,8 @@ needs no level, prices/rarity/difficulty/landing odds and XP ("Aprovado"), spots
 quality from size, and baits ("Sim"), records, the weekly contest and the piracema ("Sim"). Still open: the two new
 fight kinds.
 Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
-(the pesca craft opens spots and fish). Numbers: `tools/fish/fish_catalogue.py` (prints these tables; `--check`
-asserts the rules below). Never hand-edit the tables: change the script and paste its output.
+(the pesca craft opens spots and fish). Numbers: `tools/fish/fish-catalogue.ts` (prints these tables; `--check`
+asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never hand-edit the tables: change the script and paste its output.
 
 ## Rules
 
@@ -102,7 +102,7 @@ Prices were lowered 20 % from the first pass so the 15–35 % rule holds with qu
 
 ## What it pays: réis per energy (day / night)
 
-A cast costs 2 energy. Pesca level in each column is a casual player's at that Nível (`economy_sim.py`, mata casual:
+A cast costs 2 energy. Pesca level in each column is a casual player's at that Nível (`economy-sim.ts`, mata casual:
 pesca 2 at Nível 8, 5 at Nível 18, 8 at Nível 30; a rio farm runs 1–2 levels ahead). Quality counted, no bait.
 
 | Lugar (pesca) | Vara de bambu (Nível 1) | Vara de ferro (Nível 8) | Vara de aço (Nível 18) | Vara de aço temperado (Nível 30) |

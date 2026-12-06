@@ -1,0 +1,72 @@
+import Phaser from 'phaser'
+import { accountGateway } from '../../account/gateway'
+import { nextEntryStep } from '../../account/entryRoute'
+import { DEV_LOGIN_ENABLED } from '../../constants/account'
+import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT } from '../../constants/entry'
+import { ENTRY_SCENE } from '../../constants/entryArt'
+import { SCENE_KEY } from '../../constants/scenes'
+import { LABEL_FONT_KEY } from '../../constants/ui'
+import type { Session } from '../../account/AccountGateway'
+import { MessageLine } from '../../ui/entryText'
+import { PictureButton } from '../../ui/PictureButton'
+import { addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+
+/** Sign in: one wood button for Google (the only way in), and a paper one for the development bypass. */
+export class LoginScene extends Phaser.Scene {
+  private status!: MessageLine
+  private buttons: PictureButton[] = []
+
+  constructor() {
+    super(SCENE_KEY.login)
+  }
+
+  create(): void {
+    fadeIn(this)
+    addBackdrop(this, ENTRY_SCENE.titleBackdrop)
+    addLogo(this)
+    const centreX = this.scale.width / 2
+    let y = this.scale.height - LAYOUT.loginButtonsFromBottom
+    const google = new PictureButton(this, centreX, y, ENTRY_SCENE.button, ENTRY_TEXT.googleSignIn, HUD_FONT_KEY, () =>
+      this.signIn(() => accountGateway().signInWithGoogle()),
+    )
+    this.buttons = [google]
+    if (DEV_LOGIN_ENABLED) {
+      y += google.height / 2 + LAYOUT.buttonGap
+      const dev = new PictureButton(
+        this,
+        centreX,
+        y,
+        ENTRY_SCENE.paperButton,
+        ENTRY_TEXT.devSignIn,
+        LABEL_FONT_KEY,
+        () => this.signIn(() => accountGateway().signInDev()),
+      )
+      dev.container.y += Math.round(dev.height / 2)
+      this.buttons.push(dev)
+    }
+    for (const button of this.buttons) button.container.setDepth(ENTRY_DEPTH.widgets)
+    const statusY = google.container.y - google.height / 2 - LAYOUT.buttonGap
+    this.status = new MessageLine(this, centreX, statusY, HUD_FONT_KEY, 1)
+    this.status.line.setDepth(ENTRY_DEPTH.widgets)
+    relayoutOnResize(this, () => ({}))
+  }
+
+  private async signIn(attempt: () => Promise<Session | null>): Promise<void> {
+    this.setBusy(true)
+    this.status.set(ENTRY_TEXT.signingIn)
+    try {
+      // A server sign-in leaves the page for Google's and comes back to the title: nothing more to do here.
+      const session = await attempt()
+      if (!session) return
+      const profile = await accountGateway().getProfile()
+      goToStep(this, nextEntryStep(session, profile), profile)
+    } catch {
+      this.status.set(ENTRY_TEXT.signInFailed)
+      this.setBusy(false)
+    }
+  }
+
+  private setBusy(busy: boolean): void {
+    for (const button of this.buttons) button.setEnabled(!busy)
+  }
+}

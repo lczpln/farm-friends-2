@@ -1,0 +1,193 @@
+{
+ "id": "cenoura",
+ "label": "Cenoura",
+ "note": "Crop: carrot by stage (seed mound, two fronds, feathery tuft, full tuft with the orange shoulder out of the soil). One plant per plot tile.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Maduro"
+      ]
+     ],
+     "default": "3"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Maduro": {
+   "fase": "3"
+  }
+ },
+ "parts": [
+  {
+   "id": "cenoura-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "t": "@terra-arada+2",
+     "u": "@terra-arada-2"
+    },
+    "rows": [
+     ".ttutt.",
+     "uuuuuuu"
+    ]
+   }
+  },
+  {
+   "id": "cenoura-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama",
+     "B": "@grama+1",
+     "C": "@grama-3",
+     "D": "@grama-1",
+     "E": "@terra-arada+2",
+     "F": "@terra-arada-2"
+    },
+    "rows": [
+     "ABAAA",
+     "AC.DD",
+     ".D.A.",
+     "..D..",
+     "..D..",
+     ".EFE.",
+     "FFFFF"
+    ]
+   }
+  },
+  {
+   "id": "cenoura-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama",
+     "C": "@grama+2",
+     "D": "@grama-1",
+     "E": "@grama-2",
+     "F": "@grama-3",
+     "G": "@grama-4",
+     "H": "@terra-arada+2",
+     "I": "@terra-arada-2"
+    },
+    "rows": [
+     ".....A.....",
+     "AB..CAA..AB",
+     "BBB.ABD.ABE",
+     ".BDB.B.DDE.",
+     "..BBABAEF..",
+     "..BF.B.EE..",
+     "...D.B.D...",
+     "....DBG....",
+     "....D.F....",
+     "...HHIHH...",
+     "..IIIIIII.."
+    ]
+   }
+  },
+  {
+   "id": "cenoura-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama+2",
+     "C": "@folha+2",
+     "D": "@folha+1",
+     "E": "@grama",
+     "F": "@grama-1",
+     "G": "@folha-1",
+     "H": "@grama-2",
+     "I": "@laranja+2",
+     "J": "@laranja",
+     "K": "@laranja-1",
+     "L": "@terra-arada+2",
+     "M": "@terra-arada-2"
+    },
+    "rows": [
+     "......A......",
+     ".....BAA.....",
+     "CD...AEF...CD",
+     "DDD...E...CDG",
+     ".BAG.AEA.CBA.",
+     ".AAAG.E.GBAF.",
+     "..AEA.E.BEF..",
+     "...AAAHAAH...",
+     "...AH.H.AF...",
+     "....E...E....",
+     ".....E.E.....",
+     "....IIIIJ....",
+     "...JJJJJJJ...",
+     "....JJJJK....",
+     "...LLLKLLL...",
+     "..MMMMMMMMM.."
+    ]
+   }
+  }
+ ]
+}

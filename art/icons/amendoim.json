@@ -1,0 +1,37 @@
+{
+ "id": "amendoim",
+ "label": "Amendoim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@palha",
+   "C": "@palha-2",
+   "D": "@palha+3",
+   "E": "@palha+1",
+   "F": "@palha-1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "...AAB..........",
+   "..ABBBB.........",
+   "..BBCBC.........",
+   "...ABC...DDE....",
+   "...ABC..DEEEE...",
+   "..ACBBB.EECEF...",
+   "..BBBBC..DEF....",
+   "...BCC...DEF....",
+   "........DCEEE...",
+   "........EEECF...",
+   ".........EFF....",
+   "................",
+   "................",
+   "................"
+  ]
+ }
+}

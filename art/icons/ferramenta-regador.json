@@ -1,0 +1,56 @@
+{
+ "id": "ferramenta-regador",
+ "label": "Regador",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "size": 16,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro",
+   "B": "@ferro+3",
+   "C": "@ferro+2",
+   "D": "@ferro+1"
+  },
+  "rows": [
+   "................",
+   "................",
+   "................",
+   "...AAAAAA...BBC.",
+   "..A......A..CDD.",
+   "..A......A..A...",
+   "..BBBBBBBD..A...",
+   ".BDDDDDDDDDA....",
+   ".BDDDDDDDDAA....",
+   ".BDDDDDDDDA.....",
+   ".DDDDDDDDDA.....",
+   "..DAAAAAAA......",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Regador de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Regador de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Regador de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
+ }
+}

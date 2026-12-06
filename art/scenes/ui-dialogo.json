@@ -1,0 +1,17 @@
+{
+ "id": "ui-dialogo",
+ "label": "Entrada: Caixa de fala",
+ "mode": "screen",
+ "size": [
+  688,
+  240
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}
