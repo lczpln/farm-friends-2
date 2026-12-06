@@ -1,6 +1,6 @@
 # Economy: prices of everything beyond crops
 
-Status: **proposal** (2026-12-06), pending Lucas. Decided: naps and regen (section 2, Lucas 2026-12-06). Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
+Status: **proposal** (2026-12-06), pending Lucas. Decided: naps and regen, food buffs and cooking skill (section 2, Lucas 2026-12-06). Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
 section 6 daily progression). Design context: `game-design.md` sections 4, 6e (workshops), 6f (economy), 6g (energy,
 sleep, food), 6h (animals), 7 (village).
 
@@ -147,20 +147,32 @@ Code: `tools/crops/items_catalogue.py` (all constants and price formulas), `pyth
 | viveiro | 33 | 255.000 | 80 | 60 | 6 h |
 | bica | 36 | 300.000 | 60 | 120 | 8 h |
 
-### Food
+### Food (all known from the start; making a dish needs its cooking level)
 
-| Dish | Ingredients | Energy | Buff |
-|---|---|---|---|
-| Fruta ou legume cru | 1 colheita | 5 | — |
-| Ovo cozido | 1 ovo | 10 | — |
-| Pamonha | 2 milho | 30 | — |
-| Cuscuz | 2 fubá + 1 ovo | 30 | — |
-| Bolo de fubá | 2 fubá + 2 ovo + 1 leite | 45 | +10 % XP de colheita por 2 h |
-| Canjica | 2 milho + 1 leite + 1 rapadura | 40 | sono bom: cama +0,2× ao acordar |
-| Feijão tropeiro | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | trabalho pesado −20 % energia por 2 h |
-| Pão de queijo | 1 farinha + 1 queijo + 1 ovo | 50 | pesca: janela da fisgada +20 % por 2 h |
-| Café com rapadura | 1 café torrado + 1 rapadura | 25 | acorda: descanso enche 2× por 8 h |
-| Doce de leite | 1 doce de leite | 35 | visitas à mesa ganham reputação |
+| Dish | Cooking level | Ingredients | Energy | Buff kind | Buff | Lasts |
+|---|---|---|---|---|---|---|
+| Fruta ou legume cru | — | 1 colheita | 5 | — | — | — |
+| Ovo cozido | 1 | 1 ovo | 10 | — | — | — |
+| Pamonha | 1 | 2 milho | 30 | lavoura | plantar e regar −20 % energia | 1 h |
+| Cuscuz | 2 | 2 fubá + 1 ovo | 30 | corte | cortar árvore −20 % energia | 1 h |
+| Caldo de mandioca | 2 | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
+| Peixe frito | 3 | 2 peixe + 1 fubá | 35 | pesca | janela da fisgada +20 % | 1 h |
+| Bolo de fubá | 3 | 2 fubá + 2 ovo + 1 leite | 45 | xp | +10 % XP de colheita | 2 h |
+| Tutu de feijão | 4 | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
+| Canjica | 4 | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
+| Pão de queijo | 5 | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
+| Feijão tropeiro | 5 | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
+| Galinhada | 6 | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
+| Moqueca de peixe | 7 | 3 peixe + 1 tomate + 1 abóbora | 60 | pesca | fisgada +40 %, peixe grande +15 % | 3 h |
+| Café com rapadura | 7 | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
+| Doce de leite | 8 | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
+| Queijo com doce de laranja | 9 | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
+| Mesa farta (para 4) | 10 | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
+
+| Cooking level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Total cooking XP | 20 | 80 | 180 | 320 | 500 | 720 | 980 | 1280 | 1620 |
+| XP per dish of that level | 10 | 13 | 16 | 19 | 22 | 25 | 28 | 31 | 34 |
 
 ### Fair
 
@@ -219,10 +231,17 @@ inputs): they exist for repairs, tools and trade, not for money. Food workshops 
 (fubá, café torrado, rapadura, farinha, queijo, doce de leite); their capacity is limited by slots, and slots are a
 growing sink (0.4, 0.8, 1.6 DAY).
 
-**Food.** From day 2 energy is not scarce (crops-balance.md section 5), so food that only restored energy would be
-a weak sink and a pointless purchase. Raw produce restores a little; cooked dishes restore more and give a **short
-buff** (XP, sleep, fishing, heavy work, reputation). A dish sells for ×1.3 its ingredients, so cooking pays for the
-buff, not for money. "Satisfied" cap: at most 100 energy from food every 3 h (decided cap, number proposed).
+**Food (decided, Lucas 2026-12-06: dishes give buffs for fishing, woodcutting, mining and the like; recipes exist
+from the start and need a cooking level).** From day 2 energy is not scarce, so dishes are for their **buffs**, and
+energy is a side gain. Raw produce restores a little. Every recipe shows in the kitchen from day 1 with its cooking
+level, so players see what they are working towards. **Cooking** is its own skill (1–10): each dish gives cooking XP
+(4 + 3 × its level), level L needs 20 × (L − 1)² in total, so about 80 dishes reach level 10 (four weeks at three
+dishes a day). Buff kinds: fishing, woodcutting, mining, farming, XP, sleep (adds to the bed), walking, luck (quality),
+visit (reputation); one buff of each kind at a time, a stronger one replaces a weaker one, timers run in real time.
+Ingredients gate the dishes too: rapadura needs the engenho, queijo the cow and kitchen, so the best dishes come
+late and cross biomes (fish from rio, cassava from campo). A dish sells for ×1.3 its ingredients, so cooking pays
+through the buff, not the shop. "Satisfied" cap: at most 100 energy from food every 3 h (decided cap, number
+proposed); buffs are not capped by it. The sim does not model buffs yet.
 
 **Mané's repairs.** Coins and materials as in crops-balance.md section 6 (1.5 DAY each); proposed timers from instant
 (fence) to 24 h (house). Mutirão: each friend's hand takes 10 % off, one hand per friend per day, at most half.
@@ -307,6 +326,5 @@ crop ladder changes a lot.
 
 ## 4. Open questions for Lucas
 
-1. **Food:** dishes give short buffs (not just energy), since energy is not scarce after day 2?
-2. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
-3. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?
+1. **Donations:** the Livro de Ouro tiers and rewards as the endless sink, with decoration beside it?
+2. **Animal payback** of 1–2.5 weeks and fruit trees of 3–5 weeks: feel right?

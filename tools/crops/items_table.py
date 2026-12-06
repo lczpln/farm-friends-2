@@ -71,8 +71,12 @@ table(["Repair", "Level", "Réis", "Wood", "Stone", "Mané's time"],
       [[n, lv, r(repair_coins(lv)), w, s, f"{cat.REPAIR_HOURS[n]} h" if cat.REPAIR_HOURS[n] else "instant"]
        for n, lv, w, s in REPAIRS])
 
-print("### Food\n")
-table(["Dish", "Ingredients", "Energy", "Buff"], cat.RECIPES)
+print("### Food (all known from the start; making a dish needs its cooking level)\n")
+table(["Dish", "Cooking level", "Ingredients", "Energy", "Buff kind", "Buff", "Lasts"],
+      [[d, lv or "—", i, e, k, b, f"{h} h" if h else "—"] for d, lv, i, e, k, b, h in cat.RECIPES])
+table(["Cooking level"] + [str(lv) for lv in range(2, cat.COOKING_MAX_LEVEL + 1)],
+      [["Total cooking XP"] + [cat.cooking_xp_for_level(lv) for lv in range(2, cat.COOKING_MAX_LEVEL + 1)],
+       ["XP per dish of that level"] + [cat.cooking_xp_per_dish(lv) for lv in range(2, cat.COOKING_MAX_LEVEL + 1)]])
 
 print("### Fair\n")
 table(["Item", "Price"], cat.FAIR)

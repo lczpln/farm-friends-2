@@ -135,18 +135,45 @@ WORKSHOP_MAX_SLOTS = 4
 
 # --- Food (design 6g). Energy is not scarce after day 2, so dishes give buffs, not just energy. ---
 FOOD_CAP = (100, 3)  # "satisfeito": at most 100 energy from food every 3 h
-RECIPES = [  # (dish, ingredients, energy, buff)
-    ("Fruta ou legume cru", "1 colheita", 5, "—"),
-    ("Ovo cozido", "1 ovo", 10, "—"),
-    ("Pamonha", "2 milho", 30, "—"),
-    ("Cuscuz", "2 fubá + 1 ovo", 30, "—"),
-    ("Bolo de fubá", "2 fubá + 2 ovo + 1 leite", 45, "+10 % XP de colheita por 2 h"),
-    ("Canjica", "2 milho + 1 leite + 1 rapadura", 40, "sono bom: cama +0,2× ao acordar"),
-    ("Feijão tropeiro", "2 feijão + 1 farinha + 1 ovo + 1 couve", 60, "trabalho pesado −20 % energia por 2 h"),
-    ("Pão de queijo", "1 farinha + 1 queijo + 1 ovo", 50, "pesca: janela da fisgada +20 % por 2 h"),
-    ("Café com rapadura", "1 café torrado + 1 rapadura", 25, "acorda: descanso enche 2× por 8 h"),
-    ("Doce de leite", "1 doce de leite", 35, "visitas à mesa ganham reputação"),
+# Cooking skill (Lucas 2026-12-06): every recipe is known from the start, shown in the kitchen with its level; making it
+# needs that cooking level. Cooking a dish gives cooking XP; the skill has its own curve, apart from the farm level.
+COOKING_MAX_LEVEL = 10
+COOKING_XP_BASE = 20      # total cooking XP for cooking level L = COOKING_XP_BASE x (L - 1)^2
+COOKING_XP_PER_DISH = (4, 3)  # a dish gives a + b x its cooking level
+# Buffs: one per kind at a time (a stronger one replaces a weaker one); they last real minutes, also offline.
+BUFF_KINDS = ("pesca", "corte", "mineração", "lavoura", "xp", "sono", "andar", "sorte", "visita")
+RECIPES = [  # (dish, cooking level, ingredients, energy, buff kind, buff, hours)
+    ("Fruta ou legume cru", 0, "1 colheita", 5, "—", "—", 0),
+    ("Ovo cozido", 1, "1 ovo", 10, "—", "—", 0),
+    ("Pamonha", 1, "2 milho", 30, "lavoura", "plantar e regar −20 % energia", 1),
+    ("Cuscuz", 2, "2 fubá + 1 ovo", 30, "corte", "cortar árvore −20 % energia", 1),
+    ("Caldo de mandioca", 2, "2 mandioca + 1 couve", 35, "mineração", "quebrar pedra −20 % energia", 1),
+    ("Peixe frito", 3, "2 peixe + 1 fubá", 35, "pesca", "janela da fisgada +20 %", 1),
+    ("Bolo de fubá", 3, "2 fubá + 2 ovo + 1 leite", 45, "xp", "+10 % XP de colheita", 2),
+    ("Tutu de feijão", 4, "3 feijão + 1 farinha", 50, "corte", "−30 % energia; 1 em 4 árvores dá +1 madeira", 2),
+    ("Canjica", 4, "2 milho + 1 leite + 1 rapadura", 40, "sono", "cama +0,3× no próximo sono", 8),
+    ("Pão de queijo", 5, "1 farinha + 1 queijo + 1 ovo", 50, "pesca", "fisgada +30 %, anel +10 %", 2),
+    ("Feijão tropeiro", 5, "2 feijão + 1 farinha + 1 ovo + 1 couve", 60, "mineração",
+     "−30 % energia; 1 em 5 pedras dá minério", 2),
+    ("Galinhada", 6, "1 milho + 2 ovo + 1 cenoura", 55, "lavoura", "plantar e regar −30 %; rega dura +20 %", 2),
+    ("Moqueca de peixe", 7, "3 peixe + 1 tomate + 1 abóbora", 60, "pesca", "fisgada +40 %, peixe grande +15 %", 3),
+    ("Café com rapadura", 7, "1 café torrado + 1 rapadura", 25, "andar", "anda 1,3× mais rápido", 2),
+    ("Doce de leite", 8, "1 doce de leite", 35, "visita", "visitas à mesa ganham reputação", 3),
+    ("Queijo com doce de laranja", 9, "1 queijo + 2 laranja + 1 rapadura", 45, "sorte", "+1 chance de colheita ★★", 2),
+    ("Mesa farta (para 4)", 10, "feijão tropeiro + galinhada + pão de queijo + café", 80, "xp",
+     "+15 % XP de tudo para quem comer à mesa", 3),
 ]
+
+
+def cooking_xp_for_level(level):
+    return COOKING_XP_BASE * (level - 1) ** 2
+
+
+def cooking_xp_per_dish(dish_level):
+    a, b = COOKING_XP_PER_DISH
+    return a + b * dish_level
+
+
 FOOD_SELL_MARKUP = 1.3  # a dish sells for its ingredients x this; cooking pays for buffs, not for money
 
 # --- Mané's big repairs: timers (design 4; coins and materials in economy_sim.REPAIRS) ---
