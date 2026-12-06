@@ -3,7 +3,7 @@
 Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×4.
 Decided: energy costs in section 5 (plant 2, water 1, till 2; Lucas 2026-12-06).
 Proposed: daily progression in section 6 (rested XP + curve ×8, gathering, plots and repairs as sinks).
-More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
+Game numbers for every crop: `crops-game-table.md`. More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
 Goal (Lucas): players start with the fastest crops and move to slower, more profitable ones. So the ladder follows
