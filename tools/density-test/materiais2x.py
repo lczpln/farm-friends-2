@@ -11,12 +11,20 @@ WOOD = {'L': '@madeira+1', 'm': '@madeira', 'd': '@madeira-1', 'k': '@madeira-3'
 WOOD_DARK = {'L': '@madeira-escura', 'm': '@madeira-escura-1', 'd': '@madeira-escura-2', 'k': '@madeira-escura-3', 'j': '@madeira-escura-3'}
 STONE = {'l': '@pedra+3', 'L': '@pedra+2', 'p': '@pedra+1', 'd': '@pedra', 'j': '@pedra-3'}
 ROOF = {'l': '@telhado+2', 'm': '@telhado+1', 's': '@telhado', 'j': '@telhado-3'}
+BARK = {'H': '@madeira-escura+2', 'L': '@madeira-escura+1', 'm': '@madeira-escura', 'd': '@madeira-escura-1', 'k': '@madeira-escura-2', 'j': '@madeira-escura-3'}
 BRICK = {'l': '@tijolo+2', 'L': '@tijolo+1', 'b': '@tijolo', 'd': '@tijolo-1', 'j': '@tijolo-3'}
+
+
+NEW = {   # materials the 1x project did not have: made here from this skeleton
+    'casca': {'id': 'casca', 'label': 'Casca de árvore', 'size': [128, 256], 'groups': ['intensity', 'base', 'palette'],
+              'defaults': {'color': '@madeira-escura', 'amplitude': 0.05}, 'ops': [], 'drawn': {'legend': {}, 'rows': [], 'mix': 0.5},
+              'surface': 'bark'},
+}
 
 
 def write(mid, legend, rows, variants=None):
     path = os.path.join(proj, 'materials', mid + '.json')
-    m = json.load(open(path))
+    m = json.load(open(path)) if os.path.exists(path) else json.loads(json.dumps(NEW[mid]))
     used = set(''.join(rows + [r for v in (variants or []) for r in v]))
     m['drawn']['legend'] = {k: v for k, v in legend.items() if k in used}; m['drawn']['rows'] = rows
     if variants is not None: m['drawn']['variants'] = variants
@@ -127,6 +135,37 @@ def staves(seed):
     return out(g)
 
 
+def bark(seed):
+    """16 x 32: a trunk's bark in vertical plates between dark furrows that wander a pixel left and right; each plate
+    lit on its left edge (the light's side), dark on its right, broken across here and there by a crack whose lower
+    lip catches the light (the ladder of an oak's bark)."""
+    rnd = random.Random(seed); W, H = 16, 32; g = grid(W, H, 'm')
+    furrows = []
+    for x0 in (0, 8):   # each furrow's column per row, wandering by one pixel at most, back where it began at the seam
+        xs, x = [], x0
+        for y in range(H):
+            if y < H - 4 and rnd.random() < 0.25: x = max(x0 - 1, min(x0 + 1, x + rnd.choice((-1, 1))))
+            elif y >= H - 4 and x != x0: x += 1 if x < x0 else -1
+            xs.append(x % W)
+        furrows.append(xs)
+    for y in range(H):
+        a, b = furrows[0][y], furrows[1][y]
+        for x in (a, b):
+            g[y][x] = 'j'; g[y][(x - 1) % W] = 'k' if g[y][(x - 1) % W] != 'j' else 'j'; g[y][(x + 1) % W] = 'H'; g[y][(x + 2) % W] = 'L'
+            g[y][(x - 2) % W] = 'd' if g[y][(x - 2) % W] == 'm' else g[y][(x - 2) % W]
+        for x in (a, b):   # mid-plate grain: a darker stroke now and then
+            if rnd.random() < 0.3 and g[y][(x + 4) % W] == 'm': g[y][(x + 4) % W] = 'd'
+    for left in (0, 1):   # cracks across each plate, two per plate per tile, a lit lip under each
+        for _ in range(2):
+            y = rnd.randrange(1, H - 2)
+            xs = furrows[left]; x0 = xs[y] + 1; x1 = furrows[1 - left][y] - 1 if left == 0 else furrows[0][y] - 1 + W
+            for x in range(x0, x1):
+                X = x % W
+                if g[y][X] != 'j': g[y][X] = 'k'
+                if g[(y + 1) % H][X] not in 'jk': g[(y + 1) % H][X] = 'H' if x < (x0 + x1) // 2 else 'L'
+    return out(g)
+
+
 def bricks(seed):
     """24 x 12: two courses of bricks 5 art px tall and a joint, head joints where the 1x tile had them (x 2)."""
     rnd = random.Random(seed); W, H = 24, 12; g = grid(W, H, 'j')
@@ -160,3 +199,4 @@ write('assoalho', {**WOOD, 'j': '@madeira-1'}, boards(15))
 write('madeira-kit', {**WOOD, 'j': '@madeira-1'}, boards(16))
 write('aduelas', WOOD, staves(17))
 write('tijolo-chamine', BRICK, bricks(18))
+write('casca', BARK, bark(19), [bark(20)])
