@@ -1,13 +1,16 @@
-import { energyAt, type PlayerDoc } from '@ff2/shared'
+import { energyAt } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { LABEL_FONT_KEY, HUD_BAR, HUD_TEXT, UI_DEPTH } from '../constants/ui'
 import { ICONS_KEY } from '../constants/entry'
+import { COIN_ICON, HUD_BAR, HUD_TEXT, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import type { PlayerStore } from '../state/PlayerStore'
 import { iconFrame } from './icons'
+import { countUp, pulseFeel } from './kit/feel'
 import { addPaperSlice, addScreenText } from './paperSlice'
 
 /**
  * The farm's top bar (information only, interface doc): energy now / max, réis and the Nível. Fixed to the screen
- * at the top left. Text changes only when a shown number changes, so a refresh every second costs nothing.
+ * at the top left. Réis and Nível redraw only when they change (réis count up to a gain, and their icon swells);
+ * energy is checked on the scene's refresh and redrawn only when its text changes.
  */
 export class FarmHud {
   private readonly panel: Phaser.GameObjects.NineSlice
@@ -16,41 +19,78 @@ export class FarmHud {
   private readonly coinIcon: Phaser.GameObjects.Image
   private readonly reis: Phaser.GameObjects.BitmapText
   private readonly level: Phaser.GameObjects.BitmapText
-  private shown = ''
+  private reisCount?: Phaser.Tweens.Tween
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly store: PlayerStore,
+  ) {
     this.panel = addPaperSlice(scene, HUD_BAR.height, HUD_BAR.height)
     const icon = (id: string) =>
       scene.add
         .image(0, 0, ICONS_KEY, iconFrame(scene, id))
-        .setOrigin(0, 0)
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + 1)
     this.energyIcon = icon('energia')
     this.energy = addScreenText(scene, LABEL_FONT_KEY)
-    this.coinIcon = icon('moeda')
-    this.reis = addScreenText(scene, LABEL_FONT_KEY)
-    this.level = addScreenText(scene, LABEL_FONT_KEY)
+    this.coinIcon = icon(COIN_ICON)
+    this.reis = addScreenText(scene, LABEL_FONT_KEY, String(store.doc.wallet.reis))
+    this.level = addScreenText(scene, LABEL_FONT_KEY, this.levelText(store.doc.progress.level))
+    store.watch(
+      (doc) => doc.wallet.reis,
+      (reis, before) => this.showReis(reis, before),
+    )
+    store.watch(
+      (doc) => doc.progress.level,
+      (level) => {
+        this.level.setText(this.levelText(level))
+        this.layout()
+        pulseFeel(scene, [this.level])
+      },
+    )
+    this.updateEnergy(store.now())
   }
 
-  /** Shows the doc's numbers at `now`. */
-  update(doc: PlayerDoc, now: number): void {
+  /** The coin's centre on the screen (where flying coins land). */
+  coinCentre(): { x: number; y: number } {
+    return { x: this.coinIcon.x, y: this.coinIcon.y }
+  }
+
+  /** Coins landed: the coin swells. */
+  pulseCoin(): void {
+    pulseFeel(this.scene, [this.coinIcon])
+  }
+
+  /** The text of the energy at `now` (energy refills with time, so the scene's refresh calls this). */
+  updateEnergy(now: number): void {
+    const doc = this.store.doc
     const energy = `${Math.floor(energyAt(doc.energy, now))}/${doc.energy.max}`
-    const reis = String(doc.wallet.reis)
-    const level = `${HUD_TEXT.level} ${doc.progress.level}`
-    const key = `${energy}|${reis}|${level}`
-    if (key === this.shown) return
-    this.shown = key
+    if (energy === this.energy.text) return
     this.energy.setText(energy)
-    this.reis.setText(reis)
-    this.level.setText(level)
     this.layout()
+  }
+
+  private levelText(level: number): string {
+    return `${HUD_TEXT.level} ${level}`
+  }
+
+  /** A gain counts up; a cost shows at once. */
+  private showReis(reis: number, before: number): void {
+    this.reisCount?.stop()
+    const show = (value: number) => {
+      this.reis.setText(String(value))
+      this.layout()
+    }
+    if (reis > before) this.reisCount = countUp(this.scene, before, reis, show)
+    else {
+      show(reis)
+      pulseFeel(this.scene, [this.coinIcon])
+    }
   }
 
   private layout(): void {
     const { margin, height, padding, iconGap, groupGap, iconSize } = HUD_BAR
     const middle = margin + height / 2
-    const iconTop = Math.round(middle - iconSize / 2)
     const textTop = (text: Phaser.GameObjects.BitmapText) => Math.round(middle - text.height / 2)
     let x = margin + padding
     for (const [icon, text] of [
@@ -59,7 +99,8 @@ export class FarmHud {
       [undefined, this.level],
     ] as const) {
       if (icon) {
-        icon.setPosition(x, iconTop)
+        // Icons sit by their centre so they can swell in place.
+        icon.setPosition(x + iconSize / 2, Math.round(middle))
         x += iconSize + iconGap
       }
       text.setPosition(x, textTop(text))

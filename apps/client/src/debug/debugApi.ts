@@ -56,6 +56,8 @@ export interface DebugApi {
   bagButtonOnPage(): ScreenPoint
   /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
+  /** The notice shown under the top bar, or null. */
+  noticeText(): string | null
   /** The open panel's tab index, -1 when closed. */
   bagTab(): number
   bagCellOnPage(index: number): ScreenPoint | null
@@ -162,6 +164,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
     bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
     bagTab: () => scene.bagPanel.shownTab,
+    noticeText: () => scene.notice.shownText,
     bagCellOnPage: (index) => {
       const centre = scene.bagPanel.cellCentre(index)
       return centre && screenToPage(centre)

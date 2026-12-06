@@ -1,6 +1,6 @@
 import { buySeed, CROPS, ITEM_KIND, itemInfo, shipItem, shippingValue, unshipItem, type ItemStack } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { HUD_TEXT } from '../constants/ui'
+import { COIN_ICON, HUD_TEXT } from '../constants/ui'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagView } from '../ui/BagPanel'
 
@@ -67,7 +67,8 @@ export function createFarmBagViews(store: PlayerStore, play: PlaySound): FarmBag
     onTap: (entry) => done(buySeed(doc, entry.itemId, 1), SOUND.buy),
   }
   const toShip: BagView = {
-    title: () => `${HUD_TEXT.shipping} ${shippingValue(doc)} ${HUD_TEXT.reis}`,
+    title: () => `${HUD_TEXT.shipping} ${shippingValue(doc)}`,
+    titleIcon: COIN_ICON,
     emptyTitle: HUD_TEXT.shippingEmpty,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
     onTap: (entry) => done(shipItem(doc, entry.itemId, entry.qty, entry.quality, store.now()), SOUND.itemIn),

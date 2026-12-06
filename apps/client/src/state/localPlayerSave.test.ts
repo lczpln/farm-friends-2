@@ -71,3 +71,20 @@ describe('PlayerStore', () => {
     expect(clock.now() - before).toBeGreaterThanOrEqual(60_000)
   })
 })
+
+describe('store watch', () => {
+  it('tells a watcher only when its value changes, with the value before', () => {
+    const store = new PlayerStore(newDoc(), new GameClock(), memory())
+    const seen: [number, number][] = []
+    store.watch(
+      (doc) => doc.wallet.reis,
+      (reis, before) => seen.push([reis, before]),
+    )
+    store.changed()
+    store.doc.wallet.reis = 40
+    store.changed()
+    store.touch()
+    expect(seen).toEqual([[40, 0]])
+    expect(store.isDirty).toBe(true)
+  })
+})

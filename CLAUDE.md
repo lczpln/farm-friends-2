@@ -107,6 +107,9 @@ it was drawn by the same artist as that house.
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
   (`collectShipping` on refresh); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
   shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
+- UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
+  value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
+  `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
   random, ±1 semitone); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.

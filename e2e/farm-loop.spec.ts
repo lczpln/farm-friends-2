@@ -147,6 +147,7 @@ test('the shipping box takes harvests and pays them at midnight; the seed tab bu
   const paid = await api(page, () => window.__ff2!.player())
   expect(paid.shipping).toEqual([])
   expect(paid.reis).toBeGreaterThan(shipped.reis)
+  expect(await api(page, () => window.__ff2!.noticeText())).toBe(`Danilo passou: +${paid.reis - shipped.reis}`)
 
   // Seed tab: a tap buys one seed for its price.
   // The Bolsa button closes the box's panel, then opens the bag's.

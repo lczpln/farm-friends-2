@@ -47,11 +47,15 @@ export const BAG = {
   margin: 6,
   columns: 5,
   cell: 22,
-  padding: 6,
-  titleHeight: 12,
   /** The count sits at the cell's lower right. */
   countInset: 1,
-  /** Space between tab titles; tabs not shown are faded to this. */
+} as const
+
+/** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
+ * faded the tabs not shown are. */
+export const MODAL = {
+  padding: 6,
+  titleHeight: 12,
   tabGap: 8,
   inactiveTabAlpha: 0.45,
 } as const
@@ -77,8 +81,42 @@ export const HUD_TEXT = {
   shipping: 'Caixa',
   shippingEmpty: 'Nada a vender',
   inBox: 'Na caixa',
-  /** After a sum in réis (the label font has no "$"). */
-  reis: 'réis',
   /** Quality stars after an item's count. */
   star: '*',
+} as const
+
+/** Game feel: short motions that answer every action (all screen px and ms). */
+export const FEEL = {
+  /** A panel opens by rising this far while fading in. */
+  popOffset: 6,
+  popMs: 140,
+  /** Opening starts half faded, not invisible: Phaser gives no input to a fully transparent object. */
+  popStartAlpha: 0.5,
+  /** A pressed button shrinks to this and springs back. */
+  pressScale: 0.88,
+  pressMs: 90,
+  /** A HUD value that changed swells to this and settles. */
+  pulseScale: 1.25,
+  pulseMs: 180,
+  /** A shown number counts to its new value over this long. */
+  countUpMs: 450,
+  /** An icon flying to the HUD or the bag: travel time, arc height, delay between icons of one burst. */
+  flyMs: 520,
+  flyArc: 28,
+  flyStaggerMs: 70,
+  /** Coins in a payout burst, at most. */
+  maxCoinsFlying: 6,
+  /** A notice stays this long, then fades. */
+  toastMs: 2600,
+  toastFadeMs: 260,
+  toastTop: 30,
+  toastPadding: 5,
+  toastHeight: 18,
+} as const
+
+/** The coin icon (réis) and the HUD notices' texts. */
+export const COIN_ICON = 'moeda'
+export const NOTICE_TEXT = {
+  /** Danilo's midnight payout: "Danilo passou: +120". */
+  payout: (reis: number) => `Danilo passou: +${reis}`,
 } as const

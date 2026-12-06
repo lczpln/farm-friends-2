@@ -39,6 +39,21 @@ export class PlayerStore {
     return () => this.listeners.delete(listener)
   }
 
+  /**
+   * Calls `listener` with a value picked from the doc whenever it changes (compared with ===), so a widget redraws
+   * only for its own value. Returns the way to stop watching.
+   */
+  watch<T>(select: (doc: PlayerDoc) => T, listener: (value: T, previous: T) => void): () => void {
+    let previous = select(this.doc)
+    return this.onChange(() => {
+      const value = select(this.doc)
+      if (value === previous) return
+      const before = previous
+      previous = value
+      listener(value, before)
+    })
+  }
+
   get isDirty(): boolean {
     return this.dirty
   }

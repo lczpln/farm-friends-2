@@ -65,6 +65,10 @@ import { loadLocalPlayer } from '../state/localPlayerSave'
 import { PlayerStore } from '../state/PlayerStore'
 import { startPlayer } from '../state/startPlayer'
 import { BagPanel } from '../ui/BagPanel'
+import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { Toast } from '../ui/kit/Toast'
+import { GameFeedback } from '../state/GameFeedback'
+import { FarmFeel } from '../farm/FarmFeel'
 import { createFarmBagViews, type FarmBagViews } from '../farm/bagViews'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
@@ -111,6 +115,8 @@ export class FarmScene extends Phaser.Scene {
   private work!: WorkQueue
   private hud!: FarmHud
   private bag!: BagPanel
+  private toast!: Toast
+  private readonly feedback = new GameFeedback()
   private bagViews!: FarmBagViews
   private costTag!: EnergyCostTag
   private audio!: GameAudio
@@ -165,11 +171,20 @@ export class FarmScene extends Phaser.Scene {
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
     this.strip = new ToolStrip(this, () => this.putToolDown())
-    this.hud = new FarmHud(this)
+    this.hud = new FarmHud(this, this.store)
     this.costTag = new EnergyCostTag(this)
     this.audio = new GameAudio(this)
     this.bagViews = createFarmBagViews(this.store, (id) => this.audio.play(id))
     this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
+    this.toast = new Toast(this)
+    new FarmFeel(this.feedback, {
+      flying: new FlyingIcons(this),
+      toast: this.toast,
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      payoutFrom: () => this.payoutFrom(),
+    })
     this.soundscape = new FarmSoundscape(this.audio, this.ground, this.store.doc.farm.biome)
     this.audio.load(FarmSoundscape.soundIds(this.store.doc.farm.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
@@ -242,7 +257,7 @@ export class FarmScene extends Phaser.Scene {
       window.removeEventListener('pagehide', flush)
     })
     this.store.onChange(() => {
-      this.hud.update(this.store.doc, this.store.now())
+      this.hud.updateEnergy(this.store.now())
       this.bag.refresh()
     })
   }
@@ -255,11 +270,12 @@ export class FarmScene extends Phaser.Scene {
     if (this.store.doc.progress.restedXp !== restedBefore) this.store.changed()
     else this.store.touch()
     this.plots.refresh()
-    if (collectShipping(this.store.doc, now) > 0) {
-      this.audio.play(SOUND.sell)
+    const paid = collectShipping(this.store.doc, now)
+    if (paid > 0) {
       this.store.changed()
+      this.feedback.emit('paid', { reis: paid })
     }
-    this.hud.update(this.store.doc, now)
+    this.hud.updateEnergy(now)
     this.soundscape.updateClock(now)
   }
 
@@ -267,6 +283,10 @@ export class FarmScene extends Phaser.Scene {
 
   get playerStore(): PlayerStore {
     return this.store
+  }
+
+  get notice(): Toast {
+    return this.toast
   }
 
   get bagPanel(): BagPanel {
@@ -498,11 +518,11 @@ export class FarmScene extends Phaser.Scene {
   /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. */
   private performWork(job: WorkJob): void {
     const outcome = this.plots.perform(job)
-    this.afterWork(outcome)
+    this.afterWork(outcome, job)
     if (this.work.pending.length <= 1 && !this.painter.paintsOnDrag) this.costTag.hide()
   }
 
-  private afterWork(outcome: PlotOutcome): void {
+  private afterWork(outcome: PlotOutcome, job: WorkJob): void {
     if (outcome.refusal) {
       if (REFUSALS_TO_SOUND.has(outcome.refusal)) this.audio.play(SOUND.denied)
       return
@@ -510,7 +530,13 @@ export class FarmScene extends Phaser.Scene {
     const sound = WORK_SOUND[outcome.action]
     if (sound) this.audio.play(sound)
     if (outcome.harvest) {
-      this.audio.play(SOUND.itemIn)
+      const at = this.toScreen(tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch))
+      this.feedback.emit('harvested', {
+        itemId: outcome.harvest.itemId,
+        qty: outcome.harvest.qty,
+        screenX: at.x,
+        screenY: at.y,
+      })
       if (outcome.harvest.levelsGained > 0) this.audio.play(SOUND.levelUp)
     }
     const energy = energyAt(this.store.doc.energy, this.store.now())
@@ -536,6 +562,23 @@ export class FarmScene extends Phaser.Scene {
     if (!piece) return false
     const { x, y } = this.player.position
     return Math.hypot(piece.position.x - x, piece.position.y - y) <= PIECE_REACH_TILES
+  }
+
+  /** A world point on the screen (screen-fixed UI coordinates). */
+  private toScreen(world: { x: number; y: number }): { x: number; y: number } {
+    const view = this.cameras.main.worldView
+    const zoom = this.cameras.main.zoom
+    return { x: (world.x - view.x) * zoom, y: (world.y - view.y) * zoom }
+  }
+
+  /** Payout coins rise from the shipping box when it is on screen, else from the top middle of the screen. */
+  private payoutFrom(): { x: number; y: number } {
+    const box = this.map.pieces.find((p) => p.piece === SHIPPING_BOX_PIECE)
+    const top = { x: this.scale.width / 2, y: 0 }
+    if (!box) return top
+    const at = this.toScreen(tileToWorld(box.position.x, box.position.y, vec2()))
+    const onScreen = at.x >= 0 && at.y >= 0 && at.x <= this.scale.width && at.y <= this.scale.height
+    return onScreen ? at : top
   }
 
   private putToolDown(): void {
