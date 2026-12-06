@@ -19,7 +19,6 @@ import {
   FARM_REFUSAL,
   harvestPlot,
   plantSeed,
-  refillCan,
   sellItem,
   tillPlot,
   waterPlot,
