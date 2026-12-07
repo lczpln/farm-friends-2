@@ -8,6 +8,7 @@ import {
   worldToTile,
   type CharacterLook,
   type CorrectMessage,
+  type DocMessage,
   type GameMap,
   type Ground,
   type GroundTilesetData,
@@ -19,30 +20,42 @@ import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
 import { SOUND } from '../constants/audio'
+import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
-import { LABEL_FONT_KEY } from '../constants/ui'
+import { LABEL_FONT_KEY, PAPER_PANEL_KEY } from '../constants/ui'
+import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
+import { createBagView } from '../farm/bagViews'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
+import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
 import { ownFarmer } from '../net/ownFarmer'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
+import { GameClock } from '../state/GameClock'
+import { PlayerStore } from '../state/PlayerStore'
+import { BagPanel } from '../ui/BagPanel'
 import { addText } from '../ui/entryText'
+import { FarmHud } from '../ui/FarmHud'
+import { showNameCard } from '../ui/NameCard'
+import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
+import { Occlusion } from '../world/Occlusion'
 import { createPieceLayer } from '../world/PieceLayer'
 import { createPlaceholderBuildings } from '../world/PlaceholderBuildings'
+import { PlaceLabels } from '../world/PlaceLabels'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
@@ -50,23 +63,37 @@ import { WorldWalker } from '../world/WorldWalker'
 /** Shown while the village room is out of reach (pt-BR, in-game text). */
 const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
 /** The few sounds the village uses until it has its own soundscape. */
-const VILLAGE_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied]
+const VILLAGE_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close]
+
+/** What the room said on joining: the player's own doc and where they stand. */
+interface Arrival {
+  doc: DocMessage
+  x: number
+  y: number
+  look: CharacterLook
+}
 
 /**
  * Vila do Sino (M4): one village for everyone, in copies of up to 30 players. Online only: the village room decides
- * where each player stands (it checks every step) and lets them out through the gate back to their farm. Buildings
- * are placeholder boxes until their art lands.
+ * where each player stands (it checks every step) and lets them out through the gate back to their farm. The HUD and
+ * the bag come along from the farm. Buildings are placeholder boxes until their art lands.
  */
 export class VillageScene extends Phaser.Scene {
   private map!: GameMap
   private room: Room | undefined
+  private sync: ClockSync | undefined
+  private store!: PlayerStore
   private player!: Player
-  private walker!: WorldWalker
+  private walker: WorldWalker | undefined
   private reporter!: PositionReporter
   private remote!: RemoteFarmers
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
+  private hud!: FarmHud
+  private bag!: BagPanel
+  private occlusion!: Occlusion
+  private placeLabels!: PlaceLabels
   private audio!: GameAudio
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
@@ -78,6 +105,7 @@ export class VillageScene extends Phaser.Scene {
 
   create(): void {
     this.leaving = false
+    this.walker = undefined
     const tiled = this.cache.tilemap.get(VILLAGE_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
     const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
@@ -104,19 +132,28 @@ export class VillageScene extends Phaser.Scene {
         return
       }
       const room = joined.room
-      const me = await ownFarmer(room)
+      const clock = new GameClock()
+      const sync = new ClockSync(room, clock)
+      const doc = new Promise<DocMessage>((resolve) => room.onMessage(FARM_MSG.doc, resolve))
+      const [me, first] = await Promise.all([ownFarmer(room), doc])
       if (!this.scene.isActive()) {
+        sync.stop()
         void room.leave()
         return
       }
       status.destroy()
       this.room = room
+      this.sync = sync
+      sync.seed(first.serverTime)
+      this.store = new PlayerStore(first.doc, clock, null)
       room.onLeave(() => this.onConnectionLost())
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        sync.stop()
         void room.leave()
         this.room = undefined
+        this.sync = undefined
       })
-      this.build(ground, me.x, me.y, parseLook(me.look))
+      this.build(ground, { doc: first, x: me.x, y: me.y, look: parseLook(me.look) })
     } catch (error) {
       console.error('[village] could not join the village room', error)
       status.setText(CONNECTION_TEXT.failed)
@@ -129,12 +166,19 @@ export class VillageScene extends Phaser.Scene {
     this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
   }
 
-  private build(ground: Ground, x: number, y: number, look: CharacterLook): void {
+  private build(ground: Ground, arrival: Arrival): void {
     const room = this.room!
     new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, worldBoundsOf(this.map))
-    createPlaceholderBuildings(this, this.map)
-    this.player = new Player(this, vec2(x, y), this.map.collision, look)
+    const placeholders = createPlaceholderBuildings(this, this.map)
+    this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
+    this.occlusion = new Occlusion(this.player)
+    this.occlusion.addImages(pieceImages)
+    for (const building of placeholders) this.occlusion.add(building.occluder)
+    this.placeLabels = new PlaceLabels(
+      this.cameras.main,
+      placeholders.map((building) => building.label),
+    )
     this.remote = new RemoteFarmers(this, room)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {
@@ -150,15 +194,21 @@ export class VillageScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load(VILLAGE_SOUNDS)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    this.hud = new FarmHud(this, this.store)
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (open) =>
+      this.audio.play(open ? SOUND.open : SOUND.close),
+    )
+    this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.hud.updateEnergy(this.store.now()) })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
-    this.walker.follow()
+    this.walker.snapCamera()
     this.pan = new CameraPan(
       this,
-      (over) => !over.some((o) => this.bubbles.owns(o)),
+      (over) => !this.startsOnUi(over),
       () => {
-        this.walker.stopFollowing()
+        this.walker?.stopFollowing()
         this.bubbles.close()
       },
     )
@@ -171,11 +221,12 @@ export class VillageScene extends Phaser.Scene {
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
 
     fadeInMap(this)
+    showNameCard(this, VILLAGE_NAME)
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
       player: this.player,
       bubbles: this.bubbles,
-      walkTo: (u, v) => this.walker.walkTo(u, v),
+      walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
     })
   }
@@ -185,11 +236,21 @@ export class VillageScene extends Phaser.Scene {
     this.walker.update(deltaMs)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.occlusion.update(deltaMs)
+    this.placeLabels.update(this.remote.nameBounds())
+  }
+
+  private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o))
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || over.some((o) => this.bubbles.owns(o))) return
+    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.bag.isOpen) {
+      this.bag.close()
+      return
+    }
     const tile = worldToTile(worldX, worldY, this.scratch)
     this.bubbles.show(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
@@ -204,14 +265,14 @@ export class VillageScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
-    if (choice.action === ACTION.walk) this.walker.walkTo(choice.tile.x, choice.tile.y)
+    if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */
   private goThrough(door: MapDoor | undefined): void {
     const room = this.room
-    if (!door || !room) return
+    if (!door || !room || !this.walker) return
     const centre = doorCentre(door)
     this.walker.walkTo(centre.x, centre.y, () => {
       // The room judges where the player stands: report the stop before asking.

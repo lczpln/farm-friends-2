@@ -91,6 +91,8 @@ import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
+import { Occlusion } from '../world/Occlusion'
+import { showNameCard } from '../ui/NameCard'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 
@@ -127,6 +129,7 @@ export class FarmScene extends Phaser.Scene {
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
+  private occlusion!: Occlusion
   private pan!: CameraPan
   private painter!: SoilPainter
   private strip!: ToolStrip
@@ -159,8 +162,7 @@ export class FarmScene extends Phaser.Scene {
     const tiled = this.cache.tilemap.get(FARM_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
     const bounds = worldBoundsOf(this.map)
-    // Coming through a door: its spawn (offline; online the server keeps where the farmer stood).
-    const spawn = this.map.spawns.get(this.entry.spawn ?? DEFAULT_SPAWN) ?? this.map.spawns.get(DEFAULT_SPAWN)!
+    const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
 
     const groundTileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
     const problems: string[] = []
@@ -257,6 +259,8 @@ export class FarmScene extends Phaser.Scene {
     )
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
+    this.occlusion = new Occlusion(this.player)
+    this.occlusion.addImages(pieceImages)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
@@ -288,6 +292,7 @@ export class FarmScene extends Phaser.Scene {
     new DebugOverlay(this, this.map)
     exposeDebugApi(this.game, this, this.player, this.bubbles)
     fadeInMap(this)
+    if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
     exposeWorldDebugApi(this.game, this, {
       player: this.player,
       bubbles: this.bubbles,
@@ -318,7 +323,7 @@ export class FarmScene extends Phaser.Scene {
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.work.clear())
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
-    this.walker.follow()
+    this.walker.snapCamera()
     // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
     this.pan = new CameraPan(
       this,
@@ -472,6 +477,7 @@ export class FarmScene extends Phaser.Scene {
     this.walker.update(deltaMs)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
+    this.occlusion.update(deltaMs)
     this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
   }
 

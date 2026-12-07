@@ -8,6 +8,8 @@ import {
   TRAVEL_MSG,
   VILLAGE_ROOM_MAX_PLAYERS,
   type CorrectMessage,
+  type DocMessage,
+  type TimeReply,
   type Location,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
@@ -16,7 +18,7 @@ import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { answerTravel } from './travel'
 import { VillageRoomState } from './VillageRoomState'
-import { applyMove } from './walking'
+import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
 export interface VillageRoomDeps {
@@ -48,6 +50,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override onCreate(): void {
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
+    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
   override onJoin(client: VillageClient, _options: unknown, auth: SeatAuth): void {
@@ -68,6 +71,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
         moving: false,
       }),
     )
+    // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
+    client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now() } satisfies DocMessage)
   }
 
   override onLeave(client: VillageClient): void {
@@ -101,6 +106,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       message,
     )
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
+  }
+
+  private onTime(client: VillageClient, message: unknown): void {
+    if (!isRecord(message) || typeof message.clientTime !== 'number') return
+    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 
   /** Where the doc left them in the village, else inside the gate. */

@@ -1,9 +1,9 @@
-import { PLACEHOLDER_ZONE_KIND, tileToWorld, vec2, type GameMap, type MapZone } from '@ff2/shared'
+import { placeholderTypeOf, tileToWorld, vec2, type GameMap, type MapZone, type PlaceholderType } from '@ff2/shared'
 import Phaser from 'phaser'
-import { PLACEHOLDER_BOX } from '../constants/placeholders'
+import { PLACEHOLDER_BOX, PLACEHOLDER_COLOURS } from '../constants/placeholders'
 import { LABEL_FONT_KEY } from '../constants/ui'
-import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from './depth'
+import type { Occluder } from './Occlusion'
 
 /** A zone's tile rectangle (zones are drawn as rectangles in the map tools). */
 function rectOf(zone: MapZone): { u0: number; v0: number; u1: number; v1: number } {
@@ -12,18 +12,28 @@ function rectOf(zone: MapZone): { u0: number; v0: number; u1: number; v1: number
   return { u0: Math.min(...us), v0: Math.min(...vs), u1: Math.max(...us), v1: Math.max(...vs) }
 }
 
-/**
- * Draws every placeholder building zone as a lit iso box with its name, y-sorted with the world. The map's
- * collision layer already blocks those cells; this is only the picture.
- */
-export function createPlaceholderBuildings(scene: Phaser.Scene, map: GameMap): void {
-  for (const zone of map.zones) {
-    if (zone.kind === PLACEHOLDER_ZONE_KIND) drawBox(scene, zone)
-  }
+/** A drawn placeholder: its box (an occluder) and its place label (kept on screen by PlaceLabels). */
+export interface PlaceholderBuilding {
+  occluder: Occluder
+  label: Phaser.GameObjects.BitmapText
 }
 
-function drawBox(scene: Phaser.Scene, zone: MapZone): void {
+/**
+ * Draws every placeholder building zone as a lit iso box tinted by kind, with its name at its foot, y-sorted with
+ * the world. The map's collision layer already blocks those cells; this is only the picture.
+ */
+export function createPlaceholderBuildings(scene: Phaser.Scene, map: GameMap): PlaceholderBuilding[] {
+  const built: PlaceholderBuilding[] = []
+  for (const zone of map.zones) {
+    const type = placeholderTypeOf(zone.kind)
+    if (type) built.push(drawBox(scene, zone, type))
+  }
+  return built
+}
+
+function drawBox(scene: Phaser.Scene, zone: MapZone, type: PlaceholderType): PlaceholderBuilding {
   const { u0, v0, u1, v1 } = rectOf(zone)
+  const colours = PLACEHOLDER_COLOURS[type]
   const side = Math.min(u1 - u0, v1 - v0)
   const height = Phaser.Math.Clamp(
     side * PLACEHOLDER_BOX.heightPerTile,
@@ -37,20 +47,21 @@ function drawBox(scene: Phaser.Scene, zone: MapZone): void {
   const up = (p: { x: number; y: number }) => new Phaser.Math.Vector2(p.x, p.y - height)
   const at = (p: { x: number; y: number }) => new Phaser.Math.Vector2(p.x, p.y)
 
-  const box = scene.add.graphics().setDepth(depthOfFoot(front.y))
-  box.fillStyle(PLACEHOLDER_BOX.leftColour).fillPoints([up(left), up(front), at(front), at(left)], true)
-  box.fillStyle(PLACEHOLDER_BOX.rightColour).fillPoints([up(front), up(right), at(right), at(front)], true)
-  box.fillStyle(PLACEHOLDER_BOX.topColour).fillPoints([up(back), up(right), up(front), up(left)], true)
+  const depth = depthOfFoot(front.y)
+  const box = scene.add.graphics().setDepth(depth)
+  box.fillStyle(colours.left).fillPoints([up(left), up(front), at(front), at(left)], true)
+  box.fillStyle(colours.right).fillPoints([up(front), up(right), at(right), at(front)], true)
+  box.fillStyle(colours.top).fillPoints([up(back), up(right), up(front), up(left)], true)
   box.lineStyle(PLACEHOLDER_BOX.outlineWidth, PLACEHOLDER_BOX.outlineColour)
   box.strokePoints([up(back), up(right), at(right), at(front), at(left), up(left)], true)
   box.strokePoints([up(left), up(front), up(right)], false)
   box.lineBetween(front.x, front.y - height, front.x, front.y)
 
+  // The place's name at the box's foot, on its front faces (plain label style; players' names sit on chips).
   const label = scene.add
-    .bitmapText(0, 0, LABEL_FONT_KEY, zone.name)
+    .bitmapText(Math.round(front.x), Math.round(front.y - PLACEHOLDER_BOX.labelLift), LABEL_FONT_KEY, zone.name)
     .setOrigin(0.5, 1)
-    .setDepth(depthOfFoot(front.y) + 1)
-  // On the middle of the top face, so the name stays with its box and never floats over the next one.
-  label.setOrigin(0.5, 0.5)
-  placeWhole(label, (left.x + right.x) / 2, (back.y + front.y) / 2 - height)
+    .setDepth(depth + 1)
+  const bounds = new Phaser.Geom.Rectangle(left.x, back.y - height, right.x - left.x, front.y - back.y + height)
+  return { occluder: { objects: [box, label], bounds, footY: front.y }, label }
 }

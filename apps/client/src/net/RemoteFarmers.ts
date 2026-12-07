@@ -6,7 +6,8 @@ import { CHARACTER_CYCLE } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { REMOTE_DELAY_MS } from '../constants/net'
 import { SHADOW_ALPHA } from '../constants/shadow'
-import { LABEL_FONT_KEY } from '../constants/ui'
+import { HUD_FONT_KEY } from '../constants/entry'
+import { NAME_CHIP } from '../constants/worldFeel'
 import { Paperdoll } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
@@ -29,13 +30,19 @@ class RemoteFarmer {
   private readonly doll: Paperdoll
   private readonly shadow: Phaser.GameObjects.Image
   readonly name: Phaser.GameObjects.BitmapText
+  private readonly chip: Phaser.GameObjects.Rectangle
   private readonly world = vec2()
   private facing: Facing = 'down'
 
   constructor(scene: Phaser.Scene, view: FarmerView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look))
     this.shadow = scene.add.image(0, 0, FOOT_SHADOW_KEY).setAlpha(SHADOW_ALPHA).setDepth(DEPTH.shadows)
-    this.name = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
+    this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
+    this.chip = scene.add
+      .rectangle(0, 0, this.name.width + NAME_CHIP.padX * 2, this.name.height + NAME_CHIP.padY * 2, NAME_CHIP.colour)
+      .setAlpha(NAME_CHIP.alpha)
+      .setOrigin(0.5, 1)
+      .setDepth(DEPTH.names - 1)
     this.take(view, now)
   }
 
@@ -73,12 +80,19 @@ class RemoteFarmer {
     sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
     this.shadow.setPosition(this.world.x, this.world.y)
     placeWhole(this.name, this.world.x, this.world.y - NAME_ABOVE_FOOT)
+    placeWhole(this.chip, this.world.x, this.world.y - NAME_ABOVE_FOOT + NAME_CHIP.padY)
   }
 
   destroy(): void {
     this.doll.sprite.destroy()
     this.shadow.destroy()
     this.name.destroy()
+    this.chip.destroy()
+  }
+
+  /** Where the name chip is (world px). */
+  nameBounds(): Phaser.Geom.Rectangle {
+    return this.chip.getBounds()
   }
 }
 
@@ -118,6 +132,11 @@ export class RemoteFarmers {
 
   get count(): number {
     return this.farmers.size
+  }
+
+  /** Where the other players' name chips are (world px): place labels hide under them. */
+  nameBounds(): Phaser.Geom.Rectangle[] {
+    return [...this.farmers.values()].map((farmer) => farmer.nameBounds())
   }
 
   /** The names of the players drawn (scripted checks). */

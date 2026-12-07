@@ -68,6 +68,12 @@ export class WorldWalker {
     }
   }
 
+  /** On arriving: the camera starts framed on the player (no slide from the map's corner), then follows. */
+  snapCamera(): void {
+    this.scene.cameras.main.centerOn(this.player.sprite.x, this.player.sprite.y)
+    this.follow()
+  }
+
   /** The camera follows the player again after a pan, as soon as the player walks. */
   follow(): void {
     if (this.following) return

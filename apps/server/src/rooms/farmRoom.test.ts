@@ -291,6 +291,8 @@ describe('village rooms', () => {
       // Two players in the village share one copy and see each other.
       store.getPlayer(bia.id)!.location = { mapId: MAP_ID.village, ...arrival }
       const luVillage = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const luDoc = await inbox<DocMessage>(luVillage, FARM_MSG.doc).next()
+      expect(luDoc.doc.id).toBe(lu.id)
       const biaVillage = await joinRoom(bia.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       expect(biaVillage.roomId).toBe(luVillage.roomId)
       await until(() => stateOf(biaVillage).farmers?.size === 2 && stateOf(luVillage).farmers?.size === 2)

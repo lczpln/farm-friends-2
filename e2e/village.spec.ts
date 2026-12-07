@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { openGame, walkTo } from './game'
 import { CAMERA_SETTLE_MS, newFarmer } from './online'
 
-/** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj). */
+/** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
-const VILLAGE_GATE = { near: [29, 30], door: [29, 32.5] } as const
+const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
 const TRAVEL_TIMEOUT_MS = 15_000
 
 const sceneIs = (page: Page, key: string) =>

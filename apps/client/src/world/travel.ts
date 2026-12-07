@@ -4,6 +4,11 @@ import { TRAVEL_FADE_MS } from '../constants/camera'
 import { DOOR_TARGET_PREFIX } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
 
+/** What a map's scene is started with after a trip through a door. */
+export interface TravelSceneData {
+  arrived: true
+}
+
 /** The scene that plays each map. */
 const SCENE_OF_MAP: Readonly<Record<MapId, string>> = { farm: SCENE_KEY.farm, vila: SCENE_KEY.village }
 
@@ -17,7 +22,8 @@ export function doorOfTarget(map: GameMap, target: string): MapDoor | undefined 
 /** Fades the screen out and starts the scene of another map (the server already put the player there). */
 export function fadeToMap(scene: Phaser.Scene, mapId: MapId): void {
   const camera = scene.cameras.main
-  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(SCENE_OF_MAP[mapId]))
+  const arrived: TravelSceneData = { arrived: true }
+  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(SCENE_OF_MAP[mapId], arrived))
   camera.fadeOut(TRAVEL_FADE_MS)
 }
 
