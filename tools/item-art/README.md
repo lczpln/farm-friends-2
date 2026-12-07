@@ -6,8 +6,11 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
 
 - `painter.ts`: a tiny canvas. `stamp()` lays a shape with automatic light (lit top-left rim, dark bottom-right, contact
   shadow); `rows()` returns the drawing rows and their palette legend.
-- `build.ts <module>`: writes crop pieces from a module's `CROPS` (`lote1`..`lote4`), in milho.json's format (param
-  "fase", presets, drawn parts with `"shade": 0.2`, outline outside, seed mound shared by every crop; `crop-piece.ts`).
+- `build.ts fases`: writes the 17 crop pieces from `fases.ts` (param "fase", presets, one drawn part per stage with
+  `"shade": 0.2`, outline outside; `crop-piece.ts`). Stages are drawn in art px (density 2) with the icon kit:
+  `fases-kit.ts` (soil mound, seed stage, sprout, stalk, `fan` of leaves by angle, `bush`, `trifoliate`, flowers),
+  `fases-folhas.ts` (low leafy crops), `fases-ramas.ts` (vines along the soil), `fases-altas.ts` (tall crops).
+  Keep each crop's stage count and labels: the game names frames `<crop>_<stage>`.
 - `icons-build.ts <module>`: writes the 32 px icons (density 2) from a module's `ICONS` (and `TOOLS`, whose tiers
   become linked variants that swap the `ferro` metal). Icons use `"outline": {"place": "outside"}` (atelier round 46)
   and stay within 30 px. Modules: `icones-colheita` (crops, fruit), `icones-semente` (seed packets: the crop's own
@@ -21,6 +24,6 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   slots, or `pnpm exec tsx tools/bench-horta.ts <mlab.mjs> art out.png crop,crop --zoom 2`;
   `pnpm exec tsx tools/item-art/horta-casa.ts <mlab.mjs> art out.png` plants the ripe stages in front of casa-pedra.
 
-Run from the repository root: `pnpm exec tsx tools/item-art/build.ts lote1 lote2 lote3 lote4`,
+Run from the repository root: `pnpm exec tsx tools/item-art/build.ts fases`,
 `pnpm exec tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra icones-interface`
 and `pnpm exec tsx tools/item-art/arvores.ts`, then `mlab check art`.

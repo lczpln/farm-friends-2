@@ -6,7 +6,7 @@
    <property name="piece" value="abobora"/>
    <property name="frame" value="abobora"/>
   </properties>
-  <image source="pecas/abobora.png" width="54" height="48"/>
+  <image source="pecas/abobora.png" width="56" height="52"/>
  </tile>
  <tile id="1">
   <properties>
@@ -14,7 +14,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="abobora_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="2">
   <properties>
@@ -22,7 +22,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="abobora_broto"/>
   </properties>
-  <image source="pecas/abobora_broto.png" width="18" height="28"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="3">
   <properties>
@@ -30,7 +30,7 @@
    <property name="variant" value="Rama"/>
    <property name="frame" value="abobora_rama"/>
   </properties>
-  <image source="pecas/abobora_rama.png" width="46" height="40"/>
+  <image source="pecas/abobora_rama.png" width="46" height="46"/>
  </tile>
  <tile id="4">
   <properties>
@@ -38,7 +38,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="abobora_flor"/>
   </properties>
-  <image source="pecas/abobora_flor.png" width="50" height="48"/>
+  <image source="pecas/abobora_flor.png" width="52" height="50"/>
  </tile>
  <tile id="5">
   <properties>
@@ -46,14 +46,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="abobora_maduro"/>
   </properties>
-  <image source="pecas/abobora.png" width="54" height="48"/>
+  <image source="pecas/abobora.png" width="56" height="52"/>
  </tile>
  <tile id="6">
   <properties>
    <property name="piece" value="alface"/>
    <property name="frame" value="alface"/>
   </properties>
-  <image source="pecas/alface.png" width="38" height="48"/>
+  <image source="pecas/alface.png" width="40" height="48"/>
  </tile>
  <tile id="7">
   <properties>
@@ -61,7 +61,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="alface_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="8">
   <properties>
@@ -69,7 +69,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="alface_broto"/>
   </properties>
-  <image source="pecas/alface_broto.png" width="18" height="32"/>
+  <image source="pecas/alface_broto.png" width="14" height="20"/>
  </tile>
  <tile id="9">
   <properties>
@@ -77,7 +77,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="alface_jovem"/>
   </properties>
-  <image source="pecas/alface_jovem.png" width="26" height="40"/>
+  <image source="pecas/alface_jovem.png" width="24" height="26"/>
  </tile>
  <tile id="10">
   <properties>
@@ -85,14 +85,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="alface_maduro"/>
   </properties>
-  <image source="pecas/alface.png" width="38" height="48"/>
+  <image source="pecas/alface.png" width="40" height="48"/>
  </tile>
  <tile id="11">
   <properties>
    <property name="piece" value="amendoim"/>
    <property name="frame" value="amendoim"/>
   </properties>
-  <image source="pecas/amendoim.png" width="30" height="56"/>
+  <image source="pecas/amendoim.png" width="36" height="48"/>
  </tile>
  <tile id="12">
   <properties>
@@ -100,7 +100,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="amendoim_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="13">
   <properties>
@@ -108,7 +108,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="amendoim_broto"/>
   </properties>
-  <image source="pecas/amendoim_broto.png" width="14" height="28"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="14">
   <properties>
@@ -116,7 +116,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="amendoim_jovem"/>
   </properties>
-  <image source="pecas/amendoim_jovem.png" width="26" height="48"/>
+  <image source="pecas/amendoim_jovem.png" width="30" height="36"/>
  </tile>
  <tile id="15">
   <properties>
@@ -124,7 +124,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="amendoim_flor"/>
   </properties>
-  <image source="pecas/amendoim_flor.png" width="30" height="52"/>
+  <image source="pecas/amendoim_flor.png" width="34" height="44"/>
  </tile>
  <tile id="16">
   <properties>
@@ -132,7 +132,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="amendoim_maduro"/>
   </properties>
-  <image source="pecas/amendoim.png" width="30" height="56"/>
+  <image source="pecas/amendoim.png" width="36" height="48"/>
  </tile>
  <tile id="17">
   <properties>
@@ -265,7 +265,7 @@
    <property name="piece" value="batata-doce"/>
    <property name="frame" value="batata-doce"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="46" height="48"/>
+  <image source="pecas/batata-doce.png" width="48" height="50"/>
  </tile>
  <tile id="28">
   <properties>
@@ -273,7 +273,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="batata-doce_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="29">
   <properties>
@@ -281,7 +281,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="batata-doce_broto"/>
   </properties>
-  <image source="pecas/batata-doce_broto.png" width="14" height="28"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="30">
   <properties>
@@ -289,7 +289,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="batata-doce_jovem"/>
   </properties>
-  <image source="pecas/batata-doce_jovem.png" width="38" height="48"/>
+  <image source="pecas/batata-doce_jovem.png" width="34" height="38"/>
  </tile>
  <tile id="31">
   <properties>
@@ -305,14 +305,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata-doce_maduro"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="46" height="48"/>
+  <image source="pecas/batata-doce.png" width="48" height="50"/>
  </tile>
  <tile id="33">
   <properties>
    <property name="piece" value="batata"/>
    <property name="frame" value="batata"/>
   </properties>
-  <image source="pecas/batata.png" width="38" height="64"/>
+  <image source="pecas/batata.png" width="36" height="52"/>
  </tile>
  <tile id="34">
   <properties>
@@ -320,7 +320,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="batata_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="35">
   <properties>
@@ -328,7 +328,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="batata_broto"/>
   </properties>
-  <image source="pecas/batata_broto.png" width="18" height="32"/>
+  <image source="pecas/batata_broto.png" width="14" height="20"/>
  </tile>
  <tile id="36">
   <properties>
@@ -336,7 +336,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="batata_jovem"/>
   </properties>
-  <image source="pecas/batata_jovem.png" width="30" height="48"/>
+  <image source="pecas/batata_jovem.png" width="24" height="40"/>
  </tile>
  <tile id="37">
   <properties>
@@ -344,7 +344,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="batata_flor"/>
   </properties>
-  <image source="pecas/batata_flor.png" width="34" height="56"/>
+  <image source="pecas/batata_flor.png" width="28" height="48"/>
  </tile>
  <tile id="38">
   <properties>
@@ -352,14 +352,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata_maduro"/>
   </properties>
-  <image source="pecas/batata.png" width="38" height="64"/>
+  <image source="pecas/batata.png" width="36" height="52"/>
  </tile>
  <tile id="39">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="frame" value="cafe"/>
   </properties>
-  <image source="pecas/cafe.png" width="38" height="84"/>
+  <image source="pecas/cafe.png" width="40" height="86"/>
  </tile>
  <tile id="40">
   <properties>
@@ -367,7 +367,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="cafe_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="41">
   <properties>
@@ -375,7 +375,7 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="cafe_muda"/>
   </properties>
-  <image source="pecas/cafe_muda.png" width="18" height="32"/>
+  <image source="pecas/cafe_muda.png" width="18" height="30"/>
  </tile>
  <tile id="42">
   <properties>
@@ -383,7 +383,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cafe_jovem"/>
   </properties>
-  <image source="pecas/cafe_jovem.png" width="22" height="52"/>
+  <image source="pecas/cafe_jovem.png" width="28" height="58"/>
  </tile>
  <tile id="43">
   <properties>
@@ -391,7 +391,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="cafe_flor"/>
   </properties>
-  <image source="pecas/cafe_flor.png" width="38" height="76"/>
+  <image source="pecas/cafe_flor.png" width="36" height="82"/>
  </tile>
  <tile id="44">
   <properties>
@@ -399,7 +399,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="cafe_maduro"/>
   </properties>
-  <image source="pecas/cafe.png" width="38" height="84"/>
+  <image source="pecas/cafe.png" width="40" height="86"/>
  </tile>
  <tile id="45">
   <properties>
@@ -430,7 +430,7 @@
    <property name="piece" value="cana"/>
    <property name="frame" value="cana"/>
   </properties>
-  <image source="pecas/cana.png" width="54" height="128"/>
+  <image source="pecas/cana.png" width="56" height="112"/>
  </tile>
  <tile id="48">
   <properties>
@@ -438,7 +438,7 @@
    <property name="variant" value="Tolete"/>
    <property name="frame" value="cana_tolete"/>
   </properties>
-  <image source="pecas/cana_tolete.png" width="18" height="16"/>
+  <image source="pecas/cana_tolete.png" width="20" height="12"/>
  </tile>
  <tile id="49">
   <properties>
@@ -446,7 +446,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="cana_broto"/>
   </properties>
-  <image source="pecas/cana_broto.png" width="18" height="32"/>
+  <image source="pecas/cana_broto.png" width="14" height="26"/>
  </tile>
  <tile id="50">
   <properties>
@@ -454,7 +454,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cana_jovem"/>
   </properties>
-  <image source="pecas/cana_jovem.png" width="42" height="52"/>
+  <image source="pecas/cana_jovem.png" width="30" height="48"/>
  </tile>
  <tile id="51">
   <properties>
@@ -462,7 +462,7 @@
    <property name="variant" value="Crescida"/>
    <property name="frame" value="cana_crescida"/>
   </properties>
-  <image source="pecas/cana_crescida.png" width="50" height="88"/>
+  <image source="pecas/cana_crescida.png" width="48" height="92"/>
  </tile>
  <tile id="52">
   <properties>
@@ -470,7 +470,7 @@
    <property name="variant" value="Madura"/>
    <property name="frame" value="cana_madura"/>
   </properties>
-  <image source="pecas/cana.png" width="54" height="128"/>
+  <image source="pecas/cana.png" width="56" height="112"/>
  </tile>
  <tile id="53">
   <properties>
@@ -501,7 +501,7 @@
    <property name="piece" value="cenoura"/>
    <property name="frame" value="cenoura"/>
   </properties>
-  <image source="pecas/cenoura.png" width="30" height="68"/>
+  <image source="pecas/cenoura.png" width="36" height="68"/>
  </tile>
  <tile id="56">
   <properties>
@@ -509,7 +509,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="cenoura_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="57">
   <properties>
@@ -517,7 +517,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="cenoura_broto"/>
   </properties>
-  <image source="pecas/cenoura_broto.png" width="14" height="32"/>
+  <image source="pecas/cenoura_broto.png" width="14" height="24"/>
  </tile>
  <tile id="58">
   <properties>
@@ -525,7 +525,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cenoura_jovem"/>
   </properties>
-  <image source="pecas/cenoura_jovem.png" width="26" height="48"/>
+  <image source="pecas/cenoura_jovem.png" width="22" height="44"/>
  </tile>
  <tile id="59">
   <properties>
@@ -533,7 +533,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="cenoura_maduro"/>
   </properties>
-  <image source="pecas/cenoura.png" width="30" height="68"/>
+  <image source="pecas/cenoura.png" width="36" height="68"/>
  </tile>
  <tile id="60">
   <properties>
@@ -678,7 +678,7 @@
    <property name="piece" value="couve"/>
    <property name="frame" value="couve"/>
   </properties>
-  <image source="pecas/couve.png" width="42" height="76"/>
+  <image source="pecas/couve.png" width="34" height="64"/>
  </tile>
  <tile id="72">
   <properties>
@@ -686,7 +686,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="couve_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="73">
   <properties>
@@ -694,7 +694,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="couve_broto"/>
   </properties>
-  <image source="pecas/couve_broto.png" width="18" height="28"/>
+  <image source="pecas/couve_broto.png" width="14" height="20"/>
  </tile>
  <tile id="74">
   <properties>
@@ -702,7 +702,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="couve_jovem"/>
   </properties>
-  <image source="pecas/couve_jovem.png" width="34" height="44"/>
+  <image source="pecas/couve_jovem.png" width="24" height="36"/>
  </tile>
  <tile id="75">
   <properties>
@@ -710,14 +710,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="couve_maduro"/>
   </properties>
-  <image source="pecas/couve.png" width="42" height="76"/>
+  <image source="pecas/couve.png" width="34" height="64"/>
  </tile>
  <tile id="76">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="frame" value="feijao"/>
   </properties>
-  <image source="pecas/feijao.png" width="38" height="64"/>
+  <image source="pecas/feijao.png" width="32" height="60"/>
  </tile>
  <tile id="77">
   <properties>
@@ -725,7 +725,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="feijao_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="78">
   <properties>
@@ -733,7 +733,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="feijao_broto"/>
   </properties>
-  <image source="pecas/feijao_broto.png" width="18" height="36"/>
+  <image source="pecas/feijao_broto.png" width="14" height="26"/>
  </tile>
  <tile id="79">
   <properties>
@@ -741,7 +741,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="feijao_jovem"/>
   </properties>
-  <image source="pecas/feijao_jovem.png" width="34" height="52"/>
+  <image source="pecas/feijao_jovem.png" width="26" height="48"/>
  </tile>
  <tile id="80">
   <properties>
@@ -749,7 +749,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="feijao_flor"/>
   </properties>
-  <image source="pecas/feijao_flor.png" width="38" height="60"/>
+  <image source="pecas/feijao_flor.png" width="32" height="56"/>
  </tile>
  <tile id="81">
   <properties>
@@ -757,7 +757,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="feijao_maduro"/>
   </properties>
-  <image source="pecas/feijao.png" width="38" height="64"/>
+  <image source="pecas/feijao.png" width="32" height="60"/>
  </tile>
  <tile id="82">
   <properties>
@@ -795,7 +795,7 @@
    <property name="piece" value="girassol"/>
    <property name="frame" value="girassol"/>
   </properties>
-  <image source="pecas/girassol.png" width="30" height="124"/>
+  <image source="pecas/girassol.png" width="30" height="132"/>
  </tile>
  <tile id="87">
   <properties>
@@ -803,7 +803,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="girassol_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="88">
   <properties>
@@ -811,7 +811,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="girassol_broto"/>
   </properties>
-  <image source="pecas/girassol_broto.png" width="18" height="32"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="89">
   <properties>
@@ -819,7 +819,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="girassol_jovem"/>
   </properties>
-  <image source="pecas/girassol_jovem.png" width="30" height="68"/>
+  <image source="pecas/girassol_jovem.png" width="18" height="56"/>
  </tile>
  <tile id="90">
   <properties>
@@ -827,7 +827,7 @@
    <property name="variant" value="Botão"/>
    <property name="frame" value="girassol_botao"/>
   </properties>
-  <image source="pecas/girassol_botao.png" width="30" height="100"/>
+  <image source="pecas/girassol_botao.png" width="20" height="98"/>
  </tile>
  <tile id="91">
   <properties>
@@ -835,7 +835,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="girassol_maduro"/>
   </properties>
-  <image source="pecas/girassol.png" width="30" height="124"/>
+  <image source="pecas/girassol.png" width="30" height="132"/>
  </tile>
  <tile id="92">
   <properties>
@@ -1022,7 +1022,7 @@
    <property name="piece" value="mandioca"/>
    <property name="frame" value="mandioca"/>
   </properties>
-  <image source="pecas/mandioca.png" width="46" height="116"/>
+  <image source="pecas/mandioca.png" width="34" height="124"/>
  </tile>
  <tile id="108">
   <properties>
@@ -1030,7 +1030,7 @@
    <property name="variant" value="Maniva"/>
    <property name="frame" value="mandioca_maniva"/>
   </properties>
-  <image source="pecas/mandioca_maniva.png" width="18" height="24"/>
+  <image source="pecas/mandioca_maniva.png" width="20" height="16"/>
  </tile>
  <tile id="109">
   <properties>
@@ -1038,7 +1038,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="mandioca_broto"/>
   </properties>
-  <image source="pecas/mandioca_broto.png" width="18" height="36"/>
+  <image source="pecas/mandioca_broto.png" width="18" height="32"/>
  </tile>
  <tile id="110">
   <properties>
@@ -1046,7 +1046,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mandioca_jovem"/>
   </properties>
-  <image source="pecas/mandioca_jovem.png" width="30" height="60"/>
+  <image source="pecas/mandioca_jovem.png" width="24" height="64"/>
  </tile>
  <tile id="111">
   <properties>
@@ -1054,7 +1054,7 @@
    <property name="variant" value="Crescida"/>
    <property name="frame" value="mandioca_crescida"/>
   </properties>
-  <image source="pecas/mandioca_crescida.png" width="42" height="92"/>
+  <image source="pecas/mandioca_crescida.png" width="30" height="104"/>
  </tile>
  <tile id="112">
   <properties>
@@ -1062,7 +1062,7 @@
    <property name="variant" value="Madura"/>
    <property name="frame" value="mandioca_madura"/>
   </properties>
-  <image source="pecas/mandioca.png" width="46" height="116"/>
+  <image source="pecas/mandioca.png" width="34" height="124"/>
  </tile>
  <tile id="113">
   <properties>
@@ -1153,7 +1153,7 @@
    <property name="piece" value="melancia"/>
    <property name="frame" value="melancia"/>
   </properties>
-  <image source="pecas/melancia.png" width="54" height="44"/>
+  <image source="pecas/melancia.png" width="52" height="50"/>
  </tile>
  <tile id="121">
   <properties>
@@ -1161,7 +1161,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="melancia_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="122">
   <properties>
@@ -1169,7 +1169,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="melancia_broto"/>
   </properties>
-  <image source="pecas/melancia_broto.png" width="18" height="28"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="123">
   <properties>
@@ -1177,7 +1177,7 @@
    <property name="variant" value="Rama"/>
    <property name="frame" value="melancia_rama"/>
   </properties>
-  <image source="pecas/melancia_rama.png" width="42" height="36"/>
+  <image source="pecas/melancia_rama.png" width="44" height="42"/>
  </tile>
  <tile id="124">
   <properties>
@@ -1185,7 +1185,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="melancia_flor"/>
   </properties>
-  <image source="pecas/melancia_flor.png" width="50" height="40"/>
+  <image source="pecas/melancia_flor.png" width="50" height="50"/>
  </tile>
  <tile id="125">
   <properties>
@@ -1193,14 +1193,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="melancia_maduro"/>
   </properties>
-  <image source="pecas/melancia.png" width="54" height="44"/>
+  <image source="pecas/melancia.png" width="52" height="50"/>
  </tile>
  <tile id="126">
   <properties>
    <property name="piece" value="milho"/>
    <property name="frame" value="milho"/>
   </properties>
-  <image source="pecas/milho.png" width="42" height="128"/>
+  <image source="pecas/milho.png" width="40" height="124"/>
  </tile>
  <tile id="127">
   <properties>
@@ -1208,7 +1208,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="milho_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="128">
   <properties>
@@ -1216,7 +1216,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="milho_broto"/>
   </properties>
-  <image source="pecas/milho_broto.png" width="14" height="28"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="129">
   <properties>
@@ -1224,7 +1224,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="milho_jovem"/>
   </properties>
-  <image source="pecas/milho_jovem.png" width="30" height="56"/>
+  <image source="pecas/milho_jovem.png" width="20" height="40"/>
  </tile>
  <tile id="130">
   <properties>
@@ -1232,7 +1232,7 @@
    <property name="variant" value="Pendao"/>
    <property name="frame" value="milho_pendao"/>
   </properties>
-  <image source="pecas/milho_pendao.png" width="42" height="120"/>
+  <image source="pecas/milho_pendao.png" width="40" height="124"/>
  </tile>
  <tile id="131">
   <properties>
@@ -1240,14 +1240,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="milho_maduro"/>
   </properties>
-  <image source="pecas/milho.png" width="42" height="128"/>
+  <image source="pecas/milho.png" width="40" height="124"/>
  </tile>
  <tile id="132">
   <properties>
    <property name="piece" value="morango"/>
    <property name="frame" value="morango"/>
   </properties>
-  <image source="pecas/morango.png" width="38" height="52"/>
+  <image source="pecas/morango.png" width="38" height="56"/>
  </tile>
  <tile id="133">
   <properties>
@@ -1255,7 +1255,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="morango_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="134">
   <properties>
@@ -1263,7 +1263,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="morango_broto"/>
   </properties>
-  <image source="pecas/morango_broto.png" width="14" height="28"/>
+  <image source="pecas/morango_broto.png" width="14" height="26"/>
  </tile>
  <tile id="135">
   <properties>
@@ -1279,7 +1279,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="morango_flor"/>
   </properties>
-  <image source="pecas/morango_flor.png" width="34" height="48"/>
+  <image source="pecas/morango_flor.png" width="34" height="50"/>
  </tile>
  <tile id="137">
   <properties>
@@ -1287,7 +1287,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="morango_maduro"/>
   </properties>
-  <image source="pecas/morango.png" width="38" height="52"/>
+  <image source="pecas/morango.png" width="38" height="56"/>
  </tile>
  <tile id="138">
   <properties>
@@ -1437,7 +1437,7 @@
    <property name="piece" value="rabanete"/>
    <property name="frame" value="rabanete"/>
   </properties>
-  <image source="pecas/rabanete.png" width="34" height="60"/>
+  <image source="pecas/rabanete.png" width="28" height="54"/>
  </tile>
  <tile id="152">
   <properties>
@@ -1445,7 +1445,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="rabanete_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="153">
   <properties>
@@ -1453,7 +1453,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="rabanete_broto"/>
   </properties>
-  <image source="pecas/rabanete_broto.png" width="22" height="32"/>
+  <image source="pecas/abobora_broto.png" width="14" height="20"/>
  </tile>
  <tile id="154">
   <properties>
@@ -1461,7 +1461,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="rabanete_jovem"/>
   </properties>
-  <image source="pecas/rabanete_jovem.png" width="30" height="44"/>
+  <image source="pecas/rabanete_jovem.png" width="22" height="30"/>
  </tile>
  <tile id="155">
   <properties>
@@ -1469,7 +1469,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="rabanete_maduro"/>
   </properties>
-  <image source="pecas/rabanete.png" width="34" height="60"/>
+  <image source="pecas/rabanete.png" width="28" height="54"/>
  </tile>
  <tile id="156">
   <properties>
@@ -1538,7 +1538,7 @@
    <property name="piece" value="tomate"/>
    <property name="frame" value="tomate"/>
   </properties>
-  <image source="pecas/tomate.png" width="30" height="88"/>
+  <image source="pecas/tomate.png" width="36" height="96"/>
  </tile>
  <tile id="162">
   <properties>
@@ -1546,7 +1546,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="tomate_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+  <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
  <tile id="163">
   <properties>
@@ -1554,7 +1554,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="tomate_broto"/>
   </properties>
-  <image source="pecas/milho_broto.png" width="14" height="28"/>
+  <image source="pecas/batata_broto.png" width="14" height="20"/>
  </tile>
  <tile id="164">
   <properties>
@@ -1562,7 +1562,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="tomate_jovem"/>
   </properties>
-  <image source="pecas/tomate_jovem.png" width="22" height="40"/>
+  <image source="pecas/tomate_jovem.png" width="18" height="28"/>
  </tile>
  <tile id="165">
   <properties>
@@ -1570,7 +1570,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="tomate_flor"/>
   </properties>
-  <image source="pecas/tomate_flor.png" width="30" height="84"/>
+  <image source="pecas/tomate_flor.png" width="34" height="92"/>
  </tile>
  <tile id="166">
   <properties>
@@ -1578,7 +1578,7 @@
    <property name="variant" value="Verde"/>
    <property name="frame" value="tomate_verde"/>
   </properties>
-  <image source="pecas/tomate_verde.png" width="30" height="88"/>
+  <image source="pecas/tomate_verde.png" width="36" height="96"/>
  </tile>
  <tile id="167">
   <properties>
@@ -1586,7 +1586,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="tomate_maduro"/>
   </properties>
-  <image source="pecas/tomate.png" width="30" height="88"/>
+  <image source="pecas/tomate.png" width="36" height="96"/>
  </tile>
  <tile id="168">
   <properties>

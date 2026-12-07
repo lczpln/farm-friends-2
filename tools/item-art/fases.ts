@@ -1,0 +1,114 @@
+/**
+ * Crop growth stages drawn by hand at density 2 (one canvas px = one art px), with the icon kit's light, so the
+ * plants in the field match their inventory icons. Stage keys, labels and counts are the game's (one frame per stage).
+ * Usage: pnpm exec tsx tools/item-art/build.ts fases
+ */
+import type { CropPiece } from './crop-piece'
+import { cafe, cana, girassol, mandioca, milho, tomate } from './fases-altas'
+import { abobora, batataDoce, melancia } from './fases-ramas'
+import { alface, amendoim, batata, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
+
+export const CROPS: readonly CropPiece[] = [
+  [
+    'rabanete',
+    'Rabanete',
+    'Crop: radish by stage (seed mound, two seed leaves, rosette, rosette with the pink root out of the soil). One plant per plot tile.',
+    rabanete(),
+  ],
+  [
+    'alface',
+    'Alface',
+    'Crop: lettuce by stage (seed mound, three-leaf sprout, loose rosette, full ruffled head). One plant per plot tile.',
+    alface(),
+  ],
+  [
+    'feijao',
+    'Feijão',
+    'Crop: bean by stage (seed mound, two heart leaves, trifoliate bush, bush in lilac flower, drying bush with pods). One plant per plot tile.',
+    feijao(),
+  ],
+  [
+    'couve',
+    'Couve',
+    'Crop: kale by stage (seed mound, blue-green sprout, young fan, stem with a crown of big leaves to pick). One plant per plot tile; picked many times.',
+    couve(),
+  ],
+  [
+    'cenoura',
+    'Cenoura',
+    'Crop: carrot by stage (seed mound, two fronds, feathery tuft, full tuft with the orange shoulder out of the soil). One plant per plot tile.',
+    cenoura(),
+  ],
+  [
+    'amendoim',
+    'Amendoim',
+    'Crop: peanut by stage (seed mound, sprout, low clover bush, bush with small yellow flowers, yellowing bush with pods at the foot). One plant per plot tile.',
+    amendoim(),
+  ],
+  [
+    'batata',
+    'Batata',
+    'Crop: potato by stage (seed mound, sprout, leafy bush, bush in white flower, yellowing bush with potatoes dug at the foot). One plant per plot tile.',
+    batata(),
+  ],
+  [
+    'morango',
+    'Morango',
+    'Crop: strawberry by stage (seed mound, sprout, rosette of three-part leaves, rosette in white flower, red berries hanging over the edge). One plant per plot tile; picked many times.',
+    morango(),
+  ],
+  [
+    'melancia',
+    'Melancia',
+    'Crop: watermelon by stage (seed mound, sprout, runner vine with cut leaves, vine in yellow flower, striped melon on the soil). One plant per plot tile.',
+    melancia(),
+  ],
+  [
+    'abobora',
+    'Abóbora',
+    'Crop: pumpkin by stage (seed mound, sprout, runner vine with big leaves, vine with yellow flowers, ribbed orange pumpkin on the soil). One plant per plot tile.',
+    abobora(),
+  ],
+  [
+    'batata-doce',
+    'Batata-doce',
+    'Crop: sweet potato by stage (seed mound, sprout, young vine, sprawling vine with heart leaves on purple stems, vine with the rose-purple root out of the soil). One plant per plot tile.',
+    batataDoce(),
+  ],
+  [
+    'girassol',
+    'Girassol',
+    'Crop: sunflower by stage (seed mound, sprout, leafy stalk, tall stalk with a closed bud, big open head nodding a little). One plant per plot tile.',
+    girassol(),
+  ],
+  [
+    'milho',
+    'Milho',
+    'Crop: corn by stage (seed mound, sprout, young blades, tall stalk with its tassel, ripe with ears in opened husks). One plant per plot tile; the plot tile carries dry or wet.',
+    milho(),
+  ],
+  [
+    'tomate',
+    'Tomate',
+    'Crop: tomato by stage (seed mound, sprout, young bush, tied to a stake in yellow flower, green fruit, ripe red fruit). One plant per plot tile.',
+    tomate(),
+  ],
+  [
+    'mandioca',
+    'Mandioca',
+    'Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with the soil heaved by its roots). One plant per plot tile.',
+    mandioca(),
+  ],
+  [
+    'cana',
+    'Cana',
+    'Crop: sugarcane by stage (cutting laid in its mound, two shoots, young clump, tall clump of jointed canes, ripe canes with purple bands). One plant per plot tile.',
+    cana(),
+  ],
+  [
+    'cafe',
+    'Café',
+    'Crop: coffee by stage (seed mound, seedling, young shrub, shrub in white flower, shrub with red cherries along the branches). One plant per plot tile.',
+    cafe(),
+  ],
+]
