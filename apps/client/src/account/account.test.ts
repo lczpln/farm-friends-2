@@ -15,10 +15,13 @@ describe('nextEntryStep', () => {
   const session = { userId: 'u', name: 'Ana' }
   it('sends the player to what they still lack, in order', () => {
     expect(nextEntryStep(null, null)).toBe('login')
-    expect(nextEntryStep(session, { character: null, farm: null })).toBe('character')
+    expect(nextEntryStep(session, { character: null, characterName: null, farm: null })).toBe('character')
     const character = new CharacterDraft().look()
-    expect(nextEntryStep(session, { character, farm: null })).toBe('farm-creation')
-    expect(nextEntryStep(session, { character, farm: { name: 'Sítio', biome: 'rio' } })).toBe('farm')
+    expect(nextEntryStep(session, { character, characterName: null, farm: null })).toBe('character')
+    expect(nextEntryStep(session, { character, characterName: 'Zé', farm: null })).toBe('farm-creation')
+    expect(nextEntryStep(session, { character, characterName: 'Zé', farm: { name: 'Sítio', biome: 'rio' } })).toBe(
+      'farm',
+    )
   })
 })
 
@@ -27,7 +30,7 @@ describe('LocalAccountGateway', () => {
     const gateway = new LocalAccountGateway(memoryStore(), () => 0.6)
     expect(await gateway.getSession()).toBeNull()
     await gateway.signInWithGoogle()
-    await gateway.saveCharacter(new CharacterDraft().look())
+    await gateway.saveCharacter('Zé', new CharacterDraft().look())
     const farm = await gateway.createFarm('  Sítio   Boa Vista ')
     expect(farm).toEqual({ name: 'Sítio Boa Vista', biome: 'serra' })
     expect((await gateway.getProfile()).farm).toEqual(farm)
@@ -38,10 +41,14 @@ describe('LocalAccountGateway', () => {
     await expect(gateway.getProfile()).rejects.toMatchObject({ code: 'nao-autenticado' })
     await gateway.signInDev()
     await expect(gateway.createFarm('Sítio')).rejects.toMatchObject({ code: 'sem-personagem' })
-    await expect(gateway.saveCharacter({ body: 'homem', wearing: [] })).rejects.toMatchObject({
+    await expect(gateway.saveCharacter('Zé', { body: 'homem', wearing: [] })).rejects.toMatchObject({
       code: 'personagem-invalido',
     })
-    await gateway.saveCharacter(new CharacterDraft().look())
+    await expect(gateway.saveCharacter('Z', new CharacterDraft().look())).rejects.toMatchObject({
+      code: 'nome-invalido',
+      details: { problem: 'curto' },
+    })
+    await gateway.saveCharacter('Zé', new CharacterDraft().look())
     await expect(gateway.createFarm('<b>')).rejects.toMatchObject({
       code: 'nome-invalido',
       details: { problem: 'caracteres' },
@@ -54,7 +61,7 @@ describe('LocalAccountGateway', () => {
     const store = memoryStore()
     const first = new LocalAccountGateway(store)
     await first.signInDev()
-    await first.saveCharacter(new CharacterDraft().look())
+    await first.saveCharacter('Zé', new CharacterDraft().look())
     await first.signOut()
     const again = new LocalAccountGateway(store)
     expect(await again.getSession()).toBeNull()
@@ -72,10 +79,10 @@ describe('HttpAccountGateway', () => {
     const gateway = new HttpAccountGateway((input, init) => {
       calls.push([String(input), init])
       if (String(input).endsWith('/get-session')) return reply(200, { user: { id: 'u1', name: 'Ana' } })
-      return reply(200, { character: null, farm: null })
+      return reply(200, { character: null, characterName: null, farm: null })
     })
     expect(await gateway.getSession()).toEqual({ userId: 'u1', name: 'Ana' })
-    expect(await gateway.getProfile()).toEqual({ character: null, farm: null })
+    expect(await gateway.getProfile()).toEqual({ character: null, characterName: null, farm: null })
     expect(calls.map(([url]) => url)).toEqual(['/api/auth/get-session', '/api/profile'])
     expect(calls.every(([, init]) => init?.credentials === 'include')).toBe(true)
   })

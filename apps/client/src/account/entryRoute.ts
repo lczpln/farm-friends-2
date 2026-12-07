@@ -5,7 +5,7 @@ export type EntryStep = 'login' | 'character' | 'farm-creation' | 'farm'
 
 export function nextEntryStep(session: Session | null, profile: PlayerProfile | null): EntryStep {
   if (!session || !profile) return 'login'
-  if (!profile.character) return 'character'
+  if (!profile.character || !profile.characterName) return 'character'
   if (!profile.farm) return 'farm-creation'
   return 'farm'
 }

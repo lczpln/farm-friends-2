@@ -49,10 +49,12 @@ CREATE TABLE "verification" (
 CREATE TABLE "farms" (
 	"owner_id" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
+	"name_key" text NOT NULL,
 	"biome" text NOT NULL,
 	"world_x" double precision NOT NULL,
 	"world_y" double precision NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "farms_name_key_unique" UNIQUE("name_key")
 );
 --> statement-breakpoint
 CREATE TABLE "friend_invites" (
@@ -79,11 +81,14 @@ CREATE TABLE "player_docs" (
 --> statement-breakpoint
 CREATE TABLE "players" (
 	"id" text PRIMARY KEY NOT NULL,
+	"name" text NOT NULL,
+	"name_key" text NOT NULL,
 	"look" jsonb NOT NULL,
 	"level" integer DEFAULT 1 NOT NULL,
 	"reputation" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "players_name_key_unique" UNIQUE("name_key")
 );
 --> statement-breakpoint
 CREATE TABLE "world_docs" (

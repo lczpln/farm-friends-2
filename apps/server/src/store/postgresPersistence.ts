@@ -12,7 +12,8 @@ export type WorldDocUpgraders = Readonly<Record<string, (raw: unknown) => Versio
  * Postgres storage for the GameStore.
  * - loadAll reads every doc once at boot and upgrades old versions in memory (they are saved upgraded on the
  *   player's next change).
- * - save writes one flush in a single transaction: doc upserts plus the mirror columns of players and farms.
+ * - save writes one flush in a single transaction: doc upserts plus the mirror columns of players. Names are not
+ *   mirrored: they are unique, so they change only through account operations that check the constraint.
  */
 export function createPostgresPersistence(db: Database, worldUpgraders: WorldDocUpgraders = {}): StorePersistence {
   return {
@@ -52,7 +53,6 @@ async function save(db: Database, changes: StoreChanges): Promise<void> {
           set: { version: sql`excluded.version`, doc: sql`excluded.doc`, updatedAt: sql`excluded.updated_at` },
         })
       await tx.execute(mirrorPlayers(chunk))
-      await tx.execute(mirrorFarms(chunk))
     }
 
     if (worldEntries.length > 0) {
@@ -78,14 +78,4 @@ function mirrorPlayers(chunk: PlayerDoc[]) {
     SET level = v.level, reputation = v.reputation, look = v.look, updated_at = now()
     FROM (VALUES ${sql.join(rows, sql`, `)}) AS v(id, level, reputation, look)
     WHERE p.id = v.id`
-}
-
-/** Keeps farms.name in step with the doc (the farm name is the only mutable farm column). */
-function mirrorFarms(chunk: PlayerDoc[]) {
-  const rows = chunk.map((doc) => sql`(${doc.id}::text, ${doc.farm.name}::text)`)
-  return sql`
-    UPDATE farms AS f
-    SET name = v.name
-    FROM (VALUES ${sql.join(rows, sql`, `)}) AS v(id, name)
-    WHERE f.owner_id = v.id AND f.name IS DISTINCT FROM v.name`
 }

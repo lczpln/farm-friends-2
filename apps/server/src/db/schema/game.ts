@@ -28,6 +28,9 @@ export const players = pgTable('players', {
   id: text('id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
+  /** The character's name, unique by `nameKey` (case and accents do not count). */
+  name: text('name').notNull(),
+  nameKey: text('name_key').notNull().unique(),
   /** Before the farm exists this is the only copy; afterwards a mirror of `doc.look`. */
   look: jsonb('look').$type<CharacterLook>().notNull(),
   /** Mirrors of the doc, for SQL reads (rankings, admin). */
@@ -55,8 +58,9 @@ export const farms = pgTable(
     ownerId: text('owner_id')
       .primaryKey()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** Mirror of doc.farm.name. */
+    /** Same as doc.farm.name (set at creation; a rename must go through an account route); unique by `nameKey` (case and accents do not count). */
     name: text('name').notNull(),
+    nameKey: text('name_key').notNull().unique(),
     biome: text('biome').notNull(),
     worldX: doublePrecision('world_x').notNull(),
     worldY: doublePrecision('world_y').notNull(),
