@@ -571,13 +571,13 @@ function cane(
     CANE_ROUND.forEach((t, k) => !(tip && (k === 0 || k === 3)) && put(c, at(y) - 1 + k, y, family, base + t))
   }
   const joints: Pt[] = []
-  let y = foot - 7
+  let y = foot - 7 - ((turn * 3) % 5) // each cane's first joint at its own height
   for (let j = turn; y > top + 3; j++) {
     const cx = at(y)
     CANE_ROUND.forEach((t, k) => {
       put(c, cx - 1 + k, y, family, base + t - 2) // the joint's ring, 2 px
       put(c, cx - 1 + k, y - 1, family, base + t - 1)
-      put(c, cx - 1 + k, y + 1, 'palha', t > 0 ? 2 : 1) // the wax line under it
+      put(c, cx - 1 + k, y + 1, 'algodao', t > 0 ? 0 : -1) // the pale wax line under it
     })
     joints.unshift([cx, y])
     y -= CANE_JOINTS[j % CANE_JOINTS.length]!
@@ -626,12 +626,19 @@ function caneClump(w: number, h: number, count: number, ripe: boolean): Canvas {
         if (ripe) {
           // a dry leaf: a broad straw strip hanging from a lower joint down along the cane
           const j = joints[Math.min(joints.length - 1, 1)]
-          if (j) leaf(c, [j[0] + 1 + side * 2, j[1]], [j[0] + 1 + side * 4, j[1] + h * 0.2], 3.4, 'palha', { base: 1 })
+          if (j)
+            leaf(c, [j[0] + 1 + side * 2, j[1]], [j[0] + 1 + side * 3, j[1] + h * 0.28], 2.2, 'palha', { base: -1 })
         }
+        // lower blades leave from the joints below the crown, thin, drooping down the clump's side
+        joints.slice(1, 3).forEach(([jx, jy], n) => {
+          const dir = n % 2 === 0 ? side : -side
+          const l = h * (0.3 - n * 0.06)
+          blade(c, [jx + 1 + dir * 2, jy], dir < 0 ? -160 : -20, l, l * 0.8, 2, 'grama', dir < 0 ? 0 : -1)
+        })
         // the crown: each blade springs from the sheath at the cane's tip, the far ones a step darker
         CANE_CROWN.forEach(([rise, len, droop], b) => {
           const dir = rise < 0 ? -side : side
-          const l = h * len
+          const l = h * len * (b === 3 ? 1 + ((i * 5) % 3) * 0.35 : 1) // the upright blade's height varies: an uneven top
           const from: Pt = [tx + 1 + dir, top + 1 + b]
           blade(
             c,
@@ -666,37 +673,63 @@ export function cana(): Stage[] {
   return [
     stage('semente', 'Tolete', tolete),
     stage('broto', 'Broto', b),
-    stage('jovem', 'Jovem', caneClump(30, 28, 2, false)),
-    stage('crescida', 'Crescida', caneClump(44, 50, 4, false)),
-    stage('madura', 'Madura', caneClump(52, 64, 5, true)),
+    stage('jovem', 'Jovem', caneClump(40, 28, 2, false)),
+    stage('crescida', 'Crescida', caneClump(60, 50, 4, false)),
+    stage('madura', 'Madura', caneClump(72, 64, 5, true)),
   ]
 }
 
 // ---------- Café: a seedling, then a shrub with tiers of glossy leaves, white flowers, red cherries ----------
 
-/** The coffee shrub: a trunk with tiers of branches, each with pairs of dark glossy leaves; returns the branch spots. */
+/** Art px between a coffee shrub's tiers of branches. */
+const COFFEE_TIER = 7
+/** Where along a branch (share of its reach) a pair of leaves grows, the node where flowers and cherries cluster. */
+const COFFEE_NODES = [0.15, 0.5, 0.88] as const
+
+/** The coffee shrub: a dark trunk with tiers of branches drooping a little, each with pairs of glossy leaves at its
+ *  nodes, the shrub an oval narrow at the top; returns the nodes, where flowers and cherries cluster. */
 function coffeeShrub(w: number, h: number): { c: Canvas; spots: Pt[] } {
   const spots: Pt[] = []
   const c = plant(w, h, (cv, cx, foot) => {
-    tube(cv, [cx, foot], [cx, 3], 1.2, 0.8, 'madeira-escura', { base: 0, range: 1 })
-    const tiers = Math.floor((h - 8) / 5)
-    for (let i = 0; i < tiers; i++) {
-      const y = foot - 4 - i * 5
-      const reach = (w / 2 - 3) * Math.sqrt(Math.max(0.1, 1 - ((i + 0.5) / tiers - 0.3) ** 2 * 2.2)) // an oval shrub, narrow at the top
+    const tiers = Math.floor((h - 10) / COFFEE_TIER)
+    const top = foot - 5 - (tiers - 1) * COFFEE_TIER - 3
+    tube(cv, [cx, foot], [cx, top], 1.4, 1, 'madeira-escura', { base: 0, range: 1 })
+    for (let i = tiers - 1; i >= 0; i--) {
+      const y = foot - 5 - i * COFFEE_TIER
+      const reach = (w / 2 - 4) * Math.sqrt(Math.max(0.15, 1 - ((i + 0.5) / tiers - 0.3) ** 2 * 2.2))
       for (const side of [-1, 1]) {
-        const end: Pt = [cx + side * reach, y + 1]
+        const dark = side < 0 ? 0 : -1
+        const end: Pt = [cx + side * reach, y + 2]
         stem(cv, [cx, y], end, 'madeira-escura', -1)
-        for (let t = 0; t <= 1.01; t += 0.2) {
-          const at: Pt = [cx + side * reach * t, y + t]
-          leaf(cv, at, [at[0] + side * 2, at[1] - 4], 3, 'pinho', { base: side < 0 ? 1 : 0, fullness: 0.6, shadow: 1 })
-          leaf(cv, at, [at[0] + side * 3, at[1] + 2], 3, 'pinho', { base: side < 0 ? 0 : -1, fullness: 0.6 })
-          spots.push([Math.round(at[0]), Math.round(at[1])])
-        }
+        COFFEE_NODES.forEach((t, n) => {
+          const at: Pt = [cx + side * reach * t, y + 2 * t]
+          // a pair of leaves at the node: one rising, one hanging, glossy on the lit edge
+          leaf(cv, at, [at[0] + side * 3, at[1] - 5], 3.6, 'folha', {
+            base: dark + 1,
+            rib: 'grama',
+            fullness: 0.6,
+            shadow: 1,
+          })
+          leaf(cv, at, [at[0] + side * 4, at[1] + 3], 3.4, 'folha', { base: dark - 1, fullness: 0.6, shadow: 1 })
+          if (n > 0) spots.push([Math.round(at[0]), Math.round(at[1])])
+        })
       }
     }
-    leaf(cv, [cx, 4], [cx, 0], 3, 'pinho', { base: 1 })
+    // the leader's young leaves crown the trunk
+    for (const side of [-1, 1])
+      leaf(cv, [cx, top], [cx + side * 3, top - 5], 3.4, 'folha', { base: side < 0 ? 1 : 0, rib: 'grama' })
   })
   return { c, spots }
+}
+
+/** A cluster of coffee cherries at a node: three round berries, lit on the upper left; `ripe` picks red over green. */
+function cherries(c: Canvas, x: number, y: number, family: string): void {
+  for (const [dx, dy] of [
+    [-1, 1],
+    [1, 1],
+    [0, 3],
+  ] as const)
+    ball(c, x + dx, y + dy, 1.4, 1.4, family, { base: 0, range: 2, dither: false })
 }
 
 export function cafe(): Stage[] {
@@ -704,18 +737,13 @@ export function cafe(): Stage[] {
     stem(c, [cx, foot], [cx, foot - 9], 'grama', 0)
     for (const y of [foot - 4, foot - 9])
       for (const side of [-1, 1])
-        leaf(c, [cx, y], [cx + side * 5, y - 2], 3.5, 'pinho', { base: side < 0 ? 1 : 0, fullness: 0.6 })
+        leaf(c, [cx, y], [cx + side * 5, y - 2], 3.5, 'folha', { base: side < 0 ? 1 : 0, fullness: 0.6 })
   })
-  const j = coffeeShrub(24, 28)
-  const f = coffeeShrub(32, 40)
-  f.spots.forEach(([x, y], i) => i % 3 === 1 && blossom(f.c, x + (i % 2), y + 1, 'algodao', ['algodao', 0]))
-  const m = coffeeShrub(36, 42)
-  m.spots.forEach(([x, y], i) => {
-    if (i % 3 === 2) return
-    put(m.c, x, y + 1, 'fruta', 1)
-    put(m.c, x + 1, y + 1, 'fruta', -1)
-    put(m.c, x, y + 2, 'fruta', 0)
-  })
+  const j = coffeeShrub(26, 30)
+  const f = coffeeShrub(34, 42)
+  f.spots.forEach(([x, y], i) => i % 2 === 0 && blossom(f.c, x, y + 1, 'algodao', ['algodao', 0]))
+  const m = coffeeShrub(36, 44)
+  m.spots.forEach(([x, y], i) => cherries(m.c, x, y, i % 4 === 3 ? 'laranja' : 'fruta'))
   return [
     seedStage(),
     stage('muda', 'Muda', muda),

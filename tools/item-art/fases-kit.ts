@@ -200,7 +200,6 @@ export function bush(c: Canvas, cx: number, foot: number, o: BushOptions): void 
   for (const [ring, n, scale] of [
     [0, o.leaves, 1],
     [1, o.leaves - 2, 0.6],
-    [1, Math.max(2, o.leaves - 4), 0.3],
   ] as const) {
     for (let i = 0; i < n; i++) {
       const a = Math.PI + (Math.PI * (i + 0.5)) / n // left to right over the top
@@ -229,7 +228,8 @@ export function bush(c: Canvas, cx: number, foot: number, o: BushOptions): void 
   }
 }
 
-/** A three-part leaf (bean, strawberry): three leaflets fanned from the petiole's tip. */
+/** A three-part leaf (bean, strawberry): three leaflets fanned from the petiole's tip, plain (veins at this size
+ *  only stripe them). */
 export function trifoliate(c: Canvas, at: Pt, size: number, tone: number, turn = 0, family = 'folha'): void {
   for (const [deg, k] of [
     [-140, 0.9],
@@ -239,7 +239,6 @@ export function trifoliate(c: Canvas, at: Pt, size: number, tone: number, turn =
     leaf(c, at, toward(at, deg + turn, size * k), size * 0.85, family, {
       base: tone,
       rib: 'grama',
-      veins: 2,
       fullness: 0.55,
       shadow: 1,
     })

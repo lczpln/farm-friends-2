@@ -262,8 +262,8 @@
   {
    "id": 11,
    "image": "pecas/amendoim.png",
-   "imagewidth": 36,
-   "imageheight": 48,
+   "imagewidth": 34,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -326,8 +326,8 @@
   {
    "id": 14,
    "image": "pecas/amendoim_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 36,
+   "imagewidth": 24,
+   "imageheight": 38,
    "properties": [
     {
      "name": "piece",
@@ -349,8 +349,8 @@
   {
    "id": 15,
    "image": "pecas/amendoim_flor.png",
-   "imagewidth": 34,
-   "imageheight": 44,
+   "imagewidth": 28,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -372,8 +372,8 @@
   {
    "id": 16,
    "image": "pecas/amendoim.png",
-   "imagewidth": 36,
-   "imageheight": 48,
+   "imagewidth": 34,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -1139,7 +1139,7 @@
    "id": 33,
    "image": "pecas/batata.png",
    "imagewidth": 36,
-   "imageheight": 52,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -1202,8 +1202,8 @@
   {
    "id": 36,
    "image": "pecas/batata_jovem.png",
-   "imagewidth": 24,
-   "imageheight": 40,
+   "imagewidth": 22,
+   "imageheight": 44,
    "properties": [
     {
      "name": "piece",
@@ -1225,8 +1225,8 @@
   {
    "id": 37,
    "image": "pecas/batata_flor.png",
-   "imagewidth": 28,
-   "imageheight": 48,
+   "imagewidth": 26,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -1249,7 +1249,7 @@
    "id": 38,
    "image": "pecas/batata.png",
    "imagewidth": 36,
-   "imageheight": 52,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -1271,8 +1271,8 @@
   {
    "id": 39,
    "image": "pecas/cafe.png",
-   "imagewidth": 40,
-   "imageheight": 86,
+   "imagewidth": 36,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -1336,7 +1336,7 @@
    "id": 42,
    "image": "pecas/cafe_jovem.png",
    "imagewidth": 28,
-   "imageheight": 58,
+   "imageheight": 48,
    "properties": [
     {
      "name": "piece",
@@ -1358,8 +1358,8 @@
   {
    "id": 43,
    "image": "pecas/cafe_flor.png",
-   "imagewidth": 36,
-   "imageheight": 82,
+   "imagewidth": 34,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -1381,8 +1381,8 @@
   {
    "id": 44,
    "image": "pecas/cafe.png",
-   "imagewidth": 40,
-   "imageheight": 86,
+   "imagewidth": 36,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -1520,8 +1520,8 @@
   {
    "id": 47,
    "image": "pecas/cana.png",
-   "imagewidth": 56,
-   "imageheight": 106,
+   "imagewidth": 76,
+   "imageheight": 118,
    "properties": [
     {
      "name": "piece",
@@ -1584,8 +1584,8 @@
   {
    "id": 50,
    "image": "pecas/cana_jovem.png",
-   "imagewidth": 34,
-   "imageheight": 46,
+   "imagewidth": 44,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -1607,7 +1607,7 @@
   {
    "id": 51,
    "image": "pecas/cana_crescida.png",
-   "imagewidth": 48,
+   "imagewidth": 64,
    "imageheight": 82,
    "properties": [
     {
@@ -1630,8 +1630,8 @@
   {
    "id": 52,
    "image": "pecas/cana.png",
-   "imagewidth": 56,
-   "imageheight": 106,
+   "imagewidth": 76,
+   "imageheight": 118,
    "properties": [
     {
      "name": "piece",

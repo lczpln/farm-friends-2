@@ -307,25 +307,38 @@ export function couve(): Stage[] {
 
 // ---------- Feijão: heart leaves, then a bush of three-part leaves, lilac flowers, drying pods ----------
 
-function beanBush(w: number, h: number, size: number, family: (i: number) => string): Canvas {
+/** Where a low bush's leaves sit, laid by hand: across (-1 left .. 1 right), up (0 foot .. -1 top), tone. The back
+ *  ones first, darker; the front ones last, lighter, so each leaf stays a shape of its own. */
+const LEAF_SPRAY: readonly (readonly [u: number, v: number, tone: number])[] = [
+  [-0.8, -0.55, -1],
+  [0.8, -0.55, -1],
+  [-0.3, -1, 0],
+  [0.35, -0.95, 0],
+  [-0.6, -0.15, 1],
+  [0.6, -0.15, 0],
+  [0, -0.45, 1],
+]
+
+/** A low bush: a stem from the foot to each LEAF_SPRAY place, a leaf drawn there by `draw` (i counts the leaves). */
+function leafSpray(
+  w: number,
+  h: number,
+  size: number,
+  draw: (c: Canvas, from: Pt, tip: Pt, tone: number, u: number, i: number) => void,
+): Canvas {
   return plant(w, h, (c, cx, foot) => {
-    const spots: readonly (readonly [number, number, number])[] = [
-      [-0.8, -0.55, -1],
-      [0.8, -0.55, -1],
-      [-0.3, -1, 0],
-      [0.35, -0.95, 0],
-      [-0.6, -0.15, 1],
-      [0.6, -0.15, 0],
-      [0, -0.45, 1],
-    ]
     const rx = w / 2 - size
     const ry = h - size * 1.6
-    spots.forEach(([u, v, tone], i) => {
+    LEAF_SPRAY.forEach(([u, v, tone], i) => {
       const tip: Pt = [cx + u * rx, foot - size * 0.6 + v * ry]
       stem(c, [cx, foot], tip)
-      trifoliate(c, tip, size, tone, u * 20, family(i))
+      draw(c, [cx, foot], tip, tone, u, i)
     })
   })
+}
+
+function beanBush(w: number, h: number, size: number, family: (i: number) => string): Canvas {
+  return leafSpray(w, h, size, (c, _from, tip, tone, u, i) => trifoliate(c, tip, size, tone, u * 20, family(i)))
 }
 
 /** A bean pod hanging from (x, y): a thin curved tube with bumps. */
@@ -382,32 +395,22 @@ export function feijao(): Stage[] {
 // ---------- Amendoim: a low clover bush, small yellow flowers, yellowing with pods at the foot ----------
 
 /** A peanut leaf: two pairs of small oval leaflets on a short stalk. */
-function peanutLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'grama'): void {
-  stem(c, from, to)
-  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
-  for (const [t, side] of [
-    [0.55, -1],
-    [0.55, 1],
-    [1, -1],
-    [1, 1],
+/** A peanut leaf at `tip`: two pairs of oval leaflets, the far pair at the tip, the near pair a little back. */
+function peanutLeaf(c: Canvas, from: Pt, tip: Pt, tone: number, family = 'grama'): void {
+  const deg = (Math.atan2(tip[1] - from[1], tip[0] - from[0]) * 180) / Math.PI
+  for (const [back, side] of [
+    [3, -1],
+    [3, 1],
+    [0, -1],
+    [0, 1],
   ] as const) {
-    const at: Pt = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]
-    leaf(c, at, toward(at, deg + side * 50, 4), 3.5, family, { base: tone, fullness: 0.9, shadow: 1 })
+    const at = toward(tip, deg + 180, back)
+    leaf(c, at, toward(at, deg + side * 52, 4.5), 3.4, family, { base: tone - 1, fullness: 0.9, shadow: 1 })
   }
 }
 
 function peanutBush(w: number, h: number, family: (i: number) => string): Canvas {
-  return plant(w, h, (c, cx, foot) =>
-    bush(c, cx, foot, {
-      rx: w / 2 - 3,
-      ry: h - 8,
-      leaves: 7,
-      len: 6,
-      front: 3,
-      width: 0,
-      draw: (cv, from, to, tone, i) => peanutLeaf(cv, from, to, tone, family(i)),
-    }),
-  )
+  return leafSpray(w, h, 6, (c, from, tip, tone, _u, i) => peanutLeaf(c, from, tip, tone, family(i)))
 }
 
 /** A peanut pod: two lobes with a waist, netted. */
@@ -451,17 +454,10 @@ function potatoLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'folha')
 }
 
 function potatoBush(w: number, h: number, family: (i: number) => string): Canvas {
-  return plant(w, h, (c, cx, foot) =>
-    bush(c, cx, foot, {
-      rx: w / 2 - 3,
-      ry: h - 4,
-      leaves: 7,
-      len: 7,
-      front: 3,
-      width: 0,
-      draw: (cv, from, to, tone, i) => potatoLeaf(cv, from, to, tone, family(i)),
-    }),
-  )
+  return leafSpray(w, h, 7, (c, _from, tip, tone, u, i) => {
+    const deg = -90 + u * 50
+    potatoLeaf(c, toward(tip, deg + 180, 4), toward(tip, deg, 5), tone, family(i))
+  })
 }
 
 export function batata(): Stage[] {
