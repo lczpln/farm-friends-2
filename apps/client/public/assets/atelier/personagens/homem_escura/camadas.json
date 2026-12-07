@@ -143,9 +143,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/cabelo-curto.png",
-     "atlasScreen": "personagens/homem/cabelo-curto@2x.png",
-     "sheet": "personagens/homem_escura/cabelo-curto.json"
+     "atlas": "personagens/homem_escura/cabelo-curto.png",
+     "atlasScreen": "personagens/homem_escura/cabelo-curto@2x.png",
+     "sheet": "personagens/homem/cabelo-curto.json"
     },
     {
      "variant": "loiro",
@@ -193,9 +193,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/barba.png",
-     "atlasScreen": "personagens/homem/barba@2x.png",
-     "sheet": "personagens/homem_escura/barba.json"
+     "atlas": "personagens/homem_escura/barba.png",
+     "atlasScreen": "personagens/homem_escura/barba@2x.png",
+     "sheet": "personagens/homem/barba.json"
     },
     {
      "variant": "grisalho",

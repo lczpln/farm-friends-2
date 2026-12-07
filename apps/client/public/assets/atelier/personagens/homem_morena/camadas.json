@@ -68,15 +68,15 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/botas.png",
-     "atlasScreen": "personagens/homem/botas@2x.png",
-     "sheet": "personagens/homem_morena/botas.json"
+     "atlas": "personagens/homem_morena/botas.png",
+     "atlasScreen": "personagens/homem_morena/botas@2x.png",
+     "sheet": "personagens/homem/botas.json"
     },
     {
      "variant": "claras",
-     "atlas": "personagens/homem/botas_claras.png",
-     "atlasScreen": "personagens/homem/botas_claras@2x.png",
-     "sheet": "personagens/homem_morena/botas_claras.json"
+     "atlas": "personagens/homem_morena/botas_claras.png",
+     "atlasScreen": "personagens/homem_morena/botas_claras@2x.png",
+     "sheet": "personagens/homem/botas_claras.json"
     }
    ]
   },
@@ -112,21 +112,21 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/camisa.png",
-     "atlasScreen": "personagens/homem/camisa@2x.png",
-     "sheet": "personagens/homem_morena/camisa.json"
+     "atlas": "personagens/homem_morena/camisa.png",
+     "atlasScreen": "personagens/homem_morena/camisa@2x.png",
+     "sheet": "personagens/homem/camisa.json"
     },
     {
      "variant": "azul",
-     "atlas": "personagens/homem/camisa_azul.png",
-     "atlasScreen": "personagens/homem/camisa_azul@2x.png",
-     "sheet": "personagens/homem_morena/camisa_azul.json"
+     "atlas": "personagens/homem_morena/camisa_azul.png",
+     "atlasScreen": "personagens/homem_morena/camisa_azul@2x.png",
+     "sheet": "personagens/homem/camisa_azul.json"
     },
     {
      "variant": "verde",
-     "atlas": "personagens/homem/camisa_verde.png",
-     "atlasScreen": "personagens/homem/camisa_verde@2x.png",
-     "sheet": "personagens/homem_morena/camisa_verde.json"
+     "atlas": "personagens/homem_morena/camisa_verde.png",
+     "atlasScreen": "personagens/homem_morena/camisa_verde@2x.png",
+     "sheet": "personagens/homem/camisa_verde.json"
     },
     {
      "variant": "creme",
@@ -143,9 +143,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/cabelo-curto.png",
-     "atlasScreen": "personagens/homem/cabelo-curto@2x.png",
-     "sheet": "personagens/homem_escura/cabelo-curto.json"
+     "atlas": "personagens/homem_morena/cabelo-curto.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-curto@2x.png",
+     "sheet": "personagens/homem/cabelo-curto.json"
     },
     {
      "variant": "loiro",
@@ -161,9 +161,9 @@
     },
     {
      "variant": "grisalho",
-     "atlas": "personagens/homem/cabelo-curto_grisalho.png",
-     "atlasScreen": "personagens/homem/cabelo-curto_grisalho@2x.png",
-     "sheet": "personagens/homem_morena/cabelo-curto_grisalho.json"
+     "atlas": "personagens/homem_morena/cabelo-curto_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-curto_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-curto_grisalho.json"
     },
     {
      "variant": "branco",
@@ -180,9 +180,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/chapeu.png",
-     "atlasScreen": "personagens/homem/chapeu@2x.png",
-     "sheet": "personagens/homem_morena/chapeu.json"
+     "atlas": "personagens/homem_morena/chapeu.png",
+     "atlasScreen": "personagens/homem_morena/chapeu@2x.png",
+     "sheet": "personagens/homem/chapeu.json"
     }
    ]
   },
@@ -193,9 +193,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/homem/barba.png",
-     "atlasScreen": "personagens/homem/barba@2x.png",
-     "sheet": "personagens/homem_escura/barba.json"
+     "atlas": "personagens/homem_morena/barba.png",
+     "atlasScreen": "personagens/homem_morena/barba@2x.png",
+     "sheet": "personagens/homem/barba.json"
     },
     {
      "variant": "grisalho",
