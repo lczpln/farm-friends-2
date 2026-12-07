@@ -22,8 +22,8 @@ it was drawn by the same artist as that house.
   (UI layout, bubbles, tap travel, shadow, tile size) are written `atDensity(n)` in one constant, never as a bare
   doubled number. Speeds and reaches in tiles need nothing. Tools read the density and screen px per art px from
   `art/projeto.json` (`tools/lib/paths.ts` ART_DENSITY, ART_PIXEL).
-- Fonts: `FONT_DRAWN_DENSITY` (client `constants/ui.ts`) says the density the atelier fonts are drawn at; the game
-  blows them up to ART_DENSITY when it registers them. Set it to 2 when the fonts are redrawn.
+- Fonts are drawn at density 2: the 5x7 faces (`art/fonts/*.json`) at twice their size with atelier's `"smooth": true`
+  (Lucas, option A), so `FONT_DRAWN_DENSITY` (client `constants/ui.ts`) is 2 and the game no longer blows them up.
 
 ## The art project (art/)
 

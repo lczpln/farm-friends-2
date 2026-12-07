@@ -1,6 +1,8 @@
 {
  "id": "titulo",
  "label": "Título (logo)",
+ "size": 48,
+ "smooth": true,
  "fill": "@palha",
  "gradient": [
   2,
