@@ -18,7 +18,23 @@ interface AsepriteSheet {
   meta: {
     size: { w: number; h: number }
     frameTags: { name: string; from: number; to: number; direction?: string; repeat?: string }[]
+    /** Where each held piece's hand and anchors are, per frame (frame counted in the whole sheet, art px of the frame). */
+    points?: SheetPoint[]
   }
+}
+/** A point of a frame (atelier `meta.points`): a held piece's hand or one of its anchors, like `regador.bico`. */
+interface SheetPoint {
+  frame: number
+  name: string
+  x: number
+  y: number
+  front: boolean
+}
+/** A point of the frame on show, in world px, and whether it is in front of the body. */
+export interface DollPoint {
+  x: number
+  y: number
+  front: boolean
 }
 
 /** A look baked into one texture, with the sheet its frames and tags come from. */
@@ -26,6 +42,8 @@ interface BakedLook {
   textureKey: string
   sheet: AsepriteSheet
   info: CharacterLayersInfo
+  /** The sheet's points by frame name, then by point name. */
+  points: Map<string, Map<string, SheetPoint>>
 }
 /** Looks baked so far, by baked texture key (their layer sheets are dropped once baked). */
 const baked = new Map<string, BakedLook>()
@@ -40,6 +58,7 @@ const baked = new Map<string, BakedLook>()
 export class Paperdoll {
   readonly sprite: Phaser.GameObjects.Sprite
   private playing = ''
+  private look: BakedLook | undefined
   private wanted: CharacterLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
@@ -78,7 +97,25 @@ export class Paperdoll {
     if (this.sprite.anims.exists(tag)) this.sprite.play({ key: tag, repeat: PLAY_ONCE }, false)
   }
 
-  private apply({ textureKey, sheet, info }: BakedLook): void {
+  /**
+   * Where a point of the frame on show is (a held piece's anchor, like `regador.bico`), in world px: effects start
+   * there (the can's stream from its spout). Undefined when the frame has no such point.
+   */
+  pointOf(name: string): DollPoint | undefined {
+    const frame = this.sprite.frame.name
+    const point = this.look?.points.get(frame)?.get(name)
+    if (!point || !this.look) return undefined
+    const [footX, footY] = this.look.info.pivot
+    return {
+      x: this.sprite.x + (point.x - footX) * this.sprite.scaleX,
+      y: this.sprite.y + (point.y - footY) * this.sprite.scaleY,
+      front: point.front,
+    }
+  }
+
+  private apply(look: BakedLook): void {
+    const { textureKey, sheet, info } = look
+    this.look = look
     const [frameWidth, frameHeight] = info.frameArt
     const [footX, footY] = info.pivot
     this.sprite
@@ -124,11 +161,25 @@ async function loadLook(scene: Phaser.Scene, look: CharacterLook): Promise<Baked
   const sheet = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
   if (!sheet) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
   bake(scene, textureKey, keys, sheet)
-  const result = { textureKey, sheet, info }
+  const result = { textureKey, sheet, info, points: pointsByFrame(sheet) }
   baked.set(textureKey, result)
   // The layers are in the baked texture now; drop them after the frame that drew it.
   scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => dropSheets(scene, keys))
   return result
+}
+
+/** The sheet's points keyed by frame name (the sheet counts frames in its own order) and point name. */
+function pointsByFrame(sheet: AsepriteSheet): Map<string, Map<string, SheetPoint>> {
+  const names = Object.keys(sheet.frames)
+  const byFrame = new Map<string, Map<string, SheetPoint>>()
+  for (const point of sheet.meta.points ?? []) {
+    const frame = names[point.frame]
+    if (frame === undefined) continue
+    const points = byFrame.get(frame) ?? new Map<string, SheetPoint>()
+    points.set(point.name, point)
+    byFrame.set(frame, points)
+  }
+  return byFrame
 }
 
 /** Stamps the layer sheets bottom first into one texture and gives it the sheets' frames. */

@@ -1,7 +1,7 @@
 {
  "id": "terra-arada-molhada",
  "label": "Terra arada molhada",
- "note": "Watered tilled soil (critique 01): about 30% darker and cooler than terra-arada, the same furrows, small clusters of wet sheen.",
+ "note": "Watered tilled soil (critique 01): a rich dark brown about 25-30% darker than terra-arada, the same furrows; the glints are the tileset bed's (on each bed's lit slope).",
  "size": [
   256,
   256
@@ -29,21 +29,10 @@
    "valley": 0.4
   },
   {
-   "op": "patches",
-   "colors": [
-    "@agua"
-   ],
-   "share": 0.035,
-   "scale": 4,
-   "ragged": 0.5,
-   "lift": 1,
-   "seed": 5
-  },
-  {
    "op": "speckles",
    "density": 6,
    "amount": 0.2,
-   "light": 0.6
+   "light": 0.35
   }
  ],
  "presets": {

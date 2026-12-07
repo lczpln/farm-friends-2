@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": "escura",
  "frameArt": [
-  99,
-  84
+  81,
+  86
  ],
  "pivot": [
-  49,
-  67
+  40,
+  68
  ],
  "pixelScale": 2,
  "rows": [
@@ -59,11 +59,11 @@
    "fps": 8,
    "loop": true,
    "durations": [
-    80,
+    70,
     90,
-    50,
     40,
-    80,
+    70,
+    70,
     60
    ],
    "dirs": [

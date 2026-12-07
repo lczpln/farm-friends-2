@@ -1,11 +1,11 @@
 {
  "frames": {
-  "gotas 0": {
+  "respingo 0": {
    "frame": {
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -13,20 +13,20 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   },
-  "gotas 1": {
+  "respingo 1": {
    "frame": {
     "x": 48,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -34,20 +34,20 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   },
-  "gotas 2": {
+  "respingo 2": {
    "frame": {
     "x": 96,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -55,20 +55,20 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   },
-  "gotas 3": {
+  "respingo 3": {
    "frame": {
     "x": 144,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -76,20 +76,20 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   },
-  "gotas 4": {
+  "respingo 4": {
    "frame": {
     "x": 192,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -97,20 +97,20 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   },
-  "gotas 5": {
+  "respingo 5": {
    "frame": {
     "x": 240,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "rotated": false,
    "trimmed": false,
@@ -118,53 +118,11 @@
     "x": 0,
     "y": 0,
     "w": 48,
-    "h": 56
+    "h": 28
    },
    "sourceSize": {
     "w": 48,
-    "h": 56
-   },
-   "duration": 50
-  },
-  "gotas 6": {
-   "frame": {
-    "x": 288,
-    "y": 0,
-    "w": 48,
-    "h": 56
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 48,
-    "h": 56
-   },
-   "sourceSize": {
-    "w": 48,
-    "h": 56
-   },
-   "duration": 50
-  },
-  "gotas 7": {
-   "frame": {
-    "x": 336,
-    "y": 0,
-    "w": 48,
-    "h": 56
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 48,
-    "h": 56
-   },
-   "sourceSize": {
-    "w": 48,
-    "h": 56
+    "h": 28
    },
    "duration": 50
   }
@@ -172,18 +130,18 @@
  "meta": {
   "app": "asset-atelier",
   "version": "1",
-  "image": "gotas.png",
+  "image": "respingo.png",
   "format": "RGBA8888",
   "size": {
-   "w": 384,
-   "h": 56
+   "w": 288,
+   "h": 28
   },
   "scale": "1",
   "frameTags": [
    {
-    "name": "gotas",
+    "name": "respingo",
     "from": 0,
-    "to": 7,
+    "to": 5,
     "direction": "forward",
     "repeat": "1"
    }

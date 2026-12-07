@@ -74,7 +74,7 @@ export const WORK_DURATION_MS = 400
  * exported sheet by workTiming.test.ts.
  */
 export const WORK_IMPACT_MS: Readonly<Partial<Record<ActionId, number>>> = {
-  till: 220,
+  till: 200,
   water: 120,
   plant: 210,
   harvest: 190,

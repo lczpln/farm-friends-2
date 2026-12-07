@@ -4,125 +4,125 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   },
   "semente 1": {
    "frame": {
-    "x": 32,
+    "x": 36,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   },
   "semente 2": {
    "frame": {
-    "x": 64,
+    "x": 72,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   },
   "semente 3": {
    "frame": {
-    "x": 96,
+    "x": 108,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   },
   "semente 4": {
    "frame": {
-    "x": 128,
+    "x": 144,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   },
   "semente 5": {
    "frame": {
-    "x": 160,
+    "x": 180,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "sourceSize": {
-    "w": 32,
-    "h": 40
+    "w": 36,
+    "h": 24
    },
    "duration": 56
   }
@@ -133,8 +133,8 @@
   "image": "semente.png",
   "format": "RGBA8888",
   "size": {
-   "w": 192,
-   "h": 40
+   "w": 216,
+   "h": 24
   },
   "scale": "1",
   "frameTags": [

@@ -7098,6 +7098,84 @@
     "y": 0.71429
    }
   },
+  "semente-mao": {
+   "frame": {
+    "x": 2035,
+    "y": 886,
+    "w": 6,
+    "h": 5
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "sourceSize": {
+    "w": 6,
+    "h": 5
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6
+   },
+   "footprint": {
+    "points": [
+     [
+      -0.23,
+      -1.03
+     ],
+     [
+      1.45,
+      -0.19
+     ],
+     [
+      -0.05,
+      0.56
+     ],
+     [
+      -1.73,
+      -0.28
+     ]
+    ],
+    "ground": {
+     "x": [
+      -0.74,
+      1.63
+     ],
+     "z": [
+      -0.42,
+      1.7
+     ]
+    }
+   }
+  },
+  "semente-mao_sombra": {
+   "frame": {
+    "x": 0,
+    "y": 916,
+    "w": 6,
+    "h": 5
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "sourceSize": {
+    "w": 6,
+    "h": 5
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6
+   }
+  },
   "toco": {
    "frame": {
     "x": 1396,

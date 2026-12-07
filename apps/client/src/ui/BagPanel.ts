@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
-import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { BAG, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import { ICONS_KEY } from '../constants/entry'
+import { BAG, LABEL_FONT_KEY, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
 import { pressFeel, pulseFeel } from './kit/feel'
 import { Modal } from './kit/Modal'
@@ -186,8 +186,8 @@ export class BagPanel {
       const c = this.cells[i]!
       const x = left + (i % columns) * cell
       const y = top + Math.floor(i / columns) * cell
-      c.icon.setPosition(x + cell / 2, y + cell / 2).setAlpha(alpha)
-      c.stars.forEach((star, s) => star.setPosition(x + BAG.starAt + s * BAG.starStep, y + BAG.starAt).setAlpha(alpha))
+      c.icon.setPosition(x + cell / 2, y + cell / 2 + BAG.iconDrop).setAlpha(alpha)
+      c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(alpha))
       c.count.setPosition(x + cell - countInset - c.count.width, y + cell - countInset - c.count.height).setAlpha(alpha)
     }
   }
@@ -215,8 +215,9 @@ export class BagPanel {
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + 4),
     )
+    // the count in the small label face, so it stays a corner tag over the icon (critique 01, round 2)
     const count = this.scene.add
-      .bitmapText(0, 0, HUD_FONT_KEY, '')
+      .bitmapText(0, 0, LABEL_FONT_KEY, '')
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 4)

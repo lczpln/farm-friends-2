@@ -20,6 +20,8 @@ export interface DebugApi {
   isWalking(): boolean
   /** The animation the farmer's sprite plays (`<cycle>-<facing>`), or null before the look is baked. */
   animation(): string | null
+  /** The keys of the work effects on show now (dust, drops in flight, a splash). */
+  workEffects(): string[]
   walkTo(u: number, v: number): boolean
   /** Where a ground point (tiles) is on the page, in CSS px, for real clicks. */
   tileToPage(u: number, v: number): ScreenPoint
@@ -122,6 +124,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     facing: () => player.facing,
     isWalking: () => player.isWalkingPath,
     textureMemory: () => textureMemory(game),
+    workEffects: () => scene.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
     walkTo: (u, v) => scene.walkTo(u, v),
     tileToPage: (u, v) => {

@@ -345,6 +345,11 @@ export class FarmScene extends Phaser.Scene {
     return { terrain: this.ground.terrainOf(u, v), wet: this.ground.isWet(u, v) }
   }
 
+  /** The work effects on show (debug checks). */
+  get workEffectsShown(): string[] {
+    return this.workEffects.shown()
+  }
+
   get pendingWork(): number {
     return this.work.pending.length
   }
@@ -525,7 +530,12 @@ export class FarmScene extends Phaser.Scene {
     if (job.action === ACTION.harvest && !this.plots.check(job, [])) this.crops.popAt(job.u, job.v)
     const outcome = this.plots.perform(job)
     const look = WORK_LOOK[job.action]
-    if (look && !outcome.refusal) this.workEffects.playAt(look.effect, job.u, job.v)
+    if (look && !outcome.refusal) {
+      if (look.arc) {
+        const from = this.player.pointOf(look.arc.from)
+        this.workEffects.throwOnto(look.arc, look.effect, from, this.player.sprite.depth, job.u, job.v)
+      } else this.workEffects.playAt(look.effect, job.u, job.v)
+    }
     this.afterWork(outcome, job)
     if (this.work.pending.length <= 1 && !this.painter.paintsOnDrag) this.costTag.hide()
   }

@@ -58,10 +58,15 @@ export const BAG = {
   cell: atDensity(22),
   /** The count sits at the cell's lower right. */
   countInset: atDensity(1),
-  /** Quality stars (atelier icon 'estrela-selo', a small star in the middle of a 32 px frame) along the cell's top
-   * left, overlapping the item's icon like a badge: the first star's middle, and the step between stars. */
-  starAt: atDensity(5.5),
+  /**
+   * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
+   * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
+   * item's icon sits a little lower so the row does not hide it.
+   */
+  starX: atDensity(5),
+  starY: atDensity(3.5),
   starStep: atDensity(5),
+  iconDrop: atDensity(2),
   maxStars: 3,
 } as const
 /** The icon of one quality star. */

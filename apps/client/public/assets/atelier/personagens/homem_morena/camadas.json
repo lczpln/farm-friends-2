@@ -2,11 +2,11 @@
  "character": "homem",
  "variant": "morena",
  "frameArt": [
-  99,
-  86
+  81,
+  87
  ],
  "pivot": [
-  49,
+  40,
   69
  ],
  "pixelScale": 2,
@@ -59,11 +59,11 @@
    "fps": 8,
    "loop": true,
    "durations": [
-    80,
+    70,
     90,
-    50,
     40,
-    80,
+    70,
+    70,
     60
    ],
    "dirs": [

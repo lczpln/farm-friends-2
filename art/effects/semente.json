@@ -1,81 +1,15 @@
 {
  "id": "semente",
- "label": "Sementes caindo",
- "note": "A pinch of seeds dropped into the cell's hollow (critique 01), once.",
+ "label": "Terra sobre a semente",
+ "note": "A small puff of soil where the seed lands in the cell's hollow (critique 01, round 2), once.",
  "frames": 6,
  "fps": 18,
- "canvas": [
-  32,
-  40
- ],
- "origin": [
-  16,
-  8
- ],
+ "canvas": [36, 24],
+ "origin": [18, 18],
  "burst": true,
- "colors": [
-  "@milho",
-  "@palha"
- ],
+ "colors": ["@terra+1", "@terra", "@terra-arada"],
  "layers": [
-  {
-   "count": 3,
-   "window": 2,
-   "life": 5,
-   "velocity": [
-    0,
-    2
-   ],
-   "spread": [
-    0.6,
-    0.3
-   ],
-   "gravity": 1.1,
-   "radius": [
-    2,
-    2
-   ],
-   "shape": "blob",
-   "outline": true,
-   "fade": false,
-   "emit": {
-    "line": [
-     [
-      13,
-      8
-     ],
-     [
-      19,
-      8
-     ]
-    ]
-   }
-  },
-  {
-   "start": 4,
-   "count": 4,
-   "life": 2,
-   "origin": [
-    16,
-    34
-   ],
-   "speed": [
-    0.8,
-    1.6
-   ],
-   "angle": [
-    -170,
-    -10
-   ],
-   "radius": [
-    1.4,
-    1
-   ],
-   "shape": "puff",
-   "colors": [
-    "@terra"
-   ],
-   "fade": 0.5
-  }
+  { "count": 5, "life": 4, "lifeVary": 0.3, "origin": [18, 18], "speed": [0.8, 1.8], "angle": [-170, -10], "gravity": -0.03, "drag": 0.2, "radius": [2.5, 4, 1.5], "shape": "puff", "fade": 0.5 },
+  { "count": 3, "life": 4, "origin": [18, 18], "speed": [1.4, 2.2], "angle": [-140, -40], "gravity": 0.7, "radius": [1, 0.8], "shape": "blob", "colors": ["@terra-arada"], "outline": true, "fade": false }
  ]
 }

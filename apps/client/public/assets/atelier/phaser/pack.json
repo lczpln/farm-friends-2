@@ -51,15 +51,27 @@
    },
    {
     "type": "aseprite",
-    "key": "efeito_gotas",
-    "textureURL": "efeitos/gotas.png",
-    "atlasURL": "efeitos/gotas.json"
+    "key": "efeito_gota",
+    "textureURL": "efeitos/gota.png",
+    "atlasURL": "efeitos/gota.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_grao",
+    "textureURL": "efeitos/grao.png",
+    "atlasURL": "efeitos/grao.json"
    },
    {
     "type": "aseprite",
     "key": "efeito_poeira",
     "textureURL": "efeitos/poeira.png",
     "atlasURL": "efeitos/poeira.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_respingo",
+    "textureURL": "efeitos/respingo.png",
+    "atlasURL": "efeitos/respingo.json"
    },
    {
     "type": "aseprite",

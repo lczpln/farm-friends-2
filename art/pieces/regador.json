@@ -2,6 +2,7 @@
  "id": "regador",
  "label": "Regador",
  "note": "The watering can the farmer holds while watering (critique 01): a tin body, a long spout forward (+x) and a handle on top. Held upright by grip; bico is the spout's mouth (drops spawn there).",
+ "detail": 0,
  "groups": [],
  "defaults": {},
  "anchors": {
@@ -22,7 +23,7 @@
    "material": "plain",
    "values": {
     "color": "@ardosia",
-    "amplitude": 0.12
+    "amplitude": 0.03
    },
    "shape": {
     "union": [
@@ -81,7 +82,7 @@
    "material": "plain",
    "values": {
     "color": "@ardosia",
-    "amplitude": 0.12
+    "amplitude": 0.03
    },
    "shape": {
     "solid": "tube",

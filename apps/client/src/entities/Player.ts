@@ -16,7 +16,7 @@ import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
-import { Paperdoll } from './Paperdoll'
+import { Paperdoll, type DollPoint } from './Paperdoll'
 
 const MS_PER_SECOND = 1000
 
@@ -99,6 +99,11 @@ export class Player {
   startWork(cycle: CharacterCycle): void {
     this.working = cycle
     this.doll.playOnce(cycle, this.facing)
+  }
+
+  /** A point of the frame on show (a held tool's anchor, like the can's spout), in world px. */
+  pointOf(name: string): DollPoint | undefined {
+    return this.doll.pointOf(name)
   }
 
   /** The work is done: back to idle. */
