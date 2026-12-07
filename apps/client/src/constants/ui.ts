@@ -55,10 +55,36 @@ export const BAG = {
   buttonSize: atDensity(24),
   margin: atDensity(6),
   columns: 5,
-  cell: atDensity(22),
-  /** The count sits at the cell's lower right. */
-  countInset: atDensity(1),
+  cell: atDensity(26),
+  /** The count sits inside the slot's lower right corner. */
+  countInset: atDensity(2),
+  /**
+   * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
+   * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
+   * item's icon sits a little lower so the row does not hide it.
+   */
+  starX: atDensity(5),
+  starY: atDensity(3.5),
+  starStep: atDensity(5),
+  iconDrop: atDensity(1),
+  /** The icon leans a little left, inside the slot, so a two-digit count chip covers less of it (critique 01, round 3). */
+  iconLean: atDensity(1),
+  maxStars: 3,
 } as const
+/**
+ * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from
+ * the cell, its top and left edges in shadow and its bottom and right edges lit (the light comes from the upper left).
+ */
+export const BAG_SLOT = {
+  key: 'bag-slot',
+  inset: atDensity(1),
+  edge: atDensity(1),
+  colours: { fill: 0xdcc69c, shadow: 0xb39a6e, light: 0xf6ead0 },
+  /** The count sits on a small chip of light paper over the icon's corner, this much wider than its digits. */
+  chipPad: atDensity(1),
+} as const
+/** The icon of one quality star. */
+export const QUALITY_STAR_ICON = 'estrela-selo'
 
 /** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
  * faded the tabs not shown are. */
@@ -90,8 +116,6 @@ export const HUD_TEXT = {
   shipping: 'Caixa',
   shippingEmpty: 'Nada a vender',
   inBox: 'Na caixa',
-  /** Quality stars after an item's count. */
-  star: '*',
 } as const
 
 /** Game feel: short motions that answer every action (art px designed at density 1, and ms). */

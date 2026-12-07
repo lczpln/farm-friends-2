@@ -1,0 +1,45 @@
+import { CHARACTER_KEY_PREFIX } from '../constants/character'
+
+/** One file entry of a Phaser asset pack (the fields the game reads). */
+interface PackFile {
+  type: string
+  key: string
+  textureURL?: string
+  atlasURL?: string
+  url?: string
+}
+/** A Phaser asset pack: sections of files (atelier writes `atelier` and `meta`). */
+export type AssetPack = Record<string, { files?: PackFile[] } & Record<string, unknown>>
+
+/** Where a character sheet is (relative to the atelier path). */
+export interface SheetUrls {
+  textureURL: string
+  atlasURL: string
+}
+
+const SHEET_TYPE = 'aseprite'
+const isCharacterSheet = (file: PackFile) => file.type === SHEET_TYPE && file.key.startsWith(CHARACTER_KEY_PREFIX)
+
+/**
+ * Splits atelier's pack: every character sheet (one per body, skin and worn item: over a hundred, each a few MB of
+ * video memory with the work cycles) is left out of the pack and kept by key, so only the sheets a look wears are
+ * loaded (CharacterSheets.load). Everything else, the layer tables included, loads as before.
+ */
+export function splitCharacterSheets(pack: AssetPack): { pack: AssetPack; sheets: Map<string, SheetUrls> } {
+  const sheets = new Map<string, SheetUrls>()
+  const out: AssetPack = {}
+  for (const [name, section] of Object.entries(pack)) {
+    if (!Array.isArray(section.files)) {
+      out[name] = section
+      continue
+    }
+    const files: PackFile[] = []
+    for (const file of section.files) {
+      if (isCharacterSheet(file) && file.textureURL && file.atlasURL) {
+        sheets.set(file.key, { textureURL: file.textureURL, atlasURL: file.atlasURL })
+      } else files.push(file)
+    }
+    out[name] = { ...section, files }
+  }
+  return { pack: out, sheets }
+}

@@ -53,3 +53,13 @@ client refactor (farm work through a session, commands in shared), not the netwo
 No change beyond run-to-run noise. Online adds per frame: one position report (sent at most ~10 times a second) and
 each other farmer in the room (one paperdoll sprite, its shadow and its name, interpolated without allocation).
 An online perf walk with visitors is still to do.
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-07 | work cycles (8 directions x 4 cycles, tools held), character sheets loaded on demand | desktop / phone | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 2 / 13 | 26.3 / 24.8 |
+
+Work cycles (critique 01): every character sheet grew to 3420x688 (9.4 MB of video memory each); loaded eagerly,
+the 105 sheets of atelier's pack would take 970 MB. The game now loads only the sheets a look wears, bakes them into
+one texture and drops the layers (`entities/characterPack.ts`, `characterSheets.ts`, `Paperdoll`). Video memory of
+every loaded texture (`window.__ff2.textureMemory()`, phone profile, on the farm): 65 MB, down from 145 MB on main
+before this change. Frame rate and draw calls unchanged; the JS heap is lower (no sheet tables kept).

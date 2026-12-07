@@ -299,8 +299,8 @@ Details below are *proposed:*
   workshop to family and friends: they bring the fuel, the owner gets a small fee and reputation; the best forge
   of a region becomes the group's blacksmith. Fuel (firewood, charcoal) is the big wood sink, tied to trees and
   deforestation.
-- **Village blacksmith NPC (decided; name and character later):** sells forge work to players without a forge, at
-  a high price.
+- **Village blacksmith (decided 2026-12-07): Dona Cida**, who took over her father's forge. Tools are crafted to
+  order at her anvil, at a high price for players without a forge (`village.md` section 7).
 
 ## 6f. Economy
 
@@ -310,11 +310,11 @@ Prices of everything beyond crops (proposal): `economy-balance.md`.
   pataca, cruzado...) when the economy is implemented.
 - **Fixed, clear prices (decided):** each item has one price at Tia Lurdinha's shop, changed only by quality
   (stars, x1 / 1.25 / 1.75 / 2.5 as in the old game). No supply-driven quotation going up and down: too complex for
-  older players. The shop always buys everything at that price, so nobody is stuck with goods.
-- **Demand only adds bonuses, never losses:** a "Procura-se" board at the shop ("today I pay double for
-  tomatoes"), Tio Cedinho's orders and the village project pay above shop price, festivals (corn and peanuts at
+  older players. **Players never sell to NPCs (decided 2026-12-07):** the farm's shipping box buys everything at
+  that price, paid at midnight, so nobody is stuck with goods (`village.md` section 5).
+- **Demand only adds bonuses, never losses:** Tia Lurdinha's "Procura-se" missions (`village.md` section 6), Tio Cedinho's orders and the village project pay above shop price, festivals (corn and peanuts at
   Festa Junina), off-season goods (greenhouse) and processed goods are worth more than raw.
-- **Money in:** shop sales, orders, the NPC fair buying the day's wanted items, village project rewards.
+- **Money in:** the shipping box, orders, Procura-se missions, village project rewards.
 - **Money out (sinks):** seeds and saplings, Mané's labour, the blacksmith, NPC fair items, market fee, repairs
   (parts + coins), later decoration (the biggest sink).
 - **Between players:**
@@ -453,11 +453,11 @@ once.
 | NPC | Role |
 |---|---|
 | Tio Cedinho | The uncle: story, notebook, daily orders |
-| Tia Lurdinha | The village shop (venda) |
+| Tia Lurdinha | The village shop (venda) and the daily fair stall at its door; "Procura-se" requests |
 | Mané | Woodsman and carpenter: axe, big repairs, rod upgrades |
 | Seu Zeca | River and boats: fishing, group boat |
-| Fair vendor *(new, proposed)* | The daily stall with new items |
-| Blacksmith *(new, decided; name later)* | Forge work for players without a forge, expensive |
+| Dona Cida | The blacksmith: took over her father's forge; crafts tools to order (village.md section 7) |
+| Danilo | Collects the shipping box at midnight and delivers letters |
 
 ## 10. Open
 

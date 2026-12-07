@@ -9,6 +9,7 @@ import {
   box,
   canvas,
   emboss,
+  inPolygon,
   leaf,
   line,
   nudge,
@@ -525,6 +526,53 @@ function moeda(): Canvas {
   return c
 }
 
+/**
+ * A five-pointed star cut like a gem: ten facets from the middle to the points and the notches, each lit by the
+ * way it faces (upper left light), with a gold rim. `r` is the points' radius; the notches sit at STAR_NOTCH of it.
+ */
+const STAR_NOTCH = 0.5
+const STAR_TILT = 1.1
+/** The lit facets stop at this tone: brighter reads white, not gold. */
+const STAR_BRIGHTEST = 1
+function star(r: number): Canvas {
+  const c = canvas()
+  const [cx, cy] = [15.5, 16]
+  const corner = (k: number): Pt => {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5
+    const d = k % 2 ? r * STAR_NOTCH : r
+    return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]
+  }
+  const outline: Pt[] = Array.from({ length: 10 }, (_, k) => corner(k))
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      if (!inPolygon(outline, x + 0.5, y + 0.5)) continue
+      // the facet: the angle of the pixel from the middle, between a point and a notch
+      const a = Math.atan2(y + 0.5 - cy, x + 0.5 - cx) + Math.PI / 2
+      const k = Math.floor((((a / (Math.PI / 5)) % 10) + 10) % 10)
+      const [ax, ay] = corner(k)
+      const [bx, by] = corner(k + 1)
+      // the facet rises from its outer edge to the middle: its normal leans out across the edge
+      const [ex, ey] = [by - ay, -(bx - ax)]
+      const len = Math.hypot(ex, ey) || 1
+      const side = ex * (ax - cx) + ey * (ay - cy) > 0 ? 1 : -1
+      put(
+        c,
+        x,
+        y,
+        'milho',
+        Math.min(
+          STAR_BRIGHTEST,
+          toneOf([((side * ex) / len) * STAR_TILT, ((side * ey) / len) * STAR_TILT, 1], x, y, {
+            range: 2,
+            dither: false,
+          }),
+        ),
+      )
+    }
+  }
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['amigos', 'Amigos', amigos],
   ['andar', 'Andar', andar],
@@ -540,6 +588,8 @@ export const ICONS: readonly Icon[] = [
   ['cesta', 'Colher', cesta],
   ['coracao', 'Carinho', coracao],
   ['energia', 'Energia', energia],
+  ['estrela', 'Estrela', () => star(13)],
+  ['estrela-selo', 'Estrela (selo de qualidade)', () => star(6.5)],
   ['enxada', 'Enxada', enxada],
   ['feno', 'Dar feno', feno],
   ['fruta', 'Frutas', fruta],

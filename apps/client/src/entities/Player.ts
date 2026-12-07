@@ -11,12 +11,12 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { FOOT_SHADOW_KEY } from '../constants/assets'
-import { CHARACTER_CYCLE, type CharacterLook } from '../constants/character'
+import { CHARACTER_CYCLE, type CharacterCycle, type CharacterLook } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
-import { Paperdoll } from './Paperdoll'
+import { Paperdoll, type DollPoint } from './Paperdoll'
 
 const MS_PER_SECOND = 1000
 
@@ -34,6 +34,8 @@ export class Player {
   private readonly shadow: Phaser.GameObjects.Image
   private readonly walker = new PathWalker()
   private moving = false
+  /** The work cycle playing (a hoe swing...), or undefined: then the farmer idles or walks. */
+  private working: CharacterCycle | undefined
   private readonly world = vec2()
   private readonly moved = vec2()
   private readonly direction = vec2()
@@ -88,8 +90,26 @@ export class Player {
     const dv = this.position.y - startV
     const walking = du !== 0 || dv !== 0
     this.moving = walking
+    if (walking) this.working = undefined
     if (walking) this.facing = facingOfTileDelta(du, dv, this.facing)
     this.syncSprites(walking)
+  }
+
+  /** Plays a work cycle once, facing the way it faces now (call face() first); walking ends it. */
+  startWork(cycle: CharacterCycle): void {
+    this.working = cycle
+    this.doll.playOnce(cycle, this.facing)
+  }
+
+  /** A point of the frame on show (a held tool's anchor, like the can's spout), in world px. */
+  pointOf(name: string): DollPoint | undefined {
+    return this.doll.pointOf(name)
+  }
+
+  /** The work is done: back to idle. */
+  endWork(): void {
+    this.working = undefined
+    this.syncSprites(false)
   }
 
   /** Puts the character at a ground point at once (the server corrected its position). Stops any path. */
@@ -108,7 +128,7 @@ export class Player {
 
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
-    this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
+    if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     this.sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
     this.shadow.setPosition(this.world.x, this.world.y)
   }

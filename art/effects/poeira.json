@@ -1,0 +1,81 @@
+{
+ "id": "poeira",
+ "label": "Poeira da enxada",
+ "note": "Dust kicked up where the hoe bites the soil (critique 01): a low burst of earth puffs and a few clods, about one cell wide, once.",
+ "frames": 8,
+ "fps": 20,
+ "canvas": [
+  64,
+  40
+ ],
+ "origin": [
+  32,
+  30
+ ],
+ "burst": true,
+ "colors": [
+  "@terra+1",
+  "@terra",
+  "@terra-arada"
+ ],
+ "layers": [
+  {
+   "count": 9,
+   "life": 7,
+   "lifeVary": 0.3,
+   "speed": [
+    1.2,
+    2.8
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "gravity": -0.05,
+   "drag": 0.25,
+   "radius": [
+    3.5,
+    6,
+    2.5
+   ],
+   "sizeVary": 0.4,
+   "shape": "puff",
+   "fade": 0.5,
+   "emit": {
+    "line": [
+     [
+      22,
+      30
+     ],
+     [
+      42,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "count": 5,
+   "life": 6,
+   "speed": [
+    2,
+    3.5
+   ],
+   "angle": [
+    -150,
+    -30
+   ],
+   "gravity": 0.7,
+   "radius": [
+    1.2,
+    1
+   ],
+   "shape": "blob",
+   "colors": [
+    "@terra-arada"
+   ],
+   "outline": true,
+   "fade": false
+  }
+ ]
+}

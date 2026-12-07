@@ -1,0 +1,15 @@
+{
+ "id": "semente",
+ "label": "Terra sobre a semente",
+ "note": "A puff of soil and a few clods thrown up where the seed lands in the cell's hollow (critique 01, round 3: 1.5x the round-2 puff so the moment registers at game zoom), once.",
+ "frames": 7,
+ "fps": 18,
+ "canvas": [54, 36],
+ "origin": [27, 27],
+ "burst": true,
+ "colors": ["@terra+1", "@terra", "@terra-arada"],
+ "layers": [
+  { "count": 7, "life": 5, "lifeVary": 0.3, "origin": [27, 27], "speed": [1.2, 2.7], "angle": [-170, -10], "gravity": -0.03, "drag": 0.2, "radius": [3.8, 6, 2.2], "shape": "puff", "fade": 0.5 },
+  { "count": 3, "life": 6, "origin": [27, 27], "speed": [2.2, 3.2], "angle": [-145, -35], "gravity": 0.6, "radius": [1.8, 1.3], "shape": "blob", "colors": ["@terra-arada"], "outline": true, "fade": false }
+ ]
+}

@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
 import { PAPER_PANEL_CORNER, PAPER_PANEL_SIZE } from '../constants/ui'
 
@@ -16,21 +16,5 @@ export function createPaperPanelTexture(scene: Phaser.Scene, key: string): void 
   g.fillStyle(BUBBLE_PAPER_COLOURS.light).fillRoundedRect(1, 1, size - 3, size - 3, corner - 1)
   g.fillStyle(BUBBLE_PAPER_COLOURS.paper).fillRoundedRect(2, 2, size - 4, size - 4, corner - 2)
   g.generateTexture(key, size, size)
-  g.destroy()
-}
-
-/** The marker over a cell waiting to be worked: a filled diamond the size of a tile. */
-export function createDiamondTexture(scene: Phaser.Scene, key: string, width: number, height: number): void {
-  const g = scene.make.graphics({}, false)
-  g.fillStyle(0xffffff).fillPoints(
-    [
-      new Phaser.Math.Vector2(width / 2, 0),
-      new Phaser.Math.Vector2(width, height / 2),
-      new Phaser.Math.Vector2(width / 2, height),
-      new Phaser.Math.Vector2(0, height / 2),
-    ],
-    true,
-  )
-  g.generateTexture(key, width, height)
   g.destroy()
 }

@@ -1,0 +1,15 @@
+{
+ "id": "respingo",
+ "label": "Respingo na terra",
+ "note": "Where the can's stream lands on the cell (critique 01, round 2): a ring and a few drops thrown up, once.",
+ "frames": 6,
+ "fps": 20,
+ "canvas": [48, 28],
+ "origin": [24, 20],
+ "burst": true,
+ "colors": ["@agua+2", "@agua+1", "@agua"],
+ "layers": [
+  { "count": 2, "window": 2, "life": 4, "origin": [24, 20], "speed": [0, 0.2], "radius": [3, 11], "shape": "ring", "thick": 1, "fade": 0.6 },
+  { "count": 6, "life": 4, "origin": [24, 20], "speed": [1.6, 2.6], "angle": [-160, -20], "gravity": 0.6, "radius": [1.2, 0.8], "shape": "dot", "fade": 0.5 }
+ ]
+}

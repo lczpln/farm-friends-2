@@ -1,0 +1,14 @@
+{
+ "id": "gota",
+ "label": "Gota do regador",
+ "note": "One drop of the can's stream (critique 01, round 2): the game flies a few of them in an arc from the spout to the cell.",
+ "frames": 2,
+ "fps": 20,
+ "canvas": [8, 10],
+ "origin": [4, 5],
+ "burst": true,
+ "colors": ["@agua+2", "@agua+1", "@agua"],
+ "layers": [
+  { "count": 1, "life": 2, "velocity": [0, 1], "radius": [2.2, 2.2], "shape": "drop", "fade": false, "origin": [4, 5], "stretch": 1.3 }
+ ]
+}

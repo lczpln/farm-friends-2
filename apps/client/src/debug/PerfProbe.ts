@@ -13,7 +13,7 @@ export interface PerfStats {
 }
 
 const MS_PER_SECOND = 1000
-const BYTES_PER_MB = 1024 * 1024
+export const BYTES_PER_MB = 1024 * 1024
 const P95 = 0.95
 
 /**
