@@ -9,6 +9,6 @@
  "burst": true,
  "colors": ["@milho", "@palha"],
  "layers": [
-  { "count": 1, "life": 2, "velocity": [0, 0], "radius": [2.2, 2.2], "shape": "blob", "outline": true, "fade": false, "origin": [4, 4] }
+  { "count": 1, "life": 2, "velocity": [0, 0], "radius": [1.6, 1.6], "shape": "blob", "outline": true, "fade": false, "origin": [4, 4] }
  ]
 }

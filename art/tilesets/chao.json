@@ -21,7 +21,7 @@
     "molhada": {
      "material": "terra-arada-molhada",
      "bed": {
-      "glint": 0.22,
+      "glint": 0.75,
       "glintColor": "@agua-brilho"
      }
     }

@@ -4,125 +4,146 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   },
   "semente 1": {
    "frame": {
-    "x": 36,
+    "x": 54,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   },
   "semente 2": {
    "frame": {
-    "x": 72,
+    "x": 108,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   },
   "semente 3": {
    "frame": {
-    "x": 108,
+    "x": 162,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   },
   "semente 4": {
    "frame": {
-    "x": 144,
+    "x": 216,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   },
   "semente 5": {
    "frame": {
-    "x": 180,
+    "x": 270,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
    },
    "sourceSize": {
-    "w": 36,
-    "h": 24
+    "w": 54,
+    "h": 36
+   },
+   "duration": 56
+  },
+  "semente 6": {
+   "frame": {
+    "x": 324,
+    "y": 0,
+    "w": 54,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 36
    },
    "duration": 56
   }
@@ -133,15 +154,15 @@
   "image": "semente.png",
   "format": "RGBA8888",
   "size": {
-   "w": 216,
-   "h": 24
+   "w": 378,
+   "h": 36
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "semente",
     "from": 0,
-    "to": 5,
+    "to": 6,
     "direction": "forward",
     "repeat": "1"
    }

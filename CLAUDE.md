@@ -99,7 +99,9 @@ it was drawn by the same artist as that house.
   loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Work
   cycles (`arar`, `regar`, `plantar`, `colher`) carry their tool as a held piece shown only in that cycle; the farm
   rule lands at the cycle's event frame (`WORK_IMPACT_MS`, checked by `work/workTiming.test.ts`) and the matching
-  effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell.
+  effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are
+  thrown in an arc from a point of the sheet (`meta.points`: `regador.bico`, the `semente-mao` hand) onto the cell
+  (`WorkEffects.throwOnto`); the farmer works from the cell's edge (`WORK_REACH_TILES`).
 - Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider

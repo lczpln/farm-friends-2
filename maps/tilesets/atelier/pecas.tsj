@@ -5570,8 +5570,8 @@
   {
    "id": 157,
    "image": "pecas/regador.png",
-   "imagewidth": 26,
-   "imageheight": 26,
+   "imagewidth": 36,
+   "imageheight": 38,
    "properties": [
     {
      "name": "piece",
@@ -5601,24 +5601,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 13,
-      "y": 13,
+      "x": 18,
+      "y": 19,
       "polygon": [
        {
-        "x": 0.38,
-        "y": -2.3
+        "x": 1.12,
+        "y": -2.44
        },
        {
-        "x": 5.84,
-        "y": 0.43
+        "x": 7.72,
+        "y": 0.86
        },
        {
-        "x": 0.01,
-        "y": 3.35
+        "x": 0.04,
+        "y": 4.7
        },
        {
-        "x": -5.45,
-        "y": 0.62
+        "x": -6.56,
+        "y": 1.41
        }
       ]
      }

@@ -18,7 +18,7 @@ const effect = (id: string, canvas: [number, number], ground: [number, number]):
 export const EFFECT = {
   dust: effect('poeira', [64, 40], [32, 30]),
   splash: effect('respingo', [48, 28], [24, 20]),
-  seeds: effect('semente', [36, 24], [18, 18]),
+  seeds: effect('semente', [54, 36], [27, 27]),
   drop: effect('gota', [8, 10], [4, 5]),
   grain: effect('grao', [8, 8], [4, 4]),
   leaves: effect('folhas', [56, 56], [28, 40]),
@@ -30,7 +30,8 @@ export const EFFECT_POOL = 4
  * Something thrown from a point of the farmer's frame onto the cell (critique 01, round 2): the can's stream from its
  * spout, a seed from the hand. `from` names the sheet point (a held piece's anchor, `<piece>.<anchor>`, or the
  * piece's id for its hand); `count` pieces of `art` leave `everyMs` apart and fly `flightMs` in an arc that
- * rises `lift` world px over the straight line. The action's effect plays on the cell when the first one lands.
+ * rises `lift` world px over the straight line, parting up to `scatter` near the end. The action's effect plays on
+ * the cell when the first one lands. Drops close together read as one stream that breaks into drops near the cell.
  */
 export interface WorkArc {
   art: EffectArt
@@ -39,6 +40,8 @@ export interface WorkArc {
   everyMs: number
   flightMs: number
   lift: number
+  /** How far (world px) the pieces part sideways by the time they land: 0 keeps one line (a stream breaking up). */
+  scatter: number
 }
 
 /** What the farmer does for each action, and what it throws up where it lands. */
@@ -49,12 +52,28 @@ export const WORK_LOOK: Readonly<
   [ACTION.water]: {
     cycle: CHARACTER_CYCLE.water,
     effect: EFFECT.splash,
-    arc: { art: EFFECT.drop, from: 'regador.bico', count: 6, everyMs: 30, flightMs: 150, lift: atDensity(3) },
+    arc: {
+      art: EFFECT.drop,
+      from: 'regador.bico',
+      count: 14,
+      everyMs: 12,
+      flightMs: 150,
+      lift: atDensity(3),
+      scatter: atDensity(3),
+    },
   },
   [ACTION.plant]: {
     cycle: CHARACTER_CYCLE.plant,
     effect: EFFECT.seeds,
-    arc: { art: EFFECT.grain, from: 'semente-mao', count: 1, everyMs: 0, flightMs: 140, lift: atDensity(6) },
+    arc: {
+      art: EFFECT.grain,
+      from: 'semente-mao',
+      count: 1,
+      everyMs: 0,
+      flightMs: 140,
+      lift: atDensity(4),
+      scatter: 0,
+    },
   },
   [ACTION.harvest]: { cycle: CHARACTER_CYCLE.harvest, effect: EFFECT.leaves },
 }

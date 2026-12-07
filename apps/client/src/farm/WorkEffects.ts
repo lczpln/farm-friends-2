@@ -11,7 +11,7 @@ const ABOVE_FOOT = 1
 /** A thrown piece in front of the body is drawn just over the farmer, one behind it just under. */
 const FRONT_OF_BODY = 1
 /** Pieces of one kind in flight at once, at most (a stream is a handful of drops). */
-const FLYER_POOL = 8
+const FLYER_POOL = 16
 const FIRST_FRAME = 0
 
 /**
@@ -74,7 +74,10 @@ export class WorkEffects {
           const t = tween.getValue() ?? 0
           // a straight line with a lift that peaks halfway: a small parabola
           const rise = arc.lift * 4 * t * (1 - t)
-          flyer.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - rise)
+          // the stream holds together, then parts near the cell (drops alternate sides, a little further each)
+          const side = ((i % 2 === 0 ? 1 : -1) * ((i % 3) + 1)) / 3
+          const part = arc.scatter * side * t * t * t
+          flyer.setPosition(from.x + (to.x - from.x) * t + part, from.y + (to.y - from.y) * t - rise)
         },
         onComplete: () => {
           flyer.setVisible(false)

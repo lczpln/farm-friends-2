@@ -65,7 +65,7 @@ export const MAX_SEED_BUBBLES = 5
 export const DOUBLE_TAP_MS = 350
 
 /** The farmer works a marked tile from this close (tiles from its centre), then takes this long. */
-export const WORK_REACH_TILES = 1.1
+export const WORK_REACH_TILES = 0.75
 export const WORK_DURATION_MS = 400
 /**
  * When, in the work, the action lands (ms from the start): the frame of the cycle's event in art/characters (arar

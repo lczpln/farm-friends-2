@@ -1488,10 +1488,10 @@
    <property name="piece" value="regador"/>
    <property name="frame" value="regador"/>
   </properties>
-  <image source="pecas/regador.png" width="26" height="26"/>
+  <image source="pecas/regador.png" width="36" height="38"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="13" y="13">
-    <polygon points="0.38,-2.3 5.84,0.43 0.01,3.35 -5.45,0.62"/>
+   <object id="1" name="pegada" x="18" y="19">
+    <polygon points="1.12,-2.44 7.72,0.86 0.04,4.7 -6.56,1.41"/>
    </object>
   </objectgroup>
  </tile>
