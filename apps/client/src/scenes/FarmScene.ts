@@ -1,5 +1,4 @@
 import {
-  addItem,
   applyTilesToGround,
   FARM_COMMAND,
   FARM_PIECE,
@@ -12,7 +11,6 @@ import {
   GroundTileset,
   loadTiledMap,
   readGround,
-  tileKey,
   tileToWorld,
   vec2,
   worldToTile,
@@ -345,41 +343,6 @@ export class FarmScene extends Phaser.Scene {
 
   get energyTag(): EnergyCostTag {
     return this.costTag
-  }
-
-  /** Brings crops and the ground up to the (debug-moved) clock at once. */
-  refreshNow(): void {
-    this.refresh()
-  }
-
-  /**
-   * Perf and screenshots: tills, plants and waters every free cell of the field with every crop at all stages (the
-   * worst case to draw), bypassing energy and seeds.
-   */
-  fillField(): number {
-    const doc = this.store.doc
-    doc.progress.level = CROPS[CROPS.length - 1]!.unlockLevel
-    let planted = 0
-    for (let v = 0; v < this.ground.height; v++) {
-      for (let u = 0; u < this.ground.width; u++) {
-        if (!this.interactions.cellInZone(u, v, ZONE_KIND.plot)) continue
-        const crop = CROPS[planted % CROPS.length]!
-        addItem(doc.inventory, crop.seedId, 1)
-        doc.energy.current = doc.energy.max
-        doc.tools.canCharges = 1
-        for (const action of [ACTION.till, ACTION.plant, ACTION.water]) {
-          this.plots.perform({ u, v, action, seedId: crop.seedId })
-        }
-        const tile = doc.tiles[tileKey(u, v)]
-        if (tile?.crop) {
-          tile.crop.grownMs = (crop.growMs * (planted % 5)) / 4
-          planted++
-        }
-      }
-    }
-    this.store.changed()
-    this.refresh()
-    return planted
   }
 
   isRipe(u: number, v: number): boolean {

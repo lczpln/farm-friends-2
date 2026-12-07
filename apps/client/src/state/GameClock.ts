@@ -1,23 +1,16 @@
 /**
  * The game's "now": the server's clock (the server decides every time a rule reads), estimated from clock sync
- * replies. Scripted checks can also move it forward (window.__ff2) to
- * see crops grow and water dry without waiting.
+ * replies. Dev cheats move the server's farm clock, never this one directly.
  */
 export class GameClock {
   private offsetMs = 0
-  private debugMs = 0
 
   now(): number {
-    return Date.now() + this.offsetMs + this.debugMs
+    return Date.now() + this.offsetMs
   }
 
   /** Follows the server clock: `offsetMs` is server time minus device time. */
   syncTo(offsetMs: number): void {
     this.offsetMs = offsetMs
-  }
-
-  /** Debug only: jumps the game clock forward. */
-  advance(ms: number): void {
-    this.debugMs += Math.max(0, ms)
   }
 }

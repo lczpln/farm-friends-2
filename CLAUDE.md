@@ -76,7 +76,8 @@ it was drawn by the same artist as that house.
   (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
   docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
   (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
-- Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
+- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login; the game is online only),
+  `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
   `apps/client/public/assets/atelier/`). Never hand-edit those files.
@@ -136,7 +137,8 @@ it was drawn by the same artist as that house.
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
   (`collectShipping` in the `tick` command, run by the room); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
-  shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
+  shop; the box's Vender + Na caixa). No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
+  items from a client; checks that need time to pass run on the server (`apps/server` farmRoom.test.ts fakes its clock).
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
   (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,
