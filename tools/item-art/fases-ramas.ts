@@ -182,20 +182,37 @@ export function abobora(): Stage[] {
 // ---------- Batata-doce: heart leaves on purple stems, the rose-purple root out of the soil ----------
 
 const heartLeaf: LeafPainter = (c, at, deg, size, tone) =>
-  leaf(c, at, toward(at, deg, size), size * 0.95, 'folha', { base: tone, rib: 'uva', fullness: 0.45, shadow: 1 })
+  leaf(c, at, toward(at, deg, size), size * 0.95, 'folha', { base: tone, rib: 'grama', fullness: 0.45, shadow: 1 })
 
-const SWEET_POTATO: VineOptions = {
-  leaf: heartLeaf,
-  size: 7,
-  stemFamily: 'uva',
-  stemTone: 0,
-  flower: () => {},
+/** The golden angle (radians): leaves placed by it fill the mat evenly with no rows. */
+const GOLDEN_ANGLE = 2.39996
+
+/**
+ * The sweet potato's spreading mat: `count` heart leaves overlapping over an oval `rx` x `ry` round the foot, each
+ * at its own angle and size, the back ones darker, drawn back to front; a purple stem peeks under a few.
+ */
+function sweetPotatoMat(w: number, h: number, rx: number, ry: number, count: number): Canvas {
+  return plant(w, h, (c, cx, foot) => {
+    const leaves = Array.from({ length: count }, (_, i) => {
+      const r = Math.sqrt((i + 0.5) / count)
+      const a = i * GOLDEN_ANGLE
+      const at: Pt = [cx + Math.cos(a) * rx * r, foot - 1 - ry - Math.sin(a) * ry * r]
+      return { at, i, back: Math.sin(a) * r }
+    }).sort((p, q) => p.at[1] - q.at[1])
+    for (const { at, i, back } of leaves) {
+      // each leaf leans out from the middle, turned its own way, lying low
+      const deg = -90 + ((at[0] - cx) / rx) * 65 + (((i * 47) % 50) - 25)
+      const size = 6 + ((i * 3) % 3)
+      if (i % 3 === 0) stem(c, [at[0], at[1] + 2], toward([at[0], at[1] + 2], deg + 180, 3), 'uva', 0)
+      heartLeaf(c, at, deg, size, (back > 0.3 ? -1 : 0) + (at[0] < cx ? 1 : 0))
+    }
+  })
 }
 
 export function batataDoce(): Stage[] {
-  const j = vine(30, 18, spread(30, 18, 2), SWEET_POTATO)
-  const rama = vine(46, 24, spread(46, 24, 3), SWEET_POTATO)
-  const m = vine(48, 26, spread(48, 26, 3), SWEET_POTATO)
+  const j = sweetPotatoMat(26, 16, 8, 3, 6)
+  const rama = sweetPotatoMat(40, 22, 14, 5, 12)
+  const m = sweetPotatoMat(44, 24, 16, 5, 14)
   // the root's back, rose-purple, heaving the soil
   const cx = 24
   ball(m, cx, m.H - 3, 7, 3.5, 'rabanete', { base: -1, range: 2, cut: (_x, y) => y > m.H - 3, glint: ['rabanete', 1] })

@@ -683,6 +683,24 @@ export function cana(): Stage[] {
 
 /** Art px between a coffee shrub's tiers of branches. */
 const COFFEE_TIER = 7
+/** Px the coffee trunk leans at its top. */
+const COFFEE_LEAN = 2
+/** The branches in turn, left and right per tier: reach share and px of extra droop at the tip. */
+const COFFEE_BRANCHES: readonly { reach: number; droop: number }[] = [
+  { reach: 0.85, droop: 0 },
+  { reach: 1, droop: 1 },
+  { reach: 1.15, droop: 4 },
+  { reach: 0.75, droop: 0 },
+  { reach: 0.95, droop: 2 },
+  { reach: 0.9, droop: 0 },
+  { reach: 1.05, droop: 1 },
+]
+/** The leader's young leaves: direction, length, tone. */
+const COFFEE_LEADER: readonly (readonly [deg: number, len: number, tone: number])[] = [
+  [-128, 4, 1],
+  [-78, 5, 0],
+  [-104, 3, 2],
+]
 /** Where along a branch (share of its reach) a pair of leaves grows, the node where flowers and cherries cluster. */
 const COFFEE_NODES = [0.15, 0.5, 0.88] as const
 
@@ -693,18 +711,23 @@ function coffeeShrub(w: number, h: number): { c: Canvas; spots: Pt[] } {
   const c = plant(w, h, (cv, cx, foot) => {
     const tiers = Math.floor((h - 10) / COFFEE_TIER)
     const top = foot - 5 - (tiers - 1) * COFFEE_TIER - 3
-    tube(cv, [cx, foot], [cx, top], 1.1, 0.8, 'madeira-escura', { base: 0, range: 1 })
+    // the trunk leans a little, so the shrub is no cone round a pole
+    const trunkAt = (y: number) => Math.round(cx + (COFFEE_LEAN * (foot - y)) / (foot - top))
+    tube(cv, [cx, foot], [trunkAt(top), top], 1.1, 0.8, 'madeira-escura', { base: 0, range: 1 })
     for (let i = tiers - 1; i >= 0; i--) {
       const y = foot - 5 - i * COFFEE_TIER
       const reach = (w / 2 - 4) * Math.sqrt(Math.max(0.15, 1 - ((i + 0.5) / tiers - 0.3) ** 2 * 2.2))
+      const tx = trunkAt(y)
       for (const side of [-1, 1]) {
         const dark = side < 0 ? 0 : -1
-        const end: Pt = [cx + side * reach, y + 2]
-        stem(cv, [cx, y], end, 'madeira-escura', 0)
+        // each branch its own length and droop: the outline breaks, one branch hangs long
+        const k = COFFEE_BRANCHES[(i * 2 + (side + 1) / 2) % COFFEE_BRANCHES.length]!
+        const r = reach * k.reach
+        const end: Pt = [tx + side * r, y + 2 + k.droop]
+        stem(cv, [tx, y], end, 'madeira-escura', 0)
         COFFEE_NODES.forEach((t, n) => {
-          const at: Pt = [cx + side * reach * t, y + 2 * t]
-          // a pair of leaves at the node: one rising, one hanging, glossy on the lit edge
-          // the inner node only hangs a leaf, so the branch shows between the tiers
+          const at: Pt = [tx + side * r * t, y + (2 + k.droop) * t * t]
+          // a pair of leaves at the node, rising and hanging; the inner node only hangs one, so the branch shows
           if (n > 0)
             leaf(cv, at, [at[0] + side * 3, at[1] - 5], 3.4, 'pinho', {
               base: dark + 1,
@@ -714,13 +737,14 @@ function coffeeShrub(w: number, h: number): { c: Canvas; spots: Pt[] } {
             })
           leaf(cv, at, [at[0] + side * 4, at[1] + 3], 3.2, 'pinho', { base: dark + 1, fullness: 0.6, shadow: 1 })
           put(cv, Math.round(at[0] + side * 2), Math.round(at[1] - 3), 'folha', 2) // the gloss
-          if (i < tiers - 1 && n === 1) spots.push([Math.round(cx + side * reach * 0.62), Math.round(y + 2)])
+          if (i < tiers - 1 && n === 1) spots.push([Math.round(at[0]), Math.round(at[1])])
         })
       }
     }
-    // the leader's young leaves crown the trunk
-    for (const side of [-1, 1])
-      leaf(cv, [cx, top], [cx + side * 3, top - 5], 3.4, 'folha', { base: side < 0 ? 1 : 0, rib: 'grama' })
+    // the leader: a small uneven tuft of young leaves
+    const lx = trunkAt(top)
+    for (const [deg, len, tone] of COFFEE_LEADER)
+      leaf(cv, [lx, top], toward([lx, top], deg, len), 2.8, 'folha', { base: tone, fullness: 0.6 })
   })
   return { c, spots }
 }

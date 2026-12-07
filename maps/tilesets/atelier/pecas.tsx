@@ -53,7 +53,7 @@
    <property name="piece" value="alface"/>
    <property name="frame" value="alface"/>
   </properties>
-  <image source="pecas/alface.png" width="40" height="48"/>
+  <image source="pecas/alface.png" width="28" height="34"/>
  </tile>
  <tile id="7">
   <properties>
@@ -77,7 +77,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="alface_jovem"/>
   </properties>
-  <image source="pecas/alface_jovem.png" width="24" height="26"/>
+  <image source="pecas/alface_jovem.png" width="20" height="26"/>
  </tile>
  <tile id="10">
   <properties>
@@ -85,7 +85,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="alface_maduro"/>
   </properties>
-  <image source="pecas/alface.png" width="40" height="48"/>
+  <image source="pecas/alface.png" width="28" height="34"/>
  </tile>
  <tile id="11">
   <properties>
@@ -265,7 +265,7 @@
    <property name="piece" value="batata-doce"/>
    <property name="frame" value="batata-doce"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="48" height="50"/>
+  <image source="pecas/batata-doce.png" width="44" height="40"/>
  </tile>
  <tile id="28">
   <properties>
@@ -289,7 +289,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="batata-doce_jovem"/>
   </properties>
-  <image source="pecas/batata-doce_jovem.png" width="34" height="38"/>
+  <image source="pecas/batata-doce_jovem.png" width="26" height="28"/>
  </tile>
  <tile id="31">
   <properties>
@@ -297,7 +297,7 @@
    <property name="variant" value="Rama"/>
    <property name="frame" value="batata-doce_rama"/>
   </properties>
-  <image source="pecas/batata-doce_rama.png" width="46" height="48"/>
+  <image source="pecas/batata-doce_rama.png" width="36" height="40"/>
  </tile>
  <tile id="32">
   <properties>
@@ -305,7 +305,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata-doce_maduro"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="48" height="50"/>
+  <image source="pecas/batata-doce.png" width="44" height="40"/>
  </tile>
  <tile id="33">
   <properties>
@@ -359,7 +359,7 @@
    <property name="piece" value="cafe"/>
    <property name="frame" value="cafe"/>
   </properties>
-  <image source="pecas/cafe.png" width="36" height="76"/>
+  <image source="pecas/cafe.png" width="38" height="74"/>
  </tile>
  <tile id="40">
   <properties>
@@ -383,7 +383,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cafe_jovem"/>
   </properties>
-  <image source="pecas/cafe_jovem.png" width="28" height="48"/>
+  <image source="pecas/cafe_jovem.png" width="30" height="46"/>
  </tile>
  <tile id="43">
   <properties>
@@ -391,7 +391,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="cafe_flor"/>
   </properties>
-  <image source="pecas/cafe_flor.png" width="34" height="76"/>
+  <image source="pecas/cafe_flor.png" width="36" height="74"/>
  </tile>
  <tile id="44">
   <properties>
@@ -399,7 +399,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="cafe_maduro"/>
   </properties>
-  <image source="pecas/cafe.png" width="36" height="76"/>
+  <image source="pecas/cafe.png" width="38" height="74"/>
  </tile>
  <tile id="45">
   <properties>
@@ -678,7 +678,7 @@
    <property name="piece" value="couve"/>
    <property name="frame" value="couve"/>
   </properties>
-  <image source="pecas/couve.png" width="34" height="64"/>
+  <image source="pecas/couve.png" width="32" height="46"/>
  </tile>
  <tile id="72">
   <properties>
@@ -702,7 +702,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="couve_jovem"/>
   </properties>
-  <image source="pecas/couve_jovem.png" width="24" height="36"/>
+  <image source="pecas/couve_jovem.png" width="22" height="34"/>
  </tile>
  <tile id="75">
   <properties>
@@ -710,14 +710,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="couve_maduro"/>
   </properties>
-  <image source="pecas/couve.png" width="34" height="64"/>
+  <image source="pecas/couve.png" width="32" height="46"/>
  </tile>
  <tile id="76">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="frame" value="feijao"/>
   </properties>
-  <image source="pecas/feijao.png" width="30" height="76"/>
+  <image source="pecas/feijao.png" width="28" height="76"/>
  </tile>
  <tile id="77">
   <properties>
@@ -741,7 +741,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="feijao_jovem"/>
   </properties>
-  <image source="pecas/feijao_jovem.png" width="24" height="60"/>
+  <image source="pecas/feijao_jovem.png" width="22" height="60"/>
  </tile>
  <tile id="80">
   <properties>
@@ -757,7 +757,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="feijao_maduro"/>
   </properties>
-  <image source="pecas/feijao.png" width="30" height="76"/>
+  <image source="pecas/feijao.png" width="28" height="76"/>
  </tile>
  <tile id="82">
   <properties>

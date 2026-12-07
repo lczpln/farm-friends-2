@@ -200,32 +200,43 @@ export function rabanete(): Stage[] {
 
 // ---------- Alface: a loose rosette that closes into a ruffled head ----------
 
-/** A ruffled lettuce leaf: a round blade with veins. */
-function lettuceLeaf(c: Canvas, from: Pt, to: Pt, tone: number): void {
-  leaf(c, from, to, 9, 'grama', { base: tone, rib: 'grama', fullness: 1.1, shadow: 1 })
-}
-
-/** A cupped leaf of the head seen edge on: a flat lump with a pale frilled rim along its top. */
-function cup(c: Canvas, x: number, y: number, rx: number, ry: number, tone: number): void {
-  ball(c, x, y, rx, ry, 'grama', { base: tone - 1, range: 2, dome: 0.8, shadow: 2 })
-  for (let i = -Math.floor(rx) + 1; i < rx - 1; i++) {
-    const top = Math.round(y - ry * Math.sqrt(Math.max(0, 1 - (i / rx) ** 2)))
-    put(c, x + i, top + (i % 2 === 0 ? 0 : 1), 'grama', tone + 3)
+/** A lettuce leaf: a broad round blade with a pale rib, its far edge ruffled with light (every other px a step
+ *  paler round the tip, so the rim waves). */
+function lettuceLeaf(c: Canvas, from: Pt, to: Pt, tone: number, width = 8): void {
+  leaf(c, from, to, width, 'grama', { base: tone, rib: 'grama', fullness: 1.1, shadow: 1 })
+  const deg = Math.atan2(to[1] - from[1], to[0] - from[0])
+  for (let k = -3; k <= 3; k++) {
+    const a = deg + k * 0.32
+    const x = Math.round(
+      from[0] + Math.cos(a) * Math.hypot(to[0] - from[0], to[1] - from[1]) * (1 - Math.abs(k) * 0.08),
+    )
+    const y = Math.round(
+      from[1] + Math.sin(a) * Math.hypot(to[0] - from[0], to[1] - from[1]) * (1 - Math.abs(k) * 0.08),
+    )
+    put(c, x, y, 'grama', tone + (k % 2 === 0 ? 3 : 2))
   }
 }
 
-/** The lettuce head: rows of cupped leaves from the back to the front, the heart on top. */
-function lettuceHead(c: Canvas, cx: number, foot: number, s: number): void {
-  const rows: readonly (readonly [dx: number, dy: number, k: number, tone: number])[] = [
-    [-0.55, -0.55, 0.42, 0],
-    [0.55, -0.55, 0.42, -1],
-    [0, -0.78, 0.42, 1],
-    [-0.75, -0.2, 0.4, 0],
-    [0.75, -0.2, 0.4, -1],
-    [-0.3, -0.25, 0.45, 1],
-    [0.35, -0.2, 0.45, 0],
-  ]
-  for (const [dx, dy, k, tone] of rows) cup(c, cx + dx * s, foot + dy * s, s * k, s * k * 0.75, tone)
+/** A lettuce rosette's leaves, back to front: direction, length and width (shares of the size), tone. The outer
+ *  ones lie low and dark, the heart's stand up lighter. */
+const LETTUCE_ROSETTE: readonly (readonly [deg: number, len: number, width: number, tone: number])[] = [
+  [-150, 0.95, 0.6, -3],
+  [-30, 0.95, 0.6, -3],
+  [-105, 0.9, 0.55, -2],
+  [-70, 0.85, 0.55, -3],
+  [-178, 0.9, 0.55, -1],
+  [2, 0.9, 0.55, -2],
+  [-125, 0.6, 0.5, 0],
+  [-55, 0.6, 0.5, -1],
+  [160, 0.7, 0.5, 0],
+  [20, 0.7, 0.5, -1],
+  [-90, 0.45, 0.5, 1],
+]
+
+/** The lettuce rosette round (cx, y): its leaves from LETTUCE_ROSETTE, `size` px long at most. */
+function lettuceRosette(c: Canvas, cx: number, y: number, size: number, leaves = LETTUCE_ROSETTE.length): void {
+  for (const [deg, len, width, tone] of LETTUCE_ROSETTE.slice(0, leaves))
+    lettuceLeaf(c, [cx, y], toward([cx, y], deg, size * len), tone, size * width)
 }
 
 export function alface(): Stage[] {
@@ -246,17 +257,8 @@ export function alface(): Stage[] {
       ),
     5,
   )
-  const j = plant(26, 15, (c, cx, foot) =>
-    bush(c, cx, foot, { rx: 11, ry: 9, leaves: 5, len: 7, width: 9, draw: lettuceLeaf }),
-  )
-  const m = plant(
-    36,
-    22,
-    (c, cx, foot) => {
-      lettuceHead(c, cx, foot - 1, 17)
-    },
-    9,
-  )
+  const j = plant(24, 14, (c, cx, foot) => lettuceRosette(c, cx, foot - 2, 8, 6))
+  const m = plant(30, 20, (c, cx, foot) => lettuceRosette(c, cx, foot - 3, 12), 9)
   return [seedStage(), stage('broto', 'Broto', b), stage('jovem', 'Jovem', j), stage('maduro', 'Maduro', m)]
 }
 
@@ -265,14 +267,12 @@ export function alface(): Stage[] {
 /** The kale crown: leaves set one above the other along the stem's top, the lower (older) ones wider and drooping. */
 function kaleCrown(c: Canvas, top: Pt, size: number): void {
   const leaves: readonly (readonly [dy: number, deg: number, k: number, tone: number])[] = [
-    [-3, -105, 0.75, 1],
-    [-2, -70, 0.8, 0],
-    [0, -140, 0.95, 1],
-    [0, -35, 0.95, -1],
-    [3, -170, 1, 0],
-    [3, -8, 1, -2],
-    [5, 160, 0.8, 0],
-    [5, 22, 0.8, -1],
+    [-1, -112, 0.8, 0],
+    [-1, -62, 0.85, -1],
+    [0, -150, 0.95, 1],
+    [0, -28, 0.95, -1],
+    [2, 160, 1, 0],
+    [2, 18, 1, -2],
   ]
   for (const [dy, deg, k, tone] of leaves) {
     const at: Pt = [top[0], top[1] + dy]
@@ -288,9 +288,9 @@ export function couve(): Stage[] {
   const j = plant(26, 18, (c, cx, foot) => kaleCrown(c, [cx, foot - 4], 8))
   const m = plant(
     40,
-    38,
+    30,
     (c, cx, foot) => {
-      const top = foot - 14
+      const top = foot - 7
       stalk(c, [cx, foot], [cx, top], 'grama', 0)
       for (let y = foot - 3; y > top; y -= 4) put(c, cx + 1, y, 'grama', 1) // scars of picked leaves
       kaleCrown(c, [cx, top], 13)
@@ -337,6 +337,9 @@ function leafSpray(
   })
 }
 
+/** Degrees each bean leaf is turned beyond its lean, so no leaf repeats the one beside it. */
+const BEAN_TURNS = [12, -18, 24, -10, 6, -22, 16] as const
+
 function beanBush(
   w: number,
   h: number,
@@ -345,7 +348,7 @@ function beanBush(
   extra?: (c: Canvas, tip: Pt, i: number) => void,
 ): Canvas {
   return leafSpray(w, h, size, (c, _from, tip, tone, u, i) => {
-    trifoliate(c, tip, size, tone + 1, u * 20, family(i))
+    trifoliate(c, tip, size, tone + 1, u * 20 + BEAN_TURNS[i % BEAN_TURNS.length]!, family(i))
     extra?.(c, tip, i)
   })
 }
@@ -395,8 +398,9 @@ export function feijao(): Stage[] {
   )
   const m = beanBush(32, 36, 7, (i) => (yellowing(i) ? 'palha' : 'folha'))
   for (const [x, y] of BEAN_PODS) {
-    pod(m, x, y, 'grama', 1, BEAN_POD_LENGTH)
-    pod(m, x + 2, y + 1, 'palha', -1, BEAN_POD_LENGTH - 1)
+    // tan green and straw, darker than the leaves round them
+    pod(m, x, y, 'grama', -1, BEAN_POD_LENGTH)
+    pod(m, x + 2, y + 1, 'palha', -2, BEAN_POD_LENGTH - 1)
   }
   return [
     seedStage(),
