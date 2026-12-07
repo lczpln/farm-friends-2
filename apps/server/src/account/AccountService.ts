@@ -1,5 +1,6 @@
 import {
   createPlayerDoc,
+  giveStarterKit,
   isStarterLook,
   nameKey,
   rollBiome,
@@ -116,6 +117,7 @@ export class AccountService {
         spawn: this.deps.spawn,
         now: this.now(),
       })
+      giveStarterKit(doc)
       const refusal = await this.insertFarm(userId, doc)
       if (refusal) return { ok: false, refusal }
 
