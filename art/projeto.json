@@ -146,6 +146,35 @@
    },
    "effect": {
     "smooth": false
+   },
+   "targets": {
+    "from": [
+     "casa-pedra"
+    ],
+    "detail": [
+     0.251,
+     0.661
+    ],
+    "spread": [
+     0.396,
+     0.636
+    ],
+    "tones": [
+     14.5,
+     18.5
+    ],
+    "chroma": [
+     0.038,
+     0.138
+    ],
+    "lineWidth": [
+     0.575,
+     1.475
+    ],
+    "lineLight": [
+     0.063,
+     0.303
+    ]
    }
   },
   "density": 2
