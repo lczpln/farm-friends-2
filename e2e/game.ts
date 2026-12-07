@@ -23,6 +23,8 @@ export async function walkTo(page: Page, u: number, v: number): Promise<{ u: num
 }
 
 const DRAG_STEPS = 8
+/** pauseAt takes a time ahead of the page clock; this margin covers the round trip that read it. */
+const PAUSE_AHEAD_MS = 500
 const WORK_TIMEOUT_MS = 20_000
 
 export const api = <T>(page: Page, call: () => T) => page.evaluate(call)
@@ -49,11 +51,19 @@ export async function tapTile(page: Page, u: number, v: number) {
 }
 
 /** Opens a plot's bubbles, then the seed arc, then drags from a seed over the cells. */
-export async function plantByDrag(page: Page, seedId: string, cells: readonly [number, number][]) {
+export async function plantByDrag(
+  page: Page,
+  seedId: string,
+  cells: readonly [number, number][],
+  { frozen = false }: { frozen?: boolean } = {},
+) {
   await tapTile(page, cells[0]![0], cells[0]![1])
   const plant = await bubbleOf(page, 'plant')
   await page.mouse.click(plant.x, plant.y)
   const seed = await bubbleOf(page, 'plant', seedId)
+  // Frozen, no frame runs during the drag, so the farmer cannot work (and unmark) a cell before the last one is
+  // marked: the tag then shows the whole stroke however slow the machine. Pointer events still reach the game.
+  if (frozen) await freezeGame(page)
   await page.mouse.move(seed.x, seed.y)
   await page.mouse.down()
   for (const [u, v] of cells) {
@@ -62,5 +72,12 @@ export async function plantByDrag(page: Page, seedId: string, cells: readonly [n
   }
   const cost = await api(page, () => window.__ff2!.energyTagCost())
   await page.mouse.up()
+  if (frozen) await page.clock.resume()
   return cost
+}
+
+/** Stops the page clock (frames, timers); needs page.clock.install() before openGame. page.clock.resume() goes on. */
+export async function freezeGame(page: Page): Promise<void> {
+  const now = await page.evaluate(() => Date.now())
+  await page.clock.pauseAt(now + PAUSE_AHEAD_MS)
 }
