@@ -104,13 +104,16 @@ export const ENTRY_TEXT = {
   deedTitle: 'Escritura do Sítio',
   deedLabel: 'Nome do sítio:',
   deedPlaceholder: 'Sítio ...',
+  characterNamePlaceholder: 'Seu nome',
+  nameTaken: 'Esse nome já é de outro jogador.',
   biomeTitle: 'Seu chão é',
   uncleName: 'Tio Cedinho',
   advantage: '+',
   drawback: '-',
 } as const
 
-export const FARM_NAME_PROBLEM_TEXT: Record<FarmNameProblem, string> = {
+/** Why a name (character or farm) was refused; both follow the same rules. */
+export const NAME_PROBLEM_TEXT: Record<FarmNameProblem, string> = {
   curto: 'Nome curto demais.',
   longo: 'Nome comprido demais.',
   caracteres: 'Use só letras, números e espaço.',

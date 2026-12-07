@@ -72,7 +72,10 @@ it was drawn by the same artist as that house.
 ## The game (apps/, packages/, maps/)
 
 - pnpm monorepo: `packages/shared` (pure TS rules, no Phaser: iso math, collision, movement, pathfinding, Tiled map
-  loader; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). The server (Colyseus) comes in M3.
+  loader, the versioned `PlayerDoc`; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). `apps/server`
+  (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
+  docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
+  (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
 - Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to

@@ -13,12 +13,20 @@ export interface FarmSummary {
 /** What the entry screens need to know to send the player on: a character and a farm, each made once. */
 export interface PlayerProfile {
   character: CharacterLook | null
+  /** The character's name, unique among players (case and accents do not count). */
+  characterName: string | null
   farm: FarmSummary | null
 }
 
 /** Why a call failed, as the server says it (error codes of apps/server), or `rede` when it could not be reached. */
 export type AccountErrorCode =
-  'nao-autenticado' | 'nome-invalido' | 'personagem-invalido' | 'sem-personagem' | 'fazenda-existe' | 'rede'
+  | 'nao-autenticado'
+  | 'nome-invalido'
+  | 'nome-em-uso'
+  | 'personagem-invalido'
+  | 'sem-personagem'
+  | 'fazenda-existe'
+  | 'rede'
 
 export class AccountError extends Error {
   constructor(
@@ -41,7 +49,8 @@ export interface AccountGateway {
   signInDev(): Promise<Session>
   signOut(): Promise<void>
   getProfile(): Promise<PlayerProfile>
-  saveCharacter(look: CharacterLook): Promise<void>
+  /** Saves the name and look; refused with `nome-em-uso` when another player has the name. */
+  saveCharacter(name: string, look: CharacterLook): Promise<void>
   /** Names the farm; the biome is drawn by the backend, never by the client. Once per player. */
   createFarm(name: string): Promise<FarmSummary>
 }

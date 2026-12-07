@@ -53,8 +53,8 @@ export class HttpAccountGateway implements AccountGateway {
     return this.call<PlayerProfile>('GET', API.profile)
   }
 
-  async saveCharacter(look: CharacterLook): Promise<void> {
-    await this.call('PUT', API.character, look)
+  async saveCharacter(name: string, look: CharacterLook): Promise<void> {
+    await this.call('PUT', API.character, { name, look })
   }
 
   createFarm(name: string): Promise<FarmSummary> {

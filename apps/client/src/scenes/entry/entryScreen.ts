@@ -19,7 +19,10 @@ export interface FarmSceneData {
 }
 
 /** Goes to the screen of an entry step, handing it the profile it needs. */
-export function goToStep(scene: Phaser.Scene, step: EntryStep, profile: PlayerProfile | null): void {
+/** What the next screen needs from the profile (the name stays with the server). */
+export type StepProfile = Pick<PlayerProfile, 'character' | 'farm'>
+
+export function goToStep(scene: Phaser.Scene, step: EntryStep, profile: StepProfile | null): void {
   fadeOutThen(scene, () => {
     if (step === 'login') scene.scene.start(SCENE_KEY.login)
     else if (step === 'character') scene.scene.start(SCENE_KEY.character, {})
