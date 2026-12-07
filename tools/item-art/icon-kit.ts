@@ -48,7 +48,8 @@ export function toneOf(n: readonly [number, number, number], x: number, y: numbe
 }
 
 /** Paints one art px. */
-export function put(c: Canvas, x: number, y: number, family: string, tone: number): void {
+export function put(c: Canvas, px: number, py: number, family: string, tone: number): void {
+  const [x, y] = [Math.round(px), Math.round(py)]
   if (c.contains(x, y)) c.px[y]![x] = [family, clampTone(tone)]
 }
 
@@ -350,7 +351,12 @@ export function half(src: Canvas): Canvas {
   const out = canvas()
   for (let y = 0; y < CELL / 2; y++) {
     for (let x = 0; x < CELL / 2; x++) {
-      const block = [src.px[2 * y]?.[2 * x], src.px[2 * y]?.[2 * x + 1], src.px[2 * y + 1]?.[2 * x], src.px[2 * y + 1]?.[2 * x + 1]]
+      const block = [
+        src.px[2 * y]?.[2 * x],
+        src.px[2 * y]?.[2 * x + 1],
+        src.px[2 * y + 1]?.[2 * x],
+        src.px[2 * y + 1]?.[2 * x + 1],
+      ]
       const painted = block.filter((p): p is Pixel => !!p)
       if (painted.length < 2) continue
       const count = new Map<string, [Pixel, number]>()
@@ -383,14 +389,32 @@ export interface BoxOptions {
  * A block seen from the front and a little above and right: the front face w x h with its top-left at (x, y), the top
  * face going back `depth` px up and right, the right side face the same. Bricks, bars, boards, cheese, rapadura.
  */
-export function box(c: Canvas, x: number, y: number, w: number, h: number, depth: number, family: string, o: BoxOptions = {}) {
+export function box(
+  c: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  depth: number,
+  family: string,
+  o: BoxOptions = {},
+) {
   const { base = 0, texture } = o
   const tex = (face: 'top' | 'front' | 'side', px: number, py: number) => (texture ? texture(face, px, py) : 0)
   for (let k = 0; k < depth; k++) {
     // the top face: rows shifted right as they go back; the side face: columns shifted up
-    for (let i = 0; i < w; i++) put(c, x + i + k + 1, y - k - 1, o.top ?? family, base + 1 + (k === depth - 1 ? 1 : 0) + tex('top', x + i + k + 1, y - k - 1))
-    for (let j = 0; j < h; j++) put(c, x + w + k, y + j - k, o.side ?? family, base - 2 + tex('side', x + w + k, y + j - k))
+    for (let i = 0; i < w; i++)
+      put(
+        c,
+        x + i + k + 1,
+        y - k - 1,
+        o.top ?? family,
+        base + 1 + (k === depth - 1 ? 1 : 0) + tex('top', x + i + k + 1, y - k - 1),
+      )
+    for (let j = 0; j < h; j++)
+      put(c, x + w + k, y + j - k, o.side ?? family, base - 2 + tex('side', x + w + k, y + j - k))
   }
   for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) put(c, x + i, y + j, family, base + (i === 0 ? 1 : 0) + (j === h - 1 ? -1 : 0) + tex('front', x + i, y + j))
+    for (let i = 0; i < w; i++)
+      put(c, x + i, y + j, family, base + (i === 0 ? 1 : 0) + (j === h - 1 ? -1 : 0) + tex('front', x + i, y + j))
 }

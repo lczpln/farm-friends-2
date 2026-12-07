@@ -1,149 +1,91 @@
-import type { Icon } from './icons-build'
-import { Canvas } from './painter'
-
 /**
- * Seed packets: one paper packet for every crop, the crop's little picture on its face (16 px cells).
+ * Seed packet icons redrawn at density 2: one paper packet, a band in the crop's colour and the crop's own harvest
+ * icon shrunk onto its label, so a packet always matches its crop.
  */
-const PACKET = [
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '##########',
-  '.########.',
-]
-const FOLD = ['##########', '.#.#.#.#.#']
-const BAND = ['##########']
-// little pictures, (stamp rows, family, base) layered; drawn on the packet's face (7x7 at most)
-/** stamp rows, family, base */
-type Layer = readonly [rows: readonly string[], family: string, base: number]
-const MINI: Readonly<Record<string, readonly Layer[]>> = {
-  rabanete: [
-    [['.#.#.', '..#..'], 'grama', 0],
-    [['.###.', '#####', '#####', '.###.', '..#..'], 'rabanete', 0],
-  ],
-  alface: [[['.#.#.', '#####', '#####', '#####', '.###.'], 'grama', 0]],
-  feijao: [
-    [['.##..', '####.', '.##..'], 'capacho', 1],
-    [['..###', '.####', '..##.'], 'madeira-escura', 1],
-  ],
-  couve: [[['..###', '.####', '#####', '####.', '#....'], 'couve', 0]],
-  melancia: [[['.#####.', '#######', '#######', '.#####.'], 'pinho', 1]],
-  cenoura: [
-    [['...#.#', '....#.'], 'grama', 0],
-    [['..###', '.###.', '###..', '#....'], 'laranja', 0],
-  ],
-  amendoim: [[['.##', '###', '.#.', '###', '.##'], 'palha', 0]],
-  girassol: [
-    [['.###.', '#####', '#####', '#####', '.###.'], 'milho', 0],
-    [['.#.', '###', '.#.'], 'madeira-escura', 0],
-  ],
-  milho: [
-    [['.##.', '####', '####', '####', '.##.'], 'milho', 0],
-    [['#..#', '#..#', '.##.'], 'grama', 0],
-  ],
-  abobora: [[['..#..', '.###.', '#####', '#####', '.###.'], 'laranja', 0]],
-  batata: [[['.###.', '#####', '#####', '.###.'], 'terra', 1]],
-  tomate: [[['.#.#.', '.###.', '#####', '#####', '.###.'], 'fruta', 0]],
-  morango: [[['#.#.#', '#####', '.###.', '..#..'], 'fruta', 0]],
-  'batata-doce': [[['...##', '.####', '####.', '##...'], 'rabanete', -1]],
-  mandioca: [[['...##', '..###', '.###.', '###..', '#....'], 'madeira-escura', 1]],
-  cana: [[['#.#', '#.#', '#.#', '#.#', '#.#'], 'grama', 0]],
-  cafe: [[['.#..', '###.', '.#.#', '..##', '...#'], 'fruta', 0]],
+import type { Icon } from './icons-build'
+import { canvas, half, paste, put } from './icon-kit'
+import type { Canvas } from './painter'
+import { ICONS as HARVEST } from './icones-colheita'
+
+/** The crops sold as seed, with their name and the colour of the packet's band. */
+const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = {
+  rabanete: ['Rabanete', 'rabanete'],
+  alface: ['Alface', 'grama'],
+  feijao: ['Feijão', 'terra'],
+  couve: ['Couve', 'couve'],
+  melancia: ['Melancia', 'fruta'],
+  cenoura: ['Cenoura', 'laranja'],
+  amendoim: ['Amendoim', 'palha'],
+  girassol: ['Girassol', 'milho'],
+  milho: ['Milho', 'milho'],
+  abobora: ['Abóbora', 'laranja'],
+  batata: ['Batata', 'terra'],
+  tomate: ['Tomate', 'fruta'],
+  morango: ['Morango', 'fruta'],
+  'batata-doce': ['Batata-doce', 'rabanete'],
+  mandioca: ['Mandioca', 'madeira'],
+  cana: ['Cana', 'palha'],
+  cafe: ['Café', 'fruta'],
 }
-// details over the little picture: (x, y, family, tone) on the 7x7 face
-/** x, y, family, tone */
-type Fleck = readonly [x: number, y: number, family: string, tone: number]
-const DOTS: Readonly<Record<string, readonly Fleck[]>> = {
-  melancia: [
-    [1, 1, 'grama', 0],
-    [3, 1, 'grama', 0],
-    [5, 1, 'grama', 0],
-    [2, 2, 'grama', 0],
-    [4, 2, 'grama', 0],
-  ],
-  girassol: [[1, 0, 'milho', 1]],
-  morango: [
-    [1, 1, 'milho', 1],
-    [3, 2, 'milho', 1],
-  ],
-  abobora: [
-    [1, 3, 'laranja', -2],
-    [3, 3, 'laranja', -2],
-    [2, 0, 'grama', -1],
-  ],
-  batata: [
-    [1, 1, 'terra', -2],
-    [3, 2, 'terra', -2],
-  ],
-  tomate: [
-    [1, 0, 'grama', 0],
-    [2, 1, 'grama', 0],
-    [3, 0, 'grama', 0],
-  ],
-  cana: [
-    [0, 2, 'palha', 0],
-    [2, 2, 'palha', 0],
-  ],
-  mandioca: [[4, 0, 'algodao', 0]],
-}
-const LABEL: Readonly<Record<string, string>> = {
-  rabanete: 'Rabanete',
-  alface: 'Alface',
-  feijao: 'Feijão',
-  couve: 'Couve',
-  melancia: 'Melancia',
-  cenoura: 'Cenoura',
-  amendoim: 'Amendoim',
-  girassol: 'Girassol',
-  milho: 'Milho',
-  abobora: 'Abóbora',
-  batata: 'Batata',
-  tomate: 'Tomate',
-  morango: 'Morango',
-  'batata-doce': 'Batata-doce',
-  mandioca: 'Mandioca',
-  cana: 'Cana',
-  cafe: 'Café',
-}
-// what is planted: seeds, or a cutting (maniva, tolete) or seedling (muda) for some crops
+/** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
   mandioca: 'Maniva de',
   cana: 'Tolete de',
   morango: 'Muda de',
-  batata: 'Batata-semente de',
   'batata-doce': 'Rama de',
   cafe: 'Muda de',
 }
-function packet(crop: string): Canvas {
-  const layers = MINI[crop]!
-  const c = new Canvas(16, 16)
-  const main = layers.at(-1)!
-  c.stamp(PACKET, 3, 3, 'algodao', { base: 0, light: 1, dark: 2, shadow: 0, grad: 1 })
-  c.stamp(FOLD, 3, 1, 'capacho', { base: 0, light: 1, dark: 1, shadow: 1 })
-  c.stamp(BAND, 3, 3, main[1], { base: main[2] - 1, light: 0, dark: 0, shadow: 1 })
-  c.stamp(BAND, 3, 12, main[1], { base: main[2] - 1, light: 0, dark: 0, shadow: 0 })
-  const w = Math.max(...layers.flatMap(([rows]) => rows.map((r) => r.length)))
-  const h = Math.max(...layers.map(([rows]) => rows.length))
-  const [ox, oy] = [3 + Math.floor((10 - w) / 2), 5 + Math.floor((7 - h) / 2)]
-  for (const [rows, fam, base] of layers) {
-    c.stamp(rows, ox, oy, fam, { base: base + 1, light: 1, dark: 1, shadow: 1 })
+/** Potato is planted from seed potatoes, which have their own name. */
+const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
+
+/** The packet's box and its label window, in art px. */
+const PACKET = { left: 6, right: 25, top: 4, bottom: 29 } as const
+const WINDOW = { left: 8, right: 23, top: 8, bottom: 23 } as const
+const CRIMP_ROWS = 3
+
+export function packet(band: string): Canvas {
+  const c = canvas()
+  const { left, right, top, bottom } = PACKET
+  for (let y = top - CRIMP_ROWS + 1; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      const edge = x === left ? 1 : x === right ? -2 : x === right - 1 ? -1 : 0
+      if (y <= top) {
+        // the crimped, folded top: a ridge every other px, its upper row cut into teeth
+        if (y === top - CRIMP_ROWS + 1 && x % 2) continue
+        put(c, x, y, 'capacho', (x % 2 ? 0 : -1) + Math.min(0, edge) + (y === top ? -1 : 0))
+      } else if (y <= top + 2 || y >= bottom - 3)
+        put(c, x, y, band, (y === top + 1 || y === bottom - 3 ? 1 : -1) + edge)
+      else put(c, x, y, 'algodao', edge)
+    }
   }
-  for (const [x, y, fam, t] of DOTS[crop] ?? []) {
-    c.dot(ox + x, oy + y, fam, t)
+  const w = WINDOW
+  for (let y = w.top; y <= w.bottom; y++) {
+    for (let x = w.left; x <= w.right; x++) {
+      const frame = y === w.top || x === w.left ? -2 : y === w.bottom || x === w.right ? 0 : 2
+      put(c, x, y, 'algodao', frame)
+    }
   }
   return c
 }
 
-export const ICONS: readonly Icon[] = Object.entries(LABEL).map(([k, v]) => [
-  `semente-${k}`,
-  `${KIND[k] ?? 'Semente de'} ${k !== 'batata' ? v.toLowerCase() : 'batata'}`.replaceAll(
-    'Batata-semente de batata',
-    'Batata-semente',
-  ),
-  () => packet(k),
+function seedPacket(crop: string, band: string): Canvas {
+  const draw = HARVEST.find(([id]) => id === crop || id === `fruta-${crop}`)?.[2]
+  if (!draw) throw new Error(`no harvest icon for ${crop}`)
+  const c = packet(band)
+  const mini = half(draw())
+  // the picture sits inside the window's frame, clipped to it
+  const inner = canvas()
+  paste(inner, mini, WINDOW.left, WINDOW.top)
+  inner.px.forEach((row, y) =>
+    row.forEach((p, x) => {
+      if (p && x > WINDOW.left && x < WINDOW.right && y > WINDOW.top && y < WINDOW.bottom) put(c, x, y, p[0], p[1])
+    }),
+  )
+  return c
+}
+
+export const ICONS: readonly Icon[] = Object.entries(CROPS).map(([crop, [label, band]]) => [
+  `semente-${crop}`,
+  OWN_LABEL[crop] ?? `${KIND[crop] ?? 'Semente de'} ${label.toLowerCase()}`,
+  () => seedPacket(crop, band),
 ])

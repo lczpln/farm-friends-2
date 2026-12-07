@@ -1,434 +1,506 @@
-import type { Icon } from './icons-build'
-import { Canvas } from './painter'
-import { reversed } from '../lib/seq'
-
 /**
- * Inventory icons of the harvest (16 art px cells), drawn with the painter, light from the upper left.
+ * Harvest icons (crops and fruit) redrawn by hand at density 2: one canvas px = one art px, lit by icon-kit.
  */
-const I = { light: 1, dark: 1, shadow: 1 }
-const R = { light: 2, dark: 1, shadow: 1, grad: 1 } // round produce: a strong lit rim and a top-to-bottom gradient
-const LEAF = ['.##', '###', '###', '##.', '#..']
-function c16() {
-  return new Canvas(16, 16)
-}
+import type { Icon } from './icons-build'
+import { type Pt, ball, canvas, ellipse, leaf, line, nudge, put, repaint, tiltedBall, tube } from './icon-kit'
+import type { Canvas } from './painter'
 
-function rabanete() {
-  const c = c16()
-  c.stamp(LEAF, 3, 0, 'grama', { base: 0, flip: true, ...I })
-  c.stamp(LEAF, 8, 0, 'grama', { base: 1, ...I })
-  for (const y of [4, 5] as const) {
-    c.dot(7, y, 'grama', -1)
-    c.dot(8, y, 'grama', -2)
-  }
-  c.stamp(['..####..', '.######.', '########', '########', '.######.', '..####..'], 4, 5, 'rabanete', { base: 0, ...R })
-  c.dot(5, 6, 'rabanete', 3)
-  c.dot(6, 6, 'rabanete', 2)
-  c.stamp(['##', '.#', '.#'], 7, 11, 'algodao', { base: 0, light: 0, dark: 1, shadow: 0 })
-  return c
-}
-
-function alface() {
-  const c = c16()
-  const F = { light: 1, dark: 2, shadow: 2, rim: 2 }
-  c.stamp(['.#.##.', '######', '######', '.####.'], 1, 3, 'grama', { base: -2, ...F })
-  c.stamp(['.##.#.', '######', '######', '.####.'], 9, 3, 'grama', { base: -2, ...F })
-  c.stamp(['.#.#.#.', '#######', '#######', '.#####.'], 4, 1, 'grama', { base: -1, ...F })
-  c.stamp(['.###.', '#####', '#####', '.###.'], 5, 3, 'grama', { base: 1, ...F })
-  c.stamp(['..#.##..', '.######.', '########', '.######.'], 1, 7, 'grama', { base: -1, ...F })
-  c.stamp(['..##.#..', '.######.', '########', '.######.'], 7, 7, 'grama', { base: -1, ...F })
-  c.stamp(['.#.#.#.', '#######', '#######', '.#####.'], 4, 8, 'grama', { base: 0, ...F })
-  return c
-}
-
-function feijao() {
-  const c = c16()
-  const bean = ['..####..', '.######.', '########', '#######.', '.####...']
-  for (const [x, y, b] of [
-    [1, 3, 0],
-    [7, 5, 1],
-    [3, 9, 1],
-  ] as const) {
-    c.stamp(bean, x, y, 'capacho', { base: b + 1, light: 2, dark: 2, shadow: 2 })
-    for (const [dx, dy] of [
-      [2, 1],
-      [3, 2],
-      [5, 2],
-      [4, 3],
-      [1, 3],
-    ] as const) {
-      c.dot(x + dx, y + dy, 'madeira', -1) // carioca streaks
+/** A frond of carrot-like leaves: a stem from `from` to `to` with leaflets on both sides. */
+export function frond(c: Canvas, from: Pt, to: Pt, front: boolean): void {
+  line(from, to, (x, y, k, n) => {
+    put(c, x, y, 'grama', front ? 0 : -2)
+    if (k > n * 0.3 && k % 2 === 0) {
+      const tone = front ? 1 : -1
+      put(c, x - 1, y - 1, 'grama', tone)
+      put(c, x + 1, y - 1, 'folha', tone - 1)
+      put(c, x - 2, y - 1, 'grama', tone - 1)
+      put(c, x + 2, y, 'folha', tone - 2)
     }
-    c.dot(x + 2, y + 4, 'algodao', 0) // the white eye
-  }
-  return c
-}
-
-function couve() {
-  const c = c16()
-  const leaf = [
-    '......####',
-    '....######',
-    '..#######.',
-    '.########.',
-    '########..',
-    '#######...',
-    '.#####....',
-    '..##......',
-    '.#........',
-    '#.........',
-  ]
-  c.stamp(leaf, 2, 1, 'couve', { base: 0, light: 2, dark: 1, shadow: 1, grad: 1 })
-  for (const [x, y] of [
-    [3, 8],
-    [4, 7],
-    [5, 6],
-    [6, 5],
-    [7, 4],
-    [8, 3],
-    [9, 2],
-    [5, 4],
-    [4, 4],
-    [7, 6],
-    [8, 6],
-  ] as const) {
-    c.dot(x, y, 'couve', 2)
-  }
-  for (const [x, y] of [
-    [2, 9],
-    [1, 10],
-    [0, 11],
-  ] as const) {
-    c.dot(x + 2, y + 1, 'couve', 1)
-  }
-  return c
-}
-
-function melancia() {
-  const c = c16()
-  const flesh = [
-    '..##########..',
-    '.############.',
-    '##############',
-    '##############',
-    '.############.',
-    '..##########..',
-    '....######....',
-  ]
-  c.stamp(['..##########..', '.############.'], 1, 3, 'fruta', { base: 1, light: 1, dark: 0, shadow: 0 })
-  c.stamp(flesh, 1, 4, 'fruta', { base: 0, light: 1, dark: 1, shadow: 0, grad: 1 })
-  c.stamp(['##############', '.############.', '..##########..', '....######....'], 1, 8, 'algodao', {
-    base: -1,
-    light: 0,
-    dark: 1,
-    shadow: 0,
   })
-  c.stamp(['##############', '.############.', '...########...'], 1, 9, 'grama', {
-    base: -2,
-    light: 1,
-    dark: 1,
-    shadow: 0,
-  })
-  c.stamp(['.....#####....'], 1, 11, 'pinho', { base: 0, light: 0, dark: 0, shadow: 0 })
-  for (const [x, y] of [
-    [4, 5],
-    [7, 5],
-    [10, 5],
-    [12, 6],
-    [5, 7],
-    [8, 7],
-    [2, 6],
-  ] as const) {
-    c.dot(x, y, 'contorno', 0)
-  }
-  for (const [x, y] of [
-    [4, 4],
-    [5, 4],
-  ] as const) {
-    c.dot(x, y, 'fruta', 3)
-  }
-  return c
+  put(c, to[0], to[1] - 1, 'grama', front ? 2 : 0)
 }
 
-function cenoura() {
-  const c = c16()
-  const body = ['.....####', '....#####', '...#####.', '..#####..', '.####....', '###......', '##.......', '#........']
-  c.stamp(body, 2, 6, 'laranja', { base: 0, light: 2, dark: 1, shadow: 1 })
-  for (const [x, y] of [
-    [6, 8],
-    [4, 10],
-    [8, 7],
-  ] as const) {
-    c.dot(x, y, 'laranja', -2)
-  }
-  c.stamp(['.#.#.', '#.#.#', '.###.', '..#..'], 9, 2, 'grama', { base: 0, ...I })
-  c.stamp(['#.#', '.#.', '.#.'], 12, 1, 'grama', { base: 1, ...I })
-  c.stamp(['.#.#', '#.#.', '.##.'], 7, 1, 'folha', { base: 1, ...I })
-  return c
+/** A short stalk with a leaf, on top of a fruit. */
+function stalk(c: Canvas, at: Pt, leafTip: Pt | undefined): void {
+  line(at, [at[0] + 1, at[1] - 4], (x, y, k) => put(c, x, y, 'madeira-escura', k ? 0 : -1))
+  put(c, at[0] + 2, at[1] - 4, 'madeira-escura', 1)
+  if (leafTip) leaf(c, [at[0] + 1, at[1] - 3], leafTip, 5, 'folha', { base: 0, rib: 'grama' })
 }
 
-function amendoim() {
-  const c = c16()
-  const nut = ['.###.', '#####', '#####', '.###.', '.###.', '#####', '#####', '.###.']
-  c.stamp(nut, 2, 2, 'palha', { base: 0, light: 2, dark: 2, shadow: 2 })
-  c.stamp(nut, 8, 5, 'palha', { base: 1, light: 2, dark: 2, shadow: 2 })
-  for (const [x, y] of [
-    [4, 4],
-    [3, 7],
-    [10, 7],
-    [9, 10],
-    [11, 11],
-  ] as const) {
-    c.dot(x, y, 'palha', -2)
-  }
-  return c
-}
-
-function girassol() {
-  const c = c16()
-  const petals = [
-    '....#.#.#....',
-    '..#########..',
-    '.###########.',
-    '#############',
-    '.###########.',
-    '#############',
-    '.###########.',
-    '..#########..',
-    '....#.#.#....',
-  ]
-  c.stamp(petals, 1, 2, 'milho', { base: 0, light: 1, dark: 2, shadow: 1 })
-  c.stamp(['.#####.', '#######', '#######', '#######', '.#####.'], 4, 4, 'madeira-escura', {
-    base: -1,
-    light: 1,
-    dark: 1,
-    shadow: 1,
-  })
-  for (const [x, y] of [
-    [5, 5],
-    [7, 6],
-    [9, 5],
-    [6, 7],
-    [8, 8],
-  ] as const) {
-    c.dot(x, y, 'madeira-escura', 1)
-  }
-  c.stamp(['#', '#', '#', '#'], 7, 11, 'grama', { base: -1, light: 0, dark: 0, shadow: 0 })
-  c.stamp(['..##', '.###', '###.'], 8, 12, 'grama', { base: 0, ...I })
-  return c
-}
-
-function milho() {
-  const c = c16()
-  const huskL = ['.#....', '##....', '##....', '###...', '.##...', '.###..', '..###.', '...###']
-  const cob = ['..##..', '.####.', '######', '######', '######', '######', '######', '.####.', '..##..']
-  c.stamp(cob, 5, 1, 'milho', { base: 0, light: 2, dark: 1, shadow: 1, grad: 1 })
-  for (let y = 2; y < 9; y++) {
-    for (let x = y > 2 ? 6 : 7; x < (y > 2 ? 11 : 9); x += 2) {
-      c.dot(x + (y % 2), y, 'milho', -2)
+function abobora(): Canvas {
+  const c = canvas()
+  const [cx, cy, rx, ry] = [16, 19, 13, 9.5]
+  ball(c, cx, cy, rx, ry, 'laranja', { base: 0, range: 2 })
+  // lobes: creases curving with the round, lit just left of each
+  for (const k of [-0.68, -0.25, 0.22, 0.65]) {
+    for (let y = Math.floor(cy - ry) + 2; y <= Math.ceil(cy + ry) - 2; y++) {
+      const v = (y + 0.5 - cy) / ry
+      const x = Math.round(cx + rx * k * Math.sqrt(Math.max(0, 1 - v * v)))
+      nudge(c, x, y, -1)
+      nudge(c, x - 1, y, 1)
     }
   }
-  c.stamp(huskL, 2, 4, 'grama', { base: 0, ...I })
-  c.stamp(
-    huskL.map((r) => reversed(r)),
-    8,
-    4,
-    'grama',
-    { base: -1, ...I },
-  )
-  c.stamp(['##', '.#'], 7, 11, 'grama', { base: -1, light: 0, dark: 1, shadow: 0 })
-  c.stamp(['#.#', '.#.'], 6, 0, 'palha', { base: 0, light: 0, dark: 0, shadow: 0 }) // the silk
+  // the dimple and a thick ridged stem, with a curl of vine
+  for (const x of [14, 15, 16, 17, 18]) nudge(c, x, 10, -1)
+  tube(c, [16, 11], [18, 5], 2.2, 1.6, 'folha', { base: 0, range: 1 })
+  put(c, 19, 5, 'grama', 1)
+  line([19, 7], [24, 6], (x, y, k) => put(c, x, y + (k === 3 ? -1 : 0), 'grama', -1))
+  put(c, 25, 5, 'grama', 0)
+  put(c, 25, 4, 'grama', 0)
+  leaf(c, [13, 9], [6, 6], 6, 'folha', { base: 0, rib: 'grama' })
   return c
 }
 
-function abobora() {
-  const c = c16()
-  const body = [
-    '....##.##....',
-    '..#########..',
-    '.###########.',
-    '#############',
-    '#############',
-    '#############',
-    '.###########.',
-    '..#########..',
-  ]
-  c.stamp(body, 1, 4, 'laranja', { base: 0, light: 2, dark: 2, shadow: 1, grad: 1 })
-  for (let y = 5; y < 11; y++) {
-    for (const x of [4, 7, 10] as const) {
-      c.dot(x, y, 'laranja', -2)
+function alface(): Canvas {
+  const c = canvas()
+  // leaves fanning up from the stalk: the outer ones dark and long, the heart pale and short
+  const base: Pt = [16, 27]
+  const fan = (deg: number, len: number, width: number, family: string, tone: number) => {
+    const a = (deg * Math.PI) / 180
+    leaf(c, base, [base[0] + Math.cos(a) * len, base[1] + Math.sin(a) * len], width, family, {
+      base: tone,
+      rib: 'grama',
+      veins: 4,
+      fullness: 0.45,
+    })
+  }
+  for (const d of [-170, -10, -140, -40]) fan(d, 15, 12, 'folha', 0)
+  for (const d of [-120, -60]) fan(d, 17, 12, 'grama', -1)
+  for (const d of [-150, -30]) fan(d, 13, 11, 'grama', 0)
+  for (const d of [-105, -75]) fan(d, 14, 10, 'grama', 1)
+  fan(-90, 11, 10, 'grama', 2)
+  // a ruffled rim: every other px of a leaf's edge a step lighter
+  const before = c.px.map((row) => [...row])
+  for (let y = 1; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      if (before[y]![x] && !before[y - 1]![x] && x % 2 === 0) c.px[y]![x] = undefined
     }
   }
-  c.dot(3, 6, 'laranja', 2)
-  c.dot(2, 7, 'laranja', 2)
-  c.dot(5, 5, 'laranja', 2)
-  c.stamp(['.#', '##', '#.'], 6, 2, 'grama', { base: -1, light: 1, dark: 1, shadow: 0 })
-  c.stamp(['.###', '####', '..#.'], 8, 1, 'folha', { base: 1, ...I })
   return c
 }
 
-function batata() {
-  const c = c16()
-  c.stamp(['..#####..', '.#######.', '#########', '#########', '.#######.', '..#####..'], 1, 3, 'terra', {
-    base: 1,
-    ...R,
-  })
-  c.stamp(['..####..', '.######.', '########', '########', '.######.', '..####..'], 7, 8, 'terra', { base: 1, ...R })
-  for (const [x, y] of [
-    [3, 5],
-    [7, 6],
-    [5, 8],
-    [10, 10],
-    [12, 12],
-  ] as const) {
-    c.dot(x, y, 'terra', -2)
+/** A peanut shell: two round chambers with a pinched waist, netted. */
+function peanut(c: Canvas, a: Pt, b: Pt): void {
+  const mine = new Set<string>()
+  const mark = (x: number, y: number) => mine.add(`${x},${y}`)
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0])
+  const mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+  tiltedBall(c, mid[0], mid[1], 3.5, 3, angle, 'palha', { base: -1, range: 2 })
+  for (const [x, y] of [a, b]) {
+    tiltedBall(c, x, y, 4.6, 4.3, angle, 'palha', { base: 0, range: 2 })
   }
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (c.px[y]?.[x]?.[0] === 'palha') mark(x, y)
+  for (const key of mine) {
+    const [x, y] = key.split(',').map(Number) as [number, number]
+    if ((x + y) % 3 === 0 && (x - y) % 2 === 0) put(c, x, y, 'terra', 0)
+  }
+}
+
+function amendoim(): Canvas {
+  const c = canvas()
+  peanut(c, [9, 5], [9, 15])
+  peanut(c, [20, 14], [23, 24])
   return c
 }
 
-function tomate() {
-  const c = c16()
-  c.stamp(
+function batata(): Canvas {
+  const c = canvas()
+  const eyes = (pts: readonly Pt[]) => {
+    for (const [x, y] of pts) {
+      nudge(c, x, y, -2)
+      nudge(c, x - 1, y - 1, 1)
+    }
+  }
+  tiltedBall(c, 13, 14, 11, 7.5, -0.25, 'terra', { base: 1, range: 2 })
+  eyes([
+    [9, 12],
+    [15, 10],
+    [18, 15],
+    [11, 17],
+  ])
+  tiltedBall(c, 22, 22, 7.5, 5.5, 0.3, 'terra', { base: 1, range: 2, shadow: 2 })
+  eyes([
+    [20, 21],
+    [25, 23],
+  ])
+  return c
+}
+
+function batataDoce(): Canvas {
+  const c = canvas()
+  tube(c, [4, 26], [14, 17], 1, 5, 'rabanete', { base: -1, range: 2, round: true })
+  tube(c, [14, 17], [26, 8], 5, 2, 'rabanete', { base: -1, range: 2, round: true })
+  // shallow furrows across, and the cut tip showing the orange flesh
+  for (const [a, b] of [
     [
-      '..#######..',
-      '.#########.',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '.#########.',
-      '..#######..',
+      [9, 19],
+      [12, 23],
     ],
-    2,
-    4,
-    'fruta',
-    { base: 0, ...R },
-  )
-  c.dot(4, 5, 'fruta', 3)
-  c.dot(5, 5, 'fruta', 3)
-  c.dot(4, 6, 'fruta', 2)
-  c.stamp(['#.#.#', '.###.', '#...#'], 5, 2, 'grama', { base: 0, light: 1, dark: 1, shadow: 2 })
-  c.stamp(['#', '#'], 7, 0, 'grama', { base: -1, light: 0, dark: 0, shadow: 0 })
+    [
+      [15, 13],
+      [18, 17],
+    ],
+    [
+      [20, 10],
+      [22, 13],
+    ],
+  ] as const)
+    line(a, b, (x, y) => nudge(c, x, y, -1))
+  ball(c, 26, 8, 2.2, 2.2, 'laranja', { base: 1, range: 1, dome: 0.2 })
+  line([4, 26], [1, 29], (x, y) => put(c, x, y, 'rabanete', -2))
   return c
 }
 
-function morango() {
-  const c = c16()
-  const berry = ['#########', '#########', '#########', '.#######.', '.#######.', '..#####..', '...###...', '....#....']
-  c.stamp(berry, 3, 4, 'fruta', { base: 0, light: 2, dark: 1, shadow: 1, grad: 1 })
-  for (const [x, y] of [
-    [5, 5],
-    [8, 5],
-    [10, 6],
-    [4, 7],
-    [7, 7],
-    [9, 8],
-    [6, 9],
-    [8, 10],
-    [7, 11],
-  ] as const) {
-    c.dot(x, y, 'milho', 1)
-  }
-  c.stamp(['#.#.#.#', '#######', '.#.#.#.'], 4, 2, 'grama', { base: 0, light: 1, dark: 1, shadow: 2 })
-  c.stamp(['#', '#'], 7, 0, 'grama', { base: -1, light: 0, dark: 0, shadow: 0 })
-  return c
-}
-
-function batataDoce() {
-  const c = c16()
-  const body = [
-    '.......####.',
-    '.....#######',
-    '...########.',
-    '.#########..',
-    '#########...',
-    '#######.....',
-    '.####.......',
+function cafe(): Canvas {
+  const c = canvas()
+  line([3, 28], [27, 6], (x, y) => {
+    put(c, x, y, 'madeira', 0)
+    put(c, x + 1, y, 'madeira', -2)
+  })
+  leaf(c, [10, 21], [3, 9], 8, 'folha', { base: -1, rib: 'grama', veins: 3 })
+  leaf(c, [20, 12], [29, 18], 8, 'folha', { base: -1, rib: 'grama', veins: 3 })
+  const cherries: readonly (readonly [number, number, string, number])[] = [
+    [13, 14, 'fruta', 0],
+    [18, 12, 'fruta', -1],
+    [12, 20, 'fruta', 0],
+    [17, 18, 'fruta', 0],
+    [21, 17, 'laranja', 0],
+    [15, 24, 'fruta', -1],
+    [20, 22, 'fruta', 0],
   ]
-  c.stamp(body, 2, 3, 'rabanete', { base: -1, light: 2, dark: 1, shadow: 1, grad: 1 })
-  c.stamp(['##', '#.'], 1, 9, 'uva', { base: 0, light: 0, dark: 0, shadow: 0 })
-  c.stamp(['.##', '###', '##.'], 11, 2, 'palha', { base: 2, light: 0, dark: 1, shadow: 0 }) // the cut end
+  for (const [x, y, f, t] of cherries)
+    ball(c, x, y, 3.2, 3.2, f, { base: t, range: 2, glint: ['algodao', 1], shadow: 1 })
+  return c
+}
+
+/** A cane stalk with its nodes (rings) and a lit side. */
+function caneStalk(c: Canvas, x: number, top: number, bottom: number, nodes: readonly number[]): void {
+  tube(c, [x, top], [x, bottom], 2.6, 2.6, 'palha', { base: 0, range: 2 }, (px, py) => {
+    if (nodes.some((n) => py === n)) put(c, px, py, 'uva', -1)
+    else if (nodes.some((n) => py === n + 1)) nudge(c, px, py, 1)
+    else if (nodes.some((n) => py === n - 1)) put(c, px, py, 'grama', -1)
+  })
+  ball(c, x, top, 2.4, 1.2, 'grama', { base: 1, range: 1, dome: 0.2 })
+}
+
+function cana(): Canvas {
+  const c = canvas()
+  caneStalk(c, 20, 6, 30, [12, 19, 26])
+  leaf(c, [21, 19], [30, 9], 4, 'grama', { base: -1 })
+  caneStalk(c, 11, 2, 30, [8, 15, 22])
+  leaf(c, [10, 15], [2, 6], 4, 'grama', { base: 0 })
+  return c
+}
+
+function couve(): Canvas {
+  const c = canvas()
+  line([5, 29], [10, 23], (x, y) => {
+    put(c, x, y, 'grama', 1)
+    put(c, x + 1, y, 'grama', -1)
+  })
+  leaf(c, [9, 24], [28, 4], 20, 'couve', { base: 0, rib: 'grama', veins: 4, fullness: 0.55 })
+  // a wavy edge: bites on the rim
   for (const [x, y] of [
-    [6, 6],
-    [9, 5],
-    [4, 8],
+    [8, 13],
+    [12, 7],
+    [19, 3],
+    [28, 13],
+    [23, 22],
+    [17, 26],
   ] as const) {
-    c.dot(x, y, 'rabanete', -3)
+    if (c.px[y]?.[x]) c.px[y]![x] = undefined
   }
   return c
 }
 
-function mandioca() {
-  const c = c16()
-  const root = [
-    '........#####',
-    '......#######',
-    '.....########',
-    '...########..',
-    '..#######....',
-    '.######......',
-    '#####........',
-    '###..........',
-    '#............',
+function feijao(): Canvas {
+  const c = canvas()
+  const beans: readonly (readonly [number, number, number])[] = [
+    [9, 9, 0.4],
+    [23, 10, -0.3],
+    [9, 23, -0.5],
+    [23, 23, 0.6],
+    [16, 16, 0.1],
   ]
-  c.stamp(root, 1, 3, 'madeira-escura', { base: 1, light: 2, dark: 1, shadow: 1, grad: 1 })
-  for (const [x, y] of [
-    [4, 9],
-    [7, 7],
-    [10, 5],
-    [6, 8],
-  ] as const) {
-    c.dot(x, y, 'madeira-escura', -2)
-  }
-  c.stamp(['.###.', '#####', '#####', '.###.'], 10, 2, 'algodao', { base: 0, light: 1, dark: 1, shadow: 0 }) // the cut flesh
-  c.dot(12, 3, 'palha', 1)
-  return c
-}
-
-function cana() {
-  const c = c16()
-  for (const [x0, b] of [
-    [3, 0],
-    [8, 1],
-  ] as const) {
-    for (let y = 2; y < 14; y++) {
-      const joint = (y - 3) % 4 === 0
-      const fam = joint ? 'palha' : 'grama'
-      c.dot(x0, y, fam, b + 1)
-      c.dot(x0 + 1, y, fam, b)
-      c.dot(x0 + 2, y, joint ? fam : 'uva', joint ? b - 1 : 1)
+  for (const [x, y, a] of beans) {
+    tiltedBall(c, x, y, 5, 3.5, a, 'palha', { base: 0, range: 2, shadow: 2, glint: ['algodao', 1] })
+    // the carioca stripes: short brown strokes along the bean
+    for (const [k, j] of [
+      [-4, -1],
+      [-3, 1],
+      [-1, -2],
+      [0, 0],
+      [1, 2],
+      [2, -1],
+      [3, 1],
+    ] as const) {
+      const sx = Math.round(x + k * Math.cos(a) - j * Math.sin(a))
+      const sy = Math.round(y + k * Math.sin(a) + j * Math.cos(a))
+      if (c.px[sy]?.[sx]?.[0] === 'palha') put(c, sx, sy, 'terra', -1)
     }
-    c.stamp(['###'], x0, 1, 'algodao', { base: 0, light: 0, dark: 0, shadow: 0 }) // the cut, juicy end
+    // the hilum: a pale dash on the inner curve
+    put(c, Math.round(x - Math.sin(a) * 3), Math.round(y + Math.cos(a) * 3), 'algodao', 1)
   }
-  c.stamp(['..###', '.#...', '#....'], 10, 6, 'grama', { base: 1, light: 1, dark: 0, shadow: 0 }) // a blade
   return c
 }
 
-function cafe() {
-  const c = c16()
-  c.stamp(['.....##', '...####', '.######', '######.', '####...', '.##....'], 1, 1, 'pinho', {
-    base: 2,
-    light: 2,
-    dark: 1,
-    shadow: 1,
+function jabuticaba(): Canvas {
+  const c = canvas()
+  // a piece of the trunk the fruit grow on
+  tube(c, [2, 25], [30, 15], 4, 4, 'madeira', { base: -1, range: 2 }, (x, y) => {
+    if ((x * 3 + y) % 7 === 0) nudge(c, x, y, 1)
   })
-  c.stamp(['##.....', '####...', '######.', '.######', '...####', '.....##'], 8, 2, 'pinho', {
-    base: 1,
-    light: 2,
-    dark: 1,
-    shadow: 1,
-  })
-  c.stamp(['#', '#', '#', '#', '#', '#'], 7, 3, 'madeira-escura', { base: 0, light: 0, dark: 0, shadow: 0 })
-  for (const [x, y, b] of [
-    [4, 7, 0],
-    [8, 6, 1],
-    [6, 10, 0],
-    [9, 9, 0],
-    [3, 11, -1],
-    [10, 11, -1],
-  ] as const) {
-    c.stamp(['.##.', '####', '####', '.##.'], x, y, 'fruta', { base: b, light: 2, dark: 1, shadow: 2 })
-    c.dot(x + 1, y + 1, 'fruta', 3)
+  const fruit: readonly Pt[] = [
+    [7, 18],
+    [13, 15],
+    [19, 13],
+    [25, 11],
+    [10, 23],
+    [16, 21],
+    [22, 19],
+  ]
+  for (const [x, y] of fruit) ball(c, x, y, 3.6, 3.6, 'uva', { base: -2, range: 2, glint: ['algodao', 2], shadow: 1 })
+  return c
+}
+
+function laranja(): Canvas {
+  const c = canvas()
+  ball(c, 16, 18, 11, 10.5, 'laranja', { base: 0, range: 2, glint: ['algodao', 1] })
+  // the peel's pores: a sparse speckle
+  for (let y = 9; y < 28; y++) for (let x = 6; x < 27; x++) if ((x * 7 + y * 5) % 11 === 0) nudge(c, x, y, -1)
+  put(c, 16, 8, 'folha', -1)
+  stalk(c, [16, 8], [25, 4])
+  return c
+}
+
+function manga(): Canvas {
+  const c = canvas()
+  tiltedBall(c, 15, 18, 12, 8.5, -0.6, 'milho', { base: 0, range: 2, glint: ['algodao', 1] })
+  // the red blush on the sunny shoulder: a diagonal ramp, dithered where it meets the yellow
+  for (let y = 4; y < 30; y++) {
+    for (let x = 2; x < 30; x++) {
+      const g = x + y
+      repaint(c, x, y, (p) =>
+        p[0] !== 'milho'
+          ? undefined
+          : g < 21 || (g < 24 && (x + y * 3) % 2)
+            ? ['fruta', p[1] + 1]
+            : g < 27 || (g < 30 && x % 2)
+              ? ['laranja', p[1]]
+              : undefined,
+      )
+    }
   }
+  stalk(c, [23, 10], [29, 4])
+  return c
+}
+
+function uva(): Canvas {
+  const c = canvas()
+  line([16, 9], [18, 4], (x, y) => put(c, x, y, 'madeira-escura', 0))
+  leaf(c, [18, 6], [28, 4], 7, 'folha', { base: 0, rib: 'grama', veins: 3 })
+  line([14, 7], [10, 4], (x, y, k) => put(c, x, y + (k % 2), 'grama', -1))
+  const rows: readonly (readonly number[])[] = [[9, 15, 21], [12, 18, 24], [9, 15, 21], [12, 18], [15]]
+  rows.forEach((xs, i) => {
+    for (const x of xs) ball(c, x, 12 + i * 4, 3.7, 3.7, 'uva', { base: 0, range: 2, glint: ['flor', 2], shadow: 1 })
+  })
+  return c
+}
+
+function girassol(): Canvas {
+  const c = canvas()
+  // stem and a leaf
+  line([16, 20], [17, 31], (x, y) => {
+    put(c, x, y, 'grama', 0)
+    put(c, x + 1, y, 'folha', -1)
+  })
+  leaf(c, [17, 27], [27, 22], 6, 'grama', { base: -1, rib: 'grama' })
+  // petals radiating, the back ring darker
+  const [cx, cy] = [16, 12]
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2 + (k % 2 ? 0.2 : 0)
+    const r = k % 2 ? 11 : 10.5
+    leaf(c, [cx + Math.cos(a) * 4, cy + Math.sin(a) * 4], [cx + Math.cos(a) * r, cy + Math.sin(a) * r], 4, 'milho', {
+      base: k % 2 ? -1 : 0,
+    })
+  }
+  // the seed disc: a dark dome with a spiral-ish checker
+  ball(c, cx, cy, 5.6, 5.6, 'madeira-escura', { base: 0, range: 2 })
+  for (let y = cy - 5; y <= cy + 5; y++)
+    for (let x = cx - 5; x <= cx + 5; x++) if ((x + y) % 2 === 0 && (x * y) % 3 === 0) nudge(c, x, y, -1)
+  return c
+}
+
+function mandioca(): Canvas {
+  const c = canvas()
+  tube(c, [3, 28], [24, 9], 1.2, 5, 'madeira', { base: -1, range: 2, round: false }, (x, y) => {
+    if ((x * 5 + y * 3) % 9 === 0) nudge(c, x, y, -1) // the rough bark
+  })
+  // the cut end: white flesh with a pink rim of inner peel
+  for (const [x, y] of ellipse(9, 9).flatMap((r, i) =>
+    [...r].flatMap((ch, j) => (ch === '#' ? [[j, i] as const] : [])),
+  ))
+    put(c, 21 + x, 4 + y, 'algodao', x + y < 6 ? 2 : x + y > 10 ? 0 : 1)
+  for (let a = 0; a < Math.PI * 2; a += 0.2)
+    put(c, Math.round(25 + Math.cos(a) * 4), Math.round(8 + Math.sin(a) * 4), 'rabanete', 1)
+  put(c, 25, 8, 'palha', 1)
+  return c
+}
+
+function melancia(): Canvas {
+  const c = canvas()
+  const [cx, cy, r] = [16, 10, 14]
+  for (let y = cy; y <= cy + r; y++) {
+    for (let x = cx - r; x <= cx + r; x++) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r
+      if (d > 1) continue
+      if (d > 0.9) put(c, x, y, 'couve', x > cx ? -2 : -1)
+      else if (d > 0.82) put(c, x, y, 'grama', 1)
+      else if (d > 0.75) put(c, x, y, 'algodao', 0)
+      else put(c, x, y, 'fruta', y === cy ? 2 : d < 0.45 ? 1 : 0)
+    }
+  }
+  // the seeds in an arc
+  for (let k = 0; k < 7; k++) {
+    const a = Math.PI * (0.18 + (k / 6) * 0.64)
+    const x = Math.round(cx + Math.cos(a) * r * 0.55)
+    const y = Math.round(cy + Math.sin(a) * r * 0.55)
+    put(c, x, y, 'contorno', 0)
+    put(c, x, y + 1, 'contorno', 0)
+    put(c, x - 1, y, 'fruta', 2)
+  }
+  return c
+}
+
+function milho(): Canvas {
+  const c = canvas()
+  // the cob: kernels in rows, each lit at its top-left
+  tube(c, [13, 6], [18, 27], 4.8, 3.8, 'milho', { base: 0, range: 2, round: true }, (x, y) => {
+    if (y % 2 === 0 || x % 2 === 0) nudge(c, x, y, -1)
+  })
+  // the husk leaves wrapping the lower half, and the silk
+  leaf(c, [17, 28], [6, 10], 8, 'grama', { base: -1, rib: 'grama' })
+  leaf(c, [16, 28], [27, 12], 8, 'grama', { base: 0, rib: 'grama' })
+  for (const [x, y] of [
+    [13, 3],
+    [14, 4],
+    [12, 4],
+    [15, 3],
+    [14, 2],
+  ] as const)
+    put(c, x, y, 'palha', 1)
+  return c
+}
+
+function morango(): Canvas {
+  const c = canvas()
+  tube(c, [16, 14], [16, 28], 8.5, 1.5, 'fruta', { base: 0, range: 2, round: true }, (x, y) => {
+    if ((x + y * 2) % 4 === 0 && y % 2 === 0 && y > 11) {
+      put(c, x, y, 'milho', 1)
+      nudge(c, x + 1, y + 1, -1)
+    }
+  })
+  put(c, 11, 12, 'algodao', 1)
+  put(c, 12, 12, 'algodao', 0)
+  // the calyx: a green star with a stem
+  for (const tip of [
+    [8, 9],
+    [12, 12],
+    [16, 13],
+    [20, 12],
+    [24, 9],
+  ] as const)
+    leaf(c, [16, 8], tip, 3.5, 'grama', { base: 0 })
+  line([16, 8], [17, 2], (x, y) => put(c, x, y, 'folha', 0))
+  return c
+}
+
+function rabanete(): Canvas {
+  const c = canvas()
+  leaf(c, [15, 13], [8, 2], 7, 'grama', { base: 0, rib: 'grama', veins: 3 })
+  leaf(c, [17, 13], [25, 3], 7, 'grama', { base: -1, rib: 'grama', veins: 3 })
+  line([16, 26], [17, 30], (x, y) => put(c, x, y, 'algodao', -1))
+  ball(c, 16, 19, 8, 7.5, 'rabanete', { base: 0, range: 2, glint: ['algodao', 1] })
+  for (const x of [14, 15, 16, 17, 18]) put(c, x, 26, 'algodao', x < 16 ? 0 : -1)
+  return c
+}
+
+export { cenoura, tomate }
+
+function cenoura(): Canvas {
+  const c = canvas()
+  frond(c, [20, 12], [17, 2], false)
+  frond(c, [21, 12], [29, 5], false)
+  frond(c, [21, 12], [24, 1], true)
+  frond(c, [21, 13], [28, 10], true)
+  const ridges: Pt[] = []
+  tube(c, [5, 29], [20, 13], 0.8, 5, 'laranja', { range: 2, round: true }, (x, y, t, s) => {
+    const ph = t * 7
+    if (t > 0.15 && t < 0.92 && Math.abs(ph - Math.round(ph)) < 0.11 && s > -0.75 && s < 0.35) ridges.push([x, y])
+  })
+  for (const [x, y] of ridges) {
+    nudge(c, x, y, -1)
+    nudge(c, x - 1, y - 1, 1)
+  }
+  for (const [x, y] of [
+    [19, 13],
+    [20, 13],
+    [21, 13],
+    [20, 14],
+    [22, 14],
+  ] as const)
+    repaint(c, x, y, () => ['grama', -1])
+  return c
+}
+
+function tomate(): Canvas {
+  const c = canvas()
+  const cut = (i: number, j: number) => (i === 0 && [6, 7, 14, 15].includes(j)) || (i === 1 && [7, 14].includes(j))
+  c.stamp(ellipse(22, 19, cut), 5, 9, 'fruta', { base: 0, light: 2, dark: 2, shadow: 1, grad: 1 })
+  for (let y = 10; y < 18; y++) {
+    for (const x of [10 + Math.floor((y - 10) / 4), 21 - Math.floor((y - 10) / 4)]) {
+      repaint(c, x, y, (p) => ['fruta', p[1] - 1])
+    }
+  }
+  for (const [x, y] of [
+    [10, 13],
+    [11, 13],
+    [10, 14],
+    [11, 12],
+    [12, 12],
+  ] as const)
+    put(c, x, y, 'algodao', 1)
+  for (const [x, y] of [
+    [9, 15],
+    [12, 14],
+    [13, 12],
+    [9, 16],
+  ] as const)
+    put(c, x, y, 'fruta', 3)
+  for (let x = 12; x < 20; x++) if (x % 2) put(c, x, 26, 'laranja', -1)
+  const sepals = [
+    [-7, 2],
+    [-5, -2],
+    [0, 3],
+    [5, -2],
+    [7, 2],
+  ] as const
+  for (const [sx, sy] of sepals) {
+    const n = Math.max(Math.abs(sx), Math.abs(sy), 2)
+    for (let k = 0; k <= n; k++) {
+      const x = 16 + Math.round((sx * k) / n)
+      const y = 10 + Math.round((sy * k) / n)
+      put(c, x, y, 'grama', k < n / 2 ? 1 : 0)
+      if (k < n - 1) {
+        put(c, x, y + 1, 'folha', -1)
+        put(c, x + (sx >= 0 ? 1 : -1), y + 1, 'folha', -2)
+      }
+    }
+  }
+  for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) put(c, 16 + dx, 10 + dy, 'folha', dx + dy < 0 ? 0 : -1)
+  for (let y = 5; y < 10; y++) put(c, 16 + (y < 7 ? 1 : 0), y, 'folha', y > 6 ? 0 : 1)
+  put(c, 17, 4, 'folha', -1)
+  put(c, 16, 9, 'folha', -2)
   return c
 }
 
@@ -450,4 +522,8 @@ export const ICONS: readonly Icon[] = [
   ['mandioca', 'Mandioca', mandioca],
   ['cana', 'Cana', cana],
   ['cafe', 'Café', cafe],
+  ['fruta-uva', 'Uva', uva],
+  ['fruta-jabuticaba', 'Jabuticaba', jabuticaba],
+  ['fruta-laranja', 'Laranja', laranja],
+  ['fruta-manga', 'Manga', manga],
 ]

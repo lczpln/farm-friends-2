@@ -1,7 +1,7 @@
 /**
  * Writes icon files (art/icons/<id>.json) from painter canvases.
- * Usage: pnpm tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra
- *   icones-redesenho (last: its hand redraws replace icons of the same id)
+ * Usage: pnpm exec tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra
+ *   icones-interface
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -55,13 +55,7 @@ const MODULES: Readonly<Record<string, () => Promise<IconModule>>> = {
   'icones-peixe': () => import('./icones-peixe'),
   'icones-receita': () => import('./icones-receita'),
   'icones-extra': () => import('./icones-extra'),
-  'icones-redesenho': () => import('./icones-redesenho'),
-  'redesenho-amostra': () => import('./redesenho-amostra'),
-  'redesenho-colheita': () => import('./redesenho-colheita'),
-  'redesenho-semente': () => import('./redesenho-semente'),
-  'redesenho-peixe': () => import('./redesenho-peixe'),
-  'redesenho-receita': () => import('./redesenho-receita'),
-  'redesenho-extra': () => import('./redesenho-extra'),
+  'icones-interface': () => import('./icones-interface'),
 }
 
 if (isMain(import.meta.url)) {
