@@ -2790,8 +2790,8 @@
   {
    "id": 82,
    "image": "pecas/florzinhas.png",
-   "imagewidth": 16,
-   "imageheight": 26,
+   "imagewidth": 14,
+   "imageheight": 22,
    "properties": [
     {
      "name": "piece",
@@ -2808,8 +2808,8 @@
   {
    "id": 83,
    "image": "pecas/florzinhas_p.png",
-   "imagewidth": 10,
-   "imageheight": 18,
+   "imagewidth": 8,
+   "imageheight": 16,
    "properties": [
     {
      "name": "piece",
@@ -2831,8 +2831,8 @@
   {
    "id": 84,
    "image": "pecas/florzinhas.png",
-   "imagewidth": 16,
-   "imageheight": 26,
+   "imagewidth": 14,
+   "imageheight": 22,
    "properties": [
     {
      "name": "piece",
@@ -2855,7 +2855,7 @@
    "id": 85,
    "image": "pecas/florzinhas_g.png",
    "imagewidth": 20,
-   "imageheight": 34,
+   "imageheight": 30,
    "properties": [
     {
      "name": "piece",
@@ -3010,8 +3010,8 @@
   {
    "id": 92,
    "image": "pecas/gravetos.png",
-   "imagewidth": 34,
-   "imageheight": 46,
+   "imagewidth": 32,
+   "imageheight": 44,
    "properties": [
     {
      "name": "piece",
@@ -4356,8 +4356,8 @@
   {
    "id": 119,
    "image": "pecas/mato.png",
-   "imagewidth": 34,
-   "imageheight": 54,
+   "imagewidth": 36,
+   "imageheight": 66,
    "properties": [
     {
      "name": "piece",
@@ -5084,7 +5084,7 @@
    "id": 143,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
-   "imageheight": 22,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -5102,7 +5102,7 @@
    "id": 144,
    "image": "pecas/pedrinhas_p.png",
    "imagewidth": 8,
-   "imageheight": 14,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -5125,7 +5125,7 @@
    "id": 145,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
-   "imageheight": 22,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -5148,7 +5148,7 @@
    "id": 146,
    "image": "pecas/pedrinhas_g.png",
    "imagewidth": 24,
-   "imageheight": 30,
+   "imageheight": 28,
    "properties": [
     {
      "name": "piece",
@@ -5986,7 +5986,7 @@
   {
    "id": 169,
    "image": "pecas/tufo_p.png",
-   "imagewidth": 12,
+   "imagewidth": 10,
    "imageheight": 18,
    "properties": [
     {

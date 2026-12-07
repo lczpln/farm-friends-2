@@ -64,12 +64,12 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     "..llpp",
-     "..llpp",
-     "llppdd",
-     "llppdd",
-     "..dddd",
-     "..dddd"
+     "......",
+     ".lllp.",
+     "llpppp",
+     "lppppp",
+     "dddddd",
+     ".dddd."
     ]
    }
   },
@@ -93,16 +93,16 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     "....llllpp......",
-     "....llllpp......",
-     "..llppppdd..LLPP",
-     "..llppppdd..LLPP",
-     "....dddddd..DDDD",
-     "....dddddd..DDDD",
-     "llpp............",
-     "llpp............",
-     "dddd............",
-     "dddd............"
+     "................",
+     "....lllpp.......",
+     "...lllpppp..LLP.",
+     "...lpppppp.LLPPP",
+     "...ddddddd.PPPPP",
+     "....ddddd...DDD.",
+     ".llp............",
+     "llppp...........",
+     "lpppp...........",
+     ".ddd............"
     ]
    }
   },
@@ -126,20 +126,20 @@
      "D": "@ardosia-3"
     },
     "rows": [
-     "........llllpp........",
-     "........llllpp........",
-     "......llppppdd....LLPP",
-     "......llppppdd....LLPP",
-     "LLPP....dddddd....DDDD",
-     "LLPP....dddddd....DDDD",
-     "DDDD..................",
-     "DDDD..................",
-     "..........llpp..llllpp",
-     "..........llpp..llllpp",
-     "..........dddd..ppppdd",
-     "..........dddd..ppppdd",
-     "..................dddd",
-     "..................dddd"
+     "......................",
+     "........lllp..........",
+     ".......llpppp.....LLP.",
+     "......llpppppp...LLPPP",
+     ".LLPP..dddddd....PPPPP",
+     ".LPPP...dddd......DDD.",
+     ".PPPP.................",
+     ".DDDD.................",
+     "......................",
+     "...........llpp..lllp.",
+     "...........lppp.llpppp",
+     "...........pppp.lppppp",
+     "...........dddd.dddddd",
+     ".................dddd."
     ]
    }
   }

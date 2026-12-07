@@ -8,100 +8,52 @@
   {
    "id": "capim",
    "relief": false,
-   "compose": {
-    "shade": 0.8,
-    "items": [
-     {
-      "shape": "leaf-blade",
-      "size": "l",
-      "at": [
-       -3,
-       0
-      ],
-      "flip": true,
-      "colors": {
-       "a": "@folha"
-      }
-     },
-     {
-      "shape": "leaf-blade",
-      "size": "l",
-      "at": [
-       3,
-       0
-      ],
-      "colors": {
-       "a": "@folha"
-      }
-     },
-     {
-      "shape": "leaf-blade",
-      "size": "xl",
-      "at": [
-       -1,
-       0
-      ],
-      "flip": true,
-      "colors": {
-       "a": "@hera"
-      }
-     },
-     {
-      "shape": "leaf-blade",
-      "size": "xl",
-      "at": [
-       1,
-       0
-      ],
-      "colors": {
-       "a": "@hera"
-      }
-     },
-     {
-      "shape": "stem-straight",
-      "size": "l",
-      "at": [
-       0,
-       0
-      ],
-      "colors": {
-       "a": "@hera"
-      }
-     },
-     {
-      "shape": "grain-head",
-      "size": "s",
-      "at": [
-       0,
-       9
-      ],
-      "colors": {
-       "a": "@palha"
-      }
-     },
-     {
-      "shape": "leaf-arch",
-      "size": "m",
-      "at": [
-       -1,
-       1
-      ],
-      "flip": true,
-      "colors": {
-       "a": "@folha"
-      }
-     },
-     {
-      "shape": "leaf-arch",
-      "size": "m",
-      "at": [
-       1,
-       1
-      ],
-      "colors": {
-       "a": "@folha"
-      }
-     }
+   "pixels": {
+    "legend": {
+     "c": "@folha+1",
+     "a": "@folha",
+     "A": "@folha-1",
+     "C": "@hera+1",
+     "b": "@hera",
+     "B": "@hera-1",
+     "s": "@hera-3",
+     "y": "@palha",
+     "Y": "@palha+2",
+     "p": "@palha-1"
+    },
+    "rows": [
+     ".....................Y............",
+     ".............Y......YYy...........",
+     "............YYy..b..Yyy...........",
+     "............Yyy..b..yyp.a.........",
+     "...........ayyp..b...y.aa.........",
+     "...........aay...bb..ypa..........",
+     "............ayp..Cb..yca..........",
+     "............aap..Cb..yca..........",
+     "............cap..Cb..cca.....b....",
+     ".....b......cap.CCb..ca.....b.....",
+     "......b.....caa.CbB..ca....bb.....",
+     "......bbb....ca.CbB.cca...Cb......",
+     ".......Cb...ccaACbB.caA..CCb......",
+     ".......Cbb...caACbBccaA..Cb.......",
+     "........Cb...caACbBBaAp.CCb.......",
+     "........Cbb..caACbbBaApCCbB.......",
+     "........CbBB.caACbbBaApCbB......aa",
+     ".aa......CbB.caCCbbBaApCbB.....aa.",
+     "..aaa....CbB.caACbbBaACCbB...cca..",
+     "...caa....CbBcaaCbbBaACbB...cca...",
+     "....caa...CbBcaaCbbBaACbB...ca....",
+     ".....caa..CbBcaCbbbBaAbbB..ca.....",
+     "......ca..CbbcaCbbbBaAbbB.cca.....",
+     "......caA.CbbcaCbbbBaAbbBccaA.....",
+     ".......caACbbcaCbbbBaAbbBcaA......",
+     ".......caACbbcaCbbbBaAbbBcaA......",
+     ".......caACbbcaCbbbBaAbbBcaA......",
+     ".......cBBBBBBBBBBBBBBBBBBBA......",
+     ".......cBBBBBBBBBBBBBBBBBBBA......",
+     ".......cBBBBBBBBBBBBBBBBBBBA......",
+     ".......csssssssssssssssssssA......",
+     "........sssssssssssssssssss......."
     ]
    }
   }

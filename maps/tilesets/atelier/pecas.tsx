@@ -764,7 +764,7 @@
    <property name="piece" value="florzinhas"/>
    <property name="frame" value="florzinhas"/>
   </properties>
-  <image source="pecas/florzinhas.png" width="16" height="26"/>
+  <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
  <tile id="83">
   <properties>
@@ -772,7 +772,7 @@
    <property name="variant" value="P"/>
    <property name="frame" value="florzinhas_p"/>
   </properties>
-  <image source="pecas/florzinhas_p.png" width="10" height="18"/>
+  <image source="pecas/florzinhas_p.png" width="8" height="16"/>
  </tile>
  <tile id="84">
   <properties>
@@ -780,7 +780,7 @@
    <property name="variant" value="M"/>
    <property name="frame" value="florzinhas_m"/>
   </properties>
-  <image source="pecas/florzinhas.png" width="16" height="26"/>
+  <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
  <tile id="85">
   <properties>
@@ -788,7 +788,7 @@
    <property name="variant" value="G"/>
    <property name="frame" value="florzinhas_g"/>
   </properties>
-  <image source="pecas/florzinhas_g.png" width="20" height="34"/>
+  <image source="pecas/florzinhas_g.png" width="20" height="30"/>
  </tile>
  <tile id="86">
   <properties>
@@ -842,7 +842,7 @@
    <property name="piece" value="gravetos"/>
    <property name="frame" value="gravetos"/>
   </properties>
-  <image source="pecas/gravetos.png" width="34" height="46"/>
+  <image source="pecas/gravetos.png" width="32" height="44"/>
  </tile>
  <tile id="93">
   <properties>
@@ -1146,7 +1146,7 @@
    <property name="piece" value="mato"/>
    <property name="frame" value="mato"/>
   </properties>
-  <image source="pecas/mato.png" width="34" height="54"/>
+  <image source="pecas/mato.png" width="36" height="66"/>
  </tile>
  <tile id="120">
   <properties>
@@ -1358,7 +1358,7 @@
    <property name="piece" value="pedrinhas"/>
    <property name="frame" value="pedrinhas"/>
   </properties>
-  <image source="pecas/pedrinhas.png" width="18" height="22"/>
+  <image source="pecas/pedrinhas.png" width="18" height="20"/>
  </tile>
  <tile id="144">
   <properties>
@@ -1366,7 +1366,7 @@
    <property name="variant" value="P"/>
    <property name="frame" value="pedrinhas_p"/>
   </properties>
-  <image source="pecas/pedrinhas_p.png" width="8" height="14"/>
+  <image source="pecas/pedrinhas_p.png" width="8" height="12"/>
  </tile>
  <tile id="145">
   <properties>
@@ -1374,7 +1374,7 @@
    <property name="variant" value="M"/>
    <property name="frame" value="pedrinhas_m"/>
   </properties>
-  <image source="pecas/pedrinhas.png" width="18" height="22"/>
+  <image source="pecas/pedrinhas.png" width="18" height="20"/>
  </tile>
  <tile id="146">
   <properties>
@@ -1382,7 +1382,7 @@
    <property name="variant" value="G"/>
    <property name="frame" value="pedrinhas_g"/>
   </properties>
-  <image source="pecas/pedrinhas_g.png" width="24" height="30"/>
+  <image source="pecas/pedrinhas_g.png" width="24" height="28"/>
  </tile>
  <tile id="147">
   <properties>
@@ -1601,7 +1601,7 @@
    <property name="variant" value="P"/>
    <property name="frame" value="tufo_p"/>
   </properties>
-  <image source="pecas/tufo_p.png" width="12" height="18"/>
+  <image source="pecas/tufo_p.png" width="10" height="18"/>
  </tile>
  <tile id="170">
   <properties>
