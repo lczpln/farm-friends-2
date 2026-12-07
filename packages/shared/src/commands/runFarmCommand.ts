@@ -1,0 +1,61 @@
+import { collectShipping, shipItem, unshipItem } from '../farming/shipping'
+import {
+  buySeed,
+  harvestPlot,
+  plantSeed,
+  refillCan,
+  tillPlot,
+  waterPlot,
+  type FarmContext,
+  type FarmRefusal,
+  type HarvestYield,
+} from '../farming/plots'
+import { seePlayer } from '../progress/level'
+import { FARM_COMMAND, type FarmCommand } from './farmCommand'
+
+/** What running a command did, for the caller's sound and motion. The doc itself is the state. */
+export interface CommandOutcome {
+  refusal: FarmRefusal | null
+  harvest?: HarvestYield
+  /** Réis the shipping box paid while settling. */
+  paid?: number
+}
+
+const ALLOWED: CommandOutcome = { refusal: null }
+
+/**
+ * Runs one command on a farm (validate -> decide -> apply, all synchronous). The same call is the client's
+ * prediction and the server's truth; given the same doc, ground, time and dice it changes them the same way.
+ */
+export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  switch (command.type) {
+    case FARM_COMMAND.till:
+      return outcome(tillPlot(ctx, command.u, command.v))
+    case FARM_COMMAND.plant:
+      return outcome(plantSeed(ctx, command.u, command.v, command.seedId))
+    case FARM_COMMAND.water:
+      return outcome(waterPlot(ctx, command.u, command.v))
+    case FARM_COMMAND.harvest: {
+      const result = harvestPlot(ctx, command.u, command.v)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, harvest: result }
+    }
+    case FARM_COMMAND.refill:
+      refillCan(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.ship:
+      return outcome(shipItem(ctx.doc, command.itemId, command.qty, command.quality, ctx.now))
+    case FARM_COMMAND.unship:
+      return outcome(unshipItem(ctx.doc, command.itemId, command.qty, command.quality, ctx.now))
+    case FARM_COMMAND.buySeed:
+      return outcome(buySeed(ctx.doc, command.seedId, command.qty))
+    case FARM_COMMAND.tick: {
+      seePlayer(ctx.doc.progress, ctx.now)
+      const paid = collectShipping(ctx.doc, ctx.now)
+      return paid > 0 ? { refusal: null, paid } : ALLOWED
+    }
+  }
+}
+
+function outcome(refusal: FarmRefusal | null): CommandOutcome {
+  return refusal ? { refusal } : ALLOWED
+}

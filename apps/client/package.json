@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@colyseus/schema": "^5.0.52",
+    "@colyseus/sdk": "^0.18.10",
     "@ff2/shared": "workspace:*",
     "phaser": "^4.2.1"
   },
