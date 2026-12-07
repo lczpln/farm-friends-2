@@ -136,7 +136,7 @@ const HOME_SIGN_CELL: CellRect = { u0: 31, v0: 30, u1: 31, v1: 30 }
  * crowns reach up the screen, so the two edges nearest the camera (bottom left and bottom right) keep them farther.
  */
 const LOW_EDGE_TILES = 2.5
-const LOW_FRONT_EDGE_TILES = 5
+const LOW_FRONT_EDGE_TILES = 7
 const LOW_PLANTS: readonly string[] = ['arbusto', 'tufo_g', 'arbusto', 'tufo_m']
 
 /** Trees round the village, off the streets and clear of the buildings. */
