@@ -186,7 +186,7 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 | Madeira e pedra (até 40 de cada por dia) | 3× o valor de venda |
 | Isca boa | 40 réis × nível de vara |
 | Decoração da semana | 0,3–2 DIA no nível do jogador |
-| Procura-se: compra 2–3 produtos do dia | paga 1,5–2× o preço da venda, até 20 unidades |
+| Procura-se (missões da Tia Lurdinha, village.md seção 6) | paga ~1,5× o valor da caixa, 2–3 pedidos por dia |
 
 ### Decoration
 
