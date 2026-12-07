@@ -231,17 +231,25 @@ tap when it touches. Prototype: `docs/design/prototypes/pesca.html` (opens on Ri
 second, rises on a good tap and drops on a miss, a late tap (the ring passed) or a tapped feint. Full: the fish is
 landed. Empty: the fish gets away. So missing a lot also loses faster.
 
-| Stars | Starts at | Drains per second |
-|---|---|---|
-| ★ | 50 % | 2 % |
-| ★★ | 45 % | 3 % |
-| ★★★ | 35 % | 4 % |
-| ★★★★ | 25 % | 5 % |
-| ★★★★★ | 20 % | 6 % |
+| Stars | Starts at | Drains per second | Fair player lands (target) |
+|---|---|---|---|
+| ★ | 50 % | 2 % | ~100 % (95 %) |
+| ★★ | 45 % | 3 % | ~100 % (90 %) |
+| ★★★ | 35 % | 4.5 % | ~97 % (80 %) |
+| ★★★★ | 30 % | 5.5 % | ~78 % (65 %) |
+| ★★★★★ | 30 % | 5.5 % | ~50–60 % (50 %) |
 
-A perfect tap adds what fills the rest of the bar in the fish's number of hits (lambari 4, pirarucu 9) plus one
-beat's drain; a good tap adds 60 % of that; a miss takes 10 %. With perfect taps a lambari is landed in about 4 s and
-a pirarucu in about 12 s; with no taps a pirarucu gets away in under 2 s.
+A perfect tap adds what fills the rest of the bar in the fish's number of hits (lambari 4, pirarucu 7) plus one
+beat's drain; a good tap adds 60 % of that; a miss takes 10 %.
+
+**No unwinnable beat when the bar is low** (Lucas, 2026-12-07): a feint (red ring) or a strike's pause comes only
+while the bar is at 50 % or more. Under 50 % every beat can be scored. At 50 % the worst case (a tapped feint plus one
+beat's drain) leaves about 35 %, so a feint never ends a fight on its own.
+
+"Fair player" is a model, not a measurement: a 40+ player who misses 9 % of beats at ★ up to 25 % at ★★★★★ (30 % on
+the arraia's fading ring), lands half the rest perfect, and taps one feint in five. Under it a lambari takes about
+8 s, a traíra 16 s, a pirarucu 25 s and a dourado (feints) 32 s. Tune with real play; the landing rates feed the
+catalogue's `LAND_RATE_BY_STARS`, which stays as decided until play tests say otherwise.
 
 **Stars make the beat less predictable:** at each beat the tempo may change suddenly, more often and by more for
 harder fish (no change at ★; 15 % of beats at ★★ up to 45 % at ★★★★★, tempo within ±12 % per star, 0.55–1.5× the
@@ -257,11 +265,10 @@ fish's base beat). Each fight kind adds its own pattern:
 | vanish | the ring fades out halfway (40 % of beats): tap from memory |
 | heavy | many taps; the tempo swells and eases slowly |
 
-**Difficulty: Normal** (Lucas, 2026-12-07). Tranquilo stays as an option (accessibility): it widens the hit window (×1.6), paints a changed beat orange, shows the strike's
-pause and keeps a faded ring visible; Normal gives no warning. A wider rod ring is a wider hit window. Losing a fish
+**One difficulty: Normal** (Lucas, 2026-12-07; no Tranquilo): no warnings before a tempo change. A wider rod ring is a wider hit window. Losing a fish
 costs no bait or energy.
 
 ## Open
 
 1. Rhythm numbers (tempo odds and spread per star, pattern odds, hook start/drain/gain/miss) are a first guess in
-   the prototype: tune in play tests. Whether Tranquilo stays as an option waits for Lucas.
+   the prototype: tune in play tests.
