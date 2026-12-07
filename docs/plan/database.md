@@ -80,6 +80,17 @@ stops the boot.
 Farm placement is provisional: one 40 km square region per biome around the village (`account/worldPlacement.ts`)
 until the world map exists.
 
+## One deploy (Lucas, 2026-12-07)
+
+Fastify serves everything from one process and one port: the API (`/api`), the Colyseus rooms (M3, same server),
+the landing site at `/` and the game at `/jogar/` (`GAME_PATH`). `pnpm build:deploy` builds the game with
+`vite build --mode deploy` (base `/jogar/`, `VITE_ACCOUNT_BACKEND=http` from `apps/client/.env.deploy`), the site,
+and the server bundle; `pnpm start` runs it. Both Vite builds put their hashed files in `_build/`
+(`HASHED_ASSETS_DIR`), served with a one-year immutable cache; everything else (index.html, exported art, maps,
+sounds) is `no-cache` and revalidated by ETag. Paths the server reads are in `apps/server/src/paths.ts` (the only
+module that may use `import.meta.url`, so the bundle resolves them the same). Checked 2026-12-07: production bundle
+on a real Postgres 16, site at `/`, game at `/jogar/` loads to the login screen with only the Google button.
+
 ## Run it
 
 ```sh

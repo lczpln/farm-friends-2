@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "pnpm --filter @ff2/client dev",
     "server": "pnpm --filter @ff2/server dev",
+    "build:deploy": "pnpm --filter @ff2/client build:deploy && pnpm site:build && pnpm --filter @ff2/server build",
+    "start": "node apps/server/dist/main.mjs",
     "build": "pnpm --filter @ff2/client build",
     "preview": "pnpm --filter @ff2/client preview",
     "site": "pnpm --filter @ff2/site dev",
