@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { ENERGY_COST } from '@ff2/shared'
 import { api, bubbleOf, openGame, plantByDrag, settled, tapTile, tileOnPage, waitForWorkDone, walkTo } from './game'
 
 const CAMERA_SETTLE_MS = 600
@@ -8,6 +9,8 @@ const RABANETE_GROW_MS = 2 * MINUTE_MS
 const DOUBLE_TAP_GAP_MS = 120
 
 test.beforeEach(async ({ page }) => {
+  // A controllable clock (it runs at real speed until paused) lets plantByDrag freeze frames during a drag.
+  await page.clock.install()
   await openGame(page)
   await walkTo(page, 21.5, 21.5)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
@@ -17,14 +20,16 @@ test('plants from the seed arc with the energy cost over the finger, grows only 
   page,
 }) => {
   const before = await api(page, () => window.__ff2!.player())
-  const cost = await plantByDrag(page, 'semente-rabanete', [
+  const plots: [number, number][] = [
     [19.5, 18.5],
     [20.5, 18.5],
-  ])
-  // Planting costs 2 energy a plot; the tag shows what the marked plots will cost.
-  expect(cost).toBeGreaterThanOrEqual(4)
+  ]
+  const cost = await plantByDrag(page, 'semente-rabanete', plots, { frozen: true })
+  // The tag shows what the marked plots will cost (the drag may cross more plots on its way).
+  expect(cost).toBeGreaterThanOrEqual(plots.length * ENERGY_COST.plant)
   await waitForWorkDone(page)
   expect(await api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete', ripe: false })
+  expect(await api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ crop: 'rabanete', ripe: false })
   const planted = await api(page, () => window.__ff2!.player())
   expect(planted.energy).toBeLessThan(before.energy)
 
