@@ -1,0 +1,529 @@
+/** Low leafy crops by stage, drawn at density 2: morango, cenoura, rabanete, alface, couve, feijão, amendoim, batata. */
+import type { Stage } from './crop-piece'
+import {
+  blossom,
+  bud,
+  bush,
+  fan,
+  mound,
+  plant,
+  seedStage,
+  sprout,
+  stage,
+  stalk,
+  stem,
+  toward,
+  trifoliate,
+  yellowing,
+} from './fases-kit'
+import { type Pt, ball, canvas, leaf, line, put, tiltedBall, toneOf, tube } from './icon-kit'
+import type { Canvas } from './painter'
+
+// ---------- Morango: a rosette of three-part leaves, white flowers, berries hanging over the edge ----------
+
+/** The strawberry rosette: petioles from the crown out to leaves, back ones darker. */
+function rosette(c: Canvas, cx: number, foot: number, spread: number, size: number): void {
+  const leaves: readonly (readonly [number, number, number, number])[] = [
+    [-spread, -size * 0.9, -1, -20],
+    [spread, -size * 0.9, -1, 20],
+    [0, -size * 1.5, 0, 0],
+    [-spread * 0.6, -size * 0.3, 1, -10],
+    [spread * 0.6, -size * 0.3, 1, 10],
+  ]
+  for (const [dx, dy, tone, turn] of leaves) {
+    const tip: Pt = [cx + dx, foot - size + dy]
+    stem(c, [cx, foot - 2], tip)
+    trifoliate(c, tip, size, tone, turn)
+  }
+}
+
+/** A ripe berry hanging from a short stalk: tapered, lit, seeded, a green cap. */
+function berry(c: Canvas, x: number, y: number): void {
+  for (let j = 0; j < 6; j++) {
+    const w = j < 2 ? 2 : j < 4 ? 1.5 : j < 5 ? 1 : 0.5
+    for (let i = Math.round(-w); i <= Math.round(w); i++) {
+      put(c, x + i, y + j, 'fruta', toneOf([i / 2.2, (j - 2) / 4, 0.8], x + i, y + j, { base: 0, range: 2 }))
+    }
+  }
+  put(c, x - 1, y + 2, 'milho', 1)
+  put(c, x + 1, y + 3, 'milho', 0)
+  put(c, x - 1, y, 'grama', 1)
+  put(c, x, y - 1, 'grama', 0)
+  put(c, x + 1, y, 'grama', -1)
+}
+
+export function morango(): Stage[] {
+  const b = canvas(16, 12)
+  mound(b, 8, 5)
+  stalk(b, [8, 9], [6, 5])
+  stalk(b, [8, 9], [10, 4])
+  trifoliate(b, [6, 5], 4, 1, -15)
+  trifoliate(b, [10, 4], 4, 0, 15)
+
+  const grown = (w: number, h: number, spread: number, size: number) =>
+    plant(w, h, (c, cx) => rosette(c, cx, h - 1, spread, size))
+  const j = grown(28, 20, 8, 6)
+  const f = grown(32, 23, 9, 7)
+  for (const [x, y] of [
+    [6, 10],
+    [24, 8],
+    [15, 12],
+    [20, 15],
+  ] as const)
+    blossom(f, x, y)
+  const m = grown(36, 26, 11, 7.5)
+  for (const [x, y] of [
+    [4, 17],
+    [31, 16],
+    [10, 20],
+    [26, 20],
+    [17, 18],
+  ] as const)
+    berry(m, x, y)
+  return [
+    seedStage(),
+    stage('broto', 'Broto', b),
+    stage('jovem', 'Jovem', j),
+    stage('flor', 'Flor', f),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Cenoura: feathery fronds, the orange shoulder showing when ripe ----------
+
+/** Px along a carrot frond between its leaflets, read in turn, so they never fall in a regular zigzag. */
+const FROND_STEPS = [3, 4, 2, 4, 3, 5] as const
+/** A carrot leaflet: its length and width (art px) and how many degrees it leaves the petiole, out and up. */
+/** Share of a frond's length above which its leaflets are a step lighter. */
+const FROND_LIT_ABOVE = 0.7
+const FROND_LEAFLET = { len: 4, width: 2.2, turn: 55 } as const
+
+/**
+ * A carrot frond: a thin petiole from `from` to `to` with small narrow leaflets angled out and up, alternating
+ * sides, lit on the upper left; a leaflet crowns the tip. The gaps between them keep it fine and feathery.
+ */
+function frond(c: Canvas, from: Pt, to: Pt, tone: number): void {
+  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
+  const leaflets: [Pt, number, number][] = []
+  let next = 0
+  line(from, to, (x, y, k, n) => {
+    put(c, x, y, 'folha', tone)
+    if (k < n * 0.3 || k < next) return
+    const side = leaflets.length % 2 === 0 ? -1 : 1
+    leaflets.push([[x, y], deg + side * FROND_LEAFLET.turn + (leaflets.length % 3) * 8, k / n])
+    next = k + FROND_STEPS[leaflets.length % FROND_STEPS.length]!
+  })
+  leaflets.push([to, deg, 1])
+  // the higher leaflets catch more light, so the tuft has volume
+  for (const [at, d, up] of leaflets)
+    leaf(c, at, toward(at, d, FROND_LEAFLET.len), FROND_LEAFLET.width, 'folha', {
+      base: tone + 1 + (up > FROND_LIT_ABOVE ? 1 : 0),
+      fullness: 0.6,
+    })
+}
+
+/** A root's lit shoulder out of the soil, its leaf crown on top. */
+function shoulder(c: Canvas, cx: number, top: number, rx: number, ry: number, family: string): void {
+  ball(c, cx, top + ry, rx, ry, family, { base: 0, range: 2, cut: (_x, y) => y > c.H - 3, glint: [family, 2] })
+}
+
+export function cenoura(): Stage[] {
+  const b = canvas(14, 12)
+  mound(b, 7, 5)
+  leaf(b, [7, 9], [3, 2], 2.5, 'grama', { base: 1 })
+  leaf(b, [7, 9], [11, 3], 2.5, 'grama', { base: 0 })
+
+  const j = plant(22, 20, (c, cx, foot) => {
+    for (const [to, tone] of [
+      [[4, 4], -1],
+      [[18, 4], -1],
+      [[11, 1], 0],
+    ] as const)
+      frond(c, [cx, foot], to, tone)
+  })
+
+  const m = plant(
+    34,
+    32,
+    (c, cx, foot) => {
+      for (const [to, tone] of [
+        [[3, 12], -1],
+        [[31, 12], -1],
+        [[7, 3], 0],
+        [[27, 3], 0],
+        [[17, 0], 1],
+      ] as const)
+        frond(c, [cx, foot - 4], to, tone)
+    },
+    9,
+  )
+  shoulder(m, 17, 25, 6, 3.5, 'laranja')
+  for (const x of [15, 16, 17, 18, 19]) put(m, x, 25, 'grama', x < 17 ? 0 : -1)
+  return [seedStage(), stage('broto', 'Broto', b), stage('jovem', 'Jovem', j), stage('maduro', 'Maduro', m)]
+}
+
+// ---------- Rabanete: a rosette of rough oval leaves, the pink root out of the soil ----------
+
+const radishLeaf = (c: Canvas, from: Pt, to: Pt, tone: number) =>
+  leaf(c, from, to, 6, 'folha', { base: tone, rib: 'grama', veins: 2, fullness: 0.9, shadow: 1 })
+
+export function rabanete(): Stage[] {
+  const j = plant(22, 16, (c, cx, foot) =>
+    fan(
+      c,
+      [cx, foot],
+      [
+        { deg: -150, len: 7, width: 6, tone: 0, petiole: 3 },
+        { deg: -30, len: 7, width: 6, tone: -1, petiole: 3 },
+        { deg: -100, len: 8, width: 6, tone: 1, petiole: 3 },
+        { deg: -70, len: 7, width: 6, tone: 0, petiole: 3 },
+      ],
+      'folha',
+      { rib: 'grama', veins: 2, fullness: 0.9 },
+    ),
+  )
+  const m = plant(
+    30,
+    28,
+    (c, cx, foot) => bush(c, cx, foot - 5, { rx: 13, ry: 18, leaves: 6, len: 9, width: 6, draw: radishLeaf }),
+    8,
+  )
+  shoulder(m, 15, 20, 5, 4.5, 'rabanete')
+  for (const x of [13, 14, 15, 16, 17]) put(m, x, 20, 'grama', x < 15 ? 0 : -1)
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Alface: a loose rosette that closes into a ruffled head ----------
+
+/** A lettuce leaf: a broad round blade with a pale rib, its far edge ruffled with light (every other px a step
+ *  paler round the tip, so the rim waves). */
+function lettuceLeaf(c: Canvas, from: Pt, to: Pt, tone: number, width = 8): void {
+  leaf(c, from, to, width, 'grama', { base: tone, rib: 'grama', fullness: 1.1, shadow: 1 })
+  const deg = Math.atan2(to[1] - from[1], to[0] - from[0])
+  for (let k = -3; k <= 3; k++) {
+    const a = deg + k * 0.32
+    const x = Math.round(
+      from[0] + Math.cos(a) * Math.hypot(to[0] - from[0], to[1] - from[1]) * (1 - Math.abs(k) * 0.08),
+    )
+    const y = Math.round(
+      from[1] + Math.sin(a) * Math.hypot(to[0] - from[0], to[1] - from[1]) * (1 - Math.abs(k) * 0.08),
+    )
+    // a 2 px wavy rim: the edge px and the one inside it
+    put(c, x, y, 'grama', tone + (k % 2 === 0 ? 4 : 3))
+    put(c, x - Math.round(Math.cos(a)), y - Math.round(Math.sin(a)), 'grama', tone + (k % 2 === 0 ? 3 : 2))
+  }
+}
+
+/** A lettuce rosette's leaves, back to front: direction, length and width (shares of the size), tone. The outer
+ *  ones lie low and dark, the heart's stand up lighter. */
+const LETTUCE_ROSETTE: readonly (readonly [deg: number, len: number, width: number, tone: number])[] = [
+  [-150, 0.95, 0.6, -4],
+  [-30, 0.95, 0.6, -4],
+  [-105, 0.9, 0.55, -3],
+  [-70, 0.85, 0.55, -3],
+  [-178, 0.9, 0.55, -3],
+  [2, 0.9, 0.55, -4],
+  [-125, 0.6, 0.5, 0],
+  [-55, 0.6, 0.5, -1],
+  [160, 0.7, 0.5, -1],
+  [20, 0.7, 0.5, -1],
+  [-90, 0.45, 0.55, 2],
+]
+
+/** How many of the rosette's leaves are the outer ring, and the directions of the dark gaps between them. */
+const LETTUCE_OUTER = 6
+const LETTUCE_GAPS = [-128, -88, -50, -165, -15] as const
+
+/** The lettuce rosette round (cx, y): its leaves from LETTUCE_ROSETTE, `size` px long at most. */
+function lettuceRosette(c: Canvas, cx: number, y: number, size: number, leaves = LETTUCE_ROSETTE.length): void {
+  LETTUCE_ROSETTE.slice(0, leaves).forEach(([deg, len, width, tone], i) => {
+    lettuceLeaf(c, [cx, y], toward([cx, y], deg, size * len), tone, size * width)
+    // dark gaps between the outer leaves, so the rosette reads as leaves at game zoom
+    if (i === LETTUCE_OUTER - 1)
+      for (const g of LETTUCE_GAPS)
+        line(toward([cx, y], g, size * 0.45), toward([cx, y], g, size * 0.9), (x, gy) => put(c, x, gy, 'folha', -3))
+  })
+}
+
+export function alface(): Stage[] {
+  const b = plant(
+    16,
+    12,
+    (c, cx, foot) =>
+      fan(
+        c,
+        [cx, foot],
+        [
+          { deg: -150, len: 5, width: 4, tone: 1 },
+          { deg: -30, len: 5, width: 4, tone: 0 },
+          { deg: -90, len: 6, width: 4, tone: 1 },
+        ],
+        'grama',
+        { fullness: 1 },
+      ),
+    5,
+  )
+  const j = plant(24, 14, (c, cx, foot) => lettuceRosette(c, cx, foot - 2, 8, 6))
+  const m = plant(30, 20, (c, cx, foot) => lettuceRosette(c, cx, foot - 3, 12), 9)
+  return [seedStage(), stage('broto', 'Broto', b), stage('jovem', 'Jovem', j), stage('maduro', 'Maduro', m)]
+}
+
+// ---------- Couve: a blue-green fan, then a bare stem with a crown of big leaves ----------
+
+/** The kale crown: leaves set one above the other along the stem's top, the lower (older) ones wider and drooping. */
+function kaleCrown(c: Canvas, top: Pt, size: number): void {
+  const leaves: readonly (readonly [dy: number, deg: number, k: number, tone: number])[] = [
+    [-1, -112, 0.8, 0],
+    [-1, -62, 0.85, -1],
+    [0, -150, 0.95, 1],
+    [0, -28, 0.95, -1],
+    [2, 160, 1, 0],
+    [2, 18, 1, -2],
+  ]
+  for (const [dy, deg, k, tone] of leaves) {
+    const at: Pt = [top[0], top[1] + dy]
+    fan(c, at, [{ deg, len: size * k, width: size * k * 0.62, tone, petiole: 2 }], 'couve', {
+      rib: 'grama',
+      veins: 3,
+      fullness: 0.9,
+    })
+  }
+}
+
+export function couve(): Stage[] {
+  const j = plant(26, 18, (c, cx, foot) => kaleCrown(c, [cx, foot - 4], 8))
+  const m = plant(
+    40,
+    30,
+    (c, cx, foot) => {
+      const top = foot - 7
+      stalk(c, [cx, foot], [cx, top], 'grama', 0)
+      for (let y = foot - 3; y > top; y -= 4) put(c, cx + 1, y, 'grama', 1) // scars of picked leaves
+      kaleCrown(c, [cx, top], 13)
+    },
+    6,
+  )
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'couve', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Feijão: heart leaves, then a bush of three-part leaves, lilac flowers, drying pods ----------
+
+/** Where a low bush's leaves sit, laid by hand: across (-1 left .. 1 right), up (0 foot .. -1 top), tone. The back
+ *  ones first, darker; the front ones last, lighter, so each leaf stays a shape of its own. */
+const LEAF_SPRAY: readonly (readonly [u: number, v: number, tone: number])[] = [
+  [-0.8, -0.55, -1],
+  [0.8, -0.55, -1],
+  [-0.3, -1, 0],
+  [0.35, -0.95, 0],
+  [-0.6, -0.15, 1],
+  [0.6, -0.15, 0],
+  [0, -0.45, 1],
+]
+
+/** A low bush: a stem from the foot to each LEAF_SPRAY place, a leaf drawn there by `draw` (i counts the leaves). */
+function leafSpray(
+  w: number,
+  h: number,
+  size: number,
+  draw: (c: Canvas, from: Pt, tip: Pt, tone: number, u: number, i: number) => void,
+): Canvas {
+  return plant(w, h, (c, cx, foot) => {
+    const rx = w / 2 - size
+    const ry = h - size * 1.6
+    LEAF_SPRAY.forEach(([u, v, tone], i) => {
+      const tip: Pt = [cx + u * rx, foot - size * 0.6 + v * ry]
+      stem(c, [cx, foot], tip)
+      draw(c, [cx, foot], tip, tone, u, i)
+    })
+  })
+}
+
+/** Degrees each bean leaf is turned beyond its lean, so no leaf repeats the one beside it. */
+const BEAN_TURNS = [12, -18, 24, -10, 6, -22, 16] as const
+
+function beanBush(
+  w: number,
+  h: number,
+  size: number,
+  family: (i: number) => string,
+  extra?: (c: Canvas, tip: Pt, i: number) => void,
+): Canvas {
+  return leafSpray(w, h, size, (c, _from, tip, tone, u, i) => {
+    trifoliate(c, tip, size, tone + 1, u * 20 + BEAN_TURNS[i % BEAN_TURNS.length]!, family(i))
+    extra?.(c, tip, i)
+  })
+}
+
+/** A bean pod hanging from (x, y): a slim curved tube with the beans' bumps on its lit side. */
+function pod(c: Canvas, x: number, y: number, family: string, tone: number, len = 6): void {
+  tube(c, [x, y], [x + 0.5, y + len], 1.1, 0.9, family, { base: tone, range: 1, round: true })
+  for (let k = 2; k < len - 1; k += 3) put(c, x - 1, y + k, family, tone + 2) // the beans inside
+  put(c, x, y - 1, 'grama', -1) // its stalk
+}
+
+/** Bean pods hang in pairs: x, y of the pair's stalk. */
+const BEAN_PODS: readonly Pt[] = [
+  [9, 20],
+  [23, 18],
+  [15, 24],
+]
+/** A bean pod's length in art px: long and slim. */
+const BEAN_POD_LENGTH = 9
+
+export function feijao(): Stage[] {
+  const b = plant(
+    16,
+    13,
+    (c, cx, foot) => {
+      stalk(c, [cx, foot], [cx, foot - 5])
+      for (const [deg, tone] of [
+        [-150, 1],
+        [-30, 0],
+      ] as const)
+        leaf(c, [cx, foot - 5], toward([cx, foot - 5], deg, 6), 5, 'folha', { base: tone, rib: 'grama', fullness: 0.9 })
+    },
+    5,
+  )
+  // upright and taller than the other low crops, a mid green
+  const j = beanBush(24, 28, 6, () => 'folha')
+  const f = beanBush(
+    28,
+    34,
+    7,
+    () => 'folha',
+    (c, tip, i) => {
+      if (i % 2 === 0) return
+      bud(c, Math.round(tip[0]) + 3, Math.round(tip[1]) + 1, 'flor', 1)
+      put(c, Math.round(tip[0]) + 4, Math.round(tip[1]), 'flor', 2)
+    },
+  )
+  const m = beanBush(32, 36, 7, (i) => (yellowing(i) ? 'palha' : 'folha'))
+  for (const [x, y] of BEAN_PODS) {
+    // tan green and straw, darker than the leaves round them
+    pod(m, x, y, 'grama', -1, BEAN_POD_LENGTH)
+    pod(m, x + 2, y + 1, 'palha', -2, BEAN_POD_LENGTH - 1)
+  }
+  return [
+    seedStage(),
+    stage('broto', 'Broto', b),
+    stage('jovem', 'Jovem', j),
+    stage('flor', 'Flor', f),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Amendoim: a low clover bush, small yellow flowers, yellowing with pods at the foot ----------
+
+/** A peanut leaf: two pairs of small oval leaflets on a short stalk. */
+/** A peanut leaf at `tip`: two pairs of oval leaflets, the far pair at the tip, the near pair a little back. */
+function peanutLeaf(c: Canvas, from: Pt, tip: Pt, tone: number, family = 'grama'): void {
+  const deg = (Math.atan2(tip[1] - from[1], tip[0] - from[0]) * 180) / Math.PI
+  for (const [back, side] of [
+    [3, -1],
+    [3, 1],
+    [0, -1],
+    [0, 1],
+  ] as const) {
+    const at = toward(tip, deg + 180, back)
+    leaf(c, at, toward(at, deg + side * 52, 4.5), 3.4, family, { base: tone - 1, fullness: 0.9, shadow: 1 })
+  }
+}
+
+function peanutBush(
+  w: number,
+  h: number,
+  family: (i: number) => string,
+  extra?: (c: Canvas, tip: Pt, i: number) => void,
+): Canvas {
+  return leafSpray(w, h, 5, (c, from, tip, tone, _u, i) => {
+    peanutLeaf(c, from, tip, tone, family(i))
+    extra?.(c, tip, i)
+  })
+}
+
+/** A peanut pod: two lobes with a waist, netted. */
+function peanutPod(c: Canvas, x: number, y: number, angle: number): void {
+  tiltedBall(c, x, y, 2.6, 1.6, angle, 'palha', { base: 0, range: 2 })
+  tiltedBall(c, x + Math.cos(angle) * 3.6, y + Math.sin(angle) * 3.6, 2.4, 1.5, angle, 'palha', { base: -1, range: 2 })
+}
+
+export function amendoim(): Stage[] {
+  // low and wide, almost a mat, yellow green
+  const j = peanutBush(32, 14, () => 'grama')
+  const f = peanutBush(
+    36,
+    16,
+    () => 'grama',
+    (c, tip, i) => {
+      if (i % 2 === 1) return
+      bud(c, Math.round(tip[0]) + 2, Math.round(tip[1]) - 1, 'milho', 1)
+    },
+  )
+  const m = peanutBush(38, 16, (i) => (yellowing(i, 2) ? 'palha' : 'grama'))
+  peanutPod(m, 2, 14, 0.25)
+  peanutPod(m, 31, 13, -0.2)
+  peanutPod(m, 26, 15, 0.1)
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('flor', 'Flor', f),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Batata: a leafy bush, white flowers, yellowing with potatoes dug at the foot ----------
+
+/** A potato leaf: a blade with a pair of small leaflets below the tip. */
+function potatoLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'folha'): void {
+  leaf(c, from, to, 5, family, { base: tone, rib: 'grama', fullness: 0.8, shadow: 1 })
+  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
+  const at: Pt = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]
+  for (const side of [-1, 1]) leaf(c, at, toward(at, deg + side * 70, 3.5), 3, family, { base: tone + 1, fullness: 1 })
+}
+
+function potatoBush(w: number, h: number, family: (i: number) => string): Canvas {
+  return leafSpray(w, h, 7, (c, _from, tip, tone, u, i) => {
+    const deg = -90 + u * 50
+    potatoLeaf(c, toward(tip, deg + 180, 4), toward(tip, deg, 5), tone, family(i))
+  })
+}
+
+export function batata(): Stage[] {
+  // darker and bluer than the bean and the peanut
+  const j = potatoBush(28, 20, () => 'couve')
+  const f = potatoBush(32, 24, () => 'couve')
+  for (const [x, y] of [
+    [8, 6],
+    [16, 3],
+    [24, 6],
+    [12, 11],
+    [21, 12],
+  ] as const)
+    blossom(f, x, y)
+  const m = potatoBush(36, 26, (i) => (yellowing(i) ? 'palha' : 'couve'))
+  for (const [x, y, rx] of [
+    [5, 23, 3],
+    [30, 23, 3.5],
+    [10, 24, 2.5],
+    [25, 24, 2.5],
+  ] as const)
+    ball(m, x, y, rx, rx * 0.75, 'pele-morena', { base: 0, range: 2, glint: ['pele', 0] })
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('flor', 'Flor', f),
+    stage('maduro', 'Maduro', m),
+  ]
+}

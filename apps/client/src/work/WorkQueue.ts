@@ -5,7 +5,7 @@ import {
   MAX_WORK_MARKS,
   WORK_DURATION_MS,
   WORK_IMPACT_MS,
-  WORK_REACH_TILES,
+  WORK_STAND_TILES,
   type ActionId,
 } from '../constants/interaction'
 import type { Player } from '../entities/Player'
@@ -135,7 +135,7 @@ export class WorkQueue {
 
   private inReach(job: Job): boolean {
     const { x, y } = this.player.position
-    return Math.hypot(job.u + CELL_CENTRE - x, job.v + CELL_CENTRE - y) <= WORK_REACH_TILES
+    return Math.hypot(job.u + CELL_CENTRE - x, job.v + CELL_CENTRE - y) <= WORK_STAND_TILES
   }
 
   private syncMarkers(): void {

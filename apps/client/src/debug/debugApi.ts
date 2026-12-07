@@ -69,6 +69,10 @@ export interface DebugApi {
   bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
+  /** Online: the other players drawn in the farm room (0 offline). */
+  otherFarmers(): number
+  /** Online: farm commands sent and not yet answered by the server (0 offline). */
+  pendingCommands(): number
   /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
   fillField(): number
   /** Writes the save now. */
@@ -183,6 +187,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       store.doc.energy.updatedAt = store.now()
       store.changed()
     },
+    otherFarmers: () => scene.otherFarmerCount,
+    pendingCommands: () => scene.pendingCommandCount,
     bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
     bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
     bagTab: () => scene.bagPanel.shownTab,

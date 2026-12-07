@@ -1,0 +1,104 @@
+import type { AppliedCommand } from '../commands/applied'
+import type { PlayerCommand } from '../commands/farmCommand'
+import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+
+/**
+ * The farm room's messages (Colyseus, M3). One room per farm: the owner and visitors see each other walk; only the
+ * owner sends farm commands. The room state (positions, plots) is render data; the owner's doc travels as messages
+ * to the owner alone.
+ */
+
+/** The room type players join; one room per farm (filtered by owner). */
+export const FARM_ROOM_NAME = 'farm'
+/** HTTP route that hands out a seat in a farm room (the session cookie says who). */
+export const FARM_ROOM_JOIN_PATH = '/api/rooms/farm'
+/** Path prefix of the rooms' WebSocket connections on the game server. */
+export const ROOMS_WS_PATH = '/rooms'
+
+/** How often the client reports its position while walking, in ms (~10 Hz). */
+export const MOVE_SEND_INTERVAL_MS = 100
+
+export const FARM_MSG = {
+  /** client -> server: where my character is. */
+  move: 'move',
+  /** client -> server: a farm command (owner only). */
+  command: 'cmd',
+  /** client -> server -> client: clock sync. */
+  time: 'time',
+  /** server -> owner: the whole doc (on joining). */
+  doc: 'doc',
+  /** server -> owner: a command the server applied, in order. */
+  applied: 'applied',
+  /** server -> owner: a command the server refused, with the doc to start again from. */
+  refused: 'refused',
+  /** server -> client: your reported position was not allowed; you are here. */
+  correct: 'correct',
+} as const
+
+export interface JoinFarmRequest {
+  /** Dev builds only (Lucas, 2026-12-07): visit the farm with this name instead of one's own. */
+  visit?: string
+}
+
+export interface MoveMessage {
+  x: number
+  y: number
+  /** Facing name (iso/facing). */
+  facing: string
+  moving: boolean
+}
+
+export interface CommandMessage {
+  seq: number
+  command: PlayerCommand
+}
+
+export interface TimeRequest {
+  clientTime: number
+}
+
+export interface TimeReply {
+  clientTime: number
+  serverTime: EpochMs
+}
+
+export interface DocMessage {
+  doc: PlayerDoc
+  serverTime: EpochMs
+}
+
+export type AppliedMessage = AppliedCommand
+
+export interface RefusedMessage {
+  seq: number
+  refusal: string
+  doc: PlayerDoc
+  serverTime: EpochMs
+}
+
+export interface CorrectMessage {
+  x: number
+  y: number
+}
+
+/** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */
+export interface FarmerView {
+  playerId: string
+  name: string
+  /** CharacterLook as JSON. */
+  look: string
+  owner: boolean
+  x: number
+  y: number
+  facing: string
+  moving: boolean
+}
+
+export interface PlotView {
+  tilled: boolean
+  wet: boolean
+  /** '' when empty. */
+  cropId: string
+  /** The crop's stage name (its atelier frame suffix), '' when empty. */
+  stage: string
+}

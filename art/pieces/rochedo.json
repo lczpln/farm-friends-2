@@ -2,9 +2,6 @@
  "id": "rochedo",
  "label": "Rochedo (serra)",
  "note": "A big outcrop of rough stone, too big to clear: scenery of the serra biome.",
- "polish": {
-  "tones": 4
- },
  "parts": [
   {
    "id": "pedra",
@@ -89,6 +86,11 @@
       ]
      }
     ]
+   },
+   "values": {
+    "amplitude": 0.28,
+    "grainAmount": 0.08,
+    "noiseAmount": 0.08
    }
   },
   {

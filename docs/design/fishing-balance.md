@@ -4,7 +4,7 @@ Status: **decided** by Lucas on 2026-12-06 except the last section: the 13 speci
 needs no level, prices/rarity/difficulty/landing odds and XP ("Aprovado"), spots by biome with a public river,
 quality from size, and baits ("Sim"), records, the weekly contest and the piracema ("Sim"). Still open: the two new
 fight kinds.
-Builds on `game-design.md` section 8 (Aim minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
+Builds on `game-design.md` section 8 (rhythm minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
 (the pesca craft opens spots and fish). Numbers: `tools/fish/fish-catalogue.ts` (prints these tables; `--check`
 asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never hand-edit the tables: change the script and paste its output.
 
@@ -49,8 +49,7 @@ to whoever caught it (it is not stealing). Campo farms have no water of their ow
 
 Weights are the odds at a spot, by day / by night (0 never bites then). At the public river, a fish of the corredeira
 or the lagoa bites only from the pesca level shown. Price is at quality Comum. Fight kinds: `calm`, `deep`, `jump`,
-`vanish`, `heavy` are the prototype's; `nibble` (short steps back and forth) and `strike` (sudden bursts) are new and
-need the minigame.
+`vanish`, `heavy` are the prototype's; `nibble` and `strike` are new. Each is a rhythm pattern (section "Minigame").
 
 | Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Vara mínima | Tamanho | Preço Comum | Pesca XP extra |
 |---|---|---|---|---|---|---|---|---|
@@ -69,8 +68,7 @@ need the minigame.
 | Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | aco | 50–100 cm | 6200 | +0.8 |
 | Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | temperado | 150–300 cm | 88000 | +0.8 |
 
-Difficulty sets the minigame per fish: ★ calm and slow (the prototype's sardinha), ★★★ the bagre/dourado range,
-★★★★★ narrower ring and fast or vanishing (arraia, pirarucu). Tuned in play tests.
+Difficulty sets how unpredictable the fish's rhythm is (section "Minigame"). Tuned in play tests.
 
 A fair player (40+, Normal) lands 95 % of ★ bites, 90 % ★★, 80 % ★★★, 65 % ★★★★ and 50 % ★★★★★; a wider ring divides
 the escapes (aço temperado: a ★★★★★ fish escapes 34 % instead of 50 %).
@@ -82,7 +80,7 @@ draws a size in its species' range; the size sets the quality. With no help the 
 
 - **Pesca level:** the craft's +3 % per level pushes the size up.
 - **Bait:** massa de fubá and isca de fruta a little (+10 %), isca boa more (+30 %).
-- **Perfect catch** (the fish never left the ring): one quality higher. A fair player lands about 30 % this way.
+- **Perfect catch** (no miss, no tap on a feint in the rhythm fight): one quality higher. A fair player lands about 30 % this way.
 
 Odds per landed fish, perfect catches counted:
 
@@ -224,9 +222,53 @@ be kept, as under the real law.
 In the piracema fishing pays about half (best open spot: 22 % of farming with the iron rod, 17 % with steel and
 tempered steel), still over the 15 % floor (`--check` asserts it).
 
+## Minigame: rhythm
+
+Decided (Lucas, 2026-12-07): the fight is the **rhythm** variant (C), replacing Aim. A ring shrinks toward a circle;
+tap when it touches. Prototype: `docs/design/prototypes/pesca.html` (opens on Ritmo, Normal).
+
+**One hook bar** (Lucas, 2026-12-07; no escape bar): it starts at a value set by the fish's stars, drains every
+second, rises on a good tap and drops on a miss, a late tap (the ring passed) or a tapped feint. Full: the fish is
+landed. Empty: the fish gets away. So missing a lot also loses faster.
+
+| Stars | Starts at | Drains per second | Fair player lands (target) |
+|---|---|---|---|
+| ★ | 50 % | 2 % | ~100 % (95 %) |
+| ★★ | 45 % | 3 % | ~100 % (90 %) |
+| ★★★ | 35 % | 4.5 % | ~97 % (80 %) |
+| ★★★★ | 30 % | 5.5 % | ~78 % (65 %) |
+| ★★★★★ | 30 % | 5.5 % | ~50–60 % (50 %) |
+
+A perfect tap adds what fills the rest of the bar in the fish's number of hits (lambari 4, pirarucu 7) plus one
+beat's drain; a good tap adds 60 % of that; a miss takes 10 %.
+
+**No unwinnable beat when the bar is low** (Lucas, 2026-12-07): a feint (red ring) or a strike's pause comes only
+while the bar is at 50 % or more. Under 50 % every beat can be scored. At 50 % the worst case (a tapped feint plus one
+beat's drain) leaves about 35 %, so a feint never ends a fight on its own.
+
+"Fair player" is a model, not a measurement: a 40+ player who misses 9 % of beats at ★ up to 25 % at ★★★★★ (30 % on
+the arraia's fading ring), lands half the rest perfect, and taps one feint in five. Under it a lambari takes about
+8 s, a traíra 16 s, a pirarucu 25 s and a dourado (feints) 32 s. Tune with real play; the landing rates feed the
+catalogue's `LAND_RATE_BY_STARS`, which stays as decided until play tests say otherwise.
+
+**Stars make the beat less predictable:** at each beat the tempo may change suddenly, more often and by more for
+harder fish (no change at ★; 15 % of beats at ★★ up to 45 % at ★★★★★, tempo within ±12 % per star, 0.55–1.5× the
+fish's base beat). Each fight kind adds its own pattern:
+
+| Kind | Rhythm pattern |
+|---|---|
+| calm | steady beat |
+| deep | steady, slower beat, more taps to tire |
+| nibble | now and then a quick double beat (the next ring comes at less than half the time) |
+| strike | now and then a pause (0.8–1.4 s) and then a fast ring |
+| jump | feints: a red ring that must not be tapped (25 %) |
+| vanish | the ring fades out halfway (40 % of beats): tap from memory |
+| heavy | many taps; the tempo swells and eases slowly |
+
+**One difficulty: Normal** (Lucas, 2026-12-07; no Tranquilo): no warnings before a tempo change. A wider rod ring is a wider hit window. Losing a fish
+costs no bait or energy.
+
 ## Open
 
-1. The two new fight kinds in the minigame, in the prototype (`docs/design/prototypes/pesca.html`, Mira):
-   `nibble` (cará) takes quick little steps around a slow anchor, so the ring is best kept still; `strike` (traíra)
-   waits 1.5–3 s, warns with a shake and "!" (0.45 s Normal, 0.7 s Tranquilo), then darts far. Waiting for Lucas
-   to try them.
+1. Rhythm numbers (tempo odds and spread per star, pattern odds, hook start/drain/gain/miss) are a first guess in
+   the prototype: tune in play tests.

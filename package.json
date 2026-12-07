@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "pnpm --filter @ff2/client dev",
+    "server": "pnpm --filter @ff2/server dev",
+    "build:deploy": "pnpm --filter @ff2/client build:deploy && pnpm site:build && pnpm --filter @ff2/server build",
+    "start": "node apps/server/dist/main.mjs",
     "build": "pnpm --filter @ff2/client build",
     "preview": "pnpm --filter @ff2/client preview",
     "site": "pnpm --filter @ff2/site dev",
@@ -23,7 +26,8 @@
     "perf": "pnpm build && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
     "audio:export": "tsx tools/export-audio.ts",
-    "map:farm": "tsx tools/make-farm-map.ts"
+    "map:farm": "tsx tools/make-farm-map.ts",
+    "e2e:server": "pnpm --filter @ff2/server e2e:server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

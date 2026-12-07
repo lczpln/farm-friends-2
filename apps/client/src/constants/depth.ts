@@ -8,6 +8,8 @@ export const DEPTH = {
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */
+  /** Other players' names, over everything on the ground. */
+  names: 800_000,
   bubbles: 900_000,
   debugOverlay: 1_000_000,
 } as const

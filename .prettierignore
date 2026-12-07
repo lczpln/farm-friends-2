@@ -4,6 +4,7 @@ apps/client/public/
 apps/site/public/
 pnpm-lock.yaml
 **/dist/
+**/dist-online/
 perf/
 test-results/
 playwright-report/

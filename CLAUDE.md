@@ -22,8 +22,8 @@ it was drawn by the same artist as that house.
   (UI layout, bubbles, tap travel, shadow, tile size) are written `atDensity(n)` in one constant, never as a bare
   doubled number. Speeds and reaches in tiles need nothing. Tools read the density and screen px per art px from
   `art/projeto.json` (`tools/lib/paths.ts` ART_DENSITY, ART_PIXEL).
-- Fonts: `FONT_DRAWN_DENSITY` (client `constants/ui.ts`) says the density the atelier fonts are drawn at; the game
-  blows them up to ART_DENSITY when it registers them. Set it to 2 when the fonts are redrawn.
+- Fonts are drawn at density 2: the 5x7 faces (`art/fonts/*.json`) at twice their size with atelier's `"smooth": true`
+  (Lucas, option A), so `FONT_DRAWN_DENSITY` (client `constants/ui.ts`) is 2 and the game no longer blows them up.
 
 ## The art project (art/)
 
@@ -72,7 +72,10 @@ it was drawn by the same artist as that house.
 ## The game (apps/, packages/, maps/)
 
 - pnpm monorepo: `packages/shared` (pure TS rules, no Phaser: iso math, collision, movement, pathfinding, Tiled map
-  loader; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). The server (Colyseus) comes in M3.
+  loader, the versioned `PlayerDoc`; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). `apps/server`
+  (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
+  docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
+  (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
 - Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
@@ -131,8 +134,18 @@ it was drawn by the same artist as that house.
   a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
-  (`collectShipping` on refresh); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
+  (`collectShipping` in the `tick` command: on refresh offline, by the room online); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
   shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
+- Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
+  (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,
+  well, box; `StepBudget` for walking speed and collisions) and runs the same rules on the GameStore doc. One Colyseus
+  room per farm (`apps/server/src/rooms/`), on Fastify's server and port: seats come from `POST /api/rooms/farm`
+  (session cookie), the WebSocket is under `/rooms`. The room state is render data only (farmers, plots); the owner
+  gets `doc` on joining and then every `applied` command (time + dice rolls) or a `refused` one with the whole doc.
+  The client plays through a `farm/FarmSession` (`LocalFarmSession` offline; `net/OwnerFarmSession` predicts with
+  shared `PredictedFarm` and rebuilds from every answer; `VisitorFarmSession` only walks). Visiting another farm is
+  dev builds only in M3 (`?debug&visitar=<farm name>`). Online e2e: `pnpm e2e:server` (real server on PGlite, Lucas
+  2026-12-07) + an http-backend preview, `e2e/online.spec.ts`.
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
   `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.

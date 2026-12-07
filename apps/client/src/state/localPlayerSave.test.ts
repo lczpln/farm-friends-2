@@ -50,7 +50,7 @@ describe('local save', () => {
 describe('PlayerStore', () => {
   it('saves only after a change, and tells listeners', () => {
     const storage = memory()
-    const store = new PlayerStore(newDoc(), new GameClock(), storage)
+    const store = new PlayerStore(newDoc(), new GameClock(), (doc) => saveLocalPlayer(storage, doc))
     const heard = vi.fn()
     store.onChange(heard)
     store.flush()
@@ -70,11 +70,18 @@ describe('PlayerStore', () => {
     clock.advance(-1e9)
     expect(clock.now() - before).toBeGreaterThanOrEqual(60_000)
   })
+
+  it('follows the server clock online', () => {
+    const clock = new GameClock()
+    clock.syncTo(3_600_000)
+    expect(clock.now() - Date.now()).toBeGreaterThanOrEqual(3_600_000 - 50)
+    expect(clock.now() - Date.now()).toBeLessThanOrEqual(3_600_000 + 50)
+  })
 })
 
 describe('store watch', () => {
   it('tells a watcher only when its value changes, with the value before', () => {
-    const store = new PlayerStore(newDoc(), new GameClock(), memory())
+    const store = new PlayerStore(newDoc(), new GameClock(), null)
     const seen: [number, number][] = []
     store.watch(
       (doc) => doc.wallet.reis,

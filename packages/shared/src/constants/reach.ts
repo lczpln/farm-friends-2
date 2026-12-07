@@ -1,0 +1,19 @@
+/** How near the farmer must stand to act, shared by the client (walking there) and the server (checking it). */
+
+/** The farmer works a plot from within this distance of its centre, in tiles. */
+export const WORK_REACH_TILES = 1.1
+
+/** The farmer uses a piece (well, shipping box) from within this distance of its foot, in tiles. */
+export const PIECE_REACH_TILES = 2.5
+
+/**
+ * The server's allowance on top of a reach or a walking step: the position it knows arrives up to one network update
+ * late, and rounding differs a little between machines. Small enough that acting from afar still fails.
+ */
+export const POSITION_SLACK_TILES = 0.5
+
+/** Map pieces the farm's actions use. */
+export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote' } as const
+
+/** Map zone kinds the rules read. */
+export const ZONE_KIND = { plot: 'plot' } as const

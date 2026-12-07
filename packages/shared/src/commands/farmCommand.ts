@@ -1,0 +1,117 @@
+/**
+ * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
+ * once on its doc (prediction) and sends it; the server runs the same command on the truth (GameStore) and streams
+ * what it applied back to the owner (see AppliedCommand). Rules stay in the `farming/` actions; this module only
+ * names them, checks message shapes and dispatches.
+ */
+
+export const FARM_COMMAND = {
+  till: 'till',
+  plant: 'plant',
+  water: 'water',
+  harvest: 'harvest',
+  refill: 'refill',
+  ship: 'ship',
+  unship: 'unship',
+  buySeed: 'buySeed',
+  /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
+  tick: 'tick',
+} as const
+export type FarmCommandType = (typeof FARM_COMMAND)[keyof typeof FARM_COMMAND]
+
+export interface CellCommand {
+  type: typeof FARM_COMMAND.till | typeof FARM_COMMAND.water | typeof FARM_COMMAND.harvest
+  u: number
+  v: number
+}
+
+export interface PlantCommand {
+  type: typeof FARM_COMMAND.plant
+  u: number
+  v: number
+  seedId: string
+}
+
+export interface RefillCommand {
+  type: typeof FARM_COMMAND.refill
+}
+
+export interface StackCommand {
+  type: typeof FARM_COMMAND.ship | typeof FARM_COMMAND.unship
+  itemId: string
+  qty: number
+  quality: number
+}
+
+export interface BuySeedCommand {
+  type: typeof FARM_COMMAND.buySeed
+  seedId: string
+  qty: number
+}
+
+export interface TickCommand {
+  type: typeof FARM_COMMAND.tick
+}
+
+/** What a player may send. */
+export type PlayerCommand = CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand
+/** Everything that changes a doc, the server's own commands included. */
+export type FarmCommand = PlayerCommand | TickCommand
+
+/** Commands aimed at a farm cell (the server checks the cell is in the field and within the farmer's reach). */
+export type CellTargetCommand = CellCommand | PlantCommand
+
+export function isCellCommand(command: FarmCommand): command is CellTargetCommand {
+  return 'u' in command
+}
+
+/** The longest item id a message may carry (ids are short slugs). */
+const MAX_ID_LENGTH = 64
+/** The most units one command may move (a bag stack never gets near it). */
+const MAX_COMMAND_QTY = 9_999
+const MAX_QUALITY = 3
+/** Map cells are small whole numbers. */
+const MAX_CELL = 4_096
+
+/**
+ * Reads a command a player sent (untrusted JSON). Returns null for anything malformed or server-only; whether the
+ * command is allowed is the rules' business, not this check's.
+ */
+export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
+  if (!isRecord(raw)) return null
+  switch (raw.type) {
+    case FARM_COMMAND.till:
+    case FARM_COMMAND.water:
+    case FARM_COMMAND.harvest:
+      return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
+    case FARM_COMMAND.plant:
+      return isCell(raw.u) && isCell(raw.v) && isId(raw.seedId)
+        ? { type: raw.type, u: raw.u, v: raw.v, seedId: raw.seedId }
+        : null
+    case FARM_COMMAND.refill:
+      return { type: raw.type }
+    case FARM_COMMAND.ship:
+    case FARM_COMMAND.unship:
+      return isId(raw.itemId) && isQty(raw.qty) && isQuality(raw.quality)
+        ? { type: raw.type, itemId: raw.itemId, qty: raw.qty, quality: raw.quality }
+        : null
+    case FARM_COMMAND.buySeed:
+      return isId(raw.seedId) && isQty(raw.qty) ? { type: raw.type, seedId: raw.seedId, qty: raw.qty } : null
+    default:
+      return null
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isWhole(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
+}
+
+const isCell = (value: unknown): value is number => isWhole(value, 0, MAX_CELL)
+const isQty = (value: unknown): value is number => isWhole(value, 1, MAX_COMMAND_QTY)
+const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUALITY)
+const isId = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH

@@ -1,6 +1,7 @@
-import { FACINGS, type CharacterLook, type Facing } from '@ff2/shared'
+import { CHARACTER_NAME_MAX_LENGTH, FACINGS, validateCharacterName, type CharacterLook, type Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
+import { nameErrorText } from '../../account/nameErrorText'
 import { CharacterDraft, NO_ITEM_CHOICE, type DraftOption } from '../../character/CharacterDraft'
 import { CHARACTER_CYCLE } from '../../constants/character'
 import {
@@ -10,6 +11,7 @@ import {
   ENTRY_TEXT,
   HUD_FONT_KEY,
   LAYOUT,
+  NAME_PROBLEM_TEXT,
   NO_ITEM_LABEL,
   TONE_LABEL,
   WEAR_VARIANT_LABEL,
@@ -21,6 +23,7 @@ import { ArrowSelector } from '../../ui/ArrowSelector'
 import { MessageLine, addText } from '../../ui/entryText'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
+import { TextField } from '../../ui/TextField'
 import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
 /** The farm behind the character is dimmed, so the farmer and the panel stand out. */
@@ -29,6 +32,7 @@ const BACKDROP_VEIL_ALPHA = 0.35
 interface CharacterSceneData {
   look?: CharacterLook
   facing?: Facing
+  name?: string
 }
 
 /** What a choice reads as on the panel. */
@@ -41,7 +45,8 @@ function choiceLabel(option: DraftOption['id'], choice: string): string {
 
 /**
  * Character creation: the farmer turns in front of the player (the paperdoll, twice its size), a paper panel lists
- * body, skin and each piece of starter clothing with arrows, and "Pronto" saves the look.
+ * body, skin and each piece of starter clothing with arrows, a field takes the farmer's name (unique among players),
+ * and "Pronto" saves both.
  */
 export class CharacterScene extends Phaser.Scene {
   private draft!: CharacterDraft
@@ -49,6 +54,8 @@ export class CharacterScene extends Phaser.Scene {
   private facing: Facing = FACINGS[0]
   private status!: MessageLine
   private done!: PictureButton
+  private nameField!: TextField
+  private name = ''
 
   constructor() {
     super(SCENE_KEY.character)
@@ -57,6 +64,7 @@ export class CharacterScene extends Phaser.Scene {
   init(data: CharacterSceneData): void {
     this.draft = new CharacterDraft(data.look)
     this.facing = data.facing ?? FACINGS[0]
+    this.name = data.name ?? ''
   }
 
   create(): void {
@@ -77,8 +85,21 @@ export class CharacterScene extends Phaser.Scene {
     this.doll.play(CHARACTER_CYCLE.idle, this.facing)
     this.addTurnButtons(centreX)
 
+    const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height
+    const nameFieldY = LAYOUT.previewFoot + LAYOUT.panelGap + Math.round(fieldHeight / 2)
+    this.nameField = new TextField(
+      this,
+      centreX,
+      nameFieldY,
+      ENTRY_TEXT.characterNamePlaceholder,
+      CHARACTER_NAME_MAX_LENGTH,
+      () => void this.save(),
+    )
+    this.nameField.value = this.name
+    this.nameField.setDepth(ENTRY_DEPTH.widgets)
+
     const panel = this.add.image(centreX, 0, ENTRY_SCENE.optionsPanel).setDepth(ENTRY_DEPTH.widgets)
-    panel.y = LAYOUT.previewFoot + LAYOUT.panelGap + Math.round(panel.height / 2)
+    panel.y = nameFieldY + Math.round(this.nameField.height / 2) + LAYOUT.panelGap + Math.round(panel.height / 2)
     this.addOptionRows(panel)
 
     const doneY = panel.y + panel.height / 2 + LAYOUT.panelGap
@@ -95,7 +116,10 @@ export class CharacterScene extends Phaser.Scene {
     this.done.container.setDepth(ENTRY_DEPTH.widgets)
     this.status = new MessageLine(this, centreX, doneY + this.done.height + LAYOUT.textLineGap, HUD_FONT_KEY, 0)
     this.status.line.setDepth(ENTRY_DEPTH.widgets)
-    relayoutOnResize(this, () => ({ look: this.draft.look(), facing: this.facing }) satisfies CharacterSceneData)
+    relayoutOnResize(
+      this,
+      () => ({ look: this.draft.look(), facing: this.facing, name: this.nameField.value }) satisfies CharacterSceneData,
+    )
   }
 
   private addTurnButtons(centreX: number): void {
@@ -152,13 +176,19 @@ export class CharacterScene extends Phaser.Scene {
 
   private async save(): Promise<void> {
     const look = this.draft.look()
+    const check = validateCharacterName(this.nameField.value)
+    if (!check.ok) {
+      this.status.set(NAME_PROBLEM_TEXT[check.problem])
+      this.nameField.focus()
+      return
+    }
     this.done.setEnabled(false)
     this.status.set(ENTRY_TEXT.saving)
     try {
-      await accountGateway().saveCharacter(look)
+      await accountGateway().saveCharacter(check.name, look)
       goToStep(this, 'farm-creation', { character: look, farm: null })
-    } catch {
-      this.status.set(ENTRY_TEXT.saveFailed)
+    } catch (error) {
+      this.status.set(nameErrorText(error))
       this.done.setEnabled(true)
     }
   }

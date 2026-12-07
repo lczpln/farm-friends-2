@@ -6,7 +6,7 @@ import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
 import {
   ENTRY_DEPTH,
   ENTRY_TEXT,
-  FARM_NAME_PROBLEM_TEXT,
+  NAME_PROBLEM_TEXT,
   HUD_FONT_KEY,
   LAYOUT,
   NEPHEW_WORD,
@@ -20,6 +20,7 @@ import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
 import { Paperdoll } from '../../entities/Paperdoll'
 import { DialogBox } from '../../ui/DialogBox'
+import { nameErrorText } from '../../account/nameErrorText'
 import { MessageLine, addText } from '../../ui/entryText'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
@@ -152,7 +153,7 @@ export class FarmCreationScene extends Phaser.Scene {
   private async sign(field: TextField, message: MessageLine, button: PictureButton): Promise<void> {
     const check = validateFarmName(field.value)
     if (!check.ok) {
-      message.set(FARM_NAME_PROBLEM_TEXT[check.problem])
+      message.set(NAME_PROBLEM_TEXT[check.problem])
       return
     }
     button.setEnabled(false)
@@ -173,9 +174,7 @@ export class FarmCreationScene extends Phaser.Scene {
         goToStep(this, 'farm', profile)
         return
       }
-      const problem =
-        error instanceof AccountError ? (error.details.problem as keyof typeof FARM_NAME_PROBLEM_TEXT) : undefined
-      message.set(problem ? FARM_NAME_PROBLEM_TEXT[problem] : ENTRY_TEXT.saveFailed)
+      message.set(nameErrorText(error))
     }
   }
 

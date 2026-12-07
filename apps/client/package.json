@@ -6,9 +6,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:deploy": "tsc --noEmit && vite build --mode deploy"
   },
   "dependencies": {
+    "@colyseus/schema": "^5.0.52",
+    "@colyseus/sdk": "^0.18.10",
     "@ff2/shared": "workspace:*",
     "phaser": "^4.2.1"
   },

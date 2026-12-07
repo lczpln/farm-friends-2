@@ -70,6 +70,11 @@ export class TextField {
     this.input.value = text
   }
 
+  /** The slot's height in art px, for laying out what comes below. */
+  get height(): number {
+    return this.slot.height
+  }
+
   setDepth(depth: number): this {
     for (const object of [this.slot, this.shown, this.placeholder]) object.setDepth(depth)
     return this

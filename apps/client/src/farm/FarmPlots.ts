@@ -7,21 +7,19 @@ import {
   cropOfSeed,
   ENERGY_COST,
   energyAt,
-  harvestPlot,
-  plantSeed,
+  FARM_COMMAND,
+  farmContext,
   seasonGrowth,
-  tillPlot,
-  waterPlot,
   type FarmContext,
   type FarmRefusal,
-  type Ground,
   type GrowthSpeed,
   type HarvestYield,
+  type PlayerCommand,
 } from '@ff2/shared'
 import { ACTION, type ActionId } from '../constants/interaction'
-import type { PlayerStore } from '../state/PlayerStore'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { CropLayer } from './CropLayer'
+import type { FarmSession } from './FarmSession'
 
 /** Plot work the farmer can be sent to do (way 3 marks, the seed arc, double-tap harvest). */
 export interface PlotJob {
@@ -42,21 +40,25 @@ const ENERGY_BY_ACTION: Partial<Record<ActionId, number>> = {
 }
 
 /**
- * The farm's plots on the client: runs the shared farm rules on the player doc (offline truth in M2, prediction
- * from M3) and keeps the ground and the crops on screen in step with it.
+ * The farm's plots on the client: checks marks with the shared farm rules, sends the farmer's work as intents
+ * through the session (run at once offline; predicted and confirmed by the server online) and keeps the ground and
+ * the crops on screen in step with the doc.
  */
 export class FarmPlots {
   constructor(
-    private readonly store: PlayerStore,
-    private readonly ground: Ground,
+    private readonly session: FarmSession,
     private readonly groundLayer: GroundLayer,
     private readonly crops: CropLayer,
   ) {
     this.refresh()
   }
 
+  private get store() {
+    return this.session.store
+  }
+
   private context(): FarmContext {
-    return { doc: this.store.doc, ground: this.ground, now: this.store.now(), growth: this.growth() }
+    return farmContext({ doc: this.store.doc, ground: this.session.ground }, this.store.now())
   }
 
   /** The farm's seasons: growth speed by its biome and the Brazil calendar month. */
@@ -87,25 +89,16 @@ export class FarmPlots {
     return null
   }
 
-  /** The farmer reached the cell: apply the rule, then redraw. */
+  /** The farmer reached the cell: send the intent, then redraw what it changed. */
   perform(job: PlotJob): PlotOutcome {
-    const ctx = this.context()
-    let refusal: FarmRefusal | null
-    let harvest: HarvestYield | undefined
-    if (job.action === ACTION.till) refusal = tillPlot(ctx, job.u, job.v)
-    else if (job.action === ACTION.water) refusal = waterPlot(ctx, job.u, job.v)
-    else if (job.action === ACTION.plant) refusal = plantSeed(ctx, job.u, job.v, job.seedId ?? '')
-    else if (job.action === ACTION.harvest) {
-      const result = harvestPlot(ctx, job.u, job.v)
-      refusal = typeof result === 'string' ? result : null
-      if (typeof result !== 'string') harvest = result
-    } else refusal = 'cannot-till'
-    if (!refusal) {
+    const command = commandOf(job)
+    if (!command) return { action: job.action, refusal: 'cannot-till' }
+    const outcome = this.session.run(command)
+    if (!outcome.refusal) {
       this.groundLayer.refresh(job.u, job.v)
-      this.store.changed()
       this.refresh()
     }
-    return { action: job.action, refusal, harvest }
+    return { action: job.action, refusal: outcome.refusal, harvest: outcome.harvest }
   }
 
   /** Which plot actions make sense on this cell now, in bubble order. */
@@ -130,7 +123,9 @@ export class FarmPlots {
   /** Brings wetness (water runs out) and crop stages up to now. Cheap: a pass over the worked tiles. */
   refresh(): void {
     const now = this.store.now()
-    for (const cell of applyTilesToGround(this.ground, this.store.doc, now)) this.groundLayer.refresh(cell.u, cell.v)
+    for (const cell of applyTilesToGround(this.session.ground, this.store.doc, now)) {
+      this.groundLayer.refresh(cell.u, cell.v)
+    }
     this.crops.sync(this.store.doc.tiles, now, this.growth())
   }
 
@@ -150,4 +145,14 @@ export class FarmPlots {
 /** Some seed in the bag, to ask "could anything be planted here?" (or none). */
 function anySeed(ctx: FarmContext): string {
   return ctx.doc.inventory.find((stack) => cropOfSeed(stack.itemId))?.itemId ?? ''
+}
+
+/** The farm command a piece of plot work sends. */
+function commandOf(job: PlotJob): PlayerCommand | null {
+  const { u, v } = job
+  if (job.action === ACTION.till) return { type: FARM_COMMAND.till, u, v }
+  if (job.action === ACTION.water) return { type: FARM_COMMAND.water, u, v }
+  if (job.action === ACTION.harvest) return { type: FARM_COMMAND.harvest, u, v }
+  if (job.action === ACTION.plant) return { type: FARM_COMMAND.plant, u, v, seedId: job.seedId ?? '' }
+  return null
 }

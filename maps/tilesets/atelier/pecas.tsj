@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 318,
  "tileheight": 462,
- "tilecount": 175,
+ "tilecount": 172,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -20,7 +20,7 @@
    "id": 0,
    "image": "pecas/abobora.png",
    "imagewidth": 54,
-   "imageheight": 48,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -37,8 +37,8 @@
   {
    "id": 1,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -60,8 +60,8 @@
   {
    "id": 2,
    "image": "pecas/abobora_broto.png",
-   "imagewidth": 18,
-   "imageheight": 28,
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -84,7 +84,7 @@
    "id": 3,
    "image": "pecas/abobora_rama.png",
    "imagewidth": 46,
-   "imageheight": 40,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -107,7 +107,7 @@
    "id": 4,
    "image": "pecas/abobora_flor.png",
    "imagewidth": 50,
-   "imageheight": 48,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -130,7 +130,7 @@
    "id": 5,
    "image": "pecas/abobora.png",
    "imagewidth": 54,
-   "imageheight": 48,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -152,8 +152,8 @@
   {
    "id": 6,
    "image": "pecas/alface.png",
-   "imagewidth": 38,
-   "imageheight": 48,
+   "imagewidth": 28,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -170,8 +170,8 @@
   {
    "id": 7,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -193,8 +193,8 @@
   {
    "id": 8,
    "image": "pecas/alface_broto.png",
-   "imagewidth": 18,
-   "imageheight": 32,
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -216,8 +216,8 @@
   {
    "id": 9,
    "image": "pecas/alface_jovem.png",
-   "imagewidth": 26,
-   "imageheight": 40,
+   "imagewidth": 20,
+   "imageheight": 26,
    "properties": [
     {
      "name": "piece",
@@ -239,8 +239,8 @@
   {
    "id": 10,
    "image": "pecas/alface.png",
-   "imagewidth": 38,
-   "imageheight": 48,
+   "imagewidth": 28,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -262,8 +262,8 @@
   {
    "id": 11,
    "image": "pecas/amendoim.png",
-   "imagewidth": 30,
-   "imageheight": 56,
+   "imagewidth": 42,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -280,8 +280,8 @@
   {
    "id": 12,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -302,9 +302,9 @@
   },
   {
    "id": 13,
-   "image": "pecas/amendoim_broto.png",
+   "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
-   "imageheight": 28,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -326,8 +326,8 @@
   {
    "id": 14,
    "image": "pecas/amendoim_jovem.png",
-   "imagewidth": 26,
-   "imageheight": 48,
+   "imagewidth": 30,
+   "imageheight": 32,
    "properties": [
     {
      "name": "piece",
@@ -349,8 +349,8 @@
   {
    "id": 15,
    "image": "pecas/amendoim_flor.png",
-   "imagewidth": 30,
-   "imageheight": 52,
+   "imagewidth": 34,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -372,8 +372,8 @@
   {
    "id": 16,
    "image": "pecas/amendoim.png",
-   "imagewidth": 30,
-   "imageheight": 56,
+   "imagewidth": 42,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -1005,8 +1005,8 @@
   {
    "id": 27,
    "image": "pecas/batata-doce.png",
-   "imagewidth": 46,
-   "imageheight": 48,
+   "imagewidth": 44,
+   "imageheight": 40,
    "properties": [
     {
      "name": "piece",
@@ -1023,8 +1023,8 @@
   {
    "id": 28,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -1045,9 +1045,9 @@
   },
   {
    "id": 29,
-   "image": "pecas/batata-doce_broto.png",
+   "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
-   "imageheight": 28,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -1069,8 +1069,8 @@
   {
    "id": 30,
    "image": "pecas/batata-doce_jovem.png",
-   "imagewidth": 38,
-   "imageheight": 48,
+   "imagewidth": 26,
+   "imageheight": 28,
    "properties": [
     {
      "name": "piece",
@@ -1092,8 +1092,8 @@
   {
    "id": 31,
    "image": "pecas/batata-doce_rama.png",
-   "imagewidth": 46,
-   "imageheight": 48,
+   "imagewidth": 36,
+   "imageheight": 40,
    "properties": [
     {
      "name": "piece",
@@ -1115,8 +1115,8 @@
   {
    "id": 32,
    "image": "pecas/batata-doce.png",
-   "imagewidth": 46,
-   "imageheight": 48,
+   "imagewidth": 44,
+   "imageheight": 40,
    "properties": [
     {
      "name": "piece",
@@ -1138,8 +1138,8 @@
   {
    "id": 33,
    "image": "pecas/batata.png",
-   "imagewidth": 38,
-   "imageheight": 64,
+   "imagewidth": 36,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -1156,8 +1156,8 @@
   {
    "id": 34,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -1179,8 +1179,8 @@
   {
    "id": 35,
    "image": "pecas/batata_broto.png",
-   "imagewidth": 18,
-   "imageheight": 32,
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -1202,8 +1202,8 @@
   {
    "id": 36,
    "image": "pecas/batata_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 48,
+   "imagewidth": 22,
+   "imageheight": 44,
    "properties": [
     {
      "name": "piece",
@@ -1225,8 +1225,8 @@
   {
    "id": 37,
    "image": "pecas/batata_flor.png",
-   "imagewidth": 34,
-   "imageheight": 56,
+   "imagewidth": 26,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -1248,8 +1248,8 @@
   {
    "id": 38,
    "image": "pecas/batata.png",
-   "imagewidth": 38,
-   "imageheight": 64,
+   "imagewidth": 36,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -1272,7 +1272,7 @@
    "id": 39,
    "image": "pecas/cafe.png",
    "imagewidth": 38,
-   "imageheight": 84,
+   "imageheight": 74,
    "properties": [
     {
      "name": "piece",
@@ -1289,8 +1289,8 @@
   {
    "id": 40,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -1313,7 +1313,7 @@
    "id": 41,
    "image": "pecas/cafe_muda.png",
    "imagewidth": 18,
-   "imageheight": 32,
+   "imageheight": 34,
    "properties": [
     {
      "name": "piece",
@@ -1335,8 +1335,8 @@
   {
    "id": 42,
    "image": "pecas/cafe_jovem.png",
-   "imagewidth": 22,
-   "imageheight": 52,
+   "imagewidth": 30,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -1358,8 +1358,8 @@
   {
    "id": 43,
    "image": "pecas/cafe_flor.png",
-   "imagewidth": 38,
-   "imageheight": 76,
+   "imagewidth": 36,
+   "imageheight": 74,
    "properties": [
     {
      "name": "piece",
@@ -1382,7 +1382,7 @@
    "id": 44,
    "image": "pecas/cafe.png",
    "imagewidth": 38,
-   "imageheight": 84,
+   "imageheight": 74,
    "properties": [
     {
      "name": "piece",
@@ -1520,8 +1520,8 @@
   {
    "id": 47,
    "image": "pecas/cana.png",
-   "imagewidth": 54,
-   "imageheight": 128,
+   "imagewidth": 76,
+   "imageheight": 118,
    "properties": [
     {
      "name": "piece",
@@ -1538,8 +1538,8 @@
   {
    "id": 48,
    "image": "pecas/cana_tolete.png",
-   "imagewidth": 18,
-   "imageheight": 16,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -1561,8 +1561,8 @@
   {
    "id": 49,
    "image": "pecas/cana_broto.png",
-   "imagewidth": 18,
-   "imageheight": 32,
+   "imagewidth": 14,
+   "imageheight": 26,
    "properties": [
     {
      "name": "piece",
@@ -1584,8 +1584,8 @@
   {
    "id": 50,
    "image": "pecas/cana_jovem.png",
-   "imagewidth": 42,
-   "imageheight": 52,
+   "imagewidth": 44,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -1607,8 +1607,8 @@
   {
    "id": 51,
    "image": "pecas/cana_crescida.png",
-   "imagewidth": 50,
-   "imageheight": 88,
+   "imagewidth": 64,
+   "imageheight": 82,
    "properties": [
     {
      "name": "piece",
@@ -1630,8 +1630,8 @@
   {
    "id": 52,
    "image": "pecas/cana.png",
-   "imagewidth": 54,
-   "imageheight": 128,
+   "imagewidth": 76,
+   "imageheight": 118,
    "properties": [
     {
      "name": "piece",
@@ -1769,7 +1769,7 @@
   {
    "id": 55,
    "image": "pecas/cenoura.png",
-   "imagewidth": 30,
+   "imagewidth": 38,
    "imageheight": 68,
    "properties": [
     {
@@ -1787,8 +1787,8 @@
   {
    "id": 56,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -1811,7 +1811,7 @@
    "id": 57,
    "image": "pecas/cenoura_broto.png",
    "imagewidth": 14,
-   "imageheight": 32,
+   "imageheight": 24,
    "properties": [
     {
      "name": "piece",
@@ -1833,8 +1833,8 @@
   {
    "id": 58,
    "image": "pecas/cenoura_jovem.png",
-   "imagewidth": 26,
-   "imageheight": 48,
+   "imagewidth": 24,
+   "imageheight": 44,
    "properties": [
     {
      "name": "piece",
@@ -1856,7 +1856,7 @@
   {
    "id": 59,
    "image": "pecas/cenoura.png",
-   "imagewidth": 30,
+   "imagewidth": 38,
    "imageheight": 68,
    "properties": [
     {
@@ -2547,8 +2547,8 @@
   {
    "id": 71,
    "image": "pecas/couve.png",
-   "imagewidth": 42,
-   "imageheight": 76,
+   "imagewidth": 32,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -2565,8 +2565,8 @@
   {
    "id": 72,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -2588,8 +2588,8 @@
   {
    "id": 73,
    "image": "pecas/couve_broto.png",
-   "imagewidth": 18,
-   "imageheight": 28,
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -2611,8 +2611,8 @@
   {
    "id": 74,
    "image": "pecas/couve_jovem.png",
-   "imagewidth": 34,
-   "imageheight": 44,
+   "imagewidth": 22,
+   "imageheight": 34,
    "properties": [
     {
      "name": "piece",
@@ -2634,8 +2634,8 @@
   {
    "id": 75,
    "image": "pecas/couve.png",
-   "imagewidth": 42,
-   "imageheight": 76,
+   "imagewidth": 32,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -2656,67 +2656,9 @@
   },
   {
    "id": 76,
-   "image": "pecas/enxada.png",
-   "imagewidth": 26,
-   "imageheight": 60,
-   "properties": [
-    {
-     "name": "piece",
-     "type": "string",
-     "value": "enxada"
-    },
-    {
-     "name": "frame",
-     "type": "string",
-     "value": "enxada"
-    }
-   ],
-   "objectgroup": {
-    "draworder": "index",
-    "name": "",
-    "opacity": 1,
-    "type": "objectgroup",
-    "visible": true,
-    "x": 0,
-    "y": 0,
-    "objects": [
-     {
-      "id": 1,
-      "name": "pegada",
-      "type": "",
-      "rotation": 0,
-      "visible": true,
-      "width": 0,
-      "height": 0,
-      "x": 13,
-      "y": 30,
-      "polygon": [
-       {
-        "x": -0.25,
-        "y": -0.61
-       },
-       {
-        "x": 1.4,
-        "y": 0.22
-       },
-       {
-        "x": 0.05,
-        "y": 0.9
-       },
-       {
-        "x": -1.6,
-        "y": 0.07
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": 77,
    "image": "pecas/feijao.png",
-   "imagewidth": 38,
-   "imageheight": 64,
+   "imagewidth": 28,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -2731,10 +2673,10 @@
    ]
   },
   {
-   "id": 78,
+   "id": 77,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -2754,10 +2696,10 @@
    ]
   },
   {
-   "id": 79,
+   "id": 78,
    "image": "pecas/feijao_broto.png",
-   "imagewidth": 18,
-   "imageheight": 36,
+   "imagewidth": 14,
+   "imageheight": 26,
    "properties": [
     {
      "name": "piece",
@@ -2777,10 +2719,10 @@
    ]
   },
   {
-   "id": 80,
+   "id": 79,
    "image": "pecas/feijao_jovem.png",
-   "imagewidth": 34,
-   "imageheight": 52,
+   "imagewidth": 22,
+   "imageheight": 60,
    "properties": [
     {
      "name": "piece",
@@ -2800,10 +2742,10 @@
    ]
   },
   {
-   "id": 81,
+   "id": 80,
    "image": "pecas/feijao_flor.png",
-   "imagewidth": 38,
-   "imageheight": 60,
+   "imagewidth": 26,
+   "imageheight": 72,
    "properties": [
     {
      "name": "piece",
@@ -2823,10 +2765,10 @@
    ]
   },
   {
-   "id": 82,
+   "id": 81,
    "image": "pecas/feijao.png",
-   "imagewidth": 38,
-   "imageheight": 64,
+   "imagewidth": 28,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -2846,7 +2788,7 @@
    ]
   },
   {
-   "id": 83,
+   "id": 82,
    "image": "pecas/florzinhas.png",
    "imagewidth": 14,
    "imageheight": 22,
@@ -2864,7 +2806,7 @@
    ]
   },
   {
-   "id": 84,
+   "id": 83,
    "image": "pecas/florzinhas_p.png",
    "imagewidth": 8,
    "imageheight": 16,
@@ -2887,7 +2829,7 @@
    ]
   },
   {
-   "id": 85,
+   "id": 84,
    "image": "pecas/florzinhas.png",
    "imagewidth": 14,
    "imageheight": 22,
@@ -2910,7 +2852,7 @@
    ]
   },
   {
-   "id": 86,
+   "id": 85,
    "image": "pecas/florzinhas_g.png",
    "imagewidth": 20,
    "imageheight": 30,
@@ -2933,10 +2875,10 @@
    ]
   },
   {
-   "id": 87,
+   "id": 86,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
-   "imageheight": 124,
+   "imageheight": 128,
    "properties": [
     {
      "name": "piece",
@@ -2951,10 +2893,10 @@
    ]
   },
   {
-   "id": 88,
+   "id": 87,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -2974,10 +2916,10 @@
    ]
   },
   {
-   "id": 89,
-   "image": "pecas/girassol_broto.png",
-   "imagewidth": 18,
-   "imageheight": 32,
+   "id": 88,
+   "image": "pecas/abobora_broto.png",
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -2997,10 +2939,10 @@
    ]
   },
   {
-   "id": 90,
+   "id": 89,
    "image": "pecas/girassol_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 68,
+   "imagewidth": 26,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -3020,10 +2962,10 @@
    ]
   },
   {
-   "id": 91,
+   "id": 90,
    "image": "pecas/girassol_botao.png",
    "imagewidth": 30,
-   "imageheight": 100,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -3043,10 +2985,10 @@
    ]
   },
   {
-   "id": 92,
+   "id": 91,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
-   "imageheight": 124,
+   "imageheight": 128,
    "properties": [
     {
      "name": "piece",
@@ -3066,7 +3008,7 @@
    ]
   },
   {
-   "id": 93,
+   "id": 92,
    "image": "pecas/gravetos.png",
    "imagewidth": 32,
    "imageheight": 44,
@@ -3084,7 +3026,7 @@
    ]
   },
   {
-   "id": 94,
+   "id": 93,
    "image": "pecas/jabuticabeira.png",
    "imagewidth": 110,
    "imageheight": 188,
@@ -3142,7 +3084,7 @@
    }
   },
   {
-   "id": 95,
+   "id": 94,
    "image": "pecas/jabuticabeira_muda.png",
    "imagewidth": 48,
    "imageheight": 82,
@@ -3205,7 +3147,7 @@
    }
   },
   {
-   "id": 96,
+   "id": 95,
    "image": "pecas/jabuticabeira_jovem.png",
    "imagewidth": 78,
    "imageheight": 138,
@@ -3268,7 +3210,7 @@
    }
   },
   {
-   "id": 97,
+   "id": 96,
    "image": "pecas/jabuticabeira_adulta.png",
    "imagewidth": 110,
    "imageheight": 188,
@@ -3331,7 +3273,7 @@
    }
   },
   {
-   "id": 98,
+   "id": 97,
    "image": "pecas/jabuticabeira_flor.png",
    "imagewidth": 110,
    "imageheight": 188,
@@ -3394,7 +3336,7 @@
    }
   },
   {
-   "id": 99,
+   "id": 98,
    "image": "pecas/jabuticabeira_com-fruta.png",
    "imagewidth": 110,
    "imageheight": 188,
@@ -3457,7 +3399,7 @@
    }
   },
   {
-   "id": 100,
+   "id": 99,
    "image": "pecas/lagoa.png",
    "imagewidth": 144,
    "imageheight": 56,
@@ -3475,7 +3417,7 @@
    ]
   },
   {
-   "id": 101,
+   "id": 100,
    "image": "pecas/laranjeira.png",
    "imagewidth": 112,
    "imageheight": 200,
@@ -3533,7 +3475,7 @@
    }
   },
   {
-   "id": 102,
+   "id": 101,
    "image": "pecas/laranjeira_muda.png",
    "imagewidth": 46,
    "imageheight": 90,
@@ -3596,7 +3538,7 @@
    }
   },
   {
-   "id": 103,
+   "id": 102,
    "image": "pecas/laranjeira_jovem.png",
    "imagewidth": 78,
    "imageheight": 148,
@@ -3659,7 +3601,7 @@
    }
   },
   {
-   "id": 104,
+   "id": 103,
    "image": "pecas/laranjeira_adulta.png",
    "imagewidth": 112,
    "imageheight": 200,
@@ -3722,7 +3664,7 @@
    }
   },
   {
-   "id": 105,
+   "id": 104,
    "image": "pecas/laranjeira_flor.png",
    "imagewidth": 112,
    "imageheight": 200,
@@ -3785,7 +3727,7 @@
    }
   },
   {
-   "id": 106,
+   "id": 105,
    "image": "pecas/laranjeira.png",
    "imagewidth": 112,
    "imageheight": 200,
@@ -3848,7 +3790,7 @@
    }
   },
   {
-   "id": 107,
+   "id": 106,
    "image": "pecas/lenha.png",
    "imagewidth": 44,
    "imageheight": 60,
@@ -3906,9 +3848,9 @@
    }
   },
   {
-   "id": 108,
+   "id": 107,
    "image": "pecas/mandioca.png",
-   "imagewidth": 46,
+   "imagewidth": 52,
    "imageheight": 116,
    "properties": [
     {
@@ -3924,10 +3866,10 @@
    ]
   },
   {
-   "id": 109,
+   "id": 108,
    "image": "pecas/mandioca_maniva.png",
-   "imagewidth": 18,
-   "imageheight": 24,
+   "imagewidth": 20,
+   "imageheight": 16,
    "properties": [
     {
      "name": "piece",
@@ -3947,10 +3889,10 @@
    ]
   },
   {
-   "id": 110,
+   "id": 109,
    "image": "pecas/mandioca_broto.png",
    "imagewidth": 18,
-   "imageheight": 36,
+   "imageheight": 24,
    "properties": [
     {
      "name": "piece",
@@ -3970,10 +3912,10 @@
    ]
   },
   {
-   "id": 111,
+   "id": 110,
    "image": "pecas/mandioca_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 60,
+   "imagewidth": 26,
+   "imageheight": 58,
    "properties": [
     {
      "name": "piece",
@@ -3993,10 +3935,10 @@
    ]
   },
   {
-   "id": 112,
+   "id": 111,
    "image": "pecas/mandioca_crescida.png",
-   "imagewidth": 42,
-   "imageheight": 92,
+   "imagewidth": 46,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -4016,9 +3958,9 @@
    ]
   },
   {
-   "id": 113,
+   "id": 112,
    "image": "pecas/mandioca.png",
-   "imagewidth": 46,
+   "imagewidth": 52,
    "imageheight": 116,
    "properties": [
     {
@@ -4039,7 +3981,7 @@
    ]
   },
   {
-   "id": 114,
+   "id": 113,
    "image": "pecas/mangueira.png",
    "imagewidth": 132,
    "imageheight": 220,
@@ -4097,7 +4039,7 @@
    }
   },
   {
-   "id": 115,
+   "id": 114,
    "image": "pecas/mangueira_muda.png",
    "imagewidth": 48,
    "imageheight": 98,
@@ -4160,7 +4102,7 @@
    }
   },
   {
-   "id": 116,
+   "id": 115,
    "image": "pecas/mangueira_jovem.png",
    "imagewidth": 86,
    "imageheight": 156,
@@ -4223,7 +4165,7 @@
    }
   },
   {
-   "id": 117,
+   "id": 116,
    "image": "pecas/mangueira_adulta.png",
    "imagewidth": 132,
    "imageheight": 220,
@@ -4286,7 +4228,7 @@
    }
   },
   {
-   "id": 118,
+   "id": 117,
    "image": "pecas/mangueira_flor.png",
    "imagewidth": 132,
    "imageheight": 220,
@@ -4349,7 +4291,7 @@
    }
   },
   {
-   "id": 119,
+   "id": 118,
    "image": "pecas/mangueira.png",
    "imagewidth": 132,
    "imageheight": 220,
@@ -4412,7 +4354,7 @@
    }
   },
   {
-   "id": 120,
+   "id": 119,
    "image": "pecas/mato.png",
    "imagewidth": 36,
    "imageheight": 66,
@@ -4430,10 +4372,10 @@
    ]
   },
   {
-   "id": 121,
+   "id": 120,
    "image": "pecas/melancia.png",
-   "imagewidth": 54,
-   "imageheight": 44,
+   "imagewidth": 56,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -4448,10 +4390,10 @@
    ]
   },
   {
-   "id": 122,
+   "id": 121,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -4471,10 +4413,10 @@
    ]
   },
   {
-   "id": 123,
-   "image": "pecas/melancia_broto.png",
-   "imagewidth": 18,
-   "imageheight": 28,
+   "id": 122,
+   "image": "pecas/abobora_broto.png",
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -4494,10 +4436,10 @@
    ]
   },
   {
-   "id": 124,
+   "id": 123,
    "image": "pecas/melancia_rama.png",
-   "imagewidth": 42,
-   "imageheight": 36,
+   "imagewidth": 44,
+   "imageheight": 42,
    "properties": [
     {
      "name": "piece",
@@ -4517,10 +4459,10 @@
    ]
   },
   {
-   "id": 125,
+   "id": 124,
    "image": "pecas/melancia_flor.png",
-   "imagewidth": 50,
-   "imageheight": 40,
+   "imagewidth": 52,
+   "imageheight": 48,
    "properties": [
     {
      "name": "piece",
@@ -4540,10 +4482,10 @@
    ]
   },
   {
-   "id": 126,
+   "id": 125,
    "image": "pecas/melancia.png",
-   "imagewidth": 54,
-   "imageheight": 44,
+   "imagewidth": 56,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -4563,10 +4505,10 @@
    ]
   },
   {
-   "id": 127,
+   "id": 126,
    "image": "pecas/milho.png",
-   "imagewidth": 42,
-   "imageheight": 128,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",
@@ -4581,10 +4523,10 @@
    ]
   },
   {
-   "id": 128,
+   "id": 127,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -4604,10 +4546,10 @@
    ]
   },
   {
-   "id": 129,
-   "image": "pecas/milho_broto.png",
+   "id": 128,
+   "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
-   "imageheight": 28,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -4627,10 +4569,10 @@
    ]
   },
   {
-   "id": 130,
+   "id": 129,
    "image": "pecas/milho_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 56,
+   "imagewidth": 34,
+   "imageheight": 48,
    "properties": [
     {
      "name": "piece",
@@ -4650,10 +4592,10 @@
    ]
   },
   {
-   "id": 131,
+   "id": 130,
    "image": "pecas/milho_pendao.png",
-   "imagewidth": 42,
-   "imageheight": 120,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",
@@ -4673,10 +4615,10 @@
    ]
   },
   {
-   "id": 132,
+   "id": 131,
    "image": "pecas/milho.png",
-   "imagewidth": 42,
-   "imageheight": 128,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",
@@ -4696,10 +4638,10 @@
    ]
   },
   {
-   "id": 133,
+   "id": 132,
    "image": "pecas/morango.png",
    "imagewidth": 38,
-   "imageheight": 52,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -4714,10 +4656,10 @@
    ]
   },
   {
-   "id": 134,
+   "id": 133,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -4737,10 +4679,10 @@
    ]
   },
   {
-   "id": 135,
+   "id": 134,
    "image": "pecas/morango_broto.png",
    "imagewidth": 14,
-   "imageheight": 28,
+   "imageheight": 26,
    "properties": [
     {
      "name": "piece",
@@ -4760,7 +4702,7 @@
    ]
   },
   {
-   "id": 136,
+   "id": 135,
    "image": "pecas/morango_jovem.png",
    "imagewidth": 30,
    "imageheight": 44,
@@ -4783,10 +4725,10 @@
    ]
   },
   {
-   "id": 137,
+   "id": 136,
    "image": "pecas/morango_flor.png",
    "imagewidth": 34,
-   "imageheight": 48,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -4806,10 +4748,10 @@
    ]
   },
   {
-   "id": 138,
+   "id": 137,
    "image": "pecas/morango.png",
    "imagewidth": 38,
-   "imageheight": 52,
+   "imageheight": 56,
    "properties": [
     {
      "name": "piece",
@@ -4829,7 +4771,7 @@
    ]
   },
   {
-   "id": 139,
+   "id": 138,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -4887,7 +4829,7 @@
    }
   },
   {
-   "id": 140,
+   "id": 139,
    "image": "pecas/parreira_muda.png",
    "imagewidth": 66,
    "imageheight": 112,
@@ -4950,7 +4892,7 @@
    }
   },
   {
-   "id": 141,
+   "id": 140,
    "image": "pecas/parreira_jovem.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -5013,7 +4955,7 @@
    }
   },
   {
-   "id": 142,
+   "id": 141,
    "image": "pecas/parreira_adulta.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -5076,7 +5018,7 @@
    }
   },
   {
-   "id": 143,
+   "id": 142,
    "image": "pecas/parreira.png",
    "imagewidth": 66,
    "imageheight": 126,
@@ -5139,7 +5081,7 @@
    }
   },
   {
-   "id": 144,
+   "id": 143,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -5157,7 +5099,7 @@
    ]
   },
   {
-   "id": 145,
+   "id": 144,
    "image": "pecas/pedrinhas_p.png",
    "imagewidth": 8,
    "imageheight": 12,
@@ -5180,7 +5122,7 @@
    ]
   },
   {
-   "id": 146,
+   "id": 145,
    "image": "pecas/pedrinhas.png",
    "imagewidth": 18,
    "imageheight": 20,
@@ -5203,7 +5145,7 @@
    ]
   },
   {
-   "id": 147,
+   "id": 146,
    "image": "pecas/pedrinhas_g.png",
    "imagewidth": 24,
    "imageheight": 28,
@@ -5226,7 +5168,7 @@
    ]
   },
   {
-   "id": 148,
+   "id": 147,
    "image": "pecas/pinheiro.png",
    "imagewidth": 106,
    "imageheight": 342,
@@ -5284,7 +5226,7 @@
    }
   },
   {
-   "id": 149,
+   "id": 148,
    "image": "pecas/placa.png",
    "imagewidth": 48,
    "imageheight": 86,
@@ -5342,7 +5284,7 @@
    }
   },
   {
-   "id": 150,
+   "id": 149,
    "image": "pecas/poco.png",
    "imagewidth": 140,
    "imageheight": 232,
@@ -5400,7 +5342,7 @@
    }
   },
   {
-   "id": 151,
+   "id": 150,
    "image": "pecas/porteira.png",
    "imagewidth": 68,
    "imageheight": 96,
@@ -5458,10 +5400,10 @@
    }
   },
   {
-   "id": 152,
+   "id": 151,
    "image": "pecas/rabanete.png",
-   "imagewidth": 34,
-   "imageheight": 60,
+   "imagewidth": 28,
+   "imageheight": 54,
    "properties": [
     {
      "name": "piece",
@@ -5476,10 +5418,10 @@
    ]
   },
   {
-   "id": 153,
+   "id": 152,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -5499,10 +5441,10 @@
    ]
   },
   {
-   "id": 154,
-   "image": "pecas/rabanete_broto.png",
-   "imagewidth": 22,
-   "imageheight": 32,
+   "id": 153,
+   "image": "pecas/abobora_broto.png",
+   "imagewidth": 14,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -5522,10 +5464,10 @@
    ]
   },
   {
-   "id": 155,
+   "id": 154,
    "image": "pecas/rabanete_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 44,
+   "imagewidth": 22,
+   "imageheight": 30,
    "properties": [
     {
      "name": "piece",
@@ -5545,10 +5487,10 @@
    ]
   },
   {
-   "id": 156,
+   "id": 155,
    "image": "pecas/rabanete.png",
-   "imagewidth": 34,
-   "imageheight": 60,
+   "imagewidth": 28,
+   "imageheight": 54,
    "properties": [
     {
      "name": "piece",
@@ -5568,65 +5510,7 @@
    ]
   },
   {
-   "id": 157,
-   "image": "pecas/regador.png",
-   "imagewidth": 36,
-   "imageheight": 38,
-   "properties": [
-    {
-     "name": "piece",
-     "type": "string",
-     "value": "regador"
-    },
-    {
-     "name": "frame",
-     "type": "string",
-     "value": "regador"
-    }
-   ],
-   "objectgroup": {
-    "draworder": "index",
-    "name": "",
-    "opacity": 1,
-    "type": "objectgroup",
-    "visible": true,
-    "x": 0,
-    "y": 0,
-    "objects": [
-     {
-      "id": 1,
-      "name": "pegada",
-      "type": "",
-      "rotation": 0,
-      "visible": true,
-      "width": 0,
-      "height": 0,
-      "x": 18,
-      "y": 19,
-      "polygon": [
-       {
-        "x": 1.12,
-        "y": -2.44
-       },
-       {
-        "x": 7.72,
-        "y": 0.86
-       },
-       {
-        "x": 0.04,
-        "y": 4.7
-       },
-       {
-        "x": -6.56,
-        "y": 1.41
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": 158,
+   "id": 156,
    "image": "pecas/rocha.png",
    "imagewidth": 34,
    "imageheight": 30,
@@ -5684,7 +5568,7 @@
    }
   },
   {
-   "id": 159,
+   "id": 157,
    "image": "pecas/rocha.png",
    "imagewidth": 34,
    "imageheight": 30,
@@ -5747,7 +5631,7 @@
    }
   },
   {
-   "id": 160,
+   "id": 158,
    "image": "pecas/rocha_grande.png",
    "imagewidth": 38,
    "imageheight": 46,
@@ -5810,7 +5694,7 @@
    }
   },
   {
-   "id": 161,
+   "id": 159,
    "image": "pecas/rochedo.png",
    "imagewidth": 82,
    "imageheight": 110,
@@ -5868,65 +5752,7 @@
    }
   },
   {
-   "id": 162,
-   "image": "pecas/semente-mao.png",
-   "imagewidth": 6,
-   "imageheight": 6,
-   "properties": [
-    {
-     "name": "piece",
-     "type": "string",
-     "value": "semente-mao"
-    },
-    {
-     "name": "frame",
-     "type": "string",
-     "value": "semente-mao"
-    }
-   ],
-   "objectgroup": {
-    "draworder": "index",
-    "name": "",
-    "opacity": 1,
-    "type": "objectgroup",
-    "visible": true,
-    "x": 0,
-    "y": 0,
-    "objects": [
-     {
-      "id": 1,
-      "name": "pegada",
-      "type": "",
-      "rotation": 0,
-      "visible": true,
-      "width": 0,
-      "height": 0,
-      "x": 3,
-      "y": 3,
-      "polygon": [
-       {
-        "x": -0.23,
-        "y": -1.03
-       },
-       {
-        "x": 1.45,
-        "y": -0.19
-       },
-       {
-        "x": -0.05,
-        "y": 0.56
-       },
-       {
-        "x": -1.73,
-        "y": -0.28
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": 163,
+   "id": 160,
    "image": "pecas/toco.png",
    "imagewidth": 40,
    "imageheight": 44,
@@ -5984,10 +5810,10 @@
    }
   },
   {
-   "id": 164,
+   "id": 161,
    "image": "pecas/tomate.png",
-   "imagewidth": 30,
-   "imageheight": 88,
+   "imagewidth": 36,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -6002,10 +5828,10 @@
    ]
   },
   {
-   "id": 165,
+   "id": 162,
    "image": "pecas/abobora_semente.png",
-   "imagewidth": 16,
-   "imageheight": 10,
+   "imagewidth": 20,
+   "imageheight": 12,
    "properties": [
     {
      "name": "piece",
@@ -6025,10 +5851,10 @@
    ]
   },
   {
-   "id": 166,
-   "image": "pecas/milho_broto.png",
+   "id": 163,
+   "image": "pecas/batata_broto.png",
    "imagewidth": 14,
-   "imageheight": 28,
+   "imageheight": 20,
    "properties": [
     {
      "name": "piece",
@@ -6048,10 +5874,10 @@
    ]
   },
   {
-   "id": 167,
+   "id": 164,
    "image": "pecas/tomate_jovem.png",
-   "imagewidth": 22,
-   "imageheight": 40,
+   "imagewidth": 18,
+   "imageheight": 28,
    "properties": [
     {
      "name": "piece",
@@ -6071,10 +5897,10 @@
    ]
   },
   {
-   "id": 168,
+   "id": 165,
    "image": "pecas/tomate_flor.png",
-   "imagewidth": 30,
-   "imageheight": 84,
+   "imagewidth": 34,
+   "imageheight": 92,
    "properties": [
     {
      "name": "piece",
@@ -6094,10 +5920,10 @@
    ]
   },
   {
-   "id": 169,
+   "id": 166,
    "image": "pecas/tomate_verde.png",
-   "imagewidth": 30,
-   "imageheight": 88,
+   "imagewidth": 36,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -6117,10 +5943,10 @@
    ]
   },
   {
-   "id": 170,
+   "id": 167,
    "image": "pecas/tomate.png",
-   "imagewidth": 30,
-   "imageheight": 88,
+   "imagewidth": 36,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -6140,7 +5966,7 @@
    ]
   },
   {
-   "id": 171,
+   "id": 168,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -6158,7 +5984,7 @@
    ]
   },
   {
-   "id": 172,
+   "id": 169,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -6181,7 +6007,7 @@
    ]
   },
   {
-   "id": 173,
+   "id": 170,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -6204,7 +6030,7 @@
    ]
   },
   {
-   "id": 174,
+   "id": 171,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,

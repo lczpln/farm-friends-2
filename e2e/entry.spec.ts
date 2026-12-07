@@ -55,16 +55,20 @@ test('a new player goes from the title through login, character and farm creatio
   await press(page, 'Corpo >')
   await press(page, 'Camisa >')
   await press(page, 'Pronto')
+  // Without a name the character is not saved.
+  expect(await scenes(page)).toContain('character')
+  expect(await page.evaluate(() => window.__ff2entry!.typeName('Zé da Roça'))).toBe(true)
+  await press(page, 'Pronto')
 
   await waitForScene(page, 'farm-creation')
   for (let tap = 0; tap < MAX_DIALOG_TAPS; tap++) {
-    if (await page.evaluate(() => window.__ff2entry!.typeFarmName(''))) break
+    if (await page.evaluate(() => window.__ff2entry!.typeName(''))) break
     await tapScreen(page, 0.95)
   }
   await press(page, 'Assinar')
   // An empty name is refused on the deed: still there.
   expect(await buttons(page)).toContain('Assinar')
-  expect(await page.evaluate(() => window.__ff2entry!.typeFarmName('Sítio Boa Vista'))).toBe(true)
+  expect(await page.evaluate(() => window.__ff2entry!.typeName('Sítio Boa Vista'))).toBe(true)
   await press(page, 'Assinar')
   await press(page, 'Começar')
   await page.waitForFunction(() => window.__ff2?.ready === true, null, { timeout: STEP_TIMEOUT_MS })

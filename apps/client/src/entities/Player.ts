@@ -112,6 +112,14 @@ export class Player {
     this.syncSprites(false)
   }
 
+  /** Puts the character at a ground point at once (the server corrected its position). Stops any path. */
+  placeAt(x: number, y: number): void {
+    this.walker.stop()
+    this.position.x = x
+    this.position.y = y
+    this.syncSprites(false)
+  }
+
   /** Turns to face a ground point (tiles), e.g. the tile being worked. */
   face(u: number, v: number): void {
     this.facing = facingOfTileDelta(u - this.position.x, v - this.position.y, this.facing)

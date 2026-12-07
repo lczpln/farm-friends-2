@@ -417,13 +417,15 @@ seasons; chapter 5 closes the first one and leaves hooks, for example:
 After chapter 5 the Festa becomes a yearly event on the real calendar (June), with new collective works (chapel,
 school) and seasonal festivals between story seasons.
 
-## 8. Fishing: live minigame (aim)
+## 8. Fishing: live minigame (rhythm)
 
 Replaces the old automatic expeditions. Prototype:
 [Protótipo de pesca](https://claude.ai/artifact/GDRtCQvYwv4y5j2BJj4qk5)
 (source: `docs/design/prototypes/pesca.html`, open it in a browser).
 
-Decided: **the Aim variant, at the prototype's Normal difficulty**, balanced later in play tests.
+Decided: **the Aim variant, at the prototype's Normal difficulty**, balanced later in play tests. Changed
+(Lucas, 2026-12-07): **the rhythm variant (C)**, where a fish's stars make the beat change suddenly and less
+predictably; see `fishing-balance.md` section "Minigame: rhythm". The Aim description below is kept as history.
 
 1. **Cast:** hold to charge a power bar, release. Farther casts reach bigger fish.
 2. **Wait and bite:** the bobber twitches (fake nibbles); when it sinks with a "!", tap within the window

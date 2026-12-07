@@ -10,3 +10,4 @@ playwright-report/
 apps/*/dist/
 __pycache__/
 audio/out/
+apps/*/dist-online/
