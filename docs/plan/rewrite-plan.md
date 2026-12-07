@@ -155,8 +155,8 @@ differ (for example: no night energy bonus, steal loot all to the thief with lim
 | M3 | **Server + accounts + presence.** `GameStore` in memory flushed to Postgres JSONB every ~5 s (never write-through), Better Auth with Google only (dev bypass by env var, absent from prod), login screen wired to it, Colyseus farm room: shared actions on the server, prediction on the client, visitors and owner see each other walk. | Planned. DB modeling and Google login are worked on early on a branch while other work is blocked; they still merge in M3. |
 | M4 | **Village.** Walkable town, NPCs with dialogue, shop, daily fair stall with new items, unlock letters in the farm mailbox, Mané's timed repairs. | Planned. |
 | M5 | **Social.** Friends by invite link, lat/long world (friends as neighbours, travel by distance), steal live in the owner's room (limits, 3 s bar, caught red-handed, 3-day newbie protection), dog, reputation bar. | Planned. |
-| M6 | **Living world.** Forest (trees regrow, axe tiers), fishing (Aim minigame, easy default, group boat), weather sim on the world grid, minerals. | Planned. |
-| M7 | **Meta + launch.** Workshops, animals and player trade if not earlier; check-in, achievements, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Planned. M6-M7 likely split again once M2 sets the pace. Fishing balance (PR 9, draft) pulled ahead for M6. |
+| M6 | **Living world.** Forest (trees regrow, axe tiers), fishing (rhythm minigame, one hook bar, Normal only, harder fish = less predictable beat; design done in PR 9 and PR 30; group boat), weather sim on the world grid, minerals. | Planned. |
+| M7 | **Meta + launch.** Workshops, animals and player trade if not earlier; check-in, achievements, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Planned. M6-M7 likely split again once M2 sets the pace. Fishing balance (PR 9) merged; minigame changed to rhythm with one hook bar (PR 30, 2026-12-07). |
 
 ## 6. Assets to make with atelier (casa-pedra style)
 
