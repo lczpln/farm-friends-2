@@ -2878,7 +2878,7 @@
    "id": 86,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
-   "imageheight": 132,
+   "imageheight": 128,
    "properties": [
     {
      "name": "piece",
@@ -2941,7 +2941,7 @@
   {
    "id": 89,
    "image": "pecas/girassol_jovem.png",
-   "imagewidth": 18,
+   "imagewidth": 26,
    "imageheight": 56,
    "properties": [
     {
@@ -2964,8 +2964,8 @@
   {
    "id": 90,
    "image": "pecas/girassol_botao.png",
-   "imagewidth": 20,
-   "imageheight": 98,
+   "imagewidth": 30,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -2988,7 +2988,7 @@
    "id": 91,
    "image": "pecas/girassol.png",
    "imagewidth": 30,
-   "imageheight": 132,
+   "imageheight": 128,
    "properties": [
     {
      "name": "piece",
@@ -3850,8 +3850,8 @@
   {
    "id": 107,
    "image": "pecas/mandioca.png",
-   "imagewidth": 34,
-   "imageheight": 124,
+   "imagewidth": 52,
+   "imageheight": 116,
    "properties": [
     {
      "name": "piece",
@@ -3892,7 +3892,7 @@
    "id": 109,
    "image": "pecas/mandioca_broto.png",
    "imagewidth": 18,
-   "imageheight": 32,
+   "imageheight": 24,
    "properties": [
     {
      "name": "piece",
@@ -3914,8 +3914,8 @@
   {
    "id": 110,
    "image": "pecas/mandioca_jovem.png",
-   "imagewidth": 24,
-   "imageheight": 64,
+   "imagewidth": 26,
+   "imageheight": 58,
    "properties": [
     {
      "name": "piece",
@@ -3937,8 +3937,8 @@
   {
    "id": 111,
    "image": "pecas/mandioca_crescida.png",
-   "imagewidth": 30,
-   "imageheight": 104,
+   "imagewidth": 46,
+   "imageheight": 96,
    "properties": [
     {
      "name": "piece",
@@ -3960,8 +3960,8 @@
   {
    "id": 112,
    "image": "pecas/mandioca.png",
-   "imagewidth": 34,
-   "imageheight": 124,
+   "imagewidth": 52,
+   "imageheight": 116,
    "properties": [
     {
      "name": "piece",
@@ -4507,8 +4507,8 @@
   {
    "id": 126,
    "image": "pecas/milho.png",
-   "imagewidth": 40,
-   "imageheight": 124,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",
@@ -4571,8 +4571,8 @@
   {
    "id": 129,
    "image": "pecas/milho_jovem.png",
-   "imagewidth": 20,
-   "imageheight": 40,
+   "imagewidth": 34,
+   "imageheight": 48,
    "properties": [
     {
      "name": "piece",
@@ -4594,8 +4594,8 @@
   {
    "id": 130,
    "image": "pecas/milho_pendao.png",
-   "imagewidth": 40,
-   "imageheight": 124,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",
@@ -4617,8 +4617,8 @@
   {
    "id": 131,
    "image": "pecas/milho.png",
-   "imagewidth": 40,
-   "imageheight": 124,
+   "imagewidth": 44,
+   "imageheight": 126,
    "properties": [
     {
      "name": "piece",

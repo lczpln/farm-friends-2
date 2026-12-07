@@ -15,6 +15,7 @@ const SEED_SIZE: Pt = [18, 6]
 
 /** A stage from a canvas drawn in art px. */
 export function stage(key: string, label: string, c: Canvas): Stage {
+  despeckle(c)
   const [rows, legend] = c.rows()
   return [key, label, rows, legend, { own: true }]
 }
@@ -231,4 +232,45 @@ export function trifoliate(c: Canvas, at: Pt, size: number, tone: number, turn =
       shadow: 1,
     })
   }
+}
+
+/** A hand-drawn template: rows of letters, each letter a [family, tone] of the legend, '.' empty. */
+export interface Stamp {
+  rows: readonly string[]
+  legend: Readonly<Record<string, readonly [family: string, tone: number]>>
+}
+
+/** Lays a hand-drawn template with its top left at (x, y), mirrored left to right when `flip`. */
+export function stamp(c: Canvas, s: Stamp, x: number, y: number, flip = false): void {
+  s.rows.forEach((row, j) => {
+    const w = row.length
+    for (let i = 0; i < w; i++) {
+      const ch = row[flip ? w - 1 - i : i]!
+      const px = s.legend[ch]
+      if (px) put(c, x + i, y + j, px[0], px[1])
+    }
+  })
+}
+
+/**
+ * The hand pass a pixel artist does last: a pixel whose four neighbours are all painted but none in its own colour is
+ * a speck; it takes the colour most of them share. Clusters of 2 px or more stay.
+ */
+export function despeckle(c: Canvas): void {
+  const key = (p: readonly [string, number] | undefined) => (p ? `${p[0]}|${p[1]}` : '')
+  const fixes: [number, number, readonly [string, number]][] = []
+  for (let y = 1; y < c.H - 1; y++) {
+    for (let x = 1; x < c.W - 1; x++) {
+      const p = c.px[y]![x]
+      if (!p) continue
+      const around = [c.px[y - 1]![x], c.px[y + 1]![x], c.px[y]![x - 1], c.px[y]![x + 1]]
+      if (around.some((q) => !q) || around.some((q) => key(q) === key(p))) continue
+      const count = new Map<string, number>()
+      for (const q of around) count.set(key(q), (count.get(key(q)) ?? 0) + 1)
+      const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0]![0]
+      const q = around.find((n) => key(n) === best)!
+      fixes.push([x, y, q])
+    }
+  }
+  for (const [x, y, q] of fixes) c.px[y]![x] = [q[0], q[1]]
 }

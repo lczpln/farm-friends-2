@@ -795,7 +795,7 @@
    <property name="piece" value="girassol"/>
    <property name="frame" value="girassol"/>
   </properties>
-  <image source="pecas/girassol.png" width="30" height="132"/>
+  <image source="pecas/girassol.png" width="30" height="128"/>
  </tile>
  <tile id="87">
   <properties>
@@ -819,7 +819,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="girassol_jovem"/>
   </properties>
-  <image source="pecas/girassol_jovem.png" width="18" height="56"/>
+  <image source="pecas/girassol_jovem.png" width="26" height="56"/>
  </tile>
  <tile id="90">
   <properties>
@@ -827,7 +827,7 @@
    <property name="variant" value="Botão"/>
    <property name="frame" value="girassol_botao"/>
   </properties>
-  <image source="pecas/girassol_botao.png" width="20" height="98"/>
+  <image source="pecas/girassol_botao.png" width="30" height="96"/>
  </tile>
  <tile id="91">
   <properties>
@@ -835,7 +835,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="girassol_maduro"/>
   </properties>
-  <image source="pecas/girassol.png" width="30" height="132"/>
+  <image source="pecas/girassol.png" width="30" height="128"/>
  </tile>
  <tile id="92">
   <properties>
@@ -1022,7 +1022,7 @@
    <property name="piece" value="mandioca"/>
    <property name="frame" value="mandioca"/>
   </properties>
-  <image source="pecas/mandioca.png" width="34" height="124"/>
+  <image source="pecas/mandioca.png" width="52" height="116"/>
  </tile>
  <tile id="108">
   <properties>
@@ -1038,7 +1038,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="mandioca_broto"/>
   </properties>
-  <image source="pecas/mandioca_broto.png" width="18" height="32"/>
+  <image source="pecas/mandioca_broto.png" width="18" height="24"/>
  </tile>
  <tile id="110">
   <properties>
@@ -1046,7 +1046,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mandioca_jovem"/>
   </properties>
-  <image source="pecas/mandioca_jovem.png" width="24" height="64"/>
+  <image source="pecas/mandioca_jovem.png" width="26" height="58"/>
  </tile>
  <tile id="111">
   <properties>
@@ -1054,7 +1054,7 @@
    <property name="variant" value="Crescida"/>
    <property name="frame" value="mandioca_crescida"/>
   </properties>
-  <image source="pecas/mandioca_crescida.png" width="30" height="104"/>
+  <image source="pecas/mandioca_crescida.png" width="46" height="96"/>
  </tile>
  <tile id="112">
   <properties>
@@ -1062,7 +1062,7 @@
    <property name="variant" value="Madura"/>
    <property name="frame" value="mandioca_madura"/>
   </properties>
-  <image source="pecas/mandioca.png" width="34" height="124"/>
+  <image source="pecas/mandioca.png" width="52" height="116"/>
  </tile>
  <tile id="113">
   <properties>
@@ -1200,7 +1200,7 @@
    <property name="piece" value="milho"/>
    <property name="frame" value="milho"/>
   </properties>
-  <image source="pecas/milho.png" width="40" height="124"/>
+  <image source="pecas/milho.png" width="44" height="126"/>
  </tile>
  <tile id="127">
   <properties>
@@ -1224,7 +1224,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="milho_jovem"/>
   </properties>
-  <image source="pecas/milho_jovem.png" width="20" height="40"/>
+  <image source="pecas/milho_jovem.png" width="34" height="48"/>
  </tile>
  <tile id="130">
   <properties>
@@ -1232,7 +1232,7 @@
    <property name="variant" value="Pendao"/>
    <property name="frame" value="milho_pendao"/>
   </properties>
-  <image source="pecas/milho_pendao.png" width="40" height="124"/>
+  <image source="pecas/milho_pendao.png" width="44" height="126"/>
  </tile>
  <tile id="131">
   <properties>
@@ -1240,7 +1240,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="milho_maduro"/>
   </properties>
-  <image source="pecas/milho.png" width="40" height="124"/>
+  <image source="pecas/milho.png" width="44" height="126"/>
  </tile>
  <tile id="132">
   <properties>

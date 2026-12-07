@@ -1,7 +1,22 @@
 /** Tall crops by stage, drawn at density 2: girassol, milho, tomate, mandioca, cana, café. */
 import type { Stage } from './crop-piece'
-import { blossom, bud, fan, mound, plant, seedMound, seedStage, sprout, stage, stalk, stem, toward } from './fases-kit'
-import { type Pt, ball, leaf, line, put, tube } from './icon-kit'
+import {
+  type Stamp,
+  blossom,
+  bud,
+  fan,
+  mound,
+  plant,
+  seedMound,
+  seedStage,
+  sprout,
+  stage,
+  stalk,
+  stamp,
+  stem,
+  toward,
+} from './fases-kit'
+import { type LeafOptions, type Pt, ball, leaf, line, put, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /**
@@ -19,73 +34,155 @@ function blade(
   tone: number,
 ) {
   const a = (deg * Math.PI) / 180
-  const steps = Math.ceil(len * 1.5)
+  const steps = Math.ceil(len * 2)
   for (let i = 0; i <= steps; i++) {
     const t = i / steps
     const x = at[0] + Math.cos(a) * len * t
     const y = at[1] + Math.sin(a) * len * t + droop * t * t
-    const w = Math.max(1, Math.round(width * (1 - t * 0.85)))
-    for (let k = 0; k < w; k++) put(c, x, y + k, family, tone + (k === 0 ? 1 : k === w - 1 && w > 1 ? -1 : 0))
+    const w = Math.max(1, Math.round(width * (1 - t * 0.8)))
+    const rib = Math.floor(w / 2)
+    for (let k = 0; k < w; k++) {
+      const edge = k === 0 ? 1 : k === w - 1 && w > 2 ? -1 : 0 // the top edge catches the light, the underside is shaded
+      put(c, x, y + k - rib, family, tone + edge + (k === rib && w > 2 && t < 0.85 ? 1 : 0))
+    }
   }
 }
 
 /** The ripe sunflower's height: the most a drawn piece may be (one ground tile, 64 art px). */
 const GIRASSOL_HEIGHT = 64
 
-// ---------- Girassol: a leafy stalk that grows tall, a closed bud, the big open head ----------
+// ---------- Girassol: a bowed thick stalk, heart leaves each hung its own way, a closed bud, the big open head ----------
 
-/** Pairs of heart leaves up a stalk from y0 to y1 at cx, smaller toward the top. */
-function stalkLeaves(c: Canvas, cx: number, y0: number, y1: number, size: number, every: number): void {
-  let side = -1
-  for (let y = y0; y >= y1; y -= every) {
-    const k = 0.6 + (0.4 * (y - y1)) / Math.max(1, y0 - y1)
-    const deg = side < 0 ? -160 : -20
-    leaf(c, [cx + (side < 0 ? 0 : 1), y], toward([cx, y], deg, size * k), size * k * 0.9, 'folha', {
-      base: side < 0 ? 1 : -1,
-      rib: 'grama',
-      veins: 2,
-      fullness: 0.5,
-      shadow: 1,
-    })
-    side = -side
+/** Leaf tones: lit rim, light, body, shade, core; the rib a pale green. */
+const LEAF_LEGEND = {
+  H: ['folha', 2],
+  L: ['folha', 1],
+  m: ['folha', 0],
+  d: ['folha', -1],
+  D: ['folha', -2],
+  r: ['grama', 1],
+} as const
+
+/** Where a bowed stalk is at height y: it curves over by `lean` px toward its top. */
+function stalkX(cx: number, foot: number, top: number, lean: number, y: number): number {
+  const t = (foot - y) / Math.max(1, foot - top)
+  return Math.round(cx + lean * t * t)
+}
+
+/** A thick stalk (3 px: lit, body, shade) from the foot up to `top`, bowing over by `lean` px at the top. */
+function thickStalk(c: Canvas, cx: number, foot: number, top: number, lean = 0, family = 'grama'): void {
+  for (let y = foot; y >= top; y--) {
+    const x = stalkX(cx, foot, top, lean, y)
+    put(c, x - 1, y, family, 1)
+    put(c, x, y, family, 0)
+    put(c, x + 1, y, family, -2)
   }
 }
 
-/** The sunflower's open head: a ring of yellow petals round a dark seeded disc, tilted a little toward the viewer. */
-function sunflowerHead(c: Canvas, cx: number, cy: number, r: number): void {
-  const petals = 12
-  for (let i = 0; i < petals; i++) {
-    const deg = (360 * i) / petals + 8
-    const at = toward([cx, cy], deg, r * 0.6)
-    const lit = Math.cos(((deg + 135) * Math.PI) / 180) // petals toward the upper left catch the light
-    leaf(c, at, toward(at, deg, r * 0.75), 3, 'milho', { base: Math.round(lit), fullness: 0.5 })
+/** Petal tones of the bud's tip. */
+const PETAL_LEGEND = { P: ['milho', 2], p: ['milho', 1], q: ['milho', 0], Q: ['milho', -1], Z: ['milho', -2] } as const
+
+/** Petal lengths round the head (art px past the disc), uneven like a real flower. */
+const PETAL_LENGTHS = [5, 4, 6, 4, 5, 3, 5, 6, 4, 5, 3, 6, 4, 5] as const
+/** How narrow the head looks across: it is turned a little to the right of the camera. */
+const HEAD_TURN = 0.84
+
+/** One petal from the disc's rim outward at angle `a` (radians), lit by where it points. */
+function petal(c: Canvas, cx: number, cy: number, r: number, a: number, len: number, tone: number): void {
+  const out = (d: number): Pt => [cx + Math.cos(a) * d * HEAD_TURN, cy + Math.sin(a) * d]
+  const toLight = -Math.cos(a + Math.PI / 4) // 1 toward the upper left
+  leaf(c, out(r - 1), out(r + len), 3, 'milho', { base: tone + Math.round(toLight * 0.8), fullness: 0.6 })
+}
+
+/** The open head: a back row of darker petals, a front row of uneven petals in two tones, the seeded disc. */
+function sunflowerHead(c: Canvas, cx: number, cy: number, r = 6): void {
+  const n = PETAL_LENGTHS.length
+  for (let i = 0; i < n; i++) petal(c, cx, cy, r, ((i + 0.5) / n) * 2 * Math.PI, PETAL_LENGTHS[(i + 5) % n]! - 1, -2)
+  for (let i = 0; i < n; i++) petal(c, cx, cy, r, (i / n) * 2 * Math.PI + 0.12, PETAL_LENGTHS[i]!, i % 3 === 0 ? -1 : 0)
+  ball(c, cx + 1, cy, r * HEAD_TURN, r * 0.95, 'madeira-escura', { base: -1, range: 2, dither: false })
+  for (let y = Math.round(cy - r + 3); y <= cy + r - 3; y += 2)
+    for (let x = Math.round(cx - r + 4) + (y % 4 === 0 ? 0 : 2); x <= cx + r - 4; x += 4) {
+      put(c, x, y, 'madeira', -2)
+      put(c, x + 1, y, 'madeira', -2)
+    }
+  // the disc's sheen on its upper left
+  for (const [dx, dy] of [
+    [-3, -3],
+    [-2, -3],
+    [-3, -2],
+  ] as const)
+    put(c, cx + dx, cy + dy, 'madeira', 0)
+}
+
+/** The closed bud: a green ball wrapped in pointed sepals, yellow showing at the tip. */
+const BUD: Stamp = {
+  rows: ['...pP...', '..pPPq..', '.HLqpdm.', 'HLLmmmdd', 'LLmmmmdD', '.Lmmmdd.', '..mddD..', '...dD...'],
+  legend: { ...LEAF_LEGEND, ...PETAL_LEGEND },
+}
+
+/** A sunflower leaf, from the foot up: its side, its size (shrinking up the stalk), how many degrees it hangs below
+ *  level, and whether it is turned to show its paler underside. */
+interface SunLeaf {
+  side: -1 | 1
+  size: number
+  hang: number
+  under?: boolean
+}
+const SUNFLOWER_LEAVES: readonly SunLeaf[] = [
+  { side: -1, size: 13, hang: 32 },
+  { side: 1, size: 12, hang: 16 },
+  { side: -1, size: 11, hang: 10, under: true },
+  { side: 1, size: 10, hang: 36 },
+  { side: -1, size: 8, hang: 22 },
+  { side: 1, size: 7, hang: 6 },
+]
+
+/** How a heart leaf's two lobes sit at its petiole: degrees off the leaf's line, length and width as shares of it. */
+const HEART_LOBE = { turn: 42, len: 0.42, width: 0.42 } as const
+
+/** A broad heart leaf hanging out and down from `at`: two round lobes at the petiole, behind, then the blade with its
+ *  point at the tip; the rib pale, the right side a step darker, an underside paler. */
+function heartLeaf(c: Canvas, at: Pt, deg: number, size: number, family: string, o: LeafOptions): void {
+  for (const side of [-1, 1]) {
+    const tip = toward(at, deg + side * HEART_LOBE.turn, size * HEART_LOBE.len)
+    leaf(c, at, tip, size * HEART_LOBE.width, family, { base: (o.base ?? 0) - 1, fullness: 0.6 })
   }
-  ball(c, cx, cy, r * 0.7, r * 0.65, 'madeira-escura', { base: -1, range: 2, shadow: 1 })
-  for (let y = Math.ceil(cy - r * 0.5); y < cy + r * 0.5; y++)
-    for (let x = Math.ceil(cx - r * 0.5); x < cx + r * 0.5; x++)
-      if ((x * 3 + y * 5) % 4 === 0) put(c, x, y, 'madeira', -1) // seeds in rows
+  leaf(c, at, toward(at, deg, size), size * 0.85, family, o)
+}
+
+/** The sunflower stalk with its first `count` leaves, sized by `scale`; returns where the stalk's top is. */
+function sunflowerStalk(c: Canvas, cx: number, foot: number, top: number, count: number, lean: number, scale = 1): Pt {
+  thickStalk(c, cx, foot, top, lean)
+  const every = (foot - top - 6) / count
+  SUNFLOWER_LEAVES.slice(0, count).forEach((l, i) => {
+    const y = Math.round(foot - 5 - i * every - (i % 2) * 2)
+    const x = stalkX(cx, foot, top, lean, y)
+    const size = Math.round(l.size * scale)
+    const at: Pt = [x + l.side * 2, y]
+    stem(c, [x, y], at, 'grama', 0)
+    heartLeaf(c, at, l.side < 0 ? 180 - l.hang : l.hang, size, l.under ? 'grama' : 'folha', {
+      base: l.under ? -1 : l.side < 0 ? 0 : -1,
+      rib: l.under ? 'folha' : 'grama',
+      veins: 3,
+      fullness: 0.7,
+      shadow: 1,
+    })
+  })
+  return [stalkX(cx, foot, top, lean, top), top]
 }
 
 export function girassol(): Stage[] {
-  const tall = (w: number, h: number, size: number, top: (c: Canvas, cx: number, y: number) => void) =>
-    plant(w, h, (c, cx, foot) => {
-      const y1 = 4
-      stalk(c, [cx, foot], [cx, y1], 'grama', 0)
-      stalkLeaves(c, cx, foot - 4, y1 + 6, size, 5)
-      top(c, cx, y1)
-    })
-  const j = tall(22, 28, 8, (c, cx, y) => fan(c, [cx, y + 1], [{ deg: -90, len: 4, width: 4, tone: 1 }], 'folha'))
-  const b = tall(26, 48, 9, (c, cx, y) => {
-    ball(c, cx, y, 3, 3, 'grama', { base: 0, range: 2 })
-    for (const dx of [-2, 0, 2]) put(c, cx + dx, y - 3, 'milho', 1) // the petals showing at its tip
+  const j = plant(26, 26, (c, cx, foot) => {
+    const [x] = sunflowerStalk(c, cx, foot, 4, 3, 1, 0.75)
+    stamp(c, { rows: ['.HH.', 'HLLm', 'LLmd', '.md.'], legend: LEAF_LEGEND }, x - 2, 0) // the top's young leaves
   })
-  const m = plant(32, GIRASSOL_HEIGHT, (c, cx, foot) => {
-    const y1 = 12
-    stalk(c, [cx, foot], [cx, y1], 'grama', 0)
-    stalkLeaves(c, cx, foot - 4, y1 + 8, 11, 6)
-    // the heavy head nods a little forward
-    stem(c, [cx, y1], [cx + 1, y1 - 2], 'grama', -1)
-    sunflowerHead(c, cx + 1, 10, 9)
+  const b = plant(30, 46, (c, cx, foot) => {
+    const [x] = sunflowerStalk(c, cx, foot, 8, 5, 2)
+    stamp(c, BUD, x - 4, 0)
+  })
+  const m = plant(36, GIRASSOL_HEIGHT, (c, cx, foot) => {
+    const [x, y] = sunflowerStalk(c, cx, foot, 20, 6, 3)
+    sunflowerHead(c, x + 1, y - 8)
   })
   return [
     seedStage(),
@@ -96,61 +193,151 @@ export function girassol(): Stage[] {
   ]
 }
 
-// ---------- Milho: arching blades up a jointed stalk, the tassel, ears in their husks ----------
+// ---------- Milho: blades laid one by one up a jointed stalk, the tassel, green ears in their husks ----------
 
-/** The corn stalk and its blades: blades alternate sides from the foot up, the lower ones longer and drooping more. */
-function cornPlant(c: Canvas, cx: number, foot: number, height: number, blades: number, dry: (i: number) => boolean) {
+/** A corn blade, from the foot up: its side, how many degrees it rises at the sheath, its length and droop (shares
+ *  of the plant's height and of its length), and `cross` when it arches back over the stalk. */
+interface CornBlade {
+  side: -1 | 1
+  rise: number
+  len: number
+  droop: number
+  cross?: boolean
+}
+const CORN_BLADES: readonly CornBlade[] = [
+  { side: -1, rise: 14, len: 0.5, droop: 0.75 },
+  { side: 1, rise: 32, len: 0.44, droop: 0.6 },
+  { side: -1, rise: 42, len: 0.42, droop: 0.72 },
+  { side: 1, rise: 20, len: 0.5, droop: 0.88 },
+  { side: -1, rise: 30, len: 0.34, droop: 0.6 },
+  { side: 1, rise: 68, len: 0.36, droop: 1.1, cross: true },
+  { side: 1, rise: 48, len: 0.28, droop: 0.5 },
+  { side: -1, rise: 58, len: 0.22, droop: 0.42 },
+]
+/** Art px between the nodes of a corn stalk. */
+const CORN_NODE = 7
+/** The ripe plant's one drying blade: the lowest, shorter, a pale tan green. */
+const DRY_BLADE = { len: 0.7, family: 'grama', tone: 2 } as const
+
+/** The corn stalk and its first `count` blades, spread up the stalk, `reach` times their length (a young plant is all
+ *  blade); `dry` turns the lowest. Returns the top. */
+function cornPlant(c: Canvas, cx: number, foot: number, height: number, count: number, dry = false, reach = 1): number {
   const top = foot - height
-  stalk(c, [cx, foot], [cx, top], 'grama', 0)
-  for (let i = 0; i < blades; i++) {
-    const y = foot - 3 - (i * (height - 6)) / blades
-    const side = i % 2 === 0 ? -1 : 1
-    const len = Math.max(8, height * 0.42 - i * 1.5)
-    const family = dry(i) ? 'palha' : 'grama'
-    blade(c, [cx + (side > 0 ? 1 : 0), y], side < 0 ? -140 : -40, len, len * 0.55, 4, family, side < 0 ? 0 : -1)
+  thickStalk(c, cx, foot, top)
+  for (let y = foot - 6; y > top + 2; y -= CORN_NODE)
+    for (const dx of [-1, 0, 1]) put(c, cx + dx, y, 'grama', dx < 1 ? -1 : -3) // nodes
+  const blades = CORN_BLADES.slice(0, count).map((b, i) => ({ ...b, i }))
+  // blades that cross the stalk go last, over it
+  for (const b of [...blades.filter((b) => !b.cross), ...blades.filter((b) => b.cross)]) {
+    const y = Math.round(foot - 5 - (b.i * (height - 10)) / count - (b.i % 3))
+    const dried = dry && b.i === 0
+    const len = Math.max(7, height * b.len * reach * (dried ? DRY_BLADE.len : 1))
+    const toward = b.cross ? -b.side : b.side
+    blade(
+      c,
+      [cx + b.side, y],
+      toward < 0 ? -180 + b.rise : -b.rise,
+      len,
+      len * b.droop,
+      5,
+      dried ? DRY_BLADE.family : 'grama',
+      dried ? DRY_BLADE.tone : b.side < 0 ? 0 : -1,
+    )
   }
   return top
 }
 
-/** The tassel: a spray of thin golden spikes over the stalk's top. */
-function tassel(c: Canvas, cx: number, top: number): void {
-  for (const [dx, dy, len] of [
-    [0, -1, 6],
-    [-1, 0, 4],
-    [1, 0, 4],
-  ] as const)
-    line([cx, top], [cx + dx * len, top + dy * len - (dx ? 3 : 0)], (x, y, k) => put(c, x, y, 'palha', k % 2 ? 1 : 0))
-  for (let k = 1; k < 5; k++) put(c, cx + (k % 2 ? -1 : 2), top - k, 'milho', 1)
+/** The tassel: golden branches spraying out and down from the stalk's top, uneven (the stalk at column 5). */
+const TASSEL: Stamp = {
+  rows: [
+    '.....P....',
+    '..q..P....',
+    '.q...Pq...',
+    'q...qP.qq.',
+    'Q..q.P...q',
+    '..Q..P...Q',
+    '.Q...P....',
+    '.....P....',
+  ],
+  legend: { P: ['milho', 1], q: ['palha', 1], Q: ['palha', -1] },
+}
+/** The ripe plant's tassel: dried to a tan brown, the harvest signal seen from afar. */
+const TASSEL_RIPE: Stamp = {
+  rows: TASSEL.rows,
+  legend: { P: ['palha', -1], q: ['madeira', 1], Q: ['madeira', -1] },
+}
+function tassel(c: Canvas, cx: number, top: number, s = TASSEL): void {
+  stamp(c, s, cx - 5, top - s.rows.length + 1)
 }
 
-/** An ear of corn on the stalk at (x, y): a husk leaning out, its silk tuft at the tip. */
-function ear(c: Canvas, x: number, y: number, side: number, ripe: boolean): void {
-  const tip: Pt = [x + side * 3, y - 8]
-  tube(c, [x, y], tip, 2, 1.2, ripe ? 'palha' : 'grama', { base: ripe ? 0 : 1, range: 2, round: true })
-  if (ripe) put(c, x + side * 1, y - 4, 'milho', 2) // kernels showing through the opened husk
-  put(c, tip[0], tip[1] - 1, 'madeira', 0)
-  put(c, tip[0] + side, tip[1] - 2, 'madeira', 1)
+/** An ear leaning on the stalk: a long green husk, the kernels' yellow just showing at its tip under a tan silk tuft
+ *  (its foot at the bottom middle). */
+const EAR: Stamp = {
+  rows: [
+    '..ss.',
+    '.sSs.',
+    '..ky.',
+    '.hgG.',
+    'hhgGH',
+    'hLgGH',
+    'hLgGH',
+    'hhgGH',
+    '.hgGH',
+    '.hgH.',
+    '..gH.',
+    '..G..',
+    '.G...',
+  ],
+  legend: {
+    s: ['palha', 1],
+    S: ['palha', -1],
+    k: ['milho', 1],
+    y: ['milho', -1],
+    h: ['folha', 1],
+    L: ['grama', 1],
+    g: ['folha', 0],
+    G: ['folha', -1],
+    H: ['folha', -2],
+  },
+}
+/** The ripe plant's big ear: 1.5 times the size, the kernels' yellow showing more, the silk dried dark brown. */
+const EAR_BIG: Stamp = {
+  rows: [
+    '...ss..',
+    '..sSSs.',
+    '..sSs..',
+    '...ky..',
+    '..kKy..',
+    '.hgggH.',
+    'hhggGGH',
+    'hLggGGH',
+    'hLggGGH',
+    'hLggGGH',
+    'hhggGGH',
+    'hhggGGH',
+    '.hggGH.',
+    '.hggGH.',
+    '..gGH..',
+    '..gG...',
+    '...G...',
+    '..G....',
+  ],
+  legend: { ...EAR.legend, s: ['madeira', 0], S: ['madeira', -2], K: ['milho', 0] },
+}
+function ear(c: Canvas, x: number, y: number, side: number, s = EAR): void {
+  const w = s.rows[0]!.length
+  stamp(c, s, x - Math.floor(w / 2) + side * 5, y - s.rows.length + 1, side > 0)
 }
 
 export function milho(): Stage[] {
-  const j = plant(30, 22, (c, cx, foot) => {
-    cornPlant(c, cx, foot, 16, 3, () => false)
+  const j = plant(34, 26, (c, cx, foot) => {
+    cornPlant(c, cx, foot, 20, 3, false, 1.5)
   })
-  const p = plant(38, 64, (c, cx, foot) =>
-    tassel(
-      c,
-      cx,
-      cornPlant(c, cx, foot, 52, 7, () => false),
-    ),
-  )
-  const m = plant(38, 64, (c, cx, foot) => {
-    tassel(
-      c,
-      cx,
-      cornPlant(c, cx, foot, 52, 7, (i) => i < 2),
-    )
-    ear(c, cx + 2, foot - 22, 1, true)
-    ear(c, cx - 1, foot - 30, -1, true)
+  const p = plant(40, 64, (c, cx, foot) => tassel(c, cx, cornPlant(c, cx, foot, 52, 8)))
+  const m = plant(40, 64, (c, cx, foot) => {
+    tassel(c, cx, cornPlant(c, cx, foot, 52, 8, true), TASSEL_RIPE)
+    ear(c, cx - 1, foot - 12, -1)
+    ear(c, cx + 1, foot - 24, 1, EAR_BIG)
   })
   return [
     seedStage(),
@@ -231,31 +418,87 @@ export function tomate(): Stage[] {
 
 // ---------- Mandioca: a stem cutting, a woody shrub with hand-shaped leaves on red stalks ----------
 
-/** A cassava leaf: five to seven narrow lobes fanned from a red petiole's tip. */
-function palmLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: number): void {
-  const tip = toward(at, deg, size * 0.5)
-  stem(c, at, tip, 'fruta', -1)
-  for (const turn of [-70, -35, 0, 35, 70]) {
-    leaf(c, tip, toward(tip, deg + turn, size * (turn === 0 ? 1 : 0.8)), 2.6, 'folha', {
-      base: tone + (turn < 0 ? 1 : 0),
-      fullness: 0.6,
+/** A cassava leaf's leaflets: turn from the petiole's line (degrees) and length share. */
+const CASSAVA_LEAFLETS: readonly (readonly [number, number])[] = [
+  [-78, 0.62],
+  [76, 0.58],
+  [-46, 0.88],
+  [50, 0.84],
+  [-16, 1],
+  [18, 0.96],
+]
+/** How far a leaflet's tip hangs, as a share of its length: they are long and limp. */
+const CASSAVA_HANG = 0.5
+/** Tone steps the cassava leaves sit above the base tones: light enough to part from the tilled soil. */
+const CASSAVA_LIFT = 1
+
+/** A cassava leaf: long narrow leaflets radiating from a red petiole's tip and hanging, a blue green. */
+function palmLeaf(
+  c: Canvas,
+  at: Pt,
+  deg: number,
+  size: number,
+  tone: number,
+  petiole = size * 0.5,
+  family = 'couve',
+): void {
+  const tip = toward(at, deg, petiole)
+  line(at, tip, (x, y) => {
+    put(c, x, y, 'fruta', -1)
+  })
+  for (const [turn, k] of CASSAVA_LEAFLETS) {
+    const from = toward(tip, deg + turn, 1)
+    const [ex, ey] = toward(tip, deg + turn, size * k)
+    const end: Pt = [ex, ey + size * k * CASSAVA_HANG]
+    leaf(c, from, end, 2.4, family, {
+      base: tone + CASSAVA_LIFT + (turn < 0 ? 0 : -1),
+      rib: family,
+      fullness: 0.55,
       shadow: 1,
     })
   }
+  put(c, tip[0], tip[1], 'fruta', 0) // where the leaflets meet
 }
 
-/** The cassava shrub: a knotty woody stem, leaves up its top on red stalks. */
-function cassava(w: number, h: number, size: number, leaves: number, heave: boolean): Canvas {
+/** A knotty woody stem from `from` to `to`, 3 px, with a leaf scar every few px. */
+function woodyStem(c: Canvas, from: Pt, to: Pt): void {
+  line(from, to, (x, y, k) => {
+    put(c, x - 1, y, 'madeira', 1)
+    put(c, x, y, 'madeira', 0)
+    put(c, x + 1, y, 'madeira', -2)
+    if (k % CASSAVA_SCAR === CASSAVA_SCAR - 1) put(c, x + 1, y, 'madeira-escura', -1)
+  })
+}
+/** Art px between the leaf scars of a cassava stem. */
+const CASSAVA_SCAR = 4
+
+/**
+ * The cassava shrub: a woody stem forking unevenly near the top (the left arm longer and higher), a leaf at each
+ * branch tip and leaves out along the stem, the lower ones darker; `size` is a leaflet's length.
+ */
+function cassava(w: number, h: number, size: number, heave: boolean, fork: boolean): Canvas {
   return plant(w, h, (c, cx, foot) => {
-    const top = Math.round(size * 0.9)
-    tube(c, [cx, foot], [cx, top], 1.6, 1.1, 'madeira', { base: 0, range: 1 })
-    for (let y = foot - 4; y > top; y -= 4) put(c, cx + 1, y, 'madeira', -2) // leaf scars
-    for (let i = 0; i < leaves; i++) {
-      const y = top + (i * (h * 0.35)) / leaves
+    const top: Pt = [cx, Math.round(size * 1.2)]
+    const forkAt: Pt = [cx + 1, Math.round(top[1] + (foot - top[1]) * 0.32)]
+    woodyStem(c, [cx, foot], fork ? forkAt : top)
+    const tips: Pt[] = fork
+      ? [
+          [cx - Math.round(w * 0.24), top[1]],
+          [cx + Math.round(w * 0.14), top[1] + 7],
+        ]
+      : [top]
+    if (fork) for (const t of tips) woodyStem(c, forkAt, t)
+    // the leaves along the stem first (behind), then the crown
+    const along = fork ? 2 : 1
+    for (let i = 0; i < along; i++) {
+      const y = Math.round(forkAt[1] + (foot - forkAt[1]) * (0.3 + i * 0.22))
       const side = i % 2 === 0 ? -1 : 1
-      palmLeaf(c, [cx, y], side < 0 ? -125 - i * 6 : -55 + i * 6, size, side < 0 ? 0 : -1)
+      // a ripe plant's lowest leaf yellows: the harvest signal
+      const yellow = heave && i === along - 1
+      palmLeaf(c, [cx, y], side < 0 ? 200 : -25, size * 0.8, -2, undefined, yellow ? 'palha' : 'couve')
     }
-    palmLeaf(c, [cx, top], -90, size * 0.8, 1)
+    tips.forEach((t, i) => palmLeaf(c, t, -90 + (i === 0 ? -30 : 20) * (fork ? 1 : 0), size, i === 0 ? 0 : -1))
+    if (fork) palmLeaf(c, [forkAt[0], forkAt[1] - 2], -80, size * 0.8, -1)
     if (heave) {
       // the soil cracked open by the roots
       for (const [dx, t] of [
@@ -269,21 +512,33 @@ function cassava(w: number, h: number, size: number, leaves: number, heave: bool
   })
 }
 
+/** The ripe plant's root shoulders at the mound: x and half width (art px). */
+const CASSAVA_SHOULDERS: readonly (readonly [number, number])[] = [
+  [14, 3],
+  [32, 2.6],
+  [36, 2],
+]
+/** The ripe plant's foot row (its canvas is 60 tall; plant() puts the foot 2 px above the bottom). */
+const MANDIOCA_FOOT = 58
+
 export function mandioca(): Stage[] {
   const maniva = seedMound()
   tube(maniva, [9, 4], [9, 0], 1.2, 1.2, 'madeira', { base: 0, range: 1 })
   put(maniva, 9, 2, 'madeira', -2)
   const b = plant(14, 14, (c, cx, foot) => {
     tube(c, [cx, foot], [cx, foot - 5], 1.2, 1.2, 'madeira', { base: 0, range: 1 })
-    palmLeaf(c, [cx, foot - 5], -90, 6, 0)
+    palmLeaf(c, [cx, foot - 5], -90, 5, 0, 1)
   })
-  const madura = cassava(44, 60, 12, 6, true)
+  const madura = cassava(48, 60, 12, true, true)
   mound(madura, 22, 10)
+  // the roots' tan shoulders breaking the mound
+  for (const [x, rx] of CASSAVA_SHOULDERS)
+    ball(madura, x, MANDIOCA_FOOT - 1, rx, 2.2, 'pele-morena', { base: 0, range: 1, dither: false })
   return [
     stage('semente', 'Maniva', maniva),
     stage('broto', 'Broto', b),
-    stage('jovem', 'Jovem', cassava(28, 30, 9, 3, false)),
-    stage('crescida', 'Crescida', cassava(36, 50, 11, 5, false)),
+    stage('jovem', 'Jovem', cassava(30, 30, 10, false, false)),
+    stage('crescida', 'Crescida', cassava(42, 50, 11, false, true)),
     stage('madura', 'Madura', madura),
   ]
 }

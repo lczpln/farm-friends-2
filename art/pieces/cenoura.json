@@ -77,7 +77,7 @@
     "rows": [
      "......ABC.......",
      "..DADDDEECFFGG..",
-     "DDADDADDAFFDGGGB",
+     "DDDDDDDDFFFFGGGB",
      "FDDDDDFFFFGGGBBB"
     ]
    }
@@ -98,24 +98,23 @@
      "B": "@grama+3",
      "C": "@grama+2",
      "D": "@grama-2",
-     "E": "@grama+1",
-     "F": "@terra-arada+2",
-     "G": "@terra-arada+3",
-     "H": "@terra-arada+1",
-     "I": "@terra-arada",
-     "J": "@terra-arada-1"
+     "E": "@terra-arada+2",
+     "F": "@terra-arada+3",
+     "G": "@terra-arada+1",
+     "H": "@terra-arada",
+     "I": "@terra-arada-1"
     },
     "rows": [
      ".A........",
      ".BA.....C.",
      "..AA...CD.",
      "..BA..CD..",
-     "..BCACED..",
+     "..BAACCD..",
      "...BACDD..",
      "....BDD...",
-     ".FGFFFHHI.",
-     "FFGFFFHHHJ",
-     "FFFHHHIIJJ"
+     ".EFEEEGGH.",
+     "EEFEEEGGGI",
+     "EEEGGGHHII"
     ]
    }
   },
@@ -155,17 +154,17 @@
      ".DFE.E.AABCC.D.DFE",
      "..GFH...DBE...GFH.",
      "..DFE...DBE...DFE.",
-     "..GDFEHDDBEEGDFEH.",
+     "..GFFEHDDBEEGDFFH.",
      "...BFI..GBH..BFI..",
      "....GFH.DBE.GFH...",
      "....GFH.DBE.GFH...",
      ".....BFIDBEBFI....",
-     ".....GFHDBEGFH....",
+     ".....GFFDBEFFH....",
      "......GFDBEFH.....",
-     "......GFHBGFH.....",
+     "......GFFBFFH.....",
      "........FBF.......",
      "....JKJKKKKLLM....",
-     "..KKJKKJKKKLMLNN..",
+     "..KKJKKKKKKLMMNN..",
      "..KKKKKLLLLMMNNN.."
     ]
    }
@@ -191,18 +190,16 @@
      "G": "@grama+1",
      "H": "@folha",
      "I": "@folha-1",
-     "J": "@grama-2",
-     "K": "@folha-2",
+     "J": "@folha-2",
+     "K": "@grama-2",
      "L": "@laranja+1",
      "M": "@laranja",
      "N": "@laranja-1",
-     "O": "@laranja+2",
-     "P": "@laranja-2",
-     "Q": "@terra-arada+2",
-     "R": "@terra-arada+3",
-     "S": "@terra-arada+1",
-     "T": "@terra-arada",
-     "U": "@terra-arada-1"
+     "O": "@laranja-2",
+     "P": "@terra-arada+2",
+     "Q": "@terra-arada+1",
+     "R": "@terra-arada",
+     "S": "@terra-arada-1"
     },
     "rows": [
      "...............ABC..............",
@@ -217,26 +214,26 @@
      "........DFE....DBE....DFE.......",
      ".......GGFHH..DDBEE..GGFHH......",
      "..G.....BFI....GBH....BFI.....G.",
-     ".GJH.....GFH...DBE...GFH.....GJH",
-     "..GJH.H..GFH.HDDBEEG.GFH..G.GJH.",
-     "...BJI....BFI..GBH..BFI....BJI..",
-     "....GJH...GFH..DBE..GFH...GJH...",
-     ".....GJH.I.GFH.DBE.GFH.B.GJH....",
-     "......FJK..GFH.DBE.GFH..FJK.....",
-     ".......BJI..GFHDBEGFH..BJI......",
-     "........BJI.GFHDBEGFH.BJI.......",
-     ".........FJKGFHDBEGFHFJK........",
-     "..........BJIGFHBGFHBJI.........",
-     "...........BJIF.B.FBJI..........",
-     "............BJIFBFBJI...........",
-     "..............JFBFJ.............",
+     ".GGH.....GFH...DBE...GFH.....GGH",
+     "..GHH.H..GFH.HDDBEEG.GFH..G.GGH.",
+     "...BHI....BFI..GBH..BFI....BGI..",
+     "....GGH...GFH..DBE..GFH...GHH...",
+     ".....GHH.I.GFH.DBE.GFH.B.GGH....",
+     "......FHJ..GFH.DBE.GFH..FGJ.....",
+     ".......BBI..GFHDBEGFH..BII......",
+     "........BII.GFHDBEGFH.BBI.......",
+     ".........FIJGFHDBEGFHFBJ........",
+     "..........BBGFFHBGFFHII.........",
+     "...........BIKF.B.FKBI..........",
+     "............BKFFBFFKI...........",
+     "..............KFBFK.............",
      "..............BBFFF.............",
      "............LLLLLMMN............",
-     "............LLOLMMNN............",
-     "...........MLLLMMNNPP...........",
-     ".........QQRMMMMNNPPSTT.........",
-     "........QRQQRQQRQSQSSSTU........",
-     ".......QQQQQSSSSSSTTTTUUU......."
+     "............LLLLMMNN............",
+     "...........MLLLMMNNOO...........",
+     ".........PPMMMMMNNOOQRR.........",
+     "........PPPPPPPPQQQQQQRS........",
+     ".......PPPPPQQQQQQRRRRSSS......."
     ]
    }
   }
