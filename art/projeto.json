@@ -49,6 +49,7 @@
    },
    "ramp": {
     "levels": 8,
+    "lightLevels": 16,
     "shift": 9,
     "shadowHue": 30,
     "lightHue": 50,
@@ -148,6 +149,35 @@
    },
    "effect": {
     "smooth": false
+   },
+   "targets": {
+    "from": [
+     "casa-pedra"
+    ],
+    "detail": [
+     0.255,
+     0.673
+    ],
+    "spread": [
+     0.396,
+     0.636
+    ],
+    "tones": [
+     14.5,
+     18.5
+    ],
+    "chroma": [
+     0.036,
+     0.136
+    ],
+    "lineWidth": [
+     0.569,
+     1.469
+    ],
+    "lineLight": [
+     0.067,
+     0.307
+    ]
    }
   },
   "density": 2

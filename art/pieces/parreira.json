@@ -75,7 +75,7 @@
      "9.8 * (2 * $art)",
      "12 * (2 * $art)"
     ],
-    "shade": 0.2,
+    "shade": 0.8,
     "legend": {
      "A": "@grama+1",
      "B": "@grama",
@@ -129,7 +129,7 @@
      "9.8 * (2 * $art)",
      "12 * (2 * $art)"
     ],
-    "shade": 0.2,
+    "shade": 0.8,
     "legend": {
      "A": "@folha+1",
      "B": "@folha",
@@ -221,7 +221,7 @@
      "9.8 * (2 * $art)",
      "12 * (2 * $art)"
     ],
-    "shade": 0.2,
+    "shade": 0.8,
     "legend": {
      "A": "@folha+1",
      "B": "@folha",
@@ -311,7 +311,7 @@
      "9.8 * (2 * $art)",
      "12 * (2 * $art)"
     ],
-    "shade": 0.2,
+    "shade": 0.8,
     "legend": {
      "A": "@folha+1",
      "B": "@folha",
