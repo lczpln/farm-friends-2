@@ -202,7 +202,7 @@ export function rabanete(): Stage[] {
 
 /** A ruffled lettuce leaf: a round blade with veins. */
 function lettuceLeaf(c: Canvas, from: Pt, to: Pt, tone: number): void {
-  leaf(c, from, to, 9, 'grama', { base: tone, veins: 3, fullness: 1.1, shadow: 1 })
+  leaf(c, from, to, 9, 'grama', { base: tone, rib: 'grama', fullness: 1.1, shadow: 1 })
 }
 
 /** A cupped leaf of the head seen edge on: a flat lump with a pale frilled rim along its top. */
@@ -337,15 +337,34 @@ function leafSpray(
   })
 }
 
-function beanBush(w: number, h: number, size: number, family: (i: number) => string): Canvas {
-  return leafSpray(w, h, size, (c, _from, tip, tone, u, i) => trifoliate(c, tip, size, tone, u * 20, family(i)))
+function beanBush(
+  w: number,
+  h: number,
+  size: number,
+  family: (i: number) => string,
+  extra?: (c: Canvas, tip: Pt, i: number) => void,
+): Canvas {
+  return leafSpray(w, h, size, (c, _from, tip, tone, u, i) => {
+    trifoliate(c, tip, size, tone + 1, u * 20, family(i))
+    extra?.(c, tip, i)
+  })
 }
 
-/** A bean pod hanging from (x, y): a thin curved tube with bumps. */
+/** A bean pod hanging from (x, y): a slim curved tube with the beans' bumps on its lit side. */
 function pod(c: Canvas, x: number, y: number, family: string, tone: number, len = 6): void {
   tube(c, [x, y], [x + 0.5, y + len], 1.1, 0.9, family, { base: tone, range: 1, round: true })
+  for (let k = 2; k < len - 1; k += 3) put(c, x - 1, y + k, family, tone + 2) // the beans inside
   put(c, x, y - 1, 'grama', -1) // its stalk
 }
+
+/** Bean pods hang in pairs: x, y of the pair's stalk. */
+const BEAN_PODS: readonly Pt[] = [
+  [9, 20],
+  [23, 18],
+  [15, 24],
+]
+/** A bean pod's length in art px: long and slim. */
+const BEAN_POD_LENGTH = 9
 
 export function feijao(): Stage[] {
   const b = plant(
@@ -361,28 +380,24 @@ export function feijao(): Stage[] {
     },
     5,
   )
-  const j = beanBush(28, 22, 6, () => 'folha')
-  const f = beanBush(34, 26, 7, () => 'folha')
-  for (const [x, y] of [
-    [6, 12],
-    [27, 10],
-    [16, 16],
-    [22, 6],
-    [11, 4],
-  ] as const) {
-    bud(f, x, y, 'flor', 1)
-    put(f, x + 1, y - 1, 'flor', 2)
+  // upright and taller than the other low crops, a mid green
+  const j = beanBush(24, 28, 6, () => 'folha')
+  const f = beanBush(
+    28,
+    34,
+    7,
+    () => 'folha',
+    (c, tip, i) => {
+      if (i % 2 === 0) return
+      bud(c, Math.round(tip[0]) + 3, Math.round(tip[1]) + 1, 'flor', 1)
+      put(c, Math.round(tip[0]) + 4, Math.round(tip[1]), 'flor', 2)
+    },
+  )
+  const m = beanBush(32, 36, 7, (i) => (yellowing(i) ? 'palha' : 'folha'))
+  for (const [x, y] of BEAN_PODS) {
+    pod(m, x, y, 'grama', 1, BEAN_POD_LENGTH)
+    pod(m, x + 2, y + 1, 'palha', -1, BEAN_POD_LENGTH - 1)
   }
-  const m = beanBush(36, 28, 7, (i) => (yellowing(i) ? 'palha' : 'folha'))
-  for (const [x, y, fam] of [
-    [7, 16, 'palha'],
-    [10, 18, 'madeira'],
-    [26, 15, 'palha'],
-    [29, 17, 'palha'],
-    [15, 19, 'palha'],
-    [21, 19, 'madeira'],
-  ] as const)
-    pod(m, x, y, fam, 0)
   return [
     seedStage(),
     stage('broto', 'Broto', b),
@@ -409,8 +424,16 @@ function peanutLeaf(c: Canvas, from: Pt, tip: Pt, tone: number, family = 'grama'
   }
 }
 
-function peanutBush(w: number, h: number, family: (i: number) => string): Canvas {
-  return leafSpray(w, h, 6, (c, from, tip, tone, _u, i) => peanutLeaf(c, from, tip, tone, family(i)))
+function peanutBush(
+  w: number,
+  h: number,
+  family: (i: number) => string,
+  extra?: (c: Canvas, tip: Pt, i: number) => void,
+): Canvas {
+  return leafSpray(w, h, 5, (c, from, tip, tone, _u, i) => {
+    peanutLeaf(c, from, tip, tone, family(i))
+    extra?.(c, tip, i)
+  })
 }
 
 /** A peanut pod: two lobes with a waist, netted. */
@@ -420,20 +443,21 @@ function peanutPod(c: Canvas, x: number, y: number, angle: number): void {
 }
 
 export function amendoim(): Stage[] {
-  const j = peanutBush(26, 18, () => 'grama')
-  const f = peanutBush(30, 22, () => 'grama')
-  for (const [x, y] of [
-    [6, 10],
-    [23, 8],
-    [14, 6],
-    [18, 14],
-    [10, 15],
-  ] as const)
-    bud(f, x, y, 'milho', 1)
-  const m = peanutBush(32, 24, (i) => (yellowing(i) ? 'palha' : 'grama'))
-  peanutPod(m, 4, 21, 0.3)
-  peanutPod(m, 23, 21, -0.2)
-  peanutPod(m, 11, 22, 0.1)
+  // low and wide, almost a mat, yellow green
+  const j = peanutBush(32, 14, () => 'grama')
+  const f = peanutBush(
+    36,
+    16,
+    () => 'grama',
+    (c, tip, i) => {
+      if (i % 2 === 1) return
+      bud(c, Math.round(tip[0]) + 2, Math.round(tip[1]) - 1, 'milho', 1)
+    },
+  )
+  const m = peanutBush(38, 16, (i) => (yellowing(i, 2) ? 'palha' : 'grama'))
+  peanutPod(m, 2, 14, 0.25)
+  peanutPod(m, 31, 13, -0.2)
+  peanutPod(m, 26, 15, 0.1)
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
@@ -461,8 +485,9 @@ function potatoBush(w: number, h: number, family: (i: number) => string): Canvas
 }
 
 export function batata(): Stage[] {
-  const j = potatoBush(28, 20, () => 'folha')
-  const f = potatoBush(32, 24, () => 'folha')
+  // darker and bluer than the bean and the peanut
+  const j = potatoBush(28, 20, () => 'couve')
+  const f = potatoBush(32, 24, () => 'couve')
   for (const [x, y] of [
     [8, 6],
     [16, 3],
@@ -471,7 +496,7 @@ export function batata(): Stage[] {
     [21, 12],
   ] as const)
     blossom(f, x, y)
-  const m = potatoBush(36, 26, (i) => (yellowing(i) ? 'palha' : 'folha'))
+  const m = potatoBush(36, 26, (i) => (yellowing(i) ? 'palha' : 'couve'))
   for (const [x, y, rx] of [
     [5, 23, 3],
     [30, 23, 3.5],

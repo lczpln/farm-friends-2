@@ -693,25 +693,28 @@ function coffeeShrub(w: number, h: number): { c: Canvas; spots: Pt[] } {
   const c = plant(w, h, (cv, cx, foot) => {
     const tiers = Math.floor((h - 10) / COFFEE_TIER)
     const top = foot - 5 - (tiers - 1) * COFFEE_TIER - 3
-    tube(cv, [cx, foot], [cx, top], 1.4, 1, 'madeira-escura', { base: 0, range: 1 })
+    tube(cv, [cx, foot], [cx, top], 1.1, 0.8, 'madeira-escura', { base: 0, range: 1 })
     for (let i = tiers - 1; i >= 0; i--) {
       const y = foot - 5 - i * COFFEE_TIER
       const reach = (w / 2 - 4) * Math.sqrt(Math.max(0.15, 1 - ((i + 0.5) / tiers - 0.3) ** 2 * 2.2))
       for (const side of [-1, 1]) {
         const dark = side < 0 ? 0 : -1
         const end: Pt = [cx + side * reach, y + 2]
-        stem(cv, [cx, y], end, 'madeira-escura', -1)
+        stem(cv, [cx, y], end, 'madeira-escura', 0)
         COFFEE_NODES.forEach((t, n) => {
           const at: Pt = [cx + side * reach * t, y + 2 * t]
           // a pair of leaves at the node: one rising, one hanging, glossy on the lit edge
-          leaf(cv, at, [at[0] + side * 3, at[1] - 5], 3.6, 'folha', {
-            base: dark + 1,
-            rib: 'grama',
-            fullness: 0.6,
-            shadow: 1,
-          })
-          leaf(cv, at, [at[0] + side * 4, at[1] + 3], 3.4, 'folha', { base: dark - 1, fullness: 0.6, shadow: 1 })
-          if (n > 0) spots.push([Math.round(at[0]), Math.round(at[1])])
+          // the inner node only hangs a leaf, so the branch shows between the tiers
+          if (n > 0)
+            leaf(cv, at, [at[0] + side * 3, at[1] - 5], 3.4, 'pinho', {
+              base: dark + 1,
+              rib: 'grama',
+              fullness: 0.6,
+              shadow: 1,
+            })
+          leaf(cv, at, [at[0] + side * 4, at[1] + 3], 3.2, 'pinho', { base: dark + 1, fullness: 0.6, shadow: 1 })
+          put(cv, Math.round(at[0] + side * 2), Math.round(at[1] - 3), 'folha', 2) // the gloss
+          if (i < tiers - 1 && n === 1) spots.push([Math.round(cx + side * reach * 0.62), Math.round(y + 2)])
         })
       }
     }
@@ -722,14 +725,18 @@ function coffeeShrub(w: number, h: number): { c: Canvas; spots: Pt[] } {
   return { c, spots }
 }
 
+/** Where a cluster's cherries sit, tight along the branch under its node. */
+const COFFEE_CLUSTER: readonly Pt[] = [
+  [-2, 1],
+  [0, 1],
+  [2, 1],
+  [-1, 3],
+  [1, 3],
+]
+
 /** A cluster of coffee cherries at a node: three round berries, lit on the upper left; `ripe` picks red over green. */
 function cherries(c: Canvas, x: number, y: number, family: string): void {
-  for (const [dx, dy] of [
-    [-1, 1],
-    [1, 1],
-    [0, 3],
-  ] as const)
-    ball(c, x + dx, y + dy, 1.4, 1.4, family, { base: 0, range: 2, dither: false })
+  for (const [dx, dy] of COFFEE_CLUSTER) ball(c, x + dx, y + dy, 1.3, 1.3, family, { base: 0, range: 2, dither: false })
 }
 
 export function cafe(): Stage[] {
@@ -737,11 +744,11 @@ export function cafe(): Stage[] {
     stem(c, [cx, foot], [cx, foot - 9], 'grama', 0)
     for (const y of [foot - 4, foot - 9])
       for (const side of [-1, 1])
-        leaf(c, [cx, y], [cx + side * 5, y - 2], 3.5, 'folha', { base: side < 0 ? 1 : 0, fullness: 0.6 })
+        leaf(c, [cx, y], [cx + side * 4, y - 4], 2.6, 'pinho', { base: side < 0 ? 2 : 1, fullness: 0.6 })
   })
   const j = coffeeShrub(26, 30)
   const f = coffeeShrub(34, 42)
-  f.spots.forEach(([x, y], i) => i % 2 === 0 && blossom(f.c, x, y + 1, 'algodao', ['algodao', 0]))
+  f.spots.forEach(([x, y]) => blossom(f.c, x, y + 1, 'algodao', ['algodao', 0]))
   const m = coffeeShrub(36, 44)
   m.spots.forEach(([x, y], i) => cherries(m.c, x, y, i % 4 === 3 ? 'laranja' : 'fruta'))
   return [

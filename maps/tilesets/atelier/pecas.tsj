@@ -262,8 +262,8 @@
   {
    "id": 11,
    "image": "pecas/amendoim.png",
-   "imagewidth": 34,
-   "imageheight": 50,
+   "imagewidth": 42,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -326,8 +326,8 @@
   {
    "id": 14,
    "image": "pecas/amendoim_jovem.png",
-   "imagewidth": 24,
-   "imageheight": 38,
+   "imagewidth": 30,
+   "imageheight": 32,
    "properties": [
     {
      "name": "piece",
@@ -349,8 +349,8 @@
   {
    "id": 15,
    "image": "pecas/amendoim_flor.png",
-   "imagewidth": 28,
-   "imageheight": 46,
+   "imagewidth": 34,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -372,8 +372,8 @@
   {
    "id": 16,
    "image": "pecas/amendoim.png",
-   "imagewidth": 34,
-   "imageheight": 50,
+   "imagewidth": 42,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -1313,7 +1313,7 @@
    "id": 41,
    "image": "pecas/cafe_muda.png",
    "imagewidth": 18,
-   "imageheight": 30,
+   "imageheight": 34,
    "properties": [
     {
      "name": "piece",
@@ -2657,8 +2657,8 @@
   {
    "id": 76,
    "image": "pecas/feijao.png",
-   "imagewidth": 32,
-   "imageheight": 60,
+   "imagewidth": 30,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",
@@ -2721,8 +2721,8 @@
   {
    "id": 79,
    "image": "pecas/feijao_jovem.png",
-   "imagewidth": 26,
-   "imageheight": 48,
+   "imagewidth": 24,
+   "imageheight": 60,
    "properties": [
     {
      "name": "piece",
@@ -2744,8 +2744,8 @@
   {
    "id": 80,
    "image": "pecas/feijao_flor.png",
-   "imagewidth": 32,
-   "imageheight": 56,
+   "imagewidth": 26,
+   "imageheight": 72,
    "properties": [
     {
      "name": "piece",
@@ -2767,8 +2767,8 @@
   {
    "id": 81,
    "image": "pecas/feijao.png",
-   "imagewidth": 32,
-   "imageheight": 60,
+   "imagewidth": 30,
+   "imageheight": 76,
    "properties": [
     {
      "name": "piece",

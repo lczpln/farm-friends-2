@@ -92,7 +92,7 @@
    <property name="piece" value="amendoim"/>
    <property name="frame" value="amendoim"/>
   </properties>
-  <image source="pecas/amendoim.png" width="34" height="50"/>
+  <image source="pecas/amendoim.png" width="42" height="36"/>
  </tile>
  <tile id="12">
   <properties>
@@ -116,7 +116,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="amendoim_jovem"/>
   </properties>
-  <image source="pecas/amendoim_jovem.png" width="24" height="38"/>
+  <image source="pecas/amendoim_jovem.png" width="30" height="32"/>
  </tile>
  <tile id="15">
   <properties>
@@ -124,7 +124,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="amendoim_flor"/>
   </properties>
-  <image source="pecas/amendoim_flor.png" width="28" height="46"/>
+  <image source="pecas/amendoim_flor.png" width="34" height="36"/>
  </tile>
  <tile id="16">
   <properties>
@@ -132,7 +132,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="amendoim_maduro"/>
   </properties>
-  <image source="pecas/amendoim.png" width="34" height="50"/>
+  <image source="pecas/amendoim.png" width="42" height="36"/>
  </tile>
  <tile id="17">
   <properties>
@@ -375,7 +375,7 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="cafe_muda"/>
   </properties>
-  <image source="pecas/cafe_muda.png" width="18" height="30"/>
+  <image source="pecas/cafe_muda.png" width="18" height="34"/>
  </tile>
  <tile id="42">
   <properties>
@@ -717,7 +717,7 @@
    <property name="piece" value="feijao"/>
    <property name="frame" value="feijao"/>
   </properties>
-  <image source="pecas/feijao.png" width="32" height="60"/>
+  <image source="pecas/feijao.png" width="30" height="76"/>
  </tile>
  <tile id="77">
   <properties>
@@ -741,7 +741,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="feijao_jovem"/>
   </properties>
-  <image source="pecas/feijao_jovem.png" width="26" height="48"/>
+  <image source="pecas/feijao_jovem.png" width="24" height="60"/>
  </tile>
  <tile id="80">
   <properties>
@@ -749,7 +749,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="feijao_flor"/>
   </properties>
-  <image source="pecas/feijao_flor.png" width="32" height="56"/>
+  <image source="pecas/feijao_flor.png" width="26" height="72"/>
  </tile>
  <tile id="81">
   <properties>
@@ -757,7 +757,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="feijao_maduro"/>
   </properties>
-  <image source="pecas/feijao.png" width="32" height="60"/>
+  <image source="pecas/feijao.png" width="30" height="76"/>
  </tile>
  <tile id="82">
   <properties>

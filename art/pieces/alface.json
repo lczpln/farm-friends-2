@@ -145,15 +145,15 @@
      "L": "@terra-arada"
     },
     "rows": [
-     "....AAABCDAEEABD....",
-     "...FFAGGGGGFFAEDH...",
-     "..CCDGGGGFCDCDDDD...",
-     ".CCCDGGGGFGDCDDBDD..",
-     "CCCCDCCGGGBDCABBBBD.",
-     "BBBCCCCCGGHDCABBBBH.",
-     "DDBBFFFCC..ADAEEEEH.",
-     "ABBBDDD......HEEEEH.",
-     "ADDA.IIIIIIJJJAAAE..",
+     "....AAABCDDEEBBB....",
+     "...FFGGGGGGFFBBBH...",
+     "..CCCGGGGGGDCDDDD...",
+     ".CCCCGGGGGDDCDBBBD..",
+     "CCCCCCGGGGCCCBBBBBD.",
+     "BCCCCCCGGGACCBBBBBH.",
+     "BBBCCCCCG..CBBBBEEH.",
+     "ABBADDD......HEEEEH.",
+     "ABBA.IIIIIIJJJEEEE..",
      ".A.IIIIIIIJJJJJKKH..",
      "...IIIIJJJJJLLLKK..."
     ]
