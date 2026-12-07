@@ -1,8 +1,9 @@
 import {
-  collectShipping,
-  seePlayer,
   addItem,
   applyTilesToGround,
+  FARM_COMMAND,
+  FARM_PIECE,
+  isNearPiece,
   cropOfSeed,
   CROPS,
   DEFAULT_SPAWN,
@@ -11,7 +12,6 @@ import {
   GroundTileset,
   loadTiledMap,
   readGround,
-  refillCan,
   tileKey,
   TILE_HEIGHT,
   TILE_WIDTH,
@@ -23,8 +23,19 @@ import {
   type Ground,
   type GroundTilesetData,
   type TiledMap,
+  type Vec2,
 } from '@ff2/shared'
+import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
+import { ACCOUNT_BACKEND, DEV_LOGIN_ENABLED } from '../constants/account'
+import { RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
+import { LocalFarmSession, type FarmSession } from '../farm/FarmSession'
+import { VisitorPlots } from '../farm/VisitorPlots'
+import { joinFarmRoom } from '../net/joinFarmRoom'
+import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
+import { RemoteFarmers } from '../net/RemoteFarmers'
+import { saveLocalPlayer } from '../state/localPlayerSave'
+import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, WALK_TARGET_KEY } from '../constants/assets'
@@ -45,7 +56,7 @@ import {
 } from '../constants/interaction'
 import { SAVE_INTERVAL_MS } from '../constants/save'
 import { SCENE_KEY } from '../constants/scenes'
-import { LOW_ENERGY, PAPER_PANEL_KEY } from '../constants/ui'
+import { LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -77,7 +88,7 @@ import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
-import { worldBoundsOf } from '../world/worldBounds'
+import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
@@ -89,14 +100,13 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.water]: SOUND.water,
   [ACTION.harvest]: SOUND.harvest,
 }
-/** The farmer uses the well or the box when they stop this close to it (tiles). */
-const PIECE_REACH_TILES = 2.5
-const WELL_PIECE = 'poco'
-const SHIPPING_BOX_PIECE = 'caixote'
+/** Shown while the farm room is out of reach (pt-BR, in-game text). */
+const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
 
 /**
- * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays on the
- * player doc (PlayerStore), saved in this browser while the game is offline (M2).
+ * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays through a
+ * FarmSession: offline the browser keeps the doc (M2); online (M3, VITE_ACCOUNT_BACKEND=http) the farm room's
+ * server decides and the scene shows its prediction, with the other players in the room walking around.
  */
 export class FarmScene extends Phaser.Scene {
   private map!: GameMap
@@ -104,6 +114,10 @@ export class FarmScene extends Phaser.Scene {
   private groundLayer!: GroundLayer
   private player!: Player
   private store!: PlayerStore
+  private session: FarmSession | undefined
+  private room: Room | undefined
+  private remoteFarmers: RemoteFarmers | undefined
+  private visitorPlots: VisitorPlots | undefined
   private plots!: FarmPlots
   private interactions!: Interactions
   private bubbles!: ActionBubbles
@@ -151,11 +165,81 @@ export class FarmScene extends Phaser.Scene {
     const problems: string[] = []
     this.ground = readGround(tiled, groundTileset, problems)
     if (problems.length > 0) throw new Error(`farm ground:\n- ${problems.join('\n- ')}`)
-    this.store = this.openStore(spawn)
+    if (ACCOUNT_BACKEND === 'http') {
+      void this.connect(bounds, spawn)
+      return
+    }
+    this.build(this.openLocalSession(spawn), bounds, spawn)
+  }
+
+  /** Online: takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says. */
+  private async connect(bounds: WorldBounds, spawn: Vec2): Promise<void> {
+    const status = addText(
+      this,
+      this.scale.width / 2,
+      this.scale.height / 2,
+      LABEL_FONT_KEY,
+      CONNECTION_TEXT.connecting,
+    )
+    status.setScrollFactor(0)
+    try {
+      const visit = DEV_LOGIN_ENABLED ? (new URLSearchParams(window.location.search).get(VISIT_PARAM) ?? '') : ''
+      const room = await joinFarmRoom(visit ? { visit } : {})
+      const clock = new GameClock()
+      const session = visit
+        ? await VisitorFarmSession.start(room, clock, this.ground)
+        : await OwnerFarmSession.start(room, clock, this.ground)
+      if (!this.scene.isActive()) {
+        session.close()
+        return
+      }
+      status.destroy()
+      this.room = room
+      room.onLeave(() => this.onConnectionLost())
+      const start = visit ? spawn : session.store.doc.location
+      this.build(session, bounds, start)
+    } catch (error) {
+      console.error('[farm] could not join the farm room', error)
+      status.setText(CONNECTION_TEXT.failed)
+      this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart(this.entry))
+    }
+  }
+
+  private onConnectionLost(): void {
+    if (!this.scene.isActive()) return
+    this.toast.show(CONNECTION_TEXT.failed)
+    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart(this.entry))
+  }
+
+  /** Builds the farm once its session is ready. */
+  private build(session: FarmSession, bounds: WorldBounds, spawn: Vec2): void {
+    this.session = session
+    this.store = session.store
+    this.ground = session.ground
     applyTilesToGround(this.ground, this.store.doc, this.store.now())
     this.groundLayer = new GroundLayer(this, FARM_MAP_KEY, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, bounds)
-    this.plots = new FarmPlots(this.store, this.ground, this.groundLayer, new CropLayer(this))
+    const crops = new CropLayer(this)
+    this.plots = new FarmPlots(session, this.groundLayer, crops)
+    if (this.room && !session.canWork)
+      this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
+    if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
+    session.on('cellsChanged', (cells) => {
+      for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
+      this.plots.refresh()
+    })
+    session.on('paid', (reis) => this.feedback.emit('paid', { reis }))
+    session.on('corrected', (position) => {
+      this.work.clear()
+      this.player.placeAt(position.x, position.y)
+    })
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      session.close()
+      this.session = undefined
+      this.room = undefined
+      this.remoteFarmers = undefined
+      this.visitorPlots = undefined
+    })
     this.interactions = new Interactions(this.map, pieceImages)
     this.bubbles = new ActionBubbles(
       this,
@@ -174,7 +258,7 @@ export class FarmScene extends Phaser.Scene {
     this.hud = new FarmHud(this, this.store)
     this.costTag = new EnergyCostTag(this)
     this.audio = new GameAudio(this)
-    this.bagViews = createFarmBagViews(this.store, (id) => this.audio.play(id))
+    this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
     this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
     this.toast = new Toast(this)
     new FarmFeel(this.feedback, {
@@ -197,8 +281,8 @@ export class FarmScene extends Phaser.Scene {
     exposeDebugApi(this.game, this, this.player, this.bubbles)
   }
 
-  /** The saved farm of this browser, or a new one from the entry screens' character and farm. */
-  private openStore(spawn: { x: number; y: number }): PlayerStore {
+  /** Offline: the saved farm of this browser, or a new one from the entry screens' character and farm. */
+  private openLocalSession(spawn: { x: number; y: number }): FarmSession {
     const clock = new GameClock()
     const storage = window.localStorage
     const saved = loadLocalPlayer(storage)
@@ -210,9 +294,9 @@ export class FarmScene extends Phaser.Scene {
         spawn,
         now: clock.now(),
       })
-    const store = new PlayerStore(doc, clock, storage)
+    const store = new PlayerStore(doc, clock, (saving) => saveLocalPlayer(storage, saving))
     if (!saved) store.changed()
-    return store
+    return new LocalFarmSession(store, this.ground)
   }
 
   private setUpInput(): void {
@@ -264,17 +348,11 @@ export class FarmScene extends Phaser.Scene {
 
   /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
   private refresh(): void {
+    if (!this.session) return
     const now = this.store.now()
-    const restedBefore = this.store.doc.progress.restedXp
-    seePlayer(this.store.doc.progress, now)
-    if (this.store.doc.progress.restedXp !== restedBefore) this.store.changed()
-    else this.store.touch()
-    this.plots.refresh()
-    const paid = collectShipping(this.store.doc, now)
-    if (paid > 0) {
-      this.store.changed()
-      this.feedback.emit('paid', { reis: paid })
-    }
+    this.session.settle()
+    if (this.visitorPlots) this.visitorPlots.refresh()
+    else this.plots.refresh()
     this.hud.updateEnergy(now)
     this.soundscape.updateClock(now)
   }
@@ -283,6 +361,14 @@ export class FarmScene extends Phaser.Scene {
 
   get playerStore(): PlayerStore {
     return this.store
+  }
+
+  get otherFarmerCount(): number {
+    return this.remoteFarmers?.count ?? 0
+  }
+
+  get pendingCommandCount(): number {
+    return this.session?.pendingCommands ?? 0
   }
 
   get notice(): Toast {
@@ -371,6 +457,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
+    if (!this.session) return
     if (this.keyboard) this.keyboard.read(this.keyDirection)
     if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
       this.followPlayer()
@@ -379,6 +466,8 @@ export class FarmScene extends Phaser.Scene {
     }
     this.work.update(deltaMs)
     this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
+    this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
+    this.remoteFarmers?.update()
     this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
     if (!this.player.isWalkingPath) {
       if (this.walkTarget.visible) this.walkTarget.setVisible(false)
@@ -415,8 +504,9 @@ export class FarmScene extends Phaser.Scene {
       return
     }
     const target = this.interactions.at(tile, over)
-    const shown =
-      target.target === `zone:${ZONE_KIND.plot}`
+    const shown = !this.session?.canWork
+      ? { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+      : target.target === `zone:${ZONE_KIND.plot}`
         ? { ...target, actions: this.plots.actionsAt(cell.u, cell.v, target.actions) }
         : target
     this.lastTapped = shown
@@ -545,23 +635,19 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private drawWater(): void {
-    if (!this.isNearPiece(WELL_PIECE)) return
-    refillCan(this.store.doc)
-    this.store.changed()
+    if (!this.isNearPiece(FARM_PIECE.well)) return
+    if (this.session?.run({ type: FARM_COMMAND.refill }).refusal) return
     this.audio.play(SOUND.drawWater)
   }
 
   /** At the box: the panel opens on what can go in it. */
   private openShippingBox(): void {
-    if (!this.isNearPiece(SHIPPING_BOX_PIECE)) return
+    if (!this.isNearPiece(FARM_PIECE.shippingBox)) return
     this.bag.open(this.bagViews.shipping)
   }
 
   private isNearPiece(pieceId: string): boolean {
-    const piece = this.map.pieces.find((p) => p.piece === pieceId)
-    if (!piece) return false
-    const { x, y } = this.player.position
-    return Math.hypot(piece.position.x - x, piece.position.y - y) <= PIECE_REACH_TILES
+    return isNearPiece(this.map, this.player.position, pieceId)
   }
 
   /** A world point on the screen (screen-fixed UI coordinates). */
@@ -573,7 +659,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** Payout coins rise from the shipping box when it is on screen, else from the top middle of the screen. */
   private payoutFrom(): { x: number; y: number } {
-    const box = this.map.pieces.find((p) => p.piece === SHIPPING_BOX_PIECE)
+    const box = this.map.pieces.find((p) => p.piece === FARM_PIECE.shippingBox)
     const top = { x: this.scale.width / 2, y: 0 }
     if (!box) return top
     const at = this.toScreen(tileToWorld(box.position.x, box.position.y, vec2()))

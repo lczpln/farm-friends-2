@@ -8,7 +8,8 @@
     "start": "node dist/main.mjs",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/db/migrate.ts"
+    "db:migrate": "tsx src/db/migrate.ts",
+    "e2e:server": "tsx src/testing/e2eServer.ts"
   },
   "dependencies": {
     "@colyseus/core": "^0.18.30",

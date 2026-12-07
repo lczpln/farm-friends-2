@@ -1,7 +1,15 @@
-import { buySeed, CROPS, ITEM_KIND, itemInfo, shipItem, shippingValue, unshipItem, type ItemStack } from '@ff2/shared'
+import {
+  CROPS,
+  FARM_COMMAND,
+  ITEM_KIND,
+  itemInfo,
+  shippingValue,
+  type ItemStack,
+  type PlayerCommand,
+} from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { COIN_ICON, HUD_TEXT } from '../constants/ui'
-import type { PlayerStore } from '../state/PlayerStore'
+import type { FarmSession } from './FarmSession'
 import type { BagEntry, BagView } from '../ui/BagPanel'
 
 /** Plays a sound by its id (GameAudio). */
@@ -38,16 +46,13 @@ export interface FarmBagViews {
  * The views the bag panel shows on the farm, as rules on the player doc. Buying seeds here is PROVISIONAL
  * (Lucas, 2026-12-06): a seed tab in the bag until the village shop exists.
  */
-export function createFarmBagViews(store: PlayerStore, play: PlaySound): FarmBagViews {
-  const doc = store.doc
-  const done = (refusal: string | null, sound: string) => {
-    if (refusal) {
-      play(SOUND.denied)
-      return
-    }
-    play(sound)
-    store.changed()
+export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmBagViews {
+  // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
+  const doc = session.store.doc
+  const send = (command: PlayerCommand, sound: string) => {
+    play(session.run(command).refusal ? SOUND.denied : sound)
   }
+  const stack = (entry: ItemStack) => ({ itemId: entry.itemId, qty: entry.qty, quality: entry.quality })
 
   const bag: BagView = {
     title: () => HUD_TEXT.bag,
@@ -64,20 +69,20 @@ export function createFarmBagViews(store: PlayerStore, play: PlaySound): FarmBag
         qty: 0,
         label: String(crop.seedPrice),
       })),
-    onTap: (entry) => done(buySeed(doc, entry.itemId, 1), SOUND.buy),
+    onTap: (entry) => send({ type: FARM_COMMAND.buySeed, seedId: entry.itemId, qty: 1 }, SOUND.buy),
   }
   const toShip: BagView = {
     title: () => `${HUD_TEXT.shipping} ${shippingValue(doc)}`,
     titleIcon: COIN_ICON,
     emptyTitle: HUD_TEXT.shippingEmpty,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
-    onTap: (entry) => done(shipItem(doc, entry.itemId, entry.qty, entry.quality, store.now()), SOUND.itemIn),
+    onTap: (entry) => send({ type: FARM_COMMAND.ship, ...stack(entry) }, SOUND.itemIn),
   }
   const inBox: BagView = {
     title: () => HUD_TEXT.inBox,
     emptyTitle: HUD_TEXT.inBox,
     entries: () => stackEntries(doc.shipping.items),
-    onTap: (entry) => done(unshipItem(doc, entry.itemId, entry.qty, entry.quality, store.now()), SOUND.itemIn),
+    onTap: (entry) => send({ type: FARM_COMMAND.unship, ...stack(entry) }, SOUND.itemIn),
   }
   return { bag: [bag, seeds], shipping: [toShip, inBox] }
 }

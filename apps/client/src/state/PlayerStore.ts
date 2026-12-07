@@ -1,13 +1,15 @@
 import type { PlayerDoc } from '@ff2/shared'
-import type { KeyValueStore } from '../account/LocalAccountGateway'
-import { saveLocalPlayer } from './localPlayerSave'
 import type { GameClock } from './GameClock'
 
 type Listener = () => void
 
+/** Writes the doc somewhere durable (the browser offline); online the server keeps the truth and nothing is saved. */
+export type SaveDoc = (doc: PlayerDoc) => void
+
 /**
- * Holds the player doc the farm plays on (the truth while offline), tells the HUD when it changes and saves it:
- * at most every SAVE_INTERVAL_MS while dirty (the caller's timer calls flush) and when the page hides.
+ * Holds the player doc the farm plays on (the truth while offline, the prediction online), tells the HUD when it
+ * changes and saves it: at most every SAVE_INTERVAL_MS while dirty (the caller's timer calls flush) and when the
+ * page hides.
  */
 export class PlayerStore {
   private dirty = false
@@ -16,7 +18,7 @@ export class PlayerStore {
   constructor(
     readonly doc: PlayerDoc,
     readonly clock: GameClock,
-    private readonly storage: KeyValueStore,
+    private readonly save: SaveDoc | null,
   ) {}
 
   now(): number {
@@ -61,7 +63,7 @@ export class PlayerStore {
   /** Saves if anything changed since the last save. */
   flush(): void {
     if (!this.dirty) return
-    saveLocalPlayer(this.storage, this.doc)
+    this.save?.(this.doc)
     this.dirty = false
   }
 }

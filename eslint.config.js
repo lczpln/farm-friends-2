@@ -7,6 +7,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/',
+      '**/dist-online/',
       'art/',
       'audio/',
       'apps/client/public/',

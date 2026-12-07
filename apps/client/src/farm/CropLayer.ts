@@ -1,4 +1,13 @@
-import { cropById, grownMsAt, stageIndex, tileToWorld, vec2, type FarmTile, type GrowthSpeed } from '@ff2/shared'
+import {
+  cropById,
+  grownMsAt,
+  stageIndex,
+  tileToWorld,
+  vec2,
+  type FarmTile,
+  type GrowthSpeed,
+  type PlotView,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
@@ -25,9 +34,26 @@ export class CropLayer {
       const sheet = tile.crop ? cropById(tile.crop.cropId) : undefined
       if (!tile.crop || !sheet) continue
       const stage = sheet.stages[stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)]!
-      this.imageAt(key).setFrame(`${sheet.id}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
-      this.seen.add(key)
+      this.place(key, sheet.id, stage)
     }
+    this.hideUnseen()
+  }
+
+  /** Lays the crops of a farm seen without its doc (a visitor's view of the room's plots). */
+  syncViews(plots: { forEach: (each: (plot: PlotView, key: string) => void) => void }): void {
+    this.seen.clear()
+    plots.forEach((plot, key) => {
+      if (plot.cropId && plot.stage) this.place(key, plot.cropId, plot.stage)
+    })
+    this.hideUnseen()
+  }
+
+  private place(key: string, cropId: string, stage: string): void {
+    this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
+    this.seen.add(key)
+  }
+
+  private hideUnseen(): void {
     for (const [key, image] of this.images) if (!this.seen.has(key)) image.setVisible(false)
   }
 

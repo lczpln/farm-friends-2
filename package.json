@@ -24,7 +24,8 @@
     "perf": "pnpm build && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
     "audio:export": "tsx tools/export-audio.ts",
-    "map:farm": "tsx tools/make-farm-map.ts"
+    "map:farm": "tsx tools/make-farm-map.ts",
+    "e2e:server": "pnpm --filter @ff2/server e2e:server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -21,3 +21,46 @@ export async function walkTo(page: Page, u: number, v: number): Promise<{ u: num
   await page.waitForFunction(() => !window.__ff2!.isWalking(), null, { timeout: 20_000 })
   return position(page)
 }
+
+const DRAG_STEPS = 8
+const WORK_TIMEOUT_MS = 20_000
+
+export const api = <T>(page: Page, call: () => T) => page.evaluate(call)
+/** Where a bag cell or tab is once the panel stopped rising. */
+export const settled = async (page: Page, find: (index: number) => { x: number; y: number } | null, index: number) => {
+  const handle = await page.waitForFunction(find, index)
+  return (await handle.jsonValue())!
+}
+export const tileOnPage = (page: Page, u: number, v: number) =>
+  page.evaluate(([tu, tv]) => window.__ff2!.tileToPage(tu!, tv!), [u, v])
+export const waitForWorkDone = (page: Page) =>
+  page.waitForFunction(() => window.__ff2!.pendingWork() === 0, null, { timeout: WORK_TIMEOUT_MS })
+
+export async function bubbleOf(page: Page, action: string, seedId?: string) {
+  const options = await api(page, () => window.__ff2!.bubbleOptions())
+  const index = options.findIndex((o) => o.action === action && (seedId === undefined || o.seedId === seedId))
+  if (index < 0) throw new Error(`no bubble for ${action} ${seedId ?? ''}: ${JSON.stringify(options)}`)
+  return (await api(page, () => window.__ff2!.bubblesOnPage()))[index]!
+}
+
+export async function tapTile(page: Page, u: number, v: number) {
+  const point = await tileOnPage(page, u, v)
+  await page.mouse.click(point.x, point.y)
+}
+
+/** Opens a plot's bubbles, then the seed arc, then drags from a seed over the cells. */
+export async function plantByDrag(page: Page, seedId: string, cells: readonly [number, number][]) {
+  await tapTile(page, cells[0]![0], cells[0]![1])
+  const plant = await bubbleOf(page, 'plant')
+  await page.mouse.click(plant.x, plant.y)
+  const seed = await bubbleOf(page, 'plant', seedId)
+  await page.mouse.move(seed.x, seed.y)
+  await page.mouse.down()
+  for (const [u, v] of cells) {
+    const point = await tileOnPage(page, u, v)
+    await page.mouse.move(point.x, point.y, { steps: DRAG_STEPS })
+  }
+  const cost = await api(page, () => window.__ff2!.energyTagCost())
+  await page.mouse.up()
+  return cost
+}

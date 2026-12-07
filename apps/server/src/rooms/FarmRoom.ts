@@ -1,6 +1,8 @@
 import { Room, type Client } from '@colyseus/core'
 import {
+  DEFAULT_SPAWN,
   FACINGS,
+  isFacing,
   FARM_MSG,
   checkPlace,
   executeFarmCommand,
@@ -53,8 +55,6 @@ interface FarmerSession {
 }
 
 type FarmClient = Client<{ userData: FarmerSession; auth: SeatAuth }>
-
-const FACING_NAMES: ReadonlySet<string> = new Set(FACINGS)
 
 /**
  * One farm's room: the owner and visitors walk together; the owner works the farm. A view, not an owner of data
@@ -136,7 +136,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     farmer.x = message.x
     farmer.y = message.y
     farmer.moving = message.moving
-    if (FACING_NAMES.has(message.facing)) farmer.facing = message.facing
+    if (isFacing(message.facing)) farmer.facing = message.facing
   }
 
   private onCommand(client: FarmClient, message: unknown): void {
@@ -228,7 +228,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /** Visitors arrive where the owner's farm starts (the owner's saved spot is private). */
   private visitorSpawn(): { x: number; y: number } {
-    return this.deps.world.map.spawns.values().next().value ?? this.farm.doc.location
+    return this.deps.world.map.spawns.get(DEFAULT_SPAWN) ?? this.farm.doc.location
   }
 }
 
