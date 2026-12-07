@@ -1,7 +1,7 @@
 {
  "id": "feno",
  "label": "Dar feno",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -12,22 +12,38 @@
    "e": "@madeira-escura"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "................",
-   "................",
-   "..aaaeaaaaaeaaa.",
-   "..bbbebbbbbebbc.",
-   "..bbbebbbbbebbc.",
-   "..bcceccccceccc.",
-   "..bbbebbbbbebbc.",
-   "..bbbebbbbbebbc.",
-   "..bcceccccceccc.",
-   "..bbbebbbbbebbc.",
-   "..bddedddddeddd.",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "....aaaaaaeeaaaaaaaaaaeeaaaaaa..",
+   "....aaaaaaeeaaaaaaaaaaeeaaaaaa..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbcccceecccccccccceecccccc..",
+   "....bbcccceecccccccccceecccccc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbcccceecccccccccceecccccc..",
+   "....bbcccceecccccccccceecccccc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbbbbbeebbbbbbbbbbeebbbbcc..",
+   "....bbddddeeddddddddddeedddddd..",
+   "....bbddddeeddddddddddeedddddd..",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

@@ -26,3 +26,14 @@ export function brazilClock(epochMs: number, out: BrazilClock = { day: 0, hour: 
   out.minute = Math.floor((intoDay % HOUR_MS) / MINUTE_MS)
   return out
 }
+
+/** Calendar month in Brazil time, 1 = January (seasons follow the real calendar). */
+export function brazilMonth(epochMs: number): number {
+  return new Date(epochMs + BRAZIL_UTC_OFFSET_MS).getUTCMonth() + 1
+}
+
+/** The instant the next Brazil calendar month starts (midnight of its 1st day, UTC-3). */
+export function nextBrazilMonthStart(epochMs: number): number {
+  const local = new Date(epochMs + BRAZIL_UTC_OFFSET_MS)
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) - BRAZIL_UTC_OFFSET_MS
+}

@@ -1,7 +1,7 @@
 # farm-friends-2: agent notes
 
 A farm game in the pixel style of the `casa-pedra` house (art/pieces/casa-pedra.json, reference ref/casa.png):
-isometric 2:1, 4 screen px per art px, tone-coloured outline, light from the upper left. Every asset must look like
+isometric 2:1, tone-coloured outline, light from the upper left, at art density 2 (below). Every asset must look like
 it was drawn by the same artist as that house.
 
 ## The engine lives in its own repository
@@ -13,14 +13,26 @@ it was drawn by the same artist as that house.
 - Engine changes (new keys, kit fixes, tests) go to the asset-atelier repository on a branch, with a check in its
   `test/`, never patched here. This repository only holds the game and its art project.
 
+## Art density 2 (Lucas, 2026-12-06)
+
+- The game and all its art are at density 2: interface 960x540, 2 screen px per art px, tile 64x32, icons 32 px
+  (`art/projeto.json` settings.density 2). ALL new art is drawn at 2x. Older drawings (icons, crop stages, house
+  details, faces, the pixel fonts) are blown up 2x2 until their redraw batch; `MLAB check art` lists them.
+- Code: `ART_DENSITY` and `atDensity(px)` in `packages/shared/src/constants/world.ts`. Sizes designed at density 1
+  (UI layout, bubbles, tap travel, shadow, tile size) are written `atDensity(n)` in one constant, never as a bare
+  doubled number. Speeds and reaches in tiles need nothing. Tools read the density and screen px per art px from
+  `art/projeto.json` (`tools/lib/paths.ts` ART_DENSITY, ART_PIXEL).
+- Fonts: `FONT_DRAWN_DENSITY` (client `constants/ui.ts`) says the density the atelier fonts are drawn at; the game
+  blows them up to ART_DENSITY when it registers them. Set it to 2 when the fonts are redrawn.
+
 ## The art project (art/)
 
-- `art/projeto.json` is the locked style: palette, light, camera (iso), outline, pixel 4. Do not change the style to
+- `art/projeto.json` is the locked style: palette, light, camera (iso), outline, 2 screen px per art px at density 2. Do not change the style to
   fit one asset; fit the asset to the style.
 - Materials first: reuse the project's materials (tabuas, telha, pedra-base, aduelas, *-kit surfaces). Create a
   missing one before building the asset that needs it.
 - Volume first: build assets as solids or kits so the iso camera, light and outline apply. Props beside a building
-  are built about 1.3x true scale so details reach 2 art px (barrel 16x20, crate 16x14, well ring 36).
+  are built about 1.3x true scale so details reach 2 art px (at density 1: barrel 16x20, crate 16x14, well ring 36; double them at 2x).
 - Foliage beside buildings: kit tree `crownRound: 1` (bush `depth` about 1.6), `scaleDome` 2, no `facing`, and
   `"polish": {"holes": true}`. See art/pieces/arvore.json, pinheiro.json, arbusto.json for tuned values.
 - After every asset change: `MLAB check art`, render the asset, and run `pnpm exec tsx tools/bench-casa.ts
@@ -79,14 +91,14 @@ it was drawn by the same artist as that house.
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
   cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
-  `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 26 art
-  units = 1.15 tiles (a tile's side is 16 * sqrt 2 art units on the ground).
+  `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
+  units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
 - Character: atelier's paperdoll (`entities/Paperdoll.ts`): the body and worn items (`constants/character.ts`,
   order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
   frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
 - Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
-- Screen (Lucas, 2026-12-05): played upright on phones. About 180 art px across at a whole device zoom; a wider
+- Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
@@ -104,8 +116,9 @@ it was drawn by the same artist as that house.
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
-  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and a
-  `GrowthSpeed` hook (1 for now) waits for seasons. The client keeps the doc in `state/PlayerStore` (local save
+  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the
+  farm's `GrowthSpeed` is its biome's seasons (`seasons/`: monthly climate table x each crop's `climate`, summed month
+  by month; growth mostly below 0.75 caps the harvest at ★★). The client keeps the doc in `state/PlayerStore` (local save
   `ff2.jogador`, every 5 s when dirty and on page hide); `farm/FarmPlots` runs the rules and keeps ground and
   `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
   a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of

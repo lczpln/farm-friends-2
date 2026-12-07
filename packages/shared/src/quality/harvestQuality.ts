@@ -23,6 +23,18 @@ export interface QualityInputs {
   levelsAbove: number
   /** Extra star chance from items or dishes (0 for now). */
   luckBonus?: number
+  /** Most stars this harvest may get (the season cap), none when missing. */
+  maxStars?: number
+}
+
+/** A crop that did most of its growing off season is capped at this many stars (crop-seasons.md, Lucas 2026-12-07). */
+export const SEASON_STAR_CAP = 2
+/** "Most": the share of its growth a crop must have made off season for the cap. */
+export const SLOW_SHARE_FOR_STAR_CAP = 0.5
+
+/** The season's star cap for a crop with `slowMs` of its `grownMs` made off season, or undefined for none. */
+export function seasonStarCap(slowMs: number, grownMs: number): number | undefined {
+  return grownMs > 0 && slowMs > grownMs * SLOW_SHARE_FOR_STAR_CAP ? SEASON_STAR_CAP : undefined
 }
 
 /** The chance of at least one star. */
@@ -32,8 +44,12 @@ export function starChance({ care, levelsAbove, luckBonus = 0 }: QualityInputs):
   return Math.min(1, (STAR_CHANCE_BASE + level + luckBonus) * Math.min(1, care))
 }
 
-/** Rolls the stars (0-3) of a harvest. */
+/** Rolls the stars (0-3) of a harvest, within its cap. */
 export function rollQuality(inputs: QualityInputs, random: () => number): number {
+  return Math.min(rollStars(inputs, random), inputs.maxStars ?? Number.POSITIVE_INFINITY)
+}
+
+function rollStars(inputs: QualityInputs, random: () => number): number {
   const chance = starChance(inputs)
   const roll = random()
   if (roll >= chance) return 0

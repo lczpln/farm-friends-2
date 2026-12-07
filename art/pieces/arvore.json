@@ -10,29 +10,71 @@
   "ridge": "madeira"
  },
  "values": {
-  "crownW": 60,
-  "crownH": 54,
-  "trunkH": 30,
-  "trunkW": 10,
+  "crownW": 120,
+  "crownH": 108,
+  "trunkH": 64,
+  "trunkW": 20,
   "flare": 1.5,
   "roots": 2,
-  "scale": 9,
+  "scale": 11,
   "scaleTall": 1.2,
   "scaleShape": "1",
   "scaleRim": 1,
-  "scaleDark": 0.5,
-  "scaleLight": 0.25,
+  "scaleDark": 0.55,
+  "scaleLight": 0.28,
   "scaleSun": 0.08,
   "scaleTop": 0.6,
-  "scaleCast": 2,
+  "scaleCast": 4,
   "scaleGrade": 0.6,
-  "scaleGlint": 1,
+  "scaleGlint": 2,
   "barkFlat": 1,
   "taper": 0.8,
   "scaleDome": 2,
-  "crownRound": 1
+  "crownRound": 1,
+  "crownIrregular": 0,
+  "lump": 0.32,
+  "lobes": 6,
+  "limbs": 7,
+  "limbLen": 0.7,
+  "tuft": 0.56,
+  "limbSpread": 58,
+  "branchW": 0.5
  },
  "polish": {
   "holes": true
+ },
+ "density": 2,
+ "presets": {
+  "Galhos A": {
+   "seed": 1
+  },
+  "Galhos B": {
+   "seed": 3
+  },
+  "Galhos C": {
+   "seed": 4
+  },
+  "Larga": {
+   "seed": 2,
+   "crownW": 150,
+   "limbSpread": 70,
+   "limbLen": 0.6
+  },
+  "Alta": {
+   "seed": 6,
+   "crownW": 96,
+   "crownH": 130,
+   "limbSpread": 40,
+   "trunkH": 72
+  },
+  "Pequena": {
+   "seed": 5,
+   "crownW": 84,
+   "crownH": 80,
+   "trunkH": 40,
+   "trunkW": 14,
+   "limbs": 4,
+   "tuft": 0.62
+  }
  }
 }

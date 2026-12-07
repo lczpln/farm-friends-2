@@ -16,14 +16,15 @@ const [mlab, dir, id, out] = args,
   zoom = +flag('--zoom', 2)
 const atelier = (f) => import(pathToFileURL(join(dirname(mlab), f)).href)
 const { loadProject, envOf, toPng, upscale } = await atelier('node/project.mjs'),
-  { renderCharacter } = await atelier('engine/character.mjs')
+  { renderCharacter } = await atelier('engine/character.mjs'),
+  { pixelScale } = await atelier('engine/render.mjs')
 const wear = flag('--wear', null)
 const P = loadProject(dir),
   c = P.characters.get(id)
 if (!c) throw new Error(`no character '${id}'`)
 const r = renderCharacter(wear ? { ...c, wear: wear.split(',') } : c, envOf(P)),
   [fw, fh] = r.frame,
-  scale = P.settings?.style?.pixel ?? 4
+  scale = pixelScale(P.settings)
 const want = flag('--frames', DEFAULT_FRAMES)
   .split(',')
   .map((s) => {

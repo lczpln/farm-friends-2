@@ -112,7 +112,7 @@ function fish(
   }
   for (const [x, y] of bars) {
     for (let dy = -2; dy < 3; dy++) {
-      if (c.px[y0 + y + dy]![x0 + x]!) {
+      if (c.at(x0 + x, y0 + y + dy)) {
         c.dot(x0 + x, y0 + y + dy, back, backBase - 2)
       }
     }
@@ -443,7 +443,7 @@ function pirarucu() {
   function scales(c: Canvas, x: number, y: number) {
     for (let sx = 7; sx < 13; sx++) {
       for (let sy = 1; sy < 6; sy++) {
-        if (c.px[y + sy]![x + sx]! && (sx + sy) % 2 === 0) {
+        if (c.at(x + sx, y + sy) && (sx + sy) % 2 === 0) {
           c.dot(x + sx, y + sy, 'fruta', -1)
         }
       }

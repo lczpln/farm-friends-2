@@ -1,6 +1,7 @@
 /**
  * Writes icon files (art/icons/<id>.json) from painter canvases.
  * Usage: pnpm tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra
+ *   icones-redesenho (last: its hand redraws replace icons of the same id)
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,10 +38,10 @@ export function write(iid: string, label: string, cv: Canvas, note?: string, var
   const ys = rows.flatMap((r, y) => (/[^.]/.test(r) ? [y] : []))
   const w = Math.max(...xs) - Math.min(...xs) + 1
   const h = ys[ys.length - 1]! - ys[0]! + 1
-  if (Math.max(w, h) > cv.w - OUTLINE_ROOM)
-    console.log(`  ${iid}: drawing ${w}x${h} art px, over ${cv.w - OUTLINE_ROOM}: the line will be cut at the cell`)
+  if (Math.max(w, h) > cv.W - OUTLINE_ROOM)
+    console.log(`  ${iid}: drawing ${w}x${h} art px, over ${cv.W - OUTLINE_ROOM}: the line will be cut at the cell`)
   if (note) data.set('note', note)
-  data.set('size', cv.w)
+  data.set('size', cv.W)
   data.set('pixels', { shade: false, legend, rows })
   if (variants) data.set('variants', variants)
   const path = join(ART_DIR, 'icons', `${iid}.json`)
@@ -54,6 +55,7 @@ const MODULES: Readonly<Record<string, () => Promise<IconModule>>> = {
   'icones-peixe': () => import('./icones-peixe'),
   'icones-receita': () => import('./icones-receita'),
   'icones-extra': () => import('./icones-extra'),
+  'icones-redesenho': () => import('./icones-redesenho'),
 }
 
 if (isMain(import.meta.url)) {

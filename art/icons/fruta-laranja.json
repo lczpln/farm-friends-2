@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -15,26 +15,42 @@
    "E": "@laranja+2",
    "F": "@laranja+1",
    "G": "@laranja",
-   "H": "@laranja+3",
-   "I": "@laranja-1"
+   "H": "@laranja-1",
+   "I": "@laranja+3"
   },
   "rows": [
-   "................",
-   "................",
-   "........AAAB....",
-   ".......BBBC.....",
-   ".......DBC......",
-   "...EEEEEFGFG....",
-   "..EHEGGGGGGGG...",
-   ".EGGGGGGGGIGGG..",
-   ".EGGIGGGGGGGGI..",
-   ".EGGGGGGGGGGGI..",
-   ".GGGGGGGIGGGGI..",
-   "..GGGGGGGGGGI...",
-   "...GIIIIIIII....",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".................AAAAAAAB.......",
+   ".................AABABACC.......",
+   "...............AABBBBCC.........",
+   "...............BCBBBBCC.........",
+   "...............DDABCC...........",
+   "...............DDBCCC...........",
+   ".......EEEEEEEEEEFGGGFEEG.......",
+   ".......EFFFFFFFFFFFFFFFGH.......",
+   ".....EEIIEEGGGGGGGGGGGGGGEG.....",
+   ".....EFIIEEGGGGGGGGGGGGGGGH.....",
+   "...EEGGGGGGFFGGGGGGGGHHGGGGEG...",
+   "...EFGGGGGGGGGGGGGGGGHHGGGGGH...",
+   "...EFGGGGHHGGGGGGGGGGGGGGGGHH...",
+   "...EFGGGGHHGGGGGGGGGGGGGGGGGH...",
+   "...EFGGGGGGGGGGGGGGGGGGGGGGHH...",
+   "...EFGGGGGGGGGGGGGGGGGGGGGGGH...",
+   "...EGGGGGGGGGGGGGHHGGGGGGGGHH...",
+   "...GHGGGGGGGGGGGGHHGGGGGGGGHH...",
+   ".....EGGGGGGGGGGGGGGGGGGGHH.....",
+   ".....GHGGGGGGGGGGGGGGGGGGHH.....",
+   ".......EGHGHGHGHGHGHGHGHH.......",
+   ".......GHHHHHHHHHHHHHHHHH.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

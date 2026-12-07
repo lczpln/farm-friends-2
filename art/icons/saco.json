@@ -1,7 +1,7 @@
 {
  "id": "saco",
  "label": "Adubar",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "d": "@folha"
   },
   "rows": [
-   "................",
-   "................",
-   "........c.......",
-   ".....ccccccc....",
-   "....abbbcbbba...",
-   "....aaaaaaaaa...",
-   "....aaaaaaaaa...",
-   "....aaaaaaaaa...",
-   "....aaaadaaaa...",
-   "...aaaadddaaa...",
-   "...aaadddddaaa..",
-   "...aaaadddaaaa..",
-   "...aaaaadaaaaa..",
-   "...aaaaaaaaaaa..",
-   "...aaaaaaaaaaa..",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................cc..............",
+   "................cc..............",
+   "..........cccccccccccccc........",
+   "..........cccccccccccccc........",
+   "........aabbbbbbccbbbbbbaa......",
+   "........aabbbbbbccbbbbbbaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaddaaaaaaaa......",
+   "........aaaaaaaaddaaaaaaaa......",
+   "......aaaaaaaaddddddaaaaaa......",
+   "......aaaaaaaaddddddaaaaaa......",
+   "......aaaaaaddddddddddaaaaaa....",
+   "......aaaaaaddddddddddaaaaaa....",
+   "......aaaaaaaaddddddaaaaaaaa....",
+   "......aaaaaaaaddddddaaaaaaaa....",
+   "......aaaaaaaaaaddaaaaaaaaaa....",
+   "......aaaaaaaaaaddaaaaaaaaaa....",
+   "......aaaaaaaaaaaaaaaaaaaaaa....",
+   "......aaaaaaaaaaaaaaaaaaaaaa....",
+   "......aaaaaaaaaaaaaaaaaaaaaa....",
+   "......aaaaaaaaaaaaaaaaaaaaaa....",
+   "................................",
+   "................................"
   ]
  }
 }

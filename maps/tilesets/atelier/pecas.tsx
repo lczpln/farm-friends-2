@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="160" tileheight="232" tilecount="166" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="318" tileheight="462" tilecount="172" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
    <property name="piece" value="abobora"/>
    <property name="frame" value="abobora"/>
   </properties>
-  <image source="pecas/abobora.png" width="30" height="26"/>
+  <image source="pecas/abobora.png" width="54" height="48"/>
  </tile>
  <tile id="1">
   <properties>
@@ -14,7 +14,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="abobora_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
  <tile id="2">
   <properties>
@@ -22,7 +22,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="abobora_broto"/>
   </properties>
-  <image source="pecas/abobora_broto.png" width="12" height="16"/>
+  <image source="pecas/abobora_broto.png" width="18" height="28"/>
  </tile>
  <tile id="3">
   <properties>
@@ -30,7 +30,7 @@
    <property name="variant" value="Rama"/>
    <property name="frame" value="abobora_rama"/>
   </properties>
-  <image source="pecas/abobora_rama.png" width="26" height="22"/>
+  <image source="pecas/abobora_rama.png" width="46" height="40"/>
  </tile>
  <tile id="4">
   <properties>
@@ -38,7 +38,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="abobora_flor"/>
   </properties>
-  <image source="pecas/abobora_flor.png" width="28" height="26"/>
+  <image source="pecas/abobora_flor.png" width="50" height="48"/>
  </tile>
  <tile id="5">
   <properties>
@@ -46,14 +46,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="abobora_maduro"/>
   </properties>
-  <image source="pecas/abobora.png" width="30" height="26"/>
+  <image source="pecas/abobora.png" width="54" height="48"/>
  </tile>
  <tile id="6">
   <properties>
    <property name="piece" value="alface"/>
    <property name="frame" value="alface"/>
   </properties>
-  <image source="pecas/alface.png" width="22" height="26"/>
+  <image source="pecas/alface.png" width="38" height="48"/>
  </tile>
  <tile id="7">
   <properties>
@@ -61,7 +61,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="alface_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
  <tile id="8">
   <properties>
@@ -69,7 +69,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="alface_broto"/>
   </properties>
-  <image source="pecas/alface_broto.png" width="12" height="18"/>
+  <image source="pecas/alface_broto.png" width="18" height="32"/>
  </tile>
  <tile id="9">
   <properties>
@@ -77,7 +77,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="alface_jovem"/>
   </properties>
-  <image source="pecas/alface_jovem.png" width="16" height="22"/>
+  <image source="pecas/alface_jovem.png" width="26" height="40"/>
  </tile>
  <tile id="10">
   <properties>
@@ -85,14 +85,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="alface_maduro"/>
   </properties>
-  <image source="pecas/alface.png" width="22" height="26"/>
+  <image source="pecas/alface.png" width="38" height="48"/>
  </tile>
  <tile id="11">
   <properties>
    <property name="piece" value="amendoim"/>
    <property name="frame" value="amendoim"/>
   </properties>
-  <image source="pecas/amendoim.png" width="18" height="30"/>
+  <image source="pecas/amendoim.png" width="30" height="56"/>
  </tile>
  <tile id="12">
   <properties>
@@ -100,7 +100,7 @@
    <property name="variant" value="Semente"/>
    <property name="frame" value="amendoim_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
  <tile id="13">
   <properties>
@@ -108,7 +108,7 @@
    <property name="variant" value="Broto"/>
    <property name="frame" value="amendoim_broto"/>
   </properties>
-  <image source="pecas/amendoim_broto.png" width="10" height="16"/>
+  <image source="pecas/amendoim_broto.png" width="14" height="28"/>
  </tile>
  <tile id="14">
   <properties>
@@ -116,7 +116,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="amendoim_jovem"/>
   </properties>
-  <image source="pecas/amendoim_jovem.png" width="16" height="26"/>
+  <image source="pecas/amendoim_jovem.png" width="26" height="48"/>
  </tile>
  <tile id="15">
   <properties>
@@ -124,7 +124,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="amendoim_flor"/>
   </properties>
-  <image source="pecas/amendoim_flor.png" width="18" height="28"/>
+  <image source="pecas/amendoim_flor.png" width="30" height="52"/>
  </tile>
  <tile id="16">
   <properties>
@@ -132,17 +132,17 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="amendoim_maduro"/>
   </properties>
-  <image source="pecas/amendoim.png" width="18" height="30"/>
+  <image source="pecas/amendoim.png" width="30" height="56"/>
  </tile>
  <tile id="17">
   <properties>
    <property name="piece" value="arbusto"/>
    <property name="frame" value="arbusto"/>
   </properties>
-  <image source="pecas/arbusto.png" width="34" height="38"/>
+  <image source="pecas/arbusto.png" width="66" height="72"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="19">
-    <polygon points="-1.61,-4.81 13.39,2.69 0.42,9.17 -14.58,1.67"/>
+   <object id="1" name="pegada" x="33" y="36">
+    <polygon points="-1.82,-9.84 27.39,4.76 0.66,18.12 -28.54,3.52"/>
    </object>
   </objectgroup>
  </tile>
@@ -151,1394 +151,1472 @@
    <property name="piece" value="arvore"/>
    <property name="frame" value="arvore"/>
   </properties>
-  <image source="pecas/arvore.png" width="90" height="160"/>
+  <image source="pecas/arvore.png" width="192" height="312"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="45" y="80">
-    <polygon points="-3.23,-4.86 10.44,1.98 2.58,5.9 -11.09,-0.93"/>
+   <object id="1" name="pegada" x="96" y="156">
+    <polygon points="-6.78,-10.16 21.03,3.74 4.99,11.76 -22.82,-2.14"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="19">
   <properties>
-   <property name="piece" value="balde"/>
-   <property name="frame" value="balde"/>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Galhos A"/>
+   <property name="frame" value="arvore_galhos-a"/>
   </properties>
-  <image source="pecas/balde.png" width="18" height="28"/>
+  <image source="pecas/arvore.png" width="192" height="312"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="9" y="14">
-    <polygon points="-0.63,-3.1 6.9,0.67 0.01,4.11 -7.51,0.35"/>
+   <object id="1" name="pegada" x="96" y="156">
+    <polygon points="-6.78,-10.16 21.03,3.74 4.99,11.76 -22.82,-2.14"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="20">
   <properties>
-   <property name="piece" value="barril"/>
-   <property name="frame" value="barril"/>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Galhos B"/>
+   <property name="frame" value="arvore_galhos-b"/>
   </properties>
-  <image source="pecas/barril.png" width="30" height="44"/>
+  <image source="pecas/arvore_galhos-b.png" width="208" height="322"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="15" y="22">
-    <polygon points="1.89,-3.97 11.43,0.8 0.01,6.5 -9.53,1.73"/>
+   <object id="1" name="pegada" x="104" y="161">
+    <polygon points="-6.79,-9.95 20.76,3.82 4.93,11.74 -22.61,-2.04"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="21">
   <properties>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Galhos C"/>
+   <property name="frame" value="arvore_galhos-c"/>
+  </properties>
+  <image source="pecas/arvore_galhos-c.png" width="142" height="344"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="71" y="172">
+    <polygon points="-6.82,-10.69 21.48,3.46 4.91,11.75 -23.39,-2.4"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="22">
+  <properties>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Larga"/>
+   <property name="frame" value="arvore_larga"/>
+  </properties>
+  <image source="pecas/arvore_larga.png" width="178" height="304"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="89" y="152">
+    <polygon points="-7.68,-10.24 20.49,3.85 4.87,11.66 -23.3,-2.43"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="23">
+  <properties>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Alta"/>
+   <property name="frame" value="arvore_alta"/>
+  </properties>
+  <image source="pecas/arvore_alta.png" width="174" height="370"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="87" y="185">
+    <polygon points="-6.13,-10.14 21.29,3.57 4.96,11.74 -22.46,-1.97"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="24">
+  <properties>
+   <property name="piece" value="arvore"/>
+   <property name="variant" value="Pequena"/>
+   <property name="frame" value="arvore_pequena"/>
+  </properties>
+  <image source="pecas/arvore_pequena.png" width="132" height="230"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="66" y="115">
+    <polygon points="-6.76,-7.38 15.12,3.56 4.63,8.8 -17.25,-2.14"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="25">
+  <properties>
+   <property name="piece" value="balde"/>
+   <property name="frame" value="balde"/>
+  </properties>
+  <image source="pecas/balde.png" width="30" height="52"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="15" y="26">
+    <polygon points="-0.23,-4.22 11.72,1.76 -0.01,7.63 -11.96,1.65"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="26">
+  <properties>
+   <property name="piece" value="barril"/>
+   <property name="frame" value="barril"/>
+  </properties>
+  <image source="pecas/barril.png" width="52" height="88"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="26" y="44">
+    <polygon points="-0.34,-9.91 22.14,1.33 0.02,12.39 -22.46,1.15"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="27">
+  <properties>
    <property name="piece" value="batata-doce"/>
    <property name="frame" value="batata-doce"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="26" height="26"/>
+  <image source="pecas/batata-doce.png" width="46" height="48"/>
  </tile>
- <tile id="22">
+ <tile id="28">
   <properties>
    <property name="piece" value="batata-doce"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="batata-doce_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="23">
+ <tile id="29">
   <properties>
    <property name="piece" value="batata-doce"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="batata-doce_broto"/>
   </properties>
-  <image source="pecas/batata-doce_broto.png" width="10" height="16"/>
+  <image source="pecas/batata-doce_broto.png" width="14" height="28"/>
  </tile>
- <tile id="24">
+ <tile id="30">
   <properties>
    <property name="piece" value="batata-doce"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="batata-doce_jovem"/>
   </properties>
-  <image source="pecas/batata-doce_jovem.png" width="22" height="26"/>
+  <image source="pecas/batata-doce_jovem.png" width="38" height="48"/>
  </tile>
- <tile id="25">
+ <tile id="31">
   <properties>
    <property name="piece" value="batata-doce"/>
    <property name="variant" value="Rama"/>
    <property name="frame" value="batata-doce_rama"/>
   </properties>
-  <image source="pecas/batata-doce_rama.png" width="26" height="26"/>
+  <image source="pecas/batata-doce_rama.png" width="46" height="48"/>
  </tile>
- <tile id="26">
+ <tile id="32">
   <properties>
    <property name="piece" value="batata-doce"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata-doce_maduro"/>
   </properties>
-  <image source="pecas/batata-doce.png" width="26" height="26"/>
+  <image source="pecas/batata-doce.png" width="46" height="48"/>
  </tile>
- <tile id="27">
+ <tile id="33">
   <properties>
    <property name="piece" value="batata"/>
    <property name="frame" value="batata"/>
   </properties>
-  <image source="pecas/batata.png" width="22" height="34"/>
+  <image source="pecas/batata.png" width="38" height="64"/>
  </tile>
- <tile id="28">
+ <tile id="34">
   <properties>
    <property name="piece" value="batata"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="batata_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="29">
+ <tile id="35">
   <properties>
    <property name="piece" value="batata"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="batata_broto"/>
   </properties>
-  <image source="pecas/batata_broto.png" width="12" height="18"/>
+  <image source="pecas/batata_broto.png" width="18" height="32"/>
  </tile>
- <tile id="30">
+ <tile id="36">
   <properties>
    <property name="piece" value="batata"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="batata_jovem"/>
   </properties>
-  <image source="pecas/batata_jovem.png" width="18" height="26"/>
+  <image source="pecas/batata_jovem.png" width="30" height="48"/>
  </tile>
- <tile id="31">
+ <tile id="37">
   <properties>
    <property name="piece" value="batata"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="batata_flor"/>
   </properties>
-  <image source="pecas/batata_flor.png" width="20" height="30"/>
+  <image source="pecas/batata_flor.png" width="34" height="56"/>
  </tile>
- <tile id="32">
+ <tile id="38">
   <properties>
    <property name="piece" value="batata"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="batata_maduro"/>
   </properties>
-  <image source="pecas/batata.png" width="22" height="34"/>
+  <image source="pecas/batata.png" width="38" height="64"/>
  </tile>
- <tile id="33">
+ <tile id="39">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="frame" value="cafe"/>
   </properties>
-  <image source="pecas/cafe.png" width="22" height="44"/>
+  <image source="pecas/cafe.png" width="38" height="84"/>
  </tile>
- <tile id="34">
+ <tile id="40">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="cafe_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="35">
+ <tile id="41">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="variant" value="Muda"/>
    <property name="frame" value="cafe_muda"/>
   </properties>
-  <image source="pecas/cafe_muda.png" width="12" height="18"/>
+  <image source="pecas/cafe_muda.png" width="18" height="32"/>
  </tile>
- <tile id="36">
+ <tile id="42">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cafe_jovem"/>
   </properties>
-  <image source="pecas/cafe_jovem.png" width="14" height="28"/>
+  <image source="pecas/cafe_jovem.png" width="22" height="52"/>
  </tile>
- <tile id="37">
+ <tile id="43">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="cafe_flor"/>
   </properties>
-  <image source="pecas/cafe_flor.png" width="22" height="40"/>
+  <image source="pecas/cafe_flor.png" width="38" height="76"/>
  </tile>
- <tile id="38">
+ <tile id="44">
   <properties>
    <property name="piece" value="cafe"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="cafe_maduro"/>
   </properties>
-  <image source="pecas/cafe.png" width="22" height="44"/>
+  <image source="pecas/cafe.png" width="38" height="84"/>
  </tile>
- <tile id="39">
+ <tile id="45">
   <properties>
    <property name="piece" value="caixa-correio"/>
    <property name="frame" value="caixa-correio"/>
   </properties>
-  <image source="pecas/caixa-correio.png" width="22" height="42"/>
+  <image source="pecas/caixa-correio.png" width="44" height="84"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="11" y="21">
-    <polygon points="-0.25,-1.18 1.92,-0.1 0.02,0.84 -2.14,-0.24"/>
+   <object id="1" name="pegada" x="22" y="42">
+    <polygon points="-0.44,-1.62 3.35,0.27 -0.02,1.96 -3.8,0.06"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="40">
+ <tile id="46">
   <properties>
    <property name="piece" value="caixote"/>
    <property name="frame" value="caixote"/>
   </properties>
-  <image source="pecas/caixote.png" width="34" height="38"/>
+  <image source="pecas/caixote.png" width="64" height="74"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="19">
-    <polygon points="-0.04,-5.43 11.51,0.35 0.04,6.08 -11.51,0.3"/>
+   <object id="1" name="pegada" x="32" y="37">
+    <polygon points="0.38,-11.31 23.26,0.13 0.09,11.72 -22.79,0.28"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="41">
+ <tile id="47">
   <properties>
    <property name="piece" value="cana"/>
    <property name="frame" value="cana"/>
   </properties>
-  <image source="pecas/cana.png" width="30" height="66"/>
+  <image source="pecas/cana.png" width="54" height="128"/>
  </tile>
- <tile id="42">
+ <tile id="48">
   <properties>
    <property name="piece" value="cana"/>
    <property name="variant" value="Tolete"/>
    <property name="frame" value="cana_tolete"/>
   </properties>
-  <image source="pecas/cana_tolete.png" width="12" height="10"/>
+  <image source="pecas/cana_tolete.png" width="18" height="16"/>
  </tile>
- <tile id="43">
+ <tile id="49">
   <properties>
    <property name="piece" value="cana"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="cana_broto"/>
   </properties>
-  <image source="pecas/cana_broto.png" width="12" height="18"/>
+  <image source="pecas/cana_broto.png" width="18" height="32"/>
  </tile>
- <tile id="44">
+ <tile id="50">
   <properties>
    <property name="piece" value="cana"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cana_jovem"/>
   </properties>
-  <image source="pecas/cana_jovem.png" width="24" height="28"/>
+  <image source="pecas/cana_jovem.png" width="42" height="52"/>
  </tile>
- <tile id="45">
+ <tile id="51">
   <properties>
    <property name="piece" value="cana"/>
    <property name="variant" value="Crescida"/>
    <property name="frame" value="cana_crescida"/>
   </properties>
-  <image source="pecas/cana_crescida.png" width="28" height="46"/>
+  <image source="pecas/cana_crescida.png" width="50" height="88"/>
  </tile>
- <tile id="46">
+ <tile id="52">
   <properties>
    <property name="piece" value="cana"/>
    <property name="variant" value="Madura"/>
    <property name="frame" value="cana_madura"/>
   </properties>
-  <image source="pecas/cana.png" width="30" height="66"/>
+  <image source="pecas/cana.png" width="54" height="128"/>
  </tile>
- <tile id="47">
+ <tile id="53">
   <properties>
    <property name="piece" value="casa-pedra"/>
    <property name="frame" value="casa-pedra"/>
   </properties>
-  <image source="pecas/casa-pedra.png" width="158" height="212"/>
+  <image source="pecas/casa-pedra.png" width="314" height="422"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="79" y="106">
-    <polygon points="1.42,-32.01 61.78,-1.83 -21.73,39.93 -82.1,9.75"/>
+   <object id="1" name="pegada" x="157" y="211">
+    <polygon points="3.96,-62.6 118.42,-5.37 -48.08,77.88 -162.54,20.65"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="48">
+ <tile id="54">
   <properties>
    <property name="piece" value="casa"/>
    <property name="frame" value="casa"/>
   </properties>
-  <image source="pecas/casa.png" width="160" height="232"/>
+  <image source="pecas/casa.png" width="318" height="462"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="80" y="116">
-    <polygon points="-7.81,-31.29 58.6,1.91 -17.68,40.05 -84.09,6.84"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="49">
-  <properties>
-   <property name="piece" value="cenoura"/>
-   <property name="frame" value="cenoura"/>
-  </properties>
-  <image source="pecas/cenoura.png" width="18" height="36"/>
- </tile>
- <tile id="50">
-  <properties>
-   <property name="piece" value="cenoura"/>
-   <property name="variant" value="Semente"/>
-   <property name="frame" value="cenoura_semente"/>
-  </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
- </tile>
- <tile id="51">
-  <properties>
-   <property name="piece" value="cenoura"/>
-   <property name="variant" value="Broto"/>
-   <property name="frame" value="cenoura_broto"/>
-  </properties>
-  <image source="pecas/cenoura_broto.png" width="10" height="18"/>
- </tile>
- <tile id="52">
-  <properties>
-   <property name="piece" value="cenoura"/>
-   <property name="variant" value="Jovem"/>
-   <property name="frame" value="cenoura_jovem"/>
-  </properties>
-  <image source="pecas/cenoura_jovem.png" width="16" height="26"/>
- </tile>
- <tile id="53">
-  <properties>
-   <property name="piece" value="cenoura"/>
-   <property name="variant" value="Maduro"/>
-   <property name="frame" value="cenoura_maduro"/>
-  </properties>
-  <image source="pecas/cenoura.png" width="18" height="36"/>
- </tile>
- <tile id="54">
-  <properties>
-   <property name="piece" value="cerca-canto"/>
-   <property name="frame" value="cerca-canto"/>
-  </properties>
-  <image source="pecas/cerca-canto.png" width="54" height="34"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="17">
-    <polygon points="0.55,-1.06 21.49,9.41 0,20.15 -20.94,9.68"/>
+   <object id="1" name="pegada" x="159" y="231">
+    <polygon points="-15.28,-61.98 116.66,3.99 -35.36,80 -167.3,14.03"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="55">
   <properties>
-   <property name="piece" value="cerca-canto"/>
-   <property name="variant" value="fundo"/>
-   <property name="frame" value="cerca-canto_fundo"/>
+   <property name="piece" value="cenoura"/>
+   <property name="frame" value="cenoura"/>
   </properties>
-  <image source="pecas/cerca-canto.png" width="54" height="34"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="17">
-    <polygon points="0.55,-1.06 21.49,9.41 0,20.15 -20.94,9.68"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/cenoura.png" width="30" height="68"/>
  </tile>
  <tile id="56">
   <properties>
-   <property name="piece" value="cerca-canto"/>
-   <property name="variant" value="esquerda"/>
-   <property name="frame" value="cerca-canto_esquerda"/>
+   <property name="piece" value="cenoura"/>
+   <property name="variant" value="Semente"/>
+   <property name="frame" value="cenoura_semente"/>
   </properties>
-  <image source="pecas/cerca-canto_esquerda.png" width="54" height="54"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="27">
-    <polygon points="18.53,-10.45 39.86,0.22 18.37,10.97 -2.97,0.3"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
  <tile id="57">
   <properties>
-   <property name="piece" value="cerca-canto"/>
-   <property name="variant" value="frente"/>
-   <property name="frame" value="cerca-canto_frente"/>
+   <property name="piece" value="cenoura"/>
+   <property name="variant" value="Broto"/>
+   <property name="frame" value="cenoura_broto"/>
   </properties>
-  <image source="pecas/cerca-canto_frente.png" width="54" height="54"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="27">
-    <polygon points="0.12,-19.2 21.09,-8.72 0,1.82 -20.96,-8.66"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/cenoura_broto.png" width="14" height="32"/>
  </tile>
  <tile id="58">
   <properties>
-   <property name="piece" value="cerca-canto"/>
-   <property name="variant" value="direita"/>
-   <property name="frame" value="cerca-canto_direita"/>
+   <property name="piece" value="cenoura"/>
+   <property name="variant" value="Jovem"/>
+   <property name="frame" value="cenoura_jovem"/>
   </properties>
-  <image source="pecas/cerca-canto_direita.png" width="44" height="54"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="22" y="27">
-    <polygon points="-17.9,-10.36 3.07,0.12 -18.38,10.84 -39.35,0.36"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/cenoura_jovem.png" width="26" height="48"/>
  </tile>
  <tile id="59">
   <properties>
-   <property name="piece" value="cerca-curta"/>
-   <property name="frame" value="cerca-curta"/>
+   <property name="piece" value="cenoura"/>
+   <property name="variant" value="Maduro"/>
+   <property name="frame" value="cenoura_maduro"/>
   </properties>
-  <image source="pecas/cerca-curta.png" width="36" height="44"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="22">
-    <polygon points="-8.25,-6 12.7,4.48 9.18,6.24 -11.77,-4.23"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/cenoura.png" width="30" height="68"/>
  </tile>
  <tile id="60">
   <properties>
-   <property name="piece" value="cerca-lado"/>
-   <property name="frame" value="cerca-lado"/>
+   <property name="piece" value="cerca-canto"/>
+   <property name="frame" value="cerca-canto"/>
   </properties>
-  <image source="pecas/cerca-lado.png" width="34" height="44"/>
+  <image source="pecas/cerca-canto.png" width="104" height="68"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="22">
-    <polygon points="9.32,-5.97 12.26,-4.49 -9.19,6.23 -12.14,4.76"/>
+   <object id="1" name="pegada" x="52" y="34">
+    <polygon points="0.24,-3.14 43.64,18.56 -0.01,40.39 -43.41,18.69"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="61">
   <properties>
-   <property name="piece" value="cerca-lado"/>
-   <property name="variant" value="desce-direita"/>
-   <property name="frame" value="cerca-lado_desce-direita"/>
+   <property name="piece" value="cerca-canto"/>
+   <property name="variant" value="fundo"/>
+   <property name="frame" value="cerca-canto_fundo"/>
   </properties>
-  <image source="pecas/cerca-lado_desce-direita.png" width="36" height="44"/>
+  <image source="pecas/cerca-canto.png" width="104" height="68"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="22">
-    <polygon points="-8.25,-6 12.7,4.48 9.18,6.24 -11.77,-4.23"/>
+   <object id="1" name="pegada" x="52" y="34">
+    <polygon points="0.24,-3.14 43.64,18.56 -0.01,40.39 -43.41,18.69"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="62">
   <properties>
-   <property name="piece" value="cerca-lado"/>
-   <property name="variant" value="desce-esquerda"/>
-   <property name="frame" value="cerca-lado_desce-esquerda"/>
+   <property name="piece" value="cerca-canto"/>
+   <property name="variant" value="esquerda"/>
+   <property name="frame" value="cerca-canto_esquerda"/>
   </properties>
-  <image source="pecas/cerca-lado.png" width="34" height="44"/>
+  <image source="pecas/cerca-canto_esquerda.png" width="102" height="104"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="22">
-    <polygon points="9.32,-5.97 12.26,-4.49 -9.19,6.23 -12.14,4.76"/>
+   <object id="1" name="pegada" x="51" y="52">
+    <polygon points="36.8,-21.61 80.22,0.1 36.77,21.83 -6.65,0.12"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="63">
   <properties>
-   <property name="piece" value="cerca-quebrada"/>
-   <property name="frame" value="cerca-quebrada"/>
+   <property name="piece" value="cerca-canto"/>
+   <property name="variant" value="frente"/>
+   <property name="frame" value="cerca-canto_frente"/>
   </properties>
-  <image source="pecas/cerca-quebrada.png" width="36" height="44"/>
+  <image source="pecas/cerca-canto_frente.png" width="102" height="104"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="22">
-    <polygon points="-9.09,-5.93 12.07,4.65 3.58,8.89 -17.59,-1.69"/>
+   <object id="1" name="pegada" x="51" y="52">
+    <polygon points="0.25,-39.92 43.66,-18.21 0,3.62 -43.42,-18.09"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="64">
   <properties>
-   <property name="piece" value="cerca"/>
-   <property name="frame" value="cerca"/>
+   <property name="piece" value="cerca-canto"/>
+   <property name="variant" value="direita"/>
+   <property name="frame" value="cerca-canto_direita"/>
   </properties>
-  <image source="pecas/cerca.png" width="42" height="50"/>
+  <image source="pecas/cerca-canto_direita.png" width="90" height="104"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="21" y="25">
-    <polygon points="-14.02,-8.74 17.14,6.84 13.78,8.52 -17.38,-7.06"/>
+   <object id="1" name="pegada" x="45" y="52">
+    <polygon points="-36.77,-21.62 6.66,0.1 -36.77,21.82 -80.2,0.1"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="65">
   <properties>
+   <property name="piece" value="cerca-curta"/>
+   <property name="frame" value="cerca-curta"/>
+  </properties>
+  <image source="pecas/cerca-curta.png" width="70" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="35" y="43">
+    <polygon points="-18.38,-12.22 25.04,9.49 18.38,12.81 -25.03,-8.9"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="66">
+  <properties>
+   <property name="piece" value="cerca-lado"/>
+   <property name="frame" value="cerca-lado"/>
+  </properties>
+  <image source="pecas/cerca-lado.png" width="66" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="33" y="43">
+    <polygon points="17.92,-12.47 25.05,-8.9 -18.38,12.81 -25.51,9.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="67">
+  <properties>
+   <property name="piece" value="cerca-lado"/>
+   <property name="variant" value="desce-direita"/>
+   <property name="frame" value="cerca-lado_desce-direita"/>
+  </properties>
+  <image source="pecas/cerca-lado_desce-direita.png" width="70" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="35" y="43">
+    <polygon points="-18.38,-12.22 25.04,9.49 18.38,12.81 -25.03,-8.9"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="68">
+  <properties>
+   <property name="piece" value="cerca-lado"/>
+   <property name="variant" value="desce-esquerda"/>
+   <property name="frame" value="cerca-lado_desce-esquerda"/>
+  </properties>
+  <image source="pecas/cerca-lado.png" width="66" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="33" y="43">
+    <polygon points="17.92,-12.47 25.05,-8.9 -18.38,12.81 -25.51,9.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="69">
+  <properties>
+   <property name="piece" value="cerca-quebrada"/>
+   <property name="frame" value="cerca-quebrada"/>
+  </properties>
+  <image source="pecas/cerca-quebrada.png" width="70" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="35" y="43">
+    <polygon points="-18.7,-12.25 24.29,9.25 7.03,17.88 -35.96,-3.62"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="70">
+  <properties>
+   <property name="piece" value="cerca"/>
+   <property name="frame" value="cerca"/>
+  </properties>
+  <image source="pecas/cerca.png" width="84" height="94"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="42" y="47">
+    <polygon points="-27.2,-16.9 34.43,13.91 27.56,17.35 -34.07,-13.47"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="71">
+  <properties>
    <property name="piece" value="couve"/>
    <property name="frame" value="couve"/>
   </properties>
-  <image source="pecas/couve.png" width="24" height="40"/>
+  <image source="pecas/couve.png" width="42" height="76"/>
  </tile>
- <tile id="66">
+ <tile id="72">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="couve_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="67">
+ <tile id="73">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="couve_broto"/>
   </properties>
-  <image source="pecas/couve_broto.png" width="12" height="16"/>
+  <image source="pecas/couve_broto.png" width="18" height="28"/>
  </tile>
- <tile id="68">
+ <tile id="74">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="couve_jovem"/>
   </properties>
-  <image source="pecas/couve_jovem.png" width="20" height="24"/>
+  <image source="pecas/couve_jovem.png" width="34" height="44"/>
  </tile>
- <tile id="69">
+ <tile id="75">
   <properties>
    <property name="piece" value="couve"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="couve_maduro"/>
   </properties>
-  <image source="pecas/couve.png" width="24" height="40"/>
+  <image source="pecas/couve.png" width="42" height="76"/>
  </tile>
- <tile id="70">
+ <tile id="76">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="frame" value="feijao"/>
   </properties>
-  <image source="pecas/feijao.png" width="22" height="34"/>
+  <image source="pecas/feijao.png" width="38" height="64"/>
  </tile>
- <tile id="71">
+ <tile id="77">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="feijao_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="72">
+ <tile id="78">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="feijao_broto"/>
   </properties>
-  <image source="pecas/feijao_broto.png" width="12" height="20"/>
+  <image source="pecas/feijao_broto.png" width="18" height="36"/>
  </tile>
- <tile id="73">
+ <tile id="79">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="feijao_jovem"/>
   </properties>
-  <image source="pecas/feijao_jovem.png" width="20" height="28"/>
+  <image source="pecas/feijao_jovem.png" width="34" height="52"/>
  </tile>
- <tile id="74">
+ <tile id="80">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="feijao_flor"/>
   </properties>
-  <image source="pecas/feijao_flor.png" width="22" height="32"/>
+  <image source="pecas/feijao_flor.png" width="38" height="60"/>
  </tile>
- <tile id="75">
+ <tile id="81">
   <properties>
    <property name="piece" value="feijao"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="feijao_maduro"/>
   </properties>
-  <image source="pecas/feijao.png" width="22" height="34"/>
+  <image source="pecas/feijao.png" width="38" height="64"/>
  </tile>
- <tile id="76">
+ <tile id="82">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="frame" value="florzinhas"/>
   </properties>
-  <image source="pecas/florzinhas.png" width="10" height="14"/>
+  <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
- <tile id="77">
+ <tile id="83">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="P"/>
    <property name="frame" value="florzinhas_p"/>
   </properties>
-  <image source="pecas/florzinhas_p.png" width="6" height="10"/>
+  <image source="pecas/florzinhas_p.png" width="8" height="16"/>
  </tile>
- <tile id="78">
+ <tile id="84">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="M"/>
    <property name="frame" value="florzinhas_m"/>
   </properties>
-  <image source="pecas/florzinhas.png" width="10" height="14"/>
+  <image source="pecas/florzinhas.png" width="14" height="22"/>
  </tile>
- <tile id="79">
+ <tile id="85">
   <properties>
    <property name="piece" value="florzinhas"/>
    <property name="variant" value="G"/>
    <property name="frame" value="florzinhas_g"/>
   </properties>
-  <image source="pecas/florzinhas_g.png" width="12" height="18"/>
+  <image source="pecas/florzinhas_g.png" width="20" height="30"/>
  </tile>
- <tile id="80">
+ <tile id="86">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="frame" value="girassol"/>
   </properties>
-  <image source="pecas/girassol.png" width="16" height="64"/>
+  <image source="pecas/girassol.png" width="30" height="124"/>
  </tile>
- <tile id="81">
+ <tile id="87">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="girassol_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="82">
+ <tile id="88">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="girassol_broto"/>
   </properties>
-  <image source="pecas/girassol_broto.png" width="12" height="18"/>
+  <image source="pecas/girassol_broto.png" width="18" height="32"/>
  </tile>
- <tile id="83">
+ <tile id="89">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="girassol_jovem"/>
   </properties>
-  <image source="pecas/girassol_jovem.png" width="16" height="36"/>
+  <image source="pecas/girassol_jovem.png" width="30" height="68"/>
  </tile>
- <tile id="84">
+ <tile id="90">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Botão"/>
    <property name="frame" value="girassol_botao"/>
   </properties>
-  <image source="pecas/girassol_botao.png" width="16" height="52"/>
+  <image source="pecas/girassol_botao.png" width="30" height="100"/>
  </tile>
- <tile id="85">
+ <tile id="91">
   <properties>
    <property name="piece" value="girassol"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="girassol_maduro"/>
   </properties>
-  <image source="pecas/girassol.png" width="16" height="64"/>
+  <image source="pecas/girassol.png" width="30" height="124"/>
  </tile>
- <tile id="86">
+ <tile id="92">
   <properties>
    <property name="piece" value="gravetos"/>
    <property name="frame" value="gravetos"/>
   </properties>
-  <image source="pecas/gravetos.png" width="18" height="24"/>
+  <image source="pecas/gravetos.png" width="32" height="44"/>
  </tile>
- <tile id="87">
+ <tile id="93">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="frame" value="jabuticabeira"/>
   </properties>
-  <image source="pecas/jabuticabeira.png" width="58" height="92"/>
+  <image source="pecas/jabuticabeira.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="46">
-    <polygon points="-3.97,-4.74 9.52,2 2.58,5.47 -10.91,-1.27"/>
+   <object id="1" name="pegada" x="55" y="94">
+    <polygon points="-6.05,-9.9 19.93,3.09 4.74,10.69 -21.24,-2.3"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="88">
+ <tile id="94">
   <properties>
    <property name="piece" value="jabuticabeira"/>
    <property name="variant" value="Muda"/>
    <property name="frame" value="jabuticabeira_muda"/>
   </properties>
-  <image source="pecas/jabuticabeira_muda.png" width="24" height="42"/>
+  <image source="pecas/jabuticabeira_muda.png" width="48" height="82"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="12" y="21">
-    <polygon points="-1.4,-1.05 2.43,0.87 0.8,1.69 -3.04,-0.23"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="89">
-  <properties>
-   <property name="piece" value="jabuticabeira"/>
-   <property name="variant" value="Jovem"/>
-   <property name="frame" value="jabuticabeira_jovem"/>
-  </properties>
-  <image source="pecas/jabuticabeira_jovem.png" width="42" height="68"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="21" y="34">
-    <polygon points="-3.76,-3.37 6.69,1.86 2.45,3.97 -8,-1.25"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="90">
-  <properties>
-   <property name="piece" value="jabuticabeira"/>
-   <property name="variant" value="Adulta"/>
-   <property name="frame" value="jabuticabeira_adulta"/>
-  </properties>
-  <image source="pecas/jabuticabeira_adulta.png" width="58" height="92"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="46">
-    <polygon points="-4.04,-4.39 9.12,2.19 2.57,5.46 -10.59,-1.12"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="91">
-  <properties>
-   <property name="piece" value="jabuticabeira"/>
-   <property name="variant" value="Flor"/>
-   <property name="frame" value="jabuticabeira_flor"/>
-  </properties>
-  <image source="pecas/jabuticabeira_flor.png" width="58" height="92"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="46">
-    <polygon points="-4.04,-4.39 9.12,2.19 2.57,5.46 -10.59,-1.12"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="92">
-  <properties>
-   <property name="piece" value="jabuticabeira"/>
-   <property name="variant" value="Com fruta"/>
-   <property name="frame" value="jabuticabeira_com-fruta"/>
-  </properties>
-  <image source="pecas/jabuticabeira_com-fruta.png" width="58" height="92"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="46">
-    <polygon points="-4.04,-4.39 9.12,2.19 2.57,5.46 -10.59,-1.12"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="93">
-  <properties>
-   <property name="piece" value="lagoa"/>
-   <property name="frame" value="lagoa"/>
-  </properties>
-  <image source="pecas/lagoa.png" width="72" height="28"/>
- </tile>
- <tile id="94">
-  <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="frame" value="laranjeira"/>
-  </properties>
-  <image source="pecas/laranjeira.png" width="58" height="98"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="49">
-    <polygon points="-3.04,-3.38 7.32,1.8 2.71,4.11 -7.65,-1.07"/>
+   <object id="1" name="pegada" x="24" y="41">
+    <polygon points="-3.19,-2.18 5.23,2.03 1.89,3.7 -6.54,-0.51"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="95">
   <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="variant" value="Muda"/>
-   <property name="frame" value="laranjeira_muda"/>
+   <property name="piece" value="jabuticabeira"/>
+   <property name="variant" value="Jovem"/>
+   <property name="frame" value="jabuticabeira_jovem"/>
   </properties>
-  <image source="pecas/laranjeira_muda.png" width="26" height="44"/>
+  <image source="pecas/jabuticabeira_jovem.png" width="78" height="138"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="13" y="22">
-    <polygon points="-0.44,-1.2 3.31,0.67 1.05,1.8 -2.7,-0.07"/>
+   <object id="1" name="pegada" x="39" y="69">
+    <polygon points="-7,-6.67 13.44,3.55 4.73,7.9 -15.71,-2.32"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="96">
   <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="variant" value="Jovem"/>
-   <property name="frame" value="laranjeira_jovem"/>
+   <property name="piece" value="jabuticabeira"/>
+   <property name="variant" value="Adulta"/>
+   <property name="frame" value="jabuticabeira_adulta"/>
   </properties>
-  <image source="pecas/laranjeira_jovem.png" width="42" height="70"/>
+  <image source="pecas/jabuticabeira_adulta.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="21" y="35">
-    <polygon points="-3.1,-2.26 4.91,1.75 2.3,3.05 -5.71,-0.96"/>
+   <object id="1" name="pegada" x="55" y="94">
+    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="97">
   <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="variant" value="Adulta"/>
-   <property name="frame" value="laranjeira_adulta"/>
+   <property name="piece" value="jabuticabeira"/>
+   <property name="variant" value="Flor"/>
+   <property name="frame" value="jabuticabeira_flor"/>
   </properties>
-  <image source="pecas/laranjeira_adulta.png" width="58" height="98"/>
+  <image source="pecas/jabuticabeira_flor.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="49">
-    <polygon points="-3.04,-3.38 7.32,1.8 2.71,4.11 -7.65,-1.07"/>
+   <object id="1" name="pegada" x="55" y="94">
+    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="98">
   <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="variant" value="Flor"/>
-   <property name="frame" value="laranjeira_flor"/>
+   <property name="piece" value="jabuticabeira"/>
+   <property name="variant" value="Com fruta"/>
+   <property name="frame" value="jabuticabeira_com-fruta"/>
   </properties>
-  <image source="pecas/laranjeira_flor.png" width="58" height="98"/>
+  <image source="pecas/jabuticabeira_com-fruta.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="49">
-    <polygon points="-3.04,-3.38 7.32,1.8 2.71,4.11 -7.65,-1.07"/>
+   <object id="1" name="pegada" x="55" y="94">
+    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="99">
   <properties>
-   <property name="piece" value="laranjeira"/>
-   <property name="variant" value="Com fruta"/>
-   <property name="frame" value="laranjeira_com-fruta"/>
+   <property name="piece" value="lagoa"/>
+   <property name="frame" value="lagoa"/>
   </properties>
-  <image source="pecas/laranjeira.png" width="58" height="98"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="29" y="49">
-    <polygon points="-3.04,-3.38 7.32,1.8 2.71,4.11 -7.65,-1.07"/>
-   </object>
-  </objectgroup>
+  <image source="pecas/lagoa.png" width="144" height="56"/>
  </tile>
  <tile id="100">
   <properties>
-   <property name="piece" value="lenha"/>
-   <property name="frame" value="lenha"/>
+   <property name="piece" value="laranjeira"/>
+   <property name="frame" value="laranjeira"/>
   </properties>
-  <image source="pecas/lenha.png" width="22" height="30"/>
+  <image source="pecas/laranjeira.png" width="112" height="200"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="11" y="15">
-    <polygon points="-0.31,-4.58 9.95,0.54 0.94,5.05 -9.32,-0.08"/>
+   <object id="1" name="pegada" x="56" y="100">
+    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="101">
   <properties>
+   <property name="piece" value="laranjeira"/>
+   <property name="variant" value="Muda"/>
+   <property name="frame" value="laranjeira_muda"/>
+  </properties>
+  <image source="pecas/laranjeira_muda.png" width="46" height="90"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="23" y="45">
+    <polygon points="-3.05,-2.32 5.78,2.1 2.32,3.83 -6.51,-0.58"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="102">
+  <properties>
+   <property name="piece" value="laranjeira"/>
+   <property name="variant" value="Jovem"/>
+   <property name="frame" value="laranjeira_jovem"/>
+  </properties>
+  <image source="pecas/laranjeira_jovem.png" width="78" height="148"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="39" y="74">
+    <polygon points="-5.81,-5.09 10.71,3.17 4.88,6.09 -11.65,-2.17"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="103">
+  <properties>
+   <property name="piece" value="laranjeira"/>
+   <property name="variant" value="Adulta"/>
+   <property name="frame" value="laranjeira_adulta"/>
+  </properties>
+  <image source="pecas/laranjeira_adulta.png" width="112" height="200"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="56" y="100">
+    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="104">
+  <properties>
+   <property name="piece" value="laranjeira"/>
+   <property name="variant" value="Flor"/>
+   <property name="frame" value="laranjeira_flor"/>
+  </properties>
+  <image source="pecas/laranjeira_flor.png" width="112" height="200"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="56" y="100">
+    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="105">
+  <properties>
+   <property name="piece" value="laranjeira"/>
+   <property name="variant" value="Com fruta"/>
+   <property name="frame" value="laranjeira_com-fruta"/>
+  </properties>
+  <image source="pecas/laranjeira.png" width="112" height="200"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="56" y="100">
+    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="106">
+  <properties>
+   <property name="piece" value="lenha"/>
+   <property name="frame" value="lenha"/>
+  </properties>
+  <image source="pecas/lenha.png" width="44" height="60"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="22" y="30">
+    <polygon points="-2.76,-9.77 19.64,1.42 1.82,10.33 -20.58,-0.86"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="107">
+  <properties>
    <property name="piece" value="mandioca"/>
    <property name="frame" value="mandioca"/>
   </properties>
-  <image source="pecas/mandioca.png" width="26" height="60"/>
+  <image source="pecas/mandioca.png" width="46" height="116"/>
  </tile>
- <tile id="102">
+ <tile id="108">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Maniva"/>
    <property name="frame" value="mandioca_maniva"/>
   </properties>
-  <image source="pecas/mandioca_maniva.png" width="12" height="14"/>
+  <image source="pecas/mandioca_maniva.png" width="18" height="24"/>
  </tile>
- <tile id="103">
+ <tile id="109">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="mandioca_broto"/>
   </properties>
-  <image source="pecas/mandioca_broto.png" width="12" height="20"/>
+  <image source="pecas/mandioca_broto.png" width="18" height="36"/>
  </tile>
- <tile id="104">
+ <tile id="110">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mandioca_jovem"/>
   </properties>
-  <image source="pecas/mandioca_jovem.png" width="18" height="32"/>
+  <image source="pecas/mandioca_jovem.png" width="30" height="60"/>
  </tile>
- <tile id="105">
+ <tile id="111">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Crescida"/>
    <property name="frame" value="mandioca_crescida"/>
   </properties>
-  <image source="pecas/mandioca_crescida.png" width="24" height="48"/>
+  <image source="pecas/mandioca_crescida.png" width="42" height="92"/>
  </tile>
- <tile id="106">
+ <tile id="112">
   <properties>
    <property name="piece" value="mandioca"/>
    <property name="variant" value="Madura"/>
    <property name="frame" value="mandioca_madura"/>
   </properties>
-  <image source="pecas/mandioca.png" width="26" height="60"/>
+  <image source="pecas/mandioca.png" width="46" height="116"/>
  </tile>
- <tile id="107">
+ <tile id="113">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="frame" value="mangueira"/>
   </properties>
-  <image source="pecas/mangueira.png" width="68" height="108"/>
+  <image source="pecas/mangueira.png" width="132" height="220"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="54">
-    <polygon points="-3.09,-3.84 8.62,2.01 2.62,5.01 -9.09,-0.85"/>
+   <object id="1" name="pegada" x="66" y="110">
+    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="108">
+ <tile id="114">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Muda"/>
    <property name="frame" value="mangueira_muda"/>
   </properties>
-  <image source="pecas/mangueira_muda.png" width="26" height="48"/>
+  <image source="pecas/mangueira_muda.png" width="48" height="98"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="13" y="24">
-    <polygon points="-1.69,-0.95 2.62,1.2 1.06,1.98 -3.24,-0.17"/>
+   <object id="1" name="pegada" x="24" y="49">
+    <polygon points="-3.32,-2.18 5.75,2.36 2.46,4 -6.61,-0.53"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="109">
+ <tile id="115">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mangueira_jovem"/>
   </properties>
-  <image source="pecas/mangueira_jovem.png" width="46" height="76"/>
+  <image source="pecas/mangueira_jovem.png" width="86" height="156"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="23" y="38">
-    <polygon points="-2.89,-2.93 6.34,1.69 2.46,3.63 -6.77,-0.99"/>
+   <object id="1" name="pegada" x="43" y="78">
+    <polygon points="-6.08,-5.9 12.26,3.27 4.78,7.01 -13.55,-2.16"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="110">
+ <tile id="116">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Adulta"/>
    <property name="frame" value="mangueira_adulta"/>
   </properties>
-  <image source="pecas/mangueira_adulta.png" width="68" height="108"/>
+  <image source="pecas/mangueira_adulta.png" width="132" height="220"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="54">
-    <polygon points="-3.09,-3.84 8.62,2.01 2.62,5.01 -9.09,-0.85"/>
+   <object id="1" name="pegada" x="66" y="110">
+    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="111">
+ <tile id="117">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="mangueira_flor"/>
   </properties>
-  <image source="pecas/mangueira_flor.png" width="68" height="108"/>
+  <image source="pecas/mangueira_flor.png" width="132" height="220"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="54">
-    <polygon points="-3.09,-3.84 8.62,2.01 2.62,5.01 -9.09,-0.85"/>
+   <object id="1" name="pegada" x="66" y="110">
+    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="112">
+ <tile id="118">
   <properties>
    <property name="piece" value="mangueira"/>
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="mangueira_com-fruta"/>
   </properties>
-  <image source="pecas/mangueira.png" width="68" height="108"/>
+  <image source="pecas/mangueira.png" width="132" height="220"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="54">
-    <polygon points="-3.09,-3.84 8.62,2.01 2.62,5.01 -9.09,-0.85"/>
+   <object id="1" name="pegada" x="66" y="110">
+    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="113">
+ <tile id="119">
   <properties>
    <property name="piece" value="mato"/>
    <property name="frame" value="mato"/>
   </properties>
-  <image source="pecas/mato.png" width="18" height="28"/>
+  <image source="pecas/mato.png" width="36" height="66"/>
  </tile>
- <tile id="114">
+ <tile id="120">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="frame" value="melancia"/>
   </properties>
-  <image source="pecas/melancia.png" width="30" height="24"/>
+  <image source="pecas/melancia.png" width="54" height="44"/>
  </tile>
- <tile id="115">
+ <tile id="121">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="melancia_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="116">
+ <tile id="122">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="melancia_broto"/>
   </properties>
-  <image source="pecas/melancia_broto.png" width="12" height="16"/>
+  <image source="pecas/melancia_broto.png" width="18" height="28"/>
  </tile>
- <tile id="117">
+ <tile id="123">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Rama"/>
    <property name="frame" value="melancia_rama"/>
   </properties>
-  <image source="pecas/melancia_rama.png" width="22" height="20"/>
+  <image source="pecas/melancia_rama.png" width="42" height="36"/>
  </tile>
- <tile id="118">
+ <tile id="124">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="melancia_flor"/>
   </properties>
-  <image source="pecas/melancia_flor.png" width="26" height="22"/>
+  <image source="pecas/melancia_flor.png" width="50" height="40"/>
  </tile>
- <tile id="119">
+ <tile id="125">
   <properties>
    <property name="piece" value="melancia"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="melancia_maduro"/>
   </properties>
-  <image source="pecas/melancia.png" width="30" height="24"/>
+  <image source="pecas/melancia.png" width="54" height="44"/>
  </tile>
- <tile id="120">
+ <tile id="126">
   <properties>
    <property name="piece" value="milho"/>
    <property name="frame" value="milho"/>
   </properties>
-  <image source="pecas/milho.png" width="22" height="66"/>
+  <image source="pecas/milho.png" width="42" height="128"/>
  </tile>
- <tile id="121">
+ <tile id="127">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="milho_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="122">
+ <tile id="128">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="milho_broto"/>
   </properties>
-  <image source="pecas/milho_broto.png" width="10" height="16"/>
+  <image source="pecas/milho_broto.png" width="14" height="28"/>
  </tile>
- <tile id="123">
+ <tile id="129">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="milho_jovem"/>
   </properties>
-  <image source="pecas/milho_jovem.png" width="16" height="30"/>
+  <image source="pecas/milho_jovem.png" width="30" height="56"/>
  </tile>
- <tile id="124">
+ <tile id="130">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Pendao"/>
    <property name="frame" value="milho_pendao"/>
   </properties>
-  <image source="pecas/milho_pendao.png" width="22" height="62"/>
+  <image source="pecas/milho_pendao.png" width="42" height="120"/>
  </tile>
- <tile id="125">
+ <tile id="131">
   <properties>
    <property name="piece" value="milho"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="milho_maduro"/>
   </properties>
-  <image source="pecas/milho.png" width="22" height="66"/>
+  <image source="pecas/milho.png" width="42" height="128"/>
  </tile>
- <tile id="126">
+ <tile id="132">
   <properties>
    <property name="piece" value="morango"/>
    <property name="frame" value="morango"/>
   </properties>
-  <image source="pecas/morango.png" width="22" height="28"/>
+  <image source="pecas/morango.png" width="38" height="52"/>
  </tile>
- <tile id="127">
+ <tile id="133">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="morango_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="128">
+ <tile id="134">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="morango_broto"/>
   </properties>
-  <image source="pecas/morango_broto.png" width="10" height="16"/>
+  <image source="pecas/morango_broto.png" width="14" height="28"/>
  </tile>
- <tile id="129">
+ <tile id="135">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="morango_jovem"/>
   </properties>
-  <image source="pecas/morango_jovem.png" width="18" height="24"/>
+  <image source="pecas/morango_jovem.png" width="30" height="44"/>
  </tile>
- <tile id="130">
+ <tile id="136">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="morango_flor"/>
   </properties>
-  <image source="pecas/morango_flor.png" width="20" height="26"/>
+  <image source="pecas/morango_flor.png" width="34" height="48"/>
  </tile>
- <tile id="131">
+ <tile id="137">
   <properties>
    <property name="piece" value="morango"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="morango_maduro"/>
   </properties>
-  <image source="pecas/morango.png" width="22" height="28"/>
+  <image source="pecas/morango.png" width="38" height="52"/>
  </tile>
- <tile id="132">
+ <tile id="138">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="frame" value="parreira"/>
   </properties>
-  <image source="pecas/parreira.png" width="36" height="64"/>
+  <image source="pecas/parreira.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="32">
-    <polygon points="-7.44,-4.95 10.19,3.86 7.77,5.07 -9.86,-3.74"/>
+   <object id="1" name="pegada" x="33" y="63">
+    <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="133">
+ <tile id="139">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Muda"/>
    <property name="frame" value="parreira_muda"/>
   </properties>
-  <image source="pecas/parreira_muda.png" width="36" height="56"/>
+  <image source="pecas/parreira_muda.png" width="66" height="112"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="28">
-    <polygon points="-7.44,-4.95 10.19,3.86 7.77,5.07 -9.85,-3.74"/>
+   <object id="1" name="pegada" x="33" y="56">
+    <polygon points="-15.91,-10.72 20.88,7.68 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="134">
+ <tile id="140">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="parreira_jovem"/>
   </properties>
-  <image source="pecas/parreira_jovem.png" width="36" height="64"/>
+  <image source="pecas/parreira_jovem.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="32">
-    <polygon points="-7.44,-4.99 10.19,3.83 7.77,5.04 -9.86,-3.78"/>
+   <object id="1" name="pegada" x="33" y="63">
+    <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="135">
+ <tile id="141">
   <properties>
    <property name="piece" value="parreira"/>
    <property name="variant" value="Adulta"/>
    <property name="frame" value="parreira_adulta"/>
   </properties>
-  <image source="pecas/parreira_adulta.png" width="36" height="64"/>
+  <image source="pecas/parreira_adulta.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="32">
-    <polygon points="-7.44,-4.95 10.19,3.86 7.77,5.07 -9.86,-3.74"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="136">
-  <properties>
-   <property name="piece" value="parreira"/>
-   <property name="variant" value="Com uva"/>
-   <property name="frame" value="parreira_com-uva"/>
-  </properties>
-  <image source="pecas/parreira.png" width="36" height="64"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="32">
-    <polygon points="-7.44,-4.95 10.19,3.86 7.77,5.07 -9.86,-3.74"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="137">
-  <properties>
-   <property name="piece" value="pedrinhas"/>
-   <property name="frame" value="pedrinhas"/>
-  </properties>
-  <image source="pecas/pedrinhas.png" width="10" height="12"/>
- </tile>
- <tile id="138">
-  <properties>
-   <property name="piece" value="pedrinhas"/>
-   <property name="variant" value="P"/>
-   <property name="frame" value="pedrinhas_p"/>
-  </properties>
-  <image source="pecas/pedrinhas_p.png" width="6" height="8"/>
- </tile>
- <tile id="139">
-  <properties>
-   <property name="piece" value="pedrinhas"/>
-   <property name="variant" value="M"/>
-   <property name="frame" value="pedrinhas_m"/>
-  </properties>
-  <image source="pecas/pedrinhas.png" width="10" height="12"/>
- </tile>
- <tile id="140">
-  <properties>
-   <property name="piece" value="pedrinhas"/>
-   <property name="variant" value="G"/>
-   <property name="frame" value="pedrinhas_g"/>
-  </properties>
-  <image source="pecas/pedrinhas_g.png" width="14" height="16"/>
- </tile>
- <tile id="141">
-  <properties>
-   <property name="piece" value="pinheiro"/>
-   <property name="frame" value="pinheiro"/>
-  </properties>
-  <image source="pecas/pinheiro.png" width="54" height="166"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="83">
-    <polygon points="-3.4,-3.26 7.08,1.98 2.59,4.23 -7.89,-1.01"/>
+   <object id="1" name="pegada" x="33" y="63">
+    <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="142">
   <properties>
-   <property name="piece" value="placa"/>
-   <property name="frame" value="placa"/>
+   <property name="piece" value="parreira"/>
+   <property name="variant" value="Com uva"/>
+   <property name="frame" value="parreira_com-uva"/>
   </properties>
-  <image source="pecas/placa.png" width="24" height="46"/>
+  <image source="pecas/parreira.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="12" y="23">
-    <polygon points="-5.31,-2.66 5.86,2.93 4.93,3.39 -6.24,-2.2"/>
+   <object id="1" name="pegada" x="33" y="63">
+    <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="143">
   <properties>
-   <property name="piece" value="poco"/>
-   <property name="frame" value="poco"/>
+   <property name="piece" value="pedrinhas"/>
+   <property name="frame" value="pedrinhas"/>
   </properties>
-  <image source="pecas/poco.png" width="72" height="116"/>
+  <image source="pecas/pedrinhas.png" width="18" height="20"/>
+ </tile>
+ <tile id="144">
+  <properties>
+   <property name="piece" value="pedrinhas"/>
+   <property name="variant" value="P"/>
+   <property name="frame" value="pedrinhas_p"/>
+  </properties>
+  <image source="pecas/pedrinhas_p.png" width="8" height="12"/>
+ </tile>
+ <tile id="145">
+  <properties>
+   <property name="piece" value="pedrinhas"/>
+   <property name="variant" value="M"/>
+   <property name="frame" value="pedrinhas_m"/>
+  </properties>
+  <image source="pecas/pedrinhas.png" width="18" height="20"/>
+ </tile>
+ <tile id="146">
+  <properties>
+   <property name="piece" value="pedrinhas"/>
+   <property name="variant" value="G"/>
+   <property name="frame" value="pedrinhas_g"/>
+  </properties>
+  <image source="pecas/pedrinhas_g.png" width="24" height="28"/>
+ </tile>
+ <tile id="147">
+  <properties>
+   <property name="piece" value="pinheiro"/>
+   <property name="frame" value="pinheiro"/>
+  </properties>
+  <image source="pecas/pinheiro.png" width="106" height="342"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="36" y="58">
-    <polygon points="-0.12,-10.04 23.48,1.76 0,13.5 -23.6,1.7"/>
+   <object id="1" name="pegada" x="53" y="171">
+    <polygon points="-5.9,-6.64 13.93,3.27 4.31,8.08 -15.52,-1.83"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="144">
+ <tile id="148">
+  <properties>
+   <property name="piece" value="placa"/>
+   <property name="frame" value="placa"/>
+  </properties>
+  <image source="pecas/placa.png" width="48" height="86"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="24" y="43">
+    <polygon points="-9.44,-6.5 13.31,4.87 9.88,6.58 -12.87,-4.79"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="149">
+  <properties>
+   <property name="piece" value="poco"/>
+   <property name="frame" value="poco"/>
+  </properties>
+  <image source="pecas/poco.png" width="140" height="232"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="70" y="116">
+    <polygon points="-1.71,-14.48 39.16,5.95 -0.01,25.54 -40.88,5.1"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="150">
   <properties>
    <property name="piece" value="porteira"/>
    <property name="frame" value="porteira"/>
   </properties>
-  <image source="pecas/porteira.png" width="38" height="48"/>
+  <image source="pecas/porteira.png" width="68" height="96"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="19" y="24">
-    <polygon points="-9.54,-6.25 12.39,4.71 9.21,6.3 -12.73,-4.66"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="145">
-  <properties>
-   <property name="piece" value="rabanete"/>
-   <property name="frame" value="rabanete"/>
-  </properties>
-  <image source="pecas/rabanete.png" width="20" height="32"/>
- </tile>
- <tile id="146">
-  <properties>
-   <property name="piece" value="rabanete"/>
-   <property name="variant" value="Semente"/>
-   <property name="frame" value="rabanete_semente"/>
-  </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
- </tile>
- <tile id="147">
-  <properties>
-   <property name="piece" value="rabanete"/>
-   <property name="variant" value="Broto"/>
-   <property name="frame" value="rabanete_broto"/>
-  </properties>
-  <image source="pecas/rabanete_broto.png" width="14" height="18"/>
- </tile>
- <tile id="148">
-  <properties>
-   <property name="piece" value="rabanete"/>
-   <property name="variant" value="Jovem"/>
-   <property name="frame" value="rabanete_jovem"/>
-  </properties>
-  <image source="pecas/rabanete_jovem.png" width="18" height="24"/>
- </tile>
- <tile id="149">
-  <properties>
-   <property name="piece" value="rabanete"/>
-   <property name="variant" value="Maduro"/>
-   <property name="frame" value="rabanete_maduro"/>
-  </properties>
-  <image source="pecas/rabanete.png" width="20" height="32"/>
- </tile>
- <tile id="150">
-  <properties>
-   <property name="piece" value="rocha"/>
-   <property name="frame" value="rocha"/>
-  </properties>
-  <image source="pecas/rocha.png" width="18" height="16"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="9" y="8">
-    <polygon points="-1.19,-3.24 5.82,0.26 -0.35,3.34 -7.36,-0.16"/>
+   <object id="1" name="pegada" x="34" y="48">
+    <polygon points="-18.94,-11.8 24.27,9.81 18.38,12.75 -24.82,-8.85"/>
    </object>
   </objectgroup>
  </tile>
  <tile id="151">
   <properties>
+   <property name="piece" value="rabanete"/>
+   <property name="frame" value="rabanete"/>
+  </properties>
+  <image source="pecas/rabanete.png" width="34" height="60"/>
+ </tile>
+ <tile id="152">
+  <properties>
+   <property name="piece" value="rabanete"/>
+   <property name="variant" value="Semente"/>
+   <property name="frame" value="rabanete_semente"/>
+  </properties>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
+ </tile>
+ <tile id="153">
+  <properties>
+   <property name="piece" value="rabanete"/>
+   <property name="variant" value="Broto"/>
+   <property name="frame" value="rabanete_broto"/>
+  </properties>
+  <image source="pecas/rabanete_broto.png" width="22" height="32"/>
+ </tile>
+ <tile id="154">
+  <properties>
+   <property name="piece" value="rabanete"/>
+   <property name="variant" value="Jovem"/>
+   <property name="frame" value="rabanete_jovem"/>
+  </properties>
+  <image source="pecas/rabanete_jovem.png" width="30" height="44"/>
+ </tile>
+ <tile id="155">
+  <properties>
+   <property name="piece" value="rabanete"/>
+   <property name="variant" value="Maduro"/>
+   <property name="frame" value="rabanete_maduro"/>
+  </properties>
+  <image source="pecas/rabanete.png" width="34" height="60"/>
+ </tile>
+ <tile id="156">
+  <properties>
+   <property name="piece" value="rocha"/>
+   <property name="frame" value="rocha"/>
+  </properties>
+  <image source="pecas/rocha.png" width="34" height="30"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="17" y="15">
+    <polygon points="-6.75,-1.7 4.49,3.93 -1.29,6.82 -12.53,1.19"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="157">
+  <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Pequena"/>
    <property name="frame" value="rocha_pequena"/>
   </properties>
-  <image source="pecas/rocha.png" width="18" height="16"/>
+  <image source="pecas/rocha.png" width="34" height="30"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="9" y="8">
-    <polygon points="-1.19,-3.24 5.82,0.26 -0.35,3.34 -7.36,-0.16"/>
+   <object id="1" name="pegada" x="17" y="15">
+    <polygon points="-6.75,-1.7 4.49,3.93 -1.29,6.82 -12.53,1.19"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="152">
+ <tile id="158">
   <properties>
    <property name="piece" value="rocha"/>
    <property name="variant" value="Grande"/>
    <property name="frame" value="rocha_grande"/>
   </properties>
-  <image source="pecas/rocha_grande.png" width="20" height="24"/>
+  <image source="pecas/rocha_grande.png" width="38" height="46"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="10" y="12">
-    <polygon points="-3.92,-0.49 5.95,4.44 2.12,6.35 -7.75,1.42"/>
+   <object id="1" name="pegada" x="19" y="23">
+    <polygon points="-5.53,-2.61 15.66,7.98 4.28,13.67 -16.91,3.08"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="153">
+ <tile id="159">
   <properties>
    <property name="piece" value="rochedo"/>
    <property name="frame" value="rochedo"/>
   </properties>
-  <image source="pecas/rochedo.png" width="44" height="56"/>
+  <image source="pecas/rochedo.png" width="82" height="110"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="22" y="28">
-    <polygon points="-15.55,-6.66 13.25,7.74 1.24,13.75 -27.56,-0.65"/>
+   <object id="1" name="pegada" x="41" y="55">
+    <polygon points="-27.74,-13.76 29.18,14.69 2.57,28 -54.34,-0.46"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="154">
+ <tile id="160">
   <properties>
    <property name="piece" value="toco"/>
    <property name="frame" value="toco"/>
   </properties>
-  <image source="pecas/toco.png" width="20" height="22"/>
+  <image source="pecas/toco.png" width="40" height="44"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="10" y="11">
-    <polygon points="0.34,-5.44 12.09,0.44 2.46,5.25 -9.29,-0.62"/>
+   <object id="1" name="pegada" x="20" y="22">
+    <polygon points="-0.54,-11.71 24.59,0.85 4.98,10.65 -20.14,-1.91"/>
    </object>
   </objectgroup>
  </tile>
- <tile id="155">
+ <tile id="161">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="frame" value="tomate"/>
   </properties>
-  <image source="pecas/tomate.png" width="18" height="46"/>
+  <image source="pecas/tomate.png" width="30" height="88"/>
  </tile>
- <tile id="156">
+ <tile id="162">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Semente"/>
    <property name="frame" value="tomate_semente"/>
   </properties>
-  <image source="pecas/abobora_semente.png" width="10" height="6"/>
+  <image source="pecas/abobora_semente.png" width="16" height="10"/>
  </tile>
- <tile id="157">
+ <tile id="163">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Broto"/>
    <property name="frame" value="tomate_broto"/>
   </properties>
-  <image source="pecas/milho_broto.png" width="10" height="16"/>
+  <image source="pecas/milho_broto.png" width="14" height="28"/>
  </tile>
- <tile id="158">
+ <tile id="164">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Jovem"/>
    <property name="frame" value="tomate_jovem"/>
   </properties>
-  <image source="pecas/tomate_jovem.png" width="14" height="22"/>
+  <image source="pecas/tomate_jovem.png" width="22" height="40"/>
  </tile>
- <tile id="159">
+ <tile id="165">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Flor"/>
    <property name="frame" value="tomate_flor"/>
   </properties>
-  <image source="pecas/tomate_flor.png" width="18" height="44"/>
+  <image source="pecas/tomate_flor.png" width="30" height="84"/>
  </tile>
- <tile id="160">
+ <tile id="166">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Verde"/>
    <property name="frame" value="tomate_verde"/>
   </properties>
-  <image source="pecas/tomate_verde.png" width="18" height="46"/>
+  <image source="pecas/tomate_verde.png" width="30" height="88"/>
  </tile>
- <tile id="161">
+ <tile id="167">
   <properties>
    <property name="piece" value="tomate"/>
    <property name="variant" value="Maduro"/>
    <property name="frame" value="tomate_maduro"/>
   </properties>
-  <image source="pecas/tomate.png" width="18" height="46"/>
+  <image source="pecas/tomate.png" width="30" height="88"/>
  </tile>
- <tile id="162">
+ <tile id="168">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="frame" value="tufo"/>
   </properties>
-  <image source="pecas/tufo.png" width="10" height="14"/>
+  <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="163">
+ <tile id="169">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="P"/>
    <property name="frame" value="tufo_p"/>
   </properties>
-  <image source="pecas/tufo_p.png" width="8" height="10"/>
+  <image source="pecas/tufo_p.png" width="10" height="18"/>
  </tile>
- <tile id="164">
+ <tile id="170">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="M"/>
    <property name="frame" value="tufo_m"/>
   </properties>
-  <image source="pecas/tufo.png" width="10" height="14"/>
+  <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="165">
+ <tile id="171">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="G"/>
    <property name="frame" value="tufo_g"/>
   </properties>
-  <image source="pecas/tufo_g.png" width="14" height="18"/>
+  <image source="pecas/tufo_g.png" width="24" height="34"/>
  </tile>
 </tileset>

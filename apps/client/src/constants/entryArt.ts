@@ -1,4 +1,4 @@
-import type { Biome } from '@ff2/shared'
+import { atDensity, type Biome } from '@ff2/shared'
 
 /**
  * Atelier art the entry screens draw (title, login, character and farm creation). Each widget and backdrop is an
@@ -43,7 +43,7 @@ export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`
 
-/** The icon sheet (export `icones/icones.png`, 16 art px cells) and its table of ids. */
+/** The icon sheet (export `icones/icones.png`, 16 density-1 art px cells) and its table of ids. */
 export const ICONS_IMAGE_FILE = 'icones/icones.png'
 export const ICONS_INFO_FILE = 'icones/icones.json'
-export const ICON_CELL_PX = 16
+export const ICON_CELL_PX = atDensity(16)

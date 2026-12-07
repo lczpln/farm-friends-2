@@ -1,7 +1,7 @@
 {
  "id": "amigos",
  "label": "Amigos",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "d": "@hera+1"
   },
   "rows": [
-   "................",
-   ".........bbbb...",
-   "........bbbbbb..",
-   "..aaaa..bbbbbb..",
-   ".aaaaaa.bbbbbb..",
-   ".aaaaaa..bbbb...",
-   ".aaaaaa.dddddd..",
-   "..aaaa.dddddddd.",
-   ".cccccc.dddddddd",
-   "cccccccc.ddddddd",
-   "cccccccc.ddddddd",
-   "cccccccc.ddddddd",
-   "cccccccc.ddddddd",
-   "cccccccc........",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "..................bbbbbbbb......",
+   "..................bbbbbbbb......",
+   "................bbbbbbbbbbbb....",
+   "................bbbbbbbbbbbb....",
+   "....aaaaaaaa....bbbbbbbbbbbb....",
+   "....aaaaaaaa....bbbbbbbbbbbb....",
+   "..aaaaaaaaaaaa..bbbbbbbbbbbb....",
+   "..aaaaaaaaaaaa..bbbbbbbbbbbb....",
+   "..aaaaaaaaaaaa....bbbbbbbb......",
+   "..aaaaaaaaaaaa....bbbbbbbb......",
+   "..aaaaaaaaaaaa..dddddddddddd....",
+   "..aaaaaaaaaaaa..dddddddddddd....",
+   "....aaaaaaaa..dddddddddddddddd..",
+   "....aaaaaaaa..dddddddddddddddd..",
+   "..cccccccccccc..dddddddddddddddd",
+   "..cccccccccccc..dddddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc..dddddddddddddd",
+   "cccccccccccccccc................",
+   "cccccccccccccccc................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

@@ -5,55 +5,63 @@
   "place": "outside"
  },
  "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
-   "A": "@ferro+3",
-   "B": "@ferro+1",
-   "C": "@ferro",
-   "D": "@madeira-4",
-   "E": "@madeira-1",
-   "F": "@madeira-3",
-   "G": "@madeira+1"
+   "A": "@algodao-1",
+   "B": "@ferro+3",
+   "C": "@ferro+2",
+   "D": "@ferro+1",
+   "E": "@ferro",
+   "F": "@ferro-1",
+   "G": "@ferro-3",
+   "H": "@madeira-escura+1",
+   "I": "@madeira-escura",
+   "J": "@madeira-escura-1",
+   "K": "@madeira-escura-2",
+   "L": "@madeira-3",
+   "M": "@madeira-2",
+   "N": "@ferro-2",
+   "O": "@madeira-4",
+   "P": "@algodao-2",
+   "Q": "@madeira",
+   "R": "@madeira+2",
+   "S": "@madeira-1"
   },
   "rows": [
-   "................",
-   "..........AAAB..",
-   ".........ABBBC..",
-   ".........ABBBC..",
-   ".........ABBC...",
-   ".........BCCD...",
-   "..........EF....",
-   ".........GE.....",
-   "........GE......",
-   ".......GE.......",
-   "......GE........",
-   ".....GE.........",
-   "....GE..........",
-   "...GE...........",
-   "..GE............",
-   "................"
+   "................................",
+   "..................ABBBBBBBC.....",
+   ".................ACCCCCCCCCC....",
+   "................ADDDDDDDDEDF....",
+   "...............ADDDDDBDDDDDF....",
+   "...............ADDDDDDGDDDHI....",
+   "...............ADDEDDDDDDIJK....",
+   "...............ADDDDDDDDBJF.....",
+   "...............ADDDDDDDDDGL.....",
+   "...............ADEDDEDDDFLML....",
+   "...............ADDDDDDDFLML.....",
+   "...............AEEEEEENOML......",
+   "...............PAPAPAPLML.......",
+   "....................QMML........",
+   "...................RQSL.........",
+   "..................RQSL..........",
+   ".................RQSL...........",
+   "................RMSL............",
+   "...............RQSL.............",
+   "..............RQSL..............",
+   ".............RQSL...............",
+   "............RQSL................",
+   "...........RQSL.................",
+   "..........RMSL..................",
+   ".........RQSL...................",
+   "........RQSL....................",
+   ".......RQSL.....................",
+   "......RQSL......................",
+   ".....RQSL.......................",
+   "....RMSL........................",
+   ".....SL.........................",
+   "................................"
   ]
- },
- "variants": {
-  "madeira": {
-   "label": "Enxada de madeira",
-   "swap": {
-    "ferro": "madeira-escura"
-   }
-  },
-  "aco": {
-   "label": "Enxada de aço",
-   "swap": {
-    "ferro": "ardosia"
-   }
-  },
-  "temperado": {
-   "label": "Enxada de aço temperado",
-   "swap": {
-    "ferro": "agua"
-   }
-  }
  }
 }

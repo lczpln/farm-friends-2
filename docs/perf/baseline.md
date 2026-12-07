@@ -33,3 +33,11 @@ M2 farm loop (2026-12-06): `pnpm perf` now plants the whole field first (`fillFi
 every stage) so the walk draws the worst case; `--empty` walks the farm as handed over. No change from main on this
 machine: crops share the pieces atlas, so they batch with the other pieces; the HUD, bag and growth refresh (once a
 second, a pass over the worked tiles) cost nothing measurable. Heap moves a few MB between runs either way (GC timing).
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-06 | art density 2 (tile 64x32, 2x art, fonts blown up) | desktop 1280x720 (portrait column, x1) | 59.4 | 18.33 | 20.01 | 2 / 2 | 23.4 |
+| 2026-12-06 | art density 2 (tile 64x32, 2x art, fonts blown up) | phone (Pixel 7 profile, 360x801 art px, x3) | 60.0 | 16.67 | 16.68 | 7 / 7 | 33.5 |
+
+Density 2 keeps the frame rate and draw calls. GPU memory for the game's textures grows about 3.7x (39 to 145 MB,
+measured in the density test); the heap above is JS only. Measure on a low-end phone before closing M2.

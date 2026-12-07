@@ -1,3 +1,5 @@
+import { atDensity } from '@ff2/shared'
+
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
  * one bubble for one action, an arc for several. Provisional set until M2 gives actions their rules; bubble art
@@ -75,10 +77,10 @@ export const WORK_MARKER_ALPHA = 0.45
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'
 
-/** Bubble layout, in art px. A bubble is about 2 cm across on a phone at the default zoom. */
-export const BUBBLE_RADIUS = 11
+/** Bubble layout, in art px (designed at density 1). A bubble is about 2 cm across on a phone at the default zoom. */
+export const BUBBLE_RADIUS = atDensity(11)
 /** Distance from the thing's anchor to the bubbles' centres. */
-export const BUBBLE_ARC_RADIUS = 36
+export const BUBBLE_ARC_RADIUS = atDensity(36)
 /**
  * Provisional paper look drawn in code (Lucas: bubbles are paper), until the paper texture comes from atelier:
  * cream paper lit from the upper left, a tone outline and a few fibres.
@@ -91,14 +93,14 @@ export const BUBBLE_PAPER_COLOURS = {
   fibre: 0xc4a97c,
 } as const
 /** Fibre specks on the paper: one every this many pixels, placed by a fixed hash so every bubble matches. */
-export const BUBBLE_PAPER_FIBRE_SPACING = 7
+export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)
 /** Angle between neighbouring bubbles of an arc (radians); the arc is centred straight above the anchor. */
 export const BUBBLE_ARC_STEP = Math.PI / 5
 /** Bubbles keep this far inside the screen's edge (art px); the HUD bar takes the top. */
-export const BUBBLE_SCREEN_MARGIN_PX = 2
+export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
 /** A seed bubble's count sits at its lower right, this far from the centre. */
-export const BUBBLE_COUNT_OFFSET_PX = 5
+export const BUBBLE_COUNT_OFFSET_PX = atDensity(5)
 /** Ground and zone bubbles open this far above the tapped point, so they clear a character standing there. */
-export const GROUND_BUBBLE_LIFT_PX = 18
+export const GROUND_BUBBLE_LIFT_PX = atDensity(18)
 /** The keyboard action key opens the bubbles of the nearest thing within this many tiles. */
 export const KEYBOARD_REACH_TILES = 1.5

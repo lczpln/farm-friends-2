@@ -1,7 +1,7 @@
 {
  "id": "bioma-serra",
  "label": "Serra",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "p": "@pinho"
   },
   "rows": [
-   "................",
-   "................",
-   "......b.........",
-   ".....bba........",
-   "....bbbaa.......",
-   "....bbaaac......",
-   "...bbaaaac..b...",
-   "...baaaaacbba...",
-   "..bbaaaaacbaac..",
-   "..baaaaaaccaac..",
-   ".bbaaaaaaccaaac.",
-   ".baaaaaaaccaaac.",
-   "bbaaaaaaacaaaacc",
-   "cccccccccccccccc",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............bb..................",
+   "............bb..................",
+   "..........bbbbaa................",
+   "..........bbbbaa................",
+   "........bbbbbbaaaa..............",
+   "........bbbbbbaaaa..............",
+   "........bbbbaaaaaacc............",
+   "........bbbbaaaaaacc............",
+   "......bbbbaaaaaaaacc....bb......",
+   "......bbbbaaaaaaaacc....bb......",
+   "......bbaaaaaaaaaaccbbbbaa......",
+   "......bbaaaaaaaaaaccbbbbaa......",
+   "....bbbbaaaaaaaaaaccbbaaaacc....",
+   "....bbbbaaaaaaaaaaccbbaaaacc....",
+   "....bbaaaaaaaaaaaaccccaaaacc....",
+   "....bbaaaaaaaaaaaaccccaaaacc....",
+   "..bbbbaaaaaaaaaaaaccccaaaaaacc..",
+   "..bbbbaaaaaaaaaaaaccccaaaaaacc..",
+   "..bbaaaaaaaaaaaaaaccccaaaaaacc..",
+   "..bbaaaaaaaaaaaaaaccccaaaaaacc..",
+   "bbbbaaaaaaaaaaaaaaccaaaaaaaacccc",
+   "bbbbaaaaaaaaaaaaaaccaaaaaaaacccc",
+   "cccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccc",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

@@ -5,8 +5,8 @@
  "settings": {
   "screenHeight": 1080,
   "interface": [
-   480,
-   270
+   960,
+   540
   ],
   "normals": "gl",
   "style": {
@@ -93,8 +93,8 @@
     "pitch": 30,
     "lightAzimuth": -60,
     "lightElevation": 62,
-    "ambient": 0.22,
-    "shadeBands": 4,
+    "ambient": 0.32,
+    "shadeBands": 6,
     "lightDepth": 0.17,
     "lightSteps": 2,
     "ao": 0.5,
@@ -121,7 +121,18 @@
     "shadeKeepColour": true,
     "shadowFoot": "ellipse",
     "shadowTint": "",
-    "drawnLattice": "fit"
+    "drawnLattice": "fit",
+    "lighting": {
+     "simplify": 4,
+     "bounce": 1,
+     "rim": 1
+    },
+    "dither": {
+     "bands": 1,
+     "gradient": true,
+     "pattern": "ordered",
+     "shadow": 3
+    }
    },
    "export": {
     "presets": true,
@@ -136,6 +147,7 @@
    "effect": {
     "smooth": false
    }
-  }
+  },
+  "density": 2
  }
 }

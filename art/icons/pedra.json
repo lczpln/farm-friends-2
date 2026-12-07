@@ -4,32 +4,49 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
    "A": "@pedra+2",
    "B": "@pedra",
    "C": "@pedra+1",
-   "D": "@pedra-2"
+   "D": "@pedra-2",
+   "E": "@pedra-1"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "................",
-   ".....AAAAB......",
-   "...AABBAACAB....",
-   "..ABBAACCBBBB...",
-   ".ABBCCCBBBBBBB..",
-   ".ABBBBBBBBBBBBB.",
-   ".BBBBBBBBBBBBBD.",
-   "..BDBBBBBBBBDD..",
-   "....BDDDDDDD....",
-   "................",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........AAAAAAAAAB............",
+   "..........ACCCCCCCBD............",
+   "......AAAABBBBAAAAACAAAB........",
+   "......ACCCBBBBAACACCCCBD........",
+   "....AABBBBAAAACCCCBBBBBBAB......",
+   "....ACBBBBAACACCCCBBBBBBBD......",
+   "..AABBBBAACCCCBBBBBBBBBBBBAB....",
+   "..ACBBBBCCCCCCBBBBBBBBBBBBBD....",
+   "..ACBBBBBBBBBBBBBBBBBBBBBBBBAB..",
+   "..ACBBBBBBBBBBBBBBBBBBBBBBBBBD..",
+   "..ABBBBBBBBBBBBBBBBBBBBBBBBBED..",
+   "..BDBBBBBBBBBBBBBBBBBBBBBBBBDD..",
+   "....ABEEBBBBBBBBBBBBBBBBEEED....",
+   "....BDDDBBBBBBBBBBBBBBBBDDDD....",
+   "........ABEEEEEEEEEEEEED........",
+   "........BDDDDDDDDDDDDDDD........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

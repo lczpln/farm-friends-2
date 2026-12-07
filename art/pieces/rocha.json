@@ -44,19 +44,19 @@
    "if": "$tam == 1",
    "material": "pedra-bruta",
    "shape": {
-    "smooth": "1.5 * $art",
+    "smooth": "1.5 * (2 * $art)",
     "union": [
      {
       "solid": "box",
       "size": [
-       "9 * $art",
-       "6 * $art",
-       "8 * $art"
+       "9 * (2 * $art)",
+       "6 * (2 * $art)",
+       "8 * (2 * $art)"
       ],
-      "round": "2.2 * $art",
+      "round": "2.2 * (2 * $art)",
       "at": [
        0,
-       "3 * $art",
+       "3 * (2 * $art)",
        0
       ],
       "rot": [
@@ -68,15 +68,15 @@
      {
       "solid": "box",
       "size": [
-       "6 * $art",
-       "4 * $art",
-       "6 * $art"
+       "6 * (2 * $art)",
+       "4 * (2 * $art)",
+       "6 * (2 * $art)"
       ],
-      "round": "1.6 * $art",
+      "round": "1.6 * (2 * $art)",
       "at": [
-       "-4 * $art",
-       "2 * $art",
-       "2 * $art"
+       "-4 * (2 * $art)",
+       "2 * (2 * $art)",
+       "2 * (2 * $art)"
       ],
       "rot": [
        0,
@@ -92,19 +92,19 @@
    "if": "$tam == 2",
    "material": "pedra-bruta",
    "shape": {
-    "smooth": "3 * $art",
+    "smooth": "3 * (2 * $art)",
     "union": [
      {
       "solid": "box",
       "size": [
-       "15 * $art",
-       "10 * $art",
-       "13 * $art"
+       "15 * (2 * $art)",
+       "10 * (2 * $art)",
+       "13 * (2 * $art)"
       ],
-      "round": "4.5 * $art",
+      "round": "4.5 * (2 * $art)",
       "at": [
-       "-1 * $art",
-       "5 * $art",
+       "-1 * (2 * $art)",
+       "5 * (2 * $art)",
        0
       ],
       "rot": [
@@ -116,15 +116,15 @@
      {
       "solid": "box",
       "size": [
-       "8 * $art",
-       "5 * $art",
-       "8 * $art"
+       "8 * (2 * $art)",
+       "5 * (2 * $art)",
+       "8 * (2 * $art)"
       ],
-      "round": "2.2 * $art",
+      "round": "2.2 * (2 * $art)",
       "at": [
-       "7 * $art",
-       "2.5 * $art",
-       "4 * $art"
+       "7 * (2 * $art)",
+       "2.5 * (2 * $art)",
+       "4 * (2 * $art)"
       ],
       "rot": [
        4,

@@ -200,20 +200,20 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__camisa",
-    "textureURL": "personagens/homem/camisa.png",
-    "atlasURL": "personagens/homem_morena/camisa.json"
+    "textureURL": "personagens/homem_morena/camisa.png",
+    "atlasURL": "personagens/homem/camisa.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__camisa_azul",
-    "textureURL": "personagens/homem/camisa_azul.png",
-    "atlasURL": "personagens/homem_morena/camisa_azul.json"
+    "textureURL": "personagens/homem_morena/camisa_azul.png",
+    "atlasURL": "personagens/homem/camisa_azul.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__camisa_verde",
-    "textureURL": "personagens/homem/camisa_verde.png",
-    "atlasURL": "personagens/homem_morena/camisa_verde.json"
+    "textureURL": "personagens/homem_morena/camisa_verde.png",
+    "atlasURL": "personagens/homem/camisa_verde.json"
    },
    {
     "type": "aseprite",
@@ -224,26 +224,26 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__cabelo-curto",
-    "textureURL": "personagens/homem/cabelo-curto.png",
-    "atlasURL": "personagens/homem_escura/cabelo-curto.json"
+    "textureURL": "personagens/homem_morena/cabelo-curto.png",
+    "atlasURL": "personagens/homem/cabelo-curto.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__cabelo-curto_loiro",
-    "textureURL": "personagens/homem/cabelo-curto_loiro.png",
-    "atlasURL": "personagens/homem_morena/cabelo-curto_loiro.json"
+    "textureURL": "personagens/homem_morena/cabelo-curto_loiro.png",
+    "atlasURL": "personagens/homem/cabelo-curto_loiro.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__cabelo-curto_ruivo",
-    "textureURL": "personagens/homem/cabelo-curto_ruivo.png",
-    "atlasURL": "personagens/homem_morena/cabelo-curto_ruivo.json"
+    "textureURL": "personagens/homem_morena/cabelo-curto_ruivo.png",
+    "atlasURL": "personagens/homem/cabelo-curto_ruivo.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__cabelo-curto_grisalho",
-    "textureURL": "personagens/homem/cabelo-curto_grisalho.png",
-    "atlasURL": "personagens/homem_morena/cabelo-curto_grisalho.json"
+    "textureURL": "personagens/homem_morena/cabelo-curto_grisalho.png",
+    "atlasURL": "personagens/homem/cabelo-curto_grisalho.json"
    },
    {
     "type": "aseprite",
@@ -254,20 +254,20 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__chapeu",
-    "textureURL": "personagens/homem/chapeu.png",
-    "atlasURL": "personagens/homem_morena/chapeu.json"
+    "textureURL": "personagens/homem_morena/chapeu.png",
+    "atlasURL": "personagens/homem/chapeu.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__barba",
-    "textureURL": "personagens/homem/barba.png",
-    "atlasURL": "personagens/homem_escura/barba.json"
+    "textureURL": "personagens/homem_morena/barba.png",
+    "atlasURL": "personagens/homem/barba.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__barba_grisalho",
-    "textureURL": "personagens/homem/barba_grisalho.png",
-    "atlasURL": "personagens/homem_morena/barba_grisalho.json"
+    "textureURL": "personagens/homem_morena/barba_grisalho.png",
+    "atlasURL": "personagens/homem/barba_grisalho.json"
    },
    {
     "type": "aseprite",
@@ -337,8 +337,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_escura__cabelo-curto",
-    "textureURL": "personagens/homem/cabelo-curto.png",
-    "atlasURL": "personagens/homem_escura/cabelo-curto.json"
+    "textureURL": "personagens/homem_escura/cabelo-curto.png",
+    "atlasURL": "personagens/homem/cabelo-curto.json"
    },
    {
     "type": "aseprite",
@@ -373,8 +373,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_escura__barba",
-    "textureURL": "personagens/homem/barba.png",
-    "atlasURL": "personagens/homem_escura/barba.json"
+    "textureURL": "personagens/homem_escura/barba.png",
+    "atlasURL": "personagens/homem/barba.json"
    },
    {
     "type": "aseprite",
@@ -521,20 +521,20 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__camisa",
-    "textureURL": "personagens/mulher/camisa.png",
-    "atlasURL": "personagens/mulher_morena/camisa.json"
+    "textureURL": "personagens/mulher_morena/camisa.png",
+    "atlasURL": "personagens/mulher/camisa.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__camisa_azul",
-    "textureURL": "personagens/mulher/camisa_azul.png",
-    "atlasURL": "personagens/mulher_morena/camisa_azul.json"
+    "textureURL": "personagens/mulher_morena/camisa_azul.png",
+    "atlasURL": "personagens/mulher/camisa_azul.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__camisa_verde",
-    "textureURL": "personagens/mulher/camisa_verde.png",
-    "atlasURL": "personagens/mulher_morena/camisa_verde.json"
+    "textureURL": "personagens/mulher_morena/camisa_verde.png",
+    "atlasURL": "personagens/mulher/camisa_verde.json"
    },
    {
     "type": "aseprite",
@@ -545,32 +545,32 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-longo",
-    "textureURL": "personagens/mulher/cabelo-longo.png",
-    "atlasURL": "personagens/mulher_escura/cabelo-longo.json"
+    "textureURL": "personagens/mulher_morena/cabelo-longo.png",
+    "atlasURL": "personagens/mulher/cabelo-longo.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-longo_loiro",
-    "textureURL": "personagens/mulher/cabelo-longo_loiro.png",
-    "atlasURL": "personagens/mulher_morena/cabelo-longo_loiro.json"
+    "textureURL": "personagens/mulher_morena/cabelo-longo_loiro.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_loiro.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-longo_ruivo",
-    "textureURL": "personagens/mulher/cabelo-longo_ruivo.png",
-    "atlasURL": "personagens/mulher_morena/cabelo-longo_ruivo.json"
+    "textureURL": "personagens/mulher_morena/cabelo-longo_ruivo.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_ruivo.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-longo_grisalho",
-    "textureURL": "personagens/mulher/cabelo-longo_grisalho.png",
-    "atlasURL": "personagens/mulher_morena/cabelo-longo_grisalho.json"
+    "textureURL": "personagens/mulher_morena/cabelo-longo_grisalho.png",
+    "atlasURL": "personagens/mulher/cabelo-longo_grisalho.json"
    },
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__chapeu",
-    "textureURL": "personagens/mulher/chapeu.png",
-    "atlasURL": "personagens/mulher_morena/chapeu.json"
+    "textureURL": "personagens/mulher_morena/chapeu.png",
+    "atlasURL": "personagens/mulher/chapeu.json"
    },
    {
     "type": "aseprite",
@@ -640,8 +640,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_escura__cabelo-longo",
-    "textureURL": "personagens/mulher/cabelo-longo.png",
-    "atlasURL": "personagens/mulher_escura/cabelo-longo.json"
+    "textureURL": "personagens/mulher_escura/cabelo-longo.png",
+    "atlasURL": "personagens/mulher/cabelo-longo.json"
    },
    {
     "type": "aseprite",

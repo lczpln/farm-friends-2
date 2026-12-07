@@ -3,7 +3,9 @@
 Status: **direction decided** (Lucas, 2026-12-06); numbers are proposals until playtests.
 Builds on `crops-balance.md` (the crop ladder and its sims), `game-design.md` 6a (weather), 6b (soil), 6d (crops and
 pests), `economy-balance.md` (greenhouse, fruit trees) and `fishing-balance.md` (piracema).
-Code: `tools/crops/seasons.ts` (data and the speed formula), `tools/crops/season-sim.ts` (sim and `--check`).
+Code: the game's rules are in `packages/shared/src/seasons/` (monthly climate table, speed formula, the farm's growth
+speed) and each crop's `climate` in `items/crops.ts`; `tools/crops/seasons.ts` reads them for the sims, and
+`tools/crops/season-sim.ts` runs the sim and `--check`.
 
 ## 1. Decisions
 
@@ -50,9 +52,11 @@ Until the weather sim runs in the game, each biome has a mean temperature and a 
 | campo | 25 | 25 | 25 | 24 | 22 | 21 | 21 | 23 | 25 | 26 | 25 | 25 | Nov–Mar |
 
 **Speed** = 1 inside the crop's range, minus 0.125 per °C outside it, × 0.75 in a wet month for a crop that
-dislikes rain (a stand-in for fungus until M6 pests), and never below 0.5. Under 0.75 the harvest is capped at ★★.
-Speed is read for the current month while the crop grows (a crop planted at the end of March keeps growing in April
-at April's speed). The greenhouse sets it to 1.
+dislikes rain (a stand-in for fungus until M6 pests), and never below 0.5. Speed is read for the current Brazil month while the crop grows (a crop planted at the end of March keeps growing in
+April at April's speed); the game sums each month's wet time at that month's speed. **Star cap** (Lucas,
+2026-12-07): a crop that made more than half of its growth at a speed under 0.75 is capped at ★★, so waiting for the
+month to turn before harvesting does not lift it. Care (wet share of the growing time) counts wet time, not
+growth, so a slow crop kept wet is not punished twice. The greenhouse sets the speed to 1.
 
 Average speed per season (1 = full speed):
 
@@ -104,12 +108,12 @@ Fruit-tree months follow the sources in `crops-balance.md` and `crops-catalogue.
 ## 5. Does it break the pace? Simulation
 
 `pnpm exec tsx tools/crops/season-sim.ts` runs the `sim.ts` model for 60 days with the speed above, for every biome and
-four start months (players join at any time), against a world without seasons. XP curve ×8 with rested XP, as
-the game plays it (Lucas, 2026-12-06).
+four start months (players join at any time), against a world without seasons. Crops, XP curve (×8) and rested XP are
+the game's own (@ff2/shared).
 
 | Player | Days later to the last crop (café) | Money after 60 days | Plantings below full speed |
 |---|---|---|---|
-| Casual (4 looks a day) | −0.6 to +3.0 | 0 to −5 % | 10–65 % |
+| Casual (4 looks a day) | −0.6 to +2.4 | −1 to −6 % | 9–65 % |
 | Mínimo (2 looks a day) | 0 to +1.5 | 0 to −7 % | 19–75 % |
 
 - Seasons change **what** players plant (up to 3 in 4 plantings in some biome-months are not at full speed), but

@@ -1,7 +1,7 @@
 {
  "id": "semente",
  "label": "Sementes",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -12,22 +12,38 @@
    "e": "@folha"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "....bbbbbbbbb...",
-   "....aaaaaaaaa...",
-   "....aaaaeaaaa...",
-   "....aaaaeaaaa...",
-   "....aaadccaaa...",
-   "....aadddcaaa...",
-   "....aacdcccaa...",
-   "....aaacccaaa...",
-   "....aaacccaaa...",
-   "....aaaacaaaa...",
-   "....aaaaaaaaa...",
-   "....aaaaaaaaa...",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........bbbbbbbbbbbbbbbbbb......",
+   "........bbbbbbbbbbbbbbbbbb......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaeeaaaaaaaa......",
+   "........aaaaaaaaeeaaaaaaaa......",
+   "........aaaaaaaaeeaaaaaaaa......",
+   "........aaaaaaaaeeaaaaaaaa......",
+   "........aaaaaaddccccaaaaaa......",
+   "........aaaaaaddccccaaaaaa......",
+   "........aaaaddddddccaaaaaa......",
+   "........aaaaddddddccaaaaaa......",
+   "........aaaaccddccccccaaaa......",
+   "........aaaaccddccccccaaaa......",
+   "........aaaaaaccccccaaaaaa......",
+   "........aaaaaaccccccaaaaaa......",
+   "........aaaaaaccccccaaaaaa......",
+   "........aaaaaaccccccaaaaaa......",
+   "........aaaaaaaaccaaaaaaaa......",
+   "........aaaaaaaaccaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "........aaaaaaaaaaaaaaaaaa......",
+   "................................",
+   "................................"
   ]
  }
 }

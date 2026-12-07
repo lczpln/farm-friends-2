@@ -11,15 +11,15 @@
  },
  "values": {
   "base": "1",
-  "baseW": 36,
-  "baseH": 12,
+  "baseW": 72,
+  "baseH": 24,
   "ringDepth": 1,
-  "postH": 30,
-  "postW": 4,
-  "roofW": 46,
-  "roofH": 16,
-  "roofD": 24,
-  "eave": 1,
+  "postH": 60,
+  "postW": 8,
+  "roofW": 92,
+  "roofH": 32,
+  "roofD": 48,
+  "eave": 2,
   "backPanel": 0,
   "mid": 1,
   "mouth": 1
@@ -27,5 +27,6 @@
  "polish": {
   "tones": 4,
   "drawn": true
- }
+ },
+ "density": 2
 }

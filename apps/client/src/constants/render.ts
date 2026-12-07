@@ -1,7 +1,8 @@
+import { atDensity } from '@ff2/shared'
 /** Rendering and screen fitting. The game is played upright (portrait) on phones. */
 
 /** Target art pixels across the portrait width; the zoom is the whole number of device pixels closest to it. */
-export const ART_PORTRAIT_WIDTH_PX = 180
+export const ART_PORTRAIT_WIDTH_PX = atDensity(180)
 /** Never scale the art below one device pixel per art pixel. */
 export const MIN_ZOOM = 1
 /**

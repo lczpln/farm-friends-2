@@ -3,28 +3,32 @@
  * spending on plots and repairs, the farm level and the crafts. Pure data + formulas; economy-sim.ts plays them.
  * Energy costs are decided (section 5); the rest are proposals.
  */
-import { type CropRow, build } from './ladder'
-import { LEVEL_SCALE, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, levelSpan } from './progress'
+import {
+  BED_SLEEP_MULTIPLIERS,
+  type CraftId,
+  ENERGY_COST,
+  ENERGY_REGEN_ASLEEP_PER_MINUTE,
+  ENERGY_REGEN_AWAKE_PER_MINUTE,
+} from '@ff2/shared'
+import { GAME_CROPS } from './game-crops'
+import { type CropRow } from './ladder'
 
-// x8 with rested XP keeps the casual's last crop near day 30
-export { LEVEL_SCALE, RESTED_CAP_SPANS, RESTED_SHARE_PER_HOUR, levelSpan }
-
-export const CROPS = build()
+export const CROPS = GAME_CROPS
 
 // --- Energy (decided, section 5) ---
 export type EnergyAction = 'plant' | 'water' | 'till' | 'cut_small' | 'cut_big' | 'rock' | 'cast'
 export const ENERGY: Readonly<Record<EnergyAction, number>> = {
-  plant: 2,
-  water: 1,
-  till: 2,
+  plant: ENERGY_COST.plant,
+  water: ENERGY_COST.water,
+  till: ENERGY_COST.till,
   cut_small: 4,
   cut_big: 8,
   rock: 4,
   cast: 2,
 }
-export const AWAKE_REGEN = 0.5 // energy per minute awake (decided, Lucas 2026-12-06)
-export const SLEEP_REGEN = 1.0 // energy per minute in bed at any hour (night, nap, logged out in bed), times the bed
-export const MAT_BED = 1.1 // the starting bed (esteira); better beds in items-catalogue.ts
+export const AWAKE_REGEN = ENERGY_REGEN_AWAKE_PER_MINUTE // decided, Lucas 2026-12-06
+export const SLEEP_REGEN = ENERGY_REGEN_ASLEEP_PER_MINUTE // energy per minute in bed at any hour (night, nap, logged out in bed), times the bed
+export const MAT_BED = BED_SLEEP_MULTIPLIERS[0]! // the starting bed (esteira); better beds in items-catalogue.ts
 export const MAX_NAP_MINUTES = 10 // out of energy with work waiting, the non-stop player lies down this long at most
 export const NAP_UNTIL_SHARE = 0.9 // ... or until the bar is this full
 
@@ -103,25 +107,21 @@ export function repairCoins(level: number): number {
 // --- Level and crafts (proposal, docs/design/levels.md) ---
 // The farm level (Nível) is the only gate for the farm: seeds, repairs, tool tiers, energy. Every kind of work feeds
 // it: harvests give their crop XP; work outside farming gives SIDE_XP_SHARE of the XP per energy of the newest seed
-// unlocked, per energy of the action (base cost, so a better tool never lowers XP). Crafts (ofícios: pesca, cozinha,
-// lenha, mineração) measure how well the player does one activity. All four share one curve (cooking uses it too,
-// items-catalogue.ts); the three gathering crafts grow by base energy spent. Trees and rocks are limited per farm,
-// so wood and stone give more craft XP per energy than fishing, which is unlimited.
+// unlocked, per energy of the action (base cost, so a better tool never lowers XP). Crafts (ofícios) measure how well
+// the player does one activity: only pesca and cozinha (Lucas 2026-12-06, @ff2/shared CRAFT_IDS); cutting wood and
+// breaking rocks are plain work that feeds the Nível. Both crafts share one curve (cooking in items-catalogue.ts);
+// pesca grows by base energy spent casting.
 export const SIDE_XP_SHARE = 0.1
 export type GatherAction = 'cut_small' | 'cut_big' | 'rock' | 'cast'
-export type Craft = 'pesca' | 'lenha' | 'mineração'
-export const CRAFT_OF: Readonly<Record<GatherAction, Craft>> = {
-  cut_small: 'lenha',
-  cut_big: 'lenha',
-  rock: 'mineração',
-  cast: 'pesca',
-}
-export const CRAFT_XP_PER_ENERGY: Readonly<Record<Craft, number>> = { pesca: 0.35, lenha: 1.0, mineração: 1.5 }
+/** The gathering crafts: the shared crafts other than cooking. */
+export type Craft = Exclude<CraftId, 'cozinha'>
+export const CRAFT_OF: Readonly<Partial<Record<GatherAction, Craft>>> = { cast: 'pesca' }
+export const CRAFT_XP_PER_ENERGY: Readonly<Record<Craft, number>> = { pesca: 0.35 }
 export const CRAFTS = Object.keys(CRAFT_XP_PER_ENERGY) as Craft[]
 export const CRAFT_XP_BASE = 20 // total craft XP for craft level L = CRAFT_XP_BASE x (L - 1)^2
 export const CRAFT_MAX_LEVEL = 10
 /** The craft each biome's land favours. */
-export const BIOME_CRAFT: Readonly<Partial<Record<Biome, Craft>>> = { mata: 'lenha', serra: 'mineração', rio: 'pesca' }
+export const BIOME_CRAFT: Readonly<Partial<Record<Biome, Craft>>> = { rio: 'pesca' }
 
 /** XP per energy of the newest seed unlocked: planting plus one watering. */
 export function cropXpPerEnergy(level: number): number {

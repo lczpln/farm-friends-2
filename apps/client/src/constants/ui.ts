@@ -1,4 +1,5 @@
-/** Screen UI drawn over the world (art px of the game canvas, fixed to the camera). */
+import { atDensity } from '@ff2/shared'
+/** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
 export const LABEL_FONT_KEY = 'fonte_rotulo'
@@ -6,20 +7,28 @@ export const LABEL_FONT_INFO_KEY = 'fonte_rotulo_info'
 export const LABEL_FONT_URL = 'fontes/rotulo.png'
 export const LABEL_FONT_INFO_URL = 'fontes/rotulo.json'
 
+/**
+ * The art density atelier's pixel fonts are drawn at. They are still the density-1 fonts, so the game blows them up
+ * by ART_DENSITY / FONT_DRAWN_DENSITY when it registers them; set this to 2 once the fonts are redrawn at 2x.
+ */
+export const FONT_DRAWN_DENSITY = 1
+/** Texture key suffix of a font blown up to the art density. */
+export const BLOWN_FONT_SUFFIX = '@densidade'
+
 /** The "tool in hand" paper strip at the bottom, within thumb reach (interface doc, way 3). */
 export const TOOL_STRIP = {
-  height: 20,
-  bottomMargin: 10,
-  padding: 6,
+  height: atDensity(20),
+  bottomMargin: atDensity(10),
+  padding: atDensity(6),
   /** Space between the label and the "Pronto" button. */
-  gap: 8,
-  buttonPadding: 4,
-  buttonHeight: 14,
+  gap: atDensity(8),
+  buttonPadding: atDensity(4),
+  buttonHeight: atDensity(14),
 } as const
 /** The paper panel texture stretched (nine-slice) for paper UI. */
 export const PAPER_PANEL_KEY = 'paper-panel'
-export const PAPER_PANEL_SIZE = 12
-export const PAPER_PANEL_CORNER = 4
+export const PAPER_PANEL_SIZE = atDensity(12)
+export const PAPER_PANEL_CORNER = atDensity(4)
 
 /** Above the world and the bubbles. */
 export const UI_DEPTH = 950_000
@@ -32,40 +41,40 @@ export const TEXT = {
 
 /** The top bar on the farm (information only, interface doc): energy, réis, Nível. */
 export const HUD_BAR = {
-  margin: 4,
-  height: 20,
-  padding: 4,
+  margin: atDensity(4),
+  height: atDensity(20),
+  padding: atDensity(4),
   /** Space between an icon and its value, and between groups. */
-  iconGap: 2,
-  groupGap: 8,
-  iconSize: 16,
+  iconGap: atDensity(2),
+  groupGap: atDensity(8),
+  iconSize: atDensity(16),
 } as const
 
 /** The bag (Bolsa): a button at the bottom right, a paper grid of item cells. */
 export const BAG = {
-  buttonSize: 24,
-  margin: 6,
+  buttonSize: atDensity(24),
+  margin: atDensity(6),
   columns: 5,
-  cell: 22,
+  cell: atDensity(22),
   /** The count sits at the cell's lower right. */
-  countInset: 1,
+  countInset: atDensity(1),
 } as const
 
 /** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
  * faded the tabs not shown are. */
 export const MODAL = {
-  padding: 6,
-  titleHeight: 12,
-  tabGap: 8,
+  padding: atDensity(6),
+  titleHeight: atDensity(12),
+  tabGap: atDensity(8),
   inactiveTabAlpha: 0.45,
 } as const
 
 /** The energy cost tag over the finger while painting: offset up and left so the finger does not hide it. */
 export const ENERGY_TAG = {
-  offsetX: -26,
-  offsetY: -22,
-  padding: 3,
-  height: 18,
+  offsetX: atDensity(-26),
+  offsetY: atDensity(-22),
+  padding: atDensity(3),
+  height: atDensity(18),
 } as const
 
 /** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
@@ -85,10 +94,10 @@ export const HUD_TEXT = {
   star: '*',
 } as const
 
-/** Game feel: short motions that answer every action (all screen px and ms). */
+/** Game feel: short motions that answer every action (art px designed at density 1, and ms). */
 export const FEEL = {
   /** A panel opens by rising this far while fading in. */
-  popOffset: 6,
+  popOffset: atDensity(6),
   popMs: 140,
   /** Opening starts half faded, not invisible: Phaser gives no input to a fully transparent object. */
   popStartAlpha: 0.5,
@@ -102,16 +111,16 @@ export const FEEL = {
   countUpMs: 450,
   /** An icon flying to the HUD or the bag: travel time, arc height, delay between icons of one burst. */
   flyMs: 520,
-  flyArc: 28,
+  flyArc: atDensity(28),
   flyStaggerMs: 70,
   /** Coins in a payout burst, at most. */
   maxCoinsFlying: 6,
   /** A notice stays this long, then fades. */
   toastMs: 2600,
   toastFadeMs: 260,
-  toastTop: 30,
-  toastPadding: 5,
-  toastHeight: 18,
+  toastTop: atDensity(30),
+  toastPadding: atDensity(5),
+  toastHeight: atDensity(18),
 } as const
 
 /** The coin icon (réis) and the HUD notices' texts. */
