@@ -1,0 +1,247 @@
+import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
+import {
+  addItem,
+  defaultStarterLook,
+  FARM_MSG,
+  FARM_ROOM_JOIN_PATH,
+  canTill,
+  isWorkableCell,
+  PredictedFarm,
+  ROOMS_WS_PATH,
+  tileKey,
+  type AppliedCommand,
+  type DocMessage,
+  type FarmerView,
+  type PlayerCommand,
+  type PlotView,
+  type RefusedMessage,
+} from '@ff2/shared'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { AccountService } from '../account/AccountService'
+import { createAuth } from '../auth/createAuth'
+import { DEV_SIGN_IN_PATH } from '../auth/devLogin/devLoginPlugin'
+import { loadAuthPlugins } from '../auth/loadAuthPlugins'
+import { AUTH_BASE_PATH } from '../config/constants'
+import { ENV, loadServerConfig } from '../config/env'
+import { ACCOUNT_ROUTES } from '../http/accountRoutes'
+import { createHttpApp } from '../http/createHttpApp'
+import { GameStore } from '../store/GameStore'
+import { createPostgresPersistence } from '../store/postgresPersistence'
+import { createTestDatabase } from '../testing/testDatabase'
+import { attachFarmRooms, type FarmRooms } from './attachFarmRooms'
+import { registerFarmRoomRoute } from './farmRoomRoute'
+import { loadFarmWorld, type FarmWorld } from './farmWorld'
+
+const CLIENT_ORIGIN = 'http://localhost:5173'
+const TIMEOUT_MS = 30_000
+
+interface RoomState {
+  farmers: Map<string, FarmerView>
+  plots: Map<string, PlotView>
+}
+
+let url = ''
+let store: GameStore
+let world: FarmWorld
+let stop: () => Promise<void>
+
+beforeAll(async () => {
+  const { db, close } = await createTestDatabase()
+  const config = loadServerConfig({
+    [ENV.databaseUrl]: 'pglite://memory',
+    [ENV.clientOrigin]: CLIENT_ORIGIN,
+    [ENV.devLogin]: '1',
+  })
+  store = new GameStore(createPostgresPersistence(db))
+  await store.hydrate()
+  world = await loadFarmWorld()
+  const auth = createAuth(
+    db,
+    { ...config, auth: { ...config.auth, url: 'http://127.0.0.1' } },
+    await loadAuthPlugins(config),
+  )
+  const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
+  const accounts = new AccountService({ db, store, spawn })
+  const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
+  const rooms: FarmRooms = await attachFarmRooms(app.server, { store, world, now: Date.now, random: () => 0 })
+  registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, allowVisits: true })
+  url = await app.listen({ port: 0, host: '127.0.0.1' })
+  stop = async () => {
+    await rooms.close()
+    await app.close()
+    await close()
+  }
+}, TIMEOUT_MS)
+
+afterAll(async () => {
+  await stop()
+})
+
+async function post(path: string, cookie: string | undefined, body?: unknown, method = 'POST') {
+  return fetch(`${url}${path}`, {
+    method,
+    headers: { origin: CLIENT_ORIGIN, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+/** A dev player with a character and a farm; returns their session cookie and id. */
+async function newFarmer(name: string, farmName: string): Promise<{ cookie: string; id: string }> {
+  const signIn = await post(`${AUTH_BASE_PATH}${DEV_SIGN_IN_PATH}`, undefined, { name })
+  const cookie = signIn.headers
+    .getSetCookie()
+    .map((value) => value.split(';')[0])
+    .join('; ')
+  const character = { name, look: defaultStarterLook('mulher') }
+  expect((await post(ACCOUNT_ROUTES.character, cookie, character, 'PUT')).status).toBe(204)
+  expect((await post(ACCOUNT_ROUTES.farm, cookie, { name: farmName })).status).toBe(201)
+  const { user } = (await (await fetch(`${url}${AUTH_BASE_PATH}/get-session`, { headers: { cookie } })).json()) as {
+    user: { id: string }
+  }
+  return { cookie, id: user.id }
+}
+
+async function joinRoom(cookie: string, visit?: string): Promise<Room> {
+  const response = await post(FARM_ROOM_JOIN_PATH, cookie, visit ? { visit } : {})
+  expect(response.status).toBe(200)
+  const client = new Client(`${url}${ROOMS_WS_PATH}`)
+  return client.consumeSeatReservation((await response.json()) as SeatReservation)
+}
+
+/** Collects one kind of message; `next()` waits for the next one. */
+function inbox<T>(room: Room, type: string) {
+  const queue: T[] = []
+  const waiting: ((message: T) => void)[] = []
+  room.onMessage(type, (message: T) => {
+    const resolve = waiting.shift()
+    if (resolve) resolve(message)
+    else queue.push(message)
+  })
+  return {
+    next: () => (queue.length > 0 ? Promise.resolve(queue.shift()!) : new Promise<T>((r) => waiting.push(r))),
+    get count() {
+      return queue.length
+    },
+  }
+}
+
+const stateOf = (room: Room) => room.state as unknown as RoomState
+
+async function until(check: () => boolean): Promise<void> {
+  for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 20))
+  expect(check()).toBe(true)
+}
+
+/** A field cell the farmer can till, and where to stand beside it. */
+function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } {
+  const ground = world.newGround()
+  for (let v = 0; v < world.map.heightTiles; v++) {
+    for (let u = 0; u < world.map.widthTiles; u++) {
+      if (!isWorkableCell(world.map, u, v)) continue
+      if (!canTill(ground, u, v)) continue
+      const stand = { x: u + 0.5, y: v + 0.5 }
+      if (!world.map.collision.isSquareBlocked(stand.x, stand.y, 0.18)) return { u, v, stand }
+    }
+  }
+  throw new Error('the farm map has no free field cell')
+}
+
+describe('farm room', () => {
+  it('needs a session to hand out a seat', async () => {
+    expect((await post(FARM_ROOM_JOIN_PATH, undefined, {})).status).toBe(401)
+  })
+
+  it(
+    'runs the owner farm commands on the server and streams exactly what it applied',
+    async () => {
+      const owner = await newFarmer('Dona', 'Sítio da Dona')
+      const cell = fieldCell()
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.location = { mapId: 'farm', ...cell.stand }
+      addItem(ownerDoc.inventory, 'semente-rabanete', 2)
+
+      const room = await joinRoom(owner.cookie)
+      const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      const { doc } = await docs.next()
+      expect(doc.id).toBe(owner.id)
+      await applied.next() // the joining tick
+
+      const predicted = new PredictedFarm(doc, world.newGround(), Date.now())
+      const send = (command: PlayerCommand) => {
+        const { seq, outcome } = predicted.run(command, Date.now())
+        expect(outcome.refusal).toBeNull()
+        room.send(FARM_MSG.command, { seq, command })
+      }
+      send({ type: 'till', u: cell.u, v: cell.v })
+      send({ type: 'plant', u: cell.u, v: cell.v, seedId: 'semente-rabanete' })
+      for (let i = 0; i < 2; i++) predicted.confirm(await applied.next())
+      expect(predicted.pendingCount).toBe(0)
+      expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
+      await until(() => stateOf(room).plots.get(tileKey(cell.u, cell.v))?.cropId === 'rabanete')
+
+      // Too far from where the server knows the farmer stands: refused with the doc to start again from.
+      room.send(FARM_MSG.command, { seq: 99, command: { type: 'till', u: cell.u + 6, v: cell.v + 6 } })
+      const refusal = await refused.next()
+      expect(refusal.seq).toBe(99)
+      expect(['too-far', 'not-in-field']).toContain(refusal.refusal)
+      expect(refusal.doc).toEqual(store.getPlayer(owner.id))
+
+      // A malformed command is ignored; a farm rule refusal also comes back with the doc.
+      room.send(FARM_MSG.command, { seq: 100, command: { type: 'till', u: 'x' } })
+      room.send(FARM_MSG.command, { seq: 101, command: { type: 'till', u: cell.u, v: cell.v } })
+      expect((await refused.next()).seq).toBe(101)
+      expect(store.dirtyCount).toBeGreaterThan(0)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lets a visitor (dev only) and the owner see each other walk, and keeps the farm to its owner',
+    async () => {
+      const owner = await newFarmer('Zeca', 'Sítio do Zeca')
+      const visitor = await newFarmer('Mané', 'Sítio do Mané')
+      const ownerRoom = await joinRoom(owner.cookie)
+      const visitorRoom = await joinRoom(visitor.cookie, 'sitio do zeca')
+      expect(visitorRoom.roomId).toBe(ownerRoom.roomId)
+      await until(() => stateOf(ownerRoom).farmers.size === 2 && stateOf(visitorRoom).farmers.size === 2)
+
+      const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
+      expect(names).toContainEqual(['Zeca', true])
+      expect(names).toContainEqual(['Mané', false])
+
+      const start = stateOf(ownerRoom).farmers.get(ownerRoom.sessionId)!
+      const step = { x: start.x + 0.2, y: start.y, facing: 'right', moving: true }
+      await new Promise((r) => setTimeout(r, 100))
+      ownerRoom.send(FARM_MSG.move, step)
+      await until(() => Math.abs(stateOf(visitorRoom).farmers.get(ownerRoom.sessionId)!.x - step.x) < 1e-3)
+      expect(stateOf(visitorRoom).farmers.get(ownerRoom.sessionId)!.facing).toBe('right')
+
+      // A teleport is put back where the server last saw the farmer.
+      const corrections = inbox<{ x: number; y: number }>(ownerRoom, FARM_MSG.correct)
+      ownerRoom.send(FARM_MSG.move, { ...step, x: step.x + 20 })
+      expect((await corrections.next()).x).toBeCloseTo(step.x, 3)
+
+      // Visitors do not work someone else's farm.
+      const visitorApplied = inbox<AppliedCommand>(visitorRoom, FARM_MSG.applied)
+      const ownerDoc = JSON.stringify(store.getPlayer(owner.id))
+      visitorRoom.send(FARM_MSG.command, { seq: 1, command: { type: 'buySeed', seedId: 'semente-rabanete', qty: 1 } })
+      await new Promise((r) => setTimeout(r, 200))
+      expect(visitorApplied.count).toBe(0)
+      expect(JSON.stringify(store.getPlayer(owner.id))).toBe(ownerDoc)
+
+      await visitorRoom.leave()
+      await until(() => stateOf(ownerRoom).farmers.size === 1)
+      await ownerRoom.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it('cannot visit a farm that does not exist', async () => {
+    const someone = await newFarmer('Tia', 'Sítio da Tia')
+    const response = await post(FARM_ROOM_JOIN_PATH, someone.cookie, { visit: 'Nenhum Lugar' })
+    expect(response.status).toBe(404)
+  })
+})

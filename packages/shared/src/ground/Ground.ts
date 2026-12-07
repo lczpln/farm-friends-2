@@ -167,7 +167,7 @@ export class Ground {
 
   /** Takes the terrains and wetness of a ground of the same size (no allocation). */
   copyFrom(other: Ground): void {
-    if (other.width !== this.width || other.height !== this.height) throw new Error("grounds differ in size")
+    if (other.width !== this.width || other.height !== this.height) throw new Error('grounds differ in size')
     this.corners.set(other.corners)
     this.wet.set(other.wet)
   }
@@ -188,9 +188,11 @@ export class Ground {
         if (this.corners[at] !== other.corners[at]) mark(cu, cv)
       }
     }
-    for (let i = 0; i < this.wet.length; i++) if (this.wet[i] !== other.wet[i]) mark(i % this.width, Math.floor(i / this.width))
+    for (let i = 0; i < this.wet.length; i++)
+      if (this.wet[i] !== other.wet[i]) mark(i % this.width, Math.floor(i / this.width))
     const cells: GroundCell[] = []
-    for (let i = 0; i < marked.length; i++) if (marked[i]) cells.push({ u: i % this.width, v: Math.floor(i / this.width) })
+    for (let i = 0; i < marked.length; i++)
+      if (marked[i]) cells.push({ u: i % this.width, v: Math.floor(i / this.width) })
     return cells
   }
 

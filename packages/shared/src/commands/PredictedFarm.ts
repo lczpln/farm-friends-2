@@ -1,5 +1,5 @@
 import type { Ground, GroundCell } from '../ground/Ground'
-import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
 import type { AppliedCommand } from './applied'
 import type { PlayerCommand } from './farmCommand'
 import { farmContext, replayFarmCommand, type FarmState } from './farmState'
@@ -43,9 +43,9 @@ export class PredictedFarm {
 
   constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs) {
     const confirmedGround = mapGround.clone()
-    this.confirmed = { doc: structuredClone(serverDoc), ground: confirmedGround }
+    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround }
     applyTilesToGround(confirmedGround, this.confirmed.doc, now)
-    this.state = { doc: structuredClone(this.confirmed.doc), ground: mapGround }
+    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround }
     mapGround.copyFrom(confirmedGround)
     this.previousGround = mapGround.clone()
   }
@@ -79,7 +79,7 @@ export class PredictedFarm {
    * drifted from the truth). Starts again from it; commands sent after `answeredSeq` stay predicted on top.
    */
   reset(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, answeredSeq = Number.POSITIVE_INFINITY): GroundCell[] {
-    this.confirmed.doc = structuredClone(serverDoc)
+    this.confirmed.doc = cloneDoc(serverDoc)
     this.confirmed.ground.copyFrom(mapGround)
     applyTilesToGround(this.confirmed.ground, this.confirmed.doc, now)
     this.pending = this.pending.filter((p) => p.seq > answeredSeq)
@@ -88,7 +88,7 @@ export class PredictedFarm {
 
   private rebuild(): GroundCell[] {
     this.previousGround.copyFrom(this.state.ground)
-    replaceContents(this.state.doc, structuredClone(this.confirmed.doc))
+    replaceContents(this.state.doc, cloneDoc(this.confirmed.doc))
     this.state.ground.copyFrom(this.confirmed.ground)
     for (const p of this.pending) runFarmCommand(farmContext(this.state, p.now, PENDING_DICE), p.command)
     return this.state.ground.cellsChangedFrom(this.previousGround)

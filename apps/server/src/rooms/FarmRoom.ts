@@ -1,0 +1,258 @@
+import { Room, type Client } from '@colyseus/core'
+import {
+  FACINGS,
+  FARM_MSG,
+  checkPlace,
+  executeFarmCommand,
+  isCellCommand,
+  parsePlayerCommand,
+  plotViewOf,
+  POSITION_SLACK_TILES,
+  seasonGrowth,
+  StepBudget,
+  tileKey,
+  applyTilesToGround,
+  type AppliedCommand,
+  type CorrectMessage,
+  type DocMessage,
+  type FarmCommand,
+  type FarmState,
+  type PlayerId,
+  type RefusedMessage,
+  type TimeReply,
+} from '@ff2/shared'
+import type { GameStore } from '../store/GameStore'
+import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
+import type { FarmWorld } from './farmWorld'
+import { MAX_MESSAGES_PER_SECOND, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS, SEAT_RESERVATION_SECONDS } from './constants'
+
+export interface FarmRoomDeps {
+  store: GameStore
+  world: FarmWorld
+  /** Server clock (tests pass a fake one). */
+  now: () => number
+  /** Dice for the rules (tests pass fixed ones). */
+  random: () => number
+}
+
+/** What the room is created for: one farm, by its owner's id. */
+export interface FarmRoomOptions {
+  ownerId: PlayerId
+}
+
+/** Who holds a seat, decided by the HTTP route from the session (never by the client). */
+export interface SeatAuth {
+  playerId: PlayerId
+  name: string
+}
+
+/** Per connection: the player's walking check. */
+interface FarmerSession {
+  auth: SeatAuth
+  steps: StepBudget
+}
+
+type FarmClient = Client<{ userData: FarmerSession; auth: SeatAuth }>
+
+const FACING_NAMES: ReadonlySet<string> = new Set(FACINGS)
+
+/**
+ * One farm's room: the owner and visitors walk together; the owner works the farm. A view, not an owner of data
+ * (rewrite plan): the farm's truth is its owner's doc in the GameStore, changed only through shared commands, and
+ * the schema state is what players draw. The server decides everything: the client sends what it wants, the room
+ * checks where the farmer stands, the rules check energy, tools and items, and the owner gets back exactly what was
+ * applied (or the whole doc after a refusal).
+ */
+export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: FarmClient }> {
+  protected abstract readonly deps: FarmRoomDeps
+  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
+  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
+  override state = new FarmRoomState()
+
+  private ownerId = ''
+  private farm!: FarmState
+
+  override onCreate(options: FarmRoomOptions): void {
+    const doc = this.deps.store.getPlayer(options.ownerId)
+    if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
+    this.ownerId = options.ownerId
+    this.farm = { doc, ground: this.deps.world.newGround() }
+    applyTilesToGround(this.farm.ground, doc, this.deps.now())
+    this.refreshPlots()
+
+    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
+    this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
+    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
+    this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
+  }
+
+  override onJoin(client: FarmClient, _options: unknown, auth: SeatAuth): void {
+    const owner = auth.playerId === this.ownerId
+    const doc = owner ? this.farm.doc : this.deps.store.getPlayer(auth.playerId)
+    if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
+    if (owner) this.dropOtherOwnerSeats(client)
+
+    const spawn = owner ? doc.location : this.visitorSpawn()
+    client.userData = { auth, steps: new StepBudget(this.deps.now()) }
+    this.state.farmers.set(
+      client.sessionId,
+      new FarmerState({
+        playerId: auth.playerId,
+        name: auth.name,
+        look: JSON.stringify(doc.look),
+        owner,
+        x: spawn.x,
+        y: spawn.y,
+        facing: FACINGS[0],
+        moving: false,
+      }),
+    )
+    if (owner) {
+      this.run({ type: 'tick' })
+      client.send(FARM_MSG.doc, { doc: this.farm.doc, serverTime: this.deps.now() } satisfies DocMessage)
+    }
+  }
+
+  override onLeave(client: FarmClient): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer?.owner) {
+      this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
+      this.deps.store.markPlayerDirty(this.ownerId)
+    }
+    this.state.farmers.delete(client.sessionId)
+  }
+
+  // --- Messages -----------------------------------------------------------------------------------------------------
+
+  private onMove(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || !isMove(message)) return
+    const from = { x: farmer.x, y: farmer.y }
+    if (!client.userData!.steps.allow(this.deps.world.map.collision, from, message, this.deps.now())) {
+      client.send(FARM_MSG.correct, from satisfies CorrectMessage)
+      return
+    }
+    farmer.x = message.x
+    farmer.y = message.y
+    farmer.moving = message.moving
+    if (FACING_NAMES.has(message.facing)) farmer.facing = message.facing
+  }
+
+  private onCommand(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
+    const command = parsePlayerCommand(message.command)
+    if (!command) return
+    const placeRefusal = checkPlace(this.deps.world.map, farmer, command, POSITION_SLACK_TILES)
+    if (placeRefusal) {
+      this.refuse(client, message.seq, placeRefusal)
+      return
+    }
+    const outcome = this.run(command, message.seq)
+    if (outcome) this.refuse(client, message.seq, outcome)
+    else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
+  }
+
+  private onTime(client: FarmClient, message: unknown): void {
+    if (!isRecord(message) || typeof message.clientTime !== 'number') return
+    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
+  }
+
+  // --- Rules --------------------------------------------------------------------------------------------------------
+
+  /**
+   * Runs a command on the owner's doc. Applied: marked for the next flush and streamed to the owner. Returns the
+   * refusal, if any (nothing changed then).
+   */
+  private run(command: FarmCommand, seq?: number): string | null {
+    const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
+    if (outcome.refusal) return outcome.refusal
+    this.deps.store.markPlayerDirty(this.ownerId)
+    const owner = this.ownerClient()
+    if (owner) owner.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+    return null
+  }
+
+  private refuse(client: FarmClient, seq: number, refusal: string): void {
+    const reply: RefusedMessage = { seq, refusal, doc: this.farm.doc, serverTime: this.deps.now() }
+    client.send(FARM_MSG.refused, reply)
+  }
+
+  /** The game sees the owner while they are here: rested XP stays fair and the box pays at midnight. */
+  private tickOwner(): void {
+    if (this.ownerClient()) this.run({ type: 'tick' })
+  }
+
+  // --- Views --------------------------------------------------------------------------------------------------------
+
+  private refreshPlots(): void {
+    const now = this.deps.now()
+    applyTilesToGround(this.farm.ground, this.farm.doc, now)
+    for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
+  }
+
+  private refreshPlot(u: number, v: number): void {
+    this.setPlot(tileKey(u, v), this.deps.now())
+  }
+
+  private setPlot(key: string, now: number): void {
+    const tile = this.farm.doc.tiles[key]
+    if (!tile) return
+    const view = plotViewOf(tile, now, seasonGrowth(this.farm.doc.farm.biome))
+    const plot = this.state.plots.get(key)
+    if (!plot) {
+      this.state.plots.set(key, new PlotState(view))
+      return
+    }
+    // Assigning equal values sends nothing: the schema only encodes real changes.
+    plot.tilled = view.tilled
+    plot.wet = view.wet
+    plot.cropId = view.cropId
+    plot.stage = view.stage
+  }
+
+  // --- Seats --------------------------------------------------------------------------------------------------------
+
+  private ownerClient(): FarmClient | undefined {
+    for (const client of this.clients) if (client.userData?.auth.playerId === this.ownerId) return client
+    return undefined
+  }
+
+  /** One owner connection at a time: a new tab takes over and the old one is closed. */
+  private dropOtherOwnerSeats(newcomer: FarmClient): void {
+    for (const client of this.clients) {
+      if (client !== newcomer && client.userData?.auth.playerId === this.ownerId) client.leave()
+    }
+  }
+
+  /** Visitors arrive where the owner's farm starts (the owner's saved spot is private). */
+  private visitorSpawn(): { x: number; y: number } {
+    return this.deps.world.map.spawns.values().next().value ?? this.farm.doc.location
+  }
+}
+
+/** Binds the room to the server's store, world, clock and dice (Colyseus builds rooms with no arguments). */
+export function farmRoomWith(deps: FarmRoomDeps): new () => FarmRoom {
+  return class BoundFarmRoom extends FarmRoom {
+    protected readonly deps = deps
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isSeq(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+function isMove(value: unknown): value is { x: number; y: number; facing: string; moving: boolean } {
+  return (
+    isRecord(value) &&
+    typeof value.x === 'number' &&
+    typeof value.y === 'number' &&
+    typeof value.facing === 'string' &&
+    typeof value.moving === 'boolean'
+  )
+}

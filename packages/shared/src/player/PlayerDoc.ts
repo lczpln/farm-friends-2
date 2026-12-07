@@ -204,3 +204,8 @@ export interface Letter {
 export function tileKey(x: number, y: number): string {
   return `${x},${y}`
 }
+
+/** A deep copy of a doc. Docs are plain JSON (see the format rules above), so a JSON round trip copies them exactly. */
+export function cloneDoc<Doc>(doc: Doc): Doc {
+  return JSON.parse(JSON.stringify(doc)) as Doc
+}
