@@ -44,20 +44,41 @@ function amigos(): Canvas {
   return c
 }
 
-/** A boot print: the sole and the heel, pressed into the ground. */
-function print(c: Canvas, x: number, y: number, angle: number): void {
-  tiltedBall(c, x, y, 3.2, 4.6, angle, 'terra', { base: -1, range: 1, dither: false })
-  tiltedBall(c, x - Math.sin(angle) * 7.5, y + Math.cos(angle) * 7.5, 2.6, 2.8, angle, 'terra', {
-    base: -1,
-    range: 1,
-    dither: false,
-  })
+/** A boot print pressed into the ground: a sole with tread lines and a heel apart from it. */
+function print(c: Canvas, x: number, y: number): void {
+  const sole: Pt[] = [
+    [x + 1, y],
+    [x + 6, y],
+    [x + 7, y + 3],
+    [x + 6, y + 9],
+    [x + 1, y + 9],
+    [x, y + 3],
+  ]
+  const heel: Pt[] = [
+    [x + 1, y + 11],
+    [x + 6, y + 11],
+    [x + 6, y + 15],
+    [x + 1, y + 15],
+  ]
+  for (const part of [sole, heel]) {
+    const { rows, at } = polygonRows(part)
+    rows.forEach((r, i) =>
+      [...r].forEach((ch, j) => {
+        if (ch !== '#') return
+        // a hollow: dark at its upper-left rim (in shadow), lit at the lower right
+        const edgeTop = i === 0 || j === 0
+        const edgeLow = i === rows.length - 1 || j === r.lastIndexOf('#')
+        const tread = part === sole && i % 3 === 2 && !edgeTop && !edgeLow
+        put(c, at[0] + j, at[1] + i, 'terra-arada', edgeTop ? -2 : edgeLow ? 1 : tread ? -1 : 0)
+      }),
+    )
+  }
 }
 
 function andar(): Canvas {
   const c = canvas()
-  print(c, 10, 18, -0.2)
-  print(c, 22, 8, 0.2)
+  print(c, 6, 13)
+  print(c, 18, 3)
   return c
 }
 
@@ -148,21 +169,27 @@ function biomaMata(): Canvas {
 function biomaRio(): Canvas {
   const c = canvas()
   // a fish leaping over the water
-  for (let j = 0; j < 6; j++)
-    for (let i = -1 - j; i <= 1 + j; i++)
-      if (Math.abs(i) > j - 3) put(c, 24 + j, 13 + i * 0.8 - j * 0.6, 'agua', -1 + (i % 2))
+  shape(
+    c,
+    [
+      [21, 14],
+      [29, 7],
+      [27, 14],
+      [30, 19],
+    ],
+    'agua',
+    -1,
+  )
   tiltedBall(c, 15, 15, 9.5, 4.5, -0.25, 'agua', { base: 0, range: 2 })
   for (let x = 8; x < 23; x++)
     for (let y = 15; y < 21; y++)
       if (c.px[y]?.[x]?.[0] === 'agua' && y > 15 + (x - 8) * -0.25 + 1) put(c, x, y, 'algodao', 0)
   put(c, 8, 13, 'contorno', 0)
   put(c, 7, 13, 'algodao', 2)
-  // the river: bands of water with lit crests
-  for (let y = 23; y <= 29; y++) {
-    for (let x = 1; x <= 30; x++) {
-      const crest = Math.round(Math.sin((x + y * 2) * 0.55) * 1.2) === 1 && y % 3 === 0
-      put(c, x, y, 'agua', crest ? 2 : y > 26 ? -1 : 0)
-    }
+  // the river: a wavy surface with lit crests, deeper water below
+  for (let x = 1; x <= 30; x++) {
+    const top = 23 + Math.round(Math.sin(x * 0.7) * 1.2)
+    for (let y = top; y <= 29; y++) put(c, x, y, 'agua', y === top ? 2 : y === top + 1 ? 1 : y > 26 ? -1 : 0)
   }
   return c
 }

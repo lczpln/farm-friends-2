@@ -222,7 +222,7 @@ const dourado = (): Canvas =>
     tailTone: ['laranja', 0],
     dorsal: [0.42, 0.6, 5],
     finTone: ['laranja', -1],
-    marks: spots('laranja', -1, (x, y) => (x + y) % 2 === 0 && y % 2 === 1 && x > 7),
+    marks: spots('laranja', -1, (x, y) => (x + y) % 4 === 0 && y % 2 === 1 && x > 8 && y < 18),
   })
 
 const mandi = (): Canvas =>
@@ -573,15 +573,8 @@ function iscaBoa(): Canvas {
   ]
   const { rows, at } = polygonRows(lip)
   rows.forEach((r, i) => [...r].forEach((ch, j) => ch === '#' && put(c, at[0] + j, at[1] + i, 'agua', 2 - i)))
-  for (const hx of [12, 22]) {
-    line([hx, 18], [hx, 21], (x, y) => put(c, x, y, 'ferro', 0))
-    for (const dx of [-3, 0, 3]) {
-      put(c, hx + dx, 23, 'ferro', 1)
-      put(c, hx + dx, 22, 'ferro', 0)
-      put(c, hx + dx + Math.sign(dx || 1), 24, 'ferro', -1)
-    }
-    line([hx - 3, 22], [hx + 3, 22], (x, y) => put(c, x, y, 'ferro', 0))
-  }
+  // one hook hanging from a ring under the belly
+  hook(c, 18, 19, 26)
   put(c, 27, 13, 'ferro', 2)
   put(c, 28, 13, 'ferro', 0)
   return c

@@ -3,7 +3,7 @@
  * as one set, and the food in each drawn on top.
  */
 import type { Icon } from './icons-build'
-import { type Pt, ball, box, canvas, leaf, line, nudge, put, tiltedBall, toneOf } from './icon-kit'
+import { type Pt, ball, box, canvas, leaf, line, nudge, polygonRows, put, tiltedBall, toneOf, speck } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** Paints the food inside a vessel's rim: (x, y) the px, (u, v) its place in the opening (-1..1). */
@@ -65,10 +65,6 @@ function steam(c: Canvas, x: number, y: number): void {
   }
 }
 
-/** Specks of a garnish scattered by a seed (every `every`-th px of a hash). */
-const speck = (x: number, y: number, seed: number, every: number): boolean =>
-  (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % every === 0
-
 function boloFuba(): Canvas {
   const c = canvas()
   plate(c, 16, 25, 15, 4.5)
@@ -82,8 +78,14 @@ function boloFuba(): Canvas {
       const onTop = u * u + vt * vt <= 1
       const onSide = y + 0.5 >= top && (y + 0.5 <= top + h || u * u + vb * vb <= 1)
       if (onTop) {
-        const hole = (u * rx) ** 2 / 9 + (vt * ry) ** 2 / 2.2 <= 1
-        put(c, x, y, hole ? 'madeira-escura' : 'laranja', hole ? -2 : (vt < 0 ? 1 : 0) + (speck(x, y, 1, 9) ? -1 : 0))
+        const hole = (u * rx) ** 2 / 12 + (vt * ry) ** 2 / 3 <= 1
+        put(
+          c,
+          x,
+          y,
+          hole ? 'madeira-escura' : speck(x, y, 1, 5) ? 'laranja' : 'palha',
+          hole ? (vt < 0 ? -3 : -1) : vt < 0 ? 0 : -1,
+        )
       } else if (onSide)
         put(c, x, y, 'milho', toneOf([u, 0, 0.8], x, y, { base: -1, range: 2 }) + (speck(x, y, 2, 7) ? -1 : 0))
     }
@@ -307,11 +309,18 @@ function peixeFrito(): Canvas {
   const c = canvas()
   plate(c, 16, 21, 15, 6.5)
   // a fried fish, golden and crisp, a wedge of lime
-  for (let j = 0; j < 5; j++)
-    for (let i = -1 - j; i <= 1 + j; i++) if (Math.abs(i) > j - 2) put(c, 23 + j, 17 + i, 'laranja', -1 + (i % 2))
+  const tail = polygonRows([
+    [21, 17],
+    [29, 11],
+    [27, 17],
+    [29, 23],
+  ])
+  tail.rows.forEach((r, i) =>
+    [...r].forEach((ch, j) => ch === '#' && put(c, tail.at[0] + j, tail.at[1] + i, 'laranja', -1 - (j % 2))),
+  )
   tiltedBall(c, 14, 17, 10, 4.5, -0.05, 'laranja', { base: 0, range: 2 })
   for (let y = 13; y < 22; y++)
-    for (let x = 5; x < 24; x++) if ((x + y) % 3 === 0 && c.px[y]?.[x]?.[0] === 'laranja') put(c, x, y, 'milho', 0)
+    for (let x = 5; x < 24; x++) if (speck(x, y, 8, 4) && c.px[y]?.[x]?.[0] === 'laranja') put(c, x, y, 'milho', 0)
   put(c, 7, 15, 'contorno', 0)
   put(c, 7, 14, 'algodao', 2)
   tiltedBall(c, 8, 24, 3.5, 2.5, 0.3, 'grama', { base: 1, range: 2, shadow: 1 })

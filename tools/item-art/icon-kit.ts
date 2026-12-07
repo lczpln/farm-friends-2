@@ -19,7 +19,7 @@ const LIGHT = LIGHT_RAW.map((v) => v / LIGHT_LEN) as unknown as readonly [number
 /** Lighting of a face turned straight at the viewer: the tone of a shape's middle. */
 const FLAT_LIGHT = LIGHT[2]
 /** How far the band edges wobble on a checker, so two tones blend where they meet (the project's dither). */
-const DITHER = 0.18
+const DITHER = 0.07
 /** A glint sits this share of the radius up and left of a lit lump's middle. */
 const GLINT_AT = 0.42
 
@@ -271,6 +271,8 @@ export interface LeafOptions {
   veins?: number
   /** how the blade's width runs from stalk to tip: higher is fuller near the tip */
   fullness?: number
+  /** steps of the contact shadow it casts on what was painted before */
+  shadow?: number
 }
 
 /**
@@ -278,7 +280,8 @@ export interface LeafOptions {
  * the midrib, so the half that faces the light is a step lighter, its rims lit and shaded like any lump.
  */
 export function leaf(c: Canvas, a: Pt, b: Pt, width: number, family: string, o: LeafOptions = {}): void {
-  const { base = 0, rib, veins = 0, fullness = 0.7 } = o
+  const { base = 0, rib, veins = 0, fullness = 0.7, shadow = 0 } = o
+  const mine = new Set<string>()
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   const len = Math.hypot(dx, dy)
@@ -302,8 +305,10 @@ export function leaf(c: Canvas, a: Pt, b: Pt, width: number, family: string, o: 
       if (veins && !rim && Math.abs(s) > 1 && (along - Math.abs(s) * 0.9) % veins < 1) tone += lit ? -1 : 1
       put(c, x, y, family, tone)
       if (rib && Math.abs(s) < 0.6 && t < 0.92) put(c, x, y, rib, base + 1)
+      mine.add(`${x},${y}`)
     }
   }
+  if (shadow) castShadow(c, mine, shadow)
 }
 
 /** A lump turned by `angle` (radians): a mango, a bean, a kernel. Same options as ball. */
@@ -417,4 +422,11 @@ export function box(
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++)
       put(c, x + i, y + j, family, base + (i === 0 ? 1 : 0) + (j === h - 1 ? -1 : 0) + tex('front', x + i, y + j))
+}
+
+/** Whether px (x, y) gets a speck, about one in `every`, scattered without lining up (a hashed pick). */
+export function speck(x: number, y: number, seed: number, every: number): boolean {
+  let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(seed + 1, 83492791)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) % every === 0
 }

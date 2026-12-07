@@ -27,8 +27,7 @@
    "Q": "@folha-3",
    "R": "@grama",
    "S": "@folha-1",
-   "T": "@folha-2",
-   "U": "@grama-1"
+   "T": "@folha-2"
   },
   "rows": [
    "................................",
@@ -45,12 +44,12 @@
    "......KLNOOOOOOOOPQRSTQLMN......",
    "......KLNOOOOOOOFFFGPQOLMN......",
    "......KLNOOOOOOOFFGGHRSLMN......",
-   "......KLNOOOOOOEFFUHIOOLMN......",
-   "......KLNOOOOOEFFHHIOOOLMN......",
-   "......KLNOOOOOFFGHIIOOOLMN......",
-   "......KLNOOOOEFGIIOOOOOLMN......",
+   "......KLNOOOOOOEFGGHIOOLMN......",
+   "......KLNOOOOOHFFGHIOOOLMN......",
+   "......KLNOOOOOFIGHIIOOOLMN......",
+   "......KLNOOOOEIGIIOOOOOLMN......",
    "......KLNOOOFFGIIOOOOOOLMN......",
-   "......KLNOOOFHIOOOOOOOOLMN......",
+   "......KLNOOOFGIOOOOOOOOLMN......",
    "......KLNOOEIIOOOOOOOOOLMN......",
    "......KLNOOGIOOOOOOOOOOLMN......",
    "......KLNOGOOOOOOOOOOOOLMN......",

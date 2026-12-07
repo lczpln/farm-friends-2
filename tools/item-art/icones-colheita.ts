@@ -2,7 +2,7 @@
  * Harvest icons (crops and fruit) redrawn by hand at density 2: one canvas px = one art px, lit by icon-kit.
  */
 import type { Icon } from './icons-build'
-import { type Pt, ball, canvas, ellipse, leaf, line, nudge, put, repaint, tiltedBall, tube } from './icon-kit'
+import { type Pt, ball, canvas, ellipse, leaf, line, nudge, put, repaint, tiltedBall, toneOf, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** A frond of carrot-like leaves: a stem from `from` to `to` with leaflets on both sides. */
@@ -62,6 +62,7 @@ function alface(): Canvas {
       rib: 'grama',
       veins: 4,
       fullness: 0.45,
+      shadow: 2,
     })
   }
   for (const d of [-170, -10, -140, -40]) fan(d, 15, 12, 'folha', 0)
@@ -92,7 +93,8 @@ function peanut(c: Canvas, a: Pt, b: Pt): void {
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (c.px[y]?.[x]?.[0] === 'palha') mark(x, y)
   for (const key of mine) {
     const [x, y] = key.split(',').map(Number) as [number, number]
-    if ((x + y) % 3 === 0 && (x - y) % 2 === 0) put(c, x, y, 'terra', 0)
+    if (x % 3 === 0 && y % 3 === 0) put(c, x, y, 'terra', 0)
+    else if ((x + 1) % 3 === 0 && (y + 1) % 3 === 0) nudge(c, x, y, 1)
   }
 }
 
@@ -216,11 +218,11 @@ function couve(): Canvas {
 function feijao(): Canvas {
   const c = canvas()
   const beans: readonly (readonly [number, number, number])[] = [
-    [9, 9, 0.4],
-    [23, 10, -0.3],
-    [9, 23, -0.5],
-    [23, 23, 0.6],
-    [16, 16, 0.1],
+    [12, 11, 0.35],
+    [21, 12, -0.5],
+    [8, 19, -0.2],
+    [23, 20, 0.6],
+    [15, 21, 0.1],
   ]
   for (const [x, y, a] of beans) {
     tiltedBall(c, x, y, 5, 3.5, a, 'palha', { base: 0, range: 2, shadow: 2, glint: ['algodao', 1] })
@@ -394,24 +396,59 @@ function milho(): Canvas {
 
 function morango(): Canvas {
   const c = canvas()
-  tube(c, [16, 14], [16, 28], 8.5, 1.5, 'fruta', { base: 0, range: 2, round: true }, (x, y) => {
-    if ((x + y * 2) % 4 === 0 && y % 2 === 0 && y > 11) {
-      put(c, x, y, 'milho', 1)
-      nudge(c, x + 1, y + 1, -1)
+  // sepals behind the berry, pointing up
+  leaf(c, [16, 10], [8, 5], 4, 'folha', { base: -1 })
+  leaf(c, [16, 10], [24, 5], 4, 'folha', { base: -1 })
+  // the berry: wide rounded shoulders narrowing to a soft point, lit as a lump
+  const [cx, top, h, wide] = [16, 9, 20, 11.5]
+  for (let y = top; y <= top + h; y++) {
+    const t = (y + 0.5 - top) / h
+    const shoulder = t < 0.18 ? 0.72 + 0.28 * Math.sqrt(1 - ((0.18 - t) / 0.18) ** 2) : 1
+    const w = wide * (1 - Math.pow(t, 2.2)) * shoulder
+    for (let x = Math.floor(cx - w); x <= Math.ceil(cx + w); x++) {
+      const u = (x + 0.5 - cx) / Math.max(w, 0.5)
+      if (Math.abs(u) > 1) continue
+      const v = (t - 0.45) * 1.4
+      put(
+        c,
+        x,
+        y,
+        'fruta',
+        toneOf([u * 0.9, v, Math.sqrt(Math.max(0.05, 1 - u * u * 0.8 - v * v * 0.5))], x, y, { base: 0, range: 2 }),
+      )
     }
-  })
-  put(c, 11, 12, 'algodao', 1)
-  put(c, 12, 12, 'algodao', 0)
-  // the calyx: a green star with a stem
+  }
+  // seeds: staggered rows, each a yellow fleck sitting in a dark dimple
+  for (let y = top + 5; y < top + h - 2; y += 3) {
+    const odd = ((y - top) / 3) % 2
+    for (let x = 4 + (odd ? 2 : 0); x < 29; x += 4) {
+      if (
+        c.px[y]?.[x]?.[0] !== 'fruta' ||
+        c.px[y + 1]?.[x]?.[0] !== 'fruta' ||
+        c.px[y]?.[x - 1]?.[0] !== 'fruta' ||
+        c.px[y]?.[x + 1]?.[0] !== 'fruta'
+      )
+        continue
+      put(c, x, y, 'milho', x < cx ? 1 : 0)
+      nudge(c, x, y + 1, -2)
+    }
+  }
+  put(c, 10, 14, 'algodao', 1)
+  put(c, 11, 13, 'algodao', 2)
+  put(c, 10, 15, 'fruta', 3)
+  // the calyx laid over the shoulders, and the stem
   for (const tip of [
-    [8, 9],
-    [12, 12],
-    [16, 13],
-    [20, 12],
-    [24, 9],
+    [5, 12],
+    [9, 15],
+    [15, 16],
+    [21, 15],
+    [27, 12],
   ] as const)
-    leaf(c, [16, 8], tip, 3.5, 'grama', { base: 0 })
-  line([16, 8], [17, 2], (x, y) => put(c, x, y, 'folha', 0))
+    leaf(c, [16, 9], tip, 4.5, 'grama', { base: 0, rib: 'folha' })
+  line([16, 9], [17, 2], (x, y) => {
+    put(c, x, y, 'folha', 1)
+    put(c, x + 1, y, 'folha', -1)
+  })
   return c
 }
 
@@ -436,20 +473,12 @@ function cenoura(): Canvas {
   const ridges: Pt[] = []
   tube(c, [5, 29], [20, 13], 0.8, 5, 'laranja', { range: 2, round: true }, (x, y, t, s) => {
     const ph = t * 7
-    if (t > 0.15 && t < 0.92 && Math.abs(ph - Math.round(ph)) < 0.11 && s > -0.75 && s < 0.35) ridges.push([x, y])
+    if (t > 0.12 && t < 0.92 && Math.abs(ph - Math.round(ph)) < 0.09 && s > -0.85 && s < 0.2) ridges.push([x, y])
   })
   for (const [x, y] of ridges) {
-    nudge(c, x, y, -1)
-    nudge(c, x - 1, y - 1, 1)
+    nudge(c, x, y, -2)
+    nudge(c, x, y - 1, 1)
   }
-  for (const [x, y] of [
-    [19, 13],
-    [20, 13],
-    [21, 13],
-    [20, 14],
-    [22, 14],
-  ] as const)
-    repaint(c, x, y, () => ['grama', -1])
   return c
 }
 

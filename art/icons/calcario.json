@@ -13,9 +13,7 @@
    "C": "@algodao",
    "D": "@algodao-2",
    "E": "@algodao-3",
-   "F": "@algodao-4",
-   "G": "@palha-1",
-   "H": "@palha-2"
+   "F": "@algodao-4"
   },
   "rows": [
    "................................",
@@ -34,11 +32,11 @@
    ".....ACCCCCCCCDDDDDDDDDDDB......",
    ".....BDDDDDDDDEEEEEEEEEEEED.....",
    ".....BDDDDDDDDEEEEEEEEEEEEF.....",
-   ".....BEEEDDDDDEEEGEEEEEEEEED....",
-   "....BDDDDEEEEEEEGEEEEEEEEEEF....",
-   "....BDDDDDDDDDFFHFFEEEEEEEF.....",
-   "....BDDDDDDDDDEEGEGFFFFFEEF.....",
-   "....BDDDDDDDDDEEEGGEEEEEFFF.....",
+   ".....BEEEDDDDDEEEEEEEEEEEEED....",
+   "....BDDDDEEEEEEEEEEEEEEEEEEF....",
+   "....BDDDDDDDDDFFFFFEEEEEEEF.....",
+   "....BDDDDDDDDDEEEEEFFFFFEEF.....",
+   "....BDDDDDDDDDEEEEEEEEEEFFF.....",
    "...BDEEEEDDDDDEEEEEEEEEEEF......",
    "...BDDDDDEEEEEFEEEEEEEEEEF......",
    "....BDDDDDDDDDEFFFFFFFEEEF......",

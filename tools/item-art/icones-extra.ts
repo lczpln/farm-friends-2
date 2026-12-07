@@ -18,12 +18,9 @@ import {
   tiltedBall,
   toneOf,
   tube,
+  speck,
 } from './icon-kit'
 import type { Canvas } from './painter'
-
-/** A hash of a px, for scattered specks that do not line up. */
-const speck = (x: number, y: number, seed: number, every: number): boolean =>
-  (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % every === 0
 
 /** A faceted rock: a polygon lit per facet (each facet's tone from its own normal), with a contact line. */
 function rock(c: Canvas, outline: readonly Pt[], family: string, base: number, ridge: Pt): void {
@@ -182,9 +179,7 @@ function calcario(): Canvas {
     -1,
     [15, 15],
   )
-  // a fossil shell and the layered lines of sediment
-  for (let a = 0; a < 5; a += 0.5)
-    put(c, Math.round(19 + Math.cos(a) * a * 0.6), Math.round(20 + Math.sin(a) * a * 0.6), 'palha', -1)
+  // the layered lines of sediment
   line([7, 17], [27, 21], (x, y) => nudge(c, x, y, -1))
   line([6, 22], [26, 25], (x, y) => nudge(c, x, y, -1))
   return c
@@ -298,31 +293,27 @@ function mel(): Canvas {
 
 function la(): Canvas {
   const c = canvas()
-  // a ball of wool: a fluffy round, its strands wound in bands, a loose end
-  ball(c, 15, 17, 11, 10.5, 'algodao', { base: 0, range: 2 })
-  for (const [a, b] of [
-    [
-      [6, 12],
-      [24, 22],
-    ],
-    [
-      [8, 23],
-      [22, 9],
-    ],
-    [
-      [12, 8],
-      [26, 18],
-    ],
-    [
-      [5, 18],
-      [17, 27],
-    ],
-  ] as const)
-    line(a, b, (x, y) => {
-      nudge(c, x, y, -1)
-      nudge(c, x - 1, y - 1, 1)
-    })
-  line([24, 24], [29, 29], (x, y, k) => put(c, x, y + (k % 2), 'algodao', 0))
+  // a ball of wool: a fluffy round wound in strands that curve around it, a loose end curling away
+  const [cx, cy, r] = [15, 16, 11]
+  ball(c, cx, cy, r, r, 'algodao', { base: 0, range: 2 })
+  // the strands: arcs that bend with the ball (meridians turned a little), dark with a lit edge beside them
+  const tilt = 0.55
+  for (let y = cy - r; y <= cy + r; y++) {
+    for (let x = cx - r; x <= cx + r; x++) {
+      const qx = (x + 0.5 - cx) / r
+      const qy = (y + 0.5 - cy) / r
+      const u = qx * Math.cos(tilt) + qy * Math.sin(tilt)
+      const v = -qx * Math.sin(tilt) + qy * Math.cos(tilt)
+      if (u * u + v * v >= 0.92) continue
+      const m = (u / Math.sqrt(1 - v * v)) * 2.6 // which strand, curved like a meridian
+      const f = m - Math.floor(m)
+      if (f < 0.32) nudge(c, x, y, f < 0.16 ? -2 : -1)
+      else if (f > 0.86) nudge(c, x, y, 1)
+    }
+  }
+  // the loose end trailing off the ball
+  line([23, 25], [26, 27], (x, y) => put(c, x, y, 'algodao', -1))
+  line([27, 27], [30, 26], (x, y) => put(c, x, y, 'algodao', -1))
   return c
 }
 
