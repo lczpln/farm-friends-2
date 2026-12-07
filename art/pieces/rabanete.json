@@ -69,16 +69,18 @@
      "A": "@terra-arada+3",
      "B": "@terra-arada-1",
      "C": "@terra-arada-2",
-     "D": "@terra-arada+2",
-     "E": "@terra-arada-3",
-     "F": "@terra-arada+1",
-     "G": "@terra-arada"
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
     },
     "rows": [
-     "......ABC.......",
-     "..DADDDEECFFGG..",
-     "DDDDDDDDFFFFGGGB",
-     "FDDDDDFFFFGGGBBB"
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
     ]
    }
   },

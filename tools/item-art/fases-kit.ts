@@ -34,6 +34,13 @@ export function seedMound(): Canvas {
   return c
 }
 
+/** Where the seed stage's grains lie (each 2 px: lit, shaded), round the hole. */
+const SEED_GRAINS: readonly Pt[] = [
+  [12, 2],
+  [5, 3],
+  [11, 4],
+]
+
 /** The seed stage, shared by every crop sown from seed: a mound with the planting hole pressed in. */
 export function seedStage(key = 'semente', label = 'Semente'): Stage {
   const c = seedMound()
@@ -46,6 +53,11 @@ export function seedStage(key = 'semente', label = 'Semente'): Stage {
   ] as const)
     put(c, x, y, 'terra-arada', t)
   put(c, 7, 2, 'terra-arada', 3)
+  // the seeds dropped beside the hole, lit on top
+  for (const [x, y] of SEED_GRAINS) {
+    put(c, x, y, 'palha', 1)
+    put(c, x + 1, y, 'palha', -1)
+  }
   return stage(key, label, c)
 }
 

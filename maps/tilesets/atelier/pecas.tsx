@@ -430,7 +430,7 @@
    <property name="piece" value="cana"/>
    <property name="frame" value="cana"/>
   </properties>
-  <image source="pecas/cana.png" width="56" height="112"/>
+  <image source="pecas/cana.png" width="56" height="114"/>
  </tile>
  <tile id="48">
   <properties>
@@ -454,7 +454,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cana_jovem"/>
   </properties>
-  <image source="pecas/cana_jovem.png" width="30" height="48"/>
+  <image source="pecas/cana_jovem.png" width="34" height="52"/>
  </tile>
  <tile id="51">
   <properties>
@@ -462,7 +462,7 @@
    <property name="variant" value="Crescida"/>
    <property name="frame" value="cana_crescida"/>
   </properties>
-  <image source="pecas/cana_crescida.png" width="48" height="92"/>
+  <image source="pecas/cana_crescida.png" width="48" height="90"/>
  </tile>
  <tile id="52">
   <properties>
@@ -470,7 +470,7 @@
    <property name="variant" value="Madura"/>
    <property name="frame" value="cana_madura"/>
   </properties>
-  <image source="pecas/cana.png" width="56" height="112"/>
+  <image source="pecas/cana.png" width="56" height="114"/>
  </tile>
  <tile id="53">
   <properties>
@@ -501,7 +501,7 @@
    <property name="piece" value="cenoura"/>
    <property name="frame" value="cenoura"/>
   </properties>
-  <image source="pecas/cenoura.png" width="36" height="68"/>
+  <image source="pecas/cenoura.png" width="38" height="68"/>
  </tile>
  <tile id="56">
   <properties>
@@ -525,7 +525,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cenoura_jovem"/>
   </properties>
-  <image source="pecas/cenoura_jovem.png" width="22" height="44"/>
+  <image source="pecas/cenoura_jovem.png" width="24" height="44"/>
  </tile>
  <tile id="59">
   <properties>
@@ -533,7 +533,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="cenoura_maduro"/>
   </properties>
-  <image source="pecas/cenoura.png" width="36" height="68"/>
+  <image source="pecas/cenoura.png" width="38" height="68"/>
  </tile>
  <tile id="60">
   <properties>

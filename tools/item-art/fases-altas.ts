@@ -543,52 +543,82 @@ export function mandioca(): Stage[] {
   ]
 }
 
-// ---------- Cana: a cutting laid in the soil, a clump of jointed canes, ripe canes banded purple ----------
+// ---------- Cana: a cutting laid in the soil, a clump of round jointed canes, ripe canes purple with a wax bloom ----------
 
-/** Px between the canes of a clump. */
-const CANE_GAP = 5
+/** Px between the canes' feet in a clump: wide enough for soil to show between them. */
+const CANE_GAP = 6
+/** Px between a cane's joints, read in turn from a different start on each cane, so no two canes line up. */
+const CANE_JOINTS = [6, 5, 7, 6, 8, 5, 7] as const
+/** A cane's tones across its 4 px, from the lit left to the shaded right: it reads round. */
+const CANE_ROUND = [1, 0, -1, -2] as const
 
-/** A cane: a tube with darker joints every few px, from the foot up to `top`. */
+/** A round cane 4 px wide from its foot up to `top`, leaning `lean` px at the top, its joints uneven: each a dark
+ *  ring with the pale wax band under it. Returns where its top is. */
 function cane(
   c: Canvas,
   x: number,
   foot: number,
   top: number,
+  lean: number,
   family: string,
-  band: boolean,
-  offset: number,
-  base = 0,
+  base: number,
+  turn: number,
 ) {
-  tube(c, [x, foot], [x, top], 1.5, 1.3, family, { base, range: 2 })
-  for (let y = foot - 3 - offset; y > top + 1; y -= 6) {
-    for (const dx of [-1, 0, 1]) put(c, x + dx, y, family, dx < 0 ? 0 : -2) // the joint's ring
-    if (band) for (const dx of [-1, 0, 1]) put(c, x + dx, y + 1, 'palha', dx < 0 ? 1 : -1) // the pale wax band
+  const at = (y: number) => Math.round(x + (lean * (foot - y)) / Math.max(1, foot - top))
+  for (let y = foot; y >= top; y--) CANE_ROUND.forEach((t, k) => put(c, at(y) - 1 + k, y, family, base + t))
+  let y = foot - 3
+  for (let j = turn; y > top + 2; j++) {
+    const cx = at(y)
+    CANE_ROUND.forEach((t, k) => {
+      put(c, cx - 1 + k, y, family, base + t - 2) // the joint's ring
+      put(c, cx - 1 + k, y + 1, family, base + t + 1) // the wax band under it
+    })
+    put(c, cx + 3, y, family, base - 3) // the ring bulges past the cane's shaded side
+    y -= CANE_JOINTS[j % CANE_JOINTS.length]!
   }
+  return at(top)
 }
 
-/** A clump of canes, the middle ones tallest, with blades arching from their tops. */
-function caneClump(w: number, h: number, canes: number, ripe: boolean): Canvas {
+/** One cane of a clump: x offset from the middle, height share, lean, and the joint pattern's start. */
+interface CaneAt {
+  dx: number
+  height: number
+  lean: number
+}
+const CANE_CLUMP: readonly CaneAt[] = [
+  { dx: 0, height: 1, lean: 1 },
+  { dx: -1, height: 0.86, lean: -3 },
+  { dx: 1, height: 0.8, lean: 3 },
+  { dx: -2, height: 0.66, lean: -4 },
+  { dx: 2, height: 0.72, lean: 4 },
+]
+
+/** A clump of `count` canes, the middle tallest, long blades arching from each top; a ripe clump is purple and its
+ *  lower leaves hang dry. */
+function caneClump(w: number, h: number, count: number, ripe: boolean): Canvas {
   return plant(
     w,
     h,
     (c, cx, foot) => {
-      const xs = Array.from({ length: canes }, (_, i) => cx - ((canes - 1) * CANE_GAP) / 2 + i * CANE_GAP)
-      const tops = xs.map((x, i) => Math.round(h * 0.25 + Math.abs(x - cx) * 0.7 + (i % 2) * 3))
-      xs.forEach((x, i) => {
-        cane(c, x, foot, tops[i]!, ripe ? 'uva' : 'grama', ripe, (i * 2) % 5, ripe ? 1 : 0)
-        // an old leaf down the cane, dry on ripe canes
-        const side = x < cx ? -1 : 1
-        const mid = Math.round((foot + tops[i]!) / 2) + (i % 2) * 4
-        blade(c, [x, mid], side < 0 ? -150 : -30, h * 0.18, h * 0.12, 2, ripe ? 'palha' : 'grama', -1)
-      })
-      xs.forEach((x, i) => {
-        const t = tops[i]!
-        const side = x < cx ? -1 : 1
-        blade(c, [x, t], side < 0 ? -115 : -65, h * 0.3, h * 0.14, 2, 'grama', side < 0 ? 1 : -1)
-        blade(c, [x, t + 1], side < 0 ? -160 : -20, h * 0.25, h * 0.18, 2, 'grama', 0)
-      })
+      const canes = CANE_CLUMP.slice(0, count).sort((a, b) => Math.abs(b.dx) - Math.abs(a.dx)) // the outer ones behind
+      const reach = foot - Math.round(h * 0.28)
+      for (const [i, k] of canes.entries()) {
+        const x = cx + k.dx * CANE_GAP - 1
+        const top = foot - Math.round(reach * k.height)
+        const tx = cane(c, x, foot, top, k.lean, ripe ? 'uva' : 'grama', ripe ? 1 : -1, i * 2)
+        const side = k.dx < 0 || (k.dx === 0 && i % 2 === 0) ? -1 : 1
+        if (ripe) {
+          // a dry leaf hanging from a lower joint
+          const y = Math.round(foot - (foot - top) * 0.45)
+          blade(c, [x + 1 + side * 2, y], side < 0 ? -160 : -20, h * 0.16, h * 0.22, 3, 'palha', -1)
+        }
+        // the crown: long blades rising, then arching over and hanging
+        blade(c, [tx + 1, top], side < 0 ? -135 : -45, h * 0.42, h * 0.22, 3, 'grama', side < 0 ? 1 : 0)
+        blade(c, [tx + 1, top + 1], side < 0 ? -170 : -10, h * 0.32, h * 0.16, 3, 'grama', -1)
+        blade(c, [tx + 1, top], -90 + side * 8, h * 0.22, h * 0.08, 2, 'grama', 1)
+      }
     },
-    Math.max(6, (canes * CANE_GAP) / 2 + 2),
+    Math.max(6, (count * CANE_GAP) / 2 + 2),
   )
 }
 
@@ -608,9 +638,9 @@ export function cana(): Stage[] {
   return [
     stage('semente', 'Tolete', tolete),
     stage('broto', 'Broto', b),
-    stage('jovem', 'Jovem', caneClump(30, 28, 3, false)),
-    stage('crescida', 'Crescida', caneClump(44, 50, 5, false)),
-    stage('madura', 'Madura', caneClump(52, 64, 6, true)),
+    stage('jovem', 'Jovem', caneClump(30, 28, 2, false)),
+    stage('crescida', 'Crescida', caneClump(44, 50, 4, false)),
+    stage('madura', 'Madura', caneClump(52, 64, 5, true)),
   ]
 }
 

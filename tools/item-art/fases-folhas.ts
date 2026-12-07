@@ -91,22 +91,27 @@ export function morango(): Stage[] {
 
 // ---------- Cenoura: feathery fronds, the orange shoulder showing when ripe ----------
 
+/** Px along a carrot frond between its leaflets. */
+const FROND_STEP = 3
+/** A carrot leaflet: its length and width (art px) and how many degrees it leaves the petiole, out and up. */
+const FROND_LEAFLET = { len: 4, width: 2.2, turn: 55 } as const
+
 /**
- * A carrot frond: a stalk wrapped in dense leaflets whose length alternates, so the edge is serrated without holes (a
- * hole inside the frond would be filled by outline pixels and read as a checkerboard).
+ * A carrot frond: a thin petiole from `from` to `to` with small narrow leaflets angled out and up, alternating
+ * sides, lit on the upper left; a leaflet crowns the tip. The gaps between them keep it fine and feathery.
  */
 function frond(c: Canvas, from: Pt, to: Pt, tone: number): void {
+  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
+  const leaflets: [Pt, number][] = []
   line(from, to, (x, y, k, n) => {
-    put(c, x, y, 'grama', tone - 1)
-    if (k < n * 0.2) return
-    const reach = k % 3 === 0 && k > n * 0.4 ? 2 : 1
-    const t = tone + (k > n * 0.7 ? 1 : 0)
-    for (let d = 1; d <= reach; d++) {
-      put(c, x - d, y - (d > 1 ? 1 : 0), 'grama', t + (d === reach ? 1 : 0))
-      put(c, x + d, y - (d > 1 ? 1 : 0), 'folha', t - (d === reach ? 0 : 1))
-    }
+    put(c, x, y, 'folha', tone - 1)
+    if (k < n * 0.3 || k % FROND_STEP !== 0) return
+    const side = (k / FROND_STEP) % 2 === 0 ? -1 : 1
+    leaflets.push([[x, y], deg + side * FROND_LEAFLET.turn])
   })
-  put(c, to[0], to[1] - 1, 'grama', tone + 2)
+  leaflets.push([to, deg])
+  for (const [at, d] of leaflets)
+    leaf(c, at, toward(at, d, FROND_LEAFLET.len), FROND_LEAFLET.width, 'folha', { base: tone + 1, fullness: 0.6 })
 }
 
 /** A root's lit shoulder out of the soil, its leaf crown on top. */

@@ -1521,7 +1521,7 @@
    "id": 47,
    "image": "pecas/cana.png",
    "imagewidth": 56,
-   "imageheight": 112,
+   "imageheight": 114,
    "properties": [
     {
      "name": "piece",
@@ -1584,8 +1584,8 @@
   {
    "id": 50,
    "image": "pecas/cana_jovem.png",
-   "imagewidth": 30,
-   "imageheight": 48,
+   "imagewidth": 34,
+   "imageheight": 52,
    "properties": [
     {
      "name": "piece",
@@ -1608,7 +1608,7 @@
    "id": 51,
    "image": "pecas/cana_crescida.png",
    "imagewidth": 48,
-   "imageheight": 92,
+   "imageheight": 90,
    "properties": [
     {
      "name": "piece",
@@ -1631,7 +1631,7 @@
    "id": 52,
    "image": "pecas/cana.png",
    "imagewidth": 56,
-   "imageheight": 112,
+   "imageheight": 114,
    "properties": [
     {
      "name": "piece",
@@ -1769,7 +1769,7 @@
   {
    "id": 55,
    "image": "pecas/cenoura.png",
-   "imagewidth": 36,
+   "imagewidth": 38,
    "imageheight": 68,
    "properties": [
     {
@@ -1833,7 +1833,7 @@
   {
    "id": 58,
    "image": "pecas/cenoura_jovem.png",
-   "imagewidth": 22,
+   "imagewidth": 24,
    "imageheight": 44,
    "properties": [
     {
@@ -1856,7 +1856,7 @@
   {
    "id": 59,
    "image": "pecas/cenoura.png",
-   "imagewidth": 36,
+   "imagewidth": 38,
    "imageheight": 68,
    "properties": [
     {
