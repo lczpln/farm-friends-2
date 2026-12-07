@@ -25,6 +25,11 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left), serra (top right).
 - **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Seu Zeca 7 s, Tio Cedinho 11 s, chapel 12 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
+- **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho
+  meets you at the gate with one line. The village name is still open.
+- **Daily loop low, story high** *(proposed)*: the venda, the fair and the mural stay within about 7 s of the gate;
+  the climb is for story beats (Tio Cedinho, the chapel). If the daily coffee with Tio Cedinho becomes a must-do,
+  move it lower or keep it optional.
 
 Layout rules (critic, apply to every village map and building):
 - No door, NPC post or tappable object sits screen-above a building that would hide it. Doors are on the faces
@@ -44,9 +49,13 @@ Layout rules (critic, apply to every village map and building):
 
 ## 3. Hours: open 5h to 17h (Brasília)
 
+- **Open question (critic):** many 40+ players work 8h-17h and on weekdays may only see the village at lunch.
+  Options for the owner: a third fair wave at 17h, NPCs stay until 19-20h, or a night clerk at the venda.
 - NPCs have a simple routine: they arrive at 5h when the bell rings, stay at their post, take a walk around the
   fair square, and at 17h walk home holding a lantern, saying "até amanhã". Then their window lights up with a
   2-frame silhouette moving behind it.
+- A walking NPC is easy to tap *(proposed)*: it stops and turns to the player when tapped or when a player is
+  within 2 tiles, and only walks the square when nobody is close.
 - At night the village stays open but empty: shutters closed, lanterns lit, a "volta às 5h" sign. A tap on a closed
   door or a sleeping NPC always answers ("zzz... volta às 5h" and a soft sound), never nothing.
 - Night has a social purpose: players meet without NPC noise. The mural can be read and written at night; a bench
@@ -73,7 +82,7 @@ Layout rules (critic, apply to every village map and building):
   wood and stone, good bait, the decoration of the week; priced as in `economy-balance.md`.
   - Stock is limited per server (all instances); first come buys.
   - Per-player cap of 1-2 of each item.
-  - Two waves: 5h and noon.
+  - Two waves: 5h and noon. The noon wave restocks the same 6 items *(proposed)*, so the preview stays true.
   - Batch size scales with the players who came the day before (*to balance*).
   - An empty stall still gives something: "esgotado, volta ao meio-dia" with a countdown, plus a preview of
     tomorrow's items. On the last unit only: "Fulano levou o último" (never a list of buyers).
@@ -87,6 +96,8 @@ A mission, not a second shop. They pay coins.
 - Delivery is the moment: hand it over at her counter, she answers with a line written for that item, the coins
   fly, the card stamps "entregue".
 - No deadline stress: an unmet request just vanishes at 17h, no penalty.
+- Seen before the trip *(proposed)*: at 5h today's requests show on the farm (a HUD note or a mailbox letter), so
+  the player plans the visit instead of discovering them at the counter.
 - One shared server request with a progress bar on the mural, paid in reputation, a village cosmetic or a
   restoration step (e.g. "a feira ganha toldo novo"), never coins.
 - The mural is in M4; space in the fair square is kept for player stalls (later milestone).
@@ -98,7 +109,7 @@ Tools in 4 tiers, no durability (`economy-balance.md`).
 - The first order shows the full ritual (sparks, hammer rhythm, quench, steam); later orders have a skip tap. The
   live show is at most 5 s; the rest runs in real time, offline too, like crops. On return the tool waits glowing on
   the anvil.
-- Pick-up is the biggest feedback in the game: the character holds the tool overhead (reveal pose), it shines,
+- Pick-up is the biggest feedback for an item (a level-up stays the biggest moment of the game): the character holds the tool overhead (reveal pose), it shines,
   then flies to the bag.
 - Optional tap-along with the hammer beats: no fail state, shaves at most about 20% of the time.
 - Pending orders hang on a rack outside the forge with the owner's name.
