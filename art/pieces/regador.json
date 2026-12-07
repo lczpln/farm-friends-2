@@ -1,0 +1,115 @@
+{
+ "id": "regador",
+ "label": "Regador",
+ "note": "The watering can the farmer holds while watering (critique 01): a tin body, a long spout forward (+x) and a handle on top. Held upright by grip; bico is the spout's mouth (drops spawn there).",
+ "detail": 0,
+ "groups": [],
+ "defaults": {},
+ "anchors": {
+  "grip": [
+   0,
+   35,
+   0
+  ],
+  "bico": [
+   35,
+   30,
+   0
+  ]
+ },
+ "parts": [
+  {
+   "id": "corpo",
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.03
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": "6.75 * $art",
+      "h": "12.15 * $art",
+      "round": "1.35 * $art",
+      "at": [
+       0,
+       "6.08 * $art",
+       0
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        "5.4 * $art",
+        "4.05 * $art",
+        0
+       ],
+       [
+        "12.15 * $art",
+        "9.45 * $art",
+        0
+       ],
+       [
+        "16.88 * $art",
+        "14.18 * $art",
+        0
+       ]
+      ],
+      "r": "1.35 * $art"
+     },
+     {
+      "solid": "cylinder",
+      "r": "2.43 * $art",
+      "h": "2.03 * $art",
+      "at": [
+       "17.55 * $art",
+       "14.85 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -45
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "alca",
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.03
+   },
+   "shape": {
+    "solid": "tube",
+    "points": [
+     [
+      "-4.73 * $art",
+      "11.48 * $art",
+      0
+     ],
+     [
+      "-2.7 * $art",
+      "17.55 * $art",
+      0
+     ],
+     [
+      "2.7 * $art",
+      "17.55 * $art",
+      0
+     ],
+     [
+      "4.05 * $art",
+      "12.15 * $art",
+      0
+     ]
+    ],
+    "r": "1.08 * $art"
+   }
+  }
+ ]
+}

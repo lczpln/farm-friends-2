@@ -1,6 +1,6 @@
 {
  "id": "chao",
- "label": "Ch\u00e3o do s\u00edtio",
+ "label": "Chão do sítio",
  "shape": "iso",
  "tile": 128,
  "seed": 7,
@@ -19,8 +19,20 @@
    "lip": 0.5,
    "states": {
     "molhada": {
-     "light": -0.55
+     "material": "terra-arada-molhada",
+     "bed": {
+      "glint": 0.75,
+      "glintColor": "@agua-brilho"
+     }
     }
+   },
+   "bed": {
+    "inset": 0.07,
+    "slope": 0.08,
+    "light": 0.38,
+    "shade": 0.36,
+    "furrow": 0.45,
+    "lip": 0.5
    }
   },
   {

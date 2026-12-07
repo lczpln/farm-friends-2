@@ -1,0 +1,84 @@
+{
+ "id": "enxada",
+ "label": "Enxada",
+ "note": "The hoe the farmer holds while tilling (critique 01): a wooden handle along +y, the iron blade at its top turned forward. Held in both hands: grip near the butt, grip2 up the handle; lamina is the blade's edge (dust spawns there).",
+ "groups": [],
+ "defaults": {},
+ "anchors": {
+  "grip": [
+   0,
+   8,
+   0
+  ],
+  "grip2": [
+   0,
+   30,
+   0
+  ],
+  "lamina": [
+   14,
+   58,
+   0
+  ]
+ },
+ "parts": [
+  {
+   "id": "cabo",
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.12
+   },
+   "shape": {
+    "solid": "cylinder",
+    "r": "1.8 * $art",
+    "h": "32 * $art",
+    "at": [
+     0,
+     "16 * $art",
+     0
+    ]
+   }
+  },
+  {
+   "id": "lamina",
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.12
+   },
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       "7 * $art",
+       "1.2 * $art",
+       "6 * $art"
+      ],
+      "at": [
+       "3.5 * $art",
+       "30.5 * $art",
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       -70
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": "1.6 * $art",
+      "h": "2.5 * $art",
+      "at": [
+       0,
+       "31 * $art",
+       0
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

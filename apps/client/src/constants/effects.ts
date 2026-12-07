@@ -1,0 +1,88 @@
+import { atDensity } from '@ff2/shared'
+import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+import { ACTION, type ActionId } from './interaction'
+
+/**
+ * Small effects atelier exports as strips (art/effects/*.json -> efeitos/<id>.png + Aseprite sheet), played once
+ * where a farm action lands. `origin` is the point of the frame that goes on the cell's middle (the effect's own
+ * ground point: canvas and origin of its file).
+ */
+export interface EffectArt {
+  key: string
+  origin: readonly [number, number]
+}
+const effect = (id: string, canvas: [number, number], ground: [number, number]): EffectArt => ({
+  key: `efeito_${id}`,
+  origin: [ground[0] / canvas[0], ground[1] / canvas[1]],
+})
+export const EFFECT = {
+  dust: effect('poeira', [64, 40], [32, 30]),
+  splash: effect('respingo', [48, 28], [24, 20]),
+  seeds: effect('semente', [54, 36], [27, 27]),
+  drop: effect('gota', [8, 10], [4, 5]),
+  grain: effect('grao', [8, 8], [4, 4]),
+  leaves: effect('folhas', [56, 56], [28, 40]),
+} as const satisfies Record<string, EffectArt>
+/** Effects of one kind playing at once, at most (a small pool each). */
+export const EFFECT_POOL = 4
+
+/**
+ * Something thrown from a point of the farmer's frame onto the cell (critique 01, round 2): the can's stream from its
+ * spout, a seed from the hand. `from` names the sheet point (a held piece's anchor, `<piece>.<anchor>`, or the
+ * piece's id for its hand); `count` pieces of `art` leave `everyMs` apart and fly `flightMs` in an arc that
+ * rises `lift` world px over the straight line, parting up to `scatter` near the end. The action's effect plays on
+ * the cell when the first one lands. Drops close together read as one stream that breaks into drops near the cell.
+ */
+export interface WorkArc {
+  art: EffectArt
+  from: string
+  count: number
+  everyMs: number
+  flightMs: number
+  lift: number
+  /** How far (world px) the pieces part sideways by the time they land: 0 keeps one line (a stream breaking up). */
+  scatter: number
+}
+
+/** What the farmer does for each action, and what it throws up where it lands. */
+export const WORK_LOOK: Readonly<
+  Partial<Record<ActionId, { cycle: CharacterCycle; effect: EffectArt; arc?: WorkArc }>>
+> = {
+  [ACTION.till]: { cycle: CHARACTER_CYCLE.till, effect: EFFECT.dust },
+  [ACTION.water]: {
+    cycle: CHARACTER_CYCLE.water,
+    effect: EFFECT.splash,
+    arc: {
+      art: EFFECT.drop,
+      from: 'regador.bico',
+      count: 14,
+      everyMs: 12,
+      flightMs: 150,
+      lift: atDensity(3),
+      scatter: atDensity(3),
+    },
+  },
+  [ACTION.plant]: {
+    cycle: CHARACTER_CYCLE.plant,
+    effect: EFFECT.seeds,
+    arc: {
+      art: EFFECT.grain,
+      from: 'semente-mao',
+      count: 1,
+      everyMs: 0,
+      flightMs: 140,
+      lift: atDensity(4),
+      scatter: 0,
+    },
+  },
+  [ACTION.harvest]: { cycle: CHARACTER_CYCLE.harvest, effect: EFFECT.leaves },
+}
+
+/** A pulled crop jumps (critique 01): squashed for a beat, then up and gone as its icons fly to the bag. */
+export const HARVEST_POP = {
+  squashX: 1.15,
+  squashY: 0.85,
+  squashMs: 80,
+  rise: atDensity(10),
+  riseMs: 200,
+} as const

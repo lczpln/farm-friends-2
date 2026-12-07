@@ -1,0 +1,14 @@
+{
+ "id": "grao",
+ "label": "Semente na mão",
+ "note": "One seed tossed from the hand into the cell (critique 01, round 2): the game flies it in a small arc.",
+ "frames": 2,
+ "fps": 20,
+ "canvas": [8, 8],
+ "origin": [4, 4],
+ "burst": true,
+ "colors": ["@milho", "@palha"],
+ "layers": [
+  { "count": 1, "life": 2, "velocity": [0, 0], "radius": [1.6, 1.6], "shape": "blob", "outline": true, "fade": false, "origin": [4, 4] }
+ ]
+}

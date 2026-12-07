@@ -5,7 +5,7 @@
  <wangsets>
   <wangset name="chao" type="corner" tile="-1">
    <wangcolor name="terra" color="#4a3724" tile="0" probability="1"/>
-   <wangcolor name="terra-arada" color="#2d1d14" tile="16" probability="1"/>
+   <wangcolor name="terra-arada" color="#281a12" tile="16" probability="1"/>
    <wangcolor name="grama" color="#454c22" tile="32" probability="1"/>
    <wangtile tileid="0" wangid="0,1,0,1,0,1,0,1"/>
    <wangtile tileid="1" wangid="0,1,0,1,0,1,0,1"/>
