@@ -17,14 +17,19 @@ Written ahead of M3 (2026-12-06) and merged with it. Code: `apps/server` (Node +
 | Table | What | Written |
 |---|---|---|
 | `user`, `session`, `account`, `verification` | Better Auth core tables (Google accounts, sessions) | by Better Auth |
-| `players` | One row per user who saved a character: `look` (before the farm exists the only copy), mirrors `level`, `reputation` | at character creation; mirrors on every flush |
+| `players` | One row per user who saved a character: `name` + unique `name_key`, `look` (before the farm exists the only copy), mirrors `level`, `reputation` | at character creation; mirrors on every flush |
 | `player_docs` | `doc` JSONB = the whole `PlayerDoc`, `version` = `doc.v` | at farm creation; then by the flush |
-| `farms` | One per player: `name`, `biome`, `world_x`, `world_y` (fixed in-game world point), indexed for nearest-neighbour queries | at farm creation; `name` mirrored by the flush |
+| `farms` | One per player: `name` + unique `name_key`, `biome`, `world_x`, `world_y` (fixed in-game world point), indexed for nearest-neighbour queries | at farm creation |
 | `friendships` | Mutual pair stored once, `player_a < player_b` | when friends are made (M5) |
 | `friend_invites` | Invite link codes with expiry | when a link is made (M5) |
 | `world_docs` | Server-wide JSONB docs by key (village restoration, the day's fair, weather grid), versioned | by the flush |
 
 Mirror columns are copies for SQL reads (rankings, admin, profiles); the game never reads them back.
+
+**Unique names (Lucas, 2026-12-07):** the character name and the farm name are each unique among players, ignoring
+case and accents ("Sítio do Zé" = "SITIO DO ZE"). `nameKey` (shared, `account/names.ts`) makes the key stored in the
+unique `name_key` columns; a taken name is refused with 409 `nome-em-uso`. Names are never mirrored by the flush: a
+rename must be an account route that hits the constraint, so a collision can never fail a flush.
 
 Schema changes: edit `apps/server/src/db/schema/`, run `pnpm --filter @ff2/server db:generate`, commit the new SQL
 in `apps/server/drizzle/`. Never edit a migration that shipped. The server applies pending migrations at boot; tests
@@ -68,9 +73,9 @@ stops the boot.
 
 | Route | Does |
 |---|---|
-| `GET /api/profile` | `{ character, farm }`, each null until made |
-| `PUT /api/profile/character` | saves a starter look (`isStarterLook`), 204; after the farm exists it changes the doc |
-| `POST /api/farm { name }` | 201 `{ name, biome }`: validates the name, rolls the biome on the server, places the farm in its biome's region, creates the doc. 409 if a farm exists or no character yet, 400 bad name |
+| `GET /api/profile` | `{ character, characterName, farm }`, each null until made |
+| `PUT /api/profile/character { name, look }` | saves the name (`validateCharacterName`, unique) and a starter look (`isStarterLook`), 204; after the farm exists the look goes to the doc. 409 `nome-em-uso` |
+| `POST /api/farm { name }` | 201 `{ name, biome }`: validates the name (unique, 409 `nome-em-uso`), rolls the biome on the server, places the farm in its biome's region, creates the doc. 409 if a farm exists or no character yet, 400 bad name |
 
 Farm placement is provisional: one 40 km square region per biome around the village (`account/worldPlacement.ts`)
 until the world map exists.
@@ -79,5 +84,8 @@ until the world map exists.
 
 ```sh
 docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=ff2 postgres:17
-DATABASE_URL=postgres://postgres:ff2@localhost:5432/postgres FF2_DEV_LOGIN=1 pnpm --filter @ff2/server dev
+DATABASE_URL=postgres://postgres:ff2@localhost:5432/postgres FF2_DEV_LOGIN=1 pnpm server
+VITE_ACCOUNT_BACKEND=http pnpm dev   # the client talks to the server through Vite's /api proxy
 ```
+
+Checked end to end on 2026-12-07 (dev login -> name + look -> farm -> reload goes straight to the farm).

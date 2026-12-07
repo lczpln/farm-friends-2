@@ -12,7 +12,7 @@ export interface EntryDebugApi {
   /** Presses a button by its label; false when there is none. */
   press(label: string): boolean
   /** Types into the text field on screen, as the keyboard would. */
-  typeFarmName(name: string): boolean
+  typeName(name: string): boolean
 }
 
 declare global {
@@ -31,7 +31,7 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       button?.press()
       return button !== undefined
     },
-    typeFarmName: (name) => {
+    typeName: (name) => {
       const field = currentTextField()
       if (field) field.value = name
       return field !== undefined

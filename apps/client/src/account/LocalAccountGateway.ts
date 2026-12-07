@@ -1,4 +1,4 @@
-import { isStarterLook, rollBiome, validateFarmName, type CharacterLook } from '@ff2/shared'
+import { isStarterLook, rollBiome, validateCharacterName, validateFarmName, type CharacterLook } from '@ff2/shared'
 import { DEV_PLAYER_NAME, LOCAL_ACCOUNT_STORAGE_KEY, LOCAL_PLAYER_NAME } from '../constants/account'
 import { AccountError, type AccountGateway, type FarmSummary, type PlayerProfile, type Session } from './AccountGateway'
 
@@ -14,7 +14,7 @@ export interface KeyValueStore {
 }
 
 const LOCAL_USER_ID = 'local'
-const emptyData = (): LocalData => ({ session: null, profile: { character: null, farm: null } })
+const emptyData = (): LocalData => ({ session: null, profile: { character: null, characterName: null, farm: null } })
 
 /**
  * The offline backend (M1-M2): one player per browser, kept in localStorage. It follows the server's rules (same
@@ -47,10 +47,13 @@ export class LocalAccountGateway implements AccountGateway {
     return this.signedIn().profile
   }
 
-  async saveCharacter(look: CharacterLook): Promise<void> {
+  /** One player per browser, so the name is never taken here; the server checks that. */
+  async saveCharacter(rawName: string, look: CharacterLook): Promise<void> {
     const data = this.signedIn()
+    const check = validateCharacterName(rawName)
+    if (!check.ok) throw new AccountError('nome-invalido', { problem: check.problem })
     if (!isStarterLook(look)) throw new AccountError('personagem-invalido')
-    this.write({ ...data, profile: { ...data.profile, character: look } })
+    this.write({ ...data, profile: { ...data.profile, character: look, characterName: check.name } })
   }
 
   async createFarm(rawName: string): Promise<FarmSummary> {

@@ -128,15 +128,16 @@ describe('HTTP server', () => {
 
     expect(await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()).toEqual({
       character: null,
+      characterName: null,
       farm: null,
     })
     expect((await request(server, 'POST', ACCOUNT_ROUTES.farm, { cookie, body: { name: 'Sítio' } })).status).toBe(409)
 
     const look = defaultStarterLook('mulher')
-    expect((await request(server, 'PUT', ACCOUNT_ROUTES.character, { cookie, body: { body: 'robo' } })).status).toBe(
-      400,
-    )
-    expect((await request(server, 'PUT', ACCOUNT_ROUTES.character, { cookie, body: look })).status).toBe(204)
+    const robot = { name: 'Lucas', look: { body: 'robo' } }
+    expect((await request(server, 'PUT', ACCOUNT_ROUTES.character, { cookie, body: robot })).status).toBe(400)
+    const character = { name: ' Lucas ', look }
+    expect((await request(server, 'PUT', ACCOUNT_ROUTES.character, { cookie, body: character })).status).toBe(204)
 
     const badName = await request(server, 'POST', ACCOUNT_ROUTES.farm, { cookie, body: { name: '<b>' } })
     expect(badName.status).toBe(400)
@@ -152,7 +153,28 @@ describe('HTTP server', () => {
     expect(again.status).toBe(409)
 
     const profile = await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()
-    expect(profile).toEqual({ character: look, farm })
+    expect(profile).toEqual({ character: look, characterName: 'Lucas', farm })
     expect(server.store.playerCount).toBe(1)
+  }, 30_000)
+  it('keeps character and farm names unique, ignoring case and accents', async () => {
+    const server = await startServer({ [ENV.devLogin]: '1' })
+    const look = defaultStarterLook('homem')
+    const first = await devSignIn(server, 'Primeiro')
+    const second = await devSignIn(server, 'Segundo')
+
+    const save = (cookie: string, name: string) =>
+      request(server, 'PUT', ACCOUNT_ROUTES.character, { cookie, body: { name, look } })
+    expect((await save(first, 'José')).status).toBe(204)
+    const taken = await save(second, 'JOSE')
+    expect([taken.status, await taken.json()]).toEqual([409, { error: 'nome-em-uso' }])
+    expect((await save(second, 'Josefa')).status).toBe(204)
+    expect((await save(first, 'José')).status).toBe(204)
+
+    const farm = (cookie: string, name: string) =>
+      request(server, 'POST', ACCOUNT_ROUTES.farm, { cookie, body: { name } })
+    expect((await farm(first, 'Sítio Bom')).status).toBe(201)
+    const farmTaken = await farm(second, 'sitio bom')
+    expect([farmTaken.status, await farmTaken.json()]).toEqual([409, { error: 'nome-em-uso' }])
+    expect((await farm(second, 'Sítio Bonito')).status).toBe(201)
   }, 30_000)
 })

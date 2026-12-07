@@ -12,6 +12,7 @@ export const ACCOUNT_ROUTES = {
 
 const REFUSAL_STATUS: Record<AccountRefusal['refused'], number> = {
   'personagem-invalido': HTTP_STATUS.badRequest,
+  'nome-em-uso': HTTP_STATUS.conflict,
   'nome-invalido': HTTP_STATUS.badRequest,
   'sem-personagem': HTTP_STATUS.conflict,
   'fazenda-existe': HTTP_STATUS.conflict,
@@ -19,6 +20,11 @@ const REFUSAL_STATUS: Record<AccountRefusal['refused'], number> = {
 
 interface FarmBody {
   name?: unknown
+}
+
+interface CharacterBody {
+  name?: unknown
+  look?: unknown
 }
 
 declare module 'fastify' {
@@ -41,8 +47,8 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, accounts
 
     scope.get(ACCOUNT_ROUTES.profile, async (request) => accounts.getProfile(request.userId))
 
-    scope.put(ACCOUNT_ROUTES.character, async (request, reply) => {
-      const result = await accounts.saveCharacter(request.userId, request.body)
+    scope.put<{ Body: CharacterBody | undefined }>(ACCOUNT_ROUTES.character, async (request, reply) => {
+      const result = await accounts.saveCharacter(request.userId, request.body?.name, request.body?.look)
       return result.ok ? reply.status(HTTP_STATUS.noContent).send() : sendRefusal(reply, result.refusal)
     })
 

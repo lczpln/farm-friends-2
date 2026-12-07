@@ -1,27 +1,33 @@
 import {
   createPlayerDoc,
   isStarterLook,
+  nameKey,
   rollBiome,
+  validateCharacterName,
   validateFarmName,
   type Biome,
   type CharacterLook,
   type FarmNameProblem,
   type Location,
+  type PlayerDoc,
 } from '@ff2/shared'
 import { eq } from 'drizzle-orm'
 import type { Database } from '../db/database'
 import { farms, playerDocs, players } from '../db/schema'
+import { isUniqueViolation } from '../db/uniqueViolation'
 import type { GameStore } from '../store/GameStore'
 import { placeFarm } from './worldPlacement'
 
 export interface Profile {
   character: CharacterLook | null
+  characterName: string | null
   farm: { name: string; biome: Biome } | null
 }
 
 /** Why an account request was refused; the HTTP layer turns each into a status code. */
 export type AccountRefusal =
   | { refused: 'personagem-invalido' }
+  | { refused: 'nome-em-uso' }
   | { refused: 'nome-invalido'; problem: FarmNameProblem }
   | { refused: 'sem-personagem' }
   | { refused: 'fazenda-existe' }
@@ -54,23 +60,39 @@ export class AccountService {
   }
 
   async getProfile(userId: string): Promise<Profile> {
+    const [row] = await this.deps.db
+      .select({ name: players.name, look: players.look })
+      .from(players)
+      .where(eq(players.id, userId))
     const doc = this.deps.store.getPlayer(userId)
-    if (doc) return { character: doc.look, farm: { name: doc.farm.name, biome: doc.farm.biome } }
-    const [row] = await this.deps.db.select({ look: players.look }).from(players).where(eq(players.id, userId))
-    return { character: row?.look ?? null, farm: null }
+    return {
+      character: doc?.look ?? row?.look ?? null,
+      characterName: row?.name ?? null,
+      farm: doc ? { name: doc.farm.name, biome: doc.farm.biome } : null,
+    }
   }
 
-  async saveCharacter(userId: string, look: unknown): Promise<AccountResult<CharacterLook>> {
+  /** Saves the name and look. The name is the player's identity (relational, unique); the look goes to the doc. */
+  async saveCharacter(userId: string, rawName: unknown, look: unknown): Promise<AccountResult<CharacterLook>> {
+    const check = validateCharacterName(typeof rawName === 'string' ? rawName : '')
+    if (!check.ok) return { ok: false, refusal: { refused: 'nome-invalido', problem: check.problem } }
     if (!isStarterLook(look)) return { ok: false, refusal: { refused: 'personagem-invalido' } }
+
+    const name = check.name
+    const key = nameKey(name)
+    try {
+      await this.deps.db
+        .insert(players)
+        .values({ id: userId, name, nameKey: key, look })
+        .onConflictDoUpdate({ target: players.id, set: { name, nameKey: key, look, updatedAt: new Date() } })
+    } catch (error) {
+      if (isUniqueViolation(error)) return { ok: false, refusal: { refused: 'nome-em-uso' } }
+      throw error
+    }
     const doc = this.deps.store.getPlayer(userId)
     if (doc) {
       doc.look = look
       this.deps.store.markPlayerDirty(userId)
-    } else {
-      await this.deps.db
-        .insert(players)
-        .values({ id: userId, look })
-        .onConflictDoUpdate({ target: players.id, set: { look, updatedAt: new Date() } })
     }
     return { ok: true, value: look }
   }
@@ -94,22 +116,31 @@ export class AccountService {
         spawn: this.deps.spawn,
         now: this.now(),
       })
-      const inserted = await this.deps.db.transaction(async (tx) => {
-        const created = await tx
-          .insert(farms)
-          .values({ ownerId: userId, name: doc.farm.name, biome, worldX: doc.farm.world.x, worldY: doc.farm.world.y })
-          .onConflictDoNothing()
-          .returning({ ownerId: farms.ownerId })
-        if (created.length === 0) return false
-        await tx.insert(playerDocs).values({ playerId: userId, version: doc.v, doc })
-        return true
-      })
-      if (!inserted) return { ok: false, refusal: { refused: 'fazenda-existe' } }
+      const refusal = await this.insertFarm(userId, doc)
+      if (refusal) return { ok: false, refusal }
 
       this.deps.store.addPlayer(doc)
       return { ok: true, value: { name: doc.farm.name, biome } }
     } finally {
       this.creating.delete(userId)
     }
+  }
+
+  /** Writes the farm row and the first doc together; refuses a second farm or a name already taken. */
+  private async insertFarm(userId: string, doc: PlayerDoc): Promise<AccountRefusal | null> {
+    const { name, biome, world } = doc.farm
+    return this.deps.db.transaction(async (tx) => {
+      const created = await tx
+        .insert(farms)
+        .values({ ownerId: userId, name, nameKey: nameKey(name), biome, worldX: world.x, worldY: world.y })
+        .onConflictDoNothing()
+        .returning({ ownerId: farms.ownerId })
+      if (created.length === 0) {
+        const [own] = await tx.select({ ownerId: farms.ownerId }).from(farms).where(eq(farms.ownerId, userId))
+        return own ? { refused: 'fazenda-existe' } : { refused: 'nome-em-uso' }
+      }
+      await tx.insert(playerDocs).values({ playerId: userId, version: doc.v, doc })
+      return null
+    })
   }
 }
