@@ -10,6 +10,8 @@ export const SERVER_PATHS = {
   migrations: new URL('drizzle/', APP_DIR).pathname,
   /** The farm map, for the new farmer's spawn. */
   farmMap: new URL('../../maps/farm.tmj', APP_DIR),
+  /** Atelier's ground tileset, the one the client lays the farm with (farm rooms rebuild each farm's ground). */
+  groundTileset: new URL('../client/public/assets/atelier/tiles/chao.json', APP_DIR),
   /** Built front ends (`pnpm build:deploy`). */
   siteDist: new URL('../site/dist/', APP_DIR).pathname,
   gameDist: new URL('../client/dist/', APP_DIR).pathname,

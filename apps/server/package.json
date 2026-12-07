@@ -8,9 +8,13 @@
     "start": "node dist/main.mjs",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/db/migrate.ts"
+    "db:migrate": "tsx src/db/migrate.ts",
+    "e2e:server": "tsx src/testing/e2eServer.ts"
   },
   "dependencies": {
+    "@colyseus/core": "^0.18.30",
+    "@colyseus/schema": "^5.0.52",
+    "@colyseus/ws-transport": "^0.18.5",
     "@fastify/static": "^11.0.0",
     "@ff2/shared": "workspace:*",
     "better-auth": "^1.7.29",
@@ -19,6 +23,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@colyseus/sdk": "^0.18.10",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",

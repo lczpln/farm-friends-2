@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { HOUR_MS } from '../constants/time'
+import { cropById } from '../items/catalogue'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { countOf } from '../inventory/inventory'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
+import { addItem } from '../inventory/inventory'
+import type { AppliedCommand } from './applied'
+import { FARM_COMMAND, parsePlayerCommand, type PlayerCommand } from './farmCommand'
+import { executeFarmCommand, type FarmState } from './farmState'
+import { PredictedFarm } from './PredictedFarm'
+
+const T0 = Date.UTC(2026, 11, 6, 12)
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
+const SIZE = 6
+
+function newDoc(): PlayerDoc {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: T0,
+  })
+  addItem(doc.inventory, 'semente-rabanete', 3)
+  doc.wallet.reis = 100
+  return doc
+}
+
+/** The server's truth and a client predicting on its own copy, joined at T0. */
+function serverAndClient() {
+  const server: FarmState = { doc: newDoc(), ground: new Ground(tileset, SIZE, SIZE) }
+  const client = new PredictedFarm(server.doc, new Ground(tileset, SIZE, SIZE), T0)
+  return { server, client }
+}
+
+const till = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.till, u, v })
+const plant = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.plant, u, v, seedId: 'semente-rabanete' })
+const water = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.water, u, v })
+const harvest = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.harvest, u, v })
+
+describe('player commands from the network', () => {
+  it('reads well-formed commands and refuses anything else', () => {
+    expect(parsePlayerCommand({ type: 'till', u: 2, v: 3 })).toEqual({ type: 'till', u: 2, v: 3 })
+    expect(parsePlayerCommand({ type: 'plant', u: 2, v: 3, seedId: 'semente-alface', extra: 1 })).toEqual({
+      type: 'plant',
+      u: 2,
+      v: 3,
+      seedId: 'semente-alface',
+    })
+    expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 2, quality: 1 })).not.toBeNull()
+    expect(parsePlayerCommand({ type: 'till', u: -1, v: 3 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'till', u: 1.5, v: 3 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 0, quality: 0 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 1, quality: 9 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'tick' })).toBeNull()
+    expect(parsePlayerCommand('till')).toBeNull()
+    expect(parsePlayerCommand(null)).toBeNull()
+  })
+})
+
+describe('server truth and client prediction', () => {
+  it('ends with the same doc on both sides after the server answers', () => {
+    const { server, client } = serverAndClient()
+    const sent: { command: PlayerCommand; seq: number }[] = []
+    for (const command of [till(2, 2), plant(2, 2), water(2, 2)]) {
+      const { outcome, seq } = client.run(command, T0)
+      expect(outcome.refusal).toBeNull()
+      sent.push({ command, seq: seq! })
+    }
+    expect(client.pendingCount).toBe(3)
+    expect(client.state.doc.tiles[tileKey(2, 2)]?.crop?.cropId).toBe('rabanete')
+
+    for (const { command, seq } of sent) client.confirm(executeFarmCommand(server, command, T0 + 50, seq).applied)
+    expect(client.pendingCount).toBe(0)
+    expect(client.state.doc).toEqual(server.doc)
+    expect(client.state.ground.terrainOf(2, 2)).toBe(GROUND_TERRAIN.tilled)
+  })
+
+  it('takes the server rolls for harvest quality; the prediction shows plain quality until then', () => {
+    const { server, client } = serverAndClient()
+    const grow = cropById('rabanete')!.growMs
+    let seq = 0
+    const both = (command: PlayerCommand, now: number, rolls?: () => number) => {
+      seq = client.run(command, now).seq ?? seq
+      return client.confirm(executeFarmCommand(server, command, now, seq, rolls).applied)
+    }
+    both(till(1, 1), T0)
+    both(plant(1, 1), T0)
+    both(water(1, 1), T0)
+    const ripe = T0 + grow + HOUR_MS
+
+    const predicted = client.run(harvest(1, 1), ripe)
+    expect(predicted.outcome.harvest?.quality).toBe(0)
+    expect(client.state.doc.tiles[tileKey(1, 1)]?.crop).toBeNull()
+
+    const { applied, outcome } = executeFarmCommand(server, harvest(1, 1), ripe, predicted.seq!, () => 0)
+    expect(outcome.harvest!.quality).toBeGreaterThan(0)
+    const confirmed = client.confirm(applied)
+    expect(confirmed.ownCommand).toBe(true)
+    expect(confirmed.outcome.harvest?.quality).toBe(outcome.harvest!.quality)
+    expect(countOf(client.state.doc.inventory, 'rabanete', outcome.harvest!.quality)).toBe(outcome.harvest!.qty)
+    expect(client.state.doc).toEqual(server.doc)
+  })
+
+  it('undoes a prediction the server refused, on the doc and on the ground', () => {
+    const { server, client } = serverAndClient()
+    const { seq } = client.run(till(3, 3), T0)
+    expect(client.state.ground.terrainOf(3, 3)).toBe(GROUND_TERRAIN.tilled)
+
+    // The server had already spent the energy elsewhere: the till is refused there.
+    server.doc.energy.current = 0
+    const later = client.run(till(1, 1), T0)
+    const { outcome } = executeFarmCommand(server, till(3, 3), T0, seq!)
+    expect(outcome.refusal).toBe('no-energy')
+    server.doc.energy.current = 100 // (a bed, say)
+    // A refusal comes back with the server's whole doc; the later command stays predicted on top.
+    const cells = client.reset(server.doc, new Ground(tileset, SIZE, SIZE), T0, seq!)
+    expect(client.pendingCount).toBe(1)
+    expect(later.seq).toBeGreaterThan(seq!)
+    client.confirm(executeFarmCommand(server, till(1, 1), T0, later.seq!).applied)
+    expect(client.state.doc).toEqual(server.doc)
+    expect(client.state.ground.terrainOf(3, 3)).toBe(GROUND_TERRAIN.grass)
+    expect(cells).toContainEqual({ u: 3, v: 3 })
+  })
+
+  it('keeps unanswered commands on top of commands the server applied on its own', () => {
+    const { server, client } = serverAndClient()
+    const first = client.run(till(1, 1), T0)
+    client.run(till(4, 4), T0)
+    // The server answers the first and runs its own tick between; the second is still in flight.
+    client.confirm(executeFarmCommand(server, till(1, 1), T0, first.seq!).applied)
+    const tick: AppliedCommand = executeFarmCommand(server, { type: FARM_COMMAND.tick }, T0 + 1).applied
+    expect(client.confirm(tick).ownCommand).toBe(false)
+    expect(client.pendingCount).toBe(1)
+    expect(client.state.ground.terrainOf(4, 4)).toBe(GROUND_TERRAIN.tilled)
+  })
+
+  it('does not send what its own rules refuse', () => {
+    const { client } = serverAndClient()
+    expect(client.run(plant(2, 2), T0)).toEqual({ outcome: { refusal: 'not-tilled' }, seq: null })
+    expect(client.pendingCount).toBe(0)
+  })
+})

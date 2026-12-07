@@ -1,0 +1,61 @@
+import { AccountService } from './account/AccountService'
+import { createAuth } from './auth/createAuth'
+import { loadAuthPlugins } from './auth/loadAuthPlugins'
+import type { ServerConfig } from './config/env'
+import type { Database } from './db/database'
+import { loadFarmSpawn } from './farmSpawn'
+import { createHttpApp } from './http/createHttpApp'
+import { attachFarmRooms } from './rooms/attachFarmRooms'
+import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
+import { loadFarmWorld } from './rooms/farmWorld'
+import { startFlushLoop } from './store/flushLoop'
+import { GameStore } from './store/GameStore'
+import { createPostgresPersistence } from './store/postgresPersistence'
+
+/** Listen on every interface (inside a container the proxy reaches the server from outside). */
+const LISTEN_HOST = '0.0.0.0'
+
+export interface GameServer {
+  store: GameStore
+  /** Stops taking requests, closes the rooms and writes every dirty doc (the caller closes the database). */
+  close: () => Promise<void>
+}
+
+/**
+ * The whole game server on a migrated database: the in-memory store (flushed every few seconds), Better Auth, the
+ * HTTP routes (Fastify) and the farm rooms (Colyseus) on the same port. `main.ts` runs it on Postgres; the e2e
+ * server runs it on an in-memory PGlite.
+ */
+export async function startGameServer(
+  db: Database,
+  config: ServerConfig,
+  onError: (error: unknown) => void,
+): Promise<GameServer> {
+  const store = new GameStore(createPostgresPersistence(db))
+  await store.hydrate()
+  const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
+
+  const auth = createAuth(db, config, await loadAuthPlugins(config))
+  const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
+  const http = createHttpApp({ auth, accounts, onError })
+  // Colyseus rooms share the HTTP server (same port); seats are handed out by an HTTP route that knows the session.
+  const rooms = await attachFarmRooms(http.server, {
+    store,
+    world: await loadFarmWorld(),
+    now: Date.now,
+    random: Math.random,
+  })
+  registerFarmRoomRoute(http, { auth, accounts, db, store, rooms, allowVisits: !config.production })
+  await http.listen({ port: config.port, host: LISTEN_HOST })
+  console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
+  if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')
+
+  return {
+    store,
+    close: async () => {
+      await rooms.close()
+      await http.close()
+      await flushLoop.stop()
+    },
+  }
+}

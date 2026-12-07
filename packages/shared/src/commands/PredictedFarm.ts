@@ -1,0 +1,103 @@
+import type { Ground, GroundCell } from '../ground/Ground'
+import { cloneDoc, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
+import type { AppliedCommand } from './applied'
+import type { PlayerCommand } from './farmCommand'
+import { farmContext, replayFarmCommand, type FarmState } from './farmState'
+import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
+import { applyTilesToGround } from '../farming/plots'
+
+/**
+ * Dice for commands the server has not answered yet: a roll of 1 never wins a star, so a predicted harvest shows
+ * plain quality until the server's roll arrives. Prediction never decides a random outcome.
+ */
+const PENDING_DICE = () => 1
+
+interface PendingCommand {
+  seq: number
+  command: PlayerCommand
+  now: EpochMs
+}
+
+/** What the confirmed command did, and which ground cells the predicted farm redrew. */
+export interface Confirmation {
+  outcome: CommandOutcome
+  /** Whether this client sent the command (its own sequence number came back). */
+  ownCommand: boolean
+  changedCells: GroundCell[]
+}
+
+/**
+ * The owner's farm on the client while online (M3). The server decides everything; the client keeps:
+ * - `confirmed`: the server's doc and ground, changed only by commands the server applied (AppliedCommand, same time
+ *   and dice), so it equals the server's truth;
+ * - `state`: confirmed plus the commands sent and not yet answered, run again on top. This is what the player sees.
+ * Every answer rebuilds `state` from `confirmed`, so a refused or different result corrects the screen.
+ * `state.doc` keeps its identity (rebuilt in place) so views holding it stay valid.
+ */
+export class PredictedFarm {
+  readonly state: FarmState
+  private readonly confirmed: FarmState
+  private readonly previousGround: Ground
+  private pending: PendingCommand[] = []
+  private nextSeq = 1
+
+  constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs) {
+    const confirmedGround = mapGround.clone()
+    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround }
+    applyTilesToGround(confirmedGround, this.confirmed.doc, now)
+    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround }
+    mapGround.copyFrom(confirmedGround)
+    this.previousGround = mapGround.clone()
+  }
+
+  get pendingCount(): number {
+    return this.pending.length
+  }
+
+  /**
+   * Runs a player's command on the predicted farm. Returns its outcome and, when the rules allowed it, the sequence
+   * number to send it with (a refused command is not sent: nothing would change).
+   */
+  run(command: PlayerCommand, now: EpochMs): { outcome: CommandOutcome; seq: number | null } {
+    const outcome = runFarmCommand(farmContext(this.state, now, PENDING_DICE), command)
+    if (outcome.refusal) return { outcome, seq: null }
+    const seq = this.nextSeq++
+    this.pending.push({ seq, command, now })
+    return { outcome, seq }
+  }
+
+  /** The server applied a command (this player's or its own): apply it to the truth and rebuild the prediction. */
+  confirm(applied: AppliedCommand): Confirmation {
+    const outcome = replayFarmCommand(this.confirmed, applied)
+    const ownCommand = applied.seq !== undefined
+    if (ownCommand) this.pending = this.pending.filter((p) => p.seq > applied.seq!)
+    return { outcome, ownCommand, changedCells: this.rebuild() }
+  }
+
+  /**
+   * The server sent its whole doc: on joining, or with the answer to a command it refused (the prediction had
+   * drifted from the truth). Starts again from it; commands sent after `answeredSeq` stay predicted on top.
+   */
+  reset(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, answeredSeq = Number.POSITIVE_INFINITY): GroundCell[] {
+    this.confirmed.doc = cloneDoc(serverDoc)
+    this.confirmed.ground.copyFrom(mapGround)
+    applyTilesToGround(this.confirmed.ground, this.confirmed.doc, now)
+    this.pending = this.pending.filter((p) => p.seq > answeredSeq)
+    return this.rebuild()
+  }
+
+  private rebuild(): GroundCell[] {
+    this.previousGround.copyFrom(this.state.ground)
+    replaceContents(this.state.doc, cloneDoc(this.confirmed.doc))
+    this.state.ground.copyFrom(this.confirmed.ground)
+    for (const p of this.pending) runFarmCommand(farmContext(this.state, p.now, PENDING_DICE), p.command)
+    return this.state.ground.cellsChangedFrom(this.previousGround)
+  }
+}
+
+/** Makes `target` hold exactly `source`'s fields, keeping the target object itself. */
+function replaceContents(target: PlayerDoc, source: PlayerDoc): void {
+  const loose = target as unknown as Record<string, unknown>
+  for (const key of Object.keys(loose)) delete loose[key]
+  Object.assign(target, source)
+}

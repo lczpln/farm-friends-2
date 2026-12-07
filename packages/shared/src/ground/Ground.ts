@@ -158,6 +158,44 @@ export class Ground {
     return this.scratch
   }
 
+  /** A copy of this ground (same tileset), to change without touching this one. */
+  clone(): Ground {
+    const copy = new Ground(this.tileset, this.width, this.height)
+    copy.copyFrom(this)
+    return copy
+  }
+
+  /** Takes the terrains and wetness of a ground of the same size (no allocation). */
+  copyFrom(other: Ground): void {
+    if (other.width !== this.width || other.height !== this.height) throw new Error('grounds differ in size')
+    this.corners.set(other.corners)
+    this.wet.set(other.wet)
+  }
+
+  /**
+   * Cells that may look different from another ground of the same size: each cell touching a changed corner or a
+   * changed wet flag, with its neighbours (wet borders spread one cell).
+   */
+  cellsChangedFrom(other: Ground): GroundCell[] {
+    const marked = new Uint8Array(this.width * this.height)
+    const mark = (u: number, v: number) => {
+      for (let dv = -1; dv <= 1; dv++)
+        for (let du = -1; du <= 1; du++) if (this.contains(u + du, v + dv)) marked[(v + dv) * this.width + u + du] = 1
+    }
+    for (let cv = 0; cv <= this.height; cv++) {
+      for (let cu = 0; cu < this.cornerColumns; cu++) {
+        const at = this.cornerIndex(cu, cv)
+        if (this.corners[at] !== other.corners[at]) mark(cu, cv)
+      }
+    }
+    for (let i = 0; i < this.wet.length; i++)
+      if (this.wet[i] !== other.wet[i]) mark(i % this.width, Math.floor(i / this.width))
+    const cells: GroundCell[] = []
+    for (let i = 0; i < marked.length; i++)
+      if (marked[i]) cells.push({ u: i % this.width, v: Math.floor(i / this.width) })
+    return cells
+  }
+
   private cornerIndex(cornerU: number, cornerV: number): number {
     return cornerV * this.cornerColumns + cornerU
   }

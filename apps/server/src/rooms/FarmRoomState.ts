@@ -1,0 +1,42 @@
+import { schema, t, type SchemaType } from '@colyseus/schema'
+
+/**
+ * The farm room's render state (Colyseus schema): what every player in the room needs to draw, never rules. Field
+ * names follow FarmerView and PlotView in @ff2/shared's farm room protocol.
+ */
+export const FarmerState = schema(
+  {
+    playerId: t.string(),
+    name: t.string(),
+    look: t.string(),
+    owner: t.boolean(),
+    x: t.float32(),
+    y: t.float32(),
+    facing: t.string(),
+    moving: t.boolean(),
+  },
+  'Farmer',
+)
+export type FarmerState = SchemaType<typeof FarmerState>
+
+export const PlotState = schema(
+  {
+    tilled: t.boolean(),
+    wet: t.boolean(),
+    cropId: t.string(),
+    stage: t.string(),
+  },
+  'Plot',
+)
+export type PlotState = SchemaType<typeof PlotState>
+
+export const FarmRoomState = schema(
+  {
+    /** By session id. */
+    farmers: t.map(FarmerState),
+    /** By tileKey; only plots the owner worked. */
+    plots: t.map(PlotState),
+  },
+  'FarmRoom',
+)
+export type FarmRoomState = SchemaType<typeof FarmRoomState>

@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { CollisionGrid } from '../collision/CollisionGrid'
+import { FARM_PIECE, ZONE_KIND } from '../constants/reach'
+import type { GameMap } from '../maps/GameMap'
+import { FARM_COMMAND } from './farmCommand'
+import { checkPlace, PLACE_REFUSAL } from './placeRules'
+
+function farmMap(): GameMap {
+  const collision = new CollisionGrid(20, 20)
+  // A rock inside the field, on cell (6, 6).
+  collision.blockPolygon([
+    { x: 6, y: 6 },
+    { x: 7, y: 6 },
+    { x: 7, y: 7 },
+    { x: 6, y: 7 },
+  ])
+  return {
+    widthTiles: 20,
+    heightTiles: 20,
+    collision,
+    pieces: [
+      { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 } },
+      { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 } },
+    ],
+    spawns: new Map(),
+    zones: [
+      {
+        name: 'horta',
+        kind: ZONE_KIND.plot,
+        area: [
+          { x: 4, y: 4 },
+          { x: 10, y: 4 },
+          { x: 10, y: 10 },
+          { x: 4, y: 10 },
+        ],
+      },
+    ],
+    doors: [],
+  }
+}
+
+describe('where a command may happen', () => {
+  const map = farmMap()
+  const till = (u: number, v: number) => ({ type: FARM_COMMAND.till, u, v }) as const
+
+  it('works a field cell from beside it', () => {
+    expect(checkPlace(map, { x: 5.5, y: 4.6 }, till(5, 5))).toBeNull()
+  })
+
+  it('refuses work out of reach, outside the field or under something solid', () => {
+    expect(checkPlace(map, { x: 9, y: 9 }, till(5, 5))).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 2.5, y: 2.5 }, till(2, 2))).toBe(PLACE_REFUSAL.notInField)
+    expect(checkPlace(map, { x: 6.5, y: 5.5 }, till(6, 6))).toBe(PLACE_REFUSAL.notInField)
+  })
+
+  it('gives the server a little slack for a position that arrives late', () => {
+    expect(checkPlace(map, { x: 5.5, y: 3.9 }, till(5, 5))).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 5.5, y: 3.9 }, till(5, 5), 0.5)).toBeNull()
+  })
+
+  it('fills the can only at the well and ships only at the box', () => {
+    const refill = { type: FARM_COMMAND.refill } as const
+    const ship = { type: FARM_COMMAND.ship, itemId: 'rabanete', qty: 1, quality: 0 } as const
+    expect(checkPlace(map, { x: 14, y: 14 }, refill)).toBeNull()
+    expect(checkPlace(map, { x: 5, y: 5 }, refill)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 3, y: 14 }, ship)).toBeNull()
+    expect(checkPlace(map, { x: 14, y: 14 }, ship)).toBe(PLACE_REFUSAL.tooFar)
+  })
+})

@@ -1,4 +1,4 @@
-import { atDensity } from '@ff2/shared'
+import { atDensity, ZONE_KIND } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -17,8 +17,8 @@ export const ACTION = {
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
-/** Zone kinds the client acts on. */
-export const ZONE_KIND = { plot: 'plot' } as const
+/** Zone kinds the client acts on (shared: the server checks them too). */
+export { ZONE_KIND }
 
 /**
  * Actions by target: `zone:<zone kind>` or `piece:<atelier piece id>`. Every bubble list starts with "walk there"
@@ -64,8 +64,8 @@ export const MAX_SEED_BUBBLES = 5
 /** Two taps on the same ripe plot within this long harvest it (interface doc). */
 export const DOUBLE_TAP_MS = 350
 
-/** The farmer works a marked tile from this close (tiles from its centre), then takes this long. */
-export const WORK_REACH_TILES = 1.1
+/** The farmer works a marked tile from this close (shared: the server checks the reach), then takes this long. */
+export { WORK_REACH_TILES } from '@ff2/shared'
 export const WORK_DURATION_MS = 400
 /** Marked tiles waiting for the farmer, at most (a fixed pool of markers). */
 export const MAX_WORK_MARKS = 64

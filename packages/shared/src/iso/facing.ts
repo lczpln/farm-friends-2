@@ -16,3 +16,9 @@ export function facingOfTileDelta(du: number, dv: number, fallback: Facing): Fac
   const index = (Math.round(angle / EIGHTH_OF_TURN) + FACINGS.length) % FACINGS.length
   return FACINGS[index] ?? fallback
 }
+
+const FACING_SET: ReadonlySet<string> = new Set(FACINGS)
+
+export function isFacing(value: unknown): value is Facing {
+  return typeof value === 'string' && FACING_SET.has(value)
+}
