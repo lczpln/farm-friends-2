@@ -13,7 +13,7 @@ const ids = [...P.icons.keys()]
   .filter((id) => keys.some((k) => id === k || (k.endsWith('*') && id.startsWith(k.slice(0, -1)))))
   .sort()
 const COLS = Math.min(10, ids.length),
-  CELL = 20,
+  CELL = Math.max(...ids.map((id) => P.icons.get(id).size ?? 16)) + 4,
   rows = Math.ceil(ids.length / COLS),
   W = COLS * CELL * Z,
   H = rows * CELL * Z

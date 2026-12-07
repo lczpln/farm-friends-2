@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:deploy": "tsc --noEmit && vite build --mode deploy"
   },
   "dependencies": {
     "@colyseus/schema": "^5.0.52",

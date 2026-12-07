@@ -1,4 +1,7 @@
-import { defaultStarterLook, isBiome, STARTER_SEEDS } from '@ff2/shared'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { defaultStarterLook, GAME_PATH, HASHED_ASSETS_DIR, isBiome, STARTER_SEEDS } from '@ff2/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
@@ -12,6 +15,7 @@ import { createTestDatabase } from '../testing/testDatabase'
 import { ACCOUNT_ROUTES } from './accountRoutes'
 import { createHttpApp, HEALTH_PATH } from './createHttpApp'
 import { MAX_JSON_BODY_BYTES } from './httpErrors'
+import type { FrontEndDirs } from './staticFiles'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
 const SPAWN = { mapId: 'farm', x: 3, y: 4 }
@@ -27,7 +31,7 @@ afterEach(async () => {
   await Promise.all(running.splice(0).map((server) => server.stop()))
 })
 
-async function startServer(env: Record<string, string>): Promise<Running> {
+async function startServer(env: Record<string, string>, frontEnds?: FrontEndDirs): Promise<Running> {
   const { db, close } = await createTestDatabase()
   const config = loadServerConfig({ [ENV.databaseUrl]: 'pglite://memory', [ENV.clientOrigin]: CLIENT_ORIGIN, ...env })
   const store = new GameStore(createPostgresPersistence(db))
@@ -38,7 +42,12 @@ async function startServer(env: Record<string, string>): Promise<Running> {
     await loadAuthPlugins(config),
   )
   const accounts = new AccountService({ db, store, spawn: SPAWN, random01: () => 0.6 })
-  const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
+  const app = createHttpApp({
+    auth,
+    accounts,
+    onError: (error) => console.error(error),
+    frontEnds: frontEnds ?? { site: '/nonexistent-site', game: '/nonexistent-game' },
+  })
   const url = await app.listen({ port: 0, host: '127.0.0.1' })
   const instance: Running = {
     url,
@@ -179,4 +188,28 @@ describe('HTTP server', () => {
     expect([farmTaken.status, await farmTaken.json()]).toEqual([409, { error: 'nome-em-uso' }])
     expect((await farm(second, 'Sítio Bonito')).status).toBe(201)
   }, 30_000)
+  it('serves the site at / and the game at /jogar/, caching only hashed build files for long', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'ff2-front-'))
+    const site = join(root, 'site')
+    const game = join(root, 'game')
+    for (const dir of [site, game]) await mkdir(join(dir, HASHED_ASSETS_DIR), { recursive: true })
+    await writeFile(join(site, 'index.html'), 'site')
+    await writeFile(join(game, 'index.html'), 'game')
+    await writeFile(join(game, HASHED_ASSETS_DIR, 'main-AbC123xy.js'), 'code')
+    await mkdir(join(game, 'assets'), { recursive: true })
+    await writeFile(join(game, 'assets', 'pecas.png'), 'art')
+    const server = await startServer({}, { site: `${site}/`, game: `${game}/` })
+
+    const home = await request(server, 'GET', '/')
+    expect([await home.text(), home.headers.get('cache-control')]).toEqual(['site', 'no-cache'])
+    expect(await (await request(server, 'GET', GAME_PATH)).text()).toBe('game')
+    const bundle = await request(server, 'GET', `${GAME_PATH}${HASHED_ASSETS_DIR}/main-AbC123xy.js`)
+    expect(bundle.headers.get('cache-control')).toContain('immutable')
+    const art = await request(server, 'GET', `${GAME_PATH}assets/pecas.png`)
+    expect(art.headers.get('cache-control')).toBe('no-cache')
+    const bare = await fetch(`${server.url}${GAME_PATH.slice(0, -1)}`, { redirect: 'manual' })
+    expect([bare.status, bare.headers.get('location')]).toEqual([301, GAME_PATH])
+    expect((await request(server, 'GET', ACCOUNT_ROUTES.profile)).status).toBe(401)
+    expect((await request(server, 'GET', '/nada')).status).toBe(404)
+  })
 })

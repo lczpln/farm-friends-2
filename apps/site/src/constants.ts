@@ -3,10 +3,10 @@
  * public/arte/ (1 image px = 1 art px). The page's own texts are in index.html; the biome texts come from
  * @ff2/shared, the same words the game's biome draw shows.
  */
-import type { Biome } from '@ff2/shared'
+import { GAME_PATH, type Biome } from '@ff2/shared'
 
 /** The game's address. Set VITE_GAME_URL when the game is served elsewhere. */
-export const GAME_URL: string = import.meta.env.VITE_GAME_URL ?? '/jogar/'
+export const GAME_URL: string = import.meta.env.VITE_GAME_URL ?? GAME_PATH
 
 /** Folder of the exported pictures. */
 export const ART_DIR = 'arte'
