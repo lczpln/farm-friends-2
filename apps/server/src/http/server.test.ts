@@ -1,4 +1,4 @@
-import { defaultStarterLook, isBiome } from '@ff2/shared'
+import { defaultStarterLook, isBiome, STARTER_SEEDS } from '@ff2/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
@@ -122,7 +122,7 @@ describe('HTTP server', () => {
     const server = await startServer({ [ENV.devLogin]: '1' })
     const cookie = await devSignIn(server, 'Lucas')
     const session = (await (await request(server, 'GET', `${AUTH_BASE_PATH}/get-session`, { cookie })).json()) as {
-      user: { name: string }
+      user: { id: string; name: string }
     }
     expect(session.user.name).toBe('Lucas')
 
@@ -155,6 +155,8 @@ describe('HTTP server', () => {
     const profile = await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()
     expect(profile).toEqual({ character: look, characterName: 'Lucas', farm })
     expect(server.store.playerCount).toBe(1)
+    const seeds = server.store.getPlayer(session.user.id)?.inventory.map((stack) => [stack.itemId, stack.qty])
+    expect(Object.fromEntries(seeds ?? [])).toEqual(STARTER_SEEDS)
   }, 30_000)
   it('keeps character and farm names unique, ignoring case and accents', async () => {
     const server = await startServer({ [ENV.devLogin]: '1' })

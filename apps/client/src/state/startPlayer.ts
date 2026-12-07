@@ -1,4 +1,4 @@
-import { addItem, createPlayerDoc, STARTER_SEEDS, type Biome, type CharacterLook, type PlayerDoc } from '@ff2/shared'
+import { createPlayerDoc, giveStarterKit, type Biome, type CharacterLook, type PlayerDoc } from '@ff2/shared'
 import { LOCAL_PLAYER_ID } from '../constants/save'
 import { DEFAULT_FARM } from '../constants/farm'
 
@@ -18,6 +18,6 @@ export function startPlayer({ look, farm, spawn, now }: StartPlayerOptions): Pla
     spawn: { mapId: '', x: spawn.x, y: spawn.y },
     now,
   })
-  for (const [seedId, qty] of Object.entries(STARTER_SEEDS)) addItem(doc.inventory, seedId, qty)
+  giveStarterKit(doc)
   return doc
 }
