@@ -225,8 +225,23 @@ tempered steel), still over the 15 % floor (`--check` asserts it).
 ## Minigame: rhythm
 
 Decided (Lucas, 2026-12-07): the fight is the **rhythm** variant (C), replacing Aim. A ring shrinks toward a circle;
-tap when it touches. A good tap tires the fish, a miss or a late tap lets it pull away; tired fish is landed, a fish
-that pulls away is lost. Prototype: `docs/design/prototypes/pesca.html` (opens on Ritmo).
+tap when it touches. Prototype: `docs/design/prototypes/pesca.html` (opens on Ritmo, Normal).
+
+**One hook bar** (Lucas, 2026-12-07; no escape bar): it starts at a value set by the fish's stars, drains every
+second, rises on a good tap and drops on a miss, a late tap (the ring passed) or a tapped feint. Full: the fish is
+landed. Empty: the fish gets away. So missing a lot also loses faster.
+
+| Stars | Starts at | Drains per second |
+|---|---|---|
+| ★ | 50 % | 2 % |
+| ★★ | 45 % | 3 % |
+| ★★★ | 35 % | 4 % |
+| ★★★★ | 25 % | 5 % |
+| ★★★★★ | 20 % | 6 % |
+
+A perfect tap adds what fills the rest of the bar in the fish's number of hits (lambari 4, pirarucu 9) plus one
+beat's drain; a good tap adds 60 % of that; a miss takes 10 %. With perfect taps a lambari is landed in about 4 s and
+a pirarucu in about 12 s; with no taps a pirarucu gets away in under 2 s.
 
 **Stars make the beat less predictable:** at each beat the tempo may change suddenly, more often and by more for
 harder fish (no change at ★; 15 % of beats at ★★ up to 45 % at ★★★★★, tempo within ±12 % per star, 0.55–1.5× the
@@ -242,11 +257,11 @@ fish's base beat). Each fight kind adds its own pattern:
 | vanish | the ring fades out halfway (40 % of beats): tap from memory |
 | heavy | many taps; the tempo swells and eases slowly |
 
-**Easy for 40+ players:** Tranquilo widens the hit window (×1.6), paints a changed beat orange, shows the strike's
+**Difficulty: Normal** (Lucas, 2026-12-07). Tranquilo stays as an option (accessibility): it widens the hit window (×1.6), paints a changed beat orange, shows the strike's
 pause and keeps a faded ring visible; Normal gives no warning. A wider rod ring is a wider hit window. Losing a fish
 costs no bait or energy.
 
 ## Open
 
-1. Rhythm numbers (tempo odds and spread per star, pattern odds) are a first guess in the prototype: tune in play
-   tests. Default difficulty for the rhythm (Normal as decided for Aim, or Tranquilo) waits for Lucas.
+1. Rhythm numbers (tempo odds and spread per star, pattern odds, hook start/drain/gain/miss) are a first guess in
+   the prototype: tune in play tests. Whether Tranquilo stays as an option waits for Lucas.
