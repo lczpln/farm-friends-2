@@ -22,11 +22,19 @@ export const WATERING_LASTS_FACTOR: Readonly<Record<WaterNeed, number>> = {
 export const REWATER_BELOW_SHARE = 0.5
 
 /**
- * Growth speed hook: seasons, biome fit and weather will multiply growth here (1 = normal). Not implemented yet:
- * seasons are still being designed (thread "Brainstorm de estações e culturas").
+ * Growth speed of a farm (1 = normal): the season of the farm's biome (seasons/seasonGrowth) and, from M6, its
+ * weather. The speed is constant between change points, so growth is summed exactly piece by piece.
  */
-export type GrowthSpeed = (crop: CropSheet, now: EpochMs) => number
-export const NORMAL_GROWTH: GrowthSpeed = () => 1
+export interface GrowthSpeed {
+  /** Speed multiplier for this crop at an instant. */
+  speedAt(sheet: CropSheet, at: EpochMs): number
+  /** The next instant after `at` when the speed may change (Infinity when it never does). */
+  nextChangeAfter(at: EpochMs): EpochMs
+}
+export const NORMAL_GROWTH: GrowthSpeed = { speedAt: () => 1, nextChangeAfter: () => Number.POSITIVE_INFINITY }
+
+/** Growth gained below this speed counts as slow (off season); mostly slow growth caps the harvest's stars. */
+export const SLOW_GROWTH_BELOW = 0.75
 
 /** How long one watering lasts on a plot growing this crop (an empty plot counts as medium). */
 export function wateringLastsMs(crop: CropSheet | undefined): number {
@@ -37,10 +45,45 @@ export function isTileWet(tile: FarmTile, now: EpochMs): boolean {
   return tile.wetUntil > now
 }
 
+interface GrowthTally {
+  grownMs: number
+  /** Wet time spent growing (more than grownMs when the speed is under 1). */
+  wetMs: number
+  slowMs: number
+}
+/** Reused by grownMsAt, which the crop layer calls for every plot on each refresh. */
+const scratchTally: GrowthTally = { grownMs: 0, wetMs: 0, slowMs: 0 }
+
 /**
- * Wet growth of a crop at `now`, without changing it: the wet part of [checkedAt, now] times the speed. A speed
- * that changes over time counts at its value now; actions settle growth often, so the error stays small.
+ * Growth of a crop from `checkedAt` to `now`, without changing it: the wet part of that time, piece by piece at the
+ * speed of each piece, up to ripe. Writes into `out`.
  */
+function tallyGrowth(
+  crop: CropState,
+  tile: FarmTile,
+  sheet: CropSheet,
+  now: EpochMs,
+  speed: GrowthSpeed,
+  out: GrowthTally,
+): GrowthTally {
+  out.grownMs = crop.grownMs
+  out.wetMs = wetMsOf(crop)
+  out.slowMs = crop.slowMs ?? 0
+  const wetEnd = Math.min(now, tile.wetUntil)
+  let from = crop.checkedAt
+  while (from < wetEnd && out.grownMs < sheet.growMs) {
+    const to = Math.min(wetEnd, Math.max(from + 1, speed.nextChangeAfter(from)))
+    const pieceSpeed = speed.speedAt(sheet, from)
+    const gained = Math.min(sheet.growMs - out.grownMs, (to - from) * pieceSpeed)
+    out.grownMs += gained
+    out.wetMs += gained / pieceSpeed
+    if (pieceSpeed < SLOW_GROWTH_BELOW) out.slowMs += gained
+    from = to
+  }
+  return out
+}
+
+/** Wet growth of a crop at `now`, without changing it. */
 export function grownMsAt(
   crop: CropState,
   tile: FarmTile,
@@ -48,20 +91,26 @@ export function grownMsAt(
   now: EpochMs,
   speed: GrowthSpeed = NORMAL_GROWTH,
 ): number {
-  const wetEnd = Math.min(now, tile.wetUntil)
-  const wetMs = Math.max(0, wetEnd - crop.checkedAt)
-  return Math.min(sheet.growMs, crop.grownMs + wetMs * speed(sheet, now))
+  return tallyGrowth(crop, tile, sheet, now, speed, scratchTally).grownMs
 }
 
 /** Stores the growth up to `now`; call before anything changes the plot's water. */
 export function settleGrowth(tile: FarmTile, sheet: CropSheet, now: EpochMs, speed: GrowthSpeed = NORMAL_GROWTH): void {
   const crop = tile.crop
   if (!crop || now <= crop.checkedAt) return
-  crop.grownMs = grownMsAt(crop, tile, sheet, now, speed)
+  const tally = tallyGrowth(crop, tile, sheet, now, speed, scratchTally)
+  crop.grownMs = tally.grownMs
+  crop.wetMs = tally.wetMs
+  if (tally.slowMs > 0) crop.slowMs = tally.slowMs
   // A crop that ripened while wet stops counting; one still growing was dry from the water's end until now.
   if (!isRipe(crop.grownMs, sheet))
     crop.dryMs = (crop.dryMs ?? 0) + Math.max(0, now - Math.max(crop.checkedAt, tile.wetUntil))
   crop.checkedAt = now
+}
+
+/** Wet time a crop has spent growing (saves from before seasons grew at speed 1: their growth). */
+export function wetMsOf(crop: CropState): number {
+  return crop.wetMs ?? crop.grownMs
 }
 
 export function isRipe(grownMs: number, sheet: CropSheet): boolean {

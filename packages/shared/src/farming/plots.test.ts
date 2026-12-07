@@ -9,6 +9,7 @@ import { addItem, countOf } from '../inventory/inventory'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey } from '../player/PlayerDoc'
+import { seasonGrowth } from '../seasons/seasonGrowth'
 import { stageIndex, WATERING_LASTS_MS } from './growth'
 import {
   applyTilesToGround,
@@ -169,5 +170,26 @@ describe('farm actions', () => {
     expect(fresh.isWet(2, 2)).toBe(true)
     expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.isWet(2, 2)).toBe(false)
+  })
+
+  it('grows off season at the farm biome speed and caps the harvest at two stars', () => {
+    // T0 is in December: campo is hot and wet, lettuce grows at half speed.
+    const ctx = { ...farm(), growth: seasonGrowth('campo') }
+    const lettuce = cropById('alface')!
+    const radish = cropById('rabanete')!
+    for (const [u, sheet] of [
+      [1, lettuce],
+      [2, radish],
+    ] as const) {
+      buySeed(ctx.doc, sheet.seedId, 1)
+      tillPlot(ctx, u, 1)
+      plantSeed(ctx, u, 1, sheet.seedId)
+      waterPlot(ctx, u, 1)
+    }
+    expect(checkHarvest(at(ctx, lettuce.growMs), 1, 1)).toBe(FARM_REFUSAL.notRipe)
+    // A roll that would give three stars with steady water.
+    const later = { ...at(ctx, 2 * lettuce.growMs), random: () => 0.001 }
+    expect(harvestPlot(later, 1, 1)).toMatchObject({ itemId: 'alface', quality: 2 })
+    expect(harvestPlot(later, 2, 1)).toMatchObject({ itemId: 'rabanete', quality: 3 })
   })
 })
