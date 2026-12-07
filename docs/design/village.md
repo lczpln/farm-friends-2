@@ -47,12 +47,11 @@ Layout rules (critic, apply to every village map and building):
 - In the village, players walk through each other, so nobody blocks the street or a door.
 - In M4 the farm gate leads straight to the village. The road map with friends as neighbours comes in M5.
 
-## 3. Hours: open 5h to 17h (Brasília)
+## 3. Hours: open 5h to 19h (Brasília)
 
-- **Open question (critic):** many 40+ players work 8h-17h and on weekdays may only see the village at lunch.
-  Options for the owner: a third fair wave at 17h, NPCs stay until 19-20h, or a night clerk at the venda.
+- NPCs stay until 19h (Lucas, 2026-12-07; was 17h), so players who work 8h-17h can visit after work.
 - NPCs have a simple routine: they arrive at 5h when the bell rings, stay at their post, take a walk around the
-  fair square, and at 17h walk home holding a lantern, saying "até amanhã". Then their window lights up with a
+  fair square, and at 19h walk home holding a lantern, saying "até amanhã". Then their window lights up with a
   2-frame silhouette moving behind it.
 - A walking NPC is easy to tap *(proposed)*: it stops and turns to the player when tapped or when a player is
   within 2 tiles, and only walks the square when nobody is close.
@@ -95,7 +94,7 @@ A mission, not a second shop. They pay coins.
 - Variety, not volume: "5 tomates ★★ e 3 cenouras", not "20 tomates". Rewards care and quality.
 - Delivery is the moment: hand it over at her counter, she answers with a line written for that item, the coins
   fly, the card stamps "entregue".
-- No deadline stress: an unmet request just vanishes at 17h, no penalty.
+- No deadline stress: an unmet request just vanishes at 19h, no penalty.
 - Seen before the trip *(proposed)*: at 5h today's requests show on the farm (a HUD note or a mailbox letter), so
   the player plans the visit instead of discovering them at the counter.
 - One shared server request with a progress bar on the mural, paid in reputation, a village cosmetic or a
