@@ -40,6 +40,8 @@ const answered = (page: Page) =>
 test('online: the server keeps the farm, and a visitor (dev) and the owner see each other walk', async ({
   browser,
 }) => {
+  // Three full game loads (owner, owner reload, visitor) in one test: slow CI runners pass 30 s.
+  test.slow()
   const tag = unique('')
   const farmName = `Sitio ${tag}`
   const owner = await newFarmer(browser, `Dona${tag}`, farmName)
