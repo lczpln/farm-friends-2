@@ -9,7 +9,15 @@
   -2
  ],
  "outline": "@contorno",
- "shadow": true,
+ "outlineWidth": 4,
+ "shadow": {
+  "color": "@contorno",
+  "offset": [
+   2,
+   2
+  ],
+  "alpha": 1
+ },
  "digits": "proportional",
  "glyphs": {
   "kind": "bits",
