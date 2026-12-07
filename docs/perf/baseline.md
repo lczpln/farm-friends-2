@@ -41,3 +41,15 @@ second, a pass over the worked tiles) cost nothing measurable. Heap moves a few 
 
 Density 2 keeps the frame rate and draw calls. GPU memory for the game's textures grows about 3.7x (39 to 145 MB,
 measured in the density test); the heap above is JS only. Measure on a low-end phone before closing M2.
+
+M3 farm room (2026-12-07, branch of the farm room PR): the walk runs offline (`pnpm perf`), so it measures the
+client refactor (farm work through a session, commands in shared), not the network. Same machine, back to back:
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-07 | main before the farm room | desktop / phone | 57.0 / 59.9 | 21.67 / 16.68 | 25.01 / 18.34 | 2 / 13 | 35.6 / 26.3 |
+| 2026-12-07 | farm room PR (offline path) | desktop / phone | 57.7 / 59.7 | 20.00 / 16.68 | 23.34 / 21.66 | 2 / 13 | 33.5 / 31.6 |
+
+No change beyond run-to-run noise. Online adds per frame: one position report (sent at most ~10 times a second) and
+each other farmer in the room (one paperdoll sprite, its shadow and its name, interpolated without allocation).
+An online perf walk with visitors is still to do.
