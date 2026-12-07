@@ -114,8 +114,9 @@ it was drawn by the same artist as that house.
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
-  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and a
-  `GrowthSpeed` hook (1 for now) waits for seasons. The client keeps the doc in `state/PlayerStore` (local save
+  timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the
+  farm's `GrowthSpeed` is its biome's seasons (`seasons/`: monthly climate table x each crop's `climate`, summed month
+  by month; growth mostly below 0.75 caps the harvest at ★★). The client keeps the doc in `state/PlayerStore` (local save
   `ff2.jogador`, every 5 s when dirty and on page hide); `farm/FarmPlots` runs the rules and keeps ground and
   `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
   a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of

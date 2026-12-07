@@ -1,12 +1,12 @@
-# Levels: one farm level and four crafts
+# Levels: one farm level and two crafts
 
-Status: **structure decided** (Lucas, 2026-12-06: "Nível + 4 ofícios leves"); numbers are proposals until playtests.
+Status: **structure decided** (Lucas, 2026-12-06: one Nível + light ofícios; later the same day: only **pesca** and
+**cozinha**); numbers are proposals until playtests.
 
-**Changed (Lucas, 2026-12-06, later):** only **two** crafts remain, **pesca** and **cozinha**. Lenha and mineração
-are no longer crafts: cutting and mining are plain work that feeds the Nível (side-work share, §2) and their tools'
-tiers still open trees and rocks. There is no farming craft either: crop quality uses the Nível. The sim follows
-this (only pesca is a gathering craft; wood and stone give only Nível XP); the lenha and mineração rows in
-section 3 are kept as the record of the dropped design.
+Cutting trees and breaking rocks are plain work that feeds the Nível (side-work share, section 2); the axe and
+pickaxe tiers still open trees and rocks. There is no farming craft either: crop quality uses the Nível. The game
+(`CRAFT_IDS` in `@ff2/shared`) and the sims follow this: pesca is the only gathering craft, wood and stone give
+only Nível XP.
 Builds on `crops-balance.md` (farm XP curve ×8, rested XP) and `economy-balance.md` (cooking, dish buffs, tool tiers).
 Code: `tools/crops/economy-sim.ts` (constants under "Level and crafts"), `items-catalogue.ts` (cooking).
 
@@ -14,7 +14,7 @@ Code: `tools/crops/economy-sim.ts` (constants under "Level and crafts"), `items-
 
 **The Nível says what you can do. A craft (ofício) says how well you do it.**
 
-| | Nível (farm level) | Ofícios: pesca, cozinha, lenha, mineração |
+| | Nível (farm level) | Ofícios: pesca, cozinha |
 |---|---|---|
 | Range | 1 and up, no cap (last crop today at 36) | 1 to 10 each |
 | On screen | the only number on the HUD | the "caderneta" page, a small badge each |
@@ -28,7 +28,7 @@ Why this shape, for a family game with 40+ players:
 - **Any way of playing moves the farm.** Someone who mostly fishes still levels up, only slower than someone who
   farms, because crops stay the core.
 - **Mastery is visible.** "Vô Zé, Mestre Pescador" is a social identity; the family can split roles (one cooks
-  for the table, one fishes, one mines), which feeds mutirão and the market.
+  for the table, one fishes, one clears the woods), which feeds mutirão and the market.
 - **It changes little:** prices stay "N DAY at the Nível" (`economy-balance.md`), cooking keeps its 1–10 levels and
   17 recipes, tool tiers stay gated by Nível (8 / 18 / 30).
 
@@ -61,39 +61,37 @@ spare energy: an extreme profile, to see how far a non-farmer gets.) The casual'
 player reaches the last crop four days sooner. If that is too fast, raise the curve to ×9 (day 3 ratio then 2.2×,
 over the 2× target) or lower the share; 10 % keeps both checks.
 
-## 3. The four crafts
+Re-run on the game's own rules (PR 24, `pnpm exec tsx tools/crops/economy-sim.ts 45 mata`): with 10 %, day 30 is
+level 46 / 38, the last crop opens on day 18 / 26 and work outside farming is 21 % / 14 % of farm XP on day 14. The
+0 % and 20 % rows and the fisher column above are from the first run and were not re-measured.
 
-All four share cooking's curve: level L needs **20 × (L − 1)²** craft XP in total (1,620 for level 10).
+## 3. The two crafts
+
+Both share cooking's curve: level L needs **20 × (L − 1)²** craft XP in total (1,620 for level 10).
 
 | Craft | Grows from | Craft XP | Bonus per level | Opens |
 |---|---|---|---|---|
 | Cozinha | cooking a dish | 4 + 3 × the dish's level | — (recipes are the reward) | recipes 1–10 (`economy-balance.md`) |
 | Pesca | casting | 0.35 per energy | bite window +3 % | fishing spots and fish by level (spots to design with the fishing map) |
-| Lenha | cutting trees | 1.0 per energy | +3 % chance of 1 extra wood | nothing: the axe tier opens trees |
-| Mineração | breaking rocks | 1.5 per energy | +3 % chance of 1 extra stone or ore | nothing: the pickaxe tier opens rocks |
 
 Titles at 5 and 10 (pt-BR, from the old game's fishing titles where they exist): Aprendiz de pescador / Mestre
-pescador, Ajudante de cozinha / Quituteira·Quituteiro, Lenhador·Lenhadora / Mestre lenhador·a, Cavouqueiro·a /
-Mestre minerador·a. Dish buffs (`economy-balance.md`) add to the craft bonus; one buff per kind at a time, as now.
+pescador, Ajudante de cozinha / Quituteira·Quituteiro. Dish buffs (`economy-balance.md`) add to the craft bonus;
+one buff per kind at a time, as now.
 
-Trees and rocks are limited per farm and fish are not, so wood and stone give more XP per energy. The farm's biome
-then shapes its crafts, which fits the biome design (each has an advantage):
+The farm's biome shapes when pesca is mastered: a rio farm fishes from day 1, the others after the bridge.
 
 | Craft level 10 reached on day (non-stop / casual) | Mata | Serra | Rio | Campo |
 |---|---|---|---|---|
 | Pesca (after the bridge; rio from day 1) | 13 / 36 | 14 / 36 | 13 / 30 | 14 / 36 |
 
-(Lenha and mineração were dropped as crafts, see the top of this page.) A craft the farm's land lacks is mastered by working elsewhere:
-friends' farms, mutirão, the village's wild areas (not simulated yet). That gives family and friends a reason to
-visit (decided: yes, section 5).
+A farm far from water can also fish elsewhere: friends' farms, mutirão, the village's wild areas (not simulated
+yet). That gives family and friends a reason to visit (decided: yes, section 5).
 
 ## 4. Checks
 
 `pnpm exec tsx tools/crops/economy-sim.ts --check` now also asserts, for rio's craft (pesca): the non-stop player
-masters it no sooner than day 10, the casual between days 14 and 45 (the mata lenha and serra mineração checks
-went with those crafts). The
-older checks still pass (level ratio ≤ 2× from day 3, casual's last crop on days 20–45), and so does
-`spending-sim.ts --check`.
+masters it no sooner than day 10, the casual between days 14 and 45. The older checks still pass (level ratio ≤ 2×
+from day 3, casual's last crop on days 20–45), and so does `spending-sim.ts --check`.
 
 The tables in `crops-balance.md` section 6 and `economy-balance.md` section 3 were measured before farm XP from
 other work; levels there run up to 2 lower from day 7 on.
@@ -102,7 +100,7 @@ other work; levels there run up to 2 lower from day 7 on.
 
 Decided (Lucas, 2026-12-06):
 1. **Crafts away from home: yes.** Players can cut, mine and fish on friends' farms (with the owner's ok) and in
-   the village's wild areas, and earn craft XP there. That is how a campo farm masters lenha.
+   the village's wild areas, and earn craft XP there. That is how a farm away from the river masters pesca.
 2. **Bonus size: kept** at +3 % per craft level (+30 % at 10), added to dish buffs (up to +40 %).
 3. **No level cap.** The Nível goes on forever; game updates keep adding content above the top player's level (the
    crop list is meant to pass 100 crops), so high-level players always have something new. Consequences:
