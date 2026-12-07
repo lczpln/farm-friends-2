@@ -10,7 +10,16 @@
  * regenerating it (paint the ground with the "chao" terrain brush; the game re-lays tiles by their corners).
  * usage: pnpm map:farm
  */
-import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, MAP_SPAWN, TILE_HALF_WIDTH, atDensity, type Ground } from '@ff2/shared'
+import {
+  DEFAULT_SPAWN,
+  GROUND_TERRAIN,
+  MAP_ID,
+  MAP_SPAWN,
+  SIGN_ZONE_KIND,
+  TILE_HALF_WIDTH,
+  atDensity,
+  type Ground,
+} from '@ff2/shared'
 import {
   cellNoise,
   cellsOf,
@@ -57,6 +66,9 @@ const SPAWN_TILE = [12.5, 16.5] as const
 const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
 /** Where a player coming back from the village appears, on the path inside the gate. */
 const FROM_VILLAGE_TILE = [12, 33] as const
+/** The signpost by the path reads the way to the village (drawn by the game on the placa piece). */
+const VILLAGE_SIGN_TEXT = 'Vila do Sino'
+const SIGN_CELL: CellRect = { u0: 9, v0: 29, u1: 9, v1: 29 }
 /** A double gate: two leaves (a run of 1.15 tiles each) across the two-cell path. */
 const GATE_PIECES: readonly Placed[] = [
   ['porteira', GATE.u0 + 0.5, MAP_SIZE_TILES - 0.5],
@@ -186,6 +198,7 @@ function writeMap(): void {
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
+  map.addZone(VILLAGE_SIGN_TEXT, SIGN_ZONE_KIND, SIGN_CELL)
   map.addDoor('porteira', GATE, MAP_ID.village, MAP_SPAWN.villageFromFarm)
   map.write(MAP_FILE)
 }

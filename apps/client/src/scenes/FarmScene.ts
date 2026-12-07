@@ -92,6 +92,8 @@ import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
 import { Occlusion } from '../world/Occlusion'
+import { PlaceLabels } from '../world/PlaceLabels'
+import { createSignLabels } from '../world/SignLabels'
 import { showNameCard } from '../ui/NameCard'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
@@ -130,6 +132,7 @@ export class FarmScene extends Phaser.Scene {
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
   private occlusion!: Occlusion
+  private placeLabels!: PlaceLabels
   private pan!: CameraPan
   private painter!: SoilPainter
   private strip!: ToolStrip
@@ -261,6 +264,7 @@ export class FarmScene extends Phaser.Scene {
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
     this.occlusion = new Occlusion(this.player)
     this.occlusion.addImages(pieceImages)
+    this.placeLabels = new PlaceLabels(this.cameras.main, createSignLabels(this, this.map, pieceImages))
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
@@ -478,6 +482,7 @@ export class FarmScene extends Phaser.Scene {
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.occlusion.update(deltaMs)
+    this.placeLabels.update(this.remoteFarmers?.nameBounds() ?? [])
     this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
   }
 

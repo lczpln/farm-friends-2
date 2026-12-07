@@ -14,6 +14,7 @@ import {
   MAP_SPAWN,
   PLACEHOLDER_TYPE,
   placeholderKind,
+  SIGN_ZONE_KIND,
   type Ground,
   type PlaceholderType,
 } from '@ff2/shared'
@@ -124,8 +125,19 @@ const GATE_PIECES: readonly Placed[] = [
 ]
 /** The road on from the gate into the forest (only seen: the border is not walkable). */
 const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
-/** Where a player coming from a farm appears, just inside the gate, looking up the street. */
-const ARRIVAL_TILE = [29, 30] as const
+/** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
+const ARRIVAL_TILE = [29, 28.5] as const
+/** The signpost inside the gate reads the way home (drawn by the game on the placa piece). */
+const HOME_SIGN: Placed = ['placa', 31.4, 30.6]
+const HOME_SIGN_TEXT = 'Fazenda'
+const HOME_SIGN_CELL: CellRect = { u0: 31, v0: 30, u1: 31, v1: 30 }
+/**
+ * Border cells this close to the village's edge get only low plants, so the canopy never covers the village. Tall
+ * crowns reach up the screen, so the two edges nearest the camera (bottom left and bottom right) keep them farther.
+ */
+const LOW_EDGE_TILES = 2.5
+const LOW_FRONT_EDGE_TILES = 5
+const LOW_PLANTS: readonly string[] = ['arbusto', 'tufo_g', 'arbusto', 'tufo_m']
 
 /** Trees round the village, off the streets and clear of the buildings. */
 const TREES: readonly Placed[] = [
@@ -191,10 +203,22 @@ function borderTrees(ground: Ground): Placed[] {
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
       if (inside(at[0], at[1])) continue
       if (ground.terrainOf(Math.floor(at[0]), Math.floor(at[1])) === GROUND_TERRAIN.path) continue
-      trees.push([BORDER_TREES[noise % BORDER_TREES.length]!, at[0], at[1]])
+      const front = at[0] > BORDER_TILES + MAP_SIZE_TILES || at[1] > BORDER_TILES + MAP_SIZE_TILES
+      const low = edgeDistance(at[0], at[1]) < (front ? LOW_FRONT_EDGE_TILES : LOW_EDGE_TILES)
+      const kinds = low ? LOW_PLANTS : BORDER_TREES
+      trees.push([kinds[noise % kinds.length]!, at[0], at[1]])
     }
   }
   return trees
+}
+
+/** How far a map point is from the walkable village square (0 inside it). */
+function edgeDistance(u: number, v: number): number {
+  const low = BORDER_TILES
+  const high = BORDER_TILES + MAP_SIZE_TILES
+  const du = Math.max(low - u, 0, u - high)
+  const dv = Math.max(low - v, 0, v - high)
+  return Math.hypot(du, dv)
 }
 
 /** The forest blocks walking: four bands round the village. */
@@ -229,7 +253,7 @@ function placeable(ground: Ground, [, u, v]: Placed): boolean {
 function writeMap(): void {
   const ground = layGround()
   const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
-  const village = [...GATE_PIECES, ...TREES.filter((tree) => placeable(ground, tree))].map(shiftPlaced)
+  const village = [...GATE_PIECES, HOME_SIGN, ...TREES.filter((tree) => placeable(ground, tree))].map(shiftPlaced)
   map.addPieces([...village, ...borderTrees(ground)])
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
@@ -239,6 +263,7 @@ function writeMap(): void {
     map.addCollision(shiftRect(rect))
   }
   for (const band of BORDER_BANDS) map.addCollision(band)
+  map.addZone(HOME_SIGN_TEXT, SIGN_ZONE_KIND, shiftRect(HOME_SIGN_CELL))
   map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
   map.write(MAP_FILE)
 }
