@@ -11,26 +11,26 @@
    "id": "margem",
    "material": "terra",
    "shape": {
-    "smooth": "2 * $art",
+    "smooth": "2 * (2 * $art)",
     "union": [
      {
       "solid": "cylinder",
-      "r": "23 * $art",
-      "h": "2 * $art",
+      "r": "23 * (2 * $art)",
+      "h": "2 * (2 * $art)",
       "at": [
        0,
-       "1 * $art",
+       "1 * (2 * $art)",
        0
       ]
      },
      {
       "solid": "cylinder",
-      "r": "15 * $art",
-      "h": "2 * $art",
+      "r": "15 * (2 * $art)",
+      "h": "2 * (2 * $art)",
       "at": [
-       "17 * $art",
-       "1 * $art",
-       "-11 * $art"
+       "17 * (2 * $art)",
+       "1 * (2 * $art)",
+       "-11 * (2 * $art)"
       ]
      }
     ]
@@ -40,36 +40,36 @@
    "id": "agua",
    "material": "agua",
    "shape": {
-    "smooth": "2 * $art",
+    "smooth": "2 * (2 * $art)",
     "union": [
      {
       "solid": "cylinder",
-      "r": "21 * $art",
-      "h": "2 * $art",
+      "r": "21 * (2 * $art)",
+      "h": "2 * (2 * $art)",
       "at": [
        0,
-       "1.5 * $art",
+       "1.5 * (2 * $art)",
        0
       ]
      },
      {
       "solid": "cylinder",
-      "r": "13 * $art",
-      "h": "2 * $art",
+      "r": "13 * (2 * $art)",
+      "h": "2 * (2 * $art)",
       "at": [
-       "17 * $art",
-       "1.5 * $art",
-       "-11 * $art"
+       "17 * (2 * $art)",
+       "1.5 * (2 * $art)",
+       "-11 * (2 * $art)"
       ]
      },
      {
       "solid": "cylinder",
-      "r": "10 * $art",
-      "h": "2 * $art",
+      "r": "10 * (2 * $art)",
+      "h": "2 * (2 * $art)",
       "at": [
-       "9 * $art",
-       "1.5 * $art",
-       "-6 * $art"
+       "9 * (2 * $art)",
+       "1.5 * (2 * $art)",
+       "-6 * (2 * $art)"
       ]
      }
     ]

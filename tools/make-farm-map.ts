@@ -21,6 +21,7 @@ import {
   MAP_OBJECT_CLASS,
   MAP_PROPERTY,
   TILE_HALF_WIDTH,
+  atDensity,
   TILE_HEIGHT,
   TILE_WIDTH,
   type GroundTilesetData,
@@ -64,11 +65,11 @@ const FIELD: CellRect = { u0: 17, v0: 16, u1: 24, v1: 23 }
 const TILLED: CellRect = { u0: 18, v0: 17, u1: 21, v1: 20 }
 
 /**
- * A straight fence piece (atelier's fence kit: 3 posts, gap 13) is 26 art units long, centred on its middle post;
- * a corner piece is two such runs from its corner post. A tile's side is 16 * sqrt(2) art units on the ground
- * (the 32 x 16 diamond seen by the iso camera), so a run covers about 1.15 tiles.
+ * A straight fence piece (atelier's fence kit: 3 posts, gap 13 at density 1) is 26 density-1 art units long, centred
+ * on its middle post; a corner piece is two such runs from its corner post. A tile's side is half its width times
+ * sqrt(2) art units on the ground (the 2:1 diamond seen by the iso camera), so a run covers about 1.15 tiles.
  */
-const FENCE_RUN_ART_UNITS = 26
+const FENCE_RUN_ART_UNITS = atDensity(26)
 const FENCE_RUN_TILES = FENCE_RUN_ART_UNITS / (TILE_HALF_WIDTH * Math.SQRT2)
 /** Straight runs between the two corner arms of each side; the field's fence side is (n + 2) runs long. */
 const FENCE_RUNS_PER_SIDE = 5

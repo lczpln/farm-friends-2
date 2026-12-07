@@ -39,9 +39,9 @@
    "use": {
     "piece": "cerca-curta",
     "at": [
-     "13 * cos($giro) * $art",
+     "13 * cos($giro) * (2 * $art)",
      0,
-     "0 - 13 * sin($giro) * $art"
+     "0 - 13 * sin($giro) * (2 * $art)"
     ],
     "rot": [
      0,
@@ -55,9 +55,9 @@
    "use": {
     "piece": "cerca-curta",
     "at": [
-     "13 * sin($giro) * $art",
+     "13 * sin($giro) * (2 * $art)",
      0,
-     "13 * cos($giro) * $art"
+     "13 * cos($giro) * (2 * $art)"
     ],
     "rot": [
      0,

@@ -32,25 +32,41 @@
    "j": "@madeira-escura-3"
   },
   "rows": [
-   "LLLLLLLLLLLLLLLLLLLLLLLL",
-   "mmmmmmmmmmmmmmmmmmmmmmmm",
-   "mmmmmmmmmmddddmmmmmmmmmm",
-   "jjjjjjjjjjjjjjjjjjjjjjjj",
-   "LLLLLLLLLLLjLLLLLLLLLLLL",
-   "mmmmmmmmmmmjmmmmmmmmmmmm",
-   "mmmddmmmmmmjmmmmmmmmmmmm",
-   "jjjjjjjjjjjjjjjjjjjjjjjj"
+   "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "ddmmddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmddddddd",
+   "mmmmmmmmmmmmmmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "dddddddddddddddddddddddddddddddddddddddddddddddd",
+   "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+   "LLLLLLLLLLLLLLLLLLLLLLLjLLLLLLLLLLLLLLLLLLLLLLLL",
+   "mmmmmmmmmmmmmmmmmmmmmmmjmmmddddddddmmmmmmmmmmmmm",
+   "dddddddddddddddmmmmmmmmjmmmmmmmmmmmmmmmmmmmmmmmd",
+   "mmmmmmmmmmmmmmmmmmmmmmmjmmmmmmmmmmmmmmmmmmmmmmmm",
+   "mmmmmmmmmmmmmmmmmmmmmmmjmmmmmmmmmmmmmmmmmmmmmmmm",
+   "ddddddddddmmmmmmmmmmmmmjmmmmmmmmmmmmmmmmmmmmmmmm",
+   "dddddddddddddddddddddddjdddddddddddddddddddddddd",
+   "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj"
   ],
   "variants": [
    [
-    "LLLLLLLLLLLLLLLLLLLLLLLL",
-    "mmmmmmmmmmmmmmmmmmmmmmmm",
-    "mmmmmmmddmmmmmmmmmmmmmmm",
-    "jjjjjjjjjjjjjjjjjjjjjjjj",
-    "LLLLLLLLLLLLLLLLLLLLLLLL",
-    "mmmmmmmmmmmmmmmmmmmmmmmm",
-    "mmmmmmmmmmmmmmmmmmddmmmm",
-    "jjjjjjjjjjjjjjjjjjjjjjjj"
+    "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    "dddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddd",
+    "mmmmmmmmmmmmmmmmmddddddddddmmmmmmmmmmmmmmmmmmmmm",
+    "dddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdd",
+    "mmmmmmmmmmmmmmmmmmmdddddddddddddmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "dddddddddddddddddddddddddddddddddddddddddddddddd",
+    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+    "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmdddddddddddddmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "dddddddddddddddddddddddddddddddddddddddddddddddd",
+    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj"
    ]
   ],
   "mix": 0.3

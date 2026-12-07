@@ -1,7 +1,7 @@
 {
  "id": "bioma-mata",
  "label": "Mata",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "t": "@madeira-escura"
   },
   "rows": [
-   "................",
-   ".....aaaaa......",
-   "...aabbbaaaa....",
-   "..abbbbaaaaaa...",
-   "..abbaaaaaaac...",
-   ".aabaaaaaaaacc..",
-   ".aaaaaaaaaaccc..",
-   ".aaaaaaaaaccc...",
-   "..aaaaaaacccc...",
-   "..cccccccccc....",
-   "....cccttcc.....",
-   "......ttt.......",
-   "......ttt.......",
-   "......ttt.......",
-   ".....ttttt......",
-   "................"
+   "................................",
+   "................................",
+   "..........aaaaaaaaaa............",
+   "..........aaaaaaaaaa............",
+   "......aaaabbbbbbaaaaaaaa........",
+   "......aaaabbbbbbaaaaaaaa........",
+   "....aabbbbbbbbaaaaaaaaaaaa......",
+   "....aabbbbbbbbaaaaaaaaaaaa......",
+   "....aabbbbaaaaaaaaaaaaaacc......",
+   "....aabbbbaaaaaaaaaaaaaacc......",
+   "..aaaabbaaaaaaaaaaaaaaaacccc....",
+   "..aaaabbaaaaaaaaaaaaaaaacccc....",
+   "..aaaaaaaaaaaaaaaaaaaacccccc....",
+   "..aaaaaaaaaaaaaaaaaaaacccccc....",
+   "..aaaaaaaaaaaaaaaaaacccccc......",
+   "..aaaaaaaaaaaaaaaaaacccccc......",
+   "....aaaaaaaaaaaaaacccccccc......",
+   "....aaaaaaaaaaaaaacccccccc......",
+   "....cccccccccccccccccccc........",
+   "....cccccccccccccccccccc........",
+   "........ccccccttttcccc..........",
+   "........ccccccttttcccc..........",
+   "............tttttt..............",
+   "............tttttt..............",
+   "............tttttt..............",
+   "............tttttt..............",
+   "............tttttt..............",
+   "............tttttt..............",
+   "..........tttttttttt............",
+   "..........tttttttttt............",
+   "................................",
+   "................................"
   ]
  }
 }

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="chao" tilewidth="32" tileheight="16" tilecount="3936" columns="48">
- <grid orientation="isometric" width="32" height="16"/>
- <image source="chao.png" width="1536" height="1312"/>
+<tileset version="1.10" tiledversion="1.10.2" name="chao" tilewidth="64" tileheight="32" tilecount="3936" columns="48">
+ <grid orientation="isometric" width="64" height="32"/>
+ <image source="chao.png" width="3072" height="2624"/>
  <wangsets>
   <wangset name="chao" type="corner" tile="-1">
-   <wangcolor name="terra" color="#4a3825" tile="0" probability="1"/>
+   <wangcolor name="terra" color="#4a3724" tile="0" probability="1"/>
    <wangcolor name="terra-arada" color="#2d1d14" tile="16" probability="1"/>
-   <wangcolor name="grama" color="#474e24" tile="32" probability="1"/>
+   <wangcolor name="grama" color="#454c22" tile="32" probability="1"/>
    <wangtile tileid="0" wangid="0,1,0,1,0,1,0,1"/>
    <wangtile tileid="1" wangid="0,1,0,1,0,1,0,1"/>
    <wangtile tileid="2" wangid="0,1,0,1,0,1,0,1"/>

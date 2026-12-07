@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -14,25 +14,42 @@
    "D": "@janela-2",
    "E": "@algodao",
    "F": "@algodao-1",
-   "G": "@algodao-3"
+   "G": "@algodao-3",
+   "H": "@algodao-2"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "....ABAABAAC....",
-   "..AADCCDCDCCAC..",
-   ".CCDCCDCCCCDCCE.",
-   ".EEEEEEEEEEEEEF.",
-   ".FFFFFFFFFFFFFG.",
-   "..EFFFFFFFFFFG..",
-   "..FFFFFFFFFFFG..",
-   "...FGFFFFFFGG...",
-   ".....FGGGGG.....",
-   "................",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........AABBAAAABBAAAAAC........",
+   "........AABBCACABBCACACC........",
+   "....AAAADDCCCCDDCCDDCCCCAAAC....",
+   "....AACADDCCCCDDCCDDCCCCCACC....",
+   "..CCACDDCCCCDDCCCCCCCCDDCCCCCE..",
+   "..CCCCDDCCCCDDCCCCCCCCDDCCCCEF..",
+   "..EEEEEEEEEEEEEEEEEEEEEEEEEEEF..",
+   "..EEFEFEFEFEFEFEFEFEFEFEFEFEFG..",
+   "..EFFFFFFFFFFFFFFFFFFFFFFFFFHG..",
+   "..FGFFFFFFFFFFFFFFFFFFFFFFFFGG..",
+   "....EFFFFFFFFFFFFFFFFFFFFFHG....",
+   "....EEFFFFFFFFFFFFFFFFFFFFHG....",
+   "....EFFFFFFFFFFFFFFFFFFFFFHG....",
+   "....FGFFFFFFFFFFFFFFFFFFFFGG....",
+   "......EFHHFFFFFFFFFFFFHHHG......",
+   "......FGGGFFFFFFFFFFFFGGGG......",
+   "..........EFHHHHHHHHHG..........",
+   "..........FGGGGGGGGGGG..........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

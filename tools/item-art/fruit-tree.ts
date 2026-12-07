@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type JsonValue, pyJson } from '../lib/pyJson'
 import { PyRandom } from '../lib/pyRandom'
-import { ART_DIR, JSON_INDENT } from '../lib/paths'
+import { ART_DENSITY, ART_DIR, JSON_INDENT } from '../lib/paths'
 
 /** The look of arvore.json (tuned beside the house), shared by every fruit tree. */
 export const LOOK = {
@@ -28,7 +28,31 @@ export const LOOK = {
   scaleDome: 2,
   crownRound: 1,
 }
+/** A fruit tree's crown: a little irregular (atelier's crownIrregular, lobes drawn from the seed). */
+const FRUIT_CROWN = { crownIrregular: 0.5, lump: 0.3 }
 const STAGE_KEYS = ['crownW', 'crownH', 'trunkH', 'trunkW'] as const
+/**
+ * The values of a kit given in art px, which grow with the project's density (atelier's KIT_LENGTHS): the sizes
+ * below are written at density 1 and laid out at ART_DENSITY when the piece is written.
+ */
+export const TREE_LENGTHS: readonly string[] = [
+  'crownW',
+  'crownH',
+  'trunkH',
+  'trunkW',
+  'fork',
+  'rootLen',
+  'leaf',
+  'clump',
+  'ridge',
+  'scale',
+  'scaleCast',
+  'scaleGlint',
+  'scaleHang',
+]
+export const FENCE_LENGTHS: readonly string[] = ['gap', 'h', 'postW', 'railH', 'point']
+/** "$art" (screen px per art px) of a density-1 length in the project's art px, as atelier's redensity writes it. */
+export const ART_UNIT = ART_DENSITY > 1 ? `(${ART_DENSITY} * $art)` : '$art'
 const EMPTY = '.'
 /** Tries before scatter gives up placing dots. */
 const MAX_TRIES = 4000
@@ -53,11 +77,13 @@ export interface ScatterOptions {
   low?: number
   /** free space between dots (art px) */
   gap?: number
+  /** how far out a dot may sit (share of the ellipse's radius, squared) */
+  reach?: number
 }
 
 /** Dots spread over an ellipse w x h (art px): fruit or flowers on a crown, none touching. */
 export function scatter(w: number, h: number, n: number, seed: number, options: ScatterOptions = {}): Point[] {
-  const { size = 2, rimOnly = false, low = 0, gap = 2 } = options
+  const { size = 2, rimOnly = false, low = 0, gap = 2, reach = INNER_LIMIT } = options
   const rnd = new PyRandom(seed)
   const placed: Point[] = []
   for (let tries = 1; placed.length < n && tries <= MAX_TRIES; tries++) {
@@ -66,7 +92,7 @@ export function scatter(w: number, h: number, n: number, seed: number, options: 
     const dx = (x + size / 2 - w / 2) / (w / 2)
     const dy = (y + size / 2 - h / 2) / (h / 2)
     const r = dx * dx + dy * dy
-    if (r > INNER_LIMIT || (rimOnly && r < RIM_INNER) || y / h < low) continue
+    if (r > reach || (rimOnly && r < RIM_INNER) || y / h < low) continue
     if (placed.some(([px, py]) => Math.abs(x - px) < size + gap && Math.abs(y - py) < size + gap)) continue
     placed.push([x, y])
   }
@@ -95,7 +121,7 @@ export function tree(
   stages: readonly TreeStage[],
   overlays: readonly Overlay[],
 ) {
-  const presets = new Map(stages.map(([, lab, vals], i) => [lab, { fase: i, ...vals }]))
+  const presets = new Map(stages.map(([, lab, vals], i) => [lab, { fase: i, ...dense(vals, TREE_LENGTHS) }]))
   const adult = stages[stages.length - 1]![2]
   const add = overlays.map(([oid, when, px]) => ({
     id: oid,
@@ -105,13 +131,13 @@ export function tree(
   }))
   const values: Record<string, JsonValue> = { ...LOOK }
   for (const k of STAGE_KEYS) values[k] = adult[k]!
-  return {
+  return withDensity({
     id: tid,
     label,
     note,
     kit: 'tree',
     colors,
-    values,
+    values: { ...dense(values, TREE_LENGTHS), ...FRUIT_CROWN },
     addGroups: [
       {
         id: 'crescimento',
@@ -130,7 +156,19 @@ export function tree(
     presets,
     addParts: add,
     polish: { holes: true },
-  }
+  })
+}
+
+/** A kit's values with its lengths at the project's density. */
+export function dense<T extends Readonly<Record<string, JsonValue>>>(values: T, lengths: readonly string[]): T {
+  const out: Record<string, JsonValue> = { ...values }
+  for (const k of lengths) if (typeof out[k] === 'number') out[k] = (out[k] as number) * ART_DENSITY
+  return out as T
+}
+
+/** The piece says the density its kit lengths are given at (atelier's kit "density"), above 1. */
+export function withDensity<T extends object>(piece: T): T | (T & { density: number }) {
+  return ART_DENSITY > 1 ? { ...piece, density: ART_DENSITY } : piece
 }
 
 /** Writes a piece JSON the way the trees were always written (no newline at the end). */
@@ -145,7 +183,7 @@ export function writeTree(...args: Parameters<typeof tree>): void {
 
 /** Foot of a drawing laid over the crown's front: the crown's bottom, in front of it (screen px via $art). */
 export function crownAt(v: TreeSize, lift = 0): JsonValue {
-  return [0, `${v.trunkH! + lift} * $art`, 0]
+  return [0, `${v.trunkH! + lift} * ${ART_UNIT}`, 0]
 }
 
 /** A drawing laid on what the eye sees of the crown (round 24C), its bottom middle at the crown's foot. */

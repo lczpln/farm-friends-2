@@ -2,6 +2,7 @@
  * The fruit trees of the world: orange, mango and jabuticaba trees on the project's kit tree, and a grape vine on a
  * two-post trellis (the kit fence). Written by arvores.ts.
  */
+import { ART_DENSITY } from '../lib/paths'
 import { pyRound } from '../lib/pyFormat'
 import type { JsonValue } from '../lib/pyJson'
 import { PyRandom } from '../lib/pyRandom'
@@ -10,10 +11,14 @@ import {
   type Point,
   type TreeSize,
   type TreeStage,
+  ART_UNIT,
+  FENCE_LENGTHS,
+  dense,
   dots,
   onCrown,
   scatter,
   writeTree as tree,
+  withDensity,
   writeTreePiece,
 } from './fruit-tree'
 import { Canvas, type Drawing, grid } from './painter'
@@ -21,9 +26,46 @@ import { Canvas, type Drawing, grid } from './painter'
 const GREEN = { leaf: 'folha', shade: 'pinho', tip: 'grama', bark: 'madeira-escura', ridge: 'madeira' }
 const DARK = { leaf: 'pinho', shade: 'pinho', tip: 'folha', bark: 'madeira-escura', ridge: 'madeira' }
 const PALE_BARK = { leaf: 'pinho', shade: 'pinho', tip: 'folha', bark: 'pedra', ridge: 'algodao' }
-const ORANGE = ['.oo.', 'oOoo', 'oooo', '.oo.']
-const MANGO = ['.s', 'mm.', 'mMm', 'mmr', '.rr']
-const BERRY = ['jj', 'jJ']
+/** Fruit and flowers drawn for each density: at 2 redrawn with the new pixels (a rounder fruit, its own glint). */
+const MOTIFS_AT_DENSITY = {
+  1: {
+    orange: ['.oo.', 'oOoo', 'oooo', '.oo.'],
+    mango: ['.s', 'mm.', 'mMm', 'mmr', '.rr'],
+    berry: ['jj', 'jJ'],
+    blossom: ['f', 'fF'],
+    spike: ['.p.', 'pPp', '.p.'],
+    trunkFlower: ['f'],
+  },
+  2: {
+    orange: ['.oooo.', 'oOOooo', 'oOoooo', 'oooood', 'oooodd', '.oddd.'],
+    mango: ['..s.', '.mm.', 'mMMm', 'mMmm', 'mmmr', 'mmrr', 'mmrr', '.rr.'],
+    berry: ['.jj.', 'jJjj', 'jjjj', '.jj.'],
+    blossom: ['.f.', 'fFf', '.f.'],
+    spike: ['.p.', 'pPp', '.p.', 'pPp', '.p.'],
+    trunkFlower: ['f.', 'ff'],
+  },
+} as const
+const K = ART_DENSITY
+const MOTIFS = MOTIFS_AT_DENSITY[K as keyof typeof MOTIFS_AT_DENSITY]
+const ORANGE = MOTIFS.orange
+const MANGO = MOTIFS.mango
+const BERRY = MOTIFS.berry
+/** Fruit and flowers reach the crown's rim: dots may sit this far out (share of its radius, squared). */
+const CROWN_REACH = 0.95
+/** The overlay's field is the crown less this rim, in drawing px. */
+const CROWN_RIM = 2
+
+/** The overlay's field over the crown, in art px: as wide and tall as the crown, less a rim. */
+function crownField(a: TreeSize): [number, number] {
+  return [(a.crownW! - CROWN_RIM) * K, (a.crownH! - CROWN_RIM) * K]
+}
+
+/** n motifs (counted at density 1) spread over the whole crown field, to its rim, none touching. */
+function spread(w: number, h: number, n: number, seed: number, motif: readonly string[], low = 0, gap = 2): string[] {
+  const size = Math.max(motif.length, motif[0]!.length)
+  const count = Math.floor((n * K * K) / (K > 1 ? 2 : 1))
+  return dots(w, h, scatter(w, h, count, seed, { size, low, gap: gap * K, reach: CROWN_REACH }), motif)
+}
 /** Growth stages: sapling, young, adult; the adult's size for flower and fruit. */
 function grown(adult: TreeSize, sapling: TreeSize, young: TreeSize): TreeStage[] {
   return [
@@ -42,12 +84,12 @@ function laranjeira() {
     { crownW: 16, crownH: 16, trunkH: 6, trunkW: 3, roots: 0 },
     { crownW: 28, crownH: 26, trunkH: 10, trunkW: 4 },
   )
-  const [w, h] = [a.crownW - 4, a.crownH - 4]
-  const flores = dots(w, h, scatter(w, h, 22, 3, { size: 2 }), ['f', 'fF'])
-  const frutas = dots(w, h, scatter(w, h, 10, 7, { size: 4, low: 0.15 }), ORANGE)
+  const [w, h] = crownField(a)
+  const flores = spread(w, h, 26, 3, MOTIFS.blossom)
+  const frutas = spread(w, h, 12, 7, ORANGE, 0.05)
   const ov: Overlay[] = [
     ['flores', [3], onCrown(a, flores, { f: '@algodao+1', F: '@algodao+3' }, undefined, false)],
-    ['frutas', [4], onCrown(a, frutas, { o: '@laranja', O: '@laranja+2' })],
+    ['frutas', [4], onCrown(a, frutas, { o: '@laranja', O: '@laranja+2', d: '@laranja-1' })],
   ]
   tree(
     'laranjeira',
@@ -66,9 +108,9 @@ function mangueira() {
     { crownW: 16, crownH: 18, trunkH: 6, trunkW: 3, roots: 0 },
     { crownW: 32, crownH: 28, trunkH: 10, trunkW: 5 },
   )
-  const [w, h] = [a.crownW - 4, a.crownH - 4]
-  const flores = dots(w, h, scatter(w, h, 16, 11, { size: 3, low: 0 }), ['.p.', 'pPp', '.p.'])
-  const frutas = dots(w, h, scatter(w, h, 9, 5, { size: 4, low: 0.35 }), MANGO)
+  const [w, h] = crownField(a)
+  const flores = spread(w, h, 18, 11, MOTIFS.spike)
+  const frutas = spread(w, h, 11, 5, MANGO, 0.2)
   const ov: Overlay[] = [
     ['flores', [3], onCrown(a, flores, { p: '@milho-1', P: '@milho+1' }, undefined, false)],
     ['frutas', [4], onCrown(a, frutas, { m: '@milho', M: '@milho+2', r: '@laranja', s: '@madeira-escura' })],
@@ -91,17 +133,18 @@ function jabuticabeira() {
     { crownW: 16, crownH: 14, trunkH: 6, trunkW: 3, roots: 0 },
     { crownW: 28, crownH: 22, trunkH: 12, trunkW: 6 },
   )
-  const [tw, th] = [a.trunkW + 4, a.trunkH + 2]
+  const [tw, th] = [(a.trunkW + 4) * K, (a.trunkH + 2) * K]
   const onTrunk = (rows: readonly string[], legend: Record<string, string>, line: boolean): JsonValue => ({
     at: [0, 0, 0],
     on: { part: 'tronco', face: 'view', cell: 1, line },
     legend,
     rows,
   })
-  const florTr = dots(tw, th, scatter(tw, th, 16, 2, { size: 1 }), ['f'])
-  const frutTr = dots(tw, th, scatter(tw, th, 18, 4, { size: 2, gap: 1 }), BERRY)
-  const [w, h] = [a.crownW - 4, a.crownH - 4]
-  const frutCr = dots(w, h, scatter(w, h, 4, 9, { size: 2, low: 0.6 }), BERRY)
+  const trunkFlower = MOTIFS.trunkFlower
+  const florTr = dots(tw, th, scatter(tw, th, 16 * K, 2, { size: trunkFlower.length }), trunkFlower)
+  const frutTr = dots(tw, th, scatter(tw, th, 18 * K, 4, { size: BERRY.length, gap: 1 }), BERRY)
+  const [w, h] = crownField(a)
+  const frutCr = spread(w, h, 6, 9, BERRY, 0.3)
   const ov: Overlay[] = [
     ['flores', [3], onTrunk(florTr, { f: '@algodao+2' }, false)],
     ['frutas', [4], onTrunk(frutTr, { j: '@uva-2', J: '@uva+1' }, true)],
@@ -221,16 +264,16 @@ function parreira() {
       id: `vinha-${i}`,
       if: `$fase == ${i}`,
       relief: false,
-      pixels: { at: ['12 * $art', '9.8 * $art', '12 * $art'], shade: 0.2, legend, rows },
+      pixels: { at: [`12 * ${ART_UNIT}`, `9.8 * ${ART_UNIT}`, `12 * ${ART_UNIT}`], shade: 0.2, legend, rows },
     })
   }
-  const piece = {
+  const piece = withDensity({
     id: 'parreira',
     label: 'Parreira',
     note: "Fruit vine: grape vine on a two-post trellis by stage (cutting at the post's foot, young vine up the post, leafy vine along the wire, bunches of grapes). The vine is drawn in front of the trellis (a kit fence), moved toward the eye so the posts never cut it.",
     kit: 'fence',
     colors: { wood: 'madeira', post: 'madeira-escura', nail: 'ferro' },
-    values: { posts: 2, gap: 22, h: 26, postW: 4, rails: 1, railH: 1, nails: 0, point: 1 },
+    values: dense({ posts: 2, gap: 22, h: 26, postW: 4, rails: 1, railH: 1, nails: 0, point: 1 }, FENCE_LENGTHS),
     addGroups: [
       {
         id: 'crescimento',
@@ -248,7 +291,7 @@ function parreira() {
     ],
     presets: new Map(stages.map(([, lab], i) => [lab, { fase: i }])),
     addParts: add,
-  }
+  })
   writeTreePiece('parreira', piece)
   console.log('parreira', stages.length, 'stages')
 }

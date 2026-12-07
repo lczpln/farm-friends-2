@@ -1,7 +1,7 @@
 {
  "id": "sol-nuvem",
  "label": "Tempo",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -11,22 +11,38 @@
    "W": "@janela-1"
   },
   "rows": [
-   "................",
-   "....yyyy........",
-   "...yYYyyy.......",
-   "..yYYyyyyy......",
-   "..yYyyyyyy......",
-   "..yyyyyyyy......",
-   "..yyyyyyy.www...",
-   "...yyyyywwwwww..",
-   "....yyywwwwwwww.",
-   "......wwwwwwwww.",
-   "....wwwwwwwwwwww",
-   "....wwwwwwwwwwww",
-   ".....WWWWWWWWWW.",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "........yyyyyyyy................",
+   "........yyyyyyyy................",
+   "......yyYYYYyyyyyy..............",
+   "......yyYYYYyyyyyy..............",
+   "....yyYYYYyyyyyyyyyy............",
+   "....yyYYYYyyyyyyyyyy............",
+   "....yyYYyyyyyyyyyyyy............",
+   "....yyYYyyyyyyyyyyyy............",
+   "....yyyyyyyyyyyyyyyy............",
+   "....yyyyyyyyyyyyyyyy............",
+   "....yyyyyyyyyyyyyy..wwwwww......",
+   "....yyyyyyyyyyyyyy..wwwwww......",
+   "......yyyyyyyyyywwwwwwwwwwww....",
+   "......yyyyyyyyyywwwwwwwwwwww....",
+   "........yyyyyywwwwwwwwwwwwwwww..",
+   "........yyyyyywwwwwwwwwwwwwwww..",
+   "............wwwwwwwwwwwwwwwwww..",
+   "............wwwwwwwwwwwwwwwwww..",
+   "........wwwwwwwwwwwwwwwwwwwwwwww",
+   "........wwwwwwwwwwwwwwwwwwwwwwww",
+   "........wwwwwwwwwwwwwwwwwwwwwwww",
+   "........wwwwwwwwwwwwwwwwwwwwwwww",
+   "..........WWWWWWWWWWWWWWWWWWWW..",
+   "..........WWWWWWWWWWWWWWWWWWWW..",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

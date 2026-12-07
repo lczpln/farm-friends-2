@@ -10,15 +10,16 @@
  "values": {
   "form": "2",
   "hoop": "1",
-  "w": 16,
-  "h": 14,
+  "w": 32,
+  "h": 28,
   "depth": 0.62,
-  "frame": 2,
+  "frame": 4,
   "bar": 1,
-  "plank": 4
+  "plank": 8
  },
  "polish": {
   "tones": 3,
   "drawn": true
- }
+ },
+ "density": 2
 }

@@ -33,6 +33,7 @@ export class Player {
   private readonly doll: Paperdoll
   private readonly shadow: Phaser.GameObjects.Image
   private readonly walker = new PathWalker()
+  private moving = false
   private readonly world = vec2()
   private readonly moved = vec2()
   private readonly direction = vec2()
@@ -48,6 +49,11 @@ export class Player {
     this.doll = new Paperdoll(scene, look)
     this.sprite = this.doll.sprite
     this.syncSprites(false)
+  }
+
+  /** Whether the character moved on the last frame (path or keyboard). */
+  get isMoving(): boolean {
+    return this.moving
   }
 
   get isWalkingPath(): boolean {
@@ -81,6 +87,7 @@ export class Player {
     const du = this.position.x - startU
     const dv = this.position.y - startV
     const walking = du !== 0 || dv !== 0
+    this.moving = walking
     if (walking) this.facing = facingOfTileDelta(du, dv, this.facing)
     this.syncSprites(walking)
   }

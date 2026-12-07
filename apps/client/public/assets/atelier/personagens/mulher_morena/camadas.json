@@ -2,14 +2,14 @@
  "character": "mulher",
  "variant": "morena",
  "frameArt": [
-  29,
-  32
+  53,
+  61
  ],
  "pivot": [
-  14,
-  27
+  26,
+  53
  ],
- "pixelScale": 4,
+ "pixelScale": 2,
  "rows": [
   "down",
   "up",
@@ -56,7 +56,7 @@
  ],
  "body": {
   "atlas": "personagens/mulher_morena/corpo.png",
-  "atlasScreen": "personagens/mulher_morena/corpo@4x.png",
+  "atlasScreen": "personagens/mulher_morena/corpo@2x.png",
   "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
@@ -69,13 +69,13 @@
     {
      "variant": null,
      "atlas": "personagens/mulher_morena/botas.png",
-     "atlasScreen": "personagens/mulher_morena/botas@4x.png",
+     "atlasScreen": "personagens/mulher_morena/botas@2x.png",
      "sheet": "personagens/mulher/botas.json"
     },
     {
      "variant": "claras",
      "atlas": "personagens/mulher_morena/botas_claras.png",
-     "atlasScreen": "personagens/mulher_morena/botas_claras@4x.png",
+     "atlasScreen": "personagens/mulher_morena/botas_claras@2x.png",
      "sheet": "personagens/mulher/botas_claras.json"
     }
    ]
@@ -88,19 +88,19 @@
     {
      "variant": null,
      "atlas": "personagens/mulher_morena/calca.png",
-     "atlasScreen": "personagens/mulher_morena/calca@4x.png",
+     "atlasScreen": "personagens/mulher_morena/calca@2x.png",
      "sheet": "personagens/mulher/calca.json"
     },
     {
      "variant": "marrom",
      "atlas": "personagens/mulher_morena/calca_marrom.png",
-     "atlasScreen": "personagens/mulher_morena/calca_marrom@4x.png",
+     "atlasScreen": "personagens/mulher_morena/calca_marrom@2x.png",
      "sheet": "personagens/mulher/calca_marrom.json"
     },
     {
      "variant": "caqui",
      "atlas": "personagens/mulher_morena/calca_caqui.png",
-     "atlasScreen": "personagens/mulher_morena/calca_caqui@4x.png",
+     "atlasScreen": "personagens/mulher_morena/calca_caqui@2x.png",
      "sheet": "personagens/mulher/calca_caqui.json"
     }
    ]
@@ -112,26 +112,26 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/mulher/camisa.png",
-     "atlasScreen": "personagens/mulher/camisa@4x.png",
-     "sheet": "personagens/mulher_morena/camisa.json"
+     "atlas": "personagens/mulher_morena/camisa.png",
+     "atlasScreen": "personagens/mulher_morena/camisa@2x.png",
+     "sheet": "personagens/mulher/camisa.json"
     },
     {
      "variant": "azul",
-     "atlas": "personagens/mulher/camisa_azul.png",
-     "atlasScreen": "personagens/mulher/camisa_azul@4x.png",
-     "sheet": "personagens/mulher_morena/camisa_azul.json"
+     "atlas": "personagens/mulher_morena/camisa_azul.png",
+     "atlasScreen": "personagens/mulher_morena/camisa_azul@2x.png",
+     "sheet": "personagens/mulher/camisa_azul.json"
     },
     {
      "variant": "verde",
-     "atlas": "personagens/mulher/camisa_verde.png",
-     "atlasScreen": "personagens/mulher/camisa_verde@4x.png",
-     "sheet": "personagens/mulher_morena/camisa_verde.json"
+     "atlas": "personagens/mulher_morena/camisa_verde.png",
+     "atlasScreen": "personagens/mulher_morena/camisa_verde@2x.png",
+     "sheet": "personagens/mulher/camisa_verde.json"
     },
     {
      "variant": "creme",
      "atlas": "personagens/mulher_morena/camisa_creme.png",
-     "atlasScreen": "personagens/mulher_morena/camisa_creme@4x.png",
+     "atlasScreen": "personagens/mulher_morena/camisa_creme@2x.png",
      "sheet": "personagens/mulher/camisa_creme.json"
     }
    ]
@@ -144,25 +144,25 @@
     {
      "variant": null,
      "atlas": "personagens/mulher/cabelo-longo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo@4x.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo@2x.png",
      "sheet": "personagens/mulher_escura/cabelo-longo.json"
     },
     {
      "variant": "loiro",
-     "atlas": "personagens/mulher/cabelo-longo_loiro.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_loiro@4x.png",
-     "sheet": "personagens/mulher_morena/cabelo-longo_loiro.json"
+     "atlas": "personagens/mulher_morena/cabelo-longo_loiro.png",
+     "atlasScreen": "personagens/mulher_morena/cabelo-longo_loiro@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo_loiro.json"
     },
     {
      "variant": "ruivo",
-     "atlas": "personagens/mulher/cabelo-longo_ruivo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_ruivo@4x.png",
-     "sheet": "personagens/mulher_morena/cabelo-longo_ruivo.json"
+     "atlas": "personagens/mulher_morena/cabelo-longo_ruivo.png",
+     "atlasScreen": "personagens/mulher_morena/cabelo-longo_ruivo@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo_ruivo.json"
     },
     {
      "variant": "grisalho",
      "atlas": "personagens/mulher/cabelo-longo_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@4x.png",
+     "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/mulher_morena/cabelo-longo_grisalho.json"
     }
    ]
@@ -175,7 +175,7 @@
     {
      "variant": null,
      "atlas": "personagens/mulher/chapeu.png",
-     "atlasScreen": "personagens/mulher/chapeu@4x.png",
+     "atlasScreen": "personagens/mulher/chapeu@2x.png",
      "sheet": "personagens/mulher_morena/chapeu.json"
     }
    ]

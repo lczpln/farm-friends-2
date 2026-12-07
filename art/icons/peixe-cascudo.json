@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -18,22 +18,38 @@
    "H": "@pele-escura"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   ".......AAAAAB...",
-   ".....AABBBBBC...",
-   "....BCCCCCCCC...",
-   ".......DDDA.....",
-   "....EDDAFAAA..A.",
-   "...DGAAAAAFAA.A.",
-   ".DDAAAAFAAAAAAB.",
-   ".ABAAAFAAAAFB.A.",
-   ".HHABBBBBBBBB.A.",
-   "................",
-   "................",
-   "................",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAAAAAAAAAB......",
+   "..............AABABABABABC......",
+   "..........AAAABBBBBBBBBBCC......",
+   "..........AABABBBBBBBBBBBC......",
+   "........AACBCBCBCBCBCBCBCC......",
+   "........BCCCCCCCCCCCCCCCCC......",
+   "..............DDDDDDDA..........",
+   "..............DDADADAB..........",
+   "........EEDDDDAAFFAAAADA....DA..",
+   "........EEDDADAAFFAAAAAB....DB..",
+   "......DDGGAAAAAAAAAAFFAADA..DB..",
+   "......DDGGAAAAAAAAAAFFAAAB..DB..",
+   "..DDDDAAAAAAAAFFAAAAAAAAAADDBB..",
+   "..DDADAAAAAAAAFFAAAAAAAAAABBAB..",
+   "..DABAAAAAAAFFAAAAAAAAFFBB..DB..",
+   "..ABBBAAAAAAFFAAAAAAAAFFAB..DB..",
+   "..HHHHDABABABABABABABABABB..DB..",
+   "..HHHHABBBBBBBBBBBBBBBBBBB..AB..",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
   ]
  }
 }

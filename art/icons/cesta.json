@@ -1,7 +1,7 @@
 {
  "id": "cesta",
  "label": "Colher",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -12,22 +12,38 @@
    "e": "@palha+2"
   },
   "rows": [
-   "................",
-   "................",
-   "................",
-   "................",
-   "........b.......",
-   "......abbba.....",
-   ".....abbbbba....",
-   "....aaabbbaaa...",
-   "..eeeeeeeeeeeee.",
-   "..ccccccccccc.c.",
-   "..ddddddddddddd.",
-   "...ccccccccccc..",
-   "...ddddddddddd..",
-   "....ccccccccc...",
-   "....ccccccccc...",
-   "................"
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................bb..............",
+   "................bb..............",
+   "............aabbbbbbaa..........",
+   "............aabbbbbbaa..........",
+   "..........aabbbbbbbbbbaa........",
+   "..........aabbbbbbbbbbaa........",
+   "........aaaaaabbbbbbaaaaaa......",
+   "........aaaaaabbbbbbaaaaaa......",
+   "....eeeeeeeeeeeeeeeeeeeeeeeeee..",
+   "....eeeeeeeeeeeeeeeeeeeeeeeeee..",
+   "....cccccccccccccccccccccc..cc..",
+   "....cccccccccccccccccccccc..cc..",
+   "....dddddddddddddddddddddddddd..",
+   "....dddddddddddddddddddddddddd..",
+   "......cccccccccccccccccccccc....",
+   "......cccccccccccccccccccccc....",
+   "......dddddddddddddddddddddd....",
+   "......dddddddddddddddddddddd....",
+   "........cccccccccccccccccc......",
+   "........cccccccccccccccccc......",
+   "........cccccccccccccccccc......",
+   "........cccccccccccccccccc......",
+   "................................",
+   "................................"
   ]
  }
 }

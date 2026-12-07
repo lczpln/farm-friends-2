@@ -78,8 +78,10 @@
      "u": "@terra-arada-2"
     },
     "rows": [
-     ".ttutt.",
-     "uuuuuuu"
+     "..ttttuutttt..",
+     "..ttttuutttt..",
+     "uuuuuuuuuuuuuu",
+     "uuuuuuuuuuuuuu"
     ]
    }
   },
@@ -98,17 +100,24 @@
      "A": "@grama+2",
      "B": "@grama+1",
      "C": "@grama-1",
-     "D": "@grama-3",
-     "E": "@terra-arada+2",
-     "F": "@terra-arada-2"
+     "D": "@grama",
+     "E": "@grama-3",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-2"
     },
     "rows": [
-     "AAB.AAB",
-     "BCC.BCC",
-     "...D...",
-     "...C...",
-     "..EFE..",
-     ".FFFFF."
+     "AAAAAB..AAAAAB",
+     "AABABC..AABABC",
+     "ABDDDC..ABDDDC",
+     "BCCCCC..BCCCCC",
+     "......EC......",
+     "......CC......",
+     "......CC......",
+     "......CC......",
+     "....FFGGFF....",
+     "....FFGGFF....",
+     "..GGGGGGGGGG..",
+     "..GGGGGGGGGG.."
     ]
    }
   },
@@ -124,24 +133,32 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@grama",
-     "B": "@grama+1",
+     "A": "@grama+1",
+     "B": "@grama",
      "C": "@grama-2",
-     "D": "@grama-3",
-     "E": "@grama-4",
-     "F": "@grama-1",
+     "D": "@grama-1",
+     "E": "@grama-3",
+     "F": "@grama-4",
      "G": "@terra-arada+2",
      "H": "@terra-arada-2"
     },
     "rows": [
-     "........A.BA.......",
-     "..BA.A.AABAAA......",
-     ".BAABAA.AAAAC.A.BA.",
-     ".AAAAC...AAC.AABAAA",
-     ".DAACEDF..AEDDAAAAC",
-     "..DAE...FFD...DAAC.",
-     ".......GGHGG....A..",
-     "......HHHHHHH......"
+     "................AB..AAAB..............",
+     "................AC..AABC..............",
+     "....AAAB..AB..AABBAABBBBAB............",
+     "....AABC..AC..BCBBBABBBBBC............",
+     "..AABBBBAABBAB..ABBBBBBBDC..AB..AAAB..",
+     "..AABBBBBABBCC..BCBBBBBBCC..AC..AABC..",
+     "..ABBBBBBBDC......ABBBDC..AABBAABBBBAB",
+     "..BCBBBBBBCC......BCBBCC..BCBBBABBBBBC",
+     "..EFABBBDCFFEDDD....ACFFEDEFABBBBBBBDC",
+     "..DDBCBBCCFDDDDD....BCFDDDDDBCBBBBBBCC",
+     "....EFACFF......DDDDEF......EFABBBDC..",
+     "....DDBCFD......DDDDDD......DDBCBBCC..",
+     "..............GGGGHHGGGG........AC....",
+     "..............GGGGHHGGGG........BC....",
+     "............HHHHHHHHHHHHHH............",
+     "............HHHHHHHHHHHHHH............"
     ]
    }
   },
@@ -161,23 +178,32 @@
      "B": "@milho+2",
      "C": "@grama+1",
      "D": "@grama",
-     "E": "@grama-3",
-     "F": "@grama-1",
-     "G": "@grama-2",
+     "E": "@grama-2",
+     "F": "@grama-3",
+     "G": "@grama-1",
      "H": "@grama-4",
      "I": "@terra-arada+2",
      "J": "@terra-arada-2"
     },
     "rows": [
-     "......ABA.CD...........",
-     ".......AEDDDDABA.CD....",
-     "..CD.D..FDDDG.AEDDDD...",
-     ".CDDCDD..DDG...FDDCD.D.",
-     ".DDDDG....D.....DCDDCDD",
-     ".EDDG.EFF...FFF..DDDDG.",
-     "...DHE...FFF...FFHDDGH.",
-     ".........IIJII.....D...",
-     "........JJJJJJJ........"
+     "............AABBAA..CCCD......................",
+     "............AABBAA..CCDE......................",
+     "..............AAFEDCDDDDCDAABBAA..CCCD........",
+     "..............AAEDDCDDDDDEAABBAA..CCDE........",
+     "....CCCD..CD....DDDDDDDDGE..AAFEDCDDDDCD......",
+     "....CCDE..CE....DEDDDDDDEE..AAEDDCDDDDDE......",
+     "..CCDDDDCCDDCD....CDDDGE......DDDDDDCCCD..CD..",
+     "..CCDDDDDCDDEE....DEDDEE......DEDDDDCCDE..CE..",
+     "..CDDDDDDDGE........CE..........CDCCDDDDCCDDCD",
+     "..DEDDDDDDEE........DE..........DECCDDDDDCDDEE",
+     "..FHCDDDGE..FGGGGG......GGGGGG....CDDDDDDDGE..",
+     "..GGDEDDEE..GGGGGG......GGGGGG....DEDDDDDDEE..",
+     "......CEHHFG......GGGGGG......GGGGHHCDDDGEHH..",
+     "......DEHGGG......GGGGGG......GGGGGGDEDDEEHG..",
+     "..................IIIIJJIIII..........CE......",
+     "..................IIIIJJIIII..........DE......",
+     "................JJJJJJJJJJJJJJ................",
+     "................JJJJJJJJJJJJJJ................"
     ]
    }
   },
@@ -193,27 +219,38 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@grama",
-     "B": "@grama+1",
+     "A": "@grama+1",
+     "B": "@grama",
      "C": "@grama-2",
-     "D": "@pinho",
-     "E": "@grama-1",
-     "F": "@grama+2",
-     "G": "@pinho-2",
-     "H": "@grama-3",
-     "I": "@grama-4"
+     "D": "@grama-1",
+     "E": "@pinho",
+     "F": "@grama-3",
+     "G": "@grama-4",
+     "H": "@grama+2",
+     "I": "@pinho-2",
+     "J": "@pinho-4"
     },
     "rows": [
-     "....A.BA.................",
-     "...AABAAA..........A.BA..",
-     ".BA.AAAACBDDDDBE..AABAAA.",
-     "BAABCAADFFEEEEDDDD.AAAAC.",
-     "AAAAC.BFEEDDDDDEEED.AAC..",
-     ".AFB.BGDDEEEEEDDDDH..A...",
-     ".FBBFBBHEDDDDDEEEEDIE....",
-     ".BBBBE.GDDDEEEEDDD...EEE.",
-     "..BBE....EHHHHHH.........",
-     "...B....................."
+     "........AB..AAAB..................................",
+     "........AC..AABC..................................",
+     "......AABBAABBBBAB....................AB..AAAB....",
+     "......BCBBBABBBBBC....................AC..AABC....",
+     "..AAAB..ABBBBBBBDCAAEEEEEEEEAAAD....AABBAABBBBAB..",
+     "..AABC..BCBBBBBBCCABEEEEEEEEBBDF....BCBBBABBBBBC..",
+     "AABBBBAACGABBBEEHHHHDDDDDDDDEEEEEEEE..ABBBBBBBDC..",
+     "AABBBBBABBBCBBEEHHHHDDDDDDDDEEEEEEEE..BCBBBBBBCC..",
+     "ABBBBBBBDC..AAHHDDDDEEEEEEEEEEDDDDDDEE..ABBBDC....",
+     "BCBBBBBBCC..ABHHDDDDEEEEEEEEEEDDDDDDEE..BCBBCC....",
+     "..ABHHHA..HAIEEEEEDDDDDDDDDDEEEEEEEECF....AC......",
+     "..BCHHAD..HDJEEEEEDDDDDDDDDDEEEEEEEECF....BC......",
+     "..HHAAAAHHAAHAFDDDEEEEEEEEEEDDDDDDDDEEGDDD........",
+     "..HHAAAAAHAADDGDDDEEEEEEEEEEDDDDDDDDEEGDDD........",
+     "..HAAAAAAABD..IEEEEEEEDDDDDDDDEEEEEE......DDDDDD..",
+     "..ADAAAAAADD..EEEEEEEEDDDDDDDDEEEEEE......DDDDDD..",
+     "....HAAABD........ADCCCCCCCCCCCF..................",
+     "....ADAADD........DFFFFFFFFFFFFF..................",
+     "......HD..........................................",
+     "......AD.........................................."
     ]
    }
   }

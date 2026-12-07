@@ -17,20 +17,29 @@
  "ops": [],
  "drawn": {
   "legend": {
-   "l": "@pedra+2",
+   "l": "@pedra+3",
+   "L": "@pedra+2",
    "p": "@pedra+1",
    "d": "@pedra",
    "j": "@pedra-3"
   },
   "rows": [
-   "llllllljlllllllj",
-   "pppdpppjpppppdpj",
-   "ppppppdjpdpppppj",
-   "jjjjjjjjjjjjjjjj",
-   "llljllllllljllll",
-   "pdpjppppdppjpppp",
-   "dppjpppppppjppdp",
-   "jjjjjjjjjjjjjjjj"
+   "jllllllllllllljjjllllllllllllljj",
+   "LpLppLpppLdpLLLjLpLppppLLLLLLLLj",
+   "LppdppdpLppppLdjLpLppppdppppppdj",
+   "LppdpdpppLpLppdjLLppppppppppppdj",
+   "LpppppppppdpdpdjLpppppdpppLpppdj",
+   "LdddppppdppLppdjLpppppppppppdpdj",
+   "jdddddddddddddjjjddddddddddjddjj",
+   "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+   "lllllljjjllllllllllllljjjlllllll",
+   "LpLLpLLjLpLpLpLpLLLLLLdjLLpppdLL",
+   "pppdppdjLpdLpppdddppLpdjLpdppppp",
+   "ppppppdjLppppppppppLppdjLpppLdpp",
+   "ppppLpdjLpLpppppppppLpdjLppppLpd",
+   "ppppppdjLppdppLpppppppdjLpdppppp",
+   "ddddddjjjdddddddddddddjjjddddddd",
+   "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj"
   ],
   "mix": 0
  },

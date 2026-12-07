@@ -2,8 +2,8 @@
  "tileset": "chao",
  "image": "chao.png",
  "tileArt": [
-  32,
-  16
+  64,
+  32
  ],
  "columns": 48,
  "rows": 82,

@@ -1,11 +1,13 @@
 import Phaser from 'phaser'
+import { atDensity } from '@ff2/shared'
 import { HUD_FONT_KEY, TIMING } from '../constants/entry'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { GAME_PARENT_ELEMENT_ID } from '../constants/render'
 import { addText } from './entryText'
 
 const CARET = '_'
-const TEXT_INSET = 5
+/** The typed text's distance from the slot's left edge (art px). */
+const TEXT_INSET = atDensity(5)
 /** Phones zoom into inputs whose text is under 16 CSS px; the input is invisible, so size it up. */
 const INPUT_FONT_CSS_PX = 16
 

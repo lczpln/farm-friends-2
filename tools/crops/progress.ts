@@ -1,8 +1,9 @@
-/** Player progress rules shared by the simulations: plots per level and the level curve. */
-export const MAX_LEVEL = 60
-/** Multiplies the old game's XP curve: ×8 with rested XP (Lucas, 2026-12-06; packages/shared progress/level.ts). */
-export const LEVEL_SCALE = 8
-const MINUTES_PER_HOUR = 60
+/**
+ * Player progress in the simulations, with the game's own rules (@ff2/shared progress/level.ts): the Nível curve
+ * (old game's L^3 + 4L, x8, no cap) and rested XP (time away doubles harvest XP while the pool lasts).
+ */
+import { type LevelProgress, MINUTE_MS, addFarmXp, addHarvestXp, seePlayer, totalXpToReach } from '@ff2/shared'
+
 const START_PLOTS = 4
 const LEVELS_PER_PLOT = 2
 const MAX_PLOTS = 20
@@ -12,51 +13,36 @@ export function plotsFor(level: number): number {
   return Math.min(MAX_PLOTS, START_PLOTS + Math.floor(level / LEVELS_PER_PLOT))
 }
 
-/** Total XP needed to reach a level: the old game's L^3 + 4L, times the scale. */
-export function xpForLevel(level: number, scale = LEVEL_SCALE): number {
-  return scale * (level ** 3 + 4 * level)
-}
+/** One simulated player's Nível, played by the game's rules; time is in minutes from the start of the run. */
+export class Progress {
+  private readonly state: LevelProgress = { level: 1, xp: 0, restedXp: 0 }
 
-export function levelFromXp(xp: number, scale = LEVEL_SCALE): number {
-  let level = 1
-  while (level < MAX_LEVEL && xpForLevel(level + 1, scale) <= xp) level += 1
-  return level
-}
+  constructor(readonly rested = true) {}
 
-/** XP from one level to the next. */
-export function levelSpan(level: number, scale = LEVEL_SCALE): number {
-  return xpForLevel(level + 1, scale) - xpForLevel(level, scale)
-}
-
-// Rested XP (decided by Lucas 2026-12-06, as packages/shared progress/level.ts plays it): time away from the game
-// fills a pool, 4 % of the current level's span per hour, up to one span; while it lasts, harvest XP counts double.
-export const RESTED_SHARE_PER_HOUR = 0.04
-export const RESTED_CAP_SPANS = 1
-/** Gaps shorter than this between two sightings are play, not time away. */
-export const AWAY_AFTER_MINUTES = 10
-
-/** The rested XP pool of one simulated player, filled by the time between two sightings. */
-export class RestedPool {
-  xp = 0
-  private seenAt: number | undefined
-
-  constructor(readonly scale = LEVEL_SCALE) {}
-
-  /** The player is in the game at `minute`; a long gap since the last sighting fills the pool. */
-  see(minute: number, level: number): void {
-    const away = this.seenAt === undefined ? 0 : minute - this.seenAt
-    if (away >= AWAY_AFTER_MINUTES) {
-      const span = levelSpan(level, this.scale)
-      const filled = this.xp + (away / MINUTES_PER_HOUR) * RESTED_SHARE_PER_HOUR * span
-      this.xp = Math.min(RESTED_CAP_SPANS * span, Math.floor(filled))
-    }
-    this.seenAt = minute
+  get level(): number {
+    return this.state.level
   }
 
-  /** A harvest's XP with its rested bonus taken from the pool. */
+  /** Total XP earned since level 1. */
+  get totalXp(): number {
+    return totalXpToReach(this.state.level) + this.state.xp
+  }
+
+  /** The player is in the game at `minute`: time away since the last sighting fills the rested pool. */
+  see(minute: number): void {
+    if (this.rested) seePlayer(this.state, minute * MINUTE_MS)
+  }
+
+  /** A harvest's XP (doubled while the rested pool lasts). Returns the XP added. */
   harvest(amount: number): number {
-    const bonus = Math.min(this.xp, amount)
-    this.xp -= bonus
-    return amount + bonus
+    const before = this.totalXp
+    if (this.rested) addHarvestXp(this.state, amount)
+    else addFarmXp(this.state, amount)
+    return this.totalXp - before
+  }
+
+  /** XP from work outside farming (never rested). */
+  work(amount: number): void {
+    addFarmXp(this.state, amount)
   }
 }

@@ -6,6 +6,13 @@ const CAMERA_SETTLE_MS = 600
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
 const DRAG_STEPS = 8
+/** The till drag crosses these two field cells (u, v), through their centres. */
+const DRAGGED_CELLS = [
+  [23, 20],
+  [23, 21],
+] as const
+const DRAGGED_CELL_CENTRES = DRAGGED_CELLS.map(([u, v]) => [u + 0.5, v + 0.5] as [number, number])
+const TILLED = 'terra-arada'
 const WORK_TIMEOUT_MS = 15_000
 
 test('loads the farm without console errors', async ({ page }) => {
@@ -65,13 +72,16 @@ test('a tap on the well opens "walk" and its action, and choosing the action sen
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
 })
 
-test('a tap on the field opens an arc of bubbles', async ({ page }) => {
+test('a tap on the field opens the actions that fit the plot', async ({ page }) => {
   await openGame(page)
-  const field = await page.evaluate(() => window.__ff2!.tileToPage(18.5, 21.5))
-  await page.mouse.click(field.x, field.y)
-  const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
-  expect(bubbles).toHaveLength(4)
-  await page.mouse.click(bubbles[2]!.x, bubbles[2]!.y)
+  const grass = await page.evaluate(() => window.__ff2!.tileToPage(18.5, 21.5))
+  await page.mouse.click(grass.x, grass.y)
+  expect(await bubbleActions(page)).toEqual(['walk', 'till'])
+  await page.mouse.click(grass.x, grass.y + 200)
+  const tilled = await page.evaluate(() => window.__ff2!.tileToPage(19.5, 18.5))
+  await page.mouse.click(tilled.x, tilled.y)
+  expect(await bubbleActions(page)).toEqual(['walk', 'plant', 'water'])
+  await clickBubble(page, 'plant')
   expect(await page.evaluate(() => window.__ff2!.lastAction())).toEqual({ target: 'zone:plot', action: 'plant' })
 })
 
@@ -80,7 +90,8 @@ test('the action key opens the bubbles of the zone the player stands in', async 
   await openGame(page)
   await walkTo(page, 20, 22)
   await page.keyboard.press('e')
-  expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toHaveLength(4)
+  expect(await bubbleActions(page)).toContain('walk')
+  expect((await bubbleActions(page)).length).toBeGreaterThan(1)
 })
 
 test('the camera keeps the player centred at the map edge, showing the black beyond it', async ({ page }) => {
@@ -136,6 +147,21 @@ test('a one-finger drag on the ground pans the camera, and a walk order brings i
   expect(Math.abs(onPage.x - (box.x + box.width / 2))).toBeLessThan(box.width * 0.05)
 })
 
+const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOptions().map((option) => option.action))
+
+/** Where the open bubble of an action (or of a seed, on the planting arc) is on the page. */
+async function bubbleOf(page: Page, action: string, seedId?: string): Promise<{ x: number; y: number }> {
+  const options = await page.evaluate(() => window.__ff2!.bubbleOptions())
+  const index = options.findIndex((o) => o.action === action && (seedId === undefined || o.seedId === seedId))
+  if (index < 0) throw new Error(`no bubble for ${action} ${seedId ?? ''}`)
+  return (await page.evaluate(() => window.__ff2!.bubblesOnPage()))[index]!
+}
+
+async function clickBubble(page: Page, action: string, seedId?: string): Promise<void> {
+  const bubble = await bubbleOf(page, action, seedId)
+  await page.mouse.click(bubble.x, bubble.y)
+}
+
 /** Press a bubble and drag the finger (mouse) over ground points (tiles), then lift. */
 async function dragFromBubble(page: Page, bubble: { x: number; y: number }, over: readonly [number, number][]) {
   await page.mouse.move(bubble.x, bubble.y)
@@ -157,13 +183,16 @@ test('dragging from the "till" bubble marks the cells crossed and the farmer til
   expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('grama')
   const field = await page.evaluate(() => window.__ff2!.tileToPage(23.5, 20.5))
   await page.mouse.click(field.x, field.y)
-  const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
-  expect(bubbles).toHaveLength(4)
-  await dragFromBubble(page, bubbles[1]!, [
-    [23.5, 20.5],
-    [23.5, 21.5],
-  ])
-  expect(await page.evaluate(() => window.__ff2!.pendingWork())).toBeGreaterThanOrEqual(2)
+  expect(await bubbleActions(page)).toEqual(['walk', 'till'])
+  await dragFromBubble(page, await bubbleOf(page, 'till'), DRAGGED_CELL_CENTRES)
+  // The farmer starts on the first cell while the finger still drags, so on a slow runner it can be tilled already:
+  // both cells count as marked whether they wait in the queue or are done.
+  const marked = await page.evaluate(
+    ([cells, tilled]) =>
+      window.__ff2!.pendingWork() + cells.filter(([u, v]) => window.__ff2!.soil(u!, v!).terrain === tilled).length,
+    [DRAGGED_CELLS, TILLED] as const,
+  )
+  expect(marked).toBeGreaterThanOrEqual(DRAGGED_CELLS.length)
   expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBeNull()
   await waitForWorkDone(page)
   expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('terra-arada')
@@ -178,8 +207,7 @@ test('a tap on the "water" bubble holds the can: taps mark cells until "Pronto",
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   const first = await page.evaluate(() => window.__ff2!.tileToPage(19.5, 19.5))
   await page.mouse.click(first.x, first.y)
-  const bubbles = await page.evaluate(() => window.__ff2!.bubblesOnPage())
-  await page.mouse.click(bubbles[3]!.x, bubbles[3]!.y)
+  await clickBubble(page, 'water')
   expect(await page.evaluate(() => window.__ff2!.toolInHand())).toBe('water')
   const second = await page.evaluate(() => window.__ff2!.tileToPage(20.5, 19.5))
   await page.mouse.click(second.x, second.y)

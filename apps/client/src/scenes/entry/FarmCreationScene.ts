@@ -215,10 +215,18 @@ export class FarmCreationScene extends Phaser.Scene {
     let y = frame.y + frame.height / 2 + LAYOUT.cardTextGap
     const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner).setDepth(ENTRY_DEPTH.overlay)
     banner.y = y + Math.round(banner.height / 2)
-    const nameLine = addText(this, centreX + 9, banner.y, HUD_FONT_KEY, text.name, 0.5, 0.5).setDepth(
+    const nameLine = addText(
+      this,
+      centreX + LAYOUT.biomeNameShift,
+      banner.y,
+      HUD_FONT_KEY,
+      text.name,
+      0.5,
+      0.5,
+    ).setDepth(ENTRY_DEPTH.overlay)
+    addIcon(this, nameLine.x - nameLine.width / 2 - LAYOUT.biomeIconGap, banner.y, BIOME_ICON[farm.biome]).setDepth(
       ENTRY_DEPTH.overlay,
     )
-    addIcon(this, nameLine.x - nameLine.width / 2 - 10, banner.y, BIOME_ICON[farm.biome]).setDepth(ENTRY_DEPTH.overlay)
     y = banner.y + banner.height / 2 + LAYOUT.cardTextGap
     const note = this.add.image(centreX, 0, ENTRY_SCENE.biomeNote).setDepth(ENTRY_DEPTH.overlay)
     note.y = y + Math.round(note.height / 2)

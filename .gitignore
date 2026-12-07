@@ -8,4 +8,5 @@ perf/results/
 test-results/
 playwright-report/
 apps/*/dist/
+__pycache__/
 audio/out/

@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type JsonValue, pyJson } from '../lib/pyJson'
 import { ART_DIR, JSON_INDENT } from '../lib/paths'
+import { blow } from './painter'
 
 /** Shared legend entries: letters keep one meaning across every crop. */
 export const BASE: ReadonlyMap<string, string> = new Map([
@@ -53,8 +54,11 @@ export function piece(cid: string, label: string, note: string, stages: readonly
   const presets = new Map<string, JsonValue>()
   const parts: JsonValue[] = []
   stages.forEach(([key, stageLabel, stageRows, legend, opts = {}], i) => {
-    const width = Math.max(...stageRows.map((r) => r.length))
-    const rows = stageRows.map((r) => r.padEnd(width, '.'))
+    // rows typed by hand in BASE letters (the seed mound) are at one drawing px each: laid on the art grid here; a
+    // painted stage (opts.own) is already in art px
+    const drawn = opts.own ? stageRows : blow(stageRows)
+    const width = Math.max(...drawn.map((r) => r.length))
+    const rows = drawn.map((r) => r.padEnd(width, '.'))
     checkRows(cid, key, rows)
     options.push([String(i), stageLabel])
     presets.set(stageLabel, { fase: String(i) })

@@ -1,7 +1,7 @@
 {
  "id": "balde-leite",
  "label": "Ordenhar",
- "size": 16,
+ "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
@@ -12,22 +12,38 @@
    "d": "@madeira-2"
   },
   "rows": [
-   "................",
-   ".......aa.......",
-   "......a..a......",
-   ".....a....a.....",
-   "....a......a....",
-   "...eeeeeeeeee...",
-   "...eeeeeeeeee...",
-   "...bbbbbbcccd...",
-   "...aaaaaaaaaa...",
-   "...bbbbbbcccd...",
-   "...bbbbbbcccd...",
-   "...bbbbbbcccd...",
-   "...aaaaaaaaaa...",
-   "....bbbbbcccd...",
-   "....bbbbbccd....",
-   "................"
+   "................................",
+   "................................",
+   "..............aaaa..............",
+   "..............aaaa..............",
+   "............aa....aa............",
+   "............aa....aa............",
+   "..........aa........aa..........",
+   "..........aa........aa..........",
+   "........aa............aa........",
+   "........aa............aa........",
+   "......eeeeeeeeeeeeeeeeeeee......",
+   "......eeeeeeeeeeeeeeeeeeee......",
+   "......eeeeeeeeeeeeeeeeeeee......",
+   "......eeeeeeeeeeeeeeeeeeee......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......bbbbbbbbbbbbccccccdd......",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "......aaaaaaaaaaaaaaaaaaaa......",
+   "........bbbbbbbbbbccccccdd......",
+   "........bbbbbbbbbbccccccdd......",
+   "........bbbbbbbbbbccccdd........",
+   "........bbbbbbbbbbccccdd........",
+   "................................",
+   "................................"
   ]
  }
 }

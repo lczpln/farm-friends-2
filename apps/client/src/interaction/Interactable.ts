@@ -13,9 +13,20 @@ export interface Interactable {
   actions: readonly ActionId[]
 }
 
+/** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */
+export interface BubbleOption {
+  action: ActionId
+  /** Atelier icon id shown on the bubble. */
+  iconId: string
+  seedId?: string
+  count?: number
+}
+
 /** The choice made in the bubbles. */
 export interface ChosenAction {
   target: string
   action: ActionId
   tile: Vec2
+  /** The seed picked in the planting arc. */
+  seedId?: string
 }

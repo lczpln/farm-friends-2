@@ -9,10 +9,11 @@
  },
  "values": {
   "posts": 3,
-  "gap": 13,
-  "h": 18,
-  "postW": 5,
+  "gap": 26,
+  "h": 36,
+  "postW": 10,
   "rails": 2,
-  "railH": 3
- }
+  "railH": 6
+ },
+ "density": 2
 }

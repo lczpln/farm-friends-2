@@ -44,7 +44,6 @@ import {
   FISH_VALUE,
   type GatherAction,
   IRON_AXE_LEVEL,
-  LEVEL_SCALE,
   MAT_BED,
   MAX_NAP_MINUTES,
   MAX_PLOTS,
@@ -58,8 +57,6 @@ import {
   REGROW_DAYS_BIG,
   REGROW_DAYS_SMALL,
   REPAIRS,
-  RESTED_CAP_SPANS,
-  RESTED_SHARE_PER_HOUR,
   ROCK_RESPAWN_DAYS,
   SIDE_XP_SHARE,
   SLEEP_REGEN,
@@ -69,11 +66,10 @@ import {
   WOOD_SMALL,
   craftLevel,
   cropXpPerEnergy,
-  levelSpan,
   repairCoins,
 } from './economy-rules'
 import { type CropRow, WATER_FACTOR } from './ladder'
-import { levelFromXp } from './progress'
+import { Progress } from './progress'
 import { weather } from './sim'
 
 export const DEFAULT_DAYS = 60
@@ -123,9 +119,7 @@ interface NodeGroup {
 export class Player {
   energy = ENERGY_START_MAX
   money = START_MONEY
-  xp = 0
-  level = 1
-  rested = 0
+  readonly progress: Progress
   wood = 0
   stone = 0
   fish = 0
@@ -142,9 +136,13 @@ export class Player {
   napMinutes = 0
   blockedMinutes = 0 // awake, work waiting, no energy, not napping
   sideXpOn = true
-  craftXp: Record<Craft, number> = { pesca: 0, lenha: 0, mineração: 0 }
+  craftXp: Record<Craft, number> = { pesca: 0 }
   xpBySource = { lavoura: 0, fora: 0 }
   protected readonly rng: PyRandom
+
+  get level(): number {
+    return this.progress.level
+  }
 
   constructor(
     readonly sessions: readonly Session[],
@@ -153,6 +151,7 @@ export class Player {
     seed: number,
   ) {
     this.rng = new PyRandom(seed)
+    this.progress = new Progress(restedOn)
     const [small, big, rocks] = NODES[biome]
     const group = (count: number, action: GatherAction, gain: number, material: Material, regrowDays: number) => ({
       ready: new Array<number>(count).fill(0),
@@ -229,21 +228,17 @@ export class Player {
   work(action: GatherAction): void {
     const energy = ENERGY[action]
     const craft = CRAFT_OF[action]
-    this.craftXp[craft] += CRAFT_XP_PER_ENERGY[craft] * energy
+    if (craft) this.craftXp[craft] += CRAFT_XP_PER_ENERGY[craft] * energy
     if (this.sideXpOn) {
       const amount = SIDE_XP_SHARE * energy * cropXpPerEnergy(this.level)
       this.xpBySource.fora += amount
-      this.xp += amount
-      this.level = levelFromXp(this.xp, LEVEL_SCALE)
+      this.progress.work(amount)
     }
   }
 
   gainXp(amount: number): void {
     this.xpBySource.lavoura += amount
-    const bonus = this.restedOn ? Math.min(this.rested, amount) : 0
-    this.rested -= bonus
-    this.xp += amount + bonus
-    this.level = levelFromXp(this.xp, LEVEL_SCALE)
+    this.progress.harvest(amount)
   }
 
   spend(energy: number): boolean {
@@ -289,16 +284,8 @@ export class Player {
     const cap = maxEnergy(this.level)
     if (this.energy < cap) this.energy = Math.min(cap, this.energy + this.regenRate(tod))
     this.grow(minute)
-    if (!this.awake(tod)) {
-      if (this.restedOn) {
-        const restedCap = RESTED_CAP_SPANS * levelSpan(this.level)
-        this.rested = Math.min(
-          restedCap,
-          this.rested + (RESTED_SHARE_PER_HOUR * levelSpan(this.level)) / MINUTES_PER_HOUR,
-        )
-      }
-      return
-    }
+    if (!this.awake(tod)) return
+    this.progress.see(minute)
     let budget = ACTIONS_PER_MINUTE
     budget = this.farm(minute, tod, wetHours, budget)
     this.build()

@@ -20,4 +20,3 @@ export const WALK_TARGET_KEY = 'walk-target'
 /** The walk target's diamond outline (palha, from art/projeto.json). */
 export const WALK_TARGET_COLOUR = 0xc89a4a
 export const BUBBLE_PAPER_KEY = 'bubble-paper'
-export const BUBBLE_ICON_KEY = 'bubble-icon'
