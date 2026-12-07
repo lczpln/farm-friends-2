@@ -1,0 +1,795 @@
+/**
+ * Goods, materials and tool icons redrawn by hand at density 2. Tools draw their metal in `ferro`, which each tier
+ * swaps for its own metal (linked variants).
+ */
+import type { Icon, ToolIcon, ToolTiers } from './icons-build'
+import {
+  type Pt,
+  ball,
+  box,
+  canvas,
+  handle,
+  inPolygon,
+  leaf,
+  line,
+  nudge,
+  polygonRows,
+  put,
+  repaint,
+  tiltedBall,
+  toneOf,
+  tube,
+} from './icon-kit'
+import type { Canvas } from './painter'
+
+/** A hash of a px, for scattered specks that do not line up. */
+const speck = (x: number, y: number, seed: number, every: number): boolean =>
+  (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % every === 0
+
+/** A faceted rock: a polygon lit per facet (each facet's tone from its own normal), with a contact line. */
+function rock(c: Canvas, outline: readonly Pt[], family: string, base: number, ridge: Pt): void {
+  const { rows, at } = polygonRows(outline)
+  const mine = new Set<string>()
+  rows.forEach((r, i) =>
+    [...r].forEach((ch, j) => {
+      if (ch !== '#') return
+      const x = at[0] + j
+      const y = at[1] + i
+      // facets: the side of the ridge point decides which way the face turns
+      const dx = x + 0.5 - ridge[0]
+      const dy = y + 0.5 - ridge[1]
+      const n: [number, number, number] = [dx > 0 ? 0.6 : -0.6, dy > 0 ? 0.6 : -0.5, 0.6]
+      put(c, x, y, family, toneOf(n, x, y, { base, range: 2, dither: false }))
+      mine.add(`${x},${y}`)
+    }),
+  )
+  // lit and shaded rims
+  for (const key of mine) {
+    const [x, y] = key.split(',').map(Number) as [number, number]
+    if (!mine.has(`${x - 1},${y}`) || !mine.has(`${x},${y - 1}`)) nudge(c, x, y, 1)
+    else if (!mine.has(`${x + 1},${y}`) || !mine.has(`${x},${y + 1}`)) nudge(c, x, y, -1)
+  }
+}
+
+/** A mound of loose stuff (sand, flour): a low dome, grainy. */
+function mound(c: Canvas, cx: number, base: number, rx: number, h: number, family: string, tone: number): void {
+  ball(c, cx, base, rx, h, family, { base: tone, range: 2, cut: (_x, y) => y >= base })
+  for (let y = base - h; y < base; y++) for (let x = cx - rx; x <= cx + rx; x++) if (speck(x, y, 1, 4)) nudge(c, x, y, speck(x, y, 2, 2) ? 1 : -1)
+}
+
+/** An open burlap sack showing its contents on top. */
+function sack(c: Canvas, contents: string, tone: number): void {
+  const [cx, top, rx, bottom] = [16, 11, 12, 29]
+  for (let y = top; y <= bottom; y++) {
+    for (let x = cx - rx - 1; x <= cx + rx + 1; x++) {
+      const v = (y - top) / (bottom - top)
+      const w = rx * (0.92 + 0.12 * Math.sin(v * Math.PI)) - (v > 0.85 ? (v - 0.85) * 12 : 0)
+      const u = (x + 0.5 - cx) / w
+      if (Math.abs(u) > 1) continue
+      const t = toneOf([u, v > 0.8 ? 0.5 : 0, 0.8], x, y, { base: 0, range: 2 })
+      put(c, x, y, 'capacho', t + ((x + y) % 2 ? 0 : -1) + (y % 3 === 0 ? -1 : 0))
+    }
+  }
+  // the rolled-down hem and the contents heaped in the mouth
+  ball(c, cx, top + 1, rx + 0.5, 3, 'capacho', { base: 1, range: 1, dome: 0.3 })
+  ball(c, cx, top, rx - 1.5, 2.2, contents, { base: tone - 1, range: 1, dome: 0.2 })
+  mound(c, cx, top + 1, rx - 3, 5, contents, tone)
+  for (let x = cx - rx + 2; x <= cx + rx - 2; x += 2) put(c, x, top + 3, 'capacho', -2)
+}
+
+function areia(): Canvas {
+  const c = canvas()
+  mound(c, 16, 26, 14, 11, 'palha', 1)
+  return c
+}
+
+function argila(): Canvas {
+  const c = canvas()
+  tiltedBall(c, 16, 18, 13, 8.5, -0.1, 'tijolo', { base: 0, range: 2, glint: ['tijolo', 3] })
+  // finger presses: hollows lit on their lower right
+  for (const [x, y] of [
+    [10, 15],
+    [16, 13],
+    [21, 17],
+  ] as const) {
+    tiltedBall(c, x, y, 2.5, 1.8, 0.3, 'tijolo', { base: -1, range: 1, dither: false })
+    put(c, x + 1, y + 1, 'tijolo', 1)
+  }
+  return c
+}
+
+/** An ingot: a trapezoid block, wider at the base, lit on its top. */
+function ingot(c: Canvas, x: number, y: number, family: string): void {
+  const top: Pt[] = [
+    [x + 3, y],
+    [x + 19, y],
+    [x + 22, y + 4],
+    [x, y + 4],
+  ]
+  const side: Pt[] = [
+    [x, y + 4],
+    [x + 22, y + 4],
+    [x + 22, y + 9],
+    [x, y + 9],
+  ]
+  for (const [poly, tone] of [
+    [top, 1],
+    [side, -1],
+  ] as const) {
+    const { rows, at } = polygonRows(poly)
+    rows.forEach((r, i) => [...r].forEach((ch, j) => ch === '#' && put(c, at[0] + j, at[1] + i, family, tone + (j === 0 ? 1 : 0))))
+  }
+  line([x + 4, y + 1], [x + 17, y + 1], (px, py) => put(c, px, py, family, 3))
+}
+
+function barraDeFerro(): Canvas {
+  const c = canvas()
+  ingot(c, 3, 18, 'ferro')
+  ingot(c, 7, 9, 'ferro')
+  return c
+}
+
+function cafeTorrado(): Canvas {
+  const c = canvas()
+  sack(c, 'madeira-escura', 0)
+  // roasted beans on top: ovals with their crease
+  for (const [x, y] of [
+    [12, 7],
+    [17, 6],
+    [21, 8],
+    [15, 9],
+  ] as const) {
+    tiltedBall(c, x, y, 2.2, 1.5, 0.5, 'madeira-escura', { base: 0, range: 2 })
+    put(c, x, y, 'contorno', 0)
+  }
+  return c
+}
+
+function cal(): Canvas {
+  const c = canvas()
+  sack(c, 'algodao', 1)
+  return c
+}
+
+function farinha(): Canvas {
+  const c = canvas()
+  sack(c, 'palha', 1)
+  return c
+}
+
+function fuba(): Canvas {
+  const c = canvas()
+  sack(c, 'milho', 0)
+  return c
+}
+
+function calcario(): Canvas {
+  const c = canvas()
+  rock(
+    c,
+    [
+      [4, 24],
+      [7, 12],
+      [15, 6],
+      [24, 9],
+      [29, 18],
+      [26, 27],
+      [10, 28],
+    ],
+    'algodao',
+    -1,
+    [15, 15],
+  )
+  // a fossil shell and the layered lines of sediment
+  for (let a = 0; a < 5; a += 0.5) put(c, Math.round(19 + Math.cos(a) * a * 0.6), Math.round(20 + Math.sin(a) * a * 0.6), 'palha', -1)
+  line([7, 17], [27, 21], (x, y) => nudge(c, x, y, -1))
+  line([6, 22], [26, 25], (x, y) => nudge(c, x, y, -1))
+  return c
+}
+
+function capim(): Canvas {
+  const c = canvas()
+  // a sheaf of cut grass, fanned at the top, tied in the middle
+  for (let k = 0; k < 13; k++) {
+    const x0 = 14 + (k % 5) * 0.8
+    const top: Pt = [4 + k * 2, 3 + Math.abs(k - 6) * 0.7]
+    const bottom: Pt = [12 + k * 0.7, 29]
+    line(top, [x0, 17], (x, y) => put(c, x, y, k % 3 ? 'palha' : 'grama', k % 2 ? 0 : -1))
+    line([x0, 17], bottom, (x, y) => put(c, x, y, 'palha', k % 2 ? -1 : -2))
+  }
+  box(c, 12, 16, 10, 3, 1, 'madeira', { base: 0 })
+  return c
+}
+
+function carvao(): Canvas {
+  const c = canvas()
+  const lumps: readonly (readonly [readonly Pt[], Pt])[] = [
+    [
+      [
+        [6, 14],
+        [12, 8],
+        [19, 10],
+        [20, 17],
+        [11, 19],
+      ],
+      [13, 13],
+    ],
+    [
+      [
+        [16, 14],
+        [24, 10],
+        [29, 16],
+        [27, 22],
+        [18, 21],
+      ],
+      [23, 15],
+    ],
+    [
+      [
+        [3, 22],
+        [9, 17],
+        [17, 19],
+        [18, 27],
+        [8, 28],
+      ],
+      [11, 22],
+    ],
+    [
+      [
+        [16, 24],
+        [22, 20],
+        [28, 23],
+        [26, 29],
+        [18, 29],
+      ],
+      [22, 24],
+    ],
+  ]
+  for (const [poly, ridge] of lumps) rock(c, poly, 'ardosia', -3, ridge)
+  for (let y = 8; y < 29; y++) for (let x = 3; x < 29; x++) if (speck(x, y, 4, 13)) repaint(c, x, y, (p) => [p[0], p[1] + 3])
+  return c
+}
+
+/** A glass jar with contents, a cloth lid tied with string. */
+function jar(c: Canvas, contents: string, tone: number, cloth: string): void {
+  const [cx, top, rx, bottom] = [16, 9, 10, 29]
+  for (let y = top; y <= bottom; y++) {
+    for (let x = cx - rx; x <= cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      if (Math.abs(u) > 1 || (y > bottom - 2 && Math.abs(u) > 0.85)) continue
+      const glass = y < top + 4
+      put(c, x, y, glass ? 'agua' : contents, toneOf([u, 0, 0.8], x, y, { base: glass ? 2 : tone, range: 2 }))
+    }
+  }
+  // the glass's shine: a pale stripe down the left
+  for (let y = top + 1; y < bottom - 2; y++) put(c, cx - rx + 2, y, 'algodao', y % 4 ? 1 : 0)
+  // the cloth over the lid, checked, and its string
+  for (let y = top - 5; y <= top + 2; y++) {
+    for (let x = cx - rx - 2; x <= cx + rx + 2; x++) {
+      const u = Math.abs(x + 0.5 - cx) / (rx + 2)
+      if (u > 1 || (y > top - 1 && u < 0.85 && (x + y) % 3 === 0) || (y === top + 2 && (x + y) % 2)) continue
+      if (y < top - 3 && u > 0.8) continue
+      put(c, x, y, (Math.floor(x / 2) + Math.floor(y / 2)) % 2 ? cloth : 'algodao', y < top - 2 ? 1 : 0)
+    }
+  }
+  line([cx - rx - 1, top], [cx + rx + 1, top], (x, y) => put(c, x, y, 'palha', -1))
+}
+
+function doceDeLeite(): Canvas {
+  const c = canvas()
+  jar(c, 'madeira', 1, 'fruta')
+  return c
+}
+
+function mel(): Canvas {
+  const c = canvas()
+  jar(c, 'milho', 0, 'palha')
+  // a wooden dipper leaning in
+  line([18, 6], [27, 0], (x, y) => {
+    put(c, x, y, 'madeira', 1)
+    put(c, x + 1, y, 'madeira', -1)
+  })
+  return c
+}
+
+function la(): Canvas {
+  const c = canvas()
+  // a ball of wool: a fluffy round, its strands wound in bands, a loose end
+  ball(c, 15, 17, 11, 10.5, 'algodao', { base: 0, range: 2 })
+  for (const [a, b] of [
+    [
+      [6, 12],
+      [24, 22],
+    ],
+    [
+      [8, 23],
+      [22, 9],
+    ],
+    [
+      [12, 8],
+      [26, 18],
+    ],
+    [
+      [5, 18],
+      [17, 27],
+    ],
+  ] as const)
+    line(a, b, (x, y) => {
+      nudge(c, x, y, -1)
+      nudge(c, x - 1, y - 1, 1)
+    })
+  line([24, 24], [29, 29], (x, y, k) => put(c, x, y + (k % 2), 'algodao', 0))
+  return c
+}
+
+function leite(): Canvas {
+  const c = canvas()
+  // a metal milk churn: a shoulder, a neck with a lid, two handles
+  tube(c, [16, 14], [16, 29], 10, 10, 'ardosia', { base: 1, range: 2 })
+  ball(c, 16, 14, 10, 4, 'ardosia', { base: 1, range: 2, cut: (_x, y) => y > 14 })
+  tube(c, [16, 4], [16, 11], 5, 5, 'ardosia', { base: 1, range: 2 })
+  ball(c, 16, 4, 6, 2.2, 'ardosia', { base: 2, range: 1, dome: 0.3 })
+  for (const y of [20, 27]) for (let x = 6; x <= 26; x++) if (c.px[y]?.[x]) nudge(c, x, y, -1)
+  for (const x of [5, 27]) for (const y of [15, 16, 17]) put(c, x, y, 'ardosia', y === 15 ? 1 : -1)
+  return c
+}
+
+function leiteDeCabra(): Canvas {
+  const c = canvas()
+  // a glass bottle of milk with a cork
+  tube(c, [16, 15], [16, 29], 8, 8, 'algodao', { base: 1, range: 2 })
+  ball(c, 16, 15, 8, 5, 'algodao', { base: 1, range: 2, cut: (_x, y) => y > 15 })
+  tube(c, [16, 4], [16, 11], 3, 3, 'agua', { base: 2, range: 1 })
+  tube(c, [16, 1], [16, 4], 2.5, 2.5, 'palha', { base: 0, range: 1 })
+  for (let y = 12; y < 28; y++) put(c, 11, y, 'algodao', 3)
+  return c
+}
+
+function minerioDeFerro(): Canvas {
+  const c = canvas()
+  rock(
+    c,
+    [
+      [4, 22],
+      [8, 10],
+      [17, 5],
+      [27, 10],
+      [29, 21],
+      [21, 28],
+      [9, 28],
+    ],
+    'pedra',
+    -1,
+    [17, 14],
+  )
+  for (let y = 5; y < 29; y++) {
+    for (let x = 4; x < 30; x++) {
+      if (speck(x, y, 7, 6)) repaint(c, x, y, () => ['fruta', -2])
+      if (speck(x, y, 9, 17)) repaint(c, x, y, () => ['ferro', 3])
+    }
+  }
+  return c
+}
+
+function ouro(): Canvas {
+  const c = canvas()
+  rock(
+    c,
+    [
+      [5, 19],
+      [9, 12],
+      [16, 10],
+      [24, 12],
+      [28, 18],
+      [22, 24],
+      [11, 24],
+    ],
+    'milho',
+    0,
+    [15, 16],
+  )
+  for (const [x, y] of [
+    [11, 14],
+    [12, 14],
+    [18, 13],
+    [22, 16],
+  ] as const)
+    put(c, x, y, 'algodao', 3)
+  return c
+}
+
+function ovo(): Canvas {
+  const c = canvas()
+  tiltedBall(c, 12, 15, 7.5, 9.5, -0.3, 'algodao', { base: 1, range: 2, glint: ['algodao', 3] })
+  tiltedBall(c, 21, 20, 7, 8.5, 0.25, 'palha', { base: 1, range: 2, glint: ['algodao', 2], shadow: 2 })
+  return c
+}
+
+function pedra(): Canvas {
+  const c = canvas()
+  rock(
+    c,
+    [
+      [3, 23],
+      [7, 13],
+      [15, 8],
+      [25, 10],
+      [29, 20],
+      [24, 27],
+      [8, 28],
+    ],
+    'pedra',
+    0,
+    [15, 17],
+  )
+  for (let y = 8; y < 29; y++) for (let x = 3; x < 30; x++) if (speck(x, y, 3, 11)) nudge(c, x, y, -1)
+  return c
+}
+
+function quartzo(): Canvas {
+  const c = canvas()
+  // a cluster of six-sided crystals on a bit of rock
+  rock(
+    c,
+    [
+      [3, 27],
+      [8, 22],
+      [24, 22],
+      [29, 27],
+      [26, 30],
+      [6, 30],
+    ],
+    'pedra',
+    0,
+    [16, 26],
+  )
+  const crystal = (base: Pt, tip: Pt, w: number, tone: number) => {
+    const [dx, dy] = [tip[0] - base[0], tip[1] - base[1]]
+    const len = Math.hypot(dx, dy)
+    const [ux, uy, px, py] = [dx / len, dy / len, -dy / len, dx / len]
+    const h = w / 2
+    const shoulder = len - w * 0.9
+    const at = (a: number, b: number): Pt => [base[0] + ux * a + px * b, base[1] + uy * a + py * b]
+    // two long faces (lit and shaded) meeting at the middle edge, and the pointed tip
+    const faces: readonly (readonly [readonly Pt[], number])[] = [
+      [[at(0, -h), at(shoulder, -h), at(len, 0), at(0, 0)], tone + 1],
+      [[at(0, 0), at(len, 0), at(shoulder, h), at(0, h)], tone - 1],
+    ]
+    for (const [poly, t] of faces) {
+      const { rows, at: o } = polygonRows(poly)
+      rows.forEach((r, i) => [...r].forEach((ch, j) => ch === '#' && put(c, o[0] + j, o[1] + i, 'algodao', t)))
+    }
+    line(base, tip, (x, y) => put(c, x, y, 'agua', 3))
+  }
+  crystal([10, 26], [5, 9], 6, 0)
+  crystal([22, 26], [27, 10], 6, -1)
+  crystal([16, 27], [16, 2], 8, 1)
+  return c
+}
+
+function queijoMinas(): Canvas {
+  const c = canvas()
+  // a wheel of fresh cheese: a squat cylinder, its top marked by the basket
+  const [cx, top, rx, ry, h] = [16, 13, 13, 5.5, 9]
+  for (let y = Math.floor(top - ry); y <= top + h + ry; y++) {
+    for (let x = cx - rx; x <= cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const vt = (y + 0.5 - top) / ry
+      const vb = (y + 0.5 - top - h) / ry
+      if (u * u + vt * vt <= 1) put(c, x, y, 'algodao', (vt < -0.4 ? 2 : 1) + ((x + y) % 4 === 0 ? -1 : 0))
+      else if (y + 0.5 >= top && (y + 0.5 <= top + h || u * u + vb * vb <= 1))
+        put(c, x, y, 'palha', toneOf([u, 0, 0.8], x, y, { base: 1, range: 2 }) + (y % 3 === 0 ? -1 : 0))
+    }
+  }
+  return c
+}
+
+function rapadura(): Canvas {
+  const c = canvas()
+  box(c, 4, 13, 19, 13, 6, 'madeira', {
+    base: 0,
+    texture: (face, x, y) => (speck(x, y, face === 'top' ? 1 : 5, 5) ? (face === 'top' ? 1 : -1) : 0),
+  })
+  return c
+}
+
+function tabua(): Canvas {
+  const c = canvas()
+  for (const [y, tone] of [
+    [9, 0],
+    [16, 1],
+    [23, 0],
+  ] as const)
+    box(c, 3 + (y === 16 ? 2 : 0), y, 22, 4, 4, 'madeira', {
+      base: tone,
+      texture: (face, x, yy) => (face === 'front' && (x * 3 + yy * 7) % 11 === 0 ? -1 : face === 'top' && x % 7 === 0 ? -1 : 0),
+    })
+  return c
+}
+
+function telha(): Canvas {
+  const c = canvas()
+  // two clay roof tiles, arched, going back up and right; the front one's cut edge shows its thickness
+  for (const [cx, cy] of [
+    [18, 13],
+    [11, 24],
+  ] as const) {
+    const [outer, inner, depth] = [8, 6, 9]
+    for (let k = depth; k >= 0; k--) {
+      for (let a = Math.PI; a <= Math.PI * 2 + 0.01; a += 0.04) {
+        const x = Math.round(cx + Math.cos(a) * outer + k * 0.8)
+        const y = Math.round(cy + Math.sin(a) * outer * 0.85 - k * 0.6)
+        put(c, x, y, 'telhado', toneOf([Math.cos(a), Math.sin(a), 0.5], x, y, { base: 1, range: 2 }) + (k === depth ? 1 : 0))
+      }
+    }
+    for (let y = cy - outer; y <= cy; y++) {
+      for (let x = cx - outer; x <= cx + outer; x++) {
+        const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / 0.85)
+        if (d <= outer && d > inner) put(c, x, y, 'tijolo', 0)
+        else if (d <= inner) put(c, x, y, 'telhado', -3)
+      }
+    }
+  }
+  return c
+}
+
+function tijolo(): Canvas {
+  const c = canvas()
+  const tex = (face: 'top' | 'front' | 'side', x: number, y: number): number => (speck(x, y, face.length, 13) ? -1 : 0)
+  box(c, 3, 20, 19, 7, 5, 'tijolo', { base: 1, texture: tex })
+  box(c, 7, 11, 19, 7, 5, 'tijolo', { base: 1, texture: tex })
+  return c
+}
+
+function vidro(): Canvas {
+  const c = canvas()
+  // a sheet of glass leaning, its edge green, reflections across it
+  const pane: Pt[] = [
+    [9, 4],
+    [28, 4],
+    [23, 28],
+    [4, 28],
+  ]
+  const { rows, at } = polygonRows(pane)
+  rows.forEach((r, i) =>
+    [...r].forEach((ch, j) => {
+      if (ch !== '#') return
+      const x = at[0] + j
+      const y = at[1] + i
+      const edge = !inPolygon(pane, x - 0.5, y + 0.5) || !inPolygon(pane, x + 1.5, y + 0.5) || i === 0 || i === rows.length - 1
+      put(c, x, y, edge ? 'couve' : 'agua', edge ? 1 : 2 + (i < 6 ? 1 : 0))
+    }),
+  )
+  for (const [a, b] of [
+    [
+      [12, 22],
+      [20, 8],
+    ],
+    [
+      [15, 23],
+      [21, 13],
+    ],
+  ] as const)
+    line(a, b, (x, y) => put(c, x, y, 'algodao', 2))
+  return c
+}
+
+function madeira(): Canvas {
+  const c = canvas()
+  const logEnd = (cx: number, cy: number, r: number): void => {
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        const u = (x + 0.5 - cx) / r
+        const v = (y + 0.5 - cy) / r
+        const d = Math.hypot(u, v)
+        if (d > 1) continue
+        if (d > 0.78) {
+          put(c, x, y, 'madeira-escura', toneOf([u / d, v / d, 0.3], x, y, { range: 2 }))
+          continue
+        }
+        const ring = Math.floor(d * r * 0.75) % 2
+        const shade = u + v > 0.55 ? -1 : u + v < -0.7 ? 1 : 0
+        put(c, x, y, ring ? 'madeira' : 'palha', (ring ? 1 : 0) + shade)
+      }
+    }
+    put(c, Math.floor(cx), Math.floor(cy), 'madeira', -1)
+    line([cx + 0.5, cy + 0.5], [cx + r * 0.6, cy + r * 0.45], (x, y) => put(c, x, y, 'madeira-escura', -1))
+  }
+  logEnd(16, 11, 7)
+  logEnd(9.5, 22, 7)
+  logEnd(22.5, 22, 7)
+  return c
+}
+
+// ---------- Tools ----------
+
+function enxada(): Canvas {
+  const c = canvas()
+  handle(c, [3, 29], [24, 8])
+  const blade = [
+    '...#########.',
+    '..###########',
+    '.############',
+    '#############',
+    '#############',
+    '#############',
+    '############.',
+    '###########..',
+    '##########...',
+    '#########....',
+    '########.....',
+    '#######......',
+  ]
+  c.stamp(blade, 14, 1, 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
+  blade.forEach((r, i) => put(c, 14 + r.indexOf('#'), 1 + i, 'algodao', -1))
+  for (let x = 14; x < 21; x++) put(c, x, 12, 'algodao', -2 + (x % 2))
+  for (const [x, y, t] of [
+    [25, 5, 1],
+    [26, 5, 0],
+    [25, 6, -1],
+    [26, 6, -2],
+    [24, 6, 0],
+    [24, 7, -1],
+  ] as const)
+    put(c, x, y, 'madeira-escura', t)
+  for (const [x, y] of [
+    [20, 4],
+    [23, 7],
+  ] as const) {
+    put(c, x, y, 'ferro', 3)
+    put(c, x + 1, y + 1, 'ferro', -3)
+  }
+  for (const [x, y] of [
+    [17, 6],
+    [19, 9],
+    [24, 3],
+    [16, 9],
+  ] as const)
+    put(c, x, y, 'ferro', 0)
+  return c
+}
+
+function machado(): Canvas {
+  const c = canvas()
+  handle(c, [3, 29], [21, 9])
+  const head: Pt[] = [
+    [16, 5],
+    [19, 2],
+    [23, 4],
+    [27, 1],
+    [30, 2],
+    [32, 9],
+    [30, 16],
+    [27, 15],
+    [24, 10],
+    [20, 10],
+  ]
+  const { rows, at } = polygonRows(head)
+  c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
+  rows.forEach((r, i) => {
+    const y = at[1] + i
+    const x = at[0] + r.lastIndexOf('#')
+    if (y >= 4 && y <= 16) {
+      put(c, x, y, 'algodao', -1 + (y % 3 ? 0 : 1))
+      nudge(c, x - 2, y, 1)
+    }
+  })
+  put(c, 20, 6, 'madeira-escura', -1)
+  put(c, 21, 7, 'madeira-escura', -2)
+  for (const [x, y] of [
+    [24, 8],
+    [26, 11],
+    [23, 6],
+  ] as const)
+    nudge(c, x, y, -1)
+  return c
+}
+
+function picareta(): Canvas {
+  const c = canvas()
+  handle(c, [4, 29], [20, 7])
+  // the pick: a curved bar across the handle's top, pointed at both ends, lit along its upper edge
+  for (let k = 0; k <= 40; k++) {
+    const t = k / 40
+    const x = 4 + t * 25
+    const y = 9 - Math.sin(t * Math.PI) * 6 + t * 2
+    const r = 2.2 * Math.sin(Math.min(1, Math.sin(t * Math.PI) * 1.6) * (Math.PI / 2)) + 0.4
+    for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) {
+      if (Math.abs(i) > r) continue
+      put(c, Math.round(x), Math.round(y + i), 'ferro', i < -r + 1 ? 2 : i > r - 1 ? -2 : 0)
+    }
+  }
+  put(c, 4, 9, 'algodao', 0)
+  put(c, 29, 11, 'algodao', 0)
+  box(c, 17, 5, 4, 4, 1, 'madeira-escura', { base: 0 })
+  return c
+}
+
+function regador(): Canvas {
+  const c = canvas()
+  // the spout, rising to the right with its rose
+  line([20, 21], [28, 8], (x, y) => {
+    put(c, x, y, 'ferro', 1)
+    put(c, x + 1, y, 'ferro', -1)
+  })
+  tiltedBall(c, 29, 7, 2.5, 3, 0.6, 'ferro', { base: 1, range: 2 })
+  // the body: a can lit as a cylinder, its handle arching over
+  for (let a = Math.PI * 1.05; a <= Math.PI * 1.95; a += 0.05) put(c, Math.round(13 + Math.cos(a) * 8), Math.round(13 + Math.sin(a) * 7), 'ferro', a < Math.PI * 1.5 ? 1 : -1)
+  tube(c, [13, 14], [13, 28], 9.5, 9.5, 'ferro', { base: 1, range: 2 })
+  ball(c, 13, 14, 9.5, 3, 'ferro', { base: 2, range: 1, dome: 0.3 })
+  ball(c, 13, 14, 6, 1.8, 'ferro', { base: -3, range: 0, dome: 0.1 })
+  for (let x = 4; x <= 22; x++) if (c.px[20]?.[x]) nudge(c, x, 20, -1)
+  return c
+}
+
+function vara(): Canvas {
+  const c = canvas()
+  // the rod from the grip up to the tip, the line hanging with a bobber
+  line([4, 28], [27, 3], (x, y, k) => {
+    put(c, x, y, 'ferro', 1)
+    if (k < 16) put(c, x + 1, y, 'ferro', -1)
+  })
+  line([5, 27], [8, 24], (x, y) => {
+    put(c, x, y, 'palha', 1)
+    put(c, x + 1, y, 'palha', -1)
+    put(c, x, y + 1, 'palha', -2)
+  })
+  line([27, 3], [27, 18], (x, y) => put(c, x, y, 'algodao', 1))
+  ball(c, 27, 20, 2, 2.5, 'fruta', { base: 0, range: 2, cut: (_x, y) => y > 20 })
+  ball(c, 27, 20, 2, 2.5, 'algodao', { base: 1, range: 1, cut: (_x, y) => y <= 20 })
+  // the reel
+  ball(c, 11, 22, 3, 3, 'ardosia', { base: 0, range: 2 })
+  put(c, 11, 22, 'ardosia', 3)
+  return c
+}
+
+/** label suffix and swap of the head's metal, per tier */
+export const TIERS: ToolTiers = {
+  madeira: ['de madeira', { ferro: 'madeira-escura' }],
+  ferro: ['de ferro', {}],
+  aco: ['de aço', { ferro: 'ardosia' }],
+  temperado: ['de aço temperado', { ferro: 'agua' }],
+}
+const ROD_TIERS: ToolTiers = {
+  bambu: ['de bambu', { ferro: 'palha' }],
+  ferro: ['de ferro', {}],
+  aco: ['de aço', { ferro: 'ardosia' }],
+  temperado: ['de aço temperado', { ferro: 'agua' }],
+}
+
+export const ICONS: readonly Icon[] = [
+  ['fuba', 'Fubá', fuba],
+  ['farinha', 'Farinha', farinha],
+  ['cafe-torrado', 'Café torrado', cafeTorrado],
+  ['rapadura', 'Rapadura', rapadura],
+  ['queijo-minas', 'Queijo minas', queijoMinas],
+  ['doce-de-leite', 'Doce de leite', doceDeLeite],
+  ['tabua', 'Tábua', tabua],
+  ['carvao', 'Carvão', carvao],
+  ['barra-de-ferro', 'Barra de ferro', barraDeFerro],
+  ['tijolo', 'Tijolo', tijolo],
+  ['telha', 'Telha', telha],
+  ['cal', 'Cal', cal],
+  ['vidro', 'Vidro', vidro],
+  ['ovo', 'Ovo', ovo],
+  ['leite', 'Leite', leite],
+  ['leite-de-cabra', 'Leite de cabra', leiteDeCabra],
+  ['mel', 'Mel', mel],
+  ['la', 'Lã', la],
+  ['madeira', 'Madeira', madeira],
+  ['pedra', 'Pedra', pedra],
+  ['argila', 'Argila', argila],
+  ['areia', 'Areia', areia],
+  ['calcario', 'Calcário', calcario],
+  ['minerio-de-ferro', 'Minério de ferro', minerioDeFerro],
+  ['quartzo', 'Quartzo', quartzo],
+  ['ouro', 'Ouro', ouro],
+  ['capim', 'Capim', capim],
+]
+export const TOOLS: readonly ToolIcon[] = [
+  ['ferramenta-enxada', 'Enxada', enxada, TIERS],
+  ['ferramenta-regador', 'Regador', regador, TIERS],
+  ['ferramenta-machado', 'Machado', machado, TIERS],
+  ['ferramenta-picareta', 'Picareta', picareta, TIERS],
+  ['ferramenta-vara', 'Vara de pescar', vara, ROD_TIERS],
+]

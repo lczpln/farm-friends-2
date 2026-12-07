@@ -60,5 +60,25 @@
    "..OL............................",
    "................................"
   ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Machado de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Machado de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Machado de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
  }
 }
