@@ -400,7 +400,11 @@ export function tomate(): Stage[] {
   const f = stakedTomato(30, 44)
   for (const [x, y] of f.branches) bud(f.c, x, y + 2, 'milho', 1)
   const v = stakedTomato(32, 46)
-  for (const [x, y] of v.branches) ball(v.c, x, y + 3, 2.2, 2.2, 'grama', { base: 1, range: 2, glint: ['grama', 3] })
+  for (const [x, y] of v.branches) {
+    // a dark ring first, so the pale green fruit stands off the leaves
+    ball(v.c, x, y + 3, 3.4, 3.2, 'folha', { base: -2, range: 0 })
+    ball(v.c, x, y + 3, 2.6, 2.4, 'grama', { base: 2, range: 2, glint: ['algodao', 0] })
+  }
   const m = stakedTomato(32, 46)
   m.branches.forEach(([x, y], i) => {
     ball(m.c, x, y + 3, 2.6, 2.4, 'fruta', { base: 0, range: 2, glint: ['fruta', 3] })

@@ -6,7 +6,7 @@
    <property name="piece" value="abobora"/>
    <property name="frame" value="abobora"/>
   </properties>
-  <image source="pecas/abobora.png" width="56" height="52"/>
+  <image source="pecas/abobora.png" width="54" height="50"/>
  </tile>
  <tile id="1">
   <properties>
@@ -38,7 +38,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="abobora_flor"/>
   </properties>
-  <image source="pecas/abobora_flor.png" width="52" height="50"/>
+  <image source="pecas/abobora_flor.png" width="50" height="46"/>
  </tile>
  <tile id="5">
   <properties>
@@ -46,14 +46,14 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="abobora_maduro"/>
   </properties>
-  <image source="pecas/abobora.png" width="56" height="52"/>
+  <image source="pecas/abobora.png" width="54" height="50"/>
  </tile>
  <tile id="6">
   <properties>
    <property name="piece" value="alface"/>
    <property name="frame" value="alface"/>
   </properties>
-  <image source="pecas/alface.png" width="28" height="34"/>
+  <image source="pecas/alface.png" width="28" height="36"/>
  </tile>
  <tile id="7">
   <properties>
@@ -85,7 +85,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="alface_maduro"/>
   </properties>
-  <image source="pecas/alface.png" width="28" height="34"/>
+  <image source="pecas/alface.png" width="28" height="36"/>
  </tile>
  <tile id="11">
   <properties>
@@ -1153,7 +1153,7 @@
    <property name="piece" value="melancia"/>
    <property name="frame" value="melancia"/>
   </properties>
-  <image source="pecas/melancia.png" width="52" height="50"/>
+  <image source="pecas/melancia.png" width="56" height="46"/>
  </tile>
  <tile id="121">
   <properties>
@@ -1185,7 +1185,7 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="melancia_flor"/>
   </properties>
-  <image source="pecas/melancia_flor.png" width="50" height="50"/>
+  <image source="pecas/melancia_flor.png" width="52" height="48"/>
  </tile>
  <tile id="125">
   <properties>
@@ -1193,7 +1193,7 @@
    <property name="variant" value="Maduro"/>
    <property name="frame" value="melancia_maduro"/>
   </properties>
-  <image source="pecas/melancia.png" width="52" height="50"/>
+  <image source="pecas/melancia.png" width="56" height="46"/>
  </tile>
  <tile id="126">
   <properties>

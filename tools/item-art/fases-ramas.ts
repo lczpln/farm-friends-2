@@ -16,6 +16,9 @@ interface Runner {
   flowerAt?: number
 }
 
+/** Size shares a vine's leaves take in turn, so no two neighbours are the same stamp. */
+const VINE_LEAF_SIZES = [1, 0.8, 1.15, 0.9, 1.05] as const
+
 /** A runner along the soil from the foot to its end, waving a little, with leaves standing up from it. */
 function runner(c: Canvas, foot: Pt, r: Runner, o: VineOptions, flowers: boolean): void {
   const end: Pt = [foot[0] + r.to[0], foot[1] + r.to[1]]
@@ -28,10 +31,13 @@ function runner(c: Canvas, foot: Pt, r: Runner, o: VineOptions, flowers: boolean
   const side = Math.sign(r.to[0]) || 1
   for (let i = 0; i < r.leaves; i++) {
     const at = points[Math.floor(((i + 1) / (r.leaves + 0.5)) * (points.length - 1))]!
-    const deg = -90 + side * (25 + (i % 2) * 20) // leaning out the way the runner goes
-    const tone = (side < 0 ? 1 : -1) + (i % 2)
+    // leaning out the way the runner goes, each its own size and angle; every third one turned right over
+    const turned = i % 3 === 2
+    const deg = -90 + side * (25 + (i % 2) * 20) + (turned ? side * 40 : ((i * 13 + r.leaves) % 21) - 10)
+    const size = o.size * VINE_LEAF_SIZES[(i + Math.round(Math.abs(r.to[0]))) % VINE_LEAF_SIZES.length]!
+    const tone = (side < 0 ? 1 : -1) + (i % 2) + (turned ? 1 : 0)
     stem(c, at, toward(at, deg, 2), o.stemFamily, o.stemTone)
-    o.leaf(c, toward(at, deg, 2), deg, o.size, tone)
+    o.leaf(c, toward(at, deg, 2), deg, size, tone)
     if (flowers && r.flowerAt === i) o.flower(c, at[0] + side * 2, at[1] - 2)
   }
 }
@@ -215,7 +221,11 @@ export function batataDoce(): Stage[] {
   const m = sweetPotatoMat(44, 24, 16, 5, 14)
   // the root's back, rose-purple, heaving the soil
   const cx = 24
-  ball(m, cx, m.H - 3, 7, 3.5, 'rabanete', { base: -1, range: 2, cut: (_x, y) => y > m.H - 3, glint: ['rabanete', 1] })
+  // the root tapers at both ends, lit along its top
+  const ry = m.H - 4
+  tube(m, [cx - 9, ry + 1], [cx, ry], 1, 3.2, 'rabanete', { base: 0, range: 2 })
+  tube(m, [cx, ry], [cx + 8, ry + 1], 3.2, 0.8, 'rabanete', { base: -1, range: 2 })
+  for (const dx of [-3, -2, -1, 1]) put(m, cx + dx, ry - 3, 'rabanete', 2)
   mound(m, cx - 9, 3)
   return [
     seedStage(),

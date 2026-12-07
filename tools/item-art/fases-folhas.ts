@@ -213,30 +213,41 @@ function lettuceLeaf(c: Canvas, from: Pt, to: Pt, tone: number, width = 8): void
     const y = Math.round(
       from[1] + Math.sin(a) * Math.hypot(to[0] - from[0], to[1] - from[1]) * (1 - Math.abs(k) * 0.08),
     )
-    put(c, x, y, 'grama', tone + (k % 2 === 0 ? 3 : 2))
+    // a 2 px wavy rim: the edge px and the one inside it
+    put(c, x, y, 'grama', tone + (k % 2 === 0 ? 4 : 3))
+    put(c, x - Math.round(Math.cos(a)), y - Math.round(Math.sin(a)), 'grama', tone + (k % 2 === 0 ? 3 : 2))
   }
 }
 
 /** A lettuce rosette's leaves, back to front: direction, length and width (shares of the size), tone. The outer
  *  ones lie low and dark, the heart's stand up lighter. */
 const LETTUCE_ROSETTE: readonly (readonly [deg: number, len: number, width: number, tone: number])[] = [
-  [-150, 0.95, 0.6, -3],
-  [-30, 0.95, 0.6, -3],
-  [-105, 0.9, 0.55, -2],
+  [-150, 0.95, 0.6, -4],
+  [-30, 0.95, 0.6, -4],
+  [-105, 0.9, 0.55, -3],
   [-70, 0.85, 0.55, -3],
-  [-178, 0.9, 0.55, -1],
-  [2, 0.9, 0.55, -2],
+  [-178, 0.9, 0.55, -3],
+  [2, 0.9, 0.55, -4],
   [-125, 0.6, 0.5, 0],
   [-55, 0.6, 0.5, -1],
-  [160, 0.7, 0.5, 0],
+  [160, 0.7, 0.5, -1],
   [20, 0.7, 0.5, -1],
-  [-90, 0.45, 0.5, 1],
+  [-90, 0.45, 0.55, 2],
 ]
+
+/** How many of the rosette's leaves are the outer ring, and the directions of the dark gaps between them. */
+const LETTUCE_OUTER = 6
+const LETTUCE_GAPS = [-128, -88, -50, -165, -15] as const
 
 /** The lettuce rosette round (cx, y): its leaves from LETTUCE_ROSETTE, `size` px long at most. */
 function lettuceRosette(c: Canvas, cx: number, y: number, size: number, leaves = LETTUCE_ROSETTE.length): void {
-  for (const [deg, len, width, tone] of LETTUCE_ROSETTE.slice(0, leaves))
+  LETTUCE_ROSETTE.slice(0, leaves).forEach(([deg, len, width, tone], i) => {
     lettuceLeaf(c, [cx, y], toward([cx, y], deg, size * len), tone, size * width)
+    // dark gaps between the outer leaves, so the rosette reads as leaves at game zoom
+    if (i === LETTUCE_OUTER - 1)
+      for (const g of LETTUCE_GAPS)
+        line(toward([cx, y], g, size * 0.45), toward([cx, y], g, size * 0.9), (x, gy) => put(c, x, gy, 'folha', -3))
+  })
 }
 
 export function alface(): Stage[] {

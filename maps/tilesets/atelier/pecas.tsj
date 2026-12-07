@@ -19,8 +19,8 @@
   {
    "id": 0,
    "image": "pecas/abobora.png",
-   "imagewidth": 56,
-   "imageheight": 52,
+   "imagewidth": 54,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -106,8 +106,8 @@
   {
    "id": 4,
    "image": "pecas/abobora_flor.png",
-   "imagewidth": 52,
-   "imageheight": 50,
+   "imagewidth": 50,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -129,8 +129,8 @@
   {
    "id": 5,
    "image": "pecas/abobora.png",
-   "imagewidth": 56,
-   "imageheight": 52,
+   "imagewidth": 54,
+   "imageheight": 50,
    "properties": [
     {
      "name": "piece",
@@ -153,7 +153,7 @@
    "id": 6,
    "image": "pecas/alface.png",
    "imagewidth": 28,
-   "imageheight": 34,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -240,7 +240,7 @@
    "id": 10,
    "image": "pecas/alface.png",
    "imagewidth": 28,
-   "imageheight": 34,
+   "imageheight": 36,
    "properties": [
     {
      "name": "piece",
@@ -4374,8 +4374,8 @@
   {
    "id": 120,
    "image": "pecas/melancia.png",
-   "imagewidth": 52,
-   "imageheight": 50,
+   "imagewidth": 56,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -4461,8 +4461,8 @@
   {
    "id": 124,
    "image": "pecas/melancia_flor.png",
-   "imagewidth": 50,
-   "imageheight": 50,
+   "imagewidth": 52,
+   "imageheight": 48,
    "properties": [
     {
      "name": "piece",
@@ -4484,8 +4484,8 @@
   {
    "id": 125,
    "image": "pecas/melancia.png",
-   "imagewidth": 52,
-   "imageheight": 50,
+   "imagewidth": 56,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
