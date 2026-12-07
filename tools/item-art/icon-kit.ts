@@ -25,8 +25,9 @@ const GLINT_AT = 0.42
 
 export const clampTone = (t: number): number => Math.max(MIN_TONE, Math.min(MAX_TONE, t))
 
-export function canvas(): Canvas {
-  return new Canvas(CELL, CELL, ART_PIXELS)
+/** A canvas in art px: an icon's cell by default, or w x h for a piece's drawing. */
+export function canvas(w = CELL, h = CELL): Canvas {
+  return new Canvas(w, h, ART_PIXELS)
 }
 
 /** Lit tones on a surface whose normal is n: `base` facing the viewer, up to `range` steps either way. */

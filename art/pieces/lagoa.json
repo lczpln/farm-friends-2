@@ -2,9 +2,6 @@
  "id": "lagoa",
  "label": "Lagoa (beira do rio)",
  "note": "A pond: a flat water surface sunk in a ring of rough stones. Biome card of the river; later a farm feature.",
- "polish": {
-  "tones": 4
- },
  "footprint": false,
  "parts": [
   {

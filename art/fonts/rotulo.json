@@ -1,1 +1,1 @@
-{"id": "rotulo", "label": "Rótulo (texto escuro no papel)", "face": "pixel", "fill": "@contorno", "outline": false}
+{"id": "rotulo", "label": "Rótulo (texto escuro no papel)", "face": "pixel", "size": 28, "smooth": true, "fill": "@contorno", "outline": false}

@@ -1,15 +1,12 @@
 /**
  * Writes crop pieces (art/pieces/<id>.json) from the stage drawings of the crop modules.
- * Usage: pnpm tsx tools/item-art/build.ts lote1 lote2 lote3 lote4
+ * Usage: pnpm exec tsx tools/item-art/build.ts fases
  */
 import { isMain, scriptArgs } from '../lib/cli'
 import { type CropPiece, writePiece } from './crop-piece'
 
 const MODULES: Readonly<Record<string, () => Promise<{ CROPS: readonly CropPiece[] }>>> = {
-  lote1: () => import('./lote1'),
-  lote2: () => import('./lote2'),
-  lote3: () => import('./lote3'),
-  lote4: () => import('./lote4'),
+  fases: () => import('./fases'),
 }
 
 if (isMain(import.meta.url)) {

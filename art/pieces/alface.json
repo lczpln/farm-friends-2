@@ -1,7 +1,7 @@
 {
  "id": "alface",
  "label": "Alface",
- "note": "Crop: lettuce by stage (seed mound, three-leaf sprout, loose rosette, full head). One plant per plot tile.",
+ "note": "Crop: lettuce by stage (seed mound, three-leaf sprout, loose rosette, full ruffled head). One plant per plot tile.",
  "footprint": false,
  "outline": {
   "place": "outside"
@@ -58,7 +58,6 @@
    "id": "alface-0",
    "if": "$fase == 0",
    "relief": false,
-   "outline": false,
    "pixels": {
     "at": [
      0,
@@ -67,14 +66,21 @@
     ],
     "shade": 0.2,
     "legend": {
-     "t": "@terra-arada+2",
-     "u": "@terra-arada-2"
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
     },
     "rows": [
-     "..ttttuutttt..",
-     "..ttttuutttt..",
-     "uuuuuuuuuuuuuu",
-     "uuuuuuuuuuuuuu"
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
     ]
    }
   },
@@ -91,31 +97,25 @@
     "shade": 0.2,
     "legend": {
      "A": "@grama+3",
-     "B": "@grama+2",
-     "C": "@grama",
-     "D": "@grama+1",
-     "E": "@grama-3",
-     "F": "@grama-1",
-     "G": "@grama-4",
-     "H": "@grama-2",
-     "I": "@terra-arada+2",
-     "J": "@terra-arada-2"
+     "B": "@grama-1",
+     "C": "@grama+2",
+     "D": "@grama",
+     "E": "@grama+1",
+     "F": "@grama-2",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada",
+     "J": "@terra-arada-1"
     },
     "rows": [
-     "....AAAB......",
-     "....AABC......",
-     "..AABBBBABCD..",
-     "..BCBBBBCCEF..",
-     "BBFEABDCGEFDBD",
-     "DFDDBCCCEDDDFF",
-     "..BDHGGGCDCF..",
-     "..DFFFGFDFFF..",
-     "......EF......",
-     "......FF......",
-     "....IIJJII....",
-     "....IIJJII....",
-     "..JJJJJJJJJJ..",
-     "..JJJJJJJJJJ.."
+     "....AB....",
+     "....AB....",
+     "...ACDB...",
+     ".AAACDBEC.",
+     ".BAACDDDF.",
+     ".GGGGGHHI.",
+     "GGGGGGHIIJ",
+     "GGGGHHIIJJ"
     ]
    }
   },
@@ -131,35 +131,31 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@grama+2",
-     "B": "@grama+1",
+     "A": "@grama+1",
+     "B": "@folha-3",
      "C": "@grama-1",
-     "D": "@grama",
-     "E": "@grama-3",
-     "F": "@grama-4",
-     "G": "@grama-2",
-     "H": "@terra-arada+2",
-     "I": "@terra-arada-2"
+     "D": "@grama-4",
+     "E": "@grama-2",
+     "F": "@grama",
+     "G": "@grama-3",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada+2",
+     "J": "@terra-arada+1",
+     "K": "@terra-arada",
+     "L": "@terra-arada-1"
     },
     "rows": [
-     "........AAAAAB........",
-     "........AABABC........",
-     "......AABBBBBBAB......",
-     "......AABBBBBBBC......",
-     "..BBBBABBBBBBBDCEBBD..",
-     "..BBDBBCBBBBBBCCFBDG..",
-     "BBDDDDGFABDDDCFFGDDDBD",
-     "BBDDDDDDBCCCCCFDDDDDDG",
-     "BDDDAAAAAB..AAAAABGDCG",
-     "DGDDAABABC..AABABCFDGG",
-     "..AABBBBBBAABBBBBBAB..",
-     "..AABBBBBBAABBBBBBBC..",
-     "..ABBBBBBBABBBBBBBDC..",
-     "..BCBBBBBBBCBBBBBBCC..",
-     "....ABHHHHIIHHHHDC....",
-     "....BCHHHHIIHHHHCC....",
-     "....IIIIIIIIIIIIII....",
-     "....IIIIIIIIIIIIII...."
+     "......A.B.......",
+     "....BCADBEAC.B..",
+     "...C.BCCBEEBBC..",
+     ".FCCEBCCBEBEBCCF",
+     "..GGCCCCEEEEFF..",
+     ".BBBCCECEEEEBBBB",
+     ".EEEBBEDEGGBBEEE",
+     ".AEDDEE..GGGGGCF",
+     "..CHIIIIIJJJJKC.",
+     ".IIIIIIIJJJJJLL.",
+     ".IIIIJJJJJKKKLL."
     ]
    }
   },
@@ -175,38 +171,37 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@grama+1",
-     "B": "@grama-1",
-     "C": "@grama-3",
+     "A": "@folha-3",
+     "B": "@grama+1",
+     "C": "@grama-4",
      "D": "@grama",
-     "E": "@grama+3",
-     "F": "@grama+2",
-     "G": "@grama-2",
-     "H": "@grama-4"
+     "E": "@grama-1",
+     "F": "@grama-2",
+     "G": "@grama-3",
+     "H": "@grama+3",
+     "I": "@grama+2",
+     "J": "@terra-arada+2",
+     "K": "@terra-arada+1",
+     "L": "@terra-arada",
+     "M": "@terra-arada-1"
     },
     "rows": [
-     "............AB..AB..AB............",
-     "............AC..AC..AC............",
-     "..........AABBAABBAABBAB..........",
-     "..........ADBBBDBBBDBBBC..........",
-     "........AAAAABEEEEEABAAAAB........",
-     "........ADBDBCEFAFABCDBDBC........",
-     "....DGAABBBBEEAAAAAAEACBBBABGG....",
-     "....DHADBBBBEFAAAAAAABHBBBBCHH....",
-     "..DDGGABBBBBEAAAAAAADBHBBBGCHGDG..",
-     "..DBGGBCBBBBABAAAAAABBHBBBCCHGGH..",
-     "..DGGGHHABGGHHEADDDBHHHGGCHHHGCH..",
-     "..GHGGGGBCCCCCABBBBBHCCCCCHGGGHH..",
-     "....ABHCAAABFD..FD..FDBBHHAAAB....",
-     "....ACHHADBCFG..FG..FGCCHHADBC....",
-     "..AABBAABBFFDDFFDDFFDDFDBABBBBAB..",
-     "..ADBBBDBBFADDDADDDADDDGHDBBBBBC..",
-     "AABBBBBBBBFDDDDDDDDDDDBGHBBBBBBBAB",
-     "BCBBBBBBBBDGDDDDDDDDDDGGHBBBBBBBCC",
-     "..ABGGGGGGHHFDBBBBBBBGHHHGGGGGGC..",
-     "..BCCCCCCCCCDGGGGGGGGGHCCCCCCCCC..",
-     "..................................",
-     ".................................."
+     "............A...........",
+     ".........BC.AD.B........",
+     ".....A..EBCCAFFBE.......",
+     ".....EADFFCCAFFCC..A....",
+     ".....FFAFFBCAFFCCEA.....",
+     "..DEGGFADFHHHFFICEGGGED.",
+     "..CGGGGIBHHHHBHHGGGGGC..",
+     "...CCGGIBHHHHBHHGGGCC...",
+     "..AAEEEIBHHHHBHHGIFFCAA.",
+     "..EEEEHIBHHHHDHGBIIFGAE.",
+     ".EFFFFBBBBHHHDDBBBBGGF..",
+     ".BFCCDDDDDDEEEDDDDBBGFED",
+     "..ECCDDDDDG..GDDDDDCCCE.",
+     "....BJJJJJJJJJKKKLLB....",
+     "..DEJJJJJJJJJKKKKKLMHE..",
+     "...JJJJJKKKKKKLLLLMMM..."
     ]
    }
   }

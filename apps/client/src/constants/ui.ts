@@ -8,10 +8,10 @@ export const LABEL_FONT_URL = 'fontes/rotulo.png'
 export const LABEL_FONT_INFO_URL = 'fontes/rotulo.json'
 
 /**
- * The art density atelier's pixel fonts are drawn at. They are still the density-1 fonts, so the game blows them up
- * by ART_DENSITY / FONT_DRAWN_DENSITY when it registers them; set this to 2 once the fonts are redrawn at 2x.
+ * The art density atelier's pixel fonts are drawn at: 2, the 5x7 faces at 2 art px per dot, smoothed (atelier's
+ * `smooth` key). The game blows a font up by ART_DENSITY / FONT_DRAWN_DENSITY when it registers it (now 1: none).
  */
-export const FONT_DRAWN_DENSITY = 1
+export const FONT_DRAWN_DENSITY = 2
 /** Texture key suffix of a font blown up to the art density. */
 export const BLOWN_FONT_SUFFIX = '@densidade'
 
