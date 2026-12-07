@@ -38,7 +38,7 @@ export interface DebugApi {
   doneButtonOnPage(): ScreenPoint | null
   /** What each open bubble does (action, and the seed and count on the planting arc). */
   bubbleOptions(): { action: string; seedId?: string; count?: number }[]
-  /** The player doc's numbers (offline save). */
+  /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
     energy: number
     maxEnergy: number
@@ -69,14 +69,12 @@ export interface DebugApi {
   bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
-  /** Online: the other players drawn in the farm room (0 offline). */
+  /** The other players drawn in the farm room. */
   otherFarmers(): number
-  /** Online: farm commands sent and not yet answered by the server (0 offline). */
+  /** Farm commands sent and not yet answered by the server. */
   pendingCommands(): number
   /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
   fillField(): number
-  /** Writes the save now. */
-  save(): void
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
@@ -202,7 +200,6 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return centre && screenToPage(centre)
     },
     energyTagCost: () => scene.energyTag.shownCost,
-    save: () => scene.playerStore.flush(),
     fillField: () => scene.fillField(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),

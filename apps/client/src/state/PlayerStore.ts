@@ -3,22 +3,16 @@ import type { GameClock } from './GameClock'
 
 type Listener = () => void
 
-/** Writes the doc somewhere durable (the browser offline); online the server keeps the truth and nothing is saved. */
-export type SaveDoc = (doc: PlayerDoc) => void
-
 /**
- * Holds the player doc the farm plays on (the truth while offline, the prediction online), tells the HUD when it
- * changes and saves it: at most every SAVE_INTERVAL_MS while dirty (the caller's timer calls flush) and when the
- * page hides.
+ * Holds the player doc the farm shows (the prediction of the server's doc; the server keeps the truth and nothing is
+ * saved in the browser) and tells the HUD when it changes.
  */
 export class PlayerStore {
-  private dirty = false
   private readonly listeners = new Set<Listener>()
 
   constructor(
     readonly doc: PlayerDoc,
     readonly clock: GameClock,
-    private readonly save: SaveDoc | null,
   ) {}
 
   now(): number {
@@ -27,13 +21,7 @@ export class PlayerStore {
 
   /** Call after any change to the doc. */
   changed(): void {
-    this.dirty = true
     for (const listener of this.listeners) listener()
-  }
-
-  /** Marks the doc for saving without telling listeners (bookkeeping the HUD does not show). */
-  touch(): void {
-    this.dirty = true
   }
 
   onChange(listener: Listener): () => void {
@@ -54,16 +42,5 @@ export class PlayerStore {
       previous = value
       listener(value, before)
     })
-  }
-
-  get isDirty(): boolean {
-    return this.dirty
-  }
-
-  /** Saves if anything changed since the last save. */
-  flush(): void {
-    if (!this.dirty) return
-    this.save?.(this.doc)
-    this.dirty = false
   }
 }

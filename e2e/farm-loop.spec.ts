@@ -78,10 +78,10 @@ test('marks no more work than the energy bar pays for', async ({ page }) => {
   expect(planted).toHaveLength(1)
 })
 
-test('the farm is saved in this browser and comes back after a reload', async ({ page }) => {
+test('the server keeps the farm: it comes back after a reload', async ({ page }) => {
   await plantByDrag(page, 'semente-alface', [[19.5, 19.5]])
   await waitForWorkDone(page)
-  await api(page, () => window.__ff2!.save())
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   await page.reload()
   await page.waitForFunction(() => window.__ff2?.ready === true)
   expect(await api(page, () => window.__ff2!.tile(19, 19))).toMatchObject({ crop: 'alface' })

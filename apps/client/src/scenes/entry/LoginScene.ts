@@ -6,7 +6,7 @@ import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT } from '../../constants/e
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
-import type { Session } from '../../account/AccountGateway'
+import { AccountError, type Session } from '../../account/AccountGateway'
 import { MessageLine } from '../../ui/entryText'
 import { PictureButton } from '../../ui/PictureButton'
 import { addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
@@ -60,8 +60,9 @@ export class LoginScene extends Phaser.Scene {
       if (!session) return
       const profile = await accountGateway().getProfile()
       goToStep(this, nextEntryStep(session, profile), profile)
-    } catch {
-      this.status.set(ENTRY_TEXT.signInFailed)
+    } catch (error) {
+      const offline = error instanceof AccountError && error.code === 'rede'
+      this.status.set(offline ? ENTRY_TEXT.offline : ENTRY_TEXT.signInFailed)
       this.setBusy(false)
     }
   }

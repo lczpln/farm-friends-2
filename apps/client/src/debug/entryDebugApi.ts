@@ -1,4 +1,4 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import { currentTextField } from '../ui/TextField'
 import { visibleButtons } from '../ui/PictureButton'
 import { DEBUG_ENABLED } from './debugFlags'
@@ -13,6 +13,8 @@ export interface EntryDebugApi {
   press(label: string): boolean
   /** Types into the text field on screen, as the keyboard would. */
   typeName(name: string): boolean
+  /** The bitmap texts shown by the running scenes (messages such as "no connection"). */
+  texts(): string[]
 }
 
 declare global {
@@ -36,5 +38,12 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       if (field) field.value = name
       return field !== undefined
     },
+    texts: () =>
+      game.scene
+        .getScenes(true)
+        .flatMap((scene) => scene.children.list)
+        .filter((child): child is Phaser.GameObjects.BitmapText => child instanceof Phaser.GameObjects.BitmapText)
+        .filter((text) => text.visible)
+        .map((text) => text.text),
   }
 }

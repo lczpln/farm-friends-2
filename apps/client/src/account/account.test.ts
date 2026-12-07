@@ -3,13 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CharacterDraft, NO_ITEM_CHOICE } from '../character/CharacterDraft'
 import { AccountError } from './AccountGateway'
 import { HttpAccountGateway } from './HttpAccountGateway'
-import { LocalAccountGateway, type KeyValueStore } from './LocalAccountGateway'
 import { nextEntryStep } from './entryRoute'
-
-const memoryStore = (): KeyValueStore => {
-  const values = new Map<string, string>()
-  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value) }
-}
 
 describe('nextEntryStep', () => {
   const session = { userId: 'u', name: 'Ana' }
@@ -22,51 +16,6 @@ describe('nextEntryStep', () => {
     expect(nextEntryStep(session, { character, characterName: 'Zé', farm: { name: 'Sítio', biome: 'rio' } })).toBe(
       'farm',
     )
-  })
-})
-
-describe('LocalAccountGateway', () => {
-  it('walks a new player from sign-in to a farm with a drawn biome', async () => {
-    const gateway = new LocalAccountGateway(memoryStore(), () => 0.6)
-    expect(await gateway.getSession()).toBeNull()
-    await gateway.signInWithGoogle()
-    await gateway.saveCharacter('Zé', new CharacterDraft().look())
-    const farm = await gateway.createFarm('  Sítio   Boa Vista ')
-    expect(farm).toEqual({ name: 'Sítio Boa Vista', biome: 'serra' })
-    expect((await gateway.getProfile()).farm).toEqual(farm)
-  })
-
-  it('refuses as the server does', async () => {
-    const gateway = new LocalAccountGateway(memoryStore())
-    await expect(gateway.getProfile()).rejects.toMatchObject({ code: 'nao-autenticado' })
-    await gateway.signInDev()
-    await expect(gateway.createFarm('Sítio')).rejects.toMatchObject({ code: 'sem-personagem' })
-    await expect(gateway.saveCharacter('Zé', { body: 'homem', wearing: [] })).rejects.toMatchObject({
-      code: 'personagem-invalido',
-    })
-    await expect(gateway.saveCharacter('Z', new CharacterDraft().look())).rejects.toMatchObject({
-      code: 'nome-invalido',
-      details: { problem: 'curto' },
-    })
-    await gateway.saveCharacter('Zé', new CharacterDraft().look())
-    await expect(gateway.createFarm('<b>')).rejects.toMatchObject({
-      code: 'nome-invalido',
-      details: { problem: 'caracteres' },
-    })
-    await gateway.createFarm('Sítio')
-    await expect(gateway.createFarm('Outro')).rejects.toMatchObject({ code: 'fazenda-existe' })
-  })
-
-  it('keeps the profile across sessions of the same browser', async () => {
-    const store = memoryStore()
-    const first = new LocalAccountGateway(store)
-    await first.signInDev()
-    await first.saveCharacter('Zé', new CharacterDraft().look())
-    await first.signOut()
-    const again = new LocalAccountGateway(store)
-    expect(await again.getSession()).toBeNull()
-    await again.signInDev()
-    expect((await again.getProfile()).character).not.toBeNull()
   })
 })
 

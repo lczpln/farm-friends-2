@@ -94,6 +94,8 @@ export const ENTRY_TEXT = {
   devSignIn: 'Entrar sem conta (dev)',
   signingIn: 'Entrando...',
   signInFailed: 'Não deu para entrar. Tente de novo.',
+  /** The game is online only: without the server there is nothing to play. */
+  offline: 'Sem conexão com o servidor.\nToque para tentar de novo.',
   characterTitle: 'Seu personagem',
   ready: 'Pronto',
   next: 'Continuar',

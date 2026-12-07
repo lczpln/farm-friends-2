@@ -1,6 +1,6 @@
 /**
- * The game's "now". Offline it is the device clock; online it follows the server's clock (the server decides every
- * time a rule reads), estimated from clock sync replies. Scripted checks can also move it forward (window.__ff2) to
+ * The game's "now": the server's clock (the server decides every time a rule reads), estimated from clock sync
+ * replies. Scripted checks can also move it forward (window.__ff2) to
  * see crops grow and water dry without waiting.
  */
 export class GameClock {
