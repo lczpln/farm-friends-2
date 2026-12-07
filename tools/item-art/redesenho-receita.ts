@@ -1,0 +1,407 @@
+/**
+ * Dish icons redrawn by hand at density 2: the same bowls, pans and plates under every dish, so the recipes read
+ * as one set, and the food in each drawn on top.
+ */
+import type { Icon } from './icons-build'
+import {
+  type Pt,
+  ball,
+  box,
+  canvas,
+  leaf,
+  line,
+  nudge,
+  put,
+  tiltedBall,
+  toneOf,
+} from './icon-kit'
+import type { Canvas } from './painter'
+
+/** Paints the food inside a vessel's rim: (x, y) the px, (u, v) its place in the opening (-1..1). */
+type Fill = (x: number, y: number, u: number, v: number) => void
+
+interface Vessel {
+  /** middle of the rim and its half width, the rim's half height (the opening seen from above) and the depth */
+  at: Pt
+  rx: number
+  ry: number
+  depth: number
+  family: string
+  base?: number
+  fill: Fill
+}
+
+/** A bowl or a pot seen from a little above: a rounded body, a lit rim and the food inside. */
+function vessel(c: Canvas, v: Vessel): void {
+  const { at: [cx, cy], rx, ry, depth, family, base = 0 } = v
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + depth); y++) {
+    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const u = (x + 0.5 - cx) / rx
+      const below = (y + 0.5 - cy) / depth
+      const across = (y + 0.5 - cy) / ry
+      const inRim = u * u + across * across <= 1
+      const inBody = y + 0.5 >= cy && u * u + below * below <= 1
+      if (!inRim && !inBody) continue
+      const inner = (u * rx) ** 2 / (rx - 1.8) ** 2 + (across * ry) ** 2 / Math.max(0.5, ry - 1.2) ** 2 <= 1
+      if (inRim && inner) v.fill(x, y, u, across)
+      else if (inRim) put(c, x, y, family, base + (across < 0 ? 2 : u > 0.4 ? 0 : 1))
+      else put(c, x, y, family, toneOf([u, Math.min(1, below), 0.6], x, y, { base, range: 2 }))
+    }
+  }
+}
+
+/** A flat plate under a dish. */
+function plate(c: Canvas, cx: number, cy: number, rx: number, ry: number): void {
+  ball(c, cx, cy, rx, ry, 'algodao', { base: 0, range: 1, dome: 0.25 })
+  ball(c, cx, cy - 0.5, rx * 0.72, ry * 0.62, 'algodao', { base: -1, range: 1, dome: 0.1 })
+}
+
+/** Two wisps of steam rising from (x, y). */
+function steam(c: Canvas, x: number, y: number): void {
+  for (const [dx, h] of [
+    [0, 7],
+    [5, 5],
+  ] as const) {
+    for (let k = 0; k < h; k++) {
+      const sx = x + dx + Math.round(Math.sin(k * 0.9) * 1.2)
+      put(c, sx, y - k, 'algodao', k % 2 ? 1 : 2)
+    }
+  }
+}
+
+/** Specks of a garnish scattered by a seed (every `every`-th px of a hash). */
+const speck = (x: number, y: number, seed: number, every: number): boolean =>
+  (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % every === 0
+
+function boloFuba(): Canvas {
+  const c = canvas()
+  plate(c, 16, 25, 15, 4.5)
+  // a ring cake: a cylinder with a hole, the crust browner on top, cracks
+  const [cx, top, rx, ry, h] = [16, 13, 12, 4.5, 8]
+  for (let y = Math.floor(top - ry); y <= top + h + ry; y++) {
+    for (let x = cx - rx; x <= cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const vt = (y + 0.5 - top) / ry
+      const vb = (y + 0.5 - top - h) / ry
+      const onTop = u * u + vt * vt <= 1
+      const onSide = y + 0.5 >= top && (y + 0.5 <= top + h || u * u + vb * vb <= 1)
+      if (onTop) {
+        const hole = (u * rx) ** 2 / 9 + (vt * ry) ** 2 / 2.2 <= 1
+        put(c, x, y, hole ? 'madeira-escura' : 'laranja', hole ? -2 : (vt < 0 ? 1 : 0) + (speck(x, y, 1, 9) ? -1 : 0))
+      } else if (onSide) put(c, x, y, 'milho', toneOf([u, 0, 0.8], x, y, { base: -1, range: 2 }) + (speck(x, y, 2, 7) ? -1 : 0))
+    }
+  }
+  line([10, 12], [13, 14], (x, y) => nudge(c, x, y, -1))
+  line([20, 11], [22, 13], (x, y) => nudge(c, x, y, -1))
+  return c
+}
+
+function cafeRapadura(): Canvas {
+  const c = canvas()
+  // the rapadura block behind and right
+  box(c, 18, 18, 11, 7, 4, 'madeira', {
+    base: 0,
+    texture: (face, x, y) => (face === 'top' ? (speck(x, y, 3, 5) ? 1 : 0) : speck(x, y, 5, 6) ? -1 : 0),
+  })
+  // an enamel mug: a cylinder, a handle, the coffee's dark top, steam
+  const [cx, top, rx, h] = [11, 12, 7, 13]
+  for (let a = -1.2; a <= 1.4; a += 0.08) {
+    const x = Math.round(cx + rx + 1 + Math.cos(a) * 3.2)
+    const y = Math.round(top + 6 + Math.sin(a) * 3.8)
+    put(c, x, y, 'agua', a < 0 ? 0 : -2)
+  }
+  for (let y = top; y <= top + h; y++) {
+    for (let x = cx - rx; x <= cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const rimV = (y + 0.5 - top) / 2.2
+      const botV = (y + 0.5 - top - h + 2.2) / 2.2
+      if (Math.abs(u) > 1 || (y + 0.5 > top + h - 2.2 && u * u + botV * botV > 1)) continue
+      if (u * u + rimV * rimV <= 1) {
+        const inner = u * u * (rx / (rx - 1.2)) ** 2 + rimV * rimV * 2 <= 1
+        put(c, x, y, inner ? 'madeira-escura' : 'algodao', inner ? -3 : 1)
+      } else put(c, x, y, 'agua', toneOf([u, 0, 0.8], x, y, { base: 0, range: 2 }))
+    }
+  }
+  for (let x = cx - rx; x <= cx + rx; x++) if (c.px[top + h]?.[x]) put(c, x, top + h, 'algodao', -1)
+  steam(c, cx - 2, top - 2)
+  return c
+}
+
+function caldoMandioca(): Canvas {
+  const c = canvas()
+  vessel(c, {
+    at: [16, 15],
+    rx: 14,
+    ry: 5,
+    depth: 12,
+    family: 'terra',
+    base: 0,
+    fill: (x, y, u, v) => {
+      put(c, x, y, 'milho', -1 + (v < -0.3 ? 1 : 0) + (u > 0.5 ? -1 : 0))
+      if (speck(x, y, 0, 11)) put(c, x, y, 'grama', 0)
+      if (speck(x, y, 4, 17)) put(c, x, y, 'fruta', 0)
+    },
+  })
+  steam(c, 13, 9)
+  return c
+}
+
+function canjica(): Canvas {
+  const c = canvas()
+  vessel(c, {
+    at: [16, 15],
+    rx: 14,
+    ry: 5,
+    depth: 11,
+    family: 'agua',
+    base: 0,
+    fill: (x, y) => {
+      // creamy white kernels, each lit at its top-left, a sprinkle of cinnamon
+      const kernel = (x + (y % 2) * 1) % 3
+      put(c, x, y, 'algodao', kernel === 0 ? 2 : kernel === 1 ? 1 : -1)
+      if (speck(x, y, 2, 9)) put(c, x, y, 'madeira', 0)
+    },
+  })
+  return c
+}
+
+function cuscuz(): Canvas {
+  const c = canvas()
+  plate(c, 16, 25, 15, 4.5)
+  // a moulded dome of maize, grainy, its top flattened, a pat of butter melting
+  ball(c, 16, 19, 11, 11, 'milho', {
+    base: 0,
+    range: 2,
+    cut: (x, y) => y > 22 || y < 9,
+  })
+  for (let y = 9; y <= 22; y++) for (let x = 5; x <= 27; x++) if (speck(x, y, 0, 3) && c.px[y]?.[x]?.[0] === 'milho') nudge(c, x, y, (x + y) % 2 ? 1 : -1)
+  for (let x = 7; x <= 25; x++) if (c.px[22]?.[x]) put(c, x, 22, 'milho', -2)
+  box(c, 14, 8, 4, 2, 2, 'milho', { base: 2 })
+  return c
+}
+
+/** A cast-iron pan seen from above a little, with a handle to the right. */
+function pan(c: Canvas, fill: Fill): void {
+  line([27, 16], [31, 14], (x, y) => {
+    put(c, x, y, 'ferro', 0)
+    put(c, x, y + 1, 'ferro', -2)
+  })
+  vessel(c, { at: [15, 16], rx: 13, ry: 6, depth: 9, family: 'ferro', base: 0, fill })
+}
+
+function feijaoTropeiro(): Canvas {
+  const c = canvas()
+  pan(c, (x, y, u, v) => {
+    // beans, farofa, crackling and green onion
+    const beans = speck(x, y, 7, 3)
+    put(c, x, y, beans ? 'terra' : 'palha', beans ? -2 : v < 0 ? 0 : -1)
+    if (speck(x, y, 1, 10)) put(c, x, y, 'grama', 0)
+    if (speck(x, y, 6, 13)) put(c, x, y, 'fruta', -1)
+    if (u > 0.6) nudge(c, x, y, -1)
+  })
+  return c
+}
+
+function galinhada(): Canvas {
+  const c = canvas()
+  pan(c, (x, y, u) => {
+    put(c, x, y, 'milho', (x + y) % 2 ? 0 : 1)
+    if (speck(x, y, 3, 9)) put(c, x, y, 'grama', 0)
+    if (u > 0.6) nudge(c, x, y, -1)
+  })
+  // pieces of chicken, browned
+  for (const [x, y] of [
+    [10, 14],
+    [17, 13],
+    [14, 18],
+    [21, 17],
+  ] as const)
+    tiltedBall(c, x, y, 3, 2.2, 0.4, 'laranja', { base: -1, range: 2, shadow: 1 })
+  return c
+}
+
+function moqueca(): Canvas {
+  const c = canvas()
+  // the clay pot's ear handles
+  for (const x of [1, 2, 29, 30]) for (const y of [15, 16]) put(c, x, y, 'madeira-escura', y === 15 ? 0 : -2)
+  vessel(c, {
+    at: [16, 15],
+    rx: 13,
+    ry: 5.5,
+    depth: 11,
+    family: 'madeira-escura',
+    base: 0,
+    fill: (x, y, u, v) => {
+      put(c, x, y, 'laranja', (v < -0.3 ? 1 : 0) + (u > 0.5 ? -1 : 0))
+      if (speck(x, y, 5, 12)) put(c, x, y, 'grama', 0)
+    },
+  })
+  // fish pieces and tomato rings in the stew
+  for (const [x, y] of [
+    [11, 14],
+    [19, 13],
+  ] as const)
+    box(c, x - 2, y, 5, 2, 2, 'algodao', { base: 0 })
+  ball(c, 16, 17, 2.5, 1.8, 'fruta', { base: 1, range: 1 })
+  put(c, 16, 17, 'fruta', -1)
+  return c
+}
+
+function ovoCozido(): Canvas {
+  const c = canvas()
+  plate(c, 16, 22, 15, 6)
+  for (const [x, y] of [
+    [10, 18],
+    [21, 19],
+  ] as const) {
+    tiltedBall(c, x, y, 6.5, 4.5, -0.2, 'algodao', { base: 1, range: 2, shadow: 1 })
+    ball(c, x, y, 2.8, 2.3, 'milho', { base: 1, range: 2, dome: 0.4 })
+    put(c, x - 1, y - 1, 'milho', 3)
+  }
+  for (const [x, y] of [
+    [8, 15],
+    [20, 16],
+  ] as const)
+    put(c, x, y, 'contorno', 0) // a pinch of pepper
+  return c
+}
+
+function pamonha(): Canvas {
+  const c = canvas()
+  // a parcel of corn husk, folded, tied with a strip of straw
+  tiltedBall(c, 16, 17, 13, 6.5, -0.35, 'grama', { base: 0, range: 2 })
+  for (const k of [-6, -2, 2, 6]) line([16 + k - 8, 20 + k * 0.4 + 2], [16 + k + 8, 14 + k * 0.4 - 2], (x, y) => nudge(c, x, y, -1))
+  leaf(c, [26, 12], [31, 7], 4, 'grama', { base: -1 })
+  leaf(c, [6, 22], [1, 26], 4, 'grama', { base: -1 })
+  line([13, 10], [18, 24], (x, y) => {
+    put(c, x, y, 'palha', 1)
+    put(c, x + 1, y, 'palha', -1)
+  })
+  return c
+}
+
+function paoDeQueijo(): Canvas {
+  const c = canvas()
+  plate(c, 16, 24, 15, 5.5)
+  for (const [cx, cy] of [
+    [16, 12],
+    [10, 15],
+    [22, 15],
+    [16, 18],
+    [10, 21],
+    [22, 21],
+  ] as const) {
+    ball(c, cx, cy, 5.5, 5, 'palha', { base: 0, range: 2, glint: ['algodao', 1], shadow: 2 })
+    for (const [dx, dy] of [
+      [-2, -2],
+      [1, -3],
+      [2, 0],
+      [-1, 1],
+    ] as const)
+      put(c, cx + dx, cy + dy, 'laranja', -1)
+  }
+  return c
+}
+
+function peixeFrito(): Canvas {
+  const c = canvas()
+  plate(c, 16, 21, 15, 6.5)
+  // a fried fish, golden and crisp, a wedge of lime
+  for (let j = 0; j < 5; j++) for (let i = -1 - j; i <= 1 + j; i++) if (Math.abs(i) > j - 2) put(c, 23 + j, 17 + i, 'laranja', -1 + (i % 2))
+  tiltedBall(c, 14, 17, 10, 4.5, -0.05, 'laranja', { base: 0, range: 2 })
+  for (let y = 13; y < 22; y++) for (let x = 5; x < 24; x++) if ((x + y) % 3 === 0 && c.px[y]?.[x]?.[0] === 'laranja') put(c, x, y, 'milho', 0)
+  put(c, 7, 15, 'contorno', 0)
+  put(c, 7, 14, 'algodao', 2)
+  tiltedBall(c, 8, 24, 3.5, 2.5, 0.3, 'grama', { base: 1, range: 2, shadow: 1 })
+  return c
+}
+
+function queijoDoceLaranja(): Canvas {
+  const c = canvas()
+  plate(c, 16, 24, 15, 5)
+  // a slab of white cheese, small holes, and candied orange on top
+  box(c, 5, 15, 17, 8, 5, 'algodao', {
+    base: 0,
+    top: 'algodao',
+    side: 'palha',
+    texture: (face, x, y) => (face === 'front' && speck(x, y, 0, 23) ? -2 : 0),
+  })
+  for (const [x, y] of [
+    [12, 10],
+    [18, 9],
+  ] as const)
+    tiltedBall(c, x, y, 4.5, 2.5, -0.2, 'laranja', { base: 1, range: 2, glint: ['algodao', 2], shadow: 1 })
+  return c
+}
+
+function tutu(): Canvas {
+  const c = canvas()
+  vessel(c, {
+    at: [16, 15],
+    rx: 14,
+    ry: 5,
+    depth: 11,
+    family: 'terra',
+    base: 1,
+    fill: (x, y, u, v) => {
+      put(c, x, y, 'terra', -2 + (v < -0.3 ? 1 : 0) + (u > 0.5 ? -1 : 0))
+      if (speck(x, y, 2, 10)) put(c, x, y, 'grama', 0)
+    },
+  })
+  // a slice of boiled egg and a sprig of parsley
+  ball(c, 12, 14, 3, 2, 'algodao', { base: 1, range: 1 })
+  put(c, 12, 14, 'milho', 1)
+  put(c, 13, 14, 'milho', 0)
+  leaf(c, [18, 15], [22, 12], 3, 'grama', { base: 0 })
+  return c
+}
+
+function mesaFarta(): Canvas {
+  const c = canvas()
+  // a checked tablecloth seen from above at an angle, a pot, a plate of bread, a cup
+  for (let y = 12; y < 31; y++) {
+    for (let x = 0; x < 32; x++) {
+      const u = x - 16
+      const v = (y - 21) * 1.7
+      if (Math.abs(u) + Math.abs(v) > 14.5) continue
+      const check = (Math.floor((x + y) / 3) + Math.floor((x - y + 40) / 3)) % 2
+      put(c, x, y, check ? 'fruta' : 'algodao', (check ? 0 : -1) + (u + v > 6 ? -1 : 0))
+    }
+  }
+  vessel(c, {
+    at: [10, 13],
+    rx: 7,
+    ry: 2.5,
+    depth: 7,
+    family: 'madeira-escura',
+    base: 0,
+    fill: (x, y) => put(c, x, y, 'terra', -1 + (speck(x, y, 0, 5) ? 1 : 0)),
+  })
+  steam(c, 8, 9)
+  plate(c, 21, 22, 7, 2.5)
+  for (const [x, y] of [
+    [19, 20],
+    [23, 20],
+    [21, 18],
+  ] as const)
+    ball(c, x, y, 2.6, 2.4, 'palha', { base: 0, range: 2, shadow: 1 })
+  return c
+}
+
+export const ICONS: readonly Icon[] = [
+  ['prato-ovo-cozido', 'Ovo cozido', ovoCozido],
+  ['prato-pamonha', 'Pamonha', pamonha],
+  ['prato-cuscuz', 'Cuscuz', cuscuz],
+  ['prato-caldo-de-mandioca', 'Caldo de mandioca', caldoMandioca],
+  ['prato-peixe-frito', 'Peixe frito', peixeFrito],
+  ['prato-bolo-de-fuba', 'Bolo de fubá', boloFuba],
+  ['prato-tutu-de-feijao', 'Tutu de feijão', tutu],
+  ['prato-canjica', 'Canjica', canjica],
+  ['prato-pao-de-queijo', 'Pão de queijo', paoDeQueijo],
+  ['prato-feijao-tropeiro', 'Feijão tropeiro', feijaoTropeiro],
+  ['prato-galinhada', 'Galinhada', galinhada],
+  ['prato-moqueca', 'Moqueca de peixe', moqueca],
+  ['prato-cafe-com-rapadura', 'Café com rapadura', cafeRapadura],
+  ['prato-queijo-com-doce-de-laranja', 'Queijo com doce de laranja', queijoDoceLaranja],
+  ['prato-mesa-farta', 'Mesa farta', mesaFarta],
+]

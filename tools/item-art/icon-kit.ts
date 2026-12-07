@@ -369,3 +369,28 @@ export function half(src: Canvas): Canvas {
 export function paste(c: Canvas, src: Canvas, dx: number, dy: number): void {
   src.px.forEach((row, y) => row.forEach((p, x) => p && put(c, x + dx, y + dy, p[0], p[1])))
 }
+
+export interface BoxOptions {
+  /** tone of the front face; the top is lit a step above it, the side a step or two below */
+  base?: number
+  top?: string
+  side?: string
+  /** paint a px of a face: `face` is 'top' | 'front' | 'side', (i, j) its place on that face */
+  texture?: (face: 'top' | 'front' | 'side', x: number, y: number) => number
+}
+
+/**
+ * A block seen from the front and a little above and right: the front face w x h with its top-left at (x, y), the top
+ * face going back `depth` px up and right, the right side face the same. Bricks, bars, boards, cheese, rapadura.
+ */
+export function box(c: Canvas, x: number, y: number, w: number, h: number, depth: number, family: string, o: BoxOptions = {}) {
+  const { base = 0, texture } = o
+  const tex = (face: 'top' | 'front' | 'side', px: number, py: number) => (texture ? texture(face, px, py) : 0)
+  for (let k = 0; k < depth; k++) {
+    // the top face: rows shifted right as they go back; the side face: columns shifted up
+    for (let i = 0; i < w; i++) put(c, x + i + k + 1, y - k - 1, o.top ?? family, base + 1 + (k === depth - 1 ? 1 : 0) + tex('top', x + i + k + 1, y - k - 1))
+    for (let j = 0; j < h; j++) put(c, x + w + k, y + j - k, o.side ?? family, base - 2 + tex('side', x + w + k, y + j - k))
+  }
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) put(c, x + i, y + j, family, base + (i === 0 ? 1 : 0) + (j === h - 1 ? -1 : 0) + tex('front', x + i, y + j))
+}
