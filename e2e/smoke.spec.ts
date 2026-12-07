@@ -176,6 +176,21 @@ async function dragFromBubble(page: Page, bubble: { x: number; y: number }, over
 const waitForWorkDone = (page: Page) =>
   page.waitForFunction(() => window.__ff2!.pendingWork() === 0, null, { timeout: WORK_TIMEOUT_MS })
 
+/** Samples the farmer's animation every frame from now on, so a short work cycle is never missed by a slow runner. */
+const recordAnimations = (page: Page) =>
+  page.evaluate(() => {
+    const seen = new Set<string>()
+    ;(window as unknown as { __animations: Set<string> }).__animations = seen
+    const sample = () => {
+      const key = window.__ff2!.animation()
+      if (key) seen.add(key)
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+const recordedAnimations = (page: Page) =>
+  page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
+
 test('dragging from the "till" bubble marks the cells crossed and the farmer tills them', async ({ page }) => {
   await openGame(page)
   await walkTo(page, 21, 22)
@@ -184,6 +199,7 @@ test('dragging from the "till" bubble marks the cells crossed and the farmer til
   const field = await page.evaluate(() => window.__ff2!.tileToPage(23.5, 20.5))
   await page.mouse.click(field.x, field.y)
   expect(await bubbleActions(page)).toEqual(['walk', 'till'])
+  await recordAnimations(page)
   await dragFromBubble(page, await bubbleOf(page, 'till'), DRAGGED_CELL_CENTRES)
   // The farmer starts on the first cell while the finger still drags, so on a slow runner it can be tilled already:
   // both cells count as marked whether they wait in the queue or are done.
@@ -197,6 +213,9 @@ test('dragging from the "till" bubble marks the cells crossed and the farmer til
   await waitForWorkDone(page)
   expect(await page.evaluate(() => window.__ff2!.soil(23, 20).terrain)).toBe('terra-arada')
   expect(await page.evaluate(() => window.__ff2!.soil(23, 21).terrain)).toBe('terra-arada')
+  // The farmer swung the hoe (critique 01: work reads as work), then went back to standing.
+  expect((await recordedAnimations(page)).some((key) => key.startsWith('arar-'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
 test('a tap on the "water" bubble holds the can: taps mark cells until "Pronto", then the farmer waters', async ({

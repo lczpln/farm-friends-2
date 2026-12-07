@@ -13,8 +13,6 @@ import {
   loadTiledMap,
   readGround,
   tileKey,
-  TILE_HEIGHT,
-  TILE_WIDTH,
   tileToWorld,
   vec2,
   worldToTile,
@@ -49,7 +47,6 @@ import {
   DOUBLE_TAP_MS,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
-  WORK_MARKER_KEY,
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
@@ -82,9 +79,12 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { createFarmBagViews, type FarmBagViews } from '../farm/bagViews'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
-import { createDiamondTexture, createPaperPanelTexture } from '../ui/paperPanelTexture'
+import { createPaperPanelTexture } from '../ui/paperPanelTexture'
+import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
+import { WorkEffects } from '../farm/WorkEffects'
+import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
 import { requestTravel } from '../net/requestTravel'
@@ -122,6 +122,8 @@ export class FarmScene extends Phaser.Scene {
   private remoteFarmers: RemoteFarmers | undefined
   private visitorPlots: VisitorPlots | undefined
   private plots!: FarmPlots
+  private crops!: CropLayer
+  private workEffects!: WorkEffects
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
@@ -224,8 +226,10 @@ export class FarmScene extends Phaser.Scene {
     applyTilesToGround(this.ground, this.store.doc, this.store.now())
     this.groundLayer = new GroundLayer(this, FARM_MAP_KEY, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, bounds)
-    const crops = new CropLayer(this)
+    this.crops = new CropLayer(this)
+    const crops = this.crops
     this.plots = new FarmPlots(session, this.groundLayer, crops)
+    this.workEffects = new WorkEffects(this)
     if (this.room && !session.canWork)
       this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
@@ -255,7 +259,7 @@ export class FarmScene extends Phaser.Scene {
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
-    createDiamondTexture(this, WORK_MARKER_KEY, TILE_WIDTH, TILE_HEIGHT)
+    createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
     this.strip = new ToolStrip(this, () => this.putToolDown())
@@ -439,6 +443,11 @@ export class FarmScene extends Phaser.Scene {
     return { terrain: this.ground.terrainOf(u, v), wet: this.ground.isWet(u, v) }
   }
 
+  /** The work effects on show (debug checks). */
+  get workEffectsShown(): string[] {
+    return this.workEffects.shown()
+  }
+
   get pendingWork(): number {
     return this.work.pending.length
   }
@@ -611,7 +620,16 @@ export class FarmScene extends Phaser.Scene {
 
   /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. */
   private performWork(job: WorkJob): void {
+    // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
+    if (job.action === ACTION.harvest && !this.plots.check(job, [])) this.crops.popAt(job.u, job.v)
     const outcome = this.plots.perform(job)
+    const look = WORK_LOOK[job.action]
+    if (look && !outcome.refusal) {
+      if (look.arc) {
+        const from = this.player.pointOf(look.arc.from)
+        this.workEffects.throwOnto(look.arc, look.effect, from, this.player.sprite.depth, job.u, job.v)
+      } else this.workEffects.playAt(look.effect, job.u, job.v)
+    }
     this.afterWork(outcome, job)
     if (this.work.pending.length <= 1 && !this.painter.paintsOnDrag) this.costTag.hide()
   }

@@ -1,0 +1,74 @@
+{
+ "id": "folhas",
+ "label": "Folhas na colheita",
+ "note": "A few leaves and a puff of soil thrown up when a crop is pulled (critique 01), once.",
+ "frames": 8,
+ "fps": 20,
+ "canvas": [
+  56,
+  56
+ ],
+ "origin": [
+  28,
+  40
+ ],
+ "burst": true,
+ "colors": [
+  "@folha+1",
+  "@folha",
+  "@grama"
+ ],
+ "layers": [
+  {
+   "count": 4,
+   "life": 5,
+   "speed": [
+    0.6,
+    1.4
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "radius": [
+    3,
+    4,
+    1.5
+   ],
+   "shape": "puff",
+   "colors": [
+    "@terra+1",
+    "@terra"
+   ],
+   "fade": 0.5
+  },
+  {
+   "count": 6,
+   "life": 7,
+   "speed": [
+    2.2,
+    3.6
+   ],
+   "angle": [
+    -140,
+    -40
+   ],
+   "gravity": 0.45,
+   "drag": 0.1,
+   "spin": 30,
+   "radius": [
+    2.8,
+    2.2
+   ],
+   "sizeVary": 0.4,
+   "shape": "blob",
+   "wobble": 0.6,
+   "outline": true,
+   "fade": 0.3,
+   "colors": [
+    "@folha+1",
+    "@grama+1"
+   ]
+  }
+ ]
+}

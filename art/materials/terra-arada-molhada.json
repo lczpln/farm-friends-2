@@ -1,0 +1,41 @@
+{
+ "id": "terra-arada-molhada",
+ "label": "Terra arada molhada",
+ "note": "Watered tilled soil (critique 01): a rich dark brown about 25-30% darker than terra-arada, the same furrows; the glints are the tileset bed's (on each bed's lit slope).",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@terra-molhada",
+  "amplitude": 0.2,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.03
+ },
+ "ops": [
+  {
+   "op": "ridges",
+   "spacing": 5,
+   "amount": 0.38,
+   "angle": 45,
+   "wobble": 0.2,
+   "valley": 0.4
+  },
+  {
+   "op": "speckles",
+   "density": 6,
+   "amount": 0.2,
+   "light": 0.35
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}

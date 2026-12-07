@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": "morena",
  "frameArt": [
-  53,
-  62
+  77,
+  89
  ],
  "pivot": [
-  26,
-  54
+  38,
+  69
  ],
  "pixelScale": 2,
  "rows": [
@@ -42,6 +42,102 @@
    "frames": 8,
    "fps": 10,
    "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "arar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    70,
+    90,
+    40,
+    70,
+    70,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "regar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    60,
+    80,
+    80,
+    60,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "plantar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    70,
+    80,
+    70,
+    60,
+    60
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "colher",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    70,
+    60,
+    80,
+    70,
+    60
+   ],
    "dirs": [
     "down",
     "up",

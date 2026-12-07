@@ -87,7 +87,8 @@ it was drawn by the same artist as that house.
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
 - The farm map `maps/farm.tmj` is written by `pnpm map:farm` (tools/make-farm-map.ts) until it is edited by hand in
   Tiled; then stop regenerating it. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
-- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). The truth is the
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). terra-arada has
+  `bed: true` (each full cell a raised bed) and wet soil its own material (`terra-arada-molhada`). The truth is the
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
   cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
@@ -97,6 +98,13 @@ it was drawn by the same artist as that house.
 - Character: atelier's paperdoll (`entities/Paperdoll.ts`): the body and worn items (`constants/character.ts`,
   order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
   frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
+  Character sheets load on demand (`entities/characterPack.ts` takes them out of the pack, `characterSheets.ts`
+  loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Work
+  cycles (`arar`, `regar`, `plantar`, `colher`) carry their tool as a held piece shown only in that cycle; the farm
+  rule lands at the cycle's event frame (`WORK_IMPACT_MS`, checked by `work/workTiming.test.ts`) and the matching
+  effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are
+  thrown in an arc from a point of the sheet (`meta.points`: `regador.bico`, the `semente-mao` hand) onto the cell
+  (`WorkEffects.throwOnto`); the farmer works from the cell's edge (`WORK_REACH_TILES`).
 - Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
@@ -107,7 +115,8 @@ it was drawn by the same artist as that house.
   follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool ("Na mão" strip, "Pronto" ends it) and taps or one-finger drags mark
-  cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`). Still
+  cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
+  inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`

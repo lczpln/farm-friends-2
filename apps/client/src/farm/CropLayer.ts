@@ -10,6 +10,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { HARVEST_POP } from '../constants/effects'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
 import { depthOfFoot } from '../world/depth'
 
@@ -23,8 +24,46 @@ export class CropLayer {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   private readonly seen = new Set<string>()
   private readonly foot = vec2()
+  /** The pulled crop's jump plays on this copy, so the cell's own image can be hidden at once. */
+  private popper: Phaser.GameObjects.Image | undefined
 
   constructor(private readonly scene: Phaser.Scene) {}
+
+  /** The crop on cell (u, v) is pulled: a copy of it squashes for a beat, then jumps up and fades. */
+  popAt(u: number, v: number): void {
+    const image = this.images.get(`${u},${v}`)
+    if (!image?.visible) return
+    const pop = (this.popper ??= this.scene.add.image(0, 0, PIECES_ATLAS_KEY))
+    this.scene.tweens.killTweensOf(pop)
+    pop
+      .setFrame(image.frame.name)
+      .setOrigin(image.originX, image.originY)
+      .setPosition(image.x, image.y)
+      .setDepth(image.depth)
+      .setScale(1)
+      .setAlpha(1)
+      .setVisible(true)
+    this.scene.tweens.chain({
+      targets: pop,
+      tweens: [
+        {
+          scaleX: HARVEST_POP.squashX,
+          scaleY: HARVEST_POP.squashY,
+          duration: HARVEST_POP.squashMs,
+          ease: 'Quad.easeOut',
+        },
+        {
+          scaleX: 1,
+          scaleY: 1,
+          y: image.y - HARVEST_POP.rise,
+          alpha: 0,
+          duration: HARVEST_POP.riseMs,
+          ease: 'Quad.easeOut',
+          onComplete: () => pop.setVisible(false),
+        },
+      ],
+    })
+  }
 
   /** Lays every crop of the doc's tiles at `now`. */
   sync(tiles: Readonly<Record<string, FarmTile>>, now: number, growth?: GrowthSpeed): void {
