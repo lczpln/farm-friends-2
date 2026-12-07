@@ -4,6 +4,12 @@ import {
   defaultStarterLook,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
+  doorCentre,
+  MAP_ID,
+  MAP_SPAWN,
+  TRAVEL_MSG,
+  VILLAGE_ROOM_JOIN_PATH,
+  type TravelReply,
   canTill,
   isWorkableCell,
   PredictedFarm,
@@ -28,9 +34,11 @@ import { createHttpApp } from '../http/createHttpApp'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
 import { createTestDatabase } from '../testing/testDatabase'
-import { attachFarmRooms, type FarmRooms } from './attachFarmRooms'
+import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { loadFarmWorld, type FarmWorld } from './farmWorld'
+import { registerVillageRoomRoute } from './villageRoomRoute'
+import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
 const TIMEOUT_MS = 30_000
@@ -43,6 +51,7 @@ interface RoomState {
 let url = ''
 let store: GameStore
 let world: FarmWorld
+let maps: WorldMaps
 let stop: () => Promise<void>
 
 beforeAll(async () => {
@@ -63,8 +72,10 @@ beforeAll(async () => {
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
   const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
-  const rooms: FarmRooms = await attachFarmRooms(app.server, { store, world, now: Date.now, random: () => 0 })
+  maps = await loadWorldMaps(world.map)
+  const rooms: GameRooms = await attachGameRooms(app.server, { store, world, maps, now: Date.now, random: () => 0 })
   registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, allowVisits: true })
+  registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
     await rooms.close()
@@ -101,8 +112,8 @@ async function newFarmer(name: string, farmName: string): Promise<{ cookie: stri
   return { cookie, id: user.id }
 }
 
-async function joinRoom(cookie: string, visit?: string): Promise<Room> {
-  const response = await post(FARM_ROOM_JOIN_PATH, cookie, visit ? { visit } : {})
+async function joinRoom(cookie: string, visit?: string, path = FARM_ROOM_JOIN_PATH): Promise<Room> {
+  const response = await post(path, cookie, visit ? { visit } : {})
   expect(response.status).toBe(200)
   const client = new Client(`${url}${ROOMS_WS_PATH}`)
   return client.consumeSeatReservation((await response.json()) as SeatReservation)
@@ -244,4 +255,70 @@ describe('farm room', () => {
     const response = await post(FARM_ROOM_JOIN_PATH, someone.cookie, { visit: 'Nenhum Lugar' })
     expect(response.status).toBe(404)
   })
+})
+
+describe('village rooms', () => {
+  const gateOf = (map: typeof world.map) => doorCentre(map.doors.find((door) => door.name === 'porteira')!)
+
+  it(
+    'lets a farmer through the farm gate into one shared village and back, the server deciding each step',
+    async () => {
+      const lu = await newFarmer('Lu', 'Sítio da Lu')
+      const bia = await newFarmer('Bia', 'Sítio da Bia')
+      // On the farm: the village does not hand out a seat.
+      const refused = await post(VILLAGE_ROOM_JOIN_PATH, lu.cookie, {})
+      expect(refused.status).toBe(200)
+      expect(await refused.json()).toEqual({ onMap: MAP_ID.farm })
+
+      // Far from the gate: refused. At the gate: the doc moves to the village.
+      const farm = await joinRoom(lu.cookie)
+      const trips = inbox<TravelReply>(farm, TRAVEL_MSG.traveled)
+      farm.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
+      await farm.leave()
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.farm, ...gateOf(world.map) }
+      const atGate = await joinRoom(lu.cookie)
+      const trip = inbox<TravelReply>(atGate, TRAVEL_MSG.traveled)
+      atGate.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trip.next()).toEqual({ door: 'porteira', mapId: MAP_ID.village })
+      await atGate.leave()
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      expect(store.getPlayer(lu.id)!.location).toEqual({ mapId: MAP_ID.village, ...arrival })
+      // Leaving through the gate kept the arrival, not where the farmer stood on the farm.
+      const home = await post(FARM_ROOM_JOIN_PATH, lu.cookie, {})
+      expect(await home.json()).toEqual({ onMap: MAP_ID.village })
+
+      // Two players in the village share one copy and see each other.
+      store.getPlayer(bia.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      const luVillage = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const biaVillage = await joinRoom(bia.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      expect(biaVillage.roomId).toBe(luVillage.roomId)
+      await until(() => stateOf(biaVillage).farmers?.size === 2 && stateOf(luVillage).farmers?.size === 2)
+      const me = stateOf(luVillage).farmers.get(luVillage.sessionId)!
+      expect({ x: me.x, y: me.y }).toEqual({ x: arrival.x, y: arrival.y })
+
+      // Steps are checked against the village map.
+      const corrections = inbox<{ x: number; y: number }>(luVillage, FARM_MSG.correct)
+      luVillage.send(FARM_MSG.move, { x: arrival.x - 15, y: arrival.y, facing: 'left', moving: true })
+      expect((await corrections.next()).x).toBeCloseTo(arrival.x, 3)
+
+      // Back through the village gate: home again, beside the farm gate.
+      await luVillage.leave()
+      await until(() => stateOf(biaVillage).farmers.size === 1)
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
+      const luAtGate = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const back = inbox<TravelReply>(luAtGate, TRAVEL_MSG.traveled)
+      luAtGate.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await back.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      await luAtGate.leave()
+      const fromVillage = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      expect(store.getPlayer(lu.id)!.location).toEqual({ mapId: MAP_ID.farm, ...fromVillage })
+      expect(await (await post(FARM_ROOM_JOIN_PATH, lu.cookie, {})).json()).not.toHaveProperty('onMap')
+
+      // Leaving the village without the gate keeps where the player stood there.
+      await biaVillage.leave()
+      expect(store.getPlayer(bia.id)!.location.mapId).toBe(MAP_ID.village)
+    },
+    TIMEOUT_MS,
+  )
 })

@@ -2,8 +2,8 @@ import { Room, type Client } from '@colyseus/core'
 import {
   DEFAULT_SPAWN,
   FACINGS,
-  isFacing,
   FARM_MSG,
+  TRAVEL_MSG,
   checkPlace,
   executeFarmCommand,
   isCellCommand,
@@ -26,11 +26,16 @@ import {
 import type { GameStore } from '../store/GameStore'
 import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
 import type { FarmWorld } from './farmWorld'
+import { answerTravel } from './travel'
+import { applyMove, isRecord } from './walking'
+import type { WorldMaps } from './worldMaps'
 import { MAX_MESSAGES_PER_SECOND, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS, SEAT_RESERVATION_SECONDS } from './constants'
 
 export interface FarmRoomDeps {
   store: GameStore
   world: FarmWorld
+  /** Every map, for doors (the farm gate leads to the village). */
+  maps: WorldMaps
   /** Server clock (tests pass a fake one). */
   now: () => number
   /** Dice for the rules (tests pass fixed ones). */
@@ -48,10 +53,11 @@ export interface SeatAuth {
   name: string
 }
 
-/** Per connection: the player's walking check. */
+/** Per connection: the player's walking check, and whether they left through a door. */
 interface FarmerSession {
   auth: SeatAuth
   steps: StepBudget
+  traveled: boolean
 }
 
 type FarmClient = Client<{ userData: FarmerSession; auth: SeatAuth }>
@@ -83,6 +89,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
     this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
   }
@@ -94,7 +101,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.dropOtherOwnerSeats(client)
 
     const spawn = owner ? doc.location : this.visitorSpawn()
-    client.userData = { auth, steps: new StepBudget(this.deps.now()) }
+    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false }
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
@@ -116,7 +123,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   override onLeave(client: FarmClient): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer?.owner) {
+    // Gone through the gate: the doc already says where they arrived.
+    if (farmer?.owner && !client.userData?.traveled) {
       this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
       this.deps.store.markPlayerDirty(this.ownerId)
     }
@@ -127,16 +135,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   private onMove(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer || !isMove(message)) return
-    const from = { x: farmer.x, y: farmer.y }
-    if (!client.userData!.steps.allow(this.deps.world.map.collision, from, message, this.deps.now())) {
-      client.send(FARM_MSG.correct, from satisfies CorrectMessage)
-      return
-    }
-    farmer.x = message.x
-    farmer.y = message.y
-    farmer.moving = message.moving
-    if (isFacing(message.facing)) farmer.facing = message.facing
+    if (!farmer) return
+    const result = applyMove(farmer, message, this.deps.world.map.collision, client.userData!.steps, this.deps.now())
+    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+  }
+
+  /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
+  private onTravel(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.deps.world.map, client.userData, farmer, message)
+    if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
   private onCommand(client: FarmClient, message: unknown): void {
@@ -239,20 +247,6 @@ export function farmRoomWith(deps: FarmRoomDeps): new () => FarmRoom {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function isSeq(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0
-}
-
-function isMove(value: unknown): value is { x: number; y: number; facing: string; moving: boolean } {
-  return (
-    isRecord(value) &&
-    typeof value.x === 'number' &&
-    typeof value.y === 'number' &&
-    typeof value.facing === 'string' &&
-    typeof value.moving === 'boolean'
-  )
 }

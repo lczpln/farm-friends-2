@@ -4,7 +4,6 @@ import {
   PredictedFarm,
   type AppliedMessage,
   type CharacterLook,
-  type FarmerView,
   type CommandOutcome,
   type CorrectMessage,
   type DocMessage,
@@ -22,6 +21,7 @@ import type { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { ClockSync } from './ClockSync'
 import { PositionReporter } from './PositionReporter'
+import { ownFarmer } from './ownFarmer'
 import { parseLook } from './parseLook'
 
 /** A visitor never works the farm: every intent is refused on the spot (the server would refuse it too). */
@@ -146,20 +146,9 @@ export class VisitorFarmSession implements FarmSession {
   }
 
   /** Waits for the room's first state (the visitor's own farmer, with their look), then walks on the farm. */
-  static start(room: Room, clock: GameClock, ground: Ground): Promise<VisitorFarmSession> {
-    const mine = (state: unknown) => (state as { farmers?: Map<string, FarmerView> }).farmers?.get(room.sessionId)
-    const begin = (view: FarmerView) => new VisitorFarmSession(room, clock, ground, parseLook(view.look))
-    const now = mine(room.state)
-    if (now) return Promise.resolve(begin(now))
-    return new Promise((resolve) => {
-      const wait = (state: unknown) => {
-        const view = mine(state)
-        if (!view) return
-        room.onStateChange.remove(wait)
-        resolve(begin(view))
-      }
-      room.onStateChange(wait)
-    })
+  static async start(room: Room, clock: GameClock, ground: Ground): Promise<VisitorFarmSession> {
+    const view = await ownFarmer(room)
+    return new VisitorFarmSession(room, clock, ground, parseLook(view.look))
   }
 
   run(): CommandOutcome {

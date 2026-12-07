@@ -22,8 +22,8 @@ export interface WorldDebugApi {
   bubblesOnPage(): ScreenPoint[]
   /** What each open bubble does. */
   bubbleActions(): string[]
-  /** Other players drawn on this map. */
-  otherPlayers(): number
+  /** The names of the other players drawn on this map. */
+  otherPlayers(): string[]
 }
 
 declare global {
@@ -37,7 +37,7 @@ export interface WorldDebugSource {
   player: Player
   bubbles: ActionBubbles
   walkTo: (u: number, v: number) => boolean
-  otherPlayers?: () => number
+  otherPlayers?: () => string[]
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -66,6 +66,6 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
-    otherPlayers: () => source.otherPlayers?.() ?? 0,
+    otherPlayers: () => source.otherPlayers?.() ?? [],
   }
 }

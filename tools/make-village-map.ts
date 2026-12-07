@@ -35,10 +35,9 @@ function street(corners: readonly Cell[]): CellRect[] {
 
 /** Packed earth: the streets and the two squares. Keep inside the map (the last row is the gate). */
 const STREETS: readonly CellRect[] = [
-  // From the gate (bottom corner) up to the fair square.
+  // From the gate (bottom left edge) up to the fair square.
   ...street([
-    [31, 31],
-    [28, 28],
+    [28, 31],
     [28, 25],
     [25, 25],
     [25, 23],
@@ -87,10 +86,12 @@ const PLACEHOLDERS: readonly (readonly [label: string, rect: CellRect])[] = [
   ['Chafariz', { u0: 20, v0: 18, u1: 21, v1: 19 }],
 ]
 
-/** The gate to the farms (bottom corner): walking through it leads home. */
-const GATE: CellRect = { u0: 31, v0: 31, u1: 32, v1: 32 }
+/** The gate to the farms (on the bottom left edge, across the street): walking through it leads home. */
+const GATE: CellRect = { u0: 28, v0: MAP_SIZE_TILES - 1, u1: 29, v1: MAP_SIZE_TILES - 1 }
+/** The gate piece stands in the middle of the gate cells (a run of 1.15 tiles across the two-cell street). */
+const GATE_PIECE: Placed = ['porteira', GATE.u1, MAP_SIZE_TILES - 0.5]
 /** Where a player coming from a farm appears, just inside the gate, looking up the street. */
-const ARRIVAL_TILE = [29.5, 29.5] as const
+const ARRIVAL_TILE = [29, 30] as const
 
 /** Trees round the village, off the streets and clear of the buildings. */
 const TREES: readonly Placed[] = [
@@ -150,7 +151,7 @@ function placeable(ground: Ground, [, u, v]: Placed): boolean {
 function writeMap(): void {
   const ground = layGround()
   const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
-  map.addPieces(TREES.filter((tree) => placeable(ground, tree)))
+  map.addPieces([GATE_PIECE, ...TREES.filter((tree) => placeable(ground, tree))])
   map.addSpawn(DEFAULT_SPAWN, ARRIVAL_TILE[0], ARRIVAL_TILE[1])
   map.addSpawn(MAP_SPAWN.villageFromFarm, ARRIVAL_TILE[0], ARRIVAL_TILE[1])
   for (const [label, rect] of PLACEHOLDERS) {

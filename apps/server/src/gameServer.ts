@@ -5,9 +5,11 @@ import type { ServerConfig } from './config/env'
 import type { Database } from './db/database'
 import { loadFarmSpawn } from './farmSpawn'
 import { createHttpApp } from './http/createHttpApp'
-import { attachFarmRooms } from './rooms/attachFarmRooms'
+import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorld } from './rooms/farmWorld'
+import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
+import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
@@ -38,14 +40,17 @@ export async function startGameServer(
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
   const http = createHttpApp({ auth, accounts, onError })
-  // Colyseus rooms share the HTTP server (same port); seats are handed out by an HTTP route that knows the session.
-  const rooms = await attachFarmRooms(http.server, {
+  // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
+  const world = await loadFarmWorld()
+  const rooms = await attachGameRooms(http.server, {
     store,
-    world: await loadFarmWorld(),
+    world,
+    maps: await loadWorldMaps(world.map),
     now: Date.now,
     random: Math.random,
   })
   registerFarmRoomRoute(http, { auth, accounts, db, store, rooms, allowVisits: !config.production })
+  registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   await http.listen({ port: config.port, host: LISTEN_HOST })
   console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
   if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')

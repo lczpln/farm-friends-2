@@ -30,10 +30,14 @@ export interface TravelReply {
   mapId: MapId | null
 }
 
-/** A room join route refuses with this when the player's doc says they are on another map. */
-export const ON_OTHER_MAP_ERROR = 'em-outro-mapa'
-
+/**
+ * A room join route answers this instead of a seat when the player's doc says they are on another map (they left
+ * the game in the village, say): the client opens that map instead. A normal answer, not an error.
+ */
 export interface OnOtherMapReply {
-  error: typeof ON_OTHER_MAP_ERROR
-  mapId: MapId
+  onMap: MapId
+}
+
+export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
+  return typeof value === 'object' && value !== null && 'onMap' in value && typeof value.onMap === 'string'
 }

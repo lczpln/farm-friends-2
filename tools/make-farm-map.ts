@@ -57,6 +57,8 @@ const SPAWN_TILE = [12.5, 16.5] as const
 const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
 /** Where a player coming back from the village appears, on the path inside the gate. */
 const FROM_VILLAGE_TILE = [12, 33] as const
+/** The gate piece, across the path in the middle of the gate cells. */
+const GATE_PIECE: Placed = ['porteira', GATE.u1, MAP_SIZE_TILES - 0.5]
 
 /** The yard: house, well and the props that make it lived in. */
 const YARD: readonly Placed[] = [
@@ -177,7 +179,7 @@ function writeMap(): void {
   const ground = layGround()
   const map = new TiledMapWriter(ground, 'basic farm written by tools/make-farm-map.ts')
   const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES]
-  map.addPieces([...standing, ...decorPieces(ground, standing)])
+  map.addPieces([...standing, GATE_PIECE, ...decorPieces(ground, standing)])
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)

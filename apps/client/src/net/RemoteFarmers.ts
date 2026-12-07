@@ -28,7 +28,7 @@ class RemoteFarmer {
   private readonly samples: Sample[] = []
   private readonly doll: Paperdoll
   private readonly shadow: Phaser.GameObjects.Image
-  private readonly name: Phaser.GameObjects.BitmapText
+  readonly name: Phaser.GameObjects.BitmapText
   private readonly world = vec2()
   private facing: Facing = 'down'
 
@@ -118,5 +118,10 @@ export class RemoteFarmers {
 
   get count(): number {
     return this.farmers.size
+  }
+
+  /** The names of the players drawn (scripted checks). */
+  get names(): string[] {
+    return [...this.farmers.values()].map((farmer) => farmer.name.text)
   }
 }

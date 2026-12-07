@@ -32,7 +32,7 @@ import { ACCOUNT_BACKEND, DEV_LOGIN_ENABLED } from '../constants/account'
 import { RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
 import { LocalFarmSession, type FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
-import { joinFarmRoom } from '../net/joinFarmRoom'
+import { joinFarmRoom } from '../net/joinRoom'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { saveLocalPlayer } from '../state/localPlayerSave'
@@ -88,7 +88,7 @@ import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
 import { requestTravel } from '../net/requestTravel'
-import { doorOfTarget, fadeInMap, fadeToMap } from '../world/travel'
+import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
@@ -183,7 +183,13 @@ export class FarmScene extends Phaser.Scene {
     status.setScrollFactor(0)
     try {
       const visit = DEV_LOGIN_ENABLED ? (new URLSearchParams(window.location.search).get(VISIT_PARAM) ?? '') : ''
-      const room = await joinFarmRoom(visit ? { visit } : {})
+      const joined = await joinFarmRoom(visit ? { visit } : {})
+      // The server says the player is in the village (they left the game there): open it.
+      if (joined.onMap) {
+        this.scene.start(sceneOfMap(joined.onMap))
+        return
+      }
+      const room = joined.room
       const clock = new GameClock()
       const session = visit
         ? await VisitorFarmSession.start(room, clock, this.ground)
@@ -282,7 +288,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walkTo(u, v),
-      otherPlayers: () => this.otherFarmerCount,
+      otherPlayers: () => this.remoteFarmers?.names ?? [],
     })
   }
 
