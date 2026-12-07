@@ -9,11 +9,13 @@ import {
   energyAt,
   harvestPlot,
   plantSeed,
+  seasonGrowth,
   tillPlot,
   waterPlot,
   type FarmContext,
   type FarmRefusal,
   type Ground,
+  type GrowthSpeed,
   type HarvestYield,
 } from '@ff2/shared'
 import { ACTION, type ActionId } from '../constants/interaction'
@@ -54,7 +56,12 @@ export class FarmPlots {
   }
 
   private context(): FarmContext {
-    return { doc: this.store.doc, ground: this.ground, now: this.store.now() }
+    return { doc: this.store.doc, ground: this.ground, now: this.store.now(), growth: this.growth() }
+  }
+
+  /** The farm's seasons: growth speed by its biome and the Brazil calendar month. */
+  private growth(): GrowthSpeed {
+    return seasonGrowth(this.store.doc.farm.biome)
   }
 
   /** Energy a job costs. */
@@ -124,7 +131,7 @@ export class FarmPlots {
   refresh(): void {
     const now = this.store.now()
     for (const cell of applyTilesToGround(this.ground, this.store.doc, now)) this.groundLayer.refresh(cell.u, cell.v)
-    this.crops.sync(this.store.doc.tiles, now)
+    this.crops.sync(this.store.doc.tiles, now, this.growth())
   }
 
   private isPlotAction(action: ActionId): boolean {

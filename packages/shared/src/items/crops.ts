@@ -1,5 +1,5 @@
 import { MINUTE_MS } from '../constants/time'
-import { WATER_NEED, type CropSheet, type WaterNeed } from './types'
+import { WATER_NEED, type CropClimate, type CropSheet, type WaterNeed } from './types'
 
 /** One row of the ladder: id, name, grow minutes, unlock level, seed, sell per unit, units, XP, water. */
 type LadderRow = readonly [string, string, number, number, number, number, number, number, WaterNeed]
@@ -54,6 +54,38 @@ const STAGES: Readonly<Record<string, readonly string[]>> = {
   cafe: ['semente', 'muda', 'jovem', 'flor', 'maduro'],
 }
 
+/**
+ * Temperature range (°C) of full-speed growth and whether rain hurts, per crop (docs/design/crop-seasons.md
+ * section 3). Rule for new crops: in every biome and month at least one crop of 8 h or more grows at full speed
+ * (`pnpm exec tsx tools/crops/season-sim.ts --check`).
+ */
+const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hatesRain: boolean]>> = {
+  rabanete: [12, 26, false],
+  alface: [12, 21, true],
+  feijao: [17, 27, false],
+  couve: [12, 25, false],
+  melancia: [21, 32, false],
+  cenoura: [13, 21, true],
+  amendoim: [21, 32, false],
+  girassol: [18, 27, false],
+  milho: [20, 30, false],
+  abobora: [20, 30, false],
+  batata: [13, 20, true],
+  tomate: [17, 24, true],
+  morango: [13, 20, true],
+  'batata-doce': [21, 32, false],
+  mandioca: [15, 32, false],
+  cana: [21, 34, false],
+  cafe: [15, 22, true],
+}
+
+function climateOf(id: string): CropClimate {
+  const row = CLIMATE[id]
+  if (!row) throw new Error(`no climate for crop ${id}`)
+  const [minC, maxC, hatesRain] = row
+  return { minC, maxC, hatesRain }
+}
+
 /** Seed item ids are the crop id with this prefix (the atelier icons follow it). */
 export const SEED_ID_PREFIX = 'semente-'
 
@@ -69,6 +101,7 @@ export const CROPS: readonly CropSheet[] = LADDER.map(
     units,
     xp,
     water,
+    climate: climateOf(id),
     stages: STAGES[id] ?? [],
   }),
 )

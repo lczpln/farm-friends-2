@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { careOf, rollQuality, starChance } from './harvestQuality'
+import { careOf, rollQuality, SEASON_STAR_CAP, seasonStarCap, starChance } from './harvestQuality'
 
 const fixed = (value: number) => () => value
 
@@ -28,5 +28,16 @@ describe('harvest quality', () => {
   it('measures care as the wet share of growing time', () => {
     expect(careOf(3, 1)).toBe(0.75)
     expect(careOf(0, 0)).toBe(1)
+  })
+})
+
+describe('season star cap', () => {
+  it('caps a crop that grew mostly off season at two stars', () => {
+    expect(seasonStarCap(0, 100)).toBeUndefined()
+    expect(seasonStarCap(50, 100)).toBeUndefined()
+    expect(seasonStarCap(51, 100)).toBe(SEASON_STAR_CAP)
+    const steady = { care: 1, levelsAbove: 0 }
+    expect(rollQuality({ ...steady, maxStars: seasonStarCap(80, 100) }, () => 0.01)).toBe(2)
+    expect(rollQuality({ ...steady, maxStars: seasonStarCap(80, 100) }, () => 0.1)).toBe(1)
   })
 })

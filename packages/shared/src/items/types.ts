@@ -12,6 +12,16 @@ export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 export const WATER_NEED = { low: 'low', medium: 'medium', high: 'high' } as const
 export type WaterNeed = (typeof WATER_NEED)[keyof typeof WATER_NEED]
 
+/**
+ * The climate a crop likes (crop-seasons.md): full speed between `minC` and `maxC` °C; a crop that hates rain grows
+ * slower in a wet month (fungus, until the M6 pests take over).
+ */
+export interface CropClimate {
+  minC: number
+  maxC: number
+  hatesRain: boolean
+}
+
 /** A crop of the ladder: what it costs, how long it grows, what it gives. Prices are base (quality 0). */
 export interface CropSheet {
   /** Harvest item id, world piece id and icon id, e.g. "milho". */
@@ -31,6 +41,7 @@ export interface CropSheet {
   /** Farm XP per harvest. */
   xp: number
   water: WaterNeed
+  climate: CropClimate
   /** Growth stage names, seed first and ripe last (atelier frames `<id>_<stage>`). */
   stages: readonly string[]
 }

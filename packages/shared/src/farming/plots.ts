@@ -7,7 +7,7 @@ import { ITEM_KIND, type CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { addHarvestXp } from '../progress/level'
 import { priceAtQuality } from '../quality/quality'
-import { careOf, rollQuality } from '../quality/harvestQuality'
+import { careOf, rollQuality, seasonStarCap } from '../quality/harvestQuality'
 import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import {
   grownMsAt,
@@ -17,6 +17,7 @@ import {
   REWATER_BELOW_SHARE,
   settleGrowth,
   wateringLastsMs,
+  wetMsOf,
   type GrowthSpeed,
 } from './growth'
 import { canTill, till } from './soil'
@@ -31,6 +32,7 @@ export interface FarmContext {
   /** The farm's ground, kept in step with `doc.tiles` (see applyTilesToGround). */
   ground: Ground
   now: EpochMs
+  /** The farm's growth speed (its biome's seasons); normal speed when missing. */
   growth?: GrowthSpeed
   /** Dice for harvest quality (tests pass a fixed one). */
   random?: () => number
@@ -180,7 +182,11 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   settleGrowth(tile, sheet, ctx.now, ctx.growth)
   const crop = tile.crop!
   const quality = rollQuality(
-    { care: careOf(crop.grownMs, crop.dryMs ?? 0), levelsAbove: ctx.doc.progress.level - sheet.unlockLevel },
+    {
+      care: careOf(wetMsOf(crop), crop.dryMs ?? 0),
+      levelsAbove: ctx.doc.progress.level - sheet.unlockLevel,
+      maxStars: seasonStarCap(crop.slowMs ?? 0, crop.grownMs),
+    },
     ctx.random ?? Math.random,
   )
   tile.crop = null
