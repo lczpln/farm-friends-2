@@ -4,7 +4,8 @@ import { nextEntryStep } from '../../account/entryRoute'
 import { AccountError, type PlayerProfile } from '../../account/AccountGateway'
 import { enterAsDevPlayer } from '../../account/devEntry'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
-import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
+import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
+import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText } from '../../ui/entryText'
@@ -21,6 +22,8 @@ export class TitleScene extends Phaser.Scene {
   private leaving = false
   private prompt: Phaser.GameObjects.BitmapText | undefined
   private blink: Phaser.Time.TimerEvent | undefined
+  private notice: ConnectionNotice | undefined
+  private retry: Phaser.Time.TimerEvent | undefined
 
   constructor() {
     super(SCENE_KEY.title)
@@ -30,6 +33,8 @@ export class TitleScene extends Phaser.Scene {
     this.leaving = false
     this.prompt = undefined
     this.blink = undefined
+    this.notice = undefined
+    this.retry = undefined
   }
 
   preload(): void {
@@ -69,11 +74,14 @@ export class TitleScene extends Phaser.Scene {
 
   /**
    * Asks the server what the player still lacks and goes there. The game is online only: without the server it says
-   * so and waits for a tap to try again.
+   * so on paper and tries again by itself every few seconds, or at once on a tap.
    */
   async continueToGame(): Promise<void> {
     if (this.leaving) return
     this.leaving = true
+    this.retry?.remove()
+    this.notice?.showConnecting()
+    const startedAt = this.time.now
     try {
       const gateway = accountGateway()
       if (ENTRY_SKIPPED && DEV_LOGIN_ENABLED) await enterAsDevPlayer(gateway)
@@ -82,21 +90,24 @@ export class TitleScene extends Phaser.Scene {
       goToStep(this, nextEntryStep(session, profile), profile)
     } catch (error) {
       if (!(error instanceof AccountError) || error.code !== 'rede') throw error
-      this.leaving = false
-      this.showOffline()
+      const shownFor = this.notice ? CONNECTION_NOTICE.minConnectingMs : 0
+      this.time.delayedCall(Math.max(0, startedAt + shownFor - this.time.now), () => {
+        this.leaving = false
+        this.showOffline()
+      })
     }
   }
 
   private showOffline(): void {
-    if (!this.prompt) {
-      this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, '', 0.5, 0.5)
-      this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign()
-    }
     this.blink?.remove()
-    this.prompt.setText(ENTRY_TEXT.offline).setVisible(true)
+    this.prompt?.setVisible(false)
+    const again = this.notice !== undefined
+    this.notice ??= new ConnectionNotice(this, this.scale.width / 2, this.promptY(), ENTRY_DEPTH.widgets)
+    this.notice.showOffline(again)
     this.input.removeAllListeners(Phaser.Input.Events.POINTER_UP)
     this.input.keyboard?.removeAllListeners(Phaser.Input.Keyboard.Events.ANY_KEY_UP)
     this.waitForTap()
+    this.retry = this.time.delayedCall(CONNECTION_NOTICE.retryEveryMs, () => void this.continueToGame())
   }
 
   private promptY(): number {

@@ -121,8 +121,8 @@ it was drawn by the same artist as that house.
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
-  (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title says "Sem conexão" and
-  waits for a tap. `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
+  (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
+  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.

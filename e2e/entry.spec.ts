@@ -99,20 +99,22 @@ test('without the server the title says so in Portuguese and offers to try again
   await page.route('**/api/**', (route) => route.abort('connectionrefused'))
   await page.goto(ENTRY_URL)
   await waitForScene(page, 'title')
-  const offline = 'Sem conexão com o servidor.\nToque para tentar de novo.'
+  const offline = 'Sem conexão.\nToque para tentar de novo.'
+  const texts = () => page.evaluate(() => window.__ff2entry!.texts())
+  // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
   await expect
     .poll(
       async () => {
         await tapScreen(page, 0.5)
-        return page.evaluate(() => window.__ff2entry!.texts())
+        return (await texts()).some((text) => text.startsWith('Conectando') || text === offline)
       },
       { timeout: STEP_TIMEOUT_MS },
     )
-    .toContain(offline)
+    .toBe(true)
+  await expect.poll(texts, { timeout: STEP_TIMEOUT_MS }).toContain(offline)
   expect(await scenes(page)).toEqual(['title'])
 
-  // Back online, a tap goes on to the login.
+  // Back online, it tries again by itself (every few seconds) and goes on to the login without a tap.
   await page.unroute('**/api/**')
-  await tapScreen(page, 0.5)
   await waitForScene(page, 'login')
 })

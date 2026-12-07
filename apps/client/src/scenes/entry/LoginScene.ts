@@ -62,7 +62,7 @@ export class LoginScene extends Phaser.Scene {
       goToStep(this, nextEntryStep(session, profile), profile)
     } catch (error) {
       const offline = error instanceof AccountError && error.code === 'rede'
-      this.status.set(offline ? ENTRY_TEXT.offline : ENTRY_TEXT.signInFailed)
+      this.status.set(offline ? ENTRY_TEXT.offlineSignIn : ENTRY_TEXT.signInFailed)
       this.setBusy(false)
     }
   }
