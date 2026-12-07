@@ -1325,7 +1325,7 @@
   },
   {
    "id": "degraus",
-   "material": "@madeira-escura",
+   "material": "assoalho",
    "shape": {
     "union": [
      {
@@ -1355,6 +1355,10 @@
       ]
      }
     ]
+   },
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.1
    }
   }
  ],
