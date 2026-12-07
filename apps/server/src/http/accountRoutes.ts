@@ -1,6 +1,8 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import { fromNodeHeaders } from 'better-auth/node'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AccountRefusal, AccountService } from '../account/AccountService'
-import { HTTP_STATUS, readJson, sendJson } from './json'
+import type { Auth } from '../auth/createAuth'
+import { HTTP_ERROR_CODE, HTTP_STATUS } from './httpErrors'
 
 export const ACCOUNT_ROUTES = {
   profile: '/api/profile',
@@ -15,37 +17,43 @@ const REFUSAL_STATUS: Record<AccountRefusal['refused'], number> = {
   'fazenda-existe': HTTP_STATUS.conflict,
 }
 
-type Handler = (req: IncomingMessage, res: ServerResponse, userId: string) => Promise<void>
-
-/** Onboarding routes, keyed by "METHOD path". All need a session. */
-export function accountRoutes(accounts: AccountService): Map<string, Handler> {
-  return new Map<string, Handler>([
-    [
-      `GET ${ACCOUNT_ROUTES.profile}`,
-      async (_req, res, userId) => sendJson(res, HTTP_STATUS.ok, await accounts.getProfile(userId)),
-    ],
-    [
-      `PUT ${ACCOUNT_ROUTES.character}`,
-      async (req, res, userId) => {
-        const result = await accounts.saveCharacter(userId, await readJson(req))
-        if (result.ok) sendJson(res, HTTP_STATUS.noContent)
-        else sendRefusal(res, result.refusal)
-      },
-    ],
-    [
-      `POST ${ACCOUNT_ROUTES.farm}`,
-      async (req, res, userId) => {
-        const body = await readJson(req)
-        const name = typeof body === 'object' && body !== null ? (body as { name?: unknown }).name : undefined
-        const result = await accounts.createFarm(userId, name)
-        if (result.ok) sendJson(res, HTTP_STATUS.created, result.value)
-        else sendRefusal(res, result.refusal)
-      },
-    ],
-  ])
+interface FarmBody {
+  name?: unknown
 }
 
-function sendRefusal(res: ServerResponse, refusal: AccountRefusal): void {
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** The signed-in user, set by the session hook of the account routes. */
+    userId: string
+  }
+}
+
+/** Onboarding routes. All need a Better Auth session; without one they answer 401. */
+export function registerAccountRoutes(app: FastifyInstance, auth: Auth, accounts: AccountService): void {
+  app.decorateRequest('userId', '')
+
+  void app.register(async (scope) => {
+    scope.addHook('preHandler', async (request, reply) => {
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
+      if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
+      request.userId = session.user.id
+    })
+
+    scope.get(ACCOUNT_ROUTES.profile, async (request) => accounts.getProfile(request.userId))
+
+    scope.put(ACCOUNT_ROUTES.character, async (request, reply) => {
+      const result = await accounts.saveCharacter(request.userId, request.body)
+      return result.ok ? reply.status(HTTP_STATUS.noContent).send() : sendRefusal(reply, result.refusal)
+    })
+
+    scope.post<{ Body: FarmBody | undefined }>(ACCOUNT_ROUTES.farm, async (request, reply) => {
+      const result = await accounts.createFarm(request.userId, request.body?.name)
+      return result.ok ? reply.status(HTTP_STATUS.created).send(result.value) : sendRefusal(reply, result.refusal)
+    })
+  })
+}
+
+function sendRefusal(reply: FastifyReply, refusal: AccountRefusal): FastifyReply {
   const { refused, ...details } = refusal
-  sendJson(res, REFUSAL_STATUS[refused], { error: refused, ...details })
+  return reply.status(REFUSAL_STATUS[refused]).send({ error: refused, ...details })
 }

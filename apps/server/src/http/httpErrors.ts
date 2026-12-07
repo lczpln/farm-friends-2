@@ -1,0 +1,30 @@
+/** Largest JSON body the game API accepts (a character look or a farm name is far smaller). */
+export const MAX_JSON_BODY_BYTES = 16 * 1024
+
+export const HTTP_STATUS = {
+  ok: 200,
+  created: 201,
+  noContent: 204,
+  badRequest: 400,
+  unauthorized: 401,
+  notFound: 404,
+  conflict: 409,
+  payloadTooLarge: 413,
+  internalError: 500,
+} as const
+
+/** Error codes the client reads from `{ error }` (pt-BR, like the client's AccountErrorCode). */
+export const HTTP_ERROR_CODE = {
+  unauthenticated: 'nao-autenticado',
+  notFound: 'nao-encontrado',
+  invalidJson: 'json-invalido',
+  bodyTooLarge: 'corpo-grande-demais',
+  internal: 'erro-interno',
+} as const
+
+/** Error code for a status Fastify raised itself (bad JSON, body too large); undefined means a server fault. */
+export function errorCodeForStatus(status: number | undefined): string | undefined {
+  if (status === HTTP_STATUS.payloadTooLarge) return HTTP_ERROR_CODE.bodyTooLarge
+  if (status === HTTP_STATUS.badRequest) return HTTP_ERROR_CODE.invalidJson
+  return undefined
+}

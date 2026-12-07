@@ -1,6 +1,6 @@
 # Database and login (M3 groundwork)
 
-Written ahead of M3 (2026-12-06) and merged with it. Code: `apps/server` (Node + TypeScript), the player document in
+Written ahead of M3 (2026-12-06) and merged with it. Code: `apps/server` (Node + TypeScript, Fastify for HTTP), the player document in
 `packages/shared/src/player`, versioning in `packages/shared/src/docs`.
 
 ## Rule: memory is the truth
@@ -57,6 +57,8 @@ stops the boot.
 - Better Auth, **Google only** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), no email/password. Routes under
   `/api/auth` (client: `createAuthClient` from `better-auth/client`, `signIn.social({ provider: 'google' })`).
 - Sign in with Apple when the game ships to iOS: one more entry in `socialProviders`, no table change.
+- HTTP is Fastify (decided 2026-12-07); Better Auth runs as a Fastify route, and Colyseus (M3) attaches to the same
+  Node server and port.
 - **Dev login** `POST /api/auth/dev/sign-in { name? }`: a local user and session without Google. Only when
   `FF2_DEV_LOGIN=1` and `NODE_ENV` is not production. Production refuses to start with `FF2_DEV_LOGIN` set, and the
   production bundle (`pnpm --filter @ff2/server build`) replaces `NODE_ENV` at build time so the plugin is not in it.

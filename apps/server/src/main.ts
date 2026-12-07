@@ -4,11 +4,13 @@ import { createAuth } from './auth/createAuth'
 import { loadServerConfig } from './config/env'
 import { connectPostgres, migratePostgres } from './db/connectPostgres'
 import { loadFarmSpawn } from './farmSpawn'
-import { createHttpServer } from './http/createHttpServer'
+import { createHttpApp } from './http/createHttpApp'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
 
+/** Listen on every interface (inside a container the proxy reaches the server from outside). */
+const LISTEN_HOST = '0.0.0.0'
 const SHUTDOWN_SIGNALS = ['SIGTERM', 'SIGINT'] as const
 
 async function main(): Promise<void> {
@@ -24,15 +26,14 @@ async function main(): Promise<void> {
 
   const auth = createAuth(postgres.db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db: postgres.db, store, spawn: await loadFarmSpawn() })
-  const http = createHttpServer({ auth, accounts, onError: logError })
-  http.listen(config.port, () => {
-    console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
-    if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')
-  })
+  const http = createHttpApp({ auth, accounts, onError: logError })
+  await http.listen({ port: config.port, host: LISTEN_HOST })
+  console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
+  if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')
 
   // Stop taking requests, write every dirty doc, then close the database.
   const shutdown = async () => {
-    http.close()
+    await http.close()
     await flushLoop.stop()
     await postgres.close()
     process.exit(0)

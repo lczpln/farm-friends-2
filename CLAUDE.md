@@ -73,7 +73,7 @@ it was drawn by the same artist as that house.
 
 - pnpm monorepo: `packages/shared` (pure TS rules, no Phaser: iso math, collision, movement, pathfinding, Tiled map
   loader, the versioned `PlayerDoc`; later items, energy, actions) and `apps/client` (Phaser 4 + Vite). `apps/server`
-  (Node, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
+  (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
   docs/plan/database.md. Colyseus rooms come in M3.
 - Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.

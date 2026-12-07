@@ -1,5 +1,3 @@
-import type { AddressInfo } from 'node:net'
-import type { Server } from 'node:http'
 import { defaultStarterLook, isBiome } from '@ff2/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -12,7 +10,8 @@ import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
 import { createTestDatabase } from '../testing/testDatabase'
 import { ACCOUNT_ROUTES } from './accountRoutes'
-import { createHttpServer } from './createHttpServer'
+import { createHttpApp, HEALTH_PATH } from './createHttpApp'
+import { MAX_JSON_BODY_BYTES } from './httpErrors'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
 const SPAWN = { mapId: 'farm', x: 3, y: 4 }
@@ -39,14 +38,13 @@ async function startServer(env: Record<string, string>): Promise<Running> {
     await loadAuthPlugins(config),
   )
   const accounts = new AccountService({ db, store, spawn: SPAWN, random01: () => 0.6 })
-  const server: Server = createHttpServer({ auth, accounts, onError: (error) => console.error(error) })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
+  const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
+  const url = await app.listen({ port: 0, host: '127.0.0.1' })
   const instance: Running = {
-    url: `http://127.0.0.1:${port}`,
+    url,
     store,
     stop: async () => {
-      await new Promise((resolve) => server.close(resolve))
+      await app.close()
       await close()
     },
   }
@@ -78,6 +76,37 @@ async function devSignIn(server: Running, name: string): Promise<string> {
 }
 
 describe('HTTP server', () => {
+  it('answers the health check', async () => {
+    const server = await startServer({})
+    expect(await (await request(server, 'GET', HEALTH_PATH)).json()).toEqual({ ok: true })
+  })
+
+  it('sends Google sign-in to Google with the client page as callback', async () => {
+    const server = await startServer({ [ENV.googleClientId]: 'id', [ENV.googleClientSecret]: 'secret' })
+    const response = await request(server, 'POST', `${AUTH_BASE_PATH}/sign-in/social`, {
+      body: { provider: 'google', callbackURL: CLIENT_ORIGIN },
+    })
+    expect(response.status).toBe(200)
+    const { url } = (await response.json()) as { url: string }
+    expect(new URL(url).hostname).toBe('accounts.google.com')
+  })
+
+  it('refuses invalid JSON and oversized bodies with their codes', async () => {
+    const server = await startServer({ [ENV.devLogin]: '1' })
+    const cookie = await devSignIn(server, 'Json')
+    const invalid = await fetch(`${server.url}${ACCOUNT_ROUTES.farm}`, {
+      method: 'POST',
+      headers: { origin: CLIENT_ORIGIN, 'content-type': 'application/json', cookie },
+      body: '{nope',
+    })
+    expect([invalid.status, await invalid.json()]).toEqual([400, { error: 'json-invalido' }])
+    const huge = await request(server, 'POST', ACCOUNT_ROUTES.farm, {
+      cookie,
+      body: { name: 'x'.repeat(MAX_JSON_BODY_BYTES) },
+    })
+    expect([huge.status, await huge.json()]).toEqual([413, { error: 'corpo-grande-demais' }])
+  })
+
   it('has no dev login unless FF2_DEV_LOGIN=1', async () => {
     const server = await startServer({})
     const response = await request(server, 'POST', `${AUTH_BASE_PATH}${DEV_SIGN_IN_PATH}`, { body: {} })
@@ -92,6 +121,10 @@ describe('HTTP server', () => {
   it('takes a dev player through character and farm creation', async () => {
     const server = await startServer({ [ENV.devLogin]: '1' })
     const cookie = await devSignIn(server, 'Lucas')
+    const session = (await (await request(server, 'GET', `${AUTH_BASE_PATH}/get-session`, { cookie })).json()) as {
+      user: { name: string }
+    }
+    expect(session.user.name).toBe('Lucas')
 
     expect(await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()).toEqual({
       character: null,
