@@ -143,9 +143,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/mulher/cabelo-longo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo@2x.png",
-     "sheet": "personagens/mulher_escura/cabelo-longo.json"
+     "atlas": "personagens/mulher_escura/cabelo-longo.png",
+     "atlasScreen": "personagens/mulher_escura/cabelo-longo@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo.json"
     },
     {
      "variant": "loiro",

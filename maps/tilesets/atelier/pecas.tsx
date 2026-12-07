@@ -177,9 +177,9 @@
    <property name="variant" value="Galhos B"/>
    <property name="frame" value="arvore_galhos-b"/>
   </properties>
-  <image source="pecas/arvore_galhos-b.png" width="210" height="322"/>
+  <image source="pecas/arvore_galhos-b.png" width="208" height="322"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="105" y="161">
+   <object id="1" name="pegada" x="104" y="161">
     <polygon points="-6.79,-9.95 20.76,3.82 4.93,11.74 -22.61,-2.04"/>
    </object>
   </objectgroup>
@@ -190,9 +190,9 @@
    <property name="variant" value="Galhos C"/>
    <property name="frame" value="arvore_galhos-c"/>
   </properties>
-  <image source="pecas/arvore_galhos-c.png" width="144" height="344"/>
+  <image source="pecas/arvore_galhos-c.png" width="142" height="344"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="72" y="172">
+   <object id="1" name="pegada" x="71" y="172">
     <polygon points="-6.82,-10.69 21.48,3.46 4.91,11.75 -23.39,-2.4"/>
    </object>
   </objectgroup>
@@ -203,9 +203,9 @@
    <property name="variant" value="Larga"/>
    <property name="frame" value="arvore_larga"/>
   </properties>
-  <image source="pecas/arvore_larga.png" width="180" height="304"/>
+  <image source="pecas/arvore_larga.png" width="178" height="304"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="90" y="152">
+   <object id="1" name="pegada" x="89" y="152">
     <polygon points="-7.68,-10.24 20.49,3.85 4.87,11.66 -23.3,-2.43"/>
    </object>
   </objectgroup>
@@ -229,9 +229,9 @@
    <property name="variant" value="Pequena"/>
    <property name="frame" value="arvore_pequena"/>
   </properties>
-  <image source="pecas/arvore_pequena.png" width="134" height="230"/>
+  <image source="pecas/arvore_pequena.png" width="132" height="230"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="67" y="115">
+   <object id="1" name="pegada" x="66" y="115">
     <polygon points="-6.76,-7.38 15.12,3.56 4.63,8.8 -17.25,-2.14"/>
    </object>
   </objectgroup>
@@ -241,9 +241,9 @@
    <property name="piece" value="balde"/>
    <property name="frame" value="balde"/>
   </properties>
-  <image source="pecas/balde.png" width="32" height="52"/>
+  <image source="pecas/balde.png" width="30" height="52"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="16" y="26">
+   <object id="1" name="pegada" x="15" y="26">
     <polygon points="-0.23,-4.22 11.72,1.76 -0.01,7.63 -11.96,1.65"/>
    </object>
   </objectgroup>
@@ -253,9 +253,9 @@
    <property name="piece" value="barril"/>
    <property name="frame" value="barril"/>
   </properties>
-  <image source="pecas/barril.png" width="54" height="88"/>
+  <image source="pecas/barril.png" width="52" height="88"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="27" y="44">
+   <object id="1" name="pegada" x="26" y="44">
     <polygon points="-0.34,-9.91 22.14,1.33 0.02,12.39 -22.46,1.15"/>
    </object>
   </objectgroup>
@@ -406,9 +406,9 @@
    <property name="piece" value="caixa-correio"/>
    <property name="frame" value="caixa-correio"/>
   </properties>
-  <image source="pecas/caixa-correio.png" width="46" height="84"/>
+  <image source="pecas/caixa-correio.png" width="44" height="84"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="23" y="42">
+   <object id="1" name="pegada" x="22" y="42">
     <polygon points="-0.44,-1.62 3.35,0.27 -0.02,1.96 -3.8,0.06"/>
    </object>
   </objectgroup>
@@ -477,9 +477,9 @@
    <property name="piece" value="casa-pedra"/>
    <property name="frame" value="casa-pedra"/>
   </properties>
-  <image source="pecas/casa-pedra.png" width="316" height="422"/>
+  <image source="pecas/casa-pedra.png" width="314" height="422"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="158" y="211">
+   <object id="1" name="pegada" x="157" y="211">
     <polygon points="3.96,-62.6 118.42,-5.37 -48.08,77.88 -162.54,20.65"/>
    </object>
   </objectgroup>
@@ -540,9 +540,9 @@
    <property name="piece" value="cerca-canto"/>
    <property name="frame" value="cerca-canto"/>
   </properties>
-  <image source="pecas/cerca-canto.png" width="106" height="68"/>
+  <image source="pecas/cerca-canto.png" width="104" height="68"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="53" y="34">
+   <object id="1" name="pegada" x="52" y="34">
     <polygon points="0.24,-3.14 43.64,18.56 -0.01,40.39 -43.41,18.69"/>
    </object>
   </objectgroup>
@@ -553,9 +553,9 @@
    <property name="variant" value="fundo"/>
    <property name="frame" value="cerca-canto_fundo"/>
   </properties>
-  <image source="pecas/cerca-canto.png" width="106" height="68"/>
+  <image source="pecas/cerca-canto.png" width="104" height="68"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="53" y="34">
+   <object id="1" name="pegada" x="52" y="34">
     <polygon points="0.24,-3.14 43.64,18.56 -0.01,40.39 -43.41,18.69"/>
    </object>
   </objectgroup>
@@ -566,9 +566,9 @@
    <property name="variant" value="esquerda"/>
    <property name="frame" value="cerca-canto_esquerda"/>
   </properties>
-  <image source="pecas/cerca-canto_esquerda.png" width="106" height="104"/>
+  <image source="pecas/cerca-canto_esquerda.png" width="102" height="104"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="53" y="52">
+   <object id="1" name="pegada" x="51" y="52">
     <polygon points="36.8,-21.61 80.22,0.1 36.77,21.83 -6.65,0.12"/>
    </object>
   </objectgroup>
@@ -579,9 +579,9 @@
    <property name="variant" value="frente"/>
    <property name="frame" value="cerca-canto_frente"/>
   </properties>
-  <image source="pecas/cerca-canto_frente.png" width="104" height="104"/>
+  <image source="pecas/cerca-canto_frente.png" width="102" height="104"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="52" y="52">
+   <object id="1" name="pegada" x="51" y="52">
     <polygon points="0.25,-39.92 43.66,-18.21 0,3.62 -43.42,-18.09"/>
    </object>
   </objectgroup>
@@ -616,9 +616,9 @@
    <property name="piece" value="cerca-lado"/>
    <property name="frame" value="cerca-lado"/>
   </properties>
-  <image source="pecas/cerca-lado.png" width="68" height="86"/>
+  <image source="pecas/cerca-lado.png" width="66" height="86"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="43">
+   <object id="1" name="pegada" x="33" y="43">
     <polygon points="17.92,-12.47 25.05,-8.9 -18.38,12.81 -25.51,9.25"/>
    </object>
   </objectgroup>
@@ -642,9 +642,9 @@
    <property name="variant" value="desce-esquerda"/>
    <property name="frame" value="cerca-lado_desce-esquerda"/>
   </properties>
-  <image source="pecas/cerca-lado.png" width="68" height="86"/>
+  <image source="pecas/cerca-lado.png" width="66" height="86"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="43">
+   <object id="1" name="pegada" x="33" y="43">
     <polygon points="17.92,-12.47 25.05,-8.9 -18.38,12.81 -25.51,9.25"/>
    </object>
   </objectgroup>
@@ -666,9 +666,9 @@
    <property name="piece" value="cerca"/>
    <property name="frame" value="cerca"/>
   </properties>
-  <image source="pecas/cerca.png" width="86" height="94"/>
+  <image source="pecas/cerca.png" width="84" height="94"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="43" y="47">
+   <object id="1" name="pegada" x="42" y="47">
     <polygon points="-27.2,-16.9 34.43,13.91 27.56,17.35 -34.07,-13.47"/>
    </object>
   </objectgroup>
@@ -888,9 +888,9 @@
    <property name="variant" value="Adulta"/>
    <property name="frame" value="jabuticabeira_adulta"/>
   </properties>
-  <image source="pecas/jabuticabeira_adulta.png" width="112" height="188"/>
+  <image source="pecas/jabuticabeira_adulta.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="94">
+   <object id="1" name="pegada" x="55" y="94">
     <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
@@ -901,9 +901,9 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="jabuticabeira_flor"/>
   </properties>
-  <image source="pecas/jabuticabeira_flor.png" width="112" height="188"/>
+  <image source="pecas/jabuticabeira_flor.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="94">
+   <object id="1" name="pegada" x="55" y="94">
     <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
@@ -914,9 +914,9 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="jabuticabeira_com-fruta"/>
   </properties>
-  <image source="pecas/jabuticabeira_com-fruta.png" width="112" height="188"/>
+  <image source="pecas/jabuticabeira_com-fruta.png" width="110" height="188"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="94">
+   <object id="1" name="pegada" x="55" y="94">
     <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
    </object>
   </objectgroup>
@@ -946,9 +946,9 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="laranjeira_muda"/>
   </properties>
-  <image source="pecas/laranjeira_muda.png" width="48" height="90"/>
+  <image source="pecas/laranjeira_muda.png" width="46" height="90"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="24" y="45">
+   <object id="1" name="pegada" x="23" y="45">
     <polygon points="-3.05,-2.32 5.78,2.1 2.32,3.83 -6.51,-0.58"/>
    </object>
   </objectgroup>
@@ -959,9 +959,9 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="laranjeira_jovem"/>
   </properties>
-  <image source="pecas/laranjeira_jovem.png" width="80" height="148"/>
+  <image source="pecas/laranjeira_jovem.png" width="78" height="148"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="40" y="74">
+   <object id="1" name="pegada" x="39" y="74">
     <polygon points="-5.81,-5.09 10.71,3.17 4.88,6.09 -11.65,-2.17"/>
    </object>
   </objectgroup>
@@ -1082,9 +1082,9 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="mangueira_muda"/>
   </properties>
-  <image source="pecas/mangueira_muda.png" width="50" height="98"/>
+  <image source="pecas/mangueira_muda.png" width="48" height="98"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="25" y="49">
+   <object id="1" name="pegada" x="24" y="49">
     <polygon points="-3.32,-2.18 5.75,2.36 2.46,4 -6.61,-0.53"/>
    </object>
   </objectgroup>
@@ -1095,9 +1095,9 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mangueira_jovem"/>
   </properties>
-  <image source="pecas/mangueira_jovem.png" width="88" height="156"/>
+  <image source="pecas/mangueira_jovem.png" width="86" height="156"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="44" y="78">
+   <object id="1" name="pegada" x="43" y="78">
     <polygon points="-6.08,-5.9 12.26,3.27 4.78,7.01 -13.55,-2.16"/>
    </object>
   </objectgroup>
@@ -1294,9 +1294,9 @@
    <property name="piece" value="parreira"/>
    <property name="frame" value="parreira"/>
   </properties>
-  <image source="pecas/parreira.png" width="68" height="126"/>
+  <image source="pecas/parreira.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="63">
+   <object id="1" name="pegada" x="33" y="63">
     <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
@@ -1307,9 +1307,9 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="parreira_muda"/>
   </properties>
-  <image source="pecas/parreira_muda.png" width="68" height="112"/>
+  <image source="pecas/parreira_muda.png" width="66" height="112"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="56">
+   <object id="1" name="pegada" x="33" y="56">
     <polygon points="-15.91,-10.72 20.88,7.68 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
@@ -1320,9 +1320,9 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="parreira_jovem"/>
   </properties>
-  <image source="pecas/parreira_jovem.png" width="68" height="126"/>
+  <image source="pecas/parreira_jovem.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="63">
+   <object id="1" name="pegada" x="33" y="63">
     <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
@@ -1333,9 +1333,9 @@
    <property name="variant" value="Adulta"/>
    <property name="frame" value="parreira_adulta"/>
   </properties>
-  <image source="pecas/parreira_adulta.png" width="68" height="126"/>
+  <image source="pecas/parreira_adulta.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="63">
+   <object id="1" name="pegada" x="33" y="63">
     <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
@@ -1346,9 +1346,9 @@
    <property name="variant" value="Com uva"/>
    <property name="frame" value="parreira_com-uva"/>
   </properties>
-  <image source="pecas/parreira.png" width="68" height="126"/>
+  <image source="pecas/parreira.png" width="66" height="126"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="34" y="63">
+   <object id="1" name="pegada" x="33" y="63">
     <polygon points="-15.77,-10.79 21.03,7.6 15.54,10.35 -21.25,-8.05"/>
    </object>
   </objectgroup>
@@ -1389,9 +1389,9 @@
    <property name="piece" value="pinheiro"/>
    <property name="frame" value="pinheiro"/>
   </properties>
-  <image source="pecas/pinheiro.png" width="108" height="342"/>
+  <image source="pecas/pinheiro.png" width="106" height="342"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="54" y="171">
+   <object id="1" name="pegada" x="53" y="171">
     <polygon points="-5.9,-6.64 13.93,3.27 4.31,8.08 -15.52,-1.83"/>
    </object>
   </objectgroup>
@@ -1401,9 +1401,9 @@
    <property name="piece" value="placa"/>
    <property name="frame" value="placa"/>
   </properties>
-  <image source="pecas/placa.png" width="50" height="86"/>
+  <image source="pecas/placa.png" width="48" height="86"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="25" y="43">
+   <object id="1" name="pegada" x="24" y="43">
     <polygon points="-9.44,-6.5 13.31,4.87 9.88,6.58 -12.87,-4.79"/>
    </object>
   </objectgroup>
@@ -1413,9 +1413,9 @@
    <property name="piece" value="poco"/>
    <property name="frame" value="poco"/>
   </properties>
-  <image source="pecas/poco.png" width="144" height="232"/>
+  <image source="pecas/poco.png" width="140" height="232"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="72" y="116">
+   <object id="1" name="pegada" x="70" y="116">
     <polygon points="-1.71,-14.48 39.16,5.95 -0.01,25.54 -40.88,5.1"/>
    </object>
   </objectgroup>
@@ -1425,9 +1425,9 @@
    <property name="piece" value="porteira"/>
    <property name="frame" value="porteira"/>
   </properties>
-  <image source="pecas/porteira.png" width="72" height="96"/>
+  <image source="pecas/porteira.png" width="68" height="96"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="36" y="48">
+   <object id="1" name="pegada" x="34" y="48">
     <polygon points="-18.94,-11.8 24.27,9.81 18.38,12.75 -24.82,-8.85"/>
    </object>
   </objectgroup>
