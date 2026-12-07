@@ -106,6 +106,33 @@
      "solid": "sphere",
      "r": 3.1
     }
+   },
+   {
+    "on": "forer",
+    "piece": "enxada",
+    "anchor": "grip",
+    "at": "end",
+    "rot": [
+     180,
+     0,
+     0
+    ],
+    "second": "grip2",
+    "lead": "lamina",
+    "cycles": [
+     "arar"
+    ]
+   },
+   {
+    "on": "forer",
+    "piece": "regador",
+    "anchor": "grip",
+    "at": "end",
+    "follow": "upright",
+    "lead": "bico",
+    "cycles": [
+     "regar"
+    ]
    }
   ],
   "paint": [
@@ -212,6 +239,261 @@
    "motion": "walk",
    "frames": 8,
    "fps": 10
+  },
+  "arar": {
+   "motion": "still",
+   "frames": 6,
+   "durations": [
+    80,
+    90,
+    50,
+    40,
+    80,
+    60
+   ],
+   "loop": true,
+   "hand": "r",
+   "events": [
+    {
+     "frame": 3,
+     "name": "hit"
+    }
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "hand": [
+      0.18,
+      0.42
+     ],
+     "bones": {
+      "chest": -6
+     }
+    },
+    {
+     "t": 0.3,
+     "hand": [
+      0.02,
+      0.8
+     ],
+     "bones": {
+      "chest": 8
+     },
+     "ease": "in"
+    },
+    {
+     "t": 0.55,
+     "hand": [
+      0.42,
+      0.24
+     ],
+     "bones": {
+      "chest": -22
+     },
+     "crouch": 0.06,
+     "ease": "out"
+    },
+    {
+     "t": 0.75,
+     "hand": [
+      0.4,
+      0.26
+     ],
+     "bones": {
+      "chest": -18
+     },
+     "crouch": 0.05
+    },
+    {
+     "t": 1,
+     "hand": [
+      0.18,
+      0.42
+     ],
+     "bones": {
+      "chest": -6
+     }
+    }
+   ],
+   "recoil": 1
+  },
+  "regar": {
+   "motion": "still",
+   "frames": 6,
+   "durations": [
+    60,
+    60,
+    80,
+    80,
+    60,
+    60
+   ],
+   "hand": "r",
+   "events": [
+    {
+     "frame": 2,
+     "name": "pour"
+    }
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "hand": [
+      0.25,
+      0.42
+     ]
+    },
+    {
+     "t": 0.3,
+     "hand": [
+      0.38,
+      0.45
+     ],
+     "tool": 50
+    },
+    {
+     "t": 0.75,
+     "hand": [
+      0.38,
+      0.45
+     ],
+     "tool": 50
+    },
+    {
+     "t": 1,
+     "hand": [
+      0.25,
+      0.42
+     ]
+    }
+   ]
+  },
+  "plantar": {
+   "motion": "still",
+   "frames": 6,
+   "durations": [
+    60,
+    70,
+    80,
+    70,
+    60,
+    60
+   ],
+   "hand": "r",
+   "events": [
+    {
+     "frame": 3,
+     "name": "drop"
+    }
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "hand": [
+      0.1,
+      0.45
+     ]
+    },
+    {
+     "t": 0.45,
+     "crouch": 0.16,
+     "bones": {
+      "chest": -25
+     },
+     "hand": [
+      0.32,
+      0.1
+     ]
+    },
+    {
+     "t": 0.65,
+     "crouch": 0.16,
+     "bones": {
+      "chest": -25
+     },
+     "hand": [
+      0.3,
+      0.08
+     ]
+    },
+    {
+     "t": 1,
+     "hand": [
+      0.1,
+      0.45
+     ]
+    }
+   ]
+  },
+  "colher": {
+   "motion": "still",
+   "frames": 6,
+   "durations": [
+    60,
+    70,
+    60,
+    80,
+    70,
+    60
+   ],
+   "hand": "r",
+   "events": [
+    {
+     "frame": 3,
+     "name": "pull"
+    }
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "hand": [
+      0.1,
+      0.45
+     ]
+    },
+    {
+     "t": 0.35,
+     "crouch": 0.18,
+     "bones": {
+      "chest": -28
+     },
+     "hand": [
+      0.3,
+      0.06
+     ]
+    },
+    {
+     "t": 0.55,
+     "crouch": 0.1,
+     "bones": {
+      "chest": -10
+     },
+     "hand": [
+      0.25,
+      0.35
+     ],
+     "ease": "out"
+    },
+    {
+     "t": 0.8,
+     "lift": 0.02,
+     "hand": [
+      0.15,
+      0.62
+     ],
+     "hand2": [
+      0.15,
+      0.6
+     ]
+    },
+    {
+     "t": 1,
+     "hand": [
+      0.1,
+      0.45
+     ]
+    }
+   ]
   }
  },
  "wardrobe": [

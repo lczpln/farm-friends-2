@@ -1,0 +1,81 @@
+{
+ "id": "semente",
+ "label": "Sementes caindo",
+ "note": "A pinch of seeds dropped into the cell's hollow (critique 01), once.",
+ "frames": 6,
+ "fps": 18,
+ "canvas": [
+  32,
+  40
+ ],
+ "origin": [
+  16,
+  8
+ ],
+ "burst": true,
+ "colors": [
+  "@milho",
+  "@palha"
+ ],
+ "layers": [
+  {
+   "count": 3,
+   "window": 2,
+   "life": 5,
+   "velocity": [
+    0,
+    2
+   ],
+   "spread": [
+    0.6,
+    0.3
+   ],
+   "gravity": 1.1,
+   "radius": [
+    2,
+    2
+   ],
+   "shape": "blob",
+   "outline": true,
+   "fade": false,
+   "emit": {
+    "line": [
+     [
+      13,
+      8
+     ],
+     [
+      19,
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "start": 4,
+   "count": 4,
+   "life": 2,
+   "origin": [
+    16,
+    34
+   ],
+   "speed": [
+    0.8,
+    1.6
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "radius": [
+    1.4,
+    1
+   ],
+   "shape": "puff",
+   "colors": [
+    "@terra"
+   ],
+   "fade": 0.5
+  }
+ ]
+}

@@ -20,7 +20,7 @@ const orderOf = (stack: ItemStack) =>
 
 const stackEntry = (stack: ItemStack): BagEntry => ({
   ...stack,
-  label: `${stack.qty}${HUD_TEXT.star.repeat(stack.quality)}`,
+  label: String(stack.qty),
 })
 const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
   [...stacks].sort((a, b) => orderOf(a) - orderOf(b)).map(stackEntry)

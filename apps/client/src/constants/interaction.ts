@@ -67,12 +67,38 @@ export const DOUBLE_TAP_MS = 350
 /** The farmer works a marked tile from this close (tiles from its centre), then takes this long. */
 export const WORK_REACH_TILES = 1.1
 export const WORK_DURATION_MS = 400
+/**
+ * When, in the work, the action lands (ms from the start): the frame of the cycle's event in art/characters (arar
+ * "hit" at frame 3, regar "pour" at 2, plantar "drop" at 3, colher "pull" at 3), summed from the cycle's durations.
+ * The farm rule is applied and its effect played there, so the ground changes on the blow. Checked against the
+ * exported sheet by workTiming.test.ts.
+ */
+export const WORK_IMPACT_MS: Readonly<Partial<Record<ActionId, number>>> = {
+  till: 220,
+  water: 120,
+  plant: 210,
+  harvest: 190,
+}
 /** Marked tiles waiting for the farmer, at most (a fixed pool of markers). */
 export const MAX_WORK_MARKS = 64
-export const WORK_MARKER_KEY = 'work-marker'
-/** Marker: a paper-coloured diamond over the tile, half see-through. */
-export const WORK_MARKER_COLOUR = 0xead9b0
-export const WORK_MARKER_ALPHA = 0.45
+/**
+ * Marks on cells waiting for the farmer (critique 01, item 3): each a pixel diamond with a paper-light line and a
+ * dark contour, inset so marks on neighbouring cells stay apart. Waiting marks pulse softly (a ripple across the
+ * field), the cell being worked shows stronger, and a finished cell's mark swells and fades.
+ */
+export const WORK_MARK_KEY = 'work-mark'
+export const WORK_MARK_CURRENT_KEY = 'work-mark-current'
+/** Rows of the mark, in px of the tile (2:1 diamond): clear inset, dark contour, light line. */
+export const WORK_MARK_SHAPE = { inset: atDensity(1), contour: atDensity(0.5), line: atDensity(1) } as const
+export const WORK_MARK_COLOURS = { line: 0xf6ead0, contour: 0x30140f, fill: 0xf6ead0 } as const
+/** Opacity of the contour and of the inside, for a waiting mark and for the one being worked. */
+export const WORK_MARK_ALPHA = { contour: 0.7, fill: 0.16, currentFill: 0.38 } as const
+/** Waiting marks pulse between these opacities, once per period; the phase shifts along the field's diagonal. */
+export const WORK_MARK_PULSE = { low: 0.62, high: 1, periodMs: 1200, phasePerCell: 0.5 } as const
+/** A finished cell's mark swells to this scale while it fades. */
+export const WORK_MARK_DONE = { scale: 1.25, durationMs: 240 } as const
+/** Done marks fading at once, at most (a small pool). */
+export const WORK_MARK_DONE_POOL = 8
 
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'

@@ -17,8 +17,18 @@ export const CHARACTER_BODY = { man: 'homem', woman: 'mulher' } as const satisfi
 export const SKIN_TONE = { morena: 'morena', escura: 'escura' } as const satisfies Record<string, CharacterTone>
 export type { CharacterBody, CharacterTone as SkinTone }
 
-/** Animation cycles in the sheets; a cycle's tag is `<cycle>-<facing>` (idle-down, walk-up-left...). */
-export const CHARACTER_CYCLE = { idle: 'idle', walk: 'walk' } as const
+/**
+ * Animation cycles in the sheets; a cycle's tag is `<cycle>-<facing>` (idle-down, walk-up-left...). The work cycles
+ * (critique 01) hold their tool only while they play: the hoe in `arar`, the can in `regar`.
+ */
+export const CHARACTER_CYCLE = {
+  idle: 'idle',
+  walk: 'walk',
+  till: 'arar',
+  water: 'regar',
+  plant: 'plantar',
+  harvest: 'colher',
+} as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 
 /** How a character looks (body, skin, what they wear) and one worn item: the shared shape the server stores. */

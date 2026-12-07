@@ -1,6 +1,6 @@
 {
  "id": "chao",
- "label": "Ch\u00e3o do s\u00edtio",
+ "label": "Chão do sítio",
  "shape": "iso",
  "tile": 128,
  "seed": 7,
@@ -19,9 +19,10 @@
    "lip": 0.5,
    "states": {
     "molhada": {
-     "light": -0.55
+     "material": "terra-arada-molhada"
     }
-   }
+   },
+   "bed": {"furrow": 0.4, "lip": 0.5, "light": 0.3, "shade": 0.36}
   },
   {
    "id": "grama",

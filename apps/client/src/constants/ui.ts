@@ -58,7 +58,14 @@ export const BAG = {
   cell: atDensity(22),
   /** The count sits at the cell's lower right. */
   countInset: atDensity(1),
+  /** Quality stars (atelier icon 'estrela-selo', a small star in the middle of a 32 px frame) along the cell's top
+   * left, overlapping the item's icon like a badge: the first star's middle, and the step between stars. */
+  starAt: atDensity(5.5),
+  starStep: atDensity(5),
+  maxStars: 3,
 } as const
+/** The icon of one quality star. */
+export const QUALITY_STAR_ICON = 'estrela-selo'
 
 /** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
  * faded the tabs not shown are. */
@@ -90,8 +97,6 @@ export const HUD_TEXT = {
   shipping: 'Caixa',
   shippingEmpty: 'Nada a vender',
   inBox: 'Na caixa',
-  /** Quality stars after an item's count. */
-  star: '*',
 } as const
 
 /** Game feel: short motions that answer every action (art px designed at density 1, and ms). */

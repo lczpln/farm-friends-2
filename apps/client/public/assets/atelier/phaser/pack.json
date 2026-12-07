@@ -45,6 +45,30 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_folhas",
+    "textureURL": "efeitos/folhas.png",
+    "atlasURL": "efeitos/folhas.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_gotas",
+    "textureURL": "efeitos/gotas.png",
+    "atlasURL": "efeitos/gotas.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_poeira",
+    "textureURL": "efeitos/poeira.png",
+    "atlasURL": "efeitos/poeira.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_semente",
+    "textureURL": "efeitos/semente.png",
+    "atlasURL": "efeitos/semente.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__corpo",
     "textureURL": "personagens/homem/corpo.png",
     "atlasURL": "personagens/homem/corpo.json"

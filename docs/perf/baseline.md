@@ -41,3 +41,13 @@ second, a pass over the worked tiles) cost nothing measurable. Heap moves a few 
 
 Density 2 keeps the frame rate and draw calls. GPU memory for the game's textures grows about 3.7x (39 to 145 MB,
 measured in the density test); the heap above is JS only. Measure on a low-end phone before closing M2.
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-07 | work cycles (8 directions x 4 cycles, tools held), character sheets loaded on demand | desktop / phone | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 2 / 13 | 26.3 / 24.8 |
+
+Work cycles (critique 01): every character sheet grew to 3420x688 (9.4 MB of video memory each); loaded eagerly,
+the 105 sheets of atelier's pack would take 970 MB. The game now loads only the sheets a look wears, bakes them into
+one texture and drops the layers (`entities/characterPack.ts`, `characterSheets.ts`, `Paperdoll`). Video memory of
+every loaded texture (`window.__ff2.textureMemory()`, phone profile, on the farm): 65 MB, down from 145 MB on main
+before this change. Frame rate and draw calls unchanged; the JS heap is lower (no sheet tables kept).

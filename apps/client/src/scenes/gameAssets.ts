@@ -1,6 +1,6 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import {
-  ATELIER_PACK_KEY,
+  ATELIER_PACK_JSON_KEY,
   ATELIER_PACK_URL,
   ATELIER_PATH,
   FARM_MAP_KEY,
@@ -9,6 +9,8 @@ import {
   MAPS_PATH,
 } from '../constants/assets'
 import { AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL, AUDIO_PATH } from '../constants/audio'
+import { splitCharacterSheets, type AssetPack } from '../entities/characterPack'
+import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
@@ -18,9 +20,19 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
   load.setPath(MAPS_PATH)
   load.tilemapTiledJSON(FARM_MAP_KEY, FARM_MAP_URL)
-  // Last: the pack's own files are queued once it loads, relative to the loader path at that time.
+  // Last: the pack is read as JSON first, so the character sheets can be left out of it (loaded per look worn, see
+  // CharacterSheets); its own files are then queued relative to the loader path at that time.
   load.setPath(ATELIER_PATH)
-  load.pack(ATELIER_PACK_KEY, ATELIER_PACK_URL)
+  load.json(ATELIER_PACK_JSON_KEY, ATELIER_PACK_URL)
+  load.once(
+    `${Phaser.Loader.Events.FILE_KEY_COMPLETE}json-${ATELIER_PACK_JSON_KEY}`,
+    (_key: string, _type: string, data: AssetPack) => {
+      const { pack, sheets } = splitCharacterSheets(data)
+      CharacterSheets.install(load.scene.game, new CharacterSheets(sheets, ATELIER_PATH))
+      load.setPath(ATELIER_PATH)
+      load.addPack(pack)
+    },
+  )
 }
 
 /** Makes the textures drawn in code, once the game assets are in. Only the first call draws them. */

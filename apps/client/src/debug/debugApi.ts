@@ -1,10 +1,11 @@
 import { addItem, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { CHARACTER_KEY_PREFIX } from '../constants/character'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
 import { DEBUG_ENABLED, PERF_ENABLED } from './debugFlags'
-import { PerfProbe, type PerfStats } from './PerfProbe'
+import { BYTES_PER_MB, PerfProbe, type PerfStats } from './PerfProbe'
 
 interface ScreenPoint {
   x: number
@@ -17,6 +18,8 @@ export interface DebugApi {
   position(): { u: number; v: number }
   facing(): string
   isWalking(): boolean
+  /** The animation the farmer's sprite plays (`<cycle>-<facing>`), or null before the look is baked. */
+  animation(): string | null
   walkTo(u: number, v: number): boolean
   /** Where a ground point (tiles) is on the page, in CSS px, for real clicks. */
   tileToPage(u: number, v: number): ScreenPoint
@@ -71,6 +74,8 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
+  /** Video memory of every loaded texture (RGBA, MB) and how many textures are character sheets. */
+  textureMemory(): { mb: number; characterSheets: number }
 }
 
 declare global {
@@ -80,6 +85,18 @@ declare global {
 }
 
 let probe: PerfProbe | undefined
+
+const BYTES_PER_PIXEL = 4
+function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number } {
+  let bytes = 0
+  let characterSheets = 0
+  for (const key of game.textures.getTextureKeys()) {
+    const texture = game.textures.get(key)
+    for (const source of texture.source) bytes += source.width * source.height * BYTES_PER_PIXEL
+    if (key.startsWith(CHARACTER_KEY_PREFIX)) characterSheets++
+  }
+  return { mb: bytes / BYTES_PER_MB, characterSheets }
+}
 
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {
   if (!DEBUG_ENABLED) return
@@ -104,6 +121,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     position: () => ({ u: player.position.x, v: player.position.y }),
     facing: () => player.facing,
     isWalking: () => player.isWalkingPath,
+    textureMemory: () => textureMemory(game),
+    animation: () => player.sprite.anims.currentAnim?.key ?? null,
     walkTo: (u, v) => scene.walkTo(u, v),
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())

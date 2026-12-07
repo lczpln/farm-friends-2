@@ -1,14 +1,15 @@
 import Phaser from 'phaser'
 import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { BAG, MODAL, UI_DEPTH } from '../constants/ui'
+import { BAG, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
 import { pressFeel, pulseFeel } from './kit/feel'
 import { Modal } from './kit/Modal'
 import { addPaperSlice } from './paperSlice'
 
-/** One cell of the panel: an item's icon and the text at its lower right (a count, a price). */
+/** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
 export interface BagEntry {
   itemId: string
+  /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number
   qty: number
   label: string
@@ -27,6 +28,7 @@ export interface BagView {
 
 interface Cell {
   icon: Phaser.GameObjects.Image
+  stars: Phaser.GameObjects.Image[]
   count: Phaser.GameObjects.BitmapText
 }
 
@@ -67,6 +69,7 @@ export class BagPanel {
         for (const c of this.cells) {
           c.icon.setVisible(false)
           c.count.setVisible(false)
+          for (const star of c.stars) star.setVisible(false)
         }
         this.onOpenChange(false)
       },
@@ -160,6 +163,7 @@ export class BagPanel {
       const visible = i < this.shown && entry !== undefined
       c.icon.setVisible(visible)
       c.count.setVisible(visible)
+      c.stars.forEach((star, s) => star.setVisible(visible && s < entry.quality))
       if (!visible) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       c.count.setText(entry.label)
@@ -183,6 +187,7 @@ export class BagPanel {
       const x = left + (i % columns) * cell
       const y = top + Math.floor(i / columns) * cell
       c.icon.setPosition(x + cell / 2, y + cell / 2).setAlpha(alpha)
+      c.stars.forEach((star, s) => star.setPosition(x + BAG.starAt + s * BAG.starStep, y + BAG.starAt).setAlpha(alpha))
       c.count.setPosition(x + cell - countInset - c.count.width, y + cell - countInset - c.count.height).setAlpha(alpha)
     }
   }
@@ -204,12 +209,18 @@ export class BagPanel {
       .image(0, 0, ICONS_KEY)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 3)
+    const stars = Array.from({ length: BAG.maxStars }, () =>
+      this.scene.add
+        .image(0, 0, ICONS_KEY, iconFrame(this.scene, QUALITY_STAR_ICON))
+        .setScrollFactor(0)
+        .setDepth(UI_DEPTH + 4),
+    )
     const count = this.scene.add
       .bitmapText(0, 0, HUD_FONT_KEY, '')
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 4)
-    return { icon, count }
+    return { icon, stars, count }
   }
 
   private layoutButton(): void {

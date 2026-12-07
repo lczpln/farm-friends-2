@@ -1,17 +1,16 @@
-import { findPath, tileToWorld, vec2, type CollisionGrid } from '@ff2/shared'
+import { findPath, vec2, type CollisionGrid } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { DEPTH } from '../constants/depth'
+import { WORK_LOOK } from '../constants/effects'
 import {
   MAX_WORK_MARKS,
   WORK_DURATION_MS,
-  WORK_MARKER_ALPHA,
-  WORK_MARKER_COLOUR,
-  WORK_MARKER_KEY,
+  WORK_IMPACT_MS,
   WORK_REACH_TILES,
   type ActionId,
 } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { nearestJob, type Job } from './nearestJob'
+import { WorkMarks } from './WorkMarks'
 
 const CELL_CENTRE = 0.5
 
@@ -26,15 +25,16 @@ type State = 'idle' | 'walking' | 'working'
 
 /**
  * Cells marked for work (way 3): the farmer works through them on their own, nearest first, walking within reach
- * of each, facing it, then doing the action. A fixed pool of markers shows what is still to do.
+ * of each, facing it, then working it: the farmer plays the action's cycle and the rule is applied when the tool
+ * lands (WORK_IMPACT_MS), so the ground changes on the blow. WorkMarks shows what is still to do.
  */
 export class WorkQueue {
   private readonly jobs: WorkJob[] = []
-  private readonly markers: Phaser.GameObjects.Image[] = []
+  private readonly marks: WorkMarks
   private state: State = 'idle'
   private current: WorkJob | undefined
-  private workLeftMs = 0
-  private readonly scratch = vec2()
+  private workedMs = 0
+  private landed = false
 
   constructor(
     scene: Phaser.Scene,
@@ -42,16 +42,7 @@ export class WorkQueue {
     private readonly collision: CollisionGrid,
     private readonly perform: (job: WorkJob) => void,
   ) {
-    for (let i = 0; i < MAX_WORK_MARKS; i++) {
-      this.markers.push(
-        scene.add
-          .image(0, 0, WORK_MARKER_KEY)
-          .setTint(WORK_MARKER_COLOUR)
-          .setAlpha(WORK_MARKER_ALPHA)
-          .setDepth(DEPTH.groundMarkers)
-          .setVisible(false),
-      )
-    }
+    this.marks = new WorkMarks(scene)
   }
 
   get pending(): readonly WorkJob[] {
@@ -81,6 +72,7 @@ export class WorkQueue {
   }
 
   update(deltaMs: number): void {
+    this.marks.update(deltaMs)
     if (this.state === 'idle') this.startNext()
     const job = this.current
     if (!job) return
@@ -88,8 +80,9 @@ export class WorkQueue {
       if (this.inReach(job)) this.beginWork(job)
       else if (!this.player.isWalkingPath) this.finish(job, false)
     } else if (this.state === 'working') {
-      this.workLeftMs -= deltaMs
-      if (this.workLeftMs <= 0) this.finish(job, true)
+      this.workedMs += deltaMs
+      if (!this.landed && this.workedMs >= (WORK_IMPACT_MS[job.action] ?? WORK_DURATION_MS)) this.land(job)
+      if (this.workedMs >= WORK_DURATION_MS) this.finish(job, true)
     }
   }
 
@@ -114,13 +107,25 @@ export class WorkQueue {
   private beginWork(job: WorkJob): void {
     this.player.stopPath()
     this.player.face(job.u + CELL_CENTRE, job.v + CELL_CENTRE)
-    this.workLeftMs = WORK_DURATION_MS
+    this.workedMs = 0
+    this.landed = false
     this.state = 'working'
+    const look = WORK_LOOK[job.action]
+    if (look) this.player.startWork(look.cycle)
+    this.syncMarkers()
   }
 
-  /** Removes the job; performs it when the farmer got there and worked it. */
+  /** The tool lands: the rule is applied and the mark fades. */
+  private land(job: WorkJob): void {
+    this.landed = true
+    this.perform(job)
+    this.marks.finish(job)
+  }
+
+  /** Removes the job; lands it first if the farmer worked it and it has not landed yet. */
   private finish(job: WorkJob, worked: boolean): void {
-    if (worked) this.perform(job)
+    if (worked && !this.landed) this.land(job)
+    if (this.state === 'working') this.player.endWork()
     const index = this.jobs.indexOf(job)
     if (index >= 0) this.jobs.splice(index, 1)
     this.current = undefined
@@ -134,12 +139,6 @@ export class WorkQueue {
   }
 
   private syncMarkers(): void {
-    this.markers.forEach((marker, i) => {
-      const job = this.jobs[i]
-      marker.setVisible(job !== undefined)
-      if (!job) return
-      tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch)
-      marker.setPosition(this.scratch.x, this.scratch.y)
-    })
+    this.marks.show(this.jobs, this.state === 'working' ? this.current : undefined)
   }
 }
