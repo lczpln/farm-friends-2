@@ -63,5 +63,25 @@
    ".....SL.........................",
    "................................"
   ]
+ },
+ "variants": {
+  "madeira": {
+   "label": "Enxada de madeira",
+   "swap": {
+    "ferro": "madeira-escura"
+   }
+  },
+  "aco": {
+   "label": "Enxada de aço",
+   "swap": {
+    "ferro": "ardosia"
+   }
+  },
+  "temperado": {
+   "label": "Enxada de aço temperado",
+   "swap": {
+    "ferro": "agua"
+   }
+  }
  }
 }

@@ -1,0 +1,16 @@
+/**
+ * Files the server reads, from this app's folder. This module sits at the top of src/, at the same depth as the
+ * bundle (dist/main.mjs), so `import.meta.url` resolves the same in development (tsx) and in production. Keep every
+ * path here: a module deeper in src/ would resolve differently once bundled.
+ */
+const APP_DIR = new URL('../', import.meta.url)
+
+export const SERVER_PATHS = {
+  /** SQL migrations written by drizzle-kit. */
+  migrations: new URL('drizzle/', APP_DIR).pathname,
+  /** The farm map, for the new farmer's spawn. */
+  farmMap: new URL('../../maps/farm.tmj', APP_DIR),
+  /** Built front ends (`pnpm build:deploy`). */
+  siteDist: new URL('../site/dist/', APP_DIR).pathname,
+  gameDist: new URL('../client/dist/', APP_DIR).pathname,
+} as const

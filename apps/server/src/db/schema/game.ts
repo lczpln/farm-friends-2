@@ -1,0 +1,114 @@
+/**
+ * Game tables. The in-memory GameStore is the truth for game state; these tables are its storage:
+ * - player_docs: one JSONB PlayerDoc per player, upserted in batches every few seconds (never on each action).
+ * - world_docs: server-wide JSONB docs (village, fair, weather grid...), flushed the same way.
+ * - players and farms: relational rows other code queries with SQL (profiles, admin, nearest friends). Their game
+ *   columns are mirrors of the doc, refreshed by the same flush, never read back into the game.
+ * - friendships, friend_invites: social graph, written when it changes (not game state).
+ */
+import type { CharacterLook, PlayerDoc, VersionedDoc } from '@ff2/shared'
+import { sql } from 'drizzle-orm'
+import {
+  check,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+import { user } from './auth'
+
+const createdAt = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+
+/** A user who started playing (saved a character). One per auth user; the id is the user id. */
+export const players = pgTable('players', {
+  id: text('id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  /** The character's name, unique by `nameKey` (case and accents do not count). */
+  name: text('name').notNull(),
+  nameKey: text('name_key').notNull().unique(),
+  /** Before the farm exists this is the only copy; afterwards a mirror of `doc.look`. */
+  look: jsonb('look').$type<CharacterLook>().notNull(),
+  /** Mirrors of the doc, for SQL reads (rankings, admin). */
+  level: integer('level').notNull().default(1),
+  reputation: integer('reputation').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** The player's game state. Exists from farm creation on. */
+export const playerDocs = pgTable('player_docs', {
+  playerId: text('player_id')
+    .primaryKey()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  /** Copy of doc.v, to find docs that still need a migration without parsing JSON. */
+  version: integer('version').notNull(),
+  doc: jsonb('doc').$type<PlayerDoc>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/** One farm per player; biome and world point never change after creation. */
+export const farms = pgTable(
+  'farms',
+  {
+    ownerId: text('owner_id')
+      .primaryKey()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** Same as doc.farm.name (set at creation; a rename must go through an account route); unique by `nameKey` (case and accents do not count). */
+    name: text('name').notNull(),
+    nameKey: text('name_key').notNull().unique(),
+    biome: text('biome').notNull(),
+    worldX: doublePrecision('world_x').notNull(),
+    worldY: doublePrecision('world_y').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index('farms_biome_idx').on(table.biome), index('farms_world_idx').on(table.worldX, table.worldY)],
+)
+
+/**
+ * Friendship is mutual (an invite link makes both friends at once), so a pair is stored once with the smaller
+ * id first. Look up a player's friends on both columns.
+ */
+export const friendships = pgTable(
+  'friendships',
+  {
+    playerA: text('player_a')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    playerB: text('player_b')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerA, table.playerB] }),
+    index('friendships_player_b_idx').on(table.playerB),
+    check('friendships_ordered_pair', sql`${table.playerA} < ${table.playerB}`),
+  ],
+)
+
+/** Shareable invite links (WhatsApp); opening one makes the two players friends. */
+export const friendInvites = pgTable(
+  'friend_invites',
+  {
+    code: text('code').primaryKey(),
+    inviterId: text('inviter_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('friend_invites_inviter_idx').on(table.inviterId)],
+)
+
+/** Server-wide state documents by key (village restoration, the day's fair, weather grid), each versioned. */
+export const worldDocs = pgTable('world_docs', {
+  key: text('key').primaryKey(),
+  version: integer('version').notNull(),
+  doc: jsonb('doc').$type<VersionedDoc>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
