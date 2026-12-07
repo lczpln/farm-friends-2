@@ -3,448 +3,632 @@
  * eye, barbels) and keeps its own markings, so the set reads as one family while each species is told apart.
  */
 import type { Icon } from './icons-build'
-import { type Pt, ball, canvas, leaf, line, nudge, polygonRows, put, repaint, tiltedBall, tube } from './icon-kit'
+import {
+  type Pt,
+  ball,
+  canvas,
+  line,
+  nudge,
+  polygonRows,
+  put,
+  repaint,
+  speck,
+  tiltedBall,
+  toneOf,
+  tube,
+} from './icon-kit'
 import type { Canvas } from './painter'
-import { pyRound } from '../lib/pyFormat'
 
 type Tone = readonly [family: string, tone: number]
-type TailShape = 'fork' | 'round' | 'square'
+type TailShape = 'fork' | 'round' | 'square' | 'lunate'
+type DorsalShape = 'soft' | 'spiny' | 'sail' | 'round'
+
+/** Half heights of the body above and below its middle line, as shares of `height`, from snout (t 0) to tail (t 1). */
+type Profile = readonly number[]
+const PROFILE_T = [0, 0.1, 0.25, 0.45, 0.7, 0.9, 1] as const
+const SLENDER_UP: Profile = [0.3, 0.62, 0.9, 1, 0.8, 0.42, 0.3]
+const SLENDER_DOWN: Profile = [0.22, 0.58, 0.88, 1, 0.82, 0.42, 0.3]
+const DEEP_UP: Profile = [0.36, 0.75, 1, 1, 0.82, 0.42, 0.28]
+const DEEP_DOWN: Profile = [0.3, 0.7, 0.95, 1, 0.8, 0.4, 0.28]
+const FLAT_HEAD_UP: Profile = [0.22, 0.45, 0.7, 0.92, 0.82, 0.45, 0.3]
+
+/** Body px: which share of its height sits above (0 = back) and its place along (t). */
+interface BodyPx {
+  t: number
+  v: number
+}
 
 interface FishSpec {
-  /** the body's middle and half sizes, in art px */
-  body: readonly [cx: number, cy: number, rx: number, ry: number]
+  /** snout x, tail-base x (art px), the middle line y and the body's half height */
+  from: number
+  to: number
+  cy: number
+  height: number
+  up?: Profile
+  down?: Profile
   back: Tone
   belly: Tone
-  /** where the belly starts, from -1 (top) to 1 (bottom) of the body */
+  /** where the belly colour starts, as a share of the height from the back (0..1) */
   bellyFrom?: number
   tail: TailShape
+  tailLength?: number
   tailTone: Tone
-  /** a dorsal fin along this share of the back (from, to: 0 head .. 1 tail) and its height */
+  /** the tail's outer rim in another colour (none when undefined) */
+  tailEdge?: Tone
+  /** the dorsal fin: from and to along the back (t), its height and kind */
   dorsal?: readonly [from: number, to: number, height: number]
-  /** spiny dorsal: rays in two tones */
-  spiny?: boolean
+  dorsalShape?: DorsalShape
   finTone?: Tone
-  /** a small adipose fin before the tail (catfish, characins) */
+  /** the anal fin along the belly (t) and its height */
+  anal?: readonly [from: number, to: number, height: number]
   adipose?: boolean
-  /** barbels at the mouth (catfish) and their length */
   barbels?: number
-  /** a flat, wide head (catfish): the top of the head is pressed down */
-  flatHead?: boolean
-  eye?: number
-  /** markings painted on the body after it is lit */
-  marks?: (c: Canvas, inBody: (x: number, y: number) => boolean) => void
+  eye?: 2 | 3
+  /** iris colour round the pupil */
+  iris?: Tone
+  /** the mouth's length in px, from the snout back */
+  mouth?: number
+  /** a lateral line drawn a step lighter */
+  lateral?: boolean
+  /** scale edges a step darker on the upper body */
+  scales?: boolean
+  /** markings painted on the body after it is lit: see BodyPx */
+  marks?: (c: Canvas, at: (x: number, y: number) => BodyPx | undefined) => void
 }
 
 const DEFAULT_FIN: Tone = ['ardosia', -2]
+/** How much taller the body is drawn than its spec's half height. */
+const FISH_GROW = 1.15
 
-function tailOf(c: Canvas, x0: number, cy: number, h: number, shape: TailShape, [fam, tone]: Tone): void {
-  const len = 7
-  for (let j = 0; j < len; j++) {
-    const spread = 1.5 + (j / (len - 1)) * h
-    for (let i = -Math.ceil(spread); i <= Math.ceil(spread); i++) {
-      if (Math.abs(i) > spread) continue
-      const end = j === len - 1
-      if (shape === 'fork' && j > 3 && Math.abs(i) < (j - 3) * 1.1) continue
-      if (shape === 'round' && j > len - 3 && Math.abs(i) > spread - (j - len + 3) * 1.5) continue
-      const ray = (i + 20) % 2 ? 0 : -1
-      put(c, x0 + j, Math.round(cy + i), fam, tone + ray + (end ? -1 : 0) + (i < 0 ? 1 : 0))
-    }
-  }
+/** A profile's value at t, eased between its points. */
+function profileAt(p: Profile, t: number): number {
+  const k = Math.max(
+    0,
+    PROFILE_T.findIndex((pt, i) => t <= (PROFILE_T[i + 1] ?? 2) && t >= pt),
+  )
+  const t0 = PROFILE_T[k]!
+  const t1 = PROFILE_T[k + 1] ?? 1
+  const f = t1 > t0 ? (t - t0) / (t1 - t0) : 0
+  const ease = (1 - Math.cos(f * Math.PI)) / 2
+  return p[k]! + ((p[k + 1] ?? p[k]!) - p[k]!) * ease
+}
+
+/** Distance from p to the segment a-b. */
+function segDist(p: Pt, a: Pt, b: Pt): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+  return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
+}
+
+/**
+ * A fin: the solid shape spanned by its rays (base points to end points), each px toned by its nearest ray, so rays
+ * and the membrane between them alternate; the outer rim a step lighter (or in `edge`).
+ */
+function finFan(c: Canvas, rays: readonly (readonly [Pt, Pt])[], [fam, tone]: Tone, edge?: Tone): void {
+  const outline: Pt[] = [...rays.map((r) => r[0]), ...rays.map((r) => r[1]).reverse()]
+  const { rows, at } = polygonRows(outline)
+  rows.forEach((r, i) =>
+    [...r].forEach((ch, j) => {
+      if (ch !== '#') return
+      const p: Pt = [at[0] + j + 0.5, at[1] + i + 0.5]
+      let best = 0
+      let bestD = Infinity
+      rays.forEach(([ra, rb], k) => {
+        const d = segDist(p, ra, rb)
+        if (d < bestD) [best, bestD] = [k, d]
+      })
+      let rimD = Infinity
+      for (let k = 0; k + 1 < rays.length; k++) rimD = Math.min(rimD, segDist(p, rays[k]![1], rays[k + 1]![1]))
+      const rim = rimD < 0.9
+      const ray = Math.floor(best / 2) % 2
+      put(c, p[0], p[1], rim && edge ? edge[0] : fam, rim ? (edge ? edge[1] : tone + 1) : tone - ray)
+    }),
+  )
 }
 
 function fish(s: FishSpec): Canvas {
   const c = canvas()
-  const [cx, cy, rx, ry] = s.body
+  // drawn a little larger than the spec's numbers, so the fish fills its cell like the other icons
+  const from = s.from - 1
+  const { to, cy } = s
+  const height = s.height * FISH_GROW
+  const up = s.up ?? SLENDER_UP
+  const down = s.down ?? SLENDER_DOWN
   const fin = s.finTone ?? DEFAULT_FIN
-  const tailX = Math.round(cx + rx - 2)
-  // behind the body: tail, dorsal, anal and adipose fins
-  tailOf(c, tailX, cy, Math.min(ry * 1.1, 7), s.tail, s.tailTone)
+  const len = to - from
+  const tOf = (x: number): number => (x + 0.5 - from) / len
+  const topAt = (x: number): number => cy - height * profileAt(up, Math.min(1, Math.max(0, tOf(x))))
+  const botAt = (x: number): number => cy + height * profileAt(down, Math.min(1, Math.max(0, tOf(x))))
+  const xAt = (t: number): number => Math.round(from + t * len)
+
+  // ---- behind the body: tail, dorsal, anal, adipose
+  const tl = s.tailLength ?? 7
+  const tailRays: [Pt, Pt][] = []
+  const tTop = topAt(to)
+  const tBot = botAt(to)
+  const spread = Math.max(height * 0.95, 5)
+  for (let k = 0; k <= 14; k++) {
+    const f = k / 14 // 0 top lobe .. 1 bottom lobe
+    const a: Pt = [to - 1, tTop + (tBot - tTop) * f]
+    const off = (f - 0.5) * 2 // -1..1
+    let reach = tl
+    if (s.tail === 'fork') reach = tl * (0.45 + 0.55 * Math.pow(Math.abs(off), 0.7))
+    else if (s.tail === 'lunate') reach = tl * (0.7 + 0.3 * Math.abs(off))
+    else if (s.tail === 'round') reach = tl * (1 - 0.3 * off * off)
+    tailRays.push([a, [a[0] + reach, cy + off * spread * (s.tail === 'round' ? 0.85 : 1)]])
+  }
+  finFan(c, tailRays, s.tailTone, s.tailEdge)
+
   if (s.dorsal) {
-    const [from, to, h] = s.dorsal
-    const x0 = Math.round(cx - rx + from * 2 * rx)
-    const x1 = Math.round(cx - rx + to * 2 * rx)
-    for (let x = x0; x <= x1; x++) {
-      const u = (x + 0.5 - cx) / rx
-      const top = cy - ry * Math.sqrt(Math.max(0, 1 - u * u))
-      const k = (x - x0) / Math.max(1, x1 - x0)
-      const height = h * (s.spiny ? 0.7 + 0.3 * Math.sin(k * Math.PI) : 1 - k * 0.6)
-      for (let y = Math.round(top - height); y <= Math.round(top) + 1; y++)
-        put(c, x, y, fin[0], fin[1] + (s.spiny ? (x % 2 ? 0 : -1) : y === Math.round(top - height) ? 1 : 0))
+    const [d0, d1, h] = s.dorsal
+    const rays: [Pt, Pt][] = []
+    for (let x = xAt(d0); x <= xAt(d1); x++) {
+      const k = (x - xAt(d0)) / Math.max(1, xAt(d1) - xAt(d0))
+      const shape = s.dorsalShape ?? 'soft'
+      const reach =
+        shape === 'spiny'
+          ? h * (0.75 + 0.25 * Math.sin(k * Math.PI)) * (x % 2 ? 1 : 0.82)
+          : shape === 'sail'
+            ? h * (1 - k * 0.2)
+            : shape === 'round'
+              ? h * Math.sin(Math.min(1, 0.15 + k) * Math.PI) * 0.9 + 1
+              : h * (1 - k * 0.7)
+      const base: Pt = [x, topAt(x) + 1]
+      rays.push([base, [x + reach * 0.45, topAt(x) - reach]])
     }
+    finFan(c, rays, fin)
   }
-  const anal: Pt[] = [
-    [cx + rx * 0.25, cy + ry * 0.7],
-    [cx + rx * 0.5, cy + ry + 3],
-    [cx + rx * 0.7, cy + ry * 0.6],
-  ]
-  const { rows, at } = polygonRows(anal)
-  rows.forEach((r, i) =>
-    [...r].forEach((ch, j) => ch === '#' && put(c, at[0] + j, at[1] + i, fin[0], fin[1] - (j % 2))),
-  )
+  const [a0, a1, ah] = s.anal ?? [0.66, 0.84, height * 0.6]
+  const analRays: [Pt, Pt][] = []
+  for (let x = xAt(a0); x <= xAt(a1); x++) {
+    const k = (x - xAt(a0)) / Math.max(1, xAt(a1) - xAt(a0))
+    analRays.push([
+      [x, botAt(x) - 1],
+      [x + ah * 0.5, botAt(x) + ah * (1 - k * 0.6)],
+    ])
+  }
+  finFan(c, analRays, fin)
   if (s.adipose) {
-    const ax = Math.round(cx + rx * 0.72)
-    const ay = Math.round(cy - ry * 0.75)
+    const ax = xAt(0.84)
     for (const [dx, dy] of [
-      [0, -1],
+      [0, 0],
       [1, -1],
-      [1, -2],
       [2, -1],
+      [3, 0],
+      [1, 0],
+      [2, 0],
     ] as const)
-      put(c, ax + dx, ay + dy, fin[0], fin[1])
+      put(c, ax + dx, topAt(ax) + dy, fin[0], fin[1] + (dy < 0 ? 1 : 0))
   }
-  // the body, lit as a lump, then the belly in its own colour
-  ball(c, cx, cy, rx, ry, s.back[0], { base: s.back[1], range: 2 })
-  const inBody = (x: number, y: number): boolean => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
-  const bellyFrom = s.bellyFrom ?? 0.2
-  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
-    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-      const v = (y + 0.5 - cy) / ry
-      if (!inBody(x, y) || v < bellyFrom) continue
-      repaint(c, x, y, (p) => [
-        s.belly[0],
-        s.belly[1] + (p[1] - s.back[1]) + (v - bellyFrom < 0.15 && (x + y) % 2 ? 1 : 0),
-      ])
+
+  // ---- the body: a lit, countershaded spindle
+  const bodyAt = new Map<string, BodyPx>()
+  const bellyFrom = s.bellyFrom ?? 0.55
+  for (let x = from; x <= to; x++) {
+    const t = tOf(x)
+    const top = topAt(x)
+    const bot = botAt(x)
+    for (let y = Math.floor(top); y <= Math.ceil(bot); y++) {
+      if (y + 0.5 < top || y + 0.5 > bot) continue
+      // a rounded snout: the first columns lose their corners
+      if (t < 0.06 && (y + 0.5 < top + 0.8 || y + 0.5 > bot - 0.8)) continue
+      const v = (y + 0.5 - top) / (bot - top)
+      const sAcross = v * 2 - 1
+      const nx = t < 0.22 ? -((0.22 - t) / 0.22) * 0.75 : t > 0.85 ? ((t - 0.85) / 0.15) * 0.35 : 0
+      const ny = sAcross * 0.92
+      const nz = Math.sqrt(Math.max(0.05, 1 - nx * nx - ny * ny))
+      const lit = toneOf([nx, ny, nz], x, y, { base: 0, range: 2 })
+      const blend = v - bellyFrom
+      const isBelly = blend > 0.04 || (blend > -0.04 && (x + y) % 2 === 0)
+      const [fam, base] = isBelly ? s.belly : s.back
+      put(c, x, y, fam, base + lit)
+      bodyAt.set(`${x},${y}`, { t, v })
     }
   }
-  if (s.flatHead) {
-    for (let x = Math.floor(cx - rx); x < cx - rx * 0.4; x++) {
-      for (let y = Math.floor(cy - ry); y <= cy; y++) {
-        const u = (x + 0.5 - cx) / rx
-        const top = cy - ry * Math.sqrt(Math.max(0, 1 - u * u)) * (0.55 + 0.45 * ((x - (cx - rx)) / (rx * 0.6)))
-        if (y < top && c.px[y]?.[x]?.[0] === s.back[0]) c.px[y]![x] = undefined
-      }
+  const at = (x: number, y: number): BodyPx | undefined => bodyAt.get(`${x},${y}`)
+  // scales: offset rows of small arcs, each edge a step darker, on the back and flank
+  if (s.scales) {
+    for (const [key, { t, v }] of bodyAt) {
+      const [x, y] = key.split(',').map(Number) as [number, number]
+      if (t < 0.28 || t > 0.95 || v > 0.8) continue
+      const row = Math.floor(y / 2)
+      if (y % 2 === 1 && (x + (row % 2) * 2) % 4 === 0) nudge(c, x, y, -1)
+      else if (y % 2 === 0 && (x + (row % 2) * 2) % 4 === 1) nudge(c, x, y, 1)
     }
   }
-  s.marks?.(c, inBody)
-  // the gill cover's arc and the pectoral fin
-  const gx = Math.round(cx - rx * 0.55)
-  for (let y = Math.round(cy - ry * 0.6); y <= Math.round(cy + ry * 0.6); y++) {
-    const x = gx + pyRound(1.4 * Math.sin(((y - (cy - ry * 0.6)) / (ry * 1.2)) * Math.PI))
-    if (inBody(x, y)) nudge(c, x, y, -2)
+  if (s.lateral) {
+    for (let x = xAt(0.28); x <= to - 1; x++) {
+      const y = Math.round(topAt(x) + (botAt(x) - topAt(x)) * 0.42)
+      if (at(x, y)) nudge(c, x, y, x % 2 ? 1 : 2)
+    }
   }
-  leaf(c, [gx + 2, cy + ry * 0.2], [gx + 6, cy + ry * 0.55], 3, fin[0], { base: fin[1] + 1 })
-  // the eye: a dark pupil in a pale ring, a glint; then the mouth
-  const ex = Math.round(cx - rx * 0.72)
-  const ey = Math.round(cy - ry * 0.25)
+  s.marks?.(c, at)
+
+  // ---- the head: gill cover, pectoral fin, eye, mouth, barbels
+  const gx = xAt(0.25)
+  const gTop = topAt(gx)
+  const gBot = botAt(gx)
+  for (let y = Math.ceil(gTop + 1); y <= Math.floor(gBot - 1); y++) {
+    const f = (y - gTop) / (gBot - gTop)
+    const x = gx + Math.round(1.6 * Math.sin(f * Math.PI)) - 1
+    if (at(x, y)) {
+      nudge(c, x, y, -1)
+      nudge(c, x - 1, y, 1)
+    }
+  }
+  // the pectoral fin: a small fan just behind the gill, low on the flank
+  const pecBase: Pt = [gx + 1, cy + height * 0.25]
+  finFan(
+    c,
+    [0, 1, 2, 3].map((k): [Pt, Pt] => [
+      [pecBase[0], pecBase[1] + k * 0.5],
+      [pecBase[0] + 4.5 - k * 0.4, pecBase[1] + 1.5 + k * 0.9],
+    ]),
+    [fin[0], fin[1] + 1],
+  )
+  // the eye: a dark pupil with a glint, its iris showing as a thin ring above and in front
+  const ex = xAt(0.13)
+  const ey = Math.round(topAt(ex) + (botAt(ex) - topAt(ex)) * 0.32)
   const e = s.eye ?? 2
-  for (let dy = -1; dy < e; dy++) for (let dx = -1; dx < e; dx++) put(c, ex + dx, ey + dy, 'algodao', 1)
+  const iris = s.iris ?? [s.back[0], s.back[1] + 2]
+  for (let dy = -1; dy <= e; dy++)
+    for (let dx = -1; dx <= e; dx++) {
+      const corner = (dx === -1 || dx === e) && (dy === -1 || dy === e)
+      if (!corner) put(c, ex + dx, ey + dy, iris[0], iris[1] - (dx === e || dy === e ? 1 : 0))
+    }
   for (let dy = 0; dy < e; dy++) for (let dx = 0; dx < e; dx++) put(c, ex + dx, ey + dy, 'contorno', 0)
   put(c, ex, ey, 'algodao', 3)
-  const mx = Math.round(cx - rx) + 1
-  const my = Math.round(cy + ry * 0.15)
-  put(c, mx, my, 'contorno', 0)
-  put(c, mx + 1, my, s.back[0], s.back[1] - 3)
+  // the mouth: a short dark slit from the snout, longer on big-mouthed fish
+  const my = Math.round(cy + height * 0.08)
+  for (let k = 0; k < (s.mouth ?? 2); k++) if (at(from + k, my)) put(c, from + k, my, s.back[0], s.back[1] - 3)
   if (s.barbels) {
     const b = s.barbels
-    // whiskers sweeping back from the mouth: one long over the cheek, two short under the chin
     line(
-      [mx, my - 1],
-      [mx + b * 0.9, my - 2 - b * 0.25],
-      (x, y, k) => k > 1 && put(c, x, y - (k > 3 ? 1 : 0), 'contorno', 0),
+      [from + 1, my - 1],
+      [from + b * 0.9, my - 2 - b * 0.3],
+      (x, y, k) => k > 0 && put(c, x, y - (k > 3 ? 1 : 0), 'contorno', 0),
     )
-    line([mx, my + 1], [mx + b * 0.5, my + 3], (x, y) => put(c, x, y, 'contorno', 0))
-    line([mx + 1, my + 2], [mx + b * 0.7, my + 4], (x, y) => put(c, x, y, s.back[0], s.back[1] - 3))
+    line([from + 1, my + 1], [from + b * 0.55, my + 3], (x, y) => put(c, x, y, 'contorno', 0))
+    line([from + 2, my + 2], [from + b * 0.8, my + 4], (x, y) => put(c, x, y, s.back[0], s.back[1] - 3))
   }
   return c
 }
 
-/** Spots of one tone where pick(x, y) says so, inside the body. */
+/** Paints body px where pick says, with one tone. */
 const spots =
-  (family: string, tone: number, pick: (x: number, y: number) => boolean) =>
-  (c: Canvas, inBody: (x: number, y: number) => boolean): void => {
-    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (inBody(x, y) && pick(x, y)) put(c, x, y, family, tone)
+  (family: string, tone: number, pick: (x: number, y: number, p: BodyPx) => boolean) =>
+  (c: Canvas, at: (x: number, y: number) => BodyPx | undefined): void => {
+    for (let y = 0; y < 32; y++) {
+      for (let x = 0; x < 32; x++) {
+        const p = at(x, y)
+        if (p && pick(x, y, p)) put(c, x, y, family, tone)
+      }
+    }
   }
+/** Vertical bars at these shares of the length (t), `width` wide, above `below` (share of the height). */
+const bars =
+  (family: string, tone: number, ts: readonly number[], width: number, below = 0.85) =>
+  (x: number, _y: number, p: BodyPx): boolean =>
+    p.v < below && ts.some((t) => Math.abs(p.t - t) * 25 < width / 2) && (x + _y) % 5 !== 0
 
-const bagre = (): Canvas =>
+const lambari = (): Canvas =>
   fish({
-    body: [15, 17, 12, 5],
-    back: ['pedra', 0],
-    belly: ['algodao', -1],
-    bellyFrom: 0.3,
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 5,
+    back: ['ardosia', 1],
+    belly: ['algodao', 1],
+    bellyFrom: 0.58,
     tail: 'fork',
-    tailTone: ['pedra', -1],
-    dorsal: [0.3, 0.42, 5],
+    tailTone: ['fruta', 0],
+    tailEdge: ['fruta', -1],
+    dorsal: [0.47, 0.58, 4],
+    finTone: ['algodao', -1],
     adipose: true,
-    barbels: 8,
-    flatHead: true,
-    finTone: ['pedra', -2],
+    iris: ['algodao', 1],
+    lateral: true,
+    scales: true,
+    marks: (c, at) => {
+      // the dark shoulder spot and the band to the tail
+      spots('contorno', 0, (x, y, p) => Math.abs(p.t - 0.3) < 0.04 && p.v > 0.25 && p.v < 0.5)(c, at)
+      spots('ardosia', -3, (x, y, p) => p.t > 0.86 && p.v > 0.35 && p.v < 0.65)(c, at)
+    },
+  })
+
+const tilapia = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 7.5,
+    up: DEEP_UP,
+    down: DEEP_DOWN,
+    back: ['ardosia', 0],
+    belly: ['algodao', -1],
+    bellyFrom: 0.62,
+    tail: 'square',
+    tailLength: 6,
+    tailTone: ['ardosia', -1],
+    tailEdge: ['fruta', 0],
+    dorsal: [0.28, 0.92, 5],
+    dorsalShape: 'spiny',
+    anal: [0.65, 0.9, 4],
+    eye: 3,
+    iris: ['milho', -1],
+    scales: true,
+    marks: spots('ardosia', -4, bars('ardosia', -4, [0.38, 0.56, 0.74], 3.4, 0.8)),
   })
 
 const cara = (): Canvas =>
   fish({
-    body: [14, 16, 10, 7.5],
+    from: 4,
+    to: 23,
+    cy: 16,
+    height: 7.5,
+    up: DEEP_UP,
+    down: DEEP_DOWN,
     back: ['couve', 0],
-    belly: ['grama', 0],
-    bellyFrom: 0.35,
+    belly: ['grama', 1],
+    bellyFrom: 0.6,
     tail: 'round',
+    tailLength: 6,
     tailTone: ['couve', -1],
     dorsal: [0.25, 0.95, 4],
-    spiny: true,
-    finTone: ['couve', -2],
+    dorsalShape: 'spiny',
+    finTone: ['couve', -1],
+    anal: [0.62, 0.92, 4],
     eye: 3,
-    marks: (c, inBody) => {
-      // the dark blotch mid side and faint bars
-      for (let y = 14; y < 18; y++)
-        for (let x = 15; x < 19; x++) if ((x - 16.5) ** 2 + (y - 15.5) ** 2 < 4.5) put(c, x, y, 'pinho', -1)
-      spots('couve', -2, (x, y) => (x === 12 || x === 21) && y % 3 !== 0)(c, inBody)
-    },
-  })
-
-const cascudo = (): Canvas => {
-  const c = fish({
-    body: [15, 18, 12, 5.5],
-    back: ['madeira-escura', 0],
-    belly: ['madeira-escura', -1],
-    bellyFrom: 0.5,
-    tail: 'square',
-    tailTone: ['madeira-escura', -1],
-    dorsal: [0.25, 0.55, 7],
-    spiny: true,
-    finTone: ['madeira-escura', -1],
-    flatHead: true,
-    barbels: 3,
-    marks: (cv, inBody) => {
-      // armour plates: rows of scutes, and pale spots
-      spots('madeira-escura', -2, (x, y) => (x + (y % 4 < 2 ? 0 : 2)) % 4 === 0 && y % 2 === 0)(cv, inBody)
-      spots('palha', -1, (x, y) => (x * 5 + y * 7) % 13 === 0)(cv, inBody)
-    },
-  })
-  return c
-}
-
-const dourado = (): Canvas =>
-  fish({
-    body: [14, 16, 12, 5.8],
-    back: ['milho', 0],
-    belly: ['algodao', 1],
-    bellyFrom: 0.45,
-    tail: 'fork',
-    tailTone: ['laranja', 0],
-    dorsal: [0.42, 0.6, 5],
-    finTone: ['laranja', -1],
-    marks: spots('laranja', -1, (x, y) => (x + y) % 4 === 0 && y % 2 === 1 && x > 8 && y < 18),
-  })
-
-const mandi = (): Canvas =>
-  fish({
-    body: [14, 17, 11, 4.8],
-    back: ['palha', 0],
-    belly: ['algodao', 0],
-    bellyFrom: 0.35,
-    tail: 'fork',
-    tailTone: ['palha', -1],
-    dorsal: [0.3, 0.42, 6],
-    spiny: true,
-    finTone: ['palha', -2],
-    adipose: true,
-    barbels: 6,
-    flatHead: true,
-    marks: spots('madeira-escura', -1, (x, y) => [12, 13, 19, 20].includes(x) && y < 19),
-  })
-
-const pacu = (): Canvas =>
-  fish({
-    body: [14, 16, 10.5, 8.5],
-    back: ['ardosia', 0],
-    belly: ['laranja', 0],
-    bellyFrom: 0.25,
-    tail: 'fork',
-    tailTone: ['ardosia', -2],
-    dorsal: [0.5, 0.68, 4],
-    finTone: ['ardosia', -2],
-    adipose: true,
-    eye: 3,
+    iris: ['fruta', 0],
+    scales: true,
+    marks: spots('pinho', -1, (x, y, p) => (p.t - 0.55) ** 2 * 120 + (p.v - 0.45) ** 2 * 30 < 1),
   })
 
 const piau = (): Canvas =>
   fish({
-    body: [14, 16, 12, 5],
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 5,
     back: ['palha', -1],
     belly: ['algodao', 0],
-    bellyFrom: 0.3,
+    bellyFrom: 0.55,
     tail: 'fork',
     tailTone: ['ardosia', -1],
     dorsal: [0.4, 0.55, 5],
     adipose: true,
-    marks: spots('ardosia', -3, (x, y) => [9.5, 15.5, 21.5].some((sx) => (x - sx) ** 2 + (y - 16) ** 2 < 3)),
+    mouth: 1,
+    scales: true,
+    marks: spots('ardosia', -3, (x, y, p) =>
+      [0.38, 0.6, 0.82].some((t) => (p.t - t) ** 2 * 400 + (p.v - 0.45) ** 2 * 18 < 1),
+    ),
+  })
+
+const bagre = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 5,
+    up: FLAT_HEAD_UP,
+    back: ['pedra', 0],
+    belly: ['algodao', -1],
+    bellyFrom: 0.6,
+    tail: 'fork',
+    tailTone: ['pedra', -1],
+    dorsal: [0.3, 0.42, 6],
+    dorsalShape: 'sail',
+    finTone: ['pedra', -2],
+    adipose: true,
+    barbels: 8,
+    mouth: 4,
+    lateral: true,
+  })
+
+const mandi = (): Canvas =>
+  fish({
+    from: 4,
+    to: 23,
+    cy: 16,
+    height: 4.6,
+    up: FLAT_HEAD_UP,
+    back: ['palha', 0],
+    belly: ['algodao', 0],
+    bellyFrom: 0.62,
+    tail: 'fork',
+    tailTone: ['palha', -1],
+    dorsal: [0.3, 0.42, 6],
+    dorsalShape: 'sail',
+    finTone: ['palha', -2],
+    adipose: true,
+    barbels: 6,
+    mouth: 3,
+    marks: spots('madeira-escura', -1, bars('madeira-escura', -1, [0.42, 0.72], 2.4, 0.6)),
+  })
+
+const traira = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 5.5,
+    back: ['folha', 0],
+    belly: ['palha', -1],
+    bellyFrom: 0.62,
+    tail: 'round',
+    tailTone: ['folha', -1],
+    dorsal: [0.38, 0.62, 5],
+    dorsalShape: 'round',
+    finTone: ['folha', -2],
+    mouth: 5,
+    iris: ['fruta', 0],
+    scales: true,
+    marks: (c, at) => {
+      spots('pinho', -1, (x, y, p) => p.v < 0.7 && p.t > 0.25 && speck(x, y, 3, 4))(c, at)
+      put(c, 5, 18, 'algodao', 2) // the teeth of a big mouth
+      put(c, 7, 18, 'algodao', 2)
+    },
+  })
+
+const cascudo = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 17,
+    height: 5.5,
+    up: FLAT_HEAD_UP,
+    down: [0.2, 0.35, 0.45, 0.5, 0.5, 0.4, 0.3],
+    back: ['madeira-escura', 0],
+    belly: ['madeira-escura', -1],
+    bellyFrom: 0.7,
+    tail: 'lunate',
+    tailTone: ['madeira-escura', -1],
+    dorsal: [0.25, 0.55, 7],
+    dorsalShape: 'sail',
+    finTone: ['madeira-escura', -1],
+    barbels: 3,
+    marks: (c, at) => {
+      // armour plates in rows, and pale spots
+      spots(
+        'madeira-escura',
+        -2,
+        (x, y, p) => p.t > 0.25 && (x + (Math.floor(y / 3) % 2) * 2) % 4 === 0 && y % 3 === 0,
+      )(c, at)
+      spots('palha', -1, (x, y) => speck(x, y, 5, 9))(c, at)
+    },
+  })
+
+const dourado = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 6,
+    back: ['milho', 0],
+    belly: ['algodao', 1],
+    bellyFrom: 0.66,
+    tail: 'fork',
+    tailLength: 8,
+    tailTone: ['laranja', 0],
+    tailEdge: ['fruta', -1],
+    dorsal: [0.42, 0.58, 5],
+    finTone: ['laranja', -1],
+    adipose: true,
+    mouth: 4,
+    iris: ['milho', 1],
+    scales: true,
+    lateral: true,
+    marks: spots('laranja', -1, (x, y, p) => p.v < 0.6 && p.t > 0.3 && y % 2 === 1 && (x + y) % 4 === 0),
+  })
+
+const tucunare = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 6.5,
+    up: DEEP_UP,
+    back: ['grama', 0],
+    belly: ['milho', 0],
+    bellyFrom: 0.55,
+    tail: 'square',
+    tailTone: ['grama', -1],
+    dorsal: [0.25, 0.85, 5],
+    dorsalShape: 'spiny',
+    finTone: ['grama', -2],
+    anal: [0.62, 0.86, 4],
+    eye: 3,
+    iris: ['fruta', 0],
+    mouth: 4,
+    scales: true,
+    marks: (c, at) => {
+      spots('pinho', -2, bars('pinho', -2, [0.35, 0.55, 0.75], 2.8, 0.75))(c, at)
+      // the eyespot at the tail's base: a black dot ringed in yellow
+      for (let y = 12; y < 21; y++)
+        for (let x = 22; x < 29; x++) {
+          const d = (x - 24.5) ** 2 + (y - 15.5) ** 2
+          if (d < 2.3) put(c, x, y, 'contorno', 0)
+          else if (d < 5) put(c, x, y, 'milho', 1)
+        }
+    },
+  })
+
+const pacu = (): Canvas =>
+  fish({
+    from: 4,
+    to: 23,
+    cy: 16,
+    height: 8.5,
+    up: DEEP_UP,
+    down: DEEP_DOWN,
+    back: ['ardosia', 0],
+    belly: ['laranja', 0],
+    bellyFrom: 0.58,
+    tail: 'fork',
+    tailLength: 6,
+    tailTone: ['ardosia', -2],
+    dorsal: [0.48, 0.66, 4],
+    finTone: ['ardosia', -2],
+    anal: [0.6, 0.9, 3],
+    adipose: true,
+    eye: 3,
+    mouth: 2,
   })
 
 const pintado = (): Canvas =>
   fish({
-    body: [15, 17, 12.5, 5],
+    from: 2,
+    to: 23,
+    cy: 16,
+    height: 5,
+    up: FLAT_HEAD_UP,
     back: ['ardosia', 0],
     belly: ['algodao', 1],
-    bellyFrom: 0.3,
+    bellyFrom: 0.62,
     tail: 'fork',
+    tailLength: 7,
     tailTone: ['ardosia', -1],
     dorsal: [0.32, 0.45, 6],
+    dorsalShape: 'sail',
     adipose: true,
     barbels: 9,
-    flatHead: true,
-    marks: (c, inBody) => {
-      spots('contorno', 0, (x, y) => (x * 3 + y * 5) % 7 === 0 && y < 19 && x > 6)(c, inBody)
-      // and the dark bars of the young
-      spots('ardosia', -3, (x, y) => (x === 14 || x === 20) && y > 13 && y < 18)(c, inBody)
+    mouth: 4,
+    marks: (c, at) => {
+      spots('contorno', 0, (x, y, p) => p.v < 0.6 && p.t > 0.2 && speck(x, y, 2, 5))(c, at)
+      spots('ardosia', -3, bars('ardosia', -3, [0.5, 0.72], 1.6, 0.6))(c, at)
     },
   })
 
 const pirarucu = (): Canvas =>
   fish({
-    body: [14, 17, 12.5, 5.2],
+    from: 2,
+    to: 23,
+    cy: 16,
+    height: 5.2,
     back: ['couve', -1],
     belly: ['algodao', -1],
-    bellyFrom: 0.4,
+    bellyFrom: 0.62,
     tail: 'round',
+    tailLength: 6,
     tailTone: ['fruta', -1],
-    dorsal: [0.7, 0.92, 4],
+    tailEdge: ['fruta', -2],
+    dorsal: [0.68, 0.92, 4],
+    dorsalShape: 'round',
     finTone: ['couve', -2],
-    marks: (c, inBody) => {
-      // the big scales, edged red toward the tail
-      for (let y = 12; y < 23; y++) {
-        for (let x = 4; x < 28; x++) {
-          if (!inBody(x, y) || (x + (Math.floor(y / 3) % 2) * 2) % 4 !== 0 || y % 3 === 0) continue
-          put(c, x, y, x > 17 ? 'fruta' : 'couve', x > 17 ? -1 : -2)
-        }
-      }
+    anal: [0.68, 0.92, 4],
+    mouth: 4,
+    scales: true,
+    marks: (c, at) => {
+      // the scales toward the tail edged red, as on a grown pirarucu
+      spots(
+        'fruta',
+        -1,
+        (x, y, p) => p.t > 0.55 && p.v < 0.8 && y % 2 === 1 && (x + (Math.floor(y / 2) % 2) * 2) % 4 === 0,
+      )(c, at)
+      spots('fruta', 0, (x, y, p) => p.t > 0.75 && p.v > 0.5 && p.v < 0.9 && speck(x, y, 1, 2))(c, at)
     },
   })
-
-const traira = (): Canvas =>
-  fish({
-    body: [14, 17, 12, 5.5],
-    back: ['folha', 0],
-    belly: ['palha', -1],
-    bellyFrom: 0.4,
-    tail: 'round',
-    tailTone: ['folha', -1],
-    dorsal: [0.38, 0.62, 5],
-    finTone: ['folha', -2],
-    marks: (c, inBody) => {
-      spots('pinho', -1, (x, y) => (x * 7 + y * 3) % 9 < 2 && x > 6)(c, inBody)
-      // the teeth of a big mouth
-      put(c, 3, 18, 'algodao', 2)
-      put(c, 4, 19, 'algodao', 2)
-    },
-  })
-
-const tucunare = (): Canvas =>
-  fish({
-    body: [14, 16, 11.5, 6.5],
-    back: ['grama', 0],
-    belly: ['milho', 0],
-    bellyFrom: 0.3,
-    tail: 'square',
-    tailTone: ['grama', -1],
-    dorsal: [0.25, 0.85, 5],
-    spiny: true,
-    finTone: ['grama', -2],
-    eye: 3,
-    marks: (c, inBody) => {
-      spots('pinho', -1, (x, y) => [10, 11, 16, 17, 21, 22].includes(x) && y > 10 && y < 21)(c, inBody)
-      // the eyespot at the tail's base: a black dot ringed in yellow
-      for (let y = 13; y < 19; y++)
-        for (let x = 24; x < 30; x++) {
-          const d = (x - 26.5) ** 2 + (y - 15.5) ** 2
-          if (d < 2.5) put(c, x, y, 'contorno', 0)
-          else if (d < 5.5) put(c, x, y, 'milho', 1)
-        }
-    },
-  })
-
-function lambari(): Canvas {
-  const c = fish({
-    body: [14, 16, 11, 5.5],
-    back: ['ardosia', 0],
-    belly: ['algodao', 0],
-    bellyFrom: 0.1,
-    tail: 'fork',
-    tailTone: ['fruta', -1],
-    dorsal: [0.45, 0.58, 4],
-    adipose: true,
-    eye: 3,
-    marks: (cv) => {
-      for (let x = 9; x < 24; x++) repaint(cv, x, 15, () => ['algodao', 2])
-      for (const [x, y] of [
-        [10, 13],
-        [11, 13],
-        [10, 14],
-        [11, 14],
-        [22, 15],
-        [23, 15],
-        [22, 16],
-        [23, 16],
-      ] as const)
-        put(cv, x, y, 'contorno', 0)
-    },
-  })
-  return c
-}
-
-/** The tilapia keeps its own hand drawing: scales row by row, bars, a fan of fin rays. */
-function tilapia(): Canvas {
-  const c = canvas()
-  for (let k = 0; k < 10; k++) {
-    const x = 9 + k * 1.4
-    const top = 5 + Math.abs(k - 4) * 0.35
-    for (let y = pyRound(top); y < 11; y++) put(c, pyRound(x), y, 'ardosia', k % 2 ? -1 : -2)
-  }
-  for (let i = 0; i < 12; i++) {
-    for (let j = 0; j < 6; j++) {
-      if (Math.abs(i - 5.5) <= 1.5 + j * 0.9) put(c, 25 + j, 10 + i, 'ardosia', (i + (j > 2 ? 1 : 0)) % 2 ? -1 : -2)
-    }
-    if (Math.abs(i - 5.5) <= 5) put(c, 30, 10 + i, 'fruta', i % 3 ? 0 : -1)
-  }
-  ball(c, 15, 16.5, 12, 7.5, 'ardosia', { base: 0, range: 2 })
-  for (let y = 17; y < 24; y++) {
-    for (let x = 4; x < 26; x++) {
-      const inBelly = (x - 14) ** 2 / 130 + (y - 25) ** 2 / 40 <= 1
-      repaint(c, x, y, (p) => (p[0] === 'ardosia' && inBelly ? ['algodao', y > 21 ? -2 : -1] : undefined))
-    }
-  }
-  for (let y = 11; y < 20; y += 2) {
-    for (let x = 9 + (Math.floor(y / 2) % 2) * 2; x < 25; x += 4) {
-      for (const dx of [0, 1, 2])
-        repaint(c, x + dx, y + (dx === 1 ? 0 : 1), (p) => (p[0] === 'ardosia' ? [p[0], p[1] - 1] : undefined))
-    }
-  }
-  for (const bx of [11, 16, 21]) {
-    for (let y = 11; y < 22; y++) {
-      for (const X of [bx, bx + 1]) {
-        repaint(c, X, y, (p) =>
-          (y + X) % 3 && (p[0] === 'ardosia' || p[0] === 'algodao') ? ['ardosia', -3] : undefined,
-        )
-      }
-    }
-  }
-  for (let y = 12; y < 22; y++) {
-    const x = 8 + pyRound(1.6 * Math.sin(((y - 12) / 9) * Math.PI))
-    put(c, x, y, 'ardosia', -3)
-    put(c, x - 1, y, 'ardosia', 1)
-  }
-  const rays: readonly Pt[] = [
-    [0, 0],
-    [1, 1],
-    [2, 1],
-    [3, 2],
-    [1, 2],
-    [2, 3],
-  ]
-  rays.forEach(([dx, dy], k) => put(c, 11 + dx, 17 + dy, 'fruta', k % 2 ? -1 : -2))
-  put(c, 3, 16, 'contorno', 0)
-  put(c, 4, 16, 'ardosia', -3)
-  for (let dx = -2; dx < 2; dx++)
-    for (let dy = -2; dy < 2; dy++)
-      if (Math.abs(dx + 0.5) + Math.abs(dy + 0.5) <= 2.5) put(c, 6 + dx, 14 + dy, 'algodao', -1)
-  for (const [dx, dy] of [
-    [-1, -1],
-    [0, -1],
-    [-1, 0],
-    [0, 0],
-  ] as const)
-    put(c, 6 + dx, 14 + dy, 'contorno', 0)
-  put(c, 5, 13, 'algodao', 3)
-  return c
-}
 
 function arraia(): Canvas {
   const c = canvas()
@@ -458,26 +642,23 @@ function arraia(): Canvas {
     }
   })
   ball(c, 16, 13, 13, 10.5, 'terra', { base: 0, range: 2, dome: 0.5 })
-  // eyespots: pale rings with a dark heart, spread on the disc
-  for (const [x, y] of [
-    [9, 9],
-    [15, 7],
-    [21, 9],
-    [7, 14],
-    [13, 13],
-    [19, 13],
-    [24, 15],
-    [10, 18],
-    [17, 18],
+  // eyespots: orange hearts in a dark ring, smaller toward the rim
+  for (const [x, y, r] of [
+    [10, 9, 2.2],
+    [17, 8, 2.2],
+    [23, 11, 1.8],
+    [7, 15, 1.8],
+    [14, 14, 2.4],
+    [21, 17, 2.2],
+    [11, 20, 1.8],
+    [17, 21, 1.6],
   ] as const) {
-    for (const [dx, dy] of [
-      [0, -1],
-      [-1, 0],
-      [1, 0],
-      [0, 1],
-    ] as const)
-      put(c, x + dx, y + dy, 'milho', 0)
-    put(c, x, y, 'madeira-escura', -1)
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.hypot(dx, dy)
+        if (d <= r - 0.9) put(c, x + dx, y + dy, 'laranja', dx + dy < 0 ? 1 : 0)
+        else if (d <= r + 0.2) put(c, x + dx, y + dy, 'madeira-escura', -1)
+      }
   }
   // the eyes and spiracles
   put(c, 13, 5, 'contorno', 0)
