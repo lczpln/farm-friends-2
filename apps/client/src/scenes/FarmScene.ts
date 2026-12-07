@@ -7,8 +7,8 @@ import {
   cropOfSeed,
   CROPS,
   DEFAULT_SPAWN,
+  doorCentre,
   energyAt,
-  findPath,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -18,6 +18,7 @@ import {
   tileToWorld,
   vec2,
   worldToTile,
+  type MapDoor,
   type FarmRefusal,
   type GameMap,
   type Ground,
@@ -38,10 +39,8 @@ import { saveLocalPlayer } from '../state/localPlayerSave'
 import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, WALK_TARGET_KEY } from '../constants/assets'
-import { CAMERA_FOLLOW_LERP } from '../constants/camera'
+import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { DEFAULT_LOOK } from '../constants/character'
-import { DEPTH } from '../constants/depth'
 import { DEFAULT_FARM, FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
@@ -88,6 +87,10 @@ import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
+import { requestTravel } from '../net/requestTravel'
+import { doorOfTarget, fadeInMap, fadeToMap } from '../world/travel'
+import { exposeWorldDebugApi } from '../debug/worldDebugApi'
+import { WorldWalker } from '../world/WorldWalker'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 
@@ -121,8 +124,7 @@ export class FarmScene extends Phaser.Scene {
   private plots!: FarmPlots
   private interactions!: Interactions
   private bubbles!: ActionBubbles
-  private keyboard: KeyboardDirection | undefined
-  private walkTarget!: Phaser.GameObjects.Image
+  private walker!: WorldWalker
   private pan!: CameraPan
   private painter!: SoilPainter
   private strip!: ToolStrip
@@ -137,11 +139,7 @@ export class FarmScene extends Phaser.Scene {
   private soundscape!: FarmSoundscape
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
-  /** Run when the farmer stops walking (e.g. refill the can at the well). */
-  private onArrival: (() => void) | undefined
-  private followingPlayer = false
   private lowEnergyWarned = false
-  private readonly keyDirection = vec2()
   private readonly scratch = vec2()
   /** The last action chosen in the bubbles (scripted checks). */
   lastAction: ChosenAction | undefined
@@ -159,7 +157,8 @@ export class FarmScene extends Phaser.Scene {
     const tiled = this.cache.tilemap.get(FARM_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
     const bounds = worldBoundsOf(this.map)
-    const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
+    // Coming through a door: its spawn (offline; online the server keeps where the farmer stood).
+    const spawn = this.map.spawns.get(this.entry.spawn ?? DEFAULT_SPAWN) ?? this.map.spawns.get(DEFAULT_SPAWN)!
 
     const groundTileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
     const problems: string[] = []
@@ -248,7 +247,6 @@ export class FarmScene extends Phaser.Scene {
     )
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
-    this.walkTarget = this.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createDiamondTexture(this, WORK_MARKER_KEY, TILE_WIDTH, TILE_HEIGHT)
@@ -279,6 +277,13 @@ export class FarmScene extends Phaser.Scene {
 
     new DebugOverlay(this, this.map)
     exposeDebugApi(this.game, this, this.player, this.bubbles)
+    fadeInMap(this)
+    exposeWorldDebugApi(this.game, this, {
+      player: this.player,
+      bubbles: this.bubbles,
+      walkTo: (u, v) => this.walkTo(u, v),
+      otherPlayers: () => this.otherFarmerCount,
+    })
   }
 
   /** Offline: the saved farm of this browser, or a new one from the entry screens' character and farm. */
@@ -300,14 +305,16 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private setUpInput(): void {
+    const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.work.clear())
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
-    this.followPlayer()
+    this.walker.follow()
     // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over) && !this.painter.paintsOnDrag,
       () => {
-        this.stopFollowing()
+        this.walker.stopFollowing()
         this.bubbles.close()
       },
     )
@@ -315,7 +322,6 @@ export class FarmScene extends Phaser.Scene {
       this.cameras.main.setSize(size.width, size.height)
     })
     if (this.input.keyboard) {
-      this.keyboard = new KeyboardDirection(this.input.keyboard)
       for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.openNearest())
     }
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
@@ -442,41 +448,16 @@ export class FarmScene extends Phaser.Scene {
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
   walkTo(u: number, v: number, onArrival?: () => void): boolean {
     this.work.clear()
-    this.onArrival = onArrival
-    const path = findPath(this.map.collision, this.player.position, vec2(u, v))
-    if (path.length === 0) {
-      this.onArrival = undefined
-      return false
-    }
-    this.player.walkPath(path)
-    this.followPlayer()
-    const destination = path[path.length - 1]!
-    tileToWorld(destination.x, destination.y, this.scratch)
-    this.walkTarget.setPosition(this.scratch.x, this.scratch.y).setVisible(true)
-    return true
+    return this.walker.walkTo(u, v, onArrival)
   }
 
   override update(_time: number, deltaMs: number): void {
     if (!this.session) return
-    if (this.keyboard) this.keyboard.read(this.keyDirection)
-    if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
-      this.followPlayer()
-      this.work.clear()
-      this.onArrival = undefined
-    }
     this.work.update(deltaMs)
-    this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
+    this.walker.update(deltaMs)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
-    if (!this.player.isWalkingPath) {
-      if (this.walkTarget.visible) this.walkTarget.setVisible(false)
-      if (this.onArrival) {
-        const arrived = this.onArrival
-        this.onArrival = undefined
-        arrived()
-      }
-    }
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
@@ -541,6 +522,23 @@ export class FarmScene extends Phaser.Scene {
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) this.walkTo(choice.tile.x, choice.tile.y, () => this.drawWater())
     else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
+    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+  }
+
+  /** The gate: the farmer walks into it, the room lets them through (server's call) and the village opens. */
+  private goThrough(door: MapDoor | undefined): void {
+    const room = this.room
+    if (!door || !room) return
+    const centre = doorCentre(door)
+    this.walkTo(centre.x, centre.y, () => {
+      // The room judges where the farmer stands: report the stop before asking.
+      this.session?.reportPosition(this.player.position, this.player.facing, false)
+      void requestTravel(room, door.name).then((mapId) => {
+        if (!this.scene.isActive()) return
+        if (mapId) fadeToMap(this, mapId)
+        else this.audio.play(SOUND.denied)
+      })
+    })
   }
 
   private toolLabel(choice: ChosenAction): string {
@@ -571,7 +569,7 @@ export class FarmScene extends Phaser.Scene {
     this.putToolDown()
     // The camera holds still while painting: the farmer starts working at once, and a camera that followed them
     // would slide the ground under the finger.
-    this.stopFollowing()
+    this.walker.stopFollowing()
     this.painter.press(choice.action, cellOf(choice.tile.x, choice.tile.y), choice.seedId)
   }
 
@@ -671,18 +669,6 @@ export class FarmScene extends Phaser.Scene {
     this.painter.done()
     this.strip.hide()
     this.costTag.hide()
-  }
-
-  private stopFollowing(): void {
-    this.cameras.main.stopFollow()
-    this.followingPlayer = false
-  }
-
-  /** The camera follows the player again after a pan, as soon as the player walks. */
-  private followPlayer(): void {
-    if (this.followingPlayer) return
-    this.followingPlayer = true
-    this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
   }
 }
 

@@ -10,6 +10,8 @@ export const SHADOW_FRAME_SUFFIX = '_sombra'
 export const MAPS_PATH = 'maps/'
 export const FARM_MAP_KEY = 'farm'
 export const FARM_MAP_URL = 'farm.tmj'
+export const VILLAGE_MAP_KEY = 'vila'
+export const VILLAGE_MAP_URL = 'vila.tmj'
 /** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */
 export const GROUND_TILESET_TEXTURE_KEY = 'tiles_chao'
 export const GROUND_TILESET_INFO_KEY = 'tiles_chao_info'

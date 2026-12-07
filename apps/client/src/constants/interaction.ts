@@ -14,6 +14,8 @@ export const ACTION = {
   drawWater: 'draw-water',
   ship: 'ship',
   talk: 'talk',
+  /** Go through a door to another map (the farm gate leads to the village and back). */
+  travel: 'travel',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -40,6 +42,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'draw-water': 'Tirar água',
   ship: 'Vender',
   talk: 'Conversar',
+  travel: 'Ir',
 }
 
 /**
@@ -58,6 +61,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'draw-water': 'balde-agua',
   ship: 'moeda',
   talk: 'carta',
+  travel: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -73,6 +77,9 @@ export const WORK_MARKER_KEY = 'work-marker'
 /** Marker: a paper-coloured diamond over the tile, half see-through. */
 export const WORK_MARKER_COLOUR = 0xead9b0
 export const WORK_MARKER_ALPHA = 0.45
+
+/** The target of a tap inside a door's area: `door:<door name>`. */
+export const DOOR_TARGET_PREFIX = 'door:'
 
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'

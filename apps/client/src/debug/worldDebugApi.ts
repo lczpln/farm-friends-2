@@ -1,0 +1,71 @@
+import { tileToWorld, vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
+import type { Player } from '../entities/Player'
+import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { DEBUG_ENABLED } from './debugFlags'
+
+export interface ScreenPoint {
+  x: number
+  y: number
+}
+
+/** What scripted checks can read and do on whichever map is playing (farm or village). */
+export interface WorldDebugApi {
+  /** The playing scene's key (`farm`, `village`). */
+  scene(): string
+  position(): { u: number; v: number }
+  isWalking(): boolean
+  walkTo(u: number, v: number): boolean
+  /** Where a ground point (tiles) is on the page, in CSS px, for real clicks. */
+  tileToPage(u: number, v: number): ScreenPoint
+  /** Where the open action bubbles are on the page, in CSS px. */
+  bubblesOnPage(): ScreenPoint[]
+  /** What each open bubble does. */
+  bubbleActions(): string[]
+  /** Other players drawn on this map. */
+  otherPlayers(): number
+}
+
+declare global {
+  interface Window {
+    __ff2world?: WorldDebugApi
+  }
+}
+
+/** What a map scene hands the world debug API. */
+export interface WorldDebugSource {
+  player: Player
+  bubbles: ActionBubbles
+  walkTo: (u: number, v: number) => boolean
+  otherPlayers?: () => number
+}
+
+/** World px on the page (CSS px), for a scene's main camera. */
+export function worldToPage(game: Phaser.Game, scene: Phaser.Scene, worldX: number, worldY: number): ScreenPoint {
+  const camera = scene.cameras.main
+  const canvas = game.canvas.getBoundingClientRect()
+  const cssPerArtPixel = canvas.width / game.scale.width
+  return {
+    x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
+    y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
+  }
+}
+
+/** Sets `window.__ff2world` to the scene now playing (debug builds only). */
+export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, source: WorldDebugSource): void {
+  if (!DEBUG_ENABLED) return
+  const { player, bubbles } = source
+  window.__ff2world = {
+    scene: () => scene.scene.key,
+    position: () => ({ u: player.position.x, v: player.position.y }),
+    isWalking: () => player.isWalkingPath,
+    walkTo: (u, v) => source.walkTo(u, v),
+    tileToPage: (u, v) => {
+      const world = tileToWorld(u, v, vec2())
+      return worldToPage(game, scene, world.x, world.y)
+    },
+    bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
+    bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
+    otherPlayers: () => source.otherPlayers?.() ?? 0,
+  }
+}

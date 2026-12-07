@@ -5,6 +5,8 @@ import {
   ATELIER_PATH,
   FARM_MAP_KEY,
   FARM_MAP_URL,
+  VILLAGE_MAP_KEY,
+  VILLAGE_MAP_URL,
   FOOT_SHADOW_KEY,
   MAPS_PATH,
 } from '../constants/assets'
@@ -12,12 +14,13 @@ import { AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL, AUDIO_PATH } from '../constants
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
-/** Queues what the farm needs (the atelier pack and the first map); the title screen shows its progress. */
+/** Queues what the game needs (the atelier pack and the maps); the title screen shows its progress. */
 export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.setPath(AUDIO_PATH)
   load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
   load.setPath(MAPS_PATH)
   load.tilemapTiledJSON(FARM_MAP_KEY, FARM_MAP_URL)
+  load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
   // Last: the pack's own files are queued once it loads, relative to the loader path at that time.
   load.setPath(ATELIER_PATH)
   load.pack(ATELIER_PACK_KEY, ATELIER_PACK_URL)

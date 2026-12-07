@@ -14,3 +14,6 @@ export const RECONNECT_AFTER_MS = 2 * SECOND_MS
 
 /** A dev build visits another farm with `?visitar=<farm name>` (Lucas, 2026-12-07: visits are dev only in M3). */
 export const VISIT_PARAM = 'visitar'
+
+/** How long the client waits for the room to answer a trip through a door before giving up (ms). */
+export const TRAVEL_ANSWER_TIMEOUT_MS = 5 * SECOND_MS

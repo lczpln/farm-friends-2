@@ -16,6 +16,8 @@ export interface FarmSceneData {
   look?: CharacterLook
   /** The farm made on the creation screen; a new save starts from it. */
   farm?: FarmSummary
+  /** Coming through a door: the farm spawn to start at (offline; online the server keeps the position). */
+  spawn?: string
 }
 
 /** Goes to the screen of an entry step, handing it the profile it needs. */
