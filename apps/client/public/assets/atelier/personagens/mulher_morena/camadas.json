@@ -143,9 +143,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/mulher/cabelo-longo.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo@2x.png",
-     "sheet": "personagens/mulher_escura/cabelo-longo.json"
+     "atlas": "personagens/mulher_morena/cabelo-longo.png",
+     "atlasScreen": "personagens/mulher_morena/cabelo-longo@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo.json"
     },
     {
      "variant": "loiro",
@@ -161,9 +161,9 @@
     },
     {
      "variant": "grisalho",
-     "atlas": "personagens/mulher/cabelo-longo_grisalho.png",
-     "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@2x.png",
-     "sheet": "personagens/mulher_morena/cabelo-longo_grisalho.json"
+     "atlas": "personagens/mulher_morena/cabelo-longo_grisalho.png",
+     "atlasScreen": "personagens/mulher_morena/cabelo-longo_grisalho@2x.png",
+     "sheet": "personagens/mulher/cabelo-longo_grisalho.json"
     }
    ]
   },
@@ -174,9 +174,9 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/mulher/chapeu.png",
-     "atlasScreen": "personagens/mulher/chapeu@2x.png",
-     "sheet": "personagens/mulher_morena/chapeu.json"
+     "atlas": "personagens/mulher_morena/chapeu.png",
+     "atlasScreen": "personagens/mulher_morena/chapeu@2x.png",
+     "sheet": "personagens/mulher/chapeu.json"
     }
    ]
   }
