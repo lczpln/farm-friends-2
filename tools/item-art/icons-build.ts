@@ -58,6 +58,8 @@ const MODULES: Readonly<Record<string, () => Promise<IconModule>>> = {
   'icones-redesenho': () => import('./icones-redesenho'),
   'redesenho-amostra': () => import('./redesenho-amostra'),
   'redesenho-colheita': () => import('./redesenho-colheita'),
+  'redesenho-semente': () => import('./redesenho-semente'),
+  'redesenho-peixe': () => import('./redesenho-peixe'),
 }
 
 if (isMain(import.meta.url)) {

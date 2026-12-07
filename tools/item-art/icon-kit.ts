@@ -341,3 +341,31 @@ export function tiltedBall(
   }
   if (shadow) castShadow(c, mine, shadow)
 }
+
+/**
+ * A drawing at half size, one art px per 2x2 block: the block's most used colour (ties to the darker), or empty when
+ * fewer than two of its px are painted. For a small picture of an item inside another icon (a seed packet's label).
+ */
+export function half(src: Canvas): Canvas {
+  const out = canvas()
+  for (let y = 0; y < CELL / 2; y++) {
+    for (let x = 0; x < CELL / 2; x++) {
+      const block = [src.px[2 * y]?.[2 * x], src.px[2 * y]?.[2 * x + 1], src.px[2 * y + 1]?.[2 * x], src.px[2 * y + 1]?.[2 * x + 1]]
+      const painted = block.filter((p): p is Pixel => !!p)
+      if (painted.length < 2) continue
+      const count = new Map<string, [Pixel, number]>()
+      for (const p of painted) {
+        const k = `${p[0]}${p[1]}`
+        count.set(k, [p, (count.get(k)?.[1] ?? 0) + 1])
+      }
+      const best = [...count.values()].sort((a, b) => b[1] - a[1] || a[0][1] - b[0][1])[0]![0]
+      out.px[y]![x] = best
+    }
+  }
+  return out
+}
+
+/** Copies src's painted px onto c, moved by (dx, dy). */
+export function paste(c: Canvas, src: Canvas, dx: number, dy: number): void {
+  src.px.forEach((row, y) => row.forEach((p, x) => p && put(c, x + dx, y + dy, p[0], p[1])))
+}

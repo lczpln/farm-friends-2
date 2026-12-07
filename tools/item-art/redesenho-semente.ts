@@ -1,0 +1,90 @@
+/**
+ * Seed packet icons redrawn at density 2: one paper packet, a band in the crop's colour and the crop's own harvest
+ * icon shrunk onto its label, so a packet always matches its crop.
+ */
+import type { Icon } from './icons-build'
+import { canvas, half, paste, put } from './icon-kit'
+import type { Canvas } from './painter'
+import { ICONS as HARVEST } from './redesenho-colheita'
+
+/** The crops sold as seed, with their name and the colour of the packet's band. */
+const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = {
+  rabanete: ['Rabanete', 'rabanete'],
+  alface: ['Alface', 'grama'],
+  feijao: ['Feijão', 'terra'],
+  couve: ['Couve', 'couve'],
+  melancia: ['Melancia', 'fruta'],
+  cenoura: ['Cenoura', 'laranja'],
+  amendoim: ['Amendoim', 'palha'],
+  girassol: ['Girassol', 'milho'],
+  milho: ['Milho', 'milho'],
+  abobora: ['Abóbora', 'laranja'],
+  batata: ['Batata', 'terra'],
+  tomate: ['Tomate', 'fruta'],
+  morango: ['Morango', 'fruta'],
+  'batata-doce': ['Batata-doce', 'rabanete'],
+  mandioca: ['Mandioca', 'madeira'],
+  cana: ['Cana', 'palha'],
+  cafe: ['Café', 'fruta'],
+}
+/** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
+const KIND: Readonly<Record<string, string>> = {
+  mandioca: 'Maniva de',
+  cana: 'Tolete de',
+  morango: 'Muda de',
+  'batata-doce': 'Rama de',
+  cafe: 'Muda de',
+}
+/** Potato is planted from seed potatoes, which have their own name. */
+const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
+
+/** The packet's box and its label window, in art px. */
+const PACKET = { left: 6, right: 25, top: 4, bottom: 29 } as const
+const WINDOW = { left: 8, right: 23, top: 8, bottom: 23 } as const
+const CRIMP_ROWS = 3
+
+function packet(band: string): Canvas {
+  const c = canvas()
+  const { left, right, top, bottom } = PACKET
+  for (let y = top - CRIMP_ROWS + 1; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      const edge = x === left ? 1 : x === right ? -2 : x === right - 1 ? -1 : 0
+      if (y <= top) {
+        // the crimped, folded top: a ridge every other px, its upper row cut into teeth
+        if (y === top - CRIMP_ROWS + 1 && x % 2) continue
+        put(c, x, y, 'capacho', (x % 2 ? 0 : -1) + Math.min(0, edge) + (y === top ? -1 : 0))
+      } else if (y <= top + 2 || y >= bottom - 3) put(c, x, y, band, (y === top + 1 || y === bottom - 3 ? 1 : -1) + edge)
+      else put(c, x, y, 'algodao', edge)
+    }
+  }
+  const w = WINDOW
+  for (let y = w.top; y <= w.bottom; y++) {
+    for (let x = w.left; x <= w.right; x++) {
+      const frame = y === w.top || x === w.left ? -2 : y === w.bottom || x === w.right ? 0 : 2
+      put(c, x, y, 'algodao', frame)
+    }
+  }
+  return c
+}
+
+function seedPacket(crop: string, band: string): Canvas {
+  const draw = HARVEST.find(([id]) => id === crop || id === `fruta-${crop}`)?.[2]
+  if (!draw) throw new Error(`no harvest icon for ${crop}`)
+  const c = packet(band)
+  const mini = half(draw())
+  // the picture sits inside the window's frame, clipped to it
+  const inner = canvas()
+  paste(inner, mini, WINDOW.left, WINDOW.top)
+  inner.px.forEach((row, y) =>
+    row.forEach((p, x) => {
+      if (p && x > WINDOW.left && x < WINDOW.right && y > WINDOW.top && y < WINDOW.bottom) put(c, x, y, p[0], p[1])
+    }),
+  )
+  return c
+}
+
+export const ICONS: readonly Icon[] = Object.entries(CROPS).map(([crop, [label, band]]) => [
+  `semente-${crop}`,
+  OWN_LABEL[crop] ?? `${KIND[crop] ?? 'Semente de'} ${label.toLowerCase()}`,
+  () => seedPacket(crop, band),
+])
