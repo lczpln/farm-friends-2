@@ -1521,7 +1521,7 @@
    "id": 47,
    "image": "pecas/cana.png",
    "imagewidth": 56,
-   "imageheight": 114,
+   "imageheight": 106,
    "properties": [
     {
      "name": "piece",
@@ -1585,7 +1585,7 @@
    "id": 50,
    "image": "pecas/cana_jovem.png",
    "imagewidth": 34,
-   "imageheight": 52,
+   "imageheight": 46,
    "properties": [
     {
      "name": "piece",
@@ -1608,7 +1608,7 @@
    "id": 51,
    "image": "pecas/cana_crescida.png",
    "imagewidth": 48,
-   "imageheight": 90,
+   "imageheight": 82,
    "properties": [
     {
      "name": "piece",
@@ -1631,7 +1631,7 @@
    "id": 52,
    "image": "pecas/cana.png",
    "imagewidth": 56,
-   "imageheight": 114,
+   "imageheight": 106,
    "properties": [
     {
      "name": "piece",

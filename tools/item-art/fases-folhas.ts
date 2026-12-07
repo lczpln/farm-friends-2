@@ -91,9 +91,11 @@ export function morango(): Stage[] {
 
 // ---------- Cenoura: feathery fronds, the orange shoulder showing when ripe ----------
 
-/** Px along a carrot frond between its leaflets. */
-const FROND_STEP = 3
+/** Px along a carrot frond between its leaflets, read in turn, so they never fall in a regular zigzag. */
+const FROND_STEPS = [3, 4, 2, 4, 3, 5] as const
 /** A carrot leaflet: its length and width (art px) and how many degrees it leaves the petiole, out and up. */
+/** Share of a frond's length above which its leaflets are a step lighter. */
+const FROND_LIT_ABOVE = 0.7
 const FROND_LEAFLET = { len: 4, width: 2.2, turn: 55 } as const
 
 /**
@@ -102,16 +104,22 @@ const FROND_LEAFLET = { len: 4, width: 2.2, turn: 55 } as const
  */
 function frond(c: Canvas, from: Pt, to: Pt, tone: number): void {
   const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
-  const leaflets: [Pt, number][] = []
+  const leaflets: [Pt, number, number][] = []
+  let next = 0
   line(from, to, (x, y, k, n) => {
-    put(c, x, y, 'folha', tone - 1)
-    if (k < n * 0.3 || k % FROND_STEP !== 0) return
-    const side = (k / FROND_STEP) % 2 === 0 ? -1 : 1
-    leaflets.push([[x, y], deg + side * FROND_LEAFLET.turn])
+    put(c, x, y, 'folha', tone)
+    if (k < n * 0.3 || k < next) return
+    const side = leaflets.length % 2 === 0 ? -1 : 1
+    leaflets.push([[x, y], deg + side * FROND_LEAFLET.turn + (leaflets.length % 3) * 8, k / n])
+    next = k + FROND_STEPS[leaflets.length % FROND_STEPS.length]!
   })
-  leaflets.push([to, deg])
-  for (const [at, d] of leaflets)
-    leaf(c, at, toward(at, d, FROND_LEAFLET.len), FROND_LEAFLET.width, 'folha', { base: tone + 1, fullness: 0.6 })
+  leaflets.push([to, deg, 1])
+  // the higher leaflets catch more light, so the tuft has volume
+  for (const [at, d, up] of leaflets)
+    leaf(c, at, toward(at, d, FROND_LEAFLET.len), FROND_LEAFLET.width, 'folha', {
+      base: tone + 1 + (up > FROND_LIT_ABOVE ? 1 : 0),
+      fullness: 0.6,
+    })
 }
 
 /** A root's lit shoulder out of the soil, its leaf crown on top. */
@@ -149,7 +157,7 @@ export function cenoura(): Stage[] {
     },
     9,
   )
-  shoulder(m, 17, 25, 4.5, 3.5, 'laranja')
+  shoulder(m, 17, 25, 6, 3.5, 'laranja')
   for (const x of [15, 16, 17, 18, 19]) put(m, x, 25, 'grama', x < 17 ? 0 : -1)
   return [seedStage(), stage('broto', 'Broto', b), stage('jovem', 'Jovem', j), stage('maduro', 'Maduro', m)]
 }

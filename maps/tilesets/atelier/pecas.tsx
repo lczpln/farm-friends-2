@@ -430,7 +430,7 @@
    <property name="piece" value="cana"/>
    <property name="frame" value="cana"/>
   </properties>
-  <image source="pecas/cana.png" width="56" height="114"/>
+  <image source="pecas/cana.png" width="56" height="106"/>
  </tile>
  <tile id="48">
   <properties>
@@ -454,7 +454,7 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="cana_jovem"/>
   </properties>
-  <image source="pecas/cana_jovem.png" width="34" height="52"/>
+  <image source="pecas/cana_jovem.png" width="34" height="46"/>
  </tile>
  <tile id="51">
   <properties>
@@ -462,7 +462,7 @@
    <property name="variant" value="Crescida"/>
    <property name="frame" value="cana_crescida"/>
   </properties>
-  <image source="pecas/cana_crescida.png" width="48" height="90"/>
+  <image source="pecas/cana_crescida.png" width="48" height="82"/>
  </tile>
  <tile id="52">
   <properties>
@@ -470,7 +470,7 @@
    <property name="variant" value="Madura"/>
    <property name="frame" value="cana_madura"/>
   </properties>
-  <image source="pecas/cana.png" width="56" height="114"/>
+  <image source="pecas/cana.png" width="56" height="106"/>
  </tile>
  <tile id="53">
   <properties>
