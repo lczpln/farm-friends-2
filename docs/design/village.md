@@ -1,4 +1,4 @@
-# Village (M4): layout and rules
+# Vila do Sino (M4 village): layout and rules
 
 Status: decided by the owner on 2026-12-07 (thread "Desenhar o layout da vila"), with the visual/game-feel critic's
 review. Numbers marked *to balance* go to the balance sims before they are final. Design context: `game-design.md`
@@ -26,7 +26,7 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Seu Zeca 7 s, Tio Cedinho 11 s, chapel 12 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho
-  meets you at the gate with one line. The village name is still open.
+  meets you at the gate with one line. The village is called **Vila do Sino** (Lucas, 2026-12-07), after the chapel bell.
 - **Daily loop low, story high** *(proposed)*: the venda, the fair and the mural stay within about 7 s of the gate;
   the climb is for story beats (Tio Cedinho, the chapel). If the daily coffee with Tio Cedinho becomes a must-do,
   move it lower or keep it optional.
