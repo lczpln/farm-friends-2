@@ -25,51 +25,6 @@
      "default": 92
     },
     {
-     "id": "H",
-     "label": "Altura do beiral",
-     "type": "range",
-     "min": 30,
-     "max": 100,
-     "step": 1,
-     "default": 58
-    },
-    {
-     "id": "base",
-     "label": "Altura da base de pedra",
-     "type": "range",
-     "min": 0,
-     "max": 30,
-     "step": 1,
-     "default": 14
-    },
-    {
-     "id": "roofH",
-     "label": "Altura do telhado",
-     "type": "range",
-     "min": 10,
-     "max": 90,
-     "step": 1,
-     "default": 40
-    },
-    {
-     "id": "eave",
-     "label": "Beiral lateral",
-     "type": "range",
-     "min": 0,
-     "max": 12,
-     "step": 1,
-     "default": 4
-    },
-    {
-     "id": "gable",
-     "label": "Beiral da empena",
-     "type": "range",
-     "min": 0,
-     "max": 12,
-     "step": 1,
-     "default": 3
-    },
-    {
      "id": "deck",
      "label": "Altura do deque",
      "type": "range",
@@ -77,354 +32,129 @@
      "max": 20,
      "step": 1,
      "default": 10
-    },
-    {
-     "id": "porchD",
-     "label": "Fundo da varanda",
-     "type": "range",
-     "min": 8,
-     "max": 40,
-     "step": 1,
-     "default": 16
-    },
-    {
-     "id": "chimH",
-     "label": "Altura da chaminé",
-     "type": "range",
-     "min": 60,
-     "max": 160,
-     "step": 1,
-     "default": 94
     }
    ]
   }
  ],
- "parts": [
-  {
-   "id": "base",
+ "glb": {
+  "file": "models/casa-pedra.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "base": {
    "material": "pedra-base",
-   "shape": {
-    "solid": "box",
-    "size": [
-     "$W * (2 * $art)",
-     "$base * (2 * $art)",
-     "$D * (2 * $art)"
-    ],
-    "at": [
-     0,
-     "$base * (2 * $art) / 2",
-     0
-    ]
-   },
    "values": {
     "brightness": -0.25
    }
   },
-  {
-   "id": "paredes",
+  "paredes": {
    "material": "pedra-base",
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "$W * (2 * $art)",
-       "($H - $base) * (2 * $art)",
-       "$D * (2 * $art)"
-      ],
-      "at": [
-       0,
-       "($H + $base) * (2 * $art) / 2",
-       0
-      ]
-     },
-     {
-      "solid": "extrude",
-      "profile": [
-       [
-        "0 - $W * (2 * $art) / 2",
-        0
-       ],
-       [
-        "$W * (2 * $art) / 2",
-        0
-       ],
-       [
-        0,
-        "$roofH * (2 * $art)"
-       ]
-      ],
-      "depth": "$D * (2 * $art)",
-      "at": [
-       0,
-       "$H * (2 * $art) - 1",
-       0
-      ]
-     }
-    ]
-   },
    "values": {
     "brightness": 0.12
    }
   },
-  {
-   "id": "cantos",
-   "material": "@madeira-escura",
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($H - $base) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "($W / 2 - 1) * (2 * $art)",
-       "($H + $base) * (2 * $art) / 2",
-       "($D / 2 - 1) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($H - $base) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "(1 - $W / 2) * (2 * $art)",
-       "($H + $base) * (2 * $art) / 2",
-       "($D / 2 - 1) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($H - $base) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "($W / 2 - 1) * (2 * $art)",
-       "($H + $base) * (2 * $art) / 2",
-       "(1 - $D / 2) * (2 * $art)"
-      ]
-     }
-    ]
-   }
+  "cantos": {
+   "material": "@madeira-escura"
   },
-  {
-   "id": "telhado",
+  "telhado": {
    "material": "telha",
-   "uv": "slope",
-   "shape": {
-    "subtract": [
-     {
-      "solid": "roof",
-      "size": [
-       "($W + 2 * $eave) * (2 * $art)",
-       "$roofH * ($W + 2 * $eave) / $W * (2 * $art)",
-       "($D + 2 * $gable) * (2 * $art)"
-      ],
-      "ridge": "z",
-      "at": [
-       0,
-       "($H - $roofH * $eave / ($W / 2) + 3) * (2 * $art)",
-       0
-      ]
-     },
-     {
-      "solid": "roof",
-      "size": [
-       "($W + 2 * $eave) * (2 * $art)",
-       "$roofH * ($W + 2 * $eave) / $W * (2 * $art)",
-       "($D + 2 * $gable + 20) * (2 * $art)"
-      ],
-      "ridge": "z",
-      "at": [
-       0,
-       "($H - $roofH * $eave / ($W / 2)) * (2 * $art)",
-       0
-      ]
-     }
-    ]
-   },
    "values": {
     "color": "@ardosia"
-   }
+   },
+   "uv": "slope"
   },
-  {
-   "id": "beiral",
+  "beiral": {
    "material": "@telhado",
    "values": {
     "color": "@ardosia",
     "brightness": 0.25
-   },
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "2 * (2 * $art)"
-      ],
-      "rot": [
-       0,
-       0,
-       "atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
-      ],
-      "at": [
-       "0 - ($W / 2 + $eave) * (2 * $art) / 2",
-       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * (2 * $art)",
-       "($D / 2 + $gable) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "(sqrt(($W / 2 + $eave) * ($W / 2 + $eave) + ($roofH * ($W + 2 * $eave) / $W) * ($roofH * ($W + 2 * $eave) / $W)) + 1) * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "2 * (2 * $art)"
-      ],
-      "rot": [
-       0,
-       0,
-       "0 - atan2(($roofH * ($W + 2 * $eave) / $W), ($W / 2 + $eave))"
-      ],
-      "at": [
-       "($W / 2 + $eave) * (2 * $art) / 2",
-       "(($H - $roofH * $eave / ($W / 2) + 3) + ($roofH * ($W + 2 * $eave) / $W) / 2 + 0.5) * (2 * $art)",
-       "($D / 2 + $gable) * (2 * $art)"
-      ]
-     }
-    ]
    }
   },
-  {
-   "id": "chamine",
-   "material": "pedra-base",
-   "shape": {
-    "solid": "box",
-    "size": [
-     "11 * (2 * $art)",
-     "38 * (2 * $art)",
-     "11 * (2 * $art)"
-    ],
-    "at": [
-     "20 * (2 * $art)",
-     "($chimH - 21) * (2 * $art)",
-     "-22 * (2 * $art)"
-    ]
-   }
+  "chamine": {
+   "material": "pedra-base"
   },
-  {
-   "id": "chamine-topo",
+  "chamine-topo": {
    "material": "@pedra",
    "values": {
     "brightness": 0.1
-   },
-   "shape": {
-    "solid": "box",
-    "size": [
-     "12.5 * (2 * $art)",
-     "2 * (2 * $art)",
-     "12.5 * (2 * $art)"
-    ],
-    "at": [
-     "20 * (2 * $art)",
-     "($chimH - 1) * (2 * $art)",
-     "-22 * (2 * $art)"
-    ]
    }
   },
-  {
-   "id": "chamine-boca",
-   "material": "@contorno",
-   "shape": {
-    "solid": "box",
-    "size": [
-     "7 * (2 * $art)",
-     "0.5 * (2 * $art)",
-     "7 * (2 * $art)"
-    ],
-    "at": [
-     "20 * (2 * $art)",
-     "$chimH * (2 * $art)",
-     "-22 * (2 * $art)"
-    ]
-   }
+  "chamine-boca": {
+   "material": "@contorno"
   },
-  {
-   "id": "deque",
+  "deque": {
    "material": "assoalho",
-   "shape": {
-    "solid": "box",
-    "size": [
-     "($W + 6) * (2 * $art)",
-     "4 * (2 * $art)",
-     "$porchD * (2 * $art)"
-    ],
-    "at": [
-     "-3 * (2 * $art)",
-     "($deck - 2) * (2 * $art)",
-     "($D + $porchD) * (2 * $art) / 2"
-    ]
-   },
    "values": {
     "color": "@madeira-escura",
     "brightness": 0.25
    }
   },
-  {
-   "id": "pernas",
+  "pernas": {
    "material": "@madeira-escura",
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($deck - 4) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "(0 - $W / 2 - 4) * (2 * $art)",
-       "($deck - 4) * (2 * $art) / 2",
-       "($D / 2 + $porchD - 2) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($deck - 4) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "($W / 2 - 2) * (2 * $art)",
-       "($deck - 4) * (2 * $art) / 2",
-       "($D / 2 + $porchD - 2) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "3 * (2 * $art)",
-       "($deck - 4) * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "at": [
-       "-8 * (2 * $art)",
-       "($deck - 4) * (2 * $art) / 2",
-       "($D / 2 + $porchD - 2) * (2 * $art)"
-      ]
-     }
-    ]
-   },
    "values": {
     "brightness": 0.1
+   }
+  },
+  "capacho": {
+   "material": "@capacho",
+   "values": {
+    "brightness": -0.35
+   }
+  },
+  "barril": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.05
+   },
+   "uvTurn": true
+  },
+  "aros": {
+   "material": "ferro-fino",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "tampa": {
+   "material": "assoalho"
+  },
+  "banco": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  "vaso": {
+   "material": "@tijolo"
+  },
+  "degraus": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.25
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "floreira-frente",
+   "slot": "floreira-frente",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
+   }
+  },
+  {
+   "id": "floreira-lado",
+   "slot": "floreira-lado",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
    }
   },
   {
@@ -929,27 +659,6 @@
    }
   },
   {
-   "id": "floreira-frente",
-   "material": "assoalho",
-   "values": {
-    "color": "@madeira-escura",
-    "brightness": -0.4
-   },
-   "shape": {
-    "solid": "box",
-    "size": [
-     "14 * (2 * $art)",
-     "4 * (2 * $art)",
-     "4 * (2 * $art)"
-    ],
-    "at": [
-     "22 * (2 * $art)",
-     "30 * (2 * $art)",
-     "($D / 2 + 2) * (2 * $art)"
-    ]
-   }
-  },
-  {
    "id": "flores-frente",
    "pixels": {
     "at": [
@@ -985,27 +694,6 @@
      "hhhhHhhhhHhhhhHhhhhHhhhhHhhh",
      "HeeeeHeeeeHeeeeHeeeeHeeeeHee",
      "eHeeeeHeeeeHeeeeHeeeeHeeeeHe"
-    ]
-   }
-  },
-  {
-   "id": "floreira-lado",
-   "material": "assoalho",
-   "values": {
-    "color": "@madeira-escura",
-    "brightness": -0.4
-   },
-   "shape": {
-    "solid": "box",
-    "size": [
-     "4 * (2 * $art)",
-     "4 * (2 * $art)",
-     "14 * (2 * $art)"
-    ],
-    "at": [
-     "($W / 2 + 2) * (2 * $art)",
-     "31 * (2 * $art)",
-     "-5 * (2 * $art)"
     ]
    }
   },
@@ -1049,247 +737,6 @@
    }
   },
   {
-   "id": "capacho",
-   "material": "@capacho",
-   "shape": {
-    "solid": "box",
-    "size": [
-     "14 * (2 * $art)",
-     "1 * (2 * $art)",
-     "8 * (2 * $art)"
-    ],
-    "at": [
-     "-4 * (2 * $art)",
-     "($deck + 0.5) * (2 * $art)",
-     "($D / 2 + 6) * (2 * $art)"
-    ]
-   },
-   "values": {
-    "brightness": -0.35
-   }
-  },
-  {
-   "id": "barril",
-   "material": "tabuas",
-   "uvTurn": true,
-   "values": {
-    "color": "@madeira-escura",
-    "brightness": -0.05
-   },
-   "shape": {
-    "solid": "lathe",
-    "curve": true,
-    "profile": [
-     [
-      0,
-      0
-     ],
-     [
-      "5.6 * (2 * $art)",
-      0
-     ],
-     [
-      "6.6 * (2 * $art)",
-      "6.5 * (2 * $art)"
-     ],
-     [
-      "5.6 * (2 * $art)",
-      "13 * (2 * $art)"
-     ],
-     [
-      0,
-      "13 * (2 * $art)"
-     ]
-    ],
-    "at": [
-     "-34 * (2 * $art)",
-     "$deck * (2 * $art)",
-     "($D / 2 + 7) * (2 * $art)"
-    ]
-   }
-  },
-  {
-   "id": "aros",
-   "material": "ferro-fino",
-   "shape": {
-    "union": [
-     {
-      "solid": "torus",
-      "r": "6.2 * (2 * $art)",
-      "tube": "0.7 * (2 * $art)",
-      "at": [
-       "-34 * (2 * $art)",
-       "($deck + 2.5) * (2 * $art)",
-       "($D / 2 + 7) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "torus",
-      "r": "6.2 * (2 * $art)",
-      "tube": "0.7 * (2 * $art)",
-      "at": [
-       "-34 * (2 * $art)",
-       "($deck + 10.5) * (2 * $art)",
-       "($D / 2 + 7) * (2 * $art)"
-      ]
-     }
-    ]
-   },
-   "values": {
-    "brightness": 0.1
-   }
-  },
-  {
-   "id": "tampa",
-   "material": "assoalho",
-   "shape": {
-    "solid": "cylinder",
-    "r": "5.2 * (2 * $art)",
-    "h": "0.6 * (2 * $art)",
-    "at": [
-     "-34 * (2 * $art)",
-     "($deck + 13.1) * (2 * $art)",
-     "($D / 2 + 7) * (2 * $art)"
-    ]
-   }
-  },
-  {
-   "id": "banco",
-   "material": "@madeira-escura",
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "17 * (2 * $art)",
-       "1.5 * (2 * $art)",
-       "5 * (2 * $art)"
-      ],
-      "at": [
-       "18 * (2 * $art)",
-       "($deck + 5) * (2 * $art)",
-       "($D / 2 + 4.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "17 * (2 * $art)",
-       "1.5 * (2 * $art)",
-       "1 * (2 * $art)"
-      ],
-      "at": [
-       "18 * (2 * $art)",
-       "($deck + 8.5) * (2 * $art)",
-       "($D / 2 + 1.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "17 * (2 * $art)",
-       "1.5 * (2 * $art)",
-       "1 * (2 * $art)"
-      ],
-      "at": [
-       "18 * (2 * $art)",
-       "($deck + 11) * (2 * $art)",
-       "($D / 2 + 1.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "1.2 * (2 * $art)",
-       "12 * (2 * $art)",
-       "1.2 * (2 * $art)"
-      ],
-      "at": [
-       "10.2 * (2 * $art)",
-       "($deck + 6) * (2 * $art)",
-       "($D / 2 + 1.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "1.2 * (2 * $art)",
-       "12 * (2 * $art)",
-       "1.2 * (2 * $art)"
-      ],
-      "at": [
-       "25.8 * (2 * $art)",
-       "($deck + 6) * (2 * $art)",
-       "($D / 2 + 1.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "1.2 * (2 * $art)",
-       "4.5 * (2 * $art)",
-       "1.2 * (2 * $art)"
-      ],
-      "at": [
-       "10.2 * (2 * $art)",
-       "($deck + 2.25) * (2 * $art)",
-       "($D / 2 + 6.5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "1.2 * (2 * $art)",
-       "4.5 * (2 * $art)",
-       "1.2 * (2 * $art)"
-      ],
-      "at": [
-       "25.8 * (2 * $art)",
-       "($deck + 2.25) * (2 * $art)",
-       "($D / 2 + 6.5) * (2 * $art)"
-      ]
-     }
-    ]
-   },
-   "values": {
-    "brightness": -0.2
-   }
-  },
-  {
-   "id": "vaso",
-   "material": "@tijolo",
-   "shape": {
-    "solid": "lathe",
-    "profile": [
-     [
-      0,
-      0
-     ],
-     [
-      "3 * (2 * $art)",
-      0
-     ],
-     [
-      "4.5 * (2 * $art)",
-      "7 * (2 * $art)"
-     ],
-     [
-      "4.5 * (2 * $art)",
-      "8 * (2 * $art)"
-     ],
-     [
-      0,
-      "8 * (2 * $art)"
-     ]
-    ],
-    "at": [
-     "38 * (2 * $art)",
-     "$deck * (2 * $art)",
-     "($D / 2 + 14) * (2 * $art)"
-    ]
-   }
-  },
-  {
    "id": "flores-vaso",
    "pixels": {
     "at": [
@@ -1321,44 +768,6 @@
      "...eeHeeeeH...",
      "....eeHeee...."
     ]
-   }
-  },
-  {
-   "id": "degraus",
-   "material": "assoalho",
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "24 * (2 * $art)",
-       "($deck / 2) * (2 * $art)",
-       "10 * (2 * $art)"
-      ],
-      "at": [
-       "-10 * (2 * $art)",
-       "($deck / 4) * (2 * $art)",
-       "($D / 2 + $porchD + 5) * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "24 * (2 * $art)",
-       "$deck * (2 * $art)",
-       "5 * (2 * $art)"
-      ],
-      "at": [
-       "-10 * (2 * $art)",
-       "($deck / 2) * (2 * $art)",
-       "($D / 2 + $porchD + 2.5) * (2 * $art)"
-      ]
-     }
-    ]
-   },
-   "values": {
-    "color": "@madeira-escura",
-    "brightness": 0.1
    }
   }
  ],
