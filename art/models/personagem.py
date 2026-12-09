@@ -410,7 +410,8 @@ def walk(arm):
 
 
 CYCLES = {
-    "idle": (4, [(0, {}), (0.5, {"lift": -0.015, "arm.l": 2, "arm.r": 2}), (1, {})]),
+    # idle holds still: a breath smaller than an art pixel only reshuffles shading and edge pixels (reads as flicker)
+    "idle": (4, [(0, {}), (1, {})]),
     # arar: the hoe up over the head, down into the soil in front (the hit on frame 3), back
     "arar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
                  (0.18, {"arm.r": -165, "arm.l": -160, "armz.l": -20, "fore.r": -20, "fore.l": -20, "spine": -10, "lift": 0.01}),

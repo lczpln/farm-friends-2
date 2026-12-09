@@ -71,8 +71,14 @@
      "brightness": -0.2
     }
    },
-   "olho-e": "@contorno",
-   "olho-d": "@contorno"
+   "olho-e": {
+    "material": "@pele",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@pele",
+    "outline": false
+   }
   },
   "stamps": {
    "olho-e": {
