@@ -105,3 +105,33 @@ def gable(name, span, rise, length, base_z, mat):
         bm.faces.new((a[i], a[j], b[j], b[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return mesh_object(name, bm, mat)
+
+
+def art_box(name, size, at, mat, rot=(0, 0, 0)):
+    """A box sized and placed like an atelier solid: (x, y up, z toward the eye), in art units."""
+    return box(name, (size[0], size[2], size[1]), (at[0], -at[2], at[1]), mat, rot)
+
+
+def torus_arc(name, radius, tube, start, end, mat, segments=16, sides=6):
+    """Part of a ring standing in the x-z plane (a bucket's handle): angles in degrees from +x, counterclockwise."""
+    bm = bmesh.new()
+    rings = []
+    for i in range(segments + 1):
+        a = math.radians(start + (end - start) * i / segments)
+        cx, cz = radius * math.cos(a), radius * math.sin(a)
+        ring = []
+        for k in range(sides):
+            b = 2 * math.pi * k / sides
+            off = tube * math.cos(b)
+            ring.append(bm.verts.new((cx + off * math.cos(a), tube * math.sin(b), cz + off * math.sin(a))))
+        rings.append(ring)
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(sides):
+            j = (k + 1) % sides
+            bm.faces.new((r0[k], r0[j], r1[j], r1[k]))
+    bm.faces.new(rings[0])
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for face in bm.faces:
+        face.smooth = True
+    return mesh_object(name, bm, mat)

@@ -1,20 +1,18 @@
 {
  "id": "balde",
  "label": "balde",
- "kit": "container",
- "colors": {
-  "wood": "madeira",
-  "band": "ferro",
-  "dark": "madeira-escura"
+ "glb": {
+  "file": "models/balde.glb",
+  "unit": 2,
+  "textureMode": "material"
  },
- "values": {
-  "form": "1",
-  "hoop": "1",
-  "handle": "1",
-  "w": 20,
-  "h": 16,
-  "depth": 1,
-  "mouth": 0.3
+ "materials": {
+  "aduelas": {
+   "material": "aduelas",
+   "uv": "cyl"
+  },
+  "contorno": "@contorno",
+  "ferro": "ferro-fino"
  },
  "polish": {
   "tones": 3,

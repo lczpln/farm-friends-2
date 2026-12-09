@@ -1,115 +1,37 @@
 {
  "id": "caixa-correio",
  "label": "caixa de correio",
- "note": "Mailbox at the farm gate: letters from the village arrive here.",
- "groups": [],
- "defaults": {},
- "parts": [
-  {
-   "id": "poste",
-   "material": "madeira-kit",
+ "glb": {
+  "file": "models/caixa-correio.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira-escura": {
+   "material": "tabuas",
+   "uvTurn": true,
    "values": {
     "color": "@madeira-escura"
-   },
-   "shape": {
-    "solid": "box",
-    "size": [
-     "3 * (2 * $art)",
-     "13 * (2 * $art)",
-     "3 * (2 * $art)"
-    ],
-    "round": "0.4 * (2 * $art)",
-    "at": [
-     "0 * (2 * $art)",
-     "6.5 * (2 * $art)",
-     "0 * (2 * $art)"
-    ]
    }
   },
-  {
-   "id": "caixa",
+  "ardosia": {
    "material": "plain",
    "values": {
     "color": "@ardosia",
     "amplitude": 0.05
-   },
-   "shape": {
-    "smooth": "0.3 * (2 * $art)",
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "11 * (2 * $art)",
-       "4 * (2 * $art)",
-       "7 * (2 * $art)"
-      ],
-      "round": "0.5 * (2 * $art)",
-      "at": [
-       "0 * (2 * $art)",
-       "15 * (2 * $art)",
-       "0 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "3.5 * (2 * $art)",
-      "h": "11 * (2 * $art)",
-      "at": [
-       0,
-       "17 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
-     }
-    ]
    }
   },
-  {
-   "id": "bandeira",
+  "fruta": {
    "material": "plain",
    "values": {
     "color": "@fruta",
     "amplitude": 0.05
-   },
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "1 * (2 * $art)",
-       "7 * (2 * $art)",
-       "1 * (2 * $art)"
-      ],
-      "round": "0.2 * (2 * $art)",
-      "at": [
-       "-3 * (2 * $art)",
-       "18 * (2 * $art)",
-       "4.2 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "3.5 * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "1 * (2 * $art)"
-      ],
-      "round": "0.2 * (2 * $art)",
-      "at": [
-       "-1.5 * (2 * $art)",
-       "20.5 * (2 * $art)",
-       "4.2 * (2 * $art)"
-      ]
-     }
-    ]
    }
   }
- ],
+ },
  "polish": {
-  "tones": 3
- }
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
 }
