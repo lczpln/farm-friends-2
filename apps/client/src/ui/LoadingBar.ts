@@ -1,32 +1,35 @@
 import type Phaser from 'phaser'
-import { COLOUR } from '../constants/entry'
+import { STRAW_EDGE } from '../constants/entry'
 import { ENTRY_SCENE } from '../constants/entryArt'
 
 /** Inside the dark wood slot of the bar's frame. */
 const FILL_INSET = 2
-const HIGHLIGHT_ROWS = 1
 
-/** The loading bar: a dark wood slot (atelier) filled with straw from the left, with a lighter top row. */
+/**
+ * The loading bar: a dark wood slot (atelier `ui-barra`) filled from the left with straw (atelier `ui-barra-palha`).
+ * The straw is shown in thin rows, each cut a little past or short of the progress, so its edge is ragged.
+ */
 export class LoadingBar {
   private readonly frame: Phaser.GameObjects.Image
-  private readonly fill: Phaser.GameObjects.Graphics
+  private readonly straw: Phaser.GameObjects.Image[]
   private fillWidth = 0
 
   constructor(scene: Phaser.Scene, centreX: number, centreY: number) {
     this.frame = scene.add.image(Math.round(centreX), Math.round(centreY), ENTRY_SCENE.loadingBarFrame)
-    this.fill = scene.add.graphics()
+    const rows = Math.ceil((this.frame.height - FILL_INSET * 2) / STRAW_EDGE.rowPx)
+    this.straw = Array.from({ length: rows }, () =>
+      scene.add.image(this.innerLeft(), this.top() + FILL_INSET, ENTRY_SCENE.loadingBarStraw).setOrigin(0, 0),
+    )
   }
 
   set(progress: number): void {
-    const width = Math.round(this.innerWidth() * Math.min(Math.max(progress, 0), 1))
+    const inner = this.innerWidth()
+    const width = Math.round(inner * Math.min(Math.max(progress, 0), 1))
     this.fillWidth = width
-    this.fill.clear()
-    if (width === 0) return
-    const left = this.innerLeft()
-    const top = this.top() + FILL_INSET
-    const innerHeight = this.frame.height - FILL_INSET * 2
-    this.fill.fillStyle(COLOUR.barFill, 1).fillRect(left, top, width, innerHeight)
-    this.fill.fillStyle(COLOUR.barFillLight, 1).fillRect(left, top, width, HIGHLIGHT_ROWS)
+    this.straw.forEach((row, index) => {
+      const reach = width === 0 ? 0 : width + STRAW_EDGE.reach[index % STRAW_EDGE.reach.length]!
+      row.setCrop(0, index * STRAW_EDGE.rowPx, Math.min(inner, reach), STRAW_EDGE.rowPx)
+    })
   }
 
   /** Where the straw ends now, in canvas px. */
@@ -50,7 +53,7 @@ export class LoadingBar {
 
   destroy(): void {
     this.frame.destroy()
-    this.fill.destroy()
+    for (const row of this.straw) row.destroy()
   }
 
   private innerWidth(): number {

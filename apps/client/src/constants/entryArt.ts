@@ -21,6 +21,8 @@ export const ENTRY_SCENE = {
   deed: 'ui-escritura',
   textField: 'ui-campo',
   loadingBarFrame: 'ui-barra',
+  /** The straw that fills the bar, cut to the progress. */
+  loadingBarStraw: 'ui-barra-palha',
   biomeCardFrame: 'ui-cartao',
   biomeNote: 'ui-nota',
 } as const

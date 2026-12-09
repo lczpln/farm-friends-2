@@ -51,6 +51,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_cisco",
+    "textureURL": "efeitos/cisco.png",
+    "atlasURL": "efeitos/cisco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_folhas",
     "textureURL": "efeitos/folhas.png",
     "atlasURL": "efeitos/folhas.json"

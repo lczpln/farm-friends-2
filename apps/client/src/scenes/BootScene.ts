@@ -8,6 +8,7 @@ import {
   ICONS_INFO_KEY,
   ICONS_KEY,
   LOADING_HEN,
+  STRAW_SPECKS,
 } from '../constants/entry'
 import {
   ATELIER_FONT,
@@ -44,6 +45,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
     this.load.json(ICONS_INFO_KEY, ICONS_INFO_FILE)
     this.load.aseprite(LOADING_HEN.textureKey, LOADING_HEN.textureFile, LOADING_HEN.atlasFile)
+    this.load.aseprite(STRAW_SPECKS.key, STRAW_SPECKS.textureFile, STRAW_SPECKS.atlasFile)
   }
 
   create(): void {

@@ -1,0 +1,50 @@
+{
+ "id": "palha",
+ "label": "Palha (enche a barra de carregar)",
+ "size": [
+  80,
+  80
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette"
+ ],
+ "defaults": {
+  "color": "@palha",
+  "amplitude": 0.05
+ },
+ "ops": [],
+ "drawn": {
+  "legend": {
+   "L": "@palha+2",
+   "l": "@palha+1",
+   "m": "@palha",
+   "d": "@palha-1",
+   "j": "@palha-2"
+  },
+  "rows": [
+   "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+   "lllllllllmmmmmmlllllllllllllllmmmmmmmmllllllllll",
+   "mmlllllllllmmmmmmmmmmmlllllllllllmmmmmdddddmmmmm",
+   "mmmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmllllllmm",
+   "mmmmmmllllllllllllmmmmmmmmmmddddmmlllllllllmmmmm",
+   "ddddddmmmmmmmmmmmmllllllllllmmmmmmmmmmmmmmmmdddd",
+   "mmmmmmmmmmlllllllmmmmmmmddddddddmmmmmmllllllllmm",
+   "mmmmmmddddddmmmmmmmmmmmmmmmmmmllllllllllllmmmmmm",
+   "llllllllmmmmmmmmdddddmlllllllllmmmmmmmmmddddddmm",
+   "mmmmmmmmmmddddddddmmmmmmmmmmmmmmmmlllllllmmmmmmm",
+   "llllllllllllllmmmmmmmmmmmmddddddmmmmmmmmmmmmllll",
+   "ddddddddddddmmmmmmmmmdddddddddmmmmmmmmmmdddddddd",
+   "mmddddddmmmmmmmmmmmmddddddddmmmmmmmmllllllmmmmmm",
+   "ddddddddmmmmmmmdddddddddddmmmmmmmmddddddddmmmmdd",
+   "dddddddddddddddjjjjjjddddddddddddjjjjjjjdddddddd",
+   "jjjjddddddddjjjjjjjjjjjjddddddjjjjjjjjjjjjjjjjjj"
+  ],
+  "mix": 0.2
+ },
+ "polish": false,
+ "presets": {
+  "Normal": {}
+ }
+}

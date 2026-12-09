@@ -108,8 +108,6 @@ export const TIMING = {
 
 /** Palette colours (art/projeto.json) used in code: the loading bar fill and the error text tint. */
 export const COLOUR = {
-  barFill: 0xc89a4a, // @palha
-  barFillLight: 0xe2b53c, // @milho
   fadeBlack: 0x000000,
 } as const
 /** "Começar" on the biome reveal pops in from this scale (Back ease overshoots it a little) and pulses to this. */
@@ -192,18 +190,45 @@ export const NO_ITEM_LABEL = 'Sem'
 
 /**
  * The hen of the loading screen (atelier character `galinha`, art/characters/galinha.json): she walks along the
- * loading bar behind the straw's edge and pecks at it while the loading waits, then keeps pecking at the bar's end.
+ * loading bar after the straw's edge, hurries when far behind, and pecks at the straw (specks pop at her beak) while
+ * the loading waits, then keeps pecking at the bar's end.
  */
 export const LOADING_HEN = {
   textureKey: 'personagem_galinha',
   textureFile: 'personagens/galinha.png',
   atlasFile: 'personagens/galinha.json',
   walkTag: 'walk-right',
+  runTag: 'correr-right',
   peckTag: 'ciscar-right',
+  /** The sheet's event on the frames her beak hits the straw, and the point at her beak's tip. */
+  peckEvent: 'bica',
+  beakPoint: 'bico',
   /** How she follows the straw's edge (ui/henPace.ts): her walk matches her stride; far behind she hurries. */
   gait: { walkPxPerSecond: atDensity(22), catchUpPerSecond: 2.5, maxHurry: 3, arrivePx: atDensity(2) },
+  /** From this hurry on she runs (the run cycle's stride is this much longer than the walk's). */
+  runFromHurry: 1.6,
+  runStride: 1.5,
   /** She stands this far behind the straw's edge (her beak reaches it). */
   behindEdgePx: atDensity(6),
   /** Her feet on the bar's top edge, this far down into the wood (it reads as standing on it). */
   footIntoBarPx: atDensity(1),
+} as const
+
+/** The straw specks at the hen's beak (atelier effect `cisco`): its canvas and the point that goes on the beak. */
+export const STRAW_SPECKS = {
+  key: 'efeito_cisco',
+  textureFile: 'efeitos/cisco.png',
+  atlasFile: 'efeitos/cisco.json',
+  canvas: [20, 16],
+  origin: [10, 13],
+  pool: 2,
+} as const
+
+/**
+ * The straw in the loading bar is cut in rows this many px tall, each reaching a little past the edge or short of it
+ * (in px, by row from the top), so the edge the hen chases is ragged straw, not a ruled line.
+ */
+export const STRAW_EDGE = {
+  rowPx: atDensity(1),
+  reach: [0, 2, 1, 3, 1, 0, 2, 1] as readonly number[],
 } as const

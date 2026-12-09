@@ -13,7 +13,15 @@ export interface AsepriteSheet {
     frameTags: { name: string; from: number; to: number; direction?: string; repeat?: string }[]
     /** Where each held piece's hand and anchors are, per frame (frame counted in the whole sheet, art px of the frame). */
     points?: SheetPoint[]
+    events?: SheetEvent[]
   }
+}
+
+/** A moment of a cycle (atelier `meta.events`): `frame` counted in the whole sheet. */
+export interface SheetEvent {
+  tag: string
+  frame: number
+  name: string
 }
 
 /** A point of a frame (atelier `meta.points`): a held piece's hand or one of its anchors, like `regador.bico`. */
@@ -49,4 +57,22 @@ export function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey
       repeat: LOOP_FOREVER,
     })
   }
+}
+
+/**
+ * An effect's strip (atelier `efeitos/<id>`: one tag, frames in the sheet's order) as one scene animation under its
+ * texture key, played once. Nothing when the sheet is not loaded.
+ */
+export function addStripAnimation(scene: Phaser.Scene, key: string): void {
+  if (scene.anims.exists(key)) return
+  const sheet = scene.cache.json.get(key) as { frames: Record<string, { duration: number }> } | undefined
+  if (!sheet) return
+  const names = Object.keys(sheet.frames)
+  const frameMs = sheet.frames[names[0]!]!.duration
+  scene.anims.create({
+    key,
+    frames: names.map((frame) => ({ key, frame })),
+    frameRate: MS_PER_SECOND / frameMs,
+    repeat: 0,
+  })
 }

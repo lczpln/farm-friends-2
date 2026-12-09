@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
-import { ENTRY_DEPTH, LOADING_HEN } from '../constants/entry'
-import { addSheetAnimations, type AsepriteSheet } from '../entities/asepriteSheet'
+import { ENTRY_DEPTH, LOADING_HEN, STRAW_SPECKS } from '../constants/entry'
+import { addSheetAnimations, addStripAnimation, type AsepriteSheet, type SheetPoint } from '../entities/asepriteSheet'
 import { stepHen } from './henPace'
 
 /** The hen on screen now, for scripted checks: where her feet are (canvas px) and the cycle she plays. */
@@ -23,10 +23,17 @@ export interface HenTrack {
 
 /**
  * The loading screen's hen (atelier character `galinha`, loaded by the boot scene): she walks along the loading bar
- * after the straw's edge and pecks at it whenever she catches up, so a slow load shows her waiting, not frozen.
+ * after the straw's edge, runs when far behind, and pecks at it whenever she catches up, specks of straw popping at
+ * her beak, so a slow load shows her busy, not frozen.
  */
 export class LoadingHen {
   private readonly sprite: Phaser.GameObjects.Sprite
+  private readonly sheet: AsepriteSheet
+  private readonly frameNames: string[]
+  /** The beak's tip on each frame where it hits the straw (frame name -> art px of the frame). */
+  private readonly pecks = new Map<string, SheetPoint>()
+  private readonly specks: Phaser.GameObjects.Sprite[] = []
+  private nextSpeck = 0
   private x: number
   private track: HenTrack
 
@@ -36,13 +43,19 @@ export class LoadingHen {
   ) {
     this.track = track
     this.x = track.startX
-    const sheet = scene.cache.json.get(LOADING_HEN.textureKey) as AsepriteSheet
-    const pivot = sheet.meta.pivot
-    const first = Object.values(sheet.frames)[0]!.frame
-    this.sprite = scene.add.sprite(0, 0, LOADING_HEN.textureKey).setDepth(ENTRY_DEPTH.characters)
-    if (pivot) this.sprite.setOrigin(pivot.x / first.w, pivot.y / first.h)
-    addSheetAnimations(this.sprite, LOADING_HEN.textureKey, sheet)
+    this.sheet = scene.cache.json.get(LOADING_HEN.textureKey) as AsepriteSheet
+    this.frameNames = Object.keys(this.sheet.frames)
+    this.findPecks()
+    const first = this.sheet.frames[this.frameNames[0]!]!.frame
+    const pivot = this.sheet.meta.pivot ?? { x: first.w / 2, y: first.h }
+    this.sprite = scene.add
+      .sprite(0, 0, LOADING_HEN.textureKey)
+      .setDepth(ENTRY_DEPTH.characters)
+      .setOrigin(pivot.x / first.w, pivot.y / first.h)
+    addSheetAnimations(this.sprite, LOADING_HEN.textureKey, this.sheet)
     this.sprite.play(LOADING_HEN.peckTag)
+    this.sprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, this.onFrame, this)
+    this.addSpecks()
     this.place()
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
@@ -63,20 +76,64 @@ export class LoadingHen {
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
     this.sprite.destroy()
+    for (const speck of this.specks) speck.destroy()
   }
 
   private update(_time: number, deltaMs: number): void {
     const target = this.track.edgeX() - LOADING_HEN.behindEdgePx
     const pace = stepHen(this.x, target, deltaMs, LOADING_HEN.gait)
     this.x = pace.x
-    const tag = pace.walking ? LOADING_HEN.walkTag : LOADING_HEN.peckTag
+    const running = pace.walking && pace.hurry >= LOADING_HEN.runFromHurry
+    const tag = !pace.walking ? LOADING_HEN.peckTag : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
     if (this.sprite.anims.currentAnim?.key !== tag) this.sprite.play(tag)
-    this.sprite.anims.timeScale = pace.hurry
+    this.sprite.anims.timeScale = running ? pace.hurry / LOADING_HEN.runStride : pace.hurry
     this.place()
   }
 
   /** On whole canvas px: half px would drop the pixel art's columns. */
   private place(): void {
     this.sprite.setPosition(Math.round(this.x), Math.round(this.track.footY))
+  }
+
+  private findPecks(): void {
+    const beaks = new Map<number, SheetPoint>()
+    for (const point of this.sheet.meta.points ?? [])
+      if (point.name === LOADING_HEN.beakPoint) beaks.set(point.frame, point)
+    for (const event of this.sheet.meta.events ?? []) {
+      const beak = beaks.get(event.frame)
+      if (event.tag === LOADING_HEN.peckTag && event.name === LOADING_HEN.peckEvent && beak) {
+        this.pecks.set(this.frameNames[event.frame]!, beak)
+      }
+    }
+  }
+
+  private addSpecks(): void {
+    if (!this.scene.textures.exists(STRAW_SPECKS.key)) return
+    addStripAnimation(this.scene, STRAW_SPECKS.key)
+    const [width, height] = STRAW_SPECKS.canvas
+    const [originX, originY] = STRAW_SPECKS.origin
+    for (let i = 0; i < STRAW_SPECKS.pool; i++) {
+      const speck = this.scene.add
+        .sprite(0, 0, STRAW_SPECKS.key)
+        .setOrigin(originX / width, originY / height)
+        .setDepth(ENTRY_DEPTH.characters + 1)
+        .setVisible(false)
+      speck.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => speck.setVisible(false))
+      this.specks.push(speck)
+    }
+  }
+
+  /** On a frame where the beak hits the straw, specks pop at the beak's tip. */
+  private onFrame(_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame): void {
+    const beak = this.pecks.get(String(frame.textureFrame))
+    const speck = this.specks[this.nextSpeck]
+    if (!beak || !speck) return
+    this.nextSpeck = (this.nextSpeck + 1) % this.specks.length
+    const left = this.sprite.x - this.sprite.displayOriginX
+    const top = this.sprite.y - this.sprite.displayOriginY
+    speck
+      .setPosition(left + beak.x, top + beak.y)
+      .setVisible(true)
+      .play(STRAW_SPECKS.key)
   }
 }
