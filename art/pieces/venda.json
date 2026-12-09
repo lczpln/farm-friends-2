@@ -24,8 +24,8 @@
   "paredes": {
    "material": "tabuas",
    "values": {
-    "color": "@pele",
-    "brightness": 0.3
+    "color": "@capacho",
+    "brightness": 0.55
    }
   },
   "cantos": {

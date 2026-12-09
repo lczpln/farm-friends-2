@@ -36,7 +36,7 @@ corners = slot("cantos")
 for cx, cz in ((W / 2 - 1.5, FRONT - 1.5), (1.5 - W / 2, FRONT - 1.5), (W / 2 - 1.5, 1.5 - FRONT)):
     art_box(f"corner{cx}{cz}", (4, H - BASE, 4), (cx, (H + BASE) / 2, cz), corners)
 gable_roof("", W, D, H, ROOF_RISE, {"walls": walls, "roof": slot("telhado"), "fascia": slot("beiral")}, ridge="x",
-           gable_over=1.5)
+           gable_over=0.5)
 
 # The yard on the right: packed earth; the back half under a lean-to (iron and coal kept dry), the front half open
 sx0 = W / 2
