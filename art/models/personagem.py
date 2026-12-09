@@ -19,23 +19,26 @@ from mathutils import Euler, Matrix, Vector
 # ---- the two builds, in head heights (a head is 1 unit tall: the body is about 2.9 heads, as the approved drawn one)
 
 BUILDS = {
-    "homem": dict(shoulder_x=0.42, chest=(0.42, 0.3, 0.46), hips=(0.36, 0.28, 0.26), arm_r=0.125, leg_r=0.16,
-                  hand=0.12, foot=(0.14, 0.22, 0.09), hair_short=True),
-    "mulher": dict(shoulder_x=0.38, chest=(0.38, 0.28, 0.44), hips=(0.39, 0.3, 0.27), arm_r=0.11, leg_r=0.15,
-                   hand=0.11, foot=(0.13, 0.2, 0.085), hair_short=False),
+    # homem: broad shoulders over narrow hips (a wedge); mulher: narrow shoulders, wide hips and a slight bust (an hourglass)
+    "homem": dict(shoulder_x=0.47, chest=(0.46, 0.31, 0.43), hips=(0.33, 0.27, 0.25), arm_r=0.13, leg_r=0.16,
+                  hand=0.15, foot=(0.14, 0.22, 0.09), bust=None, height_art=48),
+    "mulher": dict(shoulder_x=0.35, chest=(0.35, 0.27, 0.41), hips=(0.42, 0.31, 0.28), arm_r=0.11, leg_r=0.155,
+                   hand=0.14, foot=(0.13, 0.2, 0.085), bust=(0.25, 0.11, 0.1), height_art=46),
 }
 
 HEAD_R = 0.5
 HEAD_Z = 2.3
 NECK_Z = 1.78
 SHOULDER_Z = 1.66
-CHEST_Z = 1.3
+CHEST_Z = 1.28
 HIP_Z = 0.78
 HIP_X = 0.17
 KNEE_Z = 0.4
 ANKLE_Z = 0.08
 ELBOW_DROP = 0.36
 HAND_DROP = 0.72
+# The forearm's angle (forward, degrees) while holding the can upright; the pour drops it by about 35 (critic: 32-38).
+REGADOR_HOLD = 60
 # The face turns up toward the iso camera (30 deg down), as the drawn body's pitch 20: otherwise the brow hides the eyes.
 FACE_PITCH = 22
 # A worn item lies this far over what it covers (units), so it wins the depth test everywhere it should show.
@@ -152,7 +155,12 @@ def bind(obj, arm, bone):
 
 def point(name, at, arm, bone):
     """An empty parented to a bone: atelier writes where it is on every frame (meta.points)."""
-    empty = bpy.data.objects.new(f"point.{name}", None)
+    return marker(f"point.{name}", at, arm, bone)
+
+
+def marker(name, at, arm, bone):
+    """An empty parented to a bone, kept where it is put."""
+    empty = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(empty)
     empty.location = at
     empty.parent = arm
@@ -167,7 +175,7 @@ def point(name, at, arm, bone):
 HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-FACE_PITCH), 4, "X") @ Matrix.Translation((0, 0, -HEAD_Z))
 
 
-HAT_TIP = 18
+HAT_TIP = 34
 
 
 def tip_back(obj):
@@ -184,19 +192,30 @@ def on_head(obj, arm):
 # ---- the bare body (neutral cotton underwear: a family game)
 
 def base_body(arm, b, bones):
-    on_head(ellipsoid("cabeca", (HEAD_R, HEAD_R * 0.95, HEAD_R * 0.96), (0, 0, HEAD_Z), "pele", 20, 14), arm)
+    # the head is its own slot: the character's drawn face (approved option A) is laid on its pixels per direction,
+    # placed by the empties face.mid and face.front
+    on_head(ellipsoid("cabeca", (HEAD_R, HEAD_R * 0.95, HEAD_R * 0.96), (0, 0, HEAD_Z), "cabeca", 20, 14), arm)
     for sx in (1, -1):
-        on_head(ellipsoid(f"olho.{sx}", (0.08, 0.06, 0.11), (sx * 0.18, -HEAD_R * 0.9, HEAD_Z - 0.08), "olho", 8, 6), arm)
-        on_head(ellipsoid(f"orelha.{sx}", (0.06, 0.08, 0.11), (sx * HEAD_R * 0.97, 0.02, HEAD_Z - 0.06), "pele", 8, 6), arm)
-    on_head(ellipsoid("nariz", (0.06, 0.06, 0.06), (0, -HEAD_R * 0.97, HEAD_Z - 0.2), "pele", 8, 6), arm)
+        on_head(ellipsoid(f"orelha.{sx}", (0.06, 0.08, 0.11), (sx * HEAD_R * 0.97, 0.02, HEAD_Z - 0.06), "cabeca", 8, 6), arm)
+    marker("face.mid", HEAD_TILT @ Vector((0, 0, HEAD_Z)), arm, "head")
+    marker("face.front", HEAD_TILT @ Vector((0, -HEAD_R * 0.95, HEAD_Z)), arm, "head")
+    on_head(ellipsoid("nariz", (0.06, 0.06, 0.06), (0, -HEAD_R * 0.97, HEAD_Z - 0.2), "cabeca", 8, 6), arm)
     bind(capsule("pescoco", (0, 0, NECK_Z - 0.1), (0, 0, HEAD_Z - 0.3), 0.14, 0.13, "pele"), arm, "spine")
-    bind(ellipsoid("tronco", b["chest"], (0, 0, CHEST_Z), "roupa-baixo", 16, 10), arm, "spine")
-    bind(ellipsoid("quadril", b["hips"], (0, 0, HIP_Z + 0.08), "roupa-baixo", 16, 8), arm, "hips")
+    bind(ellipsoid("tronco", b["chest"], (0, 0, CHEST_Z), "pele", 16, 10), arm, "spine")
+    bind(ellipsoid("quadril", b["hips"], (0, 0, HIP_Z + 0.08), "pele", 16, 8), arm, "hips")
+    if b["bust"]:
+        bind(ellipsoid("busto", b["bust"], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "pele", 12, 8), arm, "spine")
+    # underwear in two small pieces of a plain neutral: a short vest over the chest, shorts over the hips
+    vest = keep_above(ellipsoid("roupa.cima", [q + CLOTH * 0.5 for q in b["chest"]], (0, 0, CHEST_Z), "roupa-cima", 16, 12), CHEST_Z - 0.12)
+    bind(vest, arm, "spine")
+    if b["bust"]:
+        bind(ellipsoid("roupa.busto", [q + CLOTH * 0.5 for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "roupa-cima", 12, 8), arm, "spine")
+    bind(ellipsoid("roupa.baixo", [q + CLOTH * 0.5 for q in b["hips"]], (0, 0, HIP_Z + 0.08), "roupa-baixo", 16, 8), arm, "hips")
     for side, sx in (("l", 1), ("r", -1)):
         ua, fa = bones[f"upperarm.{side}"], bones[f"forearm.{side}"]
         bind(capsule(f"braco.{side}", ua[0], ua[1], b["arm_r"] * 1.15, b["arm_r"], "pele"), arm, f"upperarm.{side}")
         bind(capsule(f"antebraco.{side}", fa[0], fa[1], b["arm_r"], b["arm_r"] * 0.9, "pele"), arm, f"forearm.{side}")
-        bind(ellipsoid(f"mao.{side}", (b["hand"], b["hand"] * 0.9, b["hand"] * 1.1), fa[1], "pele", 10, 8), arm, f"forearm.{side}")
+        bind(ellipsoid(f"mao.{side}", (b["hand"], b["hand"] * 0.95, b["hand"] * 1.1), fa[1], "pele", 10, 8), arm, f"forearm.{side}")
         th, sh = bones[f"thigh.{side}"], bones[f"shin.{side}"]
         bind(capsule(f"coxa.{side}", th[0], th[1], b["leg_r"] * 1.15, b["leg_r"], "pele"), arm, f"thigh.{side}")
         bind(capsule(f"canela.{side}", sh[0], sh[1], b["leg_r"], b["leg_r"] * 0.85, "pele"), arm, f"shin.{side}")
@@ -230,34 +249,67 @@ def wardrobe(arm, b, bones):
     on_head(long_cap, arm)
     on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.55, HEAD_R * 0.9), (0, HEAD_R * 0.45, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
     # barba: around the jaw, under the eyes
-    beard = ellipsoid("barba", (HEAD_R * 0.7, HEAD_R * 0.5, HEAD_R * 0.36), (0, -HEAD_R * 0.5, HEAD_Z - 0.3), "barba", 16, 10)
-    on_head(keep_above(beard, HEAD_Z - 0.55), arm)
+    beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.3), (0, -HEAD_R * 0.55, HEAD_Z - 0.28), "barba", 16, 10)
+    on_head(keep_above(beard, HEAD_Z - 0.48), arm)
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera
-    on_head(tip_back(disc("chapeu.aba", HEAD_R * 1.18, 0.05, (0, 0.06, HEAD_Z + 0.36), "chapeu")), arm)
-    on_head(tip_back(capsule("chapeu.copa", (0, 0.06, HEAD_Z + 0.36), (0, 0.06, HEAD_Z + 0.64), HEAD_R * 0.78, HEAD_R * 0.66, "chapeu", 16, caps=False)), arm)
-    on_head(tip_back(capsule("chapeu.fita", (0, 0.06, HEAD_Z + 0.39), (0, 0.06, HEAD_Z + 0.47), HEAD_R * 0.79, HEAD_R * 0.76, "chapeu-fita", 16, caps=False)), arm)
+    on_head(tip_back(disc("chapeu.aba", HEAD_R * 1.38, 0.04, (0, 0.1, HEAD_Z + 0.47), "chapeu")), arm)
+    on_head(tip_back(capsule("chapeu.copa", (0, 0.1, HEAD_Z + 0.47), (0, 0.1, HEAD_Z + 0.84), HEAD_R * 0.74, HEAD_R * 0.6, "chapeu", 16, caps=False)), arm)
+    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, HEAD_Z + 0.55), (0, 0.1, HEAD_Z + 0.59), HEAD_R * 0.71, HEAD_R * 0.7, "chapeu-fita", 16, caps=False)), arm)
 
 
-# ---- tools: shown only in their cycle (character "tools"); each has the points the game spawns effects from
+# ---- tools: the approved tool models (art/models/enxada|regador|semente-mao.glb, built in art units by their own
+# scripts) mounted in the right hand; shown only in their cycle (character "tools"). Their anchors become points.
 
-def tools(arm, bones):
+# The tools' pieces give anchors in density-2 art px, twice their meshes' units: they are halved here.
+HERE = os.path.dirname(os.path.abspath(__file__))
+# art px per unit of this model: the body is drawn this many art px tall (characters/<id>.json glb.height)
+BODY_TOP = HEAD_Z + HEAD_R
+
+
+def art_vec(p):
+    """An atelier point (x, y up, z toward the eye) in Blender axes."""
+    return Vector((p[0], -p[2], p[1]))
+
+
+def mount(arm, file, grip, turn, scale, hand, points=()):
+    """Import a tool .glb, put its grip anchor in the hand turned by `turn` (a 3x3), bind it to the right forearm."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, file))
+    place = Matrix.Translation(hand) @ turn.to_4x4() @ Matrix.Scale(scale, 4) @ Matrix.Translation(-art_vec(grip))
+    for obj in set(bpy.data.objects) - before:
+        if obj.type != "MESH":
+            bpy.data.objects.remove(obj)
+            continue
+        obj.data.transform(place @ obj.matrix_world)
+        obj.parent = None
+        obj.matrix_world = Matrix.Identity(4)
+        bind(obj, arm, "forearm.r")
+    for name, at in points:
+        point(name, place @ art_vec(at), arm, "forearm.r")
+
+
+def basis(z_to, x_to):
+    """The turn that sends +z to z_to and +x toward x_to (made square to it)."""
+    z = Vector(z_to).normalized()
+    x = (Vector(x_to) - z * Vector(x_to).dot(z)).normalized()
+    return Matrix((x, z.cross(x), z)).transposed()
+
+
+def tools(arm, bones, art_per_unit):
     hand = Vector(bones["forearm.r"][1])
-    # enxada: a shaft along the body's front from the hand, the blade at its far end pointing down
-    shaft_end = hand + Vector((0, -1.35, 0.1))
-    bind(capsule("enxada.cabo", hand + Vector((0, 0.2, 0)), shaft_end, 0.05, 0.05, "cabo", 8, caps=False), arm, "forearm.r")
-    bind(box("enxada.lamina", (0.3, 0.06, 0.34), shaft_end + Vector((0, 0.04, -0.15)), "lamina"), arm, "forearm.r")
-    point("enxada.lamina", shaft_end + Vector((0, 0.04, -0.32)), arm, "forearm.r")
-    # regador: a can hanging from the hand, its spout forward
-    can = hand + Vector((0, -0.04, -0.28))
-    bind(capsule("regador.corpo", can + Vector((0, 0, -0.17)), can + Vector((0, 0, 0.15)), 0.22, 0.2, "regador", 14, caps=False), arm, "forearm.r")
-    bind(disc("regador.tampa", 0.21, 0.03, can + Vector((0, 0, 0.16)), "regador"), arm, "forearm.r")
-    bind(disc("regador.fundo", 0.22, 0.03, can + Vector((0, 0, -0.17)), "regador"), arm, "forearm.r")
-    spout_tip = can + Vector((0, -0.55, 0.2))
-    bind(capsule("regador.bico", can + Vector((0, -0.15, -0.06)), spout_tip, 0.05, 0.04, "regador", 8), arm, "forearm.r")
-    point("regador.bico", spout_tip, arm, "forearm.r")
-    # semente-mao: a small cloth bag of seeds in the hand
-    bind(ellipsoid("semente.saco", (0.14, 0.12, 0.16), hand + Vector((0, -0.08, -0.12)), "saco", 10, 8), arm, "forearm.r")
-    point("semente-mao", hand + Vector((0, -0.1, -0.06)), arm, "forearm.r")
+    unit = 1 / art_per_unit
+    # enxada: the handle (its +y, Blender +z) forward and out to the right side so it reads from the front too,
+    # the blade (its +x) toward the ground
+    mount(arm, "enxada.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
+          [("enxada.lamina", (7, 29, 0))])
+    # regador: upright, its spout (+x) forward and out to the side (the spout reads in profile from the front and
+    # back); mounted tipped back REGADOR_HOLD so the can stands upright while the forearm is held forward at that angle,
+    # and pours (spout down) when the forearm drops
+    spout_out = Matrix.Rotation(math.radians(-135), 3, "Z")
+    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_out, unit * 0.85, hand,
+          [("regador.bico", (15.5, 10.5, 0))])
+    # semente-mao: a pinch of seeds in the hand
+    mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
 
 # ---- cycles (NLA tracks, one action each). Rotations are about the world axes (key_world), relative to the parent:
@@ -349,9 +401,10 @@ CYCLES = {
                  (0.82, {"arm.r": -35, "arm.l": -35, "armz.l": -16, "spine": 10, "drop": 0.03}),
                  (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
     # regar: the can forward and tipped (the pour on frame 2)
-    # (a forearm turned back about X tips the can's spout down)
-    "regar": (6, [(0, {"arm.r": -20}), (0.3, {"arm.r": -70, "fore.r": 20, "spine": 6}),
-                  (0.75, {"arm.r": -72, "fore.r": 30, "spine": 8}), (1, {"arm.r": -20})]),
+    # regar: the can held forward upright (forearm at -REGADOR_HOLD), tipped to pour (the pour on frame 2) by
+    # letting the forearm drop 35 degrees
+    "regar": (6, [(0, {"arm.r": -30, "fore.r": -30}), (0.3, {"arm.r": -12, "fore.r": -13, "spine": 6}),
+                  (0.75, {"arm.r": -10, "fore.r": -12, "spine": 8}), (1, {"arm.r": -30, "fore.r": -30})]),
     # plantar: a crouch, the hand down to the soil (the drop on frame 3)
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
@@ -359,7 +412,7 @@ CYCLES = {
     # colher: down, both hands on the plant, a pull up (the pull on frame 3)
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),
-                   (0.8, {"lift": 0.02, "spine": -6, "arm.r": -50, "arm.l": -50, "fore.r": -70, "fore.l": -70}), (1, {})]),
+                   (0.8, {"lift": 0.03, "spine": -6, "arm.r": -8, "arm.l": -8, "fore.r": -120, "fore.l": -120}), (1, {})]),
 }
 
 
@@ -369,7 +422,7 @@ def build(name, b):
     arm = armature(bones)
     base_body(arm, b, bones)
     wardrobe(arm, b, bones)
-    tools(arm, bones)
+    tools(arm, bones, b["height_art"] / BODY_TOP)
     for cname, (frames, keys) in CYCLES.items():
         cycle(arm, cname, frames, keys)
     walk(arm)

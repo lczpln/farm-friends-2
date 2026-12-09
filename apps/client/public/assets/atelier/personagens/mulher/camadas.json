@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": null,
  "frameArt": [
-  73,
-  67
+  99,
+  85
  ],
  "pivot": [
-  36,
-  50
+  49,
+  61
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,7 +151,7 @@
   }
  ],
  "body": {
-  "atlas": "personagens/mulher.png",
+  "atlas": "personagens/mulher/corpo.png",
   "atlasScreen": "personagens/mulher/corpo@2x.png",
   "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"

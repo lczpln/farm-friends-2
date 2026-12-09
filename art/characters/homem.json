@@ -7,12 +7,92 @@
   "height": 48,
   "materials": {
    "pele": "@pele",
-   "roupa-baixo": "@algodao",
-   "olho": "@contorno",
-   "cabo": "@palha",
-   "lamina": "@ardosia",
-   "regador": "@ardosia",
-   "saco": "@milho"
+   "cabeca": "@pele",
+   "roupa-cima": "@capacho",
+   "roupa-baixo": "@capacho",
+   "cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.12
+    }
+   },
+   "lamina": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12
+    }
+   },
+   "corpo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
+   },
+   "alca": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
+   },
+   "crivo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.5
+    }
+   },
+   "grao": {
+    "material": "plain",
+    "values": {
+     "color": "@milho",
+     "amplitude": 0.1
+    }
+   }
+  }
+ },
+ "face": {
+  "slot": "cabeca",
+  "legend": {
+   "e": "@contorno",
+   "w": "@algodao+2"
+  },
+  "lift": -3,
+  "margin": 2,
+  "down": {
+   "rows": [
+    "we......we",
+    "ee......ee",
+    "ee......ee"
+   ],
+   "anchor": [
+    5,
+    1
+   ]
+  },
+  "three": {
+   "rows": [
+    "we...we",
+    "ee...ee",
+    "ee...ee"
+   ],
+   "anchor": [
+    3,
+    1
+   ]
+  },
+  "side": {
+   "rows": [
+    "we",
+    "ee",
+    "ee"
+   ]
   }
  },
  "directions": 8,
@@ -107,10 +187,16 @@
   "lamina": [
    "arar"
   ],
-  "regador": [
+  "corpo": [
    "regar"
   ],
-  "saco": [
+  "alca": [
+   "regar"
+  ],
+  "crivo": [
+   "regar"
+  ],
+  "grao": [
    "plantar"
   ]
  },
@@ -125,12 +211,14 @@
  "variants": {
   "morena": {
    "colors": {
-    "pele": "@pele-morena"
+    "pele": "@pele-morena",
+    "cabeca": "@pele-morena"
    }
   },
   "escura": {
    "colors": {
-    "pele": "@pele-escura"
+    "pele": "@pele-escura",
+    "cabeca": "@pele-escura"
    }
   }
  },

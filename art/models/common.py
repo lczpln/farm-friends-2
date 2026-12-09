@@ -8,6 +8,7 @@ import sys
 
 import bmesh
 import bpy
+import mathutils
 
 
 def out_path(default):
@@ -177,3 +178,32 @@ def fence_run(prefix, posts, post_mat, rail_mat, x0=0.0, z=0.0, along_z=False):
         if along_z:
             at = (FENCE_RAIL_Z, y, x0 + length / 2)
         art_box(f"{prefix}rail{k}", size, at, rail_mat)
+
+
+def art_cylinder(name, r, h, at, mat, rot=(0, 0, 0), segments=12):
+    """An upright cylinder like an atelier solid (centred), in art units, turned by an atelier rotation."""
+    obj = cylinder(name, r, h, (at[0], -at[2], at[1]), mat, segments=segments)
+    obj.rotation_euler = [math.radians(a) for a in art_rot(rot)]
+    return obj
+
+
+def art_sphere(name, r, at, mat, segments=10):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=segments // 2 + 1, radius=r)
+    for f in bm.faces:
+        f.smooth = True
+    obj = mesh_object(name, bm, mat)
+    obj.location = (at[0], -at[2], at[1])
+    return obj
+
+
+def art_tube(name, points, r, mat, segments=10):
+    """A round tube through atelier points (a spout, a handle): a cylinder per span, a ball at each joint."""
+    pts = [mathutils.Vector((p[0], -p[2], p[1])) for p in points]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        d = b - a
+        obj = cylinder(f"{name}{i}", r, d.length, tuple((a + b) / 2), mat, segments=segments)
+        obj.rotation_mode = "QUATERNION"
+        obj.rotation_quaternion = mathutils.Vector((0, 0, 1)).rotation_difference(d.normalized())
+    for i, p in enumerate(pts):
+        art_sphere(f"{name}-joint{i}", r, (p.x, p.z, -p.y), mat, segments)
