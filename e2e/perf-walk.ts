@@ -1,7 +1,8 @@
 /**
  * Scripted perf walk: walks a fixed route around the farm in headless Chromium and prints frame time, fps,
  * draw calls and JS heap, for a desktop and a phone profile. Run it before and after every optimization.
- * usage: pnpm perf            (builds, serves the build, walks, prints a table, writes perf/results/*.json)
+ * usage: pnpm perf   (builds a dev-login client, starts the PGlite game server and a preview, walks, prints a table,
+ *                    writes perf/results/*.json). The game is online only, so the walk plays on the server too.
  *
  * Headless Chromium in CI renders WebGL in software (SwiftShader): absolute fps there is far below a real phone's.
  * Compare runs on the same machine; judge real devices by hand with ?perf and window.__ff2.perfStats().
@@ -16,12 +17,12 @@ import type { PerfStats } from '../apps/client/src/debug/PerfProbe'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const RESULTS_DIR = join(ROOT, 'perf/results')
 const PORT = 4174
-const URL = `http://localhost:${PORT}/?perf`
+const GAME_SERVER_PORT = 2620
+const ORIGIN = `http://localhost:${PORT}`
+const URL = `${ORIGIN}/?perf`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2
-/** `pnpm perf -- --empty` walks the farm as handed over, without the planted field. */
-const FILL_FIELD = !process.argv.includes('--empty')
 
 /**
  * Ground waypoints (tiles) on the basic farm: behind the house, past the well, round the fenced field, in through
@@ -43,18 +44,55 @@ const PROFILES: Record<string, BrowserContextOptions> = {
   phone: devices['Pixel 7']!,
 }
 
-async function startServer(): Promise<() => void> {
-  const server = spawn('pnpm', ['preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
+async function waitFor(url: string, what: string): Promise<void> {
   const deadline = Date.now() + SERVER_START_TIMEOUT_MS
   while (Date.now() < deadline) {
     try {
-      if ((await fetch(URL)).ok) return () => server.kill()
+      await fetch(url)
+      return
     } catch {
       await new Promise((done) => setTimeout(done, 250))
     }
   }
-  server.kill()
-  throw new Error('preview server did not start')
+  throw new Error(`${what} did not start`)
+}
+
+/** The game server on PGlite (dev login on) and a preview of the dev-login build (dist-online) in front of it. */
+async function startServers(): Promise<() => void> {
+  const gameServer = spawn('pnpm', ['e2e:server'], {
+    cwd: ROOT,
+    stdio: 'ignore',
+    detached: true,
+    env: { ...process.env, PORT: String(GAME_SERVER_PORT), CLIENT_ORIGIN: ORIGIN, BETTER_AUTH_URL: ORIGIN },
+  })
+  const preview = spawn(
+    'pnpm',
+    [
+      '--filter',
+      '@ff2/client',
+      'exec',
+      'vite',
+      'preview',
+      '--outDir',
+      'dist-online',
+      '--port',
+      String(PORT),
+      '--strictPort',
+    ],
+    { cwd: ROOT, stdio: 'ignore', detached: true, env: { ...process.env, GAME_SERVER_PORT: String(GAME_SERVER_PORT) } },
+  )
+  // pnpm starts the real servers as its children: stop each whole process group.
+  const stop = () => {
+    for (const child of [preview, gameServer]) if (child.pid) process.kill(-child.pid)
+  }
+  try {
+    await waitFor(`http://localhost:${GAME_SERVER_PORT}/`, 'game server')
+    await waitFor(URL, 'preview server')
+  } catch (error) {
+    stop()
+    throw error
+  }
+  return stop
 }
 
 async function walkProfile(name: string, options: BrowserContextOptions): Promise<PerfStats> {
@@ -63,8 +101,7 @@ async function walkProfile(name: string, options: BrowserContextOptions): Promis
     const page = await (await browser.newContext(options)).newPage()
     await page.goto(URL)
     await page.waitForFunction(() => window.__ff2?.ready === true)
-    // Worst case to draw: every plot of the field planted (M2 farm loop).
-    if (FILL_FIELD) await page.evaluate(() => window.__ff2!.fillField())
+    // The farm as a new player gets it: no cheats fill the field (Lucas, 2026-12-07).
     await page.evaluate(() => window.__ff2!.perfReset())
     for (let lap = 0; lap < LAPS; lap++) {
       for (const [u, v] of ROUTE) {
@@ -81,7 +118,7 @@ async function walkProfile(name: string, options: BrowserContextOptions): Promis
   }
 }
 
-const stopServer = await startServer()
+const stopServer = await startServers()
 try {
   mkdirSync(RESULTS_DIR, { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')

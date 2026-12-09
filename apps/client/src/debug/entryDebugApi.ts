@@ -34,6 +34,8 @@ export interface EntryDebugApi {
   layout(): EntryLayout
   /** Panels, texts and buttons (not the backdrop) that run past the screen's edge: should be none. */
   offscreen(): string[]
+  /** The bitmap texts shown by the running scenes (messages such as "no connection"). */
+  texts(): string[]
 }
 
 declare global {
@@ -93,5 +95,15 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       dialogs: visibleDialogBoxes().map((box) => toRect(box.bounds())),
     }),
     offscreen: () => offscreenPieces(game),
+    texts: () => game.scene.getScenes(true).flatMap((scene) => shownTexts(scene.children.list)),
   }
+}
+
+/** The visible bitmap texts among these objects, inside visible containers too. */
+function shownTexts(objects: readonly Phaser.GameObjects.GameObject[]): string[] {
+  return objects.flatMap((object) => {
+    if (object instanceof Phaser.GameObjects.Container) return object.visible ? shownTexts(object.list) : []
+    if (object instanceof Phaser.GameObjects.BitmapText && object.visible) return [object.text]
+    return []
+  })
 }

@@ -63,3 +63,11 @@ the 105 sheets of atelier's pack would take 970 MB. The game now loads only the 
 one texture and drops the layers (`entities/characterPack.ts`, `characterSheets.ts`, `Paperdoll`). Video memory of
 every loaded texture (`window.__ff2.textureMemory()`, phone profile, on the farm): 65 MB, down from 145 MB on main
 before this change. Frame rate and draw calls unchanged; the JS heap is lower (no sheet tables kept).
+
+Online only (2026-12-07, Lucas): `pnpm perf` now plays online (dev-login build + the PGlite game server) and walks
+a new player's farm: no dev cheats, so the field is no longer filled with every crop. Not comparable with the filled
+rows above; the worst case to draw needs a farm grown on the server.
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-07 | online only, empty field | desktop / phone | 59.7 / 60.0 | 16.68 / 16.67 | 21.67 / 16.68 | 2 / 13 | 23.4 / 23.4 |

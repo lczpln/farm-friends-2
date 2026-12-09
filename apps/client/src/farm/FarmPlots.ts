@@ -41,7 +41,7 @@ const ENERGY_BY_ACTION: Partial<Record<ActionId, number>> = {
 
 /**
  * The farm's plots on the client: checks marks with the shared farm rules, sends the farmer's work as intents
- * through the session (run at once offline; predicted and confirmed by the server online) and keeps the ground and
+ * through the session (predicted at once, then confirmed or undone by the server) and keeps the ground and
  * the crops on screen in step with the doc.
  */
 export class FarmPlots {

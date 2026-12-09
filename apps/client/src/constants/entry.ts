@@ -73,6 +73,18 @@ export const LAYOUT = {
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
 export const TITLE_BACKDROP_TOP = 0
 
+/** The title's "no connection" notice on paper: it retries by itself, and a tap retries at once. */
+export const CONNECTION_NOTICE = {
+  retryEveryMs: 5000,
+  /** A refusal can come back at once: "Conectando..." stays at least this long so the player sees the tap counted. */
+  minConnectingMs: 700,
+  dotEveryMs: 350,
+  maxDots: 3,
+  shakeMs: 60,
+  shakeRepeats: 3,
+  shakeOffset: atDensity(2),
+} as const
+
 export const TIMING = {
   promptBlinkMs: 600,
   buttonPressMs: 80,
@@ -113,6 +125,11 @@ export const ENTRY_TEXT = {
   devSignIn: 'Entrar sem conta (dev)',
   signingIn: 'Entrando...',
   signInFailed: 'Não deu para entrar. Tente de novo.',
+  /** The game is online only: without the server there is nothing to play. */
+  offline: 'Sem conexão.\nToque para tentar de novo.',
+  /** Shown while trying again, followed by dots that come and go (CONNECTION_NOTICE). */
+  connecting: 'Conectando',
+  offlineSignIn: 'Sem conexão. Tente de novo.',
   characterTitle: 'Seu personagem',
   ready: 'Pronto',
   next: 'Continuar',

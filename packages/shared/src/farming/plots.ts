@@ -24,7 +24,7 @@ import { canTill, till } from './soil'
 
 /**
  * Farm actions on the player doc, as synchronous rules: `check*` validates (null = allowed, else why not) and the
- * action applies it. They run on the client now (offline M2, and for prediction later) and on the server from M3.
+ * action applies it. They run on the server (the authority) and on the client only to predict what the server will say.
  * Where an action may happen (the plot zone, collisions) is the caller's: it knows the map.
  */
 export interface FarmContext {
