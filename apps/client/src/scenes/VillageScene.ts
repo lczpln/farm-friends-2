@@ -178,6 +178,7 @@ export class VillageScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
+    this.lighting.carry(this.player.sprite)
     this.occlusion = new Occlusion(this.player)
     this.occlusion.addImages(pieceImages)
     for (const building of placeholders) this.occlusion.add(building.occluder)

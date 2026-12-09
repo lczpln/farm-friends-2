@@ -1,6 +1,7 @@
 import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
+  CARRIED_LIGHT_LIFT,
   DAYLIGHT_NEUTRAL,
   FLICKER_STEP_MS,
   GLOW_ATLAS_KEY,
@@ -55,11 +56,13 @@ export class WorldLighting {
   /** Reused for every stamp so a frame allocates nothing. */
   private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
   /** What the map was last drawn for; NaN forces a redraw. */
-  private readonly last = { colour: NaN, lights: NaN, scrollX: NaN, scrollY: NaN }
+  private readonly last = { colour: NaN, lights: NaN, scrollX: NaN, scrollY: NaN, carrierX: NaN, carrierY: NaN }
   private drawn = 0
   /** Whether any light is a flame (then the map is redrawn every night frame). */
   private hasFlames = false
   private lastFlickerStep = -1
+  /** Who carries the moving light (the farmer), if anyone. */
+  private carrier: { x: number; y: number } | undefined
 
   /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
   constructor(
@@ -115,6 +118,11 @@ export class WorldLighting {
     if (look.flicker > 0) this.hasFlames = true
   }
 
+  /** The farmer's own small light, following them (on the foot). */
+  carry(target: { x: number; y: number }): void {
+    this.carrier = target
+  }
+
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
@@ -148,11 +156,16 @@ export class WorldLighting {
       lights > 0 &&
       (last.scrollX !== camera.scrollX || last.scrollY !== camera.scrollY) &&
       (this.drawn > 0 || this.anyLightInView(camera))
-    if (!moved && last.colour === colour && last.lights === lights) return false
+    const carrierX = this.carrier?.x ?? 0
+    const carrierY = this.carrier?.y ?? 0
+    const carried = lights > 0 && (last.carrierX !== carrierX || last.carrierY !== carrierY)
+    if (!moved && !carried && last.colour === colour && last.lights === lights) return false
     last.colour = colour
     last.lights = lights
     last.scrollX = camera.scrollX
     last.scrollY = camera.scrollY
+    last.carrierX = carrierX
+    last.carrierY = carrierY
     return true
   }
 
@@ -172,6 +185,14 @@ export class WorldLighting {
         stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase)
         map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
         this.drawn++
+      }
+      if (this.carrier) {
+        const look = LIGHT_LOOK.carried
+        stamp.tint = look.colour
+        stamp.alpha = look.strength * strength
+        const x = Math.round(this.carrier.x - left)
+        const y = Math.round(this.carrier.y - CARRIED_LIGHT_LIFT - top)
+        map.stamp(GLOW_ATLAS_KEY, 'carried', x, y, stamp)
       }
     }
     map.render()

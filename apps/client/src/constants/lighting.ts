@@ -23,25 +23,28 @@ const at = (hour: number, minute = 0): number => hour * 60 + minute
 
 /** White multiplies nothing: the art as atelier drew it. */
 export const DAYLIGHT_NEUTRAL = 0xffffff
-/** Night ambient: dark blue, still light enough to read the farm and to work by. */
-export const NIGHT_AMBIENT = 0x5a6aa4
+/** Night ambient: a dark, saturated blue (critic: a paler blue over yellow-green grass reads as olive mud). */
+export const NIGHT_AMBIENT = 0x3e4f8e
+/** A small blue lift added at night (about 5%), so shadows read blue-green and slate instead of black mud. */
+export const NIGHT_LIFT = 0x0a0e1a
 
 /**
  * The day's colour ramp, in order, interpolated linearly between keys and wrapping at midnight: golden morning,
  * neutral midday, orange late afternoon, a short purple dusk, dark blue night. Fixed hours (no seasons yet).
  */
 export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
-  { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: 0 },
-  { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: 0 },
-  { minute: at(5, 30), colour: 0x9c8cc0, lights: 0.6, glow: 0 },
-  { minute: at(6, 30), colour: 0xffe6c4, lights: 0, glow: 0x261204 },
-  { minute: at(9), colour: 0xfff6ea, lights: 0, glow: 0 },
+  { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
+  { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
+  { minute: at(5, 30), colour: 0xb894c4, lights: 0.6, glow: 0x180a18 },
+  { minute: at(6, 30), colour: 0xfff2e4, lights: 0, glow: 0x140a04 },
+  { minute: at(9), colour: 0xfffaf4, lights: 0, glow: 0x040200 },
   { minute: at(11), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(15), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
-  { minute: at(16, 30), colour: 0xffeedc, lights: 0, glow: 0x100800 },
-  { minute: at(17, 30), colour: 0xffd4ac, lights: 0.2, glow: 0x341604 },
-  { minute: at(18, 30), colour: 0x9c8cc0, lights: 0.7, glow: 0x0c0408 },
-  { minute: at(19, 30), colour: NIGHT_AMBIENT, lights: 1, glow: 0 },
+  { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x0a0502 },
+  { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x1c0c06 },
+  { minute: at(18, 30), colour: 0xd894c0, lights: 0.7, glow: 0x281020 },
+  { minute: at(19), colour: 0x9c7cbc, lights: 0.9, glow: 0x180c20 },
+  { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
 ]
 
 /** Above every y-sorted world sprite and the farmer's ghost, under names, bubbles and the HUD. */
@@ -75,7 +78,11 @@ export const LIGHT_LOOK = {
   /** The light a window or a door throws on the ground in front of the house. */
   groundPool: { radiusX: atDensity(40), radiusY: atDensity(20), colour: 0xe8a050, strength: 0.6, flicker: 0 },
   /** A wall lantern or a street lamp: a bright flame with a wide pool. */
-  lantern: { radiusX: atDensity(22), radiusY: atDensity(22), colour: 0xffb860, strength: 0.9, flicker: 0.08 },
+  lantern: { radiusX: atDensity(16), radiusY: atDensity(16), colour: 0xffb068, strength: 1, flicker: 0.08 },
+  /** A lantern's weaker pool on the ground below it (amber: yellow over green grass turns mustard). */
+  lanternGround: { radiusX: atDensity(26), radiusY: atDensity(13), colour: 0xffb068, strength: 0.4, flicker: 0.08 },
+  /** The farmer's own small warm light at night (about two tiles across), so night work stays readable. */
+  carried: { radiusX: atDensity(64), radiusY: atDensity(32), colour: 0xffc890, strength: 0.55, flicker: 0 },
   /** A forge's mouth: a strong, red, restless light. */
   forge: { radiusX: atDensity(36), radiusY: atDensity(26), colour: 0xff8a40, strength: 1, flicker: 0.15 },
 } as const satisfies Record<string, LightLook>
@@ -100,9 +107,13 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'window', x: -34, y: -22 },
     { kind: 'window', x: 61, y: -50 },
     { kind: 'lantern', x: -112, y: -50 },
+    { kind: 'lanternGround', x: -112, y: 6 },
     { kind: 'groundPool', x: -78, y: 22 },
   ],
 }
+
+/** The farmer's light sits this far above the foot (art px), around the hands. */
+export const CARRIED_LIGHT_LIFT = atDensity(8)
 
 /** Debug builds only: `?hora=21` or `?hora=21:30` shows that Brasília hour's light (proofs and checks). */
 export const LIGHT_HOUR_QUERY = 'hora'

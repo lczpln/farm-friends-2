@@ -266,6 +266,7 @@ export class FarmScene extends Phaser.Scene {
     )
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
+    this.lighting.carry(this.player.sprite)
     this.placeLabels = new PlaceLabels(this.cameras.main, createSignLabels(this, this.map, pieceImages))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
 

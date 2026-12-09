@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openGame } from './game'
 
-const NIGHT_AMBIENT = '#5a6aa4'
+const NIGHT_AMBIENT = '#3e4f8e'
 
 test('night darkens the farm to blue and lights the house, without console errors', async ({ page }) => {
   const errors = await openGame(page, 'debug&hora=22')

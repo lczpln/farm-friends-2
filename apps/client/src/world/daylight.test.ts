@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { DAYLIGHT_KEYS, DAYLIGHT_NEUTRAL, NIGHT_AMBIENT, PIECE_LIGHTS, LIGHT_LOOK } from '../constants/lighting'
+import {
+  DAYLIGHT_KEYS,
+  DAYLIGHT_NEUTRAL,
+  LIGHT_LOOK,
+  NIGHT_AMBIENT,
+  NIGHT_LIFT,
+  PIECE_LIGHTS,
+} from '../constants/lighting'
 import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour } from './daylight'
 
 const hour = (h: number, m = 0) => h * 60 + m
@@ -21,17 +28,25 @@ describe('daylight ramp', () => {
   it('is dark blue at night, with the lights full on', () => {
     for (const minute of [hour(22), hour(0), hour(3)]) {
       const light = daylightAt(minute)
-      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: 0 })
+      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT })
       expect(blue(light.colour)).toBeGreaterThan(red(light.colour))
+      expect(blue(light.glow)).toBeGreaterThan(red(light.glow))
     }
   })
 
   it('warms the morning gold and the late afternoon orange (more red than blue, with a warm glow)', () => {
     for (const minute of [hour(7), hour(17, 30)]) {
       const { colour, glow } = daylightAt(minute)
-      expect(red(colour)).toBeGreaterThan(blue(colour) + 40)
+      // A light wash (critic: about a fifth), never a sepia filter.
+      expect(red(colour)).toBeGreaterThan(blue(colour) + 20)
+      expect(blue(colour)).toBeGreaterThan(0xc0)
       expect(red(glow)).toBeGreaterThan(blue(glow))
     }
+  })
+
+  it('makes dusk more colourful than the late afternoon, not grey', () => {
+    const saturation = (colour: number) => Math.max(red(colour), blue(colour)) - ((colour >> 8) & 0xff)
+    expect(saturation(daylightAt(hour(18, 45)).colour)).toBeGreaterThan(saturation(daylightAt(hour(17, 30)).colour))
   })
 
   it('glides between keys instead of stepping, and wraps at midnight', () => {
