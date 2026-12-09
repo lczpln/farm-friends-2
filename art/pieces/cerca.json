@@ -1,19 +1,28 @@
 {
  "id": "cerca",
  "label": "cerca",
- "kit": "fence",
- "colors": {
-  "wood": "madeira",
-  "post": "madeira-escura",
-  "nail": "ferro"
+ "glb": {
+  "file": "models/cerca.glb",
+  "unit": 2,
+  "textureMode": "material"
  },
- "values": {
-  "posts": 4,
-  "gap": 26,
-  "h": 36,
-  "postW": 10,
-  "rails": 2,
-  "railH": 6
+ "materials": {
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-1"
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
  },
  "density": 2
 }

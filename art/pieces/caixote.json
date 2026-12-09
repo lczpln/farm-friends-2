@@ -1,21 +1,14 @@
 {
  "id": "caixote",
  "label": "caixote",
- "kit": "container",
- "colors": {
-  "wood": "madeira",
-  "band": "ferro",
-  "dark": "madeira-escura"
+ "glb": {
+  "file": "models/caixote.glb",
+  "unit": 2,
+  "textureMode": "material"
  },
- "values": {
-  "form": "2",
-  "hoop": "1",
-  "w": 32,
-  "h": 28,
-  "depth": 0.62,
-  "frame": 4,
-  "bar": 1,
-  "plank": 8
+ "materials": {
+  "tabuas": "tabuas",
+  "madeira-escura": "@madeira-escura"
  },
  "polish": {
   "tones": 3,
