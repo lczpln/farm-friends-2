@@ -192,6 +192,8 @@ const recordedAnimations = (page: Page) =>
   page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
 
 test('dragging from the "till" bubble marks the cells crossed and the farmer tills them', async ({ page }) => {
+  // A walk, a drag and four tillings: about 10 s locally, past 30 s on CI runners (about 4.5x slower).
+  test.slow()
   await openGame(page)
   await walkTo(page, 21, 22)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
