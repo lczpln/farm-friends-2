@@ -35,10 +35,12 @@ def mesh_object(name, bm, mat):
     return obj
 
 
-def lathe(name, profile, mat, segments=24, cap_top=False, cap_bottom=False, facing_in=False):
+def lathe(name, profile, mat, segments=24, cap_top=False, cap_bottom=False, facing_in=False,
+          smooth=True):
     """Spin a (radius, height) profile, listed bottom to top, around the vertical axis.
 
     facing_in turns the faces toward the axis: the inside of a cup seen from above.
+    smooth gives round normals, so the rim turns away from the light like a kit lathe.
     """
     bm = bmesh.new()
     rings = []
@@ -57,6 +59,8 @@ def lathe(name, profile, mat, segments=24, cap_top=False, cap_bottom=False, faci
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if facing_in:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    for face in bm.faces:
+        face.smooth = smooth
     return mesh_object(name, bm, mat)
 
 
@@ -84,3 +88,20 @@ def export(default):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
                               export_materials="EXPORT", export_animations=False)
+
+
+def gable(name, span, rise, length, base_z, mat):
+    """A triangular prism along x: the closed space under a gable roof, its ends the gable boards."""
+    bm = bmesh.new()
+    ends = []
+    for x in (-length / 2, length / 2):
+        ends.append([bm.verts.new((x, -span / 2, base_z)), bm.verts.new((x, span / 2, base_z)),
+                     bm.verts.new((x, 0, base_z + rise))])
+    a, b = ends
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    for i in range(3):
+        j = (i + 1) % 3
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return mesh_object(name, bm, mat)

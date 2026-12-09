@@ -7,13 +7,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import box, cylinder, export, lathe, material, reset  # noqa: E402
+from common import box, cylinder, export, gable, lathe, material, reset  # noqa: E402
 
 RING_OUT = 3.6
 RING_IN = 2.9
 RING_H = 2.4
 WATER_DROP = 1.6
-POST_W = 0.8
+POST_W = 1.0
 POST_X = 3.1
 POST_TOP = 8.0
 WINDLASS_Z = 6.2
@@ -50,6 +50,7 @@ for side in (-1, 1):
     y = side * half / 2
     z = POST_TOP + ROOF_RISE - (half / 2) * math.tan(slope)
     box(f"roof{side}", (ROOF_LEN, slab, ROOF_T), (0, y, z), roof, rot=(-side * math.degrees(slope), 0, 0))
+gable("gable", ROOF_SPAN, ROOF_RISE, ROOF_LEN - 2 * ROOF_EAVE, POST_TOP, dark)
 box("ridge", (ROOF_LEN + 0.2, 0.5, 0.5), (0, 0, POST_TOP + ROOF_RISE + 0.1), dark)
 
 export("poco.glb")
