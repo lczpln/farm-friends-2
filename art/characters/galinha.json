@@ -25,7 +25,7 @@
     "values": {
      "color": "@algodao",
      "amplitude": 0.08,
-     "brightness": -0.14
+     "brightness": -0.24
     }
    },
    "rabo": {
@@ -110,7 +110,7 @@
  "outline": {
   "mode": "dark",
   "color": "@contorno",
-  "scope": "both"
+  "scope": "outer"
  },
  "directions": 4,
  "finish": {

@@ -33,7 +33,8 @@ HEAD_R = (0.11, 0.13, 0.115)
 TAIL_ROOT = (0, 0.3, 0.76)
 TAIL_FEATHERS = ((-0.05, -18, 0.32), (0.0, -34, 0.36), (0.05, -50, 0.3))
 WING_X = 0.235
-LEG_R = 0.06
+LEG_R = 0.045
+TOE_R = 0.025
 COMB = ((-0.33, 1.1, 0.045), (-0.27, 1.14, 0.055), (-0.2, 1.11, 0.045))  # (y, z, radius) from beak to back
 EYE_X = 0.095
 
@@ -77,7 +78,7 @@ def model(arm):
         root = Vector(TAIL_ROOT) + Vector((x, 0, 0))
         tip = root + Matrix.Rotation(math.radians(tilt), 3, "X") @ Vector((0, 0, length))
         slot = "rabo-escuro" if i % 2 else "rabo"
-        bind(capsule(f"rabo.{i}", root, tip, 0.1, 0.055, slot), arm, "tail")
+        bind(capsule(f"rabo.{i}", root, tip, 0.13, 0.06, slot), arm, "tail")
     # wings folded on her sides: a tone darker than the body, their own slot, so the fold draws a line on her side
     for side, sx in (("l", 1), ("r", -1)):
         at = (sx * WING_X, 0.08, 0.6)
@@ -100,10 +101,11 @@ def model(arm):
         # a feathered white thigh, then the bare yellow shank down to the toes
         bind(capsule(f"coxa.{side}", (x, 0.02, HIP_Z + 0.04), (x, 0.01, HIP_Z - 0.1), 0.09, 0.07, "penas"), arm, f"leg.{side}")
         bind(capsule(f"canela.{side}", (x, 0.01, HIP_Z - 0.1), (x, 0, ANKLE_Z), LEG_R, LEG_R, "pernas"), arm, f"leg.{side}")
-        for k, spread in enumerate((-0.05, 0, 0.05)):
-            bind(capsule(f"dedo.{side}{k}", (x, 0, ANKLE_Z * 0.6), (x + spread, -0.12, 0.02), LEG_R * 0.8, LEG_R * 0.6, "pernas", 8),
+        # toes: thin and splayed, so each reads as one clean pixel line, not a yellow blob
+        for k, spread in enumerate((-0.07, 0.07)):
+            bind(capsule(f"dedo.{side}{k}", (x, 0, ANKLE_Z * 0.5), (x + spread, -0.15, 0.015), TOE_R, TOE_R * 0.8, "pernas", 6),
                  arm, f"leg.{side}")
-        bind(capsule(f"dedo.{side}t", (x, 0, ANKLE_Z * 0.6), (x, 0.07, 0.02), LEG_R * 0.7, LEG_R * 0.5, "pernas", 8), arm, f"leg.{side}")
+        bind(capsule(f"dedo.{side}t", (x, 0, ANKLE_Z * 0.5), (x, 0.08, 0.015), TOE_R * 0.8, TOE_R * 0.7, "pernas", 6), arm, f"leg.{side}")
 
 
 # ---- cycles. Rotations about the world axes (key_world), relative to the parent: about X, positive tips an upright
