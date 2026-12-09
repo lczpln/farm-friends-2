@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": null,
  "frameArt": [
-  75,
-  89
+  99,
+  85
  ],
  "pivot": [
-  37,
-  68
+  49,
+  61
  ],
  "pixelScale": 2,
  "rows": [

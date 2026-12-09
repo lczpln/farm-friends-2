@@ -20,6 +20,7 @@ export class CameraPan {
     private readonly scene: Phaser.Scene,
     private readonly canOneFingerPan: OneFingerPanGate,
     private readonly onPanStart: () => void,
+    private readonly panBy: (dx: number, dy: number) => void,
   ) {
     const input = scene.input
     input.on(Phaser.Input.Events.POINTER_DOWN, this.onDown, this)
@@ -51,10 +52,8 @@ export class CameraPan {
     const previousX = this.lastX
     const previousY = this.lastY
     this.readFocus()
-    const camera = this.scene.cameras.main
-    // Pointer coordinates are game (art) pixels and the camera zoom is 1, so the scroll moves by the same amount.
-    camera.scrollX -= this.lastX - previousX
-    camera.scrollY -= this.lastY - previousY
+    // Pointer coordinates are game (art) pixels and the camera zoom is 1, so the view moves by the same amount.
+    this.panBy(this.lastX - previousX, this.lastY - previousY)
   }
 
   private onUp(): void {
