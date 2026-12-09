@@ -1,4 +1,4 @@
-import { Deferred, Room, type Client } from '@colyseus/core'
+import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
   DEFAULT_SPAWN,
   FACINGS,
@@ -139,8 +139,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * A connection dropped (a phone changing networks, a blip): the seat waits for the client to reconnect on its own,
    * and the farmer stands still meanwhile. A replaced owner seat, or one that went through a door, ends at once.
    */
-  override onDrop(client: FarmClient): void {
+  override onDrop(client: FarmClient, code?: number): void {
     if (client.userData?.replaced || client.userData?.traveled) return
+    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
+    if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
     const reconnection = this.allowReconnection(client, RECONNECT_WINDOW_SECONDS)

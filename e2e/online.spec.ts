@@ -11,6 +11,8 @@ const stateIs = (page: Page, state: string) =>
   page.waitForFunction((want) => window.__ff2!.connectionState() === want, state, { timeout: RECONNECT_TIMEOUT_MS })
 const unique = () => Math.random().toString(36).slice(2, 6)
 const ANSWER_TIMEOUT_MS = 5_000
+/** A closed tab leaves at once; far under the 60 s a dropped seat waits for its farmer. */
+const CLOSED_TAB_GONE_MS = 15_000
 
 const answered = (page: Page) =>
   page.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: ANSWER_TIMEOUT_MS })
@@ -59,7 +61,7 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await expect(bubbleOf(visitor, 'till')).rejects.toThrow()
 
   await visitor.close()
-  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
+  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0, null, { timeout: CLOSED_TAB_GONE_MS })
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])
 })
