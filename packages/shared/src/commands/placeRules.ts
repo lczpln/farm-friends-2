@@ -1,5 +1,5 @@
 import { isPointInPolygon } from '../collision/polygon'
-import { FARM_PIECE, PIECE_REACH_TILES, WORK_REACH_TILES, ZONE_KIND } from '../constants/reach'
+import { FARM_PIECE, FISHING_REACH_TILES, PIECE_REACH_TILES, WORK_REACH_TILES, ZONE_KIND } from '../constants/reach'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 import { FARM_COMMAND, type PlayerCommand } from './farmCommand'
@@ -46,15 +46,26 @@ export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, s
     case FARM_COMMAND.ship:
     case FARM_COMMAND.unship:
       return isNearPiece(map, farmer, FARM_PIECE.shippingBox, slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.cast:
+      return isNearPiece(map, farmer, FARM_PIECE.water, slack, FISHING_REACH_TILES) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.reel:
+      // The fight already started where the line was cast; the client keeps the farmer still until it ends.
+      return null
     case FARM_COMMAND.buySeed:
       // Provisional seed tab in the bag (Lucas, 2026-12-06): buys anywhere until the village shop exists.
       return null
   }
 }
 
-/** Whether the farmer stands within reach of a piece of this kind. */
-export function isNearPiece(map: GameMap, farmer: Vec2, piece: string, slack = 0): boolean {
-  const reach = PIECE_REACH_TILES + slack
+/** Whether the farmer stands within reach (`pieceReach`, from the piece's foot) of a piece of this kind. */
+export function isNearPiece(
+  map: GameMap,
+  farmer: Vec2,
+  piece: string,
+  slack = 0,
+  pieceReach = PIECE_REACH_TILES,
+): boolean {
+  const reach = pieceReach + slack
   return map.pieces.some(
     (p) => p.piece === piece && Math.hypot(p.position.x - farmer.x, p.position.y - farmer.y) <= reach,
   )

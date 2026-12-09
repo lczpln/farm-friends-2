@@ -1,5 +1,6 @@
+import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
-import { ITEM_KIND, type CropSheet, type ItemInfo } from './types'
+import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
 const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]))
 const cropsBySeed = new Map<string, CropSheet>(CROPS.map((crop) => [crop.seedId, crop]))
@@ -15,6 +16,10 @@ for (const crop of CROPS) {
     sellPrice: 0,
   })
 }
+for (const fish of FISH) {
+  const id = fishItemId(fish)
+  items.set(id, { id, kind: ITEM_KIND.fish, name: fish.name, sellPrice: fish.price })
+}
 
 export function cropById(id: string): CropSheet | undefined {
   return cropsById.get(id)
@@ -27,6 +32,12 @@ export function cropOfSeed(seedId: string): CropSheet | undefined {
 
 export function itemInfo(id: string): ItemInfo | undefined {
   return items.get(id)
+}
+
+/** Whether the shipping box takes this item. */
+export function isSellableItem(id: string): boolean {
+  const info = items.get(id)
+  return info !== undefined && SELLABLE_KINDS.includes(info.kind)
 }
 
 /** Seeds a player of this level can buy and plant, in ladder order. */

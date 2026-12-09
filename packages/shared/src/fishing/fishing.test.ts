@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook, type Biome } from '../account'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { countOf } from '../inventory/inventory'
+import { itemInfo, isSellableItem } from '../items/catalogue'
+import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { CAST_ENERGY, FIRST_CATCH_BONUS, PESCA_XP_PER_ENERGY, fishOf } from './catalogue'
+import {
+  BITE_WAIT_MS,
+  CAST_FLIGHT_MS,
+  castLine,
+  ESCAPE,
+  LINE_LASTS_MS,
+  reelIn,
+  REEL_EARLY_SLACK_MS,
+  type CatchResult,
+} from './fishing'
+import { perfectTaps, replayFight } from './rhythm'
+import type { CastLine } from '../player/PlayerDoc'
+
+/** Noon in Brasília (15:00 UTC): day fish. */
+const T0 = Date.UTC(2026, 11, 6, 15)
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
+
+function farm(biome: Biome = 'rio', rolls: number[] = [0.5, 0, 0.25, 0.5]): FarmContext {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('homem'),
+    farm: { name: 'Sítio', biome, world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: T0,
+  })
+  let next = 0
+  return { doc, ground: new Ground(tileset, 4, 4), now: T0, random: () => rolls[next++] ?? 0.5 }
+}
+
+function cast(ctx: FarmContext): CastLine {
+  const line = castLine(ctx)
+  if (typeof line === 'string') throw new Error(line)
+  return line
+}
+
+/** Reels in after the whole fight, hooking `hookMs` after the bite. */
+function reelPerfect(ctx: FarmContext, line: CastLine, hookMs = 200): CatchResult {
+  const fish = fishOf(line.fishId)!
+  const taps = perfectTaps(fish, line.seed)
+  const { endMs } = replayFight(fish, line.seed, taps)
+  const result = reelIn({ ...ctx, now: line.biteAt + hookMs + endMs }, { hookMs, taps })
+  if (typeof result === 'string') throw new Error(result)
+  return result
+}
+
+describe('casting', () => {
+  it('spends the cast energy, gives casting XP and rolls the bite into the doc', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    expect(ctx.doc.energy.current).toBe(100 - CAST_ENERGY)
+    expect(ctx.doc.crafts.pesca.xp).toBeCloseTo(PESCA_XP_PER_ENERGY * CAST_ENERGY)
+    expect(ctx.doc.progress.xp).toBeGreaterThan(0)
+    expect(line.biteAt).toBe(T0 + CAST_FLIGHT_MS + (BITE_WAIT_MS[0] + BITE_WAIT_MS[1]) / 2)
+    expect(line.fishId).toBe('lambari')
+    expect(line.spot).toBe('rio')
+    expect(ctx.doc.fishing.cast).toEqual(line)
+  })
+
+  it('fishes the biome home spot: campo has no water, serra and mata wait for the pesca level', () => {
+    expect(castLine(farm('campo'))).toBe(FARM_REFUSAL.noWater)
+    expect(castLine(farm('serra'))).toBe(FARM_REFUSAL.pescaTooLow)
+    expect(castLine(farm('mata'))).toBe(FARM_REFUSAL.pescaTooLow)
+    const serra = farm('serra')
+    serra.doc.crafts.pesca.level = 3
+    expect(cast(serra).spot).toBe('corredeira')
+  })
+
+  it('refuses without energy', () => {
+    const ctx = farm()
+    ctx.doc.energy.current = 1
+    expect(castLine(ctx)).toBe(FARM_REFUSAL.noEnergy)
+  })
+
+  it('bites night fish at night', () => {
+    const night = { ...farm('rio', [0.5, 0.99, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
+    expect(['bagre', 'mandi', 'piau']).toContain(cast(night).fishId)
+  })
+})
+
+describe('reeling in', () => {
+  it('lands a fish played well: bag, album, first-catch XP, perfect catch one quality up', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    const xpBefore = ctx.doc.crafts.pesca.xp
+    const result = reelPerfect(ctx, line)
+    expect(result).toMatchObject({ landed: true, perfect: true, firstCatch: true, record: true })
+    // Size roll 0.5 -> Comum by size, +1 for the perfect catch.
+    expect(result.quality).toBe(1)
+    expect(countOf(ctx.doc.inventory, 'peixe-lambari', 1)).toBe(1)
+    expect(ctx.doc.fishing.cast).toBeNull()
+    expect(ctx.doc.fishing.album.lambari).toEqual({ caught: 1, bestCm: result.sizeCm, bestQuality: 1 })
+    expect(ctx.doc.crafts.pesca.xp - xpBefore).toBe(FIRST_CATCH_BONUS)
+  })
+
+  it('keeps the album best and counts each catch', () => {
+    const ctx = farm('rio', [0.5, 0, 0.25, 0.9, 0.5, 0, 0.3, 0.1])
+    reelPerfect(ctx, cast(ctx))
+    const second = reelPerfect(ctx, cast(ctx))
+    expect(second).toMatchObject({ firstCatch: false, record: false })
+    expect(ctx.doc.fishing.album.lambari?.caught).toBe(2)
+  })
+
+  it('loses the fish on a tap before the bite or after the bite window', () => {
+    const early = farm()
+    const line = cast(early)
+    expect(reelIn({ ...early, now: line.biteAt }, { hookMs: -100, taps: [] })).toMatchObject({
+      landed: false,
+      escape: ESCAPE.early,
+    })
+    const late = farm()
+    const lateLine = cast(late)
+    expect(reelIn({ ...late, now: lateLine.biteAt + 2000 }, { hookMs: 2000, taps: [] })).toMatchObject({
+      escape: ESCAPE.late,
+    })
+    expect(late.doc.fishing.cast).toBeNull()
+  })
+
+  it('loses the fish when the fight is lost', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    expect(reelIn({ ...ctx, now: line.biteAt + 60_000 }, { hookMs: 100, taps: [] })).toMatchObject({
+      landed: false,
+      escape: ESCAPE.fought,
+    })
+  })
+
+  it('refuses a fight reported before it could have ended, and keeps the line', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    const fish = fishOf(line.fishId)!
+    const taps = perfectTaps(fish, line.seed)
+    const { endMs } = replayFight(fish, line.seed, taps)
+    const tooEarly = line.biteAt + 100 + endMs - REEL_EARLY_SLACK_MS - 1
+    expect(reelIn({ ...ctx, now: tooEarly }, { hookMs: 100, taps })).toBe(FARM_REFUSAL.tooSoon)
+    expect(ctx.doc.fishing.cast).toEqual(line)
+  })
+
+  it('lets a line go after it sat too long, and refuses with no line', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    expect(reelIn({ ...ctx, now: line.biteAt + LINE_LASTS_MS + 1 }, { hookMs: 100, taps: [] })).toMatchObject({
+      escape: ESCAPE.gone,
+    })
+    expect(reelIn(ctx, { hookMs: 0, taps: [] })).toBe(FARM_REFUSAL.notFishing)
+  })
+})
+
+describe('fish items', () => {
+  it('are sellable bag items priced by the catalogue', () => {
+    expect(itemInfo('peixe-lambari')).toMatchObject({ kind: 'fish', name: 'Lambari', sellPrice: 6 })
+    expect(isSellableItem('peixe-lambari')).toBe(true)
+    expect(isSellableItem('semente-milho')).toBe(false)
+  })
+})
