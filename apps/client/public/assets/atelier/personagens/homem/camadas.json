@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": null,
  "frameArt": [
-  77,
-  89
+  75,
+  69
  ],
  "pivot": [
-  38,
-  69
+  37,
+  52
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,7 +151,7 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem/corpo.png",
+  "atlas": "personagens/homem.png",
   "atlasScreen": "personagens/homem/corpo@2x.png",
   "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"

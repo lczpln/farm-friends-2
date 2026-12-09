@@ -3,69 +3,28 @@
  "label": "Camisa",
  "slot": "top",
  "layer": 3,
+ "slots": [
+  "camisa"
+ ],
  "colors": {
-  "pano": "@fruta"
+  "camisa": "@fruta"
  },
  "variants": {
   "azul": {
    "colors": {
-    "pano": "@ardosia"
+    "camisa": "@ardosia"
    }
   },
   "verde": {
    "colors": {
-    "pano": "@hera"
+    "camisa": "@hera"
    }
   },
   "creme": {
    "colors": {
-    "pano": "@algodao"
+    "camisa": "@algodao"
    }
   }
  },
- "paint": [
-  {
-   "on": [
-    "chest",
-    "shoulderl",
-    "shoulderr"
-   ],
-   "color": "pano"
-  },
-  {
-   "on": "pelvis",
-   "color": "pano",
-   "box": {
-    "at": [
-     0,
-     5.2,
-     0
-    ],
-    "size": [
-     20,
-     6.4,
-     20
-    ]
-   }
-  },
-  {
-   "on": [
-    "arml",
-    "armr"
-   ],
-   "color": "pano",
-   "box": {
-    "at": [
-     0,
-     -2.2,
-     0
-    ],
-    "size": [
-     10,
-     6.8,
-     10
-    ]
-   }
-  }
- ]
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
 }

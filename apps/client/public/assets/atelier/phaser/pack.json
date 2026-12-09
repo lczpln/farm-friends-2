@@ -82,7 +82,7 @@
    {
     "type": "aseprite",
     "key": "personagem_homem__corpo",
-    "textureURL": "personagens/homem/corpo.png",
+    "textureURL": "personagens/homem.png",
     "atlasURL": "personagens/homem/corpo.json"
    },
    {
@@ -195,8 +195,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__corpo",
-    "textureURL": "personagens/homem_morena/corpo.png",
-    "atlasURL": "personagens/homem/corpo.json"
+    "textureURL": "personagens/homem_morena.png",
+    "atlasURL": "personagens/homem_morena/corpo.json"
    },
    {
     "type": "json",
@@ -308,8 +308,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_escura__corpo",
-    "textureURL": "personagens/homem_escura/corpo.png",
-    "atlasURL": "personagens/homem/corpo.json"
+    "textureURL": "personagens/homem_escura.png",
+    "atlasURL": "personagens/homem_escura/corpo.json"
    },
    {
     "type": "json",
@@ -421,7 +421,7 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher__corpo",
-    "textureURL": "personagens/mulher/corpo.png",
+    "textureURL": "personagens/mulher.png",
     "atlasURL": "personagens/mulher/corpo.json"
    },
    {
@@ -516,8 +516,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__corpo",
-    "textureURL": "personagens/mulher_morena/corpo.png",
-    "atlasURL": "personagens/mulher/corpo.json"
+    "textureURL": "personagens/mulher_morena.png",
+    "atlasURL": "personagens/mulher_morena/corpo.json"
    },
    {
     "type": "json",
@@ -611,8 +611,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_escura__corpo",
-    "textureURL": "personagens/mulher_escura/corpo.png",
-    "atlasURL": "personagens/mulher/corpo.json"
+    "textureURL": "personagens/mulher_escura.png",
+    "atlasURL": "personagens/mulher_escura/corpo.json"
    },
    {
     "type": "json",
