@@ -10,15 +10,179 @@
   "chao",
   "coisas"
  ],
- "background": {
-  "material": "grama-chao"
- },
+ "background": [
+  {
+   "name": "ceu",
+   "parallax": 0,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    1920,
+    250
+   ],
+   "sky": {
+    "colors": [
+     "#5d8399",
+     "#b7c1bd",
+     "@algodao"
+    ],
+    "bands": 4,
+    "bandSizes": [
+     0.4,
+     0.25,
+     0.2,
+     0.15
+    ],
+    "edge": 1,
+    "puffs": {
+     "count": 5,
+     "size": [
+      64,
+      15
+     ],
+     "color": "@algodao",
+     "highlight": "#ebd3b5",
+     "shadow": "#b5b1a7",
+     "yRange": [
+      0.04,
+      0.88
+     ]
+    }
+   }
+  },
+  {
+   "name": "morros-longe",
+   "parallax": 1,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    1920,
+    250
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.84,
+    "height": 0.3,
+    "color": "#828e97",
+    "lit": {
+     "color": "#bec4be",
+     "rows": 2
+    },
+    "roughness": 0.9,
+    "density": 1.6
+   }
+  },
+  {
+   "name": "morros",
+   "parallax": 2,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    1920,
+    250
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.97,
+    "height": 0.16,
+    "color": "#728766",
+    "lit": {
+     "color": "#9fa866",
+     "rows": 2
+    }
+   }
+  },
+  {
+   "name": "grama",
+   "parallax": 3,
+   "material": "grama-chao",
+   "at": [
+    0,
+    248
+   ],
+   "size": [
+    1920,
+    832
+   ]
+  },
+  {
+   "name": "borda",
+   "parallax": 3,
+   "at": [
+    0,
+    242
+   ],
+   "size": [
+    1920,
+    22
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.35,
+    "height": 0.3,
+    "roughness": 1,
+    "density": 4,
+    "color": "#9ca762",
+    "fade": 12
+   }
+  }
+ ],
  "items": [
+  {
+   "piece": "pedrinhas",
+   "at": [
+    1857,
+    279
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1427,
+    307
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    1615,
+    314
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
   {
    "piece": "tufo",
    "at": [
     236,
-    76
+    316
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    464,
+    317
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -29,7 +193,51 @@
    "piece": "tufo",
    "at": [
     876,
-    88
+    325
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    1456,
+    347
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1152,
+    365
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    25,
+    379
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    469,
+    404
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -40,7 +248,7 @@
    "piece": "tufo",
    "at": [
     388,
-    196
+    407
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -48,10 +256,21 @@
    "preset": "M"
   },
   {
+   "piece": "pedrinhas",
+   "at": [
+    1028,
+    407
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
    "piece": "tufo",
    "at": [
     1080,
-    216
+    422
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -62,7 +281,7 @@
    "piece": "tufo",
    "at": [
     1500,
-    232
+    435
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -73,7 +292,7 @@
    "piece": "tufo",
    "at": [
     1528,
-    240
+    441
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -84,7 +303,7 @@
    "piece": "tufo",
    "at": [
     1876,
-    272
+    465
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -94,8 +313,129 @@
   {
    "piece": "tufo",
    "at": [
+    1201,
+    569
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     504,
-    440
+    593
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1208,
+    605
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    151,
+    609
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1511,
+    609
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1510,
+    625
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1537,
+    625
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1604,
+    627
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    147,
+    644
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    276,
+    653
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    342,
+    654
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    313,
+    655
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -106,7 +446,7 @@
    "piece": "tufo",
    "at": [
     1820,
-    532
+    663
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -117,7 +457,40 @@
    "piece": "tufo",
    "at": [
     876,
-    540
+    669
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    361,
+    673
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    339,
+    680
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    302,
+    686
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -128,7 +501,7 @@
    "piece": "tufo",
    "at": [
     696,
-    604
+    718
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -139,7 +512,7 @@
    "piece": "florzinhas",
    "at": [
     152,
-    608
+    721
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -150,7 +523,7 @@
    "piece": "florzinhas",
    "at": [
     804,
-    636
+    742
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -161,7 +534,7 @@
    "piece": "pedrinhas",
    "at": [
     1736,
-    640
+    745
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -172,7 +545,7 @@
    "piece": "florzinhas",
    "at": [
     944,
-    664
+    763
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -183,7 +556,7 @@
    "piece": "florzinhas",
    "at": [
     444,
-    692
+    785
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -194,105 +567,6 @@
    "piece": "tufo",
    "at": [
     88,
-    696
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "P"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    1056,
-    696
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "M"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    876,
-    708
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "M"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    312,
-    708
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "P"
-  },
-  {
-   "piece": "florzinhas",
-   "at": [
-    1568,
-    716
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "M"
-  },
-  {
-   "piece": "pedrinhas",
-   "at": [
-    288,
-    724
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "P"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    1356,
-    740
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "M"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    928,
-    752
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "P"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    568,
-    772
-   ],
-   "anchor": "foot",
-   "layer": "chao",
-   "shadow": "ground",
-   "preset": "G"
-  },
-  {
-   "piece": "tufo",
-   "at": [
-    1244,
     788
    ],
    "anchor": "foot",
@@ -303,8 +577,140 @@
   {
    "piece": "tufo",
    "at": [
+    1056,
+    788
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    876,
+    797
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    312,
+    797
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    1568,
+    803
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "pedrinhas",
+   "at": [
+    288,
+    809
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1356,
+    821
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1650,
+    829
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    928,
+    830
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1676,
+    832
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    568,
+    846
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1052,
+    853
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1244,
+    858
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     1332,
-    796
+    864
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -315,7 +721,7 @@
    "piece": "tufo",
    "at": [
     824,
-    828
+    888
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -326,7 +732,7 @@
    "piece": "tufo",
    "at": [
     136,
-    836
+    894
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -337,7 +743,7 @@
    "piece": "tufo",
    "at": [
     1660,
-    860
+    913
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -348,7 +754,7 @@
    "piece": "pedrinhas",
    "at": [
     1412,
-    884
+    931
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -359,7 +765,7 @@
    "piece": "florzinhas",
    "at": [
     156,
-    888
+    934
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -370,7 +776,7 @@
    "piece": "pedrinhas",
    "at": [
     164,
-    888
+    934
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -381,7 +787,7 @@
    "piece": "pedrinhas",
    "at": [
     1328,
-    892
+    937
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -392,7 +798,7 @@
    "piece": "tufo",
    "at": [
     440,
-    896
+    940
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -403,7 +809,7 @@
    "piece": "pedrinhas",
    "at": [
     916,
-    900
+    943
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -414,7 +820,7 @@
    "piece": "tufo",
    "at": [
     492,
-    924
+    961
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -425,7 +831,29 @@
    "piece": "florzinhas",
    "at": [
     24,
-    936
+    970
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    452,
+    982
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    869,
+    988
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -436,7 +864,7 @@
    "piece": "tufo",
    "at": [
     784,
-    960
+    989
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -444,10 +872,43 @@
    "preset": "M"
   },
   {
+   "piece": "tufo",
+   "at": [
+    495,
+    990
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    462,
+    1000
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    923,
+    1009
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
    "piece": "pedrinhas",
    "at": [
     32,
-    992
+    1013
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -458,7 +919,7 @@
    "piece": "pedrinhas",
    "at": [
     1768,
-    996
+    1016
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -469,7 +930,7 @@
    "piece": "tufo",
    "at": [
     76,
-    996
+    1016
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -480,7 +941,7 @@
    "piece": "pedrinhas",
    "at": [
     1272,
-    1004
+    1022
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -490,8 +951,19 @@
   {
    "piece": "tufo",
    "at": [
+    948,
+    1022
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     1784,
-    1008
+    1025
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -502,7 +974,7 @@
    "piece": "tufo",
    "at": [
     1116,
-    1012
+    1028
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -513,7 +985,7 @@
    "piece": "tufo",
    "at": [
     44,
-    1024
+    1037
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -523,8 +995,30 @@
   {
    "piece": "tufo",
    "at": [
+    1861,
+    1038
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1819,
+    1042
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     236,
-    1032
+    1043
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -535,7 +1029,7 @@
    "piece": "pedrinhas",
    "at": [
     1056,
-    1036
+    1047
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -546,7 +1040,7 @@
    "piece": "pedrinhas",
    "at": [
     292,
-    1040
+    1050
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -556,8 +1050,30 @@
   {
    "piece": "tufo",
    "at": [
+    1301,
+    1057
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    1859,
+    1063
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     444,
-    1064
+    1068
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -568,7 +1084,27 @@
    "piece": "pinheiro",
    "at": [
     120,
-    384
+    550
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1231,
+    571
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1207,
+    591
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -578,27 +1114,174 @@
    "piece": "arvore",
    "at": [
     280,
-    440
+    593
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1515,
+    593
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1616,
+    596
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1572,
+    598
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1552,
+    613
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1584,
+    614
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    140,
+    621
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
   },
   {
    "piece": "arvore",
    "at": [
     1840,
-    480
+    623
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
   },
   {
+   "piece": "mato",
+   "at": [
+    1566,
+    625
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1565,
+    639
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1519,
+    641
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
    "piece": "arbusto",
    "at": [
     1104,
-    512
+    648
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    298,
+    666
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    236,
+    666
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    334,
+    667
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    265,
+    679
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    334,
+    695
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -608,7 +1291,7 @@
    "piece": "pinheiro",
    "at": [
     32,
-    600
+    715
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -618,27 +1301,79 @@
    "piece": "casa-pedra",
    "at": [
     760,
-    600
+    715
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1653,
+    785
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
   },
   {
    "piece": "lenha",
    "at": [
     1000,
-    704
+    794
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
   },
   {
+   "piece": "mato",
+   "at": [
+    1668,
+    798
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
    "piece": "barril",
    "at": [
     472,
-    712
+    800
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1614,
+    802
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1668,
+    813
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1633,
+    816
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -648,7 +1383,7 @@
    "piece": "rochedo",
    "at": [
     1824,
-    744
+    824
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -658,7 +1393,7 @@
    "piece": "caixote",
    "at": [
     528,
-    752
+    830
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -668,7 +1403,7 @@
    "piece": "poco",
    "at": [
     1160,
-    760
+    836
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -678,7 +1413,7 @@
    "piece": "mato",
    "at": [
     1488,
-    824
+    885
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -688,7 +1423,7 @@
    "piece": "lagoa",
    "at": [
     1600,
-    856
+    910
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -698,7 +1433,7 @@
    "piece": "milho",
    "at": [
     600,
-    856
+    910
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -709,7 +1444,7 @@
    "piece": "tomate",
    "at": [
     888,
-    856
+    910
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -720,7 +1455,7 @@
    "piece": "milho",
    "at": [
     556,
-    880
+    928
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -731,7 +1466,7 @@
    "piece": "milho",
    "at": [
     644,
-    880
+    928
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -742,7 +1477,7 @@
    "piece": "tomate",
    "at": [
     844,
-    880
+    928
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -753,7 +1488,7 @@
    "piece": "tomate",
    "at": [
     932,
-    880
+    928
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -763,8 +1498,19 @@
   {
    "piece": "mato",
    "at": [
+    1089,
+    931
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
     1744,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -774,7 +1520,7 @@
    "piece": "rocha",
    "at": [
     1440,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -785,7 +1531,7 @@
    "piece": "milho",
    "at": [
     512,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -796,7 +1542,7 @@
    "piece": "milho",
    "at": [
     600,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -807,7 +1553,7 @@
    "piece": "milho",
    "at": [
     688,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -818,7 +1564,7 @@
    "piece": "tomate",
    "at": [
     888,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -829,7 +1575,7 @@
    "piece": "tomate",
    "at": [
     976,
-    904
+    946
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -840,7 +1586,27 @@
    "piece": "cerca",
    "at": [
     1200,
-    904
+    946
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1089,
+    948
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1077,
+    963
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -850,7 +1616,7 @@
    "piece": "milho",
    "at": [
     556,
-    928
+    964
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -861,7 +1627,7 @@
    "piece": "milho",
    "at": [
     644,
-    928
+    964
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -872,7 +1638,7 @@
    "piece": "milho",
    "at": [
     732,
-    928
+    964
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -883,7 +1649,7 @@
    "piece": "tomate",
    "at": [
     932,
-    928
+    964
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -894,7 +1660,7 @@
    "piece": "tomate",
    "at": [
     1020,
-    928
+    964
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -902,10 +1668,21 @@
    "preset": "Maduro"
   },
   {
+   "piece": "mato",
+   "at": [
+    447,
+    969
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
    "piece": "pinheiro",
    "at": [
     1896,
-    944
+    976
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -915,7 +1692,7 @@
    "piece": "milho",
    "at": [
     600,
-    952
+    983
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -926,7 +1703,7 @@
    "piece": "milho",
    "at": [
     688,
-    952
+    983
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -937,7 +1714,7 @@
    "piece": "milho",
    "at": [
     776,
-    952
+    983
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -948,7 +1725,7 @@
    "piece": "tomate",
    "at": [
     976,
-    952
+    983
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -959,7 +1736,7 @@
    "piece": "toco",
    "at": [
     384,
-    960
+    989
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -969,7 +1746,7 @@
    "piece": "cerca",
    "at": [
     1328,
-    968
+    995
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -979,7 +1756,7 @@
    "piece": "milho",
    "at": [
     644,
-    976
+    1001
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -990,7 +1767,7 @@
    "piece": "milho",
    "at": [
     732,
-    976
+    1001
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -1001,7 +1778,7 @@
    "piece": "arvore",
    "at": [
     80,
-    1000
+    1019
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -1011,7 +1788,7 @@
    "piece": "milho",
    "at": [
     688,
-    1000
+    1019
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -1019,20 +1796,52 @@
    "preset": "Maduro"
   },
   {
+   "piece": "mato",
+   "at": [
+    1711,
+    1020
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
    "piece": "cerca",
    "at": [
     1456,
-    1032
+    1043
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
   },
   {
+   "piece": "mato",
+   "at": [
+    1847,
+    1051
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1878,
+    1052
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
    "piece": "arbusto",
    "at": [
     240,
-    1048
+    1056
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -1042,11 +1851,43 @@
    "piece": "caixa-correio",
    "at": [
     1360,
-    1048
+    1056
    ],
    "anchor": "foot",
    "layer": "coisas",
    "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1911,
+    1060
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1832,
+    1062
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    1880,
+    1071
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
   }
  ]
 }
