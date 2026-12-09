@@ -36,6 +36,33 @@
    "values": {
     "brightness": 0.05
    }
+  },
+  "reboco-caido": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "encardido": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "hera": {
+   "material": "@hera"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
   }
  }
 }

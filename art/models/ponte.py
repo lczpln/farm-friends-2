@@ -10,6 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abandono import moss, weeds  # noqa: E402
 from common import art_box, export, material, reset  # noqa: E402
 
 STATES = ("restaurada", "ruina")
@@ -85,5 +86,12 @@ for side in (-1, 1):
         xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
         art_box(f"rail{side}{k}", (math.hypot(x1 - x0, y1 - y0) + 1, 1.8, 1.8), (xm, ym, side * (WIDTH / 2 + 0.5)), rail,
                 rot=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))))
+
+if RUIN:
+    # Moss on the planks, weeds at the ends and one pushing up through a gap
+    gap_x = -SPAN / 2 + 5.5 * PLANK
+    moss("moss", ((-SPAN / 2 + 8, deck_y(-SPAN / 2 + 8) + 0.6, -4, 6, 10), (SPAN / 2 - 14, deck_y(SPAN / 2 - 14) + 0.6, 5, 5, 8)))
+    weeds("weeds", ((-SPAN / 2 - 3, WIDTH / 2 + 2, 6), (SPAN / 2 + 3, -WIDTH / 2 - 1, 6), (gap_x, 2, 7),
+                    (SPAN / 2 + 2, WIDTH / 2 + 3, 4)))
 
 export(f"ponte-{state_name()}.glb")

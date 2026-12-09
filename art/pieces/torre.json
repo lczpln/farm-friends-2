@@ -124,6 +124,12 @@
    "values": {
     "brightness": 0.1
    }
+  },
+  "sino-velho": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.15
+   }
   }
  }
 }

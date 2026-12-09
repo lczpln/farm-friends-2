@@ -12,6 +12,7 @@ import sys
 import bmesh
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abandono import grime_front, grime_side, moss, vine_front, vine_side, weeds  # noqa: E402
 from common import art_box, export, material, mesh_object, reset  # noqa: E402
 
 STATES = ("restaurado", "ruina")
@@ -148,5 +149,14 @@ if RUIN:
         art_box(f"rafter-low{k}", (math.hypot(KNEE_IN + EAVE, KNEE), 2, 2),
                 ((HW + KNEE_X) / 2, base_y + KNEE / 2 - 1, z), rafters,
                 rot=(0, 0, -math.degrees(math.atan2(KNEE, -(KNEE_IN + EAVE)))))
+
+if RUIN:
+    grime_front("grime-front", -HW, HW, BASE, 5, FRONT)
+    grime_side("grime-side", -D / 2, FRONT, BASE + 16, 4, HW)
+    moss("moss", ((-HW + 8, BASE - 1, FRONT + 2, 14, 3), (HW + 1.5, BASE - 1, -10, 3, 18)))
+    vine_front("vine", -HW + 6, BASE, 30, FRONT, seed=0.7)
+    vine_side("vine-side", FRONT - 8, BASE, 24, HW, seed=2.0)
+    weeds("weeds", ((-HW - 3, FRONT + 3, 6), (HW + 3, FRONT - 6, 5), (HW + 4, -22, 6), (-12, FRONT + 6, 4),
+                    (HW + 3, 16, 4)))
 
 export(f"celeiro-{state_name()}.glb")

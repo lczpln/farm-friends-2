@@ -112,11 +112,16 @@ for (cx, cz), top in zip(corners, pier_tops):
                                                                      pz - cz * PIER * 0.2), walls)
 if RUIN:
     # The back piers carry a broken lintel; the front ones snapped; the bell fell to the foot
-    # The bell on its side, mouth toward the right, half in the rubble
-    for name, prof, mat in (("bell", BELL, slot("sino")), ("bell-lip", LIP, slot("sino-boca"))):
+    # The bell on its side, its dark mouth toward the eye, half buried in rubble
+    MOUTH = [(0, 0.6), (10.2, 0.6), (10.2, 1.2), (0, 1.2)]
+    for name, prof, mat in (("bell", BELL, slot("sino-velho")), ("bell-lip", LIP, slot("sino-boca")),
+                            ("bell-mouth", MOUTH, slot("oco"))):
         obj = lathe_at(name, prof, (0, 0, 0), mat, segments=14)
-        obj.rotation_euler = (0, math.radians(90), math.radians(-35))
-        obj.location = at(S / 2 + 10, 9, 14)
+        obj.rotation_euler = (math.radians(-80), 0, math.radians(40))
+        obj.location = at(S / 2 + 12, 8, 16)
+    for k, (dx, dz, s) in enumerate(((-6, 8, 6), (4, 10, 5), (-9, 0, 5), (8, 2, 4), (0, 12, 4))):
+        art_box(f"bell-rubble{k}", (s, s * 0.8, s * 0.9), (S / 2 + 12 + dx, s * 0.4, 16 + dz), slot("entulho"),
+                rot=(0, 35 * k, 12 * k))
     rubble = slot("entulho")
     for k, (x, z, s) in enumerate(((S / 2 + 6, -6, 6), (S / 2 + 3, 12, 5), (-S / 2 - 5, 10, 4), (6, S / 2 + 8, 5),
                                    (S / 2 + 14, 22, 5), (S / 2 + 20, 12, 4), (S / 2 + 6, 20, 6))):
