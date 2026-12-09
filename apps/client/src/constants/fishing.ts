@@ -34,7 +34,7 @@ export const BOBBER = {
  */
 export const FIGHT_VIEW = {
   /** Radius of the ring at size 1 (closes toward RING_TARGET x this). */
-  ringRadius: atDensity(32),
+  ringRadius: atDensity(48),
   ringWidth: atDensity(2),
   targetWidth: atDensity(1),
   bar: { width: atDensity(64), height: atDensity(5), gap: atDensity(6), border: atDensity(1) },
@@ -75,9 +75,9 @@ export const BITE_CUE = {
 /** A landed fish pops up over the farmer with its name and size, then flies into the bag. */
 export const CATCH_POP = {
   scale: 1.5,
-  /** It rises from the bobber to this far above the farmer's foot (world px), its label under it, clear of the hat. */
-  liftPx: atDensity(56),
-  labelLiftPx: atDensity(44),
+  /** It rises from the bobber to just over the farmer's hat (world px above the foot), held up, its label above it. */
+  liftPx: atDensity(39),
+  labelLiftPx: atDensity(66),
   riseMs: 320,
   /** Shown with its label this long before flying to the bag. */
   holdMs: 1000,

@@ -142,7 +142,7 @@ export class FishingView {
   }
 
   /**
-   * The landed fish rises from the bobber to over the farmer, bigger, with its name and size under it; after a moment
+   * The landed fish rises from the bobber to just over the farmer's hat, held up and bigger, with its name and size above it; after a moment
    * it hides and `done` gets where it was (screen px) so it can fly on to the bag from there.
    */
   popCatch(iconId: string, label: string, done: (from: ScreenPoint) => void): void {
@@ -159,8 +159,8 @@ export class FishingView {
       duration: CATCH_POP.riseMs,
       ease: 'Back.easeOut',
       onComplete: () => {
-        const under = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.labelLiftPx })
-        this.catchLabel.showAt(label, under.x, under.y)
+        const above = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.labelLiftPx })
+        this.catchLabel.showAt(label, above.x, above.y)
       },
     })
     this.scene.time.delayedCall(CATCH_POP.riseMs + CATCH_POP.holdMs, () => {
