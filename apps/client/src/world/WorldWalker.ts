@@ -1,20 +1,20 @@
 import { findPath, tileToWorld, vec2, type CollisionGrid, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WALK_TARGET_KEY } from '../constants/assets'
-import { CAMERA_FOLLOW_LERP } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
+import { PixelCamera } from '../view/PixelCamera'
 
 /**
  * Moves the player on a map, the same way in every scene: walk orders along a path around obstacles (with the
  * target marker), keyboard walking, an action run on arrival, and the camera following the player again whenever
- * they walk (a pan stops it).
+ * they walk (a pan stops it). The camera stays on whole art pixels (`PixelCamera`).
  */
 export class WorldWalker {
   private readonly walkTarget: Phaser.GameObjects.Image
+  private readonly view: PixelCamera
   private onArrival: (() => void) | undefined
-  private following = false
   private readonly keyDirection = vec2()
   private readonly scratch = vec2()
 
@@ -26,6 +26,7 @@ export class WorldWalker {
     /** Called when the keyboard takes over (a scene drops queued work then). */
     private readonly onManualMove: () => void = () => {},
   ) {
+    this.view = new PixelCamera(scene.cameras.main)
     this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
   }
 
@@ -50,7 +51,7 @@ export class WorldWalker {
     this.onArrival = undefined
   }
 
-  /** One frame: keyboard or path walking, then the arrival action once the path is done. */
+  /** One frame: keyboard or path walking, the arrival action once the path is done, then the camera. */
   update(deltaMs: number): void {
     if (this.keyboard) this.keyboard.read(this.keyDirection)
     if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
@@ -59,31 +60,34 @@ export class WorldWalker {
       this.onManualMove()
     }
     this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
-    if (this.player.isWalkingPath) return
-    if (this.walkTarget.visible) this.walkTarget.setVisible(false)
-    if (this.onArrival) {
-      const arrived = this.onArrival
-      this.onArrival = undefined
-      arrived()
+    if (!this.player.isWalkingPath) {
+      if (this.walkTarget.visible) this.walkTarget.setVisible(false)
+      if (this.onArrival) {
+        const arrived = this.onArrival
+        this.onArrival = undefined
+        arrived()
+      }
     }
+    this.view.update()
   }
 
   /** On arriving: the camera starts framed on the player (no slide from the map's corner), then follows. */
   snapCamera(): void {
-    this.scene.cameras.main.centerOn(this.player.sprite.x, this.player.sprite.y)
-    this.follow()
+    this.view.follow(this.player.sprite)
   }
 
   /** The camera follows the player again after a pan, as soon as the player walks. */
   follow(): void {
-    if (this.following) return
-    this.following = true
-    this.scene.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
+    if (!this.view.following) this.view.follow(this.player.sprite)
   }
 
   stopFollowing(): void {
-    this.scene.cameras.main.stopFollow()
-    this.following = false
+    this.view.stopFollow()
+  }
+
+  /** A drag of this many art pixels moves the view (the world slides with the finger). */
+  panBy(dx: number, dy: number): void {
+    this.view.panBy(dx, dy)
   }
 
   get position(): Vec2 {

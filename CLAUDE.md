@@ -76,7 +76,8 @@ it was drawn by the same artist as that house.
   (Node, Fastify, Better Auth Google-only, Drizzle/Postgres, in-memory GameStore flushed every 5 s) is M3 groundwork:
   docs/plan/database.md. One deploy: Fastify also serves the site at `/` and the game at `/jogar/`
   (`pnpm build:deploy`, `pnpm start`). Colyseus rooms come in M3.
-- Commands: `pnpm dev`, `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
+- Commands: `pnpm dev` (client + the game server on an in-memory PGlite with dev login; the game is online only),
+  `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
   `apps/client/public/assets/atelier/`). Never hand-edit those files.
@@ -120,32 +121,35 @@ it was drawn by the same artist as that house.
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
-  (`apps/client/src/account/`): `VITE_ACCOUNT_BACKEND=local` (default, localStorage) or `http` (apps/server's routes).
-  `?debug`/`?perf` skip the entry screens; `?debug&entrada` shows them.
+  (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
+  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
+  (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
   timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the
   farm's `GrowthSpeed` is its biome's seasons (`seasons/`: monthly climate table x each crop's `climate`, summed month
-  by month; growth mostly below 0.75 caps the harvest at ★★). The client keeps the doc in `state/PlayerStore` (local save
-  `ff2.jogador`, every 5 s when dirty and on page hide); `farm/FarmPlots` runs the rules and keeps ground and
+  by month; growth mostly below 0.75 caps the harvest at ★★). The client keeps the predicted doc in `state/PlayerStore` (nothing
+  is saved in the browser); `farm/FarmPlots` runs the rules and keeps ground and
   `farm/CropLayer` in step (crop frames `<crop>_<stage>` from the pieces atlas). Plant = "Plantar" opens a seed arc;
   a seed bubble paints like Arar/Regar. Double tap on a ripe plot harvests. Harvest stars come from `quality/harvestQuality.ts` (care = wet share of
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
-  (`collectShipping` in the `tick` command: on refresh offline, by the room online); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
-  shop; the box's Vender + Na caixa). `?debug` adds `advanceTime`, `fillField`, `giveItem`.
-- Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
+  (`collectShipping` in the `tick` command, run by the room); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
+  shop; the box's Vender + Na caixa). No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
+  items from a client; checks that need time to pass run on the server (`apps/server` farmRoom.test.ts fakes its clock).
+- Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
+  more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
   (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,
   well, box; `StepBudget` for walking speed and collisions) and runs the same rules on the GameStore doc. One Colyseus
   room per farm (`apps/server/src/rooms/`), on Fastify's server and port: seats come from `POST /api/rooms/farm`
   (session cookie), the WebSocket is under `/rooms`. The room state is render data only (farmers, plots); the owner
   gets `doc` on joining and then every `applied` command (time + dice rolls) or a `refused` one with the whole doc.
-  The client plays through a `farm/FarmSession` (`LocalFarmSession` offline; `net/OwnerFarmSession` predicts with
+  The client plays through a `farm/FarmSession` (`net/OwnerFarmSession` predicts with
   shared `PredictedFarm` and rebuilds from every answer; `VisitorFarmSession` only walks). Visiting another farm is
-  dev builds only in M3 (`?debug&visitar=<farm name>`). Online e2e: `pnpm e2e:server` (real server on PGlite, Lucas
-  2026-12-07) + an http-backend preview, `e2e/online.spec.ts`.
+  dev builds only in M3 (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
+  Lucas 2026-12-07) + a dev-login preview of the client (`playwright.config.ts`).
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
   `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.

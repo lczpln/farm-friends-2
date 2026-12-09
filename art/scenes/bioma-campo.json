@@ -10,15 +10,157 @@
   "chao",
   "coisas"
  ],
- "background": {
-  "material": "grama-chao"
- },
+ "background": [
+  {
+   "name": "ceu",
+   "parallax": 0,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    576,
+    110
+   ],
+   "sky": {
+    "colors": [
+     "#5d8399",
+     "#b7c1bd",
+     "@algodao"
+    ],
+    "bands": 4,
+    "bandSizes": [
+     0.4,
+     0.25,
+     0.2,
+     0.15
+    ],
+    "edge": 1,
+    "puffs": {
+     "count": 3,
+     "size": [
+      44,
+      11
+     ],
+     "color": "@algodao",
+     "highlight": "#ebd3b5",
+     "shadow": "#b5b1a7",
+     "yRange": [
+      0.04,
+      0.88
+     ]
+    }
+   }
+  },
+  {
+   "name": "morros-longe",
+   "parallax": 1,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    576,
+    110
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.84,
+    "height": 0.3,
+    "color": "#828e97",
+    "lit": {
+     "color": "#bec4be",
+     "rows": 2
+    },
+    "roughness": 0.9,
+    "density": 1.6
+   }
+  },
+  {
+   "name": "morros",
+   "parallax": 2,
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    576,
+    110
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.97,
+    "height": 0.16,
+    "color": "#728766",
+    "lit": {
+     "color": "#9fa866",
+     "rows": 2
+    }
+   }
+  },
+  {
+   "name": "grama",
+   "parallax": 3,
+   "material": "grama-chao",
+   "at": [
+    0,
+    108
+   ],
+   "size": [
+    576,
+    276
+   ]
+  },
+  {
+   "name": "borda",
+   "parallax": 3,
+   "at": [
+    0,
+    102
+   ],
+   "size": [
+    576,
+    22
+   ],
+   "horizon": {
+    "kind": "hills",
+    "y": 0.35,
+    "height": 0.3,
+    "roughness": 1,
+    "density": 4,
+    "color": "#9ca762",
+    "fade": 12
+   }
+  }
+ ],
  "items": [
+  {
+   "piece": "pedrinhas",
+   "at": [
+    372,
+    142
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    413,
+    153
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
   {
    "piece": "florzinhas",
    "at": [
     256,
-    80
+    173
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -29,7 +171,7 @@
    "piece": "tufo",
    "at": [
     520,
-    96
+    185
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -40,7 +182,7 @@
    "piece": "florzinhas",
    "at": [
     80,
-    120
+    201
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -48,10 +190,21 @@
    "preset": "M"
   },
   {
+   "piece": "tufo",
+   "at": [
+    562,
+    268
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
    "piece": "pedrinhas",
    "at": [
     544,
-    248
+    290
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -61,8 +214,74 @@
   {
    "piece": "tufo",
    "at": [
+    403,
+    310
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    390,
+    318
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "G"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    375,
+    321
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    355,
+    325
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "florzinhas",
+   "at": [
+    389,
+    327
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "P"
+  },
+  {
+   "piece": "tufo",
+   "at": [
+    340,
+    328
+   ],
+   "anchor": "foot",
+   "layer": "chao",
+   "shadow": "ground",
+   "preset": "M"
+  },
+  {
+   "piece": "tufo",
+   "at": [
     56,
-    352
+    362
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -73,7 +292,7 @@
    "piece": "florzinhas",
    "at": [
     480,
-    360
+    367
    ],
    "anchor": "foot",
    "layer": "chao",
@@ -84,7 +303,7 @@
    "piece": "arbusto",
    "at": [
     560,
-    120
+    201
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -94,7 +313,7 @@
    "piece": "milho",
    "at": [
     160,
-    160
+    229
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -105,7 +324,7 @@
    "piece": "milho",
    "at": [
     116,
-    184
+    245
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -116,7 +335,7 @@
    "piece": "milho",
    "at": [
     204,
-    184
+    245
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -124,10 +343,41 @@
    "preset": "Maduro"
   },
   {
+   "piece": "mato",
+   "at": [
+    563,
+    253
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground",
+   "flip": "x"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    521,
+    256
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
+   "piece": "mato",
+   "at": [
+    544,
+    260
+   ],
+   "anchor": "foot",
+   "layer": "coisas",
+   "shadow": "ground"
+  },
+  {
    "piece": "milho",
    "at": [
     72,
-    208
+    262
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -138,7 +388,7 @@
    "piece": "milho",
    "at": [
     160,
-    208
+    262
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -149,7 +399,7 @@
    "piece": "milho",
    "at": [
     248,
-    208
+    262
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -160,7 +410,7 @@
    "piece": "milho",
    "at": [
     116,
-    232
+    279
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -171,7 +421,7 @@
    "piece": "milho",
    "at": [
     204,
-    232
+    279
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -182,7 +432,7 @@
    "piece": "milho",
    "at": [
     292,
-    232
+    279
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -193,7 +443,7 @@
    "piece": "cerca",
    "at": [
     368,
-    232
+    279
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -203,7 +453,7 @@
    "piece": "milho",
    "at": [
     160,
-    256
+    295
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -214,7 +464,7 @@
    "piece": "milho",
    "at": [
     248,
-    256
+    295
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -225,7 +475,7 @@
    "piece": "milho",
    "at": [
     204,
-    280
+    312
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -236,7 +486,7 @@
    "piece": "cerca",
    "at": [
     496,
-    296
+    323
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -246,7 +496,7 @@
    "piece": "caixa-correio",
    "at": [
     60,
-    330
+    347
    ],
    "anchor": "foot",
    "layer": "coisas",

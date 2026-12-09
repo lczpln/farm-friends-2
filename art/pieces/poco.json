@@ -1,28 +1,64 @@
 {
  "id": "poco",
- "label": "poco",
- "kit": "roofed",
- "colors": {
-  "roof": "telhado",
-  "wood": "madeira-escura",
-  "stone": "pedra",
-  "shade": "madeira-escura",
-  "metal": "ferro"
+ "label": "poço",
+ "glb": {
+  "file": "models/poco.glb",
+  "unit": 10,
+  "rot": [
+   0,
+   0,
+   0
+  ],
+  "textureMode": "material",
+  "stamps": {
+   "musgo-1": {
+    "rows": [
+     "...l.lll.l.......",
+     ".llmlmmmlmll.l...",
+     "lmmmmmmdmmmmlml..",
+     "mmmddmmdddmmmmml.",
+     ".mmdddddddmmm.mm.",
+     "..mmmdddmmm..m...",
+     "...m..mm..m......"
+    ],
+    "legend": {
+     "l": "#8a9a5c",
+     "m": "@hera",
+     "d": "#3f5230"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dy": 0,
+    "dx": 2
+   }
+  }
  },
- "values": {
-  "base": "1",
-  "baseW": 72,
-  "baseH": 24,
-  "ringDepth": 1,
-  "postH": 60,
-  "postW": 8,
-  "roofW": 92,
-  "roofH": 32,
-  "roofD": 48,
-  "eave": 2,
-  "backPanel": 0,
-  "mid": 1,
-  "mouth": 1
+ "materials": {
+  "pedra": {
+   "material": "pedra-base",
+   "uv": "cyl"
+  },
+  "agua": "@ferro",
+  "madeira": {
+   "material": "tabuas",
+   "uvTurn": true
+  },
+  "madeira-escura": "@madeira-escura",
+  "telhado": {
+   "material": "telha",
+   "uv": "slope"
+  },
+  "pedra-dentro": {
+   "material": "pedra-base",
+   "uv": "cyl",
+   "values": {
+    "color": "@pedra"
+   }
+  },
+  "musgo-1": {
+   "material": "pedra-base",
+   "uv": "cyl"
+  }
  },
  "polish": {
   "tones": 4,

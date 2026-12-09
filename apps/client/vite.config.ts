@@ -9,8 +9,8 @@ const CHUNK_SIZE_WARNING_KB = 1600
 const GAME_SERVER_PORT = process.env.GAME_SERVER_PORT ?? '2567'
 
 /**
- * The game server (apps/server, M3) answers /api and the farm rooms' WebSockets (/rooms); with
- * VITE_ACCOUNT_BACKEND=http the client calls it on its own origin, through this proxy (dev and preview).
+ * The game server (apps/server) answers /api and the farm rooms' WebSockets (/rooms); the client always calls it on
+ * its own origin, through this proxy (dev and preview). There is no play without it.
  */
 const GAME_SERVER_PROXY = {
   '/api': `http://localhost:${GAME_SERVER_PORT}`,

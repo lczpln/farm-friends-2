@@ -146,7 +146,7 @@ export class VillageScene extends Phaser.Scene {
       this.room = room
       this.sync = sync
       sync.seed(first.serverTime)
-      this.store = new PlayerStore(first.doc, clock, null)
+      this.store = new PlayerStore(first.doc, clock)
       room.onLeave(() => this.onConnectionLost())
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         sync.stop()
@@ -212,6 +212,7 @@ export class VillageScene extends Phaser.Scene {
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
+      (dx, dy) => this.walker?.panBy(dx, dy),
     )
     this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)

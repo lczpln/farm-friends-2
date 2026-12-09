@@ -39,8 +39,8 @@
     "pele-escura": "#704c3c",
     "terra": "#94704a",
     "terra-arada": "#5e3f2b",
-   "terra-molhada": "#44291b",
-   "agua-brilho": "#aebcbd",
+    "terra-molhada": "#44291b",
+    "agua-brilho": "#aebcbd",
     "milho": "#e2b53c",
     "laranja": "#d97a2e",
     "couve": "#4a7560",
@@ -49,6 +49,7 @@
    },
    "ramp": {
     "levels": 8,
+    "lightLevels": 16,
     "shift": 9,
     "shadowHue": 30,
     "lightHue": 50,
@@ -148,6 +149,35 @@
    },
    "effect": {
     "smooth": false
+   },
+   "targets": {
+    "from": [
+     "casa-pedra"
+    ],
+    "detail": [
+     0.247,
+     0.65
+    ],
+    "spread": [
+     0.396,
+     0.636
+    ],
+    "tones": [
+     13,
+     17
+    ],
+    "chroma": [
+     0.037,
+     0.137
+    ],
+    "lineWidth": [
+     0.574,
+     1.474
+    ],
+    "lineLight": [
+     0.073,
+     0.313
+    ]
    }
   },
   "density": 2

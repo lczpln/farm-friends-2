@@ -1,257 +1,142 @@
 {
  "id": "mulher",
  "label": "Corpo base (mulher)",
- "note": "Bare body for the paperdoll: clothes are layers (wear/*.json). Neutral cotton undershirt and shorts painted on the body.",
- "body": {
-  "species": "person",
+ "note": "Bare body made in Blender (art/models/personagem.py): clothes and hair are wear/*.json slots of the same model, drawn as paperdoll layers. Neutral cotton underwear on the body.",
+ "glb": {
+  "file": "models/mulher.glb",
   "height": 46,
-  "limbs": "apart",
-  "build": {
-   "head": 0.13,
-   "legs": 0.31,
-   "torso": 0.28,
-   "girth": 0.13,
-   "arms": 0.31,
-   "shoulders": 0.2,
-   "hips": 0.4
-  },
-  "colors": {
-   "skin": "@pele",
-   "top": "@pele",
-   "bottom": "@pele",
-   "feet": "@pele",
-   "hair": "@cabelo",
-   "hat": "@palha"
-  },
-  "parts": {
-   "head": {
-    "off": true
+  "materials": {
+   "pele": "@pele",
+   "cabeca": "@pele",
+   "roupa-cima": "@capacho",
+   "roupa-baixo": "@capacho",
+   "cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.12
+    }
    },
-   "hair": {
-    "off": true
+   "lamina": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12
+    }
    },
-   "arml": {
-    "r": 2.3,
-    "r2": 2.1,
-    "move": [
-     0.6,
-     0,
-     1.5
-    ]
+   "corpo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
    },
-   "armr": {
-    "r": 2.3,
-    "r2": 2.1,
-    "move": [
-     0.6,
-     0,
-     -1.5
-    ]
+   "alca": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
    },
-   "forel": {
-    "r": 2.1,
-    "r2": 2.1,
-    "move": [
-     1,
-     0,
-     1.1
-    ]
+   "crivo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.5
+    }
    },
-   "forer": {
-    "r": 2.1,
-    "r2": 2.1,
-    "move": [
-     1,
-     0,
-     -1.1
-    ]
+   "grao": {
+    "material": "plain",
+    "values": {
+     "color": "@milho",
+     "amplitude": 0.1
+    }
    },
-   "chest": {
-    "r": 6,
-    "r2": 5.6
+   "chapeu": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.08
+    }
    },
-   "pelvis": {
-    "r": 6.4,
-    "r2": 6
+   "chapeu-copa": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.2
+    }
+   },
+   "olho-e": {
+    "material": "@pele",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@pele",
+    "outline": false
    }
   },
-  "attach": [
-   {
-    "on": "head",
-    "at": [
-     0.6,
-     7.6,
-     0
-    ],
-    "color": "skin",
-    "solid": {
-     "solid": "sphere",
-     "r": 10.4
-    }
-   },
-   {
-    "on": "forel",
-    "at": "end",
-    "color": "skin",
-    "solid": {
-     "solid": "sphere",
-     "r": 2.9
-    }
-   },
-   {
-    "on": "forer",
-    "at": "end",
-    "color": "skin",
-    "solid": {
-     "solid": "sphere",
-     "r": 2.9
-    }
-   },
-   {
-    "on": "forer",
-    "piece": "enxada",
-    "anchor": "grip",
-    "at": "end",
-    "rot": [
-     180,
-     0,
-     0
-    ],
-    "second": "grip2",
-    "lead": "lamina",
-    "cycles": [
-     "arar"
-    ]
-   },
-   {
-    "on": "forer",
-    "piece": "regador",
-    "anchor": "grip",
-    "at": "end",
-    "follow": "upright",
-    "lead": "bico",
-    "cycles": [
-     "regar"
-    ]
-   },
-   {
-    "on": "forer",
-    "piece": "semente-mao",
-    "anchor": "grip",
-    "at": "end",
-    "follow": "upright",
-    "cycles": [
-     "plantar"
-    ]
-   }
-  ],
-  "paint": [
-   {
-    "on": [
-     "chest"
-    ],
-    "color": "@algodao"
-   },
-   {
-    "on": "pelvis",
-    "color": "@capacho",
-    "box": {
-     "at": [
-      0,
-      -1.2,
-      0
-     ],
-     "size": [
-      20,
-      9.2,
-      20
-     ]
-    }
-   },
-   {
-    "on": [
-     "hipl",
-     "hipr"
-    ],
-    "color": "@capacho"
-   },
-   {
-    "on": [
-     "thighl",
-     "thighr"
-    ],
-    "color": "@capacho",
-    "box": {
-     "at": [
-      0,
-      -1.2,
-      0
-     ],
-     "size": [
-      12,
-      5.2,
-      12
-     ]
-    }
-   }
-  ],
-  "face": {
-   "legend": {
-    "e": "@contorno",
-    "w": "@algodao+2"
-   },
-   "lift": -3,
-   "margin": 2,
-   "down": {
-    "rows": [
-     "we......we",
-     "ee......ee",
-     "ee......ee"
-    ],
-    "anchor": [
-     5,
-     1
-    ]
-   },
-   "three": {
-    "rows": [
-     "we...we",
-     "ee...ee",
-     "ee...ee"
-    ],
-    "anchor": [
-     3,
-     1
-    ]
-   },
-   "side": {
+  "stamps": {
+   "olho-e": {
     "rows": [
      "we",
      "ee",
      "ee"
+    ],
+    "sideRows": [
+     "w",
+     "e",
+     "e"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
+    ]
+   },
+   "olho-d": {
+    "rows": [
+     "we",
+     "ee",
+     "ee"
+    ],
+    "sideRows": [
+     "w",
+     "e",
+     "e"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
     ]
    }
-  },
-  "pitch": 20
+  }
  },
  "directions": 8,
- "finish": {
-  "clean": true
- },
  "cycles": {
   "idle": {
-   "motion": "idle",
+   "clip": "idle",
    "frames": 4,
-   "fps": 4,
-   "breath": "shift"
+   "fps": 4
   },
   "walk": {
-   "motion": "walk",
+   "clip": "walk",
    "frames": 8,
    "fps": 10
   },
   "arar": {
-   "motion": "still",
+   "clip": "arar",
    "frames": 6,
    "durations": [
     70,
@@ -261,86 +146,15 @@
     70,
     60
    ],
-   "loop": true,
-   "hand": "r",
    "events": [
     {
      "frame": 3,
      "name": "hit"
     }
-   ],
-   "recoil": 2,
-   "keys": [
-    {
-     "t": 0,
-     "hand": [
-      0.06,
-      0.42
-     ],
-     "bones": {
-      "chest": -2
-     }
-    },
-    {
-     "t": 0.18,
-     "hand": [
-      -0.08,
-      1.02
-     ],
-     "bones": {
-      "chest": 16
-     },
-     "lift": 0.01,
-     "ease": "in"
-    },
-    {
-     "t": 0.5,
-     "hand": [
-      0.3,
-      0.26
-     ],
-     "bones": {
-      "chest": -24
-     },
-     "crouch": 0.08
-    },
-    {
-     "t": 0.62,
-     "hand": [
-      0.3,
-      0.22
-     ],
-     "bones": {
-      "chest": -26
-     },
-     "crouch": 0.1,
-     "ease": "out"
-    },
-    {
-     "t": 0.82,
-     "hand": [
-      0.24,
-      0.34
-     ],
-     "bones": {
-      "chest": -12
-     },
-     "crouch": 0.03
-    },
-    {
-     "t": 1,
-     "hand": [
-      0.06,
-      0.42
-     ],
-     "bones": {
-      "chest": -2
-     }
-    }
    ]
   },
   "regar": {
-   "motion": "still",
+   "clip": "regar",
    "frames": 6,
    "durations": [
     60,
@@ -350,58 +164,15 @@
     60,
     60
    ],
-   "hand": "r",
    "events": [
     {
      "frame": 2,
      "name": "pour"
     }
-   ],
-   "keys": [
-    {
-     "t": 0,
-     "hand": [
-      0.22,
-      0.45,
-      0.1
-     ]
-    },
-    {
-     "t": 0.3,
-     "hand": [
-      0.4,
-      0.52,
-      0.2
-     ],
-     "tool": 65,
-     "bones": {
-      "chest": -6
-     }
-    },
-    {
-     "t": 0.75,
-     "hand": [
-      0.4,
-      0.52,
-      0.2
-     ],
-     "tool": 70,
-     "bones": {
-      "chest": -6
-     }
-    },
-    {
-     "t": 1,
-     "hand": [
-      0.22,
-      0.45,
-      0.1
-     ]
-    }
    ]
   },
   "plantar": {
-   "motion": "still",
+   "clip": "plantar",
    "frames": 6,
    "durations": [
     60,
@@ -411,70 +182,15 @@
     60,
     60
    ],
-   "hand": "r",
    "events": [
     {
      "frame": 3,
      "name": "drop"
     }
-   ],
-   "keys": [
-    {
-     "t": 0,
-     "hand": [
-      0.12,
-      0.45
-     ]
-    },
-    {
-     "t": 0.35,
-     "crouch": 0.32,
-     "bones": {
-      "chest": -14
-     },
-     "hand": [
-      0.3,
-      0.08,
-      0.04
-     ],
-     "ease": "in"
-    },
-    {
-     "t": 0.55,
-     "crouch": 0.34,
-     "bones": {
-      "chest": -16
-     },
-     "hand": [
-      0.34,
-      0.04,
-      0.04
-     ]
-    },
-    {
-     "t": 0.75,
-     "crouch": 0.28,
-     "bones": {
-      "chest": -10
-     },
-     "hand": [
-      0.28,
-      0.1,
-      0.04
-     ],
-     "ease": "out"
-    },
-    {
-     "t": 1,
-     "hand": [
-      0.12,
-      0.45
-     ]
-    }
    ]
   },
   "colher": {
-   "motion": "still",
+   "clip": "colher",
    "frames": 6,
    "durations": [
     60,
@@ -484,68 +200,33 @@
     70,
     60
    ],
-   "hand": "r",
    "events": [
     {
      "frame": 3,
      "name": "pull"
     }
-   ],
-   "keys": [
-    {
-     "t": 0,
-     "hand": [
-      0.1,
-      0.45
-     ]
-    },
-    {
-     "t": 0.35,
-     "crouch": 0.22,
-     "bones": {
-      "chest": -32
-     },
-     "hand": [
-      0.32,
-      0.06
-     ]
-    },
-    {
-     "t": 0.55,
-     "crouch": 0.08,
-     "bones": {
-      "chest": 14
-     },
-     "hand": [
-      0.18,
-      0.4
-     ],
-     "ease": "out"
-    },
-    {
-     "t": 0.8,
-     "lift": 0.02,
-     "bones": {
-      "chest": 8
-     },
-     "hand": [
-      0.12,
-      0.62
-     ],
-     "hand2": [
-      0.12,
-      0.6
-     ]
-    },
-    {
-     "t": 1,
-     "hand": [
-      0.1,
-      0.45
-     ]
-    }
    ]
   }
+ },
+ "tools": {
+  "cabo": [
+   "arar"
+  ],
+  "lamina": [
+   "arar"
+  ],
+  "corpo": [
+   "regar"
+  ],
+  "alca": [
+   "regar"
+  ],
+  "crivo": [
+   "regar"
+  ],
+  "grao": [
+   "plantar"
+  ]
  },
  "wardrobe": [
   "botas",
@@ -557,19 +238,41 @@
  "variants": {
   "morena": {
    "colors": {
-    "skin": "@pele-morena",
-    "top": "@pele-morena",
-    "bottom": "@pele-morena",
-    "feet": "@pele-morena"
+    "pele": "@pele-morena",
+    "cabeca": "@pele-morena"
    }
   },
   "escura": {
    "colors": {
-    "skin": "@pele-escura",
-    "top": "@pele-escura",
-    "bottom": "@pele-escura",
-    "feet": "@pele-escura"
+    "pele": "@pele-escura",
+    "cabeca": "@pele-escura"
    }
   }
+ },
+ "finish": {
+  "clean": true
+ },
+ "spin": [
+  {
+   "about": "giro.regador",
+   "slots": [
+    "corpo",
+    "alca",
+    "crivo"
+   ],
+   "points": [
+    "regador.bico"
+   ],
+   "dirs": {
+    "down": -90,
+    "up": -90
+   }
+  }
+ ],
+ "mirror": {
+  "regar": [
+   "down-right",
+   "up-left"
+  ]
  }
 }

@@ -19,6 +19,32 @@
    ]
   }
  ],
+ "glb": {
+  "file": "models/cerca-canto.glb",
+  "unit": 2,
+  "rot": [
+   0,
+   "$giro",
+   0
+  ],
+  "center": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-1"
+   }
+  }
+ },
  "presets": {
   "fundo": {
    "giro": 0
@@ -33,41 +59,8 @@
    "giro": 270
   }
  },
- "parts": [
-  {
-   "id": "lado-x",
-   "use": {
-    "piece": "cerca-curta",
-    "at": [
-     "13 * cos($giro) * (2 * $art)",
-     0,
-     "0 - 13 * sin($giro) * (2 * $art)"
-    ],
-    "rot": [
-     0,
-     "$giro",
-     0
-    ]
-   }
-  },
-  {
-   "id": "lado-z",
-   "use": {
-    "piece": "cerca-curta",
-    "at": [
-     "13 * sin($giro) * (2 * $art)",
-     0,
-     "13 * cos($giro) * (2 * $art)"
-    ],
-    "rot": [
-     0,
-     "$giro - 90",
-     0
-    ]
-   }
-  }
- ],
  "polish": {
   "tones": 3
- }
+ },
+ "density": 2
 }

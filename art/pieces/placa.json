@@ -1,90 +1,29 @@
 {
  "id": "placa",
  "label": "placa",
- "note": "A wooden sign on two posts (the farm's name, a notice).",
- "groups": [],
- "defaults": {},
- "parts": [
-  {
-   "id": "postes",
-   "material": "madeira-kit",
-   "values": {
-    "color": "@madeira-escura"
-   },
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "2.5 * (2 * $art)",
-       "21 * (2 * $art)",
-       "2.5 * (2 * $art)"
-      ],
-      "round": "0.4 * (2 * $art)",
-      "at": [
-       "-7 * (2 * $art)",
-       "10.5 * (2 * $art)",
-       "0 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "2.5 * (2 * $art)",
-       "21 * (2 * $art)",
-       "2.5 * (2 * $art)"
-      ],
-      "round": "0.4 * (2 * $art)",
-      "at": [
-       "7 * (2 * $art)",
-       "10.5 * (2 * $art)",
-       "0 * (2 * $art)"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "tabua",
+ "glb": {
+  "file": "models/placa.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
    "material": "madeira-kit",
    "values": {
     "color": "@madeira"
-   },
-   "shape": {
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "20 * (2 * $art)",
-       "4.5 * (2 * $art)",
-       "1.5 * (2 * $art)"
-      ],
-      "round": "0.5 * (2 * $art)",
-      "at": [
-       "0 * (2 * $art)",
-       "17.2 * (2 * $art)",
-       "1.6 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "20 * (2 * $art)",
-       "4.5 * (2 * $art)",
-       "1.5 * (2 * $art)"
-      ],
-      "round": "0.5 * (2 * $art)",
-      "at": [
-       "0 * (2 * $art)",
-       "12.5 * (2 * $art)",
-       "1.6 * (2 * $art)"
-      ]
-     }
-    ]
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
    }
   }
- ],
+ },
  "polish": {
-  "tones": 3
- }
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
 }

@@ -28,7 +28,7 @@ import { parseLook } from './parseLook'
 const VISITOR_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
 
 /**
- * Online (M3), on one's own farm: the server decides everything. Intents run at once on a prediction
+ * On one's own farm: the server decides everything. Intents run at once on a prediction
  * (PredictedFarm) and go to the room; every answer rebuilds the prediction from what the server applied, so the
  * screen always ends on the server's truth. Nothing is saved here.
  */
@@ -52,7 +52,7 @@ export class OwnerFarmSession implements FarmSession {
     sync.seed(first.serverTime)
     this.predicted = new PredictedFarm(first.doc, mapGround, clock.now())
     this.ground = this.predicted.state.ground
-    this.store = new PlayerStore(this.predicted.state.doc, clock, null)
+    this.store = new PlayerStore(this.predicted.state.doc, clock)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.applied, (message: AppliedMessage) => this.onApplied(message))
     room.onMessage(FARM_MSG.refused, (message: RefusedMessage) => this.onRefused(message))
@@ -83,9 +83,6 @@ export class OwnerFarmSession implements FarmSession {
     this.store.changed()
     return outcome
   }
-
-  /** The server ticks the owner (rested XP, the box); its answers arrive as applied commands. */
-  settle(): void {}
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {
     this.reporter.report(position, facing, moving)
@@ -137,7 +134,7 @@ export class VisitorFarmSession implements FarmSession {
   ) {
     this.sync = new ClockSync(room, clock)
     // The HUD reads a doc; a visitor's own doc is not on this farm, so it shows a blank one with their look (dev only).
-    this.store = new PlayerStore(blankDoc(clock.now(), look), clock, null)
+    this.store = new PlayerStore(blankDoc(clock.now(), look), clock)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (message: CorrectMessage) => {
       this.reporter.corrected(message)
@@ -154,8 +151,6 @@ export class VisitorFarmSession implements FarmSession {
   run(): CommandOutcome {
     return VISITOR_REFUSAL
   }
-
-  settle(): void {}
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {
     this.reporter.report(position, facing, moving)

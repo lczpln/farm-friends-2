@@ -15,8 +15,8 @@ This page is the rule set that keeps it easy to grow and maintain. Every thread 
 
 ### 1. State: one store, watched by value
 
-- `state/PlayerStore` holds the player doc (the truth while offline; in M3 the server's patches are applied to the
-  same doc). Rules in `@ff2/shared` change the doc, then the caller calls `store.changed()`.
+- `state/PlayerStore` holds the player doc (the prediction of the server's doc; the server's answers are applied to
+  the same doc; nothing is saved in the browser). Rules in `@ff2/shared` change the doc, then the caller calls `store.changed()`.
 - A widget never polls and never reaches into another widget. It watches the value it shows:
   `store.watch((doc) => doc.wallet.reis, (reis, before) => ...)`. The callback runs only when that value changes
   (compared with `===`, so pick a number, string or an object the rules replace, not a deep compare).

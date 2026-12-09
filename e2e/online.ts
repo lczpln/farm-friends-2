@@ -1,8 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test'
-import { ONLINE_PREVIEW_PORT } from '../playwright.config'
 
-/** The online game (VITE_ACCOUNT_BACKEND=http) in front of the e2e game server (PGlite). */
-const ONLINE_URL = `http://localhost:${ONLINE_PREVIEW_PORT}`
 export const CAMERA_SETTLE_MS = 600
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
 const LOOK = {
@@ -12,7 +9,7 @@ const LOOK = {
 
 /** A dev player with a character and a farm, signed in on a page of their own. */
 export async function newFarmer(browser: Browser, name: string, farmName: string): Promise<Page> {
-  const context = await browser.newContext({ baseURL: ONLINE_URL })
+  const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/')
   const statuses = await page.evaluate(

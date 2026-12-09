@@ -2,148 +2,159 @@
  "id": "rochedo",
  "label": "Rochedo (serra)",
  "note": "A big outcrop of rough stone, too big to clear: scenery of the serra biome.",
- "parts": [
-  {
-   "id": "pedra",
-   "material": "pedra-bruta",
-   "shape": {
-    "smooth": "3 * (2 * $art)",
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "22 * (2 * $art)",
-       "26 * (2 * $art)",
-       "18 * (2 * $art)"
-      ],
-      "round": "5 * (2 * $art)",
-      "at": [
-       "-2 * (2 * $art)",
-       "13 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       0,
-       20,
-       4
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "16 * (2 * $art)",
-       "16 * (2 * $art)",
-       "14 * (2 * $art)"
-      ],
-      "round": "4 * (2 * $art)",
-      "at": [
-       "12 * (2 * $art)",
-       "8 * (2 * $art)",
-       "6 * (2 * $art)"
-      ],
-      "rot": [
-       3,
-       35,
-       -6
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "14 * (2 * $art)",
-       "11 * (2 * $art)",
-       "12 * (2 * $art)"
-      ],
-      "round": "3.5 * (2 * $art)",
-      "at": [
-       "-14 * (2 * $art)",
-       "5.5 * (2 * $art)",
-       "4 * (2 * $art)"
-      ],
-      "rot": [
-       0,
-       -15,
-       5
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "10 * (2 * $art)",
-       "7 * (2 * $art)",
-       "9 * (2 * $art)"
-      ],
-      "round": "2.5 * (2 * $art)",
-      "at": [
-       "4 * (2 * $art)",
-       "3.5 * (2 * $art)",
-       "14 * (2 * $art)"
-      ],
-      "rot": [
-       0,
-       10,
-       0
-      ]
-     }
-    ]
+ "glb": {
+  "file": "models/rocha-rochedo.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "racha-1": {
+    "rows": [
+     "d...",
+     "ld..",
+     ".d..",
+     ".ld.",
+     "..d.",
+     "..l."
+    ],
+    "legend": {
+     "d": "#4a3029",
+     "l": "#a8836f"
+    },
+    "replace": "none",
+    "minPx": 4
    },
-   "values": {
-    "amplitude": 0.28,
-    "grainAmount": 0.08,
-    "noiseAmount": 0.08
-   }
-  },
-  {
-   "id": "musgo",
-   "material": "plain",
-   "values": {
-    "color": "@hera",
-    "amplitude": 0.12
+   "racha-2": {
+    "rows": [
+     "..d",
+     ".dl",
+     ".d.",
+     "dl.",
+     "d..",
+     "l.."
+    ],
+    "legend": {
+     "d": "#4a3029",
+     "l": "#a8836f"
+    },
+    "replace": "none",
+    "minPx": 4
    },
-   "shape": {
-    "smooth": "1 * (2 * $art)",
-    "union": [
-     {
-      "solid": "ellipsoid",
-      "size": [
-       "12 * (2 * $art)",
-       "3 * (2 * $art)",
-       "9 * (2 * $art)"
-      ],
-      "at": [
-       "-3 * (2 * $art)",
-       "25.5 * (2 * $art)",
-       "-2 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "ellipsoid",
-      "size": [
-       "8 * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "7 * (2 * $art)"
-      ],
-      "at": [
-       "12 * (2 * $art)",
-       "15.5 * (2 * $art)",
-       "5 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "ellipsoid",
-      "size": [
-       "7 * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "6 * (2 * $art)"
-      ],
-      "at": [
-       "-14 * (2 * $art)",
-       "10.5 * (2 * $art)",
-       "4 * (2 * $art)"
-      ]
-     }
-    ]
+   "racha-3": {
+    "rows": [
+     "d...",
+     "ld..",
+     ".d..",
+     ".ld.",
+     "..d.",
+     "..l."
+    ],
+    "legend": {
+     "d": "#4a3029",
+     "l": "#a8836f"
+    },
+    "replace": "none",
+    "minPx": 4
+   },
+   "musgo-1": {
+    "rows": [
+     "...l.lll.l.......",
+     ".llmlmmmlmll.l...",
+     "lmmmmmmdmmmmlml..",
+     "mmmddmmdddmmmmml.",
+     ".mmdddddddmmm.mm.",
+     "..mmmdddmmm..m...",
+     "...m..mm..m......"
+    ],
+    "legend": {
+     "l": "#8a9a5c",
+     "m": "@hera",
+     "d": "#3f5230"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dy": -2,
+    "dx": -1
+   },
+   "musgo-2": {
+    "rows": [
+     ".l.ll..",
+     "lmlmml.",
+     "mmddmml",
+     ".mddm.m",
+     "..m..m."
+    ],
+    "legend": {
+     "l": "#8a9a5c",
+     "m": "@hera",
+     "d": "#3f5230"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dy": -2,
+    "dx": 2
+   },
+   "musgo-3": {
+    "rows": [
+     "ll.l",
+     "mmlm",
+     "mdm.",
+     "m.m."
+    ],
+    "legend": {
+     "l": "#8a9a5c",
+     "m": "@hera",
+     "d": "#3f5230"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dy": -2,
+    "dx": -1
    }
   }
- ]
+ },
+ "materials": {
+  "pedra-bruta": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "racha-1": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "racha-2": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "racha-3": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "musgo-1": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "musgo-2": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "musgo-3": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  }
+ },
+ "density": 2
 }

@@ -2,17 +2,27 @@
  "id": "semente-mao",
  "label": "Semente na mão",
  "note": "A seed pinched in the farmer's hand while planting (critique 01, round 2): it reads as holding a seed, and its hand point is where the game throws the seed from.",
- "groups": [],
- "defaults": {},
  "anchors": {
-  "grip": [0, 0, 0]
+  "grip": [
+   0,
+   0,
+   0
+  ]
  },
- "parts": [
-  {
-   "id": "grao",
+ "glb": {
+  "file": "models/semente-mao.glb",
+  "unit": 1,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "grao": {
    "material": "plain",
-   "values": { "color": "@milho", "amplitude": 0.1 },
-   "shape": { "solid": "sphere", "r": "1.6 * $art", "at": [0, "1 * $art", 0] }
+   "values": {
+    "color": "@milho",
+    "amplitude": 0.1
+   }
   }
- ]
+ }
 }
