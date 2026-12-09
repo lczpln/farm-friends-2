@@ -19,8 +19,8 @@ function farmMap(): GameMap {
     heightTiles: 20,
     collision,
     pieces: [
-      { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 } },
-      { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 } },
+      { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 }, footprint: [] },
+      { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 }, footprint: [] },
     ],
     spawns: new Map(),
     zones: [
