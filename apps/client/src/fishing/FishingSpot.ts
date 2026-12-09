@@ -18,11 +18,12 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { BOBBER, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
-import { FEEL } from '../constants/ui'
+import { BITE_CUE, BOBBER, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
+import { buzz } from '../ui/kit/feel'
+import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
-import { FishingView } from './FishingView'
+import { FishingView, type ToScreen } from './FishingView'
 
 /** Where fishing is at: nothing, waiting for the server's bite, the bobber floating, biting, fighting, reeling in. */
 export const FISHING_STATE = {
@@ -40,10 +41,12 @@ const AFTER_FISHING_QUIET_MS = 300
 
 /** What fishing tells the scene (sounds and motion live there). */
 export interface FishingHooks {
-  /** A landed fish flies into the bag from the bobber (world px). */
-  landed: (result: CatchResult, fromWorld: Vec2) => void
+  /** A landed fish flies on into the bag from where it popped up (screen px). */
+  landed: (result: CatchResult, from: ScreenPoint) => void
   /** A sound by id. */
   play: (soundId: string) => void
+  /** A world point on the screen. */
+  toScreen: ToScreen
 }
 
 /**
@@ -73,7 +76,7 @@ export class FishingSpot {
     private readonly toast: Toast,
     private readonly hooks: FishingHooks,
   ) {
-    this.view = new FishingView(scene)
+    this.view = new FishingView(scene, hooks.toScreen)
     session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
     session.on('refused', (refusal) => this.onRefused(refusal))
   }
@@ -86,6 +89,11 @@ export class FishingSpot {
   /** Whether a tap at scene time `now` belongs to fishing (now, or the pointer-up of its last tap). */
   ownsTap(now: number): boolean {
     return this.active || now - this.endedAt < AFTER_FISHING_QUIET_MS
+  }
+
+  /** The name and size under a landed fish while it shows (scripted checks). */
+  get catchText(): string | null {
+    return this.view.catchText
   }
 
   /** Ms until the current ring touches its target circle, or null outside a fight (scripted checks). */
@@ -111,7 +119,6 @@ export class FishingSpot {
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
     this.view.showLine(true)
     this.state = FISHING_STATE.casting
-    this.toast.show(FISHING_TEXT.wait)
     return true
   }
 
@@ -158,7 +165,9 @@ export class FishingSpot {
       if (this.state === FISHING_STATE.waiting && sinceBite >= 0) this.bite()
       if (this.state === FISHING_STATE.bite && sinceBite > this.biteWindow()) this.reel(Math.round(sinceBite))
     }
-    this.view.drawLine(now, this.state === FISHING_STATE.bite || this.state === FISHING_STATE.fighting ? 1 : 0)
+    const biting = this.state === FISHING_STATE.bite
+    const biteAge = biting && line ? this.serverNow() - line.biteAt : null
+    this.view.drawLine(now, biting || this.state === FISHING_STATE.fighting ? 1 : 0, biteAge)
     if (this.state === FISHING_STATE.fighting) {
       this.fight!.advanceTo(now - this.hookedAt)
       this.view.drawFight(this.fight!, now - this.hookedAt, deltaMs)
@@ -176,8 +185,9 @@ export class FishingSpot {
 
   private bite(): void {
     this.state = FISHING_STATE.bite
-    this.toast.show(FISHING_TEXT.bite)
+    this.view.showBiteMark(true)
     this.hooks.play(SOUND.bubbles)
+    buzz(BITE_CUE.buzzMs)
   }
 
   private hook(now: number): void {
@@ -189,6 +199,7 @@ export class FishingSpot {
     this.taps.length = 0
     this.fight = new RhythmFight(fish, line.seed, rodOfDoc(this.session.store.doc).ring)
     this.state = FISHING_STATE.fighting
+    this.view.showBiteMark(false)
     this.view.showFight(true)
   }
 
@@ -199,6 +210,7 @@ export class FishingSpot {
   /** Sends how the bite was played; the session's prediction already knows the result (the server confirms it). */
   private reel(hookMs: number): void {
     this.state = FISHING_STATE.reeling
+    this.view.showBiteMark(false)
     this.view.showFight(false)
     const taps = [...this.taps]
     const outcome = this.session.run({ type: FARM_COMMAND.reel, hookMs, taps })
@@ -228,11 +240,12 @@ export class FishingSpot {
       return
     }
     const name = fishOf(result.fishId)?.name ?? result.fishId
-    this.toast.show(FISHING_TEXT.caught(name, result.sizeCm ?? 0), result.itemId)
-    // A phone column fits one short line, so the bonus gets its own notice once the catch has faded.
+    this.view.popCatch(result.itemId!, FISHING_TEXT.caught(name, result.sizeCm ?? 0), (from) =>
+      this.hooks.landed(result, from),
+    )
+    // The bonus is its own notice under the top bar; the name and size stay with the fish.
     const bonus = result.perfect ? FISHING_TEXT.perfectCatch : result.firstCatch ? FISHING_TEXT.firstCatch : null
-    if (bonus) this.scene.time.delayedCall(FEEL.toastMs + FEEL.toastFadeMs, () => this.toast.show(bonus, result.itemId))
-    this.hooks.landed(result, this.bobberWorld)
+    if (bonus) this.toast.show(bonus, result.itemId)
   }
 
   private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {

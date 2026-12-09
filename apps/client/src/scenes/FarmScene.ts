@@ -272,10 +272,10 @@ export class FarmScene extends Phaser.Scene {
     if (session.canWork) {
       this.fishing = new FishingSpot(this, session, this.toast, {
         landed: (result, from) => {
-          const at = this.toScreen(from)
-          this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: at.x, screenY: at.y })
+          this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
         },
         play: (id) => this.audio.play(id),
+        toScreen: (world) => this.toScreen(world),
       })
     }
     this.soundscape = new FarmSoundscape(this.audio, this.ground, this.store.doc.farm.biome)
@@ -386,6 +386,7 @@ export class FarmScene extends Phaser.Scene {
     biome: string
     pond: { u: number; v: number } | null
     msToTarget: number | null
+    catchText: string | null
   } {
     const pond = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)
     return {
@@ -393,6 +394,7 @@ export class FarmScene extends Phaser.Scene {
       biome: this.store.doc.farm.biome,
       pond: pond ? { u: pond.position.x, v: pond.position.y } : null,
       msToTarget: this.fishing?.msToTarget() ?? null,
+      catchText: this.fishing?.catchText ?? null,
     }
   }
 

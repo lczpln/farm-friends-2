@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { CAST_ENERGY, FARM_REFUSAL, HOME_SPOT_BY_BIOME, type Biome } from '@ff2/shared'
 import { FISHING_TEXT } from '../apps/client/src/constants/fishing'
 import { api, bubbleOf, openGame, tapTile, walkTo } from './game'
@@ -6,6 +6,7 @@ import { api, bubbleOf, openGame, tapTile, walkTo } from './game'
 const CAMERA_SETTLE_MS = 600
 const BITE_TIMEOUT_MS = 15_000
 const FIGHT_TIMEOUT_MS = 60_000
+const CATCH_SHOWN_TIMEOUT_MS = 3_000
 
 /**
  * Fishing at the farm's pond (M6). The biome is drawn by the server, so a fresh dev farm may have no water of its
@@ -43,12 +44,30 @@ test('casts at the pond, hooks on the bite and plays the rhythm fight to its end
     await page.waitForTimeout(50)
   }
   await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle', null, { timeout: FIGHT_TIMEOUT_MS })
+  // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag.
+  const catchText = await page
+    .waitForFunction(() => window.__ff2!.fishing().catchText, null, { timeout: CATCH_SHOWN_TIMEOUT_MS })
+    .then((handle) => handle.jsonValue() as Promise<string>)
+    .catch(() => null)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
   const after = await api(page, () => window.__ff2!.player())
   expect(after.energy).toBeLessThanOrEqual(before.energy - CAST_ENERGY + 1)
   const fishes = after.inventory.filter((stack) => stack.itemId.startsWith('peixe-'))
-  const notice = (await api(page, () => window.__ff2!.noticeText())) ?? ''
-  if (fishes.length > 0) expect(notice).toMatch(/cm/)
-  else expect(Object.values(FISHING_TEXT.escaped)).toContain(notice)
+  if (fishes.length > 0) {
+    expect(catchText).toMatch(/cm/)
+  } else {
+    expect(catchText).toBeNull()
+    expect(Object.values(FISHING_TEXT.escaped)).toContain(await api(page, () => window.__ff2!.noticeText()))
+  }
+  await expectNoticeInsideScreen(page)
 })
+
+/** Whatever notice shows (an escape, the album's first) sits inside the game's column. */
+async function expectNoticeInsideScreen(page: Page): Promise<void> {
+  const bounds = await api(page, () => window.__ff2!.noticeBounds())
+  if (!bounds) return
+  const screen = await api(page, () => window.__ff2!.screenSize())
+  expect(bounds.left).toBeGreaterThanOrEqual(0)
+  expect(bounds.right).toBeLessThanOrEqual(screen.width)
+}

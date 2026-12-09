@@ -28,15 +28,16 @@ export const BOBBER = {
   lineAlpha: 0.7,
 } as const
 
-/** The fight's screen widgets: the ring over the centre of the screen, the hook bar above it. */
+/**
+ * The fight's widgets, grouped where the eye already is (critic, 2026-12-09): the ring centred on the bobber, the hook
+ * bar right under it and the tap's word under the bar.
+ */
 export const FIGHT_VIEW = {
   /** Radius of the ring at size 1 (closes toward RING_TARGET x this). */
-  ringRadius: atDensity(40),
+  ringRadius: atDensity(32),
   ringWidth: atDensity(2),
   targetWidth: atDensity(1),
-  /** Ring centre: this far above the screen's middle (the farmer stays visible under it). */
-  liftPx: atDensity(30),
-  bar: { width: atDensity(110), height: atDensity(6), gap: atDensity(14), border: atDensity(1) },
+  bar: { width: atDensity(64), height: atDensity(5), gap: atDensity(6), border: atDensity(1) },
   colours: {
     ring: 0xfff3dc,
     target: 0xfff3dc,
@@ -50,15 +51,40 @@ export const FIGHT_VIEW = {
   vanishAlpha: 0,
   /** The bar turns red under this. */
   lowBar: 0.2,
-  /** The word for a tap stays this long under the ring. */
+  /** The word for a tap stays this long under the bar. */
   wordMs: 500,
-  wordDrop: atDensity(48),
+  wordGap: atDensity(4),
+} as const
+
+/** The bite tells the eye, not the reader: the bobber dips, rings spread on the water, a "!" over the farmer. */
+export const BITE_CUE = {
+  /** Splash rings spreading from the bobber, one after another. */
+  rings: 2,
+  ringPeriodMs: 520,
+  ringMaxPx: atDensity(9),
+  ringAlpha: 0.8,
+  /** Flattened like the water seen from the iso camera. */
+  ringSquash: 0.5,
+  /** The "!" stands this far above the farmer's foot (screen px at zoom 1). */
+  markLiftPx: atDensity(44),
+  mark: '!',
+  /** A short buzz on phones that can. */
+  buzzMs: 60,
+} as const
+
+/** A landed fish pops up over the farmer with its name and size, then flies into the bag. */
+export const CATCH_POP = {
+  scale: 1.5,
+  /** It rises from the bobber to this far above the farmer's foot (world px), its label under it, clear of the hat. */
+  liftPx: atDensity(56),
+  labelLiftPx: atDensity(44),
+  riseMs: 320,
+  /** Shown with its label this long before flying to the bag. */
+  holdMs: 1000,
 } as const
 
 /** In-game text (pt-BR). */
 export const FISHING_TEXT = {
-  wait: 'Espera a boia afundar...',
-  bite: 'Agora!',
   perfect: 'Perfeito!',
   good: 'Bom',
   miss: 'Errou',
