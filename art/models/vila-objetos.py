@@ -1,0 +1,108 @@
+"""Street furniture of the Vila do Sino, one model per argument:
+
+- "banca": Tia Lurdinha's fair stall (by the venda's door): a plank counter under a striped cloth over its back half (the goods stay in view), crates of
+  the day's goods on it.
+- "mural": the notice board (requests, gossip): two posts, a small roof, a board for the papers (drawn).
+- "banco": a plank bench for the square.
+- "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
+- "placa-larga": a wider signpost (the village's signs carry place names written by the game on the board).
+
+Run: `mlab blender vila-objetos.py banca --out banca-feira.glb`.
+Units: art px at density 1 ("unit": 2), atelier axes through common (y up, z toward the eye).
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import art_box, export, lathe, lathe_at, material, prism, reset  # noqa: E402
+
+OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
+       "placa-larga": "placa-larga.glb"}
+
+
+def object_name():
+    rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
+    if not names or names[0] not in OUT:
+        raise SystemExit(f"vila-objetos.py needs an object: {', '.join(OUT)}")
+    return names[0]
+
+
+def slot(name):
+    return material(name, (0.6, 0.45, 0.35))
+
+
+def banca():
+    w, d, top = 46.0, 18.0, 16.0
+    wood = slot("madeira")
+    art_box("counter", (w, 3, d), (0, top - 1.5, 0), slot("balcao"))
+    art_box("front", (w, top - 3, 2), (0, (top - 3) / 2, d / 2 - 1), slot("frente"))
+    for x in (-w / 2 + 2, w / 2 - 2):
+        for z in (-d / 2 + 2, d / 2 - 2):
+            art_box(f"post{x}{z}", (2.4, 40 if z < 0 else 34, 2.4), (x, (40 if z < 0 else 22) / 2, z), wood)
+    # Striped cloth roof sloping toward the street: stripes alternate two slots
+    stripes = 6
+    sw = (w + 6) / stripes
+    for i in range(stripes):
+        prism(f"cloth{i}", [(-d / 2 - 2, 41), (1, 36), (1, 35.2), (-d / 2 - 2, 40.2)], sw,
+              slot("pano-a" if i % 2 == 0 else "pano-b"), along="x", centre=(-w / 2 - 3 + sw * (i + 0.5), 0, 0))
+    # Goods on the counter: three crates, fruit heaps in them
+    crates = slot("caixotes")
+    for i, x in enumerate((-14, 0, 14)):
+        art_box(f"crate{i}", (11, 4, 9), (x, top + 2, 3), crates)
+        lathe_at(f"heap{i}", [(0, 0), (4.4, 0), (3.6, 1.6), (2, 2.8), (0, 3.2)], (x, top + 4, 3),
+                 slot(("fruta-a", "fruta-b", "fruta-c")[i]), segments=10)
+    # A small board on the front post for the price of the day (letters are drawn by the game)
+    art_box("price-board", (12, 7, 1.2), (-w / 2 + 9, 9, d / 2 + 0.4), slot("quadro"))
+
+
+def mural():
+    w = 30.0
+    wood = slot("madeira")
+    for x in (-w / 2, w / 2):
+        art_box(f"post{x}", (3, 38, 3), (x, 19, 0), wood)
+    art_box("board", (w - 1, 22, 2), (0, 22, 0.5), slot("quadro"))
+    art_box("frame-top", (w + 2, 2, 3), (0, 34, 0.6), wood)
+    art_box("frame-low", (w + 2, 2, 3), (0, 10, 0.6), wood)
+    prism("roof", [(-6, 0), (0, 5), (6, 0), (6, -1.5), (0, 3.5), (-6, -1.5)], w + 8, slot("telhado"), along="x",
+          centre=(0, 39, 0))
+
+
+def banco():
+    wood = slot("madeira")
+    art_box("seat", (30, 2, 8), (0, 9, 0), slot("assento"))
+    for x in (-11, 11):
+        art_box(f"leg{x}", (3, 8, 7), (x, 4, 0), wood)
+    art_box("back", (30, 6, 1.6), (0, 16, -3.6), slot("assento"))
+    for x in (-11, 11):
+        art_box(f"back-post{x}", (2, 9, 1.6), (x, 13.5, -3.6), wood)
+
+
+def chafariz():
+    stone = slot("pedra")
+    # Basin: an outer wall, a low inner floor, water a little under the rim
+    lathe("basin", [(0, 0), (24, 0), (24, 9), (25, 9.5), (25, 11), (21.5, 11), (21.5, 3), (0, 3)], stone,
+          segments=32, smooth=False)
+    lathe("water", [(0, 0), (21.6, 0), (21.6, 7.6), (0, 7.6)], slot("agua"), segments=32, cap_top=True)
+    lathe("pillar", [(0, 0), (5, 0), (5, 3), (4, 4), (4, 22), (6.5, 24), (6.5, 26), (3, 27), (2, 31), (0, 32)],
+          slot("pedra-clara"), segments=16)
+    spout = slot("bica")
+    for a in (0, 120, 240):
+        r = math.radians(a)
+        art_box(f"spout{a}", (1.6, 1.6, 5), (math.cos(r) * 5.5, 21, math.sin(r) * 5.5), spout, rot=(0, -a + 90, 0))
+
+
+def placa_larga():
+    posts = slot("madeira-escura")
+    boards = slot("tabuas")
+    for sx in (-14, 14):
+        art_box(f"post{sx}", (2.5, 22, 2.5), (sx, 11, 0), posts)
+    for k, y in enumerate((17.5, 12.5)):
+        art_box(f"board{k}", (34, 5, 1.5), (0, y, 1.6), boards)
+
+
+reset()
+NAME = object_name()
+{"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz, "placa-larga": placa_larga}[NAME]()
+export(OUT[NAME])

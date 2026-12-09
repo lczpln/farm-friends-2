@@ -1,0 +1,94 @@
+{
+ "id": "mural",
+ "label": "Mural da vila",
+ "glb": {
+  "file": "models/mural.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "quadro": {
+   "material": "@madeira",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "uv": "slope"
+  }
+ },
+ "parts": [
+  {
+   "id": "papeis",
+   "pixels": {
+    "at": [
+     "0 * (2 * $art)",
+     "12 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "quadro",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "P": "@algodao+1",
+     "l": "@algodao-2",
+     "r": "@fruta",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "......................................................",
+     "......................................................",
+     ".....................PPPPPPrPPPPP.....................",
+     ".....................PPPPPPrPPPPPs....................",
+     "...PPPPPPPrPPPPPP....PPPPPPPPPPPPs....................",
+     "...PPPPPPPrPPPPPPs...PPllllllllPPs...PPPPPPrPPPPPP....",
+     "...PPPPPPPPPPPPPPs...PPPPPPPPPPPPs...PPPPPPrPPPPPPs...",
+     "...PPllllllllllPPs...PPPPPPPPPPPPs...PPPPPPPPPPPPPs...",
+     "...PPPPPPPPPPPPPPs...PPllllllllPPs...PPlllllllllPPs...",
+     "...PPPPPPPPPPPPPPs...PPPPPPPPPPPPs...PPPPPPPPPPPPPs...",
+     "...PPllllllllllPPs...PPPPPPPPPPPPs...PPPPPPPPPPPPPs...",
+     "...PPPPPPPPPPPPPPs...PPllllllllPPs...PPlllllllllPPs...",
+     "...PPPPPPPPPPPPPPs...PPPPPPPPPPPPs...PPPPPPPPPPPPPs...",
+     "...PPllllllllllPPs...PPPPPPPPPPPPs...PPPPPPPPPPPPPs...",
+     "...PPPPPPPPPPPPPPs...PPllllllllPPs...PPlllllllllPPs...",
+     "...PPPPPPPPPPPPPPs...............s...PPPPPPPPPPPPPs...",
+     "...PPllllllllllPPs...................PPPPPPPPPPPPPs...",
+     "...PPPPPPPPPPPPPPs...................PPlllllllllPPs...",
+     "...PPPPPPPPPPPPPPs...................PPPPPPPPPPPPPs...",
+     "...PPllllllllllPPs........PPPPPrPPPP.PPPPPPPPPPPPPs...",
+     ".................s........PPPPPrPPPPsPPlllllllllPPs...",
+     "..........................PPPPPPPPPPsPPPPPPPPPPPPPs...",
+     "..........................PPllllllPPsPPPPPPPPPPPPPs...",
+     "........PPPPPPrPPPPPP.....PPPPPPPPPPs.............s...",
+     "........PPPPPPrPPPPPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs....PPllllllPPs.................",
+     "........PPlllllllllPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs....PPllllllPPs.................",
+     "........PPlllllllllPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs....PPllllllPPs.................",
+     "........PPlllllllllPPs....PPPPPPPPPPs.................",
+     "........PPPPPPPPPPPPPs..............s.................",
+     "........PPPPPPPPPPPPPs................................",
+     ".....................s................................",
+     "......................................................",
+     "......................................................",
+     "......................................................",
+     "......................................................"
+    ]
+   }
+  }
+ ]
+}

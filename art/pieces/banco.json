@@ -1,0 +1,26 @@
+{
+ "id": "banco",
+ "label": "Banco da praça",
+ "glb": {
+  "file": "models/banco.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "assento": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.05
+   }
+  },
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ }
+}

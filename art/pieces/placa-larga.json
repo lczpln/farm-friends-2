@@ -1,0 +1,30 @@
+{
+ "id": "placa-larga",
+ "label": "Placa larga (vila)",
+ "glb": {
+  "file": "models/placa-larga.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}
