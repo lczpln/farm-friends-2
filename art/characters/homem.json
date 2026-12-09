@@ -70,45 +70,15 @@
      "amplitude": 0.1,
      "brightness": -0.2
     }
+   },
+   "olho": {
+    "material": "@contorno",
+    "outline": false
+   },
+   "olho-brilho": {
+    "material": "@algodao",
+    "outline": false
    }
-  }
- },
- "face": {
-  "slot": "cabeca",
-  "legend": {
-   "e": "@contorno",
-   "w": "@algodao+2"
-  },
-  "lift": -3,
-  "margin": 2,
-  "down": {
-   "rows": [
-    "we...we",
-    "ee...ee",
-    "ee...ee"
-   ],
-   "anchor": [
-    3,
-    1
-   ]
-  },
-  "three": {
-   "rows": [
-    "we..we",
-    "ee..ee",
-    "ee..ee"
-   ],
-   "anchor": [
-    3,
-    1
-   ]
-  },
-  "side": {
-   "rows": [
-    "we",
-    "ee",
-    "ee"
-   ]
   }
  },
  "directions": 8,
