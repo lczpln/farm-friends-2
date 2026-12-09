@@ -367,45 +367,6 @@
    }
   },
   {
-   "id": "lanterna",
-   "pixels": {
-    "at": [
-     "40 * (2 * $art)",
-     "46 * (2 * $art)",
-     "0 * (2 * $art)"
-    ],
-    "mount": {
-     "part": "paredes",
-     "face": "front",
-     "out": 3,
-     "arm": "@ferro-1"
-    },
-    "legend": {
-     "i": "@ferro-1",
-     "I": "@ferro+1",
-     "y": "@janela",
-     "Y": "@janela+1",
-     "w": "@janela+3"
-    },
-    "rows": [
-     "....ii....",
-     "...iIIi...",
-     "..iIIIIi..",
-     ".iiiiiiii.",
-     ".iyYYYYyi.",
-     ".iYYwwYYi.",
-     ".iYwwwwYi.",
-     ".iYwwwwYi.",
-     ".iYYwwYYi.",
-     ".iyYYYYyi.",
-     ".iyyyyyyi.",
-     ".iiiiiiii.",
-     "..iIIIIi..",
-     "...iiii..."
-    ]
-   }
-  },
-  {
    "id": "letreiro",
    "pixels": {
     "at": [
