@@ -156,7 +156,7 @@ FENCE_GAP = 13.0
 FENCE_POST = (5.0, 16.0, 5.0)
 FENCE_CAP = (2.75, 1.5, 2.0)
 FENCE_RAIL_Y = (12.6, 4.5)
-FENCE_RAIL = (3.0, 1.0)      # height, thickness
+FENCE_RAIL = (3.0, 1.5)      # height, thickness
 FENCE_RAIL_Z = -1.0          # rails sit on the posts' back face side, as in the old pieces
 
 

@@ -21,6 +21,6 @@ art_cone("tampas1", 2.75, 1.5, 2.0, (0.0, 17.0, 0.0), MATS["madeira-escura"])
 art_box("travessas0", (18.0, 3.0, 1.0), (-6.5, 12.6, -1.0), MATS["madeira"], rot=(0, 0, 0))
 art_box("travessas1", (18.0, 3.0, 1.0), (-6.5, 4.5, -1.0), MATS["madeira"], rot=(0, 0, 0))
 art_box("travessas2", (15.0, 3.0, 1.0), (6.8, 8.0, -1.0), MATS["madeira"], rot=(0, 0, -22))
-art_box("tabua-caida0", (14.0, 1.0, 3.0), (4.0, 0.5, 6.0), MATS["madeira"], rot=(0, 25, 0))
+art_box("tabua-caida0", (14.0, 1.0, 3.0), (4.0, 0.3, 6.0), MATS["madeira"], rot=(0, 25, 0))
 
 export("cerca-quebrada.glb")
