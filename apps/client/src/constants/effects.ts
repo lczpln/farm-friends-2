@@ -22,6 +22,10 @@ export const EFFECT = {
   drop: effect('gota', [8, 10], [4, 5]),
   grain: effect('grao', [8, 8], [4, 4]),
   leaves: effect('folhas', [56, 56], [28, 40]),
+  /** A puff at the farmer's foot on each step on bare or tilled earth. */
+  stepDust: effect('passo', [28, 16], [14, 12]),
+  /** A flick of blades and specks on each step on grass. */
+  stepGrass: effect('passo-grama', [24, 14], [12, 11]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
 export const EFFECT_POOL = 4

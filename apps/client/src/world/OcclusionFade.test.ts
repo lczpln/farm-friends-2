@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import {
+  OCCLUDED_ALPHA,
+  OCCLUDED_FOLIAGE_ALPHA,
+  OCCLUSION_FADE_MS,
+  OCCLUSION_HIDE_AFTER_MS,
+  OCCLUSION_SHOW_AFTER_MS,
+} from '../constants/render'
+import type Phaser from 'phaser'
+import { fadeToward, hidesFarmer, occludedAlphaOf, OcclusionFade } from './OcclusionFade'
+
+const TREE = { x: 0, y: 0, width: 100, height: 200 }
+const TREE_FOOT_Y = 200
+const BODY = { x: 40, y: 120, width: 20, height: 52 }
+
+describe('occlusion fade', () => {
+  it('hides a farmer standing behind a piece whose picture covers them', () => {
+    expect(hidesFarmer(TREE, TREE_FOOT_Y, BODY, 172)).toBe(true)
+  })
+
+  it('does not hide a farmer standing in front of the piece', () => {
+    expect(hidesFarmer(TREE, TREE_FOOT_Y, { ...BODY, y: 180 }, 232)).toBe(false)
+  })
+
+  it('does not hide a farmer beside the piece', () => {
+    expect(hidesFarmer(TREE, TREE_FOOT_Y, { ...BODY, x: 140 }, 172)).toBe(false)
+  })
+
+  it('fades all the way in OCCLUSION_FADE_MS and never overshoots', () => {
+    expect(fadeToward(1, OCCLUDED_ALPHA, OCCLUSION_FADE_MS)).toBeCloseTo(OCCLUDED_ALPHA)
+    expect(fadeToward(1, OCCLUDED_ALPHA, OCCLUSION_FADE_MS * 2)).toBe(OCCLUDED_ALPHA)
+    expect(fadeToward(OCCLUDED_ALPHA, 1, OCCLUSION_FADE_MS / 2)).toBeCloseTo((1 + OCCLUDED_ALPHA) / 2)
+  })
+
+  it('fades foliage further than buildings', () => {
+    expect(occludedAlphaOf('arvore')).toBe(OCCLUDED_FOLIAGE_ALPHA)
+    expect(occludedAlphaOf('casa-pedra')).toBe(OCCLUDED_ALPHA)
+  })
+
+  it('fades a piece only where its picture is opaque over the farmer, and only after a short hold each way', () => {
+    const image = {
+      y: TREE_FOOT_Y,
+      alpha: 1,
+      displayHeight: TREE.height,
+      frame: { name: 'casa-pedra' },
+      getBounds: () => TREE,
+      setAlpha(value: number) {
+        this.alpha = value
+        return this
+      },
+    }
+    const piece = image as unknown as Phaser.GameObjects.Image
+    let opaque = false
+    const fade = new OcclusionFade([piece], () => opaque)
+    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    expect(image.alpha).toBe(1)
+    opaque = true
+    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, 51, 172)
+    expect(image.alpha).toBe(1)
+    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, 51, 172)
+    fade.update(OCCLUSION_FADE_MS, 51, 172)
+    expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
+    opaque = false
+    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
+    expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
+    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
+    fade.update(OCCLUSION_FADE_MS, 52, 172)
+    expect(image.alpha).toBe(1)
+  })
+})

@@ -85,6 +85,10 @@ import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
+import { StepClock } from '../farm/StepClock'
+import { StepDust } from '../farm/StepDust'
+import { OcclusionFade } from '../world/OcclusionFade'
+import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
@@ -137,6 +141,9 @@ export class FarmScene extends Phaser.Scene {
   private costTag!: EnergyCostTag
   private audio!: GameAudio
   private soundscape!: FarmSoundscape
+  private readonly stepClock = new StepClock()
+  private stepDust!: StepDust
+  private occlusion!: OcclusionFade
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   /** Run when the farmer stops walking (e.g. refill the can at the well). */
@@ -225,6 +232,8 @@ export class FarmScene extends Phaser.Scene {
     const crops = this.crops
     this.plots = new FarmPlots(session, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
+    this.stepDust = new StepDust(this.ground, this.workEffects)
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
     if (this.room && !session.canWork)
       this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
@@ -477,7 +486,12 @@ export class FarmScene extends Phaser.Scene {
     this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
-    this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
+    if (this.stepClock.tick(deltaMs, this.player.isMoving)) {
+      const { x, y } = this.player.position
+      this.soundscape.playStep(x, y)
+      this.stepDust.puff(x, y)
+    }
+    this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     if (!this.player.isWalkingPath) {
       if (this.walkTarget.visible) this.walkTarget.setVisible(false)
       if (this.onArrival) {
