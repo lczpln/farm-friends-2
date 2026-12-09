@@ -4,6 +4,8 @@ import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
 import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
 import {
+  BUTTON_FONT_KEY,
+  NOTE_MARKER_ICON,
   START_FEEL,
   ENTRY_DEPTH,
   ENTRY_TEXT,
@@ -200,7 +202,7 @@ export class FarmCreationScene extends Phaser.Scene {
     const picture = this.add.image(centreX, 0, BIOME_SCENE[farm.biome])
     const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner)
     const note = this.add.image(centreX, 0, ENTRY_SCENE.biomeNote)
-    const start = new PictureButton(this, centreX, 0, ENTRY_SCENE.button, ENTRY_TEXT.start, HUD_FONT_KEY, () =>
+    const start = new PictureButton(this, centreX, 0, ENTRY_SCENE.wideButton, ENTRY_TEXT.start, BUTTON_FONT_KEY, () =>
       goToStep(this, 'farm', { character: this.look, farm }),
     )
     const box = this.dialog()
@@ -257,12 +259,17 @@ export class FarmCreationScene extends Phaser.Scene {
       ENTRY_DEPTH.overlay,
     )
     const noteLeft = Math.round(centreX - note.width / 2) + LAYOUT.notePadding
+    const textLeft = noteLeft + LAYOUT.noteMarkerWidth + LAYOUT.noteMarkerGap
+    const textWidth = note.width - LAYOUT.notePadding * 2 - LAYOUT.noteMarkerWidth - LAYOUT.noteMarkerGap
     let lineTop = note.y - Math.round(note.height / 2) + LAYOUT.notePadding
-    for (const line of [`${ENTRY_TEXT.advantage} ${text.advantage}`, `${ENTRY_TEXT.drawback} ${text.drawback}`]) {
-      const shown = addText(this, noteLeft, lineTop, LABEL_FONT_KEY, '', 0, 0)
-        .setMaxWidth(note.width - LAYOUT.notePadding * 2)
-        .setText(line)
-        .setDepth(ENTRY_DEPTH.overlay)
+    for (const [marker, line] of [
+      [NOTE_MARKER_ICON.advantage, text.advantage],
+      [NOTE_MARKER_ICON.drawback, text.drawback],
+    ] as const) {
+      const shown = addText(this, textLeft, lineTop, LABEL_FONT_KEY, 'A', 0, 0).setDepth(ENTRY_DEPTH.overlay)
+      const firstLineMiddle = lineTop + Math.round(shown.height / 2)
+      shown.setMaxWidth(textWidth).setText(line)
+      addIcon(this, noteLeft + LAYOUT.noteMarkerWidth / 2, firstLineMiddle, marker).setDepth(ENTRY_DEPTH.overlay)
       lineTop += shown.height + LAYOUT.textLineGap
     }
   }

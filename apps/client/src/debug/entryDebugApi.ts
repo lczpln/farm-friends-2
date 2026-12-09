@@ -1,4 +1,5 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
+import { ENTRY_DEPTH } from '../constants/entry'
 import { currentTextField } from '../ui/TextField'
 import { visibleButtons } from '../ui/PictureButton'
 import { visibleDialogBoxes } from '../ui/DialogBox'
@@ -31,6 +32,8 @@ export interface EntryDebugApi {
   typeName(name: string): boolean
   /** The buttons and speech boxes on screen now. */
   layout(): EntryLayout
+  /** Panels, texts and buttons (not the backdrop) that run past the screen's edge: should be none. */
+  offscreen(): string[]
 }
 
 declare global {
@@ -45,6 +48,29 @@ const toRect = (bounds: Phaser.Geom.Rectangle): ScreenRect => ({
   width: bounds.width,
   height: bounds.height,
 })
+
+/** The pieces laid over the backdrop: pictures, texts and containers at widget depth or above. */
+type Piece = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Container
+const isPiece = (object: Phaser.GameObjects.GameObject): object is Piece =>
+  object instanceof Phaser.GameObjects.Image ||
+  object instanceof Phaser.GameObjects.BitmapText ||
+  object instanceof Phaser.GameObjects.Container
+
+function offscreenPieces(game: Phaser.Game): string[] {
+  const { width, height } = game.scale
+  const found: string[] = []
+  for (const scene of game.scene.getScenes(true)) {
+    for (const object of scene.children.list) {
+      if (!isPiece(object) || !object.visible || object.depth < ENTRY_DEPTH.widgets) continue
+      const bounds = object.getBounds()
+      if (bounds.x < 0 || bounds.y < 0 || bounds.right > width || bounds.bottom > height) {
+        const name = object instanceof Phaser.GameObjects.Image ? object.texture.key : object.type
+        found.push(`${scene.scene.key}:${name}@${bounds.x},${bounds.y} ${bounds.width}x${bounds.height}`)
+      }
+    }
+  }
+  return found
+}
 
 export function exposeEntryDebugApi(game: Phaser.Game): void {
   if (!DEBUG_ENABLED) return
@@ -66,5 +92,6 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       buttons: visibleButtons().map((button) => ({ label: button.label, rect: toRect(button.bounds()) })),
       dialogs: visibleDialogBoxes().map((box) => toRect(box.bounds())),
     }),
+    offscreen: () => offscreenPieces(game),
   }
 }

@@ -10,6 +10,9 @@ export const ENTRY_QUERY_FLAG = 'entrada'
 /** Font texture keys (atelier fonts registered as bitmap fonts). The label font is the M1 one. */
 export const HUD_FONT_KEY = 'fonte_hud'
 export const HUD_FONT_INFO_KEY = 'fonte_hud_info'
+/** A size up from the HUD font, for the one big button of a screen. */
+export const BUTTON_FONT_KEY = 'fonte_botao'
+export const BUTTON_FONT_INFO_KEY = 'fonte_botao_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 
@@ -37,7 +40,7 @@ export const LAYOUT = {
   turnButtonOffsetX: atDensity(46),
   optionRowHeight: atDensity(16),
   optionLabelX: atDensity(10),
-  optionValueX: atDensity(110),
+  optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
   panelGap: atDensity(6),
   /** Farm creation: where the two characters stand on the backdrop (art px from its top-left). */
@@ -58,6 +61,9 @@ export const LAYOUT = {
   /** Reveal card: the biome name sits this far right of centre, its icon this far left of the name. */
   biomeNameShift: atDensity(9),
   biomeIconGap: atDensity(10),
+  /** The drawn ▲/▼ before each line of the biome note: its drawn width (in its icon cell) and the gap to the text. */
+  noteMarkerWidth: atDensity(8),
+  noteMarkerGap: atDensity(3),
 } as const
 
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
@@ -117,9 +123,10 @@ export const ENTRY_TEXT = {
   nameTaken: 'Esse nome já é de outro jogador.',
   biomeTitle: 'Seu chão é',
   uncleName: 'Tio Cedinho',
-  advantage: '+',
-  drawback: '-',
 } as const
+
+/** Drawn markers (icon sheet) that start the biome note's lines: the good side and the challenge. */
+export const NOTE_MARKER_ICON = { advantage: 'lado-bom', drawback: 'lado-ruim' } as const
 
 /** Why a name (character or farm) was refused; both follow the same rules. */
 export const NAME_PROBLEM_TEXT: Record<FarmNameProblem, string> = {

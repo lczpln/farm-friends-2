@@ -96,6 +96,7 @@ async function signDeed(page: Page): Promise<void> {
   // An empty name is refused on the deed: still there.
   expect(await buttons(page)).toContain('Assinar')
   expect(await page.evaluate(() => window.__ff2entry!.typeName('Sítio Boa Vista'))).toBe(true)
+  expect(await page.evaluate(() => window.__ff2entry!.offscreen())).toEqual([])
   await press(page, 'Assinar')
 }
 
@@ -127,17 +128,21 @@ test('a new player goes from the title through login, character and farm creatio
   expect(await scenes(page)).toEqual(['farm'])
 })
 
-test.describe('on a short phone screen (browser bars showing)', () => {
-  test.use({ viewport: { width: 412, height: 640 } })
+test.describe('on a wide, short window (iPhone SE with the browser bars)', () => {
+  test.use({ viewport: { width: 375, height: 548 } })
 
-  test('on the biome reveal "Começar" stays on screen and never covers Tio Cedinho', async ({ page }) => {
+  test('every entry panel fits the screen and "Começar" never covers Tio Cedinho', async ({ page }) => {
+    const offscreen = () => page.evaluate(() => window.__ff2entry!.offscreen())
     const errors = await openTitle(page)
+    expect(await offscreen()).toEqual([])
     await press(page, 'Entrar com Google')
     await waitForScene(page, 'character')
+    expect(await offscreen()).toEqual([])
     expect(await page.evaluate(() => window.__ff2entry!.typeName('Zé da Roça'))).toBe(true)
     await press(page, 'Pronto')
     await signDeed(page)
     await checkRevealLayout(page)
+    expect(await offscreen()).toEqual([])
     expect(errors).toEqual([])
   })
 })
