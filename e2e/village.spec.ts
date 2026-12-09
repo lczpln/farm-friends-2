@@ -6,6 +6,8 @@ import { CAMERA_SETTLE_MS, newFarmer } from './online'
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
 const TRAVEL_TIMEOUT_MS = 15_000
+/** A walk across the farm to its gate: slow CI runners with two games open take well over 15 s. */
+const WALK_TIMEOUT_MS = 40_000
 
 const sceneIs = (page: Page, key: string) =>
   page.waitForFunction((wanted) => window.__ff2world?.scene() === wanted, key, { timeout: TRAVEL_TIMEOUT_MS })
@@ -13,7 +15,7 @@ const sceneIs = (page: Page, key: string) =>
 /** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir". */
 async function goThroughGate(page: Page, near: readonly number[], door: readonly number[]): Promise<void> {
   await page.evaluate(([u, v]) => window.__ff2world!.walkTo(u!, v!), [near[0]!, near[1]!])
-  await page.waitForFunction(() => !window.__ff2world!.isWalking(), null, { timeout: TRAVEL_TIMEOUT_MS })
+  await page.waitForFunction(() => !window.__ff2world!.isWalking(), null, { timeout: WALK_TIMEOUT_MS })
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [door[0]!, door[1]!])
   await page.mouse.click(at.x, at.y)
