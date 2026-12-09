@@ -87,6 +87,7 @@ import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
+import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
@@ -144,6 +145,7 @@ export class FarmScene extends Phaser.Scene {
   private readonly stepClock = new StepClock()
   private stepDust!: StepDust
   private occlusion!: OcclusionFade
+  private farmerGhost!: FarmerGhost
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   /** Run when the farmer stops walking (e.g. refill the can at the well). */
@@ -261,6 +263,7 @@ export class FarmScene extends Phaser.Scene {
     )
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
+    this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.walkTarget = this.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
@@ -492,6 +495,7 @@ export class FarmScene extends Phaser.Scene {
       this.stepDust.puff(x, y)
     }
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
+    this.farmerGhost.update(this.occlusion.hidingFarmer)
     if (!this.player.isWalkingPath) {
       if (this.walkTarget.visible) this.walkTarget.setVisible(false)
       if (this.onArrival) {

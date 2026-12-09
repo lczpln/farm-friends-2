@@ -91,6 +91,11 @@ export class OcclusionFade {
       })
   }
 
+  /** Whether any piece in front of the farmer is faded (or fading) now. */
+  get hidingFarmer(): boolean {
+    return this.occluders.some((occluder) => occluder.hiding)
+  }
+
   /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
   update(deltaMs: number, footX: number, footY: number): void {
     if (footX !== this.lastFootX || footY !== this.lastFootY) this.findHiders(footX, footY)

@@ -39,3 +39,5 @@ export const OCCLUSION_SHOW_AFTER_MS = 300
 /** The farmer's body for that test, around the foot: width, and height above the foot (world px). */
 export const FARMER_BODY_WIDTH_PX = atDensity(10)
 export const FARMER_BODY_HEIGHT_PX = atDensity(26)
+/** The farmer's copy drawn over a faded piece, so the farmer reads through it (the iso "x-ray" trick). */
+export const FARMER_GHOST_ALPHA = 0.5

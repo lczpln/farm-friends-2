@@ -60,11 +60,13 @@ describe('occlusion fade', () => {
     fade.update(OCCLUSION_HIDE_AFTER_MS / 2, 51, 172)
     fade.update(OCCLUSION_FADE_MS, 51, 172)
     expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
+    expect(fade.hidingFarmer).toBe(true)
     opaque = false
     fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
     expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
     fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
     fade.update(OCCLUSION_FADE_MS, 52, 172)
     expect(image.alpha).toBe(1)
+    expect(fade.hidingFarmer).toBe(false)
   })
 })
