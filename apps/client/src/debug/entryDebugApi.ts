@@ -1,7 +1,24 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
+import { ENTRY_DEPTH } from '../constants/entry'
 import { currentTextField } from '../ui/TextField'
 import { visibleButtons } from '../ui/PictureButton'
+import { visibleDialogBoxes } from '../ui/DialogBox'
 import { DEBUG_ENABLED } from './debugFlags'
+
+/** A box on screen in art px. */
+export interface ScreenRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Where the widgets that take taps are, so scripted checks can tell they do not cover each other. */
+export interface EntryLayout {
+  screen: { width: number; height: number }
+  buttons: { label: string; rect: ScreenRect }[]
+  dialogs: ScreenRect[]
+}
 
 /** What scripted checks can read and do on the entry screens (title, login, character, farm creation). */
 export interface EntryDebugApi {
@@ -13,12 +30,48 @@ export interface EntryDebugApi {
   press(label: string): boolean
   /** Types into the text field on screen, as the keyboard would. */
   typeName(name: string): boolean
+  /** The buttons and speech boxes on screen now. */
+  layout(): EntryLayout
+  /** Panels, texts and buttons (not the backdrop) that run past the screen's edge: should be none. */
+  offscreen(): string[]
+  /** The bitmap texts shown by the running scenes (messages such as "no connection"). */
+  texts(): string[]
 }
 
 declare global {
   interface Window {
     __ff2entry?: EntryDebugApi
   }
+}
+
+const toRect = (bounds: Phaser.Geom.Rectangle): ScreenRect => ({
+  x: bounds.x,
+  y: bounds.y,
+  width: bounds.width,
+  height: bounds.height,
+})
+
+/** The pieces laid over the backdrop: pictures, texts and containers at widget depth or above. */
+type Piece = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Container
+const isPiece = (object: Phaser.GameObjects.GameObject): object is Piece =>
+  object instanceof Phaser.GameObjects.Image ||
+  object instanceof Phaser.GameObjects.BitmapText ||
+  object instanceof Phaser.GameObjects.Container
+
+function offscreenPieces(game: Phaser.Game): string[] {
+  const { width, height } = game.scale
+  const found: string[] = []
+  for (const scene of game.scene.getScenes(true)) {
+    for (const object of scene.children.list) {
+      if (!isPiece(object) || !object.visible || object.depth < ENTRY_DEPTH.widgets) continue
+      const bounds = object.getBounds()
+      if (bounds.x < 0 || bounds.y < 0 || bounds.right > width || bounds.bottom > height) {
+        const name = object instanceof Phaser.GameObjects.Image ? object.texture.key : object.type
+        found.push(`${scene.scene.key}:${name}@${bounds.x},${bounds.y} ${bounds.width}x${bounds.height}`)
+      }
+    }
+  }
+  return found
 }
 
 export function exposeEntryDebugApi(game: Phaser.Game): void {
@@ -36,5 +89,21 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       if (field) field.value = name
       return field !== undefined
     },
+    layout: () => ({
+      screen: { width: game.scale.width, height: game.scale.height },
+      buttons: visibleButtons().map((button) => ({ label: button.label, rect: toRect(button.bounds()) })),
+      dialogs: visibleDialogBoxes().map((box) => toRect(box.bounds())),
+    }),
+    offscreen: () => offscreenPieces(game),
+    texts: () => game.scene.getScenes(true).flatMap((scene) => shownTexts(scene.children.list)),
   }
+}
+
+/** The visible bitmap texts among these objects, inside visible containers too. */
+function shownTexts(objects: readonly Phaser.GameObjects.GameObject[]): string[] {
+  return objects.flatMap((object) => {
+    if (object instanceof Phaser.GameObjects.Container) return object.visible ? shownTexts(object.list) : []
+    if (object instanceof Phaser.GameObjects.BitmapText && object.visible) return [object.text]
+    return []
+  })
 }

@@ -7,7 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @ff2/client dev",
+    "dev": "pnpm --parallel --filter @ff2/server --filter @ff2/client run dev:local",
+    "dev:client": "pnpm --filter @ff2/client dev",
     "server": "pnpm --filter @ff2/server dev",
     "build:deploy": "pnpm --filter @ff2/client build:deploy && pnpm site:build && pnpm --filter @ff2/server build",
     "start": "node apps/server/dist/main.mjs",
@@ -23,7 +24,7 @@
     "lint:fix": "eslint . --fix && prettier --write .",
     "check:maps": "tsx tools/check-maps.ts",
     "e2e": "playwright test --trace off",
-    "perf": "pnpm build && tsx e2e/perf-walk.ts",
+    "perf": "VITE_DEV_LOGIN=1 pnpm --filter @ff2/client exec vite build --outDir dist-online && tsx e2e/perf-walk.ts",
     "art:export": "tsx tools/export-art.ts",
     "audio:export": "tsx tools/export-audio.ts",
     "map:farm": "tsx tools/make-farm-map.ts",

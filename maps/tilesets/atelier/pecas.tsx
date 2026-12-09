@@ -717,10 +717,10 @@
    <property name="piece" value="enxada"/>
    <property name="frame" value="enxada"/>
   </properties>
-  <image source="pecas/enxada.png" width="26" height="60"/>
+  <image source="pecas/enxada.png" width="22" height="62"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="13" y="30">
-    <polygon points="-0.25,-0.61 1.4,0.22 0.05,0.9 -1.6,0.07"/>
+   <object id="1" name="pegada" x="11" y="31">
+    <polygon points="-0.55,-0.58 1.3,0.34 0.11,0.93 -1.74,0.01"/>
    </object>
   </objectgroup>
  </tile>
@@ -1488,10 +1488,10 @@
    <property name="piece" value="regador"/>
    <property name="frame" value="regador"/>
   </properties>
-  <image source="pecas/regador.png" width="36" height="38"/>
+  <image source="pecas/regador.png" width="30" height="38"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="19">
-    <polygon points="1.12,-2.44 7.72,0.86 0.04,4.7 -6.56,1.41"/>
+   <object id="1" name="pegada" x="15" y="19">
+    <polygon points="0.64,-1.58 5.68,0.94 -0.04,3.8 -5.08,1.28"/>
    </object>
   </objectgroup>
  </tile>
@@ -1550,10 +1550,10 @@
    <property name="piece" value="semente-mao"/>
    <property name="frame" value="semente-mao"/>
   </properties>
-  <image source="pecas/semente-mao.png" width="6" height="6"/>
+  <image source="pecas/semente-mao.png" width="6" height="8"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="3" y="3">
-    <polygon points="-0.23,-1.03 1.45,-0.19 -0.05,0.56 -1.73,-0.28"/>
+   <object id="1" name="pegada" x="3" y="4">
+    <polygon points="0.1,-0.78 1.47,-0.1 0.11,0.58 -1.25,-0.11"/>
    </object>
   </objectgroup>
  </tile>

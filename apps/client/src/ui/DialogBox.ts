@@ -6,6 +6,11 @@ import { addText } from './entryText'
 
 const CONTINUE_MARK = '↓'
 
+/** Every speech box on screen, so scripted checks can see where they are. */
+const liveBoxes = new Set<DialogBox>()
+export const visibleDialogBoxes = (): DialogBox[] =>
+  [...liveBoxes].filter((box) => box.container.visible && box.container.active)
+
 /**
  * A paper speech box at the bottom of the screen: the speaker's name, then the line typed out letter by letter.
  * A tap finishes the line, the next tap moves on. Time comes from the scene clock, so a slow frame skips letters
@@ -13,6 +18,7 @@ const CONTINUE_MARK = '↓'
  */
 export class DialogBox {
   readonly container: Phaser.GameObjects.Container
+  private readonly paper: Phaser.GameObjects.Image
   private readonly body: Phaser.GameObjects.BitmapText
   private readonly mark: Phaser.GameObjects.BitmapText
   private lines: readonly string[] = []
@@ -27,6 +33,7 @@ export class DialogBox {
     speaker: string,
   ) {
     const paper = scene.add.image(0, 0, ENTRY_SCENE.dialogBox)
+    this.paper = paper
     const left = -Math.floor(paper.width / 2) + LAYOUT.dialogPadding
     const top = -Math.floor(paper.height / 2) + LAYOUT.dialogPadding
     const name = addText(scene, left, top, LABEL_FONT_KEY, `${speaker}:`, 0, 0)
@@ -41,9 +48,20 @@ export class DialogBox {
     ])
     paper.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, () => this.advance())
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
-    this.container.once(Phaser.GameObjects.Events.DESTROY, () =>
-      scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this),
-    )
+    liveBoxes.add(this)
+    this.container.once(Phaser.GameObjects.Events.DESTROY, () => {
+      liveBoxes.delete(this)
+      scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
+    })
+  }
+
+  get height(): number {
+    return this.paper.height
+  }
+
+  /** Where the paper is on screen, in art px. */
+  bounds(): Phaser.Geom.Rectangle {
+    return this.paper.getBounds()
   }
 
   /** Plays the lines in order; `onDone` runs after the last one is tapped away. */

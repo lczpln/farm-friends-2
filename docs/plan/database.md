@@ -51,8 +51,8 @@ records and baits (fishing balance still open), workshops, market stalls and req
 
 ### Versioning
 
-Every stored doc has `v`. `upgradePlayerDoc` (shared, pure) upgrades an old doc step by step on load; the client
-uses the same function for its local save. To change the doc: bump `PLAYER_DOC_VERSION`, add the step in
+Every stored doc has `v`. `upgradePlayerDoc` (shared, pure) upgrades an old doc step by step on load (the server's
+store; the game is online only, the browser saves nothing). To change the doc: bump `PLAYER_DOC_VERSION`, add the step in
 `PLAYER_DOC_MIGRATIONS`, add a test with a stored doc of the old version. A doc newer than the server is refused at
 boot instead of being saved back without its new fields. World docs register one upgrader per key; an unknown key
 stops the boot.
@@ -84,7 +84,7 @@ until the world map exists.
 
 Fastify serves everything from one process and one port: the API (`/api`), the Colyseus rooms (M3, same server),
 the landing site at `/` and the game at `/jogar/` (`GAME_PATH`). `pnpm build:deploy` builds the game with
-`vite build --mode deploy` (base `/jogar/`, `VITE_ACCOUNT_BACKEND=http` from `apps/client/.env.deploy`), the site,
+`vite build --mode deploy` (base `/jogar/`), the site,
 and the server bundle; `pnpm start` runs it. Both Vite builds put their hashed files in `_build/`
 (`HASHED_ASSETS_DIR`), served with a one-year immutable cache; everything else (index.html, exported art, maps,
 sounds) is `no-cache` and revalidated by ETag. Paths the server reads are in `apps/server/src/paths.ts` (the only
@@ -96,7 +96,7 @@ on a real Postgres 16, site at `/`, game at `/jogar/` loads to the login screen 
 ```sh
 docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=ff2 postgres:17
 DATABASE_URL=postgres://postgres:ff2@localhost:5432/postgres FF2_DEV_LOGIN=1 pnpm server
-VITE_ACCOUNT_BACKEND=http pnpm dev   # the client talks to the server through Vite's /api proxy
+pnpm dev   # the client talks to the server through Vite's /api proxy (there is no play without it)
 ```
 
 Checked end to end on 2026-12-07 (dev login -> name + look -> farm -> reload goes straight to the farm).

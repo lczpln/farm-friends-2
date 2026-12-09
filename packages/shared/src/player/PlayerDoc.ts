@@ -1,7 +1,7 @@
 /**
  * The player document: everything about one player's game, kept in memory on the server (the truth) and stored
  * as one JSONB value in Postgres (`player_docs.doc`), flushed every few seconds. The client keeps the same shape
- * for prediction and, offline in M2, as its local save.
+ * for prediction only (the game is online only: the browser saves nothing).
  *
  * Format rules:
  * - Times are epoch milliseconds (cheap to compare, no timezone in JSON).

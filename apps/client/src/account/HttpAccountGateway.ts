@@ -40,8 +40,8 @@ export class HttpAccountGateway implements AccountGateway {
     return null
   }
 
-  async signInDev(): Promise<Session> {
-    const body = await this.call<{ user: ServerUser }>('POST', API.devSignIn, {})
+  async signInDev(name?: string): Promise<Session> {
+    const body = await this.call<{ user: ServerUser }>('POST', API.devSignIn, name ? { name } : {})
     return { userId: body.user.id, name: body.user.name }
   }
 
@@ -73,13 +73,22 @@ export class HttpAccountGateway implements AccountGateway {
     } catch {
       throw new AccountError('rede')
     }
-    const text = await response.text()
-    const parsed: unknown = text ? JSON.parse(text) : null
+    const parsed = parseJson(await response.text())
     if (!response.ok) {
       const { error, ...details } = (parsed ?? {}) as { error?: AccountErrorCode } & Record<string, unknown>
       const fallback: AccountErrorCode = response.status === HTTP_UNAUTHORIZED ? 'nao-autenticado' : 'rede'
       throw new AccountError(error ?? fallback, details)
     }
     return parsed as T
+  }
+}
+
+/** A body as JSON, or null when empty or not JSON (the proxy's error page while the server is down). */
+function parseJson(text: string): unknown {
+  if (!text) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
   }
 }

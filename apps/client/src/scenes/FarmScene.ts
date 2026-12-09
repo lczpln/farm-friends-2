@@ -1,5 +1,4 @@
 import {
-  addItem,
   applyTilesToGround,
   FARM_COMMAND,
   FARM_PIECE,
@@ -12,7 +11,6 @@ import {
   GroundTileset,
   loadTiledMap,
   readGround,
-  tileKey,
   tileToWorld,
   vec2,
   worldToTile,
@@ -25,22 +23,19 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
-import { ACCOUNT_BACKEND, DEV_LOGIN_ENABLED } from '../constants/account'
+import { DEV_LOGIN_ENABLED } from '../constants/account'
 import { RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
-import { LocalFarmSession, type FarmSession } from '../farm/FarmSession'
+import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { joinFarmRoom } from '../net/joinFarmRoom'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
-import { saveLocalPlayer } from '../state/localPlayerSave'
 import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, WALK_TARGET_KEY } from '../constants/assets'
-import { CAMERA_FOLLOW_LERP } from '../constants/camera'
-import { DEFAULT_LOOK } from '../constants/character'
 import { DEPTH } from '../constants/depth'
-import { DEFAULT_FARM, FARM_REFRESH_MS } from '../constants/farm'
+import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
   ACTION,
@@ -51,7 +46,6 @@ import {
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
-import { SAVE_INTERVAL_MS } from '../constants/save'
 import { SCENE_KEY } from '../constants/scenes'
 import { LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
@@ -61,6 +55,7 @@ import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots, type PlotOutcome } from '../farm/FarmPlots'
 import { FarmSoundscape } from '../farm/FarmSoundscape'
 import { CameraPan } from '../input/CameraPan'
+import { PixelCamera } from '../view/PixelCamera'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
@@ -69,9 +64,7 @@ import type { BubbleOption, ChosenAction, Interactable } from '../interaction/In
 import { Interactions } from '../interaction/Interactions'
 import { SoilPainter, type Cell } from '../interaction/SoilPainter'
 import { GameClock } from '../state/GameClock'
-import { loadLocalPlayer } from '../state/localPlayerSave'
-import { PlayerStore } from '../state/PlayerStore'
-import { startPlayer } from '../state/startPlayer'
+import type { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { Toast } from '../ui/kit/Toast'
@@ -110,8 +103,8 @@ const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Te
 
 /**
  * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays through a
- * FarmSession: offline the browser keeps the doc (M2); online (M3, VITE_ACCOUNT_BACKEND=http) the farm room's
- * server decides and the scene shows its prediction, with the other players in the room walking around.
+ * FarmSession on the farm room: the server decides everything and the scene shows its prediction, with the other
+ * players in the room walking around. There is no play without the server.
  */
 export class FarmScene extends Phaser.Scene {
   private map!: GameMap
@@ -131,6 +124,8 @@ export class FarmScene extends Phaser.Scene {
   private keyboard: KeyboardDirection | undefined
   private walkTarget!: Phaser.GameObjects.Image
   private pan!: CameraPan
+  /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
+  private view!: PixelCamera
   private painter!: SoilPainter
   private strip!: ToolStrip
   private work!: WorkQueue
@@ -176,14 +171,10 @@ export class FarmScene extends Phaser.Scene {
     const problems: string[] = []
     this.ground = readGround(tiled, groundTileset, problems)
     if (problems.length > 0) throw new Error(`farm ground:\n- ${problems.join('\n- ')}`)
-    if (ACCOUNT_BACKEND === 'http') {
-      void this.connect(bounds, spawn)
-      return
-    }
-    this.build(this.openLocalSession(spawn), bounds, spawn)
+    void this.connect(bounds, spawn)
   }
 
-  /** Online: takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says. */
+  /** Takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says. */
   private async connect(bounds: WorldBounds, spawn: Vec2): Promise<void> {
     const status = addText(
       this,
@@ -297,26 +288,9 @@ export class FarmScene extends Phaser.Scene {
     exposeDebugApi(this.game, this, this.player, this.bubbles)
   }
 
-  /** Offline: the saved farm of this browser, or a new one from the entry screens' character and farm. */
-  private openLocalSession(spawn: { x: number; y: number }): FarmSession {
-    const clock = new GameClock()
-    const storage = window.localStorage
-    const saved = loadLocalPlayer(storage)
-    const doc =
-      saved ??
-      startPlayer({
-        look: this.entry.look ?? DEFAULT_LOOK,
-        farm: this.entry.farm ?? DEFAULT_FARM,
-        spawn,
-        now: clock.now(),
-      })
-    const store = new PlayerStore(doc, clock, (saving) => saveLocalPlayer(storage, saving))
-    if (!saved) store.changed()
-    return new LocalFarmSession(store, this.ground)
-  }
-
   private setUpInput(): void {
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
+    this.view = new PixelCamera(this.cameras.main)
     this.followPlayer()
     // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
     this.pan = new CameraPan(
@@ -326,6 +300,7 @@ export class FarmScene extends Phaser.Scene {
         this.stopFollowing()
         this.bubbles.close()
       },
+      (dx, dy) => this.view.panBy(dx, dy),
     )
     this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)
@@ -344,18 +319,6 @@ export class FarmScene extends Phaser.Scene {
 
   private setUpTimers(): void {
     this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.refresh() })
-    this.time.addEvent({ delay: SAVE_INTERVAL_MS, loop: true, callback: () => this.store.flush() })
-    const flush = () => this.store.flush()
-    const onHide = () => {
-      if (document.visibilityState === 'hidden') flush()
-    }
-    document.addEventListener('visibilitychange', onHide)
-    window.addEventListener('pagehide', flush)
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      flush()
-      document.removeEventListener('visibilitychange', onHide)
-      window.removeEventListener('pagehide', flush)
-    })
     this.store.onChange(() => {
       this.hud.updateEnergy(this.store.now())
       this.bag.refresh()
@@ -366,7 +329,6 @@ export class FarmScene extends Phaser.Scene {
   private refresh(): void {
     if (!this.session) return
     const now = this.store.now()
-    this.session.settle()
     if (this.visitorPlots) this.visitorPlots.refresh()
     else this.plots.refresh()
     this.hud.updateEnergy(now)
@@ -397,41 +359,6 @@ export class FarmScene extends Phaser.Scene {
 
   get energyTag(): EnergyCostTag {
     return this.costTag
-  }
-
-  /** Brings crops and the ground up to the (debug-moved) clock at once. */
-  refreshNow(): void {
-    this.refresh()
-  }
-
-  /**
-   * Perf and screenshots: tills, plants and waters every free cell of the field with every crop at all stages (the
-   * worst case to draw), bypassing energy and seeds.
-   */
-  fillField(): number {
-    const doc = this.store.doc
-    doc.progress.level = CROPS[CROPS.length - 1]!.unlockLevel
-    let planted = 0
-    for (let v = 0; v < this.ground.height; v++) {
-      for (let u = 0; u < this.ground.width; u++) {
-        if (!this.interactions.cellInZone(u, v, ZONE_KIND.plot)) continue
-        const crop = CROPS[planted % CROPS.length]!
-        addItem(doc.inventory, crop.seedId, 1)
-        doc.energy.current = doc.energy.max
-        doc.tools.canCharges = 1
-        for (const action of [ACTION.till, ACTION.plant, ACTION.water]) {
-          this.plots.perform({ u, v, action, seedId: crop.seedId })
-        }
-        const tile = doc.tiles[tileKey(u, v)]
-        if (tile?.crop) {
-          tile.crop.grownMs = (crop.growMs * (planted % 5)) / 4
-          planted++
-        }
-      }
-    }
-    this.store.changed()
-    this.refresh()
-    return planted
   }
 
   isRipe(u: number, v: number): boolean {
@@ -496,6 +423,7 @@ export class FarmScene extends Phaser.Scene {
     }
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.view.update()
     if (!this.player.isWalkingPath) {
       if (this.walkTarget.visible) this.walkTarget.setVisible(false)
       if (this.onArrival) {
@@ -710,7 +638,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private stopFollowing(): void {
-    this.cameras.main.stopFollow()
+    this.view.stopFollow()
     this.followingPlayer = false
   }
 
@@ -718,7 +646,7 @@ export class FarmScene extends Phaser.Scene {
   private followPlayer(): void {
     if (this.followingPlayer) return
     this.followingPlayer = true
-    this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
+    this.view.follow(this.player.sprite)
   }
 }
 

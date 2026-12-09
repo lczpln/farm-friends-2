@@ -5,6 +5,11 @@ import {
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   canTill,
+  cropById,
+  DAY_MS,
+  FARM_PIECE,
+  plotViewOf,
+  seasonGrowth,
   isWorkableCell,
   PredictedFarm,
   ROOMS_WS_PATH,
@@ -44,6 +49,8 @@ let url = ''
 let store: GameStore
 let world: FarmWorld
 let stop: () => Promise<void>
+/** How far the server clock runs ahead of the real one: a test moves it to see crops grow and midnight pass. */
+let clockShiftMs = 0
 
 beforeAll(async () => {
   const { db, close } = await createTestDatabase()
@@ -63,7 +70,12 @@ beforeAll(async () => {
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
   const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
-  const rooms: FarmRooms = await attachFarmRooms(app.server, { store, world, now: Date.now, random: () => 0 })
+  const rooms: FarmRooms = await attachFarmRooms(app.server, {
+    store,
+    world,
+    now: () => Date.now() + clockShiftMs,
+    random: () => 0,
+  })
   registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, allowVisits: true })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
@@ -235,6 +247,74 @@ describe('farm room', () => {
       await visitorRoom.leave()
       await until(() => stateOf(ownerRoom).farmers.size === 1)
       await ownerRoom.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'grows, harvests, ships and pays only as the server clock passes (no client can move it)',
+    async () => {
+      const owner = await newFarmer('Colhe', 'Sítio da Colheita')
+      const cell = fieldCell()
+      const doc = store.getPlayer(owner.id)!
+      doc.location = { mapId: 'farm', ...cell.stand }
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next() // the joining tick
+        return { room, applied, refused }
+      }
+      try {
+        let { room, applied, refused } = await join()
+        const sends: PlayerCommand[] = [
+          { type: 'till', u: cell.u, v: cell.v },
+          { type: 'plant', u: cell.u, v: cell.v, seedId: 'semente-rabanete' },
+          { type: 'water', u: cell.u, v: cell.v },
+        ]
+        sends.forEach((command, i) => room.send(FARM_MSG.command, { seq: i + 1, command }))
+        for (let i = 0; i < sends.length; i++) await applied.next()
+
+        const harvest = { type: 'harvest', u: cell.u, v: cell.v }
+        room.send(FARM_MSG.command, { seq: 4, command: harvest })
+        expect((await refused.next()).refusal).toBe('not-ripe')
+
+        // The server's clock moves on (the client has no say): the watered crop ripens.
+        const rabanete = cropById('rabanete')!
+        const tile = () => doc.tiles[tileKey(cell.u, cell.v)]!
+        const ripe = () => plotViewOf(tile(), Date.now() + clockShiftMs, seasonGrowth(doc.farm.biome)).stage
+        for (let i = 0; i < 20 && ripe() !== rabanete.stages.at(-1); i++) clockShiftMs += rabanete.growMs / 2
+        expect(ripe()).toBe(rabanete.stages.at(-1))
+        room.send(FARM_MSG.command, { seq: 5, command: harvest })
+        await applied.next()
+        const crop = doc.inventory.find((stack) => stack.itemId === 'rabanete')!
+        expect(crop.qty).toBeGreaterThan(0)
+
+        // Standing by the shipping box, the harvest goes in; the next Brasília midnight pays it.
+        await room.leave()
+        // The room keeps where the farmer stood when they leave; place them by the box after that.
+        await new Promise((r) => setTimeout(r, 200))
+        const box = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)!
+        doc.location = { mapId: 'farm', x: box.position.x, y: box.position.y }
+        ;({ room, applied, refused } = await join())
+        room.send(FARM_MSG.command, {
+          seq: 6,
+          command: { type: 'ship', itemId: 'rabanete', qty: crop.qty, quality: crop.quality },
+        })
+        await applied.next()
+        expect(doc.shipping.items.length).toBeGreaterThan(0)
+        const reis = doc.wallet.reis
+        await room.leave()
+
+        clockShiftMs += DAY_MS
+        ;({ room } = await join())
+        expect(doc.shipping.items).toEqual([])
+        expect(doc.wallet.reis).toBeGreaterThan(reis)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
     },
     TIMEOUT_MS,
   )
