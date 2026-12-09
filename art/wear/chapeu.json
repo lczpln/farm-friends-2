@@ -3,63 +3,13 @@
  "label": "Chapéu de palha",
  "slot": "hat",
  "layer": 5,
+ "slots": [
+  "chapeu",
+  "chapeu-copa",
+  "chapeu-fita"
+ ],
  "colors": {
-  "palha": "@palha",
-  "fita": "@madeira-escura"
+  "chapeu-fita": "@madeira-escura"
  },
- "attach": [
-  {
-   "on": "head",
-   "at": [
-    0.6,
-    7.6,
-    0
-   ],
-   "color": "palha",
-   "solid": {
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": 12.4,
-      "h": 1.6,
-      "at": [
-       0,
-       8.8,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": 8.2,
-      "h": 6.4,
-      "round": 2.2,
-      "at": [
-       -0.4,
-       12.4,
-       0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "on": "head",
-   "at": [
-    0.6,
-    7.6,
-    0
-   ],
-   "color": "fita",
-   "solid": {
-    "solid": "cylinder",
-    "r": 8.5,
-    "h": 1.6,
-    "at": [
-     -0.4,
-     10.4,
-     0
-    ]
-   }
-  }
- ]
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. The straw of brim and crown is set in each character's glb.materials (a tone below the face, the crown darker)."
 }

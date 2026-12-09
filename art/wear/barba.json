@@ -3,42 +3,18 @@
  "label": "Barba",
  "slot": "beard",
  "layer": 6,
+ "slots": [
+  "barba"
+ ],
  "colors": {
-  "fio": "@cabelo"
+  "barba": "@cabelo"
  },
  "variants": {
   "grisalho": {
    "colors": {
-    "fio": "@algodao"
+    "barba": "@algodao"
    }
   }
  },
- "attach": [
-  {
-   "on": "head",
-   "at": [
-    0.6,
-    7.6,
-    0
-   ],
-   "color": "fio",
-   "solid": {
-    "union": [
-     {
-      "solid": "ellipsoid",
-      "size": [
-       8,
-       8.8,
-       14
-      ],
-      "at": [
-       8,
-       -3.2,
-       0
-      ]
-     }
-    ]
-   }
-  }
- ]
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
 }

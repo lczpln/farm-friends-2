@@ -3,42 +3,18 @@
  "label": "Botas",
  "slot": "feet",
  "layer": 1,
+ "slots": [
+  "botas"
+ ],
  "colors": {
-  "couro": "@madeira-escura"
+  "botas": "@madeira-escura"
  },
  "variants": {
   "claras": {
    "colors": {
-    "couro": "@madeira"
+    "botas": "@madeira"
    }
   }
  },
- "paint": [
-  {
-   "on": [
-    "footl",
-    "footr"
-   ],
-   "color": "couro"
-  },
-  {
-   "on": [
-    "shinl",
-    "shinr"
-   ],
-   "color": "couro",
-   "box": {
-    "at": [
-     0,
-     -3.8,
-     0
-    ],
-    "size": [
-     10,
-     4.4,
-     10
-    ]
-   }
-  }
- ]
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
 }
