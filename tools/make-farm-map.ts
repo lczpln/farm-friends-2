@@ -80,6 +80,13 @@ const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
 
+/**
+ * The farm's water (fishing, M6): the pond piece, flat on the ground, and the ellipse of water the farmer cannot walk
+ * into (the stone rim stays walkable to cast from). Provisional: the pond is atelier's small biome-card pond.
+ */
+const POND_TILE = [7.5, 24] as const
+const POND_WATER_RADIUS_TILES = 1.1
+
 type Placed = readonly [frame: string, u: number, v: number]
 
 /** The yard: house, well and the props that make it lived in. */
@@ -92,6 +99,7 @@ const YARD: readonly Placed[] = [
   ['balde', 17.6, 10.8],
   ['caixa-correio', 13.6, 31.5],
   ['placa', 9.8, 29.5],
+  ['lagoa', POND_TILE[0], POND_TILE[1]],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
@@ -299,6 +307,18 @@ function writeMap(): void {
     rotation: 0,
     visible: true,
   }
+  const pondWater = {
+    id: nextObjectId++,
+    name: 'agua',
+    type: '',
+    x: toPixels(POND_TILE[0] - POND_WATER_RADIUS_TILES),
+    y: toPixels(POND_TILE[1] - POND_WATER_RADIUS_TILES),
+    width: toPixels(2 * POND_WATER_RADIUS_TILES),
+    height: toPixels(2 * POND_WATER_RADIUS_TILES),
+    ellipse: true,
+    rotation: 0,
+    visible: true,
+  }
   const field = {
     id: nextObjectId++,
     name: 'field',
@@ -340,7 +360,7 @@ function writeMap(): void {
         y: 0,
       },
       objectLayer(2, MAP_LAYER.pieces, pieces),
-      objectLayer(3, MAP_LAYER.collision, []),
+      objectLayer(3, MAP_LAYER.collision, [pondWater]),
       objectLayer(4, MAP_LAYER.spawns, [spawn]),
       objectLayer(5, MAP_LAYER.zones, [field]),
       objectLayer(6, MAP_LAYER.doors, []),

@@ -44,8 +44,5 @@ export const SOUND = {
 
 /** Day ambience per biome (amb_<biome>). */
 export const AMBIENCE_PREFIX = 'amb_'
-/** Day runs from 6:00 to 18:00 Brasília time: day music and the biome's ambience; night otherwise. */
-export const DAY_START_HOUR = 6
-export const NIGHT_START_HOUR = 18
 /** A footstep every this many ms while walking. */
 export const STEP_INTERVAL_MS = 300

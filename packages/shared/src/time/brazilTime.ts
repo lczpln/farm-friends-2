@@ -37,3 +37,15 @@ export function nextBrazilMonthStart(epochMs: number): number {
   const local = new Date(epochMs + BRAZIL_UTC_OFFSET_MS)
   return Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) - BRAZIL_UTC_OFFSET_MS
 }
+
+/** Day runs from DAY_START_HOUR to NIGHT_START_HOUR, Brasília time (music, night fish). */
+export const DAY_START_HOUR = 6
+export const NIGHT_START_HOUR = 18
+
+const nightClock: BrazilClock = { day: 0, hour: 0, minute: 0 }
+
+/** Whether it is night in Brazil at an instant. */
+export function isBrazilNight(epochMs: number): boolean {
+  const { hour } = brazilClock(epochMs, nightClock)
+  return hour < DAY_START_HOUR || hour >= NIGHT_START_HOUR
+}

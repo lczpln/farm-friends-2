@@ -8,6 +8,9 @@ import {
   cropById,
   DAY_MS,
   FARM_PIECE,
+  fishOf,
+  perfectTaps,
+  replayFight,
   plotViewOf,
   seasonGrowth,
   isWorkableCell,
@@ -314,6 +317,47 @@ describe('farm room', () => {
         await room.leave()
       } finally {
         clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'fishes at the farm water: the server rolls the bite and replays the fight from the taps',
+    async () => {
+      const owner = await newFarmer('Pescador', 'Sítio do Pescador')
+      const doc = store.getPlayer(owner.id)!
+      doc.farm.biome = 'rio'
+      const pond = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)!
+      doc.location = { mapId: 'farm', x: pond.position.x + 1.6, y: pond.position.y }
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      await applied.next() // the joining tick
+      try {
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        const cast = await applied.next()
+        expect(cast.rolls.length).toBe(4)
+        const line = doc.fishing.cast!
+        const fish = fishOf(line.fishId)!
+        const taps = perfectTaps(fish, line.seed)
+        const reel = { type: 'reel', hookMs: 200, taps }
+
+        // Reported before the fight could have ended on the server clock: refused, the line stays.
+        room.send(FARM_MSG.command, { seq: 2, command: reel })
+        expect((await refused.next()).refusal).toBe('too-soon')
+        expect(doc.fishing.cast).toEqual(line)
+
+        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps).endMs
+        room.send(FARM_MSG.command, { seq: 3, command: reel })
+        await applied.next()
+        expect(doc.fishing.cast).toBeNull()
+        expect(doc.inventory.some((stack) => stack.itemId === `peixe-${fish.id}`)).toBe(true)
+        expect(doc.fishing.album[fish.id]?.caught).toBe(1)
+      } finally {
+        clockShiftMs = 0
+        await room.leave()
       }
     },
     TIMEOUT_MS,

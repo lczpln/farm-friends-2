@@ -1,8 +1,9 @@
 import {
   CROPS,
   FARM_COMMAND,
-  ITEM_KIND,
-  itemInfo,
+  FISH,
+  fishItemId,
+  isSellableItem,
   shippingValue,
   type ItemStack,
   type PlayerCommand,
@@ -15,13 +16,14 @@ import type { BagEntry, BagView } from '../ui/BagPanel'
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
 
-/** Bag order: seeds first, then harvests, each in ladder order, better quality first. */
-const LADDER_ORDER = new Map<string, number>(
-  CROPS.flatMap((c, i) => [
+/** Bag order: seeds first, then harvests, each in ladder order, then fish in catalogue order; better quality first. */
+const LADDER_ORDER = new Map<string, number>([
+  ...CROPS.flatMap((c, i): [string, number][] => [
     [c.seedId, i],
     [c.id, CROPS.length + i],
   ]),
-)
+  ...FISH.map((f, i): [string, number] => [fishItemId(f), 2 * CROPS.length + i]),
+])
 const QUALITY_ORDER_STEP = 10
 const orderOf = (stack: ItemStack) =>
   (LADDER_ORDER.get(stack.itemId) ?? Number.MAX_SAFE_INTEGER) * QUALITY_ORDER_STEP - stack.quality
@@ -32,7 +34,7 @@ const stackEntry = (stack: ItemStack): BagEntry => ({
 })
 const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
   [...stacks].sort((a, b) => orderOf(a) - orderOf(b)).map(stackEntry)
-const isSellable = (stack: ItemStack) => itemInfo(stack.itemId)?.kind === ITEM_KIND.crop
+const isSellable = (stack: ItemStack) => isSellableItem(stack.itemId)
 
 /** Every view of the bag panel on the farm: the Bolsa's tabs and the shipping box's. */
 export interface FarmBagViews {
