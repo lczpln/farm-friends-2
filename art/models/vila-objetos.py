@@ -5,7 +5,8 @@
 - "mural": the notice board (requests, gossip): two posts, a small roof, a board for the papers (drawn).
 - "banco": a plank bench for the square.
 - "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
-- "placa-larga": a wider signpost (the village's signs carry place names written by the game on the board).
+- "placa-fazenda" / "placa-vila": signposts whose board carries the place name, painted on in the piece's drawn
+  part (critic, 2026-12-09): one board wide enough for "FAZENDA", one tall enough for "VILA DO" over "SINO".
 
 Run: `mlab blender vila-objetos.py banca --out banca-feira.glb`.
 Units: art px at density 1 ("unit": 2), atelier axes through common (y up, z toward the eye).
@@ -18,7 +19,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import art_box, export, lathe, lathe_at, material, prism, reset  # noqa: E402
 
 OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
-       "placa-larga": "placa-larga.glb"}
+       "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb"}
+
+# Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
+NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0)}
 
 
 def object_name():
@@ -93,16 +97,19 @@ def chafariz():
         art_box(f"spout{a}", (1.6, 1.6, 5), (math.cos(r) * 5.5, 21, math.sin(r) * 5.5), spout, rot=(0, -a + 90, 0))
 
 
-def placa_larga():
-    posts = slot("madeira-escura")
-    boards = slot("tabuas")
-    for sx in (-14, 14):
-        art_box(f"post{sx}", (2.5, 22, 2.5), (sx, 11, 0), posts)
-    for k, y in enumerate((17.5, 12.5)):
-        art_box(f"board{k}", (34, 5, 1.5), (0, y, 1.6), boards)
+def placa_nome(name):
+    """Two posts and one board named "placa", the face the drawn letters sit on."""
+    w, h, bottom = NAME_BOARDS[name]
+    post_h = bottom + h + 2
+    for sx in (-w / 2 + 4, w / 2 - 4):
+        art_box(f"post{sx}", (2.5, post_h, 2.5), (sx, post_h / 2, 0), slot("madeira-escura"))
+    art_box("placa", (w, h, 1.5), (0, bottom + h / 2, 1.6), slot("tabuas"))
 
 
 reset()
 NAME = object_name()
-{"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz, "placa-larga": placa_larga}[NAME]()
+if NAME in NAME_BOARDS:
+    placa_nome(NAME)
+else:
+    {"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz}[NAME]()
 export(OUT[NAME])

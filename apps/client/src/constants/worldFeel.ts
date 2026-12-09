@@ -31,5 +31,3 @@ export const NAME_CHIP = {
 } as const
 /** Place labels keep this far inside the screen's edge (art px). */
 export const PLACE_LABEL_MARGIN = atDensity(4)
-/** A signpost's words sit this far above the top of its board (art px). */
-export const SIGN_TEXT_LIFT = atDensity(1)

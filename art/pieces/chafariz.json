@@ -8,6 +8,10 @@
   "ground": false,
   "textureMode": "material"
  },
+ "footprint": [
+  84,
+  84
+ ],
  "materials": {
   "pedra": {
    "material": "pedra-base",

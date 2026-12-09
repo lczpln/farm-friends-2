@@ -8,6 +8,10 @@
   "ground": false,
   "textureMode": "material"
  },
+ "footprint": [
+  90,
+  36
+ ],
  "materials": {
   "balcao": {
    "material": "assoalho",
