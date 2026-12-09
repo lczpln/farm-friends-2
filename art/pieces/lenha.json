@@ -2,320 +2,201 @@
  "id": "lenha",
  "label": "pilha de lenha",
  "note": "Firewood stacked beside the house: bark logs with pale cut ends.",
- "groups": [],
- "defaults": {},
- "outline": {
-  "scope": "both"
- },
- "parts": [
-  {
-   "id": "toras",
-   "material": "madeira-kit",
-   "values": {
-    "color": "@madeira-escura"
+ "glb": {
+  "file": "models/lenha.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "ponta-1": {
+    "rows": [
+     ".LLL..",
+     "LLmrm.",
+     "Lmrpr.",
+     "mmrrms",
+     ".mmss.",
+     ".ss..."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": 0,
+    "dy": 0
    },
-   "shape": {
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "-5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "-2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.6 * (2 * $art)",
-      "h": "12 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "11.4 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     }
-    ]
+   "ponta-2": {
+    "rows": [
+     ".LLm..",
+     "LmrrL.",
+     "Lrm.rs",
+     "mrpm.s",
+     "mmrrs.",
+     "..ss.."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": 1,
+    "dy": 0
+   },
+   "ponta-3": {
+    "rows": [
+     ".LL...",
+     "LLrrm.",
+     "Lr.pr.",
+     "mrrrms",
+     ".msss.",
+     "..s..."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": 0,
+    "dy": 0
+   },
+   "ponta-4": {
+    "rows": [
+     ".LLm..",
+     "LmrrL.",
+     "Lrm.rs",
+     "mrpm.s",
+     "mmrrs.",
+     "..ss.."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": 0,
+    "dy": 0
+   },
+   "ponta-5": {
+    "rows": [
+     ".LLL..",
+     "LLmrm.",
+     "Lmrpr.",
+     "mmrrms",
+     ".mmss.",
+     ".ss..."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": 0,
+    "dy": 1
+   },
+   "ponta-6": {
+    "rows": [
+     ".LL...",
+     "LLrrm.",
+     "Lr.pr.",
+     "mrrrms",
+     ".msss.",
+     "..s..."
+    ],
+    "legend": {
+     "L": "#e8c27a",
+     "m": "#d0a058",
+     "s": "#a87838",
+     "r": "#8a6a3a",
+     "p": "#5a3a22"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dx": -1,
+    "dy": 0
+   }
+  }
+ },
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl",
+   "values": {
+    "amplitude": 0.03
    }
   },
-  {
-   "id": "pontas",
+  "pontas": {
    "material": "plain",
    "values": {
     "color": "@palha",
     "amplitude": 0.04
-   },
-   "outline": false,
-   "shape": {
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "-5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "-2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "2.1 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "11.4 * (2 * $art)",
-       "6.0 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     }
-    ]
    }
   },
-  {
-   "id": "cerne",
+  "ponta-1": {
    "material": "plain",
    "values": {
-    "color": "@madeira",
+    "color": "@palha",
     "amplitude": 0.04
-   },
-   "outline": false,
-   "shape": {
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "-5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "5.3 * (2 * $art)",
-       "2.6 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "-2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "2.65 * (2 * $art)",
-       "7.0 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "0.8 * (2 * $art)",
-      "h": "0.6 * (2 * $art)",
-      "at": [
-       "0.0 * (2 * $art)",
-       "11.4 * (2 * $art)",
-       "6.3 * (2 * $art)"
-      ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
-     }
-    ]
+   }
+  },
+  "ponta-2": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
+   }
+  },
+  "ponta-3": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
+   }
+  },
+  "ponta-4": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
+   }
+  },
+  "ponta-5": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
+   }
+  },
+  "ponta-6": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.04
    }
   }
- ],
+ },
+ "density": 2,
+ "outline": {
+  "scope": "both"
+ },
  "polish": {
   "tones": 3
  }

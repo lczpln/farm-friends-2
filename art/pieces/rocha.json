@@ -1,139 +1,77 @@
 {
  "id": "rocha",
  "label": "Rocha (limpar com picareta)",
- "polish": {
-  "tones": 4
- },
  "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one.",
- "groups": [
-  {
-   "id": "forma",
-   "label": "Forma",
-   "params": [
-    {
-     "id": "tam",
-     "label": "Tamanho",
-     "type": "select",
-     "options": [
-      [
-       "1",
-       "Pequena"
-      ],
-      [
-       "2",
-       "Grande"
-      ]
-     ],
-     "default": "1"
-    }
-   ]
+ "glb": {
+  "file": "models/rocha-pequena.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "racha-1": {
+    "rows": [
+     "d...",
+     "ld..",
+     ".d..",
+     ".ld.",
+     "..d.",
+     "..l."
+    ],
+    "legend": {
+     "d": "#4a3029",
+     "l": "#a8836f"
+    },
+    "replace": "none",
+    "minPx": 4
+   },
+   "racha-2": {
+    "rows": [
+     "..d",
+     ".dl",
+     ".d.",
+     "dl.",
+     "d..",
+     "l.."
+    ],
+    "legend": {
+     "d": "#4a3029",
+     "l": "#a8836f"
+    },
+    "replace": "none",
+    "minPx": 4
+   }
   }
- ],
- "defaults": {},
+ },
+ "materials": {
+  "pedra-bruta": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "racha-1": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "racha-2": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  }
+ },
+ "density": 2,
  "presets": {
   "Pequena": {
-   "tam": "1"
+   "glb": {
+    "file": "models/rocha-pequena.glb"
+   }
   },
   "Grande": {
-   "tam": "2"
-  }
- },
- "parts": [
-  {
-   "id": "rocha-p",
-   "if": "$tam == 1",
-   "material": "pedra-bruta",
-   "shape": {
-    "smooth": "1.5 * (2 * $art)",
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "9 * (2 * $art)",
-       "6 * (2 * $art)",
-       "8 * (2 * $art)"
-      ],
-      "round": "2.2 * (2 * $art)",
-      "at": [
-       0,
-       "3 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       0,
-       18,
-       3
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "6 * (2 * $art)",
-       "4 * (2 * $art)",
-       "6 * (2 * $art)"
-      ],
-      "round": "1.6 * (2 * $art)",
-      "at": [
-       "-4 * (2 * $art)",
-       "2 * (2 * $art)",
-       "2 * (2 * $art)"
-      ],
-      "rot": [
-       0,
-       -20,
-       -5
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "rocha-g",
-   "if": "$tam == 2",
-   "material": "pedra-bruta",
-   "shape": {
-    "smooth": "3 * (2 * $art)",
-    "union": [
-     {
-      "solid": "box",
-      "size": [
-       "15 * (2 * $art)",
-       "10 * (2 * $art)",
-       "13 * (2 * $art)"
-      ],
-      "round": "4.5 * (2 * $art)",
-      "at": [
-       "-1 * (2 * $art)",
-       "5 * (2 * $art)",
-       0
-      ],
-      "rot": [
-       0,
-       14,
-       3
-      ]
-     },
-     {
-      "solid": "box",
-      "size": [
-       "8 * (2 * $art)",
-       "5 * (2 * $art)",
-       "8 * (2 * $art)"
-      ],
-      "round": "2.2 * (2 * $art)",
-      "at": [
-       "7 * (2 * $art)",
-       "2.5 * (2 * $art)",
-       "4 * (2 * $art)"
-      ],
-      "rot": [
-       4,
-       30,
-       5
-      ]
-     }
-    ]
+   "glb": {
+    "file": "models/rocha-grande.glb"
    }
   }
- ]
+ }
 }
