@@ -18,7 +18,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { BITE_CUE, BOBBER, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
+import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
@@ -103,8 +103,8 @@ export class FishingSpot {
     return startMs + gapMs + (1 - RING_TARGET) * closeMs - (this.scene.time.now - this.hookedAt)
   }
 
-  /** Casts from where the farmer stands (tiles) into the pond (its centre, tiles). Returns false if refused. */
-  cast(farmer: Vec2, pond: Vec2): boolean {
+  /** Casts from where the farmer stands (tiles); the bobber lands at `bobber` (tiles). Returns false if refused. */
+  cast(farmer: Vec2, bobber: Vec2): boolean {
     if (this.active) return false
     this.retries = 0
     this.lastReel = undefined
@@ -113,9 +113,8 @@ export class FishingSpot {
       this.toast.show(FISHING_TEXT.refused[outcome.refusal] ?? FISHING_TEXT.escaped.gone)
       return false
     }
-    const share = BOBBER.landShare
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
-    tileToWorld(farmer.x + (pond.x - farmer.x) * share, farmer.y + (pond.y - farmer.y) * share, this.bobberWorld)
+    tileToWorld(bobber.x, bobber.y, this.bobberWorld)
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
     this.view.showLine(true)
     this.state = FISHING_STATE.casting

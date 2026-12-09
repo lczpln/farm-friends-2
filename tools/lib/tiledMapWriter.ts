@@ -106,22 +106,6 @@ export class TiledMapWriter {
     this.collision.push(this.rectObject('', '', rect))
   }
 
-  /** An extra round blocker centred on (u, v) tiles, such as a pond's water. */
-  addCollisionEllipse(name: string, u: number, v: number, radiusTiles: number): void {
-    this.collision.push({
-      id: this.nextObjectId++,
-      name,
-      type: '',
-      x: toPixels(u - radiusTiles),
-      y: toPixels(v - radiusTiles),
-      width: toPixels(2 * radiusTiles),
-      height: toPixels(2 * radiusTiles),
-      ellipse: true,
-      rotation: 0,
-      visible: true,
-    })
-  }
-
   addSpawn(name: string, u: number, v: number): void {
     this.spawns.push({
       id: this.nextObjectId++,

@@ -13,8 +13,11 @@ import {
   canTill,
   cropById,
   DAY_MS,
+  FARM_MAP_FILE,
   FARM_PIECE,
   fishOf,
+  isFarmSeatReply,
+  isNearWater,
   perfectTaps,
   replayFight,
   plotViewOf,
@@ -25,6 +28,8 @@ import {
   tileKey,
   type AppliedCommand,
   type DocMessage,
+  type FarmSeatReply,
+  type GameMap,
   type FarmerView,
   type PlayerCommand,
   type PlotView,
@@ -44,7 +49,7 @@ import { createPostgresPersistence } from '../store/postgresPersistence'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
-import { loadFarmWorld, type FarmWorld } from './farmWorld'
+import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerVillageRoomRoute } from './villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
@@ -58,6 +63,8 @@ interface RoomState {
 
 let url = ''
 let store: GameStore
+let worlds: FarmWorlds
+/** The farm without water: every variant has the same field, spawns and doors. */
 let world: FarmWorld
 let maps: WorldMaps
 let stop: () => Promise<void>
@@ -73,7 +80,8 @@ beforeAll(async () => {
   })
   store = new GameStore(createPostgresPersistence(db))
   await store.hydrate()
-  world = await loadFarmWorld()
+  worlds = await loadFarmWorlds()
+  world = worlds.plain
   const auth = createAuth(
     db,
     { ...config, auth: { ...config.auth, url: 'http://127.0.0.1' } },
@@ -85,7 +93,7 @@ beforeAll(async () => {
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
     store,
-    world,
+    worlds,
     maps,
     now: () => Date.now() + clockShiftMs,
     random: () => 0,
@@ -132,7 +140,20 @@ async function joinRoom(cookie: string, visit?: string, path = FARM_ROOM_JOIN_PA
   const response = await post(path, cookie, visit ? { visit } : {})
   expect(response.status).toBe(200)
   const client = new Client(`${url}${ROOMS_WS_PATH}`)
-  return client.consumeSeatReservation((await response.json()) as SeatReservation)
+  // A farm seat comes with its map; the village's is the seat alone.
+  const reply: unknown = await response.json()
+  return client.consumeSeatReservation((isFarmSeatReply(reply) ? reply.seat : reply) as SeatReservation)
+}
+
+/** A free place to stand on the bank of a map's water, within casting reach. */
+function bankOf(map: GameMap): { x: number; y: number } {
+  for (let v = 0; v < map.heightTiles; v++) {
+    for (let u = 0; u < map.widthTiles; u++) {
+      const at = { x: u + 0.5, y: v + 0.5 }
+      if (!map.collision.isSquareBlocked(at.x, at.y, 0.18) && isNearWater(map, at)) return at
+    }
+  }
+  throw new Error('the map has no bank to fish from')
 }
 
 /** Collects one kind of message; `next()` waits for the next one. */
@@ -340,8 +361,10 @@ describe('farm room', () => {
       const owner = await newFarmer('Pescador', 'Sítio do Pescador')
       const doc = store.getPlayer(owner.id)!
       doc.farm.biome = 'rio'
-      const pond = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)!
-      doc.location = { mapId: 'farm', x: pond.position.x + 1.6, y: pond.position.y }
+      const bank = bankOf(worlds.of('rio').map)
+      doc.location = { mapId: 'farm', x: bank.x, y: bank.y }
+      const seat = (await (await post(FARM_ROOM_JOIN_PATH, owner.cookie, {})).json()) as FarmSeatReply
+      expect(seat.farmMap).toBe(FARM_MAP_FILE.river)
       const room = await joinRoom(owner.cookie)
       const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
       const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)

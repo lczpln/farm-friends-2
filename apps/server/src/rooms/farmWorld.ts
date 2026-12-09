@@ -1,8 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import {
+  FARM_MAP_FILE,
+  FARM_MAP_FILES,
+  farmMapFileOf,
   GroundTileset,
   loadTiledMap,
   readGround,
+  type Biome,
+  type FarmMapFile,
   type GameMap,
   type Ground,
   type GroundTilesetData,
@@ -11,24 +16,36 @@ import {
 import { SERVER_PATHS } from '../paths'
 
 /**
- * Every farm starts from the same map (M3); each farm's own changes live in its owner's doc. Read once at boot:
- * rooms get the map and a fresh copy of its ground.
+ * A farm map variant (one per biome kind, @ff2/shared FARM_MAP_FILE): every farm starts from its biome's map; each
+ * farm's own changes live in its owner's doc. Read once at boot: rooms get the map and a fresh copy of its ground.
  */
 export interface FarmWorld {
+  file: FarmMapFile
   map: GameMap
   /** A fresh copy of the map's ground, for one farm. */
   newGround: () => Ground
 }
 
-export async function loadFarmWorld(): Promise<FarmWorld> {
-  const [tiledText, tilesetText] = await Promise.all([
-    readFile(SERVER_PATHS.farmMap, 'utf8'),
-    readFile(SERVER_PATHS.groundTileset, 'utf8'),
-  ])
-  const tiled = JSON.parse(tiledText) as TiledMap
-  const tileset = new GroundTileset(JSON.parse(tilesetText) as GroundTilesetData)
+/** Every farm map variant, read once at boot. */
+export interface FarmWorlds {
+  /** The map a farm of this biome is played on. */
+  of: (biome: Biome) => FarmWorld
+  /** The farm without water: every variant shares its spawns, doors and field. */
+  plain: FarmWorld
+}
+
+export async function loadFarmWorlds(): Promise<FarmWorlds> {
+  const tileset = new GroundTileset(JSON.parse(await readFile(SERVER_PATHS.groundTileset, 'utf8')) as GroundTilesetData)
+  const worlds = new Map<FarmMapFile, FarmWorld>()
+  for (const file of FARM_MAP_FILES) worlds.set(file, await loadFarmWorld(file, tileset))
+  const worldOf = (file: FarmMapFile) => worlds.get(file)!
+  return { of: (biome) => worldOf(farmMapFileOf(biome)), plain: worldOf(FARM_MAP_FILE.plain) }
+}
+
+async function loadFarmWorld(file: FarmMapFile, tileset: GroundTileset): Promise<FarmWorld> {
+  const tiled = JSON.parse(await readFile(SERVER_PATHS.farmMapFile(file), 'utf8')) as TiledMap
   const problems: string[] = []
   const ground = readGround(tiled, tileset, problems)
-  if (problems.length > 0) throw new Error(`farm ground:\n- ${problems.join('\n- ')}`)
-  return { map: loadTiledMap(tiled), newGround: () => ground.clone() }
+  if (problems.length > 0) throw new Error(`farm ground (${file}):\n- ${problems.join('\n- ')}`)
+  return { file, map: loadTiledMap(tiled), newGround: () => ground.clone() }
 }

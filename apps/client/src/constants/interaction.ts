@@ -32,8 +32,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:poco': [ACTION.drawWater],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
-  /** The farm's water (M6): the biome's home fishing spot. */
-  'piece:lagoa': [ACTION.fish],
+  /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
+  [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
 }
 /** Action names shown to the player (pt-BR). */
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {

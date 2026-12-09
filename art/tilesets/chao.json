@@ -7,6 +7,15 @@
  "period": 4,
  "terrains": [
   {
+   "id": "agua",
+   "material": "agua",
+   "wobble": 0.25,
+   "lip": 0.7,
+   "meets": [
+    "grama"
+   ]
+  },
+  {
    "id": "terra",
    "material": "terra",
    "wobble": 0.25,

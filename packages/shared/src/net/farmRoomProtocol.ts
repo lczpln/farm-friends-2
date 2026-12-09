@@ -1,3 +1,4 @@
+import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
 import type { PlayerCommand } from '../commands/farmCommand'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -38,6 +39,21 @@ export const FARM_MSG = {
 export interface JoinFarmRequest {
   /** Dev builds only (Lucas, 2026-12-07): visit the farm with this name instead of one's own. */
   visit?: string
+}
+
+/**
+ * The answer to a farm seat request: the seat (Colyseus' reservation, passed on untouched) and which farm map the
+ * farm is played on (its biome's: rio farms have a stream), so the client lays the same ground the server checks.
+ */
+export interface FarmSeatReply<Seat = unknown> {
+  seat: Seat
+  farmMap: FarmMapFile
+}
+
+export function isFarmSeatReply(value: unknown): value is FarmSeatReply {
+  if (!value || typeof value !== 'object') return false
+  const reply = value as Partial<FarmSeatReply>
+  return reply.seat !== undefined && isFarmMapFile(reply.farmMap)
 }
 
 export interface MoveMessage {

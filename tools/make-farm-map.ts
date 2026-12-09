@@ -1,7 +1,8 @@
 /**
- * Writes the basic farm map (maps/farm.tmj): atelier's iso ground (grass, a dirt path, a tilled patch), the stone
- * house, the well, a fenced field (the plot zone), yard props, trees, things to clear later, small ground decor and
- * the gate to the village.
+ * Writes the farm maps, one per variant (maps/farm.tmj, maps/farm-rio.tmj; @ff2/shared FARM_MAP_FILE): atelier's
+ * iso ground (grass, a dirt path, a tilled patch), the stone house, the well, a fenced field (the plot zone), yard
+ * props, trees, things to clear later, small ground decor and the gate to the village. The rio farm also has a
+ * stream crossing the yard (Lucas, 2026-12-09): water ground, blocked, in a water zone the farmer fishes from.
  *
  * The ground is laid from terrain cells through @ff2/shared's Ground, so every cell gets the tile of its corners at
  * its place in the tileset's period block (Tiled's terrain brush picks at random and would show seams). Pieces are
@@ -12,12 +13,15 @@
  */
 import {
   DEFAULT_SPAWN,
+  FARM_MAP_FILE,
   GROUND_TERRAIN,
   MAP_ID,
   MAP_SPAWN,
   SIGN_ZONE_KIND,
   TILE_HALF_WIDTH,
+  ZONE_KIND,
   atDensity,
+  type FarmMapFile,
   type Ground,
 } from '@ff2/shared'
 import {
@@ -30,8 +34,6 @@ import {
   type CellRect,
   type Placed,
 } from './lib/tiledMapWriter'
-
-const MAP_FILE = 'farm.tmj'
 
 const MAP_SIZE_TILES = 36
 /**
@@ -63,12 +65,24 @@ const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
 /**
- * The farm's water (fishing, M6): the pond piece, flat on the ground, and the ellipse of water the farmer cannot walk
- * into (the stone rim stays walkable to cast from). Provisional: the pond is atelier's small biome-card pond.
+ * The rio farm's stream (fishing, M6): a centre line (tiles) from the map's left edge down to its bottom edge, west of
+ * the path. Cells whose centre lies within STREAM_HALF_WIDTH_TILES of it are water. Water meets only grass in the
+ * ground tileset, so it keeps STREAM_GRASS_GAP_CELLS of grass from the path and the field.
  */
-const POND_TILE = [7.5, 24] as const
-const POND_WATER_RADIUS_TILES = 1.1
-const POND_WATER_NAME = 'agua'
+const STREAM_LINE: readonly (readonly [number, number])[] = [
+  [-1, 17.5],
+  [2, 19],
+  [4.5, 21.5],
+  [5.5, 25],
+  [5, 28.5],
+  [4, 32],
+  [4.5, 37],
+]
+const STREAM_HALF_WIDTH_TILES = 1.1
+const STREAM_GRASS_GAP_CELLS = 2
+const STREAM_NAME = 'riacho'
+/** Pieces whose foot comes this near water make way for the stream (trees and rocks that stood there). */
+const STREAM_CLEARANCE_TILES = 1.5
 /** The farm gate: the path leaves the map here, and walking through it leads to the village (M4). */
 const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
 /** Where a player coming back from the village appears, on the path inside the gate. */
@@ -92,7 +106,6 @@ const YARD: readonly Placed[] = [
   ['balde', 17.6, 10.8],
   ['caixa-correio', 13.6, 31.5],
   ['placa', 9.8, 29.5],
-  ['lagoa', POND_TILE[0], POND_TILE[1]],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
@@ -191,25 +204,84 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   return decor
 }
 
-function layGround(): Ground {
+function layGround(water: readonly [number, number][]): Ground {
   const ground = newGround(MAP_SIZE_TILES, MAP_SIZE_TILES)
   for (const rect of PATH) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
   layCells(ground, cellsOf(TILLED), GROUND_TERRAIN.tilled)
+  layCells(ground, water, GROUND_TERRAIN.water)
   return ground
 }
 
-function writeMap(): void {
-  const ground = layGround()
-  const map = new TiledMapWriter(ground, 'basic farm written by tools/make-farm-map.ts')
-  const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES]
+/** Distance from a point to the stream's centre line, in tiles. */
+function distanceToStream(u: number, v: number): number {
+  let best = Number.POSITIVE_INFINITY
+  for (let i = 1; i < STREAM_LINE.length; i++) {
+    const [au, av] = STREAM_LINE[i - 1]!
+    const [bu, bv] = STREAM_LINE[i]!
+    const du = bu - au
+    const dv = bv - av
+    const t = Math.max(0, Math.min(1, ((u - au) * du + (v - av) * dv) / (du * du + dv * dv)))
+    best = Math.min(best, Math.hypot(u - (au + t * du), v - (av + t * dv)))
+  }
+  return best
+}
+
+/** The stream's cells on the map. Throws if it comes nearer the path or the field than the grass gap allows. */
+function streamCells(): [number, number][] {
+  const cells: [number, number][] = []
+  for (let v = 0; v < MAP_SIZE_TILES; v++) {
+    for (let u = 0; u < MAP_SIZE_TILES; u++) {
+      if (distanceToStream(u + 0.5, v + 0.5) <= STREAM_HALF_WIDTH_TILES) cells.push([u, v])
+    }
+  }
+  const gap = STREAM_GRASS_GAP_CELLS
+  const widened = (rect: CellRect): CellRect => ({
+    u0: rect.u0 - gap,
+    v0: rect.v0 - gap,
+    u1: rect.u1 + gap,
+    v1: rect.v1 + gap,
+  })
+  for (const rect of [...PATH, FIELD]) {
+    if (cells.some(([u, v]) => inRect(widened(rect), u, v)))
+      throw new Error('the stream comes too near the path or field')
+  }
+  return cells
+}
+
+/** Runs of water cells in each row, as rectangles (the water's collision and zone). */
+function rowRuns(cells: readonly [number, number][]): CellRect[] {
+  const runs: CellRect[] = []
+  const sorted = [...cells].sort((a, b) => a[1] - b[1] || a[0] - b[0])
+  for (const [u, v] of sorted) {
+    const last = runs[runs.length - 1]
+    if (last && last.v0 === v && last.u1 === u - 1) last.u1 = u
+    else runs.push({ u0: u, v0: v, u1: u, v1: v })
+  }
+  return runs
+}
+
+/** Whether a piece's foot stands clear of the water. */
+const clearOfWater =
+  (water: readonly [number, number][]) =>
+  ([, u, v]: Placed): boolean =>
+    water.every(([wu, wv]) => Math.hypot(wu + 0.5 - u, wv + 0.5 - v) > STREAM_CLEARANCE_TILES)
+
+function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
+  const ground = layGround(water)
+  const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
+  const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES].filter(clearOfWater(water))
   map.addPieces([...standing, ...GATE_PIECES, ...decorPieces(ground, standing)])
-  map.addCollisionEllipse(POND_WATER_NAME, POND_TILE[0], POND_TILE[1], POND_WATER_RADIUS_TILES)
+  for (const run of rowRuns(water)) {
+    map.addCollision(run)
+    map.addZone(STREAM_NAME, ZONE_KIND.water, run)
+  }
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
   map.addZone(VILLAGE_SIGN_TEXT, SIGN_ZONE_KIND, SIGN_CELL)
   map.addDoor('porteira', GATE, MAP_ID.village, MAP_SPAWN.villageFromFarm)
-  map.write(MAP_FILE)
+  map.write(`${file}.tmj`)
 }
 
-writeMap()
+writeMap(FARM_MAP_FILE.plain, [])
+writeMap(FARM_MAP_FILE.river, streamCells())

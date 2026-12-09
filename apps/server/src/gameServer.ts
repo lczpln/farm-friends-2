@@ -7,7 +7,7 @@ import { loadFarmSpawn } from './farmSpawn'
 import { createHttpApp } from './http/createHttpApp'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
-import { loadFarmWorld } from './rooms/farmWorld'
+import { loadFarmWorlds } from './rooms/farmWorld'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
@@ -41,11 +41,11 @@ export async function startGameServer(
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
   const http = createHttpApp({ auth, accounts, onError })
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
-  const world = await loadFarmWorld()
+  const worlds = await loadFarmWorlds()
   const rooms = await attachGameRooms(http.server, {
     store,
-    world,
-    maps: await loadWorldMaps(world.map),
+    worlds,
+    maps: await loadWorldMaps(worlds.plain.map),
     now: Date.now,
     random: Math.random,
   })

@@ -8,8 +8,10 @@ const APP_DIR = new URL('../', import.meta.url)
 export const SERVER_PATHS = {
   /** SQL migrations written by drizzle-kit. */
   migrations: new URL('drizzle/', APP_DIR).pathname,
-  /** The farm map, for the new farmer's spawn. */
+  /** The farm map without water, for the new farmer's spawn (every farm map variant keeps the same spawns). */
   farmMap: new URL('../../maps/farm.tmj', APP_DIR),
+  /** A farm map variant by its file name (@ff2/shared FARM_MAP_FILE). */
+  farmMapFile: (file: string) => new URL(`../../maps/${file}.tmj`, APP_DIR),
   /** Vila do Sino's map (village rooms check walking and its gate). */
   villageMap: new URL('../../maps/vila.tmj', APP_DIR),
   /** Atelier's ground tileset, the one the client lays the farm with (farm rooms rebuild each farm's ground). */

@@ -26,7 +26,7 @@ import {
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
-import type { FarmWorld } from './farmWorld'
+import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -34,7 +34,8 @@ import { MAX_MESSAGES_PER_SECOND, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS, SEAT_RESE
 
 export interface FarmRoomDeps {
   store: GameStore
-  world: FarmWorld
+  /** The farm maps, one per biome kind: a room plays its owner's. */
+  worlds: FarmWorlds
   /** Every map, for doors (the farm gate leads to the village). */
   maps: WorldMaps
   /** Server clock (tests pass a fake one). */
@@ -78,12 +79,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   private ownerId = ''
   private farm!: FarmState
+  private world!: FarmWorld
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
-    this.farm = { doc, ground: this.deps.world.newGround() }
+    this.world = this.deps.worlds.of(doc.farm.biome)
+    this.farm = { doc, ground: this.world.newGround() }
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.refreshPlots()
 
@@ -139,14 +142,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onMove(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.deps.world.map.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.world.map.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
   /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.deps.world.map, client.userData, farmer, message)
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.world.map, client.userData, farmer, message)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -155,7 +158,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
     const command = parsePlayerCommand(message.command)
     if (!command) return
-    const placeRefusal = checkPlace(this.deps.world.map, farmer, command, POSITION_SLACK_TILES)
+    const placeRefusal = checkPlace(this.world.map, farmer, command, POSITION_SLACK_TILES)
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
       return
@@ -239,7 +242,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /** Visitors arrive where the owner's farm starts (the owner's saved spot is private). */
   private visitorSpawn(): { x: number; y: number } {
-    return this.deps.world.map.spawns.get(DEFAULT_SPAWN) ?? this.farm.doc.location
+    return this.world.map.spawns.get(DEFAULT_SPAWN) ?? this.farm.doc.location
   }
 }
 

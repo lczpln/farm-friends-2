@@ -71,11 +71,15 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
-  /** Fishing: its state, the farm's biome, the pond's centre (tiles), and ms until the ring's target (fight only). */
+  /**
+   * Fishing: its state, the farm's biome, the water nearest the farmer and a bank to stand on for it (tiles, null on a
+   * farm without water), and ms until the ring's target (fight only).
+   */
   fishing(): {
     state: string
     biome: string
-    pond: { u: number; v: number } | null
+    water: { u: number; v: number } | null
+    bank: { u: number; v: number } | null
     msToTarget: number | null
     catchText: string | null
   }

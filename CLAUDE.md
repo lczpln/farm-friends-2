@@ -87,7 +87,10 @@ it was drawn by the same artist as that house.
 - Maps are Tiled iso `.tmj` in `maps/` (layers `ground`, `pieces`, `collision`, `spawns`, `zones`, `doors`; names in
   `packages/shared/src/maps/mapSchema.ts`). Scenes read the `GameMap` model from `loadTiledMap`, never raw Tiled.
 - The farm map `maps/farm.tmj` is written by `pnpm map:farm` (tools/make-farm-map.ts) until it is edited by hand in
-  Tiled; then stop regenerating it. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
+  Tiled; then stop regenerating it. One farm map per biome kind (`FARM_MAP_FILE` in shared `maps/mapIds.ts`): rio farms get
+  `maps/farm-rio.tmj` with the stream (terrain `agua`, a `zones` zone `agua` per row = fishable water, collision
+  over it); the others the plain `farm.tmj`. The seat reply names the map (`farmMap`); the client loads all at boot.
+  Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
 - Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). terra-arada has
   `bed: true` (each full cell a raised bed) and wet soil its own material (`terra-arada-molhada`). The truth is the
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
