@@ -101,8 +101,35 @@
     "brightness": -0.1
    }
   },
+  "pergola": {
+   "material": "@madeira",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "corda": {
+   "material": "@madeira-escura"
+  },
+  "vaso": {
+   "material": "@tijolo"
+  },
+  "folhas": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "caules": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.15
+   }
+  },
   "flores": {
-   "material": "@flor"
+   "material": "@flor",
+   "values": {
+    "brightness": 0.1
+   }
   }
  },
  "parts": [
@@ -110,8 +137,8 @@
    "id": "porta",
    "pixels": {
     "at": [
-     "-12 * (2 * $art)",
-     "8 * (2 * $art)",
+     "-14 * (2 * $art)",
+     "7 * (2 * $art)",
      "0 * (2 * $art)"
     ],
     "on": {
@@ -202,8 +229,8 @@
    "id": "janela-frente",
    "pixels": {
     "at": [
-     "14 * (2 * $art)",
-     "20 * (2 * $art)",
+     "16 * (2 * $art)",
+     "15 * (2 * $art)",
      "0 * (2 * $art)"
     ],
     "on": {
@@ -251,8 +278,8 @@
    "id": "janela-lado",
    "pixels": {
     "at": [
-     "30 * (2 * $art)",
-     "22 * (2 * $art)",
+     "39 * (2 * $art)",
+     "16 * (2 * $art)",
      "-6 * (2 * $art)"
     ],
     "on": {
@@ -300,8 +327,8 @@
    "id": "lanterna",
    "pixels": {
     "at": [
-     "-24 * (2 * $art)",
-     "30 * (2 * $art)",
+     "-28 * (2 * $art)",
+     "26 * (2 * $art)",
      "0 * (2 * $art)"
     ],
     "mount": {

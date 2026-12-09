@@ -35,7 +35,8 @@ art_box("walls", (W, H - BASE, D), (0, (H + BASE) / 2, 0), walls)
 corners = slot("cantos")
 for cx, cz in ((W / 2 - 1.5, FRONT - 1.5), (1.5 - W / 2, FRONT - 1.5), (W / 2 - 1.5, 1.5 - FRONT)):
     art_box(f"corner{cx}{cz}", (4, H - BASE, 4), (cx, (H + BASE) / 2, cz), corners)
-gable_roof("", W, D, H, ROOF_RISE, {"walls": walls, "roof": slot("telhado"), "fascia": slot("beiral")}, ridge="x")
+gable_roof("", W, D, H, ROOF_RISE, {"walls": walls, "roof": slot("telhado"), "fascia": slot("beiral")}, ridge="x",
+           gable_over=1.5)
 
 # The yard on the right: packed earth; the back half under a lean-to (iron and coal kept dry), the front half open
 sx0 = W / 2
@@ -58,7 +59,14 @@ lathe_at("coal-heap", [(0, 0), (8, 0), (6, 3.5), (2.5, 6), (0, 6.5)], (sx0 + 24,
 hx, hz = sx0 + 10, 4.0
 bricks = slot("tijolos")
 art_box("hearth", HEARTH, (hx, HEARTH[1] / 2, hz), bricks)
+# Coals: a red bed, an orange heap on it, a yellow core, embers rising (a light source at night too)
 art_box("coals", (HEARTH[0] - 6, 2.5, HEARTH[2] - 7), (hx, HEARTH[1] + 0.5, hz + 1.5), slot("brasas"))
+art_box("coals-mid", (HEARTH[0] - 10, 2.0, HEARTH[2] - 10), (hx, HEARTH[1] + 2.4, hz + 1.5), slot("brasas-quentes"))
+art_box("coals-core", (4.5, 1.2, 4.5), (hx, HEARTH[1] + 3.6, hz + 1.5), slot("brasas-nucleo"))
+for i, (ex, ey, ez) in enumerate(((-2.5, 7.5, 1), (2, 10, 2.5), (0.5, 13, 0))):
+    art_box(f"ember{i}", (0.6, 0.6, 0.6), (hx + ex, HEARTH[1] + ey, hz + 1.5 + ez), slot("fagulhas"))
+# Warm light spilling on the ground in front of the hearth
+art_box("glow-spill", (HEARTH[0] + 6, 0.2, 10), (hx, 1.6, hz + HEARTH[2] / 2 + 5), slot("luz-chao"))
 art_box("hearth-rim", (HEARTH[0] + 1, 2, HEARTH[2] + 1), (hx, HEARTH[1] - 1, hz), slot("tijolos-topo"))
 cw, ctop, cd = CHIMNEY
 art_box("hood", (cw + 4, 8, cd), (hx, HEARTH[1] + 12, hz - HEARTH[2] / 2 + cd / 2), bricks)

@@ -2,8 +2,8 @@
 
 - "zeca": Seu Zeca's brick house, ridge across the front (eave side to the street), a closed-up look: a short
   porch with one chair, a woodpile, a tall fence post by the door.
-- "cedinho": Tio Cedinho's small stone cottage, gable to the street, an open deck with his rocking chair and the
-  coffee table where the daily coffee happens, a flower bed.
+- "cedinho": Tio Cedinho's low, wide stone cottage, gable to the street, a deck under a pergola (a fern hanging)
+  with his rocking chair and the coffee table where the daily coffee happens, a flower bed.
 
 Pick one with an argument: `mlab blender casa-vila.py cedinho --out casa-cedinho.glb`.
 Units: art px at density 1 ("unit": 2), atelier axes through common (y up, z toward the eye).
@@ -16,9 +16,9 @@ from common import art_box, at, cylinder, export, gable_roof, lathe_at, material
 
 HOUSES = {
     "zeca": {"W": 74, "D": 58, "H": 46, "BASE": 8, "RISE": 26, "RIDGE": "x", "PORCH_D": 12, "DECK": 6,
-             "CHIM": (34, -12, 86)},
-    "cedinho": {"W": 60, "D": 62, "H": 42, "BASE": 10, "RISE": 34, "RIDGE": "z", "PORCH_D": 22, "DECK": 8,
-                "CHIM": (-14, -14, 92)},
+             "CHIM": (24, -12, 86)},
+    "cedinho": {"W": 78, "D": 52, "H": 36, "BASE": 10, "RISE": 26, "RIDGE": "z", "PORCH_D": 24, "DECK": 7,
+                "CHIM": (-20, -10, 78)},
 }
 
 
@@ -86,11 +86,31 @@ if NAME == "cedinho":
     lathe_at("coffee-pot", [(0, 0), (2.2, 0), (2.4, 3), (1.6, 5), (1.0, 6), (0, 6)], (2.5, DECK + 7.75, FRONT + 9),
              slot("bule"), segments=12)
     lathe_at("cup", [(0, 0), (1.2, 0), (1.4, 2), (0, 2)], (6, DECK + 7.75, FRONT + 11), slot("xicara"), segments=10)
-    bed = slot("canteiro")
-    art_box("flower-bed", (8, 3, D - 16), (W / 2 + 5, 1.5, -4), bed)
-    for i in range(6):
-        lathe_at(f"flower{i}", [(0, 0), (2.4, 0), (2.8, 2), (1.6, 4), (0, 4.5)], (W / 2 + 5, 3, -FRONT + 12 + i * 7),
-                 slot("flores"), segments=8)
+    # Pergola over the deck: two posts, beams back to the wall, slats across, a hanging fern
+    wood = slot("pergola")
+    top = H - 4
+    for px in (-W / 2 + 3, W / 2 - 3):
+        art_box(f"pergola-post{px}", (2.6, top - DECK, 2.6), (px, (top + DECK) / 2, FRONT + PORCH_D - 3), wood)
+        art_box(f"pergola-beam{px}", (2.4, 2.4, PORCH_D + 2), (px, top + 1.2, FRONT + PORCH_D / 2 - 1), wood)
+    art_box("pergola-front", (W, 2.4, 2.4), (0, top + 1.2, FRONT + PORCH_D - 3), wood)
+    for i in range(7):
+        art_box(f"slat{i}", (1.6, 1.6, PORCH_D + 4), (-W / 2 + 6 + i * (W - 12) / 6, top + 3.2, FRONT + PORCH_D / 2),
+                wood)
+    art_box("hanger", (0.6, 5, 0.6), (W / 2 - 10, top - 2.5, FRONT + PORCH_D - 3), slot("corda"))
+    lathe_at("fern-pot", [(0, 0), (2, 0), (3, 3), (0, 3)], (W / 2 - 10, top - 8, FRONT + PORCH_D - 3), slot("vaso"),
+             segments=10)
+    lathe_at("fern", [(0, 0), (4.5, 0), (5.5, 1.5), (3.5, 3.5), (0, 4)], (W / 2 - 10, top - 9.5, FRONT + PORCH_D - 3),
+             slot("folhas"), segments=12)
+    # Flower bed along the side wall: stems, leaves and small blooms
+    art_box("flower-bed", (8, 2.5, D - 14), (W / 2 + 5, 1.25, -2), slot("canteiro"))
+    stems, leaves, blooms = slot("caules"), slot("folhas"), slot("flores")
+    for i in range(7):
+        fz = -FRONT + 9 + i * 5.6
+        fx = W / 2 + 3.5 + (i % 2) * 3
+        h = 6 + (i % 3)
+        art_box(f"stem{i}", (0.8, h, 0.8), (fx, 2.5 + h / 2, fz), stems)
+        art_box(f"leaf{i}", (3.2, 0.8, 1.6), (fx, 2.5 + h * 0.45, fz), leaves, rot=(0, 30 * (i % 3), 15))
+        lathe_at(f"bloom{i}", [(0, 0), (1.5, 0), (1.7, 0.8), (0, 1.4)], (fx, 2.5 + h, fz), blooms, segments=8)
 else:
     porch(W * 0.55, x0=-W * 0.18)
     chair(-26, FRONT + 6)

@@ -294,13 +294,10 @@ def gable_roof(prefix, w, d, wall_h, rise, mats, eave=4.0, gable_over=3.0, thick
     slope = math.degrees(math.atan2(full_rise, half))
     board = math.hypot(half, full_rise) + 1
     board_y = eave_y + full_rise / 2 + 0.5
-    for side in (-1, 1):
-        if ridge == "z":
+    # Fascia boards only on a gable facing the camera; a side gable (ridge "x") shows the roof slab's own edge
+    if ridge == "z":
+        for side in (-1, 1):
             art_box(f"{prefix}fascia{side}", (board, 2.5, 2.0), (cx + side * half / 2, board_y,
                                                                  cz + length / 2 + gable_over), mats["fascia"],
                     rot=(0, 0, -side * slope))
-        else:
-            art_box(f"{prefix}fascia{side}", (2.0, 2.5, board), (cx + length / 2 + gable_over, board_y,
-                                                                 cz + side * half / 2), mats["fascia"],
-                    rot=(side * slope, 0, 0))
     return eave_y

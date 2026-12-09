@@ -69,7 +69,7 @@
   "tijolos": {
    "material": "tijolo-chamine",
    "values": {
-    "brightness": 0.05
+    "brightness": 0.1
    }
   },
   "tijolos-topo": {
@@ -82,13 +82,13 @@
    "material": "@contorno"
   },
   "brasas": {
-   "material": "@laranja",
+   "material": "@fruta",
    "values": {
-    "brightness": 0.2
+    "brightness": -0.1
    },
    "glow": {
-    "radius": 10,
-    "strength": 0.8
+    "radius": 8,
+    "strength": 0.5
    }
   },
   "couro": {
@@ -123,13 +123,49 @@
   "prateleira": {
    "material": "@madeira",
    "values": {
-    "brightness": 0.1
+    "brightness": 0.35
    }
   },
   "carvao": {
    "material": "@contorno",
    "values": {
     "brightness": 0.25
+   }
+  },
+  "brasas-quentes": {
+   "material": "@laranja",
+   "values": {
+    "brightness": 0.15
+   },
+   "glow": {
+    "radius": 10,
+    "strength": 0.8
+   }
+  },
+  "brasas-nucleo": {
+   "material": "@milho",
+   "values": {
+    "brightness": 0.35
+   },
+   "glow": {
+    "radius": 12,
+    "strength": 1.0
+   }
+  },
+  "fagulhas": {
+   "material": "@milho",
+   "values": {
+    "brightness": 0.3
+   },
+   "glow": {
+    "radius": 4,
+    "strength": 0.8
+   }
+  },
+  "luz-chao": {
+   "material": "@laranja",
+   "values": {
+    "brightness": -0.2
    }
   }
  },
@@ -275,7 +311,7 @@
    "pixels": {
     "at": [
      "25.5 * (2 * $art)",
-     "21 * (2 * $art)",
+     "22 * (2 * $art)",
      "0 * (2 * $art)"
     ],
     "on": {
@@ -284,29 +320,26 @@
      "line": true
     },
     "legend": {
-     "H": "@madeira",
-     "h": "@madeira-escura",
-     "I": "@ferro+1",
-     "i": "@ferro-1",
-     "K": "@ferro"
+     "H": "@madeira+1",
+     "h": "@madeira-1",
+     "I": "@ferro+2",
+     "i": "@ferro",
+     "K": "@ferro+1",
+     "k": "@ferro-1"
     },
     "rows": [
-     "....HH.........K..........II",
-     "....HH........KKK.........II",
-     "....HH........KKK........III",
-     "....HH.........K.........III",
-     "....HH.........K..........II",
-     "....HH.........K..........HH",
-     "....HH.........K..........HH",
-     "....HH........KK..........HH",
-     "....HH......KKK...........HH",
-     "....HH....KK..............HH",
-     "....HH...K................HH",
-     "....HH...K................HH",
-     ".IIIIII..K................hh",
-     ".IIIIII...K.................",
-     ".IIIIII....KK...............",
-     "..iiii......................"
+     "IIIIII....KK..KK..........",
+     "IIIIII....KK..KK...KKKKK..",
+     "iiiiii.....KKKK...KK...KK.",
+     "..HH.......KKKK...KK...KK.",
+     "..HH.......KKKK...KK...KK.",
+     "..HH......KK..KK..KK...KK.",
+     "..HH......KK..KK..KK...KK.",
+     "..HH.....KK....KK..KK.KK..",
+     "..HH.....KK....KK.........",
+     "..HH.....KK....KK.........",
+     "..HH.....KK....KK.........",
+     "..hh.....kk....kk........."
     ]
    }
   }

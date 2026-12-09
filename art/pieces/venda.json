@@ -18,14 +18,14 @@
   "base": {
    "material": "pedra-base",
    "values": {
-    "brightness": -0.08
+    "brightness": -0.12
    }
   },
   "paredes": {
    "material": "tabuas",
    "values": {
-    "color": "@algodao",
-    "brightness": -0.05
+    "color": "@pele",
+    "brightness": 0.3
    }
   },
   "cantos": {
@@ -71,9 +71,9 @@
    }
   },
   "sacos": {
-   "material": "@palha",
+   "material": "@capacho",
    "values": {
-    "brightness": -0.4
+    "brightness": -0.02
    }
   },
   "caixotes": {
@@ -108,6 +108,12 @@
   },
   "ferragens": {
    "material": "@ferro"
+  },
+  "corda": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
   }
  },
  "parts": [

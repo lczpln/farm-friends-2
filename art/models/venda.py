@@ -13,7 +13,7 @@ from common import art_box, export, gable_roof, lathe_at, material, prism, reset
 W = 92.0        # gable front, the shop's face (along x)
 D = 84.0        # depth (along z)
 H = 56.0        # wall height (a tall shop: storeroom under the roof)
-BASE = 12.0     # stone base
+BASE = 14.0     # stone base
 ROOF_RISE = 34.0
 DECK = 8.0      # front step platform height
 DECK_D = 14.0   # platform depth in front of the facade
@@ -63,8 +63,9 @@ art_box("sign", (46, 12, 2), (0, AWNING_Y + 17, FRONT + 1.5), slot("placa"))
 # Goods out front: grain sacks, crates and a barrel on the platform and the ground
 sacks = slot("sacos")
 for i, (sx, sy, sz) in enumerate(((-36, DECK, FRONT + 6), (-28, DECK, FRONT + 5), (-32, DECK, FRONT + 11))):
-    lathe_at(f"sack{i}", [(0, 0), (4.6, 0), (5.2, 3), (5.0, 8), (3.2, 10.5), (1.6, 11.5), (0, 11.5)], (sx, sy, sz),
-             sacks, segments=10)
+    lathe_at(f"sack{i}", [(0, 0), (4.6, 0), (5.4, 3), (5.0, 7.5), (2.6, 10), (1.3, 10.6), (1.8, 12.2), (0, 12.6)],
+             (sx, sy, sz), sacks, segments=10)
+    lathe_at(f"sack-tie{i}", [(0, 0), (1.6, 0), (1.6, 0.8), (0, 0.8)], (sx, sy + 10.2, sz), slot("corda"), segments=8)
 crates = slot("caixotes")
 art_box("crate-a", (12, 10, 11), (36, DECK + 5, FRONT + 8), crates)
 art_box("crate-b", (10, 8, 9), (36, DECK + 14, FRONT + 8), crates)
