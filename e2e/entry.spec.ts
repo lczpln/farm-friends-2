@@ -36,8 +36,8 @@ async function tapRect(page: Page, rect: ScreenRect): Promise<void> {
 }
 
 /**
- * On the biome reveal, Tio Cedinho talks first with no button on screen; tapping his box away puts "Começar" where
- * the box was, whole on screen and over nothing else that takes taps.
+ * On the biome reveal, Tio Cedinho talks first and no button covers his box; tapping it away removes the box and
+ * shows "Começar" whole on screen.
  */
 async function checkRevealLayout(page: Page): Promise<void> {
   await expect.poll(() => page.evaluate(() => window.__ff2entry!.layout().dialogs.length)).toBe(1)
@@ -63,7 +63,6 @@ async function checkRevealLayout(page: Page): Promise<void> {
   expect(start.y).toBeGreaterThanOrEqual(0)
   expect(start.x + start.width).toBeLessThanOrEqual(layout.screen.width)
   expect(start.y + start.height).toBeLessThanOrEqual(layout.screen.height)
-  expect(overlaps(start, dialog!)).toBe(true)
 }
 
 async function openTitle(page: Page): Promise<string[]> {

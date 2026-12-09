@@ -73,9 +73,14 @@ export const TIMING = {
   drawFirstStepMs: 60,
   drawStepGrowth: 1.18,
   revealPopMs: 220,
-  /** "Começar" fades in where the speech box was, and only answers after the guard (the closing tap is not a press). */
+  /** "Começar" pops in under the note once Tio is done, and only answers after the guard (the closing tap is not a press). */
   startShowMs: 160,
+  startPopMs: 250,
   startGuardMs: 350,
+  /** A player who waits this long after "Começar" shows gets a soft pulse on it, again every gap. */
+  startIdlePulseMs: 2000,
+  startPulseMs: 500,
+  startPulseGapMs: 1100,
   turnPreviewMs: 900,
 } as const
 
@@ -85,6 +90,8 @@ export const COLOUR = {
   barFillLight: 0xe2b53c, // @milho
   fadeBlack: 0x000000,
 } as const
+/** "Começar" on the biome reveal pops in from this scale (Back ease overshoots it a little) and pulses to this. */
+export const START_FEEL = { popFromScale: 0.9, pulseScale: 1.05 } as const
 export const PRESSED_TINT = 0xd8c8b0
 export const DISABLED_ALPHA = 0.5
 
