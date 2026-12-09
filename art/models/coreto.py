@@ -12,7 +12,8 @@ import sys
 import bmesh
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import art_box, export, material, mesh_object, reset  # noqa: E402
+from abandono import moss, vine_side, weeds  # noqa: E402
+from common import art_box, art_sphere, export, material, mesh_object, reset  # noqa: E402
 
 STATES = ("restaurado", "ruina")
 
@@ -30,8 +31,8 @@ R = 34.0          # platform radius (corner)
 DECK = 12.0       # platform height
 POST_R = 29.0     # posts on this radius
 POST_H = 44.0
-ROOF_R = 40.0
-ROOF_H = 24.0
+ROOF_R = 37.0
+ROOF_H = 20.0
 RAIL_H = 10.0
 SIDES = 8
 
@@ -72,9 +73,9 @@ def roof_cone(name, r, h, y0, mat, keep=range(SIDES)):
     """The eight-sided roof as its own triangles (a slab with a little thickness), only the sides in `keep`."""
     bm = bmesh.new()
     apex_top = bm.verts.new(at(0, y0 + h, 0))
-    apex_low = bm.verts.new(at(0, y0 + h - 2.5, 0))
+    apex_low = bm.verts.new(at(0, y0 + h - 1.2, 0))
     rim_top = [bm.verts.new(at(*_xz(k, r, y0))) for k in range(SIDES)]
-    rim_low = [bm.verts.new(at(*_xz(k, r - 1.5, y0 - 2.5))) for k in range(SIDES)]
+    rim_low = [bm.verts.new(at(*_xz(k, r - 0.8, y0 - 1.2))) for k in range(SIDES)]
     for k in keep:
         j = (k + 1) % SIDES
         bm.faces.new((apex_top, rim_top[k], rim_top[j]))
@@ -130,6 +131,14 @@ if RUIN:
 else:
     octagon_prism("ring-beam", POST_R + 2, DECK + POST_H, DECK + POST_H + 3, slot("cornija"))
     roof_cone("roof", ROOF_R, ROOF_H, DECK + POST_H + 3, roof)
-    art_box("finial", (3, 8, 3), (0, DECK + POST_H + 3 + ROOF_H + 3, 0), slot("cornija"))
+    # A lit rim under the roof's edge and a ball finial lighten the roof over the slim posts
+    octagon_prism("roof-rim", ROOF_R - 1, DECK + POST_H + 1.5, DECK + POST_H + 3, slot("cornija"))
+    art_box("finial", (2, 6, 2), (0, DECK + POST_H + 3 + ROOF_H + 2, 0), slot("cornija"))
+    art_sphere("finial-ball", 2.6, (0, DECK + POST_H + 3 + ROOF_H + 6, 0), slot("cornija"))
+
+if RUIN:
+    moss("moss", ((-10, DECK + 1.5, 12, 14, 4), (16, DECK + 1.5, -14, 10, 4)))
+    weeds("weeds", ((-R - 2, 8, 5), (R, 16, 5), (12, R + 6, 4), (-16, R + 2, 4)))
+    vine_side("vine", -6, 2, 10, R * math.cos(math.pi / SIDES), seed=0.5)
 
 export(f"coreto-{state_name()}.glb")

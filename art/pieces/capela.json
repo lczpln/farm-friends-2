@@ -25,17 +25,15 @@
    }
   },
   "paredes": {
-   "material": "plain",
+   "material": "@algodao",
    "values": {
-    "color": "@algodao",
-    "brightness": 0.05
+    "brightness": 0.02
    }
   },
   "fachada": {
-   "material": "plain",
+   "material": "@algodao",
    "values": {
-    "color": "@algodao",
-    "brightness": 0.12
+    "brightness": 0.08
    }
   },
   "cornija": {
@@ -89,8 +87,9 @@
    "material": "plain",
    "values": {
     "color": "@algodao",
-    "brightness": -0.12,
-    "grainAmount": 0.08
+    "brightness": -0.1,
+    "amplitude": 0.22,
+    "noiseAmount": 0.08
    }
   },
   "cruz": {
@@ -107,6 +106,47 @@
    "material": "plain",
    "values": {
     "color": "@pedra",
+    "brightness": -0.15
+   }
+  },
+  "cunhais": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": 0.0
+   }
+  },
+  "reboco-caido": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "encardido": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra",
+    "brightness": -0.05,
+    "amplitude": 0.2
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "hera": {
+   "material": "@hera"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "degrau": {
+   "material": "@pedra",
+   "values": {
     "brightness": -0.15
    }
   }

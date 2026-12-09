@@ -11,17 +11,83 @@
  },
  "presets": {
   "Restaurado": {},
-  "Ruina": {"glb": {"file": "models/coreto-ruina.glb"}}
+  "Ruina": {
+   "glb": {
+    "file": "models/coreto-ruina.glb"
+   }
+  }
  },
  "materials": {
-  "base": {"material": "pedra-base", "values": {"brightness": -0.1}},
-  "deque": {"material": "assoalho", "values": {"color": "@madeira-escura", "brightness": 0.2}},
-  "degraus": {"material": "pedra-base", "values": {"brightness": -0.2}},
-  "colunas": {"material": "@algodao", "values": {"brightness": -0.05}},
-  "gradil": {"material": "@algodao", "values": {"brightness": -0.15}},
-  "cornija": {"material": "@algodao", "values": {"brightness": 0.05}},
-  "telhado": {"material": "telha", "values": {"color": "@telhado"}, "uv": "slope"},
-  "caibros": {"material": "@madeira-escura", "values": {"brightness": -0.1}},
-  "entulho": {"material": "@pedra", "values": {"brightness": -0.15}}
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "deque": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.2
+   }
+  },
+  "degraus": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  "colunas": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "gradil": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "cornija": {
+   "material": "@algodao",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "values": {
+    "color": "@telhado"
+   },
+   "uv": "slope"
+  },
+  "caibros": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "entulho": {
+   "material": "@pedra",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "hera": {
+   "material": "@hera"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
  }
 }

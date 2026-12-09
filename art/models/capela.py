@@ -12,7 +12,9 @@ import sys
 import bmesh
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import art_box, export, material, mesh_object, reset  # noqa: E402
+from abandono import (fallen_plaster_front, fallen_plaster_side, grime_front, grime_side, moss,  # noqa: E402
+                      vine_front, vine_side, weeds)
+from common import art_box, art_cylinder, export, material, mesh_object, reset  # noqa: E402
 
 STATES = ("restaurada", "ruina")
 
@@ -109,9 +111,7 @@ profile = [(-W / 2 - 2, 0), (W / 2 + 2, 0)] + right_side + [(7, TOP), (-7, TOP)]
 prism("facade-gable", profile, FRONT, FRONT + FACADE_T, facade).location = at(0, H - 0.5, 0)
 art_box("crest-cap", (16, 2.5, FACADE_T + 2), (0, H + TOP, FRONT + FACADE_T / 2), slot("cornija"))
 cross = slot("cruz")
-if RUIN:
-    art_box("cross-fallen", (2.5, 14, 2.5), (-24, 1.5, FRONT + 14), cross, rot=(0, 30, 80))
-else:
+if not RUIN:
     art_box("cross-post", (2.5, 14, 2.5), (0, H + TOP + 8, FRONT + FACADE_T / 2), cross)
     art_box("cross-arm", (9, 2.5, 2.5), (0, H + TOP + 10, FRONT + FACADE_T / 2), cross)
 art_box("cornice", (W + 8, 3, FACADE_T + 3), (0, H, FRONT + FACADE_T / 2), slot("cornija"))
@@ -120,10 +120,17 @@ for side in (-1, 1):
             slot("cornija"))
 
 # Door, oculus and side windows: boxes set into the faces
-art_box("door-frame", (24, 36, 1.5), (0, BASE + 18, FRONT + FACADE_T + 0.6), slot("moldura"))
-art_box("door", (18, 32, 1.5), (0, BASE + 16, FRONT + FACADE_T + 1.2), slot("porta"))
-art_box("oculus-frame", (14, 14, 1.5), (0, H + 12, FRONT + FACADE_T + 0.6), slot("moldura"))
-art_box("oculus", (10, 10, 1.5), (0, H + 12, FRONT + FACADE_T + 1.2), slot("vitral"))
+# An arched door in a stone frame, with a step; a round oculus in the frontao
+DOOR_W, DOOR_H = 18.0, 26.0
+FACE = FRONT + FACADE_T
+frame = slot("moldura")
+art_box("door-frame", (DOOR_W + 6, DOOR_H, 1.5), (0, BASE + DOOR_H / 2, FACE + 0.6), frame)
+art_cylinder("door-arch-frame", DOOR_W / 2 + 3, 1.5, (0, BASE + DOOR_H, FACE + 0.6), frame, rot=(90, 0, 0), segments=16)
+art_box("door", (DOOR_W, DOOR_H, 1.5), (0, BASE + DOOR_H / 2, FACE + 1.2), slot("porta"))
+art_cylinder("door-arch", DOOR_W / 2, 1.5, (0, BASE + DOOR_H, FACE + 1.2), slot("porta"), rot=(90, 0, 0), segments=16)
+art_box("step", (DOOR_W + 10, BASE * 0.6, 7), (0, BASE * 0.3, FACE + 3.5), slot("degrau"))
+art_cylinder("oculus-frame", 7.5, 1.5, (0, H + 14, FACE + 0.6), frame, rot=(90, 0, 0), segments=16)
+art_cylinder("oculus", 5, 1.5, (0, H + 14, FACE + 1.2), slot("vitral"), rot=(90, 0, 0), segments=16)
 for z in (-28.0, 8.0):
     if RUIN and z < 0:
         continue
@@ -132,7 +139,7 @@ for z in (-28.0, 8.0):
 if RUIN:
     planks = slot("tabuas-porta")
     for k, (y, tilt) in enumerate(((BASE + 10, 12), (BASE + 22, -9))):
-        art_box(f"board{k}", (24, 3, 1.2), (0, y, FRONT + FACADE_T + 2.2), planks, rot=(0, 0, tilt))
+        art_box(f"board{k}", (26, 3, 1.2), (0, y, FRONT + FACADE_T + 2.4), planks, rot=(0, 0, tilt))
 
 # Roof: two slopes, ridge along z; the ruin loses the back of the right slope and shows its rafters
 roof = slot("telhado")
@@ -158,5 +165,40 @@ if RUIN:
         art_box(f"rubble{k}", (s, s * 0.7, s * 0.9), (x, s * 0.35, z), rubble, rot=(0, 20 * k, 8 * k))
 else:
     prism("roof-right", right, -length / 2, FRONT, roof).location = at(0, EAVE_Y, 0)
+
+# Stone quoins on the corners toward the eye, trim under the eaves
+quoin = slot("cunhais")
+for cx, cz in ((-W / 2, FRONT), (W / 2, FRONT), (W / 2, -D / 2)):
+    if RUIN and cz < 0:
+        continue
+    y = BASE
+    k = 0
+    while y + 6 <= H:
+        long = k % 2 == 0
+        sx, sz = (9, 5) if long else (5, 9)
+        art_box(f"quoin{cx}{cz}{k}", (sx, 5.5, sz), (cx - math.copysign(sx / 2 - 2, cx), y + 2.75,
+                                                       cz - math.copysign(sz / 2 - 2, cz)), quoin)
+        y += 6
+        k += 1
+trim_len = D / 2 if RUIN else D
+art_box("eave-trim", (2.5, 3, trim_len), (W / 2 + 1, H - 1.5, FRONT - trim_len / 2), slot("cornija"))
+
+if RUIN:
+    # Neglect: plaster fallen in patches, grime at the foot, moss on the ledges, a vine, weeds; the cross on the
+    # rubble in front of the door
+    fallen_plaster_front("plaster-front", ((-26, 30, 12, 9), (22, 44, 9, 12), (-12, 66, 8, 6)), FACE)
+    fallen_plaster_side("plaster-side", ((26, 24, 14, 8), (8, 46, 10, 7)), W / 2)
+    grime_front("grime-front", -W / 2 - 2, W / 2 + 2, BASE, 5, FACE)
+    grime_side("grime-side", 0, FRONT, BASE, 5, W / 2)
+    moss("moss", ((-20, H + 1.5, FACE + 1.5, 18, 4), (14, H + 1.5, FACE + 1.5, 10, 4), (0, BASE, FACE + 6, 22, 3)))
+    vine_side("vine-side", FRONT - 14, BASE, 34, W / 2, seed=1.3)
+    vine_front("vine", -W / 2 + 4, BASE, 44, FACE, seed=0.4)
+    weeds("weeds", ((-W / 2 - 4, FACE + 3, 5), (W / 2 + 3, FACE + 2, 6), (W / 2 + 4, 8, 4), (-6, FACE + 12, 3)))
+    rubble = slot("entulho")
+    pile = (16.0, FACE + 12)
+    for k, (dx, dz, sz) in enumerate(((0, 0, 7), (5, 3, 5), (-4, 4, 5), (2, -3, 4))):
+        art_box(f"pile{k}", (sz, sz * 0.7, sz * 0.9), (pile[0] + dx, sz * 0.35, pile[1] + dz), rubble, rot=(0, 25 * k, 8 * k))
+    art_box("cross-fallen-post", (3, 18, 3), (pile[0], 6, pile[1]), cross, rot=(0, -30, 70))
+    art_box("cross-fallen-arm", (3, 3, 11), (pile[0] - 2, 7.5, pile[1] + 1), cross, rot=(0, -30, 0))
 
 export(f"capela-{state_name()}.glb")
