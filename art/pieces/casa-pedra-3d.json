@@ -25,51 +25,6 @@
      "default": 92
     },
     {
-     "id": "H",
-     "label": "Altura do beiral",
-     "type": "range",
-     "min": 30,
-     "max": 100,
-     "step": 1,
-     "default": 58
-    },
-    {
-     "id": "base",
-     "label": "Altura da base de pedra",
-     "type": "range",
-     "min": 0,
-     "max": 30,
-     "step": 1,
-     "default": 14
-    },
-    {
-     "id": "roofH",
-     "label": "Altura do telhado",
-     "type": "range",
-     "min": 10,
-     "max": 90,
-     "step": 1,
-     "default": 40
-    },
-    {
-     "id": "eave",
-     "label": "Beiral lateral",
-     "type": "range",
-     "min": 0,
-     "max": 12,
-     "step": 1,
-     "default": 4
-    },
-    {
-     "id": "gable",
-     "label": "Beiral da empena",
-     "type": "range",
-     "min": 0,
-     "max": 12,
-     "step": 1,
-     "default": 3
-    },
-    {
      "id": "deck",
      "label": "Altura do deque",
      "type": "range",
@@ -77,24 +32,6 @@
      "max": 20,
      "step": 1,
      "default": 10
-    },
-    {
-     "id": "porchD",
-     "label": "Fundo da varanda",
-     "type": "range",
-     "min": 8,
-     "max": 40,
-     "step": 1,
-     "default": 16
-    },
-    {
-     "id": "chimH",
-     "label": "Altura da chaminé",
-     "type": "range",
-     "min": 60,
-     "max": 160,
-     "step": 1,
-     "default": 94
     }
    ]
   }
@@ -194,10 +131,10 @@
    "material": "@tijolo"
   },
   "degraus": {
-   "material": "assoalho",
+   "material": "madeira-kit",
    "values": {
     "color": "@madeira-escura",
-    "brightness": 0.1
+    "brightness": 0.25
    }
   }
  },
