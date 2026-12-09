@@ -1,0 +1,97 @@
+{
+ "id": "coreto",
+ "label": "Coreto da praça da capela",
+ "note": "The bandstand (Blender, art/models/coreto.py): octagonal stone platform, steps toward the eye, slim posts and railing, eight-sided tile roof. Ruina (the start) and Restaurado (the Festa da Colheita, server-wide).",
+ "glb": {
+  "file": "models/coreto.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "footprint": [
+  136,
+  136
+ ],
+ "presets": {
+  "Restaurado": {},
+  "Ruina": {
+   "glb": {
+    "file": "models/coreto-ruina.glb"
+   }
+  }
+ },
+ "materials": {
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "deque": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.2
+   }
+  },
+  "degraus": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  "colunas": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "gradil": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "cornija": {
+   "material": "@algodao",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "values": {
+    "color": "@telhado"
+   },
+   "uv": "slope"
+  },
+  "caibros": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "entulho": {
+   "material": "@pedra",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "hera": {
+   "material": "@hera"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ }
+}

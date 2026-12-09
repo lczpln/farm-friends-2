@@ -1,0 +1,69 @@
+{
+ "id": "ponte",
+ "label": "Ponte de tábuas",
+ "note": "The farm's footbridge, Mane's fishing repair (Blender, art/models/ponte.py): an arched plank deck with rails, spanning along x; the water is the map's. Ruina (gaps, broken rail, fallen post) and Restaurada.",
+ "glb": {
+  "file": "models/ponte.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "footprint": false,
+ "presets": {
+  "Restaurada": {},
+  "Ruina": {
+   "glb": {
+    "file": "models/ponte-ruina.glb"
+   }
+  }
+ },
+ "materials": {
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.05
+   }
+  },
+  "vigas": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  "corrimao": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "reboco-caido": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "encardido": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "hera": {
+   "material": "@hera"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ }
+}
