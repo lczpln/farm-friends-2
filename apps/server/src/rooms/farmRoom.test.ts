@@ -389,12 +389,16 @@ describe('village rooms', () => {
       await luVillage.leave()
       await until(() => stateOf(biaVillage).farmers.size === 1)
       store.getPlayer(lu.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
+      // A connection left behind by a reload is still open while the player goes home.
+      const luStale = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const luAtGate = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const back = inbox<TravelReply>(luAtGate, TRAVEL_MSG.traveled)
       luAtGate.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await back.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
       await luAtGate.leave()
+      await luStale.leave()
       const fromVillage = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      // The stale connection closing afterwards does not pull the player back to the village.
       expect(store.getPlayer(lu.id)!.location).toEqual({ mapId: MAP_ID.farm, ...fromVillage })
       expect(await (await post(FARM_ROOM_JOIN_PATH, lu.cookie, {})).json()).not.toHaveProperty('onMap')
 

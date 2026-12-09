@@ -80,7 +80,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const session = client.userData
     if (farmer && session && !session.traveled) {
       const doc = this.deps.store.getPlayer(session.auth.playerId)
-      if (doc) {
+      // A connection left behind (a reload, a dropped socket) may close after the player went home: keep that.
+      if (doc?.location.mapId === MAP_ID.village) {
         doc.location = { mapId: MAP_ID.village, x: farmer.x, y: farmer.y }
         this.deps.store.markPlayerDirty(session.auth.playerId)
       }

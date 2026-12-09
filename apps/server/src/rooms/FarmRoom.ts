@@ -3,6 +3,7 @@ import {
   DEFAULT_SPAWN,
   FACINGS,
   FARM_MSG,
+  MAP_ID,
   TRAVEL_MSG,
   checkPlace,
   executeFarmCommand,
@@ -123,8 +124,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   override onLeave(client: FarmClient): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    // Gone through the gate: the doc already says where they arrived.
-    if (farmer?.owner && !client.userData?.traveled) {
+    // Gone through the gate: the doc already says where they arrived. A connection left behind (a reload, a dropped
+    // socket) may close after the owner went to the village: keep that too.
+    const onThisMap = this.farm.doc.location.mapId === MAP_ID.farm
+    if (farmer?.owner && !client.userData?.traveled && onThisMap) {
       this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
       this.deps.store.markPlayerDirty(this.ownerId)
     }
