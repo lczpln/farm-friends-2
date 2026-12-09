@@ -11,13 +11,13 @@ from common import export, lathe, material, reset, torus_arc  # noqa: E402
 H = 8.0
 R_TOP = 5.0
 R_BOTTOM = 4.0
-WALL = 0.6
+WALL = 1.0
 INSIDE_DROP = 0.5
 HOOPS = (0.15, 0.85)
-HOOP_H = 0.9
-HOOP_OUT = 0.25
-HANDLE_RISE = 4.0
-HANDLE_TUBE = 0.35
+HOOP_H = 1.2
+HOOP_OUT = 0.5
+HANDLE_RISE = 5.0
+HANDLE_TUBE = 0.6
 
 
 def radius(t):
@@ -36,7 +36,7 @@ lathe("inside", [(R_TOP - WALL, H), (radius(1 - INSIDE_DROP) - WALL, floor_z), (
 for k, t in enumerate(HOOPS):
     r = radius(t) + HOOP_OUT
     lathe(f"hoop{k}", [(r, t * H - HOOP_H / 2), (r, t * H + HOOP_H / 2)], iron)
-handle = torus_arc("handle", R_TOP, HANDLE_TUBE, 0, 180, iron)
+handle = torus_arc("handle", R_TOP - WALL / 2, HANDLE_TUBE, 0, 180, iron)
 handle.scale = (1.0, 1.0, HANDLE_RISE / R_TOP)
 handle.location = (0, 0, H - 0.5)
 

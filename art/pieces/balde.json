@@ -11,7 +11,13 @@
    "material": "aduelas",
    "uv": "cyl"
   },
-  "contorno": "@contorno",
+  "contorno": {
+   "material": "plain",
+   "values": {
+    "color": "@contorno",
+    "amplitude": 0
+   }
+  },
   "ferro": "ferro-fino"
  },
  "polish": {

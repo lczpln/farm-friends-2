@@ -7,9 +7,14 @@
   "textureMode": "material"
  },
  "materials": {
-  "tabuas": "tabuas",
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
   "madeira-escura": {
-   "material": "tabuas",
+   "material": "madeira-kit",
    "uvTurn": true,
    "values": {
     "color": "@madeira-escura"
