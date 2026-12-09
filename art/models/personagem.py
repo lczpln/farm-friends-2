@@ -176,8 +176,8 @@ HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-F
 
 
 HAT_TIP = 20
-EYE_X = 0.12
-EYE_Z = -0.08
+EYE_X = 0.1
+EYE_Z = -0.13
 EYE_R = (0.085, 0.09, 0.12)
 HAT_BRIM_Z = 0.47
 HAT_CROWN_H = 0.5
@@ -204,10 +204,10 @@ def base_body(arm, b, bones):
         on_head(ellipsoid(f"orelha.{sx}", (0.06, 0.08, 0.11), (sx * HEAD_R * 0.97, 0.02, HEAD_Z - 0.06), "cabeca", 8, 6), arm)
     marker("face.mid", HEAD_TILT @ Vector((0, 0, HEAD_Z)), arm, "head")
     marker("face.front", HEAD_TILT @ Vector((0, -HEAD_R * 0.95, HEAD_Z)), arm, "head")
-    # the eyes in 3D (Lucas 2026-12-09): dark ovals set into the face, each with a small light catch toward the light
-    for sx in (1, -1):
-        on_head(ellipsoid(f"olho.{sx}", EYE_R, (sx * EYE_X, -HEAD_R * 0.9, HEAD_Z + EYE_Z), "olho", 10, 8), arm)
-        on_head(ellipsoid(f"olho.brilho.{sx}", (0.03, 0.03, 0.035), (sx * EYE_X + 0.025, -HEAD_R * 0.92 - EYE_R[1] * 0.8, HEAD_Z + EYE_Z + 0.035), "olho-brilho", 6, 4), arm)
+    # the eyes in 3D (Lucas 2026-12-09), one slot each: the model places and hides them, atelier's glb.stamps draws each
+    # as a crisp pixel eye over the pixels it covers (the character's glb.stamps)
+    for side, sx in (("e", 1), ("d", -1)):
+        on_head(ellipsoid(f"olho.{side}", EYE_R, (sx * EYE_X, -HEAD_R * 0.9, HEAD_Z + EYE_Z), f"olho-{side}", 10, 8), arm)
     on_head(ellipsoid("nariz", (0.06, 0.06, 0.06), (0, -HEAD_R * 0.97, HEAD_Z - 0.2), "cabeca", 8, 6), arm)
     bind(capsule("pescoco", (0, 0, NECK_Z - 0.1), (0, 0, HEAD_Z - 0.3), 0.14, 0.13, "pele"), arm, "spine")
     bind(ellipsoid("tronco", b["chest"], (0, 0, CHEST_Z), "pele", 16, 10), arm, "spine")
