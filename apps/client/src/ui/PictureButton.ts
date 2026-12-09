@@ -56,6 +56,11 @@ export class PictureButton {
     return this.face.height
   }
 
+  /** Where the face is on screen, in art px. */
+  bounds(): Phaser.Geom.Rectangle {
+    return this.face.getBounds()
+  }
+
   setEnabled(enabled: boolean): this {
     this.enabled = enabled
     this.container.setAlpha(enabled ? 1 : DISABLED_ALPHA)

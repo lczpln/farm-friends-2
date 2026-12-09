@@ -4,6 +4,9 @@ import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
 import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
 import {
+  BUTTON_FONT_KEY,
+  NOTE_MARKER_ICON,
+  START_FEEL,
   ENTRY_DEPTH,
   ENTRY_TEXT,
   NAME_PROBLEM_TEXT,
@@ -22,12 +25,15 @@ import { Paperdoll } from '../../entities/Paperdoll'
 import { DialogBox } from '../../ui/DialogBox'
 import { nameErrorText } from '../../account/nameErrorText'
 import { MessageLine, addText } from '../../ui/entryText'
+import { stackTops } from '../../ui/columnLayout'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
 import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
 const VEIL_ALPHA = 0.35
+/** The reveal dims the farm more, so the card column reads as one moment and not as UI over a busy map. */
+const REVEAL_VEIL_ALPHA = 0.5
 const BIOME_ICON: Record<Biome, string> = {
   rio: 'bioma-rio',
   mata: 'bioma-mata',
@@ -44,6 +50,7 @@ interface FarmCreationData {
   farm?: FarmSummary
   /** The biome was just drawn: play the draw before showing it. */
   draw?: boolean
+  talked?: boolean
 }
 
 /**
@@ -57,6 +64,8 @@ export class FarmCreationScene extends Phaser.Scene {
   private farm: FarmSummary | undefined
   private field: TextField | undefined
   private drawPending = false
+  /** Tio Cedinho already said his line on the reveal: show "Começar" straight away (after a resize). */
+  private talked = false
 
   constructor() {
     super(SCENE_KEY.farmCreation)
@@ -69,6 +78,7 @@ export class FarmCreationScene extends Phaser.Scene {
     this.farm = data.farm
     this.field = undefined
     this.drawPending = data.draw ?? false
+    this.talked = data.talked ?? false
   }
 
   create(): void {
@@ -83,6 +93,7 @@ export class FarmCreationScene extends Phaser.Scene {
       step: this.step,
       name: this.field?.value ?? this.name,
       farm: this.farm,
+      talked: this.talked,
     }))
   }
 
@@ -178,25 +189,53 @@ export class FarmCreationScene extends Phaser.Scene {
     }
   }
 
-  /** The card: the four biome pictures flash by and slow down, then the drawn one lands and its text shows. */
+  /**
+   * The reveal: the card (picture + biome name), the note with its good and bad sides and "Começar", laid as one
+   * column centred above Tio Cedinho's speech box. The four pictures flash by and slow down, then the drawn one lands,
+   * the note shows and the uncle says his line. "Começar" only shows once his line is tapped away (and his box goes),
+   * so it never sits on the box and is read last, right under the card it confirms.
+   */
   private reveal(farm: FarmSummary, animate: boolean): void {
-    addVeil(this, VEIL_ALPHA)
+    addVeil(this, REVEAL_VEIL_ALPHA)
     const centreX = this.scale.width / 2
-    const frame = this.add.image(centreX, 0, ENTRY_SCENE.biomeCardFrame).setDepth(ENTRY_DEPTH.overlay)
-    frame.y = LAYOUT.cardTop + Math.round(frame.height / 2)
-    const picture = this.add.image(centreX, frame.y, BIOME_SCENE[farm.biome]).setDepth(ENTRY_DEPTH.overlay)
+    const frame = this.add.image(centreX, 0, ENTRY_SCENE.biomeCardFrame)
+    const picture = this.add.image(centreX, 0, BIOME_SCENE[farm.biome])
+    const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner)
+    const note = this.add.image(centreX, 0, ENTRY_SCENE.biomeNote)
+    const start = new PictureButton(this, centreX, 0, ENTRY_SCENE.wideButton, ENTRY_TEXT.start, BUTTON_FONT_KEY, () =>
+      goToStep(this, 'farm', { character: this.look, farm }),
+    )
     const box = this.dialog()
-    box.say([UNCLE_BEFORE_DRAW], () => {})
+    const roomBottom = this.scale.height - LAYOUT.dialogFromBottom - box.height - LAYOUT.cardTextGap
+    const [cardTop = 0, bannerTop = 0, noteTop = 0, startTop = 0] = stackTops(
+      [frame.height, banner.height, note.height, start.height],
+      LAYOUT.cardTextGap,
+      LAYOUT.margin,
+      roomBottom,
+    )
+    frame.y = cardTop + Math.round(frame.height / 2)
+    picture.y = frame.y
+    banner.y = bannerTop + Math.round(banner.height / 2)
+    note.y = noteTop + Math.round(note.height / 2)
+    start.container.y = startTop + Math.round(start.height / 2)
+    for (const object of [frame, picture, banner, note, start.container]) object.setDepth(ENTRY_DEPTH.overlay)
+    banner.setVisible(false)
+    note.setVisible(false)
+    start.container.setVisible(false)
+    start.setEnabled(false)
 
     const land = () => {
       picture.setTexture(BIOME_SCENE[farm.biome])
       this.tweens.add({ targets: [frame, picture], scale: { from: 1.08, to: 1 }, duration: TIMING.revealPopMs })
-      this.showBiomeText(farm, frame, box)
+      this.showBiomeText(farm, banner, note)
+      box.say([BIOME_TEXT[farm.biome].uncle], () => this.offerStart(start, box))
     }
-    if (!animate) {
+    if (!animate || this.talked) {
       land()
+      if (this.talked) this.offerStart(start, box)
       return
     }
+    box.say([UNCLE_BEFORE_DRAW], () => {})
     let delay = TIMING.drawFirstStepMs
     let at = 0
     for (let step = 0; step < TIMING.drawSpinSteps; step++) {
@@ -208,48 +247,54 @@ export class FarmCreationScene extends Phaser.Scene {
     this.time.delayedCall(at + delay, land)
   }
 
-  private showBiomeText(farm: FarmSummary, frame: Phaser.GameObjects.Image, box: DialogBox): void {
+  /** The biome's name on the banner (its icon on the left) and its good and bad sides on the note. */
+  private showBiomeText(farm: FarmSummary, banner: Phaser.GameObjects.Image, note: Phaser.GameObjects.Image): void {
     const text = BIOME_TEXT[farm.biome]
     const centreX = this.scale.width / 2
-    let y = frame.y + frame.height / 2 + LAYOUT.cardTextGap
-    const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner).setDepth(ENTRY_DEPTH.overlay)
-    banner.y = y + Math.round(banner.height / 2)
-    const nameLine = addText(
-      this,
-      centreX + LAYOUT.biomeNameShift,
-      banner.y,
-      HUD_FONT_KEY,
-      text.name,
-      0.5,
-      0.5,
-    ).setDepth(ENTRY_DEPTH.overlay)
+    banner.setVisible(true)
+    note.setVisible(true)
+    const nameLine = addText(this, centreX + LAYOUT.biomeNameShift, banner.y, HUD_FONT_KEY, text.name, 0.5, 0.5)
+    nameLine.setDepth(ENTRY_DEPTH.overlay)
     addIcon(this, nameLine.x - nameLine.width / 2 - LAYOUT.biomeIconGap, banner.y, BIOME_ICON[farm.biome]).setDepth(
       ENTRY_DEPTH.overlay,
     )
-    y = banner.y + banner.height / 2 + LAYOUT.cardTextGap
-    const note = this.add.image(centreX, 0, ENTRY_SCENE.biomeNote).setDepth(ENTRY_DEPTH.overlay)
-    note.y = y + Math.round(note.height / 2)
     const noteLeft = Math.round(centreX - note.width / 2) + LAYOUT.notePadding
-    let lineTop = y + LAYOUT.notePadding
-    for (const line of [`${ENTRY_TEXT.advantage} ${text.advantage}`, `${ENTRY_TEXT.drawback} ${text.drawback}`]) {
-      const shown = addText(this, noteLeft, lineTop, LABEL_FONT_KEY, '', 0, 0)
-        .setMaxWidth(note.width - LAYOUT.notePadding * 2)
-        .setText(line)
-        .setDepth(ENTRY_DEPTH.overlay)
+    const textLeft = noteLeft + LAYOUT.noteMarkerWidth + LAYOUT.noteMarkerGap
+    const textWidth = note.width - LAYOUT.notePadding * 2 - LAYOUT.noteMarkerWidth - LAYOUT.noteMarkerGap
+    let lineTop = note.y - Math.round(note.height / 2) + LAYOUT.notePadding
+    for (const [marker, line] of [
+      [NOTE_MARKER_ICON.advantage, text.advantage],
+      [NOTE_MARKER_ICON.drawback, text.drawback],
+    ] as const) {
+      const shown = addText(this, textLeft, lineTop, LABEL_FONT_KEY, 'A', 0, 0).setDepth(ENTRY_DEPTH.overlay)
+      const firstLineMiddle = lineTop + Math.round(shown.height / 2)
+      shown.setMaxWidth(textWidth).setText(line)
+      addIcon(this, noteLeft + LAYOUT.noteMarkerWidth / 2, firstLineMiddle, marker).setDepth(ENTRY_DEPTH.overlay)
       lineTop += shown.height + LAYOUT.textLineGap
     }
-    y = note.y + note.height / 2
-    box.say([text.uncle], () => goToStep(this, 'farm', { character: this.look, farm }))
-    const start = new PictureButton(
-      this,
-      centreX,
-      y + LAYOUT.cardTextGap,
-      ENTRY_SCENE.button,
-      ENTRY_TEXT.start,
-      HUD_FONT_KEY,
-      () => goToStep(this, 'farm', { character: this.look, farm }),
+  }
+
+  /**
+   * The uncle is done: his box goes and "Começar" pops in under the note. It wakes a moment later, so the tap that
+   * closed the box cannot also start the game, and pulses softly if the player waits.
+   */
+  private offerStart(start: PictureButton, box: DialogBox): void {
+    this.talked = true
+    box.container.destroy()
+    const button = start.container.setVisible(true).setScale(START_FEEL.popFromScale).setAlpha(0)
+    this.tweens.add({ targets: button, alpha: 1, duration: TIMING.startShowMs })
+    this.tweens.add({ targets: button, scale: 1, duration: TIMING.startPopMs, ease: 'Back.easeOut' })
+    this.time.delayedCall(TIMING.startGuardMs, () => start.setEnabled(true))
+    this.time.delayedCall(TIMING.startIdlePulseMs, () =>
+      this.tweens.add({
+        targets: button,
+        scale: START_FEEL.pulseScale,
+        duration: TIMING.startPulseMs / 2,
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: TIMING.startPulseGapMs,
+        ease: 'Sine.easeInOut',
+      }),
     )
-    start.container.y += Math.round(start.height / 2)
-    start.container.setDepth(ENTRY_DEPTH.overlay)
   }
 }

@@ -72,21 +72,26 @@ export class CharacterScene extends Phaser.Scene {
     addBackdrop(this, ENTRY_SCENE.titleBackdrop)
     addVeil(this, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
     const centreX = this.scale.width / 2
+    const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height
+    const lift = this.shortScreenLift(fieldHeight)
+    const previewFoot = LAYOUT.previewFoot - lift
 
-    const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner).setDepth(ENTRY_DEPTH.widgets)
-    banner.y = LAYOUT.bannerTop + Math.round(banner.height / 2)
-    addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.characterTitle, 0.5, 0.5).setDepth(ENTRY_DEPTH.widgets)
+    // On a short screen the title goes, and everything moves up into its room.
+    if (lift === 0) {
+      const banner = this.add.image(centreX, 0, ENTRY_SCENE.banner).setDepth(ENTRY_DEPTH.widgets)
+      banner.y = LAYOUT.bannerTop + Math.round(banner.height / 2)
+      addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.characterTitle, 0.5, 0.5).setDepth(ENTRY_DEPTH.widgets)
+    }
 
     this.doll = new Paperdoll(this, this.draft.look())
     this.doll.sprite
-      .setPosition(Math.round(centreX), LAYOUT.previewFoot)
+      .setPosition(Math.round(centreX), previewFoot)
       .setScale(LAYOUT.previewScale)
       .setDepth(ENTRY_DEPTH.characters)
     this.doll.play(CHARACTER_CYCLE.idle, this.facing)
-    this.addTurnButtons(centreX)
+    this.addTurnButtons(centreX, previewFoot)
 
-    const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height
-    const nameFieldY = LAYOUT.previewFoot + LAYOUT.panelGap + Math.round(fieldHeight / 2)
+    const nameFieldY = previewFoot + LAYOUT.panelGap + Math.round(fieldHeight / 2)
     this.nameField = new TextField(
       this,
       centreX,
@@ -122,8 +127,27 @@ export class CharacterScene extends Phaser.Scene {
     )
   }
 
-  private addTurnButtons(centreX: number): void {
-    const y = LAYOUT.previewFoot - LAYOUT.optionRowHeight * 2
+  /**
+   * How far the screen is too short for the whole column (preview, name, options, "Pronto" and its message line), up to
+   * the title's room: on such a screen the title is left out and the rest moves up by this much.
+   */
+  private shortScreenLift(fieldHeight: number): number {
+    const panelHeight = this.textures.getFrame(ENTRY_SCENE.optionsPanel).height
+    const buttonHeight = this.textures.getFrame(ENTRY_SCENE.button).height
+    const bottom =
+      LAYOUT.previewFoot +
+      LAYOUT.panelGap * 3 +
+      fieldHeight +
+      panelHeight +
+      buttonHeight +
+      LAYOUT.textLineGap +
+      LAYOUT.statusLineHeight
+    const tooTall = bottom + LAYOUT.margin - this.scale.height
+    return tooTall <= 0 ? 0 : Math.min(tooTall, LAYOUT.titleRoom)
+  }
+
+  private addTurnButtons(centreX: number, previewFoot: number): void {
+    const y = previewFoot - LAYOUT.optionRowHeight * 2
     const turn = (dx: number, icon: string, step: number) => {
       const button = new PictureButton(
         this,

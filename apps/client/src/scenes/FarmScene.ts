@@ -77,6 +77,11 @@ import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
+import { StepClock } from '../farm/StepClock'
+import { StepDust } from '../farm/StepDust'
+import { FarmerGhost } from '../world/FarmerGhost'
+import { OcclusionFade } from '../world/OcclusionFade'
+import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
@@ -84,7 +89,6 @@ import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
-import { Occlusion } from '../world/Occlusion'
 import { PlaceLabels } from '../world/PlaceLabels'
 import { createSignLabels } from '../world/SignLabels'
 import { showNameCard } from '../ui/NameCard'
@@ -124,7 +128,6 @@ export class FarmScene extends Phaser.Scene {
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
-  private occlusion!: Occlusion
   private placeLabels!: PlaceLabels
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
@@ -139,6 +142,10 @@ export class FarmScene extends Phaser.Scene {
   private costTag!: EnergyCostTag
   private audio!: GameAudio
   private soundscape!: FarmSoundscape
+  private readonly stepClock = new StepClock()
+  private stepDust!: StepDust
+  private occlusion!: OcclusionFade
+  private farmerGhost!: FarmerGhost
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   private lowEnergyWarned = false
@@ -225,6 +232,8 @@ export class FarmScene extends Phaser.Scene {
     const crops = this.crops
     this.plots = new FarmPlots(session, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
+    this.stepDust = new StepDust(this.ground, this.workEffects)
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
     if (this.room && !session.canWork)
       this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
@@ -252,9 +261,8 @@ export class FarmScene extends Phaser.Scene {
     )
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
-    this.occlusion = new Occlusion(this.player)
-    this.occlusion.addImages(pieceImages)
     this.placeLabels = new PlaceLabels(this.cameras.main, createSignLabels(this, this.map, pieceImages))
+    this.farmerGhost = new FarmerGhost(this, this.player.sprite)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
@@ -406,9 +414,14 @@ export class FarmScene extends Phaser.Scene {
     this.walker.update(deltaMs)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
-    this.occlusion.update(deltaMs)
+    if (this.stepClock.tick(deltaMs, this.player.isMoving)) {
+      const { x, y } = this.player.position
+      this.soundscape.playStep(x, y)
+      this.stepDust.puff(x, y)
+    }
+    this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
+    this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.placeLabels.update(this.remoteFarmers?.nameBounds() ?? [])
-    this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------

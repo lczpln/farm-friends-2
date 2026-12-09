@@ -3,8 +3,8 @@
  "label": "Entrada: Caixa de fala",
  "mode": "screen",
  "size": [
-  688,
-  240
+  624,
+  256
  ],
  "layers": [
   "fundo"
