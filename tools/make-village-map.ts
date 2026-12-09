@@ -2,8 +2,9 @@
  * Writes the Vila do Sino map (maps/vila.tmj), layout B "ladeira" of docs/design/village.md: a street that climbs
  * the portrait screen from the farms' gate, the fair square halfway up, the chapel square at the top.
  *
- * Buildings have no art yet (Lucas, 2026-12-07: map and art in parallel), so each one is a placeholder zone the
- * client draws as a plain box, with a collision block on its cells. Swap them for atelier pieces as the art lands.
+ * Buildings are atelier pieces (Blender models; their footprints block the ground). The landmarks still without art
+ * (capela, torre do sino, coreto: thread "Regerar os assets com o motor novo") are placeholder zones the client draws
+ * as plain boxes, with a collision block on their cells. Swap them for pieces as the art lands.
  * Run `pnpm art:export` first so the tilesets are current.
  * usage: pnpm map:village
  */
@@ -99,21 +100,28 @@ const STREETS: readonly CellRect[] = [
   ]),
 ]
 
-const { shop, home, ruin, prop } = PLACEHOLDER_TYPE
-/** Buildings and street furniture without art yet: label, kind and cells. Doors face the camera (critic, 2026-12-07). */
+const { ruin } = PLACEHOLDER_TYPE
+/** Landmarks without art yet: label, kind and cells. */
 const PLACEHOLDERS: readonly (readonly [label: string, type: PlaceholderType, rect: CellRect])[] = [
-  ['Venda da Tia Lurdinha', shop, { u0: 18, v0: 12, u1: 21, v1: 15 }],
-  ['Forja da Dona Cida', shop, { u0: 26, v0: 21, u1: 28, v1: 23 }],
-  ['Carpintaria do Mané', shop, { u0: 21, v0: 26, u1: 23, v1: 28 }],
-  ['Casa do Seu Zeca', home, { u0: 12, v0: 16, u1: 14, v1: 18 }],
-  ['Casa do Tio Cedinho', home, { u0: 8, v0: 3, u1: 10, v1: 5 }],
   ['Capela', ruin, { u0: 3, v0: 2, u1: 6, v1: 4 }],
   ['Torre do sino', ruin, { u0: 2, v0: 5, u1: 3, v1: 6 }],
   ['Coreto', ruin, { u0: 8, v0: 8, u1: 9, v1: 9 }],
-  ['Banca da feira', prop, { u0: 17, v0: 19, u1: 18, v1: 19 }],
-  ['Mural', prop, { u0: 22, v0: 21, u1: 22, v1: 21 }],
-  ['Banco', prop, { u0: 18, v0: 22, u1: 19, v1: 22 }],
-  ['Chafariz', prop, { u0: 20, v0: 18, u1: 21, v1: 19 }],
+]
+
+/**
+ * Buildings and street furniture: the piece at its foot, and the lot its footprint covers (kept clear of trees). Feet
+ * are set so each footprint stays off the streets, with doors facing the camera (critic, 2026-12-07).
+ */
+const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
+  [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
+  [['forja', 28.55, 22.23], { u0: 27, v0: 21, u1: 31, v1: 23 }],
+  [['carpintaria', 21.77, 28.51], { u0: 20, v0: 27, u1: 24, v1: 30 }],
+  [['casa-zeca', 13, 17.27], { u0: 11, v0: 16, u1: 15, v1: 19 }],
+  [['casa-cedinho', 10.3, 2.4], { u0: 8, v0: 1, u1: 12, v1: 4 }],
+  [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
+  [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
+  [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
+  [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
 ]
 
 /** The gate to the farms (on the bottom left edge, across the street): walking through it leads home. */
@@ -128,7 +136,7 @@ const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: M
 /** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
 const ARRIVAL_TILE = [29, 28.5] as const
 /** The signpost inside the gate reads the way home (drawn by the game on the placa piece). */
-const HOME_SIGN: Placed = ['placa', 31.4, 30.6]
+const HOME_SIGN: Placed = ['placa-larga', 31.4, 30.6]
 const HOME_SIGN_TEXT = 'Fazenda'
 const HOME_SIGN_CELL: CellRect = { u0: 31, v0: 30, u1: 31, v1: 30 }
 /**
@@ -247,13 +255,18 @@ function placeable(ground: Ground, [, u, v]: Placed): boolean {
       if (ground.terrainOf(Math.floor(mu) + du, Math.floor(mv) + dv) === GROUND_TERRAIN.path) return false
     }
   }
-  return !PLACEHOLDERS.some(([, , rect]) => near(rect)) && !inRect(GATE, u, v)
+  return (
+    !PLACEHOLDERS.some(([, , rect]) => near(rect)) && !BUILDINGS.some(([, lot]) => near(lot)) && !inRect(GATE, u, v)
+  )
 }
 
 function writeMap(): void {
   const ground = layGround()
   const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
-  const village = [...GATE_PIECES, HOME_SIGN, ...TREES.filter((tree) => placeable(ground, tree))].map(shiftPlaced)
+  const buildings = BUILDINGS.map(([piece]) => piece)
+  const village = [...GATE_PIECES, HOME_SIGN, ...buildings, ...TREES.filter((tree) => placeable(ground, tree))].map(
+    shiftPlaced,
+  )
   map.addPieces([...village, ...borderTrees(ground)])
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)

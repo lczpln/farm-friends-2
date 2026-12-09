@@ -84,7 +84,7 @@ const YARD: readonly Placed[] = [
   ['lenha', 9.2, 12.6],
   ['balde', 17.6, 10.8],
   ['caixa-correio', 13.6, 31.5],
-  ['placa', 9.8, 29.5],
+  ['placa-larga', 9.8, 29.5],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
