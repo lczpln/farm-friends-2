@@ -3,33 +3,23 @@
  "label": "Calça",
  "slot": "bottom",
  "layer": 2,
+ "slots": [
+  "calca"
+ ],
  "colors": {
-  "pano": "@agua"
+  "calca": "@agua"
  },
  "variants": {
   "marrom": {
    "colors": {
-    "pano": "@madeira-escura"
+    "calca": "@madeira-escura"
    }
   },
   "caqui": {
    "colors": {
-    "pano": "@capacho"
+    "calca": "@capacho"
    }
   }
  },
- "paint": [
-  {
-   "on": [
-    "pelvis",
-    "hipl",
-    "hipr",
-    "thighl",
-    "thighr",
-    "shinl",
-    "shinr"
-   ],
-   "color": "pano"
-  }
- ]
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
 }

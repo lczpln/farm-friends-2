@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import box, cylinder, export, gable, lathe, material, reset  # noqa: E402
+from common import box, cylinder, export, gable, lathe, marker, material, reset  # noqa: E402
 
 RING_OUT = 3.6
 RING_IN = 2.9
@@ -24,6 +24,8 @@ ROOF_RISE = 3.0
 ROOF_LEN = 9.2       # along the ridge
 ROOF_T = 0.35
 ROOF_EAVE = 0.4
+MOSS_AT = (200,)   # degrees round the ring's top: one clump on the front left, where it shows (the piece stamps a moss tuft)
+MARK = 0.3
 
 reset()
 stone = material("pedra", (0.49, 0.35, 0.3))
@@ -53,5 +55,9 @@ for side in (-1, 1):
     box(f"roof{side}", (ROOF_LEN, slab, ROOF_T), (0, y, z), roof, rot=(-side * math.degrees(slope), 0, 0))
 gable("gable", ROOF_SPAN, ROOF_RISE, ROOF_LEN - 2 * ROOF_EAVE, POST_TOP, dark)
 box("ridge", (ROOF_LEN + 0.2, 0.5, 0.5), (0, 0, POST_TOP + ROOF_RISE + 0.1), dark)
+
+mid = (RING_OUT + RING_IN) / 2
+for k, a in enumerate(MOSS_AT):
+    marker(f"musgo-{k + 1}", (mid * math.cos(math.radians(a)), mid * math.sin(math.radians(a)), RING_H), (MARK, MARK, 0.04))
 
 export("poco.glb")

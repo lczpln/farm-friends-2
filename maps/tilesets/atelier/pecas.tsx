@@ -717,10 +717,10 @@
    <property name="piece" value="enxada"/>
    <property name="frame" value="enxada"/>
   </properties>
-  <image source="pecas/enxada.png" width="26" height="60"/>
+  <image source="pecas/enxada.png" width="22" height="62"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="13" y="30">
-    <polygon points="-0.25,-0.61 1.4,0.22 0.05,0.9 -1.6,0.07"/>
+   <object id="1" name="pegada" x="11" y="31">
+    <polygon points="-0.55,-0.58 1.3,0.34 0.11,0.93 -1.74,0.01"/>
    </object>
   </objectgroup>
  </tile>
@@ -938,7 +938,7 @@
    <property name="piece" value="lagoa"/>
    <property name="frame" value="lagoa"/>
   </properties>
-  <image source="pecas/lagoa.png" width="144" height="56"/>
+  <image source="pecas/lagoa.png" width="130" height="64"/>
  </tile>
  <tile id="101">
   <properties>
@@ -1022,10 +1022,10 @@
    <property name="piece" value="lenha"/>
    <property name="frame" value="lenha"/>
   </properties>
-  <image source="pecas/lenha.png" width="44" height="60"/>
+  <image source="pecas/lenha.png" width="42" height="62"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="22" y="30">
-    <polygon points="-2.76,-9.77 19.64,1.42 1.82,10.33 -20.58,-0.86"/>
+   <object id="1" name="pegada" x="21" y="31">
+    <polygon points="-3.2,-9.35 18.52,1.51 2.15,9.7 -19.58,-1.17"/>
    </object>
   </objectgroup>
  </tile>
@@ -1488,10 +1488,10 @@
    <property name="piece" value="regador"/>
    <property name="frame" value="regador"/>
   </properties>
-  <image source="pecas/regador.png" width="36" height="38"/>
+  <image source="pecas/regador.png" width="30" height="38"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="19">
-    <polygon points="1.12,-2.44 7.72,0.86 0.04,4.7 -6.56,1.41"/>
+   <object id="1" name="pegada" x="15" y="19">
+    <polygon points="0.64,-1.58 5.68,0.94 -0.04,3.8 -5.08,1.28"/>
    </object>
   </objectgroup>
  </tile>
@@ -1500,10 +1500,10 @@
    <property name="piece" value="rocha"/>
    <property name="frame" value="rocha"/>
   </properties>
-  <image source="pecas/rocha.png" width="34" height="30"/>
+  <image source="pecas/rocha.png" width="32" height="30"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="15">
-    <polygon points="-6.75,-1.7 4.49,3.93 -1.29,6.82 -12.53,1.19"/>
+   <object id="1" name="pegada" x="16" y="15">
+    <polygon points="-2.66,-6.98 14.37,1.53 2.02,7.71 -15.01,-0.81"/>
    </object>
   </objectgroup>
  </tile>
@@ -1513,10 +1513,10 @@
    <property name="variant" value="Pequena"/>
    <property name="frame" value="rocha_pequena"/>
   </properties>
-  <image source="pecas/rocha.png" width="34" height="30"/>
+  <image source="pecas/rocha.png" width="32" height="30"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="17" y="15">
-    <polygon points="-6.75,-1.7 4.49,3.93 -1.29,6.82 -12.53,1.19"/>
+   <object id="1" name="pegada" x="16" y="15">
+    <polygon points="-2.66,-6.98 14.37,1.53 2.02,7.71 -15.01,-0.81"/>
    </object>
   </objectgroup>
  </tile>
@@ -1526,10 +1526,10 @@
    <property name="variant" value="Grande"/>
    <property name="frame" value="rocha_grande"/>
   </properties>
-  <image source="pecas/rocha_grande.png" width="38" height="46"/>
+  <image source="pecas/rocha_grande.png" width="46" height="60"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="19" y="23">
-    <polygon points="-5.53,-2.61 15.66,7.98 4.28,13.67 -16.91,3.08"/>
+   <object id="1" name="pegada" x="23" y="30">
+    <polygon points="-4.17,-12.62 25.05,1.99 3.55,12.74 -25.67,-1.87"/>
    </object>
   </objectgroup>
  </tile>
@@ -1538,10 +1538,10 @@
    <property name="piece" value="rochedo"/>
    <property name="frame" value="rochedo"/>
   </properties>
-  <image source="pecas/rochedo.png" width="82" height="110"/>
+  <image source="pecas/rochedo.png" width="76" height="110"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="41" y="55">
-    <polygon points="-27.74,-13.76 29.18,14.69 2.57,28 -54.34,-0.46"/>
+   <object id="1" name="pegada" x="38" y="55">
+    <polygon points="-10.91,-25.11 49.56,5.13 10.74,24.54 -49.74,-5.7"/>
    </object>
   </objectgroup>
  </tile>
@@ -1550,10 +1550,10 @@
    <property name="piece" value="semente-mao"/>
    <property name="frame" value="semente-mao"/>
   </properties>
-  <image source="pecas/semente-mao.png" width="6" height="6"/>
+  <image source="pecas/semente-mao.png" width="6" height="8"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="3" y="3">
-    <polygon points="-0.23,-1.03 1.45,-0.19 -0.05,0.56 -1.73,-0.28"/>
+   <object id="1" name="pegada" x="3" y="4">
+    <polygon points="0.1,-0.78 1.47,-0.1 0.11,0.58 -1.25,-0.11"/>
    </object>
   </objectgroup>
  </tile>
@@ -1562,10 +1562,10 @@
    <property name="piece" value="toco"/>
    <property name="frame" value="toco"/>
   </properties>
-  <image source="pecas/toco.png" width="40" height="44"/>
+  <image source="pecas/toco.png" width="42" height="42"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="20" y="22">
-    <polygon points="-0.54,-11.71 24.59,0.85 4.98,10.65 -20.14,-1.91"/>
+   <object id="1" name="pegada" x="21" y="21">
+    <polygon points="-2.06,-10.48 21.32,1.21 2.27,10.73 -21.11,-0.95"/>
    </object>
   </objectgroup>
  </tile>
