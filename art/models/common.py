@@ -186,3 +186,11 @@ def shave(bm, n, cut):
     edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
     if edges:
         bmesh.ops.contextual_create(bm, geom=edges)
+
+
+def marker(name, at, size, rgb=(0.3, 0.2, 0.15)):
+    """A tiny box of its own slot on a surface, where the piece stamps a detail (a nail, a knot, rust, moss).
+
+    The stamp lands on the box's visible pixels; a marker hidden from the camera gets no stamp.
+    """
+    return box(name, size, at, material(name, rgb))

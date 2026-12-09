@@ -9,7 +9,29 @@
    0,
    0
   ],
-  "textureMode": "material"
+  "textureMode": "material",
+  "stamps": {
+   "musgo-1": {
+    "rows": [
+     "...l.lll.l.......",
+     ".llmlmmmlmll.l...",
+     "lmmmmmmdmmmmlml..",
+     "mmmddmmdddmmmmml.",
+     ".mmdddddddmmm.mm.",
+     "..mmmdddmmm..m...",
+     "...m..mm..m......"
+    ],
+    "legend": {
+     "l": "#8a9a5c",
+     "m": "@hera",
+     "d": "#3f5230"
+    },
+    "replace": "none",
+    "minPx": 3,
+    "dy": 0,
+    "dx": 2
+   }
+  }
  },
  "materials": {
   "pedra": {
@@ -32,6 +54,10 @@
    "values": {
     "color": "@pedra"
    }
+  },
+  "musgo-1": {
+   "material": "pedra-base",
+   "uv": "cyl"
   }
  },
  "polish": {
