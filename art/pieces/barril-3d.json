@@ -1,0 +1,12 @@
+{
+ "id": "barril-3d",
+ "label": "barril (Blender)",
+ "glb": { "file": "models/barril.glb", "height": 40, "textureMode": "material" },
+ "materials": {
+  "aduelas": "aduelas",
+  "ferro": "ferro-fino",
+  "madeira-escura": "@madeira-escura"
+ },
+ "polish": { "tones": 3, "drawn": true },
+ "density": 2
+}

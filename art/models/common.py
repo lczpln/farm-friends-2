@@ -1,0 +1,86 @@
+"""Shared helpers for the farm's Blender models (run by `mlab blender`, never by the game).
+
+Each slot is named after the project material it stands for, so pieces/<id>.json maps it 1:1.
+"""
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+
+
+def out_path(default):
+    rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    return rest[rest.index("--out") + 1] if "--out" in rest else default
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def material(name, rgb=(0.6, 0.6, 0.6)):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.diffuse_color = (*rgb, 1.0)
+    return mat
+
+
+def mesh_object(name, bm, mat):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    return obj
+
+
+def lathe(name, profile, mat, segments=24, cap_top=False, cap_bottom=False, facing_in=False):
+    """Spin a (radius, height) profile, listed bottom to top, around the vertical axis.
+
+    facing_in turns the faces toward the axis: the inside of a cup seen from above.
+    """
+    bm = bmesh.new()
+    rings = []
+    for r, z in profile:
+        ring = [bm.verts.new((r * math.cos(2 * math.pi * i / segments), r * math.sin(2 * math.pi * i / segments), z))
+                for i in range(segments)]
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(segments):
+            j = (i + 1) % segments
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    if cap_bottom:
+        bm.faces.new(list(reversed(rings[0])))
+    if cap_top:
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if facing_in:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    return mesh_object(name, bm, mat)
+
+
+def box(name, size, at, mat, rot=(0, 0, 0)):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+    obj = mesh_object(name, bm, mat)
+    obj.location = at
+    obj.rotation_euler = [math.radians(a) for a in rot]
+    return obj
+
+
+def cylinder(name, radius, depth, at, mat, rot=(0, 0, 0), segments=12):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=depth)
+    obj = mesh_object(name, bm, mat)
+    obj.location = at
+    obj.rotation_euler = [math.radians(a) for a in rot]
+    return obj
+
+
+def export(default):
+    out = out_path(default)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True,
+                              export_materials="EXPORT", export_animations=False)

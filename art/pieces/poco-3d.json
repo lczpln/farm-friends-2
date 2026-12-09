@@ -1,0 +1,14 @@
+{
+ "id": "poco-3d",
+ "label": "poço (Blender)",
+ "glb": { "file": "models/poco.glb", "unit": 10, "rot": [0, 0, 0], "textureMode": "material" },
+ "materials": {
+  "pedra": "pedra-kit",
+  "agua": "agua",
+  "madeira": "madeira-kit",
+  "madeira-escura": "@madeira-escura",
+  "telhado": "telha-kit"
+ },
+ "polish": { "tones": 4, "drawn": true },
+ "density": 2
+}
