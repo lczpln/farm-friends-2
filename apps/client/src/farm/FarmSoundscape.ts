@@ -1,14 +1,12 @@
 import { GROUND_TERRAIN, isBrazilNight, type Ground } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
-import { AMBIENCE_PREFIX, SOUND, STEP_INTERVAL_MS } from '../constants/audio'
+import { AMBIENCE_PREFIX, SOUND } from '../constants/audio'
 
 /**
  * The farm's sound bed: day or night music and ambience by the Brasília hour (the biome's ambience by day), and
  * footsteps by the ground under the farmer.
  */
 export class FarmSoundscape {
-  private stepLeftMs = 0
-
   constructor(
     private readonly audio: GameAudio,
     private readonly ground: Ground,
@@ -22,15 +20,8 @@ export class FarmSoundscape {
     this.audio.playAmbience(day ? `${AMBIENCE_PREFIX}${this.biome}` : SOUND.ambienceNight)
   }
 
-  /** A footstep every STEP_INTERVAL_MS while the farmer moves. */
-  updateSteps(deltaMs: number, moving: boolean, u: number, v: number): void {
-    if (!moving) {
-      this.stepLeftMs = 0
-      return
-    }
-    this.stepLeftMs -= deltaMs
-    if (this.stepLeftMs > 0) return
-    this.stepLeftMs = STEP_INTERVAL_MS
+  /** One footstep's sound, by the ground under the farmer at (u, v) tiles. */
+  playStep(u: number, v: number): void {
     const terrain = this.ground.terrainOf(Math.floor(u), Math.floor(v))
     this.audio.play(terrain === GROUND_TERRAIN.grass ? SOUND.stepGrass : SOUND.stepEarth)
   }

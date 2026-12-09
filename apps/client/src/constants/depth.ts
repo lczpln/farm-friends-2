@@ -10,6 +10,8 @@ export const DEPTH = {
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */
+  /** The farmer's see-through copy while a piece in front of them is faded. */
+  farmerGhost: 700_000,
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   bubbles: 900_000,

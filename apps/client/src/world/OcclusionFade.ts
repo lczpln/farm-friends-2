@@ -1,0 +1,135 @@
+import type Phaser from 'phaser'
+import {
+  FARMER_BODY_HEIGHT_PX,
+  FARMER_BODY_WIDTH_PX,
+  FOLIAGE_PIECES,
+  OCCLUDED_ALPHA,
+  OCCLUDED_FOLIAGE_ALPHA,
+  OCCLUDER_MIN_HEIGHT_PX,
+  OCCLUSION_FADE_MS,
+  OCCLUSION_HIDE_AFTER_MS,
+  OCCLUSION_SHOW_AFTER_MS,
+} from '../constants/render'
+
+/** A box in world px. */
+export interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Whether a piece (its picture's box and foot y) hides a farmer whose body is `body` and foot is at `footY`. */
+export function hidesFarmer(piece: Box, pieceFootY: number, body: Box, footY: number): boolean {
+  const inFront = pieceFootY > footY
+  const overlaps =
+    piece.x < body.x + body.width &&
+    body.x < piece.x + piece.width &&
+    piece.y < body.y + body.height &&
+    body.y < piece.y + piece.height
+  return inFront && overlaps
+}
+
+/** How see-through a piece gets while it hides the farmer. */
+export function occludedAlphaOf(piece: string): number {
+  return FOLIAGE_PIECES.has(piece) ? OCCLUDED_FOLIAGE_ALPHA : OCCLUDED_ALPHA
+}
+
+/** The alpha one frame later, moving toward `target` so a full fade to `faded` takes OCCLUSION_FADE_MS. */
+export function fadeToward(alpha: number, target: number, deltaMs: number, faded = OCCLUDED_ALPHA): number {
+  const step = ((1 - faded) * deltaMs) / OCCLUSION_FADE_MS
+  return alpha < target ? Math.min(target, alpha + step) : Math.max(target, alpha - step)
+}
+
+/** Heights on the farmer's body, as shares of its height above the foot, that a piece must cover to hide them. */
+const BODY_PROBES = [0.2, 0.5, 0.8] as const
+
+/** Whether a piece's picture has an opaque pixel at (x, y), world px. */
+export type CoversPoint = (image: Phaser.GameObjects.Image, x: number, y: number) => boolean
+
+interface Occluder {
+  image: Phaser.GameObjects.Image
+  box: Box
+  faded: number
+  /** Whether the picture covers the farmer right now. */
+  covering: boolean
+  /** Whether the piece is faded (or fading): follows `covering` only after it held for a while, so edges don't flicker. */
+  hiding: boolean
+  /** How long `covering` has disagreed with `hiding`. */
+  pendingMs: number
+}
+
+/**
+ * Tall pieces (trees, the house, the well) fade while the farmer stands behind them, so the farmer always reads.
+ * The pieces never move, so their boxes are taken once. A piece whose box holds the farmer only hides them when
+ * its picture is opaque over their body (a box's empty corners never fade the house); that pixel test runs only
+ * when the farmer moved.
+ */
+export class OcclusionFade {
+  private readonly occluders: Occluder[]
+  private readonly body: Box = { x: 0, y: 0, width: FARMER_BODY_WIDTH_PX, height: FARMER_BODY_HEIGHT_PX }
+
+  private lastFootX = Number.NaN
+  private lastFootY = Number.NaN
+
+  constructor(
+    images: readonly Phaser.GameObjects.Image[],
+    private readonly coversPoint: CoversPoint,
+  ) {
+    this.occluders = images
+      .filter((image) => image.displayHeight >= OCCLUDER_MIN_HEIGHT_PX)
+      .map((image) => {
+        const { x, y, width, height } = image.getBounds()
+        return {
+          image,
+          box: { x, y, width, height },
+          faded: occludedAlphaOf(image.frame.name),
+          covering: false,
+          hiding: false,
+          pendingMs: 0,
+        }
+      })
+  }
+
+  /** Whether any piece in front of the farmer is faded (or fading) now. */
+  get hidingFarmer(): boolean {
+    return this.occluders.some((occluder) => occluder.hiding)
+  }
+
+  /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
+  update(deltaMs: number, footX: number, footY: number): void {
+    if (footX !== this.lastFootX || footY !== this.lastFootY) this.findHiders(footX, footY)
+    for (const occluder of this.occluders) {
+      settleHiding(occluder, deltaMs)
+      const { image, faded } = occluder
+      const target = occluder.hiding ? faded : 1
+      if (image.alpha !== target) image.setAlpha(fadeToward(image.alpha, target, deltaMs, faded))
+    }
+  }
+
+  private findHiders(footX: number, footY: number): void {
+    this.lastFootX = footX
+    this.lastFootY = footY
+    this.body.x = footX - FARMER_BODY_WIDTH_PX / 2
+    this.body.y = footY - FARMER_BODY_HEIGHT_PX
+    for (const occluder of this.occluders) {
+      occluder.covering =
+        hidesFarmer(occluder.box, occluder.image.y, this.body, footY) &&
+        BODY_PROBES.some((share) => this.coversPoint(occluder.image, footX, footY - share * FARMER_BODY_HEIGHT_PX))
+    }
+  }
+}
+
+/** Moves `hiding` to `covering` once they have disagreed for the hide or show delay. */
+function settleHiding(occluder: Occluder, deltaMs: number): void {
+  if (occluder.covering === occluder.hiding) {
+    occluder.pendingMs = 0
+    return
+  }
+  occluder.pendingMs += deltaMs
+  const delay = occluder.covering ? OCCLUSION_HIDE_AFTER_MS : OCCLUSION_SHOW_AFTER_MS
+  if (occluder.pendingMs >= delay) {
+    occluder.hiding = occluder.covering
+    occluder.pendingMs = 0
+  }
+}

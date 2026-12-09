@@ -7,10 +7,7 @@ import type { FarmScene } from '../scenes/FarmScene'
 import { DEBUG_ENABLED, PERF_ENABLED } from './debugFlags'
 import { BYTES_PER_MB, PerfProbe, type PerfStats } from './PerfProbe'
 
-interface ScreenPoint {
-  x: number
-  y: number
-}
+import { worldToPage as pageOfWorld, type ScreenPoint } from './worldDebugApi'
 
 /** What scripted checks (Playwright smoke and perf walk) can read and do. */
 export interface DebugApi {
@@ -109,15 +106,7 @@ function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {
   if (!DEBUG_ENABLED) return
   if (PERF_ENABLED && !probe) probe = new PerfProbe(game)
-  const worldToPage = (worldX: number, worldY: number): ScreenPoint => {
-    const camera = scene.cameras.main
-    const canvas = game.canvas.getBoundingClientRect()
-    const cssPerArtPixel = canvas.width / game.scale.width
-    return {
-      x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
-      y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
-    }
-  }
+  const worldToPage = (worldX: number, worldY: number): ScreenPoint => pageOfWorld(game, scene, worldX, worldY)
   // Screen-fixed UI is placed in canvas art px, not world px.
   const screenToPage = (point: ScreenPoint): ScreenPoint => {
     const canvas = game.canvas.getBoundingClientRect()

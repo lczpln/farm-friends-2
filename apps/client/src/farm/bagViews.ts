@@ -6,6 +6,7 @@ import {
   isSellableItem,
   shippingValue,
   type ItemStack,
+  type PlayerDoc,
   type PlayerCommand,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
@@ -44,6 +45,15 @@ export interface FarmBagViews {
   shipping: readonly BagView[]
 }
 
+/** The Bolsa tab: what the player carries (every map shows it; it only looks). */
+export function createBagView(doc: PlayerDoc): BagView {
+  return {
+    title: () => HUD_TEXT.bag,
+    emptyTitle: HUD_TEXT.emptyBag,
+    entries: () => stackEntries(doc.inventory),
+  }
+}
+
 /**
  * The views the bag panel shows on the farm, as rules on the player doc. Buying seeds here is PROVISIONAL
  * (Lucas, 2026-12-06): a seed tab in the bag until the village shop exists.
@@ -56,11 +66,7 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
   }
   const stack = (entry: ItemStack) => ({ itemId: entry.itemId, qty: entry.qty, quality: entry.quality })
 
-  const bag: BagView = {
-    title: () => HUD_TEXT.bag,
-    emptyTitle: HUD_TEXT.emptyBag,
-    entries: () => stackEntries(doc.inventory),
-  }
+  const bag = createBagView(doc)
   const seeds: BagView = {
     title: () => HUD_TEXT.seeds,
     emptyTitle: HUD_TEXT.seeds,

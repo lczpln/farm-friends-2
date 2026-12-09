@@ -44,5 +44,3 @@ export const SOUND = {
 
 /** Day ambience per biome (amb_<biome>). */
 export const AMBIENCE_PREFIX = 'amb_'
-/** A footstep every this many ms while walking. */
-export const STEP_INTERVAL_MS = 300
