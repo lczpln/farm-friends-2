@@ -640,7 +640,7 @@
   {
    "piece": "mato",
    "at": [
-    143,
+    103,
     866
    ],
    "anchor": "foot",
@@ -651,7 +651,7 @@
   {
    "piece": "mato",
    "at": [
-    90,
+    50,
     874
    ],
    "anchor": "foot",
@@ -671,7 +671,7 @@
   {
    "piece": "mato",
    "at": [
-    138,
+    98,
     882
    ],
    "anchor": "foot",
@@ -681,7 +681,7 @@
   {
    "piece": "mato",
    "at": [
-    106,
+    66,
     890
    ],
    "anchor": "foot",
@@ -814,8 +814,8 @@
   {
    "piece": "porteira",
    "at": [
-    288,
-    1174
+    272,
+    1188
    ],
    "anchor": "foot",
    "layer": "coisas",
