@@ -1,3 +1,4 @@
+import { MAP_ID } from '../maps/mapIds'
 /**
  * Starting values and bounds of a player's game state, from docs/design/game-design.md and the balance docs.
  * Values marked "proposed" are still open in design and may change in a later doc migration.
@@ -31,7 +32,7 @@ export const START_REIS = 0
 export const START_STORY_CHAPTER = 1
 
 /** The map a new player wakes up on. */
-export const START_MAP_ID = 'farm'
+export const START_MAP_ID = MAP_ID.farm
 
 /**
  * Seeds in the bag Tio Cedinho hands over with the deed, so the first harvest needs no shop. Proposed: enough for

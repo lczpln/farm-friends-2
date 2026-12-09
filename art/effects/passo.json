@@ -1,0 +1,57 @@
+{
+ "id": "passo",
+ "label": "Poeira do passo",
+ "note": "A small puff of dust at the farmer's foot on each step on bare earth or tilled soil: light palha/terra specks that rise 1-2 px and fade; the game places it a little behind the foot.",
+ "frames": 6,
+ "fps": 20,
+ "canvas": [
+  28,
+  16
+ ],
+ "origin": [
+  14,
+  12
+ ],
+ "burst": true,
+ "colors": [
+  "@terra+2",
+  "@terra+1"
+ ],
+ "layers": [
+  {
+   "count": 4,
+   "life": 5,
+   "lifeVary": 0.3,
+   "speed": [
+    0.4,
+    1.0
+   ],
+   "angle": [
+    -165,
+    -15
+   ],
+   "gravity": -0.25,
+   "drag": 0.3,
+   "radius": [
+    2.2,
+    2.8,
+    1.2
+   ],
+   "sizeVary": 0.4,
+   "shape": "puff",
+   "fade": 0.5,
+   "emit": {
+    "line": [
+     [
+      9,
+      12
+     ],
+     [
+      19,
+      12
+     ]
+    ]
+   }
+  }
+ ]
+}

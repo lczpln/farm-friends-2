@@ -75,6 +75,18 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_passo-grama",
+    "textureURL": "efeitos/passo-grama.png",
+    "atlasURL": "efeitos/passo-grama.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_passo",
+    "textureURL": "efeitos/passo.png",
+    "atlasURL": "efeitos/passo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_poeira",
     "textureURL": "efeitos/poeira.png",
     "atlasURL": "efeitos/poeira.json"

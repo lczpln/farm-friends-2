@@ -29,12 +29,17 @@ export class WorkEffects {
 
   /** Plays the effect on the middle of cell (u, v). A no-op if the effect's art is not exported. */
   playAt(effect: EffectArt, u: number, v: number): void {
+    this.playAtPoint(effect, u + CELL_CENTRE, v + CELL_CENTRE)
+  }
+
+  /** Plays the effect on a ground point (tiles), such as the farmer's foot. A no-op if its art is not exported. */
+  playAtPoint(effect: EffectArt, u: number, v: number): void {
     const pool = this.poolOf(effect)
     if (!pool) return
     const index = this.next.get(effect.key) ?? 0
     this.next.set(effect.key, (index + 1) % pool.length)
     const sprite = pool[index]!
-    tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
+    tileToWorld(u, v, this.foot)
     sprite
       .setPosition(this.foot.x, this.foot.y)
       .setDepth(depthOfFoot(this.foot.y) + ABOVE_FOOT)

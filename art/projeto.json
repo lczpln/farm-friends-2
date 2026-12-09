@@ -140,7 +140,7 @@
    "export": {
     "presets": true,
     "screen": true,
-    "glb": true,
+    "glb": false,
     "turns": 1,
     "lean": true
    },

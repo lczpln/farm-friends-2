@@ -20,3 +20,30 @@ export const MAX_PORTRAIT_ASPECT = 9 / 16
 /** Beyond the map's edge the world is black. */
 export const BACKGROUND_COLOUR = '#000000'
 export const GAME_PARENT_ELEMENT_ID = 'game'
+
+/**
+ * See-through when the farmer walks behind (atelier's "occlusion fade"): a piece at least OCCLUDER_MIN_HEIGHT_PX tall
+ * whose picture covers the farmer's body, standing in front of them, fades to OCCLUDED_ALPHA (foliage: OCCLUDED_FOLIAGE_ALPHA) over OCCLUSION_FADE_MS.
+ */
+export const OCCLUDER_MIN_HEIGHT_PX = atDensity(28)
+export const OCCLUDED_ALPHA = 0.6
+/** Foliage can go ghostly; buildings and props stay more solid so they don't wash into the grass. */
+export const OCCLUDED_FOLIAGE_ALPHA = 0.45
+/** Pieces (atlas frames) that fade as foliage. */
+export const FOLIAGE_PIECES: ReadonlySet<string> = new Set([
+  'arvore',
+  'pinheiro',
+  'arbusto',
+  'laranjeira',
+  'mangueira',
+  'jabuticabeira',
+])
+export const OCCLUSION_FADE_MS = 180
+/** The farmer must be covered this long before a piece fades, and clear this long before it comes back. */
+export const OCCLUSION_HIDE_AFTER_MS = 120
+export const OCCLUSION_SHOW_AFTER_MS = 300
+/** The farmer's body for that test, around the foot: width, and height above the foot (world px). */
+export const FARMER_BODY_WIDTH_PX = atDensity(10)
+export const FARMER_BODY_HEIGHT_PX = atDensity(26)
+/** The farmer's copy drawn over a faded piece, so the farmer reads through it (the iso "x-ray" trick). */
+export const FARMER_GHOST_ALPHA = 0.5

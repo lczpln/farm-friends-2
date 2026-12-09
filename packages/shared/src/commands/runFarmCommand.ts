@@ -10,6 +10,8 @@ import {
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
+import type { CastLine } from '../player/PlayerDoc'
 import { seePlayer } from '../progress/level'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
@@ -19,6 +21,10 @@ export interface CommandOutcome {
   harvest?: HarvestYield
   /** Réis the shipping box paid while settling. */
   paid?: number
+  /** The line just cast (its bite, as the server rolled it). */
+  cast?: CastLine
+  /** What reeling in caught, or how the fish got away. */
+  catch?: CatchResult
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -48,6 +54,14 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
       return outcome(unshipItem(ctx.doc, command.itemId, command.qty, command.quality, ctx.now))
     case FARM_COMMAND.buySeed:
       return outcome(buySeed(ctx.doc, command.seedId, command.qty))
+    case FARM_COMMAND.cast: {
+      const result = castLine(ctx)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, cast: result }
+    }
+    case FARM_COMMAND.reel: {
+      const result = reelIn(ctx, command)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, catch: result }
+    }
     case FARM_COMMAND.tick: {
       seePlayer(ctx.doc.progress, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)

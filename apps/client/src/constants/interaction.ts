@@ -13,7 +13,10 @@ export const ACTION = {
   harvest: 'harvest',
   drawWater: 'draw-water',
   ship: 'ship',
+  fish: 'fish',
   talk: 'talk',
+  /** Go through a door to another map (the farm gate leads to the village and back). */
+  travel: 'travel',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -29,6 +32,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:poco': [ACTION.drawWater],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
+  /** The farm's water (M6): the biome's home fishing spot. */
+  'piece:lagoa': [ACTION.fish],
 }
 /** Action names shown to the player (pt-BR). */
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
@@ -39,7 +44,9 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   harvest: 'Colher',
   'draw-water': 'Tirar água',
   ship: 'Vender',
+  fish: 'Pescar',
   talk: 'Conversar',
+  travel: 'Ir',
 }
 
 /**
@@ -57,7 +64,9 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   harvest: 'cesta',
   'draw-water': 'balde-agua',
   ship: 'moeda',
+  fish: 'ferramenta-vara',
   talk: 'carta',
+  travel: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -104,6 +113,9 @@ export const WORK_MARK_PULSE = { low: 0.62, high: 1, periodMs: 1200, phasePerCel
 export const WORK_MARK_DONE = { scale: 1.25, durationMs: 240 } as const
 /** Done marks fading at once, at most (a small pool). */
 export const WORK_MARK_DONE_POOL = 8
+
+/** The target of a tap inside a door's area: `door:<door name>`. */
+export const DOOR_TARGET_PREFIX = 'door:'
 
 /** The target of a tap on ground with nothing to act on. */
 export const GROUND_TARGET = 'ground'

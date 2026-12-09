@@ -7,10 +7,7 @@ import type { FarmScene } from '../scenes/FarmScene'
 import { DEBUG_ENABLED, PERF_ENABLED } from './debugFlags'
 import { BYTES_PER_MB, PerfProbe, type PerfStats } from './PerfProbe'
 
-interface ScreenPoint {
-  x: number
-  y: number
-}
+import { worldToPage as pageOfWorld, type ScreenPoint } from './worldDebugApi'
 
 /** What scripted checks (Playwright smoke and perf walk) can read and do. */
 export interface DebugApi {
@@ -57,6 +54,10 @@ export interface DebugApi {
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
+  /** The notice's paper on the game's screen (game px), or null. */
+  noticeBounds(): { left: number; right: number; top: number; bottom: number } | null
+  /** The game's screen size (game px). */
+  screenSize(): { width: number; height: number }
   /** The open panel's tab index, -1 when closed. */
   bagTab(): number
   bagCellOnPage(index: number): ScreenPoint | null
@@ -70,6 +71,14 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
+  /** Fishing: its state, the farm's biome, the pond's centre (tiles), and ms until the ring's target (fight only). */
+  fishing(): {
+    state: string
+    biome: string
+    pond: { u: number; v: number } | null
+    msToTarget: number | null
+    catchText: string | null
+  }
   /** Video memory of every loaded texture (RGBA, MB) and how many textures are character sheets. */
   textureMemory(): { mb: number; characterSheets: number }
 }
@@ -97,15 +106,7 @@ function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {
   if (!DEBUG_ENABLED) return
   if (PERF_ENABLED && !probe) probe = new PerfProbe(game)
-  const worldToPage = (worldX: number, worldY: number): ScreenPoint => {
-    const camera = scene.cameras.main
-    const canvas = game.canvas.getBoundingClientRect()
-    const cssPerArtPixel = canvas.width / game.scale.width
-    return {
-      x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
-      y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
-    }
-  }
+  const worldToPage = (worldX: number, worldY: number): ScreenPoint => pageOfWorld(game, scene, worldX, worldY)
   // Screen-fixed UI is placed in canvas art px, not world px.
   const screenToPage = (point: ScreenPoint): ScreenPoint => {
     const canvas = game.canvas.getBoundingClientRect()
@@ -121,6 +122,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     workEffects: () => scene.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
     walkTo: (u, v) => scene.walkTo(u, v),
+    fishing: () => scene.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
       return worldToPage(world.x, world.y)
@@ -169,6 +171,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
     bagTab: () => scene.bagPanel.shownTab,
     noticeText: () => scene.notice.shownText,
+    noticeBounds: () => scene.notice.shownBounds,
+    screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
     bagCellOnPage: (index) => {
       const centre = scene.bagPanel.cellCentre(index)
       return centre && screenToPage(centre)

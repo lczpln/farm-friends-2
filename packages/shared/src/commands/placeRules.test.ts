@@ -21,6 +21,7 @@ function farmMap(): GameMap {
     pieces: [
       { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 } },
       { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 } },
+      { id: 3, piece: FARM_PIECE.water, position: { x: 16, y: 4 } },
     ],
     spawns: new Map(),
     zones: [
@@ -65,5 +66,11 @@ describe('where a command may happen', () => {
     expect(checkPlace(map, { x: 5, y: 5 }, refill)).toBe(PLACE_REFUSAL.tooFar)
     expect(checkPlace(map, { x: 3, y: 14 }, ship)).toBeNull()
     expect(checkPlace(map, { x: 14, y: 14 }, ship)).toBe(PLACE_REFUSAL.tooFar)
+  })
+
+  it('casts only by the water', () => {
+    const cast = { type: FARM_COMMAND.cast } as const
+    expect(checkPlace(map, { x: 14, y: 5 }, cast)).toBeNull()
+    expect(checkPlace(map, { x: 5, y: 5 }, cast)).toBe(PLACE_REFUSAL.tooFar)
   })
 })
