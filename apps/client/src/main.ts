@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { BACKGROUND_COLOUR, GAME_PARENT_ELEMENT_ID } from './constants/render'
 import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
+import { VillageScene } from './scenes/VillageScene'
 import { CharacterScene } from './scenes/entry/CharacterScene'
 import { FarmCreationScene } from './scenes/entry/FarmCreationScene'
 import { LoginScene } from './scenes/entry/LoginScene'
@@ -20,7 +21,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height, zoom: viewport.cssZoom },
   input: { activePointers: 2 },
-  scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene],
+  scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene, VillageScene],
 })
 
 exposeEntryDebugApi(game)

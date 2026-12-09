@@ -9,18 +9,22 @@ import {
 import { DEPTH } from '../constants/depth'
 import { DEBUG_ENABLED } from './debugFlags'
 
-/** Draws the blocked collision cells on the ground; F2 toggles it. Shown at start with ?debug. */
+/** Whether the overlay shows: on at start with ?debug, then F2's last choice, kept across map changes. */
+let shown = new URLSearchParams(window.location.search).has(DEBUG_QUERY_FLAG)
+
+/** Draws the blocked collision cells on the ground; F2 toggles it (on every map). Shown at start with ?debug. */
 export class DebugOverlay {
   private readonly graphics: Phaser.GameObjects.Graphics
 
   constructor(scene: Phaser.Scene, map: GameMap) {
     this.graphics = scene.add.graphics().setDepth(DEPTH.debugOverlay)
     this.draw(map)
-    this.graphics.setVisible(new URLSearchParams(window.location.search).has(DEBUG_QUERY_FLAG))
+    this.graphics.setVisible(shown)
     if (DEBUG_ENABLED) {
-      scene.input.keyboard
-        ?.addKey(TOGGLE_OVERLAY_KEY)
-        .on('down', () => this.graphics.setVisible(!this.graphics.visible))
+      scene.input.keyboard?.addKey(TOGGLE_OVERLAY_KEY).on('down', () => {
+        shown = !shown
+        this.graphics.setVisible(shown)
+      })
     }
   }
 

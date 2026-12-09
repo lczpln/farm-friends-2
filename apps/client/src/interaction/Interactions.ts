@@ -1,9 +1,20 @@
-import { isPointInPolygon, tileToWorld, vec2, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
+import {
+  doorAt,
+  doorCentre,
+  isPointInPolygon,
+  tileToWorld,
+  vec2,
+  type GameMap,
+  type MapDoor,
+  type MapPiece,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import {
   ACTION,
   ACTIONS_BY_TARGET,
   BUBBLE_ARC_RADIUS,
+  DOOR_TARGET_PREFIX,
   GROUND_BUBBLE_LIFT_PX,
   GROUND_TARGET,
   KEYBOARD_REACH_TILES,
@@ -27,17 +38,27 @@ interface PieceTarget {
 
 /**
  * Turns a tap into what the player can do there: a piece with actions (hit pixel-perfect on its sprite), a zone
- * with actions (hit by the tapped tile), or plain ground (walk only).
+ * with actions (hit by the tapped tile), a door to another map (walk + go), or plain ground (walk only).
  */
 export class Interactions {
   private readonly byImage = new Map<Phaser.GameObjects.GameObject, PieceTarget>()
   private readonly pieces: PieceTarget[] = []
+  /** Gate pieces, by the door they stand in: tapping one opens the door's bubbles. */
+  private readonly doorByImage = new Map<Phaser.GameObjects.GameObject, MapDoor>()
+  /** Where a door's bubbles open: over its gate piece when it has one. */
+  private readonly doorAnchors = new Map<string, Vec2>()
 
   constructor(
     private readonly map: GameMap,
     pieceImages: readonly Phaser.GameObjects.Image[],
   ) {
     map.pieces.forEach((piece, index) => {
+      const door = doorAt(map, piece.position)
+      const gate = pieceImages[index]
+      if (door && gate) {
+        this.addGate(door, gate)
+        return
+      }
       const target = `${PIECE_PREFIX}${piece.piece}`
       const actions = ACTIONS_BY_TARGET[target]
       const image = pieceImages[index]
@@ -54,9 +75,13 @@ export class Interactions {
   at(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable {
     const tapped = vec2(tile.x, tile.y)
     for (const gameObject of over) {
+      const gate = this.doorByImage.get(gameObject)
+      if (gate) return this.doorTarget(gate, doorCentre(gate))
       const piece = this.byImage.get(gameObject)
       if (piece) return { target: piece.target, anchor: piece.anchor, tile: tapped, actions: piece.actions }
     }
+    const door = doorAt(this.map, tapped)
+    if (door) return this.doorTarget(door, tapped)
     const zone = this.zoneAt(tapped)
     if (zone) return zone
     const anchor = tileToWorld(tapped.x, tapped.y, vec2())
@@ -64,8 +89,10 @@ export class Interactions {
     return { target: GROUND_TARGET, anchor, tile: tapped, actions: withWalk() }
   }
 
-  /** For the keyboard: the zone the player stands in, else the nearest piece with actions within reach. */
+  /** For the keyboard: a door within reach, the zone the player stands in, else the nearest piece with actions. */
   nearest(position: Vec2): Interactable | undefined {
+    const door = this.doorNear(position)
+    if (door) return this.doorTarget(door, vec2(position.x, position.y))
     const zone = this.zoneAt(vec2(position.x, position.y))
     if (zone) return zone
     let best: PieceTarget | undefined
@@ -88,6 +115,34 @@ export class Interactions {
     const centreU = u + TILE_CENTRE_OFFSET
     const centreV = v + TILE_CENTRE_OFFSET
     return this.map.zones.some((zone) => zone.kind === kind && isPointInPolygon(centreU, centreV, zone.area))
+  }
+
+  /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */
+  private addGate(door: MapDoor, gate: Phaser.GameObjects.Image): void {
+    gate.setInteractive({ pixelPerfect: true })
+    this.doorByImage.set(gate, door)
+    const centre = tileToWorld(doorCentre(door).x, doorCentre(door).y, vec2())
+    const top = gate.getTopCenter().y + BUBBLE_ARC_RADIUS
+    const known = this.doorAnchors.get(door.name)
+    this.doorAnchors.set(door.name, vec2(centre.x, known ? Math.min(known.y, top) : top))
+  }
+
+  /** The door whose middle is within keyboard reach of a ground point. */
+  private doorNear(position: Vec2): MapDoor | undefined {
+    const centre = vec2()
+    return this.map.doors.find((door) => {
+      doorCentre(door, centre)
+      return Math.hypot(centre.x - position.x, centre.y - position.y) <= KEYBOARD_REACH_TILES
+    })
+  }
+
+  /** A door: walk to the tapped point, or go through it (the bubbles open over its middle). */
+  private doorTarget(door: MapDoor, tile: Vec2): Interactable {
+    const gateAnchor = this.doorAnchors.get(door.name)
+    const centre = doorCentre(door)
+    const anchor = gateAnchor ? vec2(gateAnchor.x, gateAnchor.y) : tileToWorld(centre.x, centre.y, vec2())
+    if (!gateAnchor) anchor.y -= GROUND_BUBBLE_LIFT_PX
+    return { target: `${DOOR_TARGET_PREFIX}${door.name}`, anchor, tile, actions: withWalk([ACTION.travel]) }
   }
 
   /** The zone with actions at a ground point; bubbles open over the centre of that tile. */

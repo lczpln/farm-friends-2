@@ -1,6 +1,7 @@
 /**
  * Writes the basic farm map (maps/farm.tmj): atelier's iso ground (grass, a dirt path, a tilled patch), the stone
- * house, the well, a fenced field (the plot zone), yard props, trees, things to clear later and small ground decor.
+ * house, the well, a fenced field (the plot zone), yard props, trees, things to clear later, small ground decor and
+ * the gate to the village.
  *
  * The ground is laid from terrain cells through @ff2/shared's Ground, so every cell gets the tile of its corners at
  * its place in the tileset's period block (Tiled's terrain brush picks at random and would show seams). Pieces are
@@ -9,48 +10,30 @@
  * regenerating it (paint the ground with the "chao" terrain brush; the game re-lays tiles by their corners).
  * usage: pnpm map:farm
  */
-import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import {
   DEFAULT_SPAWN,
-  Ground,
   GROUND_TERRAIN,
-  GroundTileset,
-  MAP_LAYER,
-  MAP_OBJECT_CLASS,
-  MAP_PROPERTY,
+  MAP_ID,
+  MAP_SPAWN,
+  SIGN_ZONE_KIND,
   TILE_HALF_WIDTH,
   atDensity,
-  TILE_HEIGHT,
-  TILE_WIDTH,
-  type GroundTilesetData,
+  type Ground,
 } from '@ff2/shared'
+import {
+  cellNoise,
+  cellsOf,
+  inRect,
+  layCells,
+  newGround,
+  TiledMapWriter,
+  type CellRect,
+  type Placed,
+} from './lib/tiledMapWriter'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const MAPS_DIR = join(ROOT, 'maps')
-const TILESET_DIR = 'tilesets/atelier'
-const PIECES_TILESET_FILE = join(MAPS_DIR, TILESET_DIR, 'pecas.tsj')
-const GROUND_TILESET_FILE = join(MAPS_DIR, TILESET_DIR, 'chao.tsj')
-const GROUND_INFO_FILE = join(ROOT, 'apps/client/public/assets/atelier/tiles/chao.json')
 const MAP_FILE = 'farm.tmj'
 
 const MAP_SIZE_TILES = 36
-const GROUND_FIRST_GID = 1
-
-/** A rectangle of cells, inclusive. */
-interface CellRect {
-  u0: number
-  v0: number
-  u1: number
-  v1: number
-}
-const cellsOf = ({ u0, v0, u1, v1 }: CellRect): [number, number][] => {
-  const cells: [number, number][] = []
-  for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) cells.push([u, v])
-  return cells
-}
-
 /**
  * The dirt path: from the house door down to the farm's entrance at the map edge, and a branch to the field's
  * opening. Path and tilled soil keep two grass cells apart (atelier draws no tile where three terrains meet).
@@ -79,8 +62,18 @@ const FENCE_OPENING_RUN = 3
 const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
-
-type Placed = readonly [frame: string, u: number, v: number]
+/** The farm gate: the path leaves the map here, and walking through it leads to the village (M4). */
+const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
+/** Where a player coming back from the village appears, on the path inside the gate. */
+const FROM_VILLAGE_TILE = [12, 33] as const
+/** The signpost by the path reads the way to the village (drawn by the game on the placa piece). */
+const VILLAGE_SIGN_TEXT = 'Vila do Sino'
+const SIGN_CELL: CellRect = { u0: 9, v0: 29, u1: 9, v1: 29 }
+/** A double gate: two leaves (a run of 1.15 tiles each) across the two-cell path. */
+const GATE_PIECES: readonly Placed[] = [
+  ['porteira', GATE.u0 + 0.5, MAP_SIZE_TILES - 0.5],
+  ['porteira', GATE.u1 + 0.5, MAP_SIZE_TILES - 0.5],
+]
 
 /** The yard: house, well and the props that make it lived in. */
 const YARD: readonly Placed[] = [
@@ -169,9 +162,6 @@ function fencePieces(): Placed[] {
   return pieces
 }
 
-/** A cheap deterministic hash so the decor lands the same on every run. */
-const cellNoise = (u: number, v: number) => (((u * 73856093) ^ (v * 19349663)) >>> 0) % 1000
-
 function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
   const inHouse = (u: number, v: number) =>
@@ -193,161 +183,24 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   return decor
 }
 
-const inRect = (rect: CellRect, u: number, v: number) => u >= rect.u0 && u <= rect.u1 && v >= rect.v0 && v <= rect.v1
-
 function layGround(): Ground {
-  const info = JSON.parse(readFileSync(GROUND_INFO_FILE, 'utf8')) as GroundTilesetData
-  const ground = new Ground(new GroundTileset(info), MAP_SIZE_TILES, MAP_SIZE_TILES)
-  const lay = (cells: [number, number][], terrain: string) => {
-    for (const [u, v] of cells) {
-      if (!ground.setCell(u, v, terrain)) throw new Error(`cannot lay ${terrain} at ${u},${v}: three terrains meet`)
-    }
-  }
-  for (const rect of PATH) lay(cellsOf(rect), GROUND_TERRAIN.path)
-  lay(cellsOf(TILLED), GROUND_TERRAIN.tilled)
+  const ground = newGround(MAP_SIZE_TILES, MAP_SIZE_TILES)
+  for (const rect of PATH) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
+  layCells(ground, cellsOf(TILLED), GROUND_TERRAIN.tilled)
   return ground
-}
-
-function groundData(ground: Ground): number[] {
-  const data: number[] = []
-  for (let v = 0; v < MAP_SIZE_TILES; v++) {
-    for (let u = 0; u < MAP_SIZE_TILES; u++) {
-      const tile = ground.tileAt(u, v)
-      if (tile < 0) throw new Error(`no ground tile for cell ${u},${v}`)
-      data.push(GROUND_FIRST_GID + tile)
-    }
-  }
-  return data
-}
-
-let nextObjectId = 1
-/** In an isometric Tiled map, object coordinates measure both ground axes in tile-height pixels. */
-const toPixels = (tiles: number) => tiles * TILE_HEIGHT
-const property = (name: string, value: string) => ({ name, type: 'string', value })
-
-interface TilesetFile {
-  tilecount?: number
-  tiles?: {
-    id: number
-    image: string
-    imagewidth: number
-    imageheight: number
-    properties: { name: string; value: string }[]
-  }[]
-  image?: string
-  [key: string]: unknown
-}
-
-const readTileset = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as TilesetFile
-const groundTileset = readTileset(GROUND_TILESET_FILE)
-const piecesTileset = readTileset(PIECES_TILESET_FILE)
-const PIECES_FIRST_GID = GROUND_FIRST_GID + (groundTileset.tilecount ?? 0)
-
-/** Image paths in a tileset are relative to it; in the map they are relative to the map. */
-const embeddedGroundTileset = {
-  ...groundTileset,
-  firstgid: GROUND_FIRST_GID,
-  image: `${TILESET_DIR}/${groundTileset.image}`,
-}
-const embeddedPiecesTileset = {
-  ...piecesTileset,
-  firstgid: PIECES_FIRST_GID,
-  tiles: piecesTileset.tiles?.map((tile) => ({ ...tile, image: `${TILESET_DIR}/${tile.image}` })),
-}
-
-function pieceTile(frame: string) {
-  const tile = piecesTileset.tiles?.find((candidate) =>
-    candidate.properties.some((entry) => entry.name === MAP_PROPERTY.frame && entry.value === frame),
-  )
-  if (!tile) throw new Error(`piece "${frame}" is not in atelier's pieces tileset; run pnpm art:export`)
-  return tile
-}
-
-function pieceObject([frame, u, v]: Placed) {
-  const tile = pieceTile(frame)
-  return {
-    id: nextObjectId++,
-    name: '',
-    type: MAP_OBJECT_CLASS.piece,
-    gid: PIECES_FIRST_GID + tile.id,
-    x: toPixels(u),
-    y: toPixels(v),
-    width: tile.imagewidth,
-    height: tile.imageheight,
-    rotation: 0,
-    visible: true,
-  }
-}
-
-function objectLayer(id: number, name: string, objects: object[]) {
-  return { id, name, type: 'objectgroup', draworder: 'topdown', objects, opacity: 1, visible: true, x: 0, y: 0 }
 }
 
 function writeMap(): void {
   const ground = layGround()
+  const map = new TiledMapWriter(ground, 'basic farm written by tools/make-farm-map.ts')
   const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES]
-  const pieces = [...standing, ...decorPieces(ground, standing)].map(pieceObject)
-  const spawn = {
-    id: nextObjectId++,
-    name: DEFAULT_SPAWN,
-    type: MAP_OBJECT_CLASS.spawn,
-    x: toPixels(SPAWN_TILE[0]),
-    y: toPixels(SPAWN_TILE[1]),
-    width: 0,
-    height: 0,
-    point: true,
-    rotation: 0,
-    visible: true,
-  }
-  const field = {
-    id: nextObjectId++,
-    name: 'field',
-    type: MAP_OBJECT_CLASS.zone,
-    x: toPixels(FIELD.u0),
-    y: toPixels(FIELD.v0),
-    width: toPixels(FIELD.u1 - FIELD.u0 + 1),
-    height: toPixels(FIELD.v1 - FIELD.v0 + 1),
-    rotation: 0,
-    visible: true,
-    properties: [property(MAP_PROPERTY.zoneKind, 'plot')],
-  }
-  const map = {
-    type: 'map',
-    version: '1.10',
-    tiledversion: '1.11.0',
-    orientation: 'isometric',
-    renderorder: 'right-down',
-    infinite: false,
-    width: MAP_SIZE_TILES,
-    height: MAP_SIZE_TILES,
-    tilewidth: TILE_WIDTH,
-    tileheight: TILE_HEIGHT,
-    nextlayerid: 7,
-    nextobjectid: nextObjectId,
-    properties: [property('note', 'basic farm written by tools/make-farm-map.ts')],
-    tilesets: [embeddedGroundTileset, embeddedPiecesTileset],
-    layers: [
-      {
-        id: 1,
-        name: MAP_LAYER.ground,
-        type: 'tilelayer',
-        width: MAP_SIZE_TILES,
-        height: MAP_SIZE_TILES,
-        data: groundData(ground),
-        opacity: 1,
-        visible: true,
-        x: 0,
-        y: 0,
-      },
-      objectLayer(2, MAP_LAYER.pieces, pieces),
-      objectLayer(3, MAP_LAYER.collision, []),
-      objectLayer(4, MAP_LAYER.spawns, [spawn]),
-      objectLayer(5, MAP_LAYER.zones, [field]),
-      objectLayer(6, MAP_LAYER.doors, []),
-    ],
-  }
-  writeFileSync(join(MAPS_DIR, MAP_FILE), `${JSON.stringify(map)}\n`)
-  console.log(`wrote ${join(MAPS_DIR, MAP_FILE)}: ${pieces.length} pieces`)
+  map.addPieces([...standing, ...GATE_PIECES, ...decorPieces(ground, standing)])
+  map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
+  map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
+  map.addZone('field', 'plot', FIELD)
+  map.addZone(VILLAGE_SIGN_TEXT, SIGN_ZONE_KIND, SIGN_CELL)
+  map.addDoor('porteira', GATE, MAP_ID.village, MAP_SPAWN.villageFromFarm)
+  map.write(MAP_FILE)
 }
 
 writeMap()

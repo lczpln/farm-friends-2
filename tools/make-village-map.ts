@@ -1,0 +1,271 @@
+/**
+ * Writes the Vila do Sino map (maps/vila.tmj), layout B "ladeira" of docs/design/village.md: a street that climbs
+ * the portrait screen from the farms' gate, the fair square halfway up, the chapel square at the top.
+ *
+ * Buildings have no art yet (Lucas, 2026-12-07: map and art in parallel), so each one is a placeholder zone the
+ * client draws as a plain box, with a collision block on its cells. Swap them for atelier pieces as the art lands.
+ * Run `pnpm art:export` first so the tilesets are current.
+ * usage: pnpm map:village
+ */
+import {
+  DEFAULT_SPAWN,
+  GROUND_TERRAIN,
+  MAP_ID,
+  MAP_SPAWN,
+  PLACEHOLDER_TYPE,
+  placeholderKind,
+  SIGN_ZONE_KIND,
+  type Ground,
+  type PlaceholderType,
+} from '@ff2/shared'
+import {
+  cellNoise,
+  cellsOf,
+  inRect,
+  layCells,
+  newGround,
+  TiledMapWriter,
+  type CellRect,
+  type Placed,
+} from './lib/tiledMapWriter'
+
+const MAP_FILE = `${MAP_ID.village}.tmj`
+/** The walkable village, in its own coordinates (the rest of this file); the map adds a forest border around it. */
+const MAP_SIZE_TILES = 33
+/**
+ * Forest around the village, never walkable: about one portrait screen past every edge, so the camera never shows
+ * the black beyond the map (village doc: the arrival screen shows only village; critic, 2026-12-07).
+ */
+const BORDER_TILES = 10
+const WORLD_SIZE_TILES = MAP_SIZE_TILES + 2 * BORDER_TILES
+/** Border trees stand on a jittered grid this many tiles apart. */
+const BORDER_TREE_SPACING = 2.6
+const BORDER_TREES: readonly string[] = ['arvore', 'pinheiro', 'arvore_larga', 'pinheiro', 'arvore_alta', 'arbusto']
+/** Streets are two cells wide. */
+const STREET_WIDTH = 2
+
+type Cell = readonly [u: number, v: number]
+
+/** A street through these corners (straight or 45° legs), STREET_WIDTH cells wide. */
+function street(corners: readonly Cell[]): CellRect[] {
+  const rects: CellRect[] = []
+  for (let i = 0; i < corners.length - 1; i++) {
+    let [u, v] = corners[i]!
+    const [u1, v1] = corners[i + 1]!
+    for (;;) {
+      rects.push({ u0: u, v0: v, u1: u + STREET_WIDTH - 1, v1: v + STREET_WIDTH - 1 })
+      if (u === u1 && v === v1) break
+      u += Math.sign(u1 - u)
+      v += Math.sign(v1 - v)
+    }
+  }
+  return rects
+}
+
+/** Packed earth: the streets and the two squares. Keep inside the map (the last row is the gate). */
+const STREETS: readonly CellRect[] = [
+  // From the gate (bottom left edge) up to the fair square.
+  ...street([
+    [28, 31],
+    [28, 25],
+    [25, 25],
+    [25, 23],
+    [23, 23],
+  ]),
+  // The fair square (largo da feira), halfway up.
+  { u0: 17, v0: 17, u1: 22, v1: 22 },
+  // On up the slope to the chapel square.
+  ...street([
+    [16, 16],
+    [16, 14],
+    [14, 14],
+    [14, 12],
+    [12, 12],
+  ]),
+  // The chapel square at the top.
+  { u0: 4, v0: 5, u1: 12, v1: 12 },
+  // Exits: forest (right of the fair square), river (top left), serra (top right).
+  ...street([
+    [23, 19],
+    [31, 19],
+  ]),
+  ...street([
+    [4, 10],
+    [0, 10],
+  ]),
+  ...street([
+    [13, 6],
+    [13, 0],
+  ]),
+]
+
+const { shop, home, ruin, prop } = PLACEHOLDER_TYPE
+/** Buildings and street furniture without art yet: label, kind and cells. Doors face the camera (critic, 2026-12-07). */
+const PLACEHOLDERS: readonly (readonly [label: string, type: PlaceholderType, rect: CellRect])[] = [
+  ['Venda da Tia Lurdinha', shop, { u0: 18, v0: 12, u1: 21, v1: 15 }],
+  ['Forja da Dona Cida', shop, { u0: 26, v0: 21, u1: 28, v1: 23 }],
+  ['Carpintaria do Mané', shop, { u0: 21, v0: 26, u1: 23, v1: 28 }],
+  ['Casa do Seu Zeca', home, { u0: 12, v0: 16, u1: 14, v1: 18 }],
+  ['Casa do Tio Cedinho', home, { u0: 8, v0: 3, u1: 10, v1: 5 }],
+  ['Capela', ruin, { u0: 3, v0: 2, u1: 6, v1: 4 }],
+  ['Torre do sino', ruin, { u0: 2, v0: 5, u1: 3, v1: 6 }],
+  ['Coreto', ruin, { u0: 8, v0: 8, u1: 9, v1: 9 }],
+  ['Banca da feira', prop, { u0: 17, v0: 19, u1: 18, v1: 19 }],
+  ['Mural', prop, { u0: 22, v0: 21, u1: 22, v1: 21 }],
+  ['Banco', prop, { u0: 18, v0: 22, u1: 19, v1: 22 }],
+  ['Chafariz', prop, { u0: 20, v0: 18, u1: 21, v1: 19 }],
+]
+
+/** The gate to the farms (on the bottom left edge, across the street): walking through it leads home. */
+const GATE: CellRect = { u0: 28, v0: MAP_SIZE_TILES - 1, u1: 29, v1: MAP_SIZE_TILES - 1 }
+/** A double gate: two leaves (a run of 1.15 tiles each) across the two-cell street. */
+const GATE_PIECES: readonly Placed[] = [
+  ['porteira', GATE.u0 + 0.5, MAP_SIZE_TILES - 0.5],
+  ['porteira', GATE.u1 + 0.5, MAP_SIZE_TILES - 0.5],
+]
+/** The road on from the gate into the forest (only seen: the border is not walkable). */
+const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
+/** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
+const ARRIVAL_TILE = [29, 28.5] as const
+/** The signpost inside the gate reads the way home (drawn by the game on the placa piece). */
+const HOME_SIGN: Placed = ['placa', 31.4, 30.6]
+const HOME_SIGN_TEXT = 'Fazenda'
+const HOME_SIGN_CELL: CellRect = { u0: 31, v0: 30, u1: 31, v1: 30 }
+/**
+ * Border cells this close to the village's edge get only low plants, so the canopy never covers the village. Tall
+ * crowns reach up the screen, so the two edges nearest the camera (bottom left and bottom right) keep them farther.
+ */
+const LOW_EDGE_TILES = 2.5
+const LOW_FRONT_EDGE_TILES = 7
+const LOW_PLANTS: readonly string[] = ['arbusto', 'tufo_g', 'arbusto', 'tufo_m']
+
+/** Trees round the village, off the streets and clear of the buildings. */
+const TREES: readonly Placed[] = [
+  ['arvore', 3, 15],
+  ['pinheiro', 5, 18],
+  ['arvore', 7, 22],
+  ['arbusto', 10, 25],
+  ['pinheiro', 14, 27],
+  ['arvore', 3, 25],
+  ['pinheiro', 20, 3],
+  ['arvore', 24, 6],
+  ['pinheiro', 26, 10],
+  ['arbusto', 17, 8],
+  ['arvore', 22, 9],
+  ['arbusto', 25, 14],
+  ['pinheiro', 18, 28],
+  ['arvore', 6, 28],
+  ['arbusto', 2, 20],
+  ['arvore', 16, 30],
+  ['pinheiro', 24, 30],
+  ['arbusto', 30, 26],
+  ['arvore', 31, 23],
+  ['pinheiro', 29, 14],
+  ['arbusto', 16, 3],
+]
+/** Trees keep this far (tiles) from streets and buildings. */
+const TREE_CLEARANCE_TILES = 1.5
+
+/** Village coordinates to map coordinates (the forest border comes first). */
+const shiftRect = (r: CellRect): CellRect => ({
+  u0: r.u0 + BORDER_TILES,
+  v0: r.v0 + BORDER_TILES,
+  u1: r.u1 + BORDER_TILES,
+  v1: r.v1 + BORDER_TILES,
+})
+const shiftPlaced = ([frame, u, v]: Placed): Placed => [frame, u + BORDER_TILES, v + BORDER_TILES]
+
+function layGround(): Ground {
+  const ground = newGround(WORLD_SIZE_TILES, WORLD_SIZE_TILES)
+  const cells = new Set<string>()
+  // Exits run on into the forest; only the gate road leaves past the village's edge on the bottom.
+  for (const rect of [...STREETS, ROAD_OUT]) {
+    for (const [u, v] of cellsOf(shiftRect(rect))) {
+      if (u >= 0 && v >= 0 && u < WORLD_SIZE_TILES && v < WORLD_SIZE_TILES) cells.add(`${u},${v}`)
+    }
+  }
+  const list = [...cells].map((key) => key.split(',').map(Number) as [number, number])
+  layCells(ground, list, GROUND_TERRAIN.path)
+  return ground
+}
+
+/** The forest around the village (map coordinates): trees on a jittered grid, off the roads. */
+function borderTrees(ground: Ground): Placed[] {
+  const trees: Placed[] = []
+  const inside = (u: number, v: number) =>
+    u > BORDER_TILES - 1 &&
+    v > BORDER_TILES - 1 &&
+    u < BORDER_TILES + MAP_SIZE_TILES + 1 &&
+    v < BORDER_TILES + MAP_SIZE_TILES + 1
+  for (let v = 0.8; v < WORLD_SIZE_TILES; v += BORDER_TREE_SPACING) {
+    for (let u = 0.8; u < WORLD_SIZE_TILES; u += BORDER_TREE_SPACING) {
+      const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
+      const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
+      if (inside(at[0], at[1])) continue
+      if (ground.terrainOf(Math.floor(at[0]), Math.floor(at[1])) === GROUND_TERRAIN.path) continue
+      const front = at[0] > BORDER_TILES + MAP_SIZE_TILES || at[1] > BORDER_TILES + MAP_SIZE_TILES
+      const low = edgeDistance(at[0], at[1]) < (front ? LOW_FRONT_EDGE_TILES : LOW_EDGE_TILES)
+      const kinds = low ? LOW_PLANTS : BORDER_TREES
+      trees.push([kinds[noise % kinds.length]!, at[0], at[1]])
+    }
+  }
+  return trees
+}
+
+/** How far a map point is from the walkable village square (0 inside it). */
+function edgeDistance(u: number, v: number): number {
+  const low = BORDER_TILES
+  const high = BORDER_TILES + MAP_SIZE_TILES
+  const du = Math.max(low - u, 0, u - high)
+  const dv = Math.max(low - v, 0, v - high)
+  return Math.hypot(du, dv)
+}
+
+/** The forest blocks walking: four bands round the village. */
+const BORDER_BANDS: readonly CellRect[] = [
+  { u0: 0, v0: 0, u1: WORLD_SIZE_TILES - 1, v1: BORDER_TILES - 1 },
+  { u0: 0, v0: BORDER_TILES + MAP_SIZE_TILES, u1: WORLD_SIZE_TILES - 1, v1: WORLD_SIZE_TILES - 1 },
+  { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
+  {
+    u0: BORDER_TILES + MAP_SIZE_TILES,
+    v0: BORDER_TILES,
+    u1: WORLD_SIZE_TILES - 1,
+    v1: BORDER_TILES + MAP_SIZE_TILES - 1,
+  },
+]
+
+/** A tree stands only on grass, clear of buildings. */
+function placeable(ground: Ground, [, u, v]: Placed): boolean {
+  const near = (rect: CellRect) =>
+    u > rect.u0 - TREE_CLEARANCE_TILES &&
+    u < rect.u1 + 1 + TREE_CLEARANCE_TILES &&
+    v > rect.v0 - TREE_CLEARANCE_TILES &&
+    v < rect.v1 + 1 + TREE_CLEARANCE_TILES
+  for (let dv = -1; dv <= 1; dv++) {
+    for (let du = -1; du <= 1; du++) {
+      const [, mu, mv] = shiftPlaced(['', u, v])
+      if (ground.terrainOf(Math.floor(mu) + du, Math.floor(mv) + dv) === GROUND_TERRAIN.path) return false
+    }
+  }
+  return !PLACEHOLDERS.some(([, , rect]) => near(rect)) && !inRect(GATE, u, v)
+}
+
+function writeMap(): void {
+  const ground = layGround()
+  const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
+  const village = [...GATE_PIECES, HOME_SIGN, ...TREES.filter((tree) => placeable(ground, tree))].map(shiftPlaced)
+  map.addPieces([...village, ...borderTrees(ground)])
+  const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
+  map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
+  map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)
+  for (const [label, type, rect] of PLACEHOLDERS) {
+    map.addZone(label, placeholderKind(type), shiftRect(rect))
+    map.addCollision(shiftRect(rect))
+  }
+  for (const band of BORDER_BANDS) map.addCollision(band)
+  map.addZone(HOME_SIGN_TEXT, SIGN_ZONE_KIND, shiftRect(HOME_SIGN_CELL))
+  map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
+  map.write(MAP_FILE)
+}
+
+writeMap()
