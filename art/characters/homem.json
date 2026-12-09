@@ -83,20 +83,20 @@
   "margin": 2,
   "down": {
    "rows": [
-    "we......we",
-    "ee......ee",
-    "ee......ee"
+    "we...we",
+    "ee...ee",
+    "ee...ee"
    ],
    "anchor": [
-    5,
+    3,
     1
    ]
   },
   "three": {
    "rows": [
-    "we...we",
-    "ee...ee",
-    "ee...ee"
+    "we..we",
+    "ee..ee",
+    "ee..ee"
    ],
    "anchor": [
     3,
