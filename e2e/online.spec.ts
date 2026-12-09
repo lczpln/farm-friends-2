@@ -1,7 +1,14 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test'
 import { api, bubbleOf, openGame, plantByDrag, tapTile, waitForWorkDone, walkTo } from './game'
 
 const CAMERA_SETTLE_MS = 600
+/** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
+const RECONNECT_MIN_UPTIME_MS = 5_500
+/** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
+const MAY_TRY_RECONNECT = 4010
+const RECONNECT_TIMEOUT_MS = 20_000
+/** The farm's notices (client constants/net CONNECTION_TEXT). */
+const NOTICE = { reconnecting: 'Reconectando...', replaced: 'Fazenda aberta em outra aba' }
 const ANSWER_TIMEOUT_MS = 5_000
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
 const LOOK = {
@@ -81,4 +88,86 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])
+})
+
+/**
+ * Passes the page's farm room WebSockets through to the server, and can cut them: `drop` closes the live one as a
+ * network drop would, and new connections are refused until `restore`.
+ */
+async function cuttableRooms(page: Page) {
+  let live: WebSocketRoute | undefined
+  let blocked = false
+  await page.routeWebSocket(/\/rooms\//, (socket) => {
+    if (blocked) {
+      void socket.close({ code: MAY_TRY_RECONNECT })
+      return
+    }
+    socket.connectToServer()
+    live = socket
+  })
+  return {
+    drop: async () => {
+      blocked = true
+      await live?.close({ code: MAY_TRY_RECONNECT })
+    },
+    restore: () => {
+      blocked = false
+    },
+  }
+}
+
+test('online: a dropped connection comes back on the same seat, without loading the farm again', async ({
+  browser,
+}) => {
+  test.slow()
+  const tag = unique('')
+  const owner = await newFarmer(browser, `Volta${tag}`, `Sitio Volta ${tag}`)
+  const network = await cuttableRooms(owner)
+  const errors = await openGame(owner)
+  // A mark on this scene's debug API: loading the farm again would make a new one.
+  await owner.evaluate(() => Object.assign(window.__ff2!, { sameScene: true }))
+  await walkTo(owner, 21.5, 21.5)
+  await owner.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
+
+  // The connection drops: the farm stays and says so; work done meanwhile waits for the server.
+  await network.drop()
+  await owner.waitForFunction((text) => window.__ff2!.noticeText() === text, NOTICE.reconnecting)
+  await plantByDrag(owner, 'semente-rabanete', [[19.5, 18.5]])
+  await waitForWorkDone(owner)
+  expect(await api(owner, () => window.__ff2!.pendingCommands())).toBeGreaterThan(0)
+
+  // Back on the same seat: the server takes the planting and the notice goes.
+  network.restore()
+  await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: RECONNECT_TIMEOUT_MS })
+  await owner.waitForFunction((text) => window.__ff2!.noticeText() !== text, NOTICE.reconnecting)
+  expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
+  expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
+
+  // The same farm opened in another tab takes over; the first one says so and stays closed.
+  const other = await owner.context().newPage()
+  const otherErrors = await openGame(other)
+  await owner.waitForFunction((text) => window.__ff2!.noticeText() === text, NOTICE.replaced)
+  expect(await api(other, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
+  await other.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
+  expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
+  expect(await api(other, () => window.__ff2!.otherFarmers())).toBe(0)
+  // Colyseus logs a dropped socket as an error; nothing else may.
+  expect(errors.filter((error) => !error.includes('WebSocket'))).toEqual([])
+  expect(otherErrors).toEqual([])
+})
+
+test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ browser }) => {
+  test.slow()
+  const tag = unique('')
+  const farmName = `Sitio Casa ${tag}`
+  const owner = await newFarmer(browser, `Casa${tag}`, farmName)
+  await openGame(owner)
+  const visitor = await newFarmer(browser, `Ver${tag}`, `Outro Ver ${tag}`)
+  const errors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
+  const seen = await api(visitor, () => window.__ff2!.player())
+  // A new farmer starts with seeds and a full bar; a blank doc held neither.
+  expect(seen.inventory.some((stack) => stack.itemId.startsWith('semente-'))).toBe(true)
+  expect(seen.energy).toBeGreaterThan(0)
+  expect(seen.energy).toBe(seen.maxEnergy)
+  expect(errors).toEqual([])
 })

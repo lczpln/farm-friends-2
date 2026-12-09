@@ -1,5 +1,4 @@
 import {
-  applyTilesToGround,
   FARM_COMMAND,
   FARM_PIECE,
   isNearPiece,
@@ -24,9 +23,10 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { DEV_LOGIN_ENABLED } from '../constants/account'
-import { RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
+import { CONNECTION_TEXT, RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
+import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinFarmRoom'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
@@ -93,8 +93,6 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.water]: SOUND.water,
   [ACTION.harvest]: SOUND.harvest,
 }
-/** Shown while the farm room is out of reach (pt-BR, in-game text). */
-const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
 
 /**
  * The player's farm: ground, pieces, crops, the walking farmer and their work, the HUD and the bag. Plays through a
@@ -111,7 +109,9 @@ export class FarmScene extends Phaser.Scene {
   private room: Room | undefined
   private remoteFarmers: RemoteFarmers | undefined
   private visitorPlots: VisitorPlots | undefined
-  private plots!: FarmPlots
+  private connection: ConnectionWatch | undefined
+  /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
+  private plots: FarmPlots | undefined
   private crops!: CropLayer
   private workEffects!: WorkEffects
   private interactions!: Interactions
@@ -188,9 +188,9 @@ export class FarmScene extends Phaser.Scene {
       }
       status.destroy()
       this.room = room
-      room.onLeave(() => this.onConnectionLost())
       const start = visit ? spawn : session.store.doc.location
       this.build(session, bounds, start)
+      this.connection = new ConnectionWatch(room, this.toast, () => this.onConnectionLost())
     } catch (error) {
       console.error('[farm] could not join the farm room', error)
       status.setText(CONNECTION_TEXT.failed)
@@ -198,9 +198,9 @@ export class FarmScene extends Phaser.Scene {
     }
   }
 
+  /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
   private onConnectionLost(): void {
     if (!this.scene.isActive()) return
-    this.toast.show(CONNECTION_TEXT.failed)
     this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart(this.entry))
   }
 
@@ -209,19 +209,18 @@ export class FarmScene extends Phaser.Scene {
     this.session = session
     this.store = session.store
     this.ground = session.ground
-    applyTilesToGround(this.ground, this.store.doc, this.store.now())
     this.groundLayer = new GroundLayer(this, FARM_MAP_KEY, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, bounds)
     this.crops = new CropLayer(this)
     const crops = this.crops
-    this.plots = new FarmPlots(session, this.groundLayer, crops)
+    // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
+    if (session.canWork) this.plots = new FarmPlots(session, this.groundLayer, crops)
+    else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
-    if (this.room && !session.canWork)
-      this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
     session.on('cellsChanged', (cells) => {
       for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
-      this.plots.refresh()
+      this.plots?.refresh()
     })
     session.on('paid', (reis) => this.feedback.emit('paid', { reis }))
     session.on('corrected', (position) => {
@@ -234,6 +233,7 @@ export class FarmScene extends Phaser.Scene {
       this.room = undefined
       this.remoteFarmers = undefined
       this.visitorPlots = undefined
+      this.connection = undefined
     })
     this.interactions = new Interactions(this.map, pieceImages)
     this.bubbles = new ActionBubbles(
@@ -264,8 +264,8 @@ export class FarmScene extends Phaser.Scene {
       audio: this.audio,
       payoutFrom: () => this.payoutFrom(),
     })
-    this.soundscape = new FarmSoundscape(this.audio, this.ground, this.store.doc.farm.biome)
-    this.audio.load(FarmSoundscape.soundIds(this.store.doc.farm.biome))
+    this.soundscape = new FarmSoundscape(this.audio, this.ground, session.biome)
+    this.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
 
     this.setUpInput()
@@ -317,8 +317,8 @@ export class FarmScene extends Phaser.Scene {
   private refresh(): void {
     if (!this.session) return
     const now = this.store.now()
-    if (this.visitorPlots) this.visitorPlots.refresh()
-    else this.plots.refresh()
+    this.visitorPlots?.refresh()
+    this.plots?.refresh()
     this.hud.updateEnergy(now)
     this.soundscape.updateClock(now)
   }
@@ -331,6 +331,10 @@ export class FarmScene extends Phaser.Scene {
 
   get otherFarmerCount(): number {
     return this.remoteFarmers?.count ?? 0
+  }
+
+  get reconnecting(): boolean {
+    return this.connection?.reconnecting ?? false
   }
 
   get pendingCommandCount(): number {
@@ -350,7 +354,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   isRipe(u: number, v: number): boolean {
-    return this.plots.isRipe(u, v)
+    return this.plots?.isRipe(u, v) ?? false
   }
 
   /** The ground at a cell. */
@@ -435,13 +439,13 @@ export class FarmScene extends Phaser.Scene {
     const tile = worldToTile(worldX, worldY, this.scratch)
     const cell = cellOf(tile.x, tile.y)
     if (this.painter.tap(cell)) return
-    if (this.doubleTap.tap(cell, this.time.now) && this.plots.isRipe(cell.u, cell.v)) {
+    if (this.doubleTap.tap(cell, this.time.now) && this.isRipe(cell.u, cell.v)) {
       this.bubbles.close()
       this.markCell(cell, ACTION.harvest)
       return
     }
     const target = this.interactions.at(tile, over)
-    const shown = !this.session?.canWork
+    const shown = !this.plots
       ? { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
       : target.target === `zone:${ZONE_KIND.plot}`
         ? { ...target, actions: this.plots.actionsAt(cell.u, cell.v, target.actions) }
@@ -526,11 +530,13 @@ export class FarmScene extends Phaser.Scene {
   // --- Work -----------------------------------------------------------------------------------------------------
 
   private markedEnergy(): number {
-    return this.work.pending.reduce((sum, job) => sum + this.plots.energyOf(job.action), 0)
+    const plots = this.plots
+    return plots ? this.work.pending.reduce((sum, job) => sum + plots.energyOf(job.action), 0) : 0
   }
 
   /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
   private markCell(cell: Cell, action: ActionId, seedId?: string): boolean {
+    if (!this.plots) return false
     if (!this.interactions.cellInZone(cell.u, cell.v, ZONE_KIND.plot)) return false
     if (this.map.collision.isBlockedAt(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE)) return false
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId }
@@ -544,6 +550,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. */
   private performWork(job: WorkJob): void {
+    if (!this.plots) return
     // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
     if (job.action === ACTION.harvest && !this.plots.check(job, [])) this.crops.popAt(job.u, job.v)
     const outcome = this.plots.perform(job)

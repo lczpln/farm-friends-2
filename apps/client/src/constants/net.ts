@@ -9,8 +9,23 @@ export const REMOTE_DELAY_MS = 100
 /** Positions closer than this are the same for sending (tiles). */
 export const POSITION_EPSILON_TILES = 0.001
 
-/** After the connection drops, the farm reconnects after this long (ms). */
+/** After the farm room's seat is lost for good (the server restarted, a long outage), the farm loads again after this long (ms). */
 export const RECONNECT_AFTER_MS = 2 * SECOND_MS
+
+/**
+ * Messages Colyseus keeps while the connection is down, to send on reconnecting: none. Its queue drops the oldest
+ * past its cap, which could lose a command but send a later one; the owner session sends again every unanswered
+ * command, in order, once the server's doc says which it took.
+ */
+export const QUEUED_WHILE_DROPPED = 0
 
 /** A dev build visits another farm with `?visitar=<farm name>` (Lucas, 2026-12-07: visits are dev only in M3). */
 export const VISIT_PARAM = 'visitar'
+
+/** What the farm says about its connection to the game server (pt-BR, in-game text). */
+export const CONNECTION_TEXT = {
+  connecting: 'Conectando...',
+  reconnecting: 'Reconectando...',
+  failed: 'Sem conexão. Tentando de novo...',
+  replaced: 'Fazenda aberta em outra aba',
+} as const

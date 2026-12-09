@@ -23,9 +23,12 @@ export interface FarmSessionEvents {
  * intents through `run`; it never changes the doc itself.
  */
 export interface FarmSession {
+  /** The player's own doc (HUD, bag): the owner's farm, or a visitor's own numbers. */
   readonly store: PlayerStore
   /** The farm's ground as shown, kept in step with the doc. */
   readonly ground: Ground
+  /** The farm's biome (its ambience). */
+  readonly biome: string
   /** The owner works the farm; a visitor (dev only in M3) only walks. */
   readonly canWork: boolean
   /** Intents sent and not yet answered. */

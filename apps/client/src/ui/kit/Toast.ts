@@ -5,8 +5,8 @@ import { iconFrame } from '../icons'
 import { addPaperSlice, addScreenText } from '../paperSlice'
 
 /**
- * A short paper notice centred under the top bar ("Danilo passou: +120" with a coin), fading after a while. A new
- * notice replaces the one shown.
+ * A short paper notice centred under the top bar ("Danilo passou: +120" with a coin), fading after a while, or held
+ * until `hide` (a state such as "Reconectando..."). A new notice replaces the one shown.
  */
 export class Toast {
   private readonly panel: Phaser.GameObjects.NineSlice
@@ -29,7 +29,33 @@ export class Toast {
     return this.panel.visible ? this.text.text : null
   }
 
+  /** Shows a notice that fades by itself. */
   show(message: string, iconId?: string): void {
+    this.present(message, iconId)
+    this.hideTimer = this.scene.time.delayedCall(FEEL.toastMs, () => this.hide())
+  }
+
+  /** Shows a notice that stays until `hide` or another notice. */
+  hold(message: string): void {
+    this.present(message)
+  }
+
+  /** Fades the notice out. */
+  hide(): void {
+    this.hideTimer?.remove()
+    this.hideTimer = undefined
+    if (!this.panel.visible) return
+    const parts = this.parts()
+    this.scene.tweens.killTweensOf(parts)
+    this.scene.tweens.add({
+      targets: parts,
+      alpha: 0,
+      duration: FEEL.toastFadeMs,
+      onComplete: () => this.setVisible(false),
+    })
+  }
+
+  private present(message: string, iconId?: string): void {
     const { toastPadding: padding, toastHeight: height, toastTop: top } = FEEL
     this.text.setText(message)
     const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
@@ -48,14 +74,7 @@ export class Toast {
     for (const part of parts) part.setAlpha(0)
     this.scene.tweens.add({ targets: parts, alpha: 1, duration: FEEL.popMs })
     this.hideTimer?.remove()
-    this.hideTimer = this.scene.time.delayedCall(FEEL.toastMs, () => {
-      this.scene.tweens.add({
-        targets: parts,
-        alpha: 0,
-        duration: FEEL.toastFadeMs,
-        onComplete: () => this.setVisible(false),
-      })
-    })
+    this.hideTimer = undefined
   }
 
   private parts(): (Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {

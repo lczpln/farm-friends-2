@@ -1,12 +1,12 @@
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
-  defaultStarterLook,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   canTill,
   cropById,
   DAY_MS,
+  FARM_CLOSE,
   FARM_PIECE,
   plotViewOf,
   seasonGrowth,
@@ -24,14 +24,12 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
-import { DEV_SIGN_IN_PATH } from '../auth/devLogin/devLoginPlugin'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
-import { AUTH_BASE_PATH } from '../config/constants'
 import { ENV, loadServerConfig } from '../config/env'
-import { ACCOUNT_ROUTES } from '../http/accountRoutes'
 import { createHttpApp } from '../http/createHttpApp'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
+import { newDevFarmer, sendJson } from '../testing/devFarmer'
 import { createTestDatabase } from '../testing/testDatabase'
 import { attachFarmRooms, type FarmRooms } from './attachFarmRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
@@ -41,6 +39,7 @@ const CLIENT_ORIGIN = 'http://localhost:5173'
 const TIMEOUT_MS = 30_000
 
 interface RoomState {
+  biome: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
 }
@@ -89,29 +88,11 @@ afterAll(async () => {
   await stop()
 })
 
-async function post(path: string, cookie: string | undefined, body?: unknown, method = 'POST') {
-  return fetch(`${url}${path}`, {
-    method,
-    headers: { origin: CLIENT_ORIGIN, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-}
+const post = (path: string, cookie: string | undefined, body?: unknown, method = 'POST') =>
+  sendJson(url, CLIENT_ORIGIN, path, cookie, body, method)
 
 /** A dev player with a character and a farm; returns their session cookie and id. */
-async function newFarmer(name: string, farmName: string): Promise<{ cookie: string; id: string }> {
-  const signIn = await post(`${AUTH_BASE_PATH}${DEV_SIGN_IN_PATH}`, undefined, { name })
-  const cookie = signIn.headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ')
-  const character = { name, look: defaultStarterLook('mulher') }
-  expect((await post(ACCOUNT_ROUTES.character, cookie, character, 'PUT')).status).toBe(204)
-  expect((await post(ACCOUNT_ROUTES.farm, cookie, { name: farmName })).status).toBe(201)
-  const { user } = (await (await fetch(`${url}${AUTH_BASE_PATH}/get-session`, { headers: { cookie } })).json()) as {
-    user: { id: string }
-  }
-  return { cookie, id: user.id }
-}
+const newFarmer = (name: string, farmName: string) => newDevFarmer(url, CLIENT_ORIGIN, name, farmName)
 
 async function joinRoom(cookie: string, visit?: string): Promise<Room> {
   const response = await post(FARM_ROOM_JOIN_PATH, cookie, visit ? { visit } : {})
@@ -318,6 +299,92 @@ describe('farm room', () => {
     },
     TIMEOUT_MS,
   )
+
+  it(
+    'keeps a dropped seat: the owner reconnects on it, gets the doc again and sends only what the server missed',
+    async () => {
+      const owner = await newFarmer('Volta', 'Sítio da Volta')
+      const cell = fieldCell()
+      const doc = store.getPlayer(owner.id)!
+      doc.location = { mapId: 'farm', ...cell.stand }
+      const visitor = await newFarmer('Olha', 'Sítio da Olha')
+
+      const room = await joinRoom(owner.cookie)
+      // As the game client does (net/joinFarmRoom): nothing is queued while away, and any uptime may reconnect.
+      room.reconnection.maxEnqueuedMessages = 0
+      room.reconnection.minUptime = 0
+      const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const first = await docs.next()
+      expect(first.answeredSeq).toBe(0)
+      await applied.next() // the joining tick
+      const watcher = await joinRoom(visitor.cookie, 'sitio da volta')
+      await until(() => stateOf(watcher).farmers?.has(room.sessionId) === true)
+
+      const predicted = new PredictedFarm(first.doc, world.newGround(), Date.now())
+      const send = (command: PlayerCommand) => {
+        const { seq } = predicted.run(command, Date.now())
+        room.send(FARM_MSG.command, { seq, command })
+      }
+      send({ type: 'till', u: cell.u, v: cell.v })
+      predicted.confirm(await applied.next())
+
+      // The connection drops; a command sent meanwhile never reaches the server.
+      const reconnected = new Promise<void>((resolve) => room.onReconnect.once(resolve))
+      void room.leave(false)
+      await until(() => room.reconnection.isReconnecting)
+      send({ type: 'water', u: cell.u, v: cell.v })
+      expect(stateOf(watcher).farmers.has(room.sessionId)).toBe(true) // the seat waits
+      await reconnected
+
+      // Same seat; the doc comes again with what the server took, and the rest goes again (a repeat is ignored).
+      const again = await docs.next()
+      expect(again.answeredSeq).toBe(1)
+      predicted.reset(again.doc, world.newGround(), Date.now(), again.answeredSeq)
+      expect(predicted.unanswered.map((p) => p.command.type)).toEqual(['water'])
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'till', u: cell.u, v: cell.v } })
+      for (const { seq, command } of predicted.unanswered) room.send(FARM_MSG.command, { seq, command })
+      let answer = await applied.next()
+      while (answer.seq === undefined) answer = await applied.next() // ticks
+      predicted.confirm(answer)
+      expect(answer.seq).toBe(2)
+      expect(predicted.pendingCount).toBe(0)
+      expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
+      expect(doc.tiles[tileKey(cell.u, cell.v)]!.wetUntil).toBeGreaterThan(Date.now())
+      expect(stateOf(watcher).farmers.size).toBe(2)
+
+      await watcher.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'ends the older owner seat when the farm opens elsewhere, without reconnecting it',
+    async () => {
+      const owner = await newFarmer('Duas', 'Sítio das Duas')
+      const older = await joinRoom(owner.cookie)
+      older.reconnection.minUptime = 0
+      const closed = new Promise<number>((resolve) => older.onLeave.once(resolve))
+      const newer = await joinRoom(owner.cookie)
+      expect(await closed).toBe(FARM_CLOSE.replaced)
+      await until(() => stateOf(newer).farmers.size === 1)
+      expect([...stateOf(newer).farmers.keys()]).toEqual([newer.sessionId])
+      await newer.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it('sends a visitor their own doc, for their HUD, and never the owner doc', async () => {
+    const owner = await newFarmer('Dono', 'Sítio do Dono')
+    const visitor = await newFarmer('Vem', 'Sítio do Vem')
+    const room = await joinRoom(visitor.cookie, 'sitio do dono')
+    const { doc } = await inbox<DocMessage>(room, FARM_MSG.doc).next()
+    expect(doc.id).toBe(visitor.id)
+    expect(doc.id).not.toBe(owner.id)
+    expect(stateOf(room).biome).toBe(store.getPlayer(owner.id)!.farm.biome)
+    await room.leave()
+  })
 
   it('cannot visit a farm that does not exist', async () => {
     const someone = await newFarmer('Tia', 'Sítio da Tia')

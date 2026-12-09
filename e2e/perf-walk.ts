@@ -1,6 +1,7 @@
 /**
  * Scripted perf walk: walks a fixed route around the farm in headless Chromium and prints frame time, fps,
- * draw calls and JS heap, for a desktop and a phone profile. Run it before and after every optimization.
+ * draw calls and JS heap, for a desktop and a phone profile, alone on the farm and with visitors walking it too
+ * (bots with no screen, apps/server testing/visitorBots). Run it before and after every optimization.
  * usage: pnpm perf   (builds a dev-login client, starts the PGlite game server and a preview, walks, prints a table,
  *                    writes perf/results/*.json). The game is online only, so the walk plays on the server too.
  *
@@ -13,6 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PerfStats } from '../apps/client/src/debug/PerfProbe'
+import { startVisitorBots } from '../apps/server/src/testing/visitorBots'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const RESULTS_DIR = join(ROOT, 'perf/results')
@@ -23,6 +25,10 @@ const URL = `${ORIGIN}/?perf`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2
+/** Visitors walking the farm in the second run of each profile (M3: visits are dev only; a farm's busy afternoon). */
+const VISITORS = 4
+const RUNS = [0, VISITORS] as const
+const PROFILE_PATH = '/api/profile'
 
 /**
  * Ground waypoints (tiles) on the basic farm: behind the house, past the well, round the fenced field, in through
@@ -95,12 +101,28 @@ async function startServers(): Promise<() => void> {
   return stop
 }
 
-async function walkProfile(name: string, options: BrowserContextOptions): Promise<PerfStats> {
+async function walkProfile(name: string, options: BrowserContextOptions, visitors: number): Promise<PerfStats> {
   const browser = await chromium.launch()
+  let bots: { stop: () => Promise<void> } | undefined
   try {
     const page = await (await browser.newContext(options)).newPage()
     await page.goto(URL)
     await page.waitForFunction(() => window.__ff2?.ready === true)
+    if (visitors > 0) {
+      // ?perf signed a new dev player in with a farm of their own; the visitors come to it by its name.
+      const farmName = await page.evaluate(
+        async (path) => ((await (await fetch(path)).json()) as { farm: { name: string } }).farm.name,
+        PROFILE_PATH,
+      )
+      bots = await startVisitorBots({
+        url: `http://localhost:${GAME_SERVER_PORT}`,
+        origin: ORIGIN,
+        farmName,
+        count: visitors,
+        route: ROUTE,
+      })
+      await page.waitForFunction((count) => window.__ff2!.otherFarmers() === count, visitors)
+    }
     // The farm as a new player gets it: no cheats fill the field (Lucas, 2026-12-07).
     await page.evaluate(() => window.__ff2!.perfReset())
     for (let lap = 0; lap < LAPS; lap++) {
@@ -114,6 +136,7 @@ async function walkProfile(name: string, options: BrowserContextOptions): Promis
     if (!stats) throw new Error(`${name}: perf probe is off (expected ?perf)`)
     return stats
   } finally {
+    await bots?.stop()
     await browser.close()
   }
 }
@@ -122,17 +145,20 @@ const stopServer = await startServers()
 try {
   mkdirSync(RESULTS_DIR, { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  console.log('| profile | frames | avg fps | avg ms | p95 ms | max ms | draw calls avg/max | heap MB |')
-  console.log('|---|---|---|---|---|---|---|---|')
+  console.log('| profile | visitors | frames | avg fps | avg ms | p95 ms | max ms | draw calls avg/max | heap MB |')
+  console.log('|---|---|---|---|---|---|---|---|---|')
   for (const [name, options] of Object.entries(PROFILES)) {
-    const stats = await walkProfile(name, options)
-    writeFileSync(join(RESULTS_DIR, `${stamp}-${name}.json`), `${JSON.stringify(stats, null, 2)}\n`)
-    const heap = stats.heapUsedMb === null ? 'n/a' : stats.heapUsedMb.toFixed(1)
-    console.log(
-      `| ${name} | ${stats.frames} | ${stats.averageFps.toFixed(1)} | ${stats.averageFrameMs.toFixed(2)} | ` +
-        `${stats.p95FrameMs.toFixed(2)} | ${stats.maxFrameMs.toFixed(2)} | ` +
-        `${stats.averageDrawCalls.toFixed(1)} / ${stats.maxDrawCalls} | ${heap} |`,
-    )
+    for (const visitors of RUNS) {
+      const stats = await walkProfile(name, options, visitors)
+      const file = `${stamp}-${name}${visitors > 0 ? `-${visitors}-visitors` : ''}.json`
+      writeFileSync(join(RESULTS_DIR, file), `${JSON.stringify(stats, null, 2)}\n`)
+      const heap = stats.heapUsedMb === null ? 'n/a' : stats.heapUsedMb.toFixed(1)
+      console.log(
+        `| ${name} | ${visitors} | ${stats.frames} | ${stats.averageFps.toFixed(1)} | ` +
+          `${stats.averageFrameMs.toFixed(2)} | ${stats.p95FrameMs.toFixed(2)} | ${stats.maxFrameMs.toFixed(2)} | ` +
+          `${stats.averageDrawCalls.toFixed(1)} / ${stats.maxDrawCalls} | ${heap} |`,
+      )
+    }
   }
 } finally {
   stopServer()
