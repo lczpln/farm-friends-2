@@ -95,6 +95,14 @@ export interface CorrectMessage {
   y: number
 }
 
+/** The farm room's own fields in its state (Colyseus schema on the server mirrors this shape). */
+export interface FarmRoomView {
+  /** The farm's biome (a visitor's ambience). */
+  biome: string
+  /** The farm's name (a visitor's "Visitando" line). */
+  farmName: string
+}
+
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */
 export interface FarmerView {
   playerId: string

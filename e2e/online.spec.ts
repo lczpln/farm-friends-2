@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test'
-import { api, bubbleOf, openGame, plantByDrag, tapTile, waitForWorkDone, walkTo } from './game'
+import { api, bubbleOf, freezeGame, openGame, plantByDrag, tapTile, waitForWorkDone, walkTo } from './game'
 
 const CAMERA_SETTLE_MS = 600
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
@@ -7,8 +7,8 @@ const RECONNECT_MIN_UPTIME_MS = 5_500
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
 const MAY_TRY_RECONNECT = 4010
 const RECONNECT_TIMEOUT_MS = 20_000
-/** The farm's notices (client constants/net CONNECTION_TEXT). */
-const NOTICE = { reconnecting: 'Reconectando...', replaced: 'Fazenda aberta em outra aba' }
+const stateIs = (page: Page, state: string) =>
+  page.waitForFunction((want) => window.__ff2!.connectionState() === want, state, { timeout: RECONNECT_TIMEOUT_MS })
 const ANSWER_TIMEOUT_MS = 5_000
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
 const LOOK = {
@@ -123,34 +123,51 @@ test('online: a dropped connection comes back on the same seat, without loading 
   const tag = unique('')
   const owner = await newFarmer(browser, `Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
+  await owner.clock.install()
   const errors = await openGame(owner)
   // A mark on this scene's debug API: loading the farm again would make a new one.
   await owner.evaluate(() => Object.assign(window.__ff2!, { sameScene: true }))
   await walkTo(owner, 21.5, 21.5)
   await owner.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
 
-  // The connection drops: the farm stays and says so; work done meanwhile waits for the server.
+  // A cell is marked for planting with the game held still, and the connection drops before the farmer gets
+  // there. The farm stays, says so and holds taps; the work under way finishes and waits for the server.
+  await tapTile(owner, 19.5, 18.5)
+  const plant = await bubbleOf(owner, 'plant')
+  await owner.mouse.click(plant.x, plant.y)
+  const seed = await bubbleOf(owner, 'plant', 'semente-rabanete')
+  await freezeGame(owner)
+  await owner.mouse.click(seed.x, seed.y)
   await network.drop()
-  await owner.waitForFunction((text) => window.__ff2!.noticeText() === text, NOTICE.reconnecting)
-  await plantByDrag(owner, 'semente-rabanete', [[19.5, 18.5]])
+  await owner.clock.resume()
+  await stateIs(owner, 'reconnecting')
+  expect(await api(owner, () => window.__ff2!.noticeText())).toMatch(/^Reconectando/)
   await waitForWorkDone(owner)
   expect(await api(owner, () => window.__ff2!.pendingCommands())).toBeGreaterThan(0)
+  await tapTile(owner, 21.5, 21.5)
+  expect(await api(owner, () => window.__ff2!.bubbleOptions())).toEqual([])
 
-  // Back on the same seat: the server takes the planting and the notice goes.
+  // Back on the same seat: the server takes the planting and the farm plays again.
   network.restore()
+  await stateIs(owner, 'up')
   await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: RECONNECT_TIMEOUT_MS })
-  await owner.waitForFunction((text) => window.__ff2!.noticeText() !== text, NOTICE.reconnecting)
   expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
-  // The same farm opened in another tab takes over; the first one says so and stays closed.
+  // The same farm opened in another tab takes over; the first one says so and stays closed until it plays here.
   const other = await owner.context().newPage()
   const otherErrors = await openGame(other)
-  await owner.waitForFunction((text) => window.__ff2!.noticeText() === text, NOTICE.replaced)
+  await stateIs(owner, 'replaced')
   expect(await api(other, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
   await other.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
   expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
   expect(await api(other, () => window.__ff2!.otherFarmers())).toBe(0)
+
+  // "Jogar aqui" takes the farm back: the other tab is the one replaced now.
+  const button = (await api(owner, () => window.__ff2!.takeOverButtonOnPage()))!
+  await owner.mouse.click(button.x, button.y)
+  await stateIs(other, 'replaced')
+  await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
   // Colyseus logs a dropped socket as an error; nothing else may.
   expect(errors.filter((error) => !error.includes('WebSocket'))).toEqual([])
   expect(otherErrors).toEqual([])

@@ -92,6 +92,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.ownerId = options.ownerId
     this.farm = { doc, ground: this.deps.world.newGround() }
     this.state.biome = doc.farm.biome
+    this.state.farmName = doc.farm.name
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.refreshPlots()
 

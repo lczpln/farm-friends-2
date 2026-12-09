@@ -25,7 +25,13 @@ export const VISIT_PARAM = 'visitar'
 /** What the farm says about its connection to the game server (pt-BR, in-game text). */
 export const CONNECTION_TEXT = {
   connecting: 'Conectando...',
-  reconnecting: 'Reconectando...',
+  /** Followed by dots that count. */
+  reconnecting: 'Reconectando',
+  back: 'Conectado',
   failed: 'Sem conexão. Tentando de novo...',
   replaced: 'Fazenda aberta em outra aba',
+  replacedHint: 'Feche esta aba ou jogue aqui.',
+  takeBack: 'Jogar aqui',
+  /** A visitor's line: whose farm this is. */
+  visiting: 'Visitando',
 } as const

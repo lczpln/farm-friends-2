@@ -5,6 +5,7 @@ import {
   type CommandOutcome,
   type CorrectMessage,
   type DocMessage,
+  type FarmRoomView,
   type Facing,
   type Ground,
   type PlayerCommand,
@@ -18,9 +19,6 @@ import { PlayerStore } from '../state/PlayerStore'
 import { ClockSync } from './ClockSync'
 import { PositionReporter } from './PositionReporter'
 
-/** The biome field of the farm room's state (the server's schema mirrors it). */
-type RoomBiome = { biome?: string }
-
 /** A visitor never works the farm: every intent is refused on the spot (the server would refuse it too). */
 const VISITOR_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
 
@@ -32,6 +30,7 @@ const VISITOR_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
  */
 export class OwnerFarmSession implements FarmSession {
   readonly canWork = true
+  readonly visitedFarm = null
   readonly biome: string
   readonly store: PlayerStore
   readonly ground: Ground
@@ -168,7 +167,15 @@ export class VisitorFarmSession implements FarmSession {
 
   /** The visited farm's biome, from the room (the visitor's own doc holds their own farm's). */
   get biome(): string {
-    return (this.room.state as RoomBiome).biome || this.store.doc.farm.biome
+    return this.roomView.biome || this.store.doc.farm.biome
+  }
+
+  get visitedFarm(): string {
+    return this.roomView.farmName ?? ''
+  }
+
+  private get roomView(): Partial<FarmRoomView> {
+    return this.room.state as Partial<FarmRoomView>
   }
 
   run(): CommandOutcome {

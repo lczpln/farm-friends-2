@@ -40,6 +40,7 @@ const TIMEOUT_MS = 30_000
 
 interface RoomState {
   biome: string
+  farmName: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
 }
@@ -383,6 +384,7 @@ describe('farm room', () => {
     expect(doc.id).toBe(visitor.id)
     expect(doc.id).not.toBe(owner.id)
     expect(stateOf(room).biome).toBe(store.getPlayer(owner.id)!.farm.biome)
+    expect(stateOf(room).farmName).toBe('Sítio do Dono')
     await room.leave()
   })
 

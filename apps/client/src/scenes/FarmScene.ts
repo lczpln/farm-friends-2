@@ -24,6 +24,8 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { DEV_LOGIN_ENABLED } from '../constants/account'
 import { CONNECTION_TEXT, RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
+import { Veil } from '../ui/kit/Veil'
+import { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -47,7 +49,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
-import { LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY } from '../constants/ui'
+import { LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -127,6 +129,8 @@ export class FarmScene extends Phaser.Scene {
   private hud!: FarmHud
   private bag!: BagPanel
   private toast!: Toast
+  private veil!: Veil
+  private takenOver!: TakenOverPanel
   private readonly feedback = new GameFeedback()
   private bagViews!: FarmBagViews
   private costTag!: EnergyCostTag
@@ -190,7 +194,12 @@ export class FarmScene extends Phaser.Scene {
       this.room = room
       const start = visit ? spawn : session.store.doc.location
       this.build(session, bounds, start)
-      this.connection = new ConnectionWatch(room, this.toast, () => this.onConnectionLost())
+      this.connection = new ConnectionWatch(
+        this,
+        room,
+        { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
+        () => this.onConnectionLost(),
+      )
     } catch (error) {
       console.error('[farm] could not join the farm room', error)
       status.setText(CONNECTION_TEXT.failed)
@@ -256,6 +265,12 @@ export class FarmScene extends Phaser.Scene {
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
     this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
     this.toast = new Toast(this)
+    this.veil = new Veil(this)
+    // Playing here again takes a new seat, which ends the other tab's.
+    this.takenOver = new TakenOverPanel(this, () => this.scene.restart(this.entry))
+    if (session.visitedFarm !== null) {
+      new Toast(this, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
+    }
     new FarmFeel(this.feedback, {
       flying: new FlyingIcons(this),
       toast: this.toast,
@@ -333,8 +348,18 @@ export class FarmScene extends Phaser.Scene {
     return this.remoteFarmers?.count ?? 0
   }
 
-  get reconnecting(): boolean {
-    return this.connection?.reconnecting ?? false
+  /** 'up', 'reconnecting' or 'replaced' (scripted checks). */
+  get connectionState(): string {
+    return this.connection?.state ?? 'up'
+  }
+
+  takeOverButtonCentre(): { x: number; y: number } | null {
+    return this.takenOver.buttonCentre()
+  }
+
+  /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
+  private get playBlocked(): boolean {
+    return this.connection?.blocksPlay ?? false
   }
 
   get pendingCommandCount(): number {
@@ -399,6 +424,7 @@ export class FarmScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     if (!this.session) return
     if (this.keyboard) this.keyboard.read(this.keyDirection)
+    if (this.playBlocked) this.keyDirection.x = this.keyDirection.y = 0
     if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
       this.followPlayer()
       this.work.clear()
@@ -423,7 +449,7 @@ export class FarmScene extends Phaser.Scene {
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.strip.owns(o) || this.bag.owns(o))
+    return over.some((o) => this.bubbles.owns(o) || this.strip.owns(o) || this.bag.owns(o) || this.takenOver.owns(o))
   }
 
   /**
@@ -432,6 +458,7 @@ export class FarmScene extends Phaser.Scene {
    */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
     if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.playBlocked) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -456,6 +483,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
+    if (this.playBlocked) return
     const target = this.interactions.nearest(this.player.position)
     if (!target) return
     this.lastTapped = target

@@ -14,7 +14,11 @@ export class Toast {
   private readonly icon: Phaser.GameObjects.Image
   private hideTimer?: Phaser.Time.TimerEvent
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** The paper's top on the screen (art px); notices sit under the top bar. */
+    private readonly top: number = FEEL.toastTop,
+  ) {
     this.panel = addPaperSlice(scene, FEEL.toastHeight, FEEL.toastHeight, UI_DEPTH + 6)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + 7)
     this.icon = scene.add
@@ -29,15 +33,23 @@ export class Toast {
     return this.panel.visible ? this.text.text : null
   }
 
-  /** Shows a notice that fades by itself. */
-  show(message: string, iconId?: string): void {
+  /** Shows a notice that fades by itself after `durationMs`. */
+  show(message: string, iconId?: string, durationMs: number = FEEL.toastMs): void {
     this.present(message, iconId)
-    this.hideTimer = this.scene.time.delayedCall(FEEL.toastMs, () => this.hide())
+    this.hideTimer = this.scene.time.delayedCall(durationMs, () => this.hide())
   }
 
-  /** Shows a notice that stays until `hide` or another notice. */
-  hold(message: string): void {
-    this.present(message)
+  /**
+   * Shows a notice that stays until `hide` or another notice. The paper is sized for `widest` when given, so
+   * `retext` can change the text in place (dots that count) without the paper jumping.
+   */
+  hold(message: string, widest: string = message): void {
+    this.present(message, undefined, widest)
+  }
+
+  /** Changes the held notice's text in place, with no pop. */
+  retext(message: string): void {
+    this.text.setText(message)
   }
 
   /** Fades the notice out. */
@@ -55,17 +67,19 @@ export class Toast {
     })
   }
 
-  private present(message: string, iconId?: string): void {
-    const { toastPadding: padding, toastHeight: height, toastTop: top } = FEEL
+  private present(message: string, iconId?: string, widest: string = message): void {
+    const { toastPadding: padding, toastHeight: height } = FEEL
+    const top = this.top
+    const textWidth = this.text.setText(widest).width
     this.text.setText(message)
     const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))
-    const width = padding * 2 + this.text.width + iconWidth
+    const width = padding * 2 + textWidth + iconWidth
     const left = Math.round((this.scene.scale.width - width) / 2)
     this.panel.setSize(width, height).setPosition(left, top)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))
     this.icon.setPosition(
-      left + padding + this.text.width + HUD_BAR.iconGap,
+      left + padding + textWidth + HUD_BAR.iconGap,
       Math.round(top + (height - HUD_BAR.iconSize) / 2),
     )
     this.setVisible(true, iconId !== undefined)

@@ -34,6 +34,8 @@ export const FarmRoomState = schema(
   {
     /** The farm's biome (visitors pick its ambience by it). */
     biome: t.string(),
+    /** The farm's name (visitors see whose farm it is). */
+    farmName: t.string(),
     /** By session id. */
     farmers: t.map(FarmerState),
     /** By tileKey; only plots the owner worked. */
