@@ -1,0 +1,30 @@
+{
+ "id": "torre",
+ "label": "Torre do sino",
+ "note": "The bell tower beside the chapel (Blender, art/models/torre.py): the tallest thing in the Vila do Sino. Ruina (no roof, broken piers, the bell on the ground) and Restaurada (bell, pyramid roof, cross).",
+ "glb": {
+  "file": "models/torre.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Restaurada": {},
+  "Ruina": {"glb": {"file": "models/torre-ruina.glb"}}
+ },
+ "materials": {
+  "base": {"material": "pedra-base", "values": {"brightness": -0.25}},
+  "paredes": {"material": "plain", "values": {"color": "@algodao", "brightness": 0.05}},
+  "paredes-velhas": {"material": "plain", "values": {"color": "@algodao", "brightness": -0.12, "grainAmount": 0.08}},
+  "cornija": {"material": "@pedra", "values": {"brightness": 0.05}},
+  "moldura": {"material": "@pedra", "values": {"brightness": -0.1}},
+  "vitral": {"material": "@janela"},
+  "porta": {"material": "tabuas", "values": {"color": "@madeira-escura"}, "uvTurn": true},
+  "oco": {"material": "@madeira-escura", "values": {"brightness": -0.5}},
+  "sino": {"material": "ferro-fino", "values": {"color": "@palha", "brightness": -0.1}},
+  "telhado": {"material": "telha", "values": {"color": "@telhado"}, "uv": "slope"},
+  "cruz": {"material": "@madeira-escura"},
+  "entulho": {"material": "@pedra", "values": {"brightness": -0.15}}
+ }
+}

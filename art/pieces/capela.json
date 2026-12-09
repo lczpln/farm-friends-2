@@ -1,0 +1,114 @@
+{
+ "id": "capela",
+ "label": "Capela da Vila do Sino",
+ "note": "The chapel's nave (Blender, art/models/capela.py): whitewashed stone, red tile roof, facade with door and oculus toward the eye. Ruina (the start) and Restaurada (the Festa da Colheita, server-wide). The bell tower is the piece torre.",
+ "glb": {
+  "file": "models/capela.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Restaurada": {},
+  "Ruina": {
+   "glb": {
+    "file": "models/capela-ruina.glb"
+   }
+  }
+ },
+ "materials": {
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "paredes": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao",
+    "brightness": 0.05
+   }
+  },
+  "fachada": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao",
+    "brightness": 0.12
+   }
+  },
+  "cornija": {
+   "material": "@pedra",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "moldura": {
+   "material": "@pedra",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "porta": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura"
+   },
+   "uvTurn": true
+  },
+  "tabuas-porta": {
+   "material": "@madeira",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "vitral": {
+   "material": "@janela"
+  },
+  "telhado": {
+   "material": "telha",
+   "values": {
+    "color": "@telhado"
+   },
+   "uv": "slope"
+  },
+  "caibros": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "entulho": {
+   "material": "@pedra",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "paredes-velhas": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao",
+    "brightness": -0.12,
+    "grainAmount": 0.08
+   }
+  },
+  "cruz": {
+   "material": "@madeira-escura"
+  },
+  "interior": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.45
+   }
+  },
+  "parede-dentro": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra",
+    "brightness": -0.15
+   }
+  }
+ }
+}

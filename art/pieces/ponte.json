@@ -1,0 +1,21 @@
+{
+ "id": "ponte",
+ "label": "Ponte de tábuas",
+ "note": "The farm's footbridge, Mane's fishing repair (Blender, art/models/ponte.py): an arched plank deck with rails, spanning along x; the water is the map's. Ruina (gaps, broken rail, fallen post) and Restaurada.",
+ "glb": {
+  "file": "models/ponte.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Restaurada": {},
+  "Ruina": {"glb": {"file": "models/ponte-ruina.glb"}}
+ },
+ "materials": {
+  "tabuas": {"material": "assoalho", "values": {"color": "@madeira", "brightness": 0.05}},
+  "vigas": {"material": "@madeira-escura", "values": {"brightness": -0.2}},
+  "corrimao": {"material": "@madeira-escura", "values": {"brightness": 0.05}}
+ }
+}
