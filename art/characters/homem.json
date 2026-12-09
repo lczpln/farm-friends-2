@@ -54,6 +54,22 @@
      "color": "@milho",
      "amplitude": 0.1
     }
+   },
+   "chapeu": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.08
+    }
+   },
+   "chapeu-copa": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.2
+    }
    }
   }
  },
@@ -224,5 +240,22 @@
  },
  "finish": {
   "clean": true
- }
+ },
+ "spin": [
+  {
+   "about": "giro.regador",
+   "slots": [
+    "corpo",
+    "alca",
+    "crivo"
+   ],
+   "points": [
+    "regador.bico"
+   ],
+   "dirs": {
+    "down": -90,
+    "up": -90
+   }
+  }
+ ]
 }

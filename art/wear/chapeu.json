@@ -5,11 +5,11 @@
  "layer": 5,
  "slots": [
   "chapeu",
+  "chapeu-copa",
   "chapeu-fita"
  ],
  "colors": {
-  "chapeu": "@palha",
   "chapeu-fita": "@madeira-escura"
  },
- "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. The straw of brim and crown is set in each character's glb.materials (a tone below the face, the crown darker)."
 }

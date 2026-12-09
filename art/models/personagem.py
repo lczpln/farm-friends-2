@@ -175,7 +175,9 @@ def marker(name, at, arm, bone):
 HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-FACE_PITCH), 4, "X") @ Matrix.Translation((0, 0, -HEAD_Z))
 
 
-HAT_TIP = 34
+HAT_TIP = 20
+HAT_BRIM_Z = 0.47
+HAT_CROWN_H = 0.5
 
 
 def tip_back(obj):
@@ -228,6 +230,9 @@ def base_body(arm, b, bones):
 def wardrobe(arm, b, bones):
     # camisa: the chest and short sleeves
     bind(ellipsoid("camisa.tronco", [r + CLOTH for r in b["chest"]], (0, 0, CHEST_Z + 0.01), "camisa", 16, 10), arm, "spine")
+    if b["bust"]:
+        # over the bust too, a shade further out than the underwear's, so the vest never shows through
+        bind(ellipsoid("camisa.busto", [q + CLOTH for q in b["bust"]], (0, -b["chest"][1] * 0.72, CHEST_Z + 0.12), "camisa", 12, 8), arm, "spine")
     # calca: the hips and both legs to the ankle
     bind(ellipsoid("calca.quadril", [r + CLOTH for r in b["hips"]], (0, 0, HIP_Z + 0.08), "calca", 16, 8), arm, "hips")
     for side, sx in (("l", 1), ("r", -1)):
@@ -247,14 +252,17 @@ def wardrobe(arm, b, bones):
     # cabelo-longo: the cap and the hair down the back to the shoulders
     long_cap = keep_above(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 20, 14), HEAD_Z + 0.02)
     on_head(long_cap, arm)
-    on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.55, HEAD_R * 0.9), (0, HEAD_R * 0.45, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
+    on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.45, HEAD_R * 0.9), (0, HEAD_R * 0.62, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
     # barba: around the jaw, under the eyes
     beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.3), (0, -HEAD_R * 0.55, HEAD_Z - 0.28), "barba", 16, 10)
     on_head(keep_above(beard, HEAD_Z - 0.48), arm)
-    # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera
-    on_head(tip_back(disc("chapeu.aba", HEAD_R * 1.38, 0.04, (0, 0.1, HEAD_Z + 0.47), "chapeu")), arm)
-    on_head(tip_back(capsule("chapeu.copa", (0, 0.1, HEAD_Z + 0.47), (0, 0.1, HEAD_Z + 0.84), HEAD_R * 0.74, HEAD_R * 0.6, "chapeu", 16, caps=False)), arm)
-    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, HEAD_Z + 0.55), (0, 0.1, HEAD_Z + 0.59), HEAD_R * 0.71, HEAD_R * 0.7, "chapeu-fita", 16, caps=False)), arm)
+    # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
+    # crown rising above it (its own slot, a tone darker) and a thin band between them
+    brim_z = HEAD_Z + HAT_BRIM_Z
+    on_head(tip_back(disc("chapeu.aba", HEAD_R * 1.38, 0.04, (0, 0.1, brim_z), "chapeu")), arm)
+    crown = ellipsoid("chapeu.copa", (HEAD_R * 0.72, HEAD_R * 0.72, HAT_CROWN_H), (0, 0.1, brim_z), "chapeu-copa", 16, 12)
+    on_head(tip_back(keep_above(crown, brim_z)), arm)
+    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.07), HEAD_R * 0.73, HEAD_R * 0.715, "chapeu-fita", 16, caps=False)), arm)
 
 
 # ---- tools: the approved tool models (art/models/enxada|regador|semente-mao.glb, built in art units by their own
@@ -302,12 +310,14 @@ def tools(arm, bones, art_per_unit):
     # the blade (its +x) toward the ground
     mount(arm, "enxada.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
           [("enxada.lamina", (7, 29, 0))])
-    # regador: upright, its spout (+x) forward and out to the side (the spout reads in profile from the front and
-    # back); mounted tipped back REGADOR_HOLD so the can stands upright while the forearm is held forward at that angle,
-    # and pours (spout down) when the forearm drops
-    spout_out = Matrix.Rotation(math.radians(-135), 3, "Z")
-    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_out, unit * 0.85, hand,
+    # regador: upright, its spout (+x) pointing where the farmer faces; mounted tipped back REGADOR_HOLD so the can
+    # stands upright while the forearm is held forward at that angle, and pours (spout down) when the forearm drops.
+    # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the
+    # side (the character's "spin"), so the spout never points at the camera
+    spout_front = Matrix.Rotation(math.radians(-90), 3, "Z")
+    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
           [("regador.bico", (15.5, 10.5, 0))])
+    marker("giro.regador", hand, arm, "forearm.r")
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
