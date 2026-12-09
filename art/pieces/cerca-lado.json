@@ -19,6 +19,31 @@
    ]
   }
  ],
+ "glb": {
+  "file": "models/cerca-curta.glb",
+  "unit": 2,
+  "rot": [
+   0,
+   "$giro",
+   0
+  ],
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  }
+ },
  "presets": {
   "desce-direita": {
    "giro": 0
@@ -27,25 +52,8 @@
    "giro": 90
   }
  },
- "parts": [
-  {
-   "id": "cerca",
-   "use": {
-    "piece": "cerca-curta",
-    "at": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     0,
-     "$giro",
-     0
-    ]
-   }
-  }
- ],
  "polish": {
   "tones": 3
- }
+ },
+ "density": 2
 }

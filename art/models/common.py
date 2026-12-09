@@ -107,9 +107,23 @@ def gable(name, span, rise, length, base_z, mat):
     return mesh_object(name, bm, mat)
 
 
+def art_rot(rot):
+    """An atelier rotation (degrees about x, y up, z toward the eye) as Blender's (about x, y, z up)."""
+    return (rot[0], -rot[2], rot[1])
+
+
 def art_box(name, size, at, mat, rot=(0, 0, 0)):
     """A box sized and placed like an atelier solid: (x, y up, z toward the eye), in art units."""
-    return box(name, (size[0], size[2], size[1]), (at[0], -at[2], at[1]), mat, rot)
+    return box(name, (size[0], size[2], size[1]), (at[0], -at[2], at[1]), mat, art_rot(rot))
+
+
+def art_cone(name, r1, r2, h, at, mat, segments=10):
+    """An upright cone like an atelier solid (centred on its height), in art units: a post's cap."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=r1, radius2=r2, depth=h)
+    obj = mesh_object(name, bm, mat)
+    obj.location = (at[0], -at[2], at[1])
+    return obj
 
 
 def torus_arc(name, radius, tube, start, end, mat, segments=16, sides=6):
@@ -135,3 +149,31 @@ def torus_arc(name, radius, tube, start, end, mat, segments=16, sides=6):
     for face in bm.faces:
         face.smooth = True
     return mesh_object(name, bm, mat)
+
+
+# The farm fence (art units = art px at density 1): posts with cone caps, two rails across their front.
+FENCE_GAP = 13.0
+FENCE_POST = (5.0, 16.0, 5.0)
+FENCE_CAP = (2.75, 1.5, 2.0)
+FENCE_RAIL_Y = (12.6, 4.5)
+FENCE_RAIL = (3.0, 1.0)      # height, thickness
+FENCE_RAIL_Z = -1.0          # rails sit on the posts' back face side, as in the old pieces
+
+
+def fence_run(prefix, posts, post_mat, rail_mat, x0=0.0, z=0.0, along_z=False):
+    """A straight run of `posts` posts from x0 (or along z), rails between the first and the last."""
+    length = FENCE_GAP * (posts - 1)
+
+    def place(u, y, w):
+        return (w, y, x0 + u) if along_z else (x0 + u, y, z + w)
+
+    for i in range(posts):
+        u = i * FENCE_GAP
+        art_box(f"{prefix}post{i}", FENCE_POST, place(u, FENCE_POST[1] / 2, 0), post_mat)
+        art_cone(f"{prefix}cap{i}", *FENCE_CAP, place(u, FENCE_POST[1] + FENCE_CAP[2] / 2, 0), post_mat)
+    for k, y in enumerate(FENCE_RAIL_Y):
+        size = (FENCE_RAIL[1], FENCE_RAIL[0], length) if along_z else (length, FENCE_RAIL[0], FENCE_RAIL[1])
+        at = place(length / 2, y, FENCE_RAIL_Z)
+        if along_z:
+            at = (FENCE_RAIL_Z, y, x0 + length / 2)
+        art_box(f"{prefix}rail{k}", size, at, rail_mat)
