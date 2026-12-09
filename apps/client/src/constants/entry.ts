@@ -35,6 +35,10 @@ export const LAYOUT = {
   loginButtonsFromBottom: atDensity(40),
   /** Character creation. */
   bannerTop: atDensity(8),
+  /** Character creation on a short screen: the most the column moves up when it leaves the title out. */
+  titleRoom: atDensity(40),
+  /** The status line under "Pronto" (one line of the HUD font). */
+  statusLineHeight: atDensity(10),
   previewFoot: atDensity(98),
   previewScale: 2,
   turnButtonOffsetX: atDensity(46),
