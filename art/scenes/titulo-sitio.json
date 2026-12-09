@@ -1,6 +1,6 @@
 {
  "id": "titulo-sitio",
- "label": "Tela de título: o sítio (retrato)",
+ "label": "Tela de t\u00edtulo: o s\u00edtio (retrato)",
  "mode": "screen",
  "size": [
   864,
@@ -773,8 +773,8 @@
   {
    "piece": "cerca",
    "at": [
-    48,
-    1096
+    29,
+    1100
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -783,8 +783,8 @@
   {
    "piece": "cerca",
    "at": [
-    176,
-    1148
+    138,
+    1156
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -814,8 +814,8 @@
   {
    "piece": "porteira",
    "at": [
-    272,
-    1188
+    230,
+    1200
    ],
    "anchor": "foot",
    "layer": "coisas",
