@@ -8,6 +8,7 @@ import {
   DEFAULT_SPAWN,
   energyAt,
   findPath,
+  FISHING_REACH_TILES,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -78,6 +79,8 @@ import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
+import { FishingSpot } from '../fishing/FishingSpot'
+import { fishingStand } from '../fishing/fishingStand'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
@@ -132,6 +135,8 @@ export class FarmScene extends Phaser.Scene {
   private costTag!: EnergyCostTag
   private audio!: GameAudio
   private soundscape!: FarmSoundscape
+  /** Fishing at the pond; only on one's own farm. */
+  private fishing: FishingSpot | undefined
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   /** Run when the farmer stops walking (e.g. refill the can at the well). */
@@ -264,6 +269,15 @@ export class FarmScene extends Phaser.Scene {
       audio: this.audio,
       payoutFrom: () => this.payoutFrom(),
     })
+    if (session.canWork) {
+      this.fishing = new FishingSpot(this, session, this.toast, {
+        landed: (result, from) => {
+          const at = this.toScreen(from)
+          this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: at.x, screenY: at.y })
+        },
+        play: (id) => this.audio.play(id),
+      })
+    }
     this.soundscape = new FarmSoundscape(this.audio, this.ground, this.store.doc.farm.biome)
     this.audio.load(FarmSoundscape.soundIds(this.store.doc.farm.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
@@ -295,8 +309,12 @@ export class FarmScene extends Phaser.Scene {
     })
     if (this.input.keyboard) {
       this.keyboard = new KeyboardDirection(this.input.keyboard)
-      for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.openNearest())
+      for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.onActionKey())
     }
+    // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      if (this.fishing?.active) this.fishing.tap()
+    })
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer))
     this.input.on(Phaser.Input.Events.POINTER_UP, () => {
@@ -363,6 +381,21 @@ export class FarmScene extends Phaser.Scene {
     return this.workEffects.shown()
   }
 
+  get fishingDebug(): {
+    state: string
+    biome: string
+    pond: { u: number; v: number } | null
+    msToTarget: number | null
+  } {
+    const pond = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)
+    return {
+      state: this.fishing?.state ?? 'idle',
+      biome: this.store.doc.farm.biome,
+      pond: pond ? { u: pond.position.x, v: pond.position.y } : null,
+      msToTarget: this.fishing?.msToTarget() ?? null,
+    }
+  }
+
   get pendingWork(): number {
     return this.work.pending.length
   }
@@ -396,11 +429,13 @@ export class FarmScene extends Phaser.Scene {
     if (!this.session) return
     if (this.keyboard) this.keyboard.read(this.keyDirection)
     if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
+      this.fishing?.cancel()
       this.followPlayer()
       this.work.clear()
       this.onArrival = undefined
     }
     this.work.update(deltaMs)
+    this.fishing?.update(deltaMs)
     this.player.update(deltaMs, this.keyDirection.x, this.keyDirection.y)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
@@ -427,6 +462,7 @@ export class FarmScene extends Phaser.Scene {
    * bubble or the HUD is theirs; a drag that panned is not a tap. Two taps on a ripe plot harvest it.
    */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+    if (this.fishing?.ownsTap(this.time.now)) return
     if (this.pan.consumedGesture || this.startsOnUi(over)) return
     if (this.bag.isOpen) {
       this.bag.close()
@@ -449,6 +485,12 @@ export class FarmScene extends Phaser.Scene {
     this.lastTapped = shown
     this.bubbles.show(shown)
     this.audio.play(SOUND.bubbles)
+  }
+
+  /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
+  private onActionKey(): void {
+    if (this.fishing?.active) this.fishing.tap()
+    else this.openNearest()
   }
 
   private openNearest(): void {
@@ -478,6 +520,7 @@ export class FarmScene extends Phaser.Scene {
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) this.walkTo(choice.tile.x, choice.tile.y, () => this.drawWater())
     else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
+    else if (choice.action === ACTION.fish) this.goFishing()
   }
 
   private toolLabel(choice: ChosenAction): string {
@@ -578,6 +621,24 @@ export class FarmScene extends Phaser.Scene {
     const energy = energyAt(this.store.doc.energy, this.store.now())
     if (energy < LOW_ENERGY && !this.lowEnergyWarned) this.audio.play(SOUND.lowEnergy)
     this.lowEnergyWarned = energy < LOW_ENERGY
+  }
+
+  /** Walks to the pond's rim on the near side and casts into it. */
+  private goFishing(): void {
+    const pond = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)
+    if (!this.fishing || !pond) return
+    const cast = () => {
+      if (!isNearPiece(this.map, this.player.position, FARM_PIECE.water, 0, FISHING_REACH_TILES)) return
+      this.player.face(pond.position.x, pond.position.y)
+      if (this.fishing?.cast(this.player.position, pond.position)) this.audio.play(SOUND.drawWater)
+      else this.audio.play(SOUND.denied)
+    }
+    if (isNearPiece(this.map, this.player.position, FARM_PIECE.water, 0, FISHING_REACH_TILES)) {
+      cast()
+      return
+    }
+    const stand = fishingStand(pond.position, this.player.position, this.map.collision)
+    if (stand) this.walkTo(stand.x, stand.y, cast)
   }
 
   private drawWater(): void {

@@ -70,6 +70,8 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
+  /** Fishing: its state, the farm's biome, the pond's centre (tiles), and ms until the ring's target (fight only). */
+  fishing(): { state: string; biome: string; pond: { u: number; v: number } | null; msToTarget: number | null }
   /** Video memory of every loaded texture (RGBA, MB) and how many textures are character sheets. */
   textureMemory(): { mb: number; characterSheets: number }
 }
@@ -121,6 +123,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     workEffects: () => scene.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
     walkTo: (u, v) => scene.walkTo(u, v),
+    fishing: () => scene.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
       return worldToPage(world.x, world.y)

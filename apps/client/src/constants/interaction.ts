@@ -13,6 +13,7 @@ export const ACTION = {
   harvest: 'harvest',
   drawWater: 'draw-water',
   ship: 'ship',
+  fish: 'fish',
   talk: 'talk',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
@@ -29,6 +30,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:poco': [ACTION.drawWater],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
+  /** The farm's water (M6): the biome's home fishing spot. */
+  'piece:lagoa': [ACTION.fish],
 }
 /** Action names shown to the player (pt-BR). */
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
@@ -39,6 +42,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   harvest: 'Colher',
   'draw-water': 'Tirar água',
   ship: 'Vender',
+  fish: 'Pescar',
   talk: 'Conversar',
 }
 
@@ -57,6 +61,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   harvest: 'cesta',
   'draw-water': 'balde-agua',
   ship: 'moeda',
+  fish: 'ferramenta-vara',
   talk: 'carta',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
