@@ -9,6 +9,10 @@
   "ground": false,
   "textureMode": "material"
  },
+ "footprint": [
+  152,
+  216
+ ],
  "presets": {
   "Restaurada": {},
   "Ruina": {
@@ -112,7 +116,7 @@
   "cunhais": {
    "material": "pedra-base",
    "values": {
-    "brightness": 0.0
+    "brightness": 0
    }
   },
   "reboco-caido": {

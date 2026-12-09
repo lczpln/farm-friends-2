@@ -9,6 +9,10 @@
   "ground": false,
   "textureMode": "material"
  },
+ "footprint": [
+  88,
+  88
+ ],
  "presets": {
   "Restaurada": {},
   "Ruina": {
