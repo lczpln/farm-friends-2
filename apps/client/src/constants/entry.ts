@@ -50,7 +50,6 @@ export const LAYOUT = {
   /** The "Nome do sítio:" line's top, above the field's middle. */
   deedLabelAbove: atDensity(24),
   deedMessageTop: atDensity(72),
-  cardTop: atDensity(24),
   cardPictureInset: atDensity(6),
   cardTextGap: atDensity(6),
   /** Inside the biome note: the text's distance from the paper's edges. */
@@ -74,6 +73,9 @@ export const TIMING = {
   drawFirstStepMs: 60,
   drawStepGrowth: 1.18,
   revealPopMs: 220,
+  /** "Começar" fades in where the speech box was, and only answers after the guard (the closing tap is not a press). */
+  startShowMs: 160,
+  startGuardMs: 350,
   turnPreviewMs: 900,
 } as const
 

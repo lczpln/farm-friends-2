@@ -1,7 +1,23 @@
 import type Phaser from 'phaser'
 import { currentTextField } from '../ui/TextField'
 import { visibleButtons } from '../ui/PictureButton'
+import { visibleDialogBoxes } from '../ui/DialogBox'
 import { DEBUG_ENABLED } from './debugFlags'
+
+/** A box on screen in art px. */
+export interface ScreenRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Where the widgets that take taps are, so scripted checks can tell they do not cover each other. */
+export interface EntryLayout {
+  screen: { width: number; height: number }
+  buttons: { label: string; rect: ScreenRect }[]
+  dialogs: ScreenRect[]
+}
 
 /** What scripted checks can read and do on the entry screens (title, login, character, farm creation). */
 export interface EntryDebugApi {
@@ -13,6 +29,8 @@ export interface EntryDebugApi {
   press(label: string): boolean
   /** Types into the text field on screen, as the keyboard would. */
   typeName(name: string): boolean
+  /** The buttons and speech boxes on screen now. */
+  layout(): EntryLayout
 }
 
 declare global {
@@ -20,6 +38,13 @@ declare global {
     __ff2entry?: EntryDebugApi
   }
 }
+
+const toRect = (bounds: Phaser.Geom.Rectangle): ScreenRect => ({
+  x: bounds.x,
+  y: bounds.y,
+  width: bounds.width,
+  height: bounds.height,
+})
 
 export function exposeEntryDebugApi(game: Phaser.Game): void {
   if (!DEBUG_ENABLED) return
@@ -36,5 +61,10 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
       if (field) field.value = name
       return field !== undefined
     },
+    layout: () => ({
+      screen: { width: game.scale.width, height: game.scale.height },
+      buttons: visibleButtons().map((button) => ({ label: button.label, rect: toRect(button.bounds()) })),
+      dialogs: visibleDialogBoxes().map((box) => toRect(box.bounds())),
+    }),
   }
 }
