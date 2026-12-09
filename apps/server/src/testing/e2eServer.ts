@@ -3,8 +3,9 @@ import { startGameServer } from '../gameServer'
 import { createTestDatabase } from './testDatabase'
 
 /**
- * The game server for Playwright's online checks (Lucas, 2026-12-07: PGlite, no Postgres needed): the real server
- * on an in-memory PGlite with every migration, dev login on. Never for production: the data dies with the process.
+ * The game server for Playwright's checks and `pnpm dev` (Lucas, 2026-12-07: PGlite, no Postgres needed; the game is
+ * online only): the real server on an in-memory PGlite with every migration, dev login on. Never for production: the
+ * data dies with the process.
  */
 async function main(): Promise<void> {
   const { db, close } = await createTestDatabase()

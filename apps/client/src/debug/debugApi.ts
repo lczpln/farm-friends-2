@@ -1,4 +1,4 @@
-import { addItem, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
+import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import { CHARACTER_KEY_PREFIX } from '../constants/character'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
@@ -38,7 +38,7 @@ export interface DebugApi {
   doneButtonOnPage(): ScreenPoint | null
   /** What each open bubble does (action, and the seed and count on the planting arc). */
   bubbleOptions(): { action: string; seedId?: string; count?: number }[]
-  /** The player doc's numbers (offline save). */
+  /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
     energy: number
     maxEnergy: number
@@ -50,14 +50,8 @@ export interface DebugApi {
     /** What waits in the shipping box for the midnight collection. */
     shipping: { itemId: string; quality: number; qty: number }[]
   }
-  /** Puts items in the bag (to set up checks). */
-  giveItem(itemId: string, qty: number, quality?: number): void
   /** The doc's record of a cell (null when untouched). */
   tile(u: number, v: number): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean } | null
-  /** Moves the game clock forward (crops grow, water dries, energy refills) and redraws. */
-  advanceTime(ms: number): void
-  /** Sets the energy now (to check refusals). */
-  setEnergy(value: number): void
   bagButtonOnPage(): ScreenPoint
   /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
@@ -69,14 +63,10 @@ export interface DebugApi {
   bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
-  /** Online: the other players drawn in the farm room (0 offline). */
+  /** The other players drawn in the farm room. */
   otherFarmers(): number
-  /** Online: farm commands sent and not yet answered by the server (0 offline). */
+  /** Farm commands sent and not yet answered by the server. */
   pendingCommands(): number
-  /** Fills the field with crops at every stage (perf worst case); returns how many were planted. */
-  fillField(): number
-  /** Writes the save now. */
-  save(): void
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
@@ -162,10 +152,6 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
       }
     },
-    giveItem: (itemId, qty, quality = 0) => {
-      addItem(scene.playerStore.doc.inventory, itemId, qty, quality)
-      scene.playerStore.changed()
-    },
     tile: (u, v) => {
       const store = scene.playerStore
       const tile = store.doc.tiles[tileKey(u, v)]
@@ -176,16 +162,6 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         crop: tile.crop?.cropId ?? null,
         ripe: scene.isRipe(u, v),
       }
-    },
-    advanceTime: (ms) => {
-      scene.playerStore.clock.advance(ms)
-      scene.refreshNow()
-    },
-    setEnergy: (value) => {
-      const store = scene.playerStore
-      store.doc.energy.current = value
-      store.doc.energy.updatedAt = store.now()
-      store.changed()
     },
     otherFarmers: () => scene.otherFarmerCount,
     pendingCommands: () => scene.pendingCommandCount,
@@ -202,8 +178,6 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return centre && screenToPage(centre)
     },
     energyTagCost: () => scene.energyTag.shownCost,
-    save: () => scene.playerStore.flush(),
-    fillField: () => scene.fillField(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,

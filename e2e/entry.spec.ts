@@ -47,9 +47,21 @@ async function openTitle(page: Page): Promise<string[]> {
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
-  // The production build (what the preview serves) has no login bypass.
-  expect(await buttons(page)).toEqual(['Entrar com Google'])
-  await press(page, 'Entrar com Google')
+  // The checks play a dev-login build; Google's page is out of reach, so a fresh dev player signs in.
+  expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
+  const signedIn = await page.evaluate(
+    async (name) => {
+      const response = await fetch('/api/auth/dev/sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      })
+      return response.status
+    },
+    `Novo${Math.random().toString(36).slice(2, 8)}`,
+  )
+  expect(signedIn).toBe(200)
+  await openTitle(page)
 
   await waitForScene(page, 'character')
   await press(page, 'Corpo >')
@@ -57,7 +69,8 @@ test('a new player goes from the title through login, character and farm creatio
   await press(page, 'Pronto')
   // Without a name the character is not saved.
   expect(await scenes(page)).toContain('character')
-  expect(await page.evaluate(() => window.__ff2entry!.typeName('Zé da Roça'))).toBe(true)
+  const characterName = `Zé ${Math.random().toString(36).slice(2, 8)}`
+  expect(await page.evaluate((name) => window.__ff2entry!.typeName(name), characterName)).toBe(true)
   await press(page, 'Pronto')
 
   await waitForScene(page, 'farm-creation')
@@ -68,7 +81,8 @@ test('a new player goes from the title through login, character and farm creatio
   await press(page, 'Assinar')
   // An empty name is refused on the deed: still there.
   expect(await buttons(page)).toContain('Assinar')
-  expect(await page.evaluate(() => window.__ff2entry!.typeName('Sítio Boa Vista'))).toBe(true)
+  const farmName = `Sítio ${Math.random().toString(36).slice(2, 8)}`
+  expect(await page.evaluate((name) => window.__ff2entry!.typeName(name), farmName)).toBe(true)
   await press(page, 'Assinar')
   await press(page, 'Começar')
   await page.waitForFunction(() => window.__ff2?.ready === true, null, { timeout: STEP_TIMEOUT_MS })
@@ -78,4 +92,29 @@ test('a new player goes from the title through login, character and farm creatio
   await openTitle(page)
   await page.waitForFunction(() => window.__ff2?.ready === true, null, { timeout: STEP_TIMEOUT_MS })
   expect(await scenes(page)).toEqual(['farm'])
+})
+
+test('without the server the title says so in Portuguese and offers to try again', async ({ page }) => {
+  // The game is online only: every call to the server fails as if it were down.
+  await page.route('**/api/**', (route) => route.abort('connectionrefused'))
+  await page.goto(ENTRY_URL)
+  await waitForScene(page, 'title')
+  const offline = 'Sem conexão.\nToque para tentar de novo.'
+  const texts = () => page.evaluate(() => window.__ff2entry!.texts())
+  // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
+  await expect
+    .poll(
+      async () => {
+        await tapScreen(page, 0.5)
+        return (await texts()).some((text) => text.startsWith('Conectando') || text === offline)
+      },
+      { timeout: STEP_TIMEOUT_MS },
+    )
+    .toBe(true)
+  await expect.poll(texts, { timeout: STEP_TIMEOUT_MS }).toContain(offline)
+  expect(await scenes(page)).toEqual(['title'])
+
+  // Back online, it tries again by itself (every few seconds) and goes on to the login without a tap.
+  await page.unroute('**/api/**')
+  await waitForScene(page, 'login')
 })

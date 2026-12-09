@@ -38,15 +38,15 @@ export class AccountError extends Error {
 }
 
 /**
- * Accounts and the player's profile, as the entry screens use them. The local gateway keeps everything in this
- * browser (offline, M1-M2); the http one talks to the game server (M3: Better Auth with Google, apps/server).
+ * Accounts and the player's profile, as the entry screens use them, on the game server (Better Auth with Google,
+ * apps/server).
  */
 export interface AccountGateway {
   getSession(): Promise<Session | null>
-  /** Leaves the page for Google's sign-in when there is a server; the local gateway signs in at once. */
+  /** Leaves the page for Google's sign-in. */
   signInWithGoogle(): Promise<Session | null>
-  /** The development bypass. Only called when DEV_LOGIN_ENABLED. */
-  signInDev(): Promise<Session>
+  /** The development bypass, as the dev player of that name (made on first use). Only when DEV_LOGIN_ENABLED. */
+  signInDev(name?: string): Promise<Session>
   signOut(): Promise<void>
   getProfile(): Promise<PlayerProfile>
   /** Saves the name and look; refused with `nome-em-uso` when another player has the name. */
