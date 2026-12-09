@@ -254,8 +254,9 @@ def wardrobe(arm, b, bones):
     on_head(long_cap, arm)
     on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.45, HEAD_R * 0.9), (0, HEAD_R * 0.62, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
     # barba: around the jaw, under the eyes
-    beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.3), (0, -HEAD_R * 0.55, HEAD_Z - 0.28), "barba", 16, 10)
-    on_head(keep_above(beard, HEAD_Z - 0.48), arm)
+    # low on the jaw: the drawn eyes keep off any pixel an item covers, so a beard up the cheeks pushes them away
+    beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.22), (0, -HEAD_R * 0.55, HEAD_Z - 0.34), "barba", 16, 10)
+    on_head(keep_above(beard, HEAD_Z - 0.5), arm)
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z

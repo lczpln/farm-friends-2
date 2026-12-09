@@ -257,5 +257,11 @@
     "up": -90
    }
   }
- ]
+ ],
+ "mirror": {
+  "regar": [
+   "down-right",
+   "up-left"
+  ]
+ }
 }
