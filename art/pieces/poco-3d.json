@@ -17,11 +17,21 @@
    "uv": "cyl"
   },
   "agua": "@ferro",
-  "madeira": "tabuas",
+  "madeira": {
+   "material": "tabuas",
+   "uvTurn": true
+  },
   "madeira-escura": "@madeira-escura",
   "telhado": {
    "material": "telha",
    "uv": "slope"
+  },
+  "pedra-dentro": {
+   "material": "pedra-base",
+   "uv": "cyl",
+   "values": {
+    "color": "@pedra"
+   }
   }
  },
  "polish": {

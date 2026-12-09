@@ -27,6 +27,7 @@ ROOF_EAVE = 0.4
 
 reset()
 stone = material("pedra", (0.49, 0.35, 0.3))
+stone_inside = material("pedra-dentro", (0.3, 0.2, 0.17))
 water = material("agua", (0.15, 0.25, 0.35))
 wood = material("madeira", (0.68, 0.39, 0.19))
 dark = material("madeira-escura", (0.5, 0.27, 0.19))
@@ -35,7 +36,7 @@ roof = material("telhado", (0.43, 0.19, 0.15))
 lathe("ring", [(RING_OUT, 0), (RING_OUT, RING_H), (RING_IN, RING_H), (RING_IN, RING_H - WATER_DROP)], stone,
       segments=28, cap_bottom=True)
 lathe("water", [(0.0, RING_H - WATER_DROP), (RING_IN, RING_H - WATER_DROP)], water, segments=28)
-lathe("ring-inside", [(RING_IN, RING_H - WATER_DROP), (RING_IN, RING_H)], dark, segments=28, facing_in=True)
+lathe("ring-inside", [(RING_IN, RING_H - WATER_DROP), (RING_IN, RING_H)], stone_inside, segments=28, facing_in=True)
 
 for side in (-1, 1):
     box(f"post{side}", (POST_W, POST_W, POST_TOP), (side * POST_X, 0, POST_TOP / 2), wood)
