@@ -3,74 +3,31 @@
  "label": "Lagoa (beira do rio)",
  "note": "A pond: a flat water surface sunk in a ring of rough stones. Biome card of the river; later a farm feature.",
  "footprint": false,
- "parts": [
-  {
-   "id": "margem",
-   "material": "terra",
-   "shape": {
-    "smooth": "2 * (2 * $art)",
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "23 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       0,
-       "1 * (2 * $art)",
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "15 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       "17 * (2 * $art)",
-       "1 * (2 * $art)",
-       "-11 * (2 * $art)"
-      ]
-     }
-    ]
+ "glb": {
+  "file": "models/lagoa.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "terra": {
+   "material": "terra"
+  },
+  "agua": {
+   "material": "agua"
+  },
+  "pedra-bruta": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
    }
   },
-  {
-   "id": "agua",
-   "material": "agua",
-   "shape": {
-    "smooth": "2 * (2 * $art)",
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "21 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       0,
-       "1.5 * (2 * $art)",
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "13 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       "17 * (2 * $art)",
-       "1.5 * (2 * $art)",
-       "-11 * (2 * $art)"
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "10 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       "9 * (2 * $art)",
-       "1.5 * (2 * $art)",
-       "-6 * (2 * $art)"
-      ]
-     }
-    ]
+  "agua-brilho": {
+   "material": "plain",
+   "values": {
+    "color": "#5f88a0",
+    "amplitude": 0.02
    }
   }
- ]
+ },
+ "density": 2
 }

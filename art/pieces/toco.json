@@ -2,103 +2,50 @@
  "id": "toco",
  "label": "Toco (limpar com machado)",
  "note": "Clearable: a cut stump, outlined volume with roots and a light cut top.",
- "groups": [],
- "defaults": {},
- "parts": [
-  {
-   "id": "casca",
-   "material": "madeira-kit",
+ "glb": {
+  "file": "models/toco.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "corte": {
+    "rows": [
+     "....LLLLLLL......",
+     "..LLddddddddL....",
+     ".Ld..rrrrr..dd...",
+     "Ld.rr.....rr..d..",
+     "d..r..rrr..r..d..",
+     "d..r..rpr..r..d..",
+     ".d..rr...rr..d...",
+     "..dd..rrr...d....",
+     "....dddddddd....."
+    ],
+    "legend": {
+     "L": "#d8c79e",
+     "d": "#8a7350",
+     "r": "#a08a62",
+     "p": "#4a2a18"
+    },
+    "replace": "none",
+    "minPx": 4,
+    "dx": -1
+   }
+  }
+ },
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl",
    "values": {
-    "color": "@madeira-escura"
-   },
-   "shape": {
-    "smooth": "1.2 * (2 * $art)",
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": "4.6 * (2 * $art)",
-      "h": "9 * (2 * $art)",
-      "at": [
-       0,
-       "4.5 * (2 * $art)",
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": "5.6 * (2 * $art)",
-      "h": "2 * (2 * $art)",
-      "at": [
-       0,
-       "1 * (2 * $art)",
-       0
-      ]
-     },
-     {
-      "solid": "capsule",
-      "a": [
-       "4 * (2 * $art)",
-       "1 * (2 * $art)",
-       "3 * (2 * $art)"
-      ],
-      "b": [
-       "8.5 * (2 * $art)",
-       "0.4 * (2 * $art)",
-       "5 * (2 * $art)"
-      ],
-      "r": "1.4 * (2 * $art)",
-      "r2": "0.8 * (2 * $art)"
-     },
-     {
-      "solid": "capsule",
-      "a": [
-       "-4 * (2 * $art)",
-       "1 * (2 * $art)",
-       "2 * (2 * $art)"
-      ],
-      "b": [
-       "-8 * (2 * $art)",
-       "0.4 * (2 * $art)",
-       "4.5 * (2 * $art)"
-      ],
-      "r": "1.3 * (2 * $art)",
-      "r2": "0.7 * (2 * $art)"
-     },
-     {
-      "solid": "capsule",
-      "a": [
-       "1 * (2 * $art)",
-       "1 * (2 * $art)",
-       "-4 * (2 * $art)"
-      ],
-      "b": [
-       "2 * (2 * $art)",
-       "0.4 * (2 * $art)",
-       "-8 * (2 * $art)"
-      ],
-      "r": "1.3 * (2 * $art)",
-      "r2": "0.7 * (2 * $art)"
-     }
-    ]
+    "amplitude": 0.03
    }
   },
-  {
-   "id": "corte",
+  "corte": {
    "material": "plain",
    "values": {
     "color": "@capacho",
     "amplitude": 0.05
-   },
-   "shape": {
-    "solid": "cylinder",
-    "r": "4.1 * (2 * $art)",
-    "h": "0.6 * (2 * $art)",
-    "at": [
-     0,
-     "9.1 * (2 * $art)",
-     0
-    ]
    }
   }
- ]
+ },
+ "density": 2
 }

@@ -4,11 +4,117 @@
  "glb": {
   "file": "models/caixote.glb",
   "unit": 2,
-  "textureMode": "material"
+  "textureMode": "material",
+  "stamps": {
+   "prego-1": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-2": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-3": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-4": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-5": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-6": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-7": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "prego-8": {
+    "rows": [
+     "ld",
+     "dd"
+    ],
+    "legend": {
+     "l": "#c8b8a8",
+     "d": "#4a3a30"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   }
+  }
  },
  "materials": {
   "tabuas": "tabuas",
-  "madeira-escura": "@madeira-escura"
+  "madeira-escura": "@madeira-escura",
+  "prego-1": "@madeira-escura",
+  "prego-2": "@madeira-escura",
+  "prego-3": "@madeira-escura",
+  "prego-4": "@madeira-escura",
+  "prego-5": "@madeira-escura",
+  "prego-6": "@madeira-escura",
+  "prego-7": "@madeira-escura",
+  "prego-8": "@madeira-escura"
  },
  "polish": {
   "tones": 3,

@@ -177,3 +177,20 @@ def fence_run(prefix, posts, post_mat, rail_mat, x0=0.0, z=0.0, along_z=False):
         if along_z:
             at = (FENCE_RAIL_Z, y, x0 + length / 2)
         art_box(f"{prefix}rail{k}", size, at, rail_mat)
+
+
+def shave(bm, n, cut):
+    """Cut away everything beyond the plane at distance cut along n, and close the hole with a flat face."""
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=n * cut, plane_no=n, clear_outer=True)
+    edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+    if edges:
+        bmesh.ops.contextual_create(bm, geom=edges)
+
+
+def marker(name, at, size, rgb=(0.3, 0.2, 0.15)):
+    """A tiny box of its own slot on a surface, where the piece stamps a detail (a nail, a knot, rust, moss).
+
+    The stamp lands on the box's visible pixels; a marker hidden from the camera gets no stamp.
+    """
+    return box(name, size, at, material(name, rgb))
