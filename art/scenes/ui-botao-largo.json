@@ -1,0 +1,17 @@
+{
+ "id": "ui-botao-largo",
+ "label": "Entrada: Botão de tábua largo (Começar)",
+ "mode": "screen",
+ "size": [
+  624,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

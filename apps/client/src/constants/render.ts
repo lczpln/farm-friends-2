@@ -3,6 +3,12 @@ import { atDensity } from '@ff2/shared'
 
 /** Target art pixels across the portrait width; the zoom is the whole number of device pixels closest to it. */
 export const ART_PORTRAIT_WIDTH_PX = atDensity(180)
+/**
+ * The narrowest column the game draws, in art px: the entry screens' widest pieces (card, note, speech box, panels:
+ * 156 density-1 px) plus a margin each side. A whole zoom that would leave the window narrower than this steps down,
+ * and a wide, short window widens its 9:16 column to it, so no panel runs off the screen.
+ */
+export const MIN_COLUMN_ART_PX = atDensity(164)
 /** Never scale the art below one device pixel per art pixel. */
 export const MIN_ZOOM = 1
 /**

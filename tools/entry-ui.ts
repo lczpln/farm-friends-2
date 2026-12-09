@@ -11,6 +11,7 @@
 import { relative } from 'node:path'
 import { isMain } from './lib/cli'
 import { REPO_ROOT } from './lib/paths'
+import { ART_DENSITY } from './lib/paths'
 import { ART_PIXEL, type Scene, writeScene } from './lib/scene'
 
 const WOOD = 'painel-tabua'
@@ -21,19 +22,20 @@ interface Widget {
   readonly label: string
   readonly material: string
   readonly preset: string | null
-  /** Size in art px. */
+  /** Size in density-1 art px (the scene is drawn at the project's density). */
   readonly w: number
   readonly h: number
 }
 
 export const WIDGETS: Readonly<Record<string, Widget>> = {
   'ui-botao': { label: 'Botão de tábua', material: WOOD, preset: 'HUD', w: 120, h: 22 },
+  'ui-botao-largo': { label: 'Botão de tábua largo (Começar)', material: WOOD, preset: 'HUD', w: 156, h: 26 },
   'ui-botao-papel': { label: 'Botão de papel', material: PAPER, preset: 'Etiqueta', w: 120, h: 18 },
   'ui-bolha': { label: 'Botão redondo (setas)', material: WOOD, preset: 'Bolha', w: 20, h: 20 },
   'ui-faixa': { label: 'Faixa de título', material: WOOD, preset: 'HUD', w: 144, h: 18 },
-  'ui-painel': { label: 'Painel de papel (opções)', material: PAPER, preset: 'Etiqueta', w: 168, h: 148 },
-  'ui-dialogo': { label: 'Caixa de fala', material: PAPER, preset: 'Etiqueta', w: 172, h: 60 },
-  'ui-escritura': { label: 'Escritura do sítio', material: PAPER, preset: 'Etiqueta', w: 168, h: 124 },
+  'ui-painel': { label: 'Painel de papel (opções)', material: PAPER, preset: 'Etiqueta', w: 156, h: 132 },
+  'ui-dialogo': { label: 'Caixa de fala', material: PAPER, preset: 'Etiqueta', w: 156, h: 64 },
+  'ui-escritura': { label: 'Escritura do sítio', material: PAPER, preset: 'Etiqueta', w: 156, h: 124 },
   'ui-campo': { label: 'Campo de texto', material: SLOT, preset: null, w: 140, h: 18 },
   'ui-barra': { label: 'Moldura da barra de carregar', material: SLOT, preset: null, w: 124, h: 10 },
   'ui-cartao': { label: 'Moldura do cartão de bioma', material: WOOD, preset: 'HUD', w: 156, h: 108 },
@@ -46,7 +48,7 @@ export function scene(id: string, { label, material, preset, w, h }: Widget): Sc
     id,
     label: `Entrada: ${label}`,
     mode: 'screen',
-    size: [w * ART_PIXEL, h * ART_PIXEL],
+    size: [w * ART_DENSITY * ART_PIXEL, h * ART_DENSITY * ART_PIXEL],
     layers: ['fundo'],
     background,
     items: [],

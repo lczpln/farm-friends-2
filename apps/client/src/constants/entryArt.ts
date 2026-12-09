@@ -11,6 +11,8 @@ export const ENTRY_SCENE = {
   titleBackdrop: 'titulo-sitio',
   abandonedFarm: 'sitio-abandonado',
   button: 'ui-botao',
+  /** The note's width: the big "Começar" that ends farm creation. */
+  wideButton: 'ui-botao-largo',
   paperButton: 'ui-botao-papel',
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
@@ -38,7 +40,7 @@ export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
 export const ENTRY_SCENE_IDS: readonly string[] = [...Object.values(ENTRY_SCENE), ...Object.values(BIOME_SCENE)]
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
-export const ATELIER_FONT = { hud: 'hud', label: 'rotulo' } as const
+export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao' } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`
