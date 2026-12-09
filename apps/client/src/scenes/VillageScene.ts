@@ -60,6 +60,8 @@ import { createSignLabels } from '../world/SignLabels'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
+import { WorldLighting } from '../world/WorldLighting'
+import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** Shown while the village room is out of reach (pt-BR, in-game text). */
 const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
@@ -95,6 +97,7 @@ export class VillageScene extends Phaser.Scene {
   private bag!: BagPanel
   private occlusion!: Occlusion
   private placeLabels!: PlaceLabels
+  private lighting!: WorldLighting
   private audio!: GameAudio
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
@@ -172,6 +175,8 @@ export class VillageScene extends Phaser.Scene {
     new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     const placeholders = createPlaceholderBuildings(this, this.map)
+    this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
+    this.lighting.addPieceLights(pieceImages)
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
     this.occlusion = new Occlusion(this.player)
     this.occlusion.addImages(pieceImages)
@@ -230,6 +235,7 @@ export class VillageScene extends Phaser.Scene {
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
+      lighting: () => this.lighting.state(),
     })
   }
 
@@ -240,6 +246,7 @@ export class VillageScene extends Phaser.Scene {
     this.remote.update()
     this.occlusion.update(deltaMs)
     this.placeLabels.update(this.remote.nameBounds())
+    this.lighting.update(this.store.now())
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

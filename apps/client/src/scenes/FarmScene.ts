@@ -81,6 +81,8 @@ import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionFade } from '../world/OcclusionFade'
+import { WorldLighting } from '../world/WorldLighting'
+import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
@@ -146,6 +148,7 @@ export class FarmScene extends Phaser.Scene {
   private stepDust!: StepDust
   private occlusion!: OcclusionFade
   private farmerGhost!: FarmerGhost
+  private lighting!: WorldLighting
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   private lowEnergyWarned = false
@@ -234,6 +237,8 @@ export class FarmScene extends Phaser.Scene {
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
+    this.lighting.addPieceLights(pieceImages)
     if (this.room && !session.canWork)
       this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
@@ -300,6 +305,7 @@ export class FarmScene extends Phaser.Scene {
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walkTo(u, v),
       otherPlayers: () => this.remoteFarmers?.names ?? [],
+      lighting: () => this.lighting.state(),
     })
   }
 
@@ -422,6 +428,7 @@ export class FarmScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.placeLabels.update(this.remoteFarmers?.nameBounds() ?? [])
+    this.lighting.update(this.store.now())
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
