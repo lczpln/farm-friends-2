@@ -1,5 +1,6 @@
 import {
   type CommandOutcome,
+  type FarmCommand,
   type Facing,
   type Ground,
   type GroundCell,
@@ -16,6 +17,10 @@ export interface FarmSessionEvents {
   paid: (reis: number) => void
   /** The server put the farmer back where it last allowed them. */
   corrected: (position: Vec2) => void
+  /** The server applied one of this player's commands: what it did there (a cast's bite, a catch). */
+  answered: (command: FarmCommand, outcome: CommandOutcome) => void
+  /** The server refused one of this player's commands. */
+  refused: (refusal: string) => void
 }
 
 /**
@@ -49,6 +54,8 @@ export class SessionEvents {
     cellsChanged: [],
     paid: [],
     corrected: [],
+    answered: [],
+    refused: [],
   }
 
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void {

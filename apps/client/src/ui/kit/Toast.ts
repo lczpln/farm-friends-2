@@ -33,6 +33,13 @@ export class Toast {
     return this.panel.visible ? this.text.text : null
   }
 
+  /** The shown notice's paper on the screen (scripted checks keep it inside the column). */
+  get shownBounds(): { left: number; right: number; top: number; bottom: number } | null {
+    if (!this.panel.visible) return null
+    const { x, y, width, height } = this.panel
+    return { left: x, right: x + width, top: y, bottom: y + height }
+  }
+
   /** Shows a notice that fades by itself after `durationMs`. */
   show(message: string, iconId?: string, durationMs: number = FEEL.toastMs): void {
     this.present(message, iconId)
@@ -68,13 +75,16 @@ export class Toast {
   }
 
   private present(message: string, iconId?: string, widest: string = message): void {
-    const { toastPadding: padding, toastHeight: height } = FEEL
+    const { toastPadding: padding } = FEEL
     const top = this.top
+    const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
+    // A long notice wraps inside the screen's column, a margin of one padding each side.
+    this.text.setMaxWidth(this.scene.scale.width - padding * 4 - iconWidth)
     const textWidth = this.text.setText(widest).width
     this.text.setText(message)
-    const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))
     const width = padding * 2 + textWidth + iconWidth
+    const height = Math.max(FEEL.toastHeight, this.text.height + padding * 2)
     const left = Math.round((this.scene.scale.width - width) / 2)
     this.panel.setSize(width, height).setPosition(left, top)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))

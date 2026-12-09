@@ -54,6 +54,10 @@ export interface DebugApi {
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
+  /** The notice's paper on the game's screen (game px), or null. */
+  noticeBounds(): { left: number; right: number; top: number; bottom: number } | null
+  /** The game's screen size (game px). */
+  screenSize(): { width: number; height: number }
   /** The open panel's tab index, -1 when closed. */
   bagTab(): number
   bagCellOnPage(index: number): ScreenPoint | null
@@ -71,6 +75,14 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   perfReset(): void
   perfStats(): PerfStats | null
+  /** Fishing: its state, the farm's biome, the pond's centre (tiles), and ms until the ring's target (fight only). */
+  fishing(): {
+    state: string
+    biome: string
+    pond: { u: number; v: number } | null
+    msToTarget: number | null
+    catchText: string | null
+  }
   /** Video memory of every loaded texture (RGBA, MB) and how many textures are character sheets. */
   textureMemory(): { mb: number; characterSheets: number }
 }
@@ -114,6 +126,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     workEffects: () => scene.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
     walkTo: (u, v) => scene.walkTo(u, v),
+    fishing: () => scene.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
       return worldToPage(world.x, world.y)
@@ -167,6 +180,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
     bagTab: () => scene.bagPanel.shownTab,
     noticeText: () => scene.notice.shownText,
+    noticeBounds: () => scene.notice.shownBounds,
+    screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
     bagCellOnPage: (index) => {
       const centre = scene.bagPanel.cellCentre(index)
       return centre && screenToPage(centre)
