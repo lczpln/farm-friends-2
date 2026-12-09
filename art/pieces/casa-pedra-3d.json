@@ -1,0 +1,849 @@
+{
+ "id": "casa-pedra-3d",
+ "label": "Casa de pedra (Blender)",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma da cabana (px de arte)",
+   "params": [
+    {
+     "id": "W",
+     "label": "Largura da empena",
+     "type": "range",
+     "min": 40,
+     "max": 140,
+     "step": 1,
+     "default": 76
+    },
+    {
+     "id": "D",
+     "label": "Profundidade",
+     "type": "range",
+     "min": 40,
+     "max": 140,
+     "step": 1,
+     "default": 92
+    },
+    {
+     "id": "H",
+     "label": "Altura do beiral",
+     "type": "range",
+     "min": 30,
+     "max": 100,
+     "step": 1,
+     "default": 58
+    },
+    {
+     "id": "base",
+     "label": "Altura da base de pedra",
+     "type": "range",
+     "min": 0,
+     "max": 30,
+     "step": 1,
+     "default": 14
+    },
+    {
+     "id": "roofH",
+     "label": "Altura do telhado",
+     "type": "range",
+     "min": 10,
+     "max": 90,
+     "step": 1,
+     "default": 40
+    },
+    {
+     "id": "eave",
+     "label": "Beiral lateral",
+     "type": "range",
+     "min": 0,
+     "max": 12,
+     "step": 1,
+     "default": 4
+    },
+    {
+     "id": "gable",
+     "label": "Beiral da empena",
+     "type": "range",
+     "min": 0,
+     "max": 12,
+     "step": 1,
+     "default": 3
+    },
+    {
+     "id": "deck",
+     "label": "Altura do deque",
+     "type": "range",
+     "min": 4,
+     "max": 20,
+     "step": 1,
+     "default": 10
+    },
+    {
+     "id": "porchD",
+     "label": "Fundo da varanda",
+     "type": "range",
+     "min": 8,
+     "max": 40,
+     "step": 1,
+     "default": 16
+    },
+    {
+     "id": "chimH",
+     "label": "Altura da chaminé",
+     "type": "range",
+     "min": 60,
+     "max": 160,
+     "step": 1,
+     "default": 94
+    }
+   ]
+  }
+ ],
+ "glb": {
+  "file": "models/casa-pedra.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "paredes": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  "cantos": {
+   "material": "@madeira-escura"
+  },
+  "telhado": {
+   "material": "telha",
+   "values": {
+    "color": "@ardosia"
+   },
+   "uv": "slope"
+  },
+  "beiral": {
+   "material": "@telhado",
+   "values": {
+    "color": "@ardosia",
+    "brightness": 0.25
+   }
+  },
+  "chamine": {
+   "material": "pedra-base"
+  },
+  "chamine-topo": {
+   "material": "@pedra",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "chamine-boca": {
+   "material": "@contorno"
+  },
+  "deque": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.25
+   }
+  },
+  "pernas": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "capacho": {
+   "material": "@capacho",
+   "values": {
+    "brightness": -0.35
+   }
+  },
+  "barril": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.05
+   },
+   "uvTurn": true
+  },
+  "aros": {
+   "material": "ferro-fino",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "tampa": {
+   "material": "assoalho"
+  },
+  "banco": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  "vaso": {
+   "material": "@tijolo"
+  },
+  "degraus": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.1
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "floreira-frente",
+   "slot": "floreira-frente",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
+   }
+  },
+  {
+   "id": "floreira-lado",
+   "slot": "floreira-lado",
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.4
+   }
+  },
+  {
+   "id": "porta",
+   "pixels": {
+    "at": [
+     "-8 * (2 * $art)",
+     "$deck * (2 * $art)",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "FL"
+    },
+    "legend": {
+     "l": "@madeira+1",
+     "L": "@madeira",
+     "F": "@madeira-escura",
+     "D": "@madeira-escura+1",
+     "E": "@madeira-escura+2",
+     "d": "@madeira-escura-1",
+     "G": "@janela",
+     "h": "@janela+1",
+     "g": "@janela-2",
+     "k": "@janela-2",
+     "K": "@janela"
+    },
+    "rows": [
+     "llllllllllllllllllllllllllllll",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LddddddddddddddddddddddddddddL",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFEEEEEEEEEEEEEEEEEEEEEEFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGhhGGGGddGhhGGGGdDdFF..",
+     "..FFEDdGhGGhGGddGhGGhGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGgGddGGGGGgGdDdFF..",
+     "..FFEDdGGGGggGddGGGGggGdDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGhhGGGGddGhhGGGGdDdFF..",
+     "..FFEDdGhGGhGGddGhGGhGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGgGddGGGGGgGdDdFF..",
+     "..FFEDdGGGGggGddGGGGggGdDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDEEEEEEEEEEEEEEEEEEDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEddkddddkdddddkddddkddFF..",
+     "..FFEdddddddddddddddddddddFF..",
+     "..FFEEEEEEEEEEEEEEEEEEEEEdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdKkDDdFF..",
+     "..FFEDDDDdEDDDDdEdDDdkkDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEdDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEdddddddddddddddddddddFF..",
+     "..llllllllllllllllllllllllll..",
+     "..LLLLLLLLLLLLLLLLLLLLLLLLLL.."
+    ]
+   }
+  },
+  {
+   "id": "janela-frente",
+   "pixels": {
+    "at": [
+     "22 * (2 * $art)",
+     "33 * (2 * $art)",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkkFkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "fFFFFFFFFFfFFFFFFFFFFF",
+     "fFkkkkkkkkkkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-sotao",
+   "pixels": {
+    "at": [
+     "-2 * (2 * $art)",
+     "62 * (2 * $art)",
+     0
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkkFkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "fFFFFFFFFFfFFFFFFFFFFF",
+     "fFkkkkkkkkkkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-lado",
+   "pixels": {
+    "at": [
+     "$W * (2 * $art) / 2",
+     "34 * (2 * $art)",
+     "-5 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkkFkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "fFFFFFFFFFfFFFFFFFFFFF",
+     "fFkkkkkkkkkkkkkkkkkkFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGHhGGGGFkGHhGGGGGFF",
+     "fFkGhGGhGGFkGhGGhGGGFF",
+     "fFkGhGhGGGFkGhGhGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGGFkGGGGGGGGFF",
+     "fFkGGGGGGgFkGGGGGGGgFF",
+     "fFkGGGGGggFkGGGGGGggFF",
+     "fFkGGGGgggFkGGGGGgggFF",
+     "ffffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "lanterna",
+   "pixels": {
+    "at": [
+     "-32 * (2 * $art)",
+     "38 * (2 * $art)",
+     0
+    ],
+    "mount": {
+     "part": "paredes",
+     "face": "front",
+     "out": 3,
+     "arm": "@ferro-1"
+    },
+    "legend": {
+     "i": "@ferro-1",
+     "I": "@ferro+1",
+     "y": "@janela",
+     "Y": "@janela+1",
+     "w": "@janela+3"
+    },
+    "rows": [
+     "....ii....",
+     "...iIIi...",
+     "..iIIIIi..",
+     ".iiiiiiii.",
+     ".iyYYYYyi.",
+     ".iYYwwYYi.",
+     ".iYwwwwYi.",
+     ".iYwwwwYi.",
+     ".iYYwwYYi.",
+     ".iyYYYYyi.",
+     ".iyyyyyyi.",
+     ".iiiiiiii.",
+     "..iIIIIi..",
+     "...iiii..."
+    ]
+   }
+  },
+  {
+   "id": "hera-a",
+   "pixels": {
+    "at": [
+     "$W * (2 * $art) / 2",
+     "14 * (2 * $art)",
+     "25 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true
+    },
+    "legend": {
+     "a": "@hera-2",
+     "b": "@hera",
+     "c": "@hera+2",
+     "s": "@hera-3"
+    },
+    "rows": [
+     ".......cc...s..cc.............",
+     "......bbcc..s.bbcc............",
+     "....abbbbcc.abbbbcc...cc......",
+     "....abbbbbc.abbbbbc..ccbb.....",
+     ".....aabbb..saabbb..ccbbbba...",
+     ".......aa...s..aa...cbbbbba...",
+     "..........cc.s.......bbbaacc..",
+     ".........ccbbs........aa.ccbb.",
+     "........ccbbbba....cc...ccbbbb",
+     "........cbbbbba...bbcc..cbbbbb",
+     ".........bbbaa..abbbbcc..bbbaa",
+     "..........aa....abbbbbc...aa..",
+     "....cc......s....aabbb........",
+     "...ccbb.....s......aa.........",
+     "..ccbbbba....ccs..............",
+     "..cbbbbba...bbcc..............",
+     "...bbbaa..abbbbcc......cc.....",
+     "....aa....abbbbbc.....bbcc....",
+     "...........aabbb....abbbbcc...",
+     ".............aa.....abbbbbc...",
+     "........cc....s......aabbb....",
+     ".......ccbb...s........aa.....",
+     "......ccbbbba..s..cc..........",
+     "......cbbbbba..s.ccbb.........",
+     ".......bbbaa..s.ccbbbba....cc.",
+     "........aa....s.cbbbbba...bbcc",
+     "...............s.bbbaa..abbbbc",
+     "...............s..aa....abbbbb",
+     "............cc..s........aabbb",
+     "...........ccbb.s..........aa.",
+     ".....cc...ccbbbbas............",
+     "....bbcc..cbbbbbas............",
+     "..abbbbcc..bbbaas...cc........",
+     "..abbbbbc...aa..s..ccbb.......",
+     "...aabbb.........sccbbbba.....",
+     ".....aa..........scbbbbba.....",
+     "...........cc...s..bbbaa......",
+     "..........bbcc..s...aa........",
+     "........abbbbcc..s.......cc...",
+     "........abbbbbc..s......bbcc..",
+     ".........aabbb..s.....abbbbcc.",
+     "...........aa...s.....abbbbbc.",
+     ".............s...cc....aabbb..",
+     ".............s..bbcc.....aa...",
+     ".......cc...s.abbbbcc.........",
+     "......bbcc..s.abbbbbc.........",
+     "....abbbbcc..s.aabbb..........",
+     "....abbbbbc..s...aa...........",
+     ".....aabbb..s.......cc........",
+     ".......aa...s......ccbb.......",
+     ".............s....ccbbbba.....",
+     ".............s....cbbbbba.....",
+     "............cc.....bbbaa......",
+     "...........ccbb.....aa........",
+     "..........ccbbbba........cc...",
+     "..........cbbbbba.......bbcc..",
+     "...........bbbaa......abbbbcc.",
+     "............aa........abbbbbc.",
+     ".........cc....s.......aabbb..",
+     "........bbcc...s.........aa...",
+     "......abbbbcc.s....cc.........",
+     "......abbbbbc.s...bbcc........",
+     ".......aabbb...sabbbbcc.......",
+     ".........aa....sabbbbbc.......",
+     "..............s..aabbb........",
+     "..............s....aa.........",
+     "..............cc..............",
+     ".............ccbb.............",
+     "............ccbbbba....cc.....",
+     "............cbbbbba...bbcc....",
+     ".............bbbaa..abbbbcc...",
+     "..............aa....abbbbbc...",
+     "........cc......s....aabbb....",
+     ".......ccbb.....s......aa.....",
+     "......ccbbbba....s............",
+     "......cbbbbba....s............",
+     ".......bbbaa....cc............",
+     "........aa.....ccbb...........",
+     "..............ccbbbba.........",
+     "..............cbbbbba.........",
+     "............cc.bbbaa..........",
+     "...........ccbb.aa............",
+     "..........ccbbbbas............",
+     "..........cbbbbbas............",
+     "...........bbbaa..............",
+     "............aa................"
+    ]
+   }
+  },
+  {
+   "id": "hera-b",
+   "pixels": {
+    "at": [
+     "$W * (2 * $art) / 2",
+     "34 * (2 * $art)",
+     "-28 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true
+    },
+    "legend": {
+     "a": "@hera-2",
+     "b": "@hera",
+     "c": "@hera+2",
+     "s": "@hera-3"
+    },
+    "rows": [
+     "...cc...s..cc.........s....cc.....s.....cc..",
+     "..bbcc..s.bbcc........s...bbcc....s....ccbb.",
+     "abbbbcc.abbbbcc...cc...sabbbbcc...cc..ccbbbb",
+     "abbbbbc.abbbbbc..ccbb..sabbbbbc..ccbb.cbbbbb",
+     ".aabbb..saabbb..ccbbbba..aabbb..ccbbbbabbbaa",
+     "...aa...s..aa...cbbbbba....aa...cbbbbba.aa..",
+     "......cc.s.......bbbaacc.........bbbaacc....",
+     ".....ccbbs........aa.ccbb.........aa.ccbb...",
+     "....ccbbbba....cc...ccbbbba....cc.s.ccbbbba.",
+     "....cbbbbba...bbcc..cbbbbba...bbccs.cbbbbba.",
+     ".....bbbaa..abbbbcc..bbbaa..abbbbccs.bbbaa..",
+     "......aa....abbbbbc...aa....abbbbbcs..aa....",
+     "...cc...s....aabbb....s......aabbbs.........",
+     "..bbcc..s......aa.....s........aa.s.........",
+     "abbbbcc..scc......cc...s..cc.....scc........",
+     "abbbbbc..ccbb....ccbb..s.ccbb....ccbb.......",
+     ".aabbb..ccbbbba.ccbbbba.ccbbbba.ccbbbba.....",
+     "...aa...cbbbbba.cbbbbba.cbbbbba.cbbbbba.....",
+     ".........bbbaa...bbbaa.s.bbbaa...bbbaa......",
+     "..........aa......aa...s..aa.....saa........",
+     ".......cc.s............cc.......s...........",
+     "......bbccs...........bbcc......s...........",
+     "....abbbbccs..cc....abbbbcc...cc.s....cc....",
+     "....abbbbbcs.ccbb...abbbbbc..ccbbs...ccbb...",
+     ".....aabbbs.ccbbbba..aabbb..ccbbbba.ccbbbba.",
+     ".......aa.s.cbbbbba....aa...cbbbbba.cbbbbba.",
+     "...........s.bbbaa.....s.....bbbaa...bbbaa..",
+     "...........s..aa.......s......aa......aa....",
+     "...........cc......cc.s....cc.....s.........",
+     "..........bbcc....bbccs...bbcc....s.........",
+     "........abbbbcc.abbbbccsabbbbcc...cc........",
+     "........abbbbbc.abbbbbcsabbbbbc..ccbb.......",
+     "........saabbb...aabbbs..aabbb..ccbbbba.....",
+     "........s..aa......aa.s....aa...cbbbbba.....",
+     "......cc.s.............s.........bbbaa......",
+     ".....ccbbs.............s..........aa........",
+     "....ccbbbba....cc......cc......cc...........",
+     "....cbbbbba...bbcc....bbcc....bbcc..........",
+     ".....bbbaa..abbbbcc.abbbbcc.abbbbcc.........",
+     "......aa....abbbbbc.abbbbbc.abbbbbc.........",
+     "........s....aabbb...aabbb...aabbb..........",
+     "........s......aa......aa......aa...........",
+     ".........scc...........s....................",
+     ".........ccbb..........s....................",
+     "........ccbbbba....cc.s....cc...............",
+     "........cbbbbba...bbccs...bbcc..............",
+     ".........bbbaa..abbbbccsabbbbcc.............",
+     ".........saa....abbbbbcsabbbbbc.............",
+     "..........s......aabbb...aabbb..............",
+     "..........s........aa......aa...............",
+     "......cc...s................................",
+     ".....ccbb..s................................",
+     "....ccbbbba....cc......cc...................",
+     "....cbbbbba...bbcc....bbcc..................",
+     ".....bbbaa.sabbbbcc.abbbbcc.................",
+     "......aa...sabbbbbc.abbbbbc.................",
+     "..........s..aabbb...aabbb..................",
+     "..........s....aa......aa...................",
+     "..........cc................................",
+     ".........ccbb...............................",
+     "........ccbbbba.............................",
+     "........cbbbbba.............................",
+     ".........bbbaa..............................",
+     "..........aa................................"
+    ]
+   }
+  },
+  {
+   "id": "flores-frente",
+   "pixels": {
+    "at": [
+     "22 * (2 * $art)",
+     "30 * (2 * $art)",
+     0
+    ],
+    "on": {
+     "part": "floreira-frente",
+     "face": "front",
+     "reach": true,
+     "depth": -2
+    },
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "W": "@janela+2",
+     "h": "@hera",
+     "H": "@hera+2",
+     "e": "@hera-2"
+    },
+    "rows": [
+     ".....Ff......Ff.....Ww......",
+     "....FFff....FFff...WWww.Ff..",
+     "..FffWff.Ww.fWff.FfwFwwFFff.",
+     ".FFffff.WWww.ff.FFffww.fWfFf",
+     ".fWffH.hwFww.hH.fWffH.hHfFFf",
+     "HhffhHhhhwwhhhhHhffhHhhhhfWf",
+     "hHhhhhHhhhhHhhhhHhhhhHhhhhff",
+     "hhHhhhhHhhhhHhhhhHhhhhHhhhhH",
+     "hhhHhhhhHhhhhHhhhhHhhhhHhhhh",
+     "hhhhHhhhhHhhhhHhhhhHhhhhHhhh",
+     "HeeeeHeeeeHeeeeHeeeeHeeeeHee",
+     "eHeeeeHeeeeHeeeeHeeeeHeeeeHe"
+    ]
+   }
+  },
+  {
+   "id": "flores-lado",
+   "pixels": {
+    "at": [
+     "($W / 2 + 4) * (2 * $art)",
+     "31 * (2 * $art)",
+     "-5 * (2 * $art)"
+    ],
+    "on": {
+     "part": "floreira-lado",
+     "face": "right",
+     "reach": true,
+     "depth": -2
+    },
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "W": "@janela+2",
+     "h": "@hera",
+     "H": "@hera+2",
+     "e": "@hera-2"
+    },
+    "rows": [
+     ".....Ff......Ff.....Ww......",
+     "....FFff....FFff...WWww.Ff..",
+     "..FffWff.Ww.fWff.FfwFwwFFff.",
+     ".FFffff.WWww.ff.FFffww.fWfFf",
+     ".fWffH.hwFww.hH.fWffH.hHfFFf",
+     "HhffhHhhhwwhhhhHhffhHhhhhfWf",
+     "hHhhhhHhhhhHhhhhHhhhhHhhhhff",
+     "hhHhhhhHhhhhHhhhhHhhhhHhhhhH",
+     "hhhHhhhhHhhhhHhhhhHhhhhHhhhh",
+     "hhhhHhhhhHhhhhHhhhhHhhhhHhhh",
+     "HeeeeHeeeeHeeeeHeeeeHeeeeHee",
+     "eHeeeeHeeeeHeeeeHeeeeHeeeeHe"
+    ]
+   }
+  },
+  {
+   "id": "flores-vaso",
+   "pixels": {
+    "at": [
+     "38 * (2 * $art)",
+     "($deck + 7.5) * (2 * $art)",
+     "($D / 2 + 14) * (2 * $art)"
+    ],
+    "shade": true,
+    "legend": {
+     "f": "@flor",
+     "F": "@flor+2",
+     "w": "@janela+1",
+     "W": "@janela+2",
+     "h": "@hera",
+     "H": "@hera+2",
+     "e": "@hera-2"
+    },
+    "rows": [
+     ".....Ff.......",
+     "....FFffWw....",
+     "..FffWfWWwwFf.",
+     ".FFffffwFwFFff",
+     ".fWffH.hwwfWff",
+     ".hffhHhhhhHff.",
+     ".HhhhhHhhhhHh.",
+     ".hHhhhhHhhhhH.",
+     ".hhHhhhhHhhhh.",
+     "..hhHhhhhHhh..",
+     "...eeHeeeeH...",
+     "....eeHeee...."
+    ]
+   }
+  }
+ ],
+ "contact": {
+  "under": -2,
+  "reach": "6 * (2 * $art)",
+  "foot": -1,
+  "footHeight": "3 * (2 * $art)"
+ },
+ "accept": [
+  {
+   "axis": "stray",
+   "why": "pontinhos de flor (roxo e branco) nas floreiras: são as flores, de propósito, como na referência"
+  }
+ ]
+}
