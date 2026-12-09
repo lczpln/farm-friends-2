@@ -35,3 +35,6 @@ export const CONNECTION_TEXT = {
   /** A visitor's line: whose farm this is. */
   visiting: 'Visitando',
 } as const
+
+/** How long the client waits for the room to answer a trip through a door before giving up (ms). */
+export const TRAVEL_ANSWER_TIMEOUT_MS = 5 * SECOND_MS

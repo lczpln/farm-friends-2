@@ -1,7 +1,7 @@
-import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test'
-import { api, bubbleOf, freezeGame, openGame, plantByDrag, tapTile, waitForWorkDone, walkTo } from './game'
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test'
+import { api, bubbleOf, freezeGame, openGame, tapTile, waitForWorkDone, walkTo, plantByDrag } from './game'
+import { CAMERA_SETTLE_MS, newFarmer } from './online'
 
-const CAMERA_SETTLE_MS = 600
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
 const RECONNECT_MIN_UPTIME_MS = 5_500
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
@@ -9,35 +9,9 @@ const MAY_TRY_RECONNECT = 4010
 const RECONNECT_TIMEOUT_MS = 20_000
 const stateIs = (page: Page, state: string) =>
   page.waitForFunction((want) => window.__ff2!.connectionState() === want, state, { timeout: RECONNECT_TIMEOUT_MS })
+const unique = () => Math.random().toString(36).slice(2, 6)
 const ANSWER_TIMEOUT_MS = 5_000
-/** A starter look the server accepts (shared defaultStarterLook('mulher')). */
-const LOOK = {
-  body: 'mulher',
-  wearing: [{ item: 'cabelo-longo' }, { item: 'camisa' }, { item: 'calca' }, { item: 'botas' }],
-}
 
-/** A dev player with a character and a farm, signed in on a page of their own. */
-async function newFarmer(browser: Browser, name: string, farmName: string): Promise<Page> {
-  const context = await browser.newContext()
-  const page = await context.newPage()
-  await page.goto('/')
-  const statuses = await page.evaluate(
-    async ({ name, farmName, look }) => {
-      const send = (path: string, body: unknown, method = 'POST') =>
-        fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      return [
-        (await send('/api/auth/dev/sign-in', { name })).status,
-        (await send('/api/profile/character', { name, look }, 'PUT')).status,
-        (await send('/api/farm', { name: farmName })).status,
-      ]
-    },
-    { name, farmName, look: LOOK },
-  )
-  expect(statuses).toEqual([200, 204, 201])
-  return page
-}
-
-const unique = (testName: string) => `${testName}${Math.random().toString(36).slice(2, 6)}`
 const answered = (page: Page) =>
   page.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: ANSWER_TIMEOUT_MS })
 
@@ -46,7 +20,7 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
 }) => {
   // Three full game loads (owner, owner reload, visitor) in one test: slow CI runners pass 30 s.
   test.slow()
-  const tag = unique('')
+  const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
   const owner = await newFarmer(browser, `Dona${tag}`, farmName)
   const ownerErrors = await openGame(owner)
@@ -120,7 +94,7 @@ test('online: a dropped connection comes back on the same seat, without loading 
   browser,
 }) => {
   test.slow()
-  const tag = unique('')
+  const tag = unique()
   const owner = await newFarmer(browser, `Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
   await owner.clock.install()
@@ -175,7 +149,7 @@ test('online: a dropped connection comes back on the same seat, without loading 
 
 test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ browser }) => {
   test.slow()
-  const tag = unique('')
+  const tag = unique()
   const farmName = `Sitio Casa ${tag}`
   const owner = await newFarmer(browser, `Casa${tag}`, farmName)
   await openGame(owner)

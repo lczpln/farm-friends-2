@@ -45,3 +45,8 @@ export const DEFAULT_LOOK: CharacterLook = {
     { item: 'chapeu' },
   ],
 }
+
+/** A footstep (its sound and the dust at the foot) every this many ms while walking. */
+export const STEP_INTERVAL_MS = 300
+/** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
+export const STEP_DUST_BACK_TILES = 0.12

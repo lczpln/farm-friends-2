@@ -5,4 +5,5 @@ export const SCENE_KEY = {
   character: 'character',
   farmCreation: 'farm-creation',
   farm: 'farm',
+  village: 'village',
 } as const

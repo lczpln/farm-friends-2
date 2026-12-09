@@ -2,7 +2,7 @@ import type Phaser from 'phaser'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { CONNECTION_TEXT } from '../constants/net'
-import { LABEL_FONT_KEY, MODAL, UI_DEPTH } from '../constants/ui'
+import { LABEL_FONT_KEY, MODAL, TAKE_OVER, UI_DEPTH } from '../constants/ui'
 import { pressFeel } from './kit/feel'
 import { Modal, type ModalContent } from './kit/Modal'
 import { addScreenText } from './paperSlice'
@@ -51,13 +51,15 @@ export class TakenOverPanel {
 
   show(): void {
     const { hint, face, caption } = this
-    const buttonTop = hint.height + MODAL.padding
+    const buttonTop = TAKE_OVER.hintGap + hint.height + MODAL.padding
     const content: ModalContent = {
       width: Math.max(hint.width, face.width),
       height: buttonTop + face.height,
       layout: (left, top, alpha) => {
         const centreX = left + Math.round(content.width / 2)
-        hint.setPosition(left + Math.round((content.width - hint.width) / 2), top).setAlpha(alpha)
+        hint
+          .setPosition(left + Math.round((content.width - hint.width) / 2), top + TAKE_OVER.hintGap)
+          .setAlpha(alpha * TAKE_OVER.hintAlpha)
         face.setPosition(centreX, top + buttonTop + Math.round(face.height / 2)).setAlpha(alpha)
         caption.setPosition(face.x, face.y).setAlpha(alpha)
       },

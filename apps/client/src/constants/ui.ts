@@ -165,11 +165,11 @@ export const VEIL = {
   depth: UI_DEPTH - 1,
 } as const
 
+/** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
+export const TAKE_OVER = { hintAlpha: 0.7, hintGap: atDensity(2) } as const
+
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
-
-/** Other farmers' name tags: one line of paper behind the name. */
-export const NAME_TAG = { padding: atDensity(2) } as const
 
 /** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
 export const VISIT_LABEL = { top: atDensity(52) } as const

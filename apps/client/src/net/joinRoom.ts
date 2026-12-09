@@ -1,0 +1,53 @@
+import { Client, type Room, type SeatReservation } from '@colyseus/sdk'
+import {
+  FARM_ROOM_JOIN_PATH,
+  isOnOtherMapReply,
+  ROOMS_WS_PATH,
+  VILLAGE_ROOM_JOIN_PATH,
+  type JoinFarmRequest,
+  type MapId,
+} from '@ff2/shared'
+import { QUEUED_WHILE_DROPPED } from '../constants/net'
+
+export class JoinRoomError extends Error {
+  override name = 'JoinRoomError'
+  constructor(readonly status: number) {
+    super(`could not join the room (${status})`)
+  }
+}
+
+/** A seat taken, or the server saying the player is on another map (the game opens that map instead). */
+export type JoinedRoom = { room: Room; onMap?: undefined } | { room?: undefined; onMap: MapId }
+
+/**
+ * Takes a seat in a room: the game server's route reads the session cookie and picks the room, then the room's
+ * WebSocket opens on the same origin.
+ */
+async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
+  const response = await fetch(path, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+  if (!response.ok) throw new JoinRoomError(response.status)
+  const answer: unknown = await response.json()
+  if (isOnOtherMapReply(answer)) return { onMap: answer.onMap }
+  const room = await new Client(`${window.location.origin}${ROOMS_WS_PATH}`).consumeSeatReservation(
+    answer as SeatReservation,
+  )
+  // A dropped connection reconnects on its own to the same seat (Colyseus); the farm session sends again what the
+  // server missed, so nothing is queued meanwhile.
+  room.reconnection.maxEnqueuedMessages = QUEUED_WHILE_DROPPED
+  return { room }
+}
+
+/** One's own farm room, or in dev builds a farm by name. */
+export function joinFarmRoom(request: JoinFarmRequest = {}): Promise<JoinedRoom> {
+  return joinRoomAt(FARM_ROOM_JOIN_PATH, request)
+}
+
+/** A copy of Vila do Sino with room. */
+export function joinVillageRoom(): Promise<JoinedRoom> {
+  return joinRoomAt(VILLAGE_ROOM_JOIN_PATH, {})
+}

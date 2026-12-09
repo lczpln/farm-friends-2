@@ -3,7 +3,7 @@ import type { ActionId } from '../constants/interaction'
 
 /** Something on the map the player tapped and can act on (at least: walk there). */
 export interface Interactable {
-  /** `ground`, `zone:<kind>` or `piece:<piece id>`. */
+  /** `ground`, `zone:<kind>`, `piece:<piece id>` or `door:<door name>`. */
   target: string
   /** Where the bubbles open, in world px. */
   anchor: Vec2

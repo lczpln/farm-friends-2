@@ -5,6 +5,8 @@ import {
   ATELIER_PATH,
   FARM_MAP_KEY,
   FARM_MAP_URL,
+  VILLAGE_MAP_KEY,
+  VILLAGE_MAP_URL,
   FOOT_SHADOW_KEY,
   MAPS_PATH,
 } from '../constants/assets'
@@ -14,12 +16,13 @@ import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
-/** Queues what the farm needs (the atelier pack and the first map); the title screen shows its progress. */
+/** Queues what the game needs (the atelier pack and the maps); the title screen shows its progress. */
 export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.setPath(AUDIO_PATH)
   load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
   load.setPath(MAPS_PATH)
   load.tilemapTiledJSON(FARM_MAP_KEY, FARM_MAP_URL)
+  load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
   // Last: the pack is read as JSON first, so the character sheets can be left out of it (loaded per look worn, see
   // CharacterSheets); its own files are then queued relative to the loader path at that time.
   load.setPath(ATELIER_PATH)
