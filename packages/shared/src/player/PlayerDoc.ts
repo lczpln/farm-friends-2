@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 1
+export const PLAYER_DOC_VERSION = 2
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -54,6 +54,8 @@ export interface PlayerDoc {
   story: StoryProgress
   /** Letters from NPCs in the farm mailbox; unlocks arrive this way (design 7, decided). */
   mailbox: Letter[]
+  /** The line in the water and the fisher's album (version 2). */
+  fishing: FishingState
 }
 
 export interface FarmInfo {
@@ -198,6 +200,32 @@ export interface Letter {
   from: string
   receivedAt: EpochMs
   readAt: EpochMs | null
+}
+
+export interface FishingState {
+  /** The line in the water, or null. The server rolled everything about the bite when it was cast. */
+  cast: CastLine | null
+  /** The fisher's album: each species caught, by fish id, with the biggest one (records, fishing-balance.md). */
+  album: Record<string, AlbumEntry>
+}
+
+export interface CastLine {
+  /** The spot fished (fishing catalogue SpotId). */
+  spot: string
+  castAt: EpochMs
+  /** When the fish bites; the player hooks it with a tap shortly after. */
+  biteAt: EpochMs
+  fishId: string
+  /** Seed of the fight's rhythm (the client plays it, the server replays it). */
+  seed: number
+  /** Uniform roll for the fish's size, 0-1. */
+  sizeRoll: number
+}
+
+export interface AlbumEntry {
+  caught: number
+  bestCm: number
+  bestQuality: Quality
 }
 
 /** The key of a tile in `PlayerDoc.tiles`. */

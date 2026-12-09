@@ -5,7 +5,10 @@
 export const ITEM_KIND = {
   seed: 'seed',
   crop: 'crop',
+  fish: 'fish',
 } as const
+/** Kinds the shipping box takes. */
+export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 
 /** How thirsty a crop is (crops-balance.md): a watering lasts longer for low-water crops. */
@@ -50,8 +53,8 @@ export interface ItemInfo {
   id: string
   kind: ItemKind
   name: string
-  /** The crop this item belongs to (the seed's crop, or the crop itself). */
-  cropId: string
+  /** The crop this item belongs to (the seed's crop, or the crop itself); none for other kinds. */
+  cropId?: string
   /** What the shop pays per unit at quality 0. Seeds are not bought back. */
   sellPrice: number
 }

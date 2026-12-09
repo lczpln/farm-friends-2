@@ -29,12 +29,22 @@ export class Toast {
     return this.panel.visible ? this.text.text : null
   }
 
+  /** The shown notice's paper on the screen (scripted checks keep it inside the column). */
+  get shownBounds(): { left: number; right: number; top: number; bottom: number } | null {
+    if (!this.panel.visible) return null
+    const { x, y, width, height } = this.panel
+    return { left: x, right: x + width, top: y, bottom: y + height }
+  }
+
   show(message: string, iconId?: string): void {
-    const { toastPadding: padding, toastHeight: height, toastTop: top } = FEEL
-    this.text.setText(message)
+    const { toastPadding: padding, toastTop: top } = FEEL
     const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
+    // A long notice wraps inside the screen's column, a margin of one padding each side.
+    this.text.setMaxWidth(this.scene.scale.width - padding * 4 - iconWidth)
+    this.text.setText(message)
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))
     const width = padding * 2 + this.text.width + iconWidth
+    const height = Math.max(FEEL.toastHeight, this.text.height + padding * 2)
     const left = Math.round((this.scene.scale.width - width) / 2)
     this.panel.setSize(width, height).setPosition(left, top)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))

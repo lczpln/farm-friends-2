@@ -102,6 +102,7 @@ export class OwnerFarmSession implements FarmSession {
     this.store.changed()
     if (confirmation.changedCells.length > 0) this.events.emit('cellsChanged', confirmation.changedCells)
     if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
+    if (confirmation.ownCommand) this.events.emit('answered', message.command, confirmation.outcome)
   }
 
   private onRefused(message: RefusedMessage): void {
@@ -109,6 +110,7 @@ export class OwnerFarmSession implements FarmSession {
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.seq)
     this.store.changed()
     if (cells.length > 0) this.events.emit('cellsChanged', cells)
+    this.events.emit('refused', message.refusal)
   }
 
   private onCorrect(message: CorrectMessage): void {
