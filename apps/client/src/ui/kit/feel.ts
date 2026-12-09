@@ -37,3 +37,8 @@ export function countUp(
     onComplete: () => show(to),
   })
 }
+
+/** A short buzz on devices that can (phones); nothing elsewhere. */
+export function buzz(ms: number): void {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms)
+}

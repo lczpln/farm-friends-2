@@ -17,11 +17,37 @@
  * - Bait chooses fish, it does not multiply profit: the bought bait loses money with a weak rod, pays with the best.
  * - Piracema: native migratory fish are released (no sale), yet fishing still pays the rule's floor.
  */
+import {
+  BAITS,
+  CAST_ENERGY,
+  CATCH_BONUS_BY_STARS,
+  EXOTIC_FISH,
+  FISH,
+  NO_BAIT,
+  PERFECT_CATCH_STEPS,
+  PESCA_XP_PER_ENERGY,
+  PIRACEMA_FISH,
+  PUBLIC_SPOT,
+  QUALITY_CUTS,
+  RODS,
+  SPOTS,
+  baitOf,
+  bitePool,
+  rodOf,
+  rodRank as rank,
+  sizeBonus,
+  spotOf,
+  type Bait,
+  type Fish,
+  type Rod,
+  type RodId,
+  type Spot,
+  type SpotId,
+} from '@ff2/shared'
 import { isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, general, percent } from '../lib/pyFormat'
 
 // --- Fixed inputs from the other design docs ---
-export const CAST_ENERGY = 2 // economy-rules ENERGY.cast (PR 8)
 /** Farming réis per energy of the newest crop at a level: profit / (plant 2 + waterings), crops-balance.md 3. */
 export const FARM_REIS_PER_ENERGY: Readonly<Record<number, number>> = { 1: 3, 8: 28, 18: 307, 30: 1370 }
 /** Casual player's income per day at a Nível ("DAY", economy-balance.md; items catalogue's day interpolation). */
@@ -34,305 +60,12 @@ export const LAND_RATE_BY_STARS: Readonly<Record<number, number>> = { 1: 0.95, 2
 /** Share of landed fish a fair player lands without the fish leaving the ring. */
 export const PERFECT_SHARE = 0.3
 
-export type RodId = 'bambu' | 'ferro' | 'aco' | 'temperado'
-export interface Rod {
-  id: RodId
-  name: string
-  nivel: number // farm level that sells it (bamboo: the starting rod, free)
-  ring: number // ring width factor: divides the escapes
-}
-export const RODS: readonly Rod[] = [
-  { id: 'bambu', name: 'Vara de bambu', nivel: 1, ring: 1.0 },
-  { id: 'ferro', name: 'Vara de ferro', nivel: 8, ring: 1.15 },
-  { id: 'aco', name: 'Vara de aço', nivel: 18, ring: 1.3 },
-  { id: 'temperado', name: 'Vara de aço temperado', nivel: 30, ring: 1.45 },
-]
-const rodOf = (id: RodId): Rod => RODS.find((r) => r.id === id)!
-const rank = (id: RodId): number => RODS.findIndex((r) => r.id === id)
-
-export type SpotId = 'rio' | 'estrada' | 'corredeira' | 'lagoa' | 'barco'
-export interface Spot {
-  id: SpotId
-  name: string
-  pesca: number // pesca craft level that opens it
-  where: string
-}
-export const SPOTS: readonly Spot[] = [
-  { id: 'rio', name: 'Rio do quintal', pesca: 1, where: 'rio farms only, from day 1' },
-  {
-    id: 'estrada',
-    name: 'Rio da estrada',
-    pesca: 1,
-    where: 'public, on the map outside the farm; everyone after the bridge repair',
-  },
-  { id: 'corredeira', name: 'Corredeira', pesca: 3, where: "serra farms' own land" },
-  { id: 'lagoa', name: 'Lagoa', pesca: 5, where: "mata farms' own land" },
-  {
-    id: 'barco',
-    name: 'Barco do Seu Zeca',
-    pesca: 7,
-    where: "village dock, everyone; group boat 2-4 players; Seu Zeca's letter",
-  },
-]
-const spotOf = (id: SpotId): Spot => SPOTS.find((s) => s.id === id)!
-/** Fish of a home spot's group bite at the public river from that spot's pesca level (corredeira 3, lagoa 5). */
-export const PUBLIC_SPOT: SpotId = 'estrada'
-
-/** Weight of a fish at each spot where it bites: [by day, by night]. */
-type SpotWeights = Readonly<Partial<Record<SpotId, readonly [day: number, night: number]>>>
-
-export interface Fish {
-  id: string
-  name: string
-  /** Minigame fight: calm, deep, jump, vanish, heavy (prototype), nibble (quick steps), strike (sudden dash). */
-  kind: string
-  stars: number // difficulty 1-5
-  rod: RodId // weakest rod that can land it
-  size: readonly [min: number, max: number] // cm: quality follows where the fish falls in it
-  price: number // réis at quality Comum
-  spots: SpotWeights
-  rarity: string // as the player sees it
-  publicPesca: number // pesca level from which it bites at the public river
-}
-
-export const FISH: readonly Fish[] = [
-  {
-    id: 'lambari',
-    name: 'Lambari',
-    kind: 'calm',
-    stars: 1,
-    rod: 'bambu',
-    size: [8, 15],
-    price: 6,
-    spots: { rio: [40, 10], estrada: [40, 15], corredeira: [30, 20] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'tilapia',
-    name: 'Tilápia',
-    kind: 'calm',
-    stars: 1,
-    rod: 'bambu',
-    size: [20, 35],
-    price: 11,
-    spots: { rio: [30, 10], estrada: [30, 10], lagoa: [30, 15] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'cara',
-    name: 'Cará',
-    kind: 'nibble',
-    stars: 1,
-    rod: 'bambu',
-    size: [10, 20],
-    price: 10,
-    spots: { rio: [10, 5], estrada: [10, 5], lagoa: [30, 20] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'piau',
-    name: 'Piau',
-    kind: 'nibble',
-    stars: 2,
-    rod: 'bambu',
-    size: [20, 40],
-    price: 14,
-    spots: { rio: [20, 15], estrada: [20, 15], corredeira: [15, 10], barco: [25, 15] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'cascudo',
-    name: 'Cascudo',
-    kind: 'deep',
-    stars: 2,
-    rod: 'bambu',
-    size: [15, 30],
-    price: 16,
-    spots: { estrada: [10, 10], corredeira: [35, 35] },
-    rarity: 'comum',
-    publicPesca: 3,
-  },
-  {
-    id: 'bagre',
-    name: 'Bagre',
-    kind: 'deep',
-    stars: 2,
-    rod: 'bambu',
-    size: [30, 60],
-    price: 18,
-    spots: { rio: [0, 35], estrada: [0, 30], barco: [0, 30] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'mandi',
-    name: 'Mandi',
-    kind: 'nibble',
-    stars: 2,
-    rod: 'bambu',
-    size: [15, 30],
-    price: 17,
-    spots: { rio: [0, 25], estrada: [0, 20] },
-    rarity: 'comum',
-    publicPesca: 1,
-  },
-  {
-    id: 'traira',
-    name: 'Traíra',
-    kind: 'strike',
-    stars: 3,
-    rod: 'ferro',
-    size: [30, 60],
-    price: 65,
-    spots: { rio: [2, 3], estrada: [2, 3], lagoa: [12, 20] },
-    rarity: 'incomum',
-    publicPesca: 1,
-  },
-  {
-    id: 'dourado',
-    name: 'Dourado',
-    kind: 'jump',
-    stars: 4,
-    rod: 'ferro',
-    size: [50, 100],
-    price: 175,
-    spots: { rio: [1, 0], estrada: [1, 0.5], corredeira: [3, 1], barco: [4, 2] },
-    rarity: 'raro',
-    publicPesca: 3,
-  },
-  {
-    id: 'pacu',
-    name: 'Pacu',
-    kind: 'heavy',
-    stars: 3,
-    rod: 'aco',
-    size: [30, 60],
-    price: 1200,
-    spots: { estrada: [3.8, 3.8], lagoa: [5.5, 5.5] },
-    rarity: 'raro',
-    publicPesca: 5,
-  },
-  {
-    id: 'tucunare',
-    name: 'Tucunaré',
-    kind: 'strike',
-    stars: 4,
-    rod: 'aco',
-    size: [30, 70],
-    price: 2000,
-    spots: { estrada: [2.2, 0.8], lagoa: [3.5, 1.5] },
-    rarity: 'raro',
-    publicPesca: 5,
-  },
-  {
-    id: 'pintado',
-    name: 'Pintado',
-    kind: 'heavy',
-    stars: 4,
-    rod: 'aco',
-    size: [80, 150],
-    price: 2000,
-    spots: { barco: [3, 4] },
-    rarity: 'raro',
-    publicPesca: 1,
-  },
-  {
-    id: 'arraia',
-    name: 'Arraia',
-    kind: 'vanish',
-    stars: 5,
-    rod: 'aco',
-    size: [50, 100],
-    price: 6200,
-    spots: { barco: [0.6, 1] },
-    rarity: 'muito raro',
-    publicPesca: 1,
-  },
-  {
-    id: 'pirarucu',
-    name: 'Pirarucu',
-    kind: 'heavy',
-    stars: 5,
-    rod: 'temperado',
-    size: [150, 300],
-    price: 88000,
-    spots: { barco: [0.08, 0.08] },
-    rarity: 'lendário',
-    publicPesca: 1,
-  },
-]
-/** The best rod draws big fish (80 cm or more) more often: "peixe grande" of PR 7's rod tiers. */
-export const BIG_FISH_CM = 80
-export const BIG_FISH_FACTOR: Readonly<Record<RodId, number>> = { bambu: 1, ferro: 1, aco: 1, temperado: 2 }
+// Rods, spots, species, baits, size cuts, piracema lists and XP numbers are the game's (@ff2/shared fishing/).
+export { BAITS, CAST_ENERGY, FISH, NO_BAIT, RODS, SPOTS }
 
 // --- Quality = size (the old game's 4 qualities and price multipliers, shared/constants/quality.ts) ---
 export const QUALITIES = ['Comum', 'Bom', 'Ótimo', 'Perfeito'] as const
 export const QUALITY_PRICE = [1.0, 1.25, 1.75, 2.5] as const
-/**
- * Size is drawn as u in [0, 1] of the species' range, u = r ** (1 / (1 + bonus)) with r uniform: with no bonus the
- * cut points give the crops' base odds 60/25/12/3 %; a bonus pushes sizes up.
- */
-export const QUALITY_CUTS = [0.6, 0.85, 0.97] as const
-export const SIZE_BONUS_PER_PESCA = 0.03 // the pesca craft's +3 % per level (levels.md) goes to size
-export const PERFECT_CATCH_STEPS = 1 // a perfect catch lands one quality higher (Perfeito stays Perfeito)
-
-export interface Bait {
-  id: string
-  name: string
-  source: string
-  attracts: Readonly<Record<string, number>> // {fish: weight factor}
-  sizeBonus: number
-  price: number // réis per fish landed (bait is spent only on a landed fish); 0 = made on the farm
-}
-export const BAITS: readonly Bait[] = [
-  {
-    id: 'minhoca',
-    name: 'Minhoca',
-    source: 'found when tilling; without bait bites only come slower',
-    attracts: {},
-    sizeBonus: 0,
-    price: 0,
-  },
-  {
-    id: 'massa',
-    name: 'Massa de fubá',
-    source: 'fubá from the monjolo',
-    attracts: { tilapia: 1.5, piau: 1.5, pacu: 1.5 },
-    sizeBonus: 0.1,
-    price: 0,
-  },
-  {
-    id: 'fruta',
-    name: 'Isca de fruta',
-    source: 'any fruit',
-    attracts: { pacu: 1.6, piau: 1.5 },
-    sizeBonus: 0.1,
-    price: 0,
-  },
-  {
-    id: 'isca-boa',
-    name: 'Isca boa',
-    source: "Tia Lurdinha's fair",
-    attracts: Object.fromEntries(FISH.filter((f) => f.stars >= 3).map((f) => [f.id, 1.5])),
-    sizeBonus: 0.3,
-    price: 60,
-  },
-]
-const baitOf = (id: string): Bait => BAITS.find((b) => b.id === id)!
-export const NO_BAIT = baitOf('minhoca')
-
-// --- Piracema (real closed season, 1 Nov - 28 Feb) ---
-// Native migratory fish still bite but go back to the water: a released fish gives XP, counts in the album and for
-// records, and cannot be sold. Fish from elsewhere (tilápia, tucunaré) can be kept, as under the real law. The start
-// follows the weather sim's first heavy rain after 1 November.
-export const PIRACEMA_START = [11, 1] as const // [month, day], earliest
-export const PIRACEMA_END = [2, 28] as const
-export const PIRACEMA_FISH: ReadonlySet<string> = new Set(['piau', 'dourado', 'pacu', 'pintado', 'cascudo', 'mandi'])
-export const EXOTIC_FISH: ReadonlySet<string> = new Set(['tilapia', 'tucunare'])
 
 // --- Records and the weekly contest (Concurso do Seu Zeca) ---
 // The album keeps each player's biggest fish of each species; the village board shows the server's record. Each
@@ -348,11 +81,8 @@ export function contestSpecies(fishList: readonly Fish[] = FISH): Fish[] {
 }
 
 // --- XP (levels.md) ---
-export const PESCA_XP_PER_ENERGY = 0.35
-export const CATCH_BONUS_BY_STARS: Readonly<Record<number, number>> = { 1: 0, 2: 0.1, 3: 0.3, 4: 0.5, 5: 0.8 }
 /** levels.md's economy sim still passes with pesca at 0.50 XP per energy, so the average must stay under it. */
 export const PESCA_XP_MAX = 0.5
-export const FIRST_CATCH_BONUS = 10 // pesca XP the first time a species is caught (fisher's album)
 
 // --- Targets the check asserts ---
 export const FARM_SHARE = [0.15, 0.35] as const // best open spot vs farming, at the rod's Nível
@@ -378,10 +108,6 @@ export function qualityOdds(bonus: number, perfectShare = PERFECT_SHARE): number
   return shifted
 }
 
-function sizeBonus(pesca: number, bait: Bait): number {
-  return SIZE_BONUS_PER_PESCA * (pesca - 1) + bait.sizeBonus
-}
-
 export function qualityFactor(pesca: number, bait: Bait = NO_BAIT): number {
   return qualityOdds(sizeBonus(pesca, bait)).reduce((s, p, q) => s + p * QUALITY_PRICE[q]!, 0)
 }
@@ -389,14 +115,6 @@ export function qualityFactor(pesca: number, bait: Bait = NO_BAIT): number {
 /** Share of this fish's bites landed with this rod: a wider ring divides the escapes. */
 export function landRate(f: Fish, rod: RodId): number {
   return 1 - (1 - LAND_RATE_BY_STARS[f.stars]!) / rodOf(rod).ring
-}
-
-function bites(f: Fish, spot: SpotId, rod: RodId, night: boolean, pesca: number, bait: Bait): number {
-  const w = f.spots[spot]
-  if (!w || rank(f.rod) > rank(rod)) return 0
-  if (spot === PUBLIC_SPOT && pesca < f.publicPesca) return 0
-  const big = f.size[1] >= BIG_FISH_CM ? BIG_FISH_FACTOR[rod] : 1
-  return w[night ? 1 : 0] * (bait.attracts[f.id] ?? 1) * big
 }
 
 /** Fish that bite at a spot, as [fish, share of bites]. */
@@ -408,9 +126,7 @@ export function pool(
   bait: Bait = NO_BAIT,
   ctx: Ctx = CATALOGUE,
 ): [Fish, number][] {
-  const weighted = ctx.fish.map((f): [Fish, number] => [f, bites(f, spot, rod, night, pesca, bait)])
-  const total = weighted.reduce((s, [, w]) => s + w, 0)
-  return total ? weighted.filter(([, w]) => w).map(([f, w]) => [f, w / total]) : []
+  return bitePool(spot, rod, night, pesca, bait, ctx.fish)
 }
 
 /** Average réis per energy: price x quality x landing, minus the bait spent on each landed fish. */
