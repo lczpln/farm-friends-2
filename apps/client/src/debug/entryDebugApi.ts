@@ -3,6 +3,7 @@ import { ENTRY_DEPTH } from '../constants/entry'
 import { currentTextField } from '../ui/TextField'
 import { visibleButtons } from '../ui/PictureButton'
 import { visibleDialogBoxes } from '../ui/DialogBox'
+import { loadingHenState, type HenState } from '../ui/LoadingHen'
 import { DEBUG_ENABLED } from './debugFlags'
 
 /** A box on screen in art px. */
@@ -36,6 +37,8 @@ export interface EntryDebugApi {
   offscreen(): string[]
   /** The bitmap texts shown by the running scenes (messages such as "no connection"). */
   texts(): string[]
+  /** The title's loading hen: where her feet are and what she plays; null when she is not on screen. */
+  hen(): HenState | null
 }
 
 declare global {
@@ -96,6 +99,7 @@ export function exposeEntryDebugApi(game: Phaser.Game): void {
     }),
     offscreen: () => offscreenPieces(game),
     texts: () => game.scene.getScenes(true).flatMap((scene) => shownTexts(scene.children.list)),
+    hen: () => loadingHenState(),
   }
 }
 

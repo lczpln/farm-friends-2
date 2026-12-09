@@ -7,6 +7,7 @@ import {
   HUD_FONT_KEY,
   ICONS_INFO_KEY,
   ICONS_KEY,
+  LOADING_HEN,
 } from '../constants/entry'
 import {
   ATELIER_FONT,
@@ -23,7 +24,7 @@ import { LABEL_FONT_INFO_KEY, LABEL_FONT_KEY } from '../constants/ui'
 import { registerAtelierFont } from '../ui/atelierFont'
 
 /**
- * Loads only what the first screen shows (the entry pictures, the fonts, the icons: small files), then hands over to
+ * Loads only what the first screen shows (the entry pictures, the fonts, the icons, the loading hen: small files), then hands over to
  * the title screen, which loads the rest of the game behind its loading bar.
  */
 export class BootScene extends Phaser.Scene {
@@ -42,6 +43,7 @@ export class BootScene extends Phaser.Scene {
     this.load.json(LABEL_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.label))
     this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
     this.load.json(ICONS_INFO_KEY, ICONS_INFO_FILE)
+    this.load.aseprite(LOADING_HEN.textureKey, LOADING_HEN.textureFile, LOADING_HEN.atlasFile)
   }
 
   create(): void {

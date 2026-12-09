@@ -9,6 +9,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_galinha",
+    "textureURL": "personagens/galinha.png",
+    "atlasURL": "personagens/galinha.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem",
     "textureURL": "personagens/homem.png",
     "atlasURL": "personagens/homem.json"

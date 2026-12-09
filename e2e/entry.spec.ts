@@ -167,6 +167,23 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
   })
 })
 
+test('the title has a hen that follows the loading bar and pecks at its end', async ({ page }) => {
+  // Kept on the title: the server is out of reach, so no tap leaves it.
+  await page.route('**/api/**', (route) => route.abort('connectionrefused'))
+  await page.goto(ENTRY_URL)
+  await waitForScene(page, 'title')
+  const hen = () => page.evaluate(() => window.__ff2entry!.hen())
+  await expect.poll(async () => (await hen())?.cycle, { timeout: STEP_TIMEOUT_MS }).toBe('ciscar-right')
+  const { width, height } = await page.evaluate(() => window.__ff2entry!.layout().screen)
+  const at = (await hen())!
+  // pecking past the middle of the screen (where the full bar ended), feet on screen, on whole px
+  expect(at.x).toBeGreaterThan(width / 2)
+  expect(at.x).toBeLessThan(width)
+  expect(at.y).toBeGreaterThan(height / 2)
+  expect(at.y).toBeLessThan(height)
+  expect(Number.isInteger(at.x) && Number.isInteger(at.y)).toBe(true)
+})
+
 test('without the server the title says so in Portuguese and offers to try again', async ({ page }) => {
   // The game is online only: every call to the server fails as if it were down.
   await page.route('**/api/**', (route) => route.abort('connectionrefused'))

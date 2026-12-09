@@ -189,3 +189,21 @@ export const WEAR_VARIANT_LABEL: Record<WearSlot, Record<string, string>> = {
   chapeu: { base: 'Palha' },
 }
 export const NO_ITEM_LABEL = 'Sem'
+
+/**
+ * The hen of the loading screen (atelier character `galinha`, art/characters/galinha.json): she walks along the
+ * loading bar behind the straw's edge and pecks at it while the loading waits, then keeps pecking at the bar's end.
+ */
+export const LOADING_HEN = {
+  textureKey: 'personagem_galinha',
+  textureFile: 'personagens/galinha.png',
+  atlasFile: 'personagens/galinha.json',
+  walkTag: 'walk-right',
+  peckTag: 'ciscar-right',
+  /** How she follows the straw's edge (ui/henPace.ts): her walk matches her stride; far behind she hurries. */
+  gait: { walkPxPerSecond: atDensity(22), catchUpPerSecond: 2.5, maxHurry: 3, arrivePx: atDensity(2) },
+  /** She stands this far behind the straw's edge (her beak reaches it). */
+  behindEdgePx: atDensity(6),
+  /** Her feet on the bar's top edge, this far down into the wood (it reads as standing on it). */
+  footIntoBarPx: atDensity(1),
+} as const

@@ -1,0 +1,31 @@
+{
+ "id": "galinha",
+ "label": "Galinha caipira",
+ "note": "A hen made in Blender (art/models/galinha.py): the loading screen's hen, and the model for the farm's hens later.",
+ "glb": {
+  "file": "models/galinha.glb",
+  "height": 28,
+  "materials": {
+   "penas": { "material": "plain", "values": { "color": "@algodao", "amplitude": 0.08 } },
+   "cabeca": { "material": "plain", "values": { "color": "@algodao", "amplitude": 0.08 } },
+   "asa": { "material": "plain", "values": { "color": "@algodao", "amplitude": 0.08, "brightness": -0.1 } },
+   "rabo": { "material": "plain", "values": { "color": "@capacho", "amplitude": 0.1 } },
+   "crista": { "material": "plain", "values": { "color": "@fruta", "amplitude": 0.06 } },
+   "bico": { "material": "plain", "values": { "color": "@milho", "amplitude": 0.04 } },
+   "pernas": { "material": "plain", "values": { "color": "@milho", "amplitude": 0.04, "brightness": -0.1 } },
+   "olho-e": { "material": "@algodao", "outline": false },
+   "olho-d": { "material": "@algodao", "outline": false }
+  },
+  "stamps": {
+   "olho-e": { "rows": ["e"], "sideRows": ["e"], "legend": { "e": "@contorno" }, "replace": "neighbor", "on": ["cabeca"] },
+   "olho-d": { "rows": ["e"], "sideRows": ["e"], "legend": { "e": "@contorno" }, "replace": "neighbor", "on": ["cabeca"] }
+  }
+ },
+ "directions": 4,
+ "finish": { "clean": true },
+ "cycles": {
+  "idle": { "clip": "idle", "frames": 4, "fps": 4 },
+  "walk": { "clip": "walk", "frames": 8, "fps": 12 },
+  "ciscar": { "clip": "ciscar", "frames": 8, "fps": 10, "events": [{ "frame": 2, "name": "bica" }, { "frame": 5, "name": "bica" }] }
+ }
+}
