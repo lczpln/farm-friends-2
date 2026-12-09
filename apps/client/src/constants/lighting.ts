@@ -36,14 +36,14 @@ export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
   { minute: at(4, 30), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
   { minute: at(5, 30), colour: 0xb894c4, lights: 0.6, glow: 0x180a18 },
-  { minute: at(6, 30), colour: 0xfff2e4, lights: 0, glow: 0x140a04 },
+  { minute: at(6, 30), colour: 0xffeae2, lights: 0, glow: 0x140804 },
   { minute: at(9), colour: 0xfffaf4, lights: 0, glow: 0x040200 },
   { minute: at(11), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(15), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x0a0502 },
   { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x1c0c06 },
-  { minute: at(18, 30), colour: 0xd894c0, lights: 0.7, glow: 0x281020 },
-  { minute: at(19), colour: 0x9c7cbc, lights: 0.9, glow: 0x180c20 },
+  { minute: at(18, 30), colour: 0xc890c4, lights: 0.7, glow: 0x200e20 },
+  { minute: at(19), colour: 0x9480c0, lights: 0.9, glow: 0x140c20 },
   { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
 ]
 
