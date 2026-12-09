@@ -37,7 +37,6 @@ import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, WALK_TARGET_KEY } from '../constants/assets'
-import { CAMERA_FOLLOW_LERP } from '../constants/camera'
 import { DEFAULT_LOOK } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { DEFAULT_FARM, FARM_REFRESH_MS } from '../constants/farm'
@@ -61,6 +60,7 @@ import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots, type PlotOutcome } from '../farm/FarmPlots'
 import { FarmSoundscape } from '../farm/FarmSoundscape'
 import { CameraPan } from '../input/CameraPan'
+import { PixelCamera } from '../view/PixelCamera'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
@@ -126,6 +126,8 @@ export class FarmScene extends Phaser.Scene {
   private keyboard: KeyboardDirection | undefined
   private walkTarget!: Phaser.GameObjects.Image
   private pan!: CameraPan
+  /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
+  private view!: PixelCamera
   private painter!: SoilPainter
   private strip!: ToolStrip
   private work!: WorkQueue
@@ -305,6 +307,7 @@ export class FarmScene extends Phaser.Scene {
 
   private setUpInput(): void {
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
+    this.view = new PixelCamera(this.cameras.main)
     this.followPlayer()
     // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
     this.pan = new CameraPan(
@@ -314,6 +317,7 @@ export class FarmScene extends Phaser.Scene {
         this.stopFollowing()
         this.bubbles.close()
       },
+      (dx, dy) => this.view.panBy(dx, dy),
     )
     this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)
@@ -478,6 +482,7 @@ export class FarmScene extends Phaser.Scene {
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.soundscape.updateSteps(deltaMs, this.player.isMoving, this.player.position.x, this.player.position.y)
+    this.view.update()
     if (!this.player.isWalkingPath) {
       if (this.walkTarget.visible) this.walkTarget.setVisible(false)
       if (this.onArrival) {
@@ -692,7 +697,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private stopFollowing(): void {
-    this.cameras.main.stopFollow()
+    this.view.stopFollow()
     this.followingPlayer = false
   }
 
@@ -700,7 +705,7 @@ export class FarmScene extends Phaser.Scene {
   private followPlayer(): void {
     if (this.followingPlayer) return
     this.followingPlayer = true
-    this.cameras.main.startFollow(this.player.sprite, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP)
+    this.view.follow(this.player.sprite)
   }
 }
 
