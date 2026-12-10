@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { api, bubbleOf, openGame, plantByDrag, tapTile, waitForWorkDone, walkTo } from './game'
-import { CAMERA_SETTLE_MS, newFarmer } from './online'
+import { CAMERA_SETTLE_MS, test } from './online'
 
 const ANSWER_TIMEOUT_MS = 5_000
 
@@ -8,13 +8,13 @@ const answered = (page: Page) =>
   page.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: ANSWER_TIMEOUT_MS })
 
 test('online: the server keeps the farm, and a visitor (dev) and the owner see each other walk', async ({
-  browser,
+  newFarmer,
 }) => {
   // Three full game loads (owner, owner reload, visitor) in one test: slow CI runners pass 30 s.
   test.slow()
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
-  const owner = await newFarmer(browser, `Dona${tag}`, farmName)
+  const owner = await newFarmer(`Dona${tag}`, farmName)
   const ownerErrors = await openGame(owner)
 
   // Planting runs at once on the prediction; the server's answers leave it as it was.
@@ -34,7 +34,7 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
   // A visitor (dev builds only) joins the same farm room by its name.
-  const visitor = await newFarmer(browser, `Visita${tag}`, `Outro ${tag}`)
+  const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
   const visitorErrors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
