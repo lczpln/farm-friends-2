@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { ScreenRect } from '../apps/client/src/debug/entryDebugApi'
+import { E2E_HOUR } from './game'
 
 /** ?entrada shows the entry screens even with the debug API on (?debug alone goes straight to the farm). */
-const ENTRY_URL = '/?debug&entrada'
+const ENTRY_URL = `/?debug&entrada&${E2E_HOUR}`
 const STEP_TIMEOUT_MS = 10_000
 /** Taps on the speech box (bottom of the screen) until the deed's field shows. */
 const MAX_DIALOG_TAPS = 12
