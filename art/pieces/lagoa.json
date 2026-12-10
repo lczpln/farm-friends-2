@@ -3,6 +3,32 @@
  "label": "Lagoa (beira do rio)",
  "note": "A pond: a flat water surface sunk in a ring of rough stones. Biome card of the river; later a farm feature.",
  "footprint": false,
+ "groups": [
+  {
+   "id": "agua",
+   "label": "Água",
+   "params": [
+    {
+     "id": "onda",
+     "label": "Onda",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0
+    },
+    {
+     "id": "brilho",
+     "label": "Brilho",
+     "type": "range",
+     "min": 0,
+     "max": 7,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
  "glb": {
   "file": "models/lagoa.glb",
   "unit": 2,
@@ -13,7 +39,11 @@
    "material": "terra"
   },
   "agua": {
-   "material": "agua"
+   "material": "agua",
+   "values": {
+    "phase": "$onda",
+    "glint": "$brilho"
+   }
   },
   "pedra-bruta": {
    "material": "pedra-bruta",
@@ -26,6 +56,26 @@
    "values": {
     "color": "#5f88a0",
     "amplitude": 0.02
+   }
+  }
+ },
+ "animations": {
+  "agua": {
+   "frames": 4,
+   "fps": 3,
+   "values": {
+    "onda": {
+     "from": 0,
+     "to": 1
+    },
+    "brilho": {
+     "steps": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
    }
   }
  },

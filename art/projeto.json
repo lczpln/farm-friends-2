@@ -142,7 +142,8 @@
     "screen": true,
     "glb": false,
     "turns": 1,
-    "lean": true
+    "lean": true,
+    "loopsInAtlas": true
    },
    "text": {
     "titleCase": "upper"

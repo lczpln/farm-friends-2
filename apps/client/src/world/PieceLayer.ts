@@ -3,12 +3,15 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { DEPTH, FLAT_PIECES } from '../constants/depth'
 import { SHADOW_ALPHA } from '../constants/shadow'
+import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { depthOfFoot } from './depth'
+import { addAtlasLoop } from './atlasLoop'
 import type { WorldBounds } from './worldBounds'
 
 /**
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows baked once into one
- * render texture: one draw for every shadow, and overlapping shadows never darken twice.
+ * render texture: one draw for every shadow, and overlapping shadows never darken twice. Pieces with a loop
+ * (PIECE_LOOPS: wind sway, pond water) are sprites playing it, each from its own frame and at its own speed.
  */
 export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: WorldBounds): Phaser.GameObjects.Image[] {
   const shadows = scene.add
@@ -31,9 +34,32 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
     }
     // The atlas frame's pivot (the foot) becomes the image's origin.
     const depth = FLAT_PIECES.has(piece.piece) ? DEPTH.flatPieces : depthOfFoot(foot.y)
-    return scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece).setDepth(depth)
+    return (
+      loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
+    )
+      .setName(piece.piece)
+      .setDepth(depth)
   })
 
   shadows.render()
   return images
+}
+
+function loopingPiece(scene: Phaser.Scene, name: string, x: number, y: number): Phaser.GameObjects.Sprite | undefined {
+  const key = PIECE_LOOPS[name]
+  const frames = key ? addAtlasLoop(scene, PIECES_ATLAS_KEY, key) : 0
+  if (!key || !frames) return undefined
+  const spread = spreadAt(x, y)
+  // Each atlas frame carries its pivot, so the sprite stands on the piece's foot on every frame.
+  return scene.add.sprite(x, y, PIECES_ATLAS_KEY, `${key} 0`).play({
+    key,
+    startFrame: Math.floor(spread * frames),
+    timeScale: 1 + (spread * 2 - 1) * LOOP_SPEED_SPREAD,
+  })
+}
+
+/** A steady number in [0, 1) for a place on the map, so the same tree always sways the same way. */
+function spreadAt(x: number, y: number): number {
+  const hash = Math.imul(Math.round(x) ^ Math.imul(Math.round(y), 0x9e3779b1), 0x85ebca6b) >>> 0
+  return (hash % 1024) / 1024
 }

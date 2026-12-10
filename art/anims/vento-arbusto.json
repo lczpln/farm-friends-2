@@ -1,0 +1,11 @@
+{
+ "id": "vento-arbusto",
+ "label": "Vento: arbusto",
+ "of": "arbusto",
+ "frames": 4,
+ "fps": 4,
+ "durations": [700, 450, 700, 450],
+ "animate": [
+  { "op": "shear", "x": { "steps": [0, 1, 0, -1] }, "anchor": "foot" }
+ ]
+}

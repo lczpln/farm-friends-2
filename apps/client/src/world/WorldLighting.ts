@@ -13,6 +13,7 @@ import {
 } from '../constants/lighting'
 import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
 import { glowAtlas } from './glowTexture'
+import { pieceNameOf } from './pieceName'
 
 /** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
 interface PlacedLight {
@@ -105,7 +106,7 @@ export class WorldLighting {
   /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot. */
   addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
     for (const piece of pieces) {
-      for (const light of PIECE_LIGHTS[piece.frame.name] ?? []) {
+      for (const light of PIECE_LIGHTS[pieceNameOf(piece)] ?? []) {
         const offsetX = piece.flipX ? -light.x : light.x
         this.addLight(piece.x + offsetX, piece.y + light.y, light.kind)
       }

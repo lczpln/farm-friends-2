@@ -1,0 +1,13 @@
+{
+ "id": "agua-brilho",
+ "label": "Brilho na água corrente",
+ "note": "Beauty pass step 2 (Lucas, 2026-12-10): moving water without animating the ground tiles. The game loops a few of these over the stream's water cells: light glints that twinkle and short ripple lines drifting downstream (mostly down, a little left on screen: the riacho runs +v fast, +u slow).",
+ "frames": 12,
+ "fps": 6,
+ "canvas": [48, 24],
+ "origin": [24, 12],
+ "layers": [
+  { "count": 3, "life": 6, "emit": { "disc": 14 }, "velocity": [-0.35, 0.6], "radius": [0.6, 1.4, 0.6], "shape": "dot", "colors": ["@agua-brilho"], "fade": false },
+  { "count": 2, "life": 10, "emit": { "disc": 16 }, "velocity": [-0.45, 0.8], "radius": [1, 1], "shape": "streak", "stretch": 3, "colors": ["@agua+2", "@agua+1"], "fade": false }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "id": "vento-arvore-alta",
+ "label": "Vento: árvore alta",
+ "of": "arvore@Alta",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa",
+    "copa-11",
+    "copa-12",
+    "copa-13",
+    "copa-14",
+    "copa-15",
+    "copa-16",
+    "copa-17"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   }
+  }
+ ]
+}

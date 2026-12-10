@@ -10,6 +10,7 @@ import {
   OCCLUSION_HIDE_AFTER_MS,
   OCCLUSION_SHOW_AFTER_MS,
 } from '../constants/render'
+import { pieceNameOf } from './pieceName'
 
 /** A box in world px. */
 export interface Box {
@@ -83,7 +84,7 @@ export class OcclusionFade {
         return {
           image,
           box: { x, y, width, height },
-          faded: occludedAlphaOf(image.frame.name),
+          faded: occludedAlphaOf(pieceNameOf(image)),
           covering: false,
           hiding: false,
           pendingMs: 0,

@@ -45,6 +45,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_agua-brilho",
+    "textureURL": "efeitos/agua-brilho.png",
+    "atlasURL": "efeitos/agua-brilho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_folhas",
     "textureURL": "efeitos/folhas.png",
     "atlasURL": "efeitos/folhas.json"
