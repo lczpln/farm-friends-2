@@ -1,0 +1,214 @@
+"""Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
+
+Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
+(arvore, arvore-larga, arvore-alta, arvore-pequena, pinheiro, arbusto).
+Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
+two clumps meet and the wind can move each one on its own.
+"""
+import math
+import os
+import random
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector, noise
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import export, material, mesh_object, reset, shave  # noqa: E402
+
+BARK_SEGMENTS = 12
+BARK_BUMP = 0.1          # how far the bark strays from round, part of the radius
+CLUMP_SUBDIV = 3         # icosphere detail of a leaf clump
+CLUMP_LUMPS = 0.16       # how far a clump's surface bulges in and out, part of its radius
+CLUMP_LUMP_SCALE = 0.11  # the size of those bulges (noise frequency per art unit)
+CLUMP_FLAT = 0.82        # a clump is this much lower than wide: leaves hang, they don't stand up
+LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its edge reads as leaves, not a bubble
+LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
+TUFT = {"L": 1.0, "M": 0.7, "S": 0.45}  # the three tuft sizes, part of a tree's big tuft: big in the core, small at the rim
+
+
+def tufts(big, rows):
+    """Clumps as (x, y toward the back, z up, size letter): radii from the tree's big tuft radius."""
+    return [((x, y, z), (big * TUFT[k], big * TUFT[k] * 0.88, big * TUFT[k] * 0.85)) for x, y, z, k in rows]
+
+# Each tree: the trunk (foot radius, top radius, height, lean), its limbs (from height, to a clump's middle), the
+# clumps ((x, y toward the back, z up) middle, (rx, ry, rz) radii) and the roots. The front is Blender -y.
+TREES = {
+    "arvore": {
+        "seed": 1,
+        "trunk": (6.0, 3.4, 30.0, (0.0, 0.0)),
+        "clumps": tufts(18, [(0, 4, 64, "L"), (-14, 3, 57, "L"), (14, 0, 59, "L"),
+                             (-25, 0, 52, "M"), (25, -2, 53, "M"), (3, -9, 54, "M"),
+                             (-4, 8, 76, "S"), (9, 4, 75, "S"), (-31, -3, 46, "S"), (32, -4, 47, "S")]),
+        "limbs": [(24, 1), (26, 2), (20, 3), (21, 4), (17, 8), (18, 9)],
+        "roots": 3,
+    },
+    "arvore-larga": {
+        "seed": 2,
+        "trunk": (6.4, 3.8, 26.0, (0.0, 0.0)),
+        "clumps": tufts(19, [(0, 4, 58, "L"), (-17, 2, 53, "L"), (17, 1, 54, "L"),
+                             (-31, 0, 48, "M"), (31, -1, 49, "M"), (-2, 12, 66, "M"),
+                             (-42, -3, 43, "S"), (42, -4, 44, "S"), (-22, -11, 45, "S"), (8, 6, 70, "S")]),
+        "limbs": [(19, 1), (21, 2), (18, 3), (20, 4), (16, 6), (17, 7), (15, 8)],
+        "roots": 3,
+    },
+    "arvore-alta": {
+        "seed": 6,
+        "trunk": (5.4, 3.2, 34.0, (0.0, 0.0)),
+        "clumps": tufts(15, [(0, 3, 76, "L"), (-6, 2, 64, "L"), (7, 1, 66, "L"),
+                             (1, 4, 90, "M"), (-12, 3, 78, "M"), (13, 2, 80, "M"),
+                             (-16, -2, 57, "S"), (16, -3, 59, "S"), (-3, 5, 100, "S"), (0, -9, 60, "S")]),
+        "limbs": [(28, 1), (30, 2), (26, 6), (27, 7)],
+        "roots": 3,
+    },
+    "arvore-pequena": {
+        "seed": 5,
+        "trunk": (4.4, 2.6, 20.0, (0.0, 0.0)),
+        "clumps": tufts(13, [(0, 3, 40, "L"), (-8, 1, 35, "M"), (9, 0, 36, "M"),
+                             (-14, -2, 30, "S"), (14, -3, 31, "S"), (2, 5, 49, "S")]),
+        "limbs": [(15, 1), (16, 2), (13, 3), (14, 4)],
+        "roots": 3,
+    },
+    "arbusto": {
+        "seed": 4,
+        "trunk": None,
+        "clumps": [((1, 4, 11), (10, 9, 9)),
+                   ((-10, -2, 4), (12, 10, 9)), ((10, -3, 4), (12, 10, 9))],
+        "limbs": [],
+        "roots": 0,
+        "flat_foot": True,
+    },
+}
+
+
+def model_name():
+    rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
+    if not names or names[0] not in TREES and names[0] != "pinheiro":
+        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro")
+    return names[0]
+
+
+def tube(name, rings, mat, rng, close_top=True):
+    """A bark tube through (radius, centre) rings, bottom to top, its bumps the same all along it."""
+    bm = bmesh.new()
+    bumps = [1 + BARK_BUMP * (2 * rng.random() - 1) for _ in range(BARK_SEGMENTS)]
+    loops = []
+    for k, (r, c) in enumerate(rings):
+        nxt = rings[min(k + 1, len(rings) - 1)][1]
+        prv = rings[max(k - 1, 0)][1]
+        axis = (Vector(nxt) - Vector(prv)).normalized()
+        side = axis.cross(Vector((0, 0, 1)) if abs(axis.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        if abs(axis.z) >= 0.9:
+            side = Vector((1, 0, 0))
+        up = axis.cross(side).normalized()
+        loop = []
+        for i in range(BARK_SEGMENTS):
+            a = 2 * math.pi * i / BARK_SEGMENTS
+            off = side * (r * bumps[i] * math.cos(a)) + up * (r * bumps[i] * math.sin(a))
+            loop.append(bm.verts.new(Vector(c) + off))
+        loops.append(loop)
+    for a, b in zip(loops, loops[1:]):
+        for i in range(BARK_SEGMENTS):
+            j = (i + 1) % BARK_SEGMENTS
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(list(reversed(loops[0])))
+    if close_top:
+        bm.faces.new(loops[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    return mesh_object(name, bm, mat)
+
+
+def clump(name, centre, radii, rng, mat, flat_foot=False):
+    """A clump of leaves: a ball pushed in and out by noise, lower than wide."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=CLUMP_SUBDIV, radius=1.0)
+    off = Vector((rng.random() * 100, rng.random() * 100, rng.random() * 100))
+    for v in bm.verts:
+        d = v.co.normalized()
+        p = Vector((d.x * radii[0], d.y * radii[1], d.z * radii[2] * CLUMP_FLAT))
+        bulge = 1 + CLUMP_LUMPS * noise.noise(p * CLUMP_LUMP_SCALE + off) + LEAF_NOTCH * noise.noise(p * LEAF_NOTCH_SCALE - off)
+        v.co = Vector(centre) + p * bulge
+    if flat_foot:
+        # a bush sits on the ground: its clumps are cut flat at the ground line, a mound and not a floating ball
+        shave(bm, Vector((0, 0, -1)), 0.0)
+    for f in bm.faces:
+        f.smooth = True
+    return mesh_object(name, bm, mat)
+
+
+def trunk_and_limbs(spec, bark, rng):
+    foot, top, height, lean = spec["trunk"]
+    rings = [(foot * 1.35, (0, 0, 0)), (foot * 1.1, (0, 0, 1.5)), (foot, (0, 0, 4))]
+    steps = 4
+    for s in range(1, steps + 1):
+        t = s / steps
+        rings.append((foot + (top - foot) * t, (lean[0] * t, lean[1] * t, 4 + (height - 4) * t)))
+    tube("tronco", rings, bark, rng)
+    trunk_top = Vector(rings[-1][1])
+    for k, (from_z, to) in enumerate(spec["limbs"]):
+        target = Vector(spec["clumps"][to][0])
+        start = Vector((lean[0] * from_z / height, lean[1] * from_z / height, from_z))
+        # a limb leaves the trunk outward, then bends up into its clump
+        mid = start.lerp(target, 0.5)
+        mid.z = start.z + (target.z - start.z) * 0.35
+        # the limb ends at its clump's middle, thick enough there that a clump moved by the wind still covers it
+        entry = start.lerp(target, 0.75)
+        r0 = top * 0.8
+        tube(f"galho{k}", [(r0, tuple(start)), (r0 * 0.75, tuple(mid)), (r0 * 0.6, tuple(entry)),
+                           (r0 * 0.5, tuple(target))], bark, rng)
+    return trunk_top
+
+
+def roots(count, foot, bark, rng):
+    for k in range(count):
+        a = math.radians(-90 + 120 * k + rng.uniform(-20, 20))  # one toward the front, two to the sides
+        out = Vector((math.cos(a), math.sin(a), 0))
+        tube(f"raiz{k}", [(foot * 0.55, tuple(out * foot * 0.6 + Vector((0, 0, 1.2)))),
+                          (foot * 0.35, tuple(out * foot * 1.25 + Vector((0, 0, 0.4)))),
+                          (foot * 0.15, tuple(out * foot * 1.8 + Vector((0, 0, -0.3))))], bark, rng)
+
+
+def pine(bark, leaves_rng):
+    """A conifer: a straight trunk under stacked skirts of needles, each tier narrower, the top a point."""
+    tube("tronco", [(4.4, (0, 0, 0)), (3.4, (0, 0, 2.5)), (2.8, (0, 0, 24)), (1.4, (0, 0, 78))], bark, leaves_rng)
+    tiers = [(22, 18, 24), (37, 15, 22), (51, 12, 20), (64, 9, 17), (76, 5.5, 15)]  # (foot z, radius, height)
+    for k, (z, r, h) in enumerate(tiers):
+        bm = bmesh.new()
+        seg = 16
+        lump = [1 + 0.12 * (2 * leaves_rng.random() - 1) for _ in range(seg)]
+        # a skirt: an underside dish, the rim, then the cone up to the tier's tip
+        prof = [(r * 0.3, z + h * 0.4), (r * 0.9, z + h * 0.04), (r, z), (r * 0.45, z + h * 0.3), (0.5, z + h)]
+        rings = []
+        for rr, zz in prof:
+            rings.append([bm.verts.new((rr * lump[i] * math.cos(2 * math.pi * i / seg),
+                                        rr * lump[i] * math.sin(2 * math.pi * i / seg), zz)) for i in range(seg)])
+        for a, b in zip(rings, rings[1:]):
+            for i in range(seg):
+                j = (i + 1) % seg
+                bm.faces.new((a[i], a[j], b[j], b[i]))
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for f in bm.faces:
+            f.smooth = True
+        mesh_object(f"copa-{k + 1}", bm, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
+
+
+reset()
+name = model_name()
+bark = material("casca", (0.3, 0.17, 0.12))
+if name == "pinheiro":
+    pine(bark, random.Random(9))
+else:
+    spec = TREES[name]
+    rng = random.Random(spec["seed"])
+    if spec["trunk"]:
+        trunk_and_limbs(spec, bark, rng)
+        roots(spec["roots"], spec["trunk"][0], bark, rng)
+    for k, (centre, radii) in enumerate(spec["clumps"]):
+        clump(f"copa-{k + 1}", centre, radii, rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+export(f"{name}.glb")

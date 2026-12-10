@@ -14,9 +14,9 @@
   {
    "op": "move",
    "parts": [
-    "copa",
-    "copa-11",
-    "copa-13"
+    "copa-1",
+    "copa-2",
+    "copa-3"
    ],
    "x": {
     "steps": [
@@ -25,13 +25,14 @@
      2,
      1
     ]
-   }
+   },
+   "hole": "@pinho"
   },
   {
    "op": "move",
    "parts": [
-    "copa-15",
-    "copa-12"
+    "copa-4",
+    "copa-6"
    ],
    "x": {
     "steps": [
@@ -40,12 +41,13 @@
      1,
      0
     ]
-   }
+   },
+   "hole": "@pinho"
   },
   {
    "op": "move",
    "parts": [
-    "copa-16"
+    "copa-5"
    ],
    "x": {
     "steps": [
@@ -54,8 +56,25 @@
      1,
      0
     ]
-   }
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-7",
+    "copa-8"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "hole": "@pinho"
   }
  ],
- "note": "Wind falloff (critic 2026-12-10): top of the crown 2 px, middle 1, the parts over the trunk 0-1, the trunk still; a side tuft one frame behind."
+ "note": "Wind falloff: top clumps 2 px, middle 1, low side clumps a frame behind, trunk still; \"hole\" paints the shade the moved clumps uncover (critic 2026-12-10: no light seams)."
 }
