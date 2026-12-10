@@ -15,6 +15,7 @@ import {
   type LightLook,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
+import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
 import { glowAtlas } from './glowTexture'
@@ -81,6 +82,8 @@ export class WorldLighting {
   /** Who carries the moving light (the farmer), if anyone. */
   private carrier: { x: number; y: number } | undefined
   private readonly atmosphere: Atmosphere
+  /** The hour as the last update saw it, for the air's small life (AmbientLife). */
+  readonly hour: AmbientHour = { minute: 0, lights: 0 }
 
   /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
   constructor(
@@ -159,6 +162,8 @@ export class WorldLighting {
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
     const { colour, lights, glow } = daylightAt(minute, undefined, this.daylight)
+    this.hour.minute = minute
+    this.hour.lights = lights
     this.sunGlow.setVisible(glow !== 0)
     if (glow !== 0 && glow !== this.glowDrawn) {
       this.glowDrawn = glow

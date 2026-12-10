@@ -24,9 +24,10 @@ export const EFFECT = {
   leaves: effect('folhas', [56, 56], [28, 40]),
   /** A puff at the farmer's foot on each step on bare or tilled earth. */
   stepDust: effect('passo', [28, 16], [14, 12]),
+  /** A leaf let go by a tree's crown, fluttering down (world/AmbientLife); its origin is where it lets go. */
+  leafFall: effect('folha-caindo', [40, 72], [20, 6]),
   /** A flick of blades and specks on each step on grass. */
   stepGrass: effect('passo-grama', [24, 14], [12, 11]),
-  /** Light dashes drifting down the stream, looped over its water cells (world/WaterLife). */
   /** A current line on the stream, along the flow the bank follows (critic round 7): +v, +u, or flat in a bend. */
   waterGlintV: effect('agua-brilho-v', [48, 24], [24, 12]),
   waterGlintU: effect('agua-brilho-u', [48, 24], [24, 12]),

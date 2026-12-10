@@ -27,8 +27,8 @@ export const VIGNETTE = {
 export const CLOUD_SHADOW = {
   /** World px² of the drift span per cloud: about two or three on an upright phone's view at once. */
   areaPerCloud: 850 * 850,
-  /** The shadow's colour (multiplied): a cool blue-grey, so sunlit grass under it goes shaded, not muddy. */
-  colour: 0x6a7aa0,
+  /** The shadow's colour (multiplied): a cool blue-grey, a hair warm-green so shaded grass stays alive (critic r2). */
+  colour: 0x6a7c9e,
   /** Opacity at full day (heart ~14% darker); scaled down as the night lights come up. */
   alpha: 0.28,
   /** A cloud's length in tiles (its shadow lies on the iso ground, half as tall). */

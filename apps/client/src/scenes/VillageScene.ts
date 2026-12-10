@@ -60,6 +60,7 @@ import { createPieceLayer } from '../world/PieceLayer'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
+import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
@@ -99,6 +100,7 @@ export class VillageScene extends Phaser.Scene {
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private ambient!: AmbientLife
   private audio!: GameAudio
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
@@ -177,6 +179,7 @@ export class VillageScene extends Phaser.Scene {
     const pieceImages = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.ambient = new AmbientLife(this, pieceImages)
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
@@ -245,6 +248,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...this.remote.feet()])
     this.lighting.update(this.store.now())
+    this.ambient.update(this.lighting.hour)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {

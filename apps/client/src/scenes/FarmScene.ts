@@ -96,6 +96,7 @@ import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { GrassBends } from '../world/GrassBends'
 import { WaterLife } from '../world/WaterLife'
+import { AmbientLife } from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
 import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
@@ -161,6 +162,7 @@ export class FarmScene extends Phaser.Scene {
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private ambient!: AmbientLife
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
@@ -261,11 +263,12 @@ export class FarmScene extends Phaser.Scene {
     else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
-    new WaterLife(this, this.ground, GROUND_TERRAIN.water)
+    const waterLife = new WaterLife(this, this.ground, GROUND_TERRAIN.water)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
     this.grass = new GrassBends(this, pieceImages)
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.ambient = new AmbientLife(this, pieceImages, waterLife.bank)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
     session.on('cellsChanged', (cells) => {
       for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
@@ -513,6 +516,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
+    this.ambient.update(this.lighting.hour)
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
