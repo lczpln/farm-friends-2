@@ -53,12 +53,16 @@ export const FARMER_GHOST_ALPHA = 0.5
  * the farmer's body. Debug builds only, with `?recorte`, to compare with the fade before deciding.
  */
 export const OCCLUSION_CUTOUT = {
-  /** The window's radius (world px), round the middle of the farmer's body. */
-  radius: atDensity(17),
-  /** How much of the piece the window takes away at its heart (the rest of the piece still shows faintly). */
-  depth: 0.8,
+  /** The window's radii (world px), round the middle of the farmer's body: a little taller than wide (critic). */
+  radiusX: atDensity(13),
+  radiusY: atDensity(16),
+  /** How much of the piece the window takes away at its heart: about a third of the piece stays, so roof or trunk
+   * still reads and the rim is no halo. */
+  depth: 0.67,
   /** Hard steps from the window's rim to its heart, dithered where they meet. */
-  bands: 3,
+  bands: 2,
+  /** Only pieces this tall (about twice the farmer) get a window; smaller ones keep the plain fade. */
+  minHeight: atDensity(52),
   texture: 'recorte-oclusao',
 } as const
 export const CUTOUT_QUERY_FLAG = 'recorte'

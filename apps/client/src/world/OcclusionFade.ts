@@ -98,8 +98,8 @@ export class OcclusionFade {
 
   /** Whether any piece in front of the farmer is faded (or fading) now. */
   get hidingFarmer(): boolean {
-    // Through a window the farmer shows as they are: no ghost over the piece.
-    return !this.cutout && this.occluders.some((occluder) => occluder.hiding)
+    // Through a window the farmer shows as they are: a ghost only over a piece that fades.
+    return this.occluders.some((occluder) => occluder.hiding && !this.cutout?.fits(occluder.image))
   }
 
   /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
@@ -108,7 +108,7 @@ export class OcclusionFade {
     this.cutout?.follow(footX, footY)
     for (const occluder of this.occluders) {
       settleHiding(occluder, deltaMs)
-      if (this.cutout) {
+      if (this.cutout?.fits(occluder.image)) {
         this.cutout.set(occluder.image, occluder.hiding)
         continue
       }
