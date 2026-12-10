@@ -1,0 +1,224 @@
+import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
+import Phaser from 'phaser'
+import {
+  CARRIED_LIGHT_LIFT,
+  DAYLIGHT_NEUTRAL,
+  FLICKER_STEP_MS,
+  GLOW_ATLAS_KEY,
+  LIGHT_LOOK,
+  LIGHT_MAP_DEPTH,
+  PIECE_LIGHTS,
+  type LightKind,
+  type LightLook,
+} from '../constants/lighting'
+import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
+import { glowAtlas } from './glowTexture'
+
+/** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
+interface PlacedLight {
+  x: number
+  y: number
+  look: LightLook
+  kind: LightKind
+  phase: number
+}
+
+/** What scripted checks read of the light (debug API). */
+export interface LightingState {
+  /** The colour the world is multiplied by, as #rrggbb. */
+  ambient: string
+  /** The low sun's warm light added over the world, as #rrggbb (#000000 = none). */
+  glow: string
+  /** How strongly night lights shine, 0..1. */
+  lights: number
+  /** Lights drawn in the last frame (on screen and shining). */
+  drawn: number
+  /** Whether the light map is drawn at all (off at plain midday). */
+  shown: boolean
+}
+
+/** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
+const PHASE_STEP = 0.618
+
+/**
+ * The world's runtime light: a screen-sized light map, filled with the hour's sky colour and lit by warm pools at
+ * night, multiplied over every world sprite (the HUD, names and bubbles sit above it). One extra draw; the map is
+ * redrawn only when the light or the view changes, and hidden at plain midday.
+ */
+export class WorldLighting {
+  private readonly map: Phaser.GameObjects.RenderTexture
+  /** The low sun's warm glow, added over the map's ground diamond (the void beyond stays black). */
+  private readonly sunGlow: Phaser.GameObjects.Graphics
+  private readonly groundDiamond: Phaser.Math.Vector2[]
+  private glowDrawn = 0
+  private readonly lights: PlacedLight[] = []
+  private readonly daylight: Daylight = { colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 }
+  /** Reused for every stamp so a frame allocates nothing. */
+  private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
+  /** What the map was last drawn for; NaN forces a redraw. */
+  private readonly last = { colour: NaN, lights: NaN, scrollX: NaN, scrollY: NaN, carrierX: NaN, carrierY: NaN }
+  private drawn = 0
+  /** Whether any light is a flame (then the map is redrawn every night frame). */
+  private hasFlames = false
+  private lastFlickerStep = -1
+  /** Who carries the moving light (the farmer), if anyone. */
+  private carrier: { x: number; y: number } | undefined
+
+  /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
+  constructor(
+    private readonly scene: Phaser.Scene,
+    map: GameMap,
+    private readonly fixedMinute?: number,
+  ) {
+    const { width, height } = scene.scale
+    this.map = scene.add
+      .renderTexture(0, 0, width, height)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(LIGHT_MAP_DEPTH)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setVisible(false)
+    glowAtlas(scene, GLOW_ATLAS_KEY, LIGHT_LOOK)
+    const corners: [number, number][] = [
+      [0, 0],
+      [map.widthTiles, 0],
+      [map.widthTiles, map.heightTiles],
+      [0, map.heightTiles],
+    ]
+    this.groundDiamond = corners.map(([u, v]) => {
+      const at = tileToWorld(u, v, vec2())
+      return new Phaser.Math.Vector2(at.x, at.y)
+    })
+    this.sunGlow = scene.add
+      .graphics()
+      .setDepth(LIGHT_MAP_DEPTH + 1)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setVisible(false)
+    const onResize = (size: Phaser.Structs.Size) => {
+      this.map.resize(size.width, size.height)
+      this.last.colour = NaN
+    }
+    scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+  }
+
+  /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot. */
+  addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
+    for (const piece of pieces) {
+      for (const light of PIECE_LIGHTS[piece.frame.name] ?? []) {
+        const offsetX = piece.flipX ? -light.x : light.x
+        this.addLight(piece.x + offsetX, piece.y + light.y, light.kind)
+      }
+    }
+  }
+
+  addLight(x: number, y: number, kind: LightKind): void {
+    const look = LIGHT_LOOK[kind]
+    this.lights.push({ x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1 })
+    if (look.flicker > 0) this.hasFlames = true
+  }
+
+  /** The farmer's own small light, following them (on the foot). */
+  carry(target: { x: number; y: number }): void {
+    this.carrier = target
+  }
+
+  /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
+  update(now: number): void {
+    const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
+    const { colour, lights, glow } = daylightAt(minute, undefined, this.daylight)
+    this.sunGlow.setVisible(glow !== 0)
+    if (glow !== 0 && glow !== this.glowDrawn) {
+      this.glowDrawn = glow
+      this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
+    }
+    const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0
+    this.map.setVisible(!plainDay)
+    if (plainDay) {
+      this.drawn = 0
+      return
+    }
+    const camera = this.scene.cameras.main
+    // Flames step on a slow beat; between steps (and with no flame on screen) the map is redrawn only when the
+    // light or the view changed.
+    const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
+    const flickers = lights > 0 && this.hasFlames && this.drawn > 0 && flickerStep !== this.lastFlickerStep
+    if (!this.changed(colour, lights, camera) && !flickers) return
+    this.lastFlickerStep = flickerStep
+    this.redraw(colour, lights, camera, flickerStep * FLICKER_STEP_MS)
+  }
+
+  /** Whether the map needs drawing again; without lights it is one flat colour and the view does not matter. */
+  private changed(colour: number, lights: number, camera: Phaser.Cameras.Scene2D.Camera): boolean {
+    const { last } = this
+    // A pan only matters while a light is (or was) on screen: otherwise the map stays one flat colour.
+    const moved =
+      lights > 0 &&
+      (last.scrollX !== camera.scrollX || last.scrollY !== camera.scrollY) &&
+      (this.drawn > 0 || this.anyLightInView(camera))
+    const carrierX = this.carrier?.x ?? 0
+    const carrierY = this.carrier?.y ?? 0
+    const carried = lights > 0 && (last.carrierX !== carrierX || last.carrierY !== carrierY)
+    if (!moved && !carried && last.colour === colour && last.lights === lights) return false
+    last.colour = colour
+    last.lights = lights
+    last.scrollX = camera.scrollX
+    last.scrollY = camera.scrollY
+    last.carrierX = carrierX
+    last.carrierY = carrierY
+    return true
+  }
+
+  private redraw(colour: number, strength: number, camera: Phaser.Cameras.Scene2D.Camera, timeMs: number): void {
+    const { map, stamp } = this
+    map.fill(colour, 1)
+    this.drawn = 0
+    if (strength > 0) {
+      const left = camera.scrollX
+      const top = camera.scrollY
+      for (const light of this.lights) {
+        const { look } = light
+        const x = Math.round(light.x - left)
+        const y = Math.round(light.y - top)
+        if (!this.inView(x, y, look)) continue
+        stamp.tint = look.colour
+        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase)
+        map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
+        this.drawn++
+      }
+      if (this.carrier) {
+        const look = LIGHT_LOOK.carried
+        stamp.tint = look.colour
+        stamp.alpha = look.strength * strength
+        const x = Math.round(this.carrier.x - left)
+        const y = Math.round(this.carrier.y - CARRIED_LIGHT_LIFT - top)
+        map.stamp(GLOW_ATLAS_KEY, 'carried', x, y, stamp)
+      }
+    }
+    map.render()
+  }
+
+  /** Whether a pool with its heart at screen point (x, y) reaches into the view. */
+  private inView(x: number, y: number, look: LightLook): boolean {
+    const { map } = this
+    return x > -look.radiusX && y > -look.radiusY && x < map.width + look.radiusX && y < map.height + look.radiusY
+  }
+
+  private anyLightInView(camera: Phaser.Cameras.Scene2D.Camera): boolean {
+    for (const light of this.lights) {
+      if (this.inView(light.x - camera.scrollX, light.y - camera.scrollY, light.look)) return true
+    }
+    return false
+  }
+
+  /** What the light looks like now (debug API, scripted checks). */
+  state(): LightingState {
+    return {
+      ambient: `#${this.daylight.colour.toString(16).padStart(6, '0')}`,
+      glow: `#${this.daylight.glow.toString(16).padStart(6, '0')}`,
+      lights: this.daylight.lights,
+      drawn: this.drawn,
+      shown: this.map.visible,
+    }
+  }
+}

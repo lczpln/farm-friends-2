@@ -161,6 +161,13 @@ it was drawn by the same artist as that house.
   `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
   random, ±1 semitone); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
+- Light (Lucas, 2026-12-09, beauty pass step 1): atelier paints the sun into the art; at runtime `world/WorldLighting`
+  multiplies the world by a screen light map (depth `LIGHT_MAP_DEPTH`, under names, bubbles and HUD): the Brasília
+  hour's colour from `DAYLIGHT_KEYS` (`constants/lighting.ts`, golden morning, neutral midday, orange late afternoon,
+  blue night) plus banded, dithered warm pools for the lights in `PIECE_LIGHTS` (art px from a piece's pivot; add a
+  piece's windows, lamps or forge there when its art lands), and a warm additive sun glow over the ground diamond at
+  dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
+  Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
   (`docs/perf/baseline.md`).

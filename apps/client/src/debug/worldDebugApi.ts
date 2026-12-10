@@ -2,6 +2,7 @@ import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
+import type { LightingState } from '../world/WorldLighting'
 import { DEBUG_ENABLED } from './debugFlags'
 
 export interface ScreenPoint {
@@ -24,6 +25,8 @@ export interface WorldDebugApi {
   bubbleActions(): string[]
   /** The names of the other players drawn on this map. */
   otherPlayers(): string[]
+  /** The world's runtime light now (hour colour, night lights). */
+  lighting(): LightingState | undefined
 }
 
 declare global {
@@ -38,6 +41,7 @@ export interface WorldDebugSource {
   bubbles: ActionBubbles
   walkTo: (u: number, v: number) => boolean
   otherPlayers?: () => string[]
+  lighting?: () => LightingState
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -67,5 +71,6 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
     otherPlayers: () => source.otherPlayers?.() ?? [],
+    lighting: () => source.lighting?.(),
   }
 }

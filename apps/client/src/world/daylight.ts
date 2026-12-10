@@ -1,0 +1,78 @@
+import { brazilClock, type BrazilClock } from '@ff2/shared'
+import { DAYLIGHT_KEYS, FLICKER_HZ, type DaylightKey } from '../constants/lighting'
+
+const MINUTES_PER_DAY = 24 * 60
+const CHANNEL_MAX = 0xff
+
+/** The sky's light at one moment: the colour the world is multiplied by and how strongly night lights shine. */
+export interface Daylight {
+  colour: number
+  lights: number
+  /** Warm light added over the world, 0xRRGGBB (0 = none). */
+  glow: number
+}
+
+/** Minutes past Brasília midnight at an instant, with the seconds as a fraction (the ramp glides, never steps). */
+export function brazilMinuteOfDay(epochMs: number, clock: BrazilClock = { day: 0, hour: 0, minute: 0 }): number {
+  const { hour, minute } = brazilClock(epochMs, clock)
+  const seconds = (((epochMs % 60_000) + 60_000) % 60_000) / 60_000
+  return hour * 60 + minute + seconds
+}
+
+/** Blends two 0xRRGGBB colours channel by channel; t = 0 gives `from`, 1 gives `to`. */
+export function mixColour(from: number, to: number, t: number): number {
+  let mixed = 0
+  for (const shift of [16, 8, 0]) {
+    const a = (from >> shift) & CHANNEL_MAX
+    const b = (to >> shift) & CHANNEL_MAX
+    mixed |= Math.round(a + (b - a) * t) << shift
+  }
+  return mixed
+}
+
+/**
+ * The day's light at a minute of the Brasília day (0..1440), read from a ramp of keys in order of minute that wraps
+ * at midnight. Writes into `out` so the per-frame call allocates nothing.
+ */
+export function daylightAt(
+  minuteOfDay: number,
+  keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
+  out: Daylight = { colour: 0, lights: 0, glow: 0 },
+): Daylight {
+  const minute = ((minuteOfDay % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+  let after = keys.findIndex((key) => key.minute > minute)
+  if (after === -1) after = 0
+  const before = (after - 1 + keys.length) % keys.length
+  const from = keys[before]!
+  const to = keys[after]!
+  const span = (to.minute - from.minute + MINUTES_PER_DAY) % MINUTES_PER_DAY || MINUTES_PER_DAY
+  const t = ((minute - from.minute + MINUTES_PER_DAY) % MINUTES_PER_DAY) / span
+  out.colour = mixColour(from.colour, to.colour, t)
+  out.lights = from.lights + (to.lights - from.lights) * t
+  out.glow = mixColour(from.glow, to.glow, t)
+  return out
+}
+
+/** Parses the debug hour (`21`, `21:30`) into minutes of the day, or undefined when absent or malformed. */
+export function parseLightHour(text: string | null): number | undefined {
+  const match = text?.match(/^(\d{1,2})(?::(\d{2}))?$/)
+  if (!match) return undefined
+  const hour = Number(match[1])
+  const minute = Number(match[2] ?? 0)
+  if (hour > 23 || minute > 59) return undefined
+  return hour * 60 + minute
+}
+
+/**
+ * A flame's strength factor at a time: 1 ± `amount`, two sines mixed so it wavers without a visible loop; `phase`
+ * keeps two lanterns from flickering together.
+ */
+export function flickerAt(timeMs: number, amount: number, phase: number): number {
+  if (amount === 0) return 1
+  const seconds = timeMs / 1000
+  const [slow, fast] = FLICKER_HZ
+  const wave =
+    0.6 * Math.sin((seconds * slow + phase) * Math.PI * 2) +
+    0.4 * Math.sin((seconds * fast + phase * 1.7) * Math.PI * 2)
+  return 1 + amount * wave
+}
