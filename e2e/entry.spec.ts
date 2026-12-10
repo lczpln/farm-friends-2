@@ -124,6 +124,9 @@ async function signDeed(page: Page): Promise<void> {
 }
 
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
+  // Five scenes and two title loads: about 24 s locally since the work cycles (cortar, roçar, catar) doubled the
+  // character sheets the character screen loads, past 30 s on the 2-core CI runner.
+  test.slow()
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
