@@ -70,9 +70,17 @@ export function addVeil(
     .setDepth(depth)
 }
 
-/** Restarts the scene with its state when the window changes size, so the layout is computed again. */
+/**
+ * Restarts the scene with its state when the game changes size, so the layout is computed again. Phaser also sends
+ * RESIZE when the canvas only moves on the page (a click on a text field can scroll it a pixel): that keeps the layout,
+ * and restarting would flash the screen and drop the field's focus.
+ */
 export function relayoutOnResize(scene: Phaser.Scene, state: () => object): void {
-  const restart = () => scene.scene.restart(state())
+  const laidOutFor = { width: scene.scale.width, height: scene.scale.height }
+  const restart = () => {
+    if (scene.scale.width === laidOutFor.width && scene.scale.height === laidOutFor.height) return
+    scene.scene.restart(state())
+  }
   scene.scale.on(Phaser.Scale.Events.RESIZE, restart)
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, restart))
 }
