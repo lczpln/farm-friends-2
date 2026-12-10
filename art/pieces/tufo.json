@@ -77,10 +77,10 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3"
+     "b": "@grama-4"
     },
     "rows": [
      "....c.....",
@@ -106,10 +106,10 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3"
+     "b": "@grama-4"
     },
     "rows": [
      ".......c........",
@@ -139,10 +139,10 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3"
+     "b": "@grama-4"
     },
     "rows": [
      "..........c...........",
@@ -176,21 +176,21 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3",
-     "s": "@grama"
+     "b": "@grama-4",
+     "s": "@grama+2"
     },
     "rows": [
      "......s....s....",
-     "..s...c....c....",
+     "......c....c....",
      "..c...a...a.....",
      "...a..a...a.....",
-     "...a..a..a...c..",
-     "c...a.a..a..a...",
-     ".a..a.aAa..a....",
-     "..a.aAa.a.a.....",
+     "...a..a..a......",
+     "....a.a..a......",
+     "....a.aAa.a.....",
+     "....aAa.a.a.....",
      "...aAAaAAa......",
      "...aAAAAAa......",
      "....AAAAA.......",
@@ -211,10 +211,10 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3",
+     "b": "@grama-4",
      "f": "@flor-1"
     },
     "rows": [
@@ -245,10 +245,10 @@
      0
     ],
     "legend": {
-     "c": "@grama+1",
-     "a": "@grama-1",
+     "c": "@grama+2",
+     "a": "@grama+1",
      "A": "@grama-2",
-     "b": "@grama-3"
+     "b": "@grama-4"
     },
     "rows": [
      "..c.........",

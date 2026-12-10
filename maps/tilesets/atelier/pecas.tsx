@@ -1968,7 +1968,7 @@
    <property name="variant" value="Capim"/>
    <property name="frame" value="tufo_capim"/>
   </properties>
-  <image source="pecas/tufo_capim.png" width="18" height="28"/>
+  <image source="pecas/tufo_capim.png" width="14" height="28"/>
  </tile>
  <tile id="202">
   <properties>
