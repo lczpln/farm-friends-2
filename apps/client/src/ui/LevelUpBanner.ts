@@ -1,7 +1,7 @@
 import { cropOfSeed } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { HUD_BAR, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
+import { PAPER_LABEL, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
 import { addPaperSlice, addScreenText } from './paperSlice'
 
@@ -35,7 +35,7 @@ export class LevelUpBanner {
   private height = 0
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.panel = addPaperSlice(scene, HUD_BAR.height, HUD_BAR.height, UI_DEPTH + 11)
+    this.panel = addPaperSlice(scene, PAPER_LABEL.height, PAPER_LABEL.height, UI_DEPTH + 11)
     this.title = addScreenText(scene, BUTTON_FONT_KEY).setDepth(UI_DEPTH + 12)
     this.unlocked = addScreenText(scene, LABEL_FONT_KEY, LEVEL_UP.unlocked).setDepth(UI_DEPTH + 12)
     for (let i = 0; i < LEVEL_UP.sparks; i++) {

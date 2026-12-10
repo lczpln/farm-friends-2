@@ -27,6 +27,21 @@ export const ENTRY_SCENE = {
   biomeNote: 'ui-nota',
 } as const
 
+/**
+ * The farm HUD's frames (critique 04, Lucas 2026-12-10), screen scenes like the entry widgets (tools/entry-ui.ts):
+ * the Nível's wood medal, the energy bar's slot, the coins' paper pill, the clock's paper disc, and the tool chip with
+ * its icon niche and green "done" button.
+ */
+export const HUD_SCENE = {
+  medal: 'hud-medalha',
+  energyTrack: 'hud-energia',
+  coinPill: 'hud-moedas',
+  clock: 'hud-relogio',
+  toolChip: 'hud-chip',
+  toolNiche: 'hud-nicho',
+  doneButton: 'hud-ok',
+} as const
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
@@ -38,8 +53,12 @@ export const BIOME_SCENE: Record<Biome, string> = {
 export const SCENES_DIR = 'cenas/'
 export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
 
-/** Every scene picture the entry screens load. */
-export const ENTRY_SCENE_IDS: readonly string[] = [...Object.values(ENTRY_SCENE), ...Object.values(BIOME_SCENE)]
+/** Every scene picture the game loads at boot: the entry screens' and the HUD's. */
+export const SCREEN_SCENE_IDS: readonly string[] = [
+  ...Object.values(ENTRY_SCENE),
+  ...Object.values(BIOME_SCENE),
+  ...Object.values(HUD_SCENE),
+]
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
 export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao' } as const

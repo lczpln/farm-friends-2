@@ -1,0 +1,16 @@
+{
+ "id": "hud-nicho",
+ "label": "HUD: nicho do ícone da ferramenta",
+ "mode": "screen",
+ "size": [
+  80,
+  80
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

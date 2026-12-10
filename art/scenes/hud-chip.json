@@ -1,0 +1,17 @@
+{
+ "id": "hud-chip",
+ "label": "HUD: chip da ferramenta na mão",
+ "mode": "screen",
+ "size": [
+  376,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

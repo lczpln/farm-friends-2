@@ -1,0 +1,20 @@
+{
+ "id": "hud-ok",
+ "label": "HUD: botão verde de terminar",
+ "mode": "screen",
+ "size": [
+  80,
+  80
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "Bolha",
+  "values": {
+   "color": "@hera"
+  }
+ },
+ "items": []
+}

@@ -1,0 +1,17 @@
+{
+ "id": "hud-relogio",
+ "label": "HUD: disco do relógio sol/lua",
+ "mode": "screen",
+ "size": [
+  80,
+  80
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Bolha"
+ },
+ "items": []
+}

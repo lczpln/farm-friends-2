@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelProgress } from '../player/PlayerDoc'
-import { addFarmXp, addHarvestXp, AWAY_AFTER_MS, LEVEL_XP_SCALE, levelSpan, seePlayer, totalXpToReach } from './level'
+import {
+  addFarmXp,
+  addHarvestXp,
+  AWAY_AFTER_MS,
+  LEVEL_XP_SCALE,
+  levelShare,
+  levelSpan,
+  seePlayer,
+  totalXpToReach,
+} from './level'
 
 const fresh = (): LevelProgress => ({ level: 1, xp: 0, restedXp: 0 })
 
@@ -24,6 +33,12 @@ describe('farm level', () => {
     const p = fresh()
     addFarmXp(p, totalXpToReach(80))
     expect(p.level).toBe(80)
+  })
+
+  it('tells how far into its level the farm is (the XP ring)', () => {
+    expect(levelShare({ level: 1, xp: 0 })).toBe(0)
+    expect(levelShare({ level: 3, xp: levelSpan(3) / 4 })).toBe(0.25)
+    expect(levelShare({ level: 3, xp: levelSpan(3) * 2 })).toBe(1)
   })
 })
 
