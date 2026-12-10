@@ -289,8 +289,7 @@
     "enxada.lamina"
    ],
    "dirs": {
-    "down": -60,
-    "down-right": 90
+    "down": -60
    }
   }
  ],
@@ -298,6 +297,10 @@
   "regar": [
    "down-right",
    "up-left"
+  ],
+  "arar": [
+   "down-right",
+   "up-right"
   ]
  }
 }
