@@ -1,0 +1,98 @@
+import { hasEnergy, spendEnergy } from '../energy/energy'
+import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
+import { addItem } from '../inventory/inventory'
+import { seedsUnlockedAt } from '../items/catalogue'
+import { sideWorkXp } from '../progress/crafts'
+import { addFarmXp } from '../progress/level'
+import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
+import { wildNow, type WildSpot } from './wildSpots'
+
+/** Units of one item a cut put in the bag. */
+export interface WildDrop {
+  itemId: string
+  qty: number
+}
+
+/** What one blow did, for the client's motion and sound (the doc holds the state). */
+export interface CutResult {
+  pieceId: number
+  /** The frame the blow struck. */
+  stage: string
+  /** Whether this blow brought it down. */
+  felled: boolean
+  /** Blows still needed (0 once felled). */
+  hitsLeft: number
+  /** What stands after the blow: the same stage, a stump, or null (clear ground). */
+  standing: string | null
+  /** What fell into the bag (empty until felled). */
+  drops: WildDrop[]
+  xp: number
+  levelsGained: number
+}
+
+function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
+  return ctx.wilds?.get(pieceId)
+}
+
+/** The tier the player's tool has for this wild thing's tool. */
+function toolTier(ctx: FarmContext, sheet: WildSheet): number {
+  return ctx.doc.tools.tiers[sheet.tool] ?? 0
+}
+
+export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null {
+  const spot = spotOf(ctx, pieceId)
+  if (!spot) return FARM_REFUSAL.notWild
+  const now = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
+  const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
+  if (!sheet) return FARM_REFUSAL.nothingToCut
+  if (toolTier(ctx, sheet) < sheet.minTier) return FARM_REFUSAL.toolTooWeak
+  if (!hasEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+/**
+ * One blow of the foice or the machado on a wild piece. Weeds fall at once; a tree takes a few blows and leaves its
+ * stump; pulling the stump ends the tree. The last blow rolls the drops (server dice; the prediction's dice give the
+ * least wood and no seed). Every blow gives side-work XP for its energy (levels.md).
+ */
+export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefusal {
+  const refusal = checkCut(ctx, pieceId)
+  if (refusal) return refusal
+  const spot = spotOf(ctx, pieceId)!
+  const before = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
+  const stage = before.stage!
+  const sheet = wildSheetOf(stage)!
+  spendEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)
+  const xp = sideWorkXp(ctx.doc.progress.level, sheet.energyPerHit)
+  const levelsGained = addFarmXp(ctx.doc.progress, xp)
+
+  const hits = before.hits + 1
+  if (hits < sheet.hits) {
+    ctx.doc.wilds[spot.id] = { stage, hits, regrowAt: null }
+    return { pieceId, stage, felled: false, hitsLeft: sheet.hits - hits, standing: stage, drops: [], xp, levelsGained }
+  }
+
+  const drops = rollDrops(ctx, sheet.drops)
+  for (const drop of drops) addItem(ctx.doc.inventory, drop.itemId, drop.qty)
+  const { after } = sheet
+  ctx.doc.wilds[spot.id] = {
+    stage: after.stage,
+    hits: 0,
+    regrowAt: after.regrowMs === null ? null : ctx.now + after.regrowMs,
+  }
+  return { pieceId, stage, felled: true, hitsLeft: 0, standing: after.stage, drops, xp, levelsGained }
+}
+
+function rollDrops(ctx: FarmContext, drops: WildDrops): WildDrop[] {
+  const random = ctx.random ?? Math.random
+  // A higher roll gives less, so the prediction's roll of 1 shows the least until the server's roll arrives.
+  const span = drops.max - drops.min + 1
+  const qty = drops.max - Math.min(span - 1, Math.floor(random() * span))
+  const result: WildDrop[] = [{ itemId: drops.itemId, qty }]
+  if (drops.seedOdds > 0 && random() < drops.seedOdds) {
+    const seeds = seedsUnlockedAt(ctx.doc.progress.level)
+    const pick = seeds[Math.min(seeds.length - 1, Math.floor(random() * seeds.length))]
+    if (pick) result.push({ itemId: pick.seedId, qty: 1 })
+  }
+  return result
+}

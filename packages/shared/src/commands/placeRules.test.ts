@@ -18,9 +18,11 @@ function farmMap(): GameMap {
     widthTiles: 20,
     heightTiles: 20,
     collision,
+    blockers: [],
     pieces: [
       { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 }, footprint: [] },
       { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 }, footprint: [] },
+      { id: 3, piece: 'mato', position: { x: 12, y: 2 }, footprint: [] },
     ],
     spawns: new Map(),
     zones: [
@@ -84,5 +86,11 @@ describe('where a command may happen', () => {
     expect(checkPlace(map, { x: 13, y: 5 }, cast)).toBe(PLACE_REFUSAL.tooFar)
     expect(checkPlace(map, { x: 13, y: 5 }, cast, 0.5)).toBeNull()
     expect(checkPlace(map, { x: 5, y: 5 }, cast)).toBe(PLACE_REFUSAL.tooFar)
+  })
+  it('strikes a wild piece only from beside its foot', () => {
+    const cut = { type: FARM_COMMAND.cut, pieceId: 3 } as const
+    expect(checkPlace(map, { x: 12, y: 3.5 }, cut)).toBeNull()
+    expect(checkPlace(map, { x: 12, y: 5 }, cut)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 12, y: 3.5 }, { type: FARM_COMMAND.cut, pieceId: 77 })).toBe(PLACE_REFUSAL.tooFar)
   })
 })

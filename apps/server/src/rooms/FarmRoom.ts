@@ -1,6 +1,9 @@
 import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
+  blockFarmGround,
+  CollisionGrid,
   DEFAULT_SPAWN,
+  FARM_COMMAND,
   FACINGS,
   FARM_CLOSE,
   FARM_MSG,
@@ -16,6 +19,7 @@ import {
   StepBudget,
   tileKey,
   applyTilesToGround,
+  wildNow,
   type AppliedCommand,
   type CorrectMessage,
   type DocMessage,
@@ -92,6 +96,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private ownerId = ''
   private farm!: FarmState
   private world!: FarmWorld
+  /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
+  private collision!: CollisionGrid
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
   private ownerReconnection: Deferred | undefined
 
@@ -100,10 +106,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
-    this.farm = { doc, ground: this.world.newGround() }
+    this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds }
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
+    this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
+    this.refreshCollision()
     this.refreshPlots()
 
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
@@ -179,7 +187,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onMove(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.world.map.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
@@ -207,6 +215,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const outcome = this.run(command, message.seq)
     if (outcome) this.refuse(client, message.seq, outcome)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
+    else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
   }
 
   private onTime(client: FarmClient, message: unknown): void {
@@ -253,6 +262,26 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
+    // Cut weeds and stumps grow back with time.
+    for (const id of Object.keys(this.farm.doc.wilds)) this.setWild(Number(id), now)
+  }
+
+  /** A blow landed: what stands there now, and the ground it frees once cleared away. */
+  private refreshWild(pieceId: number): void {
+    this.setWild(pieceId, this.deps.now())
+    this.refreshCollision()
+  }
+
+  private setWild(pieceId: number, now: number): void {
+    const spot = this.world.wilds.get(pieceId)
+    if (!spot) return
+    const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
+    if (this.state.wilds.get(String(pieceId)) !== stage) this.state.wilds.set(String(pieceId), stage)
+  }
+
+  private refreshCollision(): void {
+    const { map, wilds } = this.world
+    blockFarmGround(this.collision, map, this.farm.doc, this.farm.ground, wilds, this.deps.now())
   }
 
   private refreshPlot(u: number, v: number): void {

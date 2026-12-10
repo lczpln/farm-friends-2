@@ -13,6 +13,7 @@ import {
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
 import { seePlayer } from '../progress/level'
+import { cutWild, type CutResult } from '../wilds/wilds'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -25,6 +26,8 @@ export interface CommandOutcome {
   cast?: CastLine
   /** What reeling in caught, or how the fish got away. */
   catch?: CatchResult
+  /** What a blow on a wild piece did (felled, drops, XP). */
+  cut?: CutResult
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -61,6 +64,10 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     case FARM_COMMAND.reel: {
       const result = reelIn(ctx, command)
       return typeof result === 'string' ? outcome(result) : { refusal: null, catch: result }
+    }
+    case FARM_COMMAND.cut: {
+      const result = cutWild(ctx, command.pieceId)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
     case FARM_COMMAND.tick: {
       seePlayer(ctx.doc.progress, ctx.now)

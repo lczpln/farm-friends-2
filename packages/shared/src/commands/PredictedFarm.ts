@@ -5,6 +5,7 @@ import type { PlayerCommand } from './farmCommand'
 import { farmContext, replayFarmCommand, type FarmState } from './farmState'
 import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 import { applyTilesToGround } from '../farming/plots'
+import type { WildSpots } from '../wilds/wildSpots'
 
 /**
  * Dice for commands the server has not answered yet: a roll of 1 never wins a star, so a predicted harvest shows
@@ -42,11 +43,11 @@ export class PredictedFarm {
   private pending: PendingCommand[] = []
   private nextSeq = 1
 
-  constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs) {
+  constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, wilds?: WildSpots) {
     const confirmedGround = mapGround.clone()
-    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround }
+    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds }
     applyTilesToGround(confirmedGround, this.confirmed.doc, now)
-    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround }
+    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds }
     mapGround.copyFrom(confirmedGround)
     this.previousGround = mapGround.clone()
   }

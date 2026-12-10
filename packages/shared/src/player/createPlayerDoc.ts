@@ -52,7 +52,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     tools: startTools(),
     shipping: { items: [], day: 0, lastPayout: null },
     tiles: {},
-    clearedPieces: [],
+    wilds: {},
     repairs: {},
     steal: {
       protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,
@@ -69,7 +69,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
 /** The wooden starting kit with a full can. */
 function startTools(): ToolsState {
   return {
-    tiers: { enxada: 0, regador: 0, machado: 0, picareta: 0, vara: 0 },
+    tiers: { enxada: 0, regador: 0, machado: 0, picareta: 0, vara: 0, foice: 0 },
     canCharges: WATERING_CAN_CHARGES[0]!,
   }
 }

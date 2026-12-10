@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { CollisionGrid } from '../collision/CollisionGrid'
+import { DAY_MS } from '../constants/time'
+import { FARM_REFUSAL, plantSeed, tillPlot, type FarmContext } from '../farming/plots'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { addItem, countOf } from '../inventory/inventory'
+import { MATERIAL_ID } from '../items/materials'
+import type { GameMap } from '../maps/GameMap'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { blockFarmGround } from './wildCollision'
+import { WILD_FRAME, WEEDS_REGROW_MS, SMALL_TREE_REGROW_MS } from './wildSheets'
+import { wildNow, wildSpotsOf } from './wildSpots'
+import { cutWild, type CutResult } from './wilds'
+
+const T0 = Date.UTC(2026, 11, 10, 12)
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
+const WEEDS = 1
+const TREE = 2
+const STUMP = 3
+const BIG_TREE = 4
+const TRUNK = [
+  { x: 5.6, y: 5.6 },
+  { x: 6.4, y: 5.6 },
+  { x: 6.4, y: 6.4 },
+  { x: 5.6, y: 6.4 },
+]
+
+const map: GameMap = {
+  widthTiles: 10,
+  heightTiles: 10,
+  collision: new CollisionGrid(10, 10),
+  blockers: [],
+  pieces: [
+    { id: WEEDS, piece: WILD_FRAME.weeds, position: { x: 2.5, y: 2.5 }, footprint: [] },
+    { id: TREE, piece: WILD_FRAME.smallTree, position: { x: 6, y: 6 }, footprint: TRUNK },
+    { id: STUMP, piece: WILD_FRAME.stump, position: { x: 8.5, y: 8.5 }, footprint: [] },
+    { id: BIG_TREE, piece: 'pinheiro', position: { x: 1.5, y: 8.5 }, footprint: [] },
+  ],
+  spawns: new Map(),
+  zones: [],
+  doors: [],
+}
+const wilds = wildSpotsOf(map)
+
+function farm(): FarmContext {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: T0,
+  })
+  return { doc, ground: new Ground(tileset, 10, 10), now: T0, wilds, random: () => 0 }
+}
+const at = (ctx: FarmContext, ms: number, random = ctx.random): FarmContext => ({ ...ctx, now: T0 + ms, random })
+const result = (outcome: CutResult | string): CutResult => {
+  if (typeof outcome === 'string') throw new Error(`refused: ${outcome}`)
+  return outcome
+}
+
+describe('cutting weeds with the foice', () => {
+  it('cuts weeds in one blow for 1 energy, giving capim and side-work XP', () => {
+    const ctx = at(farm(), 0, () => 0.5)
+    const cut = result(cutWild(ctx, WEEDS))
+    expect(cut).toMatchObject({ felled: true, standing: null, drops: [{ itemId: MATERIAL_ID.capim, qty: 1 }] })
+    expect(cut.xp).toBeGreaterThan(0)
+    expect(ctx.doc.energy.current).toBe(99)
+    expect(countOf(ctx.doc.inventory, MATERIAL_ID.capim)).toBe(1)
+    expect(cutWild(ctx, WEEDS)).toBe(FARM_REFUSAL.nothingToCut)
+  })
+
+  it('sometimes finds a seed the player has unlocked (the server rolls it)', () => {
+    const ctx = at(farm(), 0, () => 0)
+    // Dice: capim amount, seed odds (0 < 15 %), which seed.
+    const cut = result(cutWild(ctx, WEEDS))
+    expect(cut.drops[1]).toEqual({ itemId: 'semente-rabanete', qty: 1 })
+  })
+
+  it('grows the weeds back in place after a while, unless the cell was tilled', () => {
+    const ctx = farm()
+    cutWild(ctx, WEEDS)
+    const spot = wilds.get(WEEDS)!
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS - 1).stage).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBe(WILD_FRAME.weeds)
+    expect(tillPlot(at(ctx, 1), 2, 2)).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBeNull()
+  })
+
+  it('refuses tilling or planting a cell with weeds in it (Lucas: clear it first)', () => {
+    const ctx = farm()
+    expect(tillPlot(ctx, 2, 2)).toBe(FARM_REFUSAL.wildInTheWay)
+    // The map's own tilled cells too.
+    ctx.ground.setCell(2, 2, GROUND_TERRAIN.tilled)
+    addItem(ctx.doc.inventory, 'semente-rabanete', 1)
+    expect(plantSeed(ctx, 2, 2, 'semente-rabanete')).toBe(FARM_REFUSAL.wildInTheWay)
+    cutWild(ctx, WEEDS)
+    expect(plantSeed(ctx, 2, 2, 'semente-rabanete')).toBeNull()
+  })
+})
+
+describe('chopping with the machado', () => {
+  it('fells a small tree in three blows of 2 energy, leaving its stump and 2-4 lenha', () => {
+    const ctx = farm()
+    expect(result(cutWild(ctx, TREE))).toMatchObject({ felled: false, hitsLeft: 2, drops: [] })
+    expect(result(cutWild(ctx, TREE))).toMatchObject({ felled: false, hitsLeft: 1 })
+    const felled = result(cutWild(ctx, TREE))
+    expect(felled).toMatchObject({ felled: true, standing: WILD_FRAME.stump })
+    expect(felled.drops).toEqual([{ itemId: MATERIAL_ID.lenha, qty: 4 }])
+    expect(ctx.doc.energy.current).toBe(94)
+  })
+
+  it('gives the least wood on the prediction dice (a roll of 1)', () => {
+    const ctx = at(farm(), 0, () => 1)
+    cutWild(ctx, TREE)
+    cutWild(ctx, TREE)
+    expect(result(cutWild(ctx, TREE)).drops).toEqual([{ itemId: MATERIAL_ID.lenha, qty: 2 }])
+  })
+
+  it('lets the stump resprout into the tree unless it is pulled out, which ends the tree', () => {
+    const ctx = farm()
+    for (let i = 0; i < 3; i++) cutWild(ctx, TREE)
+    const spot = wilds.get(TREE)!
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + SMALL_TREE_REGROW_MS).stage).toBe(WILD_FRAME.smallTree)
+    cutWild(ctx, TREE)
+    const pulled = result(cutWild(ctx, TREE))
+    expect(pulled).toMatchObject({ felled: true, stage: WILD_FRAME.stump, standing: null })
+    expect(pulled.drops[0]!.itemId).toBe(MATERIAL_ID.lenha)
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 30 * DAY_MS).stage).toBeNull()
+  })
+
+  it('refuses big trees until the iron axe', () => {
+    const ctx = farm()
+    expect(cutWild(ctx, BIG_TREE)).toBe(FARM_REFUSAL.toolTooWeak)
+    ctx.doc.tools.tiers.machado = 1
+    expect(result(cutWild(ctx, BIG_TREE)).felled).toBe(false)
+  })
+
+  it('refuses a blow without the energy for it, and pieces that are not wild', () => {
+    const ctx = farm()
+    ctx.doc.energy.current = 1
+    expect(cutWild(ctx, TREE)).toBe(FARM_REFUSAL.noEnergy)
+    expect(cutWild(ctx, 99)).toBe(FARM_REFUSAL.notWild)
+  })
+
+  it("frees the ground only when the tree's stump is pulled out", () => {
+    const ctx = farm()
+    const grid = new CollisionGrid(10, 10)
+    const blocked = () => {
+      blockFarmGround(grid, map, ctx.doc, ctx.ground, wilds, ctx.now)
+      return grid.isBlockedAt(6, 6)
+    }
+    expect(blocked()).toBe(true)
+    for (let i = 0; i < 3; i++) cutWild(ctx, TREE)
+    expect(blocked()).toBe(true)
+    cutWild(ctx, TREE)
+    cutWild(ctx, TREE)
+    expect(blocked()).toBe(false)
+  })
+})

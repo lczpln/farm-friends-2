@@ -1,5 +1,6 @@
 import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
+import { MATERIALS } from './materials'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
 const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]))
@@ -19,6 +20,10 @@ for (const crop of CROPS) {
 for (const fish of FISH) {
   const id = fishItemId(fish)
   items.set(id, { id, kind: ITEM_KIND.fish, name: fish.name, sellPrice: fish.price })
+}
+
+for (const material of MATERIALS) {
+  items.set(material.id, { id: material.id, kind: ITEM_KIND.material, name: material.name, sellPrice: material.sellPrice })
 }
 
 export function cropById(id: string): CropSheet | undefined {
