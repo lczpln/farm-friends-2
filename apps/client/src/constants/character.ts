@@ -36,6 +36,12 @@ export const CHARACTER_CYCLE = {
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 
+/**
+ * The cycles the entry screens' dolls play: they only stand. Only that part of each sheet is baked there, so changing
+ * a look stays quick however many work cycles the sheets carry.
+ */
+export const ENTRY_DOLL_CYCLES: readonly CharacterCycle[] = [CHARACTER_CYCLE.idle]
+
 /** How a character looks (body, skin, what they wear) and one worn item: the shared shape the server stores. */
 export type { CharacterLook, WearChoice as WornItem }
 
