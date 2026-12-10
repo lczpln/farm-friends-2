@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { openGame, walkTo } from './game'
-import { CAMERA_SETTLE_MS, newFarmer } from './online'
+import { CAMERA_SETTLE_MS, test } from './online'
 
 /** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
@@ -42,12 +42,12 @@ async function goThroughGate(page: Page, near: readonly number[], door: readonly
 }
 
 test('online: the farm gate leads to one shared village, the game reopens there, and the gate leads home', async ({
-  browser,
+  newFarmer,
 }) => {
   test.slow()
   const tag = Math.random().toString(36).slice(2, 6)
-  const lu = await newFarmer(browser, `Lu${tag}`, `Sitio Lu ${tag}`)
-  const bia = await newFarmer(browser, `Bia${tag}`, `Sitio Bia ${tag}`)
+  const lu = await newFarmer(`Lu${tag}`, `Sitio Lu ${tag}`)
+  const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)
   const luErrors = await openGame(lu)
   const biaErrors = await openGame(bia)
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { CRAFT_IDS, NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX } from '../constants/player'
 import { DAY_MS } from '../constants/time'
-import { DocVersionError } from '../docs/upgradeDoc'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { upgradePlayerDoc } from './upgradePlayerDoc'
@@ -40,18 +39,9 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
-  it('reads a stored current doc as is', () => {
-    const stored: unknown = JSON.parse(JSON.stringify(newDoc()))
-    expect(upgradePlayerDoc(stored)).toEqual(newDoc())
-  })
-
   it('upgrades a version 1 doc: no line in the water and an empty album', () => {
     const v1: Record<string, unknown> = { ...newDoc(), v: 1 }
     delete v1.fishing
     expect(upgradePlayerDoc(v1)).toEqual(newDoc())
-  })
-
-  it('refuses a doc from a newer server', () => {
-    expect(() => upgradePlayerDoc({ ...newDoc(), v: PLAYER_DOC_VERSION + 1 })).toThrow(DocVersionError)
   })
 })

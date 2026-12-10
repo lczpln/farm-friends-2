@@ -18,7 +18,9 @@ export default defineConfig({
   use: { baseURL: GAME_ORIGIN, trace: 'off' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // page.mouse sends the same events on a phone, so most checks would only repeat themselves on a smaller screen:
+    // the phone runs the tests tagged @phone (PHONE_TAG in e2e/game.ts), the ones about touch and the upright layout.
+    { name: 'phone', use: { ...devices['Pixel 7'] }, grep: /@phone/ },
   ],
   webServer: [
     {

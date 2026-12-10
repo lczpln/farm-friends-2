@@ -1,13 +1,20 @@
 import type { Page } from '@playwright/test'
 
-/** Opens the game with its debug API and waits until the farm is ready. Collects console errors. */
+/**
+ * The Brasília hour every check plays at (debug builds read `?hora=`): plain midday, so a run never depends on the
+ * wall clock, and the night light map (two full-screen blends, slow in CI's software WebGL) stays off. The light
+ * itself is checked at night by lighting.spec.ts.
+ */
+export const E2E_HOUR = 'hora=12'
+
+/** Opens the game with its debug API at E2E_HOUR (unless the query names an hour) and waits until the farm is ready. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(`/?${query}`)
+  await page.goto(`/?${query.includes('hora=') ? query : `${query}&${E2E_HOUR}`}`)
   await page.waitForFunction(() => window.__ff2?.ready === true)
   return errors
 }
@@ -81,3 +88,21 @@ export async function freezeGame(page: Page): Promise<void> {
   const now = await page.evaluate(() => Date.now())
   await page.clock.pauseAt(now + PAUSE_AHEAD_MS)
 }
+
+/** Tests that also run on the phone project (playwright.config.ts): only touch and the upright layout need it. */
+export const PHONE_TAG = '@phone'
+
+/** Samples the farmer's animation every frame from now on, so a short work cycle is never missed by a slow runner. */
+export const recordAnimations = (page: Page) =>
+  page.evaluate(() => {
+    const seen = new Set<string>()
+    ;(window as unknown as { __animations: Set<string> }).__animations = seen
+    const sample = () => {
+      const key = window.__ff2!.animation()
+      if (key) seen.add(key)
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+export const recordedAnimations = (page: Page) =>
+  page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
