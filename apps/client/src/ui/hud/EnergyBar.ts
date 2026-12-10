@@ -6,6 +6,7 @@ import { UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { pulseFeel } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
+import { DropShadow } from './DropShadow'
 import { energySegments, segmentSpans } from './hudMath'
 
 type Tones = (typeof ENERGY_COLOURS)[keyof typeof ENERGY_COLOURS]
@@ -17,6 +18,7 @@ type Tones = (typeof ENERGY_COLOURS)[keyof typeof ENERGY_COLOURS]
  */
 export class EnergyBar {
   private readonly track: Phaser.GameObjects.Image
+  private readonly shadow: DropShadow
   private readonly fill: Phaser.GameObjects.Graphics
   private readonly icon: Phaser.GameObjects.Image
   private readonly number: Phaser.GameObjects.BitmapText
@@ -34,6 +36,7 @@ export class EnergyBar {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.base)
+    this.shadow = new DropShadow(scene, this.track, HUD_LAYER.shadow)
     this.fill = scene.add
       .graphics()
       .setScrollFactor(0)
@@ -73,6 +76,7 @@ export class EnergyBar {
     this.left = Math.round(left)
     this.top = Math.round(top)
     this.track.setPosition(this.left, this.top)
+    this.shadow.follow()
     this.icon.setPosition(this.left + ENERGY_BAR.iconX, this.top + Math.round(this.track.height / 2))
     this.draw()
   }

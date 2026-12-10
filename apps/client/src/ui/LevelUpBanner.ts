@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { PAPER_LABEL, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
+import { Sparks } from './kit/Sparks'
 import { addPaperSlice, addScreenText } from './paperSlice'
 
 type Part = Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image
@@ -10,6 +11,7 @@ type Part = Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phase
 /** The burst's directions (radians, 0 = right, down is positive): a half ring under the banner's middle. */
 const SPARK_FROM = -Math.PI / 8
 const SPARK_TO = Math.PI + Math.PI / 8
+const LEVEL_UP_SPARK_ICON = 'estrela'
 
 /** One unlocked seed on the banner: its icon with its crop's name under it. */
 interface SeedCell {
@@ -27,7 +29,7 @@ export class LevelUpBanner {
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly unlocked: Phaser.GameObjects.BitmapText
   private readonly seeds: SeedCell[] = []
-  private readonly sparks: Phaser.GameObjects.Image[] = []
+  private readonly sparks: Sparks
   private hideTimer?: Phaser.Time.TimerEvent
   private shownSeeds = 0
   /** Each part's resting y, while it slides. */
@@ -38,15 +40,7 @@ export class LevelUpBanner {
     this.panel = addPaperSlice(scene, PAPER_LABEL.height, PAPER_LABEL.height, UI_DEPTH + 11)
     this.title = addScreenText(scene, BUTTON_FONT_KEY).setDepth(UI_DEPTH + 12)
     this.unlocked = addScreenText(scene, LABEL_FONT_KEY, LEVEL_UP.unlocked).setDepth(UI_DEPTH + 12)
-    for (let i = 0; i < LEVEL_UP.sparks; i++) {
-      this.sparks.push(
-        scene.add
-          .image(0, 0, ICONS_KEY, iconFrame(scene, 'estrela'))
-          .setScrollFactor(0)
-          .setDepth(UI_DEPTH + 10)
-          .setVisible(false),
-      )
-    }
+    this.sparks = new Sparks(scene, LEVEL_UP.sparks, UI_DEPTH + 10, LEVEL_UP_SPARK_ICON)
     this.setVisible(false)
   }
 
@@ -144,32 +138,9 @@ export class LevelUpBanner {
 
   /** Stars burst out of the banner's sides and bottom; they slow down and fade only in their last third. */
   private throwSparks(x: number, y: number, halfWidth: number, halfHeight: number): void {
-    const { sparkReach, sparkMs } = LEVEL_UP
-    const fadeMs = sparkMs / 3
-    this.sparks.forEach((spark, i) => {
-      // Sideways and down only: up would land them on the top bar (critic r3).
-      const angle = SPARK_FROM + (i / (this.sparks.length - 1)) * (SPARK_TO - SPARK_FROM)
-      const [dx, dy] = [Math.cos(angle), Math.sin(angle)]
-      this.scene.tweens.killTweensOf(spark)
-      spark
-        .setPosition(Math.round(x + dx * halfWidth), Math.round(y + dy * halfHeight))
-        .setAlpha(1)
-        .setVisible(true)
-      this.scene.tweens.add({
-        targets: spark,
-        x: Math.round(x + dx * (halfWidth + sparkReach)),
-        y: Math.round(y + dy * (halfHeight + sparkReach)),
-        duration: sparkMs,
-        ease: 'Quad.easeOut',
-      })
-      this.scene.tweens.add({
-        targets: spark,
-        alpha: 0,
-        delay: sparkMs - fadeMs,
-        duration: fadeMs,
-        onComplete: () => spark.setVisible(false),
-      })
-    })
+    // Sideways and down only: up would land them on the top bar (critic r3).
+    const { sparkReach: reach, sparkMs: ms } = LEVEL_UP
+    this.sparks.burst({ x, y, halfWidth, halfHeight, reach, ms, fromAngle: SPARK_FROM, toAngle: SPARK_TO })
   }
 
   private parts(): Part[] {

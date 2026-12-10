@@ -12,7 +12,18 @@ import { atDensity } from '@ff2/shared'
 export const HUD_MARGIN = atDensity(4)
 
 /** Drawing order inside the HUD, over UI_DEPTH: the bar's slot and fill, its lightning and number, then the medal. */
-export const HUD_LAYER = { base: 0, icon: 1, number: 2, medal: 3, medalNumber: 4 } as const
+export const HUD_LAYER = {
+  shadow: 0,
+  base: 1,
+  icon: 2,
+  number: 3,
+  medalShadow: 4,
+  medal: 5,
+  medalNumber: 6,
+} as const
+
+/** A 1 px dark shadow down and right of the HUD's frames, so they keep their edge over the house's browns. */
+export const HUD_SHADOW = { colour: 0x30140f, alpha: 0.55, offset: 1 } as const
 
 /**
  * The XP ring around the Nível medal (the medal picture is 44 art px wide): radii from the ring texture's middle, in
@@ -25,25 +36,40 @@ export const XP_RING = {
   // The line reaches under the medal so no gap shows where its round edge steps.
   innerLine: 18.5,
   bandFrom: 22.5,
-  bandTo: 25.5,
-  outerLine: 26.5,
+  bandTo: 26.5,
+  outerLine: 27.5,
   /** The ring fills to a new share over this long (ms); a level-up fills it, flashes, and starts the new level. */
   fillMs: 420,
-  levelUpFlashMs: 220,
+  /** A new Nível: the ring flashes bright, stars fly off its rim, the new number pops in from this scale. */
+  levelUpFlashMs: 260,
+  levelUpFlash: 0x806030,
+  numberPopScale: 1.3,
+  numberPopMs: 320,
+  sparks: 6,
+  sparkReach: atDensity(10),
+  sparkMs: 700,
+  /** The small seal star (the bag's quality star): a big star would cover the medal. */
+  sparkIcon: 'estrela-selo',
   /** XP that no "+XP" flies in with (a correction, XP from other work) shows after this long (ms). */
   catchUpMs: 3000,
 } as const
 
-/** The tones of the ring (the coin icon's gold, the medal slot's dark wood), as 0xRRGGBB. */
+/**
+ * The tones of the ring, as 0xRRGGBB: the coin icon's gold for XP, and an empty groove in dark gold (critique 04 r1: a
+ * dark wood groove made the medal read as a barrel lid), dimmer than any lit gold so the fill always reads.
+ */
 export const XP_RING_COLOURS = {
   line: 0x1b1100,
   goldLight: 0xfed98f,
   gold: 0xefc04e,
   goldShade: 0xd9a826,
   goldDark: 0xc39108,
-  grooveLit: 0x612414,
-  grooveShade: 0x4d0d03,
+  grooveLit: 0x8a6510,
+  grooveShade: 0x6b4c0a,
 } as const
+
+/** The medal's number in the button face with a 1 px dark shadow under it. */
+export const MEDAL_NUMBER = { shadowColour: 0x30140f, shadowOffset: 1 } as const
 
 /** A ring pixel's light: its outward direction against the light from the upper left (-1 shadow, 1 lit). */
 export const RING_LIGHT_STEPS = { light: 0.45, mid: -0.15, shade: -0.65 } as const
@@ -106,6 +132,12 @@ export const TOOL_CHIP = {
   bottomMargin: atDensity(6),
   /** The niche and the button sit this far inside the chip's left and right ends. */
   inset: atDensity(3),
+  /** A seed's count tag sits on the niche's upper right corner: its bottom right this far right of and below it. */
+  countOut: atDensity(3),
+  countDrop: atDensity(5),
+  /** The niche: a slot pressed into the paper, like the bag's cells. */
+  nicheKey: 'hud-nicho',
+  nicheSize: atDensity(20),
   /** The drops: columns per row, and the step between drops. */
   dropColumns: 5,
   dropStepX: 13,

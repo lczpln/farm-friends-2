@@ -1,9 +1,10 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_ICON } from '../../constants/hud'
+import { HUD_ICON, HUD_LAYER } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
+import { DropShadow } from './DropShadow'
 import { isDaytime } from './hudMath'
 
 /**
@@ -12,15 +13,21 @@ import { isDaytime } from './hudMath'
  */
 export class DayClock {
   private readonly disc: Phaser.GameObjects.Image
+  private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
   private day: boolean | undefined
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.disc = scene.add.image(0, 0, HUD_SCENE.clock).setOrigin(0, 0).setScrollFactor(0).setDepth(UI_DEPTH)
+    this.disc = scene.add
+      .image(0, 0, HUD_SCENE.clock)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + HUD_LAYER.base)
+    this.shadow = new DropShadow(scene, this.disc, HUD_LAYER.shadow)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 1)
+      .setDepth(UI_DEPTH + HUD_LAYER.icon)
   }
 
   get width(): number {
@@ -30,6 +37,7 @@ export class DayClock {
   /** Places the disc by its top right corner. */
   setTopRight(right: number, top: number): void {
     this.disc.setPosition(Math.round(right - this.disc.width), Math.round(top))
+    this.shadow.follow()
     this.icon.setPosition(this.disc.x + this.disc.width / 2, this.disc.y + this.disc.height / 2)
   }
 

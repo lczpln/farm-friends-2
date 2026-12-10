@@ -2,10 +2,11 @@ import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_ICON, HUD_LAYER, TOOL_CHIP } from '../../constants/hud'
-import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { pressFeel, pulseFeel } from '../kit/feel'
-import { addScreenText } from '../paperSlice'
+import { CountBadge, ensurePressedSlotTexture } from '../kit/pressedSlot'
+import { DropShadow } from './DropShadow'
 
 /** What the chip shows for the tool in hand: its icon, and the can's water or a seed's count. */
 export interface ToolLook {
@@ -23,11 +24,12 @@ export interface ToolLook {
  */
 export class ToolChip {
   private readonly chip: Phaser.GameObjects.Image
+  private readonly chipShadow: DropShadow
   private readonly niche: Phaser.GameObjects.Image
   private readonly tool: Phaser.GameObjects.Image
   private readonly button: Phaser.GameObjects.Image
   private readonly check: Phaser.GameObjects.Image
-  private readonly count: Phaser.GameObjects.BitmapText
+  private readonly count: CountBadge
   private readonly drops: Phaser.GameObjects.Image[] = []
   private look: ToolLook | undefined
 
@@ -41,11 +43,13 @@ export class ToolChip {
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + layer)
     this.chip = image(HUD_SCENE.toolChip).setOrigin(0, 0)
-    this.niche = image(HUD_SCENE.toolNiche)
+    this.chipShadow = new DropShadow(scene, this.chip, HUD_LAYER.shadow)
+    ensurePressedSlotTexture(scene, TOOL_CHIP.nicheKey, TOOL_CHIP.nicheSize)
+    this.niche = image(TOOL_CHIP.nicheKey)
     this.tool = image(ICONS_KEY, undefined, HUD_LAYER.icon)
     this.button = image(HUD_SCENE.doneButton)
     this.check = image(ICONS_KEY, iconFrame(scene, HUD_ICON.done), HUD_LAYER.icon)
-    this.count = addScreenText(scene, LABEL_FONT_KEY)
+    this.count = new CountBadge(scene, UI_DEPTH + HUD_LAYER.number)
     this.button.setInteractive({ useHandCursor: true })
     this.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(scene, [this.button, this.check]))
     this.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onDone)
@@ -75,6 +79,8 @@ export class ToolChip {
     const before = this.look
     this.look = look
     const toolChanged = before?.iconId !== look.iconId || !this.isShown
+    // The chip is as long as what it holds: the can's drops need the long one (critique 04 r1).
+    this.chip.setTexture(look.water ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort)
     for (const part of this.fixedParts()) part.setVisible(true)
     this.tool.setFrame(iconFrame(this.scene, look.iconId))
     this.count.setVisible(look.count !== undefined).setText(look.count === undefined ? '' : String(look.count))
@@ -89,7 +95,9 @@ export class ToolChip {
 
   hide(): void {
     this.look = undefined
-    for (const part of [...this.fixedParts(), this.count, ...this.drops]) part.setVisible(false)
+    for (const part of [...this.fixedParts(), ...this.drops]) part.setVisible(false)
+    this.count.setVisible(false)
+    this.chipShadow.setVisible(false)
   }
 
   private fixedParts() {
@@ -119,15 +127,19 @@ export class ToolChip {
     const top = this.scene.scale.height - TOOL_CHIP.bottomMargin - this.chip.height
     const middleY = top + this.chip.height / 2
     this.chip.setPosition(left, top)
+    this.chipShadow.follow()
     const nicheX = left + TOOL_CHIP.inset + this.niche.width / 2
     this.niche.setPosition(nicheX, middleY)
     this.tool.setPosition(nicheX, middleY)
     const buttonX = left + this.chip.width - TOOL_CHIP.inset - this.button.width / 2
     this.button.setPosition(buttonX, middleY)
     this.check.setPosition(buttonX, middleY)
-    // What the tool holds sits in the middle, between the niche and the button.
-    const middleX = (nicheX + this.niche.width / 2 + buttonX - this.button.width / 2) / 2
-    this.count.setPosition(Math.round(middleX - this.count.width / 2), Math.round(middleY - this.count.height / 2))
+    // A seed's count is the bag's paper tag, on the niche's upper right corner and over the chip's edge, so it
+    // hides little of the packet; the can's drops sit between niche and button.
+    const nicheRight = nicheX + this.niche.width / 2
+    const nicheTop = middleY - this.niche.height / 2
+    this.count.placeBottomRight(nicheRight + TOOL_CHIP.countOut, nicheTop + TOOL_CHIP.countDrop)
+    const middleX = (nicheRight + buttonX - this.button.width / 2) / 2
     const shown = this.drops.filter((drop) => drop.visible)
     const rows = Math.ceil(shown.length / TOOL_CHIP.dropColumns)
     const columns = Math.min(shown.length, TOOL_CHIP.dropColumns)

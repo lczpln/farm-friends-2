@@ -1,10 +1,12 @@
 import Phaser from 'phaser'
-import { HUD_FONT_KEY } from '../../constants/entry'
+import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_LAYER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { HUD_LAYER, MEDAL_NUMBER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { pulseFeel } from '../kit/feel'
+import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
+import { DropShadow } from './DropShadow'
 import { ringPixel } from './hudMath'
 
 const BYTE = 255
@@ -20,6 +22,9 @@ export class LevelMedal {
   private readonly ring: Phaser.GameObjects.Image
   private readonly disc: Phaser.GameObjects.Image
   private readonly number: Phaser.GameObjects.BitmapText
+  private readonly numberShadow: Phaser.GameObjects.BitmapText
+  private readonly shadow: DropShadow
+  private readonly sparks: Sparks
   private readonly canvas: Phaser.Textures.CanvasTexture
   private readonly pixels: ImageData
   private shown = 0
@@ -44,7 +49,16 @@ export class LevelMedal {
       .image(0, 0, HUD_SCENE.medal)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.medal)
-    this.number = addScreenText(scene, HUD_FONT_KEY, String(level)).setDepth(UI_DEPTH + HUD_LAYER.medalNumber)
+    this.shadow = new DropShadow(scene, this.ring, HUD_LAYER.medalShadow)
+    // The number pops from its middle, so it is placed by its centre on whole pixels (even sizes: see placeNumber).
+    this.numberShadow = addScreenText(scene, BUTTON_FONT_KEY, String(level))
+      .setOrigin(0.5, 0.5)
+      .setTint(MEDAL_NUMBER.shadowColour)
+      .setDepth(UI_DEPTH + HUD_LAYER.medalNumber)
+    this.number = addScreenText(scene, BUTTON_FONT_KEY, String(level))
+      .setOrigin(0.5, 0.5)
+      .setDepth(UI_DEPTH + HUD_LAYER.medalNumber)
+    this.sparks = new Sparks(scene, XP_RING.sparks, UI_DEPTH + HUD_LAYER.medalNumber, XP_RING.sparkIcon)
     this.paint(share)
   }
 
@@ -57,6 +71,7 @@ export class LevelMedal {
   setCentre(x: number, y: number): void {
     this.ring.setPosition(x, y)
     this.disc.setPosition(x, y)
+    this.shadow.follow()
     this.placeNumber()
   }
 
@@ -83,12 +98,7 @@ export class LevelMedal {
           targets: { flash: 0 },
           flash: 1,
           duration: XP_RING.levelUpFlashMs,
-          onStart: () => {
-            this.number.setText(String(level))
-            this.placeNumber()
-            this.pulse()
-            this.ring.setTintMode(Phaser.TintModes.FILL).setTint(XP_RING_COLOURS.goldLight)
-          },
+          onStart: () => this.levelUp(level),
           onComplete: () => this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint(),
         },
         this.shareTweenConfig(0, share),
@@ -96,9 +106,32 @@ export class LevelMedal {
     })
   }
 
+  /** The ring closed: it flashes bright gold, stars fly off its rim and the new number pops in (never hidden). */
+  private levelUp(level: number): void {
+    this.ring.setTintMode(Phaser.TintModes.ADD).setTint(XP_RING.levelUpFlash)
+    const radius = XP_RING.outerLine
+    this.sparks.burst({
+      x: this.ring.x,
+      y: this.ring.y,
+      halfWidth: radius,
+      halfHeight: radius,
+      reach: XP_RING.sparkReach,
+      ms: XP_RING.sparkMs,
+      // Sideways and down: the screen's top edge is right above the medal.
+      fromAngle: -Math.PI / 8,
+      toAngle: Math.PI + Math.PI / 8,
+    })
+    for (const text of [this.number, this.numberShadow]) text.setText(String(level))
+    this.placeNumber()
+    const texts = [this.number, this.numberShadow]
+    this.scene.tweens.killTweensOf(texts)
+    for (const text of texts) text.setScale(XP_RING.numberPopScale)
+    this.scene.tweens.add({ targets: texts, scale: 1, duration: XP_RING.numberPopMs, ease: 'Back.easeOut' })
+  }
+
   /** XP landed: the medal swells. */
   pulse(): void {
-    pulseFeel(this.scene, [this.ring, this.disc, this.number])
+    pulseFeel(this.scene, [this.ring, this.disc, this.number, this.numberShadow])
   }
 
   private tweenShare(from: number, to: number): Phaser.Tweens.Tween {
@@ -117,12 +150,15 @@ export class LevelMedal {
     }
   }
 
-  /** The bitmap number sits on whole pixels from its top left (a half-pixel origin drops glyph columns). */
+  /**
+   * The number is centred on the disc with its top left on a whole pixel (a half-pixel origin drops glyph columns): its
+   * middle moves by half a pixel when its size is odd.
+   */
   private placeNumber(): void {
-    this.number.setPosition(
-      Math.round(this.disc.x - this.number.width / 2),
-      Math.round(this.disc.y - this.number.height / 2),
-    )
+    const x = Math.round(this.disc.x - this.number.width / 2) + this.number.width / 2
+    const y = Math.round(this.disc.y - this.number.height / 2) + this.number.height / 2
+    this.number.setPosition(x, y)
+    this.numberShadow.setPosition(x + MEDAL_NUMBER.shadowOffset, y + MEDAL_NUMBER.shadowOffset)
   }
 
   private paint(share: number): void {

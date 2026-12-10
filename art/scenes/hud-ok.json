@@ -13,7 +13,7 @@
   "material": "painel-tabua",
   "preset": "Bolha",
   "values": {
-   "color": "@hera"
+   "color": "@hera+1"
   }
  },
  "items": []

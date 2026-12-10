@@ -1,7 +1,8 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
-import { BAG, BAG_SLOT, LABEL_FONT_KEY, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import { BAG, BAG_SLOT, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
+import { CountBadge, ensurePressedSlotTexture } from './kit/pressedSlot'
 import { pressFeel, pulseFeel } from './kit/feel'
 import { Modal } from './kit/Modal'
 import { addPaperSlice } from './paperSlice'
@@ -29,9 +30,8 @@ export interface BagView {
 interface Cell {
   icon: Phaser.GameObjects.Image
   slot: Phaser.GameObjects.Image
-  chip: Phaser.GameObjects.Rectangle
   stars: Phaser.GameObjects.Image[]
-  count: Phaser.GameObjects.BitmapText
+  count: CountBadge
 }
 
 /**
@@ -71,7 +71,6 @@ export class BagPanel {
         for (const c of this.cells) {
           c.icon.setVisible(false)
           c.slot.setVisible(false)
-          c.chip.setVisible(false)
           c.count.setVisible(false)
           for (const star of c.stars) star.setVisible(false)
         }
@@ -167,7 +166,6 @@ export class BagPanel {
       const visible = i < this.shown && entry !== undefined
       c.icon.setVisible(visible)
       c.slot.setVisible(visible)
-      c.chip.setVisible(visible)
       c.count.setVisible(visible)
       c.stars.forEach((star, s) => star.setVisible(visible && s < entry.quality))
       if (!visible) return
@@ -195,14 +193,7 @@ export class BagPanel {
       c.slot.setPosition(x + BAG_SLOT.inset, y + BAG_SLOT.inset).setAlpha(alpha)
       c.icon.setPosition(x + cell / 2 - BAG.iconLean, y + cell / 2 + BAG.iconDrop).setAlpha(alpha)
       c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(alpha))
-      const countX = x + cell - countInset - c.count.width
-      const countY = y + cell - countInset - c.count.height
-      c.count.setPosition(countX, countY).setAlpha(alpha)
-      const pad = BAG_SLOT.chipPad
-      c.chip
-        .setPosition(countX - pad, countY - pad)
-        .setSize(c.count.width + pad * 2, c.count.height + pad * 2)
-        .setAlpha(alpha)
+      c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, alpha)
     }
   }
 
@@ -219,7 +210,7 @@ export class BagPanel {
   }
 
   private makeCell(): Cell {
-    if (!this.scene.textures.exists(BAG_SLOT.key)) makeSlotTexture(this.scene)
+    ensurePressedSlotTexture(this.scene, BAG_SLOT.key, BAG.cell - BAG_SLOT.inset * 2)
     const slot = this.scene.add
       .image(0, 0, BAG_SLOT.key)
       .setOrigin(0, 0)
@@ -235,19 +226,8 @@ export class BagPanel {
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + 4),
     )
-    const chip = this.scene.add
-      .rectangle(0, 0, 1, 1, BAG_SLOT.colours.light)
-      .setStrokeStyle(BAG_SLOT.edge, BAG_SLOT.colours.shadow)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 4)
-    // the count in the small label face, so it stays a corner tag over the icon (critique 01, round 2)
-    const count = this.scene.add
-      .bitmapText(0, 0, LABEL_FONT_KEY, '')
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 5)
-    return { slot, chip, icon, stars, count }
+    const count = new CountBadge(this.scene, UI_DEPTH + 4)
+    return { slot, icon, stars, count }
   }
 
   private layoutButton(): void {
@@ -256,18 +236,4 @@ export class BagPanel {
     this.button.setPosition(left, top)
     this.buttonIcon.setPosition(left + BAG.buttonSize / 2, top + BAG.buttonSize / 2)
   }
-}
-
-/** The slot pressed into the paper, drawn once: fill, shadowed top and left edges, lit bottom and right edges. */
-function makeSlotTexture(scene: Phaser.Scene): void {
-  const size = BAG.cell - BAG_SLOT.inset * 2
-  const { edge, colours } = BAG_SLOT
-  const g = scene.make.graphics({}, false)
-  g.fillStyle(colours.fill).fillRect(0, 0, size, size)
-  g.fillStyle(colours.light)
-    .fillRect(0, size - edge, size, edge)
-    .fillRect(size - edge, 0, edge, size)
-  g.fillStyle(colours.shadow).fillRect(0, 0, size, edge).fillRect(0, 0, edge, size)
-  g.generateTexture(BAG_SLOT.key, size, size)
-  g.destroy()
 }

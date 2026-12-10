@@ -30,15 +30,16 @@ export const ENTRY_SCENE = {
 /**
  * The farm HUD's frames (critique 04, Lucas 2026-12-10), screen scenes like the entry widgets (tools/entry-ui.ts):
  * the Nível's wood medal, the energy bar's slot, the coins' paper pill, the clock's paper disc, and the tool chip with
- * its icon niche and green "done" button.
+ * its green "done" button.
  */
 export const HUD_SCENE = {
   medal: 'hud-medalha',
   energyTrack: 'hud-energia',
   coinPill: 'hud-moedas',
   clock: 'hud-relogio',
+  /** The can's chip (its drops in the middle) and the short chip of the other tools. */
   toolChip: 'hud-chip',
-  toolNiche: 'hud-nicho',
+  toolChipShort: 'hud-chip-curto',
   doneButton: 'hud-ok',
 } as const
 
