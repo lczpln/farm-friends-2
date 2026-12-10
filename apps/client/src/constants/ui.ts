@@ -381,3 +381,20 @@ export const FARMER_PIN = {
   floatPx: atDensity(1),
   floatMs: 1600,
 } as const
+
+/**
+ * The loading screen of a map (farm, village): the title's straw bar and hen over a black curtain that hides the map
+ * being built and lifts once she reaches the bar's end. The bar fills by the steps of joining the map's room, then by
+ * the loader's progress on what the map still needs (the farmer's look, its sounds).
+ */
+export const MAP_LOADING = {
+  /** Over everything a map scene draws, HUD and notices included. */
+  depth: UI_DEPTH + 1_000,
+  curtainColour: 0x000000,
+  /** Share of the bar filled once the room took the seat, once it sent the player's doc, once the map is built. */
+  joined: 0.3,
+  doc: 0.55,
+  built: 0.75,
+  /** The connection notice sits this far below the bar's centre. */
+  noticeBelowPx: atDensity(44),
+} as const

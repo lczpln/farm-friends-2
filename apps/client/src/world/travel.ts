@@ -27,11 +27,6 @@ export function fadeToMap(scene: Phaser.Scene, mapId: MapId): void {
   camera.fadeOut(TRAVEL_FADE_MS)
 }
 
-/** The new map fades in from black. */
-export function fadeInMap(scene: Phaser.Scene): void {
-  scene.cameras.main.fadeIn(TRAVEL_FADE_MS)
-}
-
 export function sceneOfMap(mapId: MapId): string {
   return SCENE_OF_MAP[mapId]
 }
