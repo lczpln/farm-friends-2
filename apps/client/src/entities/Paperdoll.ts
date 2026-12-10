@@ -88,6 +88,16 @@ export class Paperdoll {
     if (this.sprite.anims.exists(tag)) this.sprite.play({ key: tag, repeat: PLAY_ONCE }, false)
   }
 
+  /** Holds the frame on show this long, then plays on (a blow's hit pause). */
+  hold(scene: Phaser.Scene, ms: number): void {
+    const anims = this.sprite.anims
+    if (!anims.isPlaying) return
+    anims.pause()
+    scene.time.delayedCall(ms, () => {
+      if (this.sprite.active && anims.isPaused) anims.resume()
+    })
+  }
+
   /**
    * Where a point of the frame on show is (a held piece's anchor, like `regador.bico`), in world px: effects start
    * there (the can's stream from its spout). Undefined when the frame has no such point.

@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": null,
  "frameArt": [
-  125,
-  98
+  133,
+  111
  ],
  "pivot": [
-  62,
-  68
+  66,
+  79
  ],
  "pixelScale": 2,
  "rows": [
@@ -175,16 +175,18 @@
   },
   {
    "name": "rocar",
-   "frames": 6,
+   "frames": 8,
    "fps": 8,
    "loop": true,
    "durations": [
     60,
+    50,
     70,
-    70,
-    120,
+    150,
     90,
-    80
+    60,
+    130,
+    90
    ],
    "dirs": [
     "down",

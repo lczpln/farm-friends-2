@@ -18,10 +18,11 @@ art_cylinder("handle", 1.6, 34, (0, 17, 0), handle)
 art_box("ferrule", (3.2, 3.0, 3.2), (0, 33, 0), iron)
 # the blade (Lucas 2026-12-10: like a real foice, as in the icon): a broad crescent on the handle's top, 4 units thick
 # at its back where it leaves the ferrule, arching over forward (+x) and tapering to a point hooked down; drawn from two
-# circles, the inner one offset toward the tip so the blade thins evenly; the bright edge is a band inside the curve
-OUTER_C, OUTER_R = (2.6, 41.5), 10.5
-INNER_C, INNER_R = (5.6, 41.5), 7.6
-BACK_DEG, TIP_DEG = 247, -25
+# circles, the inner one offset toward the tip so the blade thins evenly; the bright edge is a band inside the curve.
+# Lucas 2026-12-10: a little less curved: wider circles and a shorter hook (about 220 degrees of arc, not 270)
+OUTER_C, OUTER_R = (5.4, 41.8), 12.0
+INNER_C, INNER_R = (8.4, 41.8), 9.0
+BACK_DEG, TIP_DEG = 235, -8
 
 
 def arc(centre, radius, a0, a1, n):

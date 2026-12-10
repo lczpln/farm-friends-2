@@ -273,18 +273,20 @@
   },
   "rocar": {
    "clip": "rocar",
-   "frames": 6,
+   "frames": 8,
    "durations": [
     60,
+    50,
     70,
-    70,
-    120,
+    150,
     90,
-    80
+    60,
+    130,
+    90
    ],
    "events": [
     {
-     "frame": 3,
+     "frame": 4,
      "name": "cut"
     }
    ]

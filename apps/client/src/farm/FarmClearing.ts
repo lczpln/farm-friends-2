@@ -13,7 +13,7 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
-import { TREE_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { SLASH_FEEL, TREE_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -132,7 +132,8 @@ export class FarmClearing {
       this.look.twigsPicked(before, job.spot, farmer)
     } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
-      this.look.weedsCut(before, job.spot)
+      player.holdPose(SLASH_FEEL.holdMs)
+      this.look.weedsCut(before, job.spot, farmer)
     } else if (!cut.felled) {
       audio.playInRow(SOUND.chop)
       const image = this.wilds.imageOf(job.spot.id)

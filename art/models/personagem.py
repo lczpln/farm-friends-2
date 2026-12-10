@@ -237,7 +237,7 @@ def tools(arm, bones, art_per_unit):
           [("machado.fio", (8, 28.5, 0))])
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
-          [("foice.lamina", (9, 40, 0))])
+          [("foice.lamina", (13, 44, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -268,7 +268,8 @@ def pose(arm, frame, v):
     for side in ("l", "r"):
         key_world(arm, f"thigh.{side}", (thigh + v.get(f"thigh.{side}", 0), 0, 0), frame)
         key_world(arm, f"shin.{side}", (knee + v.get(f"shin.{side}", 0), 0, 0), frame)
-        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), 0, v.get(f"armz.{side}", 0)), frame)
+        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), v.get(f"army.{side}", 0), v.get(f"armz.{side}", 0)),
+                  frame)
         key_world(arm, f"forearm.{side}", (v.get(f"fore.{side}", -6), 0, 0), frame)
     key_lift(arm, v.get("lift", 0) - v.get("drop", 0), frame)
 
@@ -318,13 +319,23 @@ CYCLES = {
                    (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
                    (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
                    (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
-    # rocar: the foice drawn back low to the right, swept through the weeds in front and across to the left (the cut on
-    # frame 3), back
-    "rocar": (6, [(0, {"arm.r": -25, "arm.l": -25, "armz.l": -15}),
-                  (0.16, {"arm.r": -40, "arm.l": -36, "armz.l": -20, "spine": 10, "twist": 40, "drop": 0.06}),
-                  (0.33, {"arm.r": -6, "arm.l": -4, "armz.l": -20, "spine": 22, "twist": -4, "drop": 0.12}),
-                  (0.45, {"arm.r": -4, "arm.l": -2, "armz.l": -18, "spine": 20, "twist": -38, "drop": 0.1}),
-                  (0.7, {"arm.r": -18, "arm.l": -16, "armz.l": -16, "spine": 10, "twist": -14, "drop": 0.04}),
+    # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight drops while the
+    # foice is wound up high behind the right shoulder (anticipation held), one fast sweep down and across through the
+    # weeds in front (the cut on frame 4, t=0.375 shows there), carried on round to the left with the whole body turned
+    # (follow-through held), then a settle back
+    "rocar": (8, [(0, {"arm.r": -25, "arm.l": -25, "armz.l": -15}),
+                  (0.125, {"arm.r": -70, "arm.l": -62, "armz.l": -18, "fore.r": -20, "fore.l": -20, "spine": 2,
+                           "twist": 34, "drop": 0.06}),
+                  (0.25, {"arm.r": -128, "arm.l": -118, "armz.l": -22, "fore.r": -30, "fore.l": -30, "spine": -8,
+                          "twist": 64, "drop": 0.1, "head": 6}),
+                  (0.375, {"arm.r": -26, "arm.l": -22, "armz.l": -20, "fore.r": -6, "fore.l": -6, "spine": 26,
+                           "twist": 4, "drop": 0.16}),
+                  (0.5, {"arm.r": -34, "arm.l": -30, "armz.l": -18, "fore.r": -8, "spine": 20, "twist": -52,
+                         "drop": 0.13}),
+                  (0.625, {"arm.r": -68, "arm.l": -62, "armz.l": -16, "fore.r": -22, "fore.l": -18, "spine": 10,
+                           "twist": -72, "drop": 0.08}),
+                  (0.75, {"arm.r": -48, "arm.l": -44, "armz.l": -16, "spine": 6, "twist": -40, "drop": 0.04}),
+                  (0.875, {"arm.r": -30, "arm.l": -28, "armz.l": -15, "spine": 2, "twist": -10, "drop": 0.01}),
                   (1, {"arm.r": -25, "arm.l": -25, "armz.l": -15})]),
     # catar: a deep stoop, both hands to the twigs on the ground, held while they are gathered (the pick on frame 3,
     # critic r1: show the stoop), then up with the bundle at the chest

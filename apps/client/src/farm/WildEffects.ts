@@ -3,9 +3,18 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
-import { LOGS_TUMBLE_FEEL, STUMP_PULL_FEEL, TREE_FALL_FEEL, TWIGS_PICK_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
+import {
+  LOGS_TUMBLE_FEEL,
+  SLASH_FEEL,
+  STUMP_PULL_FEEL,
+  TREE_FALL_FEEL,
+  TWIGS_PICK_FEEL,
+  WEEDS_CUT_FEEL,
+  WILD_HIT_FEEL,
+} from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
+import { SlashArc } from './SlashArc'
 import type { WorkEffects } from './WorkEffects'
 
 /** The ghost of a cut piece draws just over where the piece stood. */
@@ -39,22 +48,68 @@ export class WildEffects {
     this.effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
   }
 
-  /** The last blow on weeds: the clump squashes flat and is gone, blades and seed heads thrown up. */
-  weedsCut(frame: string, spot: WildSpot): void {
-    const ghost = this.ghost(frame, spot)
-    this.scene.tweens.chain({
-      targets: ghost,
-      tweens: [
-        { scaleY: WILD_HIT_FEEL.weedsSquashY, ease: 'Quad.easeOut', duration: WILD_HIT_FEEL.weedsSquashMs },
-        {
-          scaleX: WILD_HIT_FEEL.weedsPopScale,
-          scaleY: WILD_HIT_FEEL.weedsPopScale,
+  /**
+   * The last blow on weeds (Lucas 2026-12-10: a sword cut): a bright crescent sweeps round the farmer through the
+   * clump, its top is thrown off along the stroke turning over, blades spray, and a stubble stays a moment.
+   */
+  weedsCut(frame: string, spot: WildSpot, farmer: Vec2): void {
+    // The blade comes down on the far side of the farmer from the clump and sweeps across to it (the rocar cycle).
+    const side = -this.awayFrom(spot, farmer)
+    tileToWorld(farmer.x, farmer.y, this.foot)
+    const overFarmer = depthOfFoot(Math.max(this.foot.y, this.footOf(spot).y)) + OVER
+    const slash = new SlashArc(this.scene, farmer, spot.position, side, overFarmer)
+    slash.play()
+    this.scene.cameras.main.shake(SLASH_FEEL.shakeMs, SLASH_FEEL.shakeIntensity)
+
+    const feel = WEEDS_CUT_FEEL
+    const stubble = this.ghost(frame, spot)
+    const top = this.ghost(frame, spot)
+    const height = stubble.frame.height
+    const cutAt = Math.round(height * (1 - feel.stubbleShare))
+    stubble.setCrop(0, cutAt, stubble.frame.width, height - cutAt)
+    top.setCrop(0, 0, top.frame.width, cutAt)
+    this.scene.tweens.add({
+      targets: stubble,
+      alpha: 0,
+      delay: feel.stubbleRestMs,
+      duration: feel.stubbleFadeMs,
+      onComplete: () => stubble.destroy(),
+    })
+
+    // The top flies off the way the blade went: toward where the stroke ends.
+    const end = slash.end
+    const dx = end.x - spot.position.x
+    const dy = end.y - spot.position.y
+    const length = Math.hypot(dx, dy) || 1
+    const flight = vec2()
+    tileToWorld(
+      spot.position.x + (dx * feel.throwTiles) / length,
+      spot.position.y + (dy * feel.throwTiles) / length,
+      flight,
+    )
+    const from = { x: top.x, y: top.y }
+    const hop = { t: 0 }
+    const turn = flight.x >= from.x ? 1 : -1
+    this.scene.tweens.add({
+      targets: hop,
+      t: 1,
+      duration: feel.throwMs,
+      ease: 'Sine.easeOut',
+      onUpdate: () => {
+        const lift = Math.sin(hop.t * Math.PI) * feel.throwHopPx
+        top.setPosition(
+          Math.round(from.x + (flight.x - from.x) * hop.t),
+          Math.round(from.y + (flight.y - from.y) * hop.t - lift),
+        )
+        top.setAngle(turn * feel.throwSpinDegrees * hop.t)
+      },
+      onComplete: () =>
+        this.scene.tweens.add({
+          targets: top,
           alpha: 0,
-          ease: 'Quad.easeOut',
-          duration: WILD_HIT_FEEL.weedsPopMs,
-          onComplete: () => ghost.destroy(),
-        },
-      ],
+          duration: feel.throwFadeMs,
+          onComplete: () => top.destroy(),
+        }),
     })
     this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
   }
@@ -173,6 +228,10 @@ export class WildEffects {
           }),
       })
     }
+  }
+
+  private footOf(spot: WildSpot): Vec2 {
+    return tileToWorld(spot.position.x, spot.position.y, vec2())
   }
 
   /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */

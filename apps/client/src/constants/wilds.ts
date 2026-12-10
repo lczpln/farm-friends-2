@@ -15,7 +15,8 @@ export function isWildAction(action: ActionId): action is WildAction {
  */
 export const WILD_SWING: Readonly<Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number }>> =
   {
-    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 490, impactMs: 200 },
+    /** The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut. */
+    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330 },
     [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 250 },
     /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
     [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
@@ -31,17 +32,57 @@ export const WILD_STAND_DIRECTIONS = 8
 
 /**
  * What a blow looks like on the piece (Lucas 2026-12-10: movement, animation and look tell what happens): a tree
- * shudders from its foot, weeds squash flat and spring back.
+ * shudders from its foot.
  */
 export const WILD_HIT_FEEL = {
   /** A trunk struck: the tree leans this far (degrees) away from the blow and shakes back, in this long. */
   shakeDegrees: 4,
   shakeMs: 260,
-  /** Weeds cut: squashed to this height share, then they pop (swell and vanish). */
-  weedsSquashY: 0.35,
-  weedsSquashMs: 110,
-  weedsPopScale: 1.2,
-  weedsPopMs: 150,
+} as const
+
+/**
+ * The foice's stroke read as a sword cut (Lucas 2026-12-10: "um efeito de corte como de espada"): a bright crescent
+ * swept round the farmer through the weeds in front of him, thick at its head and thinning to nothing at its tail,
+ * falling as it goes, the way the blade travels on screen; the farmer holds the cut a beat (the hit pause) and the camera gives a nudge.
+ */
+export const SLASH_FEEL = {
+  /** Round the farmer's foot, in tiles; the arc runs from this angle (degrees off the line to the weeds) to minus it. */
+  radiusTiles: 0.85,
+  fromDegrees: 70,
+  /** How high the blade passes over the ground: at the start of the arc and at its end. */
+  startLiftPx: atDensity(14),
+  endLiftPx: atDensity(4),
+  /** The crescent's widest (at its head) and the share of the arc it covers behind the head. */
+  widthPx: atDensity(8),
+  tailShare: 0.6,
+  /** The head runs the arc in this long, then the tail catches up and it is gone. */
+  sweepMs: 80,
+  fadeMs: 110,
+  /** Pale green glow, then a cream core along the outer edge (the blade's lit side). */
+  glowColour: 0xcfeaa0,
+  coreColour: 0xfff8e0,
+  coreShare: 0.45,
+  /** The farmer holds the cut this long (the hit pause), and the camera nudges. */
+  holdMs: 70,
+  shakeMs: 70,
+  shakeIntensity: 0.0025,
+} as const
+
+/**
+ * The cut clump: its top is thrown off along the stroke, turning over as it falls and fades; a stubble of its foot
+ * stays a moment and fades (the weeds grow back from it, slowly).
+ */
+export const WEEDS_CUT_FEEL = {
+  /** The share of the clump's height left standing as stubble. */
+  stubbleShare: 0.32,
+  stubbleRestMs: 900,
+  stubbleFadeMs: 300,
+  /** The top flies this far (tiles) along the stroke, this high, turning this much. */
+  throwTiles: 0.7,
+  throwHopPx: atDensity(10),
+  throwSpinDegrees: 110,
+  throwMs: 380,
+  throwFadeMs: 160,
 } as const
 
 /**

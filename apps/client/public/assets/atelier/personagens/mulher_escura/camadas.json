@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": "escura",
  "frameArt": [
-  123,
-  95
+  129,
+  108
  ],
  "pivot": [
-  61,
-  66
+  64,
+  77
  ],
  "pixelScale": 2,
  "rows": [
@@ -175,16 +175,18 @@
   },
   {
    "name": "rocar",
-   "frames": 6,
+   "frames": 8,
    "fps": 8,
    "loop": true,
    "durations": [
     60,
+    50,
     70,
-    70,
-    120,
+    150,
     90,
-    80
+    60,
+    130,
+    90
    ],
    "dirs": [
     "down",
@@ -223,9 +225,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/mulher_escura.png",
+  "atlas": "personagens/mulher_escura/corpo.png",
   "atlasScreen": "personagens/mulher_escura/corpo@2x.png",
-  "sheet": "personagens/mulher_escura/corpo.json",
+  "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
  "layers": [
