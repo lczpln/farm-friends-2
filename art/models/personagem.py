@@ -313,7 +313,7 @@ CYCLES = {
     # frame 3), a beat held on the bite, back
     "cortar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
                    (0.16, {"arm.r": -170, "arm.l": -160, "armz.l": -22, "fore.r": -25, "fore.l": -25, "spine": -12,
-                           "twist": 18, "lift": 0.02}),
+                           "twist": 48, "lift": 0.02}),
                    (0.33, {"arm.r": -24, "arm.l": -28, "armz.l": -20, "fore.r": -8, "spine": 16, "twist": -8, "drop": 0.06}),
                    (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
                    (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
