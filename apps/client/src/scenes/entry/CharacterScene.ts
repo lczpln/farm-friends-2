@@ -3,7 +3,7 @@ import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
 import { nameErrorText } from '../../account/nameErrorText'
 import { CharacterDraft, NO_ITEM_CHOICE, type DraftOption } from '../../character/CharacterDraft'
-import { CHARACTER_CYCLE } from '../../constants/character'
+import { CHARACTER_CYCLE, ENTRY_DOLL_CYCLES } from '../../constants/character'
 import {
   BODY_LABEL,
   CHARACTER_OPTION_LABEL,
@@ -83,7 +83,7 @@ export class CharacterScene extends Phaser.Scene {
       addText(this, centreX, banner.y, HUD_FONT_KEY, ENTRY_TEXT.characterTitle, 0.5, 0.5).setDepth(ENTRY_DEPTH.widgets)
     }
 
-    this.doll = new Paperdoll(this, this.draft.look())
+    this.doll = new Paperdoll(this, this.draft.look(), ENTRY_DOLL_CYCLES)
     this.doll.sprite
       .setPosition(Math.round(centreX), previewFoot)
       .setScale(LAYOUT.previewScale)

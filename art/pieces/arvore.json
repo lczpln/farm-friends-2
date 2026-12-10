@@ -75,6 +75,15 @@
    "trunkW": 14,
    "limbs": 4,
    "tuft": 0.62
+  },
+  "Nova": {
+   "seed": 9,
+   "crownW": 60,
+   "crownH": 56,
+   "trunkH": 30,
+   "trunkW": 10,
+   "limbs": 3,
+   "tuft": 0.6
   }
  }
 }

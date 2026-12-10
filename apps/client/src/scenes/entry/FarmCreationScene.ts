@@ -2,7 +2,7 @@ import { BIOMES, BIOME_TEXT, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome,
 import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
-import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
+import { CHARACTER_CYCLE, DEFAULT_LOOK, ENTRY_DOLL_CYCLES } from '../../constants/character'
 import {
   BUTTON_FONT_KEY,
   NOTE_MARKER_ICON,
@@ -114,7 +114,7 @@ export class FarmCreationScene extends Phaser.Scene {
   private addCharacters(backdrop: Phaser.GameObjects.Image): void {
     const left = backdrop.x - Math.floor(backdrop.width / 2)
     const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
-      const doll = new Paperdoll(this, look)
+      const doll = new Paperdoll(this, look, ENTRY_DOLL_CYCLES)
       doll.sprite.setPosition(left + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
     }

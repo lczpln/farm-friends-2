@@ -12,6 +12,8 @@ import {
   type Ground,
   type GroundTilesetData,
   type TiledMap,
+  type WildSpots,
+  wildSpotsOf,
 } from '@ff2/shared'
 import { SERVER_PATHS } from '../paths'
 
@@ -22,6 +24,8 @@ import { SERVER_PATHS } from '../paths'
 export interface FarmWorld {
   file: FarmMapFile
   map: GameMap
+  /** The map's wild pieces (weeds, trees, stumps) a farm's owner can cut. */
+  wilds: WildSpots
   /** A fresh copy of the map's ground, for one farm. */
   newGround: () => Ground
 }
@@ -49,5 +53,6 @@ async function loadFarmWorld(file: FarmMapFile, tileset: GroundTileset): Promise
   const problems: string[] = []
   const ground = readGround(tiled, tileset, problems)
   if (problems.length > 0) throw new Error(`farm ground (${file}):\n- ${problems.join('\n- ')}`)
-  return { file, map: loadTiledMap(tiled), newGround: () => ground.clone() }
+  const map = loadTiledMap(tiled)
+  return { file, map, wilds: wildSpotsOf(map), newGround: () => ground.clone() }
 }

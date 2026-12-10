@@ -1,5 +1,5 @@
 import { tileToWorld, vec2, type MapPiece } from '@ff2/shared'
-import { DEPTH } from '../constants/depth'
+import { DEPTH, FLAT_PIECES } from '../constants/depth'
 
 /** Depth of a world sprite standing with its foot at world y: lower on screen draws in front (y-sort). */
 export function depthOfFoot(footWorldY: number): number {
@@ -26,4 +26,10 @@ export function pieceSortY(piece: MapPiece): number {
     v += corner.y
   }
   return tileToWorld(u / corners.length, v / corners.length, vec2()).y
+}
+
+/** The depth a map piece draws at: flat ground pieces under everyone, the rest y-sorted. */
+export function depthOfPiece(piece: MapPiece): number {
+  if (FLAT_PIECES.has(piece.piece)) return DEPTH.flatPieces
+  return depthOfFoot(pieceSortY(piece))
 }

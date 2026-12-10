@@ -29,6 +29,8 @@ export interface GameMap {
   widthTiles: number
   heightTiles: number
   collision: CollisionGrid
+  /** The collision layer's own blockers (tiles), without the pieces' footprints: to block the ground again. */
+  blockers: GroundPolygon[]
   pieces: MapPiece[]
   spawns: ReadonlyMap<string, Vec2>
   zones: MapZone[]

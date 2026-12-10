@@ -8,6 +8,8 @@ import type { WorldBounds } from './worldBounds'
 /** One piece's ground shadow: its `_sombra` frame, where the piece's foot is (world px) and how tall it stands. */
 export interface ShadowStamp {
   frame: string
+  /** The map piece it belongs to, when its shadow may change (a tree cut down to its stump). */
+  pieceId?: number
   x: number
   y: number
   pivotX: number
@@ -41,6 +43,17 @@ export class GroundShadows {
 
   add(stamp: ShadowStamp): void {
     this.stamps.push(stamp)
+  }
+
+  /**
+   * A piece now shows another frame (a tree's stump) or none: its shadow follows from the next frame on. Pass the
+   * new shadow stamp, or null when nothing stands there any more (or the frame casts none).
+   */
+  replace(pieceId: number, stamp: ShadowStamp | null): void {
+    const index = this.stamps.findIndex((s) => s.pieceId === pieceId)
+    if (index >= 0) this.stamps.splice(index, 1)
+    if (stamp) this.stamps.push({ ...stamp, pieceId })
+    this.bakedStep = Number.NaN
   }
 
   /** Once a frame with the Brasília minute the world shows; bakes only when the sun moved a step. */

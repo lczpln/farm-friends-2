@@ -104,6 +104,11 @@ export class Player {
     this.doll.playOnce(cycle, this.facing)
   }
 
+  /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */
+  holdPose(ms: number): void {
+    this.doll.hold(this.sprite.scene, ms)
+  }
+
   /** A point of the frame on show (a held tool's anchor, like the can's spout), in world px. */
   pointOf(name: string): DollPoint | undefined {
     return this.doll.pointOf(name)

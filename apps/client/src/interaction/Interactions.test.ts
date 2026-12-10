@@ -8,6 +8,7 @@ const plainGround: GameMap = {
   widthTiles: MAP_TILES,
   heightTiles: MAP_TILES,
   collision: new CollisionGrid(MAP_TILES, MAP_TILES),
+  blockers: [],
   pieces: [],
   spawns: new Map(),
   zones: [],

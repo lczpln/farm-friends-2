@@ -3,8 +3,8 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
-import { depthOfFoot, pieceSortY } from './depth'
-import { GroundShadows } from './GroundShadows'
+import { depthOfPiece } from './depth'
+import { GroundShadows, type ShadowStamp } from './GroundShadows'
 import { addPieceEffects } from './pieceEffects'
 import type { WorldBounds } from './worldBounds'
 
@@ -24,26 +24,37 @@ export function createPieceLayer(
 
   const images = map.pieces.map((piece) => {
     tileToWorld(piece.position.x, piece.position.y, foot)
-    const shadowFrame = `${piece.piece}${SHADOW_FRAME_SUFFIX}`
-    if (atlas.has(shadowFrame)) {
-      const frame = atlas.get(shadowFrame)
-      const height = castHeight(piece, foot.y - frame.pivotY * frame.realHeight, foot.y)
-      shadows.add({ frame: shadowFrame, x: foot.x, y: foot.y, pivotX: frame.pivotX, pivotY: frame.pivotY, height })
-    }
+    const stamp = shadowStampOf(atlas, piece.piece, piece, foot.x, foot.y)
+    if (stamp) shadows.add({ ...stamp, pieceId: piece.id })
     // The atlas frame's pivot (the foot) becomes the image's origin.
     return (
       loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
     )
       .setName(piece.piece)
-      .setDepth(depthOfFoot(pieceSortY(piece)))
+      .setDepth(depthOfPiece(piece))
   })
 
   addPieceEffects(scene, images)
   return { images, shadows }
 }
 
+/** The ground shadow a piece frame casts with its foot at (x, y), if its atlas has one. */
+export function shadowStampOf(
+  atlas: Phaser.Textures.Texture,
+  frameName: string,
+  piece: Pick<MapPiece, 'footprint'>,
+  x: number,
+  y: number,
+): ShadowStamp | null {
+  const shadowFrame = `${frameName}${SHADOW_FRAME_SUFFIX}`
+  if (!atlas.has(shadowFrame)) return null
+  const frame = atlas.get(shadowFrame)
+  const height = castHeight(piece, y - frame.pivotY * frame.realHeight, y)
+  return { frame: shadowFrame, x, y, pivotX: frame.pivotX, pivotY: frame.pivotY, height }
+}
+
 /** How tall a piece stands over the ground behind it (world px): from its sprite's top to its footprint's back. */
-function castHeight(piece: MapPiece, spriteTop: number, footY: number): number {
+function castHeight(piece: Pick<MapPiece, 'footprint'>, spriteTop: number, footY: number): number {
   let back = footY
   const corner = vec2()
   for (const point of piece.footprint) back = Math.min(back, tileToWorld(point.x, point.y, corner).y)

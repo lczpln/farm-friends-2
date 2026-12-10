@@ -87,6 +87,52 @@
    "olho-d": {
     "material": "@pele",
     "outline": false
+   },
+   "machado-cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira",
+     "amplitude": 0.12
+    }
+   },
+   "machado-cabeca": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12,
+     "brightness": 0.4
+    }
+   },
+   "machado-fio": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.06,
+     "brightness": 0.65
+    }
+   },
+   "foice-cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira",
+     "amplitude": 0.12
+    }
+   },
+   "foice-lamina": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12,
+     "brightness": 0.5
+    }
+   },
+   "foice-fio": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.06,
+     "brightness": 0.8
+    }
    }
   },
   "stamps": {
@@ -150,10 +196,10 @@
    "durations": [
     70,
     90,
+    80,
     40,
     70,
-    70,
-    60
+    50
    ],
    "events": [
     {
@@ -215,6 +261,62 @@
      "name": "pull"
     }
    ]
+  },
+  "cortar": {
+   "clip": "cortar",
+   "frames": 6,
+   "durations": [
+    80,
+    80,
+    90,
+    70,
+    130,
+    110
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "hit"
+    }
+   ]
+  },
+  "rocar": {
+   "clip": "rocar",
+   "frames": 8,
+   "durations": [
+    60,
+    50,
+    70,
+    150,
+    90,
+    60,
+    130,
+    90
+   ],
+   "events": [
+    {
+     "frame": 4,
+     "name": "cut"
+    }
+   ]
+  },
+  "catar": {
+   "clip": "catar",
+   "frames": 6,
+   "durations": [
+    70,
+    90,
+    110,
+    170,
+    120,
+    90
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "pick"
+    }
+   ]
   }
  },
  "tools": {
@@ -238,6 +340,24 @@
   ],
   "grao": [
    "plantar"
+  ],
+  "machado-cabo": [
+   "cortar"
+  ],
+  "machado-cabeca": [
+   "cortar"
+  ],
+  "machado-fio": [
+   "cortar"
+  ],
+  "foice-cabo": [
+   "rocar"
+  ],
+  "foice-lamina": [
+   "rocar"
+  ],
+  "foice-fio": [
+   "rocar"
   ]
  },
  "wardrobe": [
@@ -292,6 +412,20 @@
    "dirs": {
     "down": -60
    }
+  },
+  {
+   "about": "giro.regador",
+   "slots": [
+    "foice-cabo",
+    "foice-lamina",
+    "foice-fio"
+   ],
+   "points": [
+    "foice.lamina"
+   ],
+   "dirs": {
+    "up": 40
+   }
   }
  ],
  "mirror": {
@@ -301,6 +435,9 @@
   ],
   "arar": [
    "down-right",
+   "up-right"
+  ],
+  "rocar": [
    "up-right"
   ]
  }

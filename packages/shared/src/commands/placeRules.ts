@@ -1,5 +1,12 @@
 import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
-import { FARM_PIECE, FISHING_REACH_TILES, PIECE_REACH_TILES, WORK_REACH_TILES, ZONE_KIND } from '../constants/reach'
+import {
+  FARM_PIECE,
+  FISHING_REACH_TILES,
+  PIECE_REACH_TILES,
+  WILD_REACH_TILES,
+  WORK_REACH_TILES,
+  ZONE_KIND,
+} from '../constants/reach'
 import { vec2, type Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 import { FARM_COMMAND, type PlayerCommand } from './farmCommand'
@@ -75,6 +82,12 @@ export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, s
     case FARM_COMMAND.reel:
       // The fight already started where the line was cast; the client keeps the farmer still until it ends.
       return null
+    case FARM_COMMAND.cut: {
+      const piece = map.pieces.find((p) => p.id === command.pieceId)
+      if (!piece) return PLACE_REFUSAL.tooFar
+      const far = Math.hypot(piece.position.x - farmer.x, piece.position.y - farmer.y) > WILD_REACH_TILES + slack
+      return far ? PLACE_REFUSAL.tooFar : null
+    }
     case FARM_COMMAND.buySeed:
       // Provisional seed tab in the bag (Lucas, 2026-12-06): buys anywhere until the village shop exists.
       return null

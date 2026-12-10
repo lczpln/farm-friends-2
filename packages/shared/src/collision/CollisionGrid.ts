@@ -23,6 +23,11 @@ export class CollisionGrid {
     this.cells = new Uint8Array(this.columns * this.rows)
   }
 
+  /** Unblocks every cell (to block the ground again from scratch). */
+  clear(): void {
+    this.cells.fill(0)
+  }
+
   /**
    * Blocks every cell the polygon (tile units) covers any part of. Testing only cell centres let a footprint thinner
    * than a cell, such as a fence run, fall between two rows of centres and block nothing.

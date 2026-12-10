@@ -20,6 +20,8 @@ export interface Interactable {
   actions: readonly ActionId[]
   /** What lights up while the bubbles are open. */
   outline?: OutlineTarget
+  /** The map piece tapped (its Tiled object id), for actions on that one piece (cutting it). */
+  pieceId?: number
 }
 
 /** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */
@@ -34,6 +36,8 @@ export interface BubbleOption {
 /** The choice made in the bubbles. */
 export interface ChosenAction {
   target: string
+  /** The map piece the bubbles opened on, if any. */
+  pieceId?: number
   action: ActionId
   tile: Vec2
   /** The seed picked in the planting arc. */

@@ -22,6 +22,10 @@ export const EFFECT = {
   drop: effect('gota', [8, 10], [4, 5]),
   grain: effect('grao', [8, 8], [4, 4]),
   leaves: effect('folhas', [56, 56], [28, 40]),
+  /** Wood chips off a trunk at each blow of the machado (Lucas 2026-12-10). */
+  chips: effect('lascas', [56, 48], [28, 36]),
+  /** Cut blades and seed heads thrown up by the foice. */
+  weedCut: effect('capim-corte', [56, 48], [28, 38]),
   /** A puff at the farmer's foot on each step on bare or tilled earth. */
   stepDust: effect('passo', [28, 16], [14, 12]),
   /** A dry leaf tumbling face to edge in place, looped; world/FallingLeaves swings it down and lays it flat. */

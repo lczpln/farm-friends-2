@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 2
+export const PLAYER_DOC_VERSION = 3
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -46,8 +46,11 @@ export interface PlayerDoc {
   tools: ToolsState
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
   tiles: Record<string, FarmTile>
-  /** Map piece ids the player cleared (weeds, rocks, stumps); provisional until clearables regrow. */
-  clearedPieces: string[]
+  /**
+   * The farm's wild things the player cut (weeds, trees, stumps), keyed by the map piece id; a piece with no entry
+   * stands as the map has it (version 3, wilds/wilds.ts).
+   */
+  wilds: Record<string, WildState>
   /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
   repairs: Record<string, RepairState>
   steal: StealLedger
@@ -123,8 +126,8 @@ export interface ShippingBox {
   lastPayout: { day: number; reis: number } | null
 }
 
-/** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara. */
-export type ToolId = 'enxada' | 'regador' | 'machado' | 'picareta' | 'vara'
+/** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara; foice cuts tall weeds (version 3). */
+export type ToolId = 'enxada' | 'regador' | 'machado' | 'picareta' | 'vara' | 'foice'
 
 export interface ToolsState {
   /** Tier per tool: 0 madeira (bambu for the rod), 1 ferro, 2 aço, 3 aço temperado. */
@@ -140,6 +143,16 @@ export interface ItemStack {
 }
 
 /** A farm tile the player worked. Growth runs only while the tile is wet (dry pauses, decided). */
+/** A wild map piece the player has worked on (wilds/wilds.ts reads it with the time and the farm's tiles). */
+export interface WildState {
+  /** The atelier frame standing there now (a tree's stump), or null when the ground is clear. */
+  stage: string | null
+  /** Blows already struck on the standing stage. */
+  hits: number
+  /** When the map's piece grows back (cut weeds, a stump resprouting), or null when it never does. */
+  regrowAt: EpochMs | null
+}
+
 export interface FarmTile {
   tilled: boolean
   /** The tile stays wet until this time (watering or rain); 0 when dry. */

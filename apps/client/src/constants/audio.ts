@@ -35,6 +35,14 @@ export const SOUND = {
   water: 'regar',
   harvest: 'colher',
   drawWater: 'gotas',
+  /** A blow of the machado on a trunk (variants machado_1..3). */
+  chop: 'machado',
+  /** The creak and crash of a felled tree. */
+  treeFalls: 'arvore_cai',
+  /** A stump wrenched out. */
+  stumpPulled: 'toco_arrancar',
+  /** The foice through tall weeds (variants foice_1..2). */
+  scythe: 'foice',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',
 } as const
