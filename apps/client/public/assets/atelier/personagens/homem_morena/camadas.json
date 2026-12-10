@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": "morena",
  "frameArt": [
-  131,
+  123,
   100
  ],
  "pivot": [
-  65,
-  69
+  61,
+  68
  ],
  "pixelScale": 2,
  "rows": [
@@ -225,9 +225,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_morena/corpo.png",
+  "atlas": "personagens/homem_morena.png",
   "atlasScreen": "personagens/homem_morena/corpo@2x.png",
-  "sheet": "personagens/homem/corpo.json",
+  "sheet": "personagens/homem_morena/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [
