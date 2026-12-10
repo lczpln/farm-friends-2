@@ -479,9 +479,11 @@ describe('farm room', () => {
     async () => {
       const owner = await newFarmer('Roça', 'Sítio da Roça')
       const visitor = await newFarmer('Espia', 'Sítio da Espia')
-      const weeds = [...world.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
       const doc = store.getPlayer(owner.id)!
-      doc.location = { mapId: 'farm', ...standBeside(world.map, weeds.position) }
+      // The farm's own map: a rio farm has the stream map, whose pieces have other ids.
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
 
       const room = await joinRoom(owner.cookie)
       const docs = inbox<DocMessage>(room, FARM_MSG.doc)
@@ -492,7 +494,7 @@ describe('farm room', () => {
       const watcher = await joinRoom(visitor.cookie, 'sitio da roca')
       await until(() => stateOf(watcher).farmers?.has(room.sessionId) === true)
 
-      const predicted = new PredictedFarm(first.doc, world.newGround(), Date.now(), world.wilds)
+      const predicted = new PredictedFarm(first.doc, farm.newGround(), Date.now(), farm.wilds)
       room.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
       const answer = await applied.next()
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
@@ -501,7 +503,7 @@ describe('farm room', () => {
       await until(() => stateOf(watcher).wilds?.get(String(weeds.id)) === '')
 
       // Another wild piece far away: refused where the farmer stands.
-      const far = [...world.wilds.all()].find(
+      const far = [...farm.wilds.all()].find(
         (spot) => Math.hypot(spot.position.x - weeds.position.x, spot.position.y - weeds.position.y) > 4,
       )!
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: far.id } })
