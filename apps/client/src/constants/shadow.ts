@@ -41,7 +41,8 @@ export const SUN_SHADOW_STEP_MINUTES = 10
  */
 export const SHADOW_CAST_ANGLE_DEG = 18
 /**
- * How far the drawn shadow reaches past a piece's footprint for each art px of the piece's height (measured on the
- * atlas: about a quarter for houses, props and the well). A longer sun shadow adds `length - 1` of that again.
+ * How far a low-sun shadow grows past the drawn one for each art px of the piece's height, times `length - 1`. The
+ * drawn masks reach about a quarter of a piece's height; the golden-hour signature (critic, step 3) wants about 0.6, so
+ * at 17:30 the well's shadow reaches past the bucket again.
  */
-export const SHADOW_REACH_PER_HEIGHT = 0.25
+export const SHADOW_REACH_PER_HEIGHT = 0.6
