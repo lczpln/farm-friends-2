@@ -8,10 +8,11 @@
  "pixels": {
   "shade": false,
   "legend": {
+   "A": "@grama-1",
    "D": "@grama",
    "G": "@grama+1",
-   "B": "@palha-1",
-   "C": "@palha"
+   "C": "@palha",
+   "B": "@palha-1"
   },
   "rows": [
    "................................",
@@ -21,23 +22,23 @@
    "................................",
    "................................",
    "................................",
-   ".........D......................",
-   ".........BDD....................",
-   "..........BBDG......CC..........",
-   "......DD....BCGG..CCC...........",
-   ".....BBDDD.....GCCC.............",
-   ".......BBDDG..CC.GGC..CC........",
-   "...........DGGCCC..GCCC.........",
-   "....BBB..BDDGGGG.CCCCCG.........",
-   "......BBBBCDDDGGCGG..CCCGG......",
-   "...........CCDGGGGGG..GGG.......",
-   "...........CCGGGGGCCGGGG........",
-   ".........BBGGG....GGGGG.........",
-   ".....DDDBDGG....GGGGGGGG........",
-   "......BDDDDGGGGGGG....GGG.......",
-   "......DD...DGGGGGG..............",
-   ".........DDDD....GGGGGG.........",
-   "........DDD...........GGG.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..................D.............",
+   ".............D....D.............",
+   ".............D...GG......B......",
+   "........DD...GG..G.....CB.......",
+   ".........DG...G..G....CC.....D..",
+   "....BBC...GG..GG.D...CC...GGD...",
+   "......CCCC..GGDD.D..CBBGGGG.....",
+   ".........BCCDDGDGD.CBBGDD.......",
+   "..DDDGGGGBBBCDDDDDCBBDDDGGGGGDDD",
+   "........DDDDBBDDDCBDDDDDDD......",
+   "...........DDDBBABDDDD..........",
    "................................",
    "................................",
    "................................",
@@ -48,5 +49,5 @@
    "................................"
   ]
  },
- "note": "Cut grass: a low loose heap of blades lying across each other, green with a few dried straw ones (critic 2026-12-10: the old tied sheaf read as wheat, a harvest)."
+ "note": "Cut grass: a handful seen from the side, eight blades lying in a low fan with tips outward, light top on each, two dried straw ones (critic r3, 2026-12-10)."
 }
