@@ -1,7 +1,7 @@
 """Street furniture of the Vila do Sino, one model per argument:
 
-- "banca": Tia Lurdinha's fair stall (by the venda's door): a plank counter under a striped cloth over its back half (the goods stay in view), crates of
-  the day's goods on it.
+- "banca": Tia Lurdinha's fair stall (by the venda's door): a plank counter under a striped cloth awning over the whole
+  stall (Lucas, 2026-12-10: half an awning read as a missing roof), crates of the day's goods on it.
 - "mural": the notice board (requests, gossip): two posts, a small roof, a board for the papers (drawn).
 - "banco": a plank bench for the square.
 - "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
@@ -28,6 +28,11 @@ LAMP_POST_H = 30.0
 LAMP_ARM = 10.0
 LAMP_GLASS = (4.4, 5.6)
 
+# Fair stall awning (art px at density 1): its height at the back and over the street, the valance's drop.
+AWNING_BACK_Y = 44.0
+AWNING_FRONT_Y = 36.0
+AWNING_VALANCE = 3.0
+
 # Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
 NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0)}
 
@@ -49,15 +54,21 @@ def banca():
     wood = slot("madeira")
     art_box("counter", (w, 3, d), (0, top - 1.5, 0), slot("balcao"))
     art_box("front", (w, top - 3, 2), (0, (top - 3) / 2, d / 2 - 1), slot("frente"))
+    # The awning covers the whole stall, high at the back and low over the street, on four posts that reach it
+    back_y, front_y = AWNING_BACK_Y, AWNING_FRONT_Y
+    back_z, front_z = -d / 2 - 2, d / 2 + 4
     for x in (-w / 2 + 2, w / 2 - 2):
-        for z in (-d / 2 + 2, d / 2 - 2):
-            art_box(f"post{x}{z}", (2.4, 40 if z < 0 else 34, 2.4), (x, (40 if z < 0 else 22) / 2, z), wood)
-    # Striped cloth roof sloping toward the street: stripes alternate two slots
+        for z, h in ((-d / 2 + 2, back_y - 1), (d / 2 - 2, front_y + 0.5)):
+            art_box(f"post{x}{z}", (2.4, h, 2.4), (x, h / 2, z), wood)
+    # Striped cloth: stripes alternate two slots, with a short valance hanging over the street edge
     stripes = 6
     sw = (w + 6) / stripes
     for i in range(stripes):
-        prism(f"cloth{i}", [(-d / 2 - 2, 41), (1, 36), (1, 35.2), (-d / 2 - 2, 40.2)], sw,
-              slot("pano-a" if i % 2 == 0 else "pano-b"), along="x", centre=(-w / 2 - 3 + sw * (i + 0.5), 0, 0))
+        cloth = slot("pano-a" if i % 2 == 0 else "pano-b")
+        cx = -w / 2 - 3 + sw * (i + 0.5)
+        prism(f"cloth{i}", [(back_z, back_y), (front_z, front_y), (front_z, front_y - 0.8), (back_z, back_y - 0.8)],
+              sw, cloth, along="x", centre=(cx, 0, 0))
+        art_box(f"valance{i}", (sw, AWNING_VALANCE, 0.8), (cx, front_y - AWNING_VALANCE / 2, front_z), cloth)
     # Goods on the counter: three crates, fruit heaps in them
     crates = slot("caixotes")
     for i, x in enumerate((-14, 0, 14)):
