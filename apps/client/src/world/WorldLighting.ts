@@ -6,6 +6,9 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
+  SKY_DITHER_KEY,
+  SKY_DITHER_ROWS,
+  SKY_DITHER_WIDTH,
   SKY_LIGHT_BANDS,
   NIGHT_EFFECT_LIGHTS,
   NIGHT_EFFECT_OVER_MAP,
@@ -85,6 +88,8 @@ export class WorldLighting {
   private readonly sky: LitGround['sky']
   private readonly skyLight: SkyLight = { top: DAYLIGHT_NEUTRAL, horizon: DAYLIGHT_NEUTRAL }
   private readonly glowShare: number
+  /** Reused for the sky's dithered band edges (normal blend, from the top-left corner). */
+  private readonly skyDitherStamp = { tint: 0xffffff, alpha: 1, originX: 0, originY: 0 }
   /** Reused for every stamp so a frame allocates nothing. */
   private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
   /** What the map was last drawn for; NaN forces a redraw. */
@@ -285,6 +290,12 @@ export class WorldLighting {
       const share = band / Math.max(1, SKY_LIGHT_BANDS - 1)
       const colour = mixColour(this.skyLight.top, this.skyLight.horizon, share)
       this.map.fill(colour, 1, 0, y, this.map.width, Math.round(top + (band + 1) * step) - y)
+      // The band's top edge in a checker of its own colour over the band above (critic r2: hard edges read as
+      // stripes from afar).
+      if (band > 0) {
+        this.skyDitherStamp.tint = colour
+        this.map.stamp(skyDitherTexture(this.scene), undefined, 0, y - SKY_DITHER_ROWS, this.skyDitherStamp)
+      }
     }
   }
 
@@ -311,4 +322,18 @@ export class WorldLighting {
       shown: this.map.visible,
     }
   }
+}
+
+/** A white checker strip, SKY_DITHER_ROWS tall and wide enough for any screen, made once per game. */
+function skyDitherTexture(scene: Phaser.Scene): string {
+  if (scene.textures.exists(SKY_DITHER_KEY)) return SKY_DITHER_KEY
+  const texture = scene.textures.createCanvas(SKY_DITHER_KEY, SKY_DITHER_WIDTH, SKY_DITHER_ROWS)
+  const context = texture?.getContext()
+  if (!texture || !context) return SKY_DITHER_KEY
+  context.fillStyle = '#ffffff'
+  for (let y = 0; y < SKY_DITHER_ROWS; y++) {
+    for (let x = y % 2; x < SKY_DITHER_WIDTH; x += 2) context.fillRect(x, y, 1, 1)
+  }
+  texture.refresh()
+  return SKY_DITHER_KEY
 }

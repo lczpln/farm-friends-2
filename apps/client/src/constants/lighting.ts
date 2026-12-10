@@ -74,6 +74,10 @@ export const SKY_LIGHT_KEYS: readonly SkyLightKey[] = [
 ]
 /** The sky band is lit in this many hard steps from the horizon up (pixel art: no smooth gradient). */
 export const SKY_LIGHT_BANDS = 6
+/** Rows of checker dither where two sky bands meet, and the dither strip's texture (wider than any screen). */
+export const SKY_DITHER_ROWS = atDensity(1)
+export const SKY_DITHER_WIDTH = 2048
+export const SKY_DITHER_KEY = 'sky-dither'
 /** A screen scene's low-sun glow, as a share of the farm's: the ground warms to peach instead of mustard (critic r1). */
 export const SCREEN_GLOW_SHARE = 0.15
 
