@@ -608,47 +608,39 @@ function madeira(): Canvas {
 
 export function enxada(): Canvas {
   const c = canvas()
-  handle(c, [3, 29], [24, 8])
-  const blade = [
-    '...#########.',
-    '..###########',
-    '.############',
-    '#############',
-    '#############',
-    '#############',
-    '############.',
-    '###########..',
-    '##########...',
-    '#########....',
-    '########.....',
-    '#######......',
+  // a hoe, not an axe: a short neck curls over from the handle's tip and the blade hangs below it, clear of the
+  // handle, flat and wide, its straight edge facing the ground (an axe's head sits on the handle, edge in line)
+  handle(c, [3, 29], [14, 12])
+  box(c, 14, 8, 4, 4, 1, 'ferro', { base: -1 })
+  for (const [a, b] of [
+    [
+      [18, 8],
+      [21, 6],
+    ],
+    [
+      [21, 6],
+      [24, 7],
+    ],
+    [
+      [24, 7],
+      [25, 10],
+    ],
+  ] as const)
+    line(a, b, (x, y) => {
+      put(c, x, y, 'ferro', 2)
+      put(c, x, y + 1, 'ferro', -1)
+    })
+  const blade: Pt[] = [
+    [22, 10],
+    [28, 9],
+    [31, 20],
+    [19, 21],
   ]
-  c.stamp(blade, 14, 1, 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
-  blade.forEach((r, i) => put(c, 14 + r.indexOf('#'), 1 + i, 'algodao', -1))
-  for (let x = 14; x < 21; x++) put(c, x, 12, 'algodao', -2 + (x % 2))
-  for (const [x, y, t] of [
-    [25, 5, 1],
-    [26, 5, 0],
-    [25, 6, -1],
-    [26, 6, -2],
-    [24, 6, 0],
-    [24, 7, -1],
-  ] as const)
-    put(c, x, y, 'madeira-escura', t)
-  for (const [x, y] of [
-    [20, 4],
-    [23, 7],
-  ] as const) {
-    put(c, x, y, 'ferro', 3)
-    put(c, x + 1, y + 1, 'ferro', -3)
-  }
-  for (const [x, y] of [
-    [17, 6],
-    [19, 9],
-    [24, 3],
-    [16, 9],
-  ] as const)
-    put(c, x, y, 'ferro', 0)
+  const { rows, at } = polygonRows(blade)
+  c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
+  const last = rows.length - 1
+  const edge = rows[last] ?? ''
+  for (let j = edge.indexOf('#'); j <= edge.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + last, 'algodao', -1)
   return c
 }
 
