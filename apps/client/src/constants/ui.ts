@@ -1,5 +1,4 @@
 import { atDensity } from '@ff2/shared'
-import { BUBBLE_RADIUS } from './interaction'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -257,34 +256,47 @@ export const FARMER_PIN = {
   /** Kept this far inside the screen's edges, and clear of the HUD above and the Bolsa below. */
   margin: atDensity(3),
   /** Under the HUD and the panels (the Bolsa's modal covers it). */
-  depth: UI_DEPTH - 2,
+  depth: UI_DEPTH - 4,
   /**
-   * The paper tail on the bubble's rim, pointing at the farmer (bubble + tail read as one map pin). Provisional, drawn
-   * in code in the bubble's paper tones like the bubbles themselves, until atelier's paper material exists.
+   * The pin's paper disc: the bubbles' paper, 1.25x their size (a thumb's target, the sun dial's size) and with a
+   * heavier outline so it keeps its edge on light grass and paths (critic, r1).
+   */
+  discKey: 'farmer-pin-disc',
+  radius: atDensity(14),
+  line: atDensity(1),
+  /**
+   * The tail on the disc's rim, pointing at the farmer: drawn over the rim so its outline runs on from the disc's and
+   * disc + tail read as one map pin. Provisional, drawn in code in the bubbles' paper tones, until atelier's paper.
    */
   tailKey: 'farmer-pin-tail',
   tailLength: atDensity(7),
-  tailHalfWidth: atDensity(5),
-  /** The tail's base tucks this far under the bubble's rim, so the two join without a seam. */
-  tailTuck: atDensity(2),
+  tailHalfWidth: atDensity(4),
+  /** The tail's base reaches this far into the disc, over its outline and shaded rim, so no seam shows. */
+  tailTuck: atDensity(3),
   /** Even turns the tail takes (a pixel tail at any angle shimmers). */
   tailSteps: 16,
   /** From the pin's middle to the tail's tip: the pin keeps this far (plus margin) inside the free area. */
-  reach: atDensity(18),
+  reach: atDensity(21),
   /** Half the farmer's width on the screen: the pin shows once no pixel of them does. */
   bodyHalfWidth: atDensity(8),
-  /** The farmer's head, cut round from their own look (idle, facing the player, so the face reads). */
+  /** The farmer's head (hat and face only), cut round from their own look (idle, facing the player, so the face reads). */
   portraitKey: 'farmer-pin-portrait',
   portraitFrame: 'idle-down 0',
-  /** The cut's radius: inside the bubble's outline and shaded rim. */
-  portraitRadius: BUBBLE_RADIUS - 3,
-  /** The cut is centred this far below the top of the head (hat, face and a little of the shoulders show). */
-  portraitFocusBelowHead: atDensity(10),
+  /**
+   * The head is drawn this much larger so hat and face fill the disc (critic, r1); the cut's radius (screen px) and its
+   * middle below the top of the head (art px of the look).
+   */
+  portraitScale: 1.5,
+  portraitRadius: atDensity(11.5),
+  portraitFocusBelowHead: atDensity(4),
   inMs: 260,
   inEase: 'Back.easeOut',
   fromScale: 0.3,
   outMs: 110,
   outScale: 0.3,
+  /** While shown it breathes slowly, so the eye catches it at the edge of sight (critic, r1). */
+  breathScale: 1.06,
+  breathMs: 1500,
   /** It floats up and down this far, once per floatMs. */
   floatPx: atDensity(1),
   floatMs: 1600,

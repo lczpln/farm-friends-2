@@ -1,8 +1,8 @@
 import Phaser from 'phaser'
-import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
-import { BUBBLE_RADIUS } from '../constants/interaction'
-import { FARMER_PIN } from '../constants/ui'
+import { FARMER_PIN, UI_DEPTH } from '../constants/ui'
+import { drawPaperDisc } from '../interaction/paperBubbleTexture'
+import { DropShadow } from './hud/DropShadow'
 import { ensurePinTailTexture, paintFarmerPortrait } from './farmerPinTextures'
 import { isOutside, pinSpot, snapAngle, type PinSpot, type ScreenBox } from './farmerPinPlacement'
 import { pressFeel } from './kit/feel'
@@ -20,6 +20,7 @@ export class FarmerPin {
   private readonly portrait: Phaser.GameObjects.Image
   private readonly tail: Phaser.GameObjects.Image
   private readonly parts: Phaser.GameObjects.Image[]
+  private readonly shadows: DropShadow[]
   private shown = false
   private portraitKey = ''
   private readonly view: ScreenBox = { left: 0, top: 0, right: 0, bottom: 0 }
@@ -39,13 +40,17 @@ export class FarmerPin {
         .setDepth(FARMER_PIN.depth + layer)
         .setVisible(false)
     ensurePinTailTexture(scene)
-    this.tail = part(scene.add.image(0, 0, FARMER_PIN.tailKey).setOrigin(0, 0.5), 0)
-    this.paper = part(scene.add.image(0, 0, BUBBLE_PAPER_KEY), 1)
+    drawPaperDisc(scene, FARMER_PIN.discKey, FARMER_PIN.radius, FARMER_PIN.line)
+    this.paper = part(scene.add.image(0, 0, FARMER_PIN.discKey), 1)
+    this.tail = part(scene.add.image(0, 0, FARMER_PIN.tailKey).setOrigin(0, 0.5), 2)
     // Hidden until the farmer's look is baked and the head painted from it.
-    this.portrait = part(scene.add.image(0, 0, BUBBLE_PAPER_KEY), 2).setAlpha(0)
+    this.portrait = part(scene.add.image(0, 0, FARMER_PIN.discKey), 3).setAlpha(0)
     this.parts = [this.tail, this.paper, this.portrait]
+    const shadowLayer = FARMER_PIN.depth - UI_DEPTH
+    this.shadows = [new DropShadow(scene, this.paper, shadowLayer), new DropShadow(scene, this.tail, shadowLayer)]
+    const radius = FARMER_PIN.radius
     this.paper.setInteractive({
-      hitArea: new Phaser.Geom.Circle(BUBBLE_RADIUS, BUBBLE_RADIUS, BUBBLE_RADIUS),
+      hitArea: new Phaser.Geom.Circle(radius, radius, radius),
       hitAreaCallback: Phaser.Geom.Circle.Contains,
       useHandCursor: true,
     })
@@ -81,8 +86,8 @@ export class FarmerPin {
       if (outside) this.springIn()
       else this.springOut()
     }
-    if (!this.shown) return
-    this.place(footX, footY - FARMER_HEAD_ABOVE_FOOT / 2, timeMs)
+    if (this.shown) this.place(footX, footY - FARMER_HEAD_ABOVE_FOOT / 2, timeMs)
+    for (const shadow of this.shadows) shadow.follow()
   }
 
   private place(farmerX: number, farmerY: number, timeMs: number): void {
@@ -95,7 +100,7 @@ export class FarmerPin {
     const y = spot.y + float
     const scale = this.paper.scaleX
     const turn = snapAngle(spot.angle, FARMER_PIN.tailSteps)
-    const rim = (BUBBLE_RADIUS - FARMER_PIN.tailTuck) * scale
+    const rim = (FARMER_PIN.radius - FARMER_PIN.tailTuck) * scale
     this.paper.setPosition(x, y)
     this.portrait.setPosition(x, y)
     this.tail.setPosition(Math.round(x + Math.cos(turn) * rim), Math.round(y + Math.sin(turn) * rim)).setRotation(turn)
@@ -122,6 +127,19 @@ export class FarmerPin {
       scale: 1,
       duration: FARMER_PIN.inMs,
       ease: FARMER_PIN.inEase,
+      onComplete: () => this.breathe(),
+    })
+  }
+
+  /** A slow breath while shown, so the eye catches the pin at the edge of sight. */
+  private breathe(): void {
+    this.scene.tweens.add({
+      targets: this.parts,
+      scale: FARMER_PIN.breathScale,
+      duration: FARMER_PIN.breathMs / 2,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1,
     })
   }
 
