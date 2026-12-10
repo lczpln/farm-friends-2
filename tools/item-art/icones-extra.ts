@@ -608,40 +608,39 @@ function madeira(): Canvas {
 
 export function enxada(): Canvas {
   const c = canvas()
-  // a hoe, not an axe: a short neck curls over from the handle's tip and the blade hangs below it, clear of the
-  // handle: a wide thin plate, wider than tall, tipped back toward the handle, its long straight edge to the ground
-  // (an axe's head sits on the handle, its curved edge in line with it)
-  handle(c, [2, 29], [12, 13])
-  box(c, 11, 9, 4, 4, 1, 'ferro', { base: 0 })
-  for (const [a, b] of [
-    [
-      [15, 9],
-      [19, 7],
-    ],
-    [
-      [19, 7],
-      [23, 8],
-    ],
-    [
-      [23, 8],
-      [24, 10],
-    ],
-  ] as const)
-    line(a, b, (x, y) => {
-      put(c, x, y, 'ferro', 2)
-      put(c, x, y + 1, 'ferro', -1)
-    })
+  // a hoe (after Lucas's reference): a long, slightly bowed handle, an iron socket at its top and a long flat
+  // rectangular blade hanging straight down from it, its bright straight edge at the bottom. An axe's head sits
+  // across the handle with its curved edge in line with it.
+  const bow: Pt[] = [
+    [3, 27],
+    [9, 20],
+    [15, 15],
+    [20, 11],
+  ]
+  for (let i = 0; i < bow.length - 1; i++) {
+    const a = bow[i] as Pt
+    const b = bow[i + 1] as Pt
+    const ra = 1.9 - i * 0.2
+    tube(c, a, b, ra, ra - 0.2, 'madeira', { base: 0, range: 2, round: true })
+  }
+  // the blade: dark steel flaring from the socket to a wide edge, lit down its left side
   const blade: Pt[] = [
-    [19, 11],
-    [29, 11],
-    [30, 19],
-    [16, 19],
+    [21, 8],
+    [26, 7],
+    [31, 22],
+    [22, 23],
   ]
   const { rows, at } = polygonRows(blade)
-  c.stamp(rows, at[0], at[1], 'ferro', { base: 2, light: 1, dark: 1, shadow: 1, grad: 1 })
-  const last = rows.length - 1
-  const edge = rows[last] ?? ''
-  for (let j = edge.indexOf('#'); j <= edge.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + last, 'algodao', -1)
+  c.stamp(rows, at[0], at[1], 'ferro', { base: -1, light: 1, dark: 1, shadow: 1, grad: 1 })
+  line([21, 9], [22, 22], (x, y) => put(c, x, y, 'ferro', 3))
+  // the sharpened edge: two bright rows along the bottom
+  rows.forEach((r, i) => {
+    if (i < rows.length - 2) return
+    const tone = i === rows.length - 1 ? 0 : -2
+    for (let j = r.indexOf('#'); j <= r.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + i, 'algodao', tone)
+  })
+  // the socket wrapping the handle's top
+  box(c, 18, 7, 4, 5, 1, 'ferro', { base: -1 })
   return c
 }
 

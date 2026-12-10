@@ -903,10 +903,10 @@
    <property name="piece" value="enxada"/>
    <property name="frame" value="enxada"/>
   </properties>
-  <image source="pecas/enxada.png" width="36" height="62"/>
+  <image source="pecas/enxada.png" width="36" height="64"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="18" y="31">
-    <polygon points="0.68,-0.18 1.35,0.15 0.02,0.82 -0.65,0.48"/>
+   <object id="1" name="pegada" x="18" y="32">
+    <polygon points="0.68,-0.19 1.35,0.15 0.02,0.81 -0.65,0.48"/>
    </object>
   </objectgroup>
  </tile>

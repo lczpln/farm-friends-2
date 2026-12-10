@@ -3558,7 +3558,7 @@
    "id": 91,
    "image": "pecas/enxada.png",
    "imagewidth": 36,
-   "imageheight": 62,
+   "imageheight": 64,
    "properties": [
     {
      "name": "piece",
@@ -3589,11 +3589,11 @@
       "width": 0,
       "height": 0,
       "x": 18,
-      "y": 31,
+      "y": 32,
       "polygon": [
        {
         "x": 0.68,
-        "y": -0.18
+        "y": -0.19
        },
        {
         "x": 1.35,
@@ -3601,7 +3601,7 @@
        },
        {
         "x": 0.02,
-        "y": 0.82
+        "y": 0.81
        },
        {
         "x": -0.65,

@@ -7,7 +7,7 @@
  ],
  "pivot": [
   51,
-  64
+  65
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,7 +151,7 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem/corpo.png",
+  "atlas": "personagens/homem.png",
   "atlasScreen": "personagens/homem/corpo@2x.png",
   "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"

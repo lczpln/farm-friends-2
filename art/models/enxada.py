@@ -1,12 +1,13 @@
-"""The hoe the farmer holds while tilling: a long straw-coloured handle along +y, an iron eye at its top and a wide,
-flat blade hanging forward from it, nearly square to the handle (Lucas 2026-12-10: the old blade, in the handle's
-plane, read as an axe).
+"""The hoe the farmer holds while tilling (Lucas 2026-12-10, after his reference picture): a long straw-coloured
+handle along +y, an iron socket (olho) round its top and a long, flat, rectangular blade leaving the socket and hanging
+forward and down at BLADE_ANGLE to the handle, its straight edge to the ground.
 
-A hoe reads by two things an axe never has: the blade is WIDE across the swing (z) and thin, and it leaves the handle
-at a steep angle (BLADE_ANGLE) on a short neck, its cutting edge far from the handle and parallel to the ground.
+An axe's head sits on the handle with its edge in line with it; a hoe's blade hangs off the end, wide across the swing
+(z), thin, and long toward its edge.
 
 Units: atelier art units ("$art", pieces/enxada.json "unit": 1), the piece's origin kept so its anchors
-(grip, grip2, lamina) stay where the character expects them; personagem.py reads the edge (EDGE below) as its point.
+(grip, grip2, lamina) stay where the character expects them; personagem.py takes the edge (EDGE below) as its point
+and the socket (start) as giro.enxada.
 """
 import math
 import os
@@ -19,13 +20,14 @@ from common import art_cylinder, export, material, mesh_object, reset  # noqa: E
 
 HANDLE_R = 1.6
 HANDLE_LEN = 34
-EYE_Y = HANDLE_LEN - 1.5        # the iron eye the handle passes through, near its top
-NECK_LEN = 3                    # the iron neck standing the blade off the handle (an axe head sits on it)
-BLADE_ANGLE = 62                # degrees between the handle (down from the eye) and the blade
-BLADE_LEN = 7                   # from the neck to the cutting edge
-BLADE_W_NECK = 7                # across the swing (z) where it meets the neck
-BLADE_W_EDGE = 12               # across the swing at the edge: a hoe flares toward its edge
-BLADE_T = 0.9                   # thickness
+EYE_Y = HANDLE_LEN - 2         # the iron socket (olho) round the handle's top
+EYE_R = HANDLE_R + 1
+EYE_LEN = 4.5
+BLADE_ANGLE = 60                # degrees between the handle (down from the eye) and the blade
+BLADE_LEN = 12                  # from the socket to the cutting edge: a long rectangular blade (Lucas's reference)
+BLADE_W_TOP = 5                 # across the swing (z) at the socket, narrow
+BLADE_W_EDGE = 10               # across the swing at the edge: the blade flares to a wide straight edge
+BLADE_T = 1                     # thickness
 
 
 def plate(name, start, direction, length, w0, w1, t, mat):
@@ -48,15 +50,13 @@ def plate(name, start, direction, length, w0, w1, t, mat):
 reset()
 handle = material("cabo", (0.78, 0.6, 0.29))
 iron = material("lamina", (0.34, 0.38, 0.44))
-eye_iron = material("olho", (0.34, 0.38, 0.44))  # the eye and neck: their own slot, so the blade alone can turn
+eye_iron = material("olho", (0.34, 0.38, 0.44))  # the socket: its own slot, so the blade alone can turn
 art_cylinder("handle", HANDLE_R, HANDLE_LEN, (0, HANDLE_LEN / 2, 0), handle)
-art_cylinder("eye", HANDLE_R + 0.8, 3.5, (0, EYE_Y, 0), eye_iron)
-neck_start = (HANDLE_R, EYE_Y + 0.6)
-plate("neck", neck_start, (1, 0), NECK_LEN, 1.6, 1.6, 1.4, eye_iron)
+art_cylinder("eye", EYE_R, EYE_LEN, (0, EYE_Y, 0), eye_iron)
 a = math.radians(BLADE_ANGLE)
 direction = (math.sin(a), -math.cos(a))  # forward, tipped down toward the butt
-start = (HANDLE_R + NECK_LEN - 0.4, EYE_Y + 0.6)
-plate("blade", start, direction, BLADE_LEN, BLADE_W_NECK, BLADE_W_EDGE, BLADE_T, iron)
+start = (EYE_R - 0.4, EYE_Y + 1)  # the blade leaves the socket itself, no neck
+plate("blade", start, direction, BLADE_LEN, BLADE_W_TOP, BLADE_W_EDGE, BLADE_T, iron)
 EDGE = (start[0] + direction[0] * BLADE_LEN, start[1] + direction[1] * BLADE_LEN)
 print(f"enxada edge (lamina) at {EDGE[0]:.1f}, {EDGE[1]:.1f}")
 export("enxada.glb")

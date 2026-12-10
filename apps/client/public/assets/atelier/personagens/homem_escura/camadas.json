@@ -7,7 +7,7 @@
  ],
  "pivot": [
   51,
-  64
+  65
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,9 +151,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_escura/corpo.png",
+  "atlas": "personagens/homem_escura.png",
   "atlasScreen": "personagens/homem_escura/corpo@2x.png",
-  "sheet": "personagens/homem/corpo.json",
+  "sheet": "personagens/homem_escura/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [

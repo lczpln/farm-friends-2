@@ -1,7 +1,7 @@
 {
  "id": "enxada",
  "label": "Enxada",
- "note": "The hoe the farmer holds while tilling (Lucas 2026-12-10: no longer an axe): a long wooden handle along +y, an iron eye at its top, a short neck and a wide flat blade hanging forward from it at a steep angle, its straight edge to the ground. Held in both hands: grip near the butt, grip2 up the handle; lamina is the blade edge (dust spawns there).",
+ "note": "The hoe the farmer holds while tilling (Lucas 2026-12-10, after his reference): a long wooden handle along +y, an iron socket at its top and a long flat rectangular blade hanging forward and down from it, its straight edge to the ground. Held in both hands: grip near the butt, grip2 up the handle; lamina is the blade edge (dust spawns there).",
  "anchors": {
   "grip": [
    0,
@@ -14,8 +14,8 @@
    0
   ],
   "lamina": [
-   21,
-   60,
+   25,
+   54,
    0
   ]
  },
