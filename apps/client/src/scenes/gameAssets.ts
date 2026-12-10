@@ -12,6 +12,13 @@ import {
   MAPS_PATH,
 } from '../constants/assets'
 import { AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL, AUDIO_PATH } from '../constants/audio'
+import {
+  LIVE_BACKDROP_SCENES,
+  PIECES_FILE_PREFIX,
+  liveSceneInfoFile,
+  liveSceneInfoKey,
+  type LiveSceneInfo,
+} from '../constants/entryArt'
 import { splitCharacterSheets, type AssetPack } from '../entities/characterPack'
 import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
@@ -35,6 +42,25 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
       CharacterSheets.install(load.scene.game, new CharacterSheets(sheets, ATELIER_PATH))
       load.setPath(ATELIER_PATH)
       load.addPack(pack)
+    },
+  )
+  for (const sceneId of LIVE_BACKDROP_SCENES) queueLiveBackdrop(load, sceneId)
+}
+
+/** A live backdrop's info, then the pictures it names outside the pieces atlas (keyed by their file name). */
+function queueLiveBackdrop(load: Phaser.Loader.LoaderPlugin, sceneId: string): void {
+  const key = liveSceneInfoKey(sceneId)
+  load.json(key, liveSceneInfoFile(sceneId))
+  load.once(
+    `${Phaser.Loader.Events.FILE_KEY_COMPLETE}json-${key}`,
+    (_key: string, _type: string, info: LiveSceneInfo) => {
+      load.setPath(ATELIER_PATH)
+      const files = new Set(info.backgroundLayers.map((layer) => layer.file))
+      for (const sprite of info.sprites) {
+        if (!sprite.file.startsWith(PIECES_FILE_PREFIX)) files.add(sprite.file)
+        if (sprite.shadow) files.add(sprite.shadow)
+      }
+      for (const file of files) if (!load.textureManager.exists(file)) load.image(file, file)
     },
   )
 }

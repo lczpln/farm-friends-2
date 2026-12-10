@@ -26,6 +26,7 @@ import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
 import { CharacterPreview } from './CharacterPreview'
+import { addLiveBackdrop } from './LiveBackdrop'
 import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
 /** The farm behind the character is dimmed, so the farmer and the panel stand out. */
@@ -83,7 +84,7 @@ export class CharacterScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([SOUND.tap, SOUND.confirm, SOUND.denied, SOUND.cloth, SOUND.dice])
     playButtonSounds(this, this.audio)
-    addBackdrop(this, ENTRY_SCENE.titleBackdrop)
+    if (!addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop)) addBackdrop(this, ENTRY_SCENE.titleBackdrop)
     addVeil(this, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
     const centreX = this.scale.width / 2
     const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height

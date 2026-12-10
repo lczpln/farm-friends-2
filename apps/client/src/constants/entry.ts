@@ -100,6 +100,32 @@ export const PREVIEW_FEEL = {
   dragArea: { width: atDensity(40), height: atDensity(52) },
 } as const
 
+/** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */
+export const BACKDROP_LIFE = { skyDriftPxPerSecond: atDensity(1.5) } as const
+
+/**
+ * Birds far away crossing the character screen's sky (art/pieces/passaro-*: three drawn wing poses). A flock of 1-3
+ * every gapMs, at heightShare of the sky band; each flaps flapsPerBurst beats (poseMs a pose), then glides on open
+ * wings (glideFrame) for glideMs. Slow and small, so they read as far.
+ */
+export const DISTANT_BIRDS = {
+  flapFrames: ['passaro-cima', 'passaro-meio', 'passaro-baixo', 'passaro-meio'],
+  glideFrame: 'passaro-meio',
+  /** Where glideFrame is in flapFrames: the flap goes on from there. */
+  glidePose: 1,
+  poseMs: 110,
+  flapsPerBurst: [2, 4],
+  glideMs: [900, 2200],
+  firstDelayMs: 2500,
+  gapMs: [9000, 18000],
+  flock: [1, 3],
+  /** Each follower: px behind the one before, and px above or below the lead. */
+  flockOffset: [atDensity(9), atDensity(4)],
+  heightShare: [0.2, 0.6],
+  speedPxPerSecond: atDensity(10),
+  speedSpread: [0.85, 1.15],
+} as const
+
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
 export const TITLE_BACKDROP_TOP = 0
 

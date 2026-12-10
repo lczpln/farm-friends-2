@@ -5,7 +5,7 @@
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -15,6 +15,10 @@ import {
   ENTRY_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
+  LIVE_BACKDROP_SCENES,
+  PIECES_FILE_PREFIX,
+  liveSceneInfoFile,
+  type LiveSceneInfo,
   fontImageFile,
   fontInfoFile,
   sceneFile,
@@ -81,6 +85,30 @@ function scenePictureJobs(
   })
 }
 
+/**
+ * A live backdrop's info and the files it names outside the pieces atlas. The info gets each placement's `flip` from
+ * the scene file (atelier draws a flipped piece as its own picture; the game flips the atlas frame instead).
+ */
+function liveBackdropJobs(sceneId: string): { jobs: CopyJob[]; info: LiveSceneInfo } {
+  const info = JSON.parse(readFileSync(join(EXPORT_DIR, liveSceneInfoFile(sceneId)), 'utf8')) as LiveSceneInfo & {
+    placements: (LiveSceneInfo['placements'][number] & { item: number })[]
+  }
+  const scene = JSON.parse(readFileSync(join(ART_DIR, 'scenes', `${sceneId}.json`), 'utf8')) as {
+    items: { flip?: 'x' }[]
+  }
+  for (const placement of info.placements) {
+    const flip = scene.items[placement.item]?.flip
+    if (flip) placement.flip = flip
+  }
+  const files = new Set<string>(info.backgroundLayers.map((layer) => layer.file))
+  for (const sprite of info.sprites) {
+    if (!sprite.file.startsWith(PIECES_FILE_PREFIX)) files.add(sprite.file)
+    if (sprite.shadow) files.add(sprite.shadow)
+  }
+  const jobs = [...files].map((file) => ({ from: join(EXPORT_DIR, file), to: join(CLIENT_ASSETS_DIR, file) }))
+  return { jobs, info }
+}
+
 /** Checks every source first, so a missing file leaves the old copies in place instead of half a folder. */
 function copyInto(dir: string, jobs: readonly CopyJob[]): void {
   const missing = jobs.filter((job) => !existsSync(job.from)).map((job) => job.from)
@@ -117,10 +145,15 @@ for (const section of Object.values(pack)) {
 }
 
 const manifest = JSON.parse(readFileSync(join(EXPORT_DIR, MANIFEST_FILE), 'utf8')) as { scenes: ManifestScene[] }
+const liveBackdrops = LIVE_BACKDROP_SCENES.map((sceneId) => ({ sceneId, ...liveBackdropJobs(sceneId) }))
 copyInto(CLIENT_ASSETS_DIR, [
   ...[...urls].map((url) => ({ from: join(EXPORT_DIR, url), to: join(CLIENT_ASSETS_DIR, url) })),
   ...scenePictureJobs(manifest, ENTRY_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
+  ...liveBackdrops.flatMap((backdrop) => backdrop.jobs),
 ])
+for (const { sceneId, info } of liveBackdrops) {
+  writeFileSync(join(CLIENT_ASSETS_DIR, liveSceneInfoFile(sceneId)), `${JSON.stringify(info)}\n`)
+}
 
 rmSync(MAPS_TILESET_DIR, { recursive: true, force: true })
 cpSync(TILED_EXPORT_DIR, MAPS_TILESET_DIR, { recursive: true })

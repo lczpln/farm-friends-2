@@ -1,0 +1,34 @@
+{
+ "id": "passaro-cima",
+ "label": "Pássaro ao longe: asas em cima",
+ "note": "A bird far away in the sky of a screen scene (character screen, Lucas 2026-12-10): a slate silhouette like the far hills, no outline, no shadow, no footprint. Three drawn wing poses on the same 14x7 canvas (passaro-cima, passaro-meio, passaro-baixo); the game cycles them as the flap and holds meio to glide.",
+ "footprint": false,
+ "parts": [
+  {
+   "id": "passaro",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "T": "@ardosia-2",
+     "M": "@ardosia-2",
+     "B": "@ardosia-3"
+    },
+    "rows": [
+     "T............T",
+     ".M..........M.",
+     "..MM......MM..",
+     "....MBBBBM....",
+     "......BB......",
+     "..............",
+     ".............."
+    ]
+   }
+  }
+ ]
+}
