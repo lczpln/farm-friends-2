@@ -2,12 +2,12 @@
  "character": "homem-retrato",
  "variant": "morena",
  "frameArt": [
-  105,
-  120
+  155,
+  177
  ],
  "pivot": [
-  52,
-  101
+  77,
+  150
  ],
  "pixelScale": 2,
  "rows": [
@@ -198,9 +198,9 @@
     },
     {
      "variant": "branco",
-     "atlas": "personagens/homem-retrato/cabelo-coque_branco.png",
-     "atlasScreen": "personagens/homem-retrato/cabelo-coque_branco@2x.png",
-     "sheet": "personagens/homem-retrato_morena/cabelo-coque_branco.json"
+     "atlas": "personagens/homem-retrato_morena/cabelo-coque_branco.png",
+     "atlasScreen": "personagens/homem-retrato_morena/cabelo-coque_branco@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-coque_branco.json"
     }
    ]
   },
@@ -340,9 +340,9 @@
     },
     {
      "variant": "branco",
-     "atlas": "personagens/homem-retrato_morena/cabelo-topete_branco.png",
-     "atlasScreen": "personagens/homem-retrato_morena/cabelo-topete_branco@2x.png",
-     "sheet": "personagens/homem-retrato/cabelo-topete_branco.json"
+     "atlas": "personagens/homem-retrato/cabelo-topete_branco.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-topete_branco@2x.png",
+     "sheet": "personagens/homem-retrato_morena/cabelo-topete_branco.json"
     }
    ]
   },

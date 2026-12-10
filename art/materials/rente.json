@@ -1,0 +1,35 @@
+{
+ "id": "rente",
+ "label": "Cabelo rente (barba por fazer)",
+ "size": [
+  160,
+  160
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains",
+  "border",
+  "frame"
+ ],
+ "defaults": {
+  "color": "@madeira",
+  "amplitude": 0.18,
+  "grainAmount": 0.02,
+  "noiseAmount": 0.04,
+  "edgeDark": 0,
+  "edgeWidth": 0,
+  "brightness": 0.22
+ },
+ "ops": [
+  {
+   "op": "speckles",
+   "density": 380,
+   "amount": 0.45,
+   "light": 0.75
+  }
+ ],
+ "note": "A shaved head (critic 2026-12-10): the hair colour broken by single lighter and darker pixels, so it reads as stubble over skin, not a darker short cut."
+}

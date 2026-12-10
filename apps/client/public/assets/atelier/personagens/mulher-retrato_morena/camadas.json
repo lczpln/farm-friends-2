@@ -2,12 +2,12 @@
  "character": "mulher-retrato",
  "variant": "morena",
  "frameArt": [
-  99,
-  115
+  151,
+  170
  ],
  "pivot": [
-  49,
-  97
+  75,
+  144
  ],
  "pixelScale": 2,
  "rows": [
@@ -303,9 +303,9 @@
     },
     {
      "variant": "branco",
-     "atlas": "personagens/mulher-retrato/cabelo-raspado_branco.png",
-     "atlasScreen": "personagens/mulher-retrato/cabelo-raspado_branco@2x.png",
-     "sheet": "personagens/mulher-retrato_morena/cabelo-raspado_branco.json"
+     "atlas": "personagens/mulher-retrato_morena/cabelo-raspado_branco.png",
+     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-raspado_branco@2x.png",
+     "sheet": "personagens/mulher-retrato/cabelo-raspado_branco.json"
     }
    ]
   },

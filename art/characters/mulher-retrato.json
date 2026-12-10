@@ -1,10 +1,10 @@
 {
  "id": "mulher-retrato",
  "label": "Retrato (mulher): a tela de personagem",
- "note": "The same Blender body as mulher.json drawn twice as tall for the character screen (Lucas 2026-12-10: the farmer on the same pixel grid as the panel, no 2x blow-up). One cycle: it breathes (clip respirar: torso and head up one art px) and blinks on frame 1 (cycle stamps).",
+ "note": "The same Blender body as mulher.json drawn three times as tall for the character screen (Lucas 2026-12-10: the farmer on the same pixel grid as the panel, no 2x blow-up). One cycle: it breathes (clip respirar: torso and head up one art px) and blinks on frame 1 (cycle stamps).",
  "glb": {
   "file": "models/mulher.glb",
-  "height": 92,
+  "height": 138,
   "materials": {
    "pele": "@pele",
    "cabeca": "@pele",
@@ -83,11 +83,13 @@
   "stamps": {
    "olho-e": {
     "rows": [
+     "eee",
      "wee",
      "eee",
      "eee"
     ],
     "sideRows": [
+     "ee",
      "we",
      "ee",
      "ee"
@@ -103,11 +105,13 @@
    },
    "olho-d": {
     "rows": [
+     "eee",
      "wee",
      "eee",
      "eee"
     ],
     "sideRows": [
+     "ee",
      "we",
      "ee",
      "ee"

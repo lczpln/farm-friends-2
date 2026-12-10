@@ -2,12 +2,12 @@
  "character": "homem-retrato",
  "variant": null,
  "frameArt": [
-  105,
-  120
+  155,
+  177
  ],
  "pivot": [
-  52,
-  101
+  77,
+  150
  ],
  "pixelScale": 2,
  "rows": [

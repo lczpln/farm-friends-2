@@ -1,8 +1,8 @@
 import type Phaser from 'phaser'
 import { LABEL_FONT_KEY } from '../constants/ui'
 import { ENTRY_SCENE } from '../constants/entryArt'
-import { HUD_FONT_KEY, LAYOUT, OPTION_COUNTER } from '../constants/entry'
-import { addIcon } from './icons'
+import { LAYOUT, OPTION_PIPS } from '../constants/entry'
+import { addIcon, iconFrame } from './icons'
 import { addText, retext } from './entryText'
 import { PictureButton } from './PictureButton'
 
@@ -11,11 +11,11 @@ const ARROW_RIGHT_ICON = 'seta-direita'
 
 /**
  * One row of a paper options panel: its name on the left, then "< value >" with round wood buttons that step through
- * the choices (and wrap around), and under the value which choice it is of how many ("2/4", Lucas 2026-12-10).
+ * the choices (and wrap around), and under the value one pip per choice, the current one filled (Lucas 2026-12-10: show which of how many).
  */
 export class ArrowSelector {
   private readonly value: Phaser.GameObjects.BitmapText
-  private readonly counter: Phaser.GameObjects.BitmapText
+  private readonly pips: Phaser.GameObjects.Image[]
   private readonly valueX: number
   private index: number
 
@@ -33,8 +33,11 @@ export class ArrowSelector {
     const valueX = left + LAYOUT.optionValueX
     this.valueX = valueX
     this.value = addText(scene, valueX, this.valueY, LABEL_FONT_KEY, choices[startIndex] ?? '', 0.5, 0.5)
-    this.counter = addText(scene, valueX, this.counterY, HUD_FONT_KEY, '', 0.5, 0.5).setTint(OPTION_COUNTER.tint)
-    this.showCounter()
+    const firstPipX = valueX - ((choices.length - 1) * OPTION_PIPS.spacing) / 2
+    this.pips = choices.map((_, i) =>
+      addIcon(scene, firstPipX + i * OPTION_PIPS.spacing, this.pipsY, OPTION_PIPS.other),
+    )
+    this.showPips()
     const arrow = (dx: number, icon: string, step: number) =>
       new PictureButton(
         scene,
@@ -54,19 +57,21 @@ export class ArrowSelector {
   show(index: number): void {
     this.index = index
     retext(this.value, this.choices[index] ?? '', this.valueX, this.valueY)
-    this.showCounter()
+    this.showPips()
   }
 
   private get valueY(): number {
-    return this.centreY - OPTION_COUNTER.valueRise
+    return this.centreY - OPTION_PIPS.valueRise
   }
 
-  private get counterY(): number {
-    return this.centreY + OPTION_COUNTER.counterDrop
+  private get pipsY(): number {
+    return this.centreY + OPTION_PIPS.pipsDrop
   }
 
-  private showCounter(): void {
-    retext(this.counter, `${this.index + 1}/${this.choices.length}`, this.valueX, this.counterY)
+  private showPips(): void {
+    this.pips.forEach((pip, i) =>
+      pip.setFrame(iconFrame(pip.scene, i === this.index ? OPTION_PIPS.current : OPTION_PIPS.other)),
+    )
   }
 
   private step(by: number): void {

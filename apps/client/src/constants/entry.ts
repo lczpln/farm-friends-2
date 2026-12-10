@@ -39,13 +39,13 @@ export const LAYOUT = {
   titleRoom: atDensity(40),
   /** The status line under "Pronto" (one line of the HUD font). */
   statusLineHeight: atDensity(10),
-  previewFoot: atDensity(98),
-  /** The farmer is drawn at its size (the portrait sheets are twice the farm's), never blown up (Lucas 2026-12-10). */
+  previewFoot: atDensity(122),
+  /** The farmer is drawn at its size (the portrait sheets are three times the farm's), never blown up (Lucas 2026-12-10). */
   previewScale: 1,
   /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
   turnButtonOffsetX: atDensity(38),
-  turnButtonAboveFoot: atDensity(14),
-  /** Rows of the options paper: four at most a step, so the round arrows keep a gap and the counter fits. */
+  turnButtonAboveFoot: atDensity(20),
+  /** Rows of the options paper: four at most a step, so the round arrows keep a gap and the pips fit. */
   optionRowHeight: atDensity(20),
   /** The first row's top, down from the paper's top; "Sortear" sits at the paper's foot, its middle this far up. */
   optionsTop: atDensity(6),
@@ -58,7 +58,7 @@ export const LAYOUT = {
   panelGap: atDensity(5),
   /** Half a round wood button (ui-bolha, 20 wide): the back arrow beside a plank. */
   roundButtonHalf: atDensity(10),
-  backButtonGap: atDensity(3),
+  backButtonGap: atDensity(2),
   /**
    * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
    * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
@@ -181,8 +181,14 @@ export const DISABLED_ALPHA = 0.5
  * less saturated (ColorMatrix saturate), the label in the plank's mid tone, and no press spring (critic r1). When it
  * becomes ready it pops from `readyPopScale` back to its size.
  */
-/** The "2/4" under an option's value: the value rises this much, the counter sits this far below the row's middle. */
-export const OPTION_COUNTER = { valueRise: atDensity(4), counterDrop: atDensity(5), tint: 0xb89a7a } as const
+/** Which choice a row shows, as pips under its value (critic 2026-12-10: dots read at a glance, "1/6" did not). */
+export const OPTION_PIPS = {
+  valueRise: atDensity(4),
+  pipsDrop: atDensity(6),
+  spacing: atDensity(5),
+  current: 'pip-cheio',
+  other: 'pip-vazio',
+} as const
 
 /**
  * Character creation in steps (Lucas 2026-12-10): each step's title on the banner and its rows on the paper. The name

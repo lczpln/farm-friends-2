@@ -578,8 +578,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem-retrato_morena__cabelo-coque_branco",
-    "textureURL": "personagens/homem-retrato/cabelo-coque_branco.png",
-    "atlasURL": "personagens/homem-retrato_morena/cabelo-coque_branco.json"
+    "textureURL": "personagens/homem-retrato_morena/cabelo-coque_branco.png",
+    "atlasURL": "personagens/homem-retrato/cabelo-coque_branco.json"
    },
    {
     "type": "aseprite",
@@ -692,8 +692,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem-retrato_morena__cabelo-topete_branco",
-    "textureURL": "personagens/homem-retrato_morena/cabelo-topete_branco.png",
-    "atlasURL": "personagens/homem-retrato/cabelo-topete_branco.json"
+    "textureURL": "personagens/homem-retrato/cabelo-topete_branco.png",
+    "atlasURL": "personagens/homem-retrato_morena/cabelo-topete_branco.json"
    },
    {
     "type": "aseprite",
@@ -2312,8 +2312,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher-retrato_morena__cabelo-raspado_branco",
-    "textureURL": "personagens/mulher-retrato/cabelo-raspado_branco.png",
-    "atlasURL": "personagens/mulher-retrato_morena/cabelo-raspado_branco.json"
+    "textureURL": "personagens/mulher-retrato_morena/cabelo-raspado_branco.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-raspado_branco.json"
    },
    {
     "type": "aseprite",

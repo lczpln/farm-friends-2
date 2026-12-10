@@ -7,27 +7,52 @@
   "cabelo-raspado"
  ],
  "colors": {
-  "cabelo-raspado": "@cabelo"
+  "cabelo-raspado": {
+   "material": "rente",
+   "values": {
+    "color": "@cabelo"
+   }
+  }
  },
  "variants": {
   "loiro": {
    "colors": {
-    "cabelo-raspado": "@palha"
+    "cabelo-raspado": {
+     "material": "rente",
+     "values": {
+      "color": "@palha"
+     }
+    }
    }
   },
   "ruivo": {
    "colors": {
-    "cabelo-raspado": "@tijolo"
+    "cabelo-raspado": {
+     "material": "rente",
+     "values": {
+      "color": "@tijolo"
+     }
+    }
    }
   },
   "grisalho": {
    "colors": {
-    "cabelo-raspado": "@ferro"
+    "cabelo-raspado": {
+     "material": "rente",
+     "values": {
+      "color": "@ferro"
+     }
+    }
    }
   },
   "branco": {
    "colors": {
-    "cabelo-raspado": "@algodao"
+    "cabelo-raspado": {
+     "material": "rente",
+     "values": {
+      "color": "@algodao"
+     }
+    }
    }
   }
  },
