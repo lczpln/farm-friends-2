@@ -3,7 +3,14 @@ import { test, type Page } from '@playwright/test'
 /** When each page started opening the game: its test began about then. */
 const openedAt = new WeakMap<Page, number>()
 
-/** Opens the game with its debug API and waits until the farm is ready. Collects console errors. */
+/**
+ * The Brasília hour every check plays at (debug builds read `?hora=`): plain midday, so a run never depends on the
+ * wall clock, and the night light map (two full-screen blends, slow in CI's software WebGL) stays off. The light
+ * itself is checked at night by lighting.spec.ts.
+ */
+export const E2E_HOUR = 'hora=12'
+
+/** Opens the game with its debug API at E2E_HOUR (unless the query names an hour) and waits until the farm is ready. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
   openedAt.set(page, Date.now())
   const errors: string[] = []
@@ -11,7 +18,7 @@ export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
     if (message.type() === 'error') errors.push(message.text())
   })
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(`/?${query}`)
+  await page.goto(`/?${query.includes('hora=') ? query : `${query}&${E2E_HOUR}`}`)
   await page.waitForFunction(() => window.__ff2?.ready === true)
   return errors
 }
