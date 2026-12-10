@@ -65,20 +65,33 @@ const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
 /**
- * The rio farm's stream (fishing, M6): a centre line (tiles) from the map's left edge down to its bottom edge, west of
- * the path. Cells whose centre lies within STREAM_HALF_WIDTH_TILES of it are water. Water meets only grass in the
- * ground tileset, so it keeps STREAM_GRASS_GAP_CELLS of grass from the path and the field.
+ * The rio farm's stream (fishing, M6; route picked by Lucas 2026-12-10): it comes in on the map's left edge beside the
+ * house, bends down west of the path and leaves by the bottom edge left of the gate, with grass and trees on its far
+ * side. Each point is [u, v, half width] in tiles; a cell is water when its centre lies within the half width (taken
+ * along the segment) of the line. The wide point is the backwater where one fishes, near the path. Water meets only
+ * grass in the ground tileset, so it keeps STREAM_GRASS_GAP_CELLS of grass from the path and the field.
  */
-const STREAM_LINE: readonly (readonly [number, number])[] = [
-  [-1, 17.5],
-  [2, 19],
-  [4.5, 21.5],
-  [5.5, 25],
-  [5, 28.5],
-  [4, 32],
-  [4.5, 37],
+const STREAM_LINE: readonly (readonly [number, number, number])[] = [
+  [-1, 9, 1.2],
+  [1.5, 11, 1.2],
+  [3, 14, 1.25],
+  [3.5, 18, 1.25],
+  [4.5, 22, 1.3],
+  [5.5, 25.5, 1.9],
+  [5.5, 28.5, 1.4],
+  [4.5, 32, 1.25],
+  [5, 37, 1.25],
 ]
-const STREAM_HALF_WIDTH_TILES = 1.1
+/** Trees on the stream's far side, so the water has a bank on both sides (rio farms only). */
+const FAR_BANK_GREENERY: readonly Placed[] = [
+  ['pinheiro', 0.8, 17],
+  ['arvore', 1, 23.5],
+  ['arbusto', 1.4, 28],
+  ['pinheiro', 1.2, 32],
+]
+/** Stones and tufts along the banks (no footprint): one on about one grass cell beside the water in this many. */
+const BANK_DECOR_FRAMES = ['pedrinhas_p', 'pedrinhas_m', 'tufo_m', 'tufo_g', 'tufo_p'] as const
+const BANK_DECOR_ONE_IN = 3
 const STREAM_GRASS_GAP_CELLS = 2
 const STREAM_NAME = 'riacho'
 /** Pieces whose foot comes this near water make way for the stream (trees and rocks that stood there). */
@@ -212,18 +225,18 @@ function layGround(water: readonly [number, number][]): Ground {
   return ground
 }
 
-/** Distance from a point to the stream's centre line, in tiles. */
-function distanceToStream(u: number, v: number): number {
-  let best = Number.POSITIVE_INFINITY
+/** Whether a point lies in the stream: within the line's half width (eased between its points) of the centre line. */
+function inStream(u: number, v: number): boolean {
   for (let i = 1; i < STREAM_LINE.length; i++) {
-    const [au, av] = STREAM_LINE[i - 1]!
-    const [bu, bv] = STREAM_LINE[i]!
+    const [au, av, aw] = STREAM_LINE[i - 1]!
+    const [bu, bv, bw] = STREAM_LINE[i]!
     const du = bu - au
     const dv = bv - av
     const t = Math.max(0, Math.min(1, ((u - au) * du + (v - av) * dv) / (du * du + dv * dv)))
-    best = Math.min(best, Math.hypot(u - (au + t * du), v - (av + t * dv)))
+    const ease = t * t * (3 - 2 * t)
+    if (Math.hypot(u - (au + t * du), v - (av + t * dv)) <= aw + (bw - aw) * ease) return true
   }
-  return best
+  return false
 }
 
 /** The stream's cells on the map. Throws if it comes nearer the path or the field than the grass gap allows. */
@@ -231,7 +244,7 @@ function streamCells(): [number, number][] {
   const cells: [number, number][] = []
   for (let v = 0; v < MAP_SIZE_TILES; v++) {
     for (let u = 0; u < MAP_SIZE_TILES; u++) {
-      if (distanceToStream(u + 0.5, v + 0.5) <= STREAM_HALF_WIDTH_TILES) cells.push([u, v])
+      if (inStream(u + 0.5, v + 0.5)) cells.push([u, v])
     }
   }
   const gap = STREAM_GRASS_GAP_CELLS
@@ -266,11 +279,37 @@ const clearOfWater =
   ([, u, v]: Placed): boolean =>
     water.every(([wu, wv]) => Math.hypot(wu + 0.5 - u, wv + 0.5 - v) > STREAM_CLEARANCE_TILES)
 
+/** Stones and tufts on grass cells beside the water, picked by a fixed hash, to break the bank's line. */
+function bankDecor(ground: Ground, water: readonly [number, number][], others: readonly Placed[]): Placed[] {
+  const isWater = new Set(water.map(([u, v]) => `${u},${v}`))
+  const besideWater = (u: number, v: number) =>
+    [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].some(([du, dv]) => isWater.has(`${u + du!},${v + dv!}`))
+  const decor: Placed[] = []
+  for (let v = 0; v < MAP_SIZE_TILES; v++) {
+    for (let u = 0; u < MAP_SIZE_TILES; u++) {
+      const noise = cellNoise(u, v)
+      if (noise % BANK_DECOR_ONE_IN !== 0 || ground.terrainOf(u, v) !== GROUND_TERRAIN.grass) continue
+      if (!besideWater(u, v)) continue
+      const at: Placed = [BANK_DECOR_FRAMES[noise % BANK_DECOR_FRAMES.length]!, u + 0.5, v + 0.5]
+      if (others.some(([, pu, pv]) => Math.hypot(pu - at[1], pv - at[2]) < 1)) continue
+      decor.push(at)
+    }
+  }
+  return decor
+}
+
 function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const ground = layGround(water)
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
-  const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES].filter(clearOfWater(water))
-  map.addPieces([...standing, ...GATE_PIECES, ...decorPieces(ground, standing)])
+  const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
+  const standing = [...YARD, ...fencePieces(), ...greenery, ...CLEARABLES].filter(clearOfWater(water))
+  const bank = bankDecor(ground, water, standing)
+  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
   for (const run of rowRuns(water)) {
     map.addCollision(run)
     map.addZone(STREAM_NAME, ZONE_KIND.water, run)

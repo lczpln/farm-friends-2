@@ -37,6 +37,10 @@
   }
  ],
  "presets": {
-  "Normal": {}
+  "Normal": {},
+  "Riacho": {
+   "brightness": -0.1,
+   "amplitude": 0.05
+  }
  }
 }

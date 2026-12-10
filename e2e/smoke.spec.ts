@@ -96,7 +96,8 @@ test('the action key opens the bubbles of the zone the player stands in', async 
 
 test('the camera keeps the player centred at the map edge, showing the black beyond it', async ({ page }) => {
   await openGame(page)
-  const end = await walkTo(page, 0.5, 18)
+  // The left edge above the stream: every farm map (rio farms have water further down this edge) reaches it.
+  const end = await walkTo(page, 0.5, 4)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
   const box = (await page.locator('canvas').boundingBox())!

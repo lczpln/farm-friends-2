@@ -9,10 +9,33 @@
   {
    "id": "agua",
    "material": "agua",
+   "preset": "Riacho",
    "wobble": 0.25,
    "lip": 0.7,
    "meets": [
     "grama"
+   ],
+   "shallow": {
+    "amount": 0.45,
+    "color": "@grama",
+    "reach": 1,
+    "steps": 2
+   },
+   "rimLight": [
+    {
+     "amount": 0.75,
+     "width": 2,
+     "gap": 0,
+     "color": "@terra-arada"
+    },
+    {
+     "amount": 0.6,
+     "width": 1,
+     "gap": 2,
+     "broken": 0.35,
+     "color": "@agua-brilho",
+     "side": "down"
+    }
    ]
   },
   {

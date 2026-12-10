@@ -4,7 +4,7 @@
  <image source="chao.png" width="4096" height="3136"/>
  <wangsets>
   <wangset name="chao" type="corner" tile="-1">
-   <wangcolor name="agua" color="#051c2b" tile="0" probability="1"/>
+   <wangcolor name="agua" color="#162d3d" tile="0" probability="1"/>
    <wangcolor name="terra" color="#493624" tile="16" probability="1"/>
    <wangcolor name="terra-arada" color="#271912" tile="32" probability="1"/>
    <wangcolor name="grama" color="#474e24" tile="48" probability="1"/>
