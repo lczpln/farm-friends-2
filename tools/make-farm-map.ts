@@ -149,13 +149,18 @@ const GRASS_CLUMP_MIN_MORE = 2
  * Clumps also grow where the eye looks (critic, 2026-12-10): at the feet of trees, bushes and fence corners, this far
  * in front of the piece's foot (tiles), and on lawn beside the paths, one path-edge cell in this many.
  */
-const FOOT_CLUMP_OFFSET: readonly [number, number] = [0.75, 0.6]
-const FOOT_CLUMP_PIECES = ['arvore', 'pinheiro', 'arbusto', 'cerca-canto']
-const PATH_EDGE_CLUMP_ONE_IN = 3
+const FOOT_CLUMP_OFFSET: readonly [number, number] = [0.55, 0.45]
+/** Tufts around the first one: a big clump hugs a tree root or a bush base, a small one sits by a fence post. */
+const FOOT_CLUMP_MORE = { big: 3, small: 1 } as const
+const BIG_CLUMP_PIECES = ['arvore', 'pinheiro', 'arbusto']
+const SMALL_CLUMP_PIECES = ['cerca-canto', 'cerca-curta', 'cerca-lado']
+/** One fence run in this many gets a clump at its post. */
+const FENCE_CLUMP_ONE_IN = 3
+const PATH_EDGE_CLUMP_ONE_IN = 5
 /** A clump at a thing's foot keeps this far (tiles) from every other piece's foot. */
 const FOOT_CLUMP_CLEARANCE_TILES = 0.6
-/** One decor piece on about one free grass cell in this many. */
-const DECOR_ONE_IN = 7
+/** One decor piece on about one free grass cell in this many (open lawn stays mostly open: the weight is at things). */
+const DECOR_ONE_IN = 13
 /** Decor keeps this far (tiles) from any other piece's foot, so it never sits under a prop or a tree. */
 const DECOR_CLEARANCE_TILES = 2.5
 /** Decor stays out of the house's ground (its footprint is large and the porch reaches out). */
@@ -224,15 +229,21 @@ function footClumps(ground: Ground, others: readonly Placed[], decor: readonly P
     lawn(u, v) &&
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES) &&
     [...decor, ...clumps].every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES)
-  const grow = (u: number, v: number) => {
+  // A clump's own tufts sit closer than the clearance: only the lawn and the standing pieces bound them.
+  const roomy = (u: number, v: number) =>
+    lawn(u, v) && others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES)
+  const grow = (u: number, v: number, more?: number) => {
     const noise = cellNoise(Math.floor(u * 3), Math.floor(v * 3))
     if (!clear(u, v)) return
     clumps.push([GRASS_CLUMP_FORMS[noise % GRASS_CLUMP_FORMS.length]!, u, v])
-    clumps.push(...clumpAround([u, v], noise, clear))
+    clumps.push(...clumpAround([u, v], noise, roomy, more))
   }
-  for (const [piece, u, v] of others)
-    if (FOOT_CLUMP_PIECES.some((name) => piece.startsWith(name)))
-      grow(u + FOOT_CLUMP_OFFSET[0], v + FOOT_CLUMP_OFFSET[1])
+  const at = (u: number, v: number): [number, number] => [u + FOOT_CLUMP_OFFSET[0], v + FOOT_CLUMP_OFFSET[1]]
+  others.forEach(([piece, u, v], n) => {
+    if (BIG_CLUMP_PIECES.some((name) => piece.startsWith(name))) grow(...at(u, v), FOOT_CLUMP_MORE.big)
+    else if (SMALL_CLUMP_PIECES.some((name) => piece.startsWith(name)) && n % FENCE_CLUMP_ONE_IN === 0)
+      grow(...at(u, v), FOOT_CLUMP_MORE.small)
+  })
   for (let v = 1; v < MAP_SIZE_TILES - 1; v++)
     for (let u = 1; u < MAP_SIZE_TILES - 1; u++) {
       const besidePath = [
@@ -241,7 +252,8 @@ function footClumps(ground: Ground, others: readonly Placed[], decor: readonly P
         [0, 1],
         [0, -1],
       ].some(([du, dv]) => ground.terrainOf(u + du!, v + dv!) === GROUND_TERRAIN.path)
-      if (besidePath && lawn(u, v) && cellNoise(u, v) % PATH_EDGE_CLUMP_ONE_IN === 0) grow(u + 0.5, v + 0.5)
+      if (besidePath && lawn(u, v) && cellNoise(u, v) % PATH_EDGE_CLUMP_ONE_IN === 0)
+        grow(u + 0.5, v + 0.5, FOOT_CLUMP_MORE.small)
     }
   return clumps
 }
@@ -251,8 +263,9 @@ function clumpAround(
   at: readonly [number, number],
   noise: number,
   onLawn: (u: number, v: number) => boolean,
+  count?: number,
 ): Placed[] {
-  const more = GRASS_CLUMP_MIN_MORE + ((noise >> 3) % (GRASS_CLUMP_OFFSETS.length - GRASS_CLUMP_MIN_MORE + 1))
+  const more = count ?? GRASS_CLUMP_MIN_MORE + ((noise >> 3) % (GRASS_CLUMP_OFFSETS.length - GRASS_CLUMP_MIN_MORE + 1))
   const clump: Placed[] = []
   for (let i = 0; i < more; i++) {
     const [du, dv] = GRASS_CLUMP_OFFSETS[i]!
