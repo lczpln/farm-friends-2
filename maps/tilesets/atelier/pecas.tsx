@@ -1356,7 +1356,7 @@
    <property name="piece" value="mato"/>
    <property name="frame" value="mato"/>
   </properties>
-  <image source="pecas/mato.png" width="38" height="74"/>
+  <image source="pecas/mato.png" width="46" height="84"/>
  </tile>
  <tile id="137">
   <properties>
