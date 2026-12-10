@@ -224,3 +224,80 @@ def marker(name, at, size, rgb=(0.3, 0.2, 0.15)):
     The stamp lands on the box's visible pixels; a marker hidden from the camera gets no stamp.
     """
     return box(name, size, at, material(name, rgb))
+
+
+# Building helpers (the village's buildings): profiles in the atelier's axes (y up, z toward the eye), art units.
+def at(x, y, z):
+    """An atelier point (y up, z toward the eye) in Blender's axes."""
+    return (x, -z, y)
+
+
+def prism(name, profile, depth, mat, along="z", centre=(0.0, 0.0, 0.0)):
+    """A closed profile extruded `depth` along an axis, centred on `centre` (an atelier point).
+
+    along "z": the profile is (x, y) in the front plane (a gable seen from the front);
+    along "x": the profile is (z, y) in the side plane (a gable seen from the side, ridge running across the front).
+    """
+    bm = bmesh.new()
+    cx, cy, cz = centre
+
+    def point(p, t):
+        return at(cx + p[0], cy + p[1], cz + t) if along == "z" else at(cx + t, cy + p[1], cz + p[0])
+
+    ends = [[bm.verts.new(point(p, t)) for p in profile] for t in (-depth / 2, depth / 2)]
+    a, b = ends
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    n = len(profile)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return mesh_object(name, bm, mat)
+
+
+def lathe_at(name, profile, base, mat, segments=24):
+    """A (radius, height) profile spun round an upright axis standing on `base` (an atelier point): sacks, pots."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new(at(base[0] + r * math.cos(2 * math.pi * k / segments), base[1] + y,
+                              base[2] + r * math.sin(2 * math.pi * k / segments))) for k in range(segments)]
+             for r, y in profile]
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(segments):
+            j = (k + 1) % segments
+            bm.faces.new((r0[k], r0[j], r1[j], r1[k]))
+    bm.faces.new(rings[0])
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    return mesh_object(name, bm, mat)
+
+
+def gable_roof(prefix, w, d, wall_h, rise, mats, eave=4.0, gable_over=3.0, thick=3.0, ridge="z", centre=(0.0, 0.0)):
+    """A slab gable roof over a w x d box whose walls are wall_h high, with the gable infill walls under it.
+
+    ridge "z": gables face the camera (like the farm house); ridge "x": the long eave side faces the camera.
+    mats: dict with "walls" (gable infill), "roof" and "fascia". Returns the eave height.
+    """
+    span, length = (w, d) if ridge == "z" else (d, w)
+    half = span / 2 + eave
+    full_rise = rise * (span + 2 * eave) / span
+    eave_y = wall_h - rise * eave / (span / 2) + thick
+    cx, cz = centre
+    prism(f"{prefix}gables", [(-span / 2, 0), (span / 2, 0), (0, rise)], length, mats["walls"], along=ridge,
+          centre=(cx, wall_h - 0.5, cz))
+    prism(f"{prefix}roof", [(-half, 0), (0, full_rise), (half, 0), (half, -thick), (0, full_rise - thick),
+                           (-half, -thick)], length + 2 * gable_over, mats["roof"], along=ridge,
+          centre=(cx, eave_y, cz))
+    slope = math.degrees(math.atan2(full_rise, half))
+    board = math.hypot(half, full_rise) + 1
+    board_y = eave_y + full_rise / 2 + 0.5
+    # Fascia boards only on a gable facing the camera; a side gable (ridge "x") shows the roof slab's own edge
+    if ridge == "z":
+        for side in (-1, 1):
+            art_box(f"{prefix}fascia{side}", (board, 2.5, 2.0), (cx + side * half / 2, board_y,
+                                                                 cz + length / 2 + gable_over), mats["fascia"],
+                    rot=(0, 0, -side * slope))
+    return eave_y

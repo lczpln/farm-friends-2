@@ -1,0 +1,89 @@
+{
+ "id": "placa-vila",
+ "label": "Placa \"Vila do Sino\" (fazenda)",
+ "glb": {
+  "file": "models/placa-vila.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.2
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "nome",
+   "pixels": {
+    "at": [
+     "0 * (2 * $art)",
+     "10.5 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "tabuas",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "W": "@algodao+1",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "WW......WW...WWWWWW...WW...........WWWW..........WWWWWW.......WWWW...",
+     "WWs.....WWs..WWWWWWs..WWs..........WWWWs.........WWWWWWs......WWWWs..",
+     "WWs.....WWs...sWWsss..WWs........WW.sssWW........WWssssWW...WW.sssWW.",
+     "WWs.....WWs....WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "WWs.....WWs....WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "WWs.....WWs....WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "WWs.....WWs....WWs....WWs........WWWWWWWWs.......WWs...WWs..WWs...WWs",
+     "WWs.....WWs....WWs....WWs........WWWWWWWWs.......WWs...WWs..WWs...WWs",
+     ".sWW..WW.ss....WWs....WWs........WWssssWWs.......WWs...WWs..WWs...WWs",
+     "..WWs.WWs......WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "..WWs.WWs......WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "..WWs.WWs......WWs....WWs........WWs...WWs.......WWs...WWs..WWs...WWs",
+     "...sWW.ss....WWWWWW...WWWWWWWW...WWs...WWs.......WWWWWW.ss...sWWWW.ss",
+     "....WWs......WWWWWWs..WWWWWWWWs..WWs...WWs.......WWWWWWs......WWWWs..",
+     ".....ss.......ssssss...ssssssss...ss....ss........ssssss.......ssss..",
+     ".....................................................................",
+     ".....................................................................",
+     ".....................................................................",
+     ".....................................................................",
+     ".....................................................................",
+     "................WWWWWW...WWWWWW...WW....WW.....WWWW..................",
+     "................WWWWWWs..WWWWWWs..WWs...WWs....WWWWs.................",
+     "..............WW.ssssss...sWWsss..WWWW..WWs..WW.sssWW................",
+     "..............WWs..........WWs....WWWWs.WWs..WWs...WWs...............",
+     "..............WWs..........WWs....WWWWs.WWs..WWs...WWs...............",
+     "..............WWs..........WWs....WWWWs.WWs..WWs...WWs...............",
+     "...............sWWWW.......WWs....WWssWWWWs..WWs...WWs...............",
+     "................WWWWs......WWs....WWs.WWWWs..WWs...WWs...............",
+     ".................sssWW.....WWs....WWs.WWWWs..WWs...WWs...............",
+     "....................WWs....WWs....WWs.WWWWs..WWs...WWs...............",
+     "....................WWs....WWs....WWs..sWWs..WWs...WWs...............",
+     "....................WWs....WWs....WWs...WWs..WWs...WWs...............",
+     "..............WWWWWW.ss..WWWWWW...WWs...WWs...sWWWW.ss...............",
+     "..............WWWWWWs....WWWWWWs..WWs...WWs....WWWWs.................",
+     "...............ssssss.....ssssss...ss....ss.....ssss................."
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}

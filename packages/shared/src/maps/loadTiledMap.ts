@@ -53,10 +53,9 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
       continue
     }
     const position = toTile(object.x, object.y)
-    pieces.push({ id: object.id, piece: tile.frame, position })
-    if (tile.footprint.length > 0) {
-      collision.blockPolygon(tile.footprint.map((point) => vec2(position.x + point.x, position.y + point.y)))
-    }
+    const footprint = tile.footprint.map((point) => vec2(position.x + point.x, position.y + point.y))
+    pieces.push({ id: object.id, piece: tile.frame, position, footprint })
+    if (footprint.length > 0) collision.blockPolygon(footprint)
   }
 
   const spawns = new Map<string, Vec2>()

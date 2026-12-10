@@ -4,21 +4,32 @@ import { nextEntryStep } from '../../account/entryRoute'
 import { AccountError, type PlayerProfile } from '../../account/AccountGateway'
 import { enterAsDevPlayer } from '../../account/devEntry'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
-import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
+import {
+  CONNECTION_NOTICE,
+  ENTRY_DEPTH,
+  ENTRY_TEXT,
+  HUD_FONT_KEY,
+  LAYOUT,
+  LOADING_HEN,
+  TIMING,
+} from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText } from '../../ui/entryText'
 import { LoadingBar } from '../../ui/LoadingBar'
+import { LoadingHen } from '../../ui/LoadingHen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
 import { ENTRY_SKIPPED, addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
 /**
- * The first screen: the farm under the logo while the game loads behind a straw loading bar, then "Toque para
- * começar". A tap sends the player to whatever they still lack (login, character, farm) or into the farm.
+ * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
+ * straw and pecking at it, then "Toque para começar" (the hen keeps pecking at the bar's end). A tap sends the player
+ * to whatever they still lack (login, character, farm) or into the farm.
  */
 export class TitleScene extends Phaser.Scene {
   private bar: LoadingBar | undefined
+  private hen: LoadingHen | undefined
   private leaving = false
   private prompt: Phaser.GameObjects.BitmapText | undefined
   private blink: Phaser.Time.TimerEvent | undefined
@@ -30,6 +41,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   init(): void {
+    this.hen = undefined
     this.leaving = false
     this.prompt = undefined
     this.blink = undefined
@@ -42,12 +54,23 @@ export class TitleScene extends Phaser.Scene {
     addLogo(this)
     this.bar = new LoadingBar(this, this.scale.width / 2, this.promptY())
     this.bar.set(0)
+    const bar = this.bar
+    this.hen = new LoadingHen(this, {
+      startX: bar.innerLeft(),
+      footY: bar.top() + LOADING_HEN.footIntoBarPx,
+      edgeX: () => bar.fillEdgeX(),
+    })
     this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => this.bar?.set(progress))
     queueGameAssets(this.load)
   }
 
   create(): void {
     prepareGameAssets(this)
+    if (this.bar) {
+      // the bar goes; she walks on to where its end was and pecks there
+      const endX = this.bar.innerRight()
+      this.hen?.follow({ startX: endX, footY: this.bar.top() + LOADING_HEN.footIntoBarPx, edgeX: () => endX })
+    }
     this.bar?.destroy()
     this.bar = undefined
     if (ENTRY_SKIPPED) {

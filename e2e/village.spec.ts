@@ -7,6 +7,7 @@ const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
 /** Loading the other map's scene and joining its room: slow CI runners need well over 15 s. */
 const TRAVEL_TIMEOUT_MS = 30_000
+const VILLAGE_TEST_TIMEOUT_MS = 240_000
 /** How long a point must stay put on the page to count as settled (the camera glides per frame, slower on CI). */
 const SETTLE_POLL_MS = 150
 /** A walk across the farm to its gate: slow CI runners with two games open take well over 15 s. */
@@ -44,7 +45,9 @@ async function goThroughGate(page: Page, near: readonly number[], door: readonly
 test('online: the farm gate leads to one shared village, the game reopens there, and the gate leads home', async ({
   newFarmer,
 }) => {
-  test.slow()
+  // Three trips, a reload and four walks: about 30 s locally, and CI runners are about 4.5x slower (the whole suite
+  // takes 3 min locally, 14 min on CI), past test.slow()'s 90 s.
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
   const lu = await newFarmer(`Lu${tag}`, `Sitio Lu ${tag}`)
   const bia = await newFarmer(`Bia${tag}`, `Sitio Bia ${tag}`)

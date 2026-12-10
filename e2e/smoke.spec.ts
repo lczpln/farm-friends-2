@@ -3,6 +3,9 @@ import { PHONE_TAG, bubbleOf, openGame, position, walkTo } from './game'
 
 /** The camera eases after the player stops; bubble positions on the page are read once it settles. */
 const CAMERA_SETTLE_MS = 600
+/** The camera has arrived when the player is within this share of the canvas from its centre. */
+const CENTRED_SHARE = 0.05
+const CAMERA_ARRIVE_TIMEOUT_MS = 10_000
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
 
@@ -117,8 +120,14 @@ test('a one-finger drag on the ground pans the camera, and a walk order brings i
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
 
   const end = await walkTo(page, 15, 21)
-  await page.waitForTimeout(CAMERA_SETTLE_MS)
-  const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
-  expect(Math.abs(onPage.x - (box.x + box.width / 2))).toBeLessThan(box.width * 0.05)
-  expect(Math.abs(onPage.y - (box.y + box.height / 2))).toBeLessThan(box.height * 0.05)
+  // The camera glides a little each frame, so on a slow CI runner it is still on its way after CAMERA_SETTLE_MS
+  // (27 px short once): wait for it to arrive rather than for a fixed time.
+  const offCentre = async () => {
+    const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
+    return Math.max(
+      Math.abs(onPage.x - (box.x + box.width / 2)) / box.width,
+      Math.abs(onPage.y - (box.y + box.height / 2)) / box.height,
+    )
+  }
+  await expect.poll(offCentre, { timeout: CAMERA_ARRIVE_TIMEOUT_MS }).toBeLessThan(CENTRED_SHARE)
 })

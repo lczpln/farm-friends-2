@@ -1,0 +1,25 @@
+{
+ "id": "cisco",
+ "label": "Cisco da galinha",
+ "note": "Straw specks popping at the hen's beak when she pecks at the loading bar's straw: three or four tiny bits up and out, falling back, once.",
+ "frames": 6,
+ "fps": 20,
+ "canvas": [20, 16],
+ "origin": [10, 13],
+ "burst": true,
+ "colors": ["@palha+1", "@palha", "@milho"],
+ "layers": [
+  {
+   "count": 4,
+   "life": 5,
+   "lifeVary": 0.2,
+   "speed": [1.8, 3.2],
+   "angle": [-150, -30],
+   "gravity": 0.55,
+   "radius": [1.3, 1],
+   "shape": "blob",
+   "outline": false,
+   "fade": false
+  }
+ ]
+}
