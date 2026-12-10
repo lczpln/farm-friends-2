@@ -1,0 +1,122 @@
+{
+ "font": "contagem",
+ "face": "contagem",
+ "size": 20,
+ "image": "contagem.png",
+ "pixelScale": 2,
+ "capHeight": 10,
+ "base": 11,
+ "lineHeight": 16,
+ "style": {
+  "fill": "@janela",
+  "gradient": null,
+  "outline": "@contorno",
+  "outlineWidth": 2,
+  "shadow": false,
+  "light": true,
+  "shine": 0,
+  "spacing": 0
+ },
+ "draw": "pen on the baseline; for each character draw its rect with its top left at (pen + xoffset, baseline + yoffset), each over the one before, then move the pen by xadvance. No kerning. Art pixels",
+ "chars": {
+  "0": {
+   "x": 2,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "1": {
+   "x": 12,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "2": {
+   "x": 22,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "3": {
+   "x": 32,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "4": {
+   "x": 42,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "5": {
+   "x": 52,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "6": {
+   "x": 62,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "7": {
+   "x": 72,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "8": {
+   "x": 82,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  "9": {
+   "x": 92,
+   "y": 2,
+   "w": 8,
+   "h": 12,
+   "xoffset": -1,
+   "yoffset": -11,
+   "xadvance": 8
+  },
+  " ": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "xoffset": 0,
+   "yoffset": 0,
+   "xadvance": 8
+  }
+ }
+}
