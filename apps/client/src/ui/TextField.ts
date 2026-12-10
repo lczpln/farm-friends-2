@@ -10,8 +10,8 @@ import { shakeFeel } from './kit/feel'
 const CARET = '_'
 /** The typed text's distance from the slot's left edge (art px). */
 const TEXT_INSET = atDensity(5)
-/** The placeholder reads clearly on the dark slot (the critic and Lucas found it too faint), yet as a hint. */
-const PLACEHOLDER_ALPHA = 0.75
+/** The placeholder reads on the dark slot (0.45 was too faint) yet never as a typed name (0.75 did, critic r1). */
+const PLACEHOLDER_ALPHA = 0.6
 /** A drawn icon at the slot's right end sits this far in from the edge (to its middle). */
 const ICON_INSET = atDensity(10)
 /** Phones zoom into inputs whose text is under 16 CSS px; the input is invisible, so size it up. */
@@ -32,6 +32,9 @@ export class TextField {
   private readonly shown: Phaser.GameObjects.BitmapText
   private readonly placeholder: Phaser.GameObjects.BitmapText
   private icon: Phaser.GameObjects.Image | undefined
+  private readonly listeners: ((value: string) => void)[] = []
+  /** The text the listeners last heard of; checked every frame, so every way the text changes is caught. */
+  private heard = ''
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -94,9 +97,9 @@ export class TextField {
     return this
   }
 
-  /** Calls back on every change of the text. */
+  /** Calls back on every change of the text (typed, pasted, filled in by the browser or set by code). */
   onInput(listener: (value: string) => void): void {
-    this.input.addEventListener('input', () => listener(this.input.value))
+    this.listeners.push(listener)
   }
 
   /** Shakes the slot: it has to be filled first. */
@@ -135,6 +138,10 @@ export class TextField {
   }
 
   private update(): void {
+    if (this.input.value !== this.heard) {
+      this.heard = this.input.value
+      for (const listener of this.listeners) listener(this.heard)
+    }
     const focused = document.activeElement === this.input
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
     const text = this.input.value + (focused && blinkOn ? CARET : '')

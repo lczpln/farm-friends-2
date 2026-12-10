@@ -19,7 +19,7 @@ export class PictureButton {
   private readonly face: Phaser.GameObjects.Image
   private readonly caption: Phaser.GameObjects.BitmapText | undefined
   private pressed = false
-  private dimmed = false
+  private dimmedNow = false
   enabled = true
   /** Asked for on every press; null for a silent button. */
   sound: string | null = SOUND.tap
@@ -57,6 +57,11 @@ export class PictureButton {
     this.container.once(Phaser.GameObjects.Events.DESTROY, () => liveButtons.delete(this))
   }
 
+  /** Shown as not ready yet (setDimmed). */
+  get dimmed(): boolean {
+    return this.dimmedNow
+  }
+
   get width(): number {
     return this.face.width
   }
@@ -78,10 +83,33 @@ export class PictureButton {
 
   /** Looks unavailable but still answers (a press can then say what is missing). */
   setDimmed(dimmed: boolean): this {
-    // Greyed, not see-through: half-transparent wood showed the grass through it.
-    this.dimmed = dimmed
-    if (!this.pressed) this.face.setTint(dimmed ? DIMMED_LOOK.tint : 0xffffff)
-    this.caption?.setAlpha(dimmed ? DIMMED_LOOK.captionAlpha : 1)
+    if (dimmed === this.dimmedNow) return this
+    this.dimmedNow = dimmed
+    // Paler wood, not see-through (half-transparent wood showed the grass) nor darker (it read as the name slot).
+    if (dimmed) {
+      if (!this.face.filters) this.face.enableFilters()
+      this.face.filters!.internal.addColorMatrix().colorMatrix.saturate(DIMMED_LOOK.saturate)
+    } else this.face.filters?.internal.clear()
+    if (dimmed) this.caption?.setTint(DIMMED_LOOK.captionTint)
+    else this.caption?.clearTint()
+    return this
+  }
+
+  /** A button that just became ready swells a little and settles, so the eye catches it. */
+  popReady(): void {
+    const scene = this.container.scene
+    scene.tweens.killTweensOf(this.container)
+    this.container.setScale(DIMMED_LOOK.readyPopScale)
+    scene.tweens.add({ targets: this.container, scale: 1, duration: DIMMED_LOOK.readyPopMs, ease: 'Back.easeOut' })
+  }
+
+  /** Lays a picture before the label, the two centred together on the button ("Sortear" with its dice). */
+  placeIconBeforeLabel(icon: Phaser.GameObjects.Image, gap: number): this {
+    if (!this.caption) return this
+    const total = icon.width + gap + this.caption.width
+    const left = -Math.floor(total / 2)
+    icon.setPosition(left + Math.floor(icon.width / 2), 0)
+    this.caption.setOrigin(0, 0.5).setPosition(left + icon.width + gap, 0)
     return this
   }
 
@@ -110,8 +138,9 @@ export class PictureButton {
     if (pressed && !this.enabled) return
     if (pressed === this.pressed) return
     this.pressed = pressed
-    this.face.setTint(pressed ? PRESSED_TINT : this.dimmed ? DIMMED_LOOK.tint : 0xffffff)
-    this.sink(pressed)
+    this.face.setTint(pressed ? PRESSED_TINT : 0xffffff)
+    // A button that is not ready yet gives no spring: its press is refused.
+    if (!this.dimmedNow) this.sink(pressed)
     for (const child of this.container.list) {
       if (child !== this.face) (child as unknown as Phaser.GameObjects.Components.Transform).y = pressed ? 1 : 0
     }

@@ -1,0 +1,50 @@
+{
+ "id": "girar-esquerda",
+ "label": "Girar para a esquerda",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao",
+   "B": "@algodao+1",
+   "C": "@algodao-2"
+  },
+  "rows": [
+   "................................",
+   "................C...............",
+   "...............BC...............",
+   "..............BAC...............",
+   "............BBAAC...............",
+   "...........BAAAAABBC............",
+   "..........BAAAAAAAAABC..........",
+   ".........BAAAAAAAAAAAABC........",
+   "........CAAAAAAAAAAAAAAAC.......",
+   ".........CAAAAAAAAAAAAAAAC......",
+   "..........CAAAAAACCAAAAAAC......",
+   "...........CAAAAC..CAAAAAAC.....",
+   "............CCAAC...CAAAAAC.....",
+   "..............CAC....CAAAAAC....",
+   "...............CC.....BAAAAC....",
+   "................C.....BAAAAC....",
+   ".....BBBBBC...........BAAAAC....",
+   ".....BAAAAC...........BAAAAC....",
+   ".....BAAAAC...........BAAAAC....",
+   ".....CAAAAAC.........BAAAAAC....",
+   "......BAAAAAC.......BAAAAAC.....",
+   "......CAAAAAAC.....BAAAAAAC.....",
+   ".......BAAAAAABBBBBAAAAAAC......",
+   ".......CAAAAAAAAAAAAAAAAAC......",
+   "........CAAAAAAAAAAAAAAAC.......",
+   ".........CCAAAAAAAAAAACC........",
+   "...........CCAAAAAAACC..........",
+   ".............CCCCCCC............",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

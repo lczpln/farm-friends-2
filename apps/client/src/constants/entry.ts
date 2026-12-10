@@ -44,16 +44,17 @@ export const LAYOUT = {
   /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
   turnButtonOffsetX: atDensity(38),
   turnButtonAboveFoot: atDensity(14),
-  /**
-   * The dice sits on the options paper's top-left corner (the right one is taken by the first row's arrow), this far
-   * in from its left edge and down from its top, clear of the name field and the "Corpo" label.
-   */
-  diceInset: { x: atDensity(10), y: atDensity(4) },
+  /** Rows of the options paper (their round arrow buttons touch: a gap would not fit the iPhone SE column). */
   optionRowHeight: atDensity(16),
+  /** The first row's top, down from the paper's top; "Sortear" sits at the paper's foot, its middle this far up. */
+  optionsTop: atDensity(6),
+  randomButtonFromBottom: atDensity(13),
+  /** In a button with an icon before its label: the gap between them. */
+  iconLabelGap: atDensity(2),
   optionLabelX: atDensity(10),
   optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
-  panelGap: atDensity(6),
+  panelGap: atDensity(5),
   /**
    * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
    * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
@@ -145,8 +146,12 @@ export const COLOUR = {
 export const START_FEEL = { popFromScale: 0.9, pulseScale: 1.05 } as const
 export const PRESSED_TINT = 0xd8c8b0
 export const DISABLED_ALPHA = 0.5
-/** A button that still answers but is not ready yet ("Pronto" with no name): greyed wood, faint label. */
-export const DIMMED_LOOK = { tint: 0x8c8478, captionAlpha: 0.55 } as const
+/**
+ * A button that still answers but is not ready yet ("Pronto" with no name): its plank keeps its light wood, about 30%
+ * less saturated (ColorMatrix saturate), the label in the plank's mid tone, and no press spring (critic r1). When it
+ * becomes ready it pops from `readyPopScale` back to its size.
+ */
+export const DIMMED_LOOK = { saturate: -0.45, captionTint: 0xc8925f, readyPopScale: 1.06, readyPopMs: 180 } as const
 /** A wood button sinks to this size while pressed (about 5%, Lucas 2026-12-10) and springs back on release. */
 export const BUTTON_FEEL = { pressScale: 0.95, sinkMs: 50, springMs: 120 } as const
 /** "Pronto" pressed with no name: the name field shakes this far, this many swings, over this long. */

@@ -1,0 +1,17 @@
+{
+ "id": "ui-botao-pequeno",
+ "label": "Entrada: Botão de tábua pequeno (Sortear)",
+ "mode": "screen",
+ "size": [
+  288,
+  64
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

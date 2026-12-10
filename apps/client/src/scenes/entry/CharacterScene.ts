@@ -33,6 +33,8 @@ const BACKDROP_VEIL_ALPHA = 0.35
 /** Rows whose change is a change of clothes (the cloth sound); body and skin are not. */
 const BODY_ROWS: ReadonlySet<DraftOption['id']> = new Set(['corpo', 'pele'])
 const DICE_ICON = 'dado'
+/** Curved arrows turn the farmer; the straight ones step through the options. */
+const TURN_ICON = { left: 'girar-esquerda', right: 'girar-direita' } as const
 const PENCIL_ICON = 'lapis'
 
 interface CharacterSceneData {
@@ -185,15 +187,14 @@ export class CharacterScene extends Phaser.Scene {
       )
       button.container.setDepth(ENTRY_DEPTH.widgets)
     }
-    turn(-LAYOUT.turnButtonOffsetX, 'seta-esquerda', -1)
-    turn(LAYOUT.turnButtonOffsetX, 'seta-direita', 1)
+    turn(-LAYOUT.turnButtonOffsetX, TURN_ICON.left, -1)
+    turn(LAYOUT.turnButtonOffsetX, TURN_ICON.right, 1)
   }
 
   private addOptionRows(panel: Phaser.GameObjects.Image): void {
     const options = this.draft.options()
     const left = panel.x - Math.floor(panel.width / 2)
-    const rowsHeight = options.length * LAYOUT.optionRowHeight
-    const firstRowY = panel.y - rowsHeight / 2 + LAYOUT.optionRowHeight / 2
+    const firstRowY = panel.y - Math.floor(panel.height / 2) + LAYOUT.optionsTop + LAYOUT.optionRowHeight / 2
     const rows = this.add.container(0, 0).setDepth(ENTRY_DEPTH.widgets)
     options.forEach((option, row) => {
       const before = this.children.list.length
@@ -212,20 +213,20 @@ export class CharacterScene extends Phaser.Scene {
     })
   }
 
-  /** The dice: a round wood button on the paper's top-left corner. */
+  /** "Sortear": a small wood button with the dice, centred at the paper's foot (one thumb's reach on a phone). */
   private addDice(panel: Phaser.GameObjects.Image): void {
-    const x = panel.x - Math.floor(panel.width / 2) + LAYOUT.diceInset.x
-    const y = panel.y - Math.floor(panel.height / 2) + LAYOUT.diceInset.y
+    const y = panel.y + Math.floor(panel.height / 2) - LAYOUT.randomButtonFromBottom
+    const icon = addIcon(this, 0, 0, DICE_ICON)
     const dice = new PictureButton(
       this,
-      x,
+      panel.x,
       y,
-      ENTRY_SCENE.roundButton,
+      ENTRY_SCENE.smallButton,
       ENTRY_TEXT.randomLook,
-      null,
+      HUD_FONT_KEY,
       () => this.randomize(),
-      addIcon(this, 0, 0, DICE_ICON),
-    )
+      icon,
+    ).placeIconBeforeLabel(icon, LAYOUT.iconLabelGap)
     dice.sound = SOUND.dice
     dice.container.setDepth(ENTRY_DEPTH.widgets + 1)
   }
@@ -248,7 +249,12 @@ export class CharacterScene extends Phaser.Scene {
 
   /** "Pronto" looks unavailable until a name is typed (it still answers: a press shakes the name field). */
   private showReady(): void {
-    this.done.setDimmed(!validateCharacterName(this.nameField.value).ok)
+    const ready = validateCharacterName(this.nameField.value).ok
+    const woke = ready && this.done.dimmed
+    this.done.setDimmed(!ready)
+    if (!woke) return
+    this.done.popReady()
+    this.audio.play(SOUND.tap)
   }
 
   private async save(): Promise<void> {
