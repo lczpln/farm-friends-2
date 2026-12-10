@@ -1,37 +1,58 @@
 {
  "id": "pinheiro",
  "label": "pinheiro",
- "kit": "tree",
- "colors": {
-  "leaf": "folha",
-  "shade": "pinho",
-  "tip": "grama",
-  "bark": "madeira-escura",
-  "ridge": "madeira"
+ "note": "Conifer from art/models/arvores.py (Blender): five skirts of needles, each its own slot copa-N (bottom to top), over a straight trunk.",
+ "glb": {
+  "file": "models/pinheiro.glb",
+  "unit": 2,
+  "textureMode": "material"
  },
- "values": {
-  "tiers": 4,
-  "tierStep": 1,
-  "crownW": 80,
-  "crownH": 128,
-  "trunkH": 56,
-  "trunkW": 14,
-  "scale": 10,
-  "scaleShape": "1",
-  "scaleTall": 1.5,
-  "scaleFan": 50,
-  "scaleHang": 4,
-  "scaleTop": 1.5,
-  "scaleUnder": 1.5,
-  "scaleSun": 0.03,
-  "barkFlat": 1,
-  "roots": 2,
-  "branches": 0,
-  "scaleDome": 2,
-  "scaleDark": 0.45,
-  "scaleCast": 4,
-  "scaleGrade": 0.6,
-  "crownRound": 1
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl"
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     9,
+     14
+    ],
+    "shape": 1,
+    "shares": [
+     0.42,
+     0.32,
+     0.22,
+     0.04
+    ],
+    "rim": [
+     1,
+     2
+    ],
+    "top": 1.5,
+    "under": 1.5,
+    "cast": [
+     4,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 5,
+    "fan": 55,
+    "dome": 2
+   }
+  }
  },
  "polish": {
   "holes": true
