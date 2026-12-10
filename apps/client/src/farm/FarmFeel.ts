@@ -114,9 +114,9 @@ export class FarmFeel {
     this.parts.audio.play(SOUND.drawWater, CAN_FEEL.lastDropsSemitones)
   }
 
-  /** Water pours into the can: its sound and "Regador cheio" over the farmer (the well squashes in the scene). */
+  /** Water pours into the can: its sound and "Regador cheio" right over the farmer's hat (the event's point). */
   private canFilled(event: FeedbackEvents['canFilled']): void {
-    this.parts.labels.rise(CAN_FEEL.full, this.above(event), CAN_FEEL.icon, CAN_FEEL.labelMs)
+    this.parts.labels.rise(CAN_FEEL.full, { x: event.screenX, y: event.screenY }, CAN_FEEL.icon, CAN_FEEL.labelMs)
     this.parts.audio.play(SOUND.water)
     this.parts.audio.play(SOUND.drawWater)
   }

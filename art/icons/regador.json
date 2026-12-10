@@ -14,7 +14,10 @@
    "D": "@ferro",
    "E": "@ferro+3",
    "F": "@ferro-3",
-   "G": "@ferro-2"
+   "G": "@ferro-2",
+   "H": "@agua+2",
+   "W": "@agua+1",
+   "V": "@agua"
   },
   "rows": [
    "................................",
@@ -29,10 +32,10 @@
    "....BB...........CC......CCC....",
    "....B.............C......BC.....",
    "...BB.EEEAEAAAAA...C....BC......",
-   "...EEEAAFFFFFFAAAABC....BC......",
-   "..EAAFFFFFFFFFFFFAAB...BC.......",
-   ".BAAAFFFFFFFFFFFFABBC.BC........",
-   ".BAAAAAAFFFFFFAABBBCC.BC........",
+   "...EEEAAHHHHHHAAAABC....BC......",
+   "..EAAWWWWWWWWWWWWAAB...BC.......",
+   ".BAAAWWWWWWWWWWWWABBC.BC........",
+   ".BAAAAAAVVVVVVAABBBCC.BC........",
    ".BAAAABBBBBBBBBBDCCCCBC.........",
    ".BAAAAABBBBBBDDDDCCCCC..........",
    ".BAAAAAABBBBBBDDDCCCCC..........",

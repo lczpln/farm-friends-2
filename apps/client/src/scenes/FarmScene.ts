@@ -19,6 +19,7 @@ import {
   vec2,
   worldToTile,
   type MapDoor,
+  type MapPiece,
   type FarmMapFile,
   type CommandOutcome,
   type FarmCommand,
@@ -45,7 +46,7 @@ import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
-import { FARM_REFRESH_MS } from '../constants/farm'
+import { FARM_REFRESH_MS, WELL_USE } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
   ACTION,
@@ -57,7 +58,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
-import { CAN_FEEL, LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
+import { CAN_FEEL, LABEL_FONT_KEY, TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -638,7 +639,7 @@ export class FarmScene extends Phaser.Scene {
     this.putToolDown()
     if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.action === ACTION.drawWater) this.walkTo(choice.tile.x, choice.tile.y, () => this.drawWater())
+    else if (choice.action === ACTION.drawWater) this.goToWell()
     else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
     else if (choice.action === ACTION.fish) this.goFishing(choice.tile)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
@@ -824,18 +825,39 @@ export class FarmScene extends Phaser.Scene {
   }
 
   /** At the well: the can is filled. The farmer turns to it, the well squashes and splashes, and the can says so. */
+  /** "Tirar água": the farmer walks to the well's use point, in front of it, and draws there. */
+  private goToWell(): void {
+    const well = this.wellPiece()
+    if (!well) return
+    this.walkTo(well.position.x + WELL_USE.du, well.position.y + WELL_USE.dv, () => this.drawWater())
+  }
+
+  private wellPiece(): MapPiece | undefined {
+    return this.map.pieces.find((piece) => piece.piece === FARM_PIECE.well)
+  }
+
+  /** At the well: the server refills the can; the farmer faces the well, it squashes and splashes over the rim. */
   private drawWater(): void {
-    const well = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.well)
+    const well = this.wellPiece()
     if (!well || !this.isNearPiece(FARM_PIECE.well)) return
     if (this.session?.run({ type: FARM_COMMAND.refill }).refusal) {
       this.audio.play(SOUND.denied)
       return
     }
-    this.player.face(well.position.x, well.position.y)
+    const { x, y } = well.position
+    this.player.face(x, y)
     if (this.well) squashFeel(this, this.well, PIECE_SQUASH)
-    this.workEffects.playAtPoint(EFFECT.splash, well.position.x, well.position.y)
-    const farmer = this.farmerOnScreen()
-    this.feedback.emit('canFilled', { screenX: farmer.x, screenY: farmer.headTop })
+    const toward = WELL_USE.splashToward
+    const farmer = this.player.position
+    this.workEffects.playAtPoint(
+      EFFECT.splash,
+      x + (farmer.x - x) * toward,
+      y + (farmer.y - y) * toward,
+      WELL_USE.rimLift,
+    )
+    // Over the farmer's hat, where the harvest stars show: cause and effect together.
+    const head = this.farmerOnScreen()
+    this.feedback.emit('canFilled', { screenX: head.x, screenY: head.headTop - TOUCH_FEEDBACK.overHead })
   }
 
   /** At the box: the panel opens on what can go in it. */

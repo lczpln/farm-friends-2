@@ -162,10 +162,11 @@ export const BUBBLE_FEEL = {
   popScale: 1.4,
   popMs: 130,
   specks: 6,
-  speckSize: atDensity(1.5),
+  speckSize: atDensity(2),
   speckReach: atDensity(10),
   speckMs: 220,
-  speckColours: [BUBBLE_PAPER_COLOURS.light, BUBBLE_PAPER_COLOURS.paper, BUBBLE_PAPER_COLOURS.outline],
+  /** The darker paper tones, so the specks read against the light bubble and the ground (critic, PR 63). */
+  speckColours: [BUBBLE_PAPER_COLOURS.shade, BUBBLE_PAPER_COLOURS.fibre, BUBBLE_PAPER_COLOURS.outline],
 } as const
 
 /**
