@@ -182,7 +182,7 @@ it was drawn by the same artist as that house.
   (`levelShare`; the ring advances when the "+XP" lands) and the energy bar in segments of 10 (number only on a tap
   or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
   the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
-  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts).
+  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts). The Bolsa (critique 04, Bolsa): the medal's wood disc at the bottom right (hops and wears a green pip when something lands) opens a sheet that rises from its corner over a dimmed world (`ui/bag/BagSheet`): a wood frame and paper drawn per row count (`hud-bolsa-<rows>`, 3 to 6), paper folder tabs (icon always, title only when open), a wood X, 5 columns with empty slots filling the rows, the tapped item's name and price at the paper's foot. The shipping box opens the same sheet.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.

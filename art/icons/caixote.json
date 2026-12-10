@@ -1,0 +1,54 @@
+{
+ "id": "caixote",
+ "label": "Caixote",
+ "note": "HUD: tab of what is in the shipping box (critique 04, Bolsa). A slatted crate seen from the front.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira-escura-1",
+   "B": "@madeira+2",
+   "C": "@madeira+1",
+   "D": "@madeira",
+   "M": "@madeira-1",
+   "L": "@madeira-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".....BCCBBBBBBBBBBBBBBBBMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCMMMMMMMMMMMMMMMMMML.....",
+   ".....BCCAAAAAAAAAAAAAAAAMML.....",
+   ".....BCCBBBBBBBBBBBBBBBBMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCMMMMMMMMMMMMMMMMMML.....",
+   ".....BCCAAAAAAAAAAAAAAAAMML.....",
+   ".....BCCBBBBBBBBBBBBBBBBMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCMMMMMMMMMMMMMMMMMML.....",
+   ".....BCCAAAAAAAAAAAAAAAAMML.....",
+   ".....BCCBBBBBBBBBBBBBBBBMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCDDDDDDDDDDDDDDDDMML.....",
+   ".....BCCMMMMMMMMMMMMMMMMMML.....",
+   ".....BCCLLLLLLLLLLLLLLLLMML.....",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

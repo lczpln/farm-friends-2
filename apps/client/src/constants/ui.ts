@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { BAG_SHEET_ART } from './entryArt'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -31,12 +32,14 @@ export const PAPER_LABEL = {
   iconSize: atDensity(16),
 } as const
 
-/** The bag (Bolsa): a button at the bottom right, a paper grid of item cells. */
+/**
+ * The bag (Bolsa, critique 04): a wood disc at the bottom right (the Nível medal's piece) opens a sheet that rises out
+ * of its corner: a wood frame, paper inside, folder tabs on top and a grid of item cells. Sizes in art px.
+ */
 export const BAG = {
-  buttonSize: atDensity(24),
   margin: atDensity(6),
-  columns: 5,
-  cell: atDensity(26),
+  columns: BAG_SHEET_ART.columns,
+  cell: atDensity(BAG_SHEET_ART.cell),
   /** The count sits inside the slot's lower right corner. */
   countInset: atDensity(2),
   /**
@@ -51,6 +54,81 @@ export const BAG = {
   /** The icon leans a little left, inside the slot, so a two-digit count chip covers less of it (critique 01, round 3). */
   iconLean: atDensity(1),
   maxStars: 3,
+} as const
+
+/** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
+export const BAG_TAB_ICON = { bag: 'bolsa', seeds: 'semente', toShip: 'moeda', inBox: 'caixote' } as const
+
+/** The Bolsa button: a hop when something lands in it, a squash when pressed, a green pip while something is new. */
+export const BAG_BUTTON = {
+  hop: atDensity(3),
+  hopMs: 90,
+  squash: { scaleX: 1.12, scaleY: 0.88, ms: 90 },
+  pip: {
+    key: 'bag-pip',
+    /** Diameter, and the pip's centre from the button's centre (on the rim, upper right). */
+    size: atDensity(4),
+    offsetX: atDensity(8),
+    offsetY: -atDensity(8),
+    colours: { fill: 0x6cc24a, light: 0xb4ec7c, rim: 0x2f5a1a },
+  },
+} as const
+
+/** The bag sheet's layout, look and motion (critique 04, Bolsa). */
+export const BAG_SHEET = {
+  border: atDensity(BAG_SHEET_ART.border),
+  padding: atDensity(BAG_SHEET_ART.padding),
+  footer: atDensity(BAG_SHEET_ART.footer),
+  /** Space between the sheet's foot and the top of the Bolsa button. */
+  aboveButton: atDensity(4),
+  /** Space kept above the sheet's tabs (under the HUD's top row). */
+  topClearance: atDensity(40),
+  tab: {
+    /** How far a tab reaches down behind the frame (only the open one shows through to the paper). */
+    overlap: atDensity(6),
+    /** Corner width the tab keeps whole when stretched sideways. */
+    corner: atDensity(6),
+    padX: atDensity(5),
+    iconGap: atDensity(2),
+    /** The first tab's left from the frame's left, and the space between tabs. */
+    firstX: atDensity(6),
+    gap: atDensity(1),
+    /** Closed tabs sit lower and a tone darker, behind the frame. */
+    closedDrop: atDensity(1),
+    closedTint: 0xd8c8a8,
+  },
+  /** The footer strip: its text from the paper's left and right, and a hairline above it. */
+  footerInset: atDensity(6),
+  footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
+  dim: { colour: 0x000000, alpha: 0.3 },
+  motion: {
+    riseFrom: atDensity(24),
+    openMs: 180,
+    cascadeMs: 20,
+    cellPopMs: 140,
+    cellPopFrom: 0.6,
+    closeMs: 120,
+    dropTo: atDensity(14),
+  },
+} as const
+
+/** Draw order of the bag over the HUD (added to UI_DEPTH): the dim world, then the sheet, then the button over it. */
+export const BAG_LAYER = {
+  dim: 20,
+  closedTab: 21,
+  frame: 22,
+  openTab: 23,
+  paper: 24,
+  tabMouth: 25,
+  slot: 26,
+  icon: 27,
+  badge: 28,
+  close: 30,
+  closeIcon: 31,
+  buttonShadow: 32,
+  button: 33,
+  buttonIcon: 34,
+  pip: 35,
 } as const
 /**
  * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from

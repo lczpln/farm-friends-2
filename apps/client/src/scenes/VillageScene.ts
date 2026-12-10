@@ -209,16 +209,11 @@ export class VillageScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.hud = new FarmHud(this, this.store)
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (open) =>
-      this.audio.play(open ? SOUND.open : SOUND.close),
-    )
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
-      callback: () => {
-        this.hud.updateEnergy(this.store.now())
-        this.hud.updateClock(this.lighting.hour.minute)
-      },
+      callback: () => this.hud.updateEnergy(this.store.now()),
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
@@ -264,6 +259,7 @@ export class VillageScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 

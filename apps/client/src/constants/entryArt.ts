@@ -41,7 +41,40 @@ export const HUD_SCENE = {
   toolChip: 'hud-chip',
   toolChipShort: 'hud-chip-curto',
   doneButton: 'hud-ok',
+  /** The bag sheet's folder tab (paper, stretched sideways only) and its round wood close button. */
+  sheetTab: 'hud-aba',
+  closeButton: 'hud-fechar',
 } as const
+
+/**
+ * The bag sheet (critique 04, Bolsa): a wood frame with paper inside, drawn once per row count so the planks and the
+ * paper keep their grain. Sizes in density-1 art px; tools/entry-ui.ts draws the scenes from them and the game lays
+ * the grid inside with the same numbers.
+ */
+export const BAG_SHEET_ART = {
+  cell: 26,
+  columns: 5,
+  /** The sheet is never shorter than this, so the empty slots show how much it holds. */
+  minRows: 3,
+  maxRows: 6,
+  /** The wood around the paper. */
+  border: 3,
+  /** Paper margin around the grid (the bottom one is under the footer strip). */
+  padding: 5,
+  /** The strip at the paper's foot that names the item tapped. */
+  footer: 14,
+} as const
+const BAG_ROW_COUNTS = Array.from(
+  { length: BAG_SHEET_ART.maxRows - BAG_SHEET_ART.minRows + 1 },
+  (_, i) => BAG_SHEET_ART.minRows + i,
+)
+/** The paper inside the sheet for this many rows, in density-1 art px. */
+export function bagPaperSize(rows: number): { w: number; h: number } {
+  const { cell, columns, padding, footer } = BAG_SHEET_ART
+  return { w: columns * cell + padding * 2, h: rows * cell + padding * 2 + footer }
+}
+export const bagFrameScene = (rows: number) => `hud-bolsa-${rows}`
+export const bagPaperScene = (rows: number) => `hud-bolsa-papel-${rows}`
 
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
@@ -59,6 +92,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(ENTRY_SCENE),
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),
+  ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
