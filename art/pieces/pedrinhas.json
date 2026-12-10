@@ -24,6 +24,18 @@
       [
        "3",
        "G"
+      ],
+      [
+       "4",
+       "Dupla"
+      ],
+      [
+       "5",
+       "Cinco"
+      ],
+      [
+       "6",
+       "Trio"
       ]
      ],
      "default": "2"
@@ -41,6 +53,15 @@
   },
   "G": {
    "tam": "3"
+  },
+  "Dupla": {
+   "tam": "4"
+  },
+  "Cinco": {
+   "tam": "5"
+  },
+  "Trio": {
+   "tam": "6"
   }
  },
  "parts": [
@@ -140,6 +161,95 @@
      "...........pppp.lppppp",
      "...........dddd.dddddd",
      ".................dddd."
+    ]
+   }
+  },
+  {
+   "id": "pedrinhas-dupla",
+   "if": "$tam == 4",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     "..lllp......",
+     ".llpppp..LP.",
+     ".lppppp.LPPP",
+     ".ddddd..PPPP",
+     "..ddd....DD."
+    ]
+   }
+  },
+  {
+   "id": "pedrinhas-cinco",
+   "if": "$tam == 5",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     ".........llp....",
+     "..LLP...lppp....",
+     ".LPPP...dddd.lp.",
+     ".PPPP........pp.",
+     "..DD...lllp..dd.",
+     "......llpppp....",
+     "......dddddd....",
+     "..lp............",
+     "..dd............"
+    ]
+   }
+  },
+  {
+   "id": "pedrinhas-trio",
+   "if": "$tam == 6",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "l": "@capacho+2",
+     "p": "@capacho",
+     "d": "@pedra-2",
+     "L": "@ardosia+2",
+     "P": "@ardosia",
+     "D": "@ardosia-3"
+    },
+    "rows": [
+     "......lllpp.....",
+     ".....llppppp....",
+     ".LP..lpppppp....",
+     "LPPP.ddddddd..lp",
+     "PPPP..ddddd..lpp",
+     ".DD...........dd"
     ]
    }
   }

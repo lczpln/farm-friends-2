@@ -1,0 +1,71 @@
+{
+ "id": "pisada-tufo-p-esq",
+ "label": "Pisada: tufo P (deita à esquerda)",
+ "of": "tufo@P",
+ "frames": 5,
+ "fps": 8,
+ "loop": false,
+ "durations": [
+  70,
+  110,
+  160,
+  160,
+  120
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    64,
+    4
+   ],
+   "x": {
+    "steps": [
+     -3,
+     -3,
+     -2,
+     1,
+     0
+    ]
+   },
+   "y": {
+    "steps": [
+     -2,
+     -2,
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    4,
+    64,
+    7
+   ],
+   "x": {
+    "steps": [
+     -1,
+     -1,
+     -1,
+     0,
+     0
+    ]
+   },
+   "y": {
+    "steps": [
+     -1,
+     -1,
+     -1,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

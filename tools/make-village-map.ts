@@ -176,6 +176,18 @@ const DRESSING: readonly Placed[] = [
   ['tufo_p', 12.4, 6.8],
   ['tufo_g', 24.5, 18.3],
   ['tufo_m', 28.8, 21],
+  // More grass in clumps beside the verge tufts (Lucas 2026-12-10): tall grass, a flowering tuft, sparse blades.
+  ['tufo_capim', 27.9, 30.5],
+  ['tufo_ralo', 27, 29.8],
+  ['tufo_flor', 30.7, 27.2],
+  ['tufo_ralo', 26.2, 27.2],
+  ['tufo_capim', 15.1, 13.9],
+  ['tufo_flor', 18.8, 16],
+  ['tufo_ralo', 5.8, 5.6],
+  ['tufo_capim', 12.8, 6.5],
+  ['tufo_ralo', 24.1, 18.6],
+  ['tufo_flor', 29.2, 21.3],
+  ['tufo_ralo', 16.2, 23.1],
   // Pebbles on the dirt.
   ['pedrinhas_m', 28.7, 29.4],
   ['pedrinhas_p', 27.4, 25.6],

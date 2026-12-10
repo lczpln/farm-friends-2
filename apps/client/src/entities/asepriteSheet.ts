@@ -1,7 +1,9 @@
 import type Phaser from 'phaser'
 
 const MS_PER_SECOND = 1000
-const LOOP_FOREVER = -1
+/** Phaser's `repeat` for a loop that never ends. */
+export const LOOP_FOREVER = -1
+export const PLAY_ONCE = 0
 
 /** The part of an Aseprite sheet (hash format) the game needs. */
 export interface AsepriteSheet {
@@ -59,20 +61,29 @@ export function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey
   }
 }
 
+/** A loaded strip: its frame count. */
+export interface StripInfo {
+  frames: number
+}
+
 /**
  * An effect's strip (atelier `efeitos/<id>`: one tag, frames in the sheet's order) as one scene animation under its
- * texture key, played once. Nothing when the sheet is not loaded.
+ * texture key, each frame held for its own duration; played once unless `repeat` says otherwise (LOOP_FOREVER for
+ * the stream's glints). Undefined when the sheet is not loaded.
  */
-export function addStripAnimation(scene: Phaser.Scene, key: string): void {
-  if (scene.anims.exists(key)) return
+export function addStripAnimation(scene: Phaser.Scene, key: string, repeat = PLAY_ONCE): StripInfo | undefined {
   const sheet = scene.cache.json.get(key) as { frames: Record<string, { duration: number }> } | undefined
-  if (!sheet) return
+  if (!sheet) return undefined
   const names = Object.keys(sheet.frames)
-  const frameMs = sheet.frames[names[0]!]!.duration
-  scene.anims.create({
-    key,
-    frames: names.map((frame) => ({ key, frame })),
-    frameRate: MS_PER_SECOND / frameMs,
-    repeat: 0,
-  })
+  if (!scene.anims.exists(key)) {
+    // The shortest frame sets the rate; longer frames add their extra time.
+    const frameMs = Math.min(...names.map((name) => sheet.frames[name]!.duration))
+    scene.anims.create({
+      key,
+      frames: names.map((frame) => ({ key, frame, duration: sheet.frames[frame]!.duration - frameMs })),
+      frameRate: MS_PER_SECOND / frameMs,
+      repeat,
+    })
+  }
+  return { frames: names.length }
 }

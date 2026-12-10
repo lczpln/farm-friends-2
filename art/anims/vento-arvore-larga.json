@@ -1,0 +1,61 @@
+{
+ "id": "vento-arvore-larga",
+ "label": "Vento: árvore larga",
+ "of": "arvore@Larga",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa",
+    "copa-11",
+    "copa-13"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-15",
+    "copa-12"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-16"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ ],
+ "note": "Wind falloff (critic 2026-12-10): top of the crown 2 px, middle 1, the parts over the trunk 0-1, the trunk still; a side tuft one frame behind."
+}

@@ -51,6 +51,42 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_agua-brilho-plano",
+    "textureURL": "efeitos/agua-brilho-plano.png",
+    "atlasURL": "efeitos/agua-brilho-plano.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_agua-brilho-u",
+    "textureURL": "efeitos/agua-brilho-u.png",
+    "atlasURL": "efeitos/agua-brilho-u.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_agua-brilho-v",
+    "textureURL": "efeitos/agua-brilho-v.png",
+    "atlasURL": "efeitos/agua-brilho-v.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_agua-peixe",
+    "textureURL": "efeitos/agua-peixe.png",
+    "atlasURL": "efeitos/agua-peixe.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_chafariz-agua",
+    "textureURL": "efeitos/chafariz-agua.png",
+    "atlasURL": "efeitos/chafariz-agua.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_chafariz-noite",
+    "textureURL": "efeitos/chafariz-noite.png",
+    "atlasURL": "efeitos/chafariz-noite.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_cisco",
     "textureURL": "efeitos/cisco.png",
     "atlasURL": "efeitos/cisco.json"

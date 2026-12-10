@@ -5,6 +5,8 @@
 export const DEPTH = {
   ground: 0,
   shadows: 1,
+  /** The stream's glints and fish rings: on the water, under everything standing. */
+  waterLife: 1.6,
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */

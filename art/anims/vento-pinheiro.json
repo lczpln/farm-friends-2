@@ -1,0 +1,32 @@
+{
+ "id": "vento-pinheiro",
+ "label": "Vento: pinheiro",
+ "of": "pinheiro",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa-1",
+    "copa-2",
+    "copa-3",
+    "copa-4"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  }
+ ]
+}
