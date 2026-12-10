@@ -111,3 +111,21 @@ export async function freezeGame(page: Page): Promise<void> {
   const now = await page.evaluate(() => Date.now())
   await page.clock.pauseAt(now + PAUSE_AHEAD_MS)
 }
+
+/** Tests that also run on the phone project (playwright.config.ts): only touch and the upright layout need it. */
+export const PHONE_TAG = '@phone'
+
+/** Samples the farmer's animation every frame from now on, so a short work cycle is never missed by a slow runner. */
+export const recordAnimations = (page: Page) =>
+  page.evaluate(() => {
+    const seen = new Set<string>()
+    ;(window as unknown as { __animations: Set<string> }).__animations = seen
+    const sample = () => {
+      const key = window.__ff2!.animation()
+      if (key) seen.add(key)
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+export const recordedAnimations = (page: Page) =>
+  page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
