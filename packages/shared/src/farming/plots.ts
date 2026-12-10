@@ -2,8 +2,8 @@ import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
-import { cropById, cropOfSeed, itemInfo } from '../items/catalogue'
-import { ITEM_KIND, type CropSheet } from '../items/types'
+import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
+import type { CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { addHarvestXp } from '../progress/level'
 import { priceAtQuality } from '../quality/quality'
@@ -52,6 +52,11 @@ export const FARM_REFUSAL = {
   notSellable: 'not-sellable',
   notEnoughItems: 'not-enough-items',
   notEnoughMoney: 'not-enough-money',
+  noWater: 'no-water',
+  pescaTooLow: 'pesca-too-low',
+  noBite: 'no-bite',
+  notFishing: 'not-fishing',
+  tooSoon: 'too-soon',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
@@ -200,8 +205,7 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
 // --- Buy and sell -------------------------------------------------------------------------------------------------
 
 export function checkSell(doc: PlayerDoc, itemId: string, qty: number, quality: number): FarmRefusal | null {
-  const info = itemInfo(itemId)
-  if (!info || info.kind !== ITEM_KIND.crop) return FARM_REFUSAL.notSellable
+  if (!isSellableItem(itemId)) return FARM_REFUSAL.notSellable
   if (qty < 1 || countOf(doc.inventory, itemId, quality) < qty) return FARM_REFUSAL.notEnoughItems
   return null
 }

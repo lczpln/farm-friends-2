@@ -1,3 +1,5 @@
+import { MAX_FIGHT_MS } from '../fishing/rhythm'
+
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
  * once on its doc (prediction) and sends it; the server runs the same command on the truth (GameStore) and streams
@@ -14,6 +16,8 @@ export const FARM_COMMAND = {
   ship: 'ship',
   unship: 'unship',
   buySeed: 'buySeed',
+  cast: 'cast',
+  reel: 'reel',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -49,12 +53,25 @@ export interface BuySeedCommand {
   qty: number
 }
 
+/** Casts the line into the farm's water (the server rolls the bite). */
+export interface CastCommand {
+  type: typeof FARM_COMMAND.cast
+}
+
+/** Ends the fight: when the player hooked (ms after the bite) and every tap (ms after the hook, in order). */
+export interface ReelCommand {
+  type: typeof FARM_COMMAND.reel
+  hookMs: number
+  taps: number[]
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
 }
 
 /** What a player may send. */
-export type PlayerCommand = CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand
+export type PlayerCommand =
+  CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand | CastCommand | ReelCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -70,6 +87,8 @@ const MAX_ID_LENGTH = 64
 /** The most units one command may move (a bag stack never gets near it). */
 const MAX_COMMAND_QTY = 9_999
 const MAX_QUALITY = 3
+/** A fight never needs more taps than this (MAX_FIGHT_MS at the fastest beat). */
+const MAX_REEL_TAPS = 400
 /** Map cells are small whole numbers. */
 const MAX_CELL = 4_096
 
@@ -97,6 +116,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.buySeed:
       return isId(raw.seedId) && isQty(raw.qty) ? { type: raw.type, seedId: raw.seedId, qty: raw.qty } : null
+    case FARM_COMMAND.cast:
+      return { type: raw.type }
+    case FARM_COMMAND.reel:
+      return isHookMs(raw.hookMs) && isTaps(raw.taps)
+        ? { type: raw.type, hookMs: raw.hookMs, taps: [...raw.taps] }
+        : null
     default:
       return null
   }
@@ -115,3 +140,16 @@ const isQty = (value: unknown): value is number => isWhole(value, 1, MAX_COMMAND
 const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUALITY)
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH
+
+const isHookMs = (value: unknown): value is number => isWhole(value, -MAX_FIGHT_MS, MAX_FIGHT_MS)
+
+/** Whole ms within the longest fight, never going back in time. */
+function isTaps(value: unknown): value is number[] {
+  if (!Array.isArray(value) || value.length > MAX_REEL_TAPS) return false
+  let last = 0
+  for (const tap of value) {
+    if (!isWhole(tap, last, MAX_FIGHT_MS)) return false
+    last = tap
+  }
+  return true
+}

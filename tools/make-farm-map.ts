@@ -53,6 +53,13 @@ const FENCE_OPENING_RUN = 3
 const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
+/**
+ * The farm's water (fishing, M6): the pond piece, flat on the ground, and the ellipse of water the farmer cannot walk
+ * into (the stone rim stays walkable to cast from). Provisional: the pond is atelier's small biome-card pond.
+ */
+const POND_TILE = [7.5, 24] as const
+const POND_WATER_RADIUS_TILES = 1.1
+const POND_WATER_NAME = 'agua'
 /** The farm gate: the path leaves the map here, and walking through it leads to the village (M4). */
 const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
 /** Where a player coming back from the village appears, on the path inside the gate. */
@@ -74,6 +81,7 @@ const YARD: readonly Placed[] = [
   ['caixa-correio', 13.6, 31.5],
   // The signpost by the path reads the way to the village (painted on the piece).
   ['placa-vila', 9.8, 29.5],
+  ['lagoa', POND_TILE[0], POND_TILE[1]],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
@@ -184,6 +192,7 @@ function writeMap(): void {
   const map = new TiledMapWriter(ground, 'basic farm written by tools/make-farm-map.ts')
   const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES]
   map.addPieces([...standing, ...GATE_PIECES, ...decorPieces(ground, standing)])
+  map.addCollisionEllipse(POND_WATER_NAME, POND_TILE[0], POND_TILE[1], POND_WATER_RADIUS_TILES)
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)

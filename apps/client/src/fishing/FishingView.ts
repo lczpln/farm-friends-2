@@ -1,0 +1,217 @@
+import { RING_TARGET, VANISH_FROM_RING, type Beat, type RhythmFight, type TapResult, type Vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { ICONS_KEY } from '../constants/entry'
+import { BITE_CUE, BOBBER, CATCH_POP, FIGHT_VIEW, FISHING_TEXT } from '../constants/fishing'
+import { DEPTH } from '../constants/depth'
+import { UI_DEPTH } from '../constants/ui'
+import type { ScreenPoint } from '../ui/kit/FlyingIcons'
+import { PaperLabel } from '../ui/kit/PaperLabel'
+import { iconFrame } from '../ui/icons'
+
+/** The words shown under the bar for each scored tap. */
+const TAP_WORDS: Readonly<Partial<Record<TapResult, string>>> = {
+  perfect: FISHING_TEXT.perfect,
+  good: FISHING_TEXT.good,
+  miss: FISHING_TEXT.miss,
+  feint: FISHING_TEXT.feint,
+}
+
+/** A world point on the screen (screen-fixed UI coordinates). */
+export type ToScreen = (world: Vec2) => ScreenPoint
+
+/**
+ * What fishing draws (PROVISIONAL, in code; see constants/fishing.ts). In the world: the line, the bobber and the
+ * bite's splash rings. On the screen, where the eye already is: the "!" over the farmer on a bite, the fight's ring on
+ * the bobber with the hook bar and the tap's word under it, and the landed fish popping up over the farmer. Two
+ * Graphics redrawn each frame while shown; nothing is allocated per frame.
+ */
+export class FishingView {
+  private readonly world: Phaser.GameObjects.Graphics
+  private readonly screen: Phaser.GameObjects.Graphics
+  private readonly word: PaperLabel
+  private readonly mark: PaperLabel
+  private readonly catchLabel: PaperLabel
+  private readonly catchIcon: Phaser.GameObjects.Image
+  private wordLeftMs = 0
+  private readonly foot = { x: 0, y: 0 }
+  private readonly hand = { x: 0, y: 0 }
+  private readonly bobber = { x: 0, y: 0 }
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly toScreen: ToScreen,
+  ) {
+    // The bobber lies on the water, under everyone standing.
+    this.world = scene.add.graphics().setDepth(DEPTH.groundMarkers)
+    this.screen = scene.add.graphics().setScrollFactor(0).setDepth(UI_DEPTH)
+    this.word = new PaperLabel(scene)
+    this.mark = new PaperLabel(scene)
+    this.catchLabel = new PaperLabel(scene)
+    this.catchIcon = scene.add
+      .image(0, 0, ICONS_KEY)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + 3)
+      .setVisible(false)
+    this.hide()
+  }
+
+  /** The text under the landed fish while it shows, or null (scripted checks). */
+  get catchText(): string | null {
+    return this.catchLabel.shownText
+  }
+
+  /** Line from the farmer's hand (world px of their foot) to the bobber (world px). */
+  placeLine(footX: number, footY: number, bobberX: number, bobberY: number): void {
+    this.foot.x = footX
+    this.foot.y = footY
+    this.hand.x = footX
+    this.hand.y = footY - BOBBER.handLiftPx
+    this.bobber.x = bobberX
+    this.bobber.y = bobberY
+  }
+
+  /**
+   * The line in the water: floating (`bite` = 0) or pulled under by a bite (0-1). `biteAgeMs` is how long the fish
+   * has been biting (null while it has not): splash rings spread from the bobber meanwhile.
+   */
+  drawLine(timeMs: number, bite: number, biteAgeMs: number | null): void {
+    const g = this.world.clear()
+    const bob = Math.round(Math.sin((timeMs / BOBBER.bobMs) * Math.PI * 2) * BOBBER.bobPx)
+    const twitch = bite > 0 && Math.floor(timeMs / BOBBER.twitchMs) % 2 === 0 ? 1 : 0
+    const x = Math.round(this.bobber.x)
+    const y = Math.round(this.bobber.y + bob + bite * BOBBER.dipPx + twitch)
+    if (biteAgeMs !== null) this.drawSplash(g, biteAgeMs)
+    g.lineStyle(1, BOBBER.colours.line, BOBBER.lineAlpha)
+    g.lineBetween(this.hand.x, this.hand.y, x, y - BOBBER.radius)
+    const r = BOBBER.radius
+    g.fillStyle(BOBBER.colours.outline).fillCircle(x, y, r + 1)
+    g.fillStyle(BOBBER.colours.bottom).fillCircle(x, y, r)
+    if (bite < 1) g.fillStyle(BOBBER.colours.top).fillRect(x - r, y - r, r * 2, r)
+  }
+
+  /** The "!" over the farmer while a fish bites. */
+  showBiteMark(shown: boolean): void {
+    if (!shown) {
+      this.mark.hide()
+      return
+    }
+    const at = this.toScreen({ x: this.foot.x, y: this.foot.y - BITE_CUE.markLiftPx })
+    this.mark.showAt(BITE_CUE.mark, at.x, at.y)
+  }
+
+  /** The fight at a time: the ring of the current beat on the bobber, its target circle and the hook bar under it. */
+  drawFight(fight: RhythmFight, timeMs: number, deltaMs: number): void {
+    const g = this.screen.clear()
+    const { cx, cy } = this.fightCentre()
+    const { ringRadius, colours, bar } = FIGHT_VIEW
+
+    g.lineStyle(FIGHT_VIEW.targetWidth, colours.target, FIGHT_VIEW.targetAlpha)
+    g.strokeCircle(cx, cy, Math.round(RING_TARGET * ringRadius))
+    const ring = fight.ringAt(timeMs)
+    if (ring !== null) {
+      const alpha = fight.beat.vanish && ring < VANISH_FROM_RING ? FIGHT_VIEW.vanishAlpha : 1
+      g.lineStyle(FIGHT_VIEW.ringWidth, this.ringColour(fight.beat), alpha)
+      g.strokeCircle(cx, cy, Math.max(1, Math.round(ring * ringRadius)))
+    }
+
+    const left = cx - bar.width / 2
+    const top = this.barTop(cy)
+    g.fillStyle(colours.barBack).fillRect(
+      left - bar.border,
+      top - bar.border,
+      bar.width + bar.border * 2,
+      bar.height + bar.border * 2,
+    )
+    g.fillStyle(fight.hook < FIGHT_VIEW.lowBar ? colours.barLow : colours.bar)
+    g.fillRect(left, top, Math.round(bar.width * Math.max(0, fight.hook)), bar.height)
+
+    if (this.wordLeftMs > 0) {
+      this.wordLeftMs -= deltaMs
+      if (this.wordLeftMs <= 0) this.word.hide()
+    }
+  }
+
+  /** The word for a tap ("Perfeito!", "Errou"...) under the hook bar for a moment. */
+  showTap(result: TapResult): void {
+    const text = TAP_WORDS[result]
+    if (!text) return
+    const { cx, cy } = this.fightCentre()
+    const { bar } = FIGHT_VIEW
+    this.word.showAt(text, cx, this.barTop(cy) + bar.height + bar.border + FIGHT_VIEW.wordGap)
+    this.wordLeftMs = FIGHT_VIEW.wordMs
+  }
+
+  /**
+   * The landed fish rises from the bobber to just over the farmer's hat, held up and bigger, with its name and size above it; after a moment
+   * it hides and `done` gets where it was (screen px) so it can fly on to the bag from there.
+   */
+  popCatch(iconId: string, label: string, done: (from: ScreenPoint) => void): void {
+    const from = this.toScreen(this.bobber)
+    const to = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.liftPx })
+    const icon = this.catchIcon.setFrame(iconFrame(this.scene, iconId)).setPosition(from.x, from.y)
+    icon.setScale(1).setVisible(true)
+    this.scene.tweens.killTweensOf(icon)
+    this.scene.tweens.add({
+      targets: icon,
+      x: Math.round(to.x),
+      y: Math.round(to.y),
+      scale: CATCH_POP.scale,
+      duration: CATCH_POP.riseMs,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        const above = this.toScreen({ x: this.foot.x, y: this.foot.y - CATCH_POP.labelLiftPx })
+        this.catchLabel.showAt(label, above.x, above.y)
+      },
+    })
+    this.scene.time.delayedCall(CATCH_POP.riseMs + CATCH_POP.holdMs, () => {
+      icon.setVisible(false)
+      this.catchLabel.hide()
+      done(to)
+    })
+  }
+
+  showLine(shown: boolean): void {
+    this.world.setVisible(shown)
+    if (!shown) {
+      this.world.clear()
+      this.mark.hide()
+    }
+  }
+
+  showFight(shown: boolean): void {
+    this.screen.setVisible(shown)
+    if (!shown) {
+      this.screen.clear()
+      this.word.hide()
+    }
+  }
+
+  hide(): void {
+    this.showLine(false)
+    this.showFight(false)
+  }
+
+  private fightCentre(): { cx: number; cy: number } {
+    const at = this.toScreen(this.bobber)
+    return { cx: Math.round(at.x), cy: Math.round(at.y) }
+  }
+
+  private barTop(cy: number): number {
+    return cy + FIGHT_VIEW.ringRadius + FIGHT_VIEW.bar.gap
+  }
+
+  private drawSplash(g: Phaser.GameObjects.Graphics, ageMs: number): void {
+    const { rings, ringPeriodMs, ringMaxPx, ringAlpha, ringSquash } = BITE_CUE
+    for (let i = 0; i < rings; i++) {
+      const t = ((ageMs + (i * ringPeriodMs) / rings) % ringPeriodMs) / ringPeriodMs
+      const w = Math.max(1, Math.round(t * ringMaxPx * 2))
+      g.lineStyle(1, BOBBER.colours.line, ringAlpha * (1 - t))
+      g.strokeEllipse(this.bobber.x, this.bobber.y, w, Math.max(1, Math.round(w * ringSquash)))
+    }
+  }
+
+  private ringColour(beat: Beat): number {
+    if (beat.feint) return FIGHT_VIEW.colours.feint
+    return FIGHT_VIEW.colours.ring
+  }
+}

@@ -14,6 +14,7 @@ import type { AppliedCommand } from './applied'
 import { FARM_COMMAND, parsePlayerCommand, type PlayerCommand } from './farmCommand'
 import { executeFarmCommand, type FarmState } from './farmState'
 import { PredictedFarm } from './PredictedFarm'
+import { MAX_FIGHT_MS } from '../fishing/rhythm'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
@@ -61,6 +62,20 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'tick' })).toBeNull()
     expect(parsePlayerCommand('till')).toBeNull()
     expect(parsePlayerCommand(null)).toBeNull()
+  })
+
+  it('reads casts and reels; taps must be whole ms going forward within the longest fight', () => {
+    expect(parsePlayerCommand({ type: 'cast', u: 1 })).toEqual({ type: 'cast' })
+    expect(parsePlayerCommand({ type: 'reel', hookMs: -40, taps: [0, 700, 700, 1500] })).toEqual({
+      type: 'reel',
+      hookMs: -40,
+      taps: [0, 700, 700, 1500],
+    })
+    expect(parsePlayerCommand({ type: 'reel', hookMs: 10, taps: [700, 600] })).toBeNull()
+    expect(parsePlayerCommand({ type: 'reel', hookMs: 10, taps: [1.5] })).toBeNull()
+    expect(parsePlayerCommand({ type: 'reel', hookMs: 10, taps: [MAX_FIGHT_MS + 1] })).toBeNull()
+    expect(parsePlayerCommand({ type: 'reel', hookMs: 10, taps: 'all' })).toBeNull()
+    expect(parsePlayerCommand({ type: 'reel', taps: [] })).toBeNull()
   })
 })
 
@@ -139,6 +154,18 @@ describe('server truth and client prediction', () => {
     expect(client.confirm(tick).ownCommand).toBe(false)
     expect(client.pendingCount).toBe(1)
     expect(client.state.ground.terrainOf(4, 4)).toBe(GROUND_TERRAIN.tilled)
+  })
+
+  it('takes the cast rolls from the server, so both sides play the same fish', () => {
+    const server: FarmState = { doc: newDoc(), ground: new Ground(tileset, SIZE, SIZE) }
+    server.doc.farm.biome = 'rio'
+    const client = new PredictedFarm(server.doc, new Ground(tileset, SIZE, SIZE), T0)
+    const cast: PlayerCommand = { type: FARM_COMMAND.cast }
+    const { seq } = client.run(cast, T0)
+    const { applied, outcome } = executeFarmCommand(server, cast, T0, seq!, () => 0.3)
+    const confirmed = client.confirm(applied)
+    expect(confirmed.outcome.cast).toEqual(outcome.cast)
+    expect(client.state.doc).toEqual(server.doc)
   })
 
   it('does not send what its own rules refuse', () => {

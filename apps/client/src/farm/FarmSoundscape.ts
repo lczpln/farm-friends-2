@@ -1,14 +1,12 @@
-import { brazilClock, GROUND_TERRAIN, type BrazilClock, type Ground } from '@ff2/shared'
+import { GROUND_TERRAIN, isBrazilNight, type Ground } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
-import { AMBIENCE_PREFIX, DAY_START_HOUR, NIGHT_START_HOUR, SOUND } from '../constants/audio'
+import { AMBIENCE_PREFIX, SOUND } from '../constants/audio'
 
 /**
  * The farm's sound bed: day or night music and ambience by the Brasília hour (the biome's ambience by day), and
  * footsteps by the ground under the farmer.
  */
 export class FarmSoundscape {
-  private readonly clock: BrazilClock = { day: 0, hour: 0, minute: 0 }
-
   constructor(
     private readonly audio: GameAudio,
     private readonly ground: Ground,
@@ -17,8 +15,7 @@ export class FarmSoundscape {
 
   /** Picks music and ambience for the hour at `now`. Cheap; call every refresh. */
   updateClock(now: number): void {
-    const { hour } = brazilClock(now, this.clock)
-    const day = hour >= DAY_START_HOUR && hour < NIGHT_START_HOUR
+    const day = !isBrazilNight(now)
     this.audio.playMusic(day ? SOUND.musicDay : SOUND.musicNight)
     this.audio.playAmbience(day ? `${AMBIENCE_PREFIX}${this.biome}` : SOUND.ambienceNight)
   }

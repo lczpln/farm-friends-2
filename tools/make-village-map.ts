@@ -2,22 +2,12 @@
  * Writes the Vila do Sino map (maps/vila.tmj), layout B "ladeira" of docs/design/village.md: a street that climbs
  * the portrait screen from the farms' gate, the fair square halfway up, the chapel square at the top.
  *
- * Buildings are atelier pieces (Blender models; their footprints block the ground). The landmarks still without art
- * (capela, torre do sino, coreto: thread "Regerar os assets com o motor novo") are placeholder zones the client draws
- * as plain boxes, with a collision block on their cells. Swap them for pieces as the art lands.
+ * Buildings are atelier pieces (Blender models; their footprints block the ground). The landmarks (capela, torre do
+ * sino, coreto) stand in ruins until the village restores them (server-wide, docs/design/village.md).
  * Run `pnpm art:export` first so the tilesets are current.
  * usage: pnpm map:village
  */
-import {
-  DEFAULT_SPAWN,
-  GROUND_TERRAIN,
-  MAP_ID,
-  MAP_SPAWN,
-  PLACEHOLDER_TYPE,
-  placeholderKind,
-  type Ground,
-  type PlaceholderType,
-} from '@ff2/shared'
+import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, MAP_SPAWN, type Ground } from '@ff2/shared'
 import {
   cellNoise,
   cellsOf,
@@ -109,14 +99,6 @@ const STREETS: readonly CellRect[] = [
   ]),
 ]
 
-const { ruin } = PLACEHOLDER_TYPE
-/** Landmarks without art yet: label, kind and cells. */
-const PLACEHOLDERS: readonly (readonly [label: string, type: PlaceholderType, rect: CellRect])[] = [
-  ['Capela', ruin, { u0: 3, v0: 2, u1: 6, v1: 4 }],
-  ['Torre do sino', ruin, { u0: 2, v0: 5, u1: 3, v1: 6 }],
-  ['Coreto', ruin, { u0: 8, v0: 8, u1: 9, v1: 9 }],
-]
-
 /**
  * Buildings and street furniture: the piece at its foot, and the lot its footprint covers (kept clear of trees). Feet
  * are set so each footprint stays off the streets, with doors facing the camera (critic, 2026-12-07).
@@ -126,7 +108,11 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['forja', 28.55, 22.23], { u0: 27, v0: 21, u1: 31, v1: 23 }],
   [['carpintaria', 21.77, 28.51], { u0: 20, v0: 27, u1: 24, v1: 30 }],
   [['casa-zeca', 13, 17.27], { u0: 11, v0: 16, u1: 15, v1: 19 }],
-  [['casa-cedinho', 10.3, 2.4], { u0: 8, v0: 1, u1: 12, v1: 4 }],
+  [['casa-cedinho', 2.81, 7.14], { u0: 1, v0: 6, u1: 4, v1: 9 }],
+  // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
+  [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
+  [['torre_ruina', 4.5, 3.4], { u0: 3, v0: 2, u1: 5, v1: 4 }],
+  [['coreto_ruina', 8.3, 8.7], { u0: 6, v0: 7, u1: 9, v1: 10 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
@@ -167,8 +153,8 @@ const DRESSING: readonly Placed[] = [
   ['caixote', 24.5, 28.4],
   ['barril', 15.6, 19.6],
   ['florzinhas_g', 13, 19.8],
-  ['florzinhas_m', 12.7, 4.6],
-  ['florzinhas_g', 8.2, 4.6],
+  ['florzinhas_m', 5.3, 9.6],
+  ['florzinhas_g', 10.3, 4.8],
   ['cerca-curta', 10.6, 20.4],
   // The fair square's edges.
   ['caixote', 22.6, 17.3],
@@ -183,7 +169,7 @@ const DRESSING: readonly Placed[] = [
   ['tufo_g', 15.5, 13.5],
   ['tufo_p', 18.4, 16.3],
   ['florzinhas_p', 12.6, 12.9],
-  ['tufo_m', 4.4, 8.2],
+  ['tufo_m', 5.4, 5.2],
   ['tufo_p', 12.4, 6.8],
   ['tufo_g', 24.5, 18.3],
   ['tufo_m', 28.8, 21],
@@ -194,7 +180,7 @@ const DRESSING: readonly Placed[] = [
   ['pedrinhas_p', 17.6, 18.7],
   ['pedrinhas_m', 14.6, 12.6],
   ['pedrinhas_p', 9.4, 10.2],
-  ['pedrinhas_g', 6.2, 7.4],
+  ['pedrinhas_g', 10.2, 10.3],
   ['pedrinhas_p', 30.2, 19.6],
 ]
 
@@ -306,9 +292,7 @@ function placeable(ground: Ground, [, u, v]: Placed): boolean {
       if (ground.terrainOf(Math.floor(mu) + du, Math.floor(mv) + dv) === GROUND_TERRAIN.path) return false
     }
   }
-  return (
-    !PLACEHOLDERS.some(([, , rect]) => near(rect)) && !BUILDINGS.some(([, lot]) => near(lot)) && !inRect(GATE, u, v)
-  )
+  return !BUILDINGS.some(([, lot]) => near(lot)) && !inRect(GATE, u, v)
 }
 
 function writeMap(): void {
@@ -326,10 +310,6 @@ function writeMap(): void {
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
   map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)
-  for (const [label, type, rect] of PLACEHOLDERS) {
-    map.addZone(label, placeholderKind(type), shiftRect(rect))
-    map.addCollision(shiftRect(rect))
-  }
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
   map.write(MAP_FILE)
