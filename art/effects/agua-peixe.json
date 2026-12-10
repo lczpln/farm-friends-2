@@ -1,14 +1,15 @@
 {
  "id": "agua-peixe",
  "label": "Peixe na água",
- "note": "Beauty pass step 2 (critic rounds 1-2): now and then a fish touches the surface in the backwater: a 2 px splash, then a ring lying flat on the water (2:1, about 8x4, 14x7, 20x10) that fades. Played once at a random deep cell.",
+ "note": "Beauty pass step 2 (critic rounds 1-3): now and then a fish touches the surface in the backwater: a 2 px splash, then a ring lying flat on the water (2:1: 6x3, 10x5, 14x7) that fades. From 10x5 up the far side stays open, so it reads as a ripple and not a drawn outline. Played once at a random deep cell.",
  "frames": 5,
  "fps": 6,
  "burst": true,
  "canvas": [26, 14],
  "origin": [13, 7],
  "layers": [
-  { "count": 3, "life": 2, "velocity": [0, -1.4], "spread": [1.4, 0.6], "radius": [0.7, 0.7], "shape": "dot", "colors": ["@agua-brilho", "@agua+2"], "fade": false },
-  { "count": 1, "start": 1, "life": 4, "velocity": [0, 0], "radius": [4, 10], "shape": "ring", "flat": 0.5, "thick": 1, "colors": ["@agua-brilho", "@agua+2", "@agua+1"], "fade": 0.4 }
+  { "count": 3, "life": 1, "emit": { "disc": 2 }, "velocity": [0, 0], "radius": [0.7, 0.7], "shape": "dot", "colors": ["@agua-brilho"], "fade": false },
+  { "count": 1, "start": 1, "life": 1, "velocity": [0, 0], "radius": [3, 3], "shape": "ring", "flat": 0.5, "thick": 1, "colors": ["@agua-brilho"], "fade": false },
+  { "count": 1, "start": 2, "life": 2, "velocity": [0, 0], "radius": [5, 9], "shape": "ring", "flat": 0.5, "thick": 1, "gap": [263, 277], "colors": ["@agua+2", "@agua+1"], "fade": 0.5 }
  ]
 }
