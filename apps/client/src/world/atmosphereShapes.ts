@@ -67,7 +67,9 @@ export function cloudPuffs(width: number, seed: number): CloudPuff[] {
   const puffs = [puff(0, 0, half * 0.4)]
   for (let n = 0; n < CLOUD_SIDE_PUFFS; n++) {
     const along = (n / (CLOUD_SIDE_PUFFS - 1)) * 2 - 1
-    puffs.push(puff(half * along * (0.5 + random() * 0.08), half * (random() - 0.5) * 0.22, half * (0.22 + random() * 0.2)))
+    puffs.push(
+      puff(half * along * (0.5 + random() * 0.08), half * (random() - 0.5) * 0.22, half * (0.22 + random() * 0.2)),
+    )
   }
   return puffs
 }
