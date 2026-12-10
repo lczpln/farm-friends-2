@@ -42,22 +42,29 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
     await page.waitForTimeout(50)
   }
   await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle', null, { timeout: FIGHT_TIMEOUT_MS })
-  // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag.
-  const catchText = await page
-    .waitForFunction(() => window.__ff2!.fishing().catchText, null, { timeout: CATCH_SHOWN_TIMEOUT_MS })
-    .then((handle) => handle.jsonValue() as Promise<string>)
-    .catch(() => null)
+  // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag; an escape
+  // shows its notice. Both are read in one wait, as they show, since either fades within seconds.
+  const escapes = Object.values(FISHING_TEXT.escaped)
+  const outcome = await page
+    .waitForFunction(
+      (escaped) => {
+        const catchText = window.__ff2!.fishing().catchText
+        const notice = window.__ff2!.noticeText()
+        if (catchText) return { catchText, escape: null }
+        return notice && escaped.includes(notice) ? { catchText: null, escape: notice } : null
+      },
+      escapes,
+      { timeout: CATCH_SHOWN_TIMEOUT_MS },
+    )
+    .then((handle) => handle.jsonValue())
+  if (!outcome) throw new Error('the fight ended with neither a catch nor an escape notice')
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
   const after = await api(page, () => window.__ff2!.player())
   expect(after.energy).toBeLessThanOrEqual(before.energy - CAST_ENERGY + 1)
   const fishes = after.inventory.filter((stack) => stack.itemId.startsWith('peixe-'))
-  if (fishes.length > 0) {
-    expect(catchText).toMatch(/cm/)
-  } else {
-    expect(catchText).toBeNull()
-    expect(Object.values(FISHING_TEXT.escaped)).toContain(await api(page, () => window.__ff2!.noticeText()))
-  }
+  if (fishes.length > 0) expect(outcome.catchText).toMatch(/cm/)
+  else expect(escapes).toContain(outcome.escape)
   await expectNoticeInsideScreen(page)
 })
 

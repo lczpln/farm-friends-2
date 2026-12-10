@@ -73,25 +73,46 @@ const SPAWN_TILE = [12.5, 16.5] as const
  */
 const STREAM_LINE: readonly (readonly [number, number, number])[] = [
   [-1, 9, 1.2],
-  [1.5, 11, 1.2],
-  [3, 14, 1.25],
-  [3.5, 18, 1.25],
-  [4.5, 22, 1.3],
-  [5.5, 25.5, 1.9],
-  [5.5, 28.5, 1.4],
-  [4.5, 32, 1.25],
-  [5, 37, 1.25],
+  [2, 11, 1.2],
+  [4.5, 13.5, 1.25],
+  [6, 17, 1.25],
+  [6.5, 21, 1.3],
+  [7, 25.5, 1.8],
+  [7, 29, 1.4],
+  [6.5, 33, 1.3],
+  [6.5, 37, 1.3],
 ]
-/** Trees on the stream's far side, so the water has a bank on both sides (rio farms only). */
+/** Trees on the stream's far side, so the camera sees woods beyond the water, not the map's edge (rio farms only). */
 const FAR_BANK_GREENERY: readonly Placed[] = [
-  ['pinheiro', 0.8, 17],
-  ['arvore', 1, 23.5],
-  ['arbusto', 1.4, 28],
-  ['pinheiro', 1.2, 32],
+  ['pinheiro', 2.5, 16.5],
+  ['arvore', 2, 21.5],
+  ['arbusto', 3.4, 24.5],
+  ['pinheiro', 2.8, 27.5],
+  ['arvore', 2.2, 31.5],
+  ['pinheiro', 3.4, 35],
 ]
-/** Stones and tufts along the banks (no footprint): one on about one grass cell beside the water in this many. */
-const BANK_DECOR_FRAMES = ['pedrinhas_p', 'pedrinhas_m', 'tufo_m', 'tufo_g', 'tufo_p'] as const
-const BANK_DECOR_ONE_IN = 3
+/**
+ * Bank decor (no footprint), to break the bank's line: clumps of tufts on about one grass cell beside the water in
+ * BANK_TUFTS_ONE_IN, stones half in the water on about one in BANK_STONES_ONE_IN, and big stones at the backwater.
+ */
+const BANK_TUFT_FRAMES = ['tufo_g', 'tufo_m', 'tufo_p', 'tufo_m'] as const
+const BANK_STONE_FRAMES = ['pedrinhas_m', 'pedrinhas_g'] as const
+const BANK_TUFTS_ONE_IN = 4
+const BANK_STONES_ONE_IN = 5
+/** How far (tiles) a bank stone moves from its grass cell's middle toward the water. */
+const BANK_STONE_REACH_TILES = 0.25
+/** A clump's tufts around the cell's middle (tiles). */
+const TUFT_CLUMP: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.35, 0.2],
+  [-0.25, 0.3],
+  [0.15, -0.35],
+]
+/** Big stones where the backwater meets the near bank, beside where one fishes. */
+const BACKWATER_STONES: readonly Placed[] = [
+  ['pedrinhas_g', 9, 24.6],
+  ['pedrinhas_g', 8.9, 27.2],
+]
 const STREAM_GRASS_GAP_CELLS = 2
 const STREAM_NAME = 'riacho'
 /** Pieces whose foot comes this near water make way for the stream (trees and rocks that stood there). */
@@ -279,25 +300,43 @@ const clearOfWater =
   ([, u, v]: Placed): boolean =>
     water.every(([wu, wv]) => Math.hypot(wu + 0.5 - u, wv + 0.5 - v) > STREAM_CLEARANCE_TILES)
 
-/** Stones and tufts on grass cells beside the water, picked by a fixed hash, to break the bank's line. */
-function bankDecor(ground: Ground, water: readonly [number, number][], others: readonly Placed[]): Placed[] {
+/** Clumps of tufts and stones half in the water on grass cells beside the stream, picked by a fixed hash. */
+function bankDecor(water: readonly [number, number][], others: readonly Placed[]): Placed[] {
+  if (!water.length) return []
   const isWater = new Set(water.map(([u, v]) => `${u},${v}`))
-  const besideWater = (u: number, v: number) =>
-    [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ].some(([du, dv]) => isWater.has(`${u + du!},${v + dv!}`))
-  const decor: Placed[] = []
+  const sides: readonly (readonly [number, number])[] = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]
+  const decor: Placed[] = [...BACKWATER_STONES]
+  const clear = (u: number, v: number) => others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) >= 1)
   for (let v = 0; v < MAP_SIZE_TILES; v++) {
     for (let u = 0; u < MAP_SIZE_TILES; u++) {
+      if (isWater.has(`${u},${v}`) || [...PATH, FIELD].some((rect) => inRect(rect, u, v))) continue
+      const toWater = sides.find(([du, dv]) => isWater.has(`${u + du},${v + dv}`))
+      if (!toWater) continue
       const noise = cellNoise(u, v)
-      if (noise % BANK_DECOR_ONE_IN !== 0 || ground.terrainOf(u, v) !== GROUND_TERRAIN.grass) continue
-      if (!besideWater(u, v)) continue
-      const at: Placed = [BANK_DECOR_FRAMES[noise % BANK_DECOR_FRAMES.length]!, u + 0.5, v + 0.5]
-      if (others.some(([, pu, pv]) => Math.hypot(pu - at[1], pv - at[2]) < 1)) continue
-      decor.push(at)
+      if (noise % BANK_STONES_ONE_IN === 1) {
+        // Moved toward the water so the stone sits on the bank's line (the drawn border wanders inside the cells).
+        const at: Placed = [
+          BANK_STONE_FRAMES[noise % BANK_STONE_FRAMES.length]!,
+          u + 0.5 + toWater[0] * BANK_STONE_REACH_TILES,
+          v + 0.5 + toWater[1] * BANK_STONE_REACH_TILES,
+        ]
+        if (clear(at[1], at[2])) decor.push(at)
+      } else if (noise % BANK_TUFTS_ONE_IN === 0) {
+        const count = 3 + (noise % 2)
+        for (const [du, dv] of TUFT_CLUMP.slice(0, count)) {
+          const at: Placed = [
+            BANK_TUFT_FRAMES[(noise + decor.length) % BANK_TUFT_FRAMES.length]!,
+            u + 0.5 + du,
+            v + 0.5 + dv,
+          ]
+          if (clear(at[1], at[2])) decor.push(at)
+        }
+      }
     }
   }
   return decor
@@ -308,7 +347,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
   const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
   const standing = [...YARD, ...fencePieces(), ...greenery, ...CLEARABLES].filter(clearOfWater(water))
-  const bank = bankDecor(ground, water, standing)
+  const bank = bankDecor(water, standing)
   map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
   for (const run of rowRuns(water)) {
     map.addCollision(run)
