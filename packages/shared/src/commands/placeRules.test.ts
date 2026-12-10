@@ -21,7 +21,6 @@ function farmMap(): GameMap {
     pieces: [
       { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 }, footprint: [] },
       { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 }, footprint: [] },
-      { id: 3, piece: FARM_PIECE.water, position: { x: 16, y: 4 }, footprint: [] },
     ],
     spawns: new Map(),
     zones: [
@@ -33,6 +32,16 @@ function farmMap(): GameMap {
           { x: 10, y: 4 },
           { x: 10, y: 10 },
           { x: 4, y: 10 },
+        ],
+      },
+      {
+        name: 'riacho',
+        kind: ZONE_KIND.water,
+        area: [
+          { x: 15, y: 0 },
+          { x: 17, y: 0 },
+          { x: 17, y: 8 },
+          { x: 15, y: 8 },
         ],
       },
     ],
@@ -71,6 +80,9 @@ describe('where a command may happen', () => {
   it('casts only by the water', () => {
     const cast = { type: FARM_COMMAND.cast } as const
     expect(checkPlace(map, { x: 14, y: 5 }, cast)).toBeNull()
+    expect(checkPlace(map, { x: 18.4, y: 4 }, cast)).toBeNull()
+    expect(checkPlace(map, { x: 13, y: 5 }, cast)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 13, y: 5 }, cast, 0.5)).toBeNull()
     expect(checkPlace(map, { x: 5, y: 5 }, cast)).toBe(PLACE_REFUSAL.tooFar)
   })
 })

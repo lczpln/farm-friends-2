@@ -1,0 +1,71 @@
+{
+ "id": "pisada-tufo-g-dir",
+ "label": "Pisada: tufo G (deita à direita)",
+ "of": "tufo@G",
+ "frames": 5,
+ "fps": 8,
+ "loop": false,
+ "durations": [
+  70,
+  110,
+  160,
+  160,
+  120
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    64,
+    7
+   ],
+   "x": {
+    "steps": [
+     4,
+     4,
+     2,
+     -1,
+     0
+    ]
+   },
+   "y": {
+    "steps": [
+     -2,
+     -2,
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    7,
+    64,
+    13
+   ],
+   "x": {
+    "steps": [
+     2,
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   "y": {
+    "steps": [
+     -1,
+     -1,
+     -1,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

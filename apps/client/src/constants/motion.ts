@@ -1,0 +1,62 @@
+import { EFFECT, type EffectArt } from './effects'
+
+/**
+ * Pieces that move on their own (beauty pass step 2, Lucas 2026-12-09): the map piece's frame name -> its loop, whose
+ * frames `<loop> 0`, `<loop> 1`, ... atelier writes into the pieces atlas (style export.loopsInAtlas), so moving pieces
+ * draw in one batch with the rest. Wind sway is an atelier stack (`art/anims/vento-*`, loop `pilha_<stack>`). Without its frames a piece stays still.
+ */
+export const PIECE_LOOPS: Readonly<Record<string, string>> = {
+  arvore: 'pilha_vento-arvore',
+  arvore_larga: 'pilha_vento-arvore-larga',
+  arvore_alta: 'pilha_vento-arvore-alta',
+  pinheiro: 'pilha_vento-pinheiro',
+  arbusto: 'pilha_vento-arbusto',
+  mato: 'pilha_vento-mato',
+  tufo_p: 'pilha_vento-tufo-p',
+  tufo_m: 'pilha_vento-tufo-m',
+  tufo_g: 'pilha_vento-tufo-g',
+  tufo_capim: 'pilha_vento-tufo-capim',
+  tufo_flor: 'pilha_vento-tufo-flor',
+  tufo_ralo: 'pilha_vento-tufo-ralo',
+}
+
+/** A grass tuft's two bends under a foot (atelier stacks `pisada-tufo-<form>-<dir|esq>`, played once). */
+export interface GrassBend {
+  right: string
+  left: string
+}
+
+const bendOf = (form: string): GrassBend => ({
+  right: `pilha_pisada-tufo-${form}-dir`,
+  left: `pilha_pisada-tufo-${form}-esq`,
+})
+
+/**
+ * Grass that bends when someone walks through it (Lucas 2026-12-10): the map piece's frame name -> its bends. The
+ * tuft leans away from the foot, springs back a pixel past rest and goes back to its wind sway. Looks only.
+ */
+export const GRASS_BENDS: Readonly<Record<string, GrassBend>> = {
+  tufo_p: bendOf('p'),
+  tufo_m: bendOf('m'),
+  tufo_g: bendOf('g'),
+  tufo_capim: bendOf('capim'),
+  tufo_flor: bendOf('flor'),
+  tufo_ralo: bendOf('ralo'),
+}
+
+/** How near a foot must pass to bend a tuft: half-axes of an ellipse lying on the iso ground (tiles across). */
+export const GRASS_STEP_REACH_TILES = 0.35
+
+/** Each looping piece plays at its own speed within this share of the strip's, so a grove never sways in step. */
+export const LOOP_SPEED_SPREAD = 0.15
+
+/** How often a fish rings the backwater's surface (ms, a random wait in this range after each ring). */
+export const FISH_RING_EVERY_MS = { min: 5_000, max: 14_000 } as const
+
+/**
+ * Looping effects laid on a piece (beauty pass step 2): the map piece's frame name -> an effect drawn on the piece's
+ * own frame, so it sits on the piece's foot and draws just over it (the fountain's water, Lucas 2026-12-10).
+ */
+export const PIECE_LOOP_EFFECTS: Readonly<Record<string, EffectArt>> = {
+  chafariz: EFFECT.fountain,
+}

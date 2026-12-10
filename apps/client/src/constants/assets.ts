@@ -10,8 +10,9 @@ export const PIECES_ATLAS_KEY = 'pecas'
 export const SHADOW_FRAME_SUFFIX = '_sombra'
 
 export const MAPS_PATH = 'maps/'
-export const FARM_MAP_KEY = 'farm'
-export const FARM_MAP_URL = 'farm.tmj'
+/** The farm map variants (@ff2/shared FARM_MAP_FILE), all loaded at boot: the server says which one a farm uses. */
+export const farmMapKey = (file: string): string => `farm-map:${file}`
+export const farmMapUrl = (file: string): string => `${file}.tmj`
 export const VILLAGE_MAP_KEY = 'vila'
 export const VILLAGE_MAP_URL = 'vila.tmj'
 /** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */

@@ -1,8 +1,10 @@
 import {
+  farmMapFileOf,
   FARM_ROOM_JOIN_PATH,
   isMapId,
   MAP_ID,
   nameKey,
+  type FarmSeatReply,
   type JoinFarmRequest,
   type OnOtherMapReply,
   type PlayerId,
@@ -48,17 +50,21 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.village
       return { onMap } satisfies OnOtherMapReply
     }
+    let owner = doc
     let ownerId: PlayerId = playerId
     if (visit && deps.allowVisits) {
       const found = await farmOwnerByName(deps.db, visit)
-      if (!found || !deps.store.getPlayer(found)) {
+      const foundDoc = found ? deps.store.getPlayer(found) : undefined
+      if (!found || !foundDoc) {
         return reply.status(HTTP_STATUS.notFound).send({ error: FARM_ROOM_ERROR.farmNotFound })
       }
       ownerId = found
+      owner = foundDoc
     }
 
     const profile = await deps.accounts.getProfile(playerId)
-    return deps.rooms.seatIn(ownerId, { playerId, name: profile.characterName ?? '' })
+    const seat = await deps.rooms.seatIn(ownerId, { playerId, name: profile.characterName ?? '' })
+    return { seat, farmMap: farmMapFileOf(owner.farm.biome) } satisfies FarmSeatReply
   })
 }
 

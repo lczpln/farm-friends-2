@@ -1,0 +1,49 @@
+{
+ "id": "vento-tufo-flor",
+ "label": "Vento: tufo Flor",
+ "of": "tufo@Flor",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    64,
+    6
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    6,
+    64,
+    10
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

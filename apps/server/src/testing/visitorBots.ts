@@ -3,6 +3,7 @@ import {
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   findPath,
+  isFarmSeatReply,
   MOVE_SEND_INTERVAL_MS,
   ROOMS_WS_PATH,
   SECOND_MS,
@@ -12,7 +13,7 @@ import {
   type MoveMessage,
   type Vec2,
 } from '@ff2/shared'
-import { loadFarmWorld } from '../rooms/farmWorld'
+import { loadFarmWorlds } from '../rooms/farmWorld'
 import { newDevFarmer, sendJson } from './devFarmer'
 
 /** Bots walk a little under the farmer's speed, so the server's step check never puts them back for speed. */
@@ -38,7 +39,7 @@ export interface VisitorBotOptions {
  * them. They only walk; the server checks their steps as it checks anyone's.
  */
 export async function startVisitorBots(options: VisitorBotOptions): Promise<{ stop: () => Promise<void> }> {
-  const world = await loadFarmWorld()
+  const worlds = await loadFarmWorlds()
   const bots: VisitorBot[] = []
   for (let i = 0; i < options.count; i++) {
     const name = `Bot${i}${Math.random().toString(36).slice(2, 6)}`
@@ -47,8 +48,12 @@ export async function startVisitorBots(options: VisitorBotOptions): Promise<{ st
       visit: options.farmName,
     })
     if (!seat.ok) throw new Error(`bot ${name} could not visit ${options.farmName}: ${seat.status}`)
+    const reply: unknown = await seat.json()
+    if (!isFarmSeatReply(reply)) throw new Error(`bot ${name} got no farm seat for ${options.farmName}`)
     const client = new Client(`${options.url}${ROOMS_WS_PATH}`)
-    const room = await client.consumeSeatReservation((await seat.json()) as SeatReservation)
+    const room = await client.consumeSeatReservation(reply.seat as SeatReservation)
+    // The visited farm's own map (a rio farm's has the stream), so the bots' paths go round its water.
+    const world = worlds.byFile(reply.farmMap)
     bots.push(new VisitorBot(room, (from, to) => findPath(world.map.collision, from, to), options.route, i))
   }
   await Promise.all(bots.map((bot) => bot.ready))

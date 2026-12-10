@@ -9,7 +9,22 @@
   "intensity",
   "base",
   "palette",
-  "grain"
+  "grain",
+  {
+   "id": "superficie",
+   "label": "Superfície",
+   "params": [
+    {
+     "id": "pontinhos",
+     "label": "Pontinhos de luz",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "default": 1
+    }
+   ]
+  }
  ],
  "defaults": {
   "color": "@agua",
@@ -32,11 +47,17 @@
   {
    "op": "speckles",
    "density": 5,
-   "amount": 0.35,
-   "light": 0.9
+   "amount": "0.35 * $pontinhos",
+   "light": "0.9 * $pontinhos"
   }
  ],
  "presets": {
-  "Normal": {}
- }
+  "Normal": {},
+  "Riacho": {
+   "brightness": -0.1,
+   "amplitude": 0.05,
+   "pontinhos": 0
+  }
+ },
+ "note": "Riacho preset: no light specks (critic, beauty pass step 2): the game draws the stream's glints as flow streaks, the only light marks on it."
 }

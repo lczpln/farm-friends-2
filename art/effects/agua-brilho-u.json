@@ -1,0 +1,89 @@
+{
+ "id": "agua-brilho-u",
+ "label": "Brilho na água corrente: desce à direita (corrente em +u)",
+ "note": "Beauty pass step 2 (critic rounds 6-7): a current line lying on the water: three short dashes in a row along a 2:1 ground axis (or flat), born and drifting together, the lead one brightest, fading as the loop ends. The game picks the variant per water cell from the bank it follows.",
+ "frames": 12,
+ "fps": 6,
+ "canvas": [
+  48,
+  24
+ ],
+ "origin": [
+  24,
+  12
+ ],
+ "layers": [
+  {
+   "origin": [
+    30,
+    15
+   ],
+   "count": 1,
+   "life": 12,
+   "velocity": [
+    0.55,
+    0.27
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "streak",
+   "stretch": 6,
+   "colors": [
+    "@agua+2",
+    "@agua-brilho",
+    "@agua-brilho"
+   ],
+   "fade": 0.35
+  },
+  {
+   "origin": [
+    24,
+    12
+   ],
+   "count": 1,
+   "life": 12,
+   "velocity": [
+    0.55,
+    0.27
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "streak",
+   "stretch": 6,
+   "colors": [
+    "@agua+1",
+    "@agua+2",
+    "@agua+2"
+   ],
+   "fade": 0.35
+  },
+  {
+   "origin": [
+    18,
+    9
+   ],
+   "count": 1,
+   "life": 12,
+   "velocity": [
+    0.55,
+    0.27
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "streak",
+   "stretch": 6,
+   "colors": [
+    "@agua+1",
+    "@agua+2",
+    "@agua+1"
+   ],
+   "fade": 0.35
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 /**
- * Writes the basic farm map (maps/farm.tmj): atelier's iso ground (grass, a dirt path, a tilled patch), the stone
- * house, the well, a fenced field (the plot zone), yard props, trees, things to clear later, small ground decor and
- * the gate to the village.
+ * Writes the farm maps, one per variant (maps/farm.tmj, maps/farm-rio.tmj; @ff2/shared FARM_MAP_FILE): atelier's
+ * iso ground (grass, a dirt path, a tilled patch), the stone house, the well, a fenced field (the plot zone), yard
+ * props, trees, things to clear later, small ground decor and the gate to the village. The rio farm also has a
+ * stream crossing the yard (Lucas, 2026-12-09): water ground, blocked, in a water zone the farmer fishes from.
  *
  * The ground is laid from terrain cells through @ff2/shared's Ground, so every cell gets the tile of its corners at
  * its place in the tileset's period block (Tiled's terrain brush picks at random and would show seams). Pieces are
@@ -10,7 +11,18 @@
  * regenerating it (paint the ground with the "chao" terrain brush; the game re-lays tiles by their corners).
  * usage: pnpm map:farm
  */
-import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, MAP_SPAWN, TILE_HALF_WIDTH, atDensity, type Ground } from '@ff2/shared'
+import {
+  DEFAULT_SPAWN,
+  FARM_MAP_FILE,
+  GROUND_TERRAIN,
+  MAP_ID,
+  MAP_SPAWN,
+  TILE_HALF_WIDTH,
+  ZONE_KIND,
+  atDensity,
+  type FarmMapFile,
+  type Ground,
+} from '@ff2/shared'
 import {
   cellNoise,
   cellsOf,
@@ -21,8 +33,6 @@ import {
   type CellRect,
   type Placed,
 } from './lib/tiledMapWriter'
-
-const MAP_FILE = 'farm.tmj'
 
 const MAP_SIZE_TILES = 36
 /**
@@ -54,12 +64,58 @@ const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
 /**
- * The farm's water (fishing, M6): the pond piece, flat on the ground, and the ellipse of water the farmer cannot walk
- * into (the stone rim stays walkable to cast from). Provisional: the pond is atelier's small biome-card pond.
+ * The rio farm's stream (fishing, M6; route picked by Lucas 2026-12-10): it comes in on the map's left edge beside the
+ * house, bends down west of the path and leaves by the bottom edge left of the gate, with grass and trees on its far
+ * side. Each point is [u, v, half width] in tiles; a cell is water when its centre lies within the half width (taken
+ * along the segment) of the line. The wide point is the backwater where one fishes, near the path. Water meets only
+ * grass in the ground tileset, so it keeps STREAM_GRASS_GAP_CELLS of grass from the path and the field.
  */
-const POND_TILE = [7.5, 24] as const
-const POND_WATER_RADIUS_TILES = 1.1
-const POND_WATER_NAME = 'agua'
+const STREAM_LINE: readonly (readonly [number, number, number])[] = [
+  [-1, 9, 1.2],
+  [2, 11, 1.2],
+  [4.5, 13.5, 1.25],
+  [6, 17, 1.25],
+  [6.5, 21, 1.3],
+  [7, 25.5, 1.8],
+  [7, 29, 1.4],
+  [6.5, 33, 1.3],
+  [6.5, 37, 1.3],
+]
+/** Trees on the stream's far side, so the camera sees woods beyond the water, not the map's edge (rio farms only). */
+const FAR_BANK_GREENERY: readonly Placed[] = [
+  ['pinheiro', 2.5, 16.5],
+  ['arvore', 2, 21.5],
+  ['arbusto', 3.4, 24.5],
+  ['pinheiro', 2.8, 27.5],
+  ['arvore', 2.2, 31.5],
+  ['pinheiro', 3.4, 35],
+]
+/**
+ * Bank decor (no footprint), to break the bank's line: clumps of tufts on about one grass cell beside the water in
+ * BANK_TUFTS_ONE_IN, stones half in the water on about one in BANK_STONES_ONE_IN, and big stones at the backwater.
+ */
+const BANK_TUFT_FRAMES = ['tufo_g', 'tufo_m', 'tufo_p', 'tufo_m'] as const
+const BANK_STONE_FRAMES = ['pedrinhas_dupla', 'pedrinhas_cinco', 'pedrinhas_trio', 'pedrinhas_m'] as const
+const BANK_TUFTS_ONE_IN = 4
+const BANK_STONES_ONE_IN = 5
+/** How far (tiles) a bank stone moves from its grass cell's middle toward the water. */
+const BANK_STONE_REACH_TILES = 0.25
+/** A clump's tufts around the cell's middle (tiles). */
+const TUFT_CLUMP: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.35, 0.2],
+  [-0.25, 0.3],
+  [0.15, -0.35],
+]
+/** Big stones where the backwater meets the near bank, beside where one fishes. */
+const BACKWATER_STONES: readonly Placed[] = [
+  ['pedrinhas_g', 9, 24.6],
+  ['pedrinhas_trio', 8.9, 27.2],
+]
+const STREAM_GRASS_GAP_CELLS = 2
+const STREAM_NAME = 'riacho'
+/** Pieces whose foot comes this near water make way for the stream (trees and rocks that stood there). */
+const STREAM_CLEARANCE_TILES = 1.5
 /** The farm gate: the path leaves the map here, and walking through it leads to the village (M4). */
 const GATE: CellRect = { u0: 11, v0: MAP_SIZE_TILES - 1, u1: 12, v1: MAP_SIZE_TILES - 1 }
 /** Where a player coming back from the village appears, on the path inside the gate. */
@@ -81,7 +137,6 @@ const YARD: readonly Placed[] = [
   ['caixa-correio', 13.6, 31.5],
   // The signpost by the path reads the way to the village (painted on the piece).
   ['placa-vila', 9.8, 29.5],
-  ['lagoa', POND_TILE[0], POND_TILE[1]],
 ]
 
 /** Trees and bushes, mostly towards the map's edges so the yard stays open. */
@@ -123,14 +178,44 @@ const DECOR_FRAMES = [
   'tufo_p',
   'tufo_m',
   'tufo_g',
+  'tufo_capim',
+  'tufo_flor',
+  'tufo_ralo',
   'florzinhas_p',
   'florzinhas_m',
   'florzinhas_g',
   'pedrinhas_p',
   'pedrinhas_m',
 ] as const
-/** One decor piece on about one free grass cell in this many. */
-const DECOR_ONE_IN = 7
+/**
+ * A tuft on the lawn is a clump (Lucas 2026-12-10, more decorative grass; critic: clumps with open lawn between): the
+ * tuft and 1 to 3 more of these forms around it, at these offsets (tiles).
+ */
+const GRASS_CLUMP_FORMS = ['tufo_ralo', 'tufo_capim', 'tufo_p', 'tufo_flor', 'tufo_m'] as const
+const GRASS_CLUMP_OFFSETS: readonly (readonly [number, number])[] = [
+  [0.45, 0.15],
+  [-0.3, 0.35],
+  [0.15, -0.4],
+  [-0.45, -0.2],
+]
+/** A clump is its first tuft and this many more at least (critic: 3 to 5 tufts). */
+const GRASS_CLUMP_MIN_MORE = 2
+/**
+ * Clumps also grow where the eye looks (critic, 2026-12-10): at the feet of trees, bushes and fence corners, this far
+ * in front of the piece's foot (tiles), and on lawn beside the paths, one path-edge cell in this many.
+ */
+const FOOT_CLUMP_OFFSET: readonly [number, number] = [0.55, 0.45]
+/** Tufts around the first one: a big clump hugs a tree root or a bush base, a small one sits by a fence post. */
+const FOOT_CLUMP_MORE = { big: 3, small: 1 } as const
+const BIG_CLUMP_PIECES = ['arvore', 'pinheiro', 'arbusto']
+const SMALL_CLUMP_PIECES = ['cerca-canto', 'cerca-curta', 'cerca-lado']
+/** One fence run in this many gets a clump at its post. */
+const FENCE_CLUMP_ONE_IN = 3
+const PATH_EDGE_CLUMP_ONE_IN = 5
+/** A clump at a thing's foot keeps this far (tiles) from every other piece's foot. */
+const FOOT_CLUMP_CLEARANCE_TILES = 0.6
+/** One decor piece on about one free grass cell in this many (open lawn stays mostly open: the weight is at things). */
+const DECOR_ONE_IN = 13
 /** Decor keeps this far (tiles) from any other piece's foot, so it never sits under a prop or a tree. */
 const DECOR_CLEARANCE_TILES = 2.5
 /** Decor stays out of the house's ground (its footprint is large and the porch reaches out). */
@@ -163,6 +248,10 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
   const inHouse = (u: number, v: number) =>
     u >= HOUSE_AREA.u0 && u <= HOUSE_AREA.u1 && v >= HOUSE_AREA.v0 && v <= HOUSE_AREA.v1
+  const onLawn = (u: number, v: number) =>
+    ground.terrainOf(Math.floor(u), Math.floor(v)) === GROUND_TERRAIN.grass &&
+    !inRect(FIELD, Math.floor(u), Math.floor(v)) &&
+    others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES)
   const free = (u: number, v: number) =>
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES) &&
     decor.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > 1)
@@ -172,32 +261,197 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
       if (noise % DECOR_ONE_IN !== 0 || inHouse(u, v)) continue
       if (ground.terrainOf(u, v) !== GROUND_TERRAIN.grass || inRect(FIELD, u, v)) continue
       // A spot inside the cell from the same hash, so decor does not line up on the grid.
-      const at: [number, number] = [u + 0.2 + (noise % 7) / 10, v + 0.2 + (noise % 5) / 7]
+      const at: [number, number] = [
+        u + 0.2 + (Math.floor(noise / 7) % 7) / 10,
+        v + 0.2 + (Math.floor(noise / 49) % 5) / 7,
+      ]
       if (!free(at[0], at[1])) continue
-      decor.push([DECOR_FRAMES[noise % DECOR_FRAMES.length]!, at[0], at[1]])
+      const frame = DECOR_FRAMES[noise % DECOR_FRAMES.length]!
+      decor.push([frame, at[0], at[1]])
+      if (frame.startsWith('tufo_')) decor.push(...clumpAround(at, noise, (cu, cv) => onLawn(cu, cv)))
+    }
+  }
+  return [...decor, ...footClumps(ground, others, decor)]
+}
+
+/** Clumps at the feet of trees, bushes and fence corners, and on lawn along the paths. */
+function footClumps(ground: Ground, others: readonly Placed[], decor: readonly Placed[]): Placed[] {
+  const clumps: Placed[] = []
+  const lawn = (u: number, v: number) =>
+    ground.terrainOf(Math.floor(u), Math.floor(v)) === GROUND_TERRAIN.grass &&
+    !inRect(FIELD, Math.floor(u), Math.floor(v))
+  const clear = (u: number, v: number) =>
+    lawn(u, v) &&
+    others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES) &&
+    [...decor, ...clumps].every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES)
+  // A clump's own tufts sit closer than the clearance: only the lawn and the standing pieces bound them.
+  const roomy = (u: number, v: number) =>
+    lawn(u, v) && others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES)
+  const grow = (u: number, v: number, more?: number) => {
+    const noise = cellNoise(Math.floor(u * 3), Math.floor(v * 3))
+    if (!clear(u, v)) return
+    clumps.push([GRASS_CLUMP_FORMS[noise % GRASS_CLUMP_FORMS.length]!, u, v])
+    clumps.push(...clumpAround([u, v], noise, roomy, more))
+  }
+  const at = (u: number, v: number): [number, number] => [u + FOOT_CLUMP_OFFSET[0], v + FOOT_CLUMP_OFFSET[1]]
+  others.forEach(([piece, u, v], n) => {
+    if (BIG_CLUMP_PIECES.some((name) => piece.startsWith(name))) grow(...at(u, v), FOOT_CLUMP_MORE.big)
+    else if (SMALL_CLUMP_PIECES.some((name) => piece.startsWith(name)) && n % FENCE_CLUMP_ONE_IN === 0)
+      grow(...at(u, v), FOOT_CLUMP_MORE.small)
+  })
+  for (let v = 1; v < MAP_SIZE_TILES - 1; v++)
+    for (let u = 1; u < MAP_SIZE_TILES - 1; u++) {
+      const besidePath = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([du, dv]) => ground.terrainOf(u + du!, v + dv!) === GROUND_TERRAIN.path)
+      if (besidePath && lawn(u, v) && cellNoise(u, v) % PATH_EDGE_CLUMP_ONE_IN === 0)
+        grow(u + 0.5, v + 0.5, FOOT_CLUMP_MORE.small)
+    }
+  return clumps
+}
+
+/** The tufts around a clump's first one: 2 to 4, forms and count from the cell's hash, only on free lawn. */
+function clumpAround(
+  at: readonly [number, number],
+  noise: number,
+  onLawn: (u: number, v: number) => boolean,
+  count?: number,
+): Placed[] {
+  const more = count ?? GRASS_CLUMP_MIN_MORE + ((noise >> 3) % (GRASS_CLUMP_OFFSETS.length - GRASS_CLUMP_MIN_MORE + 1))
+  const clump: Placed[] = []
+  for (let i = 0; i < more; i++) {
+    const [du, dv] = GRASS_CLUMP_OFFSETS[i]!
+    const u = at[0] + du
+    const v = at[1] + dv
+    if (onLawn(u, v)) clump.push([GRASS_CLUMP_FORMS[(noise >> (5 + i)) % GRASS_CLUMP_FORMS.length]!, u, v])
+  }
+  return clump
+}
+
+function layGround(water: readonly [number, number][]): Ground {
+  const ground = newGround(MAP_SIZE_TILES, MAP_SIZE_TILES)
+  for (const rect of PATH) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
+  layCells(ground, cellsOf(TILLED), GROUND_TERRAIN.tilled)
+  layCells(ground, water, GROUND_TERRAIN.water)
+  return ground
+}
+
+/** Whether a point lies in the stream: within the line's half width (eased between its points) of the centre line. */
+function inStream(u: number, v: number): boolean {
+  for (let i = 1; i < STREAM_LINE.length; i++) {
+    const [au, av, aw] = STREAM_LINE[i - 1]!
+    const [bu, bv, bw] = STREAM_LINE[i]!
+    const du = bu - au
+    const dv = bv - av
+    const t = Math.max(0, Math.min(1, ((u - au) * du + (v - av) * dv) / (du * du + dv * dv)))
+    const ease = t * t * (3 - 2 * t)
+    if (Math.hypot(u - (au + t * du), v - (av + t * dv)) <= aw + (bw - aw) * ease) return true
+  }
+  return false
+}
+
+/** The stream's cells on the map. Throws if it comes nearer the path or the field than the grass gap allows. */
+function streamCells(): [number, number][] {
+  const cells: [number, number][] = []
+  for (let v = 0; v < MAP_SIZE_TILES; v++) {
+    for (let u = 0; u < MAP_SIZE_TILES; u++) {
+      if (inStream(u + 0.5, v + 0.5)) cells.push([u, v])
+    }
+  }
+  const gap = STREAM_GRASS_GAP_CELLS
+  const widened = (rect: CellRect): CellRect => ({
+    u0: rect.u0 - gap,
+    v0: rect.v0 - gap,
+    u1: rect.u1 + gap,
+    v1: rect.v1 + gap,
+  })
+  for (const rect of [...PATH, FIELD]) {
+    if (cells.some(([u, v]) => inRect(widened(rect), u, v)))
+      throw new Error('the stream comes too near the path or field')
+  }
+  return cells
+}
+
+/** Runs of water cells in each row, as rectangles (the water's collision and zone). */
+function rowRuns(cells: readonly [number, number][]): CellRect[] {
+  const runs: CellRect[] = []
+  const sorted = [...cells].sort((a, b) => a[1] - b[1] || a[0] - b[0])
+  for (const [u, v] of sorted) {
+    const last = runs[runs.length - 1]
+    if (last && last.v0 === v && last.u1 === u - 1) last.u1 = u
+    else runs.push({ u0: u, v0: v, u1: u, v1: v })
+  }
+  return runs
+}
+
+/** Whether a piece's foot stands clear of the water. */
+const clearOfWater =
+  (water: readonly [number, number][]) =>
+  ([, u, v]: Placed): boolean =>
+    water.every(([wu, wv]) => Math.hypot(wu + 0.5 - u, wv + 0.5 - v) > STREAM_CLEARANCE_TILES)
+
+/** Clumps of tufts and stones half in the water on grass cells beside the stream, picked by a fixed hash. */
+function bankDecor(water: readonly [number, number][], others: readonly Placed[]): Placed[] {
+  if (!water.length) return []
+  const isWater = new Set(water.map(([u, v]) => `${u},${v}`))
+  const sides: readonly (readonly [number, number])[] = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]
+  const decor: Placed[] = [...BACKWATER_STONES]
+  const clear = (u: number, v: number) => others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) >= 1)
+  for (let v = 0; v < MAP_SIZE_TILES; v++) {
+    for (let u = 0; u < MAP_SIZE_TILES; u++) {
+      if (isWater.has(`${u},${v}`) || [...PATH, FIELD].some((rect) => inRect(rect, u, v))) continue
+      const toWater = sides.find(([du, dv]) => isWater.has(`${u + du},${v + dv}`))
+      if (!toWater) continue
+      const noise = cellNoise(u, v)
+      if (noise % BANK_STONES_ONE_IN === 1) {
+        // Moved toward the water so the stone sits on the bank's line (the drawn border wanders inside the cells).
+        const at: Placed = [
+          BANK_STONE_FRAMES[noise % BANK_STONE_FRAMES.length]!,
+          u + 0.5 + toWater[0] * BANK_STONE_REACH_TILES,
+          v + 0.5 + toWater[1] * BANK_STONE_REACH_TILES,
+        ]
+        if (clear(at[1], at[2])) decor.push(at)
+      } else if (noise % BANK_TUFTS_ONE_IN === 0) {
+        const count = 3 + (noise % 2)
+        for (const [du, dv] of TUFT_CLUMP.slice(0, count)) {
+          const at: Placed = [
+            BANK_TUFT_FRAMES[(noise + decor.length) % BANK_TUFT_FRAMES.length]!,
+            u + 0.5 + du,
+            v + 0.5 + dv,
+          ]
+          if (clear(at[1], at[2])) decor.push(at)
+        }
+      }
     }
   }
   return decor
 }
 
-function layGround(): Ground {
-  const ground = newGround(MAP_SIZE_TILES, MAP_SIZE_TILES)
-  for (const rect of PATH) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
-  layCells(ground, cellsOf(TILLED), GROUND_TERRAIN.tilled)
-  return ground
-}
-
-function writeMap(): void {
-  const ground = layGround()
-  const map = new TiledMapWriter(ground, 'basic farm written by tools/make-farm-map.ts')
-  const standing = [...YARD, ...fencePieces(), ...GREENERY, ...CLEARABLES]
-  map.addPieces([...standing, ...GATE_PIECES, ...decorPieces(ground, standing)])
-  map.addCollisionEllipse(POND_WATER_NAME, POND_TILE[0], POND_TILE[1], POND_WATER_RADIUS_TILES)
+function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
+  const ground = layGround(water)
+  const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
+  const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
+  const standing = [...YARD, ...fencePieces(), ...greenery, ...CLEARABLES].filter(clearOfWater(water))
+  const bank = bankDecor(water, standing)
+  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
+  for (const run of rowRuns(water)) {
+    map.addCollision(run)
+    map.addZone(STREAM_NAME, ZONE_KIND.water, run)
+  }
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
   map.addDoor('porteira', GATE, MAP_ID.village, MAP_SPAWN.villageFromFarm)
-  map.write(MAP_FILE)
+  map.write(`${file}.tmj`)
 }
 
-writeMap()
+writeMap(FARM_MAP_FILE.plain, [])
+writeMap(FARM_MAP_FILE.river, streamCells())

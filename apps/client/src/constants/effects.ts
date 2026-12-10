@@ -26,6 +26,17 @@ export const EFFECT = {
   stepDust: effect('passo', [28, 16], [14, 12]),
   /** A flick of blades and specks on each step on grass. */
   stepGrass: effect('passo-grama', [24, 14], [12, 11]),
+  /** Light dashes drifting down the stream, looped over its water cells (world/WaterLife). */
+  /** A current line on the stream, along the flow the bank follows (critic round 7): +v, +u, or flat in a bend. */
+  waterGlintV: effect('agua-brilho-v', [48, 24], [24, 12]),
+  waterGlintU: effect('agua-brilho-u', [48, 24], [24, 12]),
+  waterGlintFlat: effect('agua-brilho-plano', [48, 24], [24, 12]),
+  /** A small ring where a fish touched the surface, now and then in the backwater. */
+  fishRing: effect('agua-peixe', [26, 14], [13, 7]),
+  /** The village fountain's jets, rings and basin glints, on the chafariz piece's own frame (its pivot is the origin). */
+  fountain: effect('chafariz-agua', [106, 84], [51, 57]),
+  /** Two amber glints of the street lamp on the fountain's basin, shown only at night (WorldLighting). */
+  fountainNight: effect('chafariz-noite', [106, 84], [51, 57]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
 export const EFFECT_POOL = 4

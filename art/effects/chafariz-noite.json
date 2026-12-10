@@ -1,0 +1,48 @@
+{
+ "id": "chafariz-noite",
+ "label": "Lampião na água do chafariz",
+ "note": "Beauty pass step 2 (critic round 2): at night the basin catches the street lamp beside it (right, in front): two amber glints that twinkle. The game shows it only while the night lights are on. Same canvas as chafariz-agua.",
+ "frames": 8,
+ "fps": 4,
+ "canvas": [
+  106,
+  84
+ ],
+ "origin": [
+  51,
+  57
+ ],
+ "layers": [
+  {
+   "count": 2,
+   "life": 8,
+   "emit": {
+    "line": [
+     [
+      66,
+      43
+     ],
+     [
+      74,
+      40
+     ]
+    ]
+   },
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    1.1,
+    0.6
+   ],
+   "shape": "dot",
+   "colors": [
+    "@janela"
+   ],
+   "lit": false,
+   "fade": false
+  }
+ ]
+}
