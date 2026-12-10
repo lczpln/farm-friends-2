@@ -1,0 +1,17 @@
+{
+ "id": "agua-peixe",
+ "label": "Peixe na água",
+ "note": "Beauty pass step 2 (critic round 1): once in a while a small ring where a fish touched the surface, played once at a random water cell of the remanso.",
+ "frames": 4,
+ "fps": 6,
+ "burst": true,
+ "canvas": [24, 12],
+ "origin": [12, 6],
+ "count": 1,
+ "life": 4,
+ "velocity": [0, 0],
+ "radius": [1, 5],
+ "shape": "ring",
+ "thick": 1,
+ "colors": ["@agua-brilho", "@agua+2", "@agua+1"]
+}

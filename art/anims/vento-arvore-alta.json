@@ -15,13 +15,7 @@
    "op": "move",
    "parts": [
     "copa",
-    "copa-11",
-    "copa-12",
-    "copa-13",
-    "copa-14",
-    "copa-15",
-    "copa-16",
-    "copa-17"
+    "copa-13"
    ],
    "x": {
     "steps": [
@@ -31,6 +25,36 @@
      1
     ]
    }
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-11",
+    "copa-14"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-12"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   }
   }
- ]
+ ],
+ "note": "Wind falloff (critic 2026-12-10): top of the crown 2 px, middle 1, the parts over the trunk 0-1, the trunk still; a side tuft one frame behind."
 }

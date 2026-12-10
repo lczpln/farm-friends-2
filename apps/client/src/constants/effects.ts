@@ -26,6 +26,10 @@ export const EFFECT = {
   stepDust: effect('passo', [28, 16], [14, 12]),
   /** A flick of blades and specks on each step on grass. */
   stepGrass: effect('passo-grama', [24, 14], [12, 11]),
+  /** Light dashes drifting down the stream, looped over its water cells (world/WaterLife). */
+  waterGlint: effect('agua-brilho', [48, 24], [24, 12]),
+  /** A small ring where a fish touched the surface, now and then in the backwater. */
+  fishRing: effect('agua-peixe', [24, 12], [12, 6]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
 export const EFFECT_POOL = 4
