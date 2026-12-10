@@ -1,10 +1,17 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
-import { EFFECT } from '../constants/effects'
+import { EFFECT, type EffectArt } from '../constants/effects'
 import { FISH_RING_EVERY_MS } from '../constants/motion'
 import { addStripAnimation, LOOP_FOREVER, PLAY_ONCE } from '../entities/asepriteSheet'
-import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
+import { layoutWaterLife, type WaterFlow, type WaterGround } from './waterLifeLayout'
+
+/** The current line drawn for each flow axis. */
+const GLINT_BY_FLOW: Readonly<Record<WaterFlow, EffectArt>> = {
+  v: EFFECT.waterGlintV,
+  u: EFFECT.waterGlintU,
+  flat: EFFECT.waterGlintFlat,
+}
 
 /**
  * The stream's life (beauty pass step 2): looping light dashes drifting downstream over its water cells, more on the
@@ -23,16 +30,16 @@ export class WaterLife {
     const { glints, deep } = layoutWaterLife(ground, water)
     this.deep = deep
     const at = vec2()
-    const glint = addStripAnimation(scene, EFFECT.waterGlint.key, LOOP_FOREVER)
-    if (glint) {
-      for (const { u, v, phase } of glints) {
-        tileToWorld(u, v, at)
-        scene.add
-          .sprite(at.x, at.y, EFFECT.waterGlint.key)
-          .setOrigin(...EFFECT.waterGlint.origin)
-          .setDepth(DEPTH.waterLife)
-          .play({ key: EFFECT.waterGlint.key, startFrame: Math.floor(phase * glint.frames) })
-      }
+    for (const { u, v, phase, flow } of glints) {
+      const art = GLINT_BY_FLOW[flow]
+      const strip = addStripAnimation(scene, art.key, LOOP_FOREVER)
+      if (!strip) continue
+      tileToWorld(u, v, at)
+      scene.add
+        .sprite(at.x, at.y, art.key)
+        .setOrigin(...art.origin)
+        .setDepth(DEPTH.waterLife)
+        .play({ key: art.key, startFrame: Math.floor(phase * strip.frames) })
     }
     const ring = deep.length > 0 ? addStripAnimation(scene, EFFECT.fishRing.key, PLAY_ONCE) : undefined
     this.ring = ring

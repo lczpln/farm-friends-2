@@ -51,9 +51,21 @@
    },
    {
     "type": "aseprite",
-    "key": "efeito_agua-brilho",
-    "textureURL": "efeitos/agua-brilho.png",
-    "atlasURL": "efeitos/agua-brilho.json"
+    "key": "efeito_agua-brilho-plano",
+    "textureURL": "efeitos/agua-brilho-plano.png",
+    "atlasURL": "efeitos/agua-brilho-plano.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_agua-brilho-u",
+    "textureURL": "efeitos/agua-brilho-u.png",
+    "atlasURL": "efeitos/agua-brilho-u.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_agua-brilho-v",
+    "textureURL": "efeitos/agua-brilho-v.png",
+    "atlasURL": "efeitos/agua-brilho-v.json"
    },
    {
     "type": "aseprite",

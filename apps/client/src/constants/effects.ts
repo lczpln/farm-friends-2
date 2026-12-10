@@ -27,7 +27,10 @@ export const EFFECT = {
   /** A flick of blades and specks on each step on grass. */
   stepGrass: effect('passo-grama', [24, 14], [12, 11]),
   /** Light dashes drifting down the stream, looped over its water cells (world/WaterLife). */
-  waterGlint: effect('agua-brilho', [48, 24], [24, 12]),
+  /** A current line on the stream, along the flow the bank follows (critic round 7): +v, +u, or flat in a bend. */
+  waterGlintV: effect('agua-brilho-v', [48, 24], [24, 12]),
+  waterGlintU: effect('agua-brilho-u', [48, 24], [24, 12]),
+  waterGlintFlat: effect('agua-brilho-plano', [48, 24], [24, 12]),
   /** A small ring where a fish touched the surface, now and then in the backwater. */
   fishRing: effect('agua-peixe', [26, 14], [13, 7]),
   /** The village fountain's jets, rings and basin glints, on the chafariz piece's own frame (its pivot is the origin). */

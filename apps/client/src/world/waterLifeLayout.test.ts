@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
+import { flowAt, layoutWaterLife, type WaterGround } from './waterLifeLayout'
 
 /** A ground drawn as text: `~` water, `.` grass. */
 function groundOf(rows: string[]): WaterGround {
@@ -26,6 +26,13 @@ describe('water life layout', () => {
       expect(pool.terrainOf(u, v)).toBe('agua')
       expect(pool.terrainOf(u - 1, v) !== 'agua' || pool.terrainOf(u, v - 1) !== 'agua').toBe(true)
     }
+  })
+
+  it('runs the current along the dry side, flat where the bank turns', () => {
+    const isWater = (u: number, v: number) => pool.terrainOf(u, v) === 'agua'
+    expect(flowAt(isWater, 1, 2)).toBe('v')
+    expect(flowAt(isWater, 2, 1)).toBe('u')
+    expect(flowAt(isWater, 1, 1)).toBe('flat')
   })
 
   it('lays the same glints every time', () => {

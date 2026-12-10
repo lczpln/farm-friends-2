@@ -10,11 +10,18 @@ export interface WaterGround {
   terrainOf(u: number, v: number): string | undefined
 }
 
-/** A glint's place in tiles (the cell's middle, nudged) and its loop's phase in [0, 1). */
+/**
+ * Which way the current runs along a bank cell, as a ground axis (critic round 7: a ripple lies on the ground): along
+ * +v (the bank runs along v), along +u, or flat on screen where the bank turns a corner.
+ */
+export type WaterFlow = 'v' | 'u' | 'flat'
+
+/** A glint's place in tiles (the cell's middle, nudged), its loop's phase in [0, 1) and the current's axis there. */
 export interface WaterGlint {
   u: number
   v: number
   phase: number
+  flow: WaterFlow
 }
 
 export interface WaterLifeLayout {
@@ -52,6 +59,14 @@ export function cellNoise(u: number, v: number, salt: number): number {
   return (hash >>> 0) / 0x1_0000_0000
 }
 
+/** The current along a sunlit bank cell: parallel to the dry side, flat where both up sides are dry (a bend). */
+export function flowAt(isWater: (u: number, v: number) => boolean, u: number, v: number): WaterFlow {
+  const dryAlongU = !isWater(u - 1, v)
+  const dryAlongV = !isWater(u, v - 1)
+  if (dryAlongU && dryAlongV) return 'flat'
+  return dryAlongU ? 'v' : 'u'
+}
+
 /** The glints and deep cells of every cell of `water` terrain. */
 export function layoutWaterLife(ground: WaterGround, water: string): WaterLifeLayout {
   const isWater = (u: number, v: number) => ground.terrainOf(u, v) === water
@@ -66,7 +81,12 @@ export function layoutWaterLife(ground: WaterGround, water: string): WaterLifeLa
       if (isDeep) deep.push({ u, v })
       if (!lightBank || cellNoise(u, v, 0) >= WATER_GLINT.lightBankChance) continue
       const jitter = (salt: number) => (cellNoise(u, v, salt) * 2 - 1) * WATER_GLINT.jitterTiles
-      glints.push({ u: u + 0.5 + jitter(1), v: v + 0.5 + jitter(2), phase: cellNoise(u, v, 3) })
+      glints.push({
+        u: u + 0.5 + jitter(1),
+        v: v + 0.5 + jitter(2),
+        phase: cellNoise(u, v, 3),
+        flow: flowAt(isWater, u, v),
+      })
     }
   }
   return { glints, deep }
