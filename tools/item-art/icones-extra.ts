@@ -611,17 +611,17 @@ export function enxada(): Canvas {
   // a hoe (after Lucas's reference): the set's straight handle, a small iron collar at its tip
   // and a flat blade, about a third of the icon tall, hanging from it with its bright straight edge at the bottom.
   // An axe's head sits across the handle with its curved edge in line with it.
-  handle(c, [3, 29], [21, 9])
+  handle(c, [3, 29], [21, 11]) // an exact 45 degree run: even steps, no jitter
   // the blade: steel flaring from the socket to a wide edge, lit down its left side
   const blade: Pt[] = [
-    [23, 9],
-    [27, 8],
-    [30, 19],
-    [23, 20],
+    [23, 10],
+    [27, 9],
+    [30, 20],
+    [23, 21],
   ]
   const { rows, at } = polygonRows(blade)
   c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 1, shadow: 1, grad: 1 })
-  line([23, 10], [23, 19], (x, y) => put(c, x, y, 'ferro', 3))
+  line([23, 11], [23, 20], (x, y) => put(c, x, y, 'ferro', 3))
   // the sharpened edge: two bright rows along the bottom
   rows.forEach((r, i) => {
     if (i < rows.length - 2) return
@@ -629,7 +629,7 @@ export function enxada(): Canvas {
     for (let j = r.indexOf('#'); j <= r.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + i, 'algodao', tone)
   })
   // the collar wrapping the handle's tip
-  box(c, 21, 7, 3, 3, 1, 'ferro', { base: 0 })
+  box(c, 21, 8, 3, 3, 1, 'ferro', { base: 0 })
   return c
 }
 
