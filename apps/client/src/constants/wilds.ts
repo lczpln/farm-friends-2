@@ -77,13 +77,29 @@ export const WEEDS_CUT_FEEL = {
   stubbleShare: 0.32,
   stubbleRestMs: 900,
   stubbleFadeMs: 300,
-  /** The top flies this far (tiles) along the stroke, this high, turning this much. */
-  throwTiles: 0.7,
-  throwHopPx: atDensity(10),
-  throwSpinDegrees: 110,
-  throwMs: 380,
-  throwFadeMs: 160,
+  /**
+   * The top flies low (critic r5: under half the farmer's height, away from him) this far (tiles) along the stroke,
+   * turning over this much as it drops to the ground, where it lies a moment and fades.
+   */
+  throwTiles: 0.8,
+  throwHopPx: atDensity(6),
+  throwSpinDegrees: 80,
+  throwMs: 320,
+  restMs: 250,
+  throwFadeMs: 200,
+  /** Loose blades flung out at the cut, the arc's colours: how many, how far (tiles), how high, how long, spin. */
+  bladeCount: 4,
+  /** The blades fan out this wide (radians) round the way the stroke ends. */
+  bladeSpread: 1.2,
+  bladeReachTiles: [0.35, 0.75],
+  bladeHopPx: atDensity(8),
+  bladeMs: 340,
+  bladeSpinDegrees: 300,
+  bladeSizePx: [atDensity(1), atDensity(4)],
 } as const
+
+/** What the weeds give flies to the bag once the cut top has landed. */
+export const WEEDS_LANDS_MS = WEEDS_CUT_FEEL.throwMs + WEEDS_CUT_FEEL.restMs
 
 /**
  * A tree's fall, timed on the sound arvore_cai (creak, leaves rushing, the trunk landing at 1.15 s): a copy of the

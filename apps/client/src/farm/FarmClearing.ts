@@ -1,6 +1,7 @@
 import {
   FARM_COMMAND,
   FARM_REFUSAL,
+  WILD_FRAME,
   tileToWorld,
   vec2,
   wildSheetOf,
@@ -13,7 +14,7 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
-import { SLASH_FEEL, TREE_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { SLASH_FEEL, TREE_LANDS_MS, WEEDS_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -101,8 +102,8 @@ export class FarmClearing {
     if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
     const spot = this.parts.session.wilds.get(cut.pieceId)
     if (!spot) return
-    // A felled tree's wood flies once the trunk lands and its logs settle, not while it still stands.
-    const delayMs = cut.standing === null ? 0 : TREE_LANDS_MS
+    // A felled tree's wood flies once the trunk lands and its logs settle; cut weeds once their top has landed.
+    const delayMs = cut.standing !== null ? TREE_LANDS_MS : spot.frame === WILD_FRAME.weeds ? WEEDS_LANDS_MS : 0
     this.parts.scene.time.delayedCall(delayMs, () => {
       const at = this.onScreen(spot.position)
       for (const drop of cut.drops) {

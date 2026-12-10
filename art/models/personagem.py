@@ -319,23 +319,23 @@ CYCLES = {
                    (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
                    (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
                    (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
-    # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight drops while the
-    # foice is wound up high behind the right shoulder (anticipation held), one fast sweep down and across through the
-    # weeds in front (the cut on frame 4, t=0.375 shows there), carried on round to the left with the whole body turned
-    # (follow-through held), then a settle back
+    # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
+    # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
+    # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the
+    # weeds (the cut on frame 4, t=0.375 shows there), carried on round to the far side (follow-through), then settle
     "rocar": (8, [(0, {"arm.r": -25, "arm.l": -25, "armz.l": -15}),
-                  (0.125, {"arm.r": -70, "arm.l": -62, "armz.l": -18, "fore.r": -20, "fore.l": -20, "spine": 2,
-                           "twist": 34, "drop": 0.06}),
-                  (0.25, {"arm.r": -128, "arm.l": -118, "armz.l": -22, "fore.r": -30, "fore.l": -30, "spine": -8,
-                          "twist": 64, "drop": 0.1, "head": 6}),
+                  (0.125, {"arm.r": -35, "arm.l": -32, "armz.l": -18, "fore.r": -25, "fore.l": -25, "spine": -2,
+                           "twist": 50, "drop": 0.06}),
+                  (0.25, {"arm.r": -42, "arm.l": -38, "armz.l": -22, "fore.r": -50, "fore.l": -50, "spine": -6,
+                          "twist": 92, "drop": 0.1, "head": -4}),
                   (0.375, {"arm.r": -26, "arm.l": -22, "armz.l": -20, "fore.r": -6, "fore.l": -6, "spine": 26,
                            "twist": 4, "drop": 0.16}),
-                  (0.5, {"arm.r": -34, "arm.l": -30, "armz.l": -18, "fore.r": -8, "spine": 20, "twist": -52,
+                  (0.5, {"arm.r": -40, "arm.l": -36, "armz.l": -18, "fore.r": -8, "spine": 20, "twist": -55,
                          "drop": 0.13}),
-                  (0.625, {"arm.r": -68, "arm.l": -62, "armz.l": -16, "fore.r": -22, "fore.l": -18, "spine": 10,
-                           "twist": -72, "drop": 0.08}),
-                  (0.75, {"arm.r": -48, "arm.l": -44, "armz.l": -16, "spine": 6, "twist": -40, "drop": 0.04}),
-                  (0.875, {"arm.r": -30, "arm.l": -28, "armz.l": -15, "spine": 2, "twist": -10, "drop": 0.01}),
+                  (0.625, {"arm.r": -58, "arm.l": -52, "armz.l": -16, "fore.r": -18, "fore.l": -14, "spine": 12,
+                           "twist": -70, "drop": 0.08}),
+                  (0.75, {"arm.r": -44, "arm.l": -40, "armz.l": -16, "spine": 6, "twist": -40, "drop": 0.04}),
+                  (0.875, {"arm.r": -30, "arm.l": -28, "armz.l": -15, "spine": 2, "twist": -12, "drop": 0.01}),
                   (1, {"arm.r": -25, "arm.l": -25, "armz.l": -15})]),
     # catar: a deep stoop, both hands to the twigs on the ground, held while they are gathered (the pick on frame 3,
     # critic r1: show the stoop), then up with the bundle at the chest

@@ -87,6 +87,8 @@ export class WildEffects {
       spot.position.y + (dy * feel.throwTiles) / length,
       flight,
     )
+    // It drops until its cut edge rests on the ground.
+    const fall = top.displayOriginY - cutAt
     const from = { x: top.x, y: top.y }
     const hop = { t: 0 }
     const turn = flight.x >= from.x ? 1 : -1
@@ -94,12 +96,12 @@ export class WildEffects {
       targets: hop,
       t: 1,
       duration: feel.throwMs,
-      ease: 'Sine.easeOut',
+      ease: 'Sine.easeIn',
       onUpdate: () => {
         const lift = Math.sin(hop.t * Math.PI) * feel.throwHopPx
         top.setPosition(
           Math.round(from.x + (flight.x - from.x) * hop.t),
-          Math.round(from.y + (flight.y - from.y) * hop.t - lift),
+          Math.round(from.y + (flight.y - from.y + fall) * hop.t - lift),
         )
         top.setAngle(turn * feel.throwSpinDegrees * hop.t)
       },
@@ -107,11 +109,47 @@ export class WildEffects {
         this.scene.tweens.add({
           targets: top,
           alpha: 0,
+          delay: feel.restMs,
           duration: feel.throwFadeMs,
           onComplete: () => top.destroy(),
         }),
     })
+    this.looseBlades(spot.position, end, top.depth)
     this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
+  }
+
+  /** A few loose blades, in the arc's colours, flung from the cut toward where the stroke ends, spinning down. */
+  private looseBlades(from: Vec2, toward: Vec2, depth: number): void {
+    const feel = WEEDS_CUT_FEEL
+    const start = this.footOf({ position: from })
+    const heading = Math.atan2(toward.y - from.y, toward.x - from.x)
+    for (let i = 0; i < feel.bladeCount; i++) {
+      const share = feel.bladeCount > 1 ? i / (feel.bladeCount - 1) : 0.5
+      const angle = heading + (share - 0.5) * feel.bladeSpread
+      const reach = feel.bladeReachTiles[0] + (feel.bladeReachTiles[1] - feel.bladeReachTiles[0]) * share
+      const land = tileToWorld(from.x + Math.cos(angle) * reach, from.y + Math.sin(angle) * reach, vec2())
+      const colour = i % 2 === 0 ? SLASH_FEEL.coreColour : SLASH_FEEL.glowColour
+      const blade = this.scene.add
+        .rectangle(start.x, start.y, feel.bladeSizePx[0], feel.bladeSizePx[1], colour)
+        .setDepth(depth)
+      const hop = { t: 0 }
+      const lift = feel.bladeHopPx * (0.6 + 0.4 * share)
+      this.scene.tweens.add({
+        targets: hop,
+        t: 1,
+        duration: feel.bladeMs,
+        ease: 'Sine.easeOut',
+        onUpdate: () => {
+          blade.setPosition(
+            Math.round(start.x + (land.x - start.x) * hop.t),
+            Math.round(start.y + (land.y - start.y) * hop.t - Math.sin(hop.t * Math.PI) * lift - feel.bladeHopPx * (1 - hop.t)),
+          )
+          blade.setAngle(feel.bladeSpinDegrees * hop.t * (i % 2 === 0 ? 1 : -1))
+          blade.setAlpha(1 - hop.t * hop.t)
+        },
+        onComplete: () => blade.destroy(),
+      })
+    }
   }
 
   /** Twigs picked up: the pile lifts toward the farmer's hands and is gone in a puff of dust. */
@@ -230,7 +268,7 @@ export class WildEffects {
     }
   }
 
-  private footOf(spot: WildSpot): Vec2 {
+  private footOf(spot: Pick<WildSpot, 'position'>): Vec2 {
     return tileToWorld(spot.position.x, spot.position.y, vec2())
   }
 
