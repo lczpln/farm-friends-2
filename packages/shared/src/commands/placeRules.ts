@@ -1,6 +1,6 @@
-import { isPointInPolygon } from '../collision/polygon'
+import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
 import { FARM_PIECE, FISHING_REACH_TILES, PIECE_REACH_TILES, WORK_REACH_TILES, ZONE_KIND } from '../constants/reach'
-import type { Vec2 } from '../iso/vector'
+import { vec2, type Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 import { FARM_COMMAND, type PlayerCommand } from './farmCommand'
 
@@ -18,6 +18,30 @@ export function cellInZone(map: GameMap, u: number, v: number, kind: string): bo
   const cu = u + CELL_CENTRE
   const cv = v + CELL_CENTRE
   return map.zones.some((zone) => zone.kind === kind && isPointInPolygon(cu, cv, zone.area))
+}
+
+/**
+ * The point of any zone of this kind nearest to `point` (the water's edge seen from the bank), written into `out`;
+ * returns its distance, or Infinity when the map has no such zone.
+ */
+export function closestInZone(map: GameMap, kind: string, point: Vec2, out: Vec2): number {
+  let best = Number.POSITIVE_INFINITY
+  const candidate = vec2()
+  for (const zone of map.zones) {
+    if (zone.kind !== kind) continue
+    const distance = closestPointOfPolygon(point.x, point.y, zone.area, candidate)
+    if (distance < best) {
+      best = distance
+      out.x = candidate.x
+      out.y = candidate.y
+    }
+  }
+  return best
+}
+
+/** Whether the farmer stands within casting reach of water (a water zone). */
+export function isNearWater(map: GameMap, farmer: Vec2, slack = 0): boolean {
+  return closestInZone(map, ZONE_KIND.water, farmer, vec2()) <= FISHING_REACH_TILES + slack
 }
 
 /** Whether a farm cell can be worked at all: inside the field and not under something solid. */
@@ -47,7 +71,7 @@ export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, s
     case FARM_COMMAND.unship:
       return isNearPiece(map, farmer, FARM_PIECE.shippingBox, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.cast:
-      return isNearPiece(map, farmer, FARM_PIECE.water, slack, FISHING_REACH_TILES) ? null : PLACE_REFUSAL.tooFar
+      return isNearWater(map, farmer, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.reel:
       // The fight already started where the line was cast; the client keeps the farmer still until it ends.
       return null

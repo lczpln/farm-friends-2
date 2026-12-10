@@ -1,9 +1,11 @@
 import { Client, type Room, type SeatReservation } from '@colyseus/sdk'
 import {
   FARM_ROOM_JOIN_PATH,
+  isFarmSeatReply,
   isOnOtherMapReply,
   ROOMS_WS_PATH,
   VILLAGE_ROOM_JOIN_PATH,
+  type FarmMapFile,
   type JoinFarmRequest,
   type MapId,
 } from '@ff2/shared'
@@ -17,7 +19,8 @@ export class JoinRoomError extends Error {
 }
 
 /** A seat taken, or the server saying the player is on another map (the game opens that map instead). */
-export type JoinedRoom = { room: Room; onMap?: undefined } | { room?: undefined; onMap: MapId }
+export type JoinedRoom =
+  { room: Room; onMap?: undefined; farmMap?: FarmMapFile } | { room?: undefined; onMap: MapId; farmMap?: undefined }
 
 /**
  * Takes a seat in a room: the game server's route reads the session cookie and picks the room, then the room's
@@ -33,13 +36,14 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
   if (!response.ok) throw new JoinRoomError(response.status)
   const answer: unknown = await response.json()
   if (isOnOtherMapReply(answer)) return { onMap: answer.onMap }
-  const room = await new Client(`${window.location.origin}${ROOMS_WS_PATH}`).consumeSeatReservation(
-    answer as SeatReservation,
-  )
+  // A farm seat comes with the map the farm is played on; the village's is the seat alone.
+  const farmMap = isFarmSeatReply(answer) ? answer.farmMap : undefined
+  const seat = (isFarmSeatReply(answer) ? answer.seat : answer) as SeatReservation
+  const room = await new Client(`${window.location.origin}${ROOMS_WS_PATH}`).consumeSeatReservation(seat)
   // A dropped connection reconnects on its own to the same seat (Colyseus); the farm session sends again what the
   // server missed, so nothing is queued meanwhile.
   room.reconnection.maxEnqueuedMessages = QUEUED_WHILE_DROPPED
-  return { room }
+  return { room, farmMap }
 }
 
 /** One's own farm room, or in dev builds a farm by name. */

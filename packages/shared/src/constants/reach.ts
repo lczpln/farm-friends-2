@@ -12,10 +12,10 @@ export const PIECE_REACH_TILES = 2.5
  */
 export const POSITION_SLACK_TILES = 0.5
 
-/** The farmer casts into the water from within this distance of the pond's foot (its centre), in tiles. */
-export const FISHING_REACH_TILES = 3
+/** The farmer casts into the water from within this distance of the water's edge (a water zone), in tiles. */
+export const FISHING_REACH_TILES = 1.5
 /** Map pieces the farm's actions use. */
-export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote', water: 'lagoa' } as const
+export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote' } as const
 
-/** Map zone kinds the rules read. */
-export const ZONE_KIND = { plot: 'plot' } as const
+/** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */
+export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const

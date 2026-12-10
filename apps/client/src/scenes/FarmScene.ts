@@ -7,7 +7,8 @@ import {
   DEFAULT_SPAWN,
   doorCentre,
   energyAt,
-  FISHING_REACH_TILES,
+  FARM_MAP_FILE,
+  isNearWater,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -15,6 +16,7 @@ import {
   vec2,
   worldToTile,
   type MapDoor,
+  type FarmMapFile,
   type FarmRefusal,
   type GameMap,
   type Ground,
@@ -37,7 +39,7 @@ import { RemoteFarmers } from '../net/RemoteFarmers'
 import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { FARM_MAP_KEY, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
+import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
@@ -81,7 +83,7 @@ import { ToolStrip } from '../ui/ToolStrip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FishingSpot } from '../fishing/FishingSpot'
-import { fishingStand } from '../fishing/fishingStand'
+import { bobberSpot, fishingStand } from '../fishing/fishingStand'
 import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
 import { FarmerGhost } from '../world/FarmerGhost'
@@ -117,6 +119,8 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
  */
 export class FarmScene extends Phaser.Scene {
   private map!: GameMap
+  /** The cache key of the farm map variant in play. */
+  private mapKey = ''
   private ground!: Ground
   private groundLayer!: GroundLayer
   private player!: Player
@@ -172,20 +176,22 @@ export class FarmScene extends Phaser.Scene {
   }
 
   create(): void {
-    const tiled = this.cache.tilemap.get(FARM_MAP_KEY).data as TiledMap
-    this.map = loadTiledMap(tiled)
-    const bounds = worldBoundsOf(this.map)
-    const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
+    void this.connect()
+  }
 
+  /** Reads a farm map variant (loaded at boot) and its ground: the server says which one the farm is played on. */
+  private loadFarmMap(file: FarmMapFile): void {
+    this.mapKey = farmMapKey(file)
+    const tiled = this.cache.tilemap.get(this.mapKey).data as TiledMap
+    this.map = loadTiledMap(tiled)
     const groundTileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
     const problems: string[] = []
     this.ground = readGround(tiled, groundTileset, problems)
-    if (problems.length > 0) throw new Error(`farm ground:\n- ${problems.join('\n- ')}`)
-    void this.connect(bounds, spawn)
+    if (problems.length > 0) throw new Error(`farm ground (${file}):\n- ${problems.join('\n- ')}`)
   }
 
   /** Takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says. */
-  private async connect(bounds: WorldBounds, spawn: Vec2): Promise<void> {
+  private async connect(): Promise<void> {
     const status = addText(
       this,
       this.scale.width / 2,
@@ -203,6 +209,9 @@ export class FarmScene extends Phaser.Scene {
         return
       }
       const room = joined.room
+      this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
+      const bounds = worldBoundsOf(this.map)
+      const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
       const clock = new GameClock()
       const session = visit
         ? await VisitorFarmSession.start(room, clock, this.ground)
@@ -239,7 +248,7 @@ export class FarmScene extends Phaser.Scene {
     this.session = session
     this.store = session.store
     this.ground = session.ground
-    this.groundLayer = new GroundLayer(this, FARM_MAP_KEY, this.ground, GROUND_TILESET_TEXTURE_KEY)
+    this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, bounds)
     this.crops = new CropLayer(this)
     const crops = this.crops
@@ -442,15 +451,19 @@ export class FarmScene extends Phaser.Scene {
   get fishingDebug(): {
     state: string
     biome: string
-    pond: { u: number; v: number } | null
+    water: { u: number; v: number } | null
+    bank: { u: number; v: number } | null
     msToTarget: number | null
     catchText: string | null
   } {
-    const pond = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)
+    // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
+    const into = bobberSpot(this.map, this.player.position)
+    const bank = into ? fishingStand(this.map, into, this.player.position) : undefined
     return {
       state: this.fishing?.state ?? 'idle',
       biome: this.store.doc.farm.biome,
-      pond: pond ? { u: pond.position.x, v: pond.position.y } : null,
+      water: into ? { u: into.x, v: into.y } : null,
+      bank: bank ? { u: bank.x, v: bank.y } : null,
       msToTarget: this.fishing?.msToTarget() ?? null,
       catchText: this.fishing?.catchText ?? null,
     }
@@ -566,7 +579,7 @@ export class FarmScene extends Phaser.Scene {
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.drawWater) this.walkTo(choice.tile.x, choice.tile.y, () => this.drawWater())
     else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
-    else if (choice.action === ACTION.fish) this.goFishing()
+    else if (choice.action === ACTION.fish) this.goFishing(choice.tile)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
 
@@ -690,20 +703,21 @@ export class FarmScene extends Phaser.Scene {
   }
 
   /** Walks to the pond's rim on the near side and casts into it. */
-  private goFishing(): void {
-    const pond = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.water)
-    if (!this.fishing || !pond) return
+  /** Walks to the bank by the tapped water (tiles) and casts into it. */
+  private goFishing(tapped: Vec2): void {
+    if (!this.fishing) return
     const cast = () => {
-      if (!isNearPiece(this.map, this.player.position, FARM_PIECE.water, 0, FISHING_REACH_TILES)) return
-      this.player.face(pond.position.x, pond.position.y)
-      if (this.fishing?.cast(this.player.position, pond.position)) this.audio.play(SOUND.drawWater)
+      const bobber = bobberSpot(this.map, this.player.position)
+      if (!bobber || !isNearWater(this.map, this.player.position)) return
+      this.player.face(bobber.x, bobber.y)
+      if (this.fishing?.cast(this.player.position, bobber)) this.audio.play(SOUND.drawWater)
       else this.audio.play(SOUND.denied)
     }
-    if (isNearPiece(this.map, this.player.position, FARM_PIECE.water, 0, FISHING_REACH_TILES)) {
+    if (isNearWater(this.map, this.player.position)) {
       cast()
       return
     }
-    const stand = fishingStand(pond.position, this.player.position, this.map.collision)
+    const stand = fishingStand(this.map, tapped, this.player.position)
     if (stand) this.walkTo(stand.x, stand.y, cast)
   }
 
