@@ -258,11 +258,12 @@ export const FARMER_PIN = {
   /** Under the HUD and the panels (the Bolsa's modal covers it). */
   depth: UI_DEPTH - 4,
   /**
-   * The pin's paper disc: the bubbles' paper, 1.25x their size (a thumb's target, the sun dial's size) and with a
-   * heavier outline so it keeps its edge on light grass and paths (critic, r1).
+   * The pin's paper disc: the bubbles' paper, sized so the head at 1x (whole pixels, critic r2) fills most of it, with a
+   * heavier outline so it keeps its edge on light grass and paths (critic, r1). A tap counts a little beyond it.
    */
   discKey: 'farmer-pin-disc',
-  radius: atDensity(14),
+  radius: atDensity(11),
+  hitRadius: atDensity(14),
   line: atDensity(1),
   /**
    * The tail on the disc's rim, pointing at the farmer: drawn over the rim so its outline runs on from the disc's and
@@ -276,19 +277,15 @@ export const FARMER_PIN = {
   /** Even turns the tail takes (a pixel tail at any angle shimmers). */
   tailSteps: 16,
   /** From the pin's middle to the tail's tip: the pin keeps this far (plus margin) inside the free area. */
-  reach: atDensity(21),
+  reach: atDensity(18),
   /** Half the farmer's width on the screen: the pin shows once no pixel of them does. */
   bodyHalfWidth: atDensity(8),
   /** The farmer's head (hat and face only), cut round from their own look (idle, facing the player, so the face reads). */
   portraitKey: 'farmer-pin-portrait',
   portraitFrame: 'idle-down 0',
-  /**
-   * The head is drawn this much larger so hat and face fill the disc (critic, r1); the cut's radius (screen px) and its
-   * middle below the top of the head (art px of the look).
-   */
-  portraitScale: 1.5,
-  portraitRadius: atDensity(11.5),
-  portraitFocusBelowHead: atDensity(4),
+  /** The cut's radius, inside the disc's outline and rim, and its middle below the top of the head. */
+  portraitRadius: atDensity(9),
+  portraitFocusBelowHead: atDensity(5),
   inMs: 260,
   inEase: 'Back.easeOut',
   fromScale: 0.3,

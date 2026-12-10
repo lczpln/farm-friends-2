@@ -71,18 +71,10 @@ export function paintFarmerPortrait(scene: Phaser.Scene, lookKey: string, footX:
   const texture = scene.textures.addDynamicTexture(FARMER_PIN.portraitKey, radius * 2, radius * 2)
   if (!texture) throw new Error(`cannot make texture "${FARMER_PIN.portraitKey}"`)
   const focusY = footY - FARMER_HEAD_ABOVE_FOOT + FARMER_PIN.portraitFocusBelowHead
-  const scale = FARMER_PIN.portraitScale
-  texture.stamp(
-    lookKey,
-    FARMER_PIN.portraitFrame,
-    Math.round(radius - footX * scale),
-    Math.round(radius - focusY * scale),
-    {
-      originX: 0,
-      originY: 0,
-      scale,
-    },
-  )
+  texture.stamp(lookKey, FARMER_PIN.portraitFrame, Math.round(radius - footX), Math.round(radius - focusY), {
+    originX: 0,
+    originY: 0,
+  })
   const cut = outsideCircle(scene, radius)
   texture.erase(cut, 0, 0)
   texture.render()

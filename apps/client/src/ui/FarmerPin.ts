@@ -48,9 +48,9 @@ export class FarmerPin {
     this.parts = [this.tail, this.paper, this.portrait]
     const shadowLayer = FARMER_PIN.depth - UI_DEPTH
     this.shadows = [new DropShadow(scene, this.paper, shadowLayer), new DropShadow(scene, this.tail, shadowLayer)]
-    const radius = FARMER_PIN.radius
+    // The hit circle is centred on the disc's texture and reaches past its edge, so a thumb finds it easily.
     this.paper.setInteractive({
-      hitArea: new Phaser.Geom.Circle(radius, radius, radius),
+      hitArea: new Phaser.Geom.Circle(FARMER_PIN.radius, FARMER_PIN.radius, FARMER_PIN.hitRadius),
       hitAreaCallback: Phaser.Geom.Circle.Contains,
       useHandCursor: true,
     })
