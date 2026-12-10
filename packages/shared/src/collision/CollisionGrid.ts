@@ -1,7 +1,9 @@
 import { COLLISION_CELLS_PER_TILE } from '../constants/world'
-import { isPointInPolygon, type GroundPolygon } from './polygon'
+import { doesPolygonOverlapRect, type GroundPolygon } from './polygon'
 
 const BLOCKED = 1
+/** How far (tiles) a polygon must reach into a cell to block it, so float noise on a shared edge blocks nothing. */
+const OVERLAP_TOLERANCE_TILES = 1e-6
 
 /**
  * Blocked ground, rasterised on cells finer than the tiles (COLLISION_CELLS_PER_TILE per tile side).
@@ -21,7 +23,10 @@ export class CollisionGrid {
     this.cells = new Uint8Array(this.columns * this.rows)
   }
 
-  /** Blocks every cell whose centre lies inside the polygon (tile units). */
+  /**
+   * Blocks every cell the polygon (tile units) covers any part of. Testing only cell centres let a footprint thinner
+   * than a cell, such as a fence run, fall between two rows of centres and block nothing.
+   */
   blockPolygon(polygon: GroundPolygon): void {
     let minU = Infinity
     let minV = Infinity
@@ -39,11 +44,22 @@ export class CollisionGrid {
     const lastRow = Math.min(this.rows - 1, Math.ceil(maxV * COLLISION_CELLS_PER_TILE))
     for (let row = firstRow; row <= lastRow; row++) {
       for (let column = firstColumn; column <= lastColumn; column++) {
-        if (isPointInPolygon(this.cellCentre(column), this.cellCentre(row), polygon)) {
+        if (this.doesPolygonCoverCell(polygon, column, row)) {
           this.cells[row * this.columns + column] = BLOCKED
         }
       }
     }
+  }
+
+  private doesPolygonCoverCell(polygon: GroundPolygon, column: number, row: number): boolean {
+    const side = 1 / COLLISION_CELLS_PER_TILE
+    return doesPolygonOverlapRect(
+      polygon,
+      column * side + OVERLAP_TOLERANCE_TILES,
+      row * side + OVERLAP_TOLERANCE_TILES,
+      (column + 1) * side - OVERLAP_TOLERANCE_TILES,
+      (row + 1) * side - OVERLAP_TOLERANCE_TILES,
+    )
   }
 
   isCellBlocked(column: number, row: number): boolean {
