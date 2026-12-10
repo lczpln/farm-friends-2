@@ -1,0 +1,17 @@
+{
+ "id": "hud-bolsa-3",
+ "label": "HUD: moldura de tábua da bolsa, 3 fileiras",
+ "mode": "screen",
+ "size": [
+  544,
+  408
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

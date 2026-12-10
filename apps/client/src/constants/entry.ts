@@ -13,6 +13,9 @@ export const HUD_FONT_INFO_KEY = 'fonte_hud_info'
 /** A size up from the HUD font, for the one big button of a screen. */
 export const BUTTON_FONT_KEY = 'fonte_botao'
 export const BUTTON_FONT_INFO_KEY = 'fonte_botao_info'
+/** Small outlined digits for the counts in an item's corner (3x5 dots, about 70 % of the HUD face). */
+export const COUNT_FONT_KEY = 'fonte_contagem'
+export const COUNT_FONT_INFO_KEY = 'fonte_contagem_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 

@@ -1,0 +1,60 @@
+{
+ "id": "caixote",
+ "label": "Caixote",
+ "note": "HUD: tab of what is in the shipping box (critique 04, Bolsa). The farm crate at three quarters in its darker wood: top one step lighter with plank gaps, two plank seams per side, a lit front corner post, nails.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "t": "@madeira-1",
+   "T": "@madeira",
+   "g": "@madeira-3",
+   "l": "@madeira-2",
+   "L": "@madeira-1",
+   "s": "@madeira-escura-3",
+   "r": "@madeira-4",
+   "R": "@madeira-3",
+   "S": "@madeira-escura-4",
+   "F": "@madeira",
+   "n": "@ferro+3",
+   "m": "@ferro"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............TTTT..............",
+   "............TTttttTT............",
+   "..........TTtttttttgTT..........",
+   "........TTtttttttggtttTT........",
+   "......TTtttttttggttttttgTT......",
+   "....TTtttttttggttttttggtttTT....",
+   "....LLTTtttggttttttggtttTTRR....",
+   "....nnllTTgttttttggtttTTrrmm....",
+   "....LLllllTTtttggtttTTrrrrRR....",
+   "....LLllllllTTgtttTTrrrrrrRR....",
+   "....ssllllllllTTTTrrrrrrrrSS....",
+   "....LLsslllllllFFrrrrrrrSSRR....",
+   "....LLllsslllllFFrrrrrSSrrRR....",
+   "....LLllllsslllFFrrrSSrrrrRR....",
+   "....ssllllllsslFFrSSrrrrrrSS....",
+   "....LLssllllllsFFSrrrrrrSSRR....",
+   "....LLllsslllllFFrrrrrSSrrRR....",
+   "....nnllllsslllFFrrrSSrrrrmm....",
+   "....LLllllllsslFFrSSrrrrrrRR....",
+   "......llllllllsFFSrrrrrrrr......",
+   "........lllllllFFrrrrrrr........",
+   "..........lllllFFrrrrr..........",
+   "............lllFFrrr............",
+   "..............lFFr..............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}
