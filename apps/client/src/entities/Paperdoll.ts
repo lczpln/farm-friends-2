@@ -2,7 +2,7 @@ import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX } from '../constants/character'
-import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
+import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { CharacterSheets } from './characterSheets'
 
@@ -40,20 +40,23 @@ export class Paperdoll {
   readonly sprite: Phaser.GameObjects.Sprite
   private playing = ''
   private look: BakedLook | undefined
-  private wanted: CharacterLook | undefined
+  private wanted: SheetLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
+    /** Draws the body from other sheets of it (`-retrato`: the character screen's bigger farmer). */
+    private readonly bodySheetSuffix = '',
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
     this.setLook(look)
   }
 
   /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. */
-  setLook(look: CharacterLook): void {
+  setLook(worn: CharacterLook): void {
+    const look: SheetLook = { ...worn, body: `${worn.body}${this.bodySheetSuffix}` }
     this.wanted = look
     const now = bakedLook(this.scene, look)
     if (now) {
@@ -119,7 +122,7 @@ export class Paperdoll {
 /** The look's layer table (eager: atelier's camadas.json) and its baked texture key. */
 function lookInfo(
   scene: Phaser.Scene,
-  look: CharacterLook,
+  look: SheetLook,
 ): { info: CharacterLayersInfo; keys: string[]; textureKey: string } {
   const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
   if (!info) throw new Error(`no layer info "${layersInfoKey(look)}": run pnpm art:export`)
@@ -128,13 +131,13 @@ function lookInfo(
 }
 
 /** The look already baked, or undefined. */
-function bakedLook(scene: Phaser.Scene, look: CharacterLook): BakedLook | undefined {
+function bakedLook(scene: Phaser.Scene, look: SheetLook): BakedLook | undefined {
   const { textureKey } = lookInfo(scene, look)
   return scene.textures.exists(textureKey) ? baked.get(textureKey) : undefined
 }
 
 /** Loads the look's sheets, bakes them into one texture and drops them. */
-async function loadLook(scene: Phaser.Scene, look: CharacterLook): Promise<BakedLook> {
+async function loadLook(scene: Phaser.Scene, look: SheetLook): Promise<BakedLook> {
   const { info, keys, textureKey } = lookInfo(scene, look)
   await CharacterSheets.of(scene).load(scene, keys)
   const already = bakedLook(scene, look)

@@ -1,0 +1,35 @@
+{
+ "id": "cabelo-raspado",
+ "label": "Cabelo raspado",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-raspado"
+ ],
+ "colors": {
+  "cabelo-raspado": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-raspado": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-raspado": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-raspado": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-raspado": "@algodao"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10)."
+}

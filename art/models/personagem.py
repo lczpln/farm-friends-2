@@ -59,6 +59,16 @@ def keep_above(obj, z):
     return obj
 
 
+def keep_behind(obj, y, below_z):
+    """Cut away the front (y < y) of a mesh under height below_z: hair down the sides and back, the face left open."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below_z and v.co.y < y], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
 # ---- skeleton
 
 def bones_of(b):
@@ -81,6 +91,8 @@ HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-F
 
 
 HAT_TIP = 20
+# the fringe of the longer cuts (over HEAD_Z): high enough to leave the eyes open
+LONG_FRINGE_Z = 0.07
 EYE_X = 0.1
 EYE_Z = -0.13
 EYE_R = (0.085, 0.09, 0.12)
@@ -162,9 +174,30 @@ def wardrobe(arm, b, bones):
     short = ellipsoid("cabelo-curto", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-curto", 20, 14)
     on_head(keep_above(short, HEAD_Z + 0.04), arm)
     # cabelo-longo: the cap and the hair down the back to the shoulders
-    long_cap = keep_above(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 20, 14), HEAD_Z + 0.02)
+    long_cap = keep_above(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 20, 14), HEAD_Z + LONG_FRINGE_Z)
     on_head(long_cap, arm)
+    # locks down both sides of the face to the shoulders, so long hair reads from the front too
+    for sx in (1, -1):
+        on_head(ellipsoid(f"cabelo-longo.lado.{sx}", (HEAD_R * 0.22, HEAD_R * 0.38, HEAD_R * 0.75), (sx * HEAD_R * 0.92, HEAD_R * 0.12, HEAD_Z - HEAD_R * 0.45), "cabelo-longo", 10, 10), arm)
     on_head(ellipsoid("cabelo-longo.costas", (HEAD_R * 0.95, HEAD_R * 0.45, HEAD_R * 0.9), (0, HEAD_R * 0.62, HEAD_Z - 0.3), "cabelo-longo", 16, 10), arm)
+    # the hair styles offered on the character screen (Lucas 2026-12-10: 2-3 per body), each its own slot and item
+    # cabelo-raspado: a close crop, the hairline high, no fringe
+    shaved = ellipsoid("cabelo-raspado", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-raspado", 20, 14)
+    on_head(keep_above(shaved, HEAD_Z + HEAD_R * 0.45), arm)
+    # cabelo-topete: the short cap with a quiff standing up over the forehead
+    quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-topete", 20, 14)
+    on_head(keep_above(quiff_cap, HEAD_Z + 0.06), arm)
+    # the quiff stands out of the head's outline at the front, swept up and back
+    on_head(ellipsoid("cabelo-topete.onda", (HEAD_R * 0.5, HEAD_R * 0.5, HEAD_R * 0.36), (0, -HEAD_R * 0.32, HEAD_Z + HEAD_R * 1.05), "cabelo-topete", 14, 10), arm)
+    # cabelo-coque: the long cap, the hair gathered in a bun high at the back
+    bun_cap = keep_above(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 20, 14), HEAD_Z + LONG_FRINGE_Z)
+    on_head(bun_cap, arm)
+    # the bun on top, a little back: it shows over the head's outline from the front
+    on_head(ellipsoid("cabelo-coque.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.38), (0, HEAD_R * 0.3, HEAD_Z + HEAD_R * 1.12), "cabelo-coque", 14, 10), arm)
+    # cabelo-chanel: a bob down to the jaw at the sides and back, the face open
+    bob = ellipsoid("cabelo-chanel", (HEAD_R + 0.12, HEAD_R * 0.95 + 0.1, HEAD_R * 0.96 + 0.07), (0, 0.03, HEAD_Z - 0.02), "cabelo-chanel", 20, 14)
+    bob = keep_above(keep_behind(bob, -HEAD_R * 0.6, HEAD_Z + LONG_FRINGE_Z), HEAD_Z - HEAD_R * 0.85)
+    on_head(bob, arm)
     # barba: around the jaw, under the eyes
     # low on the jaw: the drawn eyes keep off any pixel an item covers, so a beard up the cheeks pushes them away
     beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.22), (0, -HEAD_R * 0.55, HEAD_Z - 0.4), "barba", 16, 10)
@@ -283,6 +316,22 @@ def walk(arm):
     action(arm, "walk", 8, at)
 
 
+# the portrait (character screen, Lucas 2026-12-10): drawn at PORTRAIT_ART px tall, the torso, arms and head rise one
+# whole art pixel on the in-breath (the legs stay), so the breath shows and never shuffles shading below a pixel
+PORTRAIT_ART = 96
+BREATH_PX = (0, 0, 1, 1, 1, 1, 0, 0)
+
+
+def breathe(arm):
+    def at(t, frame):
+        pose(arm, frame, {})
+        pb = arm.pose.bones["spine"]
+        step = BREATH_PX[min(len(BREATH_PX) - 1, int(round(t * len(BREATH_PX))) % len(BREATH_PX))]
+        pb.location = (0, step * BODY_TOP / PORTRAIT_ART, 0)  # the spine points up: its local y is the world's z
+        pb.keyframe_insert("location", frame=frame)
+    action(arm, "respirar", len(BREATH_PX), at)
+
+
 CYCLES = {
     # idle holds still: a breath smaller than an art pixel only reshuffles shading and edge pixels (reads as flicker)
     "idle": (4, [(0, {}), (1, {})]),
@@ -319,6 +368,7 @@ def build(name, b):
     for cname, (frames, keys) in CYCLES.items():
         cycle(arm, cname, frames, keys)
     walk(arm)
+    breathe(arm)
     export_rigged(os.path.join(out_dir(), f"{name}.glb"))
 
 

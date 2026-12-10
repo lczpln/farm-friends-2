@@ -1,0 +1,2952 @@
+{
+ "frames": {
+  "retrato-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-down 1": {
+   "frame": {
+    "x": 79,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-down 2": {
+   "frame": {
+    "x": 158,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down 3": {
+   "frame": {
+    "x": 237,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down 4": {
+   "frame": {
+    "x": 316,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down 5": {
+   "frame": {
+    "x": 395,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down 6": {
+   "frame": {
+    "x": 474,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down 7": {
+   "frame": {
+    "x": 553,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 0": {
+   "frame": {
+    "x": 0,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-up 1": {
+   "frame": {
+    "x": 79,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-up 2": {
+   "frame": {
+    "x": 158,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 3": {
+   "frame": {
+    "x": 237,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 4": {
+   "frame": {
+    "x": 316,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 5": {
+   "frame": {
+    "x": 395,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 6": {
+   "frame": {
+    "x": 474,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up 7": {
+   "frame": {
+    "x": 553,
+    "y": 95,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 0": {
+   "frame": {
+    "x": 0,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-left 1": {
+   "frame": {
+    "x": 79,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-left 2": {
+   "frame": {
+    "x": 158,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 3": {
+   "frame": {
+    "x": 237,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 4": {
+   "frame": {
+    "x": 316,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 5": {
+   "frame": {
+    "x": 395,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 6": {
+   "frame": {
+    "x": 474,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-left 7": {
+   "frame": {
+    "x": 553,
+    "y": 190,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 0": {
+   "frame": {
+    "x": 0,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-right 1": {
+   "frame": {
+    "x": 79,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-right 2": {
+   "frame": {
+    "x": 158,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 3": {
+   "frame": {
+    "x": 237,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 4": {
+   "frame": {
+    "x": 316,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 5": {
+   "frame": {
+    "x": 395,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 6": {
+   "frame": {
+    "x": 474,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-right 7": {
+   "frame": {
+    "x": 553,
+    "y": 285,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 0": {
+   "frame": {
+    "x": 0,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-down-left 1": {
+   "frame": {
+    "x": 79,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-down-left 2": {
+   "frame": {
+    "x": 158,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 3": {
+   "frame": {
+    "x": 237,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 4": {
+   "frame": {
+    "x": 316,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 5": {
+   "frame": {
+    "x": 395,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 6": {
+   "frame": {
+    "x": 474,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-left 7": {
+   "frame": {
+    "x": 553,
+    "y": 380,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 0": {
+   "frame": {
+    "x": 0,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-down-right 1": {
+   "frame": {
+    "x": 79,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-down-right 2": {
+   "frame": {
+    "x": 158,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 3": {
+   "frame": {
+    "x": 237,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 4": {
+   "frame": {
+    "x": 316,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 5": {
+   "frame": {
+    "x": 395,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 6": {
+   "frame": {
+    "x": 474,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-down-right 7": {
+   "frame": {
+    "x": 553,
+    "y": 475,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 0": {
+   "frame": {
+    "x": 0,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-up-left 1": {
+   "frame": {
+    "x": 79,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-up-left 2": {
+   "frame": {
+    "x": 158,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 3": {
+   "frame": {
+    "x": 237,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 4": {
+   "frame": {
+    "x": 316,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 5": {
+   "frame": {
+    "x": 395,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 6": {
+   "frame": {
+    "x": 474,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-left 7": {
+   "frame": {
+    "x": 553,
+    "y": 570,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 0": {
+   "frame": {
+    "x": 0,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 900
+  },
+  "retrato-up-right 1": {
+   "frame": {
+    "x": 79,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 110
+  },
+  "retrato-up-right 2": {
+   "frame": {
+    "x": 158,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 3": {
+   "frame": {
+    "x": 237,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 4": {
+   "frame": {
+    "x": 316,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 5": {
+   "frame": {
+    "x": 395,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 6": {
+   "frame": {
+    "x": 474,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  },
+  "retrato-up-right 7": {
+   "frame": {
+    "x": 553,
+    "y": 665,
+    "w": 79,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 95
+   },
+   "duration": 350
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "mulher-retrato.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 632,
+   "h": 760
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "retrato-down",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-up",
+    "from": 8,
+    "to": 15,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-left",
+    "from": 16,
+    "to": 23,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-right",
+    "from": 24,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-down-left",
+    "from": 32,
+    "to": 39,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-down-right",
+    "from": 40,
+    "to": 47,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-up-left",
+    "from": 48,
+    "to": 55,
+    "direction": "forward"
+   },
+   {
+    "name": "retrato-up-right",
+    "from": 56,
+    "to": 63,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 39,
+   "y": 82
+  },
+  "events": [],
+  "points": [
+   {
+    "tag": "retrato-down",
+    "frame": 0,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 0,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 0,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 1,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 1,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 1,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 2,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 2,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 2,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 3,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 87,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 3,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 3,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 4,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 87,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 4,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 4,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 5,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 87,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 5,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 5,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 6,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 6,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 6,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 7,
+    "name": "enxada.lamina",
+    "x": 1,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 7,
+    "name": "regador.bico",
+    "x": 25,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 7,
+    "name": "semente-mao",
+    "x": 25,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 8,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 8,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 8,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 9,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 9,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 9,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 10,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 10,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 10,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 11,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 32,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 11,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 11,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 12,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 32,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 12,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 12,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 13,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 32,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 13,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 13,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 14,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 14,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 14,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 15,
+    "name": "enxada.lamina",
+    "x": 77,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 15,
+    "name": "regador.bico",
+    "x": 53,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 15,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 16,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 16,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 16,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 17,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 17,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 17,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 18,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 18,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 18,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 19,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 41,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 19,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 73,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 19,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 20,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 41,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 20,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 73,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 20,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 21,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 41,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 21,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 73,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 21,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 22,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 22,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 22,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 23,
+    "name": "enxada.lamina",
+    "x": -16,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 23,
+    "name": "regador.bico",
+    "x": 34,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 23,
+    "name": "semente-mao",
+    "x": 38,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 24,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 80,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 24,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 24,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 25,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 80,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 25,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 25,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 26,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 26,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 26,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 27,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 27,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 27,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 28,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 28,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 28,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 29,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 29,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 29,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 30,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 30,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 30,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 31,
+    "name": "enxada.lamina",
+    "x": 94,
+    "y": 80,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 31,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 31,
+    "name": "semente-mao",
+    "x": 40,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 32,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 32,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 32,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 51,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 33,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 33,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 33,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 51,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 34,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 34,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 34,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 51,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 35,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 66,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 35,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 77,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 35,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 36,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 66,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 36,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 77,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 36,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 37,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 66,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 37,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 77,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 37,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 38,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 38,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 38,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 51,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 39,
+    "name": "enxada.lamina",
+    "x": -26,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 39,
+    "name": "regador.bico",
+    "x": 26,
+    "y": 78,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 39,
+    "name": "semente-mao",
+    "x": 28,
+    "y": 51,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 40,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 40,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 40,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 41,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 41,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 41,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 42,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 42,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 42,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 43,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 43,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 43,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 60,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 44,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 44,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 44,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 60,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 45,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 45,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 45,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 60,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 46,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 46,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 46,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 47,
+    "name": "enxada.lamina",
+    "x": 51,
+    "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 47,
+    "name": "regador.bico",
+    "x": 33,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 47,
+    "name": "semente-mao",
+    "x": 30,
+    "y": 61,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 48,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 48,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 48,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 49,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 49,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 49,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 50,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 50,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 50,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 51,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 27,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 51,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 51,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 52,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 27,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 52,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 52,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 53,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 27,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 53,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 53,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 54,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 54,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 54,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 55,
+    "name": "enxada.lamina",
+    "x": 27,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 55,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 74,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 55,
+    "name": "semente-mao",
+    "x": 48,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 56,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 56,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 56,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 60,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 57,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 57,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 57,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 60,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 58,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 58,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 58,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 60,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 59,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 59,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 59,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 59,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 60,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 60,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 60,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 59,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 61,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 61,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 83,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 61,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 59,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 62,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 62,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 62,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 60,
+    "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 63,
+    "name": "enxada.lamina",
+    "x": 104,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 63,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 84,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 63,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 60,
+    "front": false
+   }
+  ]
+ }
+}

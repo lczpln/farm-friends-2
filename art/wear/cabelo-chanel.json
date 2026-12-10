@@ -1,0 +1,35 @@
+{
+ "id": "cabelo-chanel",
+ "label": "Cabelo chanel",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-chanel"
+ ],
+ "colors": {
+  "cabelo-chanel": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-chanel": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-chanel": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-chanel": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-chanel": "@algodao"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10)."
+}

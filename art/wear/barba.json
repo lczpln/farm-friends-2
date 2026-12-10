@@ -14,6 +14,21 @@
    "colors": {
     "barba": "@algodao"
    }
+  },
+  "loiro": {
+   "colors": {
+    "barba": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "barba": "@tijolo"
+   }
+  },
+  "cinza": {
+   "colors": {
+    "barba": "@ferro"
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."

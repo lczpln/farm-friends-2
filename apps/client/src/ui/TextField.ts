@@ -118,7 +118,8 @@ export class TextField {
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
   }
 
-  private parts(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
+  /** The field's drawn parts (slot, text, placeholder, icon). */
+  parts(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
     return this.icon ? [this.slot, this.shown, this.placeholder, this.icon] : [this.slot, this.shown, this.placeholder]
   }
 

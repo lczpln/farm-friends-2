@@ -24,48 +24,73 @@ export interface CharacterLook {
 }
 
 /** The places a new character's wear goes, in the order the creation screen lists them. */
-export const WEAR_SLOTS = ['cabelo', 'camisa', 'calca', 'botas', 'chapeu'] as const
+export const WEAR_SLOTS = ['cabelo', 'barba', 'camisa', 'calca', 'botas', 'chapeu'] as const
 export type WearSlot = (typeof WEAR_SLOTS)[number]
 
 export interface StarterWearSlot {
   slot: WearSlot
-  /** The item drawn for each body (hair is fitted per body). */
-  itemByBody: Record<CharacterBody, string>
+  /** The items on offer for each body (hair styles), its default first; an empty list: not offered to that body. */
+  itemsByBody: Record<CharacterBody, readonly string[]>
   /** The colour variants on offer; `undefined` is the item's own colours. */
   variants: readonly (string | undefined)[]
   /** An optional slot may be left empty (no hat). */
   optional: boolean
+  /**
+   * The slot wears the colour picked for another slot (the beard the hair's): its variant is the one at the same place
+   * in its `variants` as the other slot's in theirs, never picked on its own.
+   */
+  colourOf?: WearSlot
 }
+
+/** The hair styles a new character may pick (Lucas 2026-12-10: several per body), any body may wear any. */
+const HAIR_STYLES = [
+  'cabelo-curto',
+  'cabelo-raspado',
+  'cabelo-topete',
+  'cabelo-longo',
+  'cabelo-coque',
+  'cabelo-chanel',
+] as const
+/** The same styles with a body's usual one first. */
+const hairFirst = (style: (typeof HAIR_STYLES)[number]) => [style, ...HAIR_STYLES.filter((other) => other !== style)]
 
 /** What a new player can pick when making the character. Later wear is earned or bought in the game. */
 export const STARTER_WEAR: readonly StarterWearSlot[] = [
   {
     slot: 'cabelo',
-    itemByBody: { homem: 'cabelo-curto', mulher: 'cabelo-longo' },
+    itemsByBody: { homem: hairFirst('cabelo-curto'), mulher: hairFirst('cabelo-longo') },
     variants: [undefined, 'loiro', 'ruivo', 'grisalho'],
     optional: false,
   },
   {
+    slot: 'barba',
+    itemsByBody: { homem: ['barba'], mulher: [] },
+    // the hair's colours, in the hair's order (the beard's own grisalho is Tio Cedinho's white)
+    variants: [undefined, 'loiro', 'ruivo', 'cinza'],
+    optional: true,
+    colourOf: 'cabelo',
+  },
+  {
     slot: 'camisa',
-    itemByBody: { homem: 'camisa', mulher: 'camisa' },
+    itemsByBody: { homem: ['camisa'], mulher: ['camisa'] },
     variants: [undefined, 'azul', 'verde', 'creme'],
     optional: false,
   },
   {
     slot: 'calca',
-    itemByBody: { homem: 'calca', mulher: 'calca' },
+    itemsByBody: { homem: ['calca'], mulher: ['calca'] },
     variants: [undefined, 'marrom', 'caqui'],
     optional: false,
   },
   {
     slot: 'botas',
-    itemByBody: { homem: 'botas', mulher: 'botas' },
+    itemsByBody: { homem: ['botas'], mulher: ['botas'] },
     variants: [undefined, 'claras'],
     optional: false,
   },
   {
     slot: 'chapeu',
-    itemByBody: { homem: 'chapeu', mulher: 'chapeu' },
+    itemsByBody: { homem: ['chapeu'], mulher: ['chapeu'] },
     variants: [undefined],
     optional: true,
   },
@@ -113,15 +138,19 @@ export function isCharacterLook(value: unknown): value is CharacterLook {
 export function isStarterLook(value: unknown): value is CharacterLook {
   if (!isCharacterLook(value)) return false
   const remaining = [...value.wearing]
+  const variantPlace = new Map<WearSlot, number>()
   for (const slot of STARTER_WEAR) {
-    const item = slot.itemByBody[value.body]
-    const index = remaining.findIndex((choice) => choice.item === item)
+    const items = slot.itemsByBody[value.body]
+    const index = remaining.findIndex((choice) => items.includes(choice.item))
     if (index < 0) {
-      if (slot.optional) continue
+      if (slot.optional || items.length === 0) continue
       return false
     }
     const [choice] = remaining.splice(index, 1)
-    if (!slot.variants.includes(choice?.variant)) return false
+    const place = slot.variants.indexOf(choice?.variant)
+    if (place < 0) return false
+    if (slot.colourOf !== undefined && place !== variantPlace.get(slot.colourOf)) return false
+    variantPlace.set(slot.slot, place)
   }
   return remaining.length === 0
 }
@@ -130,9 +159,9 @@ export function isStarterLook(value: unknown): value is CharacterLook {
 export function defaultStarterLook(body: CharacterBody): CharacterLook {
   const wearing: WearChoice[] = []
   for (const slot of STARTER_WEAR) {
-    if (slot.optional) continue
+    const item = slot.itemsByBody[body][0]
+    if (slot.optional || item === undefined) continue
     const variant = slot.variants[0]
-    const item = slot.itemByBody[body]
     wearing.push(variant === undefined ? { item } : { item, variant })
   }
   return { body, wearing }

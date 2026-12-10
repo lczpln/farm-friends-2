@@ -40,12 +40,13 @@ export const LAYOUT = {
   /** The status line under "Pronto" (one line of the HUD font). */
   statusLineHeight: atDensity(10),
   previewFoot: atDensity(98),
-  previewScale: 2,
+  /** The farmer is drawn at its size (the portrait sheets are twice the farm's), never blown up (Lucas 2026-12-10). */
+  previewScale: 1,
   /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
   turnButtonOffsetX: atDensity(38),
   turnButtonAboveFoot: atDensity(14),
-  /** Rows of the options paper (their round arrow buttons touch: a gap would not fit the iPhone SE column). */
-  optionRowHeight: atDensity(16),
+  /** Rows of the options paper: four at most a step, so the round arrows keep a gap and the counter fits. */
+  optionRowHeight: atDensity(20),
   /** The first row's top, down from the paper's top; "Sortear" sits at the paper's foot, its middle this far up. */
   optionsTop: atDensity(6),
   randomButtonFromBottom: atDensity(13),
@@ -55,6 +56,9 @@ export const LAYOUT = {
   optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
   panelGap: atDensity(5),
+  /** Half a round wood button (ui-bolha, 20 wide): the back arrow beside a plank. */
+  roundButtonHalf: atDensity(10),
+  backButtonGap: atDensity(3),
   /**
    * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
    * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
@@ -177,6 +181,37 @@ export const DISABLED_ALPHA = 0.5
  * less saturated (ColorMatrix saturate), the label in the plank's mid tone, and no press spring (critic r1). When it
  * becomes ready it pops from `readyPopScale` back to its size.
  */
+/** The "2/4" under an option's value: the value rises this much, the counter sits this far below the row's middle. */
+export const OPTION_COUNTER = { valueRise: atDensity(4), counterDrop: atDensity(5), tint: 0xb89a7a } as const
+
+/**
+ * Character creation in steps (Lucas 2026-12-10): each step's title on the banner and its rows on the paper. The name
+ * is asked on the first step, which only moves on with a valid name; "Sortear" rolls the step's own rows.
+ */
+export const CHARACTER_STEPS = [
+  { title: 'Nome e corpo', rows: ['corpo'], askName: true, dice: false, hatOff: false },
+  // the hat comes off while the hair is picked: it would hide the cut
+  { title: 'Cabelo e pele', rows: ['corte', 'cabelo', 'pele', 'barba'], askName: false, dice: true, hatOff: true },
+  { title: 'Roupas', rows: ['camisa', 'calca', 'botas', 'chapeu'], askName: false, dice: true, hatOff: false },
+] as const satisfies readonly {
+  title: string
+  rows: readonly CharacterOption[]
+  askName: boolean
+  dice: boolean
+  hatOff: boolean
+}[]
+/** The hat's wear item, taken off the farmer on a step with `hatOff`. */
+export const HAT_ITEM = 'chapeu'
+/** The progress dots under the banner: done and current steps, steps to come; their spacing and drop. */
+export const STEP_DOTS = {
+  done: 'etapa-feita',
+  todo: 'etapa-aberta',
+  spacing: atDensity(10),
+  belowBanner: atDensity(7),
+} as const
+/** A new step's widgets fade in over this long. */
+export const STEP_FADE_MS = 140
+
 export const DIMMED_LOOK = { saturate: -0.45, captionTint: 0xc8925f, readyPopScale: 1.06, readyPopMs: 180 } as const
 /** A wood button sinks to this size while pressed (about 5%, Lucas 2026-12-10) and springs back on release. */
 export const BUTTON_FEEL = { pressScale: 0.95, sinkMs: 50, springMs: 120 } as const
@@ -196,8 +231,9 @@ export const ENTRY_TEXT = {
   /** Shown while trying again, followed by dots that come and go (CONNECTION_NOTICE). */
   connecting: 'Conectando',
   offlineSignIn: 'Sem conexão. Tente de novo.',
-  characterTitle: 'Seu personagem',
   ready: 'Pronto',
+  nextStep: 'Próximo',
+  previousStep: 'Voltar',
   next: 'Continuar',
   sign: 'Assinar',
   start: 'Começar',
@@ -235,11 +271,14 @@ export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
 
 /** Character creation: the rows of the options panel, in order. */
-export type CharacterOption = 'corpo' | 'pele' | WearSlot
+export type CharacterOption = 'corpo' | 'pele' | 'corte' | WearSlot
 export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   corpo: 'Corpo',
   pele: 'Pele',
-  cabelo: 'Cabelo',
+  corte: 'Corte',
+  /** The hair's colour (beside "Corte" on the hair step, so one word reads). */
+  cabelo: 'Cor',
+  barba: 'Barba',
   camisa: 'Camisa',
   calca: 'Calça',
   botas: 'Botas',
@@ -251,12 +290,22 @@ export const TONE_LABEL = { base: 'Clara', morena: 'Morena', escura: 'Escura' } 
 /** Colour names of the wear variants (atelier variant ids); `base` is each item's own colour. */
 export const WEAR_VARIANT_LABEL: Record<WearSlot, Record<string, string>> = {
   cabelo: { base: 'Castanho', loiro: 'Loiro', ruivo: 'Ruivo', grisalho: 'Grisalho' },
+  barba: { com: 'Com' },
   camisa: { base: 'Vermelha', azul: 'Azul', verde: 'Verde', creme: 'Creme' },
   calca: { base: 'Azul', marrom: 'Marrom', caqui: 'Cáqui' },
   botas: { base: 'Escuras', claras: 'Claras' },
   chapeu: { base: 'Palha' },
 }
 export const NO_ITEM_LABEL = 'Sem'
+/** The hair styles (atelier wear items) by name. */
+export const HAIR_STYLE_LABEL: Record<string, string> = {
+  'cabelo-curto': 'Curto',
+  'cabelo-raspado': 'Raspado',
+  'cabelo-topete': 'Topete',
+  'cabelo-longo': 'Longo',
+  'cabelo-coque': 'Coque',
+  'cabelo-chanel': 'Chanel',
+}
 
 /**
  * The hen of the loading screen (atelier character `galinha`, art/characters/galinha.json): she walks along the

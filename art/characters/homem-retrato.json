@@ -1,0 +1,205 @@
+{
+ "id": "homem-retrato",
+ "label": "Retrato (homem): a tela de personagem",
+ "note": "The same Blender body as homem.json drawn twice as tall for the character screen (Lucas 2026-12-10: the farmer on the same pixel grid as the panel, no 2x blow-up). One cycle: it breathes (clip respirar: torso and head up one art px) and blinks on frame 1 (cycle stamps).",
+ "glb": {
+  "file": "models/homem.glb",
+  "height": 96,
+  "materials": {
+   "pele": "@pele",
+   "cabeca": "@pele",
+   "roupa-cima": "@capacho",
+   "roupa-baixo": "@capacho",
+   "cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.12
+    }
+   },
+   "lamina": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12
+    }
+   },
+   "corpo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
+   },
+   "alca": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.22
+    }
+   },
+   "crivo": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.03,
+     "brightness": 0.5
+    }
+   },
+   "grao": {
+    "material": "plain",
+    "values": {
+     "color": "@milho",
+     "amplitude": 0.1
+    }
+   },
+   "chapeu": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.08
+    }
+   },
+   "chapeu-copa": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.2
+    }
+   },
+   "olho-e": {
+    "material": "@pele",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@pele",
+    "outline": false
+   }
+  },
+  "stamps": {
+   "olho-e": {
+    "rows": [
+     "wee",
+     "eee",
+     "eee"
+    ],
+    "sideRows": [
+     "we",
+     "ee",
+     "ee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
+    ]
+   },
+   "olho-d": {
+    "rows": [
+     "wee",
+     "eee",
+     "eee"
+    ],
+    "sideRows": [
+     "we",
+     "ee",
+     "ee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
+    ]
+   }
+  }
+ },
+ "directions": 8,
+ "cycles": {
+  "retrato": {
+   "clip": "respirar",
+   "frames": 8,
+   "durations": [
+    900,
+    110,
+    350,
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "stamps": {
+    "olho-e": {
+     "frames": [
+      1
+     ],
+     "rows": [
+      "eee"
+     ],
+     "sideRows": [
+      "ee"
+     ]
+    },
+    "olho-d": {
+     "frames": [
+      1
+     ],
+     "rows": [
+      "eee"
+     ],
+     "sideRows": [
+      "ee"
+     ]
+    }
+   }
+  }
+ },
+ "wardrobe": [
+  "botas",
+  "calca",
+  "camisa",
+  "chapeu",
+  "cabelo-curto",
+  "cabelo-raspado",
+  "cabelo-topete",
+  "cabelo-longo",
+  "cabelo-coque",
+  "cabelo-chanel",
+  "barba"
+ ],
+ "variants": {
+  "morena": {
+   "colors": {
+    "pele": "@pele-morena",
+    "cabeca": "@pele-morena"
+   }
+  },
+  "escura": {
+   "colors": {
+    "pele": "@pele-escura",
+    "cabeca": "@pele-escura"
+   }
+  }
+ },
+ "finish": {
+  "clean": true
+ },
+ "tools": {
+  "cabo": [],
+  "lamina": [],
+  "corpo": [],
+  "alca": [],
+  "crivo": [],
+  "grao": []
+ }
+}

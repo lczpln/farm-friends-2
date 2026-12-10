@@ -130,12 +130,10 @@ test('a new player goes from the title through login, character and farm creatio
   await signInAsNewPlayer(page)
 
   await waitForScene(page, 'character')
+  // Three steps (name and body, hair and skin, clothes): the first one goes on only with a name.
   await press(page, 'Corpo >')
-  await press(page, 'Camisa >')
-  await press(page, 'Sortear')
-  await press(page, 'Pronto')
-  // Without a name the character is not saved.
-  expect(await scenes(page)).toContain('character')
+  await press(page, 'Próximo')
+  expect(await buttons(page)).toContain('Corpo >')
   // A click on the name field keeps its focus even if the page shifts under it (Phaser reports a moved canvas as a
   // resize) or a phone keyboard shrinks the window: the screen must not lay itself out again and drop the field.
   const field = page.locator('#game input')
@@ -149,6 +147,11 @@ test('a new player goes from the title through login, character and farm creatio
   await expect(field).toHaveValue(characterName)
   await page.evaluate(() => (document.body.style.paddingTop = ''))
   await page.setViewportSize(viewport)
+  await press(page, 'Próximo')
+  await press(page, 'Corte >')
+  await press(page, 'Sortear')
+  await press(page, 'Próximo')
+  await press(page, 'Camisa >')
   await press(page, 'Pronto')
 
   await signDeed(page)
@@ -176,6 +179,10 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     expect(await offscreen()).toEqual([])
     const characterName = `Zé ${Math.random().toString(36).slice(2, 8)}`
     expect(await page.evaluate((name) => window.__ff2entry!.typeName(name), characterName)).toBe(true)
+    for (const step of ['Próximo', 'Próximo']) {
+      await press(page, step)
+      expect(await offscreen()).toEqual([])
+    }
     await press(page, 'Pronto')
     await signDeed(page)
     await checkRevealLayout(page)

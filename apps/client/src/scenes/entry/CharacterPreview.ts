@@ -1,13 +1,14 @@
 import { FACINGS, type CharacterLook, type Facing } from '@ff2/shared'
 import Phaser from 'phaser'
-import { CHARACTER_CYCLE } from '../../constants/character'
+import { CHARACTER_CYCLE, PORTRAIT_SHEET_SUFFIX } from '../../constants/character'
 import { EFFECT } from '../../constants/effects'
 import { ENTRY_DEPTH, PREVIEW_FEEL } from '../../constants/entry'
 import { Paperdoll } from '../../entities/Paperdoll'
 import { addStripAnimation } from '../../entities/asepriteSheet'
 
 /**
- * The farmer standing on the character screen: it turns (arrows, or a finger dragged across it), and every change of
+ * The farmer standing on the character screen, drawn at twice the farm's size (its `-retrato` sheets: it breathes and
+ * blinks, on the same pixel grid as the panel): it turns (arrows, or a finger dragged across it), and every change of
  * look lands with a little hop and a puff of dust at its feet.
  */
 export class CharacterPreview {
@@ -23,9 +24,9 @@ export class CharacterPreview {
     private readonly footY: number,
     private readonly baseScale: number,
   ) {
-    this.doll = new Paperdoll(scene, look)
+    this.doll = new Paperdoll(scene, look, PORTRAIT_SHEET_SUFFIX)
     this.doll.sprite.setPosition(footX, footY).setScale(baseScale).setDepth(ENTRY_DEPTH.characters)
-    this.doll.play(CHARACTER_CYCLE.idle, facingNow)
+    this.doll.play(CHARACTER_CYCLE.portrait, facingNow)
     this.dust = this.addDust()
     this.listenForDrag()
   }
@@ -47,7 +48,7 @@ export class CharacterPreview {
   turn(step: number): void {
     const index = FACINGS.indexOf(this.facingNow)
     this.facingNow = FACINGS[(index + step + FACINGS.length) % FACINGS.length] ?? FACINGS[0]
-    this.doll.play(CHARACTER_CYCLE.idle, this.facingNow)
+    this.doll.play(CHARACTER_CYCLE.portrait, this.facingNow)
   }
 
   /** Squash, rise stretched, land squashed and settle, with dust as the feet touch down. */

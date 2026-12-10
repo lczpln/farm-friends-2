@@ -1,0 +1,35 @@
+{
+ "id": "cabelo-topete",
+ "label": "Cabelo com topete",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-topete"
+ ],
+ "colors": {
+  "cabelo-topete": "@cabelo"
+ },
+ "variants": {
+  "loiro": {
+   "colors": {
+    "cabelo-topete": "@palha"
+   }
+  },
+  "ruivo": {
+   "colors": {
+    "cabelo-topete": "@tijolo"
+   }
+  },
+  "grisalho": {
+   "colors": {
+    "cabelo-topete": "@ferro"
+   }
+  },
+  "branco": {
+   "colors": {
+    "cabelo-topete": "@algodao"
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10)."
+}

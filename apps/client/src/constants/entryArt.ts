@@ -19,6 +19,7 @@ export const ENTRY_SCENE = {
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
   optionsPanel: 'ui-painel',
+  shortPanel: 'ui-painel-curto',
   dialogBox: 'ui-dialogo',
   deed: 'ui-escritura',
   textField: 'ui-campo',

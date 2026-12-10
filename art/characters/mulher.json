@@ -232,8 +232,14 @@
   "botas",
   "calca",
   "camisa",
+  "chapeu",
+  "cabelo-curto",
+  "cabelo-raspado",
+  "cabelo-topete",
   "cabelo-longo",
-  "chapeu"
+  "cabelo-coque",
+  "cabelo-chanel",
+  "barba"
  ],
  "variants": {
   "morena": {
