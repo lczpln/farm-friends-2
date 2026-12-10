@@ -710,7 +710,8 @@ export function regador(): Canvas {
 function vara(): Canvas {
   const c = canvas()
   // the rod from the grip up to the tip, the line hanging with a bobber
-  line([4, 28], [27, 5], (x, y, k) => { // exact 45 degrees: even steps
+  line([4, 28], [27, 5], (x, y, k) => {
+    // exact 45 degrees: even steps
     put(c, x, y, 'ferro', 1)
     if (k < 16) put(c, x + 1, y, 'ferro', -1)
   })
