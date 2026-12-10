@@ -20,7 +20,7 @@ import { addText } from '../../ui/entryText'
 import { LoadingBar } from '../../ui/LoadingBar'
 import { LoadingHen } from '../../ui/LoadingHen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
-import { ENTRY_SKIPPED, addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from './entryScreen'
 
 /**
  * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
@@ -66,7 +66,8 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     prepareGameAssets(this)
-    // the bar and the hen walking on it leave together: she never stands on air
+    // the bar and the hen walking on it leave together (she never stands on air) over the steady backdrop: no fade-in
+    // here, the picture has been on screen since the load began
     this.bar?.fadeOut(TIMING.loaderLeaveMs)
     this.hen?.fadeOut(TIMING.loaderLeaveMs)
     this.bar = undefined
@@ -75,7 +76,6 @@ export class TitleScene extends Phaser.Scene {
       void this.continueToGame()
       return
     }
-    fadeIn(this)
     this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, ENTRY_TEXT.tapToStart, 0.5, 0.5)
     this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign()
     const prompt = this.prompt
