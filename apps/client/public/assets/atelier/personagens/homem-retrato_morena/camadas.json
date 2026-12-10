@@ -340,9 +340,9 @@
     },
     {
      "variant": "branco",
-     "atlas": "personagens/homem-retrato/cabelo-topete_branco.png",
-     "atlasScreen": "personagens/homem-retrato/cabelo-topete_branco@2x.png",
-     "sheet": "personagens/homem-retrato_morena/cabelo-topete_branco.json"
+     "atlas": "personagens/homem-retrato_morena/cabelo-topete_branco.png",
+     "atlasScreen": "personagens/homem-retrato_morena/cabelo-topete_branco@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-topete_branco.json"
     }
    ]
   },

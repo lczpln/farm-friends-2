@@ -151,9 +151,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_morena.png",
+  "atlas": "personagens/homem_morena/corpo.png",
   "atlasScreen": "personagens/homem_morena/corpo@2x.png",
-  "sheet": "personagens/homem_morena/corpo.json",
+  "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [

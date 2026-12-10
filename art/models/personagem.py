@@ -59,6 +59,37 @@ def keep_above(obj, z):
     return obj
 
 
+def cut_face(obj, y, below_z):
+    """Cut away the front (y < y) of a mesh under height below_z: hair down the sides and back, the face left open."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below_z and v.co.y < y], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def merged(obj, extra):
+    """One mesh of two (the second removed): one part for the renderer, so no outline runs between them."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.from_mesh(extra.data)
+    bm.to_mesh(obj.data)
+    bm.free()
+    bpy.data.objects.remove(extra, do_unlink=True)
+    return obj
+
+
+def keep_below_front(obj, z, y):
+    """Keep only what is under height z and in front of depth y: a beard along the jaw."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > z or v.co.y > y], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
 # ---- skeleton
 
 def bones_of(b):
@@ -83,10 +114,10 @@ HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-F
 HAT_TIP = 20
 # the fringe of the longer cuts (over HEAD_Z): high enough to leave the eyes open
 LONG_FRINGE_Z = 0.07
-QUIFF_LIFT = -20  # degrees the quiff tips its front up
+QUIFF_LEAN = 40  # degrees the quiff leans its top forward
 EYE_X = 0.1
 EYE_Z = -0.11
-EYE_R = (0.085, 0.04, 0.12)  # flat: a bulge shades the face around it (a dark mask)
+EYE_R = (0.085, 0.012, 0.12)  # flush: a bulge shades the face around it
 HAT_BRIM_Z = 0.47
 HAT_CROWN_H = 0.5
 
@@ -115,8 +146,15 @@ def base_body(arm, b, bones):
     # the eyes in 3D (Lucas 2026-12-09), one slot each: the model places and hides them, atelier's glb.stamps draws each
     # as a crisp pixel eye over the pixels it covers (the character's glb.stamps)
     for side, sx in (("e", 1), ("d", -1)):
-        on_head(ellipsoid(f"olho.{side}", EYE_R, (sx * EYE_X, -HEAD_R * 0.86, HEAD_Z + EYE_Z), f"olho-{side}", 10, 8), arm)
-    on_head(ellipsoid("nariz", (0.06, 0.06, 0.06), (0, -HEAD_R * 0.97, HEAD_Z - 0.2), "cabeca", 8, 6), arm)
+        on_head(ellipsoid(f"olho.{side}", EYE_R, (sx * EYE_X, -0.445, HEAD_Z + EYE_Z), f"olho-{side}", 10, 8), arm)
+    # a small flat nose: a round one shaded a brown smudge over the face (critic 2026-12-10)
+    on_head(ellipsoid("nariz", (0.045, 0.012, 0.04), (0, -0.432, HEAD_Z - 0.2), "cabeca", 8, 6), arm)
+    # the portrait's face marks: tiny flush marker slots (hidden where a character does not map them: the farm sheets)
+    # that place its stamps, eyes and 2 px of blush; a marker as big as the eye shades a seam around it on the bigger
+    # portrait (critic 2026-12-10: a brown smudge)
+    for side, sx in (("e", 1), ("d", -1)):
+        on_head(ellipsoid(f"retrato-olho.{side}", (0.02, 0.008, 0.02), (sx * EYE_X, -0.452, HEAD_Z + EYE_Z), f"retrato-olho-{side}", 8, 6), arm)
+        on_head(ellipsoid(f"bochecha.{side}", (0.02, 0.008, 0.02), (sx * 0.24, -0.374, HEAD_Z - 0.2), f"bochecha-{side}", 8, 6), arm)
     bind(capsule("pescoco", (0, 0, NECK_Z - 0.1), (0, 0, HEAD_Z - 0.3), 0.14, 0.13, "pele"), arm, "spine")
     bind(ellipsoid("tronco", b["chest"], (0, 0, CHEST_Z), "pele", 16, 10), arm, "spine")
     bind(ellipsoid("quadril", b["hips"], (0, 0, HIP_Z + 0.08), "pele", 16, 8), arm, "hips")
@@ -175,31 +213,32 @@ def wardrobe(arm, b, bones):
     # cabelo-raspado: a close crop down to the ears, no fringe; its wear colour is a grainy material (stubble)
     shaved = ellipsoid("cabelo-raspado", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-raspado", 20, 14)
     on_head(keep_above(shaved, HEAD_Z + HEAD_R * 0.2), arm)
-    # cabelo-topete: the short cap with a quiff standing up over the forehead
-    quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-topete", 20, 14)
-    on_head(keep_above(quiff_cap, HEAD_Z + 0.06), arm)
-    # the quiff: swept up and forward over the forehead, wider than tall (critic 2026-12-10: not a ball on the crown)
-    quiff_at = (0, -HEAD_R * 0.5, HEAD_Z + HEAD_R * 0.9)
-    quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.82, HEAD_R * 0.6, HEAD_R * 0.34), quiff_at, "cabelo-topete", 16, 10)
-    # its front edge lifted: the quiff sweeps up off the forehead
-    quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_LIFT), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
-    on_head(quiff, arm)
+    # cabelo-topete: short sides tight to the head, and a quiff rising from the hairline in front, leaning forward
+    # (critic 2026-12-10: a disc on top read as a cap)
+    quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.035, HEAD_R * 0.96 + 0.03), (0, 0.03, HEAD_Z + 0.02), "cabelo-topete", 20, 14)
+    quiff_cap = keep_above(quiff_cap, HEAD_Z + 0.06)
+    quiff_at = (0, -HEAD_R * 0.82, HEAD_Z + HEAD_R * 0.5)
+    quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.62, HEAD_R * 0.36, HEAD_R * 0.36), quiff_at, "cabelo-topete", 16, 10)
+    quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_LEAN), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
+    on_head(merged(quiff_cap, quiff), arm)
     # cabelo-coque: the long cap, the hair gathered in a bun high at the back
     bun_cap = keep_above(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 20, 14), HEAD_Z + LONG_FRINGE_Z)
     on_head(bun_cap, arm)
     # the bun on top, a little back: it shows over the head's outline from the front
     on_head(ellipsoid("cabelo-coque.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.38), (0, HEAD_R * 0.3, HEAD_Z + HEAD_R * 1.12), "cabelo-coque", 14, 10), arm)
-    # cabelo-chanel: a bob down to the jaw at the sides and back, the face open
-    bob = ellipsoid("cabelo-chanel", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.02), "cabelo-chanel", 20, 14)
-    on_head(keep_above(bob, HEAD_Z + LONG_FRINGE_Z), arm)
-    # solid blocks of hair down to the jaw at the sides and the back (critic 2026-12-10: thin sides read as wires)
-    on_head(ellipsoid("cabelo-chanel.costas", (HEAD_R * 1.02, HEAD_R * 0.62, HEAD_R * 0.78), (0, HEAD_R * 0.36, HEAD_Z - HEAD_R * 0.12), "cabelo-chanel", 16, 10), arm)
-    for sx in (1, -1):
-        on_head(ellipsoid(f"cabelo-chanel.lado.{sx}", (HEAD_R * 0.42, HEAD_R * 0.7, HEAD_R * 0.66), (sx * HEAD_R * 0.86, -HEAD_R * 0.02, HEAD_Z - HEAD_R * 0.26), "cabelo-chanel", 12, 10), arm)
+    # cabelo-chanel: a straight bob, one shape from the crown to the jaw: a round cap over a straight tube with a flat
+    # bottom cut, the face cut out under a fringe line (critic 2026-12-10: round side puffs read as earmuffs)
+    bob_r = HEAD_R + 0.08
+    bob_cap = ellipsoid("cabelo-chanel", (bob_r, bob_r, HEAD_R * 0.96 + 0.06), (0, 0.02, HEAD_Z), "cabelo-chanel", 20, 14)
+    on_head(cut_face(keep_above(bob_cap, HEAD_Z - 0.01), -HEAD_R * 0.7, HEAD_Z + LONG_FRINGE_Z), arm)
+    bob_tube = capsule("cabelo-chanel.lados", (0, 0.02, HEAD_Z - HEAD_R * 0.85), (0, 0.02, HEAD_Z), bob_r, bob_r, "cabelo-chanel", 20, caps=False)
+    on_head(cut_face(bob_tube, -HEAD_R * 0.7, HEAD_Z + 0.1), arm)
     # barba: around the jaw, under the eyes
     # low on the jaw: the drawn eyes keep off any pixel an item covers, so a beard up the cheeks pushes them away
-    beard = ellipsoid("barba", (HEAD_R * 0.62, HEAD_R * 0.45, HEAD_R * 0.22), (0, -HEAD_R * 0.55, HEAD_Z - 0.4), "barba", 16, 10)
-    on_head(keep_above(beard, HEAD_Z - 0.55), arm)
+    # a shell over the jaw: the chin and both sides up toward the ears, under the cheeks (critic 2026-12-10: a bar
+    # across the mouth read as a gag)
+    beard = ellipsoid("barba", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.03, HEAD_R * 0.96 + 0.03), (0, 0, HEAD_Z), "barba", 20, 14)
+    on_head(keep_below_front(beard, HEAD_Z - HEAD_R * 0.3, HEAD_R * 0.15), arm)
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z

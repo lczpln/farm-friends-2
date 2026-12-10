@@ -151,9 +151,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_escura.png",
+  "atlas": "personagens/homem_escura/corpo.png",
   "atlasScreen": "personagens/homem_escura/corpo@2x.png",
-  "sheet": "personagens/homem_escura/corpo.json",
+  "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [

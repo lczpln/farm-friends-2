@@ -71,17 +71,25 @@
      "brightness": -0.2
     }
    },
-   "olho-e": {
+   "bochecha-e": {
     "material": "@pele",
     "outline": false
    },
-   "olho-d": {
+   "bochecha-d": {
+    "material": "@pele",
+    "outline": false
+   },
+   "retrato-olho-e": {
+    "material": "@pele",
+    "outline": false
+   },
+   "retrato-olho-d": {
     "material": "@pele",
     "outline": false
    }
   },
   "stamps": {
-   "olho-e": {
+   "retrato-olho-e": {
     "rows": [
      "eee",
      "wee",
@@ -103,7 +111,7 @@
      "cabeca"
     ]
    },
-   "olho-d": {
+   "retrato-olho-d": {
     "rows": [
      "eee",
      "wee",
@@ -119,6 +127,36 @@
     "legend": {
      "e": "@contorno",
      "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
+    ]
+   },
+   "bochecha-e": {
+    "rows": [
+     "rr"
+    ],
+    "sideRows": [
+     "r"
+    ],
+    "legend": {
+     "r": "@fruta"
+    },
+    "replace": "neighbor",
+    "on": [
+     "cabeca"
+    ]
+   },
+   "bochecha-d": {
+    "rows": [
+     "rr"
+    ],
+    "sideRows": [
+     "r"
+    ],
+    "legend": {
+     "r": "@fruta"
     },
     "replace": "neighbor",
     "on": [
@@ -143,7 +181,7 @@
     350
    ],
    "stamps": {
-    "olho-e": {
+    "retrato-olho-e": {
      "frames": [
       1
      ],
@@ -154,7 +192,7 @@
       "ee"
      ]
     },
-    "olho-d": {
+    "retrato-olho-d": {
      "frames": [
       1
      ],

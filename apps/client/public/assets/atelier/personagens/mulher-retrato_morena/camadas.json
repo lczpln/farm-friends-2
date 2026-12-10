@@ -137,33 +137,33 @@
    "variants": [
     {
      "variant": null,
-     "atlas": "personagens/mulher-retrato_morena/cabelo-chanel.png",
-     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-chanel@2x.png",
-     "sheet": "personagens/mulher-retrato/cabelo-chanel.json"
+     "atlas": "personagens/mulher-retrato/cabelo-chanel.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-chanel@2x.png",
+     "sheet": "personagens/mulher-retrato_morena/cabelo-chanel.json"
     },
     {
      "variant": "loiro",
-     "atlas": "personagens/mulher-retrato_morena/cabelo-chanel_loiro.png",
-     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-chanel_loiro@2x.png",
-     "sheet": "personagens/mulher-retrato/cabelo-chanel_loiro.json"
+     "atlas": "personagens/mulher-retrato/cabelo-chanel_loiro.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-chanel_loiro@2x.png",
+     "sheet": "personagens/mulher-retrato_morena/cabelo-chanel_loiro.json"
     },
     {
      "variant": "ruivo",
-     "atlas": "personagens/mulher-retrato_morena/cabelo-chanel_ruivo.png",
-     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-chanel_ruivo@2x.png",
-     "sheet": "personagens/mulher-retrato/cabelo-chanel_ruivo.json"
+     "atlas": "personagens/mulher-retrato/cabelo-chanel_ruivo.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-chanel_ruivo@2x.png",
+     "sheet": "personagens/mulher-retrato_morena/cabelo-chanel_ruivo.json"
     },
     {
      "variant": "grisalho",
-     "atlas": "personagens/mulher-retrato_morena/cabelo-chanel_grisalho.png",
-     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-chanel_grisalho@2x.png",
-     "sheet": "personagens/mulher-retrato/cabelo-chanel_grisalho.json"
+     "atlas": "personagens/mulher-retrato/cabelo-chanel_grisalho.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-chanel_grisalho@2x.png",
+     "sheet": "personagens/mulher-retrato_morena/cabelo-chanel_grisalho.json"
     },
     {
      "variant": "branco",
-     "atlas": "personagens/mulher-retrato_morena/cabelo-chanel_branco.png",
-     "atlasScreen": "personagens/mulher-retrato_morena/cabelo-chanel_branco@2x.png",
-     "sheet": "personagens/mulher-retrato/cabelo-chanel_branco.json"
+     "atlas": "personagens/mulher-retrato/cabelo-chanel_branco.png",
+     "atlasScreen": "personagens/mulher-retrato/cabelo-chanel_branco@2x.png",
+     "sheet": "personagens/mulher-retrato_morena/cabelo-chanel_branco.json"
     }
    ]
   },
