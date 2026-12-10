@@ -208,7 +208,6 @@ const TREES: readonly Placed[] = [
   ['pinheiro', 20, 3],
   ['arvore', 24, 6],
   ['pinheiro', 26, 10],
-  ['arbusto', 17, 8],
   ['arvore', 22, 9],
   ['arbusto', 25, 14],
   ['pinheiro', 18, 28],
