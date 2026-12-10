@@ -7,6 +7,10 @@ import { addPaperSlice, addScreenText } from './paperSlice'
 
 type Part = Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image
 
+/** The burst's directions (radians, 0 = right, down is positive): a half ring under the banner's middle. */
+const SPARK_FROM = -Math.PI / 8
+const SPARK_TO = Math.PI + Math.PI / 8
+
 /** One unlocked seed on the banner: its icon with its crop's name under it. */
 interface SeedCell {
   icon: Phaser.GameObjects.Image
@@ -138,12 +142,13 @@ export class LevelUpBanner {
     })
   }
 
-  /** Stars burst out of the banner's edge in a ring; they slow down and fade only in their last third. */
+  /** Stars burst out of the banner's sides and bottom; they slow down and fade only in their last third. */
   private throwSparks(x: number, y: number, halfWidth: number, halfHeight: number): void {
     const { sparkReach, sparkMs } = LEVEL_UP
     const fadeMs = sparkMs / 3
     this.sparks.forEach((spark, i) => {
-      const angle = (i / this.sparks.length) * Math.PI * 2 - Math.PI / 2
+      // Sideways and down only: up would land them on the top bar (critic r3).
+      const angle = SPARK_FROM + (i / (this.sparks.length - 1)) * (SPARK_TO - SPARK_FROM)
       const [dx, dy] = [Math.cos(angle), Math.sin(angle)]
       this.scene.tweens.killTweensOf(spark)
       spark
