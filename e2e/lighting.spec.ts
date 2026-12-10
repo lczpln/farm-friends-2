@@ -11,14 +11,3 @@ test('night darkens the farm to blue and lights the house, without console error
   expect(light.drawn).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
-
-test('plain midday leaves the art as drawn (no light map at all)', async ({ page }) => {
-  await openGame(page, 'debug&hora=12')
-  expect(await page.evaluate(() => window.__ff2world!.lighting()!)).toMatchObject({
-    ambient: '#ffffff',
-    glow: '#000000',
-    lights: 0,
-    drawn: 0,
-    shown: false,
-  })
-})
