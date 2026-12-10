@@ -64,6 +64,10 @@ export interface DebugApi {
   bagTabOnPage(index: number): ScreenPoint | null
   /** The energy cost shown over the finger, or null when hidden. */
   energyTagCost(): number | null
+  /** How the farm room's connection stands: 'up', 'reconnecting' or 'replaced'. */
+  connectionState(): string
+  /** Where "Jogar aqui" is on the page when the farm was opened in another tab, or null. */
+  takeOverButtonOnPage(): ScreenPoint | null
   /** The other players drawn in the farm room. */
   otherFarmers(): number
   /** Farm commands sent and not yet answered by the server. */
@@ -166,6 +170,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       }
     },
     otherFarmers: () => scene.otherFarmerCount,
+    connectionState: () => scene.connectionState,
+    takeOverButtonOnPage: () => {
+      const button = scene.takeOverButtonCentre()
+      return button ? screenToPage(button) : null
+    },
     pendingCommands: () => scene.pendingCommandCount,
     bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
     bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
