@@ -23,7 +23,12 @@ for (const fish of FISH) {
 }
 
 for (const material of MATERIALS) {
-  items.set(material.id, { id: material.id, kind: ITEM_KIND.material, name: material.name, sellPrice: material.sellPrice })
+  items.set(material.id, {
+    id: material.id,
+    kind: ITEM_KIND.material,
+    name: material.name,
+    sellPrice: material.sellPrice,
+  })
 }
 
 export function cropById(id: string): CropSheet | undefined {

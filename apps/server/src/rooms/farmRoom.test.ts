@@ -167,7 +167,14 @@ async function until(check: () => boolean): Promise<void> {
 
 /** A free place to stand within reach of a piece's foot. */
 function standBeside(map: GameMap, foot: { x: number; y: number }): { x: number; y: number } {
-  for (const [du, dv] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1]] as const) {
+  for (const [du, dv] of [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+    [1, 1],
+    [-1, -1],
+  ] as const) {
     const at = { x: foot.x + du, y: foot.y + dv }
     if (!map.collision.isSquareBlocked(at.x, at.y, 0.18)) return at
   }

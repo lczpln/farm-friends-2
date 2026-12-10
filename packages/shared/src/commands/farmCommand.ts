@@ -79,14 +79,7 @@ export interface TickCommand {
 
 /** What a player may send. */
 export type PlayerCommand =
-  | CellCommand
-  | PlantCommand
-  | RefillCommand
-  | StackCommand
-  | BuySeedCommand
-  | CastCommand
-  | ReelCommand
-  | CutCommand
+  CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand | CastCommand | ReelCommand | CutCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
