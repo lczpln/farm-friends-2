@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { AMBIENT_TEXTURE, FIREFLIES } from '../constants/ambient'
+import { FOLIAGE_PIECES, OCCLUDER_MIN_HEIGHT_PX } from '../constants/render'
 import { LIGHT_DITHER_SHARE, LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
 import { between } from './ambientRandom'
 import { fireflyGlow, fireflyOffset, fireflyShape, haloShare } from './ambientShapes'
@@ -41,7 +42,14 @@ export class Fireflies {
       const share = haloShare(Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2), FIREFLIES.haloRadius)
       return bandedShare(share, x, y, FIREFLIES.haloBands, LIGHT_DITHER_SHARE) * FIREFLIES.haloStrength
     })
-    for (const spot of [...bushSpots(pieces), ...bankSpots(pieces, bank)].slice(0, FIREFLIES.max)) {
+    // They light above everything (over the light map), so none may sit where a building stands in front of them.
+    const buildings = pieces
+      .filter((piece) => piece.displayHeight >= OCCLUDER_MIN_HEIGHT_PX && !FOLIAGE_PIECES.has(pieceNameOf(piece)))
+      .map((piece) => piece.getBounds())
+    const spots = [...bushSpots(pieces), ...bankSpots(pieces, bank)].filter(
+      (spot) => !buildings.some((building) => building.contains(spot.x, spot.y - FIREFLIES.hover.max)),
+    )
+    for (const spot of spots.slice(0, FIREFLIES.max)) {
       this.flies.push({
         heart: this.addLight(AMBIENT_TEXTURE.firefly, FIREFLIES.colour),
         halo: this.addLight(AMBIENT_TEXTURE.fireflyHalo, FIREFLIES.haloColour),

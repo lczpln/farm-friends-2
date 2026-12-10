@@ -99,6 +99,7 @@ import { GrassBends } from '../world/GrassBends'
 import { WaterLife } from '../world/WaterLife'
 import { AmbientLife } from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
+import type { GroundShadows } from '../world/GroundShadows'
 import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -163,6 +164,7 @@ export class FarmScene extends Phaser.Scene {
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private shadows!: GroundShadows
   private ambient!: AmbientLife
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
@@ -256,7 +258,8 @@ export class FarmScene extends Phaser.Scene {
     this.store = session.store
     this.ground = session.ground
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
-    const pieceImages = createPieceLayer(this, this.map, bounds)
+    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
+    this.shadows = shadows
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
@@ -522,6 +525,7 @@ export class FarmScene extends Phaser.Scene {
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
+    this.shadows.update(this.lighting.hour.minute)
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
