@@ -7,35 +7,51 @@ import {
   WORK_MARK_KEY,
   WORK_MARK_SHAPE,
 } from '../constants/interaction'
-import { diamondMark, MARK_PIXEL } from './diamondMask'
+import { diamondMark, MARK_PIXEL, type DiamondMarkShape } from './diamondMask'
 
 const BYTE = 255
 const CHANNEL_SHIFT = { r: 16, g: 8 } as const
 
-/** Paints the two cell marks (waiting, being worked) pixel by pixel, so their edges are true 2:1 stairs. */
-export function createWorkMarkTextures(scene: Phaser.Scene): void {
-  paintMark(scene, WORK_MARK_KEY, WORK_MARK_ALPHA.fill)
-  paintMark(scene, WORK_MARK_CURRENT_KEY, WORK_MARK_ALPHA.currentFill)
+/** Colours and opacities of a diamond's contour, line and inside. */
+export interface DiamondLook {
+  colours: { contour: number; line: number; fill: number }
+  alpha: { contour: number; line: number; fill: number }
 }
 
-function paintMark(scene: Phaser.Scene, key: string, fillAlpha: number): void {
+/** Paints the two cell marks (waiting, being worked) pixel by pixel, so their edges are true 2:1 stairs. */
+export function createWorkMarkTextures(scene: Phaser.Scene): void {
+  const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE }
+  const alpha = { contour: WORK_MARK_ALPHA.contour, line: 1 }
+  paintDiamondTexture(scene, WORK_MARK_KEY, shape, {
+    colours: WORK_MARK_COLOURS,
+    alpha: { ...alpha, fill: WORK_MARK_ALPHA.fill },
+  })
+  paintDiamondTexture(scene, WORK_MARK_CURRENT_KEY, shape, {
+    colours: WORK_MARK_COLOURS,
+    alpha: { ...alpha, fill: WORK_MARK_ALPHA.currentFill },
+  })
+}
+
+/** A pixel-art iso diamond texture (once per key): a dark contour, a light line and an inside. */
+export function paintDiamondTexture(
+  scene: Phaser.Scene,
+  key: string,
+  shape: DiamondMarkShape,
+  look: DiamondLook,
+): void {
   if (scene.textures.exists(key)) return
-  const mask = diamondMark({ width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE })
-  const texture = scene.textures.createCanvas(key, TILE_WIDTH, TILE_HEIGHT)
+  const mask = diamondMark(shape)
+  const texture = scene.textures.createCanvas(key, shape.width, shape.height)
   if (!texture) throw new Error(`cannot make texture "${key}"`)
-  const image = texture.getContext().createImageData(TILE_WIDTH, TILE_HEIGHT)
+  const image = texture.getContext().createImageData(shape.width, shape.height)
   mask.forEach((kind, i) => {
     if (kind === MARK_PIXEL.none) return
-    const [colour, alpha] =
-      kind === MARK_PIXEL.contour
-        ? [WORK_MARK_COLOURS.contour, WORK_MARK_ALPHA.contour]
-        : kind === MARK_PIXEL.line
-          ? [WORK_MARK_COLOURS.line, 1]
-          : [WORK_MARK_COLOURS.fill, fillAlpha]
+    const part = kind === MARK_PIXEL.contour ? 'contour' : kind === MARK_PIXEL.line ? 'line' : 'fill'
+    const colour = look.colours[part]
     image.data[i * 4] = (colour >> CHANNEL_SHIFT.r) & BYTE
     image.data[i * 4 + 1] = (colour >> CHANNEL_SHIFT.g) & BYTE
     image.data[i * 4 + 2] = colour & BYTE
-    image.data[i * 4 + 3] = Math.round(alpha * BYTE)
+    image.data[i * 4 + 3] = Math.round(look.alpha[part] * BYTE)
   })
   texture.getContext().putImageData(image, 0, 0)
   texture.refresh()

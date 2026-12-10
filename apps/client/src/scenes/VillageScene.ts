@@ -267,6 +267,11 @@ export class VillageScene extends Phaser.Scene {
       this.bag.close()
       return
     }
+    // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
+    if (this.bubbles.isOpen) {
+      this.bubbles.close()
+      return
+    }
     const tile = worldToTile(worldX, worldY, this.scratch)
     this.bubbles.show(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)

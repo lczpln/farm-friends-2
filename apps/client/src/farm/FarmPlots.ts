@@ -20,6 +20,7 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { CropLayer } from './CropLayer'
 import type { FarmSession } from './FarmSession'
+import { canRunsDry } from './workBudget'
 
 /** Plot work the farmer can be sent to do (way 3 marks, the seed arc, double-tap harvest). */
 export interface PlotJob {
@@ -73,7 +74,7 @@ export class FarmPlots {
 
   /**
    * Whether a job can be marked now, on top of work already waiting: the rules allow it and the bar and the bag
-   * hold enough for everything marked.
+   * hold enough for everything marked (energy, seeds, the can's water).
    */
   check(job: PlotJob, waiting: readonly PlotJob[]): FarmRefusal | null {
     const ctx = this.context()
@@ -81,6 +82,7 @@ export class FarmPlots {
     if (refusal) return refusal
     const energy = waiting.reduce((sum, other) => sum + this.energyOf(other.action), this.energyOf(job.action))
     if (energy > energyAt(ctx.doc.energy, ctx.now)) return 'no-energy'
+    if (canRunsDry(ctx.doc.tools.canCharges, job, waiting)) return 'can-empty'
     if (job.seedId) {
       const seeds = 1 + waiting.filter((other) => other.seedId === job.seedId).length
       const held = ctx.doc.inventory.find((s) => s.itemId === job.seedId && s.quality === 0)?.qty ?? 0

@@ -147,3 +147,39 @@ export const BUBBLE_COUNT_OFFSET_PX = atDensity(5)
 export const GROUND_BUBBLE_LIFT_PX = atDensity(18)
 /** The keyboard action key opens the bubbles of the nearest thing within this many tiles. */
 export const KEYBOARD_REACH_TILES = 1.5
+
+/**
+ * Bubbles answer like the rest of the loop (Lucas, 2026-12-10): they spring up in place one after another (scale
+ * with an overshoot), the chosen one bursts into paper specks, the others shrink away.
+ */
+export const BUBBLE_FEEL = {
+  inMs: 260,
+  staggerMs: 40,
+  fromScale: 0.3,
+  inEase: 'Back.easeOut',
+  outMs: 90,
+  outScale: 0.4,
+  popScale: 1.4,
+  popMs: 130,
+  specks: 6,
+  speckSize: atDensity(1.5),
+  speckReach: atDensity(10),
+  speckMs: 220,
+  speckColours: [BUBBLE_PAPER_COLOURS.light, BUBBLE_PAPER_COLOURS.paper, BUBBLE_PAPER_COLOURS.outline],
+} as const
+
+/**
+ * What a tap opened bubbles on lights up while they are open (Lucas, 2026-12-10): a piece or a crop gets a light
+ * rim around its sprite, a cell of ground a light diamond with a dark contour. Both settle in with a small shrink.
+ */
+export const TAP_OUTLINE = {
+  cellKey: 'tap-outline-cell',
+  cellShape: { inset: 0, contour: atDensity(0.5), line: atDensity(1) },
+  colours: { contour: 0x30140f, line: 0xfff4d8, fill: 0xfff4d8 },
+  alpha: { contour: 0.75, line: 1, fill: 0.1 },
+  /** The rim around a sprite: copies of it filled with the line colour, this far out in eight directions. */
+  rim: atDensity(1),
+  rimColour: 0xfff4d8,
+  inMs: 160,
+  fromScale: 1.15,
+} as const

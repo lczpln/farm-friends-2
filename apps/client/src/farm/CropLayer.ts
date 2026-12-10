@@ -44,6 +44,12 @@ export class CropLayer {
     return this.thirst.thirstyCells
   }
 
+  /** The crop standing on cell (u, v), if one shows there. */
+  imageOn(u: number, v: number): Phaser.GameObjects.Image | undefined {
+    const image = this.images.get(`${u},${v}`)
+    return image?.visible ? image : undefined
+  }
+
   /** The crop on cell (u, v) is pulled: a copy of it squashes for a beat, then jumps up and fades. */
   popAt(u: number, v: number): void {
     const image = this.images.get(`${u},${v}`)

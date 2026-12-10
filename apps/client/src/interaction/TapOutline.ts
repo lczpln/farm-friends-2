@@ -1,0 +1,77 @@
+import { TILE_HEIGHT, TILE_WIDTH, tileToWorld, vec2 } from '@ff2/shared'
+import Phaser from 'phaser'
+import { DEPTH } from '../constants/depth'
+import { TAP_OUTLINE } from '../constants/interaction'
+import { paintDiamondTexture } from '../work/workMarkTextures'
+import type { OutlineTarget } from './Interactable'
+
+const CELL_CENTRE = 0.5
+/** The rim copies sit this far under the sprite, so only their edge shows around it. */
+const RIM_DEPTH_BELOW = 0.001
+const RIM_DIRECTIONS: readonly (readonly [number, number])[] = [
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+  [-1, 0],
+  [1, 0],
+  [-1, 1],
+  [0, 1],
+  [1, 1],
+]
+
+/**
+ * Lights up what a tap opened bubbles on: a light rim around a piece's or a crop's sprite (copies of it filled with
+ * one colour, one art px out in eight directions, drawn just under it) and a diamond on a cell of ground. The rim
+ * copies are pooled: showing and hiding allocates nothing once the pool has grown to the largest target.
+ */
+export class TapOutline {
+  private readonly cell: Phaser.GameObjects.Image
+  private readonly rim: Phaser.GameObjects.Image[] = []
+  private readonly at = vec2()
+
+  constructor(private readonly scene: Phaser.Scene) {
+    paintDiamondTexture(
+      scene,
+      TAP_OUTLINE.cellKey,
+      { width: TILE_WIDTH, height: TILE_HEIGHT, ...TAP_OUTLINE.cellShape },
+      TAP_OUTLINE,
+    )
+    this.cell = scene.add.image(0, 0, TAP_OUTLINE.cellKey).setDepth(DEPTH.groundMarkers).setVisible(false)
+  }
+
+  show(target: OutlineTarget | undefined): void {
+    this.hide()
+    if (!target) return
+    if (target.cell) {
+      tileToWorld(target.cell.x + CELL_CENTRE, target.cell.y + CELL_CENTRE, this.at)
+      this.cell.setPosition(this.at.x, this.at.y).setVisible(true).setScale(TAP_OUTLINE.fromScale)
+      this.scene.tweens.add({ targets: this.cell, scale: 1, duration: TAP_OUTLINE.inMs, ease: 'Quad.easeOut' })
+    }
+    let used = 0
+    for (const image of target.images ?? []) {
+      if (!image.visible) continue
+      for (const [dx, dy] of RIM_DIRECTIONS) this.rimCopy(used++, image, dx, dy)
+    }
+  }
+
+  hide(): void {
+    this.scene.tweens.killTweensOf(this.cell)
+    this.cell.setVisible(false)
+    for (const copy of this.rim) copy.setVisible(false)
+  }
+
+  private rimCopy(index: number, image: Phaser.GameObjects.Image, dx: number, dy: number): void {
+    const copy = (this.rim[index] ??= this.scene.add
+      .image(0, 0, image.texture.key)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(TAP_OUTLINE.rimColour))
+    copy
+      .setTexture(image.texture.key, image.frame.name)
+      .setOrigin(image.originX, image.originY)
+      .setFlip(image.flipX, image.flipY)
+      .setScale(image.scaleX, image.scaleY)
+      .setPosition(image.x + dx * TAP_OUTLINE.rim, image.y + dy * TAP_OUTLINE.rim)
+      .setDepth(image.depth - RIM_DEPTH_BELOW)
+      .setVisible(true)
+  }
+}

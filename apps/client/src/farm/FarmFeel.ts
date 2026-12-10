@@ -1,5 +1,5 @@
 import { CROPS } from '@ff2/shared'
-import { COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
+import { CAN_FEEL, COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
@@ -47,6 +47,9 @@ export class FarmFeel {
     feedback.on('harvestJudged', (event) => this.harvestJudged(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
+    feedback.on('canEmptied', (event) => this.canEmptied(event))
+    feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, CAN_FEEL.icon))
+    feedback.on('canFilled', (event) => this.canFilled(event))
     feedback.on('paid', (event) => this.paid(event.reis))
   }
 
@@ -103,6 +106,19 @@ export class FarmFeel {
     if (event.energy <= 0) return
     this.parts.labels.rise(`-${event.energy}`, this.above(event), ENERGY_ICON)
     this.parts.hud.pulseEnergy()
+  }
+
+  /** The last drops: a low sputter and "Regador vazio" over the farmer. */
+  private canEmptied(event: FeedbackEvents['canEmptied']): void {
+    this.parts.labels.rise(CAN_FEEL.empty, this.above(event), CAN_FEEL.icon, CAN_FEEL.labelMs)
+    this.parts.audio.play(SOUND.drawWater, CAN_FEEL.lastDropsSemitones)
+  }
+
+  /** Water pours into the can: its sound and "Regador cheio" over the farmer (the well squashes in the scene). */
+  private canFilled(event: FeedbackEvents['canFilled']): void {
+    this.parts.labels.rise(CAN_FEEL.full, this.above(event), CAN_FEEL.icon, CAN_FEEL.labelMs)
+    this.parts.audio.play(SOUND.water)
+    this.parts.audio.play(SOUND.drawWater)
   }
 
   private paid(reis: number): void {

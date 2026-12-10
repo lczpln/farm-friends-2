@@ -25,18 +25,19 @@ export class FloatingLabels {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** A label rises from `at` (its middle) and fades. */
-  rise(message: string, at: ScreenPoint, iconId?: string): void {
+  /** A label rises from `at` (its middle) and is cut at the end; a notice may stay up longer. */
+  rise(message: string, at: ScreenPoint, iconId?: string, durationMs: number = FLOAT_LABEL.riseMs): void {
     const label = this.show(message, at, iconId)
     const motion = { t: 0 }
     this.scene.tweens.add({
       targets: motion,
       t: 1,
-      duration: FLOAT_LABEL.riseMs,
+      duration: durationMs,
       ease: 'Quad.easeOut',
       onUpdate: () => {
         this.place(label, at.x, at.y - FLOAT_LABEL.rise * motion.t)
-        const fade = (motion.t - FLOAT_LABEL.fadeFrom) / (1 - FLOAT_LABEL.fadeFrom)
+        const fadeFrom = 1 - FLOAT_LABEL.cutMs / durationMs
+        const fade = (motion.t - fadeFrom) / (1 - fadeFrom)
         this.setAlpha(label, 1 - Phaser.Math.Clamp(fade, 0, 1))
       },
       onComplete: () => this.release(label),

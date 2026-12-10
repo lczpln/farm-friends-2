@@ -1,5 +1,12 @@
 import type { Vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
 import type { ActionId } from '../constants/interaction'
+
+/** What lights up while a thing's bubbles are open: its sprites' rims, a cell of ground (whole tiles), or both. */
+export interface OutlineTarget {
+  images?: readonly Phaser.GameObjects.Image[]
+  cell?: Vec2
+}
 
 /** Something on the map the player tapped and can act on (at least: walk there). */
 export interface Interactable {
@@ -11,6 +18,8 @@ export interface Interactable {
   tile: Vec2
   /** Bubble order: "walk" first. */
   actions: readonly ActionId[]
+  /** What lights up while the bubbles are open. */
+  outline?: OutlineTarget
 }
 
 /** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */

@@ -34,7 +34,11 @@ interface PieceTarget {
   target: string
   anchor: Vec2
   actions: readonly ActionId[]
+  image: Phaser.GameObjects.Image
 }
+
+/** The whole cell a ground point lies in, for its outline. */
+const cellOutline = (tile: Vec2) => ({ cell: vec2(Math.floor(tile.x), Math.floor(tile.y)) })
 
 /**
  * Turns a tap into what the player can do there: a piece with actions (hit pixel-perfect on its sprite), a zone
@@ -45,6 +49,7 @@ export class Interactions {
   private readonly pieces: PieceTarget[] = []
   /** Gate pieces, by the door they stand in: tapping one opens the door's bubbles. */
   private readonly doorByImage = new Map<Phaser.GameObjects.GameObject, MapDoor>()
+  private readonly gatesByDoor = new Map<string, Phaser.GameObjects.Image[]>()
   /** Where a door's bubbles open: over its gate piece when it has one. */
   private readonly doorAnchors = new Map<string, Vec2>()
 
@@ -65,7 +70,13 @@ export class Interactions {
       if (!actions || !image) return
       image.setInteractive({ pixelPerfect: true })
       const top = image.getTopCenter()
-      const pieceTarget = { piece, target, anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS), actions: withWalk(actions) }
+      const pieceTarget = {
+        piece,
+        target,
+        anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
+        actions: withWalk(actions),
+        image,
+      }
       this.byImage.set(image, pieceTarget)
       this.pieces.push(pieceTarget)
     })
@@ -78,7 +89,7 @@ export class Interactions {
       const gate = this.doorByImage.get(gameObject)
       if (gate) return this.doorTarget(gate, doorCentre(gate))
       const piece = this.byImage.get(gameObject)
-      if (piece) return { target: piece.target, anchor: piece.anchor, tile: tapped, actions: piece.actions }
+      if (piece) return this.pieceTarget(piece, tapped)
     }
     const door = doorAt(this.map, tapped)
     if (door) return this.doorTarget(door, tapped)
@@ -86,7 +97,7 @@ export class Interactions {
     if (zone) return zone
     const anchor = tileToWorld(tapped.x, tapped.y, vec2())
     anchor.y -= GROUND_BUBBLE_LIFT_PX
-    return { target: GROUND_TARGET, anchor, tile: tapped, actions: withWalk() }
+    return { target: GROUND_TARGET, anchor, tile: tapped, actions: withWalk(), outline: cellOutline(tapped) }
   }
 
   /** For the keyboard: a door within reach, the zone the player stands in, else the nearest piece with actions. */
@@ -105,9 +116,7 @@ export class Interactions {
         bestDistance = distance
       }
     }
-    return (
-      best && { target: best.target, anchor: best.anchor, tile: vec2(position.x, position.y), actions: best.actions }
-    )
+    return best && this.pieceTarget(best, vec2(position.x, position.y))
   }
 
   /** Whether a cell (whole tiles) lies in a zone of this kind (its centre is inside the zone's area). */
@@ -117,10 +126,21 @@ export class Interactions {
     return this.map.zones.some((zone) => zone.kind === kind && isPointInPolygon(centreU, centreV, zone.area))
   }
 
+  private pieceTarget(piece: PieceTarget, tile: Vec2): Interactable {
+    return {
+      target: piece.target,
+      anchor: piece.anchor,
+      tile,
+      actions: piece.actions,
+      outline: { images: [piece.image] },
+    }
+  }
+
   /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */
   private addGate(door: MapDoor, gate: Phaser.GameObjects.Image): void {
     gate.setInteractive({ pixelPerfect: true })
     this.doorByImage.set(gate, door)
+    this.gatesByDoor.set(door.name, [...(this.gatesByDoor.get(door.name) ?? []), gate])
     const centre = tileToWorld(doorCentre(door).x, doorCentre(door).y, vec2())
     const top = gate.getTopCenter().y + BUBBLE_ARC_RADIUS
     const known = this.doorAnchors.get(door.name)
@@ -142,7 +162,14 @@ export class Interactions {
     const centre = doorCentre(door)
     const anchor = gateAnchor ? vec2(gateAnchor.x, gateAnchor.y) : tileToWorld(centre.x, centre.y, vec2())
     if (!gateAnchor) anchor.y -= GROUND_BUBBLE_LIFT_PX
-    return { target: `${DOOR_TARGET_PREFIX}${door.name}`, anchor, tile, actions: withWalk([ACTION.travel]) }
+    const gates = this.gatesByDoor.get(door.name)
+    return {
+      target: `${DOOR_TARGET_PREFIX}${door.name}`,
+      anchor,
+      tile,
+      actions: withWalk([ACTION.travel]),
+      outline: gates ? { images: gates } : cellOutline(tile),
+    }
   }
 
   /** The zone with actions at a ground point; bubbles open over the centre of that tile. */
@@ -157,7 +184,7 @@ export class Interactions {
         vec2(),
       )
       anchor.y -= GROUND_BUBBLE_LIFT_PX
-      return { target, anchor, tile, actions: withWalk(actions) }
+      return { target, anchor, tile, actions: withWalk(actions), outline: cellOutline(tile) }
     }
     return undefined
   }

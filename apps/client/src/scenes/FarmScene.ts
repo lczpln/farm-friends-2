@@ -1,5 +1,7 @@
 import {
   FARM_COMMAND,
+  FARM_REFUSAL,
+  WATERING_CAN_CHARGES,
   FARM_PIECE,
   isNearPiece,
   cropOfSeed,
@@ -55,7 +57,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
-import { LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
+import { CAN_FEEL, LABEL_FONT_KEY, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -98,7 +100,8 @@ import { OcclusionFade } from '../world/OcclusionFade'
 import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { pieceCoversPoint } from '../world/pieceOpacity'
-import { WORK_LOOK } from '../constants/effects'
+import { EFFECT, PIECE_SQUASH, WORK_LOOK } from '../constants/effects'
+import { squashFeel } from '../ui/kit/feel'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { GroundLayer } from '../world/GroundLayer'
 import { GrassBends } from '../world/GrassBends'
@@ -177,6 +180,8 @@ export class FarmScene extends Phaser.Scene {
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private lastTapped: Interactable | undefined
   private lowEnergyWarned = false
+  /** The well's piece, which squashes when the can is filled. */
+  private well: Phaser.GameObjects.Image | undefined
   private readonly scratch = vec2()
   /** The last action chosen in the bubbles (scripted checks). */
   lastAction: ChosenAction | undefined
@@ -265,6 +270,7 @@ export class FarmScene extends Phaser.Scene {
     this.ground = session.ground
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
+    this.well = pieceImages.find((image) => image.name === FARM_PIECE.well)
     this.shadows = shadows
     this.crops = new CropLayer(this)
     const crops = this.crops
@@ -411,6 +417,12 @@ export class FarmScene extends Phaser.Scene {
       this.hud.updateEnergy(this.store.now())
       this.bag.refresh()
     })
+    this.store.watch(
+      (doc) => doc.tools.canCharges,
+      () => {
+        if (this.painter.isHolding && this.painter.action === ACTION.water) this.strip.show(this.canInHand())
+      },
+    )
   }
 
   /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
@@ -568,15 +580,30 @@ export class FarmScene extends Phaser.Scene {
       this.markCell(cell, ACTION.harvest)
       return
     }
+    // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
+    if (this.bubbles.isOpen) {
+      this.bubbles.close()
+      return
+    }
     const target = this.interactions.at(tile, over)
     const shown = !this.plots
       ? { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
       : target.target === `zone:${ZONE_KIND.plot}`
-        ? { ...target, actions: this.plots.actionsAt(cell.u, cell.v, target.actions) }
+        ? this.plotTarget(target, cell.u, cell.v)
         : target
     this.lastTapped = shown
     this.bubbles.show(shown)
     this.audio.play(SOUND.bubbles)
+  }
+
+  /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
+  private plotTarget(target: Interactable, u: number, v: number): Interactable {
+    const crop = this.crops.imageOn(u, v)
+    return {
+      ...target,
+      actions: this.plots!.actionsAt(u, v, target.actions),
+      outline: { ...target.outline, images: crop ? [crop] : [] },
+    }
   }
 
   /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
@@ -634,8 +661,21 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private toolLabel(choice: ChosenAction): string {
+    if (choice.action === ACTION.water) return this.canInHand()
     const seed = choice.seedId ? cropOfSeed(choice.seedId) : undefined
     return seed ? seed.name : ACTION_LABELS[choice.action]
+  }
+
+  /** The can in hand and the water it holds ("Regador 7/10"). */
+  private canInHand(): string {
+    const tools = this.store.doc.tools
+    return CAN_FEEL.inHand(tools.canCharges, WATERING_CAN_CHARGES[tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!)
+  }
+
+  /** A refusal worth a sound says no; an empty can also says where to fill it. */
+  private onRefused(refusal: FarmRefusal): void {
+    if (REFUSALS_TO_SOUND.has(refusal)) this.audio.play(SOUND.denied)
+    if (refusal === FARM_REFUSAL.canEmpty) this.feedback.emit('canRefused', {})
   }
 
   /** The planting arc: the newest seeds the bag holds, with their counts. */
@@ -691,7 +731,7 @@ export class FarmScene extends Phaser.Scene {
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId }
     const refusal = this.plots.check(job, this.work.pending)
     if (refusal) {
-      if (REFUSALS_TO_SOUND.has(refusal)) this.audio.play(SOUND.denied)
+      this.onRefused(refusal)
       return false
     }
     return this.work.add(job)
@@ -716,13 +756,17 @@ export class FarmScene extends Phaser.Scene {
 
   private afterWork(outcome: PlotOutcome, job: WorkJob): void {
     if (outcome.refusal) {
-      if (REFUSALS_TO_SOUND.has(outcome.refusal)) this.audio.play(SOUND.denied)
+      this.onRefused(outcome.refusal)
       return
     }
     const sound = WORK_SOUND[outcome.action]
     if (sound) this.audio.playInRow(sound)
     const at = this.cellOnScreen(job.u, job.v)
     this.feedback.emit('worked', { energy: this.plots?.energyOf(outcome.action) ?? 0, screenX: at.x, screenY: at.y })
+    if (outcome.action === ACTION.water && this.store.doc.tools.canCharges === 0) {
+      const farmer = this.farmerOnScreen()
+      this.feedback.emit('canEmptied', { screenX: farmer.x, screenY: farmer.headTop })
+    }
     if (outcome.harvest) {
       this.feedback.emit('harvested', {
         itemId: outcome.harvest.itemId,
@@ -779,10 +823,19 @@ export class FarmScene extends Phaser.Scene {
     if (stand) this.walkTo(stand.x, stand.y, cast)
   }
 
+  /** At the well: the can is filled. The farmer turns to it, the well squashes and splashes, and the can says so. */
   private drawWater(): void {
-    if (!this.isNearPiece(FARM_PIECE.well)) return
-    if (this.session?.run({ type: FARM_COMMAND.refill }).refusal) return
-    this.audio.play(SOUND.drawWater)
+    const well = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.well)
+    if (!well || !this.isNearPiece(FARM_PIECE.well)) return
+    if (this.session?.run({ type: FARM_COMMAND.refill }).refusal) {
+      this.audio.play(SOUND.denied)
+      return
+    }
+    this.player.face(well.position.x, well.position.y)
+    if (this.well) squashFeel(this, this.well, PIECE_SQUASH)
+    this.workEffects.playAtPoint(EFFECT.splash, well.position.x, well.position.y)
+    const farmer = this.farmerOnScreen()
+    this.feedback.emit('canFilled', { screenX: farmer.x, screenY: farmer.headTop })
   }
 
   /** At the box: the panel opens on what can go in it. */
