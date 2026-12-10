@@ -12392,8 +12392,8 @@
     "tag": "idle-up",
     "frame": 4,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -12432,8 +12432,8 @@
     "tag": "idle-up",
     "frame": 5,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -12472,8 +12472,8 @@
     "tag": "idle-up",
     "frame": 6,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -12512,8 +12512,8 @@
     "tag": "idle-up",
     "frame": 7,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -12552,8 +12552,8 @@
     "tag": "walk-up",
     "frame": 40,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 38,
+    "x": 59,
+    "y": 37,
     "front": false
    },
    {
@@ -12592,8 +12592,8 @@
     "tag": "walk-up",
     "frame": 41,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 36,
+    "x": 59,
+    "y": 35,
     "front": false
    },
    {
@@ -12632,8 +12632,8 @@
     "tag": "walk-up",
     "frame": 42,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 21,
+    "x": 60,
+    "y": 20,
     "front": false
    },
    {
@@ -12672,8 +12672,8 @@
     "tag": "walk-up",
     "frame": 43,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 19,
+    "x": 61,
+    "y": 18,
     "front": false
    },
    {
@@ -12712,8 +12712,8 @@
     "tag": "walk-up",
     "frame": 44,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 30,
+    "x": 59,
+    "y": 29,
     "front": false
    },
    {
@@ -12752,8 +12752,8 @@
     "tag": "walk-up",
     "frame": 45,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 43,
+    "x": 59,
+    "y": 42,
     "front": false
    },
    {
@@ -12792,8 +12792,8 @@
     "tag": "walk-up",
     "frame": 46,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 48,
+    "x": 60,
+    "y": 47,
     "front": false
    },
    {
@@ -12832,8 +12832,8 @@
     "tag": "walk-up",
     "frame": 47,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 46,
+    "x": 60,
+    "y": 45,
     "front": false
    },
    {
@@ -12872,8 +12872,8 @@
     "tag": "arar-up",
     "frame": 102,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 30,
+    "x": 59,
+    "y": 29,
     "front": false
    },
    {
@@ -12912,8 +12912,8 @@
     "tag": "arar-up",
     "frame": 103,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 12,
+    "x": 63,
+    "y": 11,
     "front": false
    },
    {
@@ -12952,8 +12952,8 @@
     "tag": "arar-up",
     "frame": 104,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 34,
+    "x": 105,
+    "y": 25,
     "front": true
    },
    {
@@ -12992,8 +12992,8 @@
     "tag": "arar-up",
     "frame": 105,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 3,
+    "x": 71,
+    "y": 0,
     "front": false
    },
    {
@@ -13032,8 +13032,8 @@
     "tag": "arar-up",
     "frame": 106,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 25,
+    "x": 59,
+    "y": 24,
     "front": false
    },
    {
@@ -13072,8 +13072,8 @@
     "tag": "arar-up",
     "frame": 107,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 23,
+    "x": 59,
+    "y": 22,
     "front": false
    },
    {
@@ -13112,8 +13112,8 @@
     "tag": "regar-up",
     "frame": 150,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 10,
+    "x": 66,
+    "y": 8,
     "front": false
    },
    {
@@ -13152,8 +13152,8 @@
     "tag": "regar-up",
     "frame": 151,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 11,
+    "x": 65,
+    "y": 9,
     "front": false
    },
    {
@@ -13192,8 +13192,8 @@
     "tag": "regar-up",
     "frame": 152,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 24,
+    "x": 59,
+    "y": 23,
     "front": false
    },
    {
@@ -13232,8 +13232,8 @@
     "tag": "regar-up",
     "frame": 153,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 32,
+    "x": 59,
+    "y": 31,
     "front": false
    },
    {
@@ -13272,8 +13272,8 @@
     "tag": "regar-up",
     "frame": 154,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 33,
+    "x": 59,
+    "y": 32,
     "front": false
    },
    {
@@ -13312,8 +13312,8 @@
     "tag": "regar-up",
     "frame": 155,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 28,
+    "x": 59,
+    "y": 27,
     "front": false
    },
    {
@@ -13352,8 +13352,8 @@
     "tag": "plantar-up",
     "frame": 198,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 37,
+    "x": 59,
+    "y": 36,
     "front": false
    },
    {
@@ -13392,8 +13392,8 @@
     "tag": "plantar-up",
     "frame": 199,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 36,
+    "x": 59,
+    "y": 35,
     "front": false
    },
    {
@@ -13432,8 +13432,8 @@
     "tag": "plantar-up",
     "frame": 200,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 28,
+    "x": 59,
+    "y": 27,
     "front": false
    },
    {
@@ -13472,8 +13472,8 @@
     "tag": "plantar-up",
     "frame": 201,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 24,
+    "x": 60,
+    "y": 22,
     "front": false
    },
    {
@@ -13512,8 +13512,8 @@
     "tag": "plantar-up",
     "frame": 202,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 26,
+    "x": 59,
+    "y": 25,
     "front": false
    },
    {
@@ -13552,8 +13552,8 @@
     "tag": "plantar-up",
     "frame": 203,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 27,
+    "x": 59,
+    "y": 26,
     "front": false
    },
    {
@@ -13592,8 +13592,8 @@
     "tag": "colher-up",
     "frame": 246,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -13632,8 +13632,8 @@
     "tag": "colher-up",
     "frame": 247,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -13672,8 +13672,8 @@
     "tag": "colher-up",
     "frame": 248,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 36,
+    "x": 59,
+    "y": 35,
     "front": false
    },
    {
@@ -13712,8 +13712,8 @@
     "tag": "colher-up",
     "frame": 249,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 11,
+    "x": 65,
+    "y": 8,
     "front": false
    },
    {
@@ -13752,8 +13752,8 @@
     "tag": "colher-up",
     "frame": 250,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 12,
+    "x": 88,
+    "y": 6,
     "front": true
    },
    {
@@ -13792,8 +13792,8 @@
     "tag": "colher-up",
     "frame": 251,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 18,
+    "x": 91,
+    "y": 11,
     "front": true
    },
    {
@@ -13832,8 +13832,8 @@
     "tag": "cortar-up",
     "frame": 294,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 30,
+    "x": 59,
+    "y": 29,
     "front": false
    },
    {
@@ -13872,7 +13872,7 @@
     "tag": "cortar-up",
     "frame": 295,
     "name": "foice.lamina",
-    "x": 82,
+    "x": 57,
     "y": 10,
     "front": false
    },
@@ -13912,8 +13912,8 @@
     "tag": "cortar-up",
     "frame": 296,
     "name": "foice.lamina",
-    "x": 93,
-    "y": 12,
+    "x": 94,
+    "y": 1,
     "front": true
    },
    {
@@ -13952,8 +13952,8 @@
     "tag": "cortar-up",
     "frame": 297,
     "name": "foice.lamina",
-    "x": 93,
-    "y": 37,
+    "x": 65,
+    "y": 34,
     "front": false
    },
    {
@@ -13992,8 +13992,8 @@
     "tag": "cortar-up",
     "frame": 298,
     "name": "foice.lamina",
-    "x": 89,
-    "y": 31,
+    "x": 61,
+    "y": 29,
     "front": false
    },
    {
@@ -14032,8 +14032,8 @@
     "tag": "cortar-up",
     "frame": 299,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 25,
+    "x": 59,
+    "y": 24,
     "front": false
    },
    {
@@ -14072,8 +14072,8 @@
     "tag": "rocar-up",
     "frame": 344,
     "name": "foice.lamina",
-    "x": 97,
-    "y": 54,
+    "x": 72,
+    "y": 49,
     "front": false
    },
    {
@@ -14112,8 +14112,8 @@
     "tag": "rocar-up",
     "frame": 345,
     "name": "foice.lamina",
-    "x": 94,
-    "y": 49,
+    "x": 67,
+    "y": 46,
     "front": false
    },
    {
@@ -14152,8 +14152,8 @@
     "tag": "rocar-up",
     "frame": 346,
     "name": "foice.lamina",
-    "x": 48,
-    "y": 29,
+    "x": 27,
+    "y": 39,
     "front": false
    },
    {
@@ -14192,8 +14192,8 @@
     "tag": "rocar-up",
     "frame": 347,
     "name": "foice.lamina",
-    "x": 49,
-    "y": 40,
+    "x": 28,
+    "y": 50,
     "front": false
    },
    {
@@ -14232,8 +14232,8 @@
     "tag": "rocar-up",
     "frame": 348,
     "name": "foice.lamina",
-    "x": 100,
-    "y": 52,
+    "x": 75,
+    "y": 46,
     "front": false
    },
    {
@@ -14272,8 +14272,8 @@
     "tag": "rocar-up",
     "frame": 349,
     "name": "foice.lamina",
-    "x": 104,
-    "y": 74,
+    "x": 92,
+    "y": 63,
     "front": false
    },
    {
@@ -14312,8 +14312,8 @@
     "tag": "rocar-up",
     "frame": 350,
     "name": "foice.lamina",
-    "x": 105,
-    "y": 64,
+    "x": 87,
+    "y": 54,
     "front": false
    },
    {
@@ -14352,8 +14352,8 @@
     "tag": "rocar-up",
     "frame": 351,
     "name": "foice.lamina",
-    "x": 100,
-    "y": 54,
+    "x": 76,
+    "y": 47,
     "front": false
    },
    {
@@ -14392,8 +14392,8 @@
     "tag": "catar-up",
     "frame": 406,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -14432,8 +14432,8 @@
     "tag": "catar-up",
     "frame": 407,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 40,
+    "x": 59,
+    "y": 39,
     "front": false
    },
    {
@@ -14472,8 +14472,8 @@
     "tag": "catar-up",
     "frame": 408,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 38,
+    "x": 59,
+    "y": 37,
     "front": false
    },
    {
@@ -14512,8 +14512,8 @@
     "tag": "catar-up",
     "frame": 409,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 32,
+    "x": 59,
+    "y": 31,
     "front": false
    },
    {
@@ -14552,8 +14552,8 @@
     "tag": "catar-up",
     "frame": 410,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 8,
+    "x": 72,
+    "y": 5,
     "front": false
    },
    {
@@ -14592,8 +14592,8 @@
     "tag": "catar-up",
     "frame": 411,
     "name": "foice.lamina",
-    "x": 87,
-    "y": 8,
+    "x": 70,
+    "y": 5,
     "front": false
    },
    {

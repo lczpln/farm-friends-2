@@ -411,6 +411,20 @@
    "dirs": {
     "down": -60
    }
+  },
+  {
+   "about": "giro.regador",
+   "slots": [
+    "foice-cabo",
+    "foice-lamina",
+    "foice-fio"
+   ],
+   "points": [
+    "foice.lamina"
+   ],
+   "dirs": {
+    "up": 40
+   }
   }
  ],
  "mirror": {
