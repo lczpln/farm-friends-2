@@ -69,6 +69,18 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_agua-peixe",
+    "textureURL": "efeitos/agua-peixe.png",
+    "atlasURL": "efeitos/agua-peixe.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_chafariz-agua",
+    "textureURL": "efeitos/chafariz-agua.png",
+    "atlasURL": "efeitos/chafariz-agua.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_chafariz-noite",
     "textureURL": "efeitos/chafariz-noite.png",
     "atlasURL": "efeitos/chafariz-noite.json"

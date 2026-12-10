@@ -1,0 +1,359 @@
+{
+ "frames": {
+  "chafariz-agua 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 1": {
+   "frame": {
+    "x": 106,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 2": {
+   "frame": {
+    "x": 212,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 3": {
+   "frame": {
+    "x": 318,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 4": {
+   "frame": {
+    "x": 424,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 5": {
+   "frame": {
+    "x": 530,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 6": {
+   "frame": {
+    "x": 636,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 7": {
+   "frame": {
+    "x": 742,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 8": {
+   "frame": {
+    "x": 848,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 9": {
+   "frame": {
+    "x": 954,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 10": {
+   "frame": {
+    "x": 1060,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 11": {
+   "frame": {
+    "x": 1166,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 12": {
+   "frame": {
+    "x": 1272,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 13": {
+   "frame": {
+    "x": 1378,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 14": {
+   "frame": {
+    "x": 1484,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  },
+  "chafariz-agua 15": {
+   "frame": {
+    "x": 1590,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 84
+   },
+   "duration": 125
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "chafariz-agua.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1696,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "chafariz-agua",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}
