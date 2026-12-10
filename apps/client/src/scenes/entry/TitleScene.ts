@@ -60,22 +60,30 @@ export class TitleScene extends Phaser.Scene {
       footY: bar.top() + LOADING_HEN.footIntoBarPx,
       edgeX: () => bar.fillEdgeX(),
     })
-    this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => this.bar?.set(progress))
-    queueGameAssets(this.load)
+    // Before the atelier pack is read, the loader counts only the few files queued so far, so its progress would leap
+    // ahead and then fall back once the pack adds its files: the bar starts with the pack.
+    let packQueued = false
+    this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
+      if (packQueued) this.bar?.set(progress)
+    })
+    queueGameAssets(this.load, () => (packQueued = true))
   }
 
   create(): void {
     prepareGameAssets(this)
-    // the bar and the hen walking on it leave together (she never stands on air) over the steady backdrop: no fade-in
-    // here, the picture has been on screen since the load began
-    this.bar?.fadeOut(TIMING.loaderLeaveMs)
-    this.hen?.fadeOut(TIMING.loaderLeaveMs)
-    this.bar = undefined
-    this.hen = undefined
     if (ENTRY_SKIPPED) {
+      this.leaveLoader(() => undefined)
       void this.continueToGame()
       return
     }
+    this.leaveLoader(() => this.showPrompt())
+    this.waitForTap()
+    relayoutOnResize(this, () => ({}))
+  }
+
+  /** "Toque para começar", blinking where the bar was; not over the paper of a try already under way. */
+  private showPrompt(): void {
+    if (this.leaving || this.notice) return
     this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, ENTRY_TEXT.tapToStart, 0.5, 0.5)
     this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign()
     const prompt = this.prompt
@@ -84,8 +92,28 @@ export class TitleScene extends Phaser.Scene {
       loop: true,
       callback: () => prompt.setVisible(!prompt.visible),
     })
-    this.waitForTap()
-    relayoutOnResize(this, () => ({}))
+  }
+
+  /**
+   * Once the hen has reached the full bar's end, the bar and the hen on it leave together (she never stands on air),
+   * over the steady backdrop (no fade-in here, the picture has been on screen since the load began); then `then`.
+   */
+  private leaveLoader(then: () => void): void {
+    const bar = this.bar
+    const hen = this.hen
+    bar?.set(1)
+    this.bar = undefined
+    this.hen = undefined
+    if (!hen) {
+      bar?.fadeOut(TIMING.loaderLeaveMs)
+      then()
+      return
+    }
+    hen.whenCaughtUp(() => {
+      bar?.fadeOut(TIMING.loaderLeaveMs)
+      hen.fadeOut(TIMING.loaderLeaveMs)
+      then()
+    })
   }
 
   private waitForTap(): void {

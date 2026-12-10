@@ -22,9 +22,10 @@ export class LoadingBar {
     )
   }
 
+  /** Never goes back: the hen on it only walks forward. */
   set(progress: number): void {
     const inner = this.innerWidth()
-    const width = Math.round(inner * Math.min(Math.max(progress, 0), 1))
+    const width = Math.max(this.fillWidth, Math.round(inner * Math.min(Math.max(progress, 0), 1)))
     this.fillWidth = width
     this.straw.forEach((row, index) => {
       const reach = width === 0 ? 0 : width + STRAW_EDGE.reach[index % STRAW_EDGE.reach.length]!

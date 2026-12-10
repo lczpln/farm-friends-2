@@ -17,8 +17,11 @@ import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
-/** Queues what the game needs (the atelier pack and the maps); the title screen shows its progress. */
-export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
+/**
+ * Queues what the game needs (the atelier pack and the maps); the title screen shows its progress. `onPackQueued`
+ * runs once the pack has queued its files, when the loader's progress starts to mean the whole load.
+ */
+export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, onPackQueued: () => void): void {
   load.setPath(AUDIO_PATH)
   load.json(AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL)
   load.setPath(MAPS_PATH)
@@ -35,6 +38,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin): void {
       CharacterSheets.install(load.scene.game, new CharacterSheets(sheets, ATELIER_PATH))
       load.setPath(ATELIER_PATH)
       load.addPack(pack)
+      onPackQueued()
     },
   )
 }
