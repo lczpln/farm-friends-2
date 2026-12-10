@@ -3,7 +3,7 @@
  "variant": null,
  "frameArt": [
   99,
-  85
+  84
  ],
  "pivot": [
   49,
@@ -411,6 +411,43 @@
      "atlas": "personagens/mulher/cabelo-longo_grisalho.png",
      "atlasScreen": "personagens/mulher/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/mulher/cabelo-longo_grisalho.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-moicano",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/cabelo-moicano.png",
+     "atlasScreen": "personagens/mulher/cabelo-moicano@2x.png",
+     "sheet": "personagens/mulher/cabelo-moicano.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/mulher/cabelo-moicano_loiro.png",
+     "atlasScreen": "personagens/mulher/cabelo-moicano_loiro@2x.png",
+     "sheet": "personagens/mulher/cabelo-moicano_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/mulher/cabelo-moicano_ruivo.png",
+     "atlasScreen": "personagens/mulher/cabelo-moicano_ruivo@2x.png",
+     "sheet": "personagens/mulher/cabelo-moicano_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/mulher/cabelo-moicano_grisalho.png",
+     "atlasScreen": "personagens/mulher/cabelo-moicano_grisalho@2x.png",
+     "sheet": "personagens/mulher/cabelo-moicano_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/mulher/cabelo-moicano_branco.png",
+     "atlasScreen": "personagens/mulher/cabelo-moicano_branco@2x.png",
+     "sheet": "personagens/mulher/cabelo-moicano_branco.json"
     }
    ]
   },

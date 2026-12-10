@@ -12,7 +12,7 @@ import {
   ATELIER_FONT,
   BIOME_SCENE,
   ENTRY_SCENE,
-  ENTRY_SCENE_IDS,
+  SCREEN_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
   LIVE_BACKDROP_SCENES,
@@ -148,7 +148,7 @@ const manifest = JSON.parse(readFileSync(join(EXPORT_DIR, MANIFEST_FILE), 'utf8'
 const liveBackdrops = LIVE_BACKDROP_SCENES.map((sceneId) => ({ sceneId, ...liveBackdropJobs(sceneId) }))
 copyInto(CLIENT_ASSETS_DIR, [
   ...[...urls].map((url) => ({ from: join(EXPORT_DIR, url), to: join(CLIENT_ASSETS_DIR, url) })),
-  ...scenePictureJobs(manifest, ENTRY_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
+  ...scenePictureJobs(manifest, SCREEN_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
   ...liveBackdrops.flatMap((backdrop) => backdrop.jobs),
 ])
 for (const { sceneId, info } of liveBackdrops) {

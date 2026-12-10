@@ -21,7 +21,16 @@
     "material": "plain",
     "values": {
      "color": "@ferro",
-     "amplitude": 0.12
+     "amplitude": 0.06,
+     "brightness": 0.22
+    }
+   },
+   "olho": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.06,
+     "brightness": 0.22
     }
    },
    "corpo": {
@@ -241,6 +250,9 @@
   "lamina": [
    "arar"
   ],
+  "olho": [
+   "arar"
+  ],
   "corpo": [
    "regar"
   ],
@@ -262,6 +274,7 @@
   "cabelo-curto",
   "cabelo-raspado",
   "cabelo-topete",
+  "cabelo-moicano",
   "cabelo-longo",
   "cabelo-coque",
   "cabelo-chanel",
@@ -299,12 +312,28 @@
     "down": -90,
     "up": -90
    }
+  },
+  {
+   "about": "giro.enxada",
+   "slots": [
+    "lamina"
+   ],
+   "points": [
+    "enxada.lamina"
+   ],
+   "dirs": {
+    "down": -60
+   }
   }
  ],
  "mirror": {
   "regar": [
    "down-right",
    "up-left"
+  ],
+  "arar": [
+   "down-right",
+   "up-right"
   ]
  }
 }

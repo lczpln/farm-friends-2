@@ -2,7 +2,7 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import { atDensity, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import { atDensity, BALD_STYLE, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
 import { LIGHT_MAP_DEPTH } from './lighting'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
@@ -14,6 +14,9 @@ export const HUD_FONT_INFO_KEY = 'fonte_hud_info'
 /** A size up from the HUD font, for the one big button of a screen. */
 export const BUTTON_FONT_KEY = 'fonte_botao'
 export const BUTTON_FONT_INFO_KEY = 'fonte_botao_info'
+/** Small outlined digits for the counts in an item's corner (3x5 dots, about 70 % of the HUD face). */
+export const COUNT_FONT_KEY = 'fonte_contagem'
+export const COUNT_FONT_INFO_KEY = 'fonte_contagem_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 
@@ -337,9 +340,11 @@ export const HAIR_STYLE_LABEL: Record<string, string> = {
   'cabelo-curto': 'Curto',
   'cabelo-raspado': 'Raspado',
   'cabelo-topete': 'Topete',
+  'cabelo-moicano': 'Moicano',
   'cabelo-longo': 'Longo',
   'cabelo-coque': 'Coque',
   'cabelo-chanel': 'Chanel',
+  [BALD_STYLE]: 'Careca',
 }
 
 /**

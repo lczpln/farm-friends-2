@@ -4,30 +4,66 @@
  "slot": "hair",
  "layer": 4,
  "slots": [
-  "cabelo-topete"
+  "cabelo-topete",
+  "cabelo-topete-onda"
  ],
  "colors": {
-  "cabelo-topete": "@cabelo"
+  "cabelo-topete": {
+   "material": "plain",
+   "values": {
+    "color": "@cabelo",
+    "brightness": -0.14
+   }
+  },
+  "cabelo-topete-onda": "@cabelo"
  },
  "variants": {
   "loiro": {
    "colors": {
-    "cabelo-topete": "@palha"
+    "cabelo-topete": {
+     "material": "plain",
+     "values": {
+      "color": "@palha",
+      "brightness": -0.14
+     }
+    },
+    "cabelo-topete-onda": "@palha"
    }
   },
   "ruivo": {
    "colors": {
-    "cabelo-topete": "@tijolo"
+    "cabelo-topete": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "brightness": -0.14
+     }
+    },
+    "cabelo-topete-onda": "@tijolo"
    }
   },
   "grisalho": {
    "colors": {
-    "cabelo-topete": "@ferro"
+    "cabelo-topete": {
+     "material": "plain",
+     "values": {
+      "color": "@ferro",
+      "brightness": -0.14
+     }
+    },
+    "cabelo-topete-onda": "@ferro"
    }
   },
   "branco": {
    "colors": {
-    "cabelo-topete": "@algodao"
+    "cabelo-topete": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.14
+     }
+    },
+    "cabelo-topete-onda": "@algodao"
    }
   }
  },

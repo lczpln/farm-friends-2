@@ -1,0 +1,17 @@
+{
+ "id": "hud-fechar",
+ "label": "HUD: botão redondo de fechar a bolsa",
+ "mode": "screen",
+ "size": [
+  64,
+  64
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "Bolha"
+ },
+ "items": []
+}

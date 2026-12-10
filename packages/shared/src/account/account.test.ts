@@ -68,7 +68,7 @@ describe('character looks', () => {
 
   it('refuses a missing slot, an unknown variant or an extra item', () => {
     const base = defaultStarterLook('homem')
-    expect(isStarterLook({ ...base, wearing: base.wearing.slice(1) })).toBe(false)
+    expect(isStarterLook({ ...base, wearing: base.wearing.filter((w) => w.item !== 'camisa') })).toBe(false)
     expect(
       isStarterLook({ ...base, wearing: [...base.wearing.slice(1), { item: 'cabelo-curto', variant: 'azul' }] }),
     ).toBe(false)
@@ -95,6 +95,14 @@ describe('character looks', () => {
     expect(isStarterLook(withBeard())).toBe(false)
     const woman = defaultStarterLook('mulher')
     expect(isStarterLook({ ...woman, wearing: [...woman.wearing, { item: 'barba' }] })).toBe(false)
+  })
+
+  it('lets a new look go bald, the beard then in any offered colour', () => {
+    const man = defaultStarterLook('homem')
+    const bald = { ...man, wearing: man.wearing.slice(1) }
+    expect(isStarterLook(bald)).toBe(true)
+    expect(isStarterLook({ ...bald, wearing: [...bald.wearing, { item: 'barba', variant: 'ruivo' }] })).toBe(true)
+    expect(isStarterLook({ ...bald, wearing: [...bald.wearing, { item: 'barba', variant: 'roxo' }] })).toBe(false)
   })
 
   it('checks the stored shape without knowing the catalogue', () => {

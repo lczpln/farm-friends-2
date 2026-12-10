@@ -1,4 +1,5 @@
 import {
+  BALD_STYLE,
   CHARACTER_BODIES,
   CHARACTER_TONES,
   STARTER_WEAR,
@@ -57,8 +58,8 @@ export class CharacterDraft {
       { id: 'corpo', choices: CHARACTER_BODIES, index: this.bodyIndex },
       { id: 'pele', choices: TONES.map(choiceOf), index: this.toneIndex },
     ]
-    const styles = this.itemsOf(slotOf(STYLE_SLOT))
-    options.push({ id: 'corte', choices: styles, index: Math.max(0, styles.indexOf(this.styleItem() ?? '')) })
+    const styles = this.styles()
+    options.push({ id: 'corte', choices: styles, index: Math.max(0, styles.indexOf(this.styleChoice())) })
     for (const slot of STARTER_WEAR) {
       if (this.itemsOf(slot).length === 0) continue
       const index = this.variantIndex.get(slot.slot) ?? (slot.colourOf ? slot.variants.length : 0)
@@ -87,7 +88,7 @@ export class CharacterDraft {
   pick(row: DraftRow, index: number): void {
     if (row === 'corpo') this.bodyIndex = index
     else if (row === 'pele') this.toneIndex = index
-    else if (row === 'corte') this.style = this.itemsOf(slotOf(STYLE_SLOT))[index]
+    else if (row === 'corte') this.style = this.styles()[index]
     else {
       const slot = slotOf(row)
       // a slot that takes another's colour is only worn (any variant: look() colours it) or not
@@ -117,6 +118,7 @@ export class CharacterDraft {
     const wearing: WearChoice[] = []
     for (const slot of STARTER_WEAR) {
       const item = slot.slot === STYLE_SLOT ? this.styleItem() : this.itemsOf(slot)[0]
+      // a bald head wears no hair item; the hair colour stays picked for the beard
       const worn = this.variantIndex.get(slot.slot) ?? (slot.colourOf ? slot.variants.length : 0)
       if (item === undefined || worn >= slot.variants.length) continue // not offered, or the "sem" choice
       const place = slot.colourOf ? (this.variantIndex.get(slot.colourOf) ?? 0) : worn
@@ -130,9 +132,21 @@ export class CharacterDraft {
     return slot.itemsByBody[this.body]
   }
 
+  /** The `corte` row's choices: the body's hair items, then a bald head where the hair may be left bare. */
+  private styles(): readonly string[] {
+    const slot = slotOf(STYLE_SLOT)
+    return slot.mayBeBare ? [...this.itemsOf(slot), BALD_STYLE] : this.itemsOf(slot)
+  }
+
+  private styleChoice(): string {
+    const styles = this.styles()
+    return this.style !== undefined && styles.includes(this.style) ? this.style : (styles[0] ?? BALD_STYLE)
+  }
+
+  /** The hair item worn, none for a bald head. */
   private styleItem(): string | undefined {
-    const styles = this.itemsOf(slotOf(STYLE_SLOT))
-    return this.style !== undefined && styles.includes(this.style) ? this.style : styles[0]
+    const choice = this.styleChoice()
+    return choice === BALD_STYLE ? undefined : choice
   }
 
   /** Starts from a saved look (back to the screen after a resize); unknown wear is ignored. */
@@ -142,9 +156,16 @@ export class CharacterDraft {
     for (const slot of STARTER_WEAR) {
       const items = slot.itemsByBody[look.body]
       const worn = look.wearing.find((choice) => items.includes(choice.item))
-      if (slot.slot === STYLE_SLOT && worn) this.style = worn.item
+      if (slot.slot === STYLE_SLOT) this.style = worn ? worn.item : BALD_STYLE
       const index = worn ? slot.variants.indexOf(worn.variant) : slot.optional ? slot.variants.length : 0
       this.variantIndex.set(slot.slot, Math.max(0, index))
+      // a bald head's hair colour is its beard's
+      if (
+        slot.colourOf &&
+        worn &&
+        !look.wearing.some((choice) => slotOf(slot.colourOf!).itemsByBody[look.body].includes(choice.item))
+      )
+        this.variantIndex.set(slot.colourOf, Math.max(0, index))
     }
   }
 }
