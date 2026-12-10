@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shadowSweep, sunShadowAt } from './sunShadow'
+import { figureShadowReach, shadowSweep, sunShadowAt } from './sunShadow'
 
 describe('ground shadows by the sun', () => {
   it('lies as drawn at noon, long and still crisp in the low sun, faint at night', () => {
@@ -44,5 +44,10 @@ describe('ground shadows by the sun', () => {
     const reach = (height: number) => shadowSweep(height, evening).at(-1)!.x
     expect(reach(150)).toBeGreaterThan(reach(40))
     expect(shadowSweep(150, sunShadowAt(12 * 60))).toEqual([{ x: 0, y: 0 }])
+  })
+
+  it("lays the farmer's shadow as long as the pieces' at that hour: short at noon, longer in the low sun", () => {
+    expect(figureShadowReach(sunShadowAt(17 * 60 + 30))).toBeGreaterThan(figureShadowReach(sunShadowAt(12 * 60)))
+    expect(figureShadowReach(sunShadowAt(12 * 60))).toBeGreaterThan(0)
   })
 })

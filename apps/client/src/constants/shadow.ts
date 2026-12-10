@@ -46,3 +46,10 @@ export const SHADOW_CAST_ANGLE_DEG = 18
  * at 17:30 the well's shadow reaches past the bucket again.
  */
 export const SHADOW_REACH_PER_HEIGHT = 0.6
+/**
+ * How far a drawn `_sombra` mask reaches past its piece for each art px of the piece's height (measured on the atlas):
+ * a walking figure's sun shadow lies this long at noon, so the farmer matches the props beside it.
+ */
+export const DRAWN_SHADOW_REACH_PER_HEIGHT = 0.25
+/** The registry key GroundShadows writes the sun it last baked under (a SunShadowKey), for moving figures to follow. */
+export const SUN_SHADOW_REGISTRY_KEY = 'sun-shadow'

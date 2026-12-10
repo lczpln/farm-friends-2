@@ -1,4 +1,10 @@
-import { SHADOW_CAST_ANGLE_DEG, SHADOW_REACH_PER_HEIGHT, SUN_SHADOW_KEYS, type SunShadowKey } from '../constants/shadow'
+import {
+  DRAWN_SHADOW_REACH_PER_HEIGHT,
+  SHADOW_CAST_ANGLE_DEG,
+  SHADOW_REACH_PER_HEIGHT,
+  SUN_SHADOW_KEYS,
+  type SunShadowKey,
+} from '../constants/shadow'
 
 const MINUTES_PER_DAY = 24 * 60
 
@@ -45,4 +51,9 @@ export function shadowSweep(height: number, { length, turn }: Pick<SunShadowKey,
     if (offset.x !== last.x || offset.y !== last.y) offsets.push(offset)
   }
   return offsets
+}
+
+/** How long a moving figure's shadow lies, as a share of its height: as far as a piece's drawn plus swept shadow. */
+export function figureShadowReach({ length }: Pick<SunShadowKey, 'length'>): number {
+  return DRAWN_SHADOW_REACH_PER_HEIGHT + SHADOW_REACH_PER_HEIGHT * Math.max(0, length - 1)
 }

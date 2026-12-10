@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { SHADOW_ALPHA, SUN_SHADOW_STEP_MINUTES } from '../constants/shadow'
+import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES } from '../constants/shadow'
 import { shadowSweep, sunShadowAt } from './sunShadow'
 import type { WorldBounds } from './worldBounds'
 
@@ -29,7 +29,7 @@ export class GroundShadows {
   private bakedStep = Number.NaN
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly bounds: WorldBounds,
   ) {
     this.texture = scene.add
@@ -54,6 +54,8 @@ export class GroundShadows {
   private bake(minute: number): void {
     const sun = sunShadowAt(minute)
     this.texture.clear().setAlpha(SHADOW_ALPHA * sun.strength)
+    // Moving figures (FigureShadow) lay their own shadows under the same sun.
+    this.scene.registry.set(SUN_SHADOW_REGISTRY_KEY, sun)
     for (const stamp of this.stamps) {
       const x = stamp.x - this.bounds.x
       const y = stamp.y - this.bounds.y
