@@ -6,6 +6,7 @@ import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import {
   ACTION_ICONS,
   BUBBLE_COUNT_OFFSET_PX,
+  BUBBLE_FEEL,
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   MAX_SEED_BUBBLES,
@@ -13,6 +14,7 @@ import {
 import { iconFrame } from '../ui/icons'
 import { layoutBubbles } from './bubbleLayout'
 import type { BubbleOption, ChosenAction, Interactable } from './Interactable'
+import { TapOutline } from './TapOutline'
 
 const MAX_BUBBLES = Math.max(5, MAX_SEED_BUBBLES)
 
@@ -22,16 +24,26 @@ interface Bubble {
   count: Phaser.GameObjects.BitmapText
 }
 
+/** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
+interface Burst {
+  paper: Phaser.GameObjects.Image
+  icon: Phaser.GameObjects.Image
+  specks: Phaser.GameObjects.Rectangle[]
+}
+
 /**
  * Paper action bubbles beside a tapped thing (one, or an arc), each with its atelier icon; the planting arc shows
  * seeds with their counts. Lives in world space so it stays on the thing while the camera moves. A fixed pool of
- * images: opening and closing allocates nothing.
+ * images: opening and closing allocates nothing. Bubbles spring up one after another, the chosen one bursts into
+ * paper specks and the rest shrink away; what was tapped stays outlined while they are open (TapOutline).
  */
 export class ActionBubbles {
   private readonly bubbles: Bubble[] = []
   private readonly centres: Vec2[] = Array.from({ length: MAX_BUBBLES }, () => vec2())
   private open: Interactable | undefined
   private options: BubbleOption[] = []
+  private readonly outline: TapOutline
+  private readonly burst: Burst
 
   /**
    * `onChoose` gets a bubble tapped (finger lifted on it); `onPress` gets a finger put down on one, so a drag from a
@@ -42,6 +54,23 @@ export class ActionBubbles {
     onChoose: (choice: ChosenAction) => void,
     onPress: (choice: ChosenAction) => void,
   ) {
+    this.outline = new TapOutline(scene)
+    this.burst = {
+      paper: scene.add.image(0, 0, BUBBLE_PAPER_KEY).setDepth(DEPTH.bubbles).setVisible(false),
+      icon: scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false),
+      specks: Array.from({ length: BUBBLE_FEEL.specks }, (_, i) =>
+        scene.add
+          .rectangle(
+            0,
+            0,
+            BUBBLE_FEEL.speckSize,
+            BUBBLE_FEEL.speckSize,
+            BUBBLE_FEEL.speckColours[i % BUBBLE_FEEL.speckColours.length],
+          )
+          .setDepth(DEPTH.bubbles)
+          .setVisible(false),
+      ),
+    }
     for (let i = 0; i < MAX_BUBBLES; i++) {
       const paper = scene.add
         .image(0, 0, BUBBLE_PAPER_KEY)
@@ -59,7 +88,8 @@ export class ActionBubbles {
       })
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         const choice = this.choiceAt(i)
-        this.close()
+        if (choice) this.burstFrom(this.bubbles[i]!)
+        this.close(i)
         if (choice) onChoose(choice)
       })
       this.bubbles.push({ paper, icon, count })
@@ -98,14 +128,34 @@ export class ActionBubbles {
     this.showOptions(interactable, seeds.slice(0, MAX_SEED_BUBBLES))
   }
 
-  close(): void {
+  /** Closes the bubbles: they shrink away (one that burst, `burst`, is hidden at once) and the outline goes. */
+  close(burst?: number): void {
     this.open = undefined
     this.options = []
-    for (const { paper, icon, count } of this.bubbles) {
-      paper.setVisible(false)
-      icon.setVisible(false)
+    this.outline.hide()
+    this.bubbles.forEach((bubble, i) => {
+      const { paper, icon, count } = bubble
+      this.scene.tweens.killTweensOf([paper, icon, count])
       count.setVisible(false)
-    }
+      // A shrinking bubble takes no more taps.
+      paper.disableInteractive()
+      if (!paper.visible || i === burst) {
+        paper.setVisible(false)
+        icon.setVisible(false)
+        return
+      }
+      this.scene.tweens.add({
+        targets: [paper, icon],
+        scale: BUBBLE_FEEL.outScale,
+        alpha: 0,
+        duration: BUBBLE_FEEL.outMs,
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          paper.setVisible(false)
+          icon.setVisible(false)
+        },
+      })
+    })
   }
 
   private showOptions(interactable: Interactable, options: BubbleOption[]): void {
@@ -113,16 +163,19 @@ export class ActionBubbles {
     this.options = options.slice(0, MAX_BUBBLES)
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
     this.keepOnScreen(this.options.length)
+    this.outline.show(interactable.outline)
     this.bubbles.forEach(({ paper, icon, count }, i) => {
       const option = this.options[i]
+      this.scene.tweens.killTweensOf([paper, icon, count])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
       icon.setVisible(option !== undefined)
       count.setVisible(option?.count !== undefined)
       if (!option) return
       const centre = this.centres[i]!
-      paper.setPosition(centre.x, centre.y)
+      paper.setPosition(centre.x, centre.y).setInteractive()
       icon.setPosition(centre.x, centre.y).setFrame(iconFrame(this.scene, option.iconId))
+      this.springIn([paper, icon], i)
       if (option.count !== undefined) {
         // Whole pixels from the top left: a half-pixel origin drops glyph columns.
         count
@@ -132,7 +185,65 @@ export class ActionBubbles {
             Math.round(centre.x + BUBBLE_COUNT_OFFSET_PX - count.width / 2),
             Math.round(centre.y + BUBBLE_COUNT_OFFSET_PX - count.height / 2),
           )
+          .setAlpha(0)
+        this.scene.tweens.add({ targets: count, alpha: 1, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
       }
+    })
+  }
+
+  private inDelay(i: number): number {
+    return i * BUBBLE_FEEL.staggerMs
+  }
+
+  /**
+   * A bubble springs up where it stands: it grows past its size and settles. Only its scale moves, never its
+   * centre, so a finger (or a script) on the centre hits it from the first frame.
+   */
+  private springIn(parts: Phaser.GameObjects.Image[], i: number): void {
+    for (const part of parts) part.setScale(BUBBLE_FEEL.fromScale).setAlpha(1)
+    this.scene.tweens.add({
+      targets: parts,
+      scale: 1,
+      delay: this.inDelay(i),
+      duration: BUBBLE_FEEL.inMs,
+      ease: BUBBLE_FEEL.inEase,
+    })
+  }
+
+  /** The chosen bubble swells and vanishes while paper specks fly out of it. */
+  private burstFrom(bubble: Bubble): void {
+    const { paper, icon, specks } = this.burst
+    this.scene.tweens.killTweensOf([paper, icon, ...specks])
+    paper.setPosition(bubble.paper.x, bubble.paper.y).setScale(bubble.paper.scale).setAlpha(1).setVisible(true)
+    icon
+      .setFrame(bubble.icon.frame.name)
+      .setPosition(bubble.icon.x, bubble.icon.y)
+      .setScale(bubble.icon.scale)
+      .setAlpha(1)
+      .setVisible(true)
+    this.scene.tweens.add({
+      targets: [paper, icon],
+      scale: BUBBLE_FEEL.popScale,
+      alpha: 0,
+      duration: BUBBLE_FEEL.popMs,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        paper.setVisible(false)
+        icon.setVisible(false)
+      },
+    })
+    specks.forEach((speck, i) => {
+      const angle = (i / specks.length) * Math.PI * 2
+      speck.setPosition(paper.x, paper.y).setAlpha(1).setVisible(true)
+      this.scene.tweens.add({
+        targets: speck,
+        x: Math.round(paper.x + Math.cos(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
+        y: Math.round(paper.y + Math.sin(angle) * (BUBBLE_RADIUS + BUBBLE_FEEL.speckReach)),
+        alpha: 0,
+        duration: BUBBLE_FEEL.speckMs,
+        ease: 'Quad.easeOut',
+        onComplete: () => speck.setVisible(false),
+      })
     })
   }
 

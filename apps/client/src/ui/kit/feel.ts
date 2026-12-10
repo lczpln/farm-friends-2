@@ -42,3 +42,22 @@ export function countUp(
 export function buzz(ms: number): void {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms)
 }
+
+/** A thing in the world takes an action: it squashes from its foot (its origin) and springs back. */
+export function squashFeel(
+  scene: Phaser.Scene,
+  target: Scalable,
+  look: { scaleX: number; scaleY: number; ms: number },
+): void {
+  scene.tweens.killTweensOf(target)
+  target.setScale(1)
+  scene.tweens.add({
+    targets: target,
+    scaleX: look.scaleX,
+    scaleY: look.scaleY,
+    duration: look.ms,
+    yoyo: true,
+    ease: 'Quad.easeOut',
+    onComplete: () => target.setScale(1),
+  })
+}

@@ -10,6 +10,12 @@ export interface FeedbackEvents {
   levelUp: { from: number; to: number }
   /** A piece of plot work spent energy. */
   worked: { energy: number; screenX: number; screenY: number }
+  /** The last water left the can (over the farmer). */
+  canEmptied: { screenX: number; screenY: number }
+  /** A cell was marked for water with an empty can. */
+  canRefused: Record<string, never>
+  /** The can was filled at the well (over the farmer). */
+  canFilled: { screenX: number; screenY: number }
   paid: { reis: number }
 }
 export type FeedbackName = keyof FeedbackEvents

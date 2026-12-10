@@ -58,7 +58,10 @@ test('a tap on a thing opens "walk" and the actions that fit it: grass, tilled p
   const grass = await page.evaluate(() => window.__ff2!.tileToPage(18.5, 21.5))
   await page.mouse.click(grass.x, grass.y)
   expect(await bubbleActions(page)).toEqual(['walk', 'till'])
-  await page.mouse.click(grass.x, grass.y + 200)
+  // A tap beside open bubbles only closes them; the next tap opens new ones.
+  const beside = await page.evaluate(() => window.__ff2!.tileToPage(20.5, 21.5))
+  await page.mouse.click(beside.x, beside.y)
+  expect(await bubbleActions(page)).toEqual([])
   const tilled = await page.evaluate(() => window.__ff2!.tileToPage(19.5, 18.5))
   await page.mouse.click(tilled.x, tilled.y)
   expect(await bubbleActions(page)).toEqual(['walk', 'plant', 'water'])
@@ -70,6 +73,9 @@ test('a tap on a thing opens "walk" and the actions that fit it: grass, tilled p
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   // A point on the well's sprite, a little above its foot.
   const well = await page.evaluate(() => window.__ff2!.tileToPage(18.6, 9.1))
+  // The seed arc is still open: the first tap on the well only closes it.
+  await page.mouse.click(well.x, well.y)
+  expect(await bubbleActions(page)).toEqual([])
   await page.mouse.click(well.x, well.y)
   expect(await bubbleActions(page)).toEqual(['walk', 'draw-water'])
   const draw = await bubbleOf(page, 'draw-water')

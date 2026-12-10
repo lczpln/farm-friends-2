@@ -102,3 +102,6 @@ export const HARVEST_POP = {
   rise: atDensity(10),
   riseMs: 200,
 } as const
+
+/** A piece that takes an action (audit 01, 3.1: the well when a can is filled) squashes from its foot and springs back. */
+export const PIECE_SQUASH = { scaleX: 1.08, scaleY: 0.9, ms: 110 } as const

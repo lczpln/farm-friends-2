@@ -175,6 +175,12 @@ it was drawn by the same artist as that house.
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
   `isThirsty`: dry plot, not ripe) shows the `sede` drop over it and a drier tint (`farm/ThirstSigns`).
+  The can's water shows on the "Na mão" strip ("Regador 7/10"); it says "Regador vazio" when it runs dry, marks
+  past its water are refused at once with a toast pointing to the well (`farm/workBudget.ts`), and drawing water
+  squashes the well, splashes and says "Regador cheio".
+- Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
+  the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
+  a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test. Record perf before and after optimizing (`docs/perf/baseline.md`).
 - Test policy (Lucas, 2026-12-10): no redundant tests. A test must catch a breakage no other test catches. Rules,

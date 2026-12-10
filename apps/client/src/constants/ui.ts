@@ -196,7 +196,7 @@ export const FLOAT_LABEL = {
   rise: atDensity(5),
   riseMs: 650,
   /** Full colour until the last moment, then cut fast (a slow fade reads muddy over the soil; critic r2). */
-  fadeFrom: 1 - 150 / 650,
+  cutMs: 150,
   /** Space between a label's icon and its text. */
   iconGap: atDensity(1),
 } as const
@@ -248,4 +248,22 @@ export const LEVEL_UP = {
   /** The seed's name under its icon, and the space between two seeds. */
   nameGap: atDensity(1),
   seedGap: atDensity(6),
+} as const
+
+/**
+ * The watering can's moments (Lucas 2026-12-10: it ran dry and filled up without a sign): its water while it is in
+ * hand, a notice when it runs dry, and the well's answer when it is filled.
+ */
+export const CAN_FEEL = {
+  icon: 'regador',
+  /** "Na mão:" label while the can is in hand: what it holds now. */
+  inHand: (charges: number, max: number) => `Regador ${charges}/${max}`,
+  empty: 'Regador vazio',
+  /** A cell marked with an empty can: where to fill it. */
+  emptyHint: 'Regador vazio: encha no poço',
+  full: 'Regador cheio',
+  /** The last drops sound low (semitones under the can's sound). */
+  lastDropsSemitones: -7,
+  /** Its notices over the farmer stay up this long. */
+  labelMs: 1500,
 } as const
