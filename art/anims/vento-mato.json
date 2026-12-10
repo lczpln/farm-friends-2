@@ -6,6 +6,7 @@
  "fps": 4,
  "durations": [700, 450, 700, 450],
  "animate": [
-  { "op": "shear", "x": { "steps": [0, 1, 1, 0] }, "anchor": "foot" }
+  { "op": "move", "region": [0, 0, 46, 14], "x": { "steps": [0, 1, 2, 1] } },
+  { "op": "move", "region": [0, 14, 46, 26], "x": { "steps": [0, 1, 1, 0] } }
  ]
 }
