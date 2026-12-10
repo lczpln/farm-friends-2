@@ -84,6 +84,7 @@ export class FarmCreationScene extends Phaser.Scene {
   create(): void {
     fadeIn(this)
     const backdrop = addBackdrop(this, ENTRY_SCENE.abandonedFarm)
+    this.raiseBackdrop(backdrop)
     this.addCharacters(backdrop)
     if (this.step === 'story') this.tellStory()
     else if (this.step === 'deed') this.showDeed()
@@ -97,12 +98,24 @@ export class FarmCreationScene extends Phaser.Scene {
     }))
   }
 
-  /** The uncle by the porch, the player in front of him, facing each other. */
+  /**
+   * Slides the backdrop up until the characters' feet clear the speech box (a short phone screen would hide them
+   * behind it), never so far that its bottom edge comes into view.
+   */
+  private raiseBackdrop(backdrop: Phaser.GameObjects.Image): void {
+    const dialogTop = this.scale.height - LAYOUT.dialogFromBottom - this.textures.getFrame(ENTRY_SCENE.dialogBox).height
+    const lowestFoot = Math.max(LAYOUT.uncleFoot.y, LAYOUT.playerFoot.y)
+    const wanted = dialogTop - LAYOUT.stageAboveDialog - lowestFoot
+    const lowest = this.scale.height - backdrop.height
+    backdrop.setY(Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), 0)))
+  }
+
+  /** The uncle at the foot of the porch steps, the player in front of him, facing each other. */
   private addCharacters(backdrop: Phaser.GameObjects.Image): void {
     const left = backdrop.x - Math.floor(backdrop.width / 2)
     const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
       const doll = new Paperdoll(this, look)
-      doll.sprite.setPosition(left + foot.x, foot.y).setDepth(ENTRY_DEPTH.characters)
+      doll.sprite.setPosition(left + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
     }
     place(UNCLE_LOOK, LAYOUT.uncleFoot, 'down-right')

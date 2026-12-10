@@ -6,7 +6,7 @@ import { E2E_HOUR } from './game'
 const ENTRY_URL = `/?debug&entrada&${E2E_HOUR}`
 const STEP_TIMEOUT_MS = 10_000
 /** Taps on the speech box (bottom of the screen) until the deed's field shows. */
-const MAX_DIALOG_TAPS = 12
+const MAX_DIALOG_TAPS = 20
 
 const scenes = (page: Page) => page.evaluate(() => window.__ff2entry!.scenes())
 const buttons = (page: Page) => page.evaluate(() => window.__ff2entry!.buttons())

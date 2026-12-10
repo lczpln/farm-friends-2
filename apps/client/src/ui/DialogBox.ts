@@ -3,6 +3,7 @@ import { LABEL_FONT_KEY } from '../constants/ui'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
+import { splitIntoPages } from './dialogPages'
 
 const CONTINUE_MARK = '↓'
 
@@ -21,6 +22,8 @@ export class DialogBox {
   private readonly paper: Phaser.GameObjects.Image
   private readonly body: Phaser.GameObjects.BitmapText
   private readonly mark: Phaser.GameObjects.BitmapText
+  /** The tallest text that fits under the speaker's name. */
+  private readonly bodyMaxHeight: number
   private lines: readonly string[] = []
   private lineIndex = 0
   private lineStartedAt = 0
@@ -39,6 +42,7 @@ export class DialogBox {
     const name = addText(scene, left, top, LABEL_FONT_KEY, `${speaker}:`, 0, 0)
     this.body = addText(scene, left, top + name.height + LAYOUT.textLineGap, LABEL_FONT_KEY, '', 0, 0)
     this.body.setMaxWidth(paper.width - LAYOUT.dialogPadding * 2)
+    this.bodyMaxHeight = paper.height - LAYOUT.dialogPadding * 2 - name.height - LAYOUT.textLineGap
     this.mark = addText(scene, -left, -top + LAYOUT.dialogPadding / 2, LABEL_FONT_KEY, CONTINUE_MARK, 1, 1)
     this.container = scene.add.container(Math.round(centreX), Math.round(bottom - paper.height / 2), [
       paper,
@@ -64,9 +68,9 @@ export class DialogBox {
     return this.paper.getBounds()
   }
 
-  /** Plays the lines in order; `onDone` runs after the last one is tapped away. */
+  /** Plays the lines in order, a long one over several pages; `onDone` runs after the last one is tapped away. */
   say(lines: readonly string[], onDone: () => void): void {
-    this.lines = lines
+    this.lines = lines.flatMap((line) => splitIntoPages(line, (text) => this.bodyFits(text)))
     this.onDone = onDone
     this.startLine(0)
   }
@@ -79,6 +83,13 @@ export class DialogBox {
     }
     if (this.lineIndex + 1 < this.lines.length) this.startLine(this.lineIndex + 1)
     else this.onDone()
+  }
+
+  /** Whether the text, wrapped to the box's width, fits under the name (measured on the body, cleared after). */
+  private bodyFits(text: string): boolean {
+    const fits = this.body.setText(text).height <= this.bodyMaxHeight
+    this.body.setText('')
+    return fits
   }
 
   private startLine(index: number): void {

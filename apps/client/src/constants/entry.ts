@@ -47,9 +47,14 @@ export const LAYOUT = {
   optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
   panelGap: atDensity(6),
-  /** Farm creation: where the two characters stand on the backdrop (art px from its top-left). */
-  uncleFoot: { x: atDensity(92), y: atDensity(206) },
-  playerFoot: { x: atDensity(118), y: atDensity(218) },
+  /**
+   * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
+   * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
+   */
+  uncleFoot: { x: atDensity(78), y: atDensity(262) },
+  playerFoot: { x: atDensity(98), y: atDensity(272) },
+  /** Room left between the lower foot and the top of the speech box. */
+  stageAboveDialog: atDensity(6),
   dialogFromBottom: atDensity(6),
   dialogPadding: atDensity(7),
   deedTitleTop: atDensity(10),
