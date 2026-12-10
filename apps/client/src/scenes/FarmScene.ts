@@ -88,9 +88,10 @@ import { bobberSpot, fishingStand } from '../fishing/fishingStand'
 import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
 import { FarmerGhost } from '../world/FarmerGhost'
+import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { WorldLighting } from '../world/WorldLighting'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_LIGHT_MINUTE, DEBUG_OCCLUSION_CUTOUT } from '../debug/debugFlags'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
@@ -264,7 +265,11 @@ export class FarmScene extends Phaser.Scene {
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     const waterLife = new WaterLife(this, this.ground, GROUND_TERRAIN.water)
-    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.occlusion = new OcclusionFade(
+      pieceImages,
+      pieceCoversPoint,
+      DEBUG_OCCLUSION_CUTOUT ? new OcclusionCutout(this) : undefined,
+    )
     this.grass = new GrassBends(this, pieceImages)
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)

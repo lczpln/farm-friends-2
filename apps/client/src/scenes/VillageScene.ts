@@ -53,6 +53,7 @@ import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
 import { FarmerGhost } from '../world/FarmerGhost'
+import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { GrassBends } from '../world/GrassBends'
@@ -62,7 +63,7 @@ import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
 import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_LIGHT_MINUTE, DEBUG_OCCLUSION_CUTOUT } from '../debug/debugFlags'
 
 /** Shown while the village room is out of reach (pt-BR, in-game text). */
 const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
@@ -182,7 +183,11 @@ export class VillageScene extends Phaser.Scene {
     this.ambient = new AmbientLife(this, pieceImages)
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
     this.lighting.carry(this.player.sprite)
-    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.occlusion = new OcclusionFade(
+      pieceImages,
+      pieceCoversPoint,
+      DEBUG_OCCLUSION_CUTOUT ? new OcclusionCutout(this) : undefined,
+    )
     this.grass = new GrassBends(this, pieceImages)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)

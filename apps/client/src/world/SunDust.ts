@@ -91,7 +91,10 @@ export class SunDust {
       const x = crown ? crown.x + Math.random() * crown.width : view.x + Math.random() * view.width
       const y = crown ? crown.y + Math.random() * crown.height * 0.7 : view.y + Math.random() * view.height
       if (y < hudBottom || this.buildings.some((building) => building.contains(x, y))) continue
-      if (crown || Math.random() < dustBandShare(x, y, SUN_DUST.bandSpacing)) return { x, y }
+      // Thicker toward the sun in the upper left (critic r2): from full there to half in the far corner.
+      const fromSun = ((x - view.x) / view.width + (y - view.y) / view.height) / 2
+      const share = dustBandShare(x, y, SUN_DUST.bandSpacing) * (1 - fromSun / 2)
+      if (crown || Math.random() < share) return { x, y }
     }
     return undefined
   }

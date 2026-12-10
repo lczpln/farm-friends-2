@@ -47,3 +47,18 @@ export const FARMER_BODY_WIDTH_PX = atDensity(10)
 export const FARMER_BODY_HEIGHT_PX = atDensity(26)
 /** The farmer's copy drawn over a faded piece, so the farmer reads through it (the iso "x-ray" trick). */
 export const FARMER_GHOST_ALPHA = 0.5
+
+/**
+ * Spike (beauty pass step 3b, critic): instead of fading the whole piece, cut a soft round window through it around
+ * the farmer's body. Debug builds only, with `?recorte`, to compare with the fade before deciding.
+ */
+export const OCCLUSION_CUTOUT = {
+  /** The window's radius (world px), round the middle of the farmer's body. */
+  radius: atDensity(17),
+  /** How much of the piece the window takes away at its heart (the rest of the piece still shows faintly). */
+  depth: 0.8,
+  /** Hard steps from the window's rim to its heart, dithered where they meet. */
+  bands: 3,
+  texture: 'recorte-oclusao',
+} as const
+export const CUTOUT_QUERY_FLAG = 'recorte'

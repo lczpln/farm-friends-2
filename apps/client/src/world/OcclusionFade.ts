@@ -11,6 +11,7 @@ import {
   OCCLUSION_SHOW_AFTER_MS,
 } from '../constants/render'
 import { sortYOfDepth } from './depth'
+import type { OcclusionCutout } from './OcclusionCutout'
 import { pieceNameOf } from './pieceName'
 
 /** A box in world px. */
@@ -77,6 +78,8 @@ export class OcclusionFade {
   constructor(
     images: readonly Phaser.GameObjects.Image[],
     private readonly coversPoint: CoversPoint,
+    /** Spike (`?recorte`): open a window round the farmer instead of fading the whole piece. */
+    private readonly cutout?: OcclusionCutout,
   ) {
     this.occluders = images
       .filter((image) => image.displayHeight >= OCCLUDER_MIN_HEIGHT_PX)
@@ -95,14 +98,20 @@ export class OcclusionFade {
 
   /** Whether any piece in front of the farmer is faded (or fading) now. */
   get hidingFarmer(): boolean {
-    return this.occluders.some((occluder) => occluder.hiding)
+    // Through a window the farmer shows as they are: no ghost over the piece.
+    return !this.cutout && this.occluders.some((occluder) => occluder.hiding)
   }
 
   /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
   update(deltaMs: number, footX: number, footY: number): void {
     if (footX !== this.lastFootX || footY !== this.lastFootY) this.findHiders(footX, footY)
+    this.cutout?.follow(footX, footY)
     for (const occluder of this.occluders) {
       settleHiding(occluder, deltaMs)
+      if (this.cutout) {
+        this.cutout.set(occluder.image, occluder.hiding)
+        continue
+      }
       const { image, faded } = occluder
       const target = occluder.hiding ? faded : 1
       if (image.alpha !== target) image.setAlpha(fadeToward(image.alpha, target, deltaMs, faded))
