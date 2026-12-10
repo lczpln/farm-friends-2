@@ -185,8 +185,8 @@
    "fits": true
   },
   {
-   "id": "cal",
-   "label": "Cal",
+   "id": "caixote",
+   "label": "Caixote",
    "index": 20,
    "x": 128,
    "y": 64,
@@ -194,8 +194,8 @@
    "fits": true
   },
   {
-   "id": "calcario",
-   "label": "Calcário",
+   "id": "cal",
+   "label": "Cal",
    "index": 21,
    "x": 160,
    "y": 64,
@@ -203,8 +203,8 @@
    "fits": true
   },
   {
-   "id": "cana",
-   "label": "Cana",
+   "id": "calcario",
+   "label": "Calcário",
    "index": 22,
    "x": 192,
    "y": 64,
@@ -212,8 +212,8 @@
    "fits": true
   },
   {
-   "id": "capim",
-   "label": "Capim",
+   "id": "cana",
+   "label": "Cana",
    "index": 23,
    "x": 224,
    "y": 64,
@@ -221,8 +221,8 @@
    "fits": true
   },
   {
-   "id": "carta",
-   "label": "Cartas",
+   "id": "capim",
+   "label": "Capim",
    "index": 24,
    "x": 0,
    "y": 96,
@@ -230,8 +230,8 @@
    "fits": true
   },
   {
-   "id": "carvao",
-   "label": "Carvão",
+   "id": "carta",
+   "label": "Cartas",
    "index": 25,
    "x": 32,
    "y": 96,
@@ -239,8 +239,8 @@
    "fits": true
   },
   {
-   "id": "cenoura",
-   "label": "Cenoura",
+   "id": "carvao",
+   "label": "Carvão",
    "index": 26,
    "x": 64,
    "y": 96,
@@ -248,8 +248,8 @@
    "fits": true
   },
   {
-   "id": "cesta",
-   "label": "Colher",
+   "id": "cenoura",
+   "label": "Cenoura",
    "index": 27,
    "x": 96,
    "y": 96,
@@ -257,8 +257,8 @@
    "fits": true
   },
   {
-   "id": "coracao",
-   "label": "Carinho",
+   "id": "cesta",
+   "label": "Colher",
    "index": 28,
    "x": 128,
    "y": 96,
@@ -266,8 +266,8 @@
    "fits": true
   },
   {
-   "id": "couve",
-   "label": "Couve",
+   "id": "confirmar",
+   "label": "Terminar",
    "index": 29,
    "x": 160,
    "y": 96,
@@ -275,8 +275,8 @@
    "fits": true
   },
   {
-   "id": "dado",
-   "label": "Sortear",
+   "id": "coracao",
+   "label": "Carinho",
    "index": 30,
    "x": 192,
    "y": 96,
@@ -284,8 +284,8 @@
    "fits": true
   },
   {
-   "id": "doce-de-leite",
-   "label": "Doce de leite",
+   "id": "couve",
+   "label": "Couve",
    "index": 31,
    "x": 224,
    "y": 96,
@@ -293,8 +293,8 @@
    "fits": true
   },
   {
-   "id": "energia",
-   "label": "Energia",
+   "id": "dado",
+   "label": "Sortear",
    "index": 32,
    "x": 0,
    "y": 128,
@@ -302,8 +302,8 @@
    "fits": true
   },
   {
-   "id": "enxada",
-   "label": "Enxada",
+   "id": "doce-de-leite",
+   "label": "Doce de leite",
    "index": 33,
    "x": 32,
    "y": 128,
@@ -311,8 +311,8 @@
    "fits": true
   },
   {
-   "id": "estrela-selo",
-   "label": "Estrela (selo de qualidade)",
+   "id": "energia",
+   "label": "Energia",
    "index": 34,
    "x": 64,
    "y": 128,
@@ -320,8 +320,8 @@
    "fits": true
   },
   {
-   "id": "estrela",
-   "label": "Estrela",
+   "id": "enxada",
+   "label": "Enxada",
    "index": 35,
    "x": 96,
    "y": 128,
@@ -329,8 +329,8 @@
    "fits": true
   },
   {
-   "id": "etapa-aberta",
-   "label": "Etapa por fazer",
+   "id": "estrela-selo",
+   "label": "Estrela (selo de qualidade)",
    "index": 36,
    "x": 128,
    "y": 128,
@@ -338,8 +338,8 @@
    "fits": true
   },
   {
-   "id": "etapa-feita",
-   "label": "Etapa feita ou atual",
+   "id": "estrela",
+   "label": "Estrela",
    "index": 37,
    "x": 160,
    "y": 128,
@@ -347,8 +347,8 @@
    "fits": true
   },
   {
-   "id": "farinha",
-   "label": "Farinha",
+   "id": "etapa-aberta",
+   "label": "Etapa por fazer",
    "index": 38,
    "x": 192,
    "y": 128,
@@ -356,8 +356,8 @@
    "fits": true
   },
   {
-   "id": "feijao",
-   "label": "Feijão",
+   "id": "etapa-feita",
+   "label": "Etapa feita ou atual",
    "index": 39,
    "x": 224,
    "y": 128,
@@ -365,8 +365,8 @@
    "fits": true
   },
   {
-   "id": "feno",
-   "label": "Dar feno",
+   "id": "farinha",
+   "label": "Farinha",
    "index": 40,
    "x": 0,
    "y": 160,
@@ -374,8 +374,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada",
-   "label": "Enxada",
+   "id": "fechar",
+   "label": "Fechar",
    "index": 41,
    "x": 32,
    "y": 160,
@@ -383,8 +383,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-madeira",
-   "label": "Enxada de madeira",
+   "id": "feijao",
+   "label": "Feijão",
    "index": 42,
    "x": 64,
    "y": 160,
@@ -392,8 +392,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-aco",
-   "label": "Enxada de aço",
+   "id": "feno",
+   "label": "Dar feno",
    "index": 43,
    "x": 96,
    "y": 160,
@@ -401,8 +401,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-temperado",
-   "label": "Enxada de aço temperado",
+   "id": "ferramenta-enxada",
+   "label": "Enxada",
    "index": 44,
    "x": 128,
    "y": 160,
@@ -410,8 +410,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado",
-   "label": "Machado",
+   "id": "ferramenta-enxada-madeira",
+   "label": "Enxada de madeira",
    "index": 45,
    "x": 160,
    "y": 160,
@@ -419,8 +419,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-madeira",
-   "label": "Machado de madeira",
+   "id": "ferramenta-enxada-aco",
+   "label": "Enxada de aço",
    "index": 46,
    "x": 192,
    "y": 160,
@@ -428,8 +428,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-aco",
-   "label": "Machado de aço",
+   "id": "ferramenta-enxada-temperado",
+   "label": "Enxada de aço temperado",
    "index": 47,
    "x": 224,
    "y": 160,
@@ -437,8 +437,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-temperado",
-   "label": "Machado de aço temperado",
+   "id": "ferramenta-machado",
+   "label": "Machado",
    "index": 48,
    "x": 0,
    "y": 192,
@@ -446,8 +446,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta",
-   "label": "Picareta",
+   "id": "ferramenta-machado-madeira",
+   "label": "Machado de madeira",
    "index": 49,
    "x": 32,
    "y": 192,
@@ -455,8 +455,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-madeira",
-   "label": "Picareta de madeira",
+   "id": "ferramenta-machado-aco",
+   "label": "Machado de aço",
    "index": 50,
    "x": 64,
    "y": 192,
@@ -464,8 +464,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-aco",
-   "label": "Picareta de aço",
+   "id": "ferramenta-machado-temperado",
+   "label": "Machado de aço temperado",
    "index": 51,
    "x": 96,
    "y": 192,
@@ -473,8 +473,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-temperado",
-   "label": "Picareta de aço temperado",
+   "id": "ferramenta-picareta",
+   "label": "Picareta",
    "index": 52,
    "x": 128,
    "y": 192,
@@ -482,8 +482,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador",
-   "label": "Regador",
+   "id": "ferramenta-picareta-madeira",
+   "label": "Picareta de madeira",
    "index": 53,
    "x": 160,
    "y": 192,
@@ -491,8 +491,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-madeira",
-   "label": "Regador de madeira",
+   "id": "ferramenta-picareta-aco",
+   "label": "Picareta de aço",
    "index": 54,
    "x": 192,
    "y": 192,
@@ -500,8 +500,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-aco",
-   "label": "Regador de aço",
+   "id": "ferramenta-picareta-temperado",
+   "label": "Picareta de aço temperado",
    "index": 55,
    "x": 224,
    "y": 192,
@@ -509,8 +509,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-temperado",
-   "label": "Regador de aço temperado",
+   "id": "ferramenta-regador",
+   "label": "Regador",
    "index": 56,
    "x": 0,
    "y": 224,
@@ -518,8 +518,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-vara",
-   "label": "Vara de pescar",
+   "id": "ferramenta-regador-madeira",
+   "label": "Regador de madeira",
    "index": 57,
    "x": 32,
    "y": 224,
@@ -527,8 +527,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-vara-bambu",
-   "label": "Vara de pescar de bambu",
+   "id": "ferramenta-regador-aco",
+   "label": "Regador de aço",
    "index": 58,
    "x": 64,
    "y": 224,
@@ -536,8 +536,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-vara-aco",
-   "label": "Vara de pescar de aço",
+   "id": "ferramenta-regador-temperado",
+   "label": "Regador de aço temperado",
    "index": 59,
    "x": 96,
    "y": 224,
@@ -545,8 +545,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-vara-temperado",
-   "label": "Vara de pescar de aço temperado",
+   "id": "ferramenta-vara",
+   "label": "Vara de pescar",
    "index": 60,
    "x": 128,
    "y": 224,
@@ -554,8 +554,8 @@
    "fits": true
   },
   {
-   "id": "fruta-jabuticaba",
-   "label": "Jabuticaba",
+   "id": "ferramenta-vara-bambu",
+   "label": "Vara de pescar de bambu",
    "index": 61,
    "x": 160,
    "y": 224,
@@ -563,8 +563,8 @@
    "fits": true
   },
   {
-   "id": "fruta-laranja",
-   "label": "Laranja",
+   "id": "ferramenta-vara-aco",
+   "label": "Vara de pescar de aço",
    "index": 62,
    "x": 192,
    "y": 224,
@@ -572,8 +572,8 @@
    "fits": true
   },
   {
-   "id": "fruta-manga",
-   "label": "Manga",
+   "id": "ferramenta-vara-temperado",
+   "label": "Vara de pescar de aço temperado",
    "index": 63,
    "x": 224,
    "y": 224,
@@ -581,8 +581,8 @@
    "fits": true
   },
   {
-   "id": "fruta-uva",
-   "label": "Uva",
+   "id": "fruta-jabuticaba",
+   "label": "Jabuticaba",
    "index": 64,
    "x": 0,
    "y": 256,
@@ -590,8 +590,8 @@
    "fits": true
   },
   {
-   "id": "fruta",
-   "label": "Frutas",
+   "id": "fruta-laranja",
+   "label": "Laranja",
    "index": 65,
    "x": 32,
    "y": 256,
@@ -599,8 +599,8 @@
    "fits": true
   },
   {
-   "id": "fuba",
-   "label": "Fubá",
+   "id": "fruta-manga",
+   "label": "Manga",
    "index": 66,
    "x": 64,
    "y": 256,
@@ -608,8 +608,8 @@
    "fits": true
   },
   {
-   "id": "girar-direita",
-   "label": "Girar para a direita",
+   "id": "fruta-uva",
+   "label": "Uva",
    "index": 67,
    "x": 96,
    "y": 256,
@@ -617,8 +617,8 @@
    "fits": true
   },
   {
-   "id": "girar-esquerda",
-   "label": "Girar para a esquerda",
+   "id": "fruta",
+   "label": "Frutas",
    "index": 68,
    "x": 128,
    "y": 256,
@@ -626,8 +626,8 @@
    "fits": true
   },
   {
-   "id": "girassol",
-   "label": "Girassol",
+   "id": "fuba",
+   "label": "Fubá",
    "index": 69,
    "x": 160,
    "y": 256,
@@ -635,8 +635,8 @@
    "fits": true
   },
   {
-   "id": "isca-boa",
-   "label": "Isca boa",
+   "id": "girar-direita",
+   "label": "Girar para a direita",
    "index": 70,
    "x": 192,
    "y": 256,
@@ -644,8 +644,8 @@
    "fits": true
   },
   {
-   "id": "isca-fruta",
-   "label": "Isca de fruta",
+   "id": "girar-esquerda",
+   "label": "Girar para a esquerda",
    "index": 71,
    "x": 224,
    "y": 256,
@@ -653,8 +653,8 @@
    "fits": true
   },
   {
-   "id": "isca-massa",
-   "label": "Massa de fubá",
+   "id": "girassol",
+   "label": "Girassol",
    "index": 72,
    "x": 0,
    "y": 288,
@@ -662,8 +662,8 @@
    "fits": true
   },
   {
-   "id": "isca-minhoca",
-   "label": "Minhoca",
+   "id": "gota-cheia",
+   "label": "Gota cheia",
    "index": 73,
    "x": 32,
    "y": 288,
@@ -671,8 +671,8 @@
    "fits": true
   },
   {
-   "id": "la",
-   "label": "Lã",
+   "id": "gota-vazia",
+   "label": "Gota vazia",
    "index": 74,
    "x": 64,
    "y": 288,
@@ -680,8 +680,8 @@
    "fits": true
   },
   {
-   "id": "lado-bom",
-   "label": "Lado bom",
+   "id": "isca-boa",
+   "label": "Isca boa",
    "index": 75,
    "x": 96,
    "y": 288,
@@ -689,8 +689,8 @@
    "fits": true
   },
   {
-   "id": "lado-ruim",
-   "label": "Desafio",
+   "id": "isca-fruta",
+   "label": "Isca de fruta",
    "index": 76,
    "x": 128,
    "y": 288,
@@ -698,8 +698,8 @@
    "fits": true
   },
   {
-   "id": "lagarta",
-   "label": "Catar",
+   "id": "isca-massa",
+   "label": "Massa de fubá",
    "index": 77,
    "x": 160,
    "y": 288,
@@ -707,8 +707,8 @@
    "fits": true
   },
   {
-   "id": "lapis",
-   "label": "Escrever",
+   "id": "isca-minhoca",
+   "label": "Minhoca",
    "index": 78,
    "x": 192,
    "y": 288,
@@ -716,8 +716,8 @@
    "fits": true
   },
   {
-   "id": "leite-de-cabra",
-   "label": "Leite de cabra",
+   "id": "la",
+   "label": "Lã",
    "index": 79,
    "x": 224,
    "y": 288,
@@ -725,8 +725,8 @@
    "fits": true
   },
   {
-   "id": "leite",
-   "label": "Leite",
+   "id": "lado-bom",
+   "label": "Lado bom",
    "index": 80,
    "x": 0,
    "y": 320,
@@ -734,8 +734,8 @@
    "fits": true
   },
   {
-   "id": "lupa",
-   "label": "Ver",
+   "id": "lado-ruim",
+   "label": "Desafio",
    "index": 81,
    "x": 32,
    "y": 320,
@@ -743,8 +743,8 @@
    "fits": true
   },
   {
-   "id": "machado",
-   "label": "Cortar",
+   "id": "lagarta",
+   "label": "Catar",
    "index": 82,
    "x": 64,
    "y": 320,
@@ -752,8 +752,8 @@
    "fits": true
   },
   {
-   "id": "madeira",
-   "label": "Madeira",
+   "id": "lapis",
+   "label": "Escrever",
    "index": 83,
    "x": 96,
    "y": 320,
@@ -761,8 +761,8 @@
    "fits": true
   },
   {
-   "id": "mandioca",
-   "label": "Mandioca",
+   "id": "leite-de-cabra",
+   "label": "Leite de cabra",
    "index": 84,
    "x": 128,
    "y": 320,
@@ -770,8 +770,8 @@
    "fits": true
   },
   {
-   "id": "mapa",
-   "label": "Mapa",
+   "id": "leite",
+   "label": "Leite",
    "index": 85,
    "x": 160,
    "y": 320,
@@ -779,8 +779,8 @@
    "fits": true
   },
   {
-   "id": "mel",
-   "label": "Mel",
+   "id": "lua",
+   "label": "Noite",
    "index": 86,
    "x": 192,
    "y": 320,
@@ -788,8 +788,8 @@
    "fits": true
   },
   {
-   "id": "melancia",
-   "label": "Melancia",
+   "id": "lupa",
+   "label": "Ver",
    "index": 87,
    "x": 224,
    "y": 320,
@@ -797,8 +797,8 @@
    "fits": true
   },
   {
-   "id": "milho",
-   "label": "Milho",
+   "id": "machado",
+   "label": "Cortar",
    "index": 88,
    "x": 0,
    "y": 352,
@@ -806,8 +806,8 @@
    "fits": true
   },
   {
-   "id": "minerio-de-ferro",
-   "label": "Minério de ferro",
+   "id": "madeira",
+   "label": "Madeira",
    "index": 89,
    "x": 32,
    "y": 352,
@@ -815,8 +815,8 @@
    "fits": true
   },
   {
-   "id": "moeda",
-   "label": "Réis",
+   "id": "mandioca",
+   "label": "Mandioca",
    "index": 90,
    "x": 64,
    "y": 352,
@@ -824,8 +824,8 @@
    "fits": true
   },
   {
-   "id": "morango",
-   "label": "Morango",
+   "id": "mapa",
+   "label": "Mapa",
    "index": 91,
    "x": 96,
    "y": 352,
@@ -833,8 +833,8 @@
    "fits": true
   },
   {
-   "id": "ouro",
-   "label": "Ouro",
+   "id": "mel",
+   "label": "Mel",
    "index": 92,
    "x": 128,
    "y": 352,
@@ -842,8 +842,8 @@
    "fits": true
   },
   {
-   "id": "ovo",
-   "label": "Ovo",
+   "id": "melancia",
+   "label": "Melancia",
    "index": 93,
    "x": 160,
    "y": 352,
@@ -851,8 +851,8 @@
    "fits": true
   },
   {
-   "id": "pedra",
-   "label": "Pedra",
+   "id": "milho",
+   "label": "Milho",
    "index": 94,
    "x": 192,
    "y": 352,
@@ -860,8 +860,8 @@
    "fits": true
   },
   {
-   "id": "peixe-arraia",
-   "label": "Arraia",
+   "id": "minerio-de-ferro",
+   "label": "Minério de ferro",
    "index": 95,
    "x": 224,
    "y": 352,
@@ -869,8 +869,8 @@
    "fits": true
   },
   {
-   "id": "peixe-bagre",
-   "label": "Bagre",
+   "id": "moeda",
+   "label": "Réis",
    "index": 96,
    "x": 0,
    "y": 384,
@@ -878,8 +878,8 @@
    "fits": true
   },
   {
-   "id": "peixe-cara",
-   "label": "Cará",
+   "id": "morango",
+   "label": "Morango",
    "index": 97,
    "x": 32,
    "y": 384,
@@ -887,8 +887,8 @@
    "fits": true
   },
   {
-   "id": "peixe-cascudo",
-   "label": "Cascudo",
+   "id": "ouro",
+   "label": "Ouro",
    "index": 98,
    "x": 64,
    "y": 384,
@@ -896,8 +896,8 @@
    "fits": true
   },
   {
-   "id": "peixe-dourado",
-   "label": "Dourado",
+   "id": "ovo",
+   "label": "Ovo",
    "index": 99,
    "x": 96,
    "y": 384,
@@ -905,8 +905,8 @@
    "fits": true
   },
   {
-   "id": "peixe-lambari",
-   "label": "Lambari",
+   "id": "pedra",
+   "label": "Pedra",
    "index": 100,
    "x": 128,
    "y": 384,
@@ -914,8 +914,8 @@
    "fits": true
   },
   {
-   "id": "peixe-mandi",
-   "label": "Mandi",
+   "id": "peixe-arraia",
+   "label": "Arraia",
    "index": 101,
    "x": 160,
    "y": 384,
@@ -923,8 +923,8 @@
    "fits": true
   },
   {
-   "id": "peixe-pacu",
-   "label": "Pacu",
+   "id": "peixe-bagre",
+   "label": "Bagre",
    "index": 102,
    "x": 192,
    "y": 384,
@@ -932,8 +932,8 @@
    "fits": true
   },
   {
-   "id": "peixe-piau",
-   "label": "Piau",
+   "id": "peixe-cara",
+   "label": "Cará",
    "index": 103,
    "x": 224,
    "y": 384,
@@ -941,8 +941,8 @@
    "fits": true
   },
   {
-   "id": "peixe-pintado",
-   "label": "Pintado",
+   "id": "peixe-cascudo",
+   "label": "Cascudo",
    "index": 104,
    "x": 0,
    "y": 416,
@@ -950,8 +950,8 @@
    "fits": true
   },
   {
-   "id": "peixe-pirarucu",
-   "label": "Pirarucu",
+   "id": "peixe-dourado",
+   "label": "Dourado",
    "index": 105,
    "x": 32,
    "y": 416,
@@ -959,8 +959,8 @@
    "fits": true
   },
   {
-   "id": "peixe-tilapia",
-   "label": "Tilápia",
+   "id": "peixe-lambari",
+   "label": "Lambari",
    "index": 106,
    "x": 64,
    "y": 416,
@@ -968,8 +968,8 @@
    "fits": true
   },
   {
-   "id": "peixe-traira",
-   "label": "Traíra",
+   "id": "peixe-mandi",
+   "label": "Mandi",
    "index": 107,
    "x": 96,
    "y": 416,
@@ -977,8 +977,8 @@
    "fits": true
   },
   {
-   "id": "peixe-tucunare",
-   "label": "Tucunaré",
+   "id": "peixe-pacu",
+   "label": "Pacu",
    "index": 108,
    "x": 128,
    "y": 416,
@@ -986,8 +986,8 @@
    "fits": true
   },
   {
-   "id": "pip-cheio",
-   "label": "Opção atual (bolinha de uma linha de opções)",
+   "id": "peixe-piau",
+   "label": "Piau",
    "index": 109,
    "x": 160,
    "y": 416,
@@ -995,8 +995,8 @@
    "fits": true
   },
   {
-   "id": "pip-vazio",
-   "label": "Outra opção (bolinha vazia)",
+   "id": "peixe-pintado",
+   "label": "Pintado",
    "index": 110,
    "x": 192,
    "y": 416,
@@ -1004,8 +1004,8 @@
    "fits": true
   },
   {
-   "id": "prato-bolo-de-fuba",
-   "label": "Bolo de fubá",
+   "id": "peixe-pirarucu",
+   "label": "Pirarucu",
    "index": 111,
    "x": 224,
    "y": 416,
@@ -1013,8 +1013,8 @@
    "fits": true
   },
   {
-   "id": "prato-cafe-com-rapadura",
-   "label": "Café com rapadura",
+   "id": "peixe-tilapia",
+   "label": "Tilápia",
    "index": 112,
    "x": 0,
    "y": 448,
@@ -1022,8 +1022,8 @@
    "fits": true
   },
   {
-   "id": "prato-caldo-de-mandioca",
-   "label": "Caldo de mandioca",
+   "id": "peixe-traira",
+   "label": "Traíra",
    "index": 113,
    "x": 32,
    "y": 448,
@@ -1031,8 +1031,8 @@
    "fits": true
   },
   {
-   "id": "prato-canjica",
-   "label": "Canjica",
+   "id": "peixe-tucunare",
+   "label": "Tucunaré",
    "index": 114,
    "x": 64,
    "y": 448,
@@ -1040,8 +1040,8 @@
    "fits": true
   },
   {
-   "id": "prato-cuscuz",
-   "label": "Cuscuz",
+   "id": "pip-cheio",
+   "label": "Opção atual (bolinha de uma linha de opções)",
    "index": 115,
    "x": 96,
    "y": 448,
@@ -1049,8 +1049,8 @@
    "fits": true
   },
   {
-   "id": "prato-feijao-tropeiro",
-   "label": "Feijão tropeiro",
+   "id": "pip-vazio",
+   "label": "Outra opção (bolinha vazia)",
    "index": 116,
    "x": 128,
    "y": 448,
@@ -1058,8 +1058,8 @@
    "fits": true
   },
   {
-   "id": "prato-galinhada",
-   "label": "Galinhada",
+   "id": "prato-bolo-de-fuba",
+   "label": "Bolo de fubá",
    "index": 117,
    "x": 160,
    "y": 448,
@@ -1067,8 +1067,8 @@
    "fits": true
   },
   {
-   "id": "prato-mesa-farta",
-   "label": "Mesa farta",
+   "id": "prato-cafe-com-rapadura",
+   "label": "Café com rapadura",
    "index": 118,
    "x": 192,
    "y": 448,
@@ -1076,8 +1076,8 @@
    "fits": true
   },
   {
-   "id": "prato-moqueca",
-   "label": "Moqueca de peixe",
+   "id": "prato-caldo-de-mandioca",
+   "label": "Caldo de mandioca",
    "index": 119,
    "x": 224,
    "y": 448,
@@ -1085,8 +1085,8 @@
    "fits": true
   },
   {
-   "id": "prato-ovo-cozido",
-   "label": "Ovo cozido",
+   "id": "prato-canjica",
+   "label": "Canjica",
    "index": 120,
    "x": 0,
    "y": 480,
@@ -1094,8 +1094,8 @@
    "fits": true
   },
   {
-   "id": "prato-pamonha",
-   "label": "Pamonha",
+   "id": "prato-cuscuz",
+   "label": "Cuscuz",
    "index": 121,
    "x": 32,
    "y": 480,
@@ -1103,8 +1103,8 @@
    "fits": true
   },
   {
-   "id": "prato-pao-de-queijo",
-   "label": "Pão de queijo",
+   "id": "prato-feijao-tropeiro",
+   "label": "Feijão tropeiro",
    "index": 122,
    "x": 64,
    "y": 480,
@@ -1112,8 +1112,8 @@
    "fits": true
   },
   {
-   "id": "prato-peixe-frito",
-   "label": "Peixe frito",
+   "id": "prato-galinhada",
+   "label": "Galinhada",
    "index": 123,
    "x": 96,
    "y": 480,
@@ -1121,8 +1121,8 @@
    "fits": true
   },
   {
-   "id": "prato-queijo-com-doce-de-laranja",
-   "label": "Queijo com doce de laranja",
+   "id": "prato-mesa-farta",
+   "label": "Mesa farta",
    "index": 124,
    "x": 128,
    "y": 480,
@@ -1130,8 +1130,8 @@
    "fits": true
   },
   {
-   "id": "prato-tutu-de-feijao",
-   "label": "Tutu de feijão",
+   "id": "prato-moqueca",
+   "label": "Moqueca de peixe",
    "index": 125,
    "x": 160,
    "y": 480,
@@ -1139,8 +1139,8 @@
    "fits": true
   },
   {
-   "id": "quartzo",
-   "label": "Quartzo",
+   "id": "prato-ovo-cozido",
+   "label": "Ovo cozido",
    "index": 126,
    "x": 192,
    "y": 480,
@@ -1148,8 +1148,8 @@
    "fits": true
   },
   {
-   "id": "queijo-minas",
-   "label": "Queijo minas",
+   "id": "prato-pamonha",
+   "label": "Pamonha",
    "index": 127,
    "x": 224,
    "y": 480,
@@ -1157,8 +1157,8 @@
    "fits": true
   },
   {
-   "id": "rabanete",
-   "label": "Rabanete",
+   "id": "prato-pao-de-queijo",
+   "label": "Pão de queijo",
    "index": 128,
    "x": 0,
    "y": 512,
@@ -1166,8 +1166,8 @@
    "fits": true
   },
   {
-   "id": "rapadura",
-   "label": "Rapadura",
+   "id": "prato-peixe-frito",
+   "label": "Peixe frito",
    "index": 129,
    "x": 32,
    "y": 512,
@@ -1175,8 +1175,8 @@
    "fits": true
   },
   {
-   "id": "regador",
-   "label": "Regar",
+   "id": "prato-queijo-com-doce-de-laranja",
+   "label": "Queijo com doce de laranja",
    "index": 130,
    "x": 64,
    "y": 512,
@@ -1184,8 +1184,8 @@
    "fits": true
   },
   {
-   "id": "saco",
-   "label": "Adubar",
+   "id": "prato-tutu-de-feijao",
+   "label": "Tutu de feijão",
    "index": 131,
    "x": 96,
    "y": 512,
@@ -1193,8 +1193,8 @@
    "fits": true
   },
   {
-   "id": "sede",
-   "label": "Sede",
+   "id": "quartzo",
+   "label": "Quartzo",
    "index": 132,
    "x": 128,
    "y": 512,
@@ -1202,8 +1202,8 @@
    "fits": true
   },
   {
-   "id": "semente-abobora",
-   "label": "Semente de abóbora",
+   "id": "queijo-minas",
+   "label": "Queijo minas",
    "index": 133,
    "x": 160,
    "y": 512,
@@ -1211,8 +1211,8 @@
    "fits": true
   },
   {
-   "id": "semente-alface",
-   "label": "Semente de alface",
+   "id": "rabanete",
+   "label": "Rabanete",
    "index": 134,
    "x": 192,
    "y": 512,
@@ -1220,8 +1220,8 @@
    "fits": true
   },
   {
-   "id": "semente-amendoim",
-   "label": "Semente de amendoim",
+   "id": "rapadura",
+   "label": "Rapadura",
    "index": 135,
    "x": 224,
    "y": 512,
@@ -1229,8 +1229,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata-doce",
-   "label": "Rama de batata-doce",
+   "id": "regador",
+   "label": "Regar",
    "index": 136,
    "x": 0,
    "y": 544,
@@ -1238,8 +1238,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata",
-   "label": "Batata-semente",
+   "id": "saco",
+   "label": "Adubar",
    "index": 137,
    "x": 32,
    "y": 544,
@@ -1247,8 +1247,8 @@
    "fits": true
   },
   {
-   "id": "semente-cafe",
-   "label": "Muda de café",
+   "id": "sede",
+   "label": "Sede",
    "index": 138,
    "x": 64,
    "y": 544,
@@ -1256,8 +1256,8 @@
    "fits": true
   },
   {
-   "id": "semente-cana",
-   "label": "Tolete de cana",
+   "id": "semente-abobora",
+   "label": "Semente de abóbora",
    "index": 139,
    "x": 96,
    "y": 544,
@@ -1265,8 +1265,8 @@
    "fits": true
   },
   {
-   "id": "semente-cenoura",
-   "label": "Semente de cenoura",
+   "id": "semente-alface",
+   "label": "Semente de alface",
    "index": 140,
    "x": 128,
    "y": 544,
@@ -1274,8 +1274,8 @@
    "fits": true
   },
   {
-   "id": "semente-couve",
-   "label": "Semente de couve",
+   "id": "semente-amendoim",
+   "label": "Semente de amendoim",
    "index": 141,
    "x": 160,
    "y": 544,
@@ -1283,8 +1283,8 @@
    "fits": true
   },
   {
-   "id": "semente-feijao",
-   "label": "Semente de feijão",
+   "id": "semente-batata-doce",
+   "label": "Rama de batata-doce",
    "index": 142,
    "x": 192,
    "y": 544,
@@ -1292,8 +1292,8 @@
    "fits": true
   },
   {
-   "id": "semente-girassol",
-   "label": "Semente de girassol",
+   "id": "semente-batata",
+   "label": "Batata-semente",
    "index": 143,
    "x": 224,
    "y": 544,
@@ -1301,8 +1301,8 @@
    "fits": true
   },
   {
-   "id": "semente-mandioca",
-   "label": "Maniva de mandioca",
+   "id": "semente-cafe",
+   "label": "Muda de café",
    "index": 144,
    "x": 0,
    "y": 576,
@@ -1310,8 +1310,8 @@
    "fits": true
   },
   {
-   "id": "semente-melancia",
-   "label": "Semente de melancia",
+   "id": "semente-cana",
+   "label": "Tolete de cana",
    "index": 145,
    "x": 32,
    "y": 576,
@@ -1319,8 +1319,8 @@
    "fits": true
   },
   {
-   "id": "semente-milho",
-   "label": "Semente de milho",
+   "id": "semente-cenoura",
+   "label": "Semente de cenoura",
    "index": 146,
    "x": 64,
    "y": 576,
@@ -1328,8 +1328,8 @@
    "fits": true
   },
   {
-   "id": "semente-morango",
-   "label": "Muda de morango",
+   "id": "semente-couve",
+   "label": "Semente de couve",
    "index": 147,
    "x": 96,
    "y": 576,
@@ -1337,8 +1337,8 @@
    "fits": true
   },
   {
-   "id": "semente-rabanete",
-   "label": "Semente de rabanete",
+   "id": "semente-feijao",
+   "label": "Semente de feijão",
    "index": 148,
    "x": 128,
    "y": 576,
@@ -1346,8 +1346,8 @@
    "fits": true
   },
   {
-   "id": "semente-tomate",
-   "label": "Semente de tomate",
+   "id": "semente-girassol",
+   "label": "Semente de girassol",
    "index": 149,
    "x": 160,
    "y": 576,
@@ -1355,8 +1355,8 @@
    "fits": true
   },
   {
-   "id": "semente",
-   "label": "Sementes",
+   "id": "semente-mandioca",
+   "label": "Maniva de mandioca",
    "index": 150,
    "x": 192,
    "y": 576,
@@ -1364,8 +1364,8 @@
    "fits": true
   },
   {
-   "id": "seta-direita",
-   "label": "Próximo",
+   "id": "semente-melancia",
+   "label": "Semente de melancia",
    "index": 151,
    "x": 224,
    "y": 576,
@@ -1373,8 +1373,8 @@
    "fits": true
   },
   {
-   "id": "seta-esquerda",
-   "label": "Anterior",
+   "id": "semente-milho",
+   "label": "Semente de milho",
    "index": 152,
    "x": 0,
    "y": 608,
@@ -1382,8 +1382,8 @@
    "fits": true
   },
   {
-   "id": "sol-nuvem",
-   "label": "Tempo",
+   "id": "semente-morango",
+   "label": "Muda de morango",
    "index": 153,
    "x": 32,
    "y": 608,
@@ -1391,8 +1391,8 @@
    "fits": true
   },
   {
-   "id": "tabua",
-   "label": "Tábua",
+   "id": "semente-rabanete",
+   "label": "Semente de rabanete",
    "index": 154,
    "x": 64,
    "y": 608,
@@ -1400,8 +1400,8 @@
    "fits": true
   },
   {
-   "id": "telha",
-   "label": "Telha",
+   "id": "semente-tomate",
+   "label": "Semente de tomate",
    "index": 155,
    "x": 96,
    "y": 608,
@@ -1409,8 +1409,8 @@
    "fits": true
   },
   {
-   "id": "tijolo",
-   "label": "Tijolo",
+   "id": "semente",
+   "label": "Sementes",
    "index": 156,
    "x": 128,
    "y": 608,
@@ -1418,8 +1418,8 @@
    "fits": true
   },
   {
-   "id": "tomate",
-   "label": "Tomate",
+   "id": "seta-direita",
+   "label": "Próximo",
    "index": 157,
    "x": 160,
    "y": 608,
@@ -1427,11 +1427,74 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "seta-esquerda",
+   "label": "Anterior",
    "index": 158,
    "x": 192,
    "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sol-nuvem",
+   "label": "Tempo",
+   "index": 159,
+   "x": 224,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "sol",
+   "label": "Dia",
+   "index": 160,
+   "x": 0,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tabua",
+   "label": "Tábua",
+   "index": 161,
+   "x": 32,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "telha",
+   "label": "Telha",
+   "index": 162,
+   "x": 64,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tijolo",
+   "label": "Tijolo",
+   "index": 163,
+   "x": 96,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tomate",
+   "label": "Tomate",
+   "index": 164,
+   "x": 128,
+   "y": 640,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "vidro",
+   "label": "Vidro",
+   "index": 165,
+   "x": 160,
+   "y": 640,
    "size": 32,
    "fits": true
   }

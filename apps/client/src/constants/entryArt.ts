@@ -30,6 +30,56 @@ export const ENTRY_SCENE = {
   biomeNote: 'ui-nota',
 } as const
 
+/**
+ * The farm HUD's frames (critique 04, Lucas 2026-12-10), screen scenes like the entry widgets (tools/entry-ui.ts):
+ * the Nível's wood medal, the energy bar's slot, the coins' paper pill, the clock's paper disc, and the tool chip with
+ * its green "done" button.
+ */
+export const HUD_SCENE = {
+  medal: 'hud-medalha',
+  energyTrack: 'hud-energia',
+  coinPill: 'hud-moedas',
+  clock: 'hud-relogio',
+  /** The can's chip (its drops in the middle) and the short chip of the other tools. */
+  toolChip: 'hud-chip',
+  toolChipShort: 'hud-chip-curto',
+  doneButton: 'hud-ok',
+  /** The bag sheet's folder tab (paper, stretched sideways only) and its round wood close button. */
+  sheetTab: 'hud-aba',
+  closeButton: 'hud-fechar',
+} as const
+
+/**
+ * The bag sheet (critique 04, Bolsa): a wood frame with paper inside, drawn once per row count so the planks and the
+ * paper keep their grain. Sizes in density-1 art px; tools/entry-ui.ts draws the scenes from them and the game lays
+ * the grid inside with the same numbers.
+ */
+export const BAG_SHEET_ART = {
+  /** A 32 px icon in a 44 px slot (critique 04 r4: a bigger slot leaves the item looking loose). */
+  cell: 24,
+  columns: 5,
+  /** The sheet is never shorter than this, so the empty slots show how much it holds. */
+  minRows: 3,
+  maxRows: 6,
+  /** The wood around the paper. */
+  border: 3,
+  /** Paper margin around the grid (the bottom one is under the footer strip). */
+  padding: 5,
+  /** The strip at the paper's foot that names the item tapped. */
+  footer: 14,
+} as const
+const BAG_ROW_COUNTS = Array.from(
+  { length: BAG_SHEET_ART.maxRows - BAG_SHEET_ART.minRows + 1 },
+  (_, i) => BAG_SHEET_ART.minRows + i,
+)
+/** The paper inside the sheet for this many rows, in density-1 art px. */
+export function bagPaperSize(rows: number): { w: number; h: number } {
+  const { cell, columns, padding, footer } = BAG_SHEET_ART
+  return { w: columns * cell + padding * 2, h: rows * cell + padding * 2 + footer }
+}
+export const bagFrameScene = (rows: number) => `hud-bolsa-${rows}`
+export const bagPaperScene = (rows: number) => `hud-bolsa-papel-${rows}`
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
@@ -41,8 +91,13 @@ export const BIOME_SCENE: Record<Biome, string> = {
 export const SCENES_DIR = 'cenas/'
 export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
 
-/** Every scene picture the entry screens load. */
-export const ENTRY_SCENE_IDS: readonly string[] = [...Object.values(ENTRY_SCENE), ...Object.values(BIOME_SCENE)]
+/** Every scene picture the game loads at boot: the entry screens' and the HUD's. */
+export const SCREEN_SCENE_IDS: readonly string[] = [
+  ...Object.values(ENTRY_SCENE),
+  ...Object.values(BIOME_SCENE),
+  ...Object.values(HUD_SCENE),
+  ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
+]
 
 /**
  * Backdrops the game draws itself from the scene's placements (LiveBackdrop: the clouds drift, grass and trees sway)
@@ -65,7 +120,7 @@ export interface LiveSceneInfo {
 }
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
-export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao' } as const
+export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem' } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`

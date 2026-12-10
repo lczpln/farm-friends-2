@@ -18,6 +18,11 @@ export function levelSpan(level: number): number {
   return totalXpToReach(level + 1) - totalXpToReach(level)
 }
 
+/** How far into its level the farm is, 0..1 (the HUD's XP ring). */
+export function levelShare(progress: Pick<LevelProgress, 'level' | 'xp'>): number {
+  return Math.min(1, Math.max(0, progress.xp / levelSpan(progress.level)))
+}
+
 /** Adds farm XP, crossing as many levels as it fills. Returns how many levels were gained. */
 export function addFarmXp(progress: LevelProgress, amount: number): number {
   if (amount <= 0) return 0

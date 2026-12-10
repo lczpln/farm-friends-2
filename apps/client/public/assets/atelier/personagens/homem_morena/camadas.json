@@ -3,7 +3,7 @@
  "variant": "morena",
  "frameArt": [
   103,
-  88
+  87
  ],
  "pivot": [
   51,
@@ -371,6 +371,43 @@
      "atlas": "personagens/homem_morena/cabelo-longo_grisalho.png",
      "atlasScreen": "personagens/homem_morena/cabelo-longo_grisalho@2x.png",
      "sheet": "personagens/homem/cabelo-longo_grisalho.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-moicano",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-moicano.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-moicano_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-moicano_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-moicano_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-moicano_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_branco.json"
     }
    ]
   },

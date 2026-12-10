@@ -1,0 +1,17 @@
+{
+ "id": "hud-chip",
+ "label": "HUD: chip do regador na mão (ícone, gotas, ✓)",
+ "mode": "screen",
+ "size": [
+  352,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

@@ -1,5 +1,7 @@
-// Ambience beds per biome, night and village (24 s loops). One-shots of birds, frogs, insects are scattered
-// deterministically; the client may add extra one-shots (rooster at dawn, distant dog, hawk) on top.
+// Ambience beds per biome, night and village (24 s loops), and the far calls the client scatters over them at
+// random (canto_*: birds by day, owl and frogs at night, a far dog and hens in the village; constants/audio.ts
+// PLACE_SOUNDS). Beds carry no birds: a bird baked into a 24 s loop sings again every 24 s and soon tires the ear
+// (Lucas 2026-12-10: farm birds too many, softer and more sporadic).
 
 const AMB = 24
 const AR = () => reverb({ size: 0.7, damp: 0.6, mix: 0.25 })
@@ -11,7 +13,6 @@ const canto = (r, pan) => {
   if (kind === 1) return [at(0, piu(f, f * 1.3, 0.08, { vol: 0.2, pan })), at(0.14, piu(f * 1.4, f * 1.2, 0.12, { vol: 0.2, pan })), at(0.32, piu(f * 1.25, f * 0.95, 0.22, { vib: 9, vol: 0.2, pan }))]
   return Array.from({ length: 5 + Math.floor(r() * 4) }, (_, i) => at(i * 0.06, piu(f * 1.5, f * 1.9, 0.035, { vol: 0.12, pan })))
 }
-const passaros = (n, seed) => espalhar(n, AMB, seed, (r) => canto(r, r() * 1.6 - 0.8))
 // Water: river flow = several band-passed noises + bubbles.
 const correnteza = (vol, seed) => [
   noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 900, q: 0.6 }, tremolo: { rate: 0.21, depth: 0.25 }, vol: vol }),
@@ -26,34 +27,55 @@ const cigarra = (r, pan) => noise({ freq: 8000 + r() * 1500, dur: 3 + r() * 3, e
 const folhas = (vol, seed) => noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 2500, q: 0.6 }, tremolo: { rate: 0.0833, depth: 0.7 }, vol, seed })
 
 sfx("amb_rio", { dur: AMB, loop: true, norm: -14, fx: [AR()] },
-  correnteza(0.35, 800), passaros(14, 801),
+  correnteza(0.35, 800),
   espalhar(10, AMB, 802, (r) => sapo(r, r() * 1.2 - 0.6)))
 sfx("amb_mata", { dur: AMB, loop: true, norm: -14, fx: [AR()] },
-  folhas(0.12, 810), passaros(34, 811),
+  folhas(0.12, 810),
   espalhar(3, AMB, 812, (r) => cigarra(r, r() * 1.2 - 0.6)),
   // a woodpecker-ish knock now and then
   espalhar(3, AMB - 1, 813, (r) => Array.from({ length: 6 }, (_, i) => at(i * 0.07, toc(700 + r() * 200, { vol: 0.25 })))))
 sfx("amb_serra", { dur: AMB, loop: true, norm: -12, fx: [AR()] },
   noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 600, q: 0.7 }, tremolo: { rate: 0.0833, depth: 0.6 }, vol: 0.5 }),
-  passaros(6, 821),
   // a hawk's high cry, far
   at(9, piu(2900, 2300, 0.7, { vib: 6, depth: 0.3, vol: 0.12, pan: -0.5 })), at(9.9, piu(2800, 2100, 0.5, { vol: 0.08, pan: -0.5 })))
 sfx("amb_campo", { dur: AMB, loop: true, norm: -13, fx: [AR()] },
   folhas(0.1, 830),
   espalhar(5, AMB, 831, (r) => cigarra(r, r() * 1.4 - 0.7)),
-  passaros(8, 832),
   // a seriema-like far call (own): a rising series
   at(15, Array.from({ length: 7 }, (_, i) => at(i * 0.18, piu(900 + i * 60, 1100 + i * 70, 0.12, { vol: 0.08, pan: 0.6 })))))
-sfx("amb_noite", { dur: AMB, loop: true, norm: -13, fx: [AR()] },
-  noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 400, q: 0.5 }, vol: 0.12 }),
-  espalhar(90, AMB, 840, (r) => grilo(4300 + r() * 600, r() * 1.6 - 0.8, 2 + Math.floor(r() * 3))),
-  espalhar(30, AMB, 841, (r) => sapo(r, r() * 1.4 - 0.7)),
-  // owl: two soft low hoots
-  at(11, tone({ wave: "sine", freq: 400, to: 370, dur: 0.25, env: [0.05, 0.1, 0.6, 0.15], vol: 0.08, pan: 0.5 })),
-  at(11.5, tone({ wave: "sine", freq: 380, to: 330, dur: 0.45, env: [0.05, 0.1, 0.6, 0.25], vibrato: { rate: 5, depth: 0.2 }, vol: 0.07, pan: 0.5 })))
-// Village: murmur of people (many soft vowel-ish voices), chickens, a distant church bell at the start.
+// Farm night (Lucas 2026-12-10, "fazenda viva"): a low breeze and soft crickets; frogs and the owl come as calls.
+sfx("amb_noite", { dur: AMB, loop: true, norm: -16, fx: [AR()] },
+  noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 400, q: 0.5 }, tremolo: { rate: 0.0833, depth: 0.4 }, vol: 0.12 }),
+  espalhar(48, AMB, 840, (r) => grilo(4300 + r() * 600, r() * 1.6 - 0.8, 2 + Math.floor(r() * 3))),
+  espalhar(6, AMB, 841, (r) => sapo(r, r() * 1.4 - 0.7)))
+// Village by day: a murmur of people (many soft vowel-ish voices) over a low street hum; hens and birds come as calls.
 sfx("amb_vila", { dur: AMB, loop: true, norm: -14, fx: [AR()] },
   espalhar(140, AMB, 850, (r, i) => voz(140 + r() * 120, 120 + r() * 140, 0.12 + r() * 0.25, { formant: 500 + r() * 700, formant2: 1500 + r() * 800, q: 2, env: [0.03, 0.05, 0.7, 0.05], vol: 0.025, breath: 0.4, pan: r() * 1.4 - 0.7, seed: 860 + i })),
-  noise({ color: "brown", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "lp", cutoff: 500 }, vol: 0.15 }),
-  at(2, [0, 1.4, 2.8].map((t) => at(t, sino("A4", { ratio: 2.4, index: 2.2, fmDecay: 0.4, dur: 0.05, decay: 2.5, release: 1.5, vol: 0.18, pan: -0.4 })))),
-  at(16, play("galinha_2", { vol: 0.25, pan: 0.5 })), passaros(6, 851))
+  noise({ color: "brown", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "lp", cutoff: 500 }, vol: 0.15 }))
+// Village by night (Lucas 2026-12-10, "vila vazia"): nobody about, a breeze down the slope, crickets far off; a far
+// dog barks now and then as a call.
+sfx("amb_vila_noite", { dur: AMB, loop: true, norm: -20, fx: [reverb({ size: 0.85, damp: 0.6, mix: 0.3 })] },
+  noise({ color: "pink", dur: AMB + 0.5, env: [0.4, 0, 1, 0.4], filter: { type: "bp", cutoff: 500, q: 0.6 }, tremolo: { rate: 0.0833, depth: 0.6 }, vol: 0.14 }),
+  espalhar(20, AMB, 870, (r) => grilo(4000 + r() * 500, r() * 1.2 - 0.6, 2 + Math.floor(r() * 2))))
+
+// ---- far calls (one-shots the client scatters at random over the beds) --------------------------------------------
+// Quiet (-24 dBFS peak, the short knocks of frogs, dogs and hens -22) and wet so they sit back in the bed: the ear should notice one now and then, never a flock.
+const LONGE = () => reverb({ size: 0.8, damp: 0.6, mix: 0.4 })
+const CALL = (norm = -24) => ({ norm, fx: [LONGE()] })
+Array.from({ length: 6 }, (_, i) => sfx(`canto_passaro_${i + 1}`, CALL(), canto(rng(880 + i), [-0.5, 0.4, -0.2, 0.6, 0.1, -0.6][i])))
+sfx("canto_coruja_1", CALL(),
+  tone({ wave: "sine", freq: 400, to: 370, dur: 0.25, env: [0.05, 0.1, 0.6, 0.15], vol: 0.6, pan: 0.5 }),
+  at(0.5, tone({ wave: "sine", freq: 380, to: 330, dur: 0.45, env: [0.05, 0.1, 0.6, 0.25], vibrato: { rate: 5, depth: 0.2 }, vol: 0.5, pan: 0.5 })))
+sfx("canto_coruja_2", CALL(),
+  tone({ wave: "sine", freq: 360, to: 330, dur: 0.6, env: [0.08, 0.1, 0.6, 0.3], vibrato: { rate: 4, depth: 0.25 }, vol: 0.6, pan: -0.4 }))
+Array.from({ length: 2 }, (_, i) => sfx(`canto_sapo_${i + 1}`, CALL(-22),
+  Array.from({ length: 3 + i }, (_, k) => at(k * 0.32, sapo(rng(892 + i * 7 + k), i ? -0.4 : 0.4)))))
+// A far dog: the yard dog's bark, low-passed and wet.
+const latidoLonge = (f, seed) => [
+  voz(f, f * 0.75, 0.09, { formant: 800, formant2: 1800, q: 1.4, env: [0.004, 0.06, 0.5, 0.05], vol: 0.8, breath: 0.3, seed }),
+]
+sfx("canto_cao_1", CALL(-22), latidoLonge(320, 894), at(0.3, latidoLonge(300, 895)))
+sfx("canto_cao_2", CALL(-22), latidoLonge(360, 896), at(0.26, latidoLonge(340, 897)), at(0.52, latidoLonge(330, 898)))
+// Village hens, across the square.
+sfx("canto_galinha_1", CALL(-22), [0, 0.1].map((t, i) => at(t, voz(600, 540, 0.05, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, pan: 0.4, seed: 899 + i }))))
+sfx("canto_galinha_2", CALL(-22), [0, 0.12, 0.22].map((t, i) => at(t, voz(560 + i * 20, 520, 0.06, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, pan: -0.3, seed: 901 + i }))))

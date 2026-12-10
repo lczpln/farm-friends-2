@@ -41,13 +41,53 @@ export const SOUND = {
   drawWater: 'gotas',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',
-  musicDay: 'fazenda_dia',
-  musicNight: 'fazenda_noite',
-  ambienceNight: 'amb_noite',
 } as const
 
 /** Day ambience per biome (amb_<biome>). */
 export const AMBIENCE_PREFIX = 'amb_'
+
+/**
+ * Far calls scattered at random over an ambience bed (variant families of audio/ambiente.cx.js canto_*): one of
+ * `ids`, after a random wait between `minGapMs` and `maxGapMs`.
+ */
+export interface AmbientCallSet {
+  readonly ids: readonly string[]
+  readonly minGapMs: number
+  readonly maxGapMs: number
+}
+
+/** What a place sounds like in one part of the day: music (none in the village yet), its bed and its far calls. */
+export interface PlaceSoundLook {
+  readonly music?: string
+  readonly ambience: string
+  readonly calls: AmbientCallSet
+}
+
+/** A place's day and night sound, switched at the Brasília hour (DAY_START_HOUR / NIGHT_START_HOUR). */
+export interface PlaceSounds {
+  readonly day: PlaceSoundLook
+  readonly night: PlaceSoundLook
+}
+
+/** Farm birds are soft and sporadic (Lucas 2026-12-10): one call every 15 to 45 s, not a flock in the bed. */
+const FARM_DAY_CALLS: AmbientCallSet = { ids: ['canto_passaro'], minGapMs: 15_000, maxGapMs: 45_000 }
+/** Farm night (Lucas 2026-12-10, "fazenda viva"): frogs and the owl now and then over soft crickets. */
+const FARM_NIGHT_CALLS: AmbientCallSet = { ids: ['canto_sapo', 'canto_coruja'], minGapMs: 12_000, maxGapMs: 35_000 }
+const FARM_NIGHT: PlaceSoundLook = { music: 'fazenda_noite', ambience: 'amb_noite', calls: FARM_NIGHT_CALLS }
+
+/** The farm's sound by biome: the biome's day bed (amb_<biome>), the same night everywhere. */
+export function farmSounds(biome: string): PlaceSounds {
+  return {
+    day: { music: 'fazenda_dia', ambience: `${AMBIENCE_PREFIX}${biome}`, calls: FARM_DAY_CALLS },
+    night: FARM_NIGHT,
+  }
+}
+
+/** The village: people's murmur, hens and birds by day; empty at night, a far dog now and then (Lucas 2026-12-10). */
+export const VILLAGE_SOUNDS: PlaceSounds = {
+  day: { ambience: 'amb_vila', calls: { ids: ['canto_galinha', 'canto_passaro'], minGapMs: 18_000, maxGapMs: 50_000 } },
+  night: { ambience: 'amb_vila_noite', calls: { ids: ['canto_cao'], minGapMs: 30_000, maxGapMs: 80_000 } },
+}
 
 /**
  * Actions in a row climb a scale (audit 01, 3.4): the same sound played again within `withinMs` of the last goes one

@@ -17,18 +17,27 @@ const FIBRE_HASH_B = 19349663
  * Replace with atelier's paper material when it exists; the bubbles only use the texture keys.
  */
 export function createPaperBubbleTextures(scene: Phaser.Scene): void {
-  const size = BUBBLE_RADIUS * 2
-  const centre = BUBBLE_RADIUS
-  const inner = BUBBLE_RADIUS - LINE_PX
+  drawPaperDisc(scene, BUBBLE_PAPER_KEY, BUBBLE_RADIUS, LINE_PX)
+}
+
+/**
+ * A paper disc of the bubbles' look, as a texture: a tone outline `linePx` wide, a shaded rim, a lit crescent at the
+ * upper left and a few fibres. The bubbles use a fine line; the farmer's pin a heavier one so it holds its edge.
+ */
+export function drawPaperDisc(scene: Phaser.Scene, key: string, radius: number, linePx: number): void {
+  if (scene.textures.exists(key)) return
+  const size = radius * 2
+  const centre = radius
+  const inner = radius - linePx
   const g = scene.make.graphics({}, false)
-  g.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillCircle(centre, centre, BUBBLE_RADIUS)
+  g.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillCircle(centre, centre, radius)
   g.fillStyle(BUBBLE_PAPER_COLOURS.shade).fillCircle(centre, centre, inner)
   g.fillStyle(BUBBLE_PAPER_COLOURS.light).fillCircle(
     centre - CRESCENT_OFFSET_PX,
     centre - CRESCENT_OFFSET_PX,
-    inner - LINE_PX,
+    inner - linePx,
   )
-  g.fillStyle(BUBBLE_PAPER_COLOURS.paper).fillCircle(centre, centre, inner - LINE_PX)
+  g.fillStyle(BUBBLE_PAPER_COLOURS.paper).fillCircle(centre, centre, inner - linePx)
   g.fillStyle(BUBBLE_PAPER_COLOURS.fibre)
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -37,6 +46,6 @@ export function createPaperBubbleTextures(scene: Phaser.Scene): void {
       if (inside && hash % (BUBBLE_PAPER_FIBRE_SPACING * BUBBLE_PAPER_FIBRE_SPACING) === 0) g.fillRect(x, y, 1, 1)
     }
   }
-  g.generateTexture(BUBBLE_PAPER_KEY, size, size)
+  g.generateTexture(key, size, size)
   g.destroy()
 }

@@ -1,0 +1,17 @@
+{
+ "id": "hud-bolsa-6",
+ "label": "HUD: moldura de tábua da bolsa, 6 fileiras",
+ "mode": "screen",
+ "size": [
+  544,
+  696
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

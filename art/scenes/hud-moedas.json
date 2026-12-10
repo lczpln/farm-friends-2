@@ -1,0 +1,20 @@
+{
+ "id": "hud-moedas",
+ "label": "HUD: pílula das moedas",
+ "mode": "screen",
+ "size": [
+  160,
+  60
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Bolha",
+  "values": {
+   "borderCorner": 28
+  }
+ },
+ "items": []
+}

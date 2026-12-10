@@ -36,6 +36,11 @@ export interface StarterWearSlot {
   /** An optional slot may be left empty (no hat). */
   optional: boolean
   /**
+   * A slot that may be left bare although a new look wears it (hair: a bald head, Lucas 2026-12-10). Its colour row
+   * stays (the beard takes its colour), the choice of no item is a style of its own (BALD_STYLE).
+   */
+  mayBeBare?: boolean
+  /**
    * The slot wears the colour picked for another slot (the beard the hair's): its variant is the one at the same place
    * in its `variants` as the other slot's in theirs, never picked on its own.
    */
@@ -47,10 +52,13 @@ const HAIR_STYLES = [
   'cabelo-curto',
   'cabelo-raspado',
   'cabelo-topete',
+  'cabelo-moicano',
   'cabelo-longo',
   'cabelo-coque',
   'cabelo-chanel',
 ] as const
+/** The hair "style" of a bald head: no hair item worn (Lucas 2026-12-10). */
+export const BALD_STYLE = 'careca'
 /** The same styles with a body's usual one first. */
 const hairFirst = (style: (typeof HAIR_STYLES)[number]) => [style, ...HAIR_STYLES.filter((other) => other !== style)]
 
@@ -61,6 +69,7 @@ export const STARTER_WEAR: readonly StarterWearSlot[] = [
     itemsByBody: { homem: hairFirst('cabelo-curto'), mulher: hairFirst('cabelo-longo') },
     variants: [undefined, 'loiro', 'ruivo', 'grisalho'],
     optional: false,
+    mayBeBare: true,
   },
   {
     slot: 'barba',
@@ -143,13 +152,15 @@ export function isStarterLook(value: unknown): value is CharacterLook {
     const items = slot.itemsByBody[value.body]
     const index = remaining.findIndex((choice) => items.includes(choice.item))
     if (index < 0) {
-      if (slot.optional || items.length === 0) continue
+      if (slot.optional || slot.mayBeBare || items.length === 0) continue
       return false
     }
     const [choice] = remaining.splice(index, 1)
     const place = slot.variants.indexOf(choice?.variant)
     if (place < 0) return false
-    if (slot.colourOf !== undefined && place !== variantPlace.get(slot.colourOf)) return false
+    // it takes the colour of the other slot when that one is worn (a beard on a bald head picks its own)
+    const ownerPlace = slot.colourOf === undefined ? undefined : variantPlace.get(slot.colourOf)
+    if (ownerPlace !== undefined && place !== ownerPlace) return false
     variantPlace.set(slot.slot, place)
   }
   return remaining.length === 0

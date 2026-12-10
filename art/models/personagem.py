@@ -59,16 +59,6 @@ def keep_above(obj, z):
     return obj
 
 
-def cut_face(obj, y, below_z):
-    """Cut away the front (y < y) of a mesh under height below_z: hair down the sides and back, the face left open."""
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below_z and v.co.y < y], context="VERTS")
-    bm.to_mesh(obj.data)
-    bm.free()
-    return obj
-
-
 def merged(obj, extra):
     """One mesh of two (the second removed): one part for the renderer, so no outline runs between them."""
     bm = bmesh.new()
@@ -78,6 +68,26 @@ def merged(obj, extra):
     bm.free()
     bpy.data.objects.remove(extra, do_unlink=True)
     return obj
+
+
+def keep_above_fringe(obj, z, fringe):
+    """keep_above, with the front edge lowered by fringe(x) (x in head radii, a drop in head radii): the cap's own
+    edge cut into a fringe, so the hairline is not one straight line (Lucas 2026-12-10) and no lock is a separate blob
+    with its own outline."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    def floor_at(v):
+        front = min(1.0, max(0.0, -v.co.y / HEAD_R - 0.2) / 0.5)
+        return z - HEAD_R * fringe(v.co.x / HEAD_R) * front
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < floor_at(v)], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def teeth(x, width, depth):
+    """A row of locks: a drop of depth at each lock's middle, none between them."""
+    return depth * abs(math.cos(math.pi * x / width))
 
 
 def keep_below_front(obj, z, y):
@@ -114,7 +124,8 @@ HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-F
 HAT_TIP = 20
 # the fringe of the longer cuts (over HEAD_Z): high enough to leave the eyes open
 LONG_FRINGE_Z = 0.07
-QUIFF_LEAN = 40  # degrees the quiff leans its top forward
+QUIFF_LEAN = -12  # degrees: its top leans back along the skull, a wall standing over the forehead
+QUIFF_TURN = 10  # degrees it turns, its tip to one side
 EYE_X = 0.1
 EYE_Z = -0.11
 EYE_R = (0.085, 0.012, 0.12)  # flush: a bulge shades the face around it
@@ -200,10 +211,12 @@ def wardrobe(arm, b, bones):
         bind(ellipsoid(f"botas.pe.{side}", (f[0] + CLOTH, f[1] + CLOTH, f[2] + CLOTH), (sx * HIP_X, -0.08, f[2] * 0.85), "botas", 10, 6), arm, f"shin.{side}")
         bind(capsule(f"botas.cano.{side}", (sx * HIP_X, 0, ANKLE_Z), (sx * HIP_X, 0, ANKLE_Z + 0.16), b["leg_r"] * 0.9 + CLOTH * 2.2, b["leg_r"] * 0.95 + CLOTH * 2.2, "botas"), arm, f"shin.{side}")
     # cabelo-curto: a cap over the skull, its fringe cut above the eyes
-    short = ellipsoid("cabelo-curto", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-curto", 20, 14)
-    on_head(keep_above(short, HEAD_Z + 0.04), arm)
+    short = ellipsoid("cabelo-curto", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.04), "cabelo-curto", 32, 28)
+    # swept to one side: longest over the left eyebrow, in pointed locks
+    on_head(keep_above_fringe(short, HEAD_Z + 0.06, lambda x: min(0.22, max(0.0, 0.5 - x) * 0.3) * (0.4 + teeth(x, 0.3, 0.6))), arm)
     # cabelo-longo: the cap and the hair down the back to the shoulders
-    long_cap = keep_above(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 20, 14), HEAD_Z + LONG_FRINGE_Z)
+    # bangs in a row of soft locks
+    long_cap = keep_above_fringe(ellipsoid("cabelo-longo", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-longo", 32, 28), HEAD_Z + LONG_FRINGE_Z, lambda x: 0.1 + teeth(x, 0.28, 0.1))
     on_head(long_cap, arm)
     # locks down both sides of the face to the shoulders, so long hair reads from the front too
     for sx in (1, -1):
@@ -213,26 +226,38 @@ def wardrobe(arm, b, bones):
     # cabelo-raspado: a close crop down to the ears, no fringe; its wear colour is a grainy material (stubble)
     shaved = ellipsoid("cabelo-raspado", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-raspado", 20, 14)
     on_head(keep_above(shaved, HEAD_Z + HEAD_R * 0.2), arm)
-    # cabelo-topete: short sides tight to the head, and a quiff rising from the hairline in front, leaning forward
-    # (critic 2026-12-10: a disc on top read as a cap)
+    # cabelo-topete: short darker sides tight to the head and a tall quiff (its own lighter slot) that rises above the
+    # skull's outline at the front, a little to one side, its tip hooking down toward the forehead (critic 2026-12-10:
+    # a quiff must change the silhouette; anything inside the head's outline read as a cap)
     quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.035, HEAD_R * 0.96 + 0.03), (0, 0.03, HEAD_Z + 0.02), "cabelo-topete", 20, 14)
-    quiff_cap = keep_above(quiff_cap, HEAD_Z + 0.06)
-    quiff_at = (0, -HEAD_R * 0.82, HEAD_Z + HEAD_R * 0.5)
-    quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.62, HEAD_R * 0.36, HEAD_R * 0.36), quiff_at, "cabelo-topete", 16, 10)
-    quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_LEAN), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
-    on_head(merged(quiff_cap, quiff), arm)
+    on_head(keep_above(quiff_cap, HEAD_Z + 0.06), arm)
+    quiff_at = (HEAD_R * 0.08, -HEAD_R * 0.58, HEAD_Z + HEAD_R * 0.86)
+    quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.62, HEAD_R * 0.3, HEAD_R * 0.55), quiff_at, "cabelo-topete-onda", 18, 10)
+    # leaning forward and turned a little, so its tip curls over the forehead to one side
+    quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_TURN), 4, "Z") @ Matrix.Rotation(math.radians(QUIFF_LEAN), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
+    on_head(quiff, arm)
+    # cabelo-moicano: the sides shaved to stubble (their own slot, the grainy material) and a crest from the forehead
+    # to the nape, standing above the head's outline
+    mohawk_sides = ellipsoid("cabelo-moicano.lados", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-moicano-lados", 20, 14)
+    on_head(keep_above(mohawk_sides, HEAD_Z + HEAD_R * 0.2), arm)
+    on_head(ellipsoid("cabelo-moicano", (HEAD_R * 0.2, HEAD_R * 0.88, HEAD_R * 0.42), (0, HEAD_R * 0.05, HEAD_Z + HEAD_R * 0.8), "cabelo-moicano", 12, 12), arm)
     # cabelo-coque: the long cap, the hair gathered in a bun high at the back
-    bun_cap = keep_above(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 20, 14), HEAD_Z + LONG_FRINGE_Z)
+    # a curtain fringe parted in the middle, longer toward the temples
+    bun_cap = keep_above_fringe(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 32, 28), HEAD_Z + LONG_FRINGE_Z, lambda x: min(0.24, abs(x) * 0.4))
     on_head(bun_cap, arm)
     # the bun on top, a little back: it shows over the head's outline from the front
     on_head(ellipsoid("cabelo-coque.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.38), (0, HEAD_R * 0.3, HEAD_Z + HEAD_R * 1.12), "cabelo-coque", 14, 10), arm)
-    # cabelo-chanel: a straight bob, one shape from the crown to the jaw: a round cap over a straight tube with a flat
-    # bottom cut, the face cut out under a fringe line (critic 2026-12-10: round side puffs read as earmuffs)
-    bob_r = HEAD_R + 0.08
-    bob_cap = ellipsoid("cabelo-chanel", (bob_r, bob_r, HEAD_R * 0.96 + 0.06), (0, 0.02, HEAD_Z), "cabelo-chanel", 20, 14)
-    on_head(cut_face(keep_above(bob_cap, HEAD_Z - 0.01), -HEAD_R * 0.7, HEAD_Z + LONG_FRINGE_Z), arm)
-    bob_tube = capsule("cabelo-chanel.lados", (0, 0.02, HEAD_Z - HEAD_R * 0.85), (0, 0.02, HEAD_Z), bob_r, bob_r, "cabelo-chanel", 20, caps=False)
-    on_head(cut_face(bob_tube, -HEAD_R * 0.7, HEAD_Z + 0.1), arm)
+    # cabelo-chanel: a bob as one mass, the long cut's cap and full side and back masses wider than the head, all cut
+    # flat at the jaw (critic 2026-12-10: a thin tube read as headphone straps, round puffs as earmuffs)
+    jaw = HEAD_Z - HEAD_R * 0.85
+    bob_cap = ellipsoid("cabelo-chanel", (HEAD_R + 0.06, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "cabelo-chanel", 32, 28)
+    # blunt bangs: one even line lower on the forehead
+    on_head(keep_above_fringe(bob_cap, HEAD_Z + LONG_FRINGE_Z, lambda x: 0.16), arm)
+    for sx in (1, -1):
+        side = ellipsoid(f"cabelo-chanel.lado.{sx}", (HEAD_R * 0.32, HEAD_R * 0.8, HEAD_R * 0.72), (sx * HEAD_R * 0.92, HEAD_R * 0.08, HEAD_Z - HEAD_R * 0.26), "cabelo-chanel", 14, 12)
+        on_head(keep_above(side, jaw), arm)
+    back = ellipsoid("cabelo-chanel.costas", (HEAD_R * 1.08, HEAD_R * 0.62, HEAD_R * 0.8), (0, HEAD_R * 0.42, HEAD_Z - HEAD_R * 0.2), "cabelo-chanel", 18, 12)
+    on_head(keep_above(back, jaw), arm)
     # barba: around the jaw, under the eyes
     # low on the jaw: the drawn eyes keep off any pixel an item covers, so a beard up the cheeks pushes them away
     # a shell over the jaw: the chin and both sides up toward the ears, under the cheeks (critic 2026-12-10: a bar
@@ -262,8 +287,9 @@ def art_vec(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def mount(arm, file, grip, turn, scale, hand, points=()):
-    """Import a tool .glb, put its grip anchor in the hand turned by `turn` (a 3x3), bind it to the right forearm."""
+def mount(arm, file, grip, turn, scale, hand, points=(), markers=()):
+    """Import a tool .glb, put its grip anchor in the hand turned by `turn` (a 3x3), bind it to the right forearm.
+    `points` become atelier points, `markers` plain empties (a spin's centre), both given in the tool's units."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, file))
     place = Matrix.Translation(hand) @ turn.to_4x4() @ Matrix.Scale(scale, 4) @ Matrix.Translation(-art_vec(grip))
@@ -277,6 +303,8 @@ def mount(arm, file, grip, turn, scale, hand, points=()):
         bind(obj, arm, "forearm.r")
     for name, at in points:
         point(name, place @ art_vec(at), arm, "forearm.r")
+    for name, at in markers:
+        marker(name, place @ art_vec(at), arm, "forearm.r")
 
 
 def basis(z_to, x_to):
@@ -290,9 +318,10 @@ def tools(arm, bones, art_per_unit):
     hand = Vector(bones["forearm.r"][1])
     unit = 1 / art_per_unit
     # enxada: the handle (its +y, Blender +z) forward and out to the right side so it reads from the front too,
-    # the blade (its +x) toward the ground
+    # the blade (its +x) toward the ground; giro.enxada is the socket, where the blade turns in the down view (the
+    # character's "spin") so its face shows instead of a dark lump
     mount(arm, "enxada.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
-          [("enxada.lamina", (7, 29, 0))])
+          [("enxada.lamina", (10.0, 28.5, 0))], [("giro.enxada", (2.2, 33.0, 0))])
     # regador: upright, its spout (+x) pointing where the farmer faces; mounted tipped back REGADOR_HOLD so the can
     # stands upright while the forearm is held forward at that angle, and pours (spout down) when the forearm drops.
     # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the

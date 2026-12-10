@@ -19,7 +19,8 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
-import { SOUND } from '../constants/audio'
+import { SOUND, VILLAGE_SOUNDS } from '../constants/audio'
+import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION } from '../constants/interaction'
@@ -49,6 +50,7 @@ import { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
 import { addText } from '../ui/entryText'
 import { FarmHud } from '../ui/FarmHud'
+import { FarmerPin } from '../ui/FarmerPin'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
@@ -68,8 +70,8 @@ import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** Shown while the village room is out of reach (pt-BR, in-game text). */
 const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
-/** The few sounds the village uses until it has its own soundscape. */
-const VILLAGE_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close]
+/** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
+const VILLAGE_UI_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close]
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -97,6 +99,7 @@ export class VillageScene extends Phaser.Scene {
   private bubbles!: ActionBubbles
   private pan!: CameraPan
   private hud!: FarmHud
+  private farmerPin!: FarmerPin
   private bag!: BagPanel
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -105,6 +108,7 @@ export class VillageScene extends Phaser.Scene {
   private shadows!: GroundShadows
   private ambient!: AmbientLife
   private audio!: GameAudio
+  private soundscape!: PlaceSoundscape
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
   private readonly scratch = vec2()
@@ -202,18 +206,31 @@ export class VillageScene extends Phaser.Scene {
       () => undefined,
     )
     this.audio = new GameAudio(this)
-    this.audio.load(VILLAGE_SOUNDS)
+    this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
+    this.audio.load([...VILLAGE_UI_SOUNDS, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.hud = new FarmHud(this, this.store)
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (open) =>
-      this.audio.play(open ? SOUND.open : SOUND.close),
-    )
-    this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.hud.updateEnergy(this.store.now()) })
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.time.addEvent({
+      delay: FARM_REFRESH_MS,
+      loop: true,
+      callback: () => this.hud.updateEnergy(this.store.now()),
+    })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
+    const walker = this.walker
+    this.farmerPin = new FarmerPin(
+      this,
+      this.player.sprite,
+      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => {
+        this.audio.play(SOUND.tap)
+        walker.recentre()
+      },
+    )
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -246,6 +263,7 @@ export class VillageScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     if (!this.room || !this.walker) return
     this.walker.update(deltaMs)
+    this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
@@ -253,11 +271,13 @@ export class VillageScene extends Phaser.Scene {
     this.grass.update([this.player.sprite, ...this.remote.feet()])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
+    this.soundscape.updateHour(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o))
+    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o))
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */

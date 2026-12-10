@@ -1,6 +1,7 @@
 import { findPath, tileToWorld, vec2, type CollisionGrid, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WALK_TARGET_KEY } from '../constants/assets'
+import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
 import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
@@ -72,7 +73,7 @@ export class WorldWalker {
         arrived()
       }
     }
-    this.view.update()
+    this.view.update(deltaMs)
   }
 
   /** On arriving: the camera starts framed on the player (no slide from the map's corner), then follows. */
@@ -83,6 +84,11 @@ export class WorldWalker {
   /** The camera follows the player again after a pan, as soon as the player walks. */
   follow(): void {
     if (!this.view.following) this.view.follow(this.player.sprite)
+  }
+
+  /** The view glides back to the player (a tap on the farmer's pin) and follows them again. */
+  recentre(): void {
+    this.view.glideTo(this.player.sprite, CAMERA_RECENTRE_MS)
   }
 
   stopFollowing(): void {

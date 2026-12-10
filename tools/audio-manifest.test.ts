@@ -13,6 +13,7 @@ describe('audio manifest rules', () => {
     expect(loops('chuva_forte_loop', 'sfx')).toBe(true)
     expect(loops('amb_rio', 'sfx')).toBe(true)
     expect(loops('trovao_perto', 'sfx')).toBe(false)
+    expect(loops('canto_coruja_1', 'sfx')).toBe(false)
   })
 
   it('puts each sound on its mixer bus', () => {
@@ -20,6 +21,7 @@ describe('audio manifest rules', () => {
     expect(busOf('jingle_missao', 'music')).toBe('jingle')
     expect(busOf('amb_noite', 'sfx')).toBe('ambience')
     expect(busOf('trovao_longe', 'sfx')).toBe('ambience')
+    expect(busOf('canto_passaro_1', 'sfx')).toBe('ambience')
     expect(busOf('ui_toque', 'sfx')).toBe('ui')
     expect(busOf('fala_tio', 'sfx')).toBe('ui')
     expect(busOf('venda', 'sfx')).toBe('ui')

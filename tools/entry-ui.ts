@@ -1,5 +1,6 @@
 /**
- * Write the screen scenes of the entry screens' widgets (title, login, character and farm creation) from one table.
+ * Write the screen scenes of the UI widgets (the entry screens' title, login, character and farm creation, and the
+ * farm's HUD) from one table.
  *
  * Each widget is its own screen scene (a material panel drawn once at the widget's exact size, so planks and paper keep
  * their grain instead of being stretched by a 9-slice), exported by asset-atelier as `cenas/<id>.png`. The game reads
@@ -12,16 +13,22 @@ import { relative } from 'node:path'
 import { isMain } from './lib/cli'
 import { REPO_ROOT } from './lib/paths'
 import { ART_DENSITY } from './lib/paths'
+import type { JsonValue } from './lib/pyJson'
 import { ART_PIXEL, type Scene, writeScene } from './lib/scene'
+import { BAG_SHEET_ART, bagFrameScene, bagPaperScene, bagPaperSize } from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
 const SLOT = 'encaixe'
+/** The farm HUD's widgets are named `hud-*`; the rest belong to the entry screens. */
+const HUD_PREFIX = 'hud-'
 
 interface Widget {
   readonly label: string
   readonly material: string
   readonly preset: string | null
+  /** The material's values over its preset (a green button is the wood panel in `@hera`). */
+  readonly values?: Readonly<Record<string, string | number>>
   /** Size in density-1 art px (the scene is drawn at the project's density). */
   readonly w: number
   readonly h: number
@@ -42,13 +49,73 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'ui-barra': { label: 'Moldura da barra de carregar', material: SLOT, preset: null, w: 124, h: 10 },
   'ui-cartao': { label: 'Moldura do cartão de bioma', material: WOOD, preset: 'HUD', w: 156, h: 108 },
   'ui-nota': { label: 'Nota do bioma (lado bom e desafio)', material: PAPER, preset: 'Etiqueta', w: 156, h: 62 },
+  // The farm's HUD (critique 04, Lucas 2026-12-10): wood for what is touched or framed, paper for numbers.
+  'hud-medalha': { label: 'medalha do Nível', material: WOOD, preset: 'Bolha', w: 22, h: 22 },
+  'hud-energia': { label: 'trilho da barra de energia', material: SLOT, preset: null, w: 62, h: 9 },
+  'hud-moedas': {
+    label: 'pílula das moedas',
+    material: PAPER,
+    preset: 'Bolha',
+    values: { borderCorner: 28 },
+    w: 40,
+    h: 15,
+  },
+  'hud-relogio': { label: 'disco do relógio sol/lua', material: PAPER, preset: 'Bolha', w: 20, h: 20 },
+  'hud-chip': { label: 'chip do regador na mão (ícone, gotas, ✓)', material: PAPER, preset: 'Etiqueta', w: 88, h: 26 },
+  'hud-chip-curto': {
+    label: 'chip da ferramenta na mão (ícone, ✓)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    w: 50,
+    h: 26,
+  },
+  'hud-ok': {
+    label: 'botão verde de terminar',
+    material: WOOD,
+    preset: 'Bolha',
+    values: { color: '@hera+1' },
+    w: 20,
+    h: 20,
+  },
+  // The bag sheet (critique 04, Bolsa): wood is what is touched or frames, paper is what is read.
+  'hud-aba': { label: 'aba de papel da bolsa', material: PAPER, preset: 'Etiqueta', w: 40, h: 26 },
+  'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
+  ...bagSheetWidgets(),
 }
 
-export function scene(id: string, { label, material, preset, w, h }: Widget): Scene {
-  const background: Record<string, string> = preset ? { material, preset } : { material }
+/** One wood frame and its paper for every row count the bag sheet can show. */
+function bagSheetWidgets(): Record<string, Widget> {
+  const widgets: Record<string, Widget> = {}
+  for (let rows = BAG_SHEET_ART.minRows; rows <= BAG_SHEET_ART.maxRows; rows++) {
+    const paper = bagPaperSize(rows)
+    const border = BAG_SHEET_ART.border * 2
+    widgets[bagFrameScene(rows)] = {
+      label: `moldura de tábua da bolsa, ${rows} fileiras`,
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    }
+    widgets[bagPaperScene(rows)] = {
+      label: `papel da bolsa, ${rows} fileiras`,
+      material: PAPER,
+      preset: 'Etiqueta',
+      w: paper.w,
+      h: paper.h,
+    }
+  }
+  return widgets
+}
+
+export function scene(id: string, { label, material, preset, values, w, h }: Widget): Scene {
+  const background: { [key: string]: JsonValue } = {
+    material,
+    ...(preset ? { preset } : {}),
+    ...(values ? { values } : {}),
+  }
   return {
     id,
-    label: `Entrada: ${label}`,
+    label: `${id.startsWith(HUD_PREFIX) ? 'HUD' : 'Entrada'}: ${label}`,
     mode: 'screen',
     size: [w * ART_DENSITY * ART_PIXEL, h * ART_DENSITY * ART_PIXEL],
     layers: ['fundo'],

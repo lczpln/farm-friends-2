@@ -3,6 +3,8 @@ import { ATELIER_PATH } from '../constants/assets'
 import {
   BUTTON_FONT_INFO_KEY,
   BUTTON_FONT_KEY,
+  COUNT_FONT_INFO_KEY,
+  COUNT_FONT_KEY,
   HUD_FONT_INFO_KEY,
   HUD_FONT_KEY,
   ICONS_INFO_KEY,
@@ -12,7 +14,7 @@ import {
 } from '../constants/entry'
 import {
   ATELIER_FONT,
-  ENTRY_SCENE_IDS,
+  SCREEN_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
   ICON_CELL_PX,
@@ -35,11 +37,13 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.setPath(ATELIER_PATH)
-    for (const sceneId of ENTRY_SCENE_IDS) this.load.image(sceneId, sceneFile(sceneId))
+    for (const sceneId of SCREEN_SCENE_IDS) this.load.image(sceneId, sceneFile(sceneId))
     this.load.image(HUD_FONT_KEY, fontImageFile(ATELIER_FONT.hud))
     this.load.json(HUD_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.hud))
     this.load.image(BUTTON_FONT_KEY, fontImageFile(ATELIER_FONT.button))
     this.load.json(BUTTON_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.button))
+    this.load.image(COUNT_FONT_KEY, fontImageFile(ATELIER_FONT.count))
+    this.load.json(COUNT_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.count))
     this.load.image(LABEL_FONT_KEY, fontImageFile(ATELIER_FONT.label))
     this.load.json(LABEL_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.label))
     this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
@@ -52,6 +56,7 @@ export class BootScene extends Phaser.Scene {
     registerAtelierFont(this, HUD_FONT_KEY, HUD_FONT_INFO_KEY)
     registerAtelierFont(this, BUTTON_FONT_KEY, BUTTON_FONT_INFO_KEY)
     registerAtelierFont(this, LABEL_FONT_KEY, LABEL_FONT_INFO_KEY)
+    registerAtelierFont(this, COUNT_FONT_KEY, COUNT_FONT_INFO_KEY)
     this.scene.start(SCENE_KEY.title)
   }
 }

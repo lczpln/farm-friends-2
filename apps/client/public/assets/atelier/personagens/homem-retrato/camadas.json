@@ -273,6 +273,43 @@
    ]
   },
   {
+   "item": "cabelo-moicano",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem-retrato/cabelo-moicano.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-moicano@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-moicano.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem-retrato/cabelo-moicano_loiro.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-moicano_loiro@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-moicano_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem-retrato/cabelo-moicano_ruivo.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-moicano_ruivo@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-moicano_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem-retrato/cabelo-moicano_grisalho.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-moicano_grisalho@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-moicano_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem-retrato/cabelo-moicano_branco.png",
+     "atlasScreen": "personagens/homem-retrato/cabelo-moicano_branco@2x.png",
+     "sheet": "personagens/homem-retrato/cabelo-moicano_branco.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-raspado",
    "slot": "hair",
    "layer": 4,

@@ -1415,8 +1415,8 @@
     "tag": "retrato-down",
     "frame": 0,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 167,
     "front": true
    },
    {
@@ -1439,8 +1439,8 @@
     "tag": "retrato-down",
     "frame": 1,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 167,
     "front": true
    },
    {
@@ -1463,8 +1463,8 @@
     "tag": "retrato-down",
     "frame": 2,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 166,
     "front": true
    },
    {
@@ -1487,8 +1487,8 @@
     "tag": "retrato-down",
     "frame": 3,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 166,
     "front": true
    },
    {
@@ -1511,8 +1511,8 @@
     "tag": "retrato-down",
     "frame": 4,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 166,
     "front": true
    },
    {
@@ -1535,8 +1535,8 @@
     "tag": "retrato-down",
     "frame": 5,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 166,
     "front": true
    },
    {
@@ -1559,8 +1559,8 @@
     "tag": "retrato-down",
     "frame": 6,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 166,
     "front": true
    },
    {
@@ -1583,8 +1583,8 @@
     "tag": "retrato-down",
     "frame": 7,
     "name": "enxada.lamina",
-    "x": 13,
-    "y": 157,
+    "x": 14,
+    "y": 167,
     "front": true
    },
    {
@@ -1607,8 +1607,8 @@
     "tag": "retrato-up",
     "frame": 8,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 75,
+    "x": 140,
+    "y": 84,
     "front": false
    },
    {
@@ -1631,8 +1631,8 @@
     "tag": "retrato-up",
     "frame": 9,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 75,
+    "x": 140,
+    "y": 84,
     "front": false
    },
    {
@@ -1655,8 +1655,8 @@
     "tag": "retrato-up",
     "frame": 10,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 75,
+    "x": 140,
+    "y": 84,
     "front": false
    },
    {
@@ -1679,8 +1679,8 @@
     "tag": "retrato-up",
     "frame": 11,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 74,
+    "x": 140,
+    "y": 83,
     "front": false
    },
    {
@@ -1703,8 +1703,8 @@
     "tag": "retrato-up",
     "frame": 12,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 74,
+    "x": 140,
+    "y": 83,
     "front": false
    },
    {
@@ -1727,8 +1727,8 @@
     "tag": "retrato-up",
     "frame": 13,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 74,
+    "x": 140,
+    "y": 83,
     "front": false
    },
    {
@@ -1751,8 +1751,8 @@
     "tag": "retrato-up",
     "frame": 14,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 75,
+    "x": 140,
+    "y": 84,
     "front": false
    },
    {
@@ -1775,8 +1775,8 @@
     "tag": "retrato-up",
     "frame": 15,
     "name": "enxada.lamina",
-    "x": 141,
-    "y": 75,
+    "x": 140,
+    "y": 84,
     "front": false
    },
    {
@@ -1800,7 +1800,7 @@
     "frame": 16,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 85,
+    "y": 94,
     "front": false
    },
    {
@@ -1824,7 +1824,7 @@
     "frame": 17,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 85,
+    "y": 94,
     "front": false
    },
    {
@@ -1848,7 +1848,7 @@
     "frame": 18,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 84,
+    "y": 94,
     "front": false
    },
    {
@@ -1872,7 +1872,7 @@
     "frame": 19,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 84,
+    "y": 93,
     "front": false
    },
    {
@@ -1896,7 +1896,7 @@
     "frame": 20,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 84,
+    "y": 93,
     "front": false
    },
    {
@@ -1920,7 +1920,7 @@
     "frame": 21,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 84,
+    "y": 93,
     "front": false
    },
    {
@@ -1944,7 +1944,7 @@
     "frame": 22,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 84,
+    "y": 94,
     "front": false
    },
    {
@@ -1968,7 +1968,7 @@
     "frame": 23,
     "name": "enxada.lamina",
     "x": -5,
-    "y": 85,
+    "y": 94,
     "front": false
    },
    {
@@ -1992,7 +1992,7 @@
     "frame": 24,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 148,
+    "y": 157,
     "front": true
    },
    {
@@ -2016,7 +2016,7 @@
     "frame": 25,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 148,
+    "y": 157,
     "front": true
    },
    {
@@ -2040,7 +2040,7 @@
     "frame": 26,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 148,
+    "y": 157,
     "front": true
    },
    {
@@ -2064,7 +2064,7 @@
     "frame": 27,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 147,
+    "y": 156,
     "front": true
    },
    {
@@ -2088,7 +2088,7 @@
     "frame": 28,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 147,
+    "y": 156,
     "front": true
    },
    {
@@ -2112,7 +2112,7 @@
     "frame": 29,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 147,
+    "y": 156,
     "front": true
    },
    {
@@ -2136,7 +2136,7 @@
     "frame": 30,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 148,
+    "y": 157,
     "front": true
    },
    {
@@ -2160,7 +2160,7 @@
     "frame": 31,
     "name": "enxada.lamina",
     "x": 159,
-    "y": 148,
+    "y": 157,
     "front": true
    },
    {
@@ -2184,7 +2184,7 @@
     "frame": 32,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 123,
+    "y": 132,
     "front": false
    },
    {
@@ -2208,7 +2208,7 @@
     "frame": 33,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 123,
+    "y": 132,
     "front": false
    },
    {
@@ -2232,7 +2232,7 @@
     "frame": 34,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 123,
+    "y": 132,
     "front": false
    },
    {
@@ -2256,7 +2256,7 @@
     "frame": 35,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 122,
+    "y": 131,
     "front": false
    },
    {
@@ -2280,7 +2280,7 @@
     "frame": 36,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 122,
+    "y": 131,
     "front": false
    },
    {
@@ -2304,7 +2304,7 @@
     "frame": 37,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 122,
+    "y": 131,
     "front": false
    },
    {
@@ -2328,7 +2328,7 @@
     "frame": 38,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 123,
+    "y": 132,
     "front": false
    },
    {
@@ -2352,7 +2352,7 @@
     "frame": 39,
     "name": "enxada.lamina",
     "x": -26,
-    "y": 123,
+    "y": 132,
     "front": false
    },
    {
@@ -2375,8 +2375,8 @@
     "tag": "retrato-down-right",
     "frame": 40,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 168,
+    "x": 91,
+    "y": 177,
     "front": true
    },
    {
@@ -2399,8 +2399,8 @@
     "tag": "retrato-down-right",
     "frame": 41,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 168,
+    "x": 91,
+    "y": 177,
     "front": true
    },
    {
@@ -2423,8 +2423,8 @@
     "tag": "retrato-down-right",
     "frame": 42,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 168,
+    "x": 91,
+    "y": 177,
     "front": true
    },
    {
@@ -2447,8 +2447,8 @@
     "tag": "retrato-down-right",
     "frame": 43,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 167,
+    "x": 91,
+    "y": 176,
     "front": true
    },
    {
@@ -2471,8 +2471,8 @@
     "tag": "retrato-down-right",
     "frame": 44,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 167,
+    "x": 91,
+    "y": 176,
     "front": true
    },
    {
@@ -2495,8 +2495,8 @@
     "tag": "retrato-down-right",
     "frame": 45,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 167,
+    "x": 91,
+    "y": 176,
     "front": true
    },
    {
@@ -2519,8 +2519,8 @@
     "tag": "retrato-down-right",
     "frame": 46,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 168,
+    "x": 91,
+    "y": 177,
     "front": true
    },
    {
@@ -2543,8 +2543,8 @@
     "tag": "retrato-down-right",
     "frame": 47,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 168,
+    "x": 91,
+    "y": 177,
     "front": true
    },
    {
@@ -2567,8 +2567,8 @@
     "tag": "retrato-up-left",
     "frame": 48,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 65,
+    "x": 63,
+    "y": 74,
     "front": false
    },
    {
@@ -2591,8 +2591,8 @@
     "tag": "retrato-up-left",
     "frame": 49,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 65,
+    "x": 63,
+    "y": 74,
     "front": false
    },
    {
@@ -2615,8 +2615,8 @@
     "tag": "retrato-up-left",
     "frame": 50,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 65,
+    "x": 63,
+    "y": 74,
     "front": false
    },
    {
@@ -2639,8 +2639,8 @@
     "tag": "retrato-up-left",
     "frame": 51,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 64,
+    "x": 63,
+    "y": 73,
     "front": false
    },
    {
@@ -2663,8 +2663,8 @@
     "tag": "retrato-up-left",
     "frame": 52,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 64,
+    "x": 63,
+    "y": 73,
     "front": false
    },
    {
@@ -2687,8 +2687,8 @@
     "tag": "retrato-up-left",
     "frame": 53,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 64,
+    "x": 63,
+    "y": 73,
     "front": false
    },
    {
@@ -2711,8 +2711,8 @@
     "tag": "retrato-up-left",
     "frame": 54,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 65,
+    "x": 63,
+    "y": 74,
     "front": false
    },
    {
@@ -2735,8 +2735,8 @@
     "tag": "retrato-up-left",
     "frame": 55,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 65,
+    "x": 63,
+    "y": 74,
     "front": false
    },
    {
@@ -2760,7 +2760,7 @@
     "frame": 56,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 110,
+    "y": 119,
     "front": false
    },
    {
@@ -2784,7 +2784,7 @@
     "frame": 57,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 110,
+    "y": 119,
     "front": false
    },
    {
@@ -2808,7 +2808,7 @@
     "frame": 58,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 110,
+    "y": 118,
     "front": false
    },
    {
@@ -2832,7 +2832,7 @@
     "frame": 59,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 109,
+    "y": 118,
     "front": false
    },
    {
@@ -2856,7 +2856,7 @@
     "frame": 60,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 109,
+    "y": 118,
     "front": false
    },
    {
@@ -2880,7 +2880,7 @@
     "frame": 61,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 109,
+    "y": 118,
     "front": false
    },
    {
@@ -2904,7 +2904,7 @@
     "frame": 62,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 110,
+    "y": 118,
     "front": false
    },
    {
@@ -2928,7 +2928,7 @@
     "frame": 63,
     "name": "enxada.lamina",
     "x": 180,
-    "y": 110,
+    "y": 119,
     "front": false
    },
    {
