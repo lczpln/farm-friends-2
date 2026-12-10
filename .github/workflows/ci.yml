@@ -27,8 +27,10 @@ jobs:
       - run: pnpm check:maps
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
-      # Informational: software WebGL on CI runners, compare runs with each other, not with a phone.
-      - run: pnpm perf | tee -a "$GITHUB_STEP_SUMMARY"
+      # Informational (no budget fails it): software WebGL on CI runners, compare runs with each other, not with a
+      # phone. Only on main, where the history of runs lives; it rebuilds the client and takes about 2 minutes.
+      - if: github.event_name == 'push'
+        run: pnpm perf | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

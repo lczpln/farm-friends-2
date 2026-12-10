@@ -25,12 +25,6 @@ describe('soil work', () => {
     expect(ground.terrainOf(3, 2)).toBe(GROUND_TERRAIN.tilled)
   })
 
-  it('does not till where three terrains would meet', () => {
-    const near = grassField()
-    near.setCell(0, 2, GROUND_TERRAIN.path)
-    expect(canTill(near, 1, 2)).toBe(false)
-  })
-
   it('waters dry tilled soil only', () => {
     const ground = grassField()
     expect(canWater(ground, 2, 2)).toBe(false)

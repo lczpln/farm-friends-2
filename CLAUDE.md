@@ -163,5 +163,8 @@ it was drawn by the same artist as that house.
   dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
-- Every rule or gameplay change gets a Vitest test or a Playwright check. Record perf before and after optimizing
-  (`docs/perf/baseline.md`).
+- Every rule or gameplay change gets a Vitest test. Record perf before and after optimizing (`docs/perf/baseline.md`).
+- Test policy (Lucas, 2026-12-10): no redundant tests. A test must catch a breakage no other test catches. Rules,
+  numbers and pure logic are Vitest tests. An e2e proves a player flow end to end (input -> scene -> server -> screen)
+  that Vitest cannot: before adding one, find the spec that already walks that flow and extend it (one flow, one
+  test). E2e runs on the desktop project; tag a test `PHONE_TAG` (`@phone`) only for touch or the upright layout.
