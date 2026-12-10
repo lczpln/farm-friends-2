@@ -138,7 +138,7 @@ export class BagPanel {
 
   /** The Bolsa button's top edge on the screen: what floats over the world keeps above it. */
   get buttonTop(): number {
-    return this.button.y
+    return this.button.corner.top
   }
 
   buttonCentre(): { x: number; y: number } {
