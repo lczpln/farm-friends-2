@@ -120,15 +120,17 @@ export class FarmCreationScene extends Phaser.Scene {
 
   /**
    * Slides the backdrop (`height` tall) up until the characters' feet clear the speech box (a short phone screen would
-   * hide them behind it), never so far that its bottom edge comes into view.
+   * hide them behind it), never so far that its bottom edge comes into view (a tall screen keeps it at the bottom).
    */
   private backdropTop(height: number): number {
     const dialogTop = this.scale.height - LAYOUT.dialogFromBottom - this.textures.getFrame(ENTRY_SCENE.dialogBox).height
     const lowestFoot = Math.max(LAYOUT.uncleFoot.y, LAYOUT.playerFoot.y)
     const wanted = dialogTop - LAYOUT.stageAboveDialog - lowestFoot
     const lowest = this.scale.height - height
-    // A tall screen anchors the ground at the bottom; the sky goes on above it (LiveBackdrop).
-    return Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), Math.max(lowest, 0)))
+    // A tall screen anchors the ground at the bottom (never black under the speech box); the sky goes on above it
+    // (LiveBackdrop).
+    if (lowest > 0) return Math.round(lowest)
+    return Math.round(Phaser.Math.Clamp(wanted, lowest, 0))
   }
 
   /** The uncle at the foot of the porch steps, the player in front of him, facing each other. */

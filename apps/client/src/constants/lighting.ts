@@ -72,10 +72,10 @@ export const SKY_LIGHT_KEYS: readonly SkyLightKey[] = [
   { minute: at(18, 30), top: 0x7468b0, horizon: 0xe89c80 },
   { minute: at(19, 45), top: 0x2c3870, horizon: 0x4a5a94 },
 ]
-/** The sky band is lit in this many hard steps from the horizon up, dithered where two meet (pixel art). */
+/** The sky band is lit in this many hard steps from the horizon up (pixel art: no smooth gradient). */
 export const SKY_LIGHT_BANDS = 6
 /** A screen scene's low-sun glow, as a share of the farm's: the ground warms to peach instead of mustard (critic r1). */
-export const SCREEN_GLOW_SHARE = 0.35
+export const SCREEN_GLOW_SHARE = 0.15
 
 /** Above every y-sorted world sprite and the farmer's ghost, under names, bubbles and the HUD. */
 export const LIGHT_MAP_DEPTH = 750_000
