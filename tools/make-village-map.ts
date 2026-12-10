@@ -187,12 +187,14 @@ const DRESSING: readonly Placed[] = [
   ['pedrinhas_p', 30.2, 19.6],
 ]
 
-/** One street lamp per gathering place (critic, 2026-12-10): lit at night through PIECE_LIGHTS. */
+/**
+ * One street lamp per gathering place (critic, 2026-12-10): lit at night through PIECE_LIGHTS. The chapel forecourt
+ * gets its lamp only when the chapel is restored (Lucas, 2026-12-10): restoring it brings light to the square.
+ */
 const LAMPS: readonly Placed[] = [
   ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
   ['poste', 21.7, 20.6], // The fair square, by the fountain.
   ['poste', 21.6, 16.2], // Before the venda's door, clear of the fair stall.
-  ['poste', 10.5, 5.5], // The chapel forecourt.
 ]
 
 /** Trees round the village, off the streets and clear of the buildings. */
