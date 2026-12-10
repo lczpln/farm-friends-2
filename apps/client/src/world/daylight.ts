@@ -65,11 +65,11 @@ export function parseLightHour(text: string | null): number | undefined {
 
 /**
  * A flame's strength factor at a time: 1 ± `amount`, two sines mixed so it wavers without a visible loop; `phase`
- * keeps two lanterns from flickering together.
+ * keeps two lanterns from flickering together; `speed` scales FLICKER_HZ (a slow forge, a quick small flame).
  */
-export function flickerAt(timeMs: number, amount: number, phase: number): number {
+export function flickerAt(timeMs: number, amount: number, phase: number, speed = 1): number {
   if (amount === 0) return 1
-  const seconds = timeMs / 1000
+  const seconds = (timeMs / 1000) * speed
   const [slow, fast] = FLICKER_HZ
   const wave =
     0.6 * Math.sin((seconds * slow + phase) * Math.PI * 2) +

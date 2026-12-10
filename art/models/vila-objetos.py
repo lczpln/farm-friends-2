@@ -7,8 +7,8 @@
 - "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
 - "placa-fazenda" / "placa-vila": signposts whose board carries the place name, painted on in the piece's drawn
   part (critic, 2026-12-09): one board wide enough for "FAZENDA", one tall enough for "VILA DO" over "SINO".
-- "poste": a street lamp for the squares (critic, 2026-12-10): a stone foot, an iron post and a lantern on top whose
-  glass is lit (the game adds its light pool at night, PIECE_LIGHTS).
+- "poste": a rural street lamp for the squares (critic, 2026-12-10): a wooden post with a short arm and a hanging
+  lantern whose glass is lit (the game adds its light pool at night, PIECE_LIGHTS).
 
 Run: `mlab blender vila-objetos.py banca --out banca-feira.glb`.
 Units: art px at density 1 ("unit": 2), atelier axes through common (y up, z toward the eye).
@@ -23,9 +23,10 @@ from common import art_box, art_cone, art_sphere, export, lathe, lathe_at, mater
 OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
        "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb", "poste": "poste.glb"}
 
-# The street lamp (art px at density 1): post height to the lantern's floor, lantern glass size.
-LAMP_POST_H = 44.0
-LAMP_GLASS = (6.0, 8.0)
+# The street lamp (art px at density 1): post height above its stone foot, arm length, lantern glass size.
+LAMP_POST_H = 30.0
+LAMP_ARM = 10.0
+LAMP_GLASS = (4.4, 5.6)
 
 # Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
 NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0)}
@@ -113,20 +114,25 @@ def placa_nome(name):
 
 
 def poste():
+    """A wooden post about 1.3x the farmer's height with a short arm; the lantern hangs from the arm's end."""
+    wood = slot("madeira")
     iron = slot("ferro")
-    art_box("foot", (8, 4, 8), (0, 2, 0), slot("pedra"))
-    art_box("post", (2.6, LAMP_POST_H - 4, 2.6), (0, 4 + (LAMP_POST_H - 4) / 2, 0), iron)
-    art_box("collar", (4.4, 2, 4.4), (0, LAMP_POST_H - 1, 0), iron)
+    art_box("foot", (6, 3, 6), (0, 1.5, 0), slot("pedra"))
+    art_box("post", (3, LAMP_POST_H, 3), (0, 3 + LAMP_POST_H / 2, 0), wood)
+    top = 3 + LAMP_POST_H
+    art_box("arm", (LAMP_ARM, 2, 2), (LAMP_ARM / 2, top - 2, 0), wood)
+    art_box("brace", (5, 1.4, 1.4), (2.2, top - 5, 0), wood, rot=(0, 0, 40))
     w, h = LAMP_GLASS
-    floor = LAMP_POST_H
-    art_box("lamp-floor", (w + 2, 1.4, w + 2), (0, floor + 0.7, 0), iron)
-    art_box("glass", (w, h, w), (0, floor + 1.4 + h / 2, 0), slot("vidro"))
+    x = LAMP_ARM - 2
+    art_box("hook", (0.8, 2.4, 0.8), (x, top - 4.2, 0), iron)
+    cap_y = top - 5.4
+    art_cone("cap", w / 2 + 1.4, 0.6, 2.6, (x, cap_y - 1.3 + 2.6 / 2, 0), iron, segments=4)
+    glass_mid = cap_y - 1.3 - h / 2
+    art_box("glass", (w, h, w), (x, glass_mid, 0), slot("vidro"))
     for sx in (-1, 1):
         for sz in (-1, 1):
-            art_box(f"bar{sx}{sz}", (1.2, h, 1.2), (sx * w / 2, floor + 1.4 + h / 2, sz * w / 2), iron)
-    top = floor + 1.4 + h
-    art_cone("cap", w / 2 + 2.4, 0.8, 4, (0, top + 2, 0), iron, segments=4)
-    art_sphere("finial", 1.2, (0, top + 4.6, 0), iron, segments=6)
+            art_box(f"bar{sx}{sz}", (0.9, h, 0.9), (x + sx * w / 2, glass_mid, sz * w / 2), iron)
+    art_box("lamp-floor", (w + 1.6, 1.2, w + 1.6), (x, glass_mid - h / 2 - 0.6, 0), iron)
 
 
 reset()

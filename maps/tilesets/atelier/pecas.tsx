@@ -1706,9 +1706,9 @@
    <property name="piece" value="poste"/>
    <property name="frame" value="poste"/>
   </properties>
-  <image source="pecas/poste.png" width="72" height="208"/>
+  <image source="pecas/poste.png" width="62" height="120"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="36" y="104">
+   <object id="1" name="pegada" x="31" y="60">
     <polygon points="0,-5.66 11.31,0 0,5.66 -11.31,0"/>
    </object>
   </objectgroup>

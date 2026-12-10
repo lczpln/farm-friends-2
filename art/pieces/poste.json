@@ -19,6 +19,13 @@
     "brightness": 0.05
    }
   },
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
   "ferro": {
    "material": "plain",
    "values": {

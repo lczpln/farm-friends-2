@@ -6656,8 +6656,8 @@
   {
    "id": 174,
    "image": "pecas/poste.png",
-   "imagewidth": 72,
-   "imageheight": 208,
+   "imagewidth": 62,
+   "imageheight": 120,
    "properties": [
     {
      "name": "piece",
@@ -6687,8 +6687,8 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 36,
-      "y": 104,
+      "x": 31,
+      "y": 60,
       "polygon": [
        {
         "x": 0,

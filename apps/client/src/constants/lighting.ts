@@ -59,6 +59,8 @@ export interface LightLook {
   strength: number
   /** 0 = steady (a window); a flame wavers its strength by up to this share. */
   flicker: number
+  /** How fast the flame wavers, times FLICKER_HZ: a forge breathes slowly, a lantern's small flame quicker. */
+  flickerSpeed: number
 }
 
 /** Light pools are drawn in this many hard steps, dithered where two steps meet, so light stays pixel art. */
@@ -74,21 +76,86 @@ export const FLICKER_HZ = [1.7, 4.3] as const
 
 export const LIGHT_LOOK = {
   /** The glass of a lit window: a small warm glow around the pane. */
-  window: { radiusX: atDensity(14), radiusY: atDensity(14), colour: 0xffc470, strength: 0.85, flicker: 0 },
+  window: {
+    radiusX: atDensity(14),
+    radiusY: atDensity(14),
+    colour: 0xffc470,
+    strength: 0.85,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** The light a window or a door throws on the ground in front of the house. */
-  groundPool: { radiusX: atDensity(40), radiusY: atDensity(20), colour: 0xe8a050, strength: 0.6, flicker: 0 },
+  groundPool: {
+    radiusX: atDensity(40),
+    radiusY: atDensity(20),
+    colour: 0xe8a050,
+    strength: 0.6,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** A wall lantern or a street lamp: a bright flame with a wide pool. */
-  lantern: { radiusX: atDensity(16), radiusY: atDensity(16), colour: 0xffb068, strength: 1, flicker: 0.08 },
+  lantern: {
+    radiusX: atDensity(16),
+    radiusY: atDensity(16),
+    colour: 0xffb068,
+    strength: 1,
+    flicker: 0.05,
+    flickerSpeed: 1.4,
+  },
   /** A lantern's weaker pool on the ground below it (amber: yellow over green grass turns mustard). */
-  lanternGround: { radiusX: atDensity(26), radiusY: atDensity(13), colour: 0xffb068, strength: 0.4, flicker: 0.08 },
+  lanternGround: {
+    radiusX: atDensity(26),
+    radiusY: atDensity(13),
+    colour: 0xffb068,
+    strength: 0.4,
+    flicker: 0.08,
+    flickerSpeed: 1,
+  },
+  /** A street lamp's circle of light on the ground: wide and strong enough to read as a lit circle. */
+  lampGround: {
+    radiusX: atDensity(36),
+    radiusY: atDensity(18),
+    colour: 0xffb068,
+    strength: 0.45,
+    flicker: 0.05,
+    flickerSpeed: 1.4,
+  },
   /** The farmer's own small warm light at night (about two tiles across), so night work stays readable. */
-  carried: { radiusX: atDensity(64), radiusY: atDensity(32), colour: 0xffc890, strength: 0.55, flicker: 0 },
+  carried: {
+    radiusX: atDensity(64),
+    radiusY: atDensity(32),
+    colour: 0xffc890,
+    strength: 0.55,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** The light a lit window throws on the ground under it: small and low, so a house reads as lived in. */
-  windowGround: { radiusX: atDensity(20), radiusY: atDensity(10), colour: 0xffb068, strength: 0.3, flicker: 0 },
+  windowGround: {
+    radiusX: atDensity(20),
+    radiusY: atDensity(10),
+    colour: 0xffb068,
+    strength: 0.3,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** A forge's warm spill on the ground and the anvil around it (about two tiles): the village's brightest light. */
-  forgeGround: { radiusX: atDensity(64), radiusY: atDensity(32), colour: 0xff9a50, strength: 0.8, flicker: 0.15 },
+  forgeGround: {
+    radiusX: atDensity(64),
+    radiusY: atDensity(32),
+    colour: 0xff9a50,
+    strength: 0.8,
+    flicker: 0.15,
+    flickerSpeed: 0.9,
+  },
   /** A forge's mouth: a strong, red, restless light. */
-  forge: { radiusX: atDensity(36), radiusY: atDensity(26), colour: 0xff8a40, strength: 1, flicker: 0.15 },
+  forge: {
+    radiusX: atDensity(36),
+    radiusY: atDensity(26),
+    colour: 0xff8a40,
+    strength: 1,
+    flicker: 0.15,
+    flickerSpeed: 0.9,
+  },
 } as const satisfies Record<string, LightLook>
 
 export type LightKind = keyof typeof LIGHT_LOOK
@@ -99,6 +166,11 @@ export interface PieceLight {
   x: number
   y: number
 }
+
+/** The street lamp's hanging lantern glass, art px from the `poste` foot (the ground under it is LAMP_GROUND_Y). */
+const LAMP_GLASS_X = 12
+const LAMP_GLASS_Y = -33
+const LAMP_GROUND_Y = 6
 
 /**
  * The lights each piece (atlas frame) carries, measured on its drawing (density 2 art px from the pivot).
@@ -158,8 +230,8 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
   ],
   // The village's street lamp: the lit lantern on top, its pool round the foot.
   poste: [
-    { kind: 'lantern', x: 0, y: -83 },
-    { kind: 'lanternGround', x: 0, y: 4 },
+    { kind: 'lantern', x: LAMP_GLASS_X, y: LAMP_GLASS_Y },
+    { kind: 'lampGround', x: LAMP_GLASS_X, y: LAMP_GROUND_Y },
   ],
 }
 
