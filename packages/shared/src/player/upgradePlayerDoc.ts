@@ -11,9 +11,10 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   1: (doc) => ({ ...doc, fishing: { cast: null, album: {} } }),
   /** 2 -> 3: wild things to cut (nothing cut yet: the unused clearedPieces list goes) and the wooden scythe. */
   2: (doc) => {
-    const { clearedPieces: _unused, ...rest } = doc
+    const upgraded: Record<string, unknown> = { ...doc, wilds: {} }
+    delete upgraded.clearedPieces
     const tools = doc.tools as { tiers: Record<string, number> }
-    return { ...rest, wilds: {}, tools: { ...tools, tiers: { ...tools.tiers, foice: 0 } } }
+    return { ...upgraded, tools: { ...tools, tiers: { ...tools.tiers, foice: 0 } } }
   },
 }
 

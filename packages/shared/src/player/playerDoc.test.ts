@@ -47,9 +47,10 @@ describe('upgradePlayerDoc', () => {
 
   it('upgrades a version 2 doc: nothing cut yet and a wooden foice', () => {
     const doc = newDoc()
-    const { wilds: _wilds, ...rest } = doc
-    const v2 = { ...rest, v: 2, clearedPieces: [], tools: { ...doc.tools, tiers: { ...doc.tools.tiers } } }
-    delete (v2.tools.tiers as Partial<typeof doc.tools.tiers>).foice
+    const tiers: Partial<typeof doc.tools.tiers> = { ...doc.tools.tiers }
+    delete tiers.foice
+    const v2: Record<string, unknown> = { ...doc, v: 2, clearedPieces: [], tools: { ...doc.tools, tiers } }
+    delete v2.wilds
     expect(upgradePlayerDoc(v2)).toEqual(doc)
   })
 })
