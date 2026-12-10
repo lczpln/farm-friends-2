@@ -35,10 +35,16 @@
    }
   },
   "pano-a": {
-   "material": "@algodao"
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.18
+   }
   },
   "pano-b": {
-   "material": "@fruta"
+   "material": "@fruta",
+   "values": {
+    "brightness": -0.12
+   }
   },
   "caixotes": {
    "material": "tabuas",
@@ -60,6 +66,12 @@
    "material": "@contorno",
    "values": {
     "brightness": 0.3
+   }
+  },
+  "bainha": {
+   "material": "@fruta",
+   "values": {
+    "brightness": -0.45
    }
   }
  }

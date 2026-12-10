@@ -57,10 +57,15 @@ def banca():
     # The awning covers the whole stall, high at the back and low over the street, on four posts that reach it
     back_y, front_y = AWNING_BACK_Y, AWNING_FRONT_Y
     back_z, front_z = -d / 2 - 2, d / 2 + 4
+    def cloth_y(z):
+        return back_y + (front_y - back_y) * (z - back_z) / (front_z - back_z)
+
+    # Posts stop just under the cloth (a post through it reads as a stain on top)
     for x in (-w / 2 + 2, w / 2 - 2):
-        for z, h in ((-d / 2 + 2, back_y - 1), (d / 2 - 2, front_y + 0.5)):
+        for z in (-d / 2 + 2, d / 2 - 2):
+            h = cloth_y(z) - 0.9
             art_box(f"post{x}{z}", (2.4, h, 2.4), (x, h / 2, z), wood)
-    # Striped cloth: stripes alternate two slots, with a short valance hanging over the street edge
+    # Striped cloth: stripes alternate two slots; a darker hem under the street edge and a scalloped valance
     stripes = 6
     sw = (w + 6) / stripes
     for i in range(stripes):
@@ -68,7 +73,11 @@ def banca():
         cx = -w / 2 - 3 + sw * (i + 0.5)
         prism(f"cloth{i}", [(back_z, back_y), (front_z, front_y), (front_z, front_y - 0.8), (back_z, back_y - 0.8)],
               sw, cloth, along="x", centre=(cx, 0, 0))
-        art_box(f"valance{i}", (sw, AWNING_VALANCE, 0.8), (cx, front_y - AWNING_VALANCE / 2, front_z), cloth)
+        for t in range(2):
+            drop = AWNING_VALANCE if t == 0 else AWNING_VALANCE - 1.5
+            tx = cx - sw / 4 + t * sw / 2
+            art_box(f"valance{i}-{t}", (sw / 2, drop, 0.8), (tx, front_y - drop / 2, front_z), cloth)
+    art_box("hem", (w + 6, 0.8, 1.2), (0, front_y - 1.2, front_z - 1.0), slot("bainha"))
     # Goods on the counter: three crates, fruit heaps in them
     crates = slot("caixotes")
     for i, x in enumerate((-14, 0, 14)):

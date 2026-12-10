@@ -947,7 +947,7 @@
   {
    "id": 26,
    "image": "pecas/banca-feira.png",
-   "imagewidth": 146,
+   "imagewidth": 148,
    "imageheight": 206,
    "properties": [
     {
@@ -978,7 +978,7 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 73,
+      "x": 74,
       "y": 103,
       "polygon": [
        {

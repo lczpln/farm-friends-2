@@ -253,9 +253,9 @@
    <property name="piece" value="banca-feira"/>
    <property name="frame" value="banca-feira"/>
   </properties>
-  <image source="pecas/banca-feira.png" width="146" height="206"/>
+  <image source="pecas/banca-feira.png" width="148" height="206"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="73" y="103">
+   <object id="1" name="pegada" x="74" y="103">
     <polygon points="-19.09,-22.27 44.55,9.55 19.09,22.27 -44.55,-9.55"/>
    </object>
   </objectgroup>
