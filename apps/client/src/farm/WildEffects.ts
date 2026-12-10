@@ -142,7 +142,9 @@ export class WildEffects {
         onUpdate: () => {
           blade.setPosition(
             Math.round(start.x + (land.x - start.x) * hop.t),
-            Math.round(start.y + (land.y - start.y) * hop.t - Math.sin(hop.t * Math.PI) * lift - feel.bladeHopPx * (1 - hop.t)),
+            Math.round(
+              start.y + (land.y - start.y) * hop.t - Math.sin(hop.t * Math.PI) * lift - feel.bladeHopPx * (1 - hop.t),
+            ),
           )
           blade.setAngle(feel.bladeSpinDegrees * hop.t * (i % 2 === 0 ? 1 : -1))
           blade.setAlpha(1 - hop.t * hop.t)

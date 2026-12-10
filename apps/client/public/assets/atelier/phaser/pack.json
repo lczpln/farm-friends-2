@@ -274,7 +274,7 @@
     "type": "aseprite",
     "key": "personagem_homem_morena__corpo",
     "textureURL": "personagens/homem_morena/corpo.png",
-    "atlasURL": "personagens/homem/corpo.json"
+    "atlasURL": "personagens/homem_morena/corpo.json"
    },
    {
     "type": "json",
@@ -690,7 +690,7 @@
     "type": "aseprite",
     "key": "personagem_mulher_escura__corpo",
     "textureURL": "personagens/mulher_escura/corpo.png",
-    "atlasURL": "personagens/mulher/corpo.json"
+    "atlasURL": "personagens/mulher_escura/corpo.json"
    },
    {
     "type": "json",

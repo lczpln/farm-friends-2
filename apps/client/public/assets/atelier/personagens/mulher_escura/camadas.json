@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": "escura",
  "frameArt": [
-  99,
-  84
+  127,
+  102
  ],
  "pivot": [
-  49,
-  61
+  63,
+  71
  ],
  "pixelScale": 2,
  "rows": [
@@ -148,13 +148,87 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "cortar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    80,
+    90,
+    70,
+    130,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "rocar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    50,
+    70,
+    150,
+    90,
+    60,
+    130,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "catar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    70,
+    90,
+    110,
+    170,
+    120,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
   "atlas": "personagens/mulher_escura/corpo.png",
   "atlasScreen": "personagens/mulher_escura/corpo@2x.png",
-  "sheet": "personagens/mulher/corpo.json",
-  "shadow": "personagens/mulher/corpo_sombra.png"
+  "sheet": "personagens/mulher_escura/corpo.json",
+  "shadow": "personagens/mulher_escura/corpo_sombra.png"
  },
  "layers": [
   {
