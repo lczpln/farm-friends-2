@@ -27,7 +27,7 @@ describe('PixelCamera', () => {
     for (let step = 0; step < 30; step++) {
       target.x += 0.37
       target.y += 0.21
-      view.update()
+      view.update(16)
       expect(Number.isInteger(camera.scrollX)).toBe(true)
       expect(Number.isInteger(camera.scrollY)).toBe(true)
     }
@@ -43,5 +43,26 @@ describe('PixelCamera', () => {
     view.panBy(10.4, -3.2)
     expect(camera.scrollX).toBe(Math.round(200 - 10.4 - 181 / 2))
     expect(camera.scrollY).toBe(Math.round(100 + 3.2 - 321 / 2))
+  })
+
+  it('glides back to the target over the given time, leaving gently, then follows it', () => {
+    const camera = fakeCamera()
+    const view = new PixelCamera(camera as unknown as Phaser.Cameras.Scene2D.Camera)
+    view.follow({ x: 0, y: 0 })
+    view.stopFollow()
+    view.panBy(-1000, 0)
+    const startX = camera.scrollX
+    const target = { x: 0, y: 0 }
+    view.glideTo(target, 400)
+    view.update(40)
+    // Eased: the first tenth of the time covers far less than a tenth of the way.
+    expect(startX - camera.scrollX).toBeGreaterThan(0)
+    expect(startX - camera.scrollX).toBeLessThan(100)
+    view.update(360)
+    expect(camera.scrollX).toBe(Math.round(-181 / 2))
+    target.x = 50
+    view.update(16)
+    expect(view.following).toBe(true)
+    expect(camera.scrollX).toBeGreaterThan(Math.round(-181 / 2))
   })
 })

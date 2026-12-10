@@ -6,6 +6,8 @@ const CAMERA_SETTLE_MS = 600
 /** The camera has arrived when the player is within this share of the canvas from its centre. */
 const CENTRED_SHARE = 0.05
 const CAMERA_ARRIVE_TIMEOUT_MS = 10_000
+/** A drag across the whole canvas starts and ends this far inside its edges (CSS px). */
+const PIN_DRAG_INSET_PX = 4
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
 
@@ -110,30 +112,48 @@ test(
   },
 )
 
-test('a one-finger drag on the ground pans the camera, and a walk order brings it back to the player', async ({
+test("a one-finger drag pans the camera; the farmer's pin and a walk order each bring it back to the player", async ({
   page,
 }) => {
   await openGame(page)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   const before = await page.evaluate(() => window.__ff2!.cameraScroll())
   const box = (await page.locator('canvas').boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 80, { steps: 10 })
-  await page.mouse.up()
+  const drag = async (fromX: number, toX: number, dy: number) => {
+    await page.mouse.move(fromX, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(toX, box.y + box.height / 2 + dy, { steps: 10 })
+    await page.mouse.up()
+  }
+  // The farmer at the middle, dragged across the whole canvas: they leave the screen.
+  await drag(box.x + PIN_DRAG_INSET_PX, box.x + box.width - PIN_DRAG_INSET_PX, 0)
   const after = await page.evaluate(() => window.__ff2!.cameraScroll())
   expect(after.x).toBeLessThan(before.x - 10)
   expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
 
-  const end = await walkTo(page, 15, 21)
   // The camera glides a little each frame, so on a slow CI runner it is still on its way after CAMERA_SETTLE_MS
   // (27 px short once): wait for it to arrive rather than for a fixed time.
-  const offCentre = async () => {
-    const onPage = await page.evaluate(([u, v]) => window.__ff2!.tileToPage(u!, v!), [end.u, end.v])
+  const offCentre = async (u: number, v: number) => {
+    const onPage = await page.evaluate(([tu, tv]) => window.__ff2!.tileToPage(tu!, tv!), [u, v])
     return Math.max(
       Math.abs(onPage.x - (box.x + box.width / 2)) / box.width,
       Math.abs(onPage.y - (box.y + box.height / 2)) / box.height,
     )
   }
-  await expect.poll(offCentre, { timeout: CAMERA_ARRIVE_TIMEOUT_MS }).toBeLessThan(CENTRED_SHARE)
+  // A pin on the screen's edge shows where the farmer went; a tap on it glides the view back and it goes away.
+  const readPin = () => page.evaluate(() => window.__ff2!.farmerPinOnPage())
+  await expect.poll(readPin).not.toBeNull()
+  // Let it spring to full size before tapping it.
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  const pin = await readPin()
+  expect(pin!.x).toBeGreaterThan(box.x + box.width / 2)
+  await page.mouse.click(pin!.x, pin!.y)
+  const here = await position(page)
+  await expect.poll(() => offCentre(here.u, here.v), { timeout: CAMERA_ARRIVE_TIMEOUT_MS }).toBeLessThan(CENTRED_SHARE)
+  await expect.poll(readPin).toBeNull()
+  expect(await page.evaluate(() => window.__ff2!.bubblesOnPage())).toEqual([])
+
+  await drag(box.x + box.width / 2, box.x + box.width / 2 + 80, 80)
+  const end = await walkTo(page, 15, 21)
+  await expect.poll(() => offCentre(end.u, end.v), { timeout: CAMERA_ARRIVE_TIMEOUT_MS }).toBeLessThan(CENTRED_SHARE)
 })
