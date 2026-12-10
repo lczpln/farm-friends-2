@@ -97,8 +97,8 @@ export interface PieceLight {
 }
 
 /**
- * The lights each piece (atlas frame) carries, measured on its drawing (density 2 art px from the pivot). Add a
- * piece here when its art lands: the village's lamps and the smithy's forge come with the Vila do Sino buildings.
+ * The lights each piece (atlas frame) carries, measured on its drawing (density 2 art px from the pivot).
+ * Add a piece here when its art lands.
  */
 export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
   'casa-pedra': [
@@ -109,6 +109,40 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'lantern', x: -112, y: -50 },
     { kind: 'lanternGround', x: -112, y: 6 },
     { kind: 'groundPool', x: -78, y: 22 },
+  ],
+  // Vila do Sino: the ruins (capela, torre, coreto) stay dark until they are restored.
+  venda: [
+    { kind: 'window', x: 98, y: -52 },
+    { kind: 'window', x: -109, y: -34 },
+    { kind: 'window', x: -71, y: -27 },
+    { kind: 'window', x: -28, y: 5 },
+    { kind: 'groundPool', x: -80, y: 30 },
+  ],
+  forja: [
+    { kind: 'window', x: -30, y: -31 },
+    { kind: 'window', x: -69, y: -27 },
+    { kind: 'forge', x: 55, y: 5 },
+    { kind: 'groundPool', x: -48, y: 26 },
+  ],
+  carpintaria: [
+    { kind: 'window', x: -50, y: -69 },
+    { kind: 'window', x: 17, y: 2 },
+    { kind: 'groundPool', x: -62, y: 23 },
+  ],
+  'casa-zeca': [
+    { kind: 'window', x: -71, y: -46 },
+    { kind: 'window', x: -37, y: -19 },
+    { kind: 'window', x: -8, y: -5 },
+    { kind: 'groundPool', x: -84, y: 14 },
+  ],
+  'casa-cedinho': [
+    { kind: 'window', x: -58, y: -48 },
+    { kind: 'window', x: 62, y: -16 },
+    { kind: 'window', x: -18, y: -12 },
+    { kind: 'lantern', x: -78, y: -43 },
+    { kind: 'lantern', x: -43, y: 1 },
+    { kind: 'lanternGround', x: -43, y: 8 },
+    { kind: 'groundPool', x: -95, y: 18 },
   ],
 }
 
