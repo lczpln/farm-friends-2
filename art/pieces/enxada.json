@@ -1,7 +1,7 @@
 {
  "id": "enxada",
  "label": "Enxada",
- "note": "The hoe the farmer holds while tilling (critique 01): a wooden handle along +y, the iron blade at its top turned forward. Held in both hands: grip near the butt, grip2 up the handle; lamina is the blade's edge (dust spawns there).",
+ "note": "The hoe the farmer holds while tilling (Lucas 2026-12-10, after his reference): a long wooden handle along +y, an iron socket at its top and a long flat rectangular blade hanging forward and down from it, its straight edge to the ground. Held in both hands: grip near the butt, grip2 up the handle; lamina is the blade edge (dust spawns there).",
  "anchors": {
   "grip": [
    0,
@@ -14,8 +14,8 @@
    0
   ],
   "lamina": [
-   14,
-   58,
+   20,
+   57,
    0
   ]
  },
@@ -38,7 +38,16 @@
    "material": "plain",
    "values": {
     "color": "@ferro",
-    "amplitude": 0.12
+    "amplitude": 0.06,
+    "brightness": 0.22
+   }
+  },
+  "olho": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.22
    }
   }
  }
