@@ -78,7 +78,7 @@ export class OcclusionFade {
   constructor(
     images: readonly Phaser.GameObjects.Image[],
     private readonly coversPoint: CoversPoint,
-    /** Spike (`?recorte`): open a window round the farmer instead of fading the whole piece. */
+    /** Opens a window round the farmer through tall pieces instead of fading them whole. */
     private readonly cutout?: OcclusionCutout,
   ) {
     this.occluders = images

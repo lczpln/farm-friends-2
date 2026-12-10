@@ -3,7 +3,7 @@ import { FARMER_BODY_HEIGHT_PX, OCCLUSION_CUTOUT } from '../constants/render'
 import { shapeTexture } from './glowTexture'
 
 /**
- * Spike (beauty pass step 3b, debug `?recorte` only): a soft window cut through a tall piece in front of the farmer,
+ * Beauty pass step 3b (Lucas, 2026-12-10): a soft window cut through a tall piece in front of the farmer,
  * around their body, instead of fading the whole piece. The piece gets an inverted mask among its internal filters
  * (Phaser 4: drawn at the piece's own size, so it costs little). The mask is a dithered disc drawn through a still
  * camera at the origin, so its place is a place in the piece's own picture: where the farmer's body is.

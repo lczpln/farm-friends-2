@@ -1,5 +1,4 @@
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../constants/debug'
-import { CUTOUT_QUERY_FLAG } from '../constants/render'
 import { LIGHT_HOUR_QUERY } from '../constants/lighting'
 import { parseLightHour } from '../world/daylight'
 
@@ -12,6 +11,3 @@ export const PERF_ENABLED = query.has(PERF_QUERY_FLAG)
 
 /** Debug builds only: the Brasília minute of the day the world's light shows instead of the clock's (`?hora=21:30`). */
 export const DEBUG_LIGHT_MINUTE = DEBUG_ENABLED ? parseLightHour(query.get(LIGHT_HOUR_QUERY)) : undefined
-
-/** Debug builds only (spike): pieces in front of the farmer open a round window instead of fading (`?recorte`). */
-export const DEBUG_OCCLUSION_CUTOUT = DEBUG_ENABLED && query.has(CUTOUT_QUERY_FLAG)

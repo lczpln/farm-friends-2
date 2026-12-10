@@ -49,8 +49,8 @@ export const FARMER_BODY_HEIGHT_PX = atDensity(26)
 export const FARMER_GHOST_ALPHA = 0.5
 
 /**
- * Spike (beauty pass step 3b, critic): instead of fading the whole piece, cut a soft round window through it around
- * the farmer's body. Debug builds only, with `?recorte`, to compare with the fade before deciding.
+ * A tall piece in front of the farmer opens a soft window round their body instead of fading whole (Lucas,
+ * 2026-12-10, beauty pass step 3b): the piece keeps its own colours. Smaller pieces keep the fade.
  */
 export const OCCLUSION_CUTOUT = {
   /** The window's radii (world px), round the middle of the farmer's body: a little taller than wide (critic). */
@@ -65,4 +65,3 @@ export const OCCLUSION_CUTOUT = {
   minHeight: atDensity(52),
   texture: 'recorte-oclusao',
 } as const
-export const CUTOUT_QUERY_FLAG = 'recorte'
