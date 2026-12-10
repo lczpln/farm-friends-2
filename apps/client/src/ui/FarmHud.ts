@@ -1,6 +1,6 @@
 import { energyAt, levelShare } from '@ff2/shared'
 import Phaser from 'phaser'
-import { CLOCK, ENERGY_BAR, HUD_MARGIN, XP_RING } from '../constants/hud'
+import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, XP_RING } from '../constants/hud'
 import type { PlayerStore } from '../state/PlayerStore'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
@@ -53,6 +53,11 @@ export class FarmHud {
   /** Whether a game object is part of the HUD (taps on it are not taps on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return this.medal.owns(gameObject) || this.energy.owns(gameObject)
+  }
+
+  /** The bottom of the HUD on the screen: what floats over the world keeps below it. */
+  get bottom(): number {
+    return Math.max(HUD_BOTTOM, this.clock.bottom)
   }
 
   /** The coin's centre on the screen (where flying coins land). */

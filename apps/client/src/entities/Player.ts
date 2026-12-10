@@ -10,12 +10,10 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { FOOT_SHADOW_KEY } from '../constants/assets'
 import { CHARACTER_CYCLE, type CharacterCycle, type CharacterLook } from '../constants/character'
-import { DEPTH } from '../constants/depth'
-import { SHADOW_ALPHA } from '../constants/shadow'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
+import { FigureShadow } from './FigureShadow'
 import { Paperdoll, type DollPoint } from './Paperdoll'
 
 const MS_PER_SECOND = 1000
@@ -31,7 +29,7 @@ export class Player {
   /** What the camera follows: the paperdoll's sprite, on the foot. */
   readonly sprite: Phaser.GameObjects.Sprite
   private readonly doll: Paperdoll
-  private readonly shadow: Phaser.GameObjects.Image
+  private readonly shadow: FigureShadow
   private readonly walker = new PathWalker()
   private moving = false
   /** The work cycle playing (a hoe swing...), or undefined: then the farmer idles or walks. */
@@ -47,9 +45,9 @@ export class Player {
     look: CharacterLook,
   ) {
     this.position = vec2(start.x, start.y)
-    this.shadow = scene.add.image(0, 0, FOOT_SHADOW_KEY).setAlpha(SHADOW_ALPHA).setDepth(DEPTH.shadows)
     this.doll = new Paperdoll(scene, look)
     this.sprite = this.doll.sprite
+    this.shadow = new FigureShadow(scene, this.sprite)
     this.syncSprites(false)
   }
 
@@ -135,6 +133,6 @@ export class Player {
     tileToWorld(this.position.x, this.position.y, this.world)
     if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     this.sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
-    this.shadow.setPosition(this.world.x, this.world.y)
+    this.shadow.follow()
   }
 }

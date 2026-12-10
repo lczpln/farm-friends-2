@@ -7,6 +7,19 @@ export interface CameraTarget {
   readonly y: number
 }
 
+/** A glide back to the target: from where the view was, eased over `ms`. */
+interface Glide {
+  fromX: number
+  fromY: number
+  elapsedMs: number
+  ms: number
+}
+
+/** Slow start, slow end: the view leaves gently and settles on the target without a jolt. */
+export function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+}
+
 /**
  * The scene's camera, kept on whole art pixels. Phaser's own follow leaves the scroll fractional, and with
  * `roundPixels` every object then rounds on its own: as the camera glides, fences, buckets and the farmer snap to the
@@ -17,6 +30,7 @@ export class PixelCamera {
   private focusX: number
   private focusY: number
   private target: CameraTarget | null = null
+  private glide: Glide | null = null
 
   constructor(private readonly camera: Phaser.Cameras.Scene2D.Camera) {
     camera.roundPixels = true
@@ -31,13 +45,21 @@ export class PixelCamera {
   /** Starts following, centred on the target at once (as Phaser's startFollow), then gliding after it. */
   follow(target: CameraTarget): void {
     this.target = target
+    this.glide = null
     this.focusX = target.x
     this.focusY = target.y
     this.apply()
   }
 
+  /** Glides from where the view is to the target over `ms` (eased, the target may move meanwhile), then follows it. */
+  glideTo(target: CameraTarget, ms: number): void {
+    this.target = target
+    this.glide = { fromX: this.focusX, fromY: this.focusY, elapsedMs: 0, ms }
+  }
+
   stopFollow(): void {
     this.target = null
+    this.glide = null
   }
 
   /** Moves the view by a drag of this many art pixels (the world slides with the finger). */
@@ -48,10 +70,17 @@ export class PixelCamera {
   }
 
   /** Once a frame, before drawing: glide toward the target, then show the focus on whole pixels. */
-  update(): void {
-    if (this.target) {
-      this.focusX += (this.target.x - this.focusX) * CAMERA_FOLLOW_LERP
-      this.focusY += (this.target.y - this.focusY) * CAMERA_FOLLOW_LERP
+  update(deltaMs: number): void {
+    const { target, glide } = this
+    if (target && glide) {
+      glide.elapsedMs += deltaMs
+      const share = easeInOutCubic(Math.min(1, glide.elapsedMs / glide.ms))
+      this.focusX = glide.fromX + (target.x - glide.fromX) * share
+      this.focusY = glide.fromY + (target.y - glide.fromY) * share
+      if (glide.elapsedMs >= glide.ms) this.glide = null
+    } else if (target) {
+      this.focusX += (target.x - this.focusX) * CAMERA_FOLLOW_LERP
+      this.focusY += (target.y - this.focusY) * CAMERA_FOLLOW_LERP
     }
     this.apply()
   }

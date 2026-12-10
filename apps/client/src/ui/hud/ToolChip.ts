@@ -68,6 +68,11 @@ export class ToolChip {
     return gameObject === this.chip || gameObject === this.button
   }
 
+  /** The chip's top edge on the screen while shown (what floats over the world keeps above it), else undefined. */
+  get top(): number | undefined {
+    return this.isShown ? this.chip.y : undefined
+  }
+
   /** The done button's centre in screen art px, or undefined while hidden. */
   doneButtonCentre(): { x: number; y: number } | undefined {
     if (!this.isShown) return undefined

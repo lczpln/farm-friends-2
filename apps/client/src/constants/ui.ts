@@ -329,3 +329,55 @@ export const CAN_FEEL = {
   /** Its notices over the farmer stay up this long. */
   labelMs: 1500,
 } as const
+
+/**
+ * The farmer's pin (Lucas, 2026-12-10, "como os apps de mapa"): when a pan leaves the farmer off the screen, a paper
+ * bubble with the farmer's head rides the screen's edge on the way to them, an arrow on its rim pointing at them; a
+ * tap glides the view back. It springs in and out like the action bubbles and floats gently while shown.
+ */
+export const FARMER_PIN = {
+  /** Kept this far inside the screen's edges, and clear of the HUD above and the Bolsa below. */
+  margin: atDensity(3),
+  /** Under the HUD and the panels (the Bolsa's modal covers it). */
+  depth: UI_DEPTH - 4,
+  /**
+   * The pin's paper disc: the bubbles' paper, sized so the head at 1x (whole pixels, critic r2) fills most of it, with a
+   * heavier outline so it keeps its edge on light grass and paths (critic, r1). A tap counts a little beyond it.
+   */
+  discKey: 'farmer-pin-disc',
+  radius: atDensity(11),
+  hitRadius: atDensity(14),
+  line: atDensity(1),
+  /**
+   * The tail on the disc's rim, pointing at the farmer: drawn over the rim so its outline runs on from the disc's and
+   * disc + tail read as one map pin. Provisional, drawn in code in the bubbles' paper tones, until atelier's paper.
+   */
+  tailKey: 'farmer-pin-tail',
+  tailLength: atDensity(7),
+  tailHalfWidth: atDensity(4),
+  /** The tail's base reaches this far into the disc, over its outline and shaded rim, so no seam shows. */
+  tailTuck: atDensity(3),
+  /** Even turns the tail takes (a pixel tail at any angle shimmers). */
+  tailSteps: 16,
+  /** From the pin's middle to the tail's tip: the pin keeps this far (plus margin) inside the free area. */
+  reach: atDensity(18),
+  /** Half the farmer's width on the screen: the pin shows once no pixel of them does. */
+  bodyHalfWidth: atDensity(8),
+  /** The farmer's head (hat and face only), cut round from their own look (idle, facing the player, so the face reads). */
+  portraitKey: 'farmer-pin-portrait',
+  portraitFrame: 'idle-down 0',
+  /** The cut's radius, inside the disc's outline and rim, and its middle below the top of the head. */
+  portraitRadius: atDensity(9),
+  portraitFocusBelowHead: atDensity(5),
+  inMs: 260,
+  inEase: 'Back.easeOut',
+  fromScale: 0.3,
+  outMs: 110,
+  outScale: 0.3,
+  /** While shown it breathes slowly, so the eye catches it at the edge of sight (critic, r1). */
+  breathScale: 1.06,
+  breathMs: 1500,
+  /** It floats up and down this far, once per floatMs. */
+  floatPx: atDensity(1),
+  floatMs: 1600,
+} as const

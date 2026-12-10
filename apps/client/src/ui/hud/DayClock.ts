@@ -34,6 +34,11 @@ export class DayClock {
     return this.disc.width
   }
 
+  /** The disc's bottom edge on the screen. */
+  get bottom(): number {
+    return this.disc.y + this.disc.height
+  }
+
   /** Places the disc by its top right corner. */
   setTopRight(right: number, top: number): void {
     this.disc.setPosition(Math.round(right - this.disc.width), Math.round(top))

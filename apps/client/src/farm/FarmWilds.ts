@@ -91,7 +91,9 @@ export class FarmWilds {
       else image.stop()
     }
     if (!loop) image.setFrame(stage)
-    this.shadows.replace(spot.id, shadowStampOf(image.scene.textures.get(PIECES_ATLAS_KEY), stage, foot.x, foot.y))
+    const piece = this.map.pieces.find((p) => p.id === spot.id)
+    const atlas = image.scene.textures.get(PIECES_ATLAS_KEY)
+    this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, stage, piece, foot.x, foot.y) : null)
   }
 
   /** The farm's ground blockers again: the map's, minus the footprints of pieces cleared away. */
