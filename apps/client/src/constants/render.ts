@@ -59,8 +59,8 @@ export const OCCLUSION_CUTOUT = {
   /** How much of the piece the window takes away at its heart: about a third of the piece stays, so roof or trunk
    * still reads and the rim is no halo. */
   depth: 0.67,
-  /** Hard steps from the window's rim to its heart, dithered where they meet. */
-  bands: 2,
+  /** The rim's width (world px), drawn as a one-pixel checker. */
+  rim: atDensity(1.5),
   /** Only pieces this tall (about twice the farmer) get a window; smaller ones keep the plain fade. */
   minHeight: atDensity(52),
   texture: 'recorte-oclusao',

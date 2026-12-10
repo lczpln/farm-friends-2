@@ -1,7 +1,5 @@
 import Phaser from 'phaser'
-import { LIGHT_DITHER_SHARE } from '../constants/lighting'
 import { FARMER_BODY_HEIGHT_PX, OCCLUSION_CUTOUT } from '../constants/render'
-import { bandedShare } from './banding'
 import { shapeTexture } from './glowTexture'
 
 /**
@@ -21,8 +19,10 @@ export class OcclusionCutout {
     const { radiusX, radiusY } = OCCLUSION_CUTOUT
     shapeTexture(scene, OCCLUSION_CUTOUT.texture, radiusX * 2, radiusY * 2, (x, y) => {
       const distance = Math.hypot((x + 0.5 - radiusX) / radiusX, (y + 0.5 - radiusY) / radiusY)
-      const share = distance >= 1 ? 0 : Math.min(1, (1 - distance) * 2)
-      return bandedShare(share, x, y, OCCLUSION_CUTOUT.bands, LIGHT_DITHER_SHARE) * OCCLUSION_CUTOUT.depth
+      if (distance >= 1) return 0
+      // The rim is a one-pixel checker, so the edge reads as dither and not as a glowing ring (critic r2).
+      const inRim = distance > 1 - OCCLUSION_CUTOUT.rim / radiusX
+      return inRim && (x + y) % 2 === 1 ? 0 : OCCLUSION_CUTOUT.depth
     })
     this.still = new Phaser.Cameras.Scene2D.Camera(0, 0, scene.scale.width, scene.scale.height).setScene(scene, false)
   }
