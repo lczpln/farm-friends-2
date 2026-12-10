@@ -129,7 +129,7 @@ export class FarmClearing {
     const farmer = player.position
     if (job.action === ACTION.gather) {
       audio.playInRow(SOUND.harvest)
-      this.look.twigsPicked(before, job.spot)
+      this.look.twigsPicked(before, job.spot, farmer)
     } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
       this.look.weedsCut(before, job.spot)

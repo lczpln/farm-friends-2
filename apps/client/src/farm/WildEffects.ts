@@ -42,23 +42,31 @@ export class WildEffects {
   /** The last blow on weeds: the clump squashes flat and is gone, blades and seed heads thrown up. */
   weedsCut(frame: string, spot: WildSpot): void {
     const ghost = this.ghost(frame, spot)
-    this.scene.tweens.add({
+    this.scene.tweens.chain({
       targets: ghost,
-      scaleY: WILD_HIT_FEEL.weedsSquashY,
-      alpha: 0,
-      ease: 'Quad.easeOut',
-      duration: WILD_HIT_FEEL.weedsSquashMs,
-      onComplete: () => ghost.destroy(),
+      tweens: [
+        { scaleY: WILD_HIT_FEEL.weedsSquashY, ease: 'Quad.easeOut', duration: WILD_HIT_FEEL.weedsSquashMs },
+        {
+          scaleX: WILD_HIT_FEEL.weedsPopScale,
+          scaleY: WILD_HIT_FEEL.weedsPopScale,
+          alpha: 0,
+          ease: 'Quad.easeOut',
+          duration: WILD_HIT_FEEL.weedsPopMs,
+          onComplete: () => ghost.destroy(),
+        },
+      ],
     })
     this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
   }
 
   /** Twigs picked up: the pile lifts toward the farmer's hands and is gone in a puff of dust. */
-  twigsPicked(frame: string, spot: WildSpot): void {
+  twigsPicked(frame: string, spot: WildSpot, farmer: Vec2): void {
     const ghost = this.ghost(frame, spot)
+    tileToWorld(farmer.x, farmer.y, this.foot)
     this.scene.tweens.add({
       targets: ghost,
-      y: ghost.y - TWIGS_PICK_FEEL.liftPx,
+      x: this.foot.x,
+      y: this.foot.y - TWIGS_PICK_FEEL.handPx,
       scale: TWIGS_PICK_FEEL.scale,
       alpha: 0,
       ease: TWIGS_PICK_FEEL.ease,

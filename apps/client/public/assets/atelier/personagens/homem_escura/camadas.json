@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": "escura",
  "frameArt": [
-  113,
-  93
+  125,
+  97
  ],
  "pivot": [
-  56,
-  66
+  62,
+  67
  ],
  "pixelScale": 2,
  "rows": [
@@ -182,9 +182,33 @@
     60,
     70,
     70,
-    60,
+    120,
     90,
     80
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "catar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    70,
+    90,
+    110,
+    170,
+    120,
+    90
    ],
    "dirs": [
     "down",
@@ -199,9 +223,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_escura.png",
+  "atlas": "personagens/homem_escura/corpo.png",
   "atlasScreen": "personagens/homem_escura/corpo@2x.png",
-  "sheet": "personagens/homem_escura/corpo.json",
+  "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [

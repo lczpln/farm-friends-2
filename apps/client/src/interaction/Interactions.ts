@@ -1,3 +1,4 @@
+import { FLAT_PIECES } from '../constants/depth'
 import {
   doorAt,
   doorCentre,
@@ -67,7 +68,8 @@ export class Interactions {
       const actions = ACTIONS_BY_TARGET[target]
       const image = pieceImages[index]
       if (!actions || !image) return
-      image.setInteractive({ pixelPerfect: true })
+      // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
+      image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })
       const pieceTarget = { piece, target, actions: withWalk(actions), image }
       this.byImage.set(image, pieceTarget)
       this.pieces.push(pieceTarget)

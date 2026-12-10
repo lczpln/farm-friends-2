@@ -237,7 +237,7 @@ def tools(arm, bones, art_per_unit):
           [("machado.fio", (8, 28.5, 0))])
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
-          [("foice.lamina", (7, 34, 0))])
+          [("foice.lamina", (9, 40, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -326,6 +326,14 @@ CYCLES = {
                   (0.45, {"arm.r": -4, "arm.l": -2, "armz.l": -18, "spine": 20, "twist": -38, "drop": 0.1}),
                   (0.7, {"arm.r": -18, "arm.l": -16, "armz.l": -16, "spine": 10, "twist": -14, "drop": 0.04}),
                   (1, {"arm.r": -25, "arm.l": -25, "armz.l": -15})]),
+    # catar: a deep stoop, both hands to the twigs on the ground, held while they are gathered (the pick on frame 3,
+    # critic r1: show the stoop), then up with the bundle at the chest
+    "catar": (6, [(0, {}),
+                  (0.16, {"drop": 0.14, "spine": 24, "arm.r": -30, "arm.l": -30}),
+                  (0.33, {"drop": 0.24, "spine": 38, "arm.r": -48, "arm.l": -44, "fore.r": -10, "fore.l": -10}),
+                  (0.5, {"drop": 0.24, "spine": 38, "arm.r": -46, "arm.l": -42, "fore.r": -14, "fore.l": -14}),
+                  (0.7, {"drop": 0.06, "spine": 8, "arm.r": -40, "arm.l": -40, "fore.r": -80, "fore.l": -80}),
+                  (1, {})]),
     # colher: down, both hands on the plant, a pull up (the pull on frame 3)
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),

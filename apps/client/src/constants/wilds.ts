@@ -15,10 +15,10 @@ export function isWildAction(action: ActionId): action is WildAction {
  */
 export const WILD_SWING: Readonly<Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number }>> =
   {
-    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 430, impactMs: 200 },
+    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 490, impactMs: 200 },
     [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 250 },
-    /** Twigs are picked up with the harvest's stoop (colher "pull" at frame 3). */
-    [ACTION.gather]: { cycle: CHARACTER_CYCLE.harvest, durationMs: 400, impactMs: 190 },
+    /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
+    [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
   }
 
 /**
@@ -37,9 +37,11 @@ export const WILD_HIT_FEEL = {
   /** A trunk struck: the tree leans this far (degrees) away from the blow and shakes back, in this long. */
   shakeDegrees: 4,
   shakeMs: 260,
-  /** Weeds cut: squashed to this height share, then gone. */
+  /** Weeds cut: squashed to this height share, then they pop (swell and vanish). */
   weedsSquashY: 0.35,
   weedsSquashMs: 110,
+  weedsPopScale: 1.2,
+  weedsPopMs: 150,
 } as const
 
 /**
@@ -92,8 +94,8 @@ export const TREE_LANDS_MS =
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
 
-/** Picked twigs rise into the farmer's hands and are gone. */
-export const TWIGS_PICK_FEEL = { liftPx: atDensity(8), scale: 0.8, ease: 'Back.easeIn', ms: 240 } as const
+/** Picked twigs are drawn up into the farmer's hands (this high over his foot), shrinking, and are gone. */
+export const TWIGS_PICK_FEEL = { handPx: atDensity(14), scale: 0.6, ease: 'Sine.easeIn', ms: 260 } as const
 
 /** Toasts for clearing refusals (pt-BR). */
 export const WILD_TEXT = {

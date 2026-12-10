@@ -32,6 +32,7 @@ export const CHARACTER_CYCLE = {
   chop: 'cortar',
   /** The foice: a low sweep through tall weeds. */
   cut: 'rocar',
+  gather: 'catar',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

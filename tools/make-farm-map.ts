@@ -173,7 +173,7 @@ const CLEARABLES: readonly Placed[] = [
   // Twigs fall under the trees (Lucas 2026-12-10: picked by hand, they fall again).
   ['gravetos', 6.8, 7.6],
   ['gravetos', 28.6, 5.4],
-  ['gravetos', 27.4, 18.2],
+  ['gravetos', 29.8, 18],
   // A few young trees east of the field: the wooden axe's first wood (Lucas 2026-12-10).
   ['arvore_nova', 27, 16],
   ['arvore_nova', 28.5, 20.5],
