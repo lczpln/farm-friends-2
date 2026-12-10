@@ -4,63 +4,32 @@
  "slot": "hair",
  "layer": 4,
  "slots": [
-  "cabelo-moicano",
-  "cabelo-moicano-lados"
+  "cabelo-moicano"
  ],
  "colors": {
-  "cabelo-moicano": "@cabelo",
-  "cabelo-moicano-lados": {
-   "material": "rente",
-   "values": {
-    "color": "@cabelo"
-   }
-  }
+  "cabelo-moicano": "@cabelo"
  },
  "variants": {
   "loiro": {
    "colors": {
-    "cabelo-moicano": "@palha",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@palha"
-     }
-    }
+    "cabelo-moicano": "@palha"
    }
   },
   "ruivo": {
    "colors": {
-    "cabelo-moicano": "@tijolo",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@tijolo"
-     }
-    }
+    "cabelo-moicano": "@tijolo"
    }
   },
   "grisalho": {
    "colors": {
-    "cabelo-moicano": "@ferro",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@ferro"
-     }
-    }
+    "cabelo-moicano": "@ferro"
    }
   },
   "branco": {
    "colors": {
-    "cabelo-moicano": "@algodao",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@algodao"
-     }
-    }
+    "cabelo-moicano": "@algodao"
    }
   }
  },
- "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10: moicano): a crest, the sides shaved to stubble."
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10: moicano): a crest from the forehead to the nape, the scalp bare at the sides."
 }

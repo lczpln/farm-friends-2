@@ -15,7 +15,13 @@
     "brightness": -0.14
    }
   },
-  "cabelo-topete-onda": "@cabelo"
+  "cabelo-topete-onda": {
+   "material": "plain",
+   "values": {
+    "color": "@cabelo",
+    "brightness": 0.12
+   }
+  }
  },
  "variants": {
   "loiro": {
@@ -27,7 +33,13 @@
       "brightness": -0.14
      }
     },
-    "cabelo-topete-onda": "@palha"
+    "cabelo-topete-onda": {
+     "material": "plain",
+     "values": {
+      "color": "@palha",
+      "brightness": 0.12
+     }
+    }
    }
   },
   "ruivo": {
@@ -39,7 +51,13 @@
       "brightness": -0.14
      }
     },
-    "cabelo-topete-onda": "@tijolo"
+    "cabelo-topete-onda": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "brightness": 0.12
+     }
+    }
    }
   },
   "grisalho": {
@@ -51,7 +69,13 @@
       "brightness": -0.14
      }
     },
-    "cabelo-topete-onda": "@ferro"
+    "cabelo-topete-onda": {
+     "material": "plain",
+     "values": {
+      "color": "@ferro",
+      "brightness": 0.12
+     }
+    }
    }
   },
   "branco": {
@@ -63,7 +87,13 @@
       "brightness": -0.14
      }
     },
-    "cabelo-topete-onda": "@algodao"
+    "cabelo-topete-onda": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.12
+     }
+    }
    }
   }
  },

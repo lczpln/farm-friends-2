@@ -124,8 +124,8 @@ HEAD_TILT = Matrix.Translation((0, 0, HEAD_Z)) @ Matrix.Rotation(math.radians(-F
 HAT_TIP = 20
 # the fringe of the longer cuts (over HEAD_Z): high enough to leave the eyes open
 LONG_FRINGE_Z = 0.07
-QUIFF_LEAN = -12  # degrees: its top leans back along the skull, a wall standing over the forehead
-QUIFF_TURN = 10  # degrees it turns, its tip to one side
+QUIFF_LEAN = 18  # degrees: its top leans forward, the front jutting over the forehead
+QUIFF_TURN = 16  # degrees it turns, its tip to one side
 EYE_X = 0.1
 EYE_Z = -0.11
 EYE_R = (0.085, 0.012, 0.12)  # flush: a bulge shades the face around it
@@ -231,16 +231,14 @@ def wardrobe(arm, b, bones):
     # a quiff must change the silhouette; anything inside the head's outline read as a cap)
     quiff_cap = ellipsoid("cabelo-topete", (HEAD_R + 0.03, HEAD_R * 0.95 + 0.035, HEAD_R * 0.96 + 0.03), (0, 0.03, HEAD_Z + 0.02), "cabelo-topete", 20, 14)
     on_head(keep_above(quiff_cap, HEAD_Z + 0.06), arm)
-    quiff_at = (HEAD_R * 0.08, -HEAD_R * 0.58, HEAD_Z + HEAD_R * 0.86)
+    quiff_at = (HEAD_R * 0.14, -HEAD_R * 0.68, HEAD_Z + HEAD_R * 0.8)
     quiff = ellipsoid("cabelo-topete.onda", (HEAD_R * 0.62, HEAD_R * 0.3, HEAD_R * 0.55), quiff_at, "cabelo-topete-onda", 18, 10)
     # leaning forward and turned a little, so its tip curls over the forehead to one side
     quiff.data.transform(Matrix.Translation(quiff_at) @ Matrix.Rotation(math.radians(QUIFF_TURN), 4, "Z") @ Matrix.Rotation(math.radians(QUIFF_LEAN), 4, "X") @ Matrix.Translation(tuple(-v for v in quiff_at)))
     on_head(quiff, arm)
-    # cabelo-moicano: the sides shaved to stubble (their own slot, the grainy material) and a crest from the forehead
-    # to the nape, standing above the head's outline
-    mohawk_sides = ellipsoid("cabelo-moicano.lados", (HEAD_R + 0.02, HEAD_R * 0.95 + 0.025, HEAD_R * 0.96 + 0.02), (0, 0.03, HEAD_Z + 0.01), "cabelo-moicano-lados", 20, 14)
-    on_head(keep_above(mohawk_sides, HEAD_Z + HEAD_R * 0.2), arm)
-    on_head(ellipsoid("cabelo-moicano", (HEAD_R * 0.2, HEAD_R * 0.88, HEAD_R * 0.42), (0, HEAD_R * 0.05, HEAD_Z + HEAD_R * 0.8), "cabelo-moicano", 12, 12), arm)
+    # cabelo-moicano: a crest from the forehead to the nape, standing above the head's outline, the sides bare
+    # (critic 2026-12-10: shaved sides drawn as hair read as a short cut with an antenna; the scalp shows instead)
+    on_head(ellipsoid("cabelo-moicano", (HEAD_R * 0.3, HEAD_R * 1.04, HEAD_R * 0.6), (0, HEAD_R * 0.0, HEAD_Z + HEAD_R * 0.6), "cabelo-moicano", 12, 14), arm)
     # cabelo-coque: the long cap, the hair gathered in a bun high at the back
     # a curtain fringe parted in the middle, longer toward the temples
     bun_cap = keep_above_fringe(ellipsoid("cabelo-coque", (HEAD_R + 0.05, HEAD_R * 0.95 + 0.06, HEAD_R * 0.96 + 0.05), (0, 0.03, HEAD_Z + 0.03), "cabelo-coque", 32, 28), HEAD_Z + LONG_FRINGE_Z, lambda x: min(0.24, abs(x) * 0.4))
