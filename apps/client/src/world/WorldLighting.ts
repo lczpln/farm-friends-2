@@ -14,10 +14,14 @@ import {
   type LightKind,
   type LightLook,
 } from '../constants/lighting'
+import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
+import type { AmbientHour } from './AmbientLife'
+import { Atmosphere } from './Atmosphere'
 import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
 import { glowAtlas } from './glowTexture'
 import { loopOnPiece } from './pieceEffects'
 import { pieceNameOf } from './pieceName'
+import { worldBoundsOf } from './worldBounds'
 
 /** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
 interface PlacedLight {
@@ -26,7 +30,14 @@ interface PlacedLight {
   look: LightLook
   kind: LightKind
   phase: number
+  /** Lit glass and flames: an additive halo over the light map at night (beauty pass step 3). */
+  bloom?: Phaser.GameObjects.Image
 }
+
+/** Bloom halos sit just over the light map, so the night never darkens them. */
+const BLOOM_OVER_MAP = 1
+
+const hasBloom = (kind: LightKind): kind is BloomKind => kind in BLOOM_LOOK
 
 /** What scripted checks read of the light (debug API). */
 export interface LightingState {
@@ -70,6 +81,9 @@ export class WorldLighting {
   private lastFlickerStep = -1
   /** Who carries the moving light (the farmer), if anyone. */
   private carrier: { x: number; y: number } | undefined
+  private readonly atmosphere: Atmosphere
+  /** The hour as the last update saw it, for the air's small life (AmbientLife). */
+  readonly hour: AmbientHour = { minute: 0, lights: 0 }
 
   /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
   constructor(
@@ -86,6 +100,8 @@ export class WorldLighting {
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setVisible(false)
     glowAtlas(scene, GLOW_ATLAS_KEY, LIGHT_LOOK)
+    glowAtlas(scene, ATMOSPHERE_TEXTURE.bloom, BLOOM_LOOK)
+    this.atmosphere = new Atmosphere(scene, worldBoundsOf(map))
     const corners: [number, number][] = [
       [0, 0],
       [map.widthTiles, 0],
@@ -125,7 +141,15 @@ export class WorldLighting {
 
   addLight(x: number, y: number, kind: LightKind): void {
     const look = LIGHT_LOOK[kind]
-    this.lights.push({ x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1 })
+    const bloom = hasBloom(kind)
+      ? this.scene.add
+          .image(x, y, ATMOSPHERE_TEXTURE.bloom, kind)
+          .setDepth(LIGHT_MAP_DEPTH + BLOOM_OVER_MAP)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setTint(BLOOM_LOOK[kind].colour)
+          .setVisible(false)
+      : undefined
+    this.lights.push({ x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom })
     if (look.flicker > 0) this.hasFlames = true
   }
 
@@ -138,12 +162,16 @@ export class WorldLighting {
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
     const { colour, lights, glow } = daylightAt(minute, undefined, this.daylight)
+    this.hour.minute = minute
+    this.hour.lights = lights
     this.sunGlow.setVisible(glow !== 0)
     if (glow !== 0 && glow !== this.glowDrawn) {
       this.glowDrawn = glow
       this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
     }
     for (const sprite of this.nightEffects) sprite.setVisible(lights >= NIGHT_EFFECT_LIGHTS)
+    this.atmosphere.update(lights)
+    this.updateBloom(lights)
     const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0
     this.map.setVisible(!plainDay)
     if (plainDay) {
@@ -158,6 +186,19 @@ export class WorldLighting {
     if (!this.changed(colour, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
     this.redraw(colour, lights, camera, flickerStep * FLICKER_STEP_MS)
+  }
+
+  /** Halos on lit glass and flames, as strong as the night's lights (and a flame's flicker) at each frame. */
+  private updateBloom(lights: number): void {
+    // Step with the light map's flames, so a halo and its pool waver together.
+    const timeMs = Math.floor(this.scene.time.now / FLICKER_STEP_MS) * FLICKER_STEP_MS
+    for (const light of this.lights) {
+      if (!light.bloom) continue
+      light.bloom.setVisible(lights > 0)
+      if (lights === 0 || !hasBloom(light.kind)) continue
+      const look = BLOOM_LOOK[light.kind]
+      light.bloom.setAlpha(look.strength * lights * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed))
+    }
   }
 
   /** Whether the map needs drawing again; without lights it is one flat colour and the view does not matter. */

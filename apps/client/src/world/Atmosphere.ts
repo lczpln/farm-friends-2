@@ -1,0 +1,118 @@
+import { TILE_WIDTH } from '@ff2/shared'
+import Phaser from 'phaser'
+import { ATMOSPHERE_TEXTURE, CLOUD_SHADOW, VIGNETTE } from '../constants/atmosphere'
+import { LIGHT_MAP_DEPTH } from '../constants/lighting'
+import { cloudAt, cloudPuffs, driftAt, vignetteAt } from './atmosphereShapes'
+import { shapeTexture } from './glowTexture'
+import type { WorldBounds } from './worldBounds'
+
+/** Just under the light map: multiplied over the world like it, under names, bubbles and the HUD. */
+const UNDER_LIGHT_MAP = 1
+const MS_PER_SECOND = 1000
+const GOLDEN_STEP = 0.618034
+const PLASTIC_STEP = 0.754878
+
+/** How many clouds drift over a map: its span (with a cloud's room on every side) over CLOUD_SHADOW.areaPerCloud. */
+function cloudCount(bounds: WorldBounds): number {
+  const longest = CLOUD_SHADOW.widthTiles.max * TILE_WIDTH
+  const span = (bounds.width + longest * 2) * (bounds.height + longest)
+  return Math.max(1, Math.round(span / CLOUD_SHADOW.areaPerCloud))
+}
+
+interface Cloud {
+  sprite: Phaser.GameObjects.Image
+  startX: number
+  startY: number
+}
+
+/**
+ * The air over the world (beauty pass step 3): a soft vignette on the screen's edges, stronger at night, and a few
+ * cloud shadows sliding over the ground by day. Both are drawn once as banded pixel shapes and multiplied over the
+ * world; a frame only moves the clouds and sets two opacities.
+ */
+export class Atmosphere {
+  private readonly vignette: Phaser.GameObjects.Image
+  private readonly clouds: Cloud[] = []
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly bounds: WorldBounds,
+  ) {
+    this.vignette = scene.add
+      .image(0, 0, this.drawVignette())
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(LIGHT_MAP_DEPTH - UNDER_LIGHT_MAP)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setTint(VIGNETTE.colour)
+    const count = cloudCount(bounds)
+    for (let n = 0; n < count; n++) this.clouds.push(this.addCloud(n))
+    const onResize = () => this.vignette.setTexture(this.drawVignette())
+    scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+  }
+
+  /** Once a frame: `night` is how far the night lights are up (0 by day, 1 at full night). */
+  update(night: number): void {
+    this.vignette.setAlpha(VIGNETTE.dayStrength + (VIGNETTE.nightStrength - VIGNETTE.dayStrength) * night)
+    const day = 1 - night
+    const seconds = this.scene.time.now / MS_PER_SECOND
+    const { x, y, width, height } = this.bounds
+    for (const cloud of this.clouds) {
+      cloud.sprite.setVisible(day > 0).setAlpha(CLOUD_SHADOW.alpha * day)
+      if (day === 0) continue
+      // Whole pixels, so the shadow's dither never shimmers as it slides.
+      cloud.sprite.setPosition(
+        Math.round(
+          driftAt(
+            cloud.startX,
+            CLOUD_SHADOW.velocity.x,
+            seconds,
+            x - cloud.sprite.width,
+            width + cloud.sprite.width * 2,
+          ),
+        ),
+        Math.round(
+          driftAt(
+            cloud.startY,
+            CLOUD_SHADOW.velocity.y,
+            seconds,
+            y - cloud.sprite.height,
+            height + cloud.sprite.height * 2,
+          ),
+        ),
+      )
+    }
+  }
+
+  private drawVignette(): string {
+    const { width, height } = this.scene.scale
+    return shapeTexture(this.scene, ATMOSPHERE_TEXTURE.vignette, width, height, (px, py) =>
+      vignetteAt(px, py, width, height, VIGNETTE.clearShare, VIGNETTE.bands),
+    )
+  }
+
+  private addCloud(n: number): Cloud {
+    const seed = (n * GOLDEN_STEP + 0.1) % 1
+    const { min, max } = CLOUD_SHADOW.widthTiles
+    const width = Math.round((min + (max - min) * seed) * TILE_WIDTH)
+    const height = Math.round(width / 2)
+    const puffs = cloudPuffs(width, seed)
+    const key = `${ATMOSPHERE_TEXTURE.clouds}-${n}`
+    shapeTexture(this.scene, key, width, height, (px, py) =>
+      cloudAt(px - width / 2, py - height / 2, puffs, CLOUD_SHADOW.bands),
+    )
+    const sprite = this.scene.add
+      .image(0, 0, key)
+      .setDepth(LIGHT_MAP_DEPTH - UNDER_LIGHT_MAP)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setTint(CLOUD_SHADOW.colour)
+    const { x, y, width: spanX, height: spanY } = this.bounds
+    return {
+      sprite,
+      // Two low-discrepancy sequences, so the clouds spread over the span instead of bunching.
+      startX: x + spanX * ((n * GOLDEN_STEP) % 1),
+      startY: y + spanY * ((n * PLASTIC_STEP + 0.3) % 1),
+    }
+  }
+}

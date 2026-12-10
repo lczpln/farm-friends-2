@@ -21,6 +21,8 @@ const GLINT_BY_FLOW: Readonly<Record<WaterFlow, EffectArt>> = {
 export class WaterLife {
   private readonly ring: Phaser.GameObjects.Sprite | undefined
   private readonly deep: readonly { u: number; v: number }[]
+  /** World points over the stream's sunlit bank (where its glints play): fireflies gather there at night. */
+  readonly bank: { x: number; y: number }[] = []
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -35,6 +37,7 @@ export class WaterLife {
       const strip = addStripAnimation(scene, art.key, LOOP_FOREVER)
       if (!strip) continue
       tileToWorld(u, v, at)
+      this.bank.push({ x: at.x, y: at.y })
       scene.add
         .sprite(at.x, at.y, art.key)
         .setOrigin(...art.origin)

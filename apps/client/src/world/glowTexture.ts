@@ -1,8 +1,7 @@
 import type Phaser from 'phaser'
 import { LIGHT_BANDS, LIGHT_DITHER_SHARE, type LightLook } from '../constants/lighting'
+import { bandedShare } from './banding'
 
-/** 4x4 ordered (Bayer) dither thresholds, 0..1: the classic pixel-art way to blend two flat tones. */
-const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((step) => (step + 0.5) / 16)
 /** How the light falls from the heart to the rim: >1 keeps a brighter heart and a softer edge. */
 const FALLOFF_POWER = 1.6
 
@@ -13,10 +12,7 @@ const FALLOFF_POWER = 1.6
 export function glowAt(dx: number, dy: number, radiusX: number, radiusY: number): number {
   const distance = Math.hypot(dx / radiusX, dy / radiusY)
   if (distance >= 1) return 0
-  const level = Math.pow(1 - distance, FALLOFF_POWER) * LIGHT_BANDS
-  const threshold = BAYER_4[(Math.abs(Math.round(dy)) % 4) * 4 + (Math.abs(Math.round(dx)) % 4)]!
-  const band = Math.floor(level + (threshold - 0.5) * LIGHT_DITHER_SHARE + 0.5)
-  return Math.min(LIGHT_BANDS, Math.max(0, band)) / LIGHT_BANDS
+  return bandedShare(Math.pow(1 - distance, FALLOFF_POWER), dx, dy, LIGHT_BANDS, LIGHT_DITHER_SHARE)
 }
 
 /** Space between two pools in the atlas, so sampling one never bleeds into the next. */
@@ -45,6 +41,32 @@ export function glowAtlas(scene: Phaser.Scene, key: string, looks: Readonly<Reco
     }
     canvas.add(name, 0, left, 0, radiusX * 2, radiusY * 2)
     left += radiusX * 2 + ATLAS_GAP_PX
+  }
+  canvas.context.putImageData(pixels, 0, 0)
+  canvas.refresh()
+  return key
+}
+
+/**
+ * A white texture (or a frame added to one) whose alpha is `shareAt(x, y)` (0..1) over a `width` x `height` box: the
+ * vignette and the cloud shadows are drawn this way once, then tinted and multiplied over the world.
+ */
+export function shapeTexture(
+  scene: Phaser.Scene,
+  key: string,
+  width: number,
+  height: number,
+  shareAt: (x: number, y: number) => number,
+): string {
+  if (scene.textures.exists(key)) scene.textures.remove(key)
+  const canvas = scene.textures.createCanvas(key, width, height)!
+  const pixels = canvas.context.createImageData(width, height)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const at = (y * width + x) * 4
+      pixels.data.fill(255, at, at + 3)
+      pixels.data[at + 3] = Math.round(shareAt(x, y) * 255)
+    }
   }
   canvas.context.putImageData(pixels, 0, 0)
   canvas.refresh()

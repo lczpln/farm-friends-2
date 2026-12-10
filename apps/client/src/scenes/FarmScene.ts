@@ -88,6 +88,7 @@ import { bobberSpot, fishingStand } from '../fishing/fishingStand'
 import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
 import { FarmerGhost } from '../world/FarmerGhost'
+import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
@@ -96,7 +97,9 @@ import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { GrassBends } from '../world/GrassBends'
 import { WaterLife } from '../world/WaterLife'
+import { AmbientLife } from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
+import type { GroundShadows } from '../world/GroundShadows'
 import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -161,6 +164,8 @@ export class FarmScene extends Phaser.Scene {
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  private shadows!: GroundShadows
+  private ambient!: AmbientLife
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
@@ -253,7 +258,8 @@ export class FarmScene extends Phaser.Scene {
     this.store = session.store
     this.ground = session.ground
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
-    const pieceImages = createPieceLayer(this, this.map, bounds)
+    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
+    this.shadows = shadows
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
@@ -261,11 +267,12 @@ export class FarmScene extends Phaser.Scene {
     else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
-    new WaterLife(this, this.ground, GROUND_TERRAIN.water)
-    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    const waterLife = new WaterLife(this, this.ground, GROUND_TERRAIN.water)
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.grass = new GrassBends(this, pieceImages)
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
+    this.ambient = new AmbientLife(this, pieceImages, waterLife.bank)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
     session.on('cellsChanged', (cells) => {
       for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
@@ -513,6 +520,8 @@ export class FarmScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
+    this.ambient.update(this.lighting.hour)
+    this.shadows.update(this.lighting.hour.minute)
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------

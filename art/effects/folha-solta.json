@@ -1,0 +1,33 @@
+{
+ "id": "folha-solta",
+ "label": "Folha solta girando",
+ "note": "A dry leaf tumbling face to edge (flip), looped in place; the game swings it down like a pendulum and lays it on the ground (world/FallingLeaves). Warm ochre with a darker edge, off the grass family so it reads over grass and shade (critic step 3 particles r1).",
+ "frames": 12,
+ "fps": 12,
+ "canvas": [
+  12,
+  12
+ ],
+ "origin": [
+  6,
+  6
+ ],
+ "count": 1,
+ "life": 12,
+ "velocity": [
+  0,
+  0
+ ],
+ "radius": [
+  2.5,
+  2.5
+ ],
+ "shape": "blob",
+ "wobble": 0.35,
+ "flip": 30,
+ "outline": false,
+ "fade": false,
+ "colors": [
+  "@palha"
+ ]
+}

@@ -47,3 +47,21 @@ export const FARMER_BODY_WIDTH_PX = atDensity(10)
 export const FARMER_BODY_HEIGHT_PX = atDensity(26)
 /** The farmer's copy drawn over a faded piece, so the farmer reads through it (the iso "x-ray" trick). */
 export const FARMER_GHOST_ALPHA = 0.5
+
+/**
+ * A tall piece in front of the farmer opens a soft window round their body instead of fading whole (Lucas,
+ * 2026-12-10, beauty pass step 3b): the piece keeps its own colours. Smaller pieces keep the fade.
+ */
+export const OCCLUSION_CUTOUT = {
+  /** The window's radii (world px), round the middle of the farmer's body: a little taller than wide (critic). */
+  radiusX: atDensity(13),
+  radiusY: atDensity(16),
+  /** How much of the piece the window takes away at its heart: about a third of the piece stays, so roof or trunk
+   * still reads and the rim is no halo. */
+  depth: 0.67,
+  /** The rim's width (world px), drawn as a one-pixel checker. */
+  rim: atDensity(1.5),
+  /** Only pieces this tall (about twice the farmer) get a window; smaller ones keep the plain fade. */
+  minHeight: atDensity(52),
+  texture: 'recorte-oclusao',
+} as const

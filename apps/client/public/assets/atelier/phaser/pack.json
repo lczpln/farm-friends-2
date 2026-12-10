@@ -93,6 +93,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_folha-solta",
+    "textureURL": "efeitos/folha-solta.png",
+    "atlasURL": "efeitos/folha-solta.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_folhas",
     "textureURL": "efeitos/folhas.png",
     "atlasURL": "efeitos/folhas.json"

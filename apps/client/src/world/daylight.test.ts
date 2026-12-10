@@ -34,14 +34,17 @@ describe('daylight ramp', () => {
     }
   })
 
-  it('warms the morning gold and the late afternoon orange (more red than blue, with a warm glow)', () => {
+  it('warms the morning peach and the late afternoon orange (more red than blue), glowing only in the afternoon', () => {
     for (const minute of [hour(7), hour(17, 30)]) {
-      const { colour, glow } = daylightAt(minute)
+      const { colour } = daylightAt(minute)
       // A light wash (critic: about a fifth), never a sepia filter.
       expect(red(colour)).toBeGreaterThan(blue(colour) + 20)
       expect(blue(colour)).toBeGreaterThan(0xc0)
-      expect(red(glow)).toBeGreaterThan(blue(glow))
     }
+    // An added warm glow turns morning grass mustard (critic step 3 round 1): almost none then.
+    expect(red(daylightAt(hour(7)).glow)).toBeLessThan(8)
+    const afternoon = daylightAt(hour(17, 30)).glow
+    expect(red(afternoon)).toBeGreaterThan(blue(afternoon))
   })
 
   it('makes dusk more colourful than the late afternoon, not grey', () => {

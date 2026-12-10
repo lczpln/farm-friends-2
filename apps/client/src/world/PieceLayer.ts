@@ -1,25 +1,24 @@
 import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
-import { DEPTH } from '../constants/depth'
-import { SHADOW_ALPHA } from '../constants/shadow'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfFoot, pieceSortY } from './depth'
+import { GroundShadows } from './GroundShadows'
 import { addPieceEffects } from './pieceEffects'
 import type { WorldBounds } from './worldBounds'
 
 /**
- * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows baked once into one
- * render texture: one draw for every shadow, and overlapping shadows never darken twice. Pieces with a loop
+ * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
+ * render texture, baked again as the sun moves). Pieces with a loop
  * (PIECE_LOOPS: wind sway, pond water) are sprites playing it, each from its own frame and at its own speed.
  */
-export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: WorldBounds): Phaser.GameObjects.Image[] {
-  const shadows = scene.add
-    .renderTexture(bounds.x, bounds.y, bounds.width, bounds.height)
-    .setOrigin(0, 0)
-    .setAlpha(SHADOW_ALPHA)
-    .setDepth(DEPTH.shadows)
+export function createPieceLayer(
+  scene: Phaser.Scene,
+  map: GameMap,
+  bounds: WorldBounds,
+): { images: Phaser.GameObjects.Image[]; shadows: GroundShadows } {
+  const shadows = new GroundShadows(scene, bounds)
   const atlas = scene.textures.get(PIECES_ATLAS_KEY)
   const foot = vec2()
 
@@ -28,10 +27,7 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
     const shadowFrame = `${piece.piece}${SHADOW_FRAME_SUFFIX}`
     if (atlas.has(shadowFrame)) {
       const frame = atlas.get(shadowFrame)
-      shadows.stamp(PIECES_ATLAS_KEY, shadowFrame, foot.x - bounds.x, foot.y - bounds.y, {
-        originX: frame.pivotX,
-        originY: frame.pivotY,
-      })
+      shadows.add({ frame: shadowFrame, x: foot.x, y: foot.y, pivotX: frame.pivotX, pivotY: frame.pivotY })
     }
     // The atlas frame's pivot (the foot) becomes the image's origin.
     return (
@@ -41,9 +37,8 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
       .setDepth(depthOfFoot(pieceSortY(piece)))
   })
 
-  shadows.render()
   addPieceEffects(scene, images)
-  return images
+  return { images, shadows }
 }
 
 function loopingPiece(scene: Phaser.Scene, name: string, x: number, y: number): Phaser.GameObjects.Sprite | undefined {
