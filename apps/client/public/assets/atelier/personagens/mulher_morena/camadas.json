@@ -3,11 +3,11 @@
  "variant": "morena",
  "frameArt": [
   99,
-  86
+  85
  ],
  "pivot": [
   49,
-  62
+  61
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,9 +151,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/mulher_morena.png",
+  "atlas": "personagens/mulher_morena/corpo.png",
   "atlasScreen": "personagens/mulher_morena/corpo@2x.png",
-  "sheet": "personagens/mulher_morena/corpo.json",
+  "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
  "layers": [

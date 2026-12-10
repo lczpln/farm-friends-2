@@ -608,39 +608,39 @@ function madeira(): Canvas {
 
 export function enxada(): Canvas {
   const c = canvas()
-  // a hoe (after Lucas's reference): a long, slightly bowed handle, an iron socket at its top and a long flat
-  // rectangular blade hanging straight down from it, its bright straight edge at the bottom. An axe's head sits
-  // across the handle with its curved edge in line with it.
+  // a hoe (after Lucas's reference): a long, slightly bowed handle corner to corner, a small iron collar at its tip
+  // and a flat blade, about a third of the icon tall, hanging from it with its bright straight edge at the bottom.
+  // An axe's head sits across the handle with its curved edge in line with it.
   const bow: Pt[] = [
-    [3, 27],
-    [9, 20],
-    [15, 15],
-    [20, 11],
+    [2, 29],
+    [9, 22],
+    [16, 15],
+    [22, 9],
   ]
   for (let i = 0; i < bow.length - 1; i++) {
     const a = bow[i] as Pt
     const b = bow[i + 1] as Pt
-    const ra = 1.9 - i * 0.2
+    const ra = 1.8 - i * 0.2
     tube(c, a, b, ra, ra - 0.2, 'madeira', { base: 0, range: 2, round: true })
   }
-  // the blade: dark steel flaring from the socket to a wide edge, lit down its left side
+  // the blade: steel flaring from the socket to a wide edge, lit down its left side
   const blade: Pt[] = [
-    [21, 8],
-    [26, 7],
-    [31, 22],
-    [22, 23],
+    [23, 9],
+    [27, 8],
+    [30, 19],
+    [23, 20],
   ]
   const { rows, at } = polygonRows(blade)
-  c.stamp(rows, at[0], at[1], 'ferro', { base: -1, light: 1, dark: 1, shadow: 1, grad: 1 })
-  line([21, 9], [22, 22], (x, y) => put(c, x, y, 'ferro', 3))
+  c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 1, shadow: 1, grad: 1 })
+  line([23, 10], [23, 19], (x, y) => put(c, x, y, 'ferro', 3))
   // the sharpened edge: two bright rows along the bottom
   rows.forEach((r, i) => {
     if (i < rows.length - 2) return
     const tone = i === rows.length - 1 ? 0 : -2
     for (let j = r.indexOf('#'); j <= r.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + i, 'algodao', tone)
   })
-  // the socket wrapping the handle's top
-  box(c, 18, 7, 4, 5, 1, 'ferro', { base: -1 })
+  // the collar wrapping the handle's tip
+  box(c, 21, 7, 3, 3, 1, 'ferro', { base: 0 })
   return c
 }
 

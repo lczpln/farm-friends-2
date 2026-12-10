@@ -24,9 +24,9 @@ EYE_Y = HANDLE_LEN - 2         # the iron socket (olho) round the handle's top
 EYE_R = HANDLE_R + 1
 EYE_LEN = 4.5
 BLADE_ANGLE = 60                # degrees between the handle (down from the eye) and the blade
-BLADE_LEN = 12                  # from the socket to the cutting edge: a long rectangular blade (Lucas's reference)
-BLADE_W_TOP = 5                 # across the swing (z) at the socket, narrow
-BLADE_W_EDGE = 10               # across the swing at the edge: the blade flares to a wide straight edge
+BLADE_LEN = 9                   # from the socket to the cutting edge: about a third of the handle (Lucas's reference)
+BLADE_W_TOP = 4.5               # across the swing (z) at the socket, narrow
+BLADE_W_EDGE = 8                # across the swing at the edge: the blade flares to a wide straight edge
 BLADE_T = 1                     # thickness
 
 

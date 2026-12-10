@@ -226,7 +226,7 @@ def tools(arm, bones, art_per_unit):
     # the blade (its +x) toward the ground; giro.enxada is the socket, where the blade turns in the down view (the
     # character's "spin") so its face shows instead of a dark lump
     mount(arm, "enxada.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
-          [("enxada.lamina", (12.6, 27.0, 0))], [("giro.enxada", (2.2, 33.0, 0))])
+          [("enxada.lamina", (10.0, 28.5, 0))], [("giro.enxada", (2.2, 33.0, 0))])
     # regador: upright, its spout (+x) pointing where the farmer faces; mounted tipped back REGADOR_HOLD so the can
     # stands upright while the forearm is held forward at that angle, and pours (spout down) when the forearm drops.
     # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the
