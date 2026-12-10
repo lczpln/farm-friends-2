@@ -1,7 +1,11 @@
-import type { Page } from '@playwright/test'
+import { test, type Page } from '@playwright/test'
+
+/** When each page started opening the game: its test began about then. */
+const openedAt = new WeakMap<Page, number>()
 
 /** Opens the game with its debug API and waits until the farm is ready. Collects console errors. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
+  openedAt.set(page, Date.now())
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
@@ -18,8 +22,34 @@ export const position = (page: Page) => page.evaluate(() => window.__ff2!.positi
 export async function walkTo(page: Page, u: number, v: number): Promise<{ u: number; v: number }> {
   const started = await page.evaluate(([tu, tv]) => window.__ff2!.walkTo(tu!, tv!), [u, v])
   if (!started) throw new Error(`no path to ${u}, ${v}`)
-  await page.waitForFunction(() => !window.__ff2!.isWalking(), null, { timeout: 20_000 })
+  const startedAt = Date.now()
+  // Leaves the test time to say what the walk looked like if it does not end.
+  const left = test.info().timeout - (Date.now() - (openedAt.get(page) ?? Date.now())) - SNAPSHOT_RESERVE_MS
+  try {
+    await page.waitForFunction(() => !window.__ff2!.isWalking(), null, { timeout: Math.min(WALK_TIMEOUT_MS, left) })
+  } catch (error) {
+    const snapshot = await walkSnapshot(page)
+    throw new Error(`walk to ${u}, ${v} did not end after ${Date.now() - startedAt} ms: ${snapshot}`, { cause: error })
+  }
   return position(page)
+}
+
+const WALK_TIMEOUT_MS = 20_000
+/** How long apart the two looks of a walk that did not end are taken: moving slowly, or stuck. */
+const SNAPSHOT_GAP_MS = 1_000
+const SNAPSHOT_RESERVE_MS = 3_000
+
+/** What a walk that did not end looked like: where the farmer was twice, a second apart, and the connection. */
+async function walkSnapshot(page: Page): Promise<string> {
+  const look = () =>
+    page.evaluate(() => ({
+      position: window.__ff2!.position(),
+      walking: window.__ff2!.isWalking(),
+      connection: window.__ff2!.connectionState(),
+    }))
+  const first = await look()
+  await page.waitForTimeout(SNAPSHOT_GAP_MS)
+  return JSON.stringify({ first, second: await look() })
 }
 
 const DRAG_STEPS = 8
