@@ -112,7 +112,10 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
   [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
   [['torre_ruina', 4.5, 3.4], { u0: 3, v0: 2, u1: 5, v1: 4 }],
-  [['coreto_ruina', 8.3, 8.7], { u0: 6, v0: 7, u1: 9, v1: 10 }],
+  // The chapel keeps an open forecourt (2+ tiles) before its door; the bandstand stands aside with benches facing it
+  // (critic, 2026-12-10).
+  [['coreto_ruina', 11.4, 9.5], { u0: 10, v0: 8, u1: 12, v1: 10 }],
+  [['banco', 11.4, 11.6], { u0: 10, v0: 11, u1: 12, v1: 11 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
@@ -180,7 +183,7 @@ const DRESSING: readonly Placed[] = [
   ['pedrinhas_p', 17.6, 18.7],
   ['pedrinhas_m', 14.6, 12.6],
   ['pedrinhas_p', 9.4, 10.2],
-  ['pedrinhas_g', 10.2, 10.3],
+  ['pedrinhas_g', 6.4, 7.2],
   ['pedrinhas_p', 30.2, 19.6],
 ]
 
