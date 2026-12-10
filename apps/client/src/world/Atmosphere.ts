@@ -9,6 +9,15 @@ import type { WorldBounds } from './worldBounds'
 /** Just under the light map: multiplied over the world like it, under names, bubbles and the HUD. */
 const UNDER_LIGHT_MAP = 1
 const MS_PER_SECOND = 1000
+const GOLDEN_STEP = 0.618034
+const PLASTIC_STEP = 0.754878
+
+/** How many clouds drift over a map: its span (with a cloud's room on every side) over CLOUD_SHADOW.areaPerCloud. */
+function cloudCount(bounds: WorldBounds): number {
+  const longest = CLOUD_SHADOW.widthTiles.max * TILE_WIDTH
+  const span = (bounds.width + longest * 2) * (bounds.height + longest)
+  return Math.max(1, Math.round(span / CLOUD_SHADOW.areaPerCloud))
+}
 
 interface Cloud {
   sprite: Phaser.GameObjects.Image
@@ -36,7 +45,8 @@ export class Atmosphere {
       .setDepth(LIGHT_MAP_DEPTH - UNDER_LIGHT_MAP)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setTint(VIGNETTE.colour)
-    for (let n = 0; n < CLOUD_SHADOW.count; n++) this.clouds.push(this.addCloud(n))
+    const count = cloudCount(bounds)
+    for (let n = 0; n < count; n++) this.clouds.push(this.addCloud(n))
     const onResize = () => this.vignette.setTexture(this.drawVignette())
     scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
@@ -83,7 +93,7 @@ export class Atmosphere {
   }
 
   private addCloud(n: number): Cloud {
-    const seed = (n * 0.618) % 1
+    const seed = (n * GOLDEN_STEP + 0.1) % 1
     const { min, max } = CLOUD_SHADOW.widthTiles
     const width = Math.round((min + (max - min) * seed) * TILE_WIDTH)
     const height = Math.round(width / 2)
@@ -100,8 +110,9 @@ export class Atmosphere {
     const { x, y, width: spanX, height: spanY } = this.bounds
     return {
       sprite,
-      startX: x + spanX * ((seed + n / CLOUD_SHADOW.count) % 1),
-      startY: y + spanY * ((seed * 1.7 + 0.2) % 1),
+      // Two low-discrepancy sequences, so the clouds spread over the span instead of bunching.
+      startX: x + spanX * ((n * GOLDEN_STEP) % 1),
+      startY: y + spanY * ((n * PLASTIC_STEP + 0.3) % 1),
     }
   }
 }

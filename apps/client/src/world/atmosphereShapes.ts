@@ -41,27 +41,35 @@ export function cloudAt(x: number, y: number, puffs: readonly CloudPuff[], bands
   return bandedShare(thickest, x, y, bands, LIGHT_DITHER_SHARE)
 }
 
+/** Puffs strung along a cloud, besides its heart: enough to break the outline into an irregular blob, not an oval. */
+const CLOUD_SIDE_PUFFS = 6
+
+/** A small seeded random in [0, 1) (mulberry32), so each cloud keeps its silhouette from one boot to the next. */
+function seededRandom(seed: number): () => number {
+  let state = Math.floor(seed * 0x7fffffff) | 0
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 /**
- * The puffs of a cloud `width` px across lying on the iso ground (half as tall), laid out by a seed in [0, 1): a big
- * middle puff and three smaller ones round it, so no two clouds share a silhouette.
+ * The puffs of a cloud `width` px long lying on the iso ground (each puff 2:1, half as tall as wide), laid out by a
+ * seed in [0, 1): a heart puff and smaller ones strung along its length at uneven heights and sizes (critic step 3
+ * round 1: irregular blobs, not ovals), all inside the `width` x `width / 2` texture.
  */
 export function cloudPuffs(width: number, seed: number): CloudPuff[] {
   const half = width / 2
-  const at = (turn: number, reach: number, size: number): CloudPuff => {
-    const angle = (seed + turn) * Math.PI * 2
-    return {
-      x: Math.cos(angle) * half * reach,
-      y: (Math.sin(angle) * half * reach) / 2,
-      radiusX: half * size,
-      radiusY: (half * size) / 2,
-    }
+  const random = seededRandom(seed)
+  const puff = (x: number, y: number, radiusX: number): CloudPuff => ({ x, y, radiusX, radiusY: radiusX / 2 })
+  const puffs = [puff(0, 0, half * 0.4)]
+  for (let n = 0; n < CLOUD_SIDE_PUFFS; n++) {
+    const along = (n / (CLOUD_SIDE_PUFFS - 1)) * 2 - 1
+    puffs.push(puff(half * along * (0.5 + random() * 0.08), half * (random() - 0.5) * 0.22, half * (0.22 + random() * 0.2)))
   }
-  return [
-    { x: 0, y: 0, radiusX: half * 0.6, radiusY: half * 0.3 },
-    at(0, 0.4, 0.45),
-    at(0.37, 0.45, 0.4),
-    at(0.71, 0.35, 0.5),
-  ]
+  return puffs
 }
 
 /** A coordinate drifting from `start` at `velocity` px/s, wrapped into [low, low + span) so a cloud comes round again. */

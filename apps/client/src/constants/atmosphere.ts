@@ -20,18 +20,22 @@ export const VIGNETTE = {
   bands: 3,
 } as const
 
-/** Cloud shadows: a few soft shapes sliding over the ground by day, gone at night. */
+/**
+ * Cloud shadows: a few irregular shapes sliding over the world by day, gone at night. Few and clear (critic step 3
+ * round 1): a shadow crossing the farmer and the house should be an event, about 12-15% darker at its heart.
+ */
 export const CLOUD_SHADOW = {
-  count: 6,
+  /** World px² of the drift span per cloud: about two or three on an upright phone's view at once. */
+  areaPerCloud: 850 * 850,
   /** The shadow's colour (multiplied): a cool blue-grey, so sunlit grass under it goes shaded, not muddy. */
-  colour: 0x8090b0,
-  /** Opacity at full day; scaled down as the night lights come up. */
-  alpha: 0.5,
-  /** A cloud's width in tiles (its shadow lies on the iso ground, half as tall). */
-  widthTiles: { min: 7, max: 11 },
+  colour: 0x6a7aa0,
+  /** Opacity at full day (heart ~14% darker); scaled down as the night lights come up. */
+  alpha: 0.28,
+  /** A cloud's length in tiles (its shadow lies on the iso ground, half as tall). */
+  widthTiles: { min: 5, max: 8 },
   /** Drift in world px per second: with the wind, slowly. */
   velocity: { x: atDensity(5), y: atDensity(1.5) },
-  /** Hard steps from the rim to the heart. */
+  /** Hard steps from the rim to the heart: one clear band and a dithered edge band. */
   bands: 2,
 } as const
 
