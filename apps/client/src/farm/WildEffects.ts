@@ -1,10 +1,11 @@
-import { tileToWorld, vec2, type Vec2, type WildSpot } from '@ff2/shared'
+import { tileToWorld, vec2, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
 import {
   LOGS_TUMBLE_FEEL,
+  ROCAR_MIRRORED,
   SLASH_FEEL,
   STUMP_PULL_FEEL,
   TREE_FALL_FEEL,
@@ -52,9 +53,11 @@ export class WildEffects {
    * The last blow on weeds (Lucas 2026-12-10: a sword cut): a bright crescent sweeps round the farmer through the
    * clump, its top is thrown off along the stroke turning over, blades spray, and a stubble stays a moment.
    */
-  weedsCut(frame: string, spot: WildSpot, farmer: Vec2): void {
-    // The blade comes down on the far side of the farmer from the clump and sweeps across to it (the rocar cycle).
-    const side = -this.awayFrom(spot, farmer)
+  weedsCut(frame: string, spot: WildSpot, farmer: Vec2, facing: Facing): Vec2 {
+    // The blade comes down on the far side of the farmer from the clump and sweeps across to it (the rocar cycle);
+    // a mirrored view swings the other way.
+    const mirrored = ROCAR_MIRRORED.includes(facing) ? -1 : 1
+    const side = -this.awayFrom(spot, farmer) * mirrored
     tileToWorld(farmer.x, farmer.y, this.foot)
     const overFarmer = depthOfFoot(Math.max(this.foot.y, this.footOf(spot).y)) + OVER
     const slash = new SlashArc(this.scene, farmer, spot.position, side, overFarmer)
@@ -76,22 +79,18 @@ export class WildEffects {
       onComplete: () => stubble.destroy(),
     })
 
-    // The top flies off the way the blade went: toward where the stroke ends.
-    const end = slash.end
-    const dx = end.x - spot.position.x
-    const dy = end.y - spot.position.y
-    const length = Math.hypot(dx, dy) || 1
-    const flight = vec2()
-    tileToWorld(
-      spot.position.x + (dx * feel.throwTiles) / length,
-      spot.position.y + (dy * feel.throwTiles) / length,
-      flight,
-    )
-    // It drops until its cut edge rests on the ground.
-    const fall = top.displayOriginY - cutAt
+    // The top is flung sideways on the screen, away from the farmer, and lands on the ground no higher than his
+    // feet (critic r6): seen from any side it never lies over his head like a straw hat.
+    const away = this.awayFrom(spot, farmer)
+    const clump = this.footOf(spot)
+    const land = this.landing(clump, tileToWorld(farmer.x, farmer.y, vec2()), away)
+    // It turns about its cut edge, which drops onto the ground at the landing point: lying there, it never rises
+    // over the farmer. (Turning about the foot, below the cut, swung it high and far.)
+    const edgeY = top.y - top.displayOriginY + cutAt
+    top.setOrigin(top.originX, cutAt / height).setPosition(top.x, edgeY)
     const from = { x: top.x, y: top.y }
     const hop = { t: 0 }
-    const turn = flight.x >= from.x ? 1 : -1
+    top.setDepth(depthOfFoot(land.y) + OVER)
     this.scene.tweens.add({
       targets: hop,
       t: 1,
@@ -100,10 +99,10 @@ export class WildEffects {
       onUpdate: () => {
         const lift = Math.sin(hop.t * Math.PI) * feel.throwHopPx
         top.setPosition(
-          Math.round(from.x + (flight.x - from.x) * hop.t),
-          Math.round(from.y + (flight.y - from.y + fall) * hop.t - lift),
+          Math.round(from.x + (land.x - from.x) * hop.t),
+          Math.round(from.y + (land.y - from.y) * hop.t - lift),
         )
-        top.setAngle(turn * feel.throwSpinDegrees * hop.t)
+        top.setAngle(away * feel.throwSpinDegrees * hop.t)
       },
       onComplete: () =>
         this.scene.tweens.add({
@@ -114,20 +113,30 @@ export class WildEffects {
           onComplete: () => top.destroy(),
         }),
     })
-    this.looseBlades(spot.position, end, top.depth)
+    this.looseBlades(clump, away, top.depth)
     this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
+    return land
   }
 
-  /** A few loose blades, in the arc's colours, flung from the cut toward where the stroke ends, spinning down. */
-  private looseBlades(from: Vec2, toward: Vec2, depth: number): void {
+  /**
+   * Where a cut top lands (world px): beside the clump on the side away from the farmer, far enough out that what
+   * rises from it (the capim) is not lifted over his head, and never higher on the screen than his feet.
+   */
+  private landing(clump: Vec2, farmer: Vec2, away: number): Vec2 {
     const feel = WEEDS_CUT_FEEL
-    const start = this.footOf({ position: from })
-    const heading = Math.atan2(toward.y - from.y, toward.x - from.x)
+    const out = Math.max(Math.abs(clump.x - farmer.x) + feel.throwSidePx, feel.throwClearPx)
+    return vec2(Math.round(farmer.x + away * out), Math.round(Math.max(clump.y, farmer.y) + feel.throwDropPx))
+  }
+
+  /** A few loose blades, in the arc's colours, flung sideways from the cut (away from the farmer), spinning down. */
+  private looseBlades(start: Vec2, away: number, depth: number): void {
+    const feel = WEEDS_CUT_FEEL
     for (let i = 0; i < feel.bladeCount; i++) {
       const share = feel.bladeCount > 1 ? i / (feel.bladeCount - 1) : 0.5
-      const angle = heading + (share - 0.5) * feel.bladeSpread
-      const reach = feel.bladeReachTiles[0] + (feel.bladeReachTiles[1] - feel.bladeReachTiles[0]) * share
-      const land = tileToWorld(from.x + Math.cos(angle) * reach, from.y + Math.sin(angle) * reach, vec2())
+      const angle = (share - 0.5) * feel.bladeSpread
+      const reach = feel.bladeReachPx[0] + (feel.bladeReachPx[1] - feel.bladeReachPx[0]) * share
+      // Ground is 2:1 on the screen: a blade that flies toward or away from the camera goes half as far up or down.
+      const land = vec2(start.x + away * Math.cos(angle) * reach, start.y + (Math.sin(angle) * reach) / 2)
       const colour = i % 2 === 0 ? SLASH_FEEL.coreColour : SLASH_FEEL.glowColour
       const blade = this.scene.add
         .rectangle(start.x, start.y, feel.bladeSizePx[0], feel.bladeSizePx[1], colour)

@@ -328,10 +328,10 @@ CYCLES = {
     # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the
     # weeds (the cut on frame 4, t=0.375 shows there), carried on round to the far side (follow-through), then settle
     "rocar": (8, [(0, {"arm.r": -25, "arm.l": -25, "armz.l": -15}),
-                  (0.125, {"arm.r": -40, "arm.l": -36, "armz.l": -18, "fore.r": -4, "fore.l": -4, "spine": -2,
-                           "twist": 50, "drop": 0.06}),
-                  (0.25, {"arm.r": -62, "arm.l": -56, "armz.l": -22, "fore.r": 8, "fore.l": 8, "spine": -6,
-                          "twist": 95, "drop": 0.1, "head": -4}),
+                  (0.125, {"arm.r": -28, "arm.l": -26, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": -2,
+                           "twist": 38, "drop": 0.07}),
+                  (0.25, {"arm.r": -22, "arm.l": -20, "armz.l": -22, "fore.r": 22, "fore.l": 22, "spine": -4,
+                          "twist": 72, "drop": 0.12, "head": -4}),
                   (0.375, {"arm.r": -26, "arm.l": -22, "armz.l": -20, "fore.r": -6, "fore.l": -6, "spine": 26,
                            "twist": 4, "drop": 0.16}),
                   (0.5, {"arm.r": -40, "arm.l": -36, "armz.l": -18, "fore.r": -8, "spine": 20, "twist": -55,

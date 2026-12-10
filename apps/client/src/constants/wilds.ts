@@ -1,4 +1,4 @@
-import { atDensity } from '@ff2/shared'
+import { atDensity, type Facing } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
@@ -41,6 +41,13 @@ export const WILD_HIT_FEEL = {
 } as const
 
 /**
+ * The views of the rocar cycle drawn from the mirrored model (art/characters homem/mulher "mirror"): there the foice
+ * is in the far hand and the stroke runs the other way on screen (critic r6: in the up-right view the wind-up stood
+ * over the hat), so the slash arc turns the other way too.
+ */
+export const ROCAR_MIRRORED: readonly Facing[] = ['up-right']
+
+/**
  * The foice's stroke read as a sword cut (Lucas 2026-12-10: "um efeito de corte como de espada"): a bright crescent
  * swept round the farmer through the weeds in front of him, thick at its head and thinning to nothing at its tail,
  * falling as it goes, the way the blade travels on screen; the farmer holds the cut a beat (the hit pause) and the camera gives a nudge.
@@ -78,20 +85,23 @@ export const WEEDS_CUT_FEEL = {
   stubbleRestMs: 900,
   stubbleFadeMs: 300,
   /**
-   * The top flies low (critic r5: under half the farmer's height, away from him) this far (tiles) along the stroke,
-   * turning over this much as it drops to the ground, where it lies a moment and fades.
+   * The top is flung low (critic r5) and sideways on the screen, away from the farmer (critic r6): this far past the
+   * clump (px), and at least this far from the farmer's middle, so what rises from it is never lifted over his head
+   * (TOUCH_FEEDBACK.nearFarmer); it lands this far below the lower of the clump's and the farmer's feet.
    */
-  throwTiles: 0.8,
+  throwSidePx: atDensity(6),
+  throwClearPx: atDensity(22),
+  throwDropPx: atDensity(2),
   throwHopPx: atDensity(6),
   throwSpinDegrees: 80,
   throwMs: 320,
   restMs: 250,
   throwFadeMs: 200,
-  /** Loose blades flung out at the cut, the arc's colours: how many, how far (tiles), how high, how long, spin. */
+  /** Loose blades flung out at the cut, the arc's colours: how many, how high, how long, spin. */
   bladeCount: 4,
-  /** The blades fan out this wide (radians) round the way the stroke ends. */
+  /** The blades fan out this wide (radians) round the sideways throw, this far (px). */
   bladeSpread: 1.2,
-  bladeReachTiles: [0.35, 0.75],
+  bladeReachPx: [atDensity(8), atDensity(20)],
   bladeHopPx: atDensity(8),
   bladeMs: 340,
   bladeSpinDegrees: 300,

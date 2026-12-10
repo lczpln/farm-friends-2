@@ -196,10 +196,10 @@
    "durations": [
     70,
     90,
+    80,
     40,
     70,
-    70,
-    60
+    50
    ],
    "events": [
     {
@@ -421,6 +421,9 @@
   ],
   "arar": [
    "down-right",
+   "up-right"
+  ],
+  "rocar": [
    "up-right"
   ]
  }

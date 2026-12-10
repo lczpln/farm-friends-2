@@ -58,6 +58,9 @@ export class FarmClearing {
   private readonly look: WildEffects
   private readonly screen = vec2()
 
+  /** Where each cut clump's top landed (world px), until the server's answer shows what fell from it. */
+  private readonly landedTops = new Map<number, Vec2>()
+
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
     const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
@@ -105,7 +108,10 @@ export class FarmClearing {
     // A felled tree's wood flies once the trunk lands and its logs settle; cut weeds once their top has landed.
     const delayMs = cut.standing !== null ? TREE_LANDS_MS : spot.frame === WILD_FRAME.weeds ? WEEDS_LANDS_MS : 0
     this.parts.scene.time.delayedCall(delayMs, () => {
-      const at = this.onScreen(spot.position)
+      // Cut weeds: what fell rises from where their top landed, beside the farmer, not from under his hat.
+      const top = this.landedTops.get(spot.id)
+      this.landedTops.delete(spot.id)
+      const at = top ? this.parts.toScreen(top) : this.onScreen(spot.position)
       for (const drop of cut.drops) {
         this.parts.feedback.emit('harvested', { itemId: drop.itemId, qty: drop.qty, screenX: at.x, screenY: at.y })
         if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
@@ -134,7 +140,7 @@ export class FarmClearing {
     } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
       player.holdPose(SLASH_FEEL.holdMs)
-      this.look.weedsCut(before, job.spot, farmer)
+      this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
     } else if (!cut.felled) {
       audio.playInRow(SOUND.chop)
       const image = this.wilds.imageOf(job.spot.id)
