@@ -19,7 +19,8 @@ const RESULTS_DIR = join(ROOT, 'perf/results')
 const PORT = 4174
 const GAME_SERVER_PORT = 2620
 const ORIGIN = `http://localhost:${PORT}`
-const URL = `${ORIGIN}/?perf`
+/** Night (22h Brasília) is the light's worst case: the light map is redrawn every frame with the lanterns. */
+const URL = `${ORIGIN}/?perf&hora=22`
 const SERVER_START_TIMEOUT_MS = 30_000
 const WALK_TIMEOUT_MS = 30_000
 const LAPS = 2

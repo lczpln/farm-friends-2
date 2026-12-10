@@ -71,3 +71,17 @@ rows above; the worst case to draw needs a farm grown on the server.
 | date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
 |---|---|---|---|---|---|---|---|
 | 2026-12-07 | online only, empty field | desktop / phone | 59.7 / 60.0 | 16.68 / 16.67 | 21.67 / 16.68 | 2 / 13 | 23.4 / 23.4 |
+
+Runtime light (2026-12-09, beauty pass step 1): the walk now runs at 22h Brasília (`?perf&hora=22`), the light's
+worst case: the screen light map is redrawn whenever the camera moves with a lit window on screen, and the house's
+lantern flickers. Same machine, same build, back to back (`hora=12` hides the light map; SwiftShader, noisy):
+
+| date | build | profile | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| 2026-12-09 | main before the light | desktop / phone | 59.3 / 59.3 | 18.33 / 18.34 | 18.34 / 20.00 | 3 / 18 | 26.3 / 26.3 |
+| 2026-12-09 | light, midday (no map) | desktop / phone | 54.9 / 58.6 | 23.33 / 20.00 | 26.67 / 21.68 | 3 / 19 | 29.8 / 29.8 |
+| 2026-12-09 | light, 22h | desktop / phone | 50.4 / 52.9 | 25.00 / 23.34 | 25.01 / 28.34 | 6 / 21 | 28.0 / 28.0 |
+
+Night adds 3 draw calls (light map fill, its pools in one batch from one atlas, the multiply over the screen) and
+two full-screen passes at art resolution. SwiftShader renders on the CPU, so those passes cost it 3-6 fps; on a real
+GPU a 360x640 pass is negligible. To check on a phone: `?perf&hora=22` and `window.__ff2.perfStats()`.
