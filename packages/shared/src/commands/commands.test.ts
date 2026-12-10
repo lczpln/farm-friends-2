@@ -156,6 +156,22 @@ describe('server truth and client prediction', () => {
     expect(client.state.ground.terrainOf(4, 4)).toBe(GROUND_TERRAIN.tilled)
   })
 
+  it('after a reconnect, drops what the server already took and keeps the rest to send again', () => {
+    const { server, client } = serverAndClient()
+    const taken = client.run(till(1, 1), T0)
+    const lost = client.run(till(4, 4), T0)
+    // The connection drops: the server ran the first command, but its answer never came; the second never arrived.
+    executeFarmCommand(server, till(1, 1), T0, taken.seq!)
+    client.reset(server.doc, new Ground(tileset, SIZE, SIZE), T0, taken.seq!)
+    expect(client.unanswered.map((p) => p.seq)).toEqual([lost.seq])
+    expect(client.unanswered[0]!.command).toEqual(till(4, 4))
+    // Sent again, the server answers it and both sides agree, with the first command applied once.
+    client.confirm(executeFarmCommand(server, till(4, 4), T0, lost.seq!).applied)
+    expect(client.unanswered).toEqual([])
+    expect(client.state.doc).toEqual(server.doc)
+    expect(client.state.ground.terrainOf(1, 1)).toBe(GROUND_TERRAIN.tilled)
+  })
+
   it('takes the cast rolls from the server, so both sides play the same fish', () => {
     const server: FarmState = { doc: newDoc(), ground: new Ground(tileset, SIZE, SIZE) }
     server.doc.farm.biome = 'rio'

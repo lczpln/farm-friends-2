@@ -1,7 +1,8 @@
-import { Room, type Client } from '@colyseus/core'
+import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
   DEFAULT_SPAWN,
   FACINGS,
+  FARM_CLOSE,
   FARM_MSG,
   MAP_ID,
   TRAVEL_MSG,
@@ -20,6 +21,7 @@ import {
   type DocMessage,
   type FarmCommand,
   type FarmState,
+  type PlayerDoc,
   type PlayerId,
   type RefusedMessage,
   type TimeReply,
@@ -30,7 +32,13 @@ import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
-import { MAX_MESSAGES_PER_SECOND, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS, SEAT_RESERVATION_SECONDS } from './constants'
+import {
+  MAX_MESSAGES_PER_SECOND,
+  OWNER_TICK_MS,
+  PLOT_VIEW_REFRESH_MS,
+  RECONNECT_WINDOW_SECONDS,
+  SEAT_RESERVATION_SECONDS,
+} from './constants'
 
 export interface FarmRoomDeps {
   store: GameStore
@@ -55,11 +63,15 @@ export interface SeatAuth {
   name: string
 }
 
-/** Per connection: the player's walking check, and whether they left through a door. */
+/** Per seat (kept across a reconnect): the walking check, whether they left through a door, the commands taken. */
 interface FarmerSession {
   auth: SeatAuth
   steps: StepBudget
   traveled: boolean
+  /** The last command sequence number taken: a command at or below it was already run and is ignored. */
+  lastSeq: number
+  /** Another seat took the owner's place: this one ends without waiting for a reconnect. */
+  replaced: boolean
 }
 
 type FarmClient = Client<{ userData: FarmerSession; auth: SeatAuth }>
@@ -80,6 +92,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private ownerId = ''
   private farm!: FarmState
   private world!: FarmWorld
+  /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
+  private ownerReconnection: Deferred | undefined
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -87,6 +101,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
     this.farm = { doc, ground: this.world.newGround() }
+    this.state.biome = doc.farm.biome
+    this.state.farmName = doc.farm.name
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.refreshPlots()
 
@@ -105,7 +121,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.dropOtherOwnerSeats(client)
 
     const spawn = owner ? doc.location : this.visitorSpawn()
-    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false }
+    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false, lastSeq: 0, replaced: false }
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
@@ -119,10 +135,31 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         moving: false,
       }),
     )
-    if (owner) {
-      this.run({ type: 'tick' })
-      client.send(FARM_MSG.doc, { doc: this.farm.doc, serverTime: this.deps.now() } satisfies DocMessage)
-    }
+    this.sendDoc(client, doc)
+  }
+
+  /**
+   * A connection dropped (a phone changing networks, a blip): the seat waits for the client to reconnect on its own,
+   * and the farmer stands still meanwhile. A replaced owner seat, or one that went through a door, ends at once.
+   */
+  override onDrop(client: FarmClient, code?: number): void {
+    if (client.userData?.replaced || client.userData?.traveled) return
+    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the farmer now.
+    if (code === CloseCode.GOING_AWAY) return
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer) farmer.moving = false
+    const reconnection = this.allowReconnection(client, RECONNECT_WINDOW_SECONDS)
+    // Refused while the room closes, or later when the window runs out: Colyseus then ends the seat (onLeave).
+    void reconnection.catch(() => undefined)
+    if (farmer?.owner && reconnection instanceof Deferred) this.ownerReconnection = reconnection
+  }
+
+  /** Back on the same seat: the player gets their doc again (answers sent while away were lost). */
+  override onReconnect(client: FarmClient): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer?.owner) this.ownerReconnection = undefined
+    const doc = farmer?.owner ? this.farm.doc : this.deps.store.getPlayer(client.userData!.auth.playerId)
+    if (doc) this.sendDoc(client, doc)
   }
 
   override onLeave(client: FarmClient): void {
@@ -156,6 +193,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onCommand(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
+    // Sent again after a reconnect, or twice: run once.
+    const seat = client.userData!
+    if (message.seq <= seat.lastSeq) return
+    seat.lastSeq = message.seq
     const command = parsePlayerCommand(message.command)
     if (!command) return
     const placeRefusal = checkPlace(this.world.map, farmer, command, POSITION_SLACK_TILES)
@@ -186,6 +227,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const owner = this.ownerClient()
     if (owner) owner.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     return null
+  }
+
+  /** The player's own doc; for the owner, settled to now first (rested XP, the box at midnight). */
+  private sendDoc(client: FarmClient, doc: PlayerDoc): void {
+    const owner = doc === this.farm.doc
+    if (owner) this.run({ type: 'tick' })
+    const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
+    client.send(FARM_MSG.doc, message)
   }
 
   private refuse(client: FarmClient, seq: number, refusal: string): void {
@@ -233,10 +282,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return undefined
   }
 
-  /** One owner connection at a time: a new tab takes over and the old one is closed. */
+  /** One owner connection at a time: a new tab takes over; the old one is told so and does not come back. */
   private dropOtherOwnerSeats(newcomer: FarmClient): void {
+    this.ownerReconnection?.reject(new Error('the owner joined again'))
+    this.ownerReconnection = undefined
     for (const client of this.clients) {
-      if (client !== newcomer && client.userData?.auth.playerId === this.ownerId) client.leave()
+      if (client === newcomer || client.userData?.auth.playerId !== this.ownerId) continue
+      client.userData.replaced = true
+      client.leave(FARM_CLOSE.replaced)
     }
   }
 

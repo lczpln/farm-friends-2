@@ -9,6 +9,7 @@ import {
   type JoinFarmRequest,
   type MapId,
 } from '@ff2/shared'
+import { QUEUED_WHILE_DROPPED } from '../constants/net'
 
 export class JoinRoomError extends Error {
   override name = 'JoinRoomError'
@@ -39,6 +40,9 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
   const farmMap = isFarmSeatReply(answer) ? answer.farmMap : undefined
   const seat = (isFarmSeatReply(answer) ? answer.seat : answer) as SeatReservation
   const room = await new Client(`${window.location.origin}${ROOMS_WS_PATH}`).consumeSeatReservation(seat)
+  // A dropped connection reconnects on its own to the same seat (Colyseus); the farm session sends again what the
+  // server missed, so nothing is queued meanwhile.
+  room.reconnection.maxEnqueuedMessages = QUEUED_WHILE_DROPPED
   return { room, farmMap }
 }
 

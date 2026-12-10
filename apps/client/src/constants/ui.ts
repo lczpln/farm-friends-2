@@ -153,3 +153,23 @@ export const NOTICE_TEXT = {
   /** Danilo's midnight payout: "Danilo passou: +120". */
   payout: (reis: number) => `Danilo passou: +${reis}`,
 } as const
+
+/** The dark veil over the world while it cannot be played (connection down, farm taken by another tab). */
+export const VEIL = {
+  alpha: 0.2,
+  /** Under a held modal the world steps back further. */
+  modalAlpha: 0.45,
+  fadeMs: 200,
+  colour: 0x000000,
+  /** Just under the HUD and notices, over the world and the bubbles. */
+  depth: UI_DEPTH - 1,
+} as const
+
+/** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
+export const TAKE_OVER = { hintAlpha: 0.7, hintGap: atDensity(2) } as const
+
+/** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
+export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
+
+/** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
+export const VISIT_LABEL = { top: atDensity(52) } as const

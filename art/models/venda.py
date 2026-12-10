@@ -19,6 +19,7 @@ DECK = 8.0      # front step platform height
 DECK_D = 14.0   # platform depth in front of the facade
 AWNING_Y = 40.0 # the awning's edge over the door and windows
 AWNING_D = 12.0
+SIGN_BOTTOM = AWNING_Y + 16.0  # the VENDA board sits clear above the awning, which hides its bottom from the iso eye
 FRONT = D / 2
 ANNEX = (26.0, 34.0, 40.0)   # storeroom lean-to on the right side: depth (x), height at the wall, length (z)
 
@@ -58,7 +59,7 @@ for bx in (-(W - 18) / 2, (W - 18) / 2):
             rot=(-25, 0, 0))
 
 # Sign board on the gable, above the awning (its letters are a drawn part)
-art_box("sign", (46, 12, 2), (0, AWNING_Y + 17, FRONT + 1.5), slot("placa"))
+art_box("sign", (46, 12, 2), (0, SIGN_BOTTOM + 6, FRONT + 1.5), slot("placa"))
 
 # Goods out front: grain sacks, crates and a barrel on the platform and the ground
 sacks = slot("sacos")

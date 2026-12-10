@@ -26,7 +26,7 @@ export const FARM_MSG = {
   command: 'cmd',
   /** client -> server -> client: clock sync. */
   time: 'time',
-  /** server -> owner: the whole doc (on joining). */
+  /** server -> player: their own whole doc (on joining and on reconnecting; a visitor's HUD reads theirs). */
   doc: 'doc',
   /** server -> owner: a command the server applied, in order. */
   applied: 'applied',
@@ -34,6 +34,15 @@ export const FARM_MSG = {
   refused: 'refused',
   /** server -> client: your reported position was not allowed; you are here. */
   correct: 'correct',
+} as const
+
+/**
+ * Close codes the farm room ends a seat with (WebSocket application range 4000-4999). Codes Colyseus treats as a
+ * dropped connection make the client reconnect on its own; these end the seat for good.
+ */
+export const FARM_CLOSE = {
+  /** The owner opened the farm somewhere else (another tab or device): this seat stops, without reconnecting. */
+  replaced: 4101,
 } as const
 
 export interface JoinFarmRequest {
@@ -81,6 +90,11 @@ export interface TimeReply {
 export interface DocMessage {
   doc: PlayerDoc
   serverTime: EpochMs
+  /**
+   * The last command sequence number this seat's server took (0 before any): the doc already holds it and every
+   * command before it. After a reconnect the owner sends again only what came later.
+   */
+  answeredSeq: number
 }
 
 export type AppliedMessage = AppliedCommand
@@ -95,6 +109,14 @@ export interface RefusedMessage {
 export interface CorrectMessage {
   x: number
   y: number
+}
+
+/** The farm room's own fields in its state (Colyseus schema on the server mirrors this shape). */
+export interface FarmRoomView {
+  /** The farm's biome (a visitor's ambience). */
+  biome: string
+  /** The farm's name (a visitor's "Visitando" line). */
+  farmName: string
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */

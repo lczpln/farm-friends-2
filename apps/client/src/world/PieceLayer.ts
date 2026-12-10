@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA } from '../constants/shadow'
-import { depthOfFoot } from './depth'
+import { depthOfFoot, pieceSortY } from './depth'
 import type { WorldBounds } from './worldBounds'
 
 /**
@@ -30,7 +30,7 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
       })
     }
     // The atlas frame's pivot (the foot) becomes the image's origin.
-    return scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece).setDepth(depthOfFoot(foot.y))
+    return scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece).setDepth(depthOfFoot(pieceSortY(piece)))
   })
 
   shadows.render()

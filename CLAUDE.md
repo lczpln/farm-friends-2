@@ -150,7 +150,13 @@ it was drawn by the same artist as that house.
   (session cookie), the WebSocket is under `/rooms`. The room state is render data only (farmers, plots); the owner
   gets `doc` on joining and then every `applied` command (time + dice rolls) or a `refused` one with the whole doc.
   The client plays through a `farm/FarmSession` (`net/OwnerFarmSession` predicts with
-  shared `PredictedFarm` and rebuilds from every answer; `VisitorFarmSession` only walks). Visiting another farm is
+  shared `PredictedFarm` and rebuilds from every answer; `VisitorFarmSession` only walks, its HUD shows the
+  visitor's own doc, which the server sends them on joining). A dropped connection keeps its seat for
+  `RECONNECT_WINDOW_SECONDS` (server `onDrop`); Colyseus reconnects on its own, the server sends the doc again
+  with `answeredSeq` and the owner sends again only the commands after it (the server ignores a seq it already took;
+  the client queues nothing while down). The scene stays; `net/ConnectionWatch` shows "Reconectando...". Only a
+  lost seat reloads the farm. A second owner seat ends the first with `FARM_CLOSE.replaced` (no reconnect).
+  `pnpm perf` walks alone and with 4 visitor bots (`apps/server/src/testing/visitorBots.ts`). Visiting another farm is
   dev builds only in M3 (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
   Lucas 2026-12-07) + a dev-login preview of the client (`playwright.config.ts`).
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by

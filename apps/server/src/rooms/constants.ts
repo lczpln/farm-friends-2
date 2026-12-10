@@ -8,3 +8,8 @@ export const PLOT_VIEW_REFRESH_MS = 5 * SECOND_MS
 export const MAX_MESSAGES_PER_SECOND = 40
 /** How long a reserved seat waits for its WebSocket, in seconds. */
 export const SEAT_RESERVATION_SECONDS = 15
+/**
+ * How long a dropped connection keeps its seat, in seconds: the client reconnects on its own within it (Colyseus
+ * retries for about a minute) and goes on where it was, without loading the farm again.
+ */
+export const RECONNECT_WINDOW_SECONDS = 60

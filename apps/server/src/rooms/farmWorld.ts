@@ -30,6 +30,8 @@ export interface FarmWorld {
 export interface FarmWorlds {
   /** The map a farm of this biome is played on. */
   of: (biome: Biome) => FarmWorld
+  /** The map read from this file (a seat reply names it). */
+  byFile: (file: FarmMapFile) => FarmWorld
   /** The farm without water: every variant shares its spawns, doors and field. */
   plain: FarmWorld
 }
@@ -39,7 +41,7 @@ export async function loadFarmWorlds(): Promise<FarmWorlds> {
   const worlds = new Map<FarmMapFile, FarmWorld>()
   for (const file of FARM_MAP_FILES) worlds.set(file, await loadFarmWorld(file, tileset))
   const worldOf = (file: FarmMapFile) => worlds.get(file)!
-  return { of: (biome) => worldOf(farmMapFileOf(biome)), plain: worldOf(FARM_MAP_FILE.plain) }
+  return { of: (biome) => worldOf(farmMapFileOf(biome)), byFile: worldOf, plain: worldOf(FARM_MAP_FILE.plain) }
 }
 
 async function loadFarmWorld(file: FarmMapFile, tileset: GroundTileset): Promise<FarmWorld> {
