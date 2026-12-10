@@ -35,7 +35,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 |---|---|---|
 | `ui_toque` | Any button/tap | v1 |
 | `ui_bolha` | Action bubbles open (arc of paper bubbles) | v1 |
-| `ui_confirmar` / `ui_voltar` | Confirm / back, "Pronto" | v1 |
+| `ui_confirmar` / `ui_voltar` | Confirm / back, "Pronto"; `ui_confirmar` also ticks each harvest star, rising (0, 4, 7 semitones) | v1 |
 | `ui_abrir` / `ui_fechar` | Panel (inventory, shop, notebook) open/close: paper | v1 |
 | `ui_aba` | Tab switch | v1 |
 | `ui_negado` | Not allowed (no energy, full, locked) | v1 |

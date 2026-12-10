@@ -1,4 +1,4 @@
-import { atDensity, isFacing, tileToWorld, vec2, type FarmerView, type Facing } from '@ff2/shared'
+import { isFacing, tileToWorld, vec2, type FarmerView, type Facing } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { FOOT_SHADOW_KEY } from '../constants/assets'
@@ -8,13 +8,12 @@ import { REMOTE_DELAY_MS } from '../constants/net'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { NAME_CHIP } from '../constants/worldFeel'
+import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { Paperdoll } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
 import { parseLook } from './parseLook'
 
-/** Height of a name's baseline over a farmer's foot, just above the head (art px; the doll's frame has headroom). */
-const NAME_ABOVE_FOOT = atDensity(25)
 /** Samples kept per remote farmer: enough to span the drawing delay at the room's patch rate. */
 const MAX_SAMPLES = 8
 
@@ -79,8 +78,8 @@ class RemoteFarmer {
     const sprite = this.doll.sprite
     sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
     this.shadow.setPosition(this.world.x, this.world.y)
-    placeWhole(this.name, this.world.x, this.world.y - NAME_ABOVE_FOOT)
-    placeWhole(this.chip, this.world.x, this.world.y - NAME_ABOVE_FOOT + NAME_CHIP.padY)
+    placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
+    placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
   }
 
   destroy(): void {

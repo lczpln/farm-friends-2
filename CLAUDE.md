@@ -163,7 +163,7 @@ it was drawn by the same artist as that house.
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
   `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
-  random, ±1 semitone); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
+  random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
 - Light (Lucas, 2026-12-09, beauty pass step 1): atelier paints the sun into the art; at runtime `world/WorldLighting`
   multiplies the world by a screen light map (depth `LIGHT_MAP_DEPTH`, under names, bubbles and HUD): the Brasília
   hour's colour from `DAYLIGHT_KEYS` (`constants/lighting.ts`, golden morning, neutral midday, orange late afternoon,
@@ -171,6 +171,10 @@ it was drawn by the same artist as that house.
   piece's windows, lamps or forge there when its art lands), and a warm additive sun glow over the ground diamond at
   dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
+- Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
+  shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
+  (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
+  `isThirsty`: dry plot, not ripe) shows the `sede` drop over it and a drier tint (`farm/ThirstSigns`).
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
 - Every rule or gameplay change gets a Vitest test. Record perf before and after optimizing (`docs/perf/baseline.md`).
 - Test policy (Lucas, 2026-12-10): no redundant tests. A test must catch a breakage no other test catches. Rules,

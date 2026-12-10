@@ -2,7 +2,14 @@ import Phaser from 'phaser'
 
 /** Something worth a motion or a sound, apart from the state change itself (screen px where it happened). */
 export interface FeedbackEvents {
+  /** Units went into the bag from a plot or a catch (predicted at once). */
   harvested: { itemId: string; qty: number; screenX: number; screenY: number }
+  /** What the server rolled for a harvest of this player's: its stars and the XP it gave. */
+  harvestJudged: { stars: number; xp: number; screenX: number; screenY: number }
+  /** The server raised the player's Nível. */
+  levelUp: { from: number; to: number }
+  /** A piece of plot work spent energy. */
+  worked: { energy: number; screenX: number; screenY: number }
   paid: { reis: number }
 }
 export type FeedbackName = keyof FeedbackEvents

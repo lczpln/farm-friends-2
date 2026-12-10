@@ -40,7 +40,10 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   // The tag shows what the marked plots will cost (the drag may cross more plots on its way).
   expect(cost).toBeGreaterThanOrEqual(plots.length * ENERGY_COST.plant)
   await waitForWorkDone(page)
-  expect(await api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete', ripe: false })
+  // Planted on dry soil: the crop waits for water and shows it (a drop over the plant).
+  await expect
+    .poll(() => api(page, () => window.__ff2!.tile(19, 18)))
+    .toMatchObject({ crop: 'rabanete', ripe: false, thirsty: true })
   expect(await api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ crop: 'rabanete', ripe: false })
   const planted = await api(page, () => window.__ff2!.player())
   expect(planted.energy).toBeLessThan(before.energy)
@@ -57,7 +60,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   expect(await api(page, () => window.__ff2!.toolInHand())).toBeNull()
   await waitForWorkDone(page)
   expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 8 })
-  expect(await api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ wet: true })
+  await expect.poll(() => api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ wet: true, thirsty: false })
   expect(await api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ wet: true })
   expect(await api(page, () => window.__ff2!.soil(21, 18).wet)).toBe(false)
   // Work reads as work (critique 01): the farmer played each work cycle, then went back to standing.

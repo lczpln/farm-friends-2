@@ -56,6 +56,21 @@ export class FarmHud {
     return { x: this.coinIcon.x, y: this.coinIcon.y }
   }
 
+  /** The Nível's centre on the screen (where a harvest's XP lands). */
+  levelCentre(): { x: number; y: number } {
+    return { x: Math.round(this.level.x + this.level.width / 2), y: Math.round(this.level.y + this.level.height / 2) }
+  }
+
+  /** XP landed: the Nível swells. */
+  pulseLevel(): void {
+    pulseFeel(this.scene, [this.level])
+  }
+
+  /** Energy was spent: its icon swells. */
+  pulseEnergy(): void {
+    pulseFeel(this.scene, [this.energyIcon])
+  }
+
   /** Coins landed: the coin swells. */
   pulseCoin(): void {
     pulseFeel(this.scene, [this.coinIcon])

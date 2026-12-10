@@ -173,3 +173,79 @@ export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as 
 
 /** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
 export const VISIT_LABEL = { top: atDensity(52) } as const
+
+/**
+ * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the
+ * touched spot lifted this far, pulled this far towards the screen's middle, and kept this far inside its edges.
+ */
+export const TOUCH_FEEDBACK = {
+  lift: atDensity(22),
+  inward: atDensity(8),
+  margin: atDensity(14),
+  /** Never on the farmer's face: an answer near him starts at least this far above his head (critic r2). */
+  overHead: atDensity(3),
+  /** An answer this close to the farmer sideways counts as near him (a row of stars is wide). */
+  nearFarmer: atDensity(24),
+} as const
+
+/**
+ * Small numbers that rise from where something happened and fade ("-2" energy beside its icon, "+12 XP"): how far
+ * they rise, how long, and when they start fading (a share of the rise).
+ */
+export const FLOAT_LABEL = {
+  rise: atDensity(5),
+  riseMs: 650,
+  /** Full colour until the last moment, then cut fast (a slow fade reads muddy over the soil; critic r2). */
+  fadeFrom: 1 - 150 / 650,
+  /** Space between a label's icon and its text. */
+  iconGap: atDensity(1),
+} as const
+
+/** The XP a harvest gave: "+12 XP" rises over the stars, then flies into the Nível of the top bar. */
+export const XP_LABEL = {
+  text: (xp: number) => `+${xp} XP`,
+  /** Above the stars' row. */
+  above: atDensity(12),
+  holdMs: 420,
+  flyMs: 480,
+} as const
+
+/**
+ * The harvest's stars as the server rolled them (audit 01, 3.2): over the plant, one by one, each popping from big to
+ * its size with a rising tick; they hold, then rise and fade.
+ */
+export const STAR_REVEAL = {
+  icon: 'estrela',
+  step: atDensity(11),
+  everyMs: 150,
+  popScale: 1.8,
+  popMs: 170,
+  holdMs: 650,
+  /** Then they rise and shrink to this, in full colour, and are cut in the last moment (critic r2: no muddy fade). */
+  rise: atDensity(8),
+  endScale: 0.8,
+  leaveMs: 260,
+  cutMs: 60,
+} as const
+
+/** The level-up banner: a paper ribbon in the upper third with the new Nível and the seeds it unlocked. */
+export const LEVEL_UP = {
+  title: (level: number) => `Nível ${level}!`,
+  unlocked: 'Novas sementes',
+  /** The ribbon's top, from the screen's top: right under the top bar (a banner, not a modal; critic r2). */
+  top: atDensity(28),
+  /** It slides down into place and back up out of sight. */
+  slideMs: 260,
+  padding: atDensity(6),
+  lineGap: atDensity(3),
+  iconGap: atDensity(2),
+  holdMs: 2600,
+  /** Stars thrown out of the banner as it opens. */
+  sparks: 6,
+  sparkReach: atDensity(18),
+  /** The burst flies this long, the last third fading. */
+  sparkMs: 900,
+  /** The seed's name under its icon, and the space between two seeds. */
+  nameGap: atDensity(1),
+  seedGap: atDensity(6),
+} as const

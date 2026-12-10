@@ -1,6 +1,7 @@
 import {
   cropById,
   grownMsAt,
+  isThirsty,
   stageIndex,
   tileToWorld,
   vec2,
@@ -13,6 +14,7 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { HARVEST_POP } from '../constants/effects'
 import { CROP_FRAME_SEPARATOR } from '../constants/farm'
 import { depthOfFoot } from '../world/depth'
+import { ThirstSigns } from './ThirstSigns'
 
 const CELL_CENTRE = 0.5
 
@@ -26,13 +28,27 @@ export class CropLayer {
   private readonly foot = vec2()
   /** The pulled crop's jump plays on this copy, so the cell's own image can be hidden at once. */
   private popper: Phaser.GameObjects.Image | undefined
+  private readonly thirst: ThirstSigns
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(private readonly scene: Phaser.Scene) {
+    this.thirst = new ThirstSigns(scene)
+  }
+
+  /** Each frame: thirst drops step away from the farmer's foot (world px). */
+  update(now: number, farmerX: number, farmerY: number): void {
+    this.thirst.update(now, farmerX, farmerY)
+  }
+
+  /** Cells whose crop shows it is thirsty (scripted checks). */
+  get thirstyCells(): string[] {
+    return this.thirst.thirstyCells
+  }
 
   /** The crop on cell (u, v) is pulled: a copy of it squashes for a beat, then jumps up and fades. */
   popAt(u: number, v: number): void {
     const image = this.images.get(`${u},${v}`)
     if (!image?.visible) return
+    this.thirst.quiet(this.scene.time.now)
     const pop = (this.popper ??= this.scene.add.image(0, 0, PIECES_ATLAS_KEY))
     this.scene.tweens.killTweensOf(pop)
     pop
@@ -72,8 +88,8 @@ export class CropLayer {
       const tile = tiles[key]!
       const sheet = tile.crop ? cropById(tile.crop.cropId) : undefined
       if (!tile.crop || !sheet) continue
-      const stage = sheet.stages[stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)]!
-      this.place(key, sheet.id, stage)
+      const index = stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)
+      this.place(key, sheet.id, sheet.stages[index]!, isThirsty(tile, sheet, now, growth), index > 0)
     }
     this.hideUnseen()
   }
@@ -82,18 +98,28 @@ export class CropLayer {
   syncViews(plots: { forEach: (each: (plot: PlotView, key: string) => void) => void }): void {
     this.seen.clear()
     plots.forEach((plot, key) => {
-      if (plot.cropId && plot.stage) this.place(key, plot.cropId, plot.stage)
+      if (!plot.cropId || !plot.stage) return
+      // The room sends stages, not growth: a dry plot whose crop is not at its last (ripe) stage is paused.
+      const stages = cropById(plot.cropId)?.stages
+      const grown = plot.stage !== stages?.[0]
+      this.place(key, plot.cropId, plot.stage, !plot.wet && plot.stage !== stages?.at(-1), grown)
     })
     this.hideUnseen()
   }
 
-  private place(key: string, cropId: string, stage: string): void {
-    this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
+  /** `grown`: past the seed stage (a seed keeps its colours when thirsty). */
+  private place(key: string, cropId: string, stage: string, thirsty: boolean, grown: boolean): void {
+    const image = this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
+    this.thirst.set(key, image, thirsty, grown)
     this.seen.add(key)
   }
 
   private hideUnseen(): void {
-    for (const [key, image] of this.images) if (!this.seen.has(key)) image.setVisible(false)
+    for (const [key, image] of this.images) {
+      if (this.seen.has(key)) continue
+      image.setVisible(false)
+      this.thirst.hide(key, image)
+    }
   }
 
   private imageAt(key: string): Phaser.GameObjects.Image {

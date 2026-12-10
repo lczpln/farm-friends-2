@@ -1,6 +1,9 @@
 import Phaser from 'phaser'
 import { AUDIO_BUS_VOLUME, AUDIO_DETUNE_CENTS, AUDIO_FADE_MS, AUDIO_MANIFEST_KEY, AUDIO_PATH } from '../constants/audio'
+import { SoundStreak } from './soundStreak'
 import { pickSound, soundsFor, type SoundManifest } from './soundManifest'
+
+const CENTS_PER_SEMITONE = 100
 
 /**
  * Plays the exported sounds: one-shots with a random variant and a small random pitch, and one music and one
@@ -13,6 +16,7 @@ export class GameAudio {
   private ambience: Phaser.Sound.BaseSound | undefined
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
+  private readonly streak = new SoundStreak()
 
   constructor(private readonly scene: Phaser.Scene) {
     this.manifest = scene.cache.json.get(AUDIO_MANIFEST_KEY) as SoundManifest | undefined
@@ -34,11 +38,21 @@ export class GameAudio {
     load.start()
   }
 
-  play(id: string): void {
+/**
+   * Plays a one-shot: a random variant at a small random pitch, or at `semitones` exactly when given (a rising
+   * row of actions, the stars' ticks).
+   */
+  play(id: string, semitones?: number): void {
     const key = this.manifest && pickSound(this.manifest, id)
     if (!key || !this.scene.cache.audio.exists(key)) return
-    const detune = (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS
+    const detune =
+      semitones === undefined ? (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS : semitones * CENTS_PER_SEMITONE
     this.scene.sound.play(key, { volume: this.volumeOf(key), detune })
+  }
+
+  /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */
+  playInRow(id: string): void {
+    this.play(id, this.streak.next(id, this.scene.time.now))
   }
 
   /** The music loop to play (another one fades out). */

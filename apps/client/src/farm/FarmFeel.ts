@@ -1,44 +1,65 @@
-import { COIN_ICON, FEEL, NOTICE_TEXT } from '../constants/ui'
-import { SOUND } from '../constants/audio'
+import { CROPS } from '@ff2/shared'
+import { COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
+import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { GameAudio } from '../audio/GameAudio'
-import type { GameFeedback } from '../state/GameFeedback'
+import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
+import type { LevelUpBanner } from '../ui/LevelUpBanner'
+import type { StarReveal } from '../ui/StarReveal'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
+import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
 
 /** Units of a harvest shown flying to the bag, at most. */
 const MAX_HARVEST_FLYING = 3
 /** Réis per flying coin in a payout burst (more réis, more coins, up to FEEL.maxCoinsFlying). */
 const REIS_PER_COIN = 50
+const ENERGY_ICON = 'energia'
 
 /**
- * The farm's game feel: turns feedback events into motion and sound (a harvest flies into the bag, Danilo's
- * payout flies coins into the réis with a notice). State itself is drawn by the widgets watching the store.
+ * The farm's game feel: turns feedback events into motion and sound. Every answer to a touch starts above the
+ * touched spot (aboveTouch), never under the thumb: a harvest flies into the bag, its stars pop in one by one and its
+ * XP flies into the Nível, energy spent rises as "-2", a new Nível opens its banner; Danilo's payout flies coins into
+ * the réis. State itself is drawn by the widgets watching the store.
  */
 export class FarmFeel {
   constructor(
     feedback: GameFeedback,
     private readonly parts: {
       flying: FlyingIcons
+      labels: FloatingLabels
+      stars: StarReveal
+      levelUp: LevelUpBanner
       toast: Toast
       hud: FarmHud
       bag: BagPanel
       audio: GameAudio
+      screen: () => ScreenSize
+      /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
+      farmer: () => { x: number; headTop: number }
       /** Where payout coins start on the screen (the box, or the top of the screen when it is off screen). */
       payoutFrom: () => ScreenPoint
     },
   ) {
     feedback.on('harvested', (event) => this.harvested(event))
+    feedback.on('harvestJudged', (event) => this.harvestJudged(event))
+    feedback.on('levelUp', (event) => this.levelUp(event))
+    feedback.on('worked', (event) => this.worked(event))
     feedback.on('paid', (event) => this.paid(event.reis))
   }
 
-  private harvested(event: { itemId: string; qty: number; screenX: number; screenY: number }): void {
+  private above(event: { screenX: number; screenY: number }): ScreenPoint {
+    return clearOfFarmer(aboveTouch({ x: event.screenX, y: event.screenY }, this.parts.screen()), this.parts.farmer())
+  }
+
+  private harvested(event: FeedbackEvents['harvested']): void {
     const { flying, bag, audio } = this.parts
     let first = true
     flying.fly(
       event.itemId,
-      { x: event.screenX, y: event.screenY },
+      this.above(event),
       () => bag.buttonCentre(),
       Math.min(MAX_HARVEST_FLYING, event.qty),
       () => {
@@ -47,6 +68,41 @@ export class FarmFeel {
         first = false
       },
     )
+  }
+
+  /** The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível. */
+  private harvestJudged(event: FeedbackEvents['harvestJudged']): void {
+    const { labels, stars, hud, audio } = this.parts
+    const at = this.above(event)
+    if (event.stars > 0) {
+      stars.reveal(event.stars, at, (i) => audio.play(SOUND.confirm, STAR_TICK_STEPS[i] ?? 0))
+    }
+    if (event.xp <= 0) return
+    const xpAt = { x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) }
+    const holdMs = XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs
+    labels.riseThenFly(
+      XP_LABEL.text(event.xp),
+      xpAt,
+      () => hud.levelCentre(),
+      { holdMs, flyMs: XP_LABEL.flyMs },
+      () => hud.pulseLevel(),
+    )
+  }
+
+  /** A new Nível: the jingle and the banner with the seeds it unlocked. */
+  private levelUp(event: FeedbackEvents['levelUp']): void {
+    const unlocked = CROPS.filter((crop) => crop.unlockLevel > event.from && crop.unlockLevel <= event.to)
+    this.parts.levelUp.show(
+      event.to,
+      unlocked.map((crop) => crop.seedId),
+    )
+    this.parts.audio.play(SOUND.levelUp)
+  }
+
+  private worked(event: FeedbackEvents['worked']): void {
+    if (event.energy <= 0) return
+    this.parts.labels.rise(`-${event.energy}`, this.above(event), ENERGY_ICON)
+    this.parts.hud.pulseEnergy()
   }
 
   private paid(reis: number): void {

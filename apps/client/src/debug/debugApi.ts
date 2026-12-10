@@ -48,7 +48,11 @@ export interface DebugApi {
     shipping: { itemId: string; quality: number; qty: number }[]
   }
   /** The doc's record of a cell (null when untouched). */
-  tile(u: number, v: number): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean } | null
+  /** A plot as the doc has it, and whether its crop shows thirst (a drop over it). */
+  tile(
+    u: number,
+    v: number,
+  ): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean; thirsty: boolean } | null
   bagButtonOnPage(): ScreenPoint
   /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
@@ -171,6 +175,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         wet: tile.wetUntil > store.now(),
         crop: tile.crop?.cropId ?? null,
         ripe: scene.isRipe(u, v),
+        thirsty: scene.showsThirst(u, v),
       }
     },
     otherFarmers: () => scene.otherFarmerCount,

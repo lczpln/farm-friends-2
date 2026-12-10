@@ -117,6 +117,15 @@ export function isRipe(grownMs: number, sheet: CropSheet): boolean {
   return grownMs >= sheet.growMs
 }
 
+/**
+ * The crop is thirsty: its plot is dry and it is still growing, so its growth is paused until it is watered (a ripe
+ * crop waits for harvest and needs no water). What the farm shows on the plant.
+ */
+export function isThirsty(tile: FarmTile, sheet: CropSheet, now: EpochMs, speed: GrowthSpeed = NORMAL_GROWTH): boolean {
+  if (!tile.crop || isTileWet(tile, now)) return false
+  return !isRipe(grownMsAt(tile.crop, tile, sheet, now, speed), sheet)
+}
+
 /** Stage index into `sheet.stages`: the last is ripe; growing time is split evenly over the others. */
 export function stageIndex(grownMs: number, sheet: CropSheet): number {
   const last = sheet.stages.length - 1
