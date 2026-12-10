@@ -8,6 +8,7 @@ import {
 } from '../constants/render'
 import type Phaser from 'phaser'
 import { fadeToward, hidesFarmer, occludedAlphaOf, OcclusionFade } from './OcclusionFade'
+import { depthOfFoot } from './depth'
 
 const TREE = { x: 0, y: 0, width: 100, height: 200 }
 const TREE_FOOT_Y = 200
@@ -39,7 +40,7 @@ describe('occlusion fade', () => {
 
   it('fades a piece only where its picture is opaque over the farmer, and only after a short hold each way', () => {
     const image = {
-      y: TREE_FOOT_Y,
+      depth: depthOfFoot(TREE_FOOT_Y),
       alpha: 1,
       displayHeight: TREE.height,
       frame: { name: 'casa-pedra' },

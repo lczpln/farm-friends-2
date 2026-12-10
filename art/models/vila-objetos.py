@@ -1,12 +1,14 @@
 """Street furniture of the Vila do Sino, one model per argument:
 
-- "banca": Tia Lurdinha's fair stall (by the venda's door): a plank counter under a striped cloth over its back half (the goods stay in view), crates of
-  the day's goods on it.
+- "banca": Tia Lurdinha's fair stall (by the venda's door): a plank counter under a striped cloth awning over the whole
+  stall (Lucas, 2026-12-10: half an awning read as a missing roof), crates of the day's goods on it.
 - "mural": the notice board (requests, gossip): two posts, a small roof, a board for the papers (drawn).
 - "banco": a plank bench for the square.
 - "chafariz": the square's fountain: a round stone basin with water and a spout pillar.
 - "placa-fazenda" / "placa-vila": signposts whose board carries the place name, painted on in the piece's drawn
   part (critic, 2026-12-09): one board wide enough for "FAZENDA", one tall enough for "VILA DO" over "SINO".
+- "poste": a rural street lamp for the squares (critic, 2026-12-10): a wooden post with a short arm and a hanging
+  lantern whose glass is lit (the game adds its light pool at night, PIECE_LIGHTS).
 
 Run: `mlab blender vila-objetos.py banca --out banca-feira.glb`.
 Units: art px at density 1 ("unit": 2), atelier axes through common (y up, z toward the eye).
@@ -16,10 +18,20 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import art_box, export, lathe, lathe_at, material, prism, reset  # noqa: E402
+from common import art_box, art_cone, art_sphere, export, lathe, lathe_at, material, prism, reset  # noqa: E402
 
 OUT = {"banca": "banca-feira.glb", "mural": "mural.glb", "banco": "banco.glb", "chafariz": "chafariz.glb",
-       "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb"}
+       "placa-fazenda": "placa-fazenda.glb", "placa-vila": "placa-vila.glb", "poste": "poste.glb"}
+
+# The street lamp (art px at density 1): post height above its stone foot, arm length, lantern glass size.
+LAMP_POST_H = 30.0
+LAMP_ARM = 10.0
+LAMP_GLASS = (4.4, 5.6)
+
+# Fair stall awning (art px at density 1): its height at the back and over the street, the valance's drop.
+AWNING_BACK_Y = 44.0
+AWNING_FRONT_Y = 36.0
+AWNING_VALANCE = 3.0
 
 # Name boards: (width, height, bottom) in art px at density 1. The drawn letters in the pieces fit these.
 NAME_BOARDS = {"placa-fazenda": (58.0, 11.0, 9.0), "placa-vila": (56.0, 25.0, 8.0)}
@@ -42,15 +54,30 @@ def banca():
     wood = slot("madeira")
     art_box("counter", (w, 3, d), (0, top - 1.5, 0), slot("balcao"))
     art_box("front", (w, top - 3, 2), (0, (top - 3) / 2, d / 2 - 1), slot("frente"))
+    # The awning covers the whole stall, high at the back and low over the street, on four posts that reach it
+    back_y, front_y = AWNING_BACK_Y, AWNING_FRONT_Y
+    back_z, front_z = -d / 2 - 2, d / 2 + 4
+    def cloth_y(z):
+        return back_y + (front_y - back_y) * (z - back_z) / (front_z - back_z)
+
+    # Posts stop just under the cloth (a post through it reads as a stain on top)
     for x in (-w / 2 + 2, w / 2 - 2):
         for z in (-d / 2 + 2, d / 2 - 2):
-            art_box(f"post{x}{z}", (2.4, 40 if z < 0 else 34, 2.4), (x, (40 if z < 0 else 22) / 2, z), wood)
-    # Striped cloth roof sloping toward the street: stripes alternate two slots
+            h = cloth_y(z) - 0.9
+            art_box(f"post{x}{z}", (2.4, h, 2.4), (x, h / 2, z), wood)
+    # Striped cloth: stripes alternate two slots; a darker hem under the street edge and a scalloped valance
     stripes = 6
     sw = (w + 6) / stripes
     for i in range(stripes):
-        prism(f"cloth{i}", [(-d / 2 - 2, 41), (1, 36), (1, 35.2), (-d / 2 - 2, 40.2)], sw,
-              slot("pano-a" if i % 2 == 0 else "pano-b"), along="x", centre=(-w / 2 - 3 + sw * (i + 0.5), 0, 0))
+        cloth = slot("pano-a" if i % 2 == 0 else "pano-b")
+        cx = -w / 2 - 3 + sw * (i + 0.5)
+        prism(f"cloth{i}", [(back_z, back_y), (front_z, front_y), (front_z, front_y - 0.8), (back_z, back_y - 0.8)],
+              sw, cloth, along="x", centre=(cx, 0, 0))
+        for t in range(2):
+            drop = AWNING_VALANCE if t == 0 else AWNING_VALANCE - 1.5
+            tx = cx - sw / 4 + t * sw / 2
+            art_box(f"valance{i}-{t}", (sw / 2, drop, 0.8), (tx, front_y - drop / 2, front_z), cloth)
+    art_box("hem", (w + 6, 0.8, 1.2), (0, front_y - 1.2, front_z - 1.0), slot("bainha"))
     # Goods on the counter: three crates, fruit heaps in them
     crates = slot("caixotes")
     for i, x in enumerate((-14, 0, 14)):
@@ -106,10 +133,32 @@ def placa_nome(name):
     art_box("placa", (w, h, 1.5), (0, bottom + h / 2, 1.6), slot("tabuas"))
 
 
+def poste():
+    """A wooden post about 1.3x the farmer's height with a short arm; the lantern hangs from the arm's end."""
+    wood = slot("madeira")
+    iron = slot("ferro")
+    art_box("foot", (6, 3, 6), (0, 1.5, 0), slot("pedra"))
+    art_box("post", (3, LAMP_POST_H, 3), (0, 3 + LAMP_POST_H / 2, 0), wood)
+    top = 3 + LAMP_POST_H
+    art_box("arm", (LAMP_ARM, 2, 2), (LAMP_ARM / 2, top - 2, 0), wood)
+    art_box("brace", (5, 1.4, 1.4), (2.2, top - 5, 0), wood, rot=(0, 0, 40))
+    w, h = LAMP_GLASS
+    x = LAMP_ARM - 2
+    art_box("hook", (0.8, 2.4, 0.8), (x, top - 4.2, 0), iron)
+    cap_y = top - 5.4
+    art_cone("cap", w / 2 + 1.4, 0.6, 2.6, (x, cap_y - 1.3 + 2.6 / 2, 0), iron, segments=4)
+    glass_mid = cap_y - 1.3 - h / 2
+    art_box("glass", (w, h, w), (x, glass_mid, 0), slot("vidro"))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            art_box(f"bar{sx}{sz}", (0.9, h, 0.9), (x + sx * w / 2, glass_mid, sz * w / 2), iron)
+    art_box("lamp-floor", (w + 1.6, 1.2, w + 1.6), (x, glass_mid - h / 2 - 0.6, 0), iron)
+
+
 reset()
 NAME = object_name()
 if NAME in NAME_BOARDS:
     placa_nome(NAME)
 else:
-    {"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz}[NAME]()
+    {"banca": banca, "mural": mural, "banco": banco, "chafariz": chafariz, "poste": poste}[NAME]()
 export(OUT[NAME])
