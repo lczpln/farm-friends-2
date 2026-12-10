@@ -38,7 +38,16 @@
    "material": "plain",
    "values": {
     "color": "@ferro",
-    "amplitude": 0.12
+    "amplitude": 0.06,
+    "brightness": 0.22
+   }
+  },
+  "olho": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.22
    }
   }
  }

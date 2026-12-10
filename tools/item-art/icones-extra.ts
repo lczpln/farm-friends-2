@@ -609,21 +609,22 @@ function madeira(): Canvas {
 export function enxada(): Canvas {
   const c = canvas()
   // a hoe, not an axe: a short neck curls over from the handle's tip and the blade hangs below it, clear of the
-  // handle, flat and wide, its straight edge facing the ground (an axe's head sits on the handle, edge in line)
-  handle(c, [3, 29], [14, 12])
-  box(c, 14, 8, 4, 4, 1, 'ferro', { base: -1 })
+  // handle: a wide thin plate, wider than tall, tipped back toward the handle, its long straight edge to the ground
+  // (an axe's head sits on the handle, its curved edge in line with it)
+  handle(c, [2, 29], [12, 13])
+  box(c, 11, 9, 4, 4, 1, 'ferro', { base: 0 })
   for (const [a, b] of [
     [
-      [18, 8],
-      [21, 6],
+      [15, 9],
+      [19, 7],
     ],
     [
-      [21, 6],
-      [24, 7],
+      [19, 7],
+      [23, 8],
     ],
     [
-      [24, 7],
-      [25, 10],
+      [23, 8],
+      [24, 10],
     ],
   ] as const)
     line(a, b, (x, y) => {
@@ -631,13 +632,13 @@ export function enxada(): Canvas {
       put(c, x, y + 1, 'ferro', -1)
     })
   const blade: Pt[] = [
-    [22, 10],
-    [28, 9],
-    [31, 20],
-    [19, 21],
+    [19, 11],
+    [29, 11],
+    [30, 19],
+    [16, 19],
   ]
   const { rows, at } = polygonRows(blade)
-  c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
+  c.stamp(rows, at[0], at[1], 'ferro', { base: 2, light: 1, dark: 1, shadow: 1, grad: 1 })
   const last = rows.length - 1
   const edge = rows[last] ?? ''
   for (let j = edge.indexOf('#'); j <= edge.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + last, 'algodao', -1)

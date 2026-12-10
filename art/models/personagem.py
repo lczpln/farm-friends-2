@@ -192,8 +192,9 @@ def art_vec(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def mount(arm, file, grip, turn, scale, hand, points=()):
-    """Import a tool .glb, put its grip anchor in the hand turned by `turn` (a 3x3), bind it to the right forearm."""
+def mount(arm, file, grip, turn, scale, hand, points=(), markers=()):
+    """Import a tool .glb, put its grip anchor in the hand turned by `turn` (a 3x3), bind it to the right forearm.
+    `points` become atelier points, `markers` plain empties (a spin's centre), both given in the tool's units."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, file))
     place = Matrix.Translation(hand) @ turn.to_4x4() @ Matrix.Scale(scale, 4) @ Matrix.Translation(-art_vec(grip))
@@ -207,6 +208,8 @@ def mount(arm, file, grip, turn, scale, hand, points=()):
         bind(obj, arm, "forearm.r")
     for name, at in points:
         point(name, place @ art_vec(at), arm, "forearm.r")
+    for name, at in markers:
+        marker(name, place @ art_vec(at), arm, "forearm.r")
 
 
 def basis(z_to, x_to):
@@ -220,9 +223,10 @@ def tools(arm, bones, art_per_unit):
     hand = Vector(bones["forearm.r"][1])
     unit = 1 / art_per_unit
     # enxada: the handle (its +y, Blender +z) forward and out to the right side so it reads from the front too,
-    # the blade (its +x) toward the ground
+    # the blade (its +x) toward the ground; giro.enxada is the neck, where the blade turns in the down view (the
+    # character's "spin") so its face shows instead of a dark lump
     mount(arm, "enxada.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
-          [("enxada.lamina", (10.4, 29.8, 0))])
+          [("enxada.lamina", (10.4, 29.8, 0))], [("giro.enxada", (4.2, 33.1, 0))])
     # regador: upright, its spout (+x) pointing where the farmer faces; mounted tipped back REGADOR_HOLD so the can
     # stands upright while the forearm is held forward at that angle, and pours (spout down) when the forearm drops.
     # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the

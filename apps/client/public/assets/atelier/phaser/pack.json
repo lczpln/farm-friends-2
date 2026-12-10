@@ -148,7 +148,7 @@
    {
     "type": "aseprite",
     "key": "personagem_homem__corpo",
-    "textureURL": "personagens/homem.png",
+    "textureURL": "personagens/homem/corpo.png",
     "atlasURL": "personagens/homem/corpo.json"
    },
    {
@@ -261,8 +261,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__corpo",
-    "textureURL": "personagens/homem_morena.png",
-    "atlasURL": "personagens/homem_morena/corpo.json"
+    "textureURL": "personagens/homem_morena/corpo.png",
+    "atlasURL": "personagens/homem/corpo.json"
    },
    {
     "type": "json",
@@ -374,8 +374,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_escura__corpo",
-    "textureURL": "personagens/homem_escura.png",
-    "atlasURL": "personagens/homem_escura/corpo.json"
+    "textureURL": "personagens/homem_escura/corpo.png",
+    "atlasURL": "personagens/homem/corpo.json"
    },
    {
     "type": "json",

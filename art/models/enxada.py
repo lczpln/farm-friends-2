@@ -48,10 +48,11 @@ def plate(name, start, direction, length, w0, w1, t, mat):
 reset()
 handle = material("cabo", (0.78, 0.6, 0.29))
 iron = material("lamina", (0.34, 0.38, 0.44))
+eye_iron = material("olho", (0.34, 0.38, 0.44))  # the eye and neck: their own slot, so the blade alone can turn
 art_cylinder("handle", HANDLE_R, HANDLE_LEN, (0, HANDLE_LEN / 2, 0), handle)
-art_cylinder("eye", HANDLE_R + 0.8, 3.5, (0, EYE_Y, 0), iron)
+art_cylinder("eye", HANDLE_R + 0.8, 3.5, (0, EYE_Y, 0), eye_iron)
 neck_start = (HANDLE_R, EYE_Y + 0.6)
-plate("neck", neck_start, (1, 0), NECK_LEN, 1.6, 1.6, 1.4, iron)
+plate("neck", neck_start, (1, 0), NECK_LEN, 1.6, 1.6, 1.4, eye_iron)
 a = math.radians(BLADE_ANGLE)
 direction = (math.sin(a), -math.cos(a))  # forward, tipped down toward the butt
 start = (HANDLE_R + NECK_LEN - 0.4, EYE_Y + 0.6)
