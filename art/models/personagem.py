@@ -235,6 +235,13 @@ def tools(arm, bones, art_per_unit):
     mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
+    # machado: held like the hoe (handle forward and out to the right), its edge (+x) toward the ground at the blow;
+    # the head runs along the handle where the hoe's blade lies across it
+    mount(arm, "machado.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
+          [("machado.fio", (8, 28.5, 0))])
+    # foice: the long brush hook, held the same way, its hook opening forward and down
+    mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
+          [("foice.lamina", (13, 44, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -265,7 +272,8 @@ def pose(arm, frame, v):
     for side in ("l", "r"):
         key_world(arm, f"thigh.{side}", (thigh + v.get(f"thigh.{side}", 0), 0, 0), frame)
         key_world(arm, f"shin.{side}", (knee + v.get(f"shin.{side}", 0), 0, 0), frame)
-        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), 0, v.get(f"armz.{side}", 0)), frame)
+        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), v.get(f"army.{side}", 0), v.get(f"armz.{side}", 0)),
+                  frame)
         key_world(arm, f"forearm.{side}", (v.get(f"fore.{side}", -6), 0, 0), frame)
     key_lift(arm, v.get("lift", 0) - v.get("drop", 0), frame)
 
@@ -287,6 +295,10 @@ def walk(arm):
     action(arm, "walk", 8, at)
 
 
+# The rocar rest: the foice hangs low, its handle sloping down and a little to the side, so in the back views (where
+# a tool held forward points away from the camera and climbs the screen) it never stands over the hat (critic r7)
+ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
+
 CYCLES = {
     # idle holds still: a breath smaller than an art pixel only reshuffles shading and edge pixels (reads as flicker)
     "idle": (4, [(0, {}), (1, {})]),
@@ -306,6 +318,44 @@ CYCLES = {
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
+    # cortar: the axe wound up over the right shoulder, brought down hard and level into the trunk in front (the hit on
+    # frame 3), a beat held on the bite, back
+    "cortar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
+                   (0.16, {"arm.r": -170, "arm.l": -160, "armz.l": -22, "fore.r": -25, "fore.l": -25, "spine": -12,
+                           "twist": 48, "lift": 0.02}),
+                   (0.33, {"arm.r": -24, "arm.l": -28, "armz.l": -20, "fore.r": -8, "spine": 16, "twist": -8, "drop": 0.06}),
+                   (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
+                   (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
+                   (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
+    # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
+    # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
+    # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the
+    # weeds (the cut on frame 4, t=0.375 shows there), carried on round low to the far hip (critic r7: after the cut the
+    # tip never rises over the shoulder), then back to rest low
+    "rocar": (8, [(0, ROCAR_REST),
+                  (0.125, {"arm.r": -28, "arm.l": -26, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": -2,
+                           "twist": 38, "drop": 0.07}),
+                  (0.25, {"arm.r": -22, "arm.l": -20, "armz.l": -22, "fore.r": 22, "fore.l": 22, "spine": -4,
+                          "twist": 72, "drop": 0.12, "head": -4}),
+                  (0.375, {"arm.r": -26, "arm.l": -22, "armz.l": -20, "fore.r": -6, "fore.l": -6, "spine": 26,
+                           "twist": 4, "drop": 0.16}),
+                  (0.5, {"arm.r": -20, "arm.l": -18, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": 22, "twist": -45,
+                         "drop": 0.14}),
+                  (0.625, {"arm.r": -12, "arm.l": -10, "armz.l": -16, "fore.r": 16, "fore.l": 16, "spine": 16,
+                           "twist": -60, "drop": 0.1}),
+                  (0.75, {"arm.r": -14, "arm.l": -12, "armz.l": -16, "fore.r": 10, "fore.l": 10, "spine": 8,
+                          "twist": -38, "drop": 0.05}),
+                  (0.875, {"arm.r": -14, "arm.l": -12, "armz.l": -15, "fore.r": 16, "fore.l": 16, "spine": 3,
+                           "twist": -22, "drop": 0.02}),
+                  (1, ROCAR_REST)]),
+    # catar: a deep stoop, both hands to the twigs on the ground, held while they are gathered (the pick on frame 3,
+    # critic r1: show the stoop), then up with the bundle at the chest
+    "catar": (6, [(0, {}),
+                  (0.16, {"drop": 0.14, "spine": 24, "arm.r": -30, "arm.l": -30}),
+                  (0.33, {"drop": 0.24, "spine": 38, "arm.r": -48, "arm.l": -44, "fore.r": -10, "fore.l": -10}),
+                  (0.5, {"drop": 0.24, "spine": 38, "arm.r": -46, "arm.l": -42, "fore.r": -14, "fore.l": -14}),
+                  (0.7, {"drop": 0.06, "spine": 8, "arm.r": -40, "arm.l": -40, "fore.r": -80, "fore.l": -80}),
+                  (1, {})]),
     # colher: down, both hands on the plant, a pull up (the pull on frame 3)
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),

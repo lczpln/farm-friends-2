@@ -1,11 +1,14 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../constants/entry'
-import { BAG, BAG_SLOT, MODAL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import { itemInfo } from '@ff2/shared'
+import { SOUND } from '../constants/audio'
+import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
+import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import { BagButton } from './bag/BagButton'
+import { BagSheet } from './bag/BagSheet'
 import { iconFrame } from './icons'
-import { CountBadge, ensurePressedSlotTexture } from './kit/pressedSlot'
-import { pressFeel, pulseFeel } from './kit/feel'
-import { Modal } from './kit/Modal'
-import { addPaperSlice } from './paperSlice'
+import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
+import { pressFeel } from './kit/feel'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
 export interface BagEntry {
@@ -16,81 +19,100 @@ export interface BagEntry {
   label: string
 }
 
-/** A page of the panel (a tab): its title, what it lists and what a tap on a cell does. */
+/** A page of the panel (a folder tab): its icon and title, what it lists and what a tap on a cell does. */
 export interface BagView {
+  /** The tab's icon, shown open or closed. */
+  tabIcon: string
   title(): string
-  /** An icon after the title (the coin after the box's sum). */
+  /** An icon after the open tab's title (the coin after the box's sum). */
   titleIcon?: string
+  /** The line an empty view shows in the paper's middle, under its faded icon (the tab's unless `emptyIcon`). */
   emptyTitle: string
+  emptyIcon?: string
   entries(): readonly BagEntry[]
+  /** The name the footer shows for an item (default: the item's own name). */
+  nameOf?(entry: BagEntry): string | undefined
+  /** The price the footer shows beside a tapped item's name (what it sells or costs for), if any. */
+  priceOf?(entry: BagEntry): number | undefined
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
 }
+
+/** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
+const BAG_COUNT_LOOK: CountBadgeLook = { fontKey: COUNT_FONT_KEY }
+
+/** Plays a sound by its id (GameAudio). */
+type PlaySound = (id: string) => void
 
 interface Cell {
   icon: Phaser.GameObjects.Image
   slot: Phaser.GameObjects.Image
   stars: Phaser.GameObjects.Image[]
   count: CountBadge
+  /** The cell's pop-in (0 to 1) while the sheet opens. */
+  pop: { value: number }
 }
 
 /**
- * The bag (Bolsa): a paper button at the bottom right opens a modal grid of item cells. The modal shows one view at a
- * time; the views' titles are its tabs (the bag and, until the village shop, the seed tab). The shipping box opens
- * the same panel with its own views. Cells are a fixed pool sized to fit the screen.
+ * The bag (Bolsa, critique 04): the wood Bolsa button at the bottom right opens a sheet (`bag/BagSheet`) with one
+ * view at a time; the views are its folder tabs (the bag and, until the village shop, the seed tab). The shipping box
+ * opens the same sheet with its own views. The grid has 5 columns and its last rows are filled with empty slots, so
+ * what the bag holds reads; a tapped item is named at the paper's foot. Cells are a pool, popped in one after another.
  */
 export class BagPanel {
-  private readonly button: Phaser.GameObjects.NineSlice
-  private readonly buttonIcon: Phaser.GameObjects.Image
-  private readonly modal: Modal
+  private readonly button: BagButton
+  private readonly sheet: BagSheet
   private readonly cells: Cell[] = []
+  /** The lit rim around the selected slot. */
+  private readonly selectionRim: Phaser.GameObjects.Rectangle
+  /** The selected cell (named in the footer), or -1. */
+  private selected = -1
   private entries: readonly BagEntry[] = []
   private views: readonly BagView[] = []
   private viewIndex = 0
+  /** Cells with an item, and cells drawn (the empty slots after them fill the rows). */
   private shown = 0
+  private slots = 0
+  /** The grid's top left as last laid out, and the sheet's fade. */
+  private grid = { left: 0, top: 0, alpha: 1 }
 
   /** `bagViews` are the tabs the Bolsa button opens. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly bagViews: readonly BagView[],
-    private readonly onOpenChange: (open: boolean) => void,
+    private readonly play: PlaySound,
   ) {
-    this.button = addPaperSlice(scene, BAG.buttonSize, BAG.buttonSize)
-    this.button
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(scene, [this.buttonIcon]))
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.toggle())
-    this.buttonIcon = scene.add
-      .image(0, 0, ICONS_KEY, iconFrame(scene, 'bolsa'))
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 1)
-    this.modal = new Modal(
+    this.button = new BagButton(scene, () => this.toggle())
+    this.sheet = new BagSheet(
       scene,
+      () => this.button.corner,
       (index) => this.showTab(index),
+      () => this.play(SOUND.close),
       () => {
-        for (const c of this.cells) {
-          c.icon.setVisible(false)
-          c.slot.setVisible(false)
-          c.count.setVisible(false)
-          for (const star of c.stars) star.setVisible(false)
-        }
-        this.onOpenChange(false)
+        for (const c of this.cells) this.setCellShown(c, false)
+        this.selectionRim.setVisible(false)
       },
     )
-    this.layoutButton()
+    this.selectionRim = scene.add
+      .rectangle(0, 0, 1, 1)
+      .setStrokeStyle(BAG.selection.width * 2, BAG.selection.colour)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + BAG_LAYER.selection)
+      .setVisible(false)
+    this.button.layout()
     scene.scale.on(Phaser.Scale.Events.RESIZE, () => {
-      this.layoutButton()
+      this.button.layout()
       this.refresh()
     })
   }
 
   get isOpen(): boolean {
-    return this.modal.isOpen
+    return this.sheet.isOpen
   }
 
   /** Whether a game object belongs to the bag (taps on it are not taps on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.button || this.modal.owns(gameObject)
+    return this.button.owns(gameObject) || this.sheet.owns(gameObject)
   }
 
   /** The cells shown, in order (for scripted checks). */
@@ -103,27 +125,34 @@ export class BagPanel {
     return this.isOpen ? this.viewIndex : -1
   }
 
-  /** Centre of a cell or a tab on the screen, once the panel stopped moving (for scripted checks). */
+  /** Centre of a cell or a tab on the screen, once the sheet stopped moving (for scripted checks). */
   cellCentre(index: number): { x: number; y: number } | null {
-    if (!this.modal.isSettled) return null
+    if (!this.sheet.isSettled || index >= this.shown) return null
     const icon = this.cells[index]?.icon
     return icon?.visible ? { x: icon.x, y: icon.y } : null
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
-    return this.modal.isSettled ? this.modal.tabCentre(index) : null
+    return this.sheet.isSettled ? this.sheet.tabCentre(index) : null
+  }
+
+  /** The Bolsa button's top edge on the screen: what floats over the world keeps above it. */
+  get buttonTop(): number {
+    return this.button.corner.top
   }
 
   buttonCentre(): { x: number; y: number } {
-    return { x: this.button.x + BAG.buttonSize / 2, y: this.button.y + BAG.buttonSize / 2 }
+    return this.button.centre
   }
 
-  /** Something landed in the bag: the button swells. */
+  /** Something landed in the bag: the button hops and shows it has something new. */
   pulseButton(): void {
-    pulseFeel(this.scene, [this.buttonIcon])
+    if (this.isOpen) return
+    this.button.hop()
   }
 
   toggle(): void {
+    this.play(SOUND.tap)
     if (this.isOpen) this.close()
     else this.open(this.bagViews)
   }
@@ -135,66 +164,118 @@ export class BagPanel {
 
   /** Opens these views as tabs, showing the one at `index`. */
   open(views: readonly BagView[], index = 0): void {
-    const wasOpen = this.isOpen
     this.views = views
     this.viewIndex = index
-    this.draw()
-    if (!wasOpen) this.onOpenChange(true)
+    this.selected = 0
+    if (views === this.bagViews) this.button.seen()
+    if (this.draw()) {
+      this.play(SOUND.open)
+      this.popCells()
+    }
   }
 
   close(): void {
-    this.modal.hide()
+    this.sheet.hide()
   }
 
   private showTab(index: number): void {
+    this.play(SOUND.tap)
     this.viewIndex = index
+    this.selected = 0
     this.draw()
+    this.popCells()
   }
 
-  private draw(): void {
+  /** Draws the open view; true when the sheet was closed and now rises. */
+  private draw(): boolean {
     const view = this.views[this.viewIndex]
-    if (!view) return
+    if (!view) return false
     this.entries = view.entries()
-    const { columns, cell } = BAG
-    const { padding, titleHeight } = MODAL
-    const maxRows = Math.max(1, Math.floor((this.scene.scale.height - titleHeight - padding * 4) / cell) - 2)
-    this.shown = Math.min(this.entries.length, columns * maxRows)
-    const rows = Math.max(1, Math.ceil(this.shown / columns))
-    while (this.cells.length < this.shown) this.cells.push(this.makeCell())
+    const { columns } = BAG
+    const empty = this.entries.length === 0
+    const rows = Math.min(this.maxRows(), Math.max(BAG_SHEET_ART.minRows, Math.ceil(this.entries.length / columns)))
+    // An empty view shows no grid, only its faded icon and one line.
+    this.slots = empty ? 0 : rows * columns
+    this.shown = Math.min(this.entries.length, this.slots)
+    this.selected = Math.min(this.selected, this.shown - 1)
+    while (this.cells.length < this.slots) this.cells.push(this.makeCell())
     this.cells.forEach((c, i) => {
-      const entry = this.entries[i]
-      const visible = i < this.shown && entry !== undefined
-      c.icon.setVisible(visible)
-      c.slot.setVisible(visible)
-      c.count.setVisible(visible)
-      c.stars.forEach((star, s) => star.setVisible(visible && s < entry.quality))
-      if (!visible) return
+      this.setCellShown(c, i < this.slots)
+      c.slot.setScale(1)
+      const entry = i < this.shown ? this.entries[i] : undefined
+      c.icon.setVisible(entry !== undefined)
+      c.count.setVisible(entry !== undefined)
+      c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
+      if (!entry) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       c.count.setText(entry.label)
     })
-    const tabs = this.views.map((v, i) => {
-      const empty = i === this.viewIndex && this.entries.length === 0
-      return { title: empty ? v.emptyTitle : v.title(), iconId: empty ? undefined : v.titleIcon }
-    })
-    this.modal.show(tabs, this.viewIndex, {
-      width: columns * cell,
-      height: rows * cell,
-      layout: (left, top, alpha) => this.placeCells(left, top, alpha),
+    const tabs = this.views.map((v, i) => ({
+      iconId: v.tabIcon,
+      title: v.title(),
+      titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
+    }))
+    this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
+    this.nameSelected()
+    return this.sheet.show(tabs, this.viewIndex, rows, {
+      layout: (left, top, alpha) => {
+        this.grid = { left, top, alpha }
+        for (let i = 0; i < this.slots; i++) this.placeCell(i)
+      },
       onTap: (x, y) => this.onGridTap(x, y),
     })
   }
 
-  private placeCells(left: number, top: number, alpha: number): void {
-    const { columns, cell, countInset } = BAG
-    for (let i = 0; i < this.shown; i++) {
-      const c = this.cells[i]!
-      const x = left + (i % columns) * cell
-      const y = top + Math.floor(i / columns) * cell
-      c.slot.setPosition(x + BAG_SLOT.inset, y + BAG_SLOT.inset).setAlpha(alpha)
-      c.icon.setPosition(x + cell / 2 - BAG.iconLean, y + cell / 2 + BAG.iconDrop).setAlpha(alpha)
-      c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(alpha))
-      c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, alpha)
+  /** The most rows that fit between the HUD's top row and the Bolsa button. */
+  private maxRows(): number {
+    const room = this.button.corner.top - BAG_SHEET.aboveButton - BAG_SHEET.topClearance
+    for (let rows = BAG_SHEET_ART.maxRows; rows > BAG_SHEET_ART.minRows; rows--) {
+      if (this.scene.textures.getFrame(bagFrameScene(rows)).height <= room) return rows
     }
+    return BAG_SHEET_ART.minRows
+  }
+
+  /** The cells pop in one after another (critique 04: 20 ms apart). */
+  private popCells(): void {
+    const { cascadeMs, cellPopMs } = BAG_SHEET.motion
+    for (let i = 0; i < this.slots; i++) {
+      const c = this.cells[i]!
+      this.scene.tweens.killTweensOf(c.pop)
+      c.pop.value = 0
+      this.placeCell(i)
+      this.scene.tweens.add({
+        targets: c.pop,
+        value: 1,
+        delay: i * cascadeMs,
+        duration: cellPopMs,
+        ease: 'Back.easeOut',
+        onUpdate: () => this.placeCell(i),
+        onComplete: () => this.placeCell(i),
+      })
+    }
+  }
+
+  private placeCell(i: number): void {
+    const c = this.cells[i]
+    if (!c) return
+    const { columns, cell, countInset } = BAG
+    const { left, top, alpha } = this.grid
+    const x = left + (i % columns) * cell
+    const y = top + Math.floor(i / columns) * cell
+    const pop = c.pop.value
+    const a = alpha * Math.min(1, Math.max(0, pop))
+    const selected = i === this.selected
+    const scale =
+      (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
+    const middle = { x: x + cell / 2, y: y + cell / 2 }
+    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
+    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
+    if (selected) {
+      const side = c.slot.width * scale + BAG.selection.width * 2
+      this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
+    }
+    c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(a))
+    c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
   }
 
   private onGridTap(x: number, y: number): void {
@@ -206,34 +287,54 @@ export class BagPanel {
     const cell = this.cells[index]
     if (!entry || !cell) return
     pressFeel(this.scene, [cell.icon])
-    this.views[this.viewIndex]?.onTap?.(entry, { x: cell.icon.x, y: cell.icon.y })
+    const view = this.views[this.viewIndex]
+    const before = this.selected
+    this.selected = index
+    this.nameSelected()
+    if (before >= 0) this.placeCell(before)
+    this.placeCell(index)
+    if (view?.onTap) view.onTap(entry, { x: cell.icon.x, y: cell.icon.y })
+    else this.play(SOUND.tap)
+  }
+
+  /** The footer names the selected item and its price; the rim shows only around a selected cell. */
+  private nameSelected(): void {
+    const entry = this.selected >= 0 ? this.entries[this.selected] : undefined
+    if (!entry) {
+      this.selectionRim.setVisible(false)
+      this.sheet.setFooter('')
+      return
+    }
+    const view = this.views[this.viewIndex]
+    const name = view?.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
+    this.sheet.setFooter(name, view?.priceOf?.(entry))
+  }
+
+  private setCellShown(c: Cell, shown: boolean): void {
+    c.slot.setVisible(shown)
+    if (shown) return
+    c.icon.setVisible(false)
+    c.count.setVisible(false)
+    for (const star of c.stars) star.setVisible(false)
   }
 
   private makeCell(): Cell {
     ensurePressedSlotTexture(this.scene, BAG_SLOT.key, BAG.cell - BAG_SLOT.inset * 2)
     const slot = this.scene.add
       .image(0, 0, BAG_SLOT.key)
-      .setOrigin(0, 0)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 2)
+      .setDepth(UI_DEPTH + BAG_LAYER.slot)
     const icon = this.scene.add
       .image(0, 0, ICONS_KEY)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 3)
+      .setDepth(UI_DEPTH + BAG_LAYER.icon)
     const stars = Array.from({ length: BAG.maxStars }, () =>
       this.scene.add
         .image(0, 0, ICONS_KEY, iconFrame(this.scene, QUALITY_STAR_ICON))
         .setScrollFactor(0)
-        .setDepth(UI_DEPTH + 4),
+        .setDepth(UI_DEPTH + BAG_LAYER.badge),
     )
-    const count = new CountBadge(this.scene, UI_DEPTH + 4)
-    return { slot, icon, stars, count }
-  }
-
-  private layoutButton(): void {
-    const left = this.scene.scale.width - BAG.margin - BAG.buttonSize
-    const top = this.scene.scale.height - BAG.margin - BAG.buttonSize
-    this.button.setPosition(left, top)
-    this.buttonIcon.setPosition(left + BAG.buttonSize / 2, top + BAG.buttonSize / 2)
+    const count = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge, BAG_COUNT_LOOK)
+    return { slot, icon, stars, count, pop: { value: 1 } }
   }
 }

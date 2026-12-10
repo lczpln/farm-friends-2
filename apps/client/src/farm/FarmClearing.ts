@@ -1,0 +1,172 @@
+import {
+  FARM_COMMAND,
+  FARM_REFUSAL,
+  WILD_FRAME,
+  tileToWorld,
+  vec2,
+  wildSheetOf,
+  type CommandOutcome,
+  type FarmCommand,
+  type FarmRefusal,
+  type GameMap,
+  type Vec2,
+} from '@ff2/shared'
+import type Phaser from 'phaser'
+import { SOUND } from '../constants/audio'
+import { ACTION } from '../constants/interaction'
+import { SLASH_FEEL, TREE_LANDS_MS, WEEDS_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
+import type { Player } from '../entities/Player'
+import type { GameAudio } from '../audio/GameAudio'
+import type { GameFeedback } from '../state/GameFeedback'
+import type { Toast } from '../ui/kit/Toast'
+import type { GroundShadows } from '../world/GroundShadows'
+import { FarmWilds, type WildStagesView } from './FarmWilds'
+import type { FarmSession } from './FarmSession'
+import { WildEffects } from './WildEffects'
+import { WildWork, type BlowResult, type WildJob } from './WildWork'
+import type { WorkEffects } from './WorkEffects'
+
+/** What the clearing work needs from the farm scene. */
+export interface ClearingParts {
+  scene: Phaser.Scene
+  session: FarmSession
+  map: GameMap
+  pieceImages: readonly Phaser.GameObjects.Image[]
+  shadows: GroundShadows
+  player: Player
+  effects: WorkEffects
+  audio: GameAudio
+  feedback: GameFeedback
+  toast: Toast
+  /** The room's view of the farm, for a visitor (cut pieces come from it). */
+  roomView?: WildStagesView
+  /** A world point on the screen. */
+  toScreen: (world: Vec2) => Vec2
+  /** A refusal the plot work also answers (no energy). */
+  refused: (refusal: FarmRefusal) => void
+}
+
+/**
+ * Clearing the farm (Lucas 2026-12-10, thread "Cortar lenha e mato na fazenda"): the foice on tall weeds, the
+ * machado on small trees and their stumps. Sends the farmer to the piece, lands each blow as an intent (the server
+ * decides), and makes every blow read at a glance: the tree shudders and drops chips, falls with a creak and a crash,
+ * weeds squash flat in a spray of blades, a stump is wrenched out; what fell flies to the bag on the server's word.
+ */
+export class FarmClearing {
+  readonly wilds: FarmWilds
+  private readonly work: WildWork
+  private readonly look: WildEffects
+  private readonly screen = vec2()
+
+  /** Where each cut clump's top landed (world px), until the server's answer shows what fell from it. */
+  private readonly landedTops = new Map<number, Vec2>()
+
+  constructor(private readonly parts: ClearingParts) {
+    const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
+    const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
+    this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf)
+    this.work = new WildWork(player, map.collision, (job) => this.land(job))
+    this.look = new WildEffects(scene, effects)
+  }
+
+  get isBusy(): boolean {
+    return this.work.isBusy
+  }
+
+  /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. */
+  order(pieceId: number, action: WildAction): void {
+    const spot = this.parts.session.wilds.get(pieceId)
+    if (!spot) return
+    const piece = this.parts.map.pieces.find((p) => p.id === pieceId)
+    if (!this.work.start({ spot, action, solid: (piece?.footprint.length ?? 0) > 0 })) {
+      this.parts.audio.play(SOUND.denied)
+    }
+  }
+
+  stop(): void {
+    this.work.clear()
+  }
+
+  update(deltaMs: number): void {
+    this.work.update(deltaMs)
+  }
+
+  /** The doc or the room changed (an answer, time passing): pieces show what stands now. */
+  sync(): void {
+    this.wilds.sync()
+  }
+
+  /**
+   * The server applied a blow of this player's: what fell (its dice: how much wood, a seed) flies to the bag from the
+   * piece, and a found seed is told.
+   */
+  answered(command: FarmCommand, outcome: CommandOutcome): void {
+    const cut = outcome.cut
+    if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
+    const spot = this.parts.session.wilds.get(cut.pieceId)
+    if (!spot) return
+    // A felled tree's wood flies once the trunk lands and its logs settle; cut weeds once their top has landed.
+    const delayMs = cut.standing !== null ? TREE_LANDS_MS : spot.frame === WILD_FRAME.weeds ? WEEDS_LANDS_MS : 0
+    this.parts.scene.time.delayedCall(delayMs, () => {
+      // Cut weeds: what fell rises from where their top landed, beside the farmer, not from under his hat.
+      const top = this.landedTops.get(spot.id)
+      this.landedTops.delete(spot.id)
+      const at = top ? this.parts.toScreen(top) : this.onScreen(spot.position)
+      for (const drop of cut.drops) {
+        this.parts.feedback.emit('harvested', { itemId: drop.itemId, qty: drop.qty, screenX: at.x, screenY: at.y })
+        if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
+      }
+    })
+  }
+
+  /** A blow lands on the cycle's impact frame: send it, then show what it did. */
+  private land(job: WildJob): BlowResult {
+    const { session, audio, player, feedback } = this.parts
+    const before = this.wilds.stageNow(job.spot.id)
+    const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
+    if (outcome.refusal || !outcome.cut || before === null) {
+      this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut)
+      return 'done'
+    }
+    const cut = outcome.cut
+    this.wilds.sync()
+    const sheet = wildSheetOf(before)
+    const at = this.onScreen(job.spot.position)
+    feedback.emit('worked', { energy: sheet?.energyPerHit ?? 0, screenX: at.x, screenY: at.y })
+    const farmer = player.position
+    if (job.action === ACTION.gather) {
+      audio.playInRow(SOUND.harvest)
+      this.look.twigsPicked(before, job.spot, farmer)
+    } else if (job.action === ACTION.cut) {
+      audio.playInRow(SOUND.scythe)
+      player.holdPose(SLASH_FEEL.holdMs)
+      this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
+    } else if (!cut.felled) {
+      audio.playInRow(SOUND.chop)
+      const image = this.wilds.imageOf(job.spot.id)
+      if (image) this.look.trunkHit(image, job.spot, farmer)
+    } else if (cut.standing !== null) {
+      audio.playInRow(SOUND.chop)
+      audio.play(SOUND.treeFalls)
+      this.look.treeFalls(before, job.spot, farmer)
+    } else {
+      audio.play(SOUND.stumpPulled)
+      this.look.stumpPulled(before, job.spot, farmer)
+    }
+    return cut.felled ? 'done' : 'again'
+  }
+
+  private refused(refusal: FarmRefusal): void {
+    if (refusal === FARM_REFUSAL.toolTooWeak) {
+      this.parts.audio.play(SOUND.denied)
+      this.parts.toast.show(WILD_TEXT.needIronAxe, 'machado')
+      return
+    }
+    this.parts.refused(refusal)
+  }
+
+  private onScreen(foot: Vec2): Vec2 {
+    tileToWorld(foot.x, foot.y, this.screen)
+    return this.parts.toScreen(this.screen)
+  }
+}

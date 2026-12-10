@@ -14,11 +14,19 @@ export class LoadingBar {
   private readonly straw: Phaser.GameObjects.Image[]
   private fillWidth = 0
 
-  constructor(scene: Phaser.Scene, centreX: number, centreY: number) {
-    this.frame = scene.add.image(Math.round(centreX), Math.round(centreY), ENTRY_SCENE.loadingBarFrame)
+  /** Pinned to the screen (a world scene's camera may scroll behind it), at `depth`. */
+  constructor(scene: Phaser.Scene, centreX: number, centreY: number, depth: number) {
+    this.frame = scene.add
+      .image(Math.round(centreX), Math.round(centreY), ENTRY_SCENE.loadingBarFrame)
+      .setDepth(depth)
+      .setScrollFactor(0)
     const rows = Math.ceil((this.frame.height - FILL_INSET * 2) / STRAW_EDGE.rowPx)
     this.straw = Array.from({ length: rows }, () =>
-      scene.add.image(this.innerLeft(), this.top() + FILL_INSET, ENTRY_SCENE.loadingBarStraw).setOrigin(0, 0),
+      scene.add
+        .image(this.innerLeft(), this.top() + FILL_INSET, ENTRY_SCENE.loadingBarStraw)
+        .setOrigin(0, 0)
+        .setDepth(depth)
+        .setScrollFactor(0),
     )
   }
 
@@ -45,6 +53,19 @@ export class LoadingBar {
 
   innerRight(): number {
     return this.innerLeft() + this.innerWidth()
+  }
+
+  /** The frame's bottom edge and width, in canvas px. */
+  bottom(): number {
+    return this.top() + this.frame.height
+  }
+
+  width(): number {
+    return this.frame.width
+  }
+
+  centreX(): number {
+    return this.frame.x
   }
 
   /** The frame's top edge, in canvas px. */

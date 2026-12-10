@@ -92,6 +92,12 @@
    "glb": {
     "file": "models/arvore-pequena.glb"
    }
+  },
+  "Nova": {
+   "glb": {
+    "file": "models/arvore-pequena.glb",
+    "unit": 1.5
+   }
   }
  }
 }

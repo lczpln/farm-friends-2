@@ -1,0 +1,17 @@
+{
+ "id": "hud-aba",
+ "label": "HUD: aba de papel da bolsa",
+ "mode": "screen",
+ "size": [
+  160,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

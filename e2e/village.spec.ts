@@ -55,8 +55,12 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   const biaErrors = await openGame(bia)
 
   await walkTo(lu, FARM_GATE.near[0], FARM_GATE.near[1])
+  const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
   await goThroughGate(lu, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(lu, 'village')
+  // The village loads behind the loading hen on her straw bar, who leaves once it is in.
+  expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
+  await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen()), { timeout: TRAVEL_TIMEOUT_MS }).toBeNull()
   await goThroughGate(bia, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(bia, 'village')
 

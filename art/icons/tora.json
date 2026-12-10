@@ -1,0 +1,55 @@
+{
+ "id": "tora",
+ "label": "Tora",
+ "note": "One log knocked off a felled tree (thread 'Cortar lenha e mato'): bark body, the pale cut end with its rings toward the viewer's left.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "B": "@madeira-escura+2",
+   "b": "@madeira-escura",
+   "k": "@madeira-escura-2",
+   "K": "@madeira-escura-3",
+   "R": "@madeira-escura-1",
+   "W": "@madeira",
+   "w": "@madeira+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".......RRBBBBBBBBBBBBBBBBB......",
+   "......RRRRBBBBBBBBBBBBBBBBb.....",
+   ".....RwwwwRBBBBBBBBBBBBBBBb.....",
+   "....RwwWWwwRbbbbbbKbbbbbbbb.....",
+   "....RwWwwWwRbbbbKbbbbbbbbbbb....",
+   "....RwwWWwwRbbKbbbbbbbbbbKbb....",
+   "....RwwWWwwRKbbbbbbbbbbKbbkk....",
+   "....RwWwwWwRkkkkkkkkkKkkkkkk....",
+   "....RwwWWwwRkkkkkkkKkkkkkkk.....",
+   ".....RwwwwRkkkkkkkkkkkkkkkk.....",
+   "......RRRRkkkkkkkkkkkkkkkkk.....",
+   ".......RRkkkkkkkkkkkkkkkkk......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

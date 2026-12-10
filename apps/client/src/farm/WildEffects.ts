@@ -1,0 +1,299 @@
+import { tileToWorld, vec2, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { EFFECT } from '../constants/effects'
+import { ICONS_KEY } from '../constants/entry'
+import {
+  LOGS_TUMBLE_FEEL,
+  ROCAR_MIRRORED,
+  SLASH_FEEL,
+  STUMP_PULL_FEEL,
+  TREE_FALL_FEEL,
+  TWIGS_PICK_FEEL,
+  WEEDS_CUT_FEEL,
+  WILD_HIT_FEEL,
+} from '../constants/wilds'
+import { iconFrame } from '../ui/icons'
+import { depthOfFoot } from '../world/depth'
+import { SlashArc } from './SlashArc'
+import type { WorkEffects } from './WorkEffects'
+
+/** The ghost of a cut piece draws just over where the piece stood. */
+const OVER = 0.5
+
+/**
+ * What a blow does to a wild piece on screen (Lucas 2026-12-10: the look tells what happens). The piece's own image
+ * already shows what stands now (FarmWilds); what was there goes out as a ghost copy: weeds squash and vanish, a
+ * felled tree tips over and crashes, a stump is wrenched out. A blow on a standing trunk shakes the tree itself.
+ */
+export class WildEffects {
+  private readonly foot = vec2()
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly effects: WorkEffects,
+  ) {}
+
+  /** A blow on a trunk that still stands: it shudders away from the farmer, chips fly and leaves drop. */
+  trunkHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
+    const away = this.awayFrom(spot, farmer)
+    this.scene.tweens.killTweensOf(image)
+    image.setAngle(0)
+    this.scene.tweens.add({
+      targets: image,
+      angle: { from: away * WILD_HIT_FEEL.shakeDegrees, to: 0 },
+      ease: 'Elastic.easeOut',
+      duration: WILD_HIT_FEEL.shakeMs,
+    })
+    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
+  }
+
+  /**
+   * The last blow on weeds (Lucas 2026-12-10: a sword cut): a bright crescent sweeps round the farmer through the
+   * clump, its top is thrown off along the stroke turning over, blades spray, and a stubble stays a moment.
+   */
+  weedsCut(frame: string, spot: WildSpot, farmer: Vec2, facing: Facing): Vec2 {
+    // The blade comes down on the far side of the farmer from the clump and sweeps across to it (the rocar cycle);
+    // a mirrored view swings the other way.
+    const mirrored = ROCAR_MIRRORED.includes(facing) ? -1 : 1
+    const side = -this.awayFrom(spot, farmer) * mirrored
+    tileToWorld(farmer.x, farmer.y, this.foot)
+    const overFarmer = depthOfFoot(Math.max(this.foot.y, this.footOf(spot).y)) + OVER
+    const slash = new SlashArc(this.scene, farmer, spot.position, side, overFarmer)
+    slash.play()
+    this.scene.cameras.main.shake(SLASH_FEEL.shakeMs, SLASH_FEEL.shakeIntensity)
+
+    const feel = WEEDS_CUT_FEEL
+    const stubble = this.ghost(frame, spot)
+    const top = this.ghost(frame, spot)
+    const height = stubble.frame.height
+    const cutAt = Math.round(height * (1 - feel.stubbleShare))
+    stubble.setCrop(0, cutAt, stubble.frame.width, height - cutAt)
+    top.setCrop(0, 0, top.frame.width, cutAt)
+    this.scene.tweens.add({
+      targets: stubble,
+      alpha: 0,
+      delay: feel.stubbleRestMs,
+      duration: feel.stubbleFadeMs,
+      onComplete: () => stubble.destroy(),
+    })
+
+    // The top is flung sideways on the screen, away from the farmer, and lands on the ground no higher than his
+    // feet (critic r6): seen from any side it never lies over his head like a straw hat.
+    const away = this.awayFrom(spot, farmer)
+    const clump = this.footOf(spot)
+    const land = this.landing(clump, tileToWorld(farmer.x, farmer.y, vec2()), away)
+    // It turns about its cut edge, which drops onto the ground at the landing point: lying there, it never rises
+    // over the farmer. (Turning about the foot, below the cut, swung it high and far.)
+    const edgeY = top.y - top.displayOriginY + cutAt
+    top.setOrigin(top.originX, cutAt / height).setPosition(top.x, edgeY)
+    const from = { x: top.x, y: top.y }
+    const hop = { t: 0 }
+    top.setDepth(depthOfFoot(land.y) + OVER)
+    this.scene.tweens.add({
+      targets: hop,
+      t: 1,
+      duration: feel.throwMs,
+      ease: 'Sine.easeIn',
+      onUpdate: () => {
+        const lift = Math.sin(hop.t * Math.PI) * feel.throwHopPx
+        top.setPosition(
+          Math.round(from.x + (land.x - from.x) * hop.t),
+          Math.round(from.y + (land.y - from.y) * hop.t - lift),
+        )
+        top.setAngle(away * feel.throwSpinDegrees * hop.t)
+      },
+      onComplete: () =>
+        this.scene.tweens.add({
+          targets: top,
+          alpha: 0,
+          delay: feel.restMs,
+          duration: feel.throwFadeMs,
+          onComplete: () => top.destroy(),
+        }),
+    })
+    this.looseBlades(clump, away, top.depth)
+    this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
+    return land
+  }
+
+  /**
+   * Where a cut top lands (world px): beside the clump on the side away from the farmer, far enough out that what
+   * rises from it (the capim) is not lifted over his head, and never higher on the screen than his feet.
+   */
+  private landing(clump: Vec2, farmer: Vec2, away: number): Vec2 {
+    const feel = WEEDS_CUT_FEEL
+    const out = Math.max(Math.abs(clump.x - farmer.x) + feel.throwSidePx, feel.throwClearPx)
+    return vec2(Math.round(farmer.x + away * out), Math.round(Math.max(clump.y, farmer.y) + feel.throwDropPx))
+  }
+
+  /** A few loose blades, in the arc's colours, flung sideways from the cut (away from the farmer), spinning down. */
+  private looseBlades(start: Vec2, away: number, depth: number): void {
+    const feel = WEEDS_CUT_FEEL
+    for (let i = 0; i < feel.bladeCount; i++) {
+      const share = feel.bladeCount > 1 ? i / (feel.bladeCount - 1) : 0.5
+      const angle = (share - 0.5) * feel.bladeSpread
+      const reach = feel.bladeReachPx[0] + (feel.bladeReachPx[1] - feel.bladeReachPx[0]) * share
+      // Ground is 2:1 on the screen: a blade that flies toward or away from the camera goes half as far up or down.
+      const land = vec2(start.x + away * Math.cos(angle) * reach, start.y + (Math.sin(angle) * reach) / 2)
+      const colour = i % 2 === 0 ? SLASH_FEEL.coreColour : SLASH_FEEL.glowColour
+      const blade = this.scene.add
+        .rectangle(start.x, start.y, feel.bladeSizePx[0], feel.bladeSizePx[1], colour)
+        .setDepth(depth)
+      const hop = { t: 0 }
+      const lift = feel.bladeHopPx * (0.6 + 0.4 * share)
+      this.scene.tweens.add({
+        targets: hop,
+        t: 1,
+        duration: feel.bladeMs,
+        ease: 'Sine.easeOut',
+        onUpdate: () => {
+          blade.setPosition(
+            Math.round(start.x + (land.x - start.x) * hop.t),
+            Math.round(
+              start.y + (land.y - start.y) * hop.t - Math.sin(hop.t * Math.PI) * lift - feel.bladeHopPx * (1 - hop.t),
+            ),
+          )
+          blade.setAngle(feel.bladeSpinDegrees * hop.t * (i % 2 === 0 ? 1 : -1))
+          blade.setAlpha(1 - hop.t * hop.t)
+        },
+        onComplete: () => blade.destroy(),
+      })
+    }
+  }
+
+  /** Twigs picked up: the pile lifts toward the farmer's hands and is gone in a puff of dust. */
+  twigsPicked(frame: string, spot: WildSpot, farmer: Vec2): void {
+    const ghost = this.ghost(frame, spot)
+    tileToWorld(farmer.x, farmer.y, this.foot)
+    this.scene.tweens.add({
+      targets: ghost,
+      x: this.foot.x,
+      y: this.foot.y - TWIGS_PICK_FEEL.handPx,
+      scale: TWIGS_PICK_FEEL.scale,
+      alpha: 0,
+      ease: TWIGS_PICK_FEEL.ease,
+      duration: TWIGS_PICK_FEEL.ms,
+      onComplete: () => ghost.destroy(),
+    })
+    this.effects.playAtPoint(EFFECT.stepDust, spot.position.x, spot.position.y)
+  }
+
+  /**
+   * The last blow on a tree: it leans while it creaks, tips over away from the farmer, slowly then fast, lands with a
+   * bounce, dust and a jolt of the camera, and fades.
+   */
+  treeFalls(frame: string, spot: WildSpot, farmer: Vec2): void {
+    const away = this.awayFrom(spot, farmer)
+    const ghost = this.ghost(frame, spot)
+    const fall = TREE_FALL_FEEL
+    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+    this.scene.tweens.chain({
+      targets: ghost,
+      tweens: [
+        { angle: away * fall.leanDegrees, ease: 'Sine.easeInOut', duration: fall.leanMs },
+        { angle: away * fall.degrees, ease: fall.ease, duration: fall.ms },
+        {
+          angle: away * (fall.degrees - fall.bounceDegrees),
+          ease: 'Sine.easeOut',
+          duration: fall.bounceMs,
+          yoyo: true,
+          onStart: () => {
+            this.scene.cameras.main.shake(fall.shakeMs, fall.shakeIntensity)
+            const reach = fall.dustReachTiles * away
+            this.effects.playAtPoint(EFFECT.dust, spot.position.x + reach, spot.position.y - reach)
+            this.effects.playAtPoint(EFFECT.leaves, spot.position.x + reach, spot.position.y - reach)
+            this.logsTumble(spot, away)
+          },
+        },
+        { alpha: 0, duration: fall.fadeMs, onComplete: () => ghost.destroy() },
+      ],
+    })
+  }
+
+  /** The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. */
+  stumpPulled(frame: string, spot: WildSpot, farmer: Vec2): void {
+    const away = this.awayFrom(spot, farmer)
+    const ghost = this.ghost(frame, spot)
+    this.scene.tweens.add({
+      targets: ghost,
+      y: ghost.y - STUMP_PULL_FEEL.liftPx,
+      angle: away * STUMP_PULL_FEEL.tiltDegrees,
+      alpha: 0,
+      ease: STUMP_PULL_FEEL.ease,
+      duration: STUMP_PULL_FEEL.ms,
+      onComplete: () => ghost.destroy(),
+    })
+    this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+  }
+
+  /**
+   * Logs knocked off the fallen trunk (Lucas 2026-12-10: "madeiras caindo"): each hops out along the fall, spinning,
+   * bounces once on the grass and fades; the real wood flies to the bag on the server's answer.
+   */
+  private logsTumble(spot: WildSpot, away: number): void {
+    const feel = LOGS_TUMBLE_FEEL
+    const frame = iconFrame(this.scene, feel.iconId)
+    for (let i = 0; i < feel.count; i++) {
+      const reach = (feel.reachTiles[0] + ((feel.reachTiles[1] - feel.reachTiles[0]) * i) / (feel.count - 1)) * away
+      tileToWorld(spot.position.x, spot.position.y, this.foot)
+      const from = { x: this.foot.x, y: this.foot.y }
+      tileToWorld(spot.position.x + reach, spot.position.y - reach * feel.spread[i % feel.spread.length]!, this.foot)
+      const to = { x: this.foot.x, y: this.foot.y }
+      const log = this.scene.add.image(from.x, from.y, ICONS_KEY, frame).setOrigin(0.5, 0.8)
+      log.setDepth(depthOfFoot(to.y) + OVER)
+      const hop = { t: 0 }
+      this.scene.tweens.add({
+        targets: hop,
+        t: 1,
+        delay: i * feel.staggerMs,
+        duration: feel.hopMs,
+        ease: 'Linear',
+        onUpdate: () => {
+          const lift = Math.sin(hop.t * Math.PI) * feel.hopPx
+          log.setPosition(
+            Math.round(from.x + (to.x - from.x) * hop.t),
+            Math.round(from.y + (to.y - from.y) * hop.t - lift),
+          )
+          log.setAngle(away * feel.spinDegrees * hop.t)
+        },
+        onComplete: () =>
+          this.scene.tweens.add({
+            targets: log,
+            y: log.y - feel.bouncePx,
+            duration: feel.bounceMs,
+            yoyo: true,
+            ease: 'Sine.easeOut',
+            onComplete: () =>
+              this.scene.tweens.add({
+                targets: log,
+                alpha: 0,
+                delay: feel.restMs,
+                duration: feel.fadeMs,
+                onComplete: () => log.destroy(),
+              }),
+          }),
+      })
+    }
+  }
+
+  private footOf(spot: Pick<WildSpot, 'position'>): Vec2 {
+    return tileToWorld(spot.position.x, spot.position.y, vec2())
+  }
+
+  /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */
+  private ghost(frame: string, spot: WildSpot): Phaser.GameObjects.Image {
+    tileToWorld(spot.position.x, spot.position.y, this.foot)
+    return this.scene.add
+      .image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY, frame)
+      .setDepth(depthOfFoot(this.foot.y) + OVER)
+  }
+
+  /** +1 when the farmer stands left of the piece on screen (it leans and falls right), else -1. */
+  private awayFrom(spot: WildSpot, farmer: Vec2): number {
+    const screenDx = spot.position.x - spot.position.y - (farmer.x - farmer.y)
+    return screenDx >= 0 ? 1 : -1
+  }
+}

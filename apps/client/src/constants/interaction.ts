@@ -1,4 +1,4 @@
-import { atDensity, ZONE_KIND } from '@ff2/shared'
+import { atDensity, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -14,11 +14,29 @@ export const ACTION = {
   drawWater: 'draw-water',
   ship: 'ship',
   fish: 'fish',
+  /** Cut tall weeds with the foice. */
+  cut: 'cut',
+  /** Chop a tree, or pull its stump, with the machado. */
+  chop: 'chop',
+  /** Pick up dry twigs by hand. */
+  gather: 'gather',
   talk: 'talk',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
+
+/** The action that clears a wild thing: by hand when it needs no tool, else its tool's. */
+function wildActionOf(tool: WildTool | null): ActionId {
+  if (tool === null) return ACTION.gather
+  return tool === WILD_TOOL.foice ? ACTION.cut : ACTION.chop
+}
+
+/** Wild map frames and the action that clears each (shared WILD_SHEETS: weeds, trees, stumps, twigs). */
+const WILD_TARGETS: readonly (readonly [string, ActionId])[] = [...WILD_SHEETS].map(([frame, sheet]) => [
+  frame,
+  wildActionOf(sheet.tool),
+])
 
 /** Zone kinds the client acts on (shared: the server checks them too). */
 export { ZONE_KIND }
@@ -34,6 +52,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
+  /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado. */
+  ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
 /** Action names shown to the player (pt-BR). */
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
@@ -45,6 +65,9 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'draw-water': 'Tirar água',
   ship: 'Vender',
   fish: 'Pescar',
+  cut: 'Roçar',
+  chop: 'Cortar',
+  gather: 'Catar',
   talk: 'Conversar',
   travel: 'Ir',
 }
@@ -65,6 +88,9 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'draw-water': 'balde-agua',
   ship: 'moeda',
   fish: 'ferramenta-vara',
+  cut: 'foice',
+  chop: 'machado',
+  gather: 'lenha',
   talk: 'carta',
   travel: 'mapa',
 }
@@ -88,7 +114,7 @@ export const WORK_DURATION_MS = 400
  * exported sheet by workTiming.test.ts.
  */
 export const WORK_IMPACT_MS: Readonly<Partial<Record<ActionId, number>>> = {
-  till: 200,
+  till: 240,
   water: 120,
   plant: 210,
   harvest: 190,

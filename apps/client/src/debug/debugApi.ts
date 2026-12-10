@@ -77,6 +77,8 @@ export interface DebugApi {
   /** Farm commands sent and not yet answered by the server. */
   pendingCommands(): number
   cameraScroll(): ScreenPoint
+  /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
+  farmerPinOnPage(): ScreenPoint | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -201,6 +203,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     energyTagCost: () => scene.energyTag.shownCost,
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
+    farmerPinOnPage: () => {
+      const pin = scene.farmerPinCentre()
+      return pin ? screenToPage(pin) : null
+    },
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
   }

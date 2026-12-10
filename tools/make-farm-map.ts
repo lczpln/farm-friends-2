@@ -157,7 +157,7 @@ const GREENERY: readonly Placed[] = [
   ['arbusto', 24, 29],
 ]
 
-/** Things to clear (M2): weeds, rocks, a stump and twigs, some inside the field. */
+/** Things to clear (M2): weeds, rocks, stumps, twigs and young trees, some weeds and twigs inside the field. */
 const CLEARABLES: readonly Placed[] = [
   ['mato', 22.5, 21.5],
   ['mato', 23.5, 18.5],
@@ -170,7 +170,15 @@ const CLEARABLES: readonly Placed[] = [
   ['toco', 22.5, 17.5],
   ['toco', 4.5, 16.5],
   ['gravetos', 18.5, 22.5],
-  ['gravetos', 15.5, 20.5],
+  // Twigs fall under the trees (Lucas 2026-12-10: picked by hand, they fall again).
+  ['gravetos', 6.8, 7.6],
+  ['gravetos', 28.6, 5.4],
+  ['gravetos', 29.8, 18],
+  // A few young trees east of the field: the wooden axe's first wood (Lucas 2026-12-10).
+  ['arvore_nova', 27, 16],
+  ['arvore_nova', 28.5, 20.5],
+  ['arvore_nova', 26.5, 25],
+  ['arvore_nova', 9, 24.5],
 ]
 
 /** Ground decor (no footprint): drawn small, scattered by a fixed hash on free grass. */

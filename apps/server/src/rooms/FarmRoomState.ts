@@ -40,6 +40,8 @@ export const FarmRoomState = schema(
     farmers: t.map(FarmerState),
     /** By tileKey; only plots the owner worked. */
     plots: t.map(PlotState),
+    /** By map piece id; only wild pieces the owner cut: the frame standing there, '' for clear ground. */
+    wilds: t.map('string'),
   },
   'FarmRoom',
 )

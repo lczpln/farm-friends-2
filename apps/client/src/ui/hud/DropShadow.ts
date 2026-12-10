@@ -4,7 +4,8 @@ import { UI_DEPTH } from '../../constants/ui'
 
 /**
  * A 1 px dark copy of a HUD frame's silhouette, down and right of it (the light comes from the upper left), so the
- * frame keeps its edge over browns of the same tone (critique 04 r1). Call `follow` after moving the frame.
+ * frame keeps its edge over browns of the same tone (critique 04 r1). Call `follow` after moving, scaling or turning
+ * the frame.
  */
 export class DropShadow {
   private readonly shadow: Phaser.GameObjects.Image
@@ -27,6 +28,8 @@ export class DropShadow {
   follow(): void {
     this.shadow
       .setPosition(this.source.x + HUD_SHADOW.offset, this.source.y + HUD_SHADOW.offset)
+      .setScale(this.source.scaleX, this.source.scaleY)
+      .setRotation(this.source.rotation)
       .setVisible(this.source.visible)
   }
 

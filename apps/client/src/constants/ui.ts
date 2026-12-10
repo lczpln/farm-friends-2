@@ -1,4 +1,6 @@
+import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
+import { BAG_SHEET_ART } from './entryArt'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -31,14 +33,16 @@ export const PAPER_LABEL = {
   iconSize: atDensity(16),
 } as const
 
-/** The bag (Bolsa): a button at the bottom right, a paper grid of item cells. */
+/**
+ * The bag (Bolsa, critique 04): a wood disc at the bottom right (the Nível medal's piece) opens a sheet that rises out
+ * of its corner: a wood frame, paper inside, folder tabs on top and a grid of item cells. Sizes in art px.
+ */
 export const BAG = {
-  buttonSize: atDensity(24),
   margin: atDensity(6),
-  columns: 5,
-  cell: atDensity(26),
-  /** The count sits inside the slot's lower right corner. */
-  countInset: atDensity(2),
+  columns: BAG_SHEET_ART.columns,
+  cell: atDensity(BAG_SHEET_ART.cell),
+  /** The count's corner from the cell's corner: 3 px clear of the slot's edge (critique 04 r4). */
+  countInset: atDensity(2.5),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -47,10 +51,89 @@ export const BAG = {
   starX: atDensity(5),
   starY: atDensity(3.5),
   starStep: atDensity(5),
-  iconDrop: atDensity(1),
-  /** The icon leans a little left, inside the slot, so a two-digit count chip covers less of it (critique 01, round 3). */
-  iconLean: atDensity(1),
   maxStars: 3,
+  /** The selected slot: a lit rim and a small swell (its name is in the footer). */
+  selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
+} as const
+
+/** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
+export const BAG_TAB_ICON = { bag: 'bolsa', seeds: 'semente', toShip: 'moeda', inBox: 'caixote' } as const
+
+/** The Bolsa button: a hop when something lands in it, a squash when pressed, a green pip while something is new. */
+export const BAG_BUTTON = {
+  hop: atDensity(3),
+  hopMs: 90,
+  squash: { scaleX: 1.12, scaleY: 0.88, ms: 90 },
+  pip: {
+    key: 'bag-pip',
+    /** Diameter, and the pip's centre from the button's centre (on the rim, upper right). */
+    size: atDensity(5),
+    offsetX: atDensity(8),
+    offsetY: -atDensity(8),
+    colours: { fill: 0x6cc24a, light: 0xb4ec7c, rim: 0x2f5a1a },
+    /** It bounces once when it appears. */
+    bounce: { scale: 1.5, ms: 160 },
+  },
+} as const
+
+/** The bag sheet's layout, look and motion (critique 04, Bolsa). */
+export const BAG_SHEET = {
+  border: atDensity(BAG_SHEET_ART.border),
+  padding: atDensity(BAG_SHEET_ART.padding),
+  footer: atDensity(BAG_SHEET_ART.footer),
+  /** Space between the sheet's foot and the top of the Bolsa button. */
+  aboveButton: atDensity(4),
+  /** Space kept above the sheet's tabs (under the HUD's top row). */
+  topClearance: atDensity(40),
+  tab: {
+    /** Rows of the tab picture's rounded foot (and its line), left off the open tab so it runs into the paper. */
+    footRows: 5,
+    /** Corner width the tab keeps whole when stretched sideways. */
+    corner: atDensity(6),
+    padX: atDensity(5),
+    iconGap: atDensity(2),
+    /** The first tab's left from the frame's left, and the space between tabs. */
+    firstX: atDensity(6),
+    gap: atDensity(1),
+    /** Closed tabs sit lower and a tone darker, behind the frame (critique 04 r4: 4 to 6 px). */
+    closedDrop: atDensity(2.5),
+    closedTint: 0xd8c8a8,
+  },
+  /** The footer strip: its text from the paper's left and right, and a hairline above it. */
+  footerInset: atDensity(6),
+  footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
+  dim: { colour: 0x000000, alpha: 0.3 },
+  /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
+  empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
+  motion: {
+    riseFrom: atDensity(24),
+    openMs: 180,
+    cascadeMs: 20,
+    cellPopMs: 140,
+    cellPopFrom: 0.6,
+    closeMs: 120,
+    dropTo: atDensity(14),
+  },
+} as const
+
+/** Draw order of the bag over the HUD (added to UI_DEPTH): the dim world, then the sheet, then the button over it. */
+export const BAG_LAYER = {
+  dim: 20,
+  closedTab: 21,
+  frame: 22,
+  paper: 23,
+  /** Over the paper: its foot hides the paper's top line. */
+  openTab: 24,
+  slot: 26,
+  selection: 27,
+  icon: 28,
+  badge: 29,
+  close: 30,
+  closeIcon: 31,
+  buttonShadow: 32,
+  button: 33,
+  buttonIcon: 34,
+  pip: 35,
 } as const
 /**
  * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from
@@ -92,9 +175,10 @@ export const HUD_TEXT = {
   emptyBag: 'Bolsa vazia',
   /** The provisional seed tab of the bag, until the village shop (Lucas, 2026-12-06). */
   seeds: 'Sementes',
-  /** The shipping box: what it pays at midnight. */
-  shipping: 'Caixa',
-  shippingEmpty: 'Nada a vender',
+  /** The shipping box's tabs: what can be sold, and what is in the box (with what it pays at midnight). */
+  sell: 'Vender',
+  shippingEmpty: 'Nada para vender',
+  emptyBox: 'Caixa vazia',
   inBox: 'Na caixa',
 } as const
 
@@ -245,4 +329,102 @@ export const CAN_FEEL = {
   lastDropsSemitones: -7,
   /** Its notices over the farmer stay up this long. */
   labelMs: 1500,
+} as const
+
+/**
+ * The farmer's pin (Lucas, 2026-12-10, "como os apps de mapa"): when a pan leaves the farmer off the screen, a paper
+ * bubble with the farmer's head rides the screen's edge on the way to them, an arrow on its rim pointing at them; a
+ * tap glides the view back. It springs in and out like the action bubbles and floats gently while shown.
+ */
+export const FARMER_PIN = {
+  /** Kept this far inside the screen's edges, and clear of the HUD above and the Bolsa below. */
+  margin: atDensity(3),
+  /** Under the HUD and the panels (the Bolsa's modal covers it). */
+  depth: UI_DEPTH - 4,
+  /**
+   * The pin's paper disc: the bubbles' paper, sized so the head at 1x (whole pixels, critic r2) fills most of it, with a
+   * heavier outline so it keeps its edge on light grass and paths (critic, r1). A tap counts a little beyond it.
+   */
+  discKey: 'farmer-pin-disc',
+  radius: atDensity(11),
+  hitRadius: atDensity(14),
+  line: atDensity(1),
+  /**
+   * The tail on the disc's rim, pointing at the farmer: drawn over the rim so its outline runs on from the disc's and
+   * disc + tail read as one map pin. Provisional, drawn in code in the bubbles' paper tones, until atelier's paper.
+   */
+  tailKey: 'farmer-pin-tail',
+  tailLength: atDensity(7),
+  tailHalfWidth: atDensity(4),
+  /** The tail's base reaches this far into the disc, over its outline and shaded rim, so no seam shows. */
+  tailTuck: atDensity(3),
+  /** Even turns the tail takes (a pixel tail at any angle shimmers). */
+  tailSteps: 16,
+  /** From the pin's middle to the tail's tip: the pin keeps this far (plus margin) inside the free area. */
+  reach: atDensity(18),
+  /** Half the farmer's width on the screen: the pin shows once no pixel of them does. */
+  bodyHalfWidth: atDensity(8),
+  /** The farmer's head (hat and face only), cut round from their own look (idle, facing the player, so the face reads). */
+  portraitKey: 'farmer-pin-portrait',
+  portraitFrame: 'idle-down 0',
+  /** The cut's radius, inside the disc's outline and rim, and its middle below the top of the head. */
+  portraitRadius: atDensity(9),
+  portraitFocusBelowHead: atDensity(5),
+  inMs: 260,
+  inEase: 'Back.easeOut',
+  fromScale: 0.3,
+  outMs: 110,
+  outScale: 0.3,
+  /** While shown it breathes slowly, so the eye catches it at the edge of sight (critic, r1). */
+  breathScale: 1.06,
+  breathMs: 1500,
+  /** It floats up and down this far, once per floatMs. */
+  floatPx: atDensity(1),
+  floatMs: 1600,
+} as const
+
+/**
+ * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over the map
+ * being loaded (Lucas, 2026-12-10: a trip shows where it goes), dimmed; before the map is built, the hour's colour, dark. The bar fills by the steps of
+ * joining the map's room, then by the loader's progress on what the map still needs (the farmer's look, its sounds).
+ */
+export const MAP_LOADING = {
+  /** Over everything a map scene draws, HUD and notices included. */
+  depth: UI_DEPTH + 1_000,
+  /** Black over the map, so the bar and the hen stand out. */
+  dimAlpha: 0.58,
+  /**
+   * Before the map is built, the curtain stands in for it under the dim: by day the map's warm mid tone (grass and
+   * earth) in the hour's light, so a wait never reads as a grey frozen screen; by night the hour's colour this bright.
+   */
+  unbuiltDayTone: 0xc0a460,
+  unbuiltNightShade: 0.5,
+  /** Once built, the map shows through the curtain over this long. */
+  revealMs: 250,
+  /** The curtain lifts once the bar and the hen have left (TIMING.loaderLeaveMs), over this long. */
+  curtainLiftMs: 300,
+  /** Share of the bar filled once the room took the seat, once it sent the player's doc, once the map is built. */
+  joined: 0.3,
+  doc: 0.55,
+  built: 0.75,
+} as const
+
+/**
+ * The paper sign hanging under the loading bar by two cords while the server is out of reach ("Sem conexão",
+ * "Conectando..."): narrower than the bar, it swings in (a damped swing, degrees per step) and rises away once the
+ * room answers.
+ */
+export const HANGING_SIGN = {
+  /** The sign is this much narrower than the bar. */
+  narrowerPx: atDensity(8),
+  heightPx: atDensity(30),
+  cordWidthPx: atDensity(1),
+  cordLengthPx: atDensity(4),
+  /** Each cord this far in from the sign's side. */
+  cordInsetPx: atDensity(12),
+  cordColour: BUBBLE_PAPER_COLOURS.outline,
+  swingDegrees: [5, -3.5, 2, -1, 0] as readonly number[],
+  swingStepMs: 110,
+  leaveRisePx: atDensity(8),
+  leaveMs: 200,
 } as const

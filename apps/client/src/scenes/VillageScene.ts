@@ -26,7 +26,7 @@ import { ACTION_KEYS } from '../constants/input'
 import { ACTION } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
-import { LABEL_FONT_KEY, PAPER_PANEL_KEY } from '../constants/ui'
+import { PAPER_PANEL_KEY } from '../constants/ui'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -48,8 +48,9 @@ import { requestTravel } from '../net/requestTravel'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
-import { addText } from '../ui/entryText'
+import { MapLoading } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
+import { FarmerPin } from '../ui/FarmerPin'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
@@ -60,15 +61,13 @@ import { pieceCoversPoint } from '../world/pieceOpacity'
 import { GrassBends } from '../world/GrassBends'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
-import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
+import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
 import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
-/** Shown while the village room is out of reach (pt-BR, in-game text). */
-const CONNECTION_TEXT = { connecting: 'Conectando...', failed: 'Sem conexão. Tentando de novo...' } as const
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
 const VILLAGE_UI_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close]
 
@@ -98,6 +97,7 @@ export class VillageScene extends Phaser.Scene {
   private bubbles!: ActionBubbles
   private pan!: CameraPan
   private hud!: FarmHud
+  private farmerPin!: FarmerPin
   private bag!: BagPanel
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -109,6 +109,7 @@ export class VillageScene extends Phaser.Scene {
   private soundscape!: PlaceSoundscape
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
+  private loading!: MapLoading
   private readonly scratch = vec2()
 
   constructor() {
@@ -124,18 +125,17 @@ export class VillageScene extends Phaser.Scene {
     const problems: string[] = []
     const ground = readGround(tiled, tileset, problems)
     if (problems.length > 0) throw new Error(`village ground:\n- ${problems.join('\n- ')}`)
+    this.loading = new MapLoading(this)
     void this.connect(ground)
   }
 
+  /** Joins the village room, then builds the village on what it says, behind the loading hen; without the server it tries again. */
   private async connect(ground: Ground): Promise<void> {
-    const status = addText(
-      this,
-      this.scale.width / 2,
-      this.scale.height / 2,
-      LABEL_FONT_KEY,
-      CONNECTION_TEXT.connecting,
-    )
-    status.setScrollFactor(0)
+    const loading = this.loading
+    let room: Room
+    let sync: ClockSync
+    let arrival: Arrival
+    let clock: GameClock
     try {
       const joined = await joinVillageRoom()
       // The server says the player is not in the village (e.g. they went home through the gate in another tab).
@@ -143,34 +143,44 @@ export class VillageScene extends Phaser.Scene {
         this.scene.start(sceneOfMap(joined.onMap))
         return
       }
-      const room = joined.room
-      const clock = new GameClock()
-      const sync = new ClockSync(room, clock)
+      loading.reached('joined')
+      room = joined.room
+      clock = new GameClock()
+      sync = new ClockSync(room, clock)
       const doc = new Promise<DocMessage>((resolve) => room.onMessage(FARM_MSG.doc, resolve))
       const [me, first] = await Promise.all([ownFarmer(room), doc])
-      if (!this.scene.isActive()) {
-        sync.stop()
-        void room.leave()
-        return
-      }
-      status.destroy()
-      this.room = room
-      this.sync = sync
-      sync.seed(first.serverTime)
-      this.store = new PlayerStore(first.doc, clock)
-      room.onLeave(() => this.onConnectionLost())
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-        sync.stop()
-        void room.leave()
-        this.room = undefined
-        this.sync = undefined
-      })
-      this.build(ground, { doc: first, x: me.x, y: me.y, look: parseLook(me.look) })
+      arrival = { doc: first, x: me.x, y: me.y, look: parseLook(me.look) }
     } catch (error) {
       console.error('[village] could not join the village room', error)
-      status.setText(CONNECTION_TEXT.failed)
-      this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
+      loading.offline()
+      this.time.delayedCall(RECONNECT_AFTER_MS, () => {
+        loading.retrying()
+        void this.connect(ground)
+      })
+      return
     }
+    if (!this.scene.isActive()) {
+      sync.stop()
+      void room.leave()
+      return
+    }
+    loading.reached('doc')
+    this.room = room
+    this.sync = sync
+    sync.seed(arrival.doc.serverTime)
+    this.store = new PlayerStore(arrival.doc.doc, clock)
+    room.onLeave(() => this.onConnectionLost())
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      sync.stop()
+      void room.leave()
+      this.room = undefined
+      this.sync = undefined
+    })
+    this.build(ground, arrival)
+    loading.built()
+    await this.player.ready.catch((error: unknown) => console.error('[village] the farmer could not be dressed', error))
+    if (!this.scene.isActive()) return
+    loading.finish(() => showNameCard(this, VILLAGE_NAME))
   }
 
   private onConnectionLost(): void {
@@ -209,21 +219,26 @@ export class VillageScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.hud = new FarmHud(this, this.store)
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (open) =>
-      this.audio.play(open ? SOUND.open : SOUND.close),
-    )
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
-      callback: () => {
-        this.hud.updateEnergy(this.store.now())
-        this.hud.updateClock(this.lighting.hour.minute)
-      },
+      callback: () => this.hud.updateEnergy(this.store.now()),
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
+    const walker = this.walker
+    this.farmerPin = new FarmerPin(
+      this,
+      this.player.sprite,
+      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => {
+        this.audio.play(SOUND.tap)
+        walker.recentre()
+      },
+    )
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -241,8 +256,6 @@ export class VillageScene extends Phaser.Scene {
     }
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
 
-    fadeInMap(this)
-    showNameCard(this, VILLAGE_NAME)
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
       player: this.player,
@@ -256,6 +269,7 @@ export class VillageScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     if (!this.room || !this.walker) return
     this.walker.update(deltaMs)
+    this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
@@ -264,11 +278,12 @@ export class VillageScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o))
+    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o))
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */

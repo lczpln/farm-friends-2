@@ -18,6 +18,8 @@ export const FARM_COMMAND = {
   buySeed: 'buySeed',
   cast: 'cast',
   reel: 'reel',
+  /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
+  cut: 'cut',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -65,13 +67,19 @@ export interface ReelCommand {
   taps: number[]
 }
 
+/** Strikes a wild piece of the farm map, named by its map piece id (the server knows what stands there). */
+export interface CutCommand {
+  type: typeof FARM_COMMAND.cut
+  pieceId: number
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
 }
 
 /** What a player may send. */
 export type PlayerCommand =
-  CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand | CastCommand | ReelCommand
+  CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand | CastCommand | ReelCommand | CutCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -122,6 +130,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isHookMs(raw.hookMs) && isTaps(raw.taps)
         ? { type: raw.type, hookMs: raw.hookMs, taps: [...raw.taps] }
         : null
+    case FARM_COMMAND.cut:
+      return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     default:
       return null
   }
@@ -140,6 +150,10 @@ const isQty = (value: unknown): value is number => isWhole(value, 1, MAX_COMMAND
 const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUALITY)
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH
+
+/** Tiled object ids are positive whole numbers. */
+const MAX_PIECE_ID = 1_000_000
+const isPieceId = (value: unknown): value is number => isWhole(value, 1, MAX_PIECE_ID)
 
 const isHookMs = (value: unknown): value is number => isWhole(value, -MAX_FIGHT_MS, MAX_FIGHT_MS)
 

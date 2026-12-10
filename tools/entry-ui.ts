@@ -15,6 +15,7 @@ import { REPO_ROOT } from './lib/paths'
 import { ART_DENSITY } from './lib/paths'
 import type { JsonValue } from './lib/pyJson'
 import { ART_PIXEL, type Scene, writeScene } from './lib/scene'
+import { BAG_SHEET_ART, bagFrameScene, bagPaperScene, bagPaperSize } from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
@@ -74,6 +75,34 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
     w: 20,
     h: 20,
   },
+  // The bag sheet (critique 04, Bolsa): wood is what is touched or frames, paper is what is read.
+  'hud-aba': { label: 'aba de papel da bolsa', material: PAPER, preset: 'Etiqueta', w: 40, h: 26 },
+  'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
+  ...bagSheetWidgets(),
+}
+
+/** One wood frame and its paper for every row count the bag sheet can show. */
+function bagSheetWidgets(): Record<string, Widget> {
+  const widgets: Record<string, Widget> = {}
+  for (let rows = BAG_SHEET_ART.minRows; rows <= BAG_SHEET_ART.maxRows; rows++) {
+    const paper = bagPaperSize(rows)
+    const border = BAG_SHEET_ART.border * 2
+    widgets[bagFrameScene(rows)] = {
+      label: `moldura de tábua da bolsa, ${rows} fileiras`,
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    }
+    widgets[bagPaperScene(rows)] = {
+      label: `papel da bolsa, ${rows} fileiras`,
+      material: PAPER,
+      preset: 'Etiqueta',
+      w: paper.w,
+      h: paper.h,
+    }
+  }
+  return widgets
 }
 
 export function scene(id: string, { label, material, preset, values, w, h }: Widget): Scene {

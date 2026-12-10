@@ -21,6 +21,7 @@ import {
   type GrowthSpeed,
 } from './growth'
 import { canTill, till } from './soil'
+import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
 
 /**
  * Farm actions on the player doc, as synchronous rules: `check*` validates (null = allowed, else why not) and the
@@ -34,8 +35,10 @@ export interface FarmContext {
   now: EpochMs
   /** The farm's growth speed (its biome's seasons); normal speed when missing. */
   growth?: GrowthSpeed
-  /** Dice for harvest quality (tests pass a fixed one). */
+  /** Dice for harvest quality and what cutting gives (tests pass a fixed one). */
   random?: () => number
+  /** The farm map's wild pieces (weeds, trees, stumps); a farm without them has nothing to cut. */
+  wilds?: WildSpots
 }
 
 export const FARM_REFUSAL = {
@@ -57,6 +60,11 @@ export const FARM_REFUSAL = {
   noBite: 'no-bite',
   notFishing: 'not-fishing',
   tooSoon: 'too-soon',
+  /** Weeds (or a stump) stand in the cell: cut them first (Lucas 2026-12-10). */
+  wildInTheWay: 'wild-in-the-way',
+  notWild: 'not-wild',
+  nothingToCut: 'nothing-to-cut',
+  toolTooWeak: 'tool-too-weak',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
@@ -79,10 +87,16 @@ function sheetOf(tile: FarmTile): CropSheet | undefined {
   return tile.crop ? cropById(tile.crop.cropId) : undefined
 }
 
+/** Whether weeds or a stump stand in the cell (the map's own tilled cells included). */
+function isWildInTheWay(ctx: FarmContext, u: number, v: number): boolean {
+  return ctx.wilds !== undefined && isWildStandingIn(ctx.doc, ctx.ground, ctx.wilds, u, v, ctx.now)
+}
+
 // --- Till ---------------------------------------------------------------------------------------------------------
 
 export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill
+  if (isWildInTheWay(ctx, u, v)) return FARM_REFUSAL.wildInTheWay
   if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
@@ -102,6 +116,7 @@ export function checkPlant(ctx: FarmContext, u: number, v: number, seedId: strin
   const tile = tileOf(ctx, u, v)
   if (!tile.tilled) return FARM_REFUSAL.notTilled
   if (tile.crop) return FARM_REFUSAL.occupied
+  if (isWildInTheWay(ctx, u, v)) return FARM_REFUSAL.wildInTheWay
   const sheet = cropOfSeed(seedId)
   if (!sheet || countOf(ctx.doc.inventory, seedId) < 1) return FARM_REFUSAL.noSeed
   if (sheet.unlockLevel > ctx.doc.progress.level) return FARM_REFUSAL.locked

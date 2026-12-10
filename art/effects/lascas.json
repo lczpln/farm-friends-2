@@ -1,0 +1,74 @@
+{
+ "id": "lascas",
+ "label": "Lascas do machado",
+ "note": "Wood chips flung off the trunk at each axe blow (thread 'Cortar lenha e mato'): a few light splinters out sideways that tumble and fall, and a pale puff of sawdust at the cut, once.",
+ "frames": 8,
+ "fps": 20,
+ "canvas": [
+  56,
+  48
+ ],
+ "origin": [
+  28,
+  36
+ ],
+ "burst": true,
+ "colors": [
+  "@madeira+2",
+  "@madeira+1",
+  "@madeira"
+ ],
+ "layers": [
+  {
+   "count": 3,
+   "life": 5,
+   "speed": [
+    0.6,
+    1.4
+   ],
+   "angle": [
+    -160,
+    -20
+   ],
+   "radius": [
+    4,
+    6,
+    2.5
+   ],
+   "shape": "puff",
+   "colors": [
+    "@madeira+2",
+    "@madeira+1"
+   ],
+   "fade": 0.5
+  },
+  {
+   "count": 7,
+   "life": 7,
+   "lifeVary": 0.2,
+   "speed": [
+    3,
+    5
+   ],
+   "angle": [
+    -165,
+    -15
+   ],
+   "gravity": 0.55,
+   "drag": 0.08,
+   "spin": 40,
+   "radius": [
+    3.4,
+    2.2
+   ],
+   "sizeVary": 0.4,
+   "shape": "blob",
+   "outline": true,
+   "fade": 0.3,
+   "colors": [
+    "@madeira+2",
+    "@madeira+1"
+   ]
+  }
+ ]
+}

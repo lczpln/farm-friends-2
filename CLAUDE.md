@@ -116,7 +116,9 @@ it was drawn by the same artist as that house.
 - Interaction (Lucas, 2026-12-05): a tap never walks by itself; it opens paper bubbles where it landed, "walk"
   first (empty ground: "walk" only; a thing with actions: walk + its actions, as an arc). Dragging pans the camera:
   two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
-  follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
+  follows the player again on a walk order. While a pan leaves the farmer off the screen, a paper pin with their head
+  rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
+  the view back (Lucas, 2026-12-10). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
   the cells crossed; a tap on it holds the tool (the tool chip, its green check ends it) and taps or one-finger drags mark
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
@@ -125,7 +127,12 @@ it was drawn by the same artist as that house.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
   (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
-  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
+  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. Every load looks the same (Lucas, 2026-12-10): the straw bar with the
+  loading hen (`ui/LoadingScreen`: follows real progress, never goes back, bar and hen leave together once she reaches
+  the end). Map scenes load behind `ui/MapLoading`: the bar where the title has it, over the map being loaded,
+  dimmed (a trip shows where it goes, Lucas 2026-12-10; the hour's colour, dark, until it is built; the dim lifts once
+  the bar and hen have left); room steps, then the loader's progress on the
+  farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
@@ -182,7 +189,7 @@ it was drawn by the same artist as that house.
   (`levelShare`; the ring advances when the "+XP" lands) and the energy bar in segments of 10 (number only on a tap
   or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
   the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
-  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts).
+  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts). The Bolsa (critique 04, Bolsa): the medal's wood disc at the bottom right (hops and wears a green pip when something lands) opens a sheet that rises from its corner over a dimmed world (`ui/bag/BagSheet`): a wood frame and paper drawn per row count (`hud-bolsa-<rows>`, 3 to 6), paper folder tabs (icon always, title only when open; the open one is the tab picture without its foot, drawn over the frame and the paper's top line so tab and sheet are one paper), a wood X, 5 columns of 44 px slots with empty ones filling the rows, counts in the small outlined `contagem` digit font (art/fonts), the selected item's name and price at the paper's foot. The shipping box opens the same sheet.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.

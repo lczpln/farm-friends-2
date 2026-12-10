@@ -75,6 +75,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_capim-corte",
+    "textureURL": "efeitos/capim-corte.png",
+    "atlasURL": "efeitos/capim-corte.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_chafariz-agua",
     "textureURL": "efeitos/chafariz-agua.png",
     "atlasURL": "efeitos/chafariz-agua.json"
@@ -114,6 +120,12 @@
     "key": "efeito_grao",
     "textureURL": "efeitos/grao.png",
     "atlasURL": "efeitos/grao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_lascas",
+    "textureURL": "efeitos/lascas.png",
+    "atlasURL": "efeitos/lascas.json"
    },
    {
     "type": "aseprite",

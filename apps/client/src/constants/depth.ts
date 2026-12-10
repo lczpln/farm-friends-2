@@ -7,6 +7,8 @@ export const DEPTH = {
   shadows: 1,
   /** The stream's glints and fish rings: on the water, under everything standing. */
   waterLife: 1.6,
+  /** Pieces lying flat on the ground (FLAT_PIECES): under everyone standing, never y-sorted over the farmer. */
+  flatPieces: 1.8,
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */
@@ -18,3 +20,9 @@ export const DEPTH = {
   /** Over the world and bubbles, under the screen UI (UI_DEPTH), so proofs read the notices. */
   debugOverlay: 940_000,
 } as const
+
+/**
+ * Map pieces that lie flat on the ground, drawn at DEPTH.flatPieces instead of y-sorted (Lucas 2026-12-10: the twigs
+ * drew over the farmer standing on them).
+ */
+export const FLAT_PIECES: ReadonlySet<string> = new Set(['gravetos', 'pedrinhas_p', 'pedrinhas_m'])

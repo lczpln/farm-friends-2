@@ -6,9 +6,11 @@ export const ITEM_KIND = {
   seed: 'seed',
   crop: 'crop',
   fish: 'fish',
+  /** What clearing the farm gives (lenha, capim): sold cheap, kept for repairs and crafts later. */
+  material: 'material',
 } as const
 /** Kinds the shipping box takes. */
-export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish]
+export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 
 /** How thirsty a crop is (crops-balance.md): a watering lasts longer for low-water crops. */

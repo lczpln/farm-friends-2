@@ -1,0 +1,137 @@
+import { DAY_MS } from '../constants/time'
+import { MATERIAL_ID, type MaterialId } from '../items/materials'
+import type { ToolId } from '../player/PlayerDoc'
+
+/**
+ * Wild things on the farm the player cuts (Lucas 2026-12-10, thread "Cortar lenha e mato na fazenda"): tall weeds with
+ * the foice, small trees and stumps with the machado. Big trees wait for the iron axe (economy-balance.md tool table).
+ * Each sheet is keyed by the atelier frame that stands on the map.
+ */
+
+export const WILD_TOOL = { foice: 'foice', machado: 'machado' } as const satisfies Record<string, ToolId>
+export type WildTool = (typeof WILD_TOOL)[keyof typeof WILD_TOOL]
+
+/** Atelier frames of the wild pieces. */
+export const WILD_FRAME = {
+  weeds: 'mato',
+  smallTree: 'arvore_nova',
+  stump: 'toco',
+  twigs: 'gravetos',
+} as const
+
+/** Tool tier that fells big trees: ferro (economy-balance.md, "+ árvore grande"). */
+export const BIG_TREE_AXE_TIER = 1
+
+/** What one cut-down stage gives, rolled by the server's dice. */
+export interface WildDrops {
+  itemId: MaterialId
+  min: number
+  max: number
+  /** Odds of also finding one seed the player has unlocked (weeds only). */
+  seedOdds: number
+}
+
+/** What stands after the last blow. */
+export interface WildAfter {
+  /** The frame left standing (a tree leaves its stump), or null for clear ground. */
+  stage: string | null
+  /** The map's piece grows back after this long, or never (null). */
+  regrowMs: number | null
+}
+
+export interface WildSheet {
+  /** The tool that cuts it, or null for what the farmer picks up by hand. */
+  tool: WildTool | null
+  /** The least tier of the tool that cuts it. */
+  minTier: number
+  /** Blows to bring it down; each blow costs `energyPerHit`. */
+  hits: number
+  energyPerHit: number
+  drops: WildDrops
+  after: WildAfter
+}
+
+/** Weeds grow back where they were cut (Lucas 2026-12-10: "voltam devagar"). */
+export const WEEDS_REGROW_MS = 2 * DAY_MS
+/** A cut tree's stump resprouts into the tree unless pulled (design 6c; economy sim REGROW_DAYS_SMALL / _BIG). */
+export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
+export const BIG_TREE_REGROW_MS = 7 * DAY_MS
+/** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
+export const TWIGS_REGROW_MS = 2 * DAY_MS
+/** Weeds may hide a seed (Lucas 2026-12-10). */
+export const WEEDS_SEED_ODDS = 0.15
+
+const WEEDS: WildSheet = {
+  tool: WILD_TOOL.foice,
+  minTier: 0,
+  hits: 1,
+  energyPerHit: 1,
+  drops: { itemId: MATERIAL_ID.capim, min: 1, max: 1, seedOdds: WEEDS_SEED_ODDS },
+  after: { stage: null, regrowMs: WEEDS_REGROW_MS },
+}
+
+const SMALL_TREE: WildSheet = {
+  tool: WILD_TOOL.machado,
+  minTier: 0,
+  hits: 3,
+  energyPerHit: 2,
+  drops: { itemId: MATERIAL_ID.lenha, min: 2, max: 4, seedOdds: 0 },
+  after: { stage: WILD_FRAME.stump, regrowMs: SMALL_TREE_REGROW_MS },
+}
+
+const BIG_TREE: WildSheet = {
+  tool: WILD_TOOL.machado,
+  minTier: BIG_TREE_AXE_TIER,
+  hits: 5,
+  energyPerHit: 2,
+  drops: { itemId: MATERIAL_ID.lenha, min: 8, max: 12, seedOdds: 0 },
+  after: { stage: WILD_FRAME.stump, regrowMs: BIG_TREE_REGROW_MS },
+}
+
+/** Pulling a stump out gives a little more wood and ends the tree there (design 6c: the player's choice). */
+const STUMP: WildSheet = {
+  tool: WILD_TOOL.machado,
+  minTier: 0,
+  hits: 2,
+  energyPerHit: 2,
+  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 2, seedOdds: 0 },
+  after: { stage: null, regrowMs: null },
+}
+
+/** Twigs are picked up by hand: a little wood before the axe pays (Lucas 2026-12-10). */
+const TWIGS: WildSheet = {
+  tool: null,
+  minTier: 0,
+  hits: 1,
+  energyPerHit: 1,
+  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 1, seedOdds: 0 },
+  after: { stage: null, regrowMs: TWIGS_REGROW_MS },
+}
+
+/** Big tree frames on the farm maps (atelier `arvore` variants and the pine). */
+const BIG_TREE_FRAMES = [
+  'arvore',
+  'arvore_galhos-a',
+  'arvore_galhos-b',
+  'arvore_galhos-c',
+  'arvore_larga',
+  'arvore_alta',
+  'pinheiro',
+] as const
+
+export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildSheet>([
+  [WILD_FRAME.weeds, WEEDS],
+  [WILD_FRAME.smallTree, SMALL_TREE],
+  [WILD_FRAME.stump, STUMP],
+  [WILD_FRAME.twigs, TWIGS],
+  ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),
+])
+
+export function wildSheetOf(frame: string): WildSheet | undefined {
+  return WILD_SHEETS.get(frame)
+}
+
+/** Whether a map frame is something the player can cut (now or with a better tool). */
+export function isWildFrame(frame: string): boolean {
+  return WILD_SHEETS.has(frame)
+}
