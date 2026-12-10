@@ -12,7 +12,7 @@ import {
 } from '../constants/entry'
 import {
   ATELIER_FONT,
-  ENTRY_SCENE_IDS,
+  SCREEN_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
   ICON_CELL_PX,
@@ -35,7 +35,7 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.setPath(ATELIER_PATH)
-    for (const sceneId of ENTRY_SCENE_IDS) this.load.image(sceneId, sceneFile(sceneId))
+    for (const sceneId of SCREEN_SCENE_IDS) this.load.image(sceneId, sceneFile(sceneId))
     this.load.image(HUD_FONT_KEY, fontImageFile(ATELIER_FONT.hud))
     this.load.json(HUD_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.hud))
     this.load.image(BUTTON_FONT_KEY, fontImageFile(ATELIER_FONT.button))

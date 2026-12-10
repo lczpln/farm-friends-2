@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
-import { FEEL, HUD_BAR, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { FEEL, PAPER_LABEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { addPaperSlice, addScreenText } from '../paperSlice'
 
@@ -77,7 +77,7 @@ export class Toast {
   private present(message: string, iconId?: string, widest: string = message): void {
     const { toastPadding: padding } = FEEL
     const top = this.top
-    const iconWidth = iconId ? HUD_BAR.iconSize + HUD_BAR.iconGap : 0
+    const iconWidth = iconId ? PAPER_LABEL.iconSize + PAPER_LABEL.iconGap : 0
     // A long notice wraps inside the screen's column, a margin of one padding each side.
     this.text.setMaxWidth(this.scene.scale.width - padding * 4 - iconWidth)
     const textWidth = this.text.setText(widest).width
@@ -89,8 +89,8 @@ export class Toast {
     this.panel.setSize(width, height).setPosition(left, top)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))
     this.icon.setPosition(
-      left + padding + textWidth + HUD_BAR.iconGap,
-      Math.round(top + (height - HUD_BAR.iconSize) / 2),
+      left + padding + textWidth + PAPER_LABEL.iconGap,
+      Math.round(top + (height - PAPER_LABEL.iconSize) / 2),
     )
     this.setVisible(true, iconId !== undefined)
     const parts = this.parts()

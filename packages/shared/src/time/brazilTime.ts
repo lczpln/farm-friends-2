@@ -46,6 +46,10 @@ const nightClock: BrazilClock = { day: 0, hour: 0, minute: 0 }
 
 /** Whether it is night in Brazil at an instant. */
 export function isBrazilNight(epochMs: number): boolean {
-  const { hour } = brazilClock(epochMs, nightClock)
+  return isNightHour(brazilClock(epochMs, nightClock).hour)
+}
+
+/** Whether a Brasília wall-clock hour (0-23) is night. */
+export function isNightHour(hour: number): boolean {
   return hour < DAY_START_HOUR || hour >= NIGHT_START_HOUR
 }

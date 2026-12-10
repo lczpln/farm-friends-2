@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
-import { BAG, HUD_BAR, LABEL_FONT_KEY, MODAL, FEEL, UI_DEPTH } from '../../constants/ui'
+import { BAG, PAPER_LABEL, LABEL_FONT_KEY, MODAL, FEEL, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { addPaperSlice, addScreenText } from '../paperSlice'
 
@@ -141,9 +141,12 @@ export class Modal {
       tab.text.setPosition(x, top + padding).setAlpha(alpha)
       x += tab.text.width
       if (tab.icon.visible) {
-        tab.icon.setPosition(x + HUD_BAR.iconGap, top + padding + Math.round((tab.text.height - HUD_BAR.iconSize) / 2))
+        tab.icon.setPosition(
+          x + PAPER_LABEL.iconGap,
+          top + padding + Math.round((tab.text.height - PAPER_LABEL.iconSize) / 2),
+        )
         tab.icon.setAlpha(alpha)
-        x += HUD_BAR.iconGap + HUD_BAR.iconSize
+        x += PAPER_LABEL.iconGap + PAPER_LABEL.iconSize
       }
       this.tabSpans.push({ from, to: x + tabGap / 2 })
       x += tabGap
@@ -164,7 +167,7 @@ export class Modal {
       width += (i > 0 ? MODAL.tabGap : 0) + parts.text.width
       if (tab.iconId) {
         parts.icon.setFrame(iconFrame(this.scene, tab.iconId))
-        width += HUD_BAR.iconGap + HUD_BAR.iconSize
+        width += PAPER_LABEL.iconGap + PAPER_LABEL.iconSize
       }
     })
     return width

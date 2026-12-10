@@ -148,16 +148,30 @@ plus one-shots.
 
 ## Ambience beds (`audio/ambiente.cx.js`)
 
-One day bed per biome, one night bed, the village. Crossfade at dusk/dawn (real Brasília hour).
+One day bed per biome, one farm night bed, the village by day and by night. Day or night by the Brasília hour
+(night 18:00-6:00, shared `isNightHour`), crossfaded 2 s; in debug builds `?hora=` sets the sound too. Each place's
+sounds are `PlaceSounds` in the client's `constants/audio.ts`, played by `audio/PlaceSoundscape`.
+
+Beds carry no birds (Lucas 2026-12-10: farm birds too many; softer and sporadic): a call baked into a 24 s loop comes
+back every 24 s. Birds, the owl, frogs, hens and a far dog are **far calls** (`canto_*`, -22 to -24 dBFS peak, wet),
+played one at a time at a random wait from the place's call set.
 
 | Id | Content | Status |
 |---|---|---|
-| `amb_rio` | Water flowing, frogs, sabiá-like birds | v1 |
-| `amb_mata` | Dense birds, insects, leaves | v1 |
-| `amb_serra` | Open wind, a hawk now and then, few birds | v1 |
-| `amb_campo` | Cicadas, dry breeze, sparse birds | v1 |
-| `amb_noite` | Crickets, frogs, an owl now and then | v1 |
-| `amb_vila` | Distant chatter murmur, a church bell, chickens | v1 |
+| `amb_rio` | Water flowing, frogs | v2 |
+| `amb_mata` | Leaves, cicadas, a woodpecker knock | v2 |
+| `amb_serra` | Open wind, a far hawk | v2 |
+| `amb_campo` | Cicadas, dry breeze, a seriema-like far call | v2 |
+| `amb_noite` | Farm night: low breeze, soft crickets, a few frogs (Lucas: "fazenda viva") | v2 |
+| `amb_vila` | Village by day: distant chatter murmur, low street hum | v2 |
+| `amb_vila_noite` | Village by night: empty, a breeze, crickets far off (Lucas: "vila vazia") | v1 |
+
+| Far calls (`canto_*`, variants) | Where, how often |
+|---|---|
+| `canto_passaro_1..6` | Farm by day, one every 15-45 s; village by day with hens, one every 18-50 s |
+| `canto_sapo_1..2`, `canto_coruja_1..2` | Farm by night, one every 12-35 s |
+| `canto_galinha_1..2` | Village by day |
+| `canto_cao_1..2` | Village by night, a far dog every 30-80 s |
 
 ## Music (`audio/musica.cx.js`)
 
