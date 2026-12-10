@@ -37,6 +37,14 @@ interface PieceTarget {
   image: Phaser.GameObjects.Image
 }
 
+/**
+ * The middle of the whole cell a ground point lies in. A tap on the ground picks that cell: it is outlined while the
+ * bubbles are open and "walk" goes to its middle, so the farmer stops on the very cell that was lit (Lucas,
+ * 2026-12-10: the outline and the walk target disagreed by up to half a tile).
+ */
+const cellCentreOf = (tile: Vec2): Vec2 =>
+  vec2(Math.floor(tile.x) + TILE_CENTRE_OFFSET, Math.floor(tile.y) + TILE_CENTRE_OFFSET)
+
 /** The whole cell a ground point lies in, for its outline. */
 const cellOutline = (tile: Vec2) => ({ cell: vec2(Math.floor(tile.x), Math.floor(tile.y)) })
 
@@ -92,12 +100,13 @@ export class Interactions {
       if (piece) return this.pieceTarget(piece, tapped)
     }
     const door = doorAt(this.map, tapped)
-    if (door) return this.doorTarget(door, tapped)
+    if (door) return this.doorTarget(door, cellCentreOf(tapped))
     const zone = this.zoneAt(tapped)
     if (zone) return zone
-    const anchor = tileToWorld(tapped.x, tapped.y, vec2())
+    const cell = cellCentreOf(tapped)
+    const anchor = tileToWorld(cell.x, cell.y, vec2())
     anchor.y -= GROUND_BUBBLE_LIFT_PX
-    return { target: GROUND_TARGET, anchor, tile: tapped, actions: withWalk(), outline: cellOutline(tapped) }
+    return { target: GROUND_TARGET, anchor, tile: cell, actions: withWalk(), outline: cellOutline(cell) }
   }
 
   /** For the keyboard: a door within reach, the zone the player stands in, else the nearest piece with actions. */
@@ -178,13 +187,10 @@ export class Interactions {
       const target = `${ZONE_PREFIX}${zone.kind}`
       const actions = ACTIONS_BY_TARGET[target]
       if (!actions || !isPointInPolygon(tile.x, tile.y, zone.area)) continue
-      const anchor = tileToWorld(
-        Math.floor(tile.x) + TILE_CENTRE_OFFSET,
-        Math.floor(tile.y) + TILE_CENTRE_OFFSET,
-        vec2(),
-      )
+      const cell = cellCentreOf(tile)
+      const anchor = tileToWorld(cell.x, cell.y, vec2())
       anchor.y -= GROUND_BUBBLE_LIFT_PX
-      return { target, anchor, tile, actions: withWalk(actions), outline: cellOutline(tile) }
+      return { target, anchor, tile: cell, actions: withWalk(actions), outline: cellOutline(cell) }
     }
     return undefined
   }
