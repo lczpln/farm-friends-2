@@ -1,0 +1,273 @@
+{
+ "id": "carpintaria",
+ "label": "Carpintaria do Mané",
+ "glb": {
+  "file": "models/carpintaria.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "contact": {
+  "under": -2,
+  "reach": "6 * (2 * $art)",
+  "foot": -1,
+  "footHeight": "3 * (2 * $art)"
+ },
+ "materials": {
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "paredes": {
+   "material": "tabuas",
+   "values": {
+    "brightness": 0.0
+   }
+  },
+  "cantos": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.0
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "uv": "slope",
+   "values": {
+    "color": "@ardosia",
+    "brightness": -0.15
+   }
+  },
+  "beiral": {
+   "material": "@ardosia",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "vao": {
+   "material": "@contorno",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "portas": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.1
+   },
+   "uvTurn": true
+  },
+  "pernas": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "telhado-puxado": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.0
+   },
+   "uvTurn": true
+  },
+  "tabuas-pilha": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.15
+   }
+  },
+  "toras": {
+   "material": "casca"
+  },
+  "cavalete": {
+   "material": "@madeira",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "serragem": {
+   "material": "@palha",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "janela-sotao",
+   "pixels": {
+    "at": [
+     "0 * (2 * $art)",
+     "50 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkFkkkkkkFFFF",
+     "fFkHhGGGFkHhGGGFFFF",
+     "fFkhGGhGFkhGGhGFFFF",
+     "fFkhGGGGFkhGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGggFkGGGggFFFF",
+     "fFkGGgggFkGGgggFFFF",
+     "fFkGggggFkGggggFFFF",
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-lado",
+   "pixels": {
+    "at": [
+     "33 * (2 * $art)",
+     "16 * (2 * $art)",
+     "20 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "fffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkFkkkkkkkFFFF",
+     "fFkHhGGGGFkHhGGGGFFFF",
+     "fFkhGGhGGFkhGGhGGFFFF",
+     "fFkhGGGGGFkhGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGggFkGGGGggFFFF",
+     "fFkGGGgggFkGGGgggFFFF",
+     "fFkGGggggFkGGggggFFFF",
+     "fffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "oficina",
+   "pixels": {
+    "at": [
+     "0 * (2 * $art)",
+     "6 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "vao",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "T": "@madeira+1",
+     "t": "@madeira-1",
+     "B": "@madeira-escura-1",
+     "S": "@ferro+2",
+     "s": "@ferro-1",
+     "H": "@madeira",
+     "F": "@madeira-escura+1",
+     "f": "@madeira"
+    },
+    "rows": [
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................SSSSSSSS........",
+     "..................................HHHHH...ssssssss........",
+     "..................................HHHHH......HH...........",
+     "..........SSSSSSSSSSSSSSSSSSSSSSSSHH.HH......HH...........",
+     "..........ssssssssssssssssssssssssHH.HH......HH...........",
+     "..........ssssssssssssssssssssssssHH.HH......HH...........",
+     "..........s.s.s.s.s.s.s.s.s.s.s.s.HHHHH......HH...........",
+     "..................................HHHHH......HH...........",
+     ".............................................HH...........",
+     ".............................................HH...........",
+     ".............................................HH...........",
+     ".............................................HH...........",
+     ".............................................HH...........",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     "..........................................................",
+     ".............TTTTTTTT.....................................",
+     ".............BBBBBBBB.....................................",
+     ".............BBBBBBBB..........TTTTTTTTTT.................",
+     ".............BBBBBBBB..........BBBBBBBBBB.................",
+     "......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT......",
+     "......tttttttttttttttttttttttttttttttttttttttttttttt......",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "........BB......................................BB........",
+     "..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..............",
+     ".............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............",
+     "............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............",
+     "...........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........",
+     "..........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........",
+     ".........ffffffffffffffffffffffffffffffffffffffff.........",
+     "........ffffffffffffffffffffffffffffffffffffffffff........",
+     ".......ffffffffffffffffffffffffffffffffffffffffffff.......",
+     "......ffffffffffffffffffffffffffffffffffffffffffffff......",
+     ".....ffffffffffffffffffffffffffffffffffffffffffffffff.....",
+     "....ffffffffffffffffffffffffffffffffffffffffffffffffff....",
+     "...ffffffffffffffffffffffffffffffffffffffffffffffffffff..."
+    ]
+   }
+  }
+ ]
+}

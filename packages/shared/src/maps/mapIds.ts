@@ -35,6 +35,3 @@ export function placeholderTypeOf(kind: string): PlaceholderType | undefined {
   const [base, type] = kind.split('/')
   return base === PLACEHOLDER_ZONE_KIND && type && PLACEHOLDER_TYPES.has(type) ? (type as PlaceholderType) : undefined
 }
-
-/** A zone round a signpost piece: its name is what the sign reads ("Vila do Sino", "Fazenda"). */
-export const SIGN_ZONE_KIND = 'placa'

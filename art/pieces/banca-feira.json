@@ -1,0 +1,66 @@
+{
+ "id": "banca-feira",
+ "label": "Banca da feira (Tia Lurdinha)",
+ "glb": {
+  "file": "models/banca-feira.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "footprint": [
+  90,
+  36
+ ],
+ "materials": {
+  "balcao": {
+   "material": "assoalho",
+   "values": {
+    "color": "@madeira",
+    "brightness": 0.05
+   }
+  },
+  "frente": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira",
+    "brightness": -0.1
+   },
+   "uvTurn": true
+  },
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "pano-a": {
+   "material": "@algodao"
+  },
+  "pano-b": {
+   "material": "@fruta"
+  },
+  "caixotes": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.1
+   }
+  },
+  "fruta-a": {
+   "material": "@laranja"
+  },
+  "fruta-b": {
+   "material": "@fruta"
+  },
+  "fruta-c": {
+   "material": "@couve"
+  },
+  "quadro": {
+   "material": "@contorno",
+   "values": {
+    "brightness": 0.3
+   }
+  }
+ }
+}

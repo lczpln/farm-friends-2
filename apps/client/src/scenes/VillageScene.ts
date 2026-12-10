@@ -56,7 +56,6 @@ import { Occlusion } from '../world/Occlusion'
 import { createPieceLayer } from '../world/PieceLayer'
 import { createPlaceholderBuildings } from '../world/PlaceholderBuildings'
 import { PlaceLabels } from '../world/PlaceLabels'
-import { createSignLabels } from '../world/SignLabels'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
@@ -182,10 +181,10 @@ export class VillageScene extends Phaser.Scene {
     this.occlusion = new Occlusion(this.player)
     this.occlusion.addImages(pieceImages)
     for (const building of placeholders) this.occlusion.add(building.occluder)
-    this.placeLabels = new PlaceLabels(this.cameras.main, [
-      ...placeholders.map((building) => building.label),
-      ...createSignLabels(this, this.map, pieceImages),
-    ])
+    this.placeLabels = new PlaceLabels(
+      this.cameras.main,
+      placeholders.map((building) => building.label),
+    )
     this.remote = new RemoteFarmers(this, room)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {

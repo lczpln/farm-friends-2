@@ -1,0 +1,69 @@
+{
+ "id": "placa-fazenda",
+ "label": "Placa \"Fazenda\" (vila)",
+ "glb": {
+  "file": "models/placa-fazenda.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.2
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "nome",
+   "pixels": {
+    "at": [
+     "0 * (2 * $art)",
+     "10.5 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "tabuas",
+     "face": "front",
+     "line": false
+    },
+    "legend": {
+     "W": "@algodao+1",
+     "s": "@madeira-escura-2"
+    },
+    "rows": [
+     "WWWWWWWW.....WWWW.....WWWWWWWW...WWWWWWWW...WW....WW...WWWWWW.......WWWW...",
+     "WWWWWWWWs....WWWWs....WWWWWWWWs..WWWWWWWWs..WWs...WWs..WWWWWWs......WWWWs..",
+     "WWsssssss..WW.sssWW....sssssWWs..WWsssssss..WWWW..WWs..WWssssWW...WW.sssWW.",
+     "WWs........WWs...WWs........WWs..WWs........WWWWs.WWs..WWs...WWs..WWs...WWs",
+     "WWs........WWs...WWs......WW.ss..WWs........WWWWs.WWs..WWs...WWs..WWs...WWs",
+     "WWs........WWs...WWs......WWs....WWs........WWWWs.WWs..WWs...WWs..WWs...WWs",
+     "WWWWWW.....WWWWWWWWs......WWs....WWWWWW.....WWssWWWWs..WWs...WWs..WWWWWWWWs",
+     "WWWWWWs....WWWWWWWWs......WWs....WWWWWWs....WWs.WWWWs..WWs...WWs..WWWWWWWWs",
+     "WWsssss....WWssssWWs....WW.ss....WWsssss....WWs.WWWWs..WWs...WWs..WWssssWWs",
+     "WWs........WWs...WWs....WWs......WWs........WWs.WWWWs..WWs...WWs..WWs...WWs",
+     "WWs........WWs...WWs..WW.ss......WWs........WWs..sWWs..WWs...WWs..WWs...WWs",
+     "WWs........WWs...WWs..WWs........WWs........WWs...WWs..WWs...WWs..WWs...WWs",
+     "WWs........WWs...WWs..WWWWWWWW...WWWWWWWW...WWs...WWs..WWWWWW.ss..WWs...WWs",
+     "WWs........WWs...WWs..WWWWWWWWs..WWWWWWWWs..WWs...WWs..WWWWWWs....WWs...WWs",
+     ".ss.........ss....ss...ssssssss...ssssssss...ss....ss...ssssss.....ss....ss"
+    ]
+   }
+  }
+ ],
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}

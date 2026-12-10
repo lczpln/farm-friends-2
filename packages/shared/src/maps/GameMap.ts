@@ -7,6 +7,8 @@ export interface MapPiece {
   id: number
   piece: string
   position: Vec2
+  /** Where it blocks the ground, in tiles on the map (empty when it blocks nothing). */
+  footprint: GroundPolygon
 }
 
 export interface MapZone {

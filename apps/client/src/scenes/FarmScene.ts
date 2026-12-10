@@ -94,8 +94,6 @@ import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
-import { PlaceLabels } from '../world/PlaceLabels'
-import { createSignLabels } from '../world/SignLabels'
 import { showNameCard } from '../ui/NameCard'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
@@ -133,7 +131,6 @@ export class FarmScene extends Phaser.Scene {
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
-  private placeLabels!: PlaceLabels
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
@@ -272,7 +269,6 @@ export class FarmScene extends Phaser.Scene {
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
     this.lighting.carry(this.player.sprite)
-    this.placeLabels = new PlaceLabels(this.cameras.main, createSignLabels(this, this.map, pieceImages))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
 
     createPaperPanelTexture(this, PAPER_PANEL_KEY)
@@ -467,7 +463,6 @@ export class FarmScene extends Phaser.Scene {
     }
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.placeLabels.update(this.remoteFarmers?.nameBounds() ?? [])
     this.lighting.update(this.store.now())
   }
 

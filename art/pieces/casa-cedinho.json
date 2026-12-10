@@ -1,0 +1,366 @@
+{
+ "id": "casa-cedinho",
+ "label": "Casa do Tio Cedinho",
+ "glb": {
+  "file": "models/casa-cedinho.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "contact": {
+  "under": -2,
+  "reach": "6 * (2 * $art)",
+  "foot": -1,
+  "footHeight": "3 * (2 * $art)"
+ },
+ "materials": {
+  "deque": {
+   "material": "assoalho",
+   "values": {
+    "brightness": -0.12
+   }
+  },
+  "pernas": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "degraus": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira",
+    "brightness": -0.14
+   }
+  },
+  "chamine-boca": {
+   "material": "@contorno"
+  },
+  "cadeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0.2
+   }
+  },
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.25
+   }
+  },
+  "paredes": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  "cantos": {
+   "material": "@madeira-escura"
+  },
+  "telhado": {
+   "material": "telha",
+   "uv": "slope",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "beiral": {
+   "material": "@telhado",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  "chamine": {
+   "material": "pedra-base"
+  },
+  "chamine-topo": {
+   "material": "@pedra",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "mesa": {
+   "material": "@madeira",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "bule": {
+   "material": "ferro-fino",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  "xicara": {
+   "material": "@algodao"
+  },
+  "canteiro": {
+   "material": "@terra",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "pergola": {
+   "material": "@madeira",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "corda": {
+   "material": "@madeira-escura"
+  },
+  "vaso": {
+   "material": "@tijolo"
+  },
+  "folhas": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "caules": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "flores": {
+   "material": "@flor",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "porta",
+   "pixels": {
+    "at": [
+     "-14 * (2 * $art)",
+     "7 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "FL"
+    },
+    "legend": {
+     "l": "@madeira+1",
+     "L": "@madeira",
+     "F": "@madeira-escura",
+     "D": "@madeira-escura+1",
+     "E": "@madeira-escura+2",
+     "d": "@madeira-escura-1",
+     "G": "@janela",
+     "h": "@janela+1",
+     "g": "@janela-2",
+     "k": "@janela-2",
+     "K": "@janela"
+    },
+    "rows": [
+     "llllllllllllllllllllllllllllll",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+     "LddddddddddddddddddddddddddddL",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFFFFFFFFFFFFFFFFFFFFFFFFF..",
+     "..FFEEEEEEEEEEEEEEEEEEEEEEFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGhhGGGGddGhhGGGGdDdFF..",
+     "..FFEDdGhGGhGGddGhGGhGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGgGddGGGGGgGdDdFF..",
+     "..FFEDdGGGGggGddGGGGggGdDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGhhGGGGddGhhGGGGdDdFF..",
+     "..FFEDdGhGGhGGddGhGGhGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGGGddGGGGGGGdDdFF..",
+     "..FFEDdGGGGGgGddGGGGGgGdDdFF..",
+     "..FFEDdGGGGggGddGGGGggGdDdFF..",
+     "..FFEDddddddddddddddddddDdFF..",
+     "..FFEDEEEEEEEEEEEEEEEEEEDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEddkddddkdddddkddddkddFF..",
+     "..FFEdddddddddddddddddddddFF..",
+     "..FFEEEEEEEEEEEEEEEEEEEEEdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDdDdEDDDdKkDDdFF..",
+     "..FFEDDDDdEDDDDdEdDDdkkDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDdDDdEDDDDdEdDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDdDDdEDDDdEdDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEdDDdFF..",
+     "..FFEDDdDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEDDDDdEDDDDdEDDDdEDDDdFF..",
+     "..FFEdddddddddddddddddddddFF..",
+     "..llllllllllllllllllllllllll..",
+     "..LLLLLLLLLLLLLLLLLLLLLLLLLL.."
+    ]
+   }
+  },
+  {
+   "id": "janela-frente",
+   "pixels": {
+    "at": [
+     "16 * (2 * $art)",
+     "15 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "front",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkFkkkkkkFFFF",
+     "fFkHhGGGFkHhGGGFFFF",
+     "fFkhGGhGFkhGGhGFFFF",
+     "fFkhGGGGFkhGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGggFkGGGggFFFF",
+     "fFkGGgggFkGGgggFFFF",
+     "fFkGggggFkGggggFFFF",
+     "fFkkkkkkFkkkkkkFFFF",
+     "fFkHhGGGFkHhGGGFFFF",
+     "fFkhGGhGFkhGGhGFFFF",
+     "fFkhGGGGFkhGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGggFkGGGggFFFF",
+     "fFkGGgggFkGGgggFFFF",
+     "fFkGggggFkGggggFFFF",
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "janela-lado",
+   "pixels": {
+    "at": [
+     "39 * (2 * $art)",
+     "16 * (2 * $art)",
+     "-6 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkFkkkkkkFFFF",
+     "fFkHhGGGFkHhGGGFFFF",
+     "fFkhGGhGFkhGGhGFFFF",
+     "fFkhGGGGFkhGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGggFkGGGggFFFF",
+     "fFkGGgggFkGGgggFFFF",
+     "fFkGggggFkGggggFFFF",
+     "fFkkkkkkFkkkkkkFFFF",
+     "fFkHhGGGFkHhGGGFFFF",
+     "fFkhGGhGFkhGGhGFFFF",
+     "fFkhGGGGFkhGGGGFFFF",
+     "fFkGGGGGFkGGGGGFFFF",
+     "fFkGGGggFkGGGggFFFF",
+     "fFkGGgggFkGGgggFFFF",
+     "fFkGggggFkGggggFFFF",
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "lanterna",
+   "pixels": {
+    "at": [
+     "-28 * (2 * $art)",
+     "26 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "mount": {
+     "part": "paredes",
+     "face": "front",
+     "out": 3,
+     "arm": "@ferro-1"
+    },
+    "legend": {
+     "i": "@ferro-1",
+     "I": "@ferro+1",
+     "y": "@janela",
+     "Y": "@janela+1",
+     "w": "@janela+3"
+    },
+    "rows": [
+     "....ii....",
+     "...iIIi...",
+     "..iIIIIi..",
+     ".iiiiiiii.",
+     ".iyYYYYyi.",
+     ".iYYwwYYi.",
+     ".iYwwwwYi.",
+     ".iYwwwwYi.",
+     ".iYYwwYYi.",
+     ".iyYYYYyi.",
+     ".iyyyyyyi.",
+     ".iiiiiiii.",
+     "..iIIIIi..",
+     "...iiii..."
+    ]
+   }
+  }
+ ]
+}
