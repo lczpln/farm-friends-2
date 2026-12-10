@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 const MS_PER_SECOND = 1000
 /** Phaser's `repeat` for a loop that never ends. */
 export const LOOP_FOREVER = -1
-const PLAY_ONCE = 0
+export const PLAY_ONCE = 0
 
 /** The part of an Aseprite sheet (hash format) the game needs. */
 export interface AsepriteSheet {

@@ -123,12 +123,25 @@ const DECOR_FRAMES = [
   'tufo_p',
   'tufo_m',
   'tufo_g',
+  'tufo_capim',
+  'tufo_flor',
+  'tufo_ralo',
   'florzinhas_p',
   'florzinhas_m',
   'florzinhas_g',
   'pedrinhas_p',
   'pedrinhas_m',
 ] as const
+/**
+ * A tuft on the lawn is a clump (Lucas 2026-12-10, more decorative grass; critic: clumps with open lawn between): the
+ * tuft and 1 to 3 more of these forms around it, at these offsets (tiles).
+ */
+const GRASS_CLUMP_FORMS = ['tufo_ralo', 'tufo_capim', 'tufo_p', 'tufo_flor', 'tufo_m'] as const
+const GRASS_CLUMP_OFFSETS: readonly (readonly [number, number])[] = [
+  [0.45, 0.15],
+  [-0.3, 0.35],
+  [0.15, -0.4],
+]
 /** One decor piece on about one free grass cell in this many. */
 const DECOR_ONE_IN = 7
 /** Decor keeps this far (tiles) from any other piece's foot, so it never sits under a prop or a tree. */
@@ -163,6 +176,10 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
   const inHouse = (u: number, v: number) =>
     u >= HOUSE_AREA.u0 && u <= HOUSE_AREA.u1 && v >= HOUSE_AREA.v0 && v <= HOUSE_AREA.v1
+  const onLawn = (u: number, v: number) =>
+    ground.terrainOf(Math.floor(u), Math.floor(v)) === GROUND_TERRAIN.grass &&
+    !inRect(FIELD, Math.floor(u), Math.floor(v)) &&
+    others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES)
   const free = (u: number, v: number) =>
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES) &&
     decor.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > 1)
@@ -172,12 +189,34 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
       if (noise % DECOR_ONE_IN !== 0 || inHouse(u, v)) continue
       if (ground.terrainOf(u, v) !== GROUND_TERRAIN.grass || inRect(FIELD, u, v)) continue
       // A spot inside the cell from the same hash, so decor does not line up on the grid.
-      const at: [number, number] = [u + 0.2 + (noise % 7) / 10, v + 0.2 + (noise % 5) / 7]
+      const at: [number, number] = [
+        u + 0.2 + (Math.floor(noise / 7) % 7) / 10,
+        v + 0.2 + (Math.floor(noise / 49) % 5) / 7,
+      ]
       if (!free(at[0], at[1])) continue
-      decor.push([DECOR_FRAMES[noise % DECOR_FRAMES.length]!, at[0], at[1]])
+      const frame = DECOR_FRAMES[noise % DECOR_FRAMES.length]!
+      decor.push([frame, at[0], at[1]])
+      if (frame.startsWith('tufo_')) decor.push(...clumpAround(at, noise, (cu, cv) => onLawn(cu, cv)))
     }
   }
   return decor
+}
+
+/** The tufts around a clump's first one: 1 to 3, forms and count from the cell's hash, only on free lawn. */
+function clumpAround(
+  at: readonly [number, number],
+  noise: number,
+  onLawn: (u: number, v: number) => boolean,
+): Placed[] {
+  const more = 1 + ((noise >> 3) % GRASS_CLUMP_OFFSETS.length)
+  const clump: Placed[] = []
+  for (let i = 0; i < more; i++) {
+    const [du, dv] = GRASS_CLUMP_OFFSETS[i]!
+    const u = at[0] + du
+    const v = at[1] + dv
+    if (onLawn(u, v)) clump.push([GRASS_CLUMP_FORMS[(noise >> (5 + i)) % GRASS_CLUMP_FORMS.length]!, u, v])
+  }
+  return clump
 }
 
 function layGround(): Ground {

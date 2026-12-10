@@ -1,7 +1,7 @@
 {
  "id": "tufo",
  "label": "Tufo de grama (enfeite)",
- "note": "Decoration only: low, no outline, no shadow, no footprint, so it never reads as a weed to clear.",
+ "note": "Decoration only, part of the ground (Lucas 2026-12-10: apart from the weeds to cut later for fibre or hay): low, grass tones only, no outline, no shadow, no footprint, no action. Forms P/M/G, Capim (taller blades), Flor (a muted pixel of flower), Ralo (sparse). All sway in the wind and lean when walked through.",
  "footprint": false,
  "groups": [
   {
@@ -10,7 +10,7 @@
    "params": [
     {
      "id": "tam",
-     "label": "Tamanho",
+     "label": "Forma",
      "type": "select",
      "options": [
       [
@@ -24,6 +24,18 @@
       [
        "3",
        "G"
+      ],
+      [
+       "4",
+       "Capim"
+      ],
+      [
+       "5",
+       "Flor"
+      ],
+      [
+       "6",
+       "Ralo"
       ]
      ],
      "default": "2"
@@ -41,6 +53,15 @@
   },
   "G": {
    "tam": "3"
+  },
+  "Capim": {
+   "tam": "4"
+  },
+  "Flor": {
+   "tam": "5"
+  },
+  "Ralo": {
+   "tam": "6"
   }
  },
  "parts": [
@@ -140,6 +161,104 @@
      "......bAAbAAbAA.......",
      "......bbAAbAAbb.......",
      ".......bbbbbbb........"
+    ]
+   }
+  },
+  {
+   "id": "tufo-capim",
+   "if": "$tam == 4",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3",
+     "s": "@grama"
+    },
+    "rows": [
+     "......s....s....",
+     "..s...c....c....",
+     "..c...a...a.....",
+     "...a..a...a.....",
+     "...a..a..a...c..",
+     "c...a.a..a..a...",
+     ".a..a.aAa..a....",
+     "..a.aAa.a.a.....",
+     "...aAAaAAa......",
+     "...aAAAAAa......",
+     "....AAAAA.......",
+     "....bAbbA.......",
+     ".....bbb........"
+    ]
+   }
+  },
+  {
+   "id": "tufo-flor",
+   "if": "$tam == 5",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3",
+     "f": "@flor-1"
+    },
+    "rows": [
+     "......f.....c...",
+     "..c...a.....a...",
+     "..a...a..f..a...",
+     "...a..a..a..a...",
+     "c..a..a.a.a.a.c.",
+     ".a.a..a..a.a..a.",
+     "..aa.aA..aAa.a..",
+     "...aAaA.AaAa....",
+     "...aAAAaAAAa....",
+     "....AAAAAAA.....",
+     "....bAAbAAb.....",
+     ".....bbbbb......"
+    ]
+   }
+  },
+  {
+   "id": "tufo-ralo",
+   "if": "$tam == 6",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@grama+1",
+     "a": "@grama-1",
+     "A": "@grama-2",
+     "b": "@grama-3"
+    },
+    "rows": [
+     "..c.........",
+     "..a....c....",
+     "...a...a....",
+     "...a..a..c..",
+     "c..aA.a..a..",
+     ".a.aA.aAa...",
+     "..aAAbAA....",
+     "...bbbb....."
     ]
    }
   }

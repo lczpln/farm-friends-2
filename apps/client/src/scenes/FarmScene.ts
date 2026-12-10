@@ -91,6 +91,7 @@ import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
+import { GrassBends } from '../world/GrassBends'
 import { createPieceLayer } from '../world/PieceLayer'
 import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
@@ -151,6 +152,7 @@ export class FarmScene extends Phaser.Scene {
   private readonly stepClock = new StepClock()
   private stepDust!: StepDust
   private occlusion!: OcclusionFade
+  private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   /** Fishing at the pond; only on one's own farm. */
@@ -249,6 +251,7 @@ export class FarmScene extends Phaser.Scene {
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.grass = new GrassBends(this, pieceImages)
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
@@ -492,6 +495,7 @@ export class FarmScene extends Phaser.Scene {
     }
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
   }
 

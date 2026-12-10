@@ -55,6 +55,7 @@ import { GroundLayer } from '../world/GroundLayer'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { GrassBends } from '../world/GrassBends'
 import { createPieceLayer } from '../world/PieceLayer'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
@@ -95,6 +96,7 @@ export class VillageScene extends Phaser.Scene {
   private hud!: FarmHud
   private bag!: BagPanel
   private occlusion!: OcclusionFade
+  private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   private audio!: GameAudio
@@ -178,6 +180,7 @@ export class VillageScene extends Phaser.Scene {
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.grass = new GrassBends(this, pieceImages)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
     this.reporter = new PositionReporter(room)
@@ -240,6 +243,7 @@ export class VillageScene extends Phaser.Scene {
     this.remote.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.grass.update([this.player.sprite, ...this.remote.feet()])
     this.lighting.update(this.store.now())
   }
 

@@ -1,0 +1,49 @@
+{
+ "id": "vento-tufo-capim",
+ "label": "Vento: tufo Capim",
+ "of": "tufo@Capim",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    64,
+    5
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    5,
+    64,
+    9
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ ]
+}

@@ -90,6 +90,11 @@ class RemoteFarmer {
     this.chip.destroy()
   }
 
+  /** Where the farmer stands (world px). */
+  get foot(): { x: number; y: number } {
+    return this.doll.sprite
+  }
+
   /** Where the name chip is (world px). */
   nameBounds(): Phaser.Geom.Rectangle {
     return this.chip.getBounds()
@@ -137,6 +142,11 @@ export class RemoteFarmers {
   /** Where the other players' name chips are (world px): place labels hide under them. */
   nameBounds(): Phaser.Geom.Rectangle[] {
     return [...this.farmers.values()].map((farmer) => farmer.nameBounds())
+  }
+
+  /** Where the other players stand (world px): grass bends under their feet too. */
+  feet(): { x: number; y: number }[] {
+    return [...this.farmers.values()].map((farmer) => farmer.foot)
   }
 
   /** The names of the players drawn (scripted checks). */

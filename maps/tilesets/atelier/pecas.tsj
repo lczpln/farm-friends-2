@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 352,
  "tileheight": 732,
- "tilecount": 202,
+ "tilecount": 205,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -7666,6 +7666,75 @@
   },
   {
    "id": 201,
+   "image": "pecas/tufo_capim.png",
+   "imagewidth": 18,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "tufo"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Capim"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "tufo_capim"
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "image": "pecas/tufo_flor.png",
+   "imagewidth": 18,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "tufo"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Flor"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "tufo_flor"
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "image": "pecas/tufo_ralo.png",
+   "imagewidth": 14,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "tufo"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Ralo"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "tufo_ralo"
+    }
+   ]
+  },
+  {
+   "id": 204,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,

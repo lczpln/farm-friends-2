@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="352" tileheight="732" tilecount="202" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="352" tileheight="732" tilecount="205" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -1963,6 +1963,30 @@
   <image source="pecas/tufo_g.png" width="24" height="34"/>
  </tile>
  <tile id="201">
+  <properties>
+   <property name="piece" value="tufo"/>
+   <property name="variant" value="Capim"/>
+   <property name="frame" value="tufo_capim"/>
+  </properties>
+  <image source="pecas/tufo_capim.png" width="18" height="28"/>
+ </tile>
+ <tile id="202">
+  <properties>
+   <property name="piece" value="tufo"/>
+   <property name="variant" value="Flor"/>
+   <property name="frame" value="tufo_flor"/>
+  </properties>
+  <image source="pecas/tufo_flor.png" width="18" height="26"/>
+ </tile>
+ <tile id="203">
+  <properties>
+   <property name="piece" value="tufo"/>
+   <property name="variant" value="Ralo"/>
+   <property name="frame" value="tufo_ralo"/>
+  </properties>
+  <image source="pecas/tufo_ralo.png" width="14" height="18"/>
+ </tile>
+ <tile id="204">
   <properties>
    <property name="piece" value="venda"/>
    <property name="frame" value="venda"/>

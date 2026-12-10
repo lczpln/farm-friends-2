@@ -1,0 +1,53 @@
+{
+ "id": "pisada-tufo-capim-dir",
+ "label": "Pisada: tufo Capim (deita à direita)",
+ "of": "tufo@Capim",
+ "frames": 5,
+ "fps": 8,
+ "loop": false,
+ "durations": [
+  70,
+  110,
+  160,
+  160,
+  120
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "region": [
+    0,
+    0,
+    64,
+    5
+   ],
+   "x": {
+    "steps": [
+     3,
+     3,
+     2,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "op": "move",
+   "region": [
+    0,
+    5,
+    64,
+    9
+   ],
+   "x": {
+    "steps": [
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
