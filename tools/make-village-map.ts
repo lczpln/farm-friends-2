@@ -187,6 +187,15 @@ const DRESSING: readonly Placed[] = [
   ['pedrinhas_p', 30.2, 19.6],
 ]
 
+/** Street lamps where people gather or turn (critic, 2026-12-10): lit at night through PIECE_LIGHTS. */
+const LAMPS: readonly Placed[] = [
+  ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
+  ['poste', 21.7, 20.6], // The fair square, by the fountain.
+  ['poste', 17.2, 16.5], // The venda's corner.
+  ['poste', 10.5, 5.5], // The chapel forecourt.
+  ['poste', 24.4, 25.6], // The lane's bend.
+]
+
 /** Trees round the village, off the streets and clear of the buildings. */
 const TREES: readonly Placed[] = [
   ['arvore', 3, 15],
@@ -307,6 +316,7 @@ function writeMap(): void {
     HOME_SIGN,
     ...buildings,
     ...DRESSING,
+    ...LAMPS,
     ...TREES.filter((tree) => placeable(ground, tree)),
   ].map(shiftPlaced)
   map.addPieces([...village, ...borderTrees(ground)])

@@ -83,6 +83,10 @@ export const LIGHT_LOOK = {
   lanternGround: { radiusX: atDensity(26), radiusY: atDensity(13), colour: 0xffb068, strength: 0.4, flicker: 0.08 },
   /** The farmer's own small warm light at night (about two tiles across), so night work stays readable. */
   carried: { radiusX: atDensity(64), radiusY: atDensity(32), colour: 0xffc890, strength: 0.55, flicker: 0 },
+  /** The light a lit window throws on the ground under it: small and low, so a house reads as lived in. */
+  windowGround: { radiusX: atDensity(20), radiusY: atDensity(10), colour: 0xffb068, strength: 0.3, flicker: 0 },
+  /** A forge's warm spill on the ground and the anvil around it (about two tiles): the village's brightest light. */
+  forgeGround: { radiusX: atDensity(64), radiusY: atDensity(32), colour: 0xff9a50, strength: 0.8, flicker: 0.15 },
   /** A forge's mouth: a strong, red, restless light. */
   forge: { radiusX: atDensity(36), radiusY: atDensity(26), colour: 0xff8a40, strength: 1, flicker: 0.15 },
 } as const satisfies Record<string, LightLook>
@@ -117,23 +121,30 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'window', x: -71, y: -27 },
     { kind: 'window', x: -28, y: 5 },
     { kind: 'groundPool', x: -80, y: 30 },
+    { kind: 'windowGround', x: -118, y: -2 },
+    { kind: 'windowGround', x: -36, y: 26 },
   ],
   forja: [
     { kind: 'window', x: -30, y: -31 },
     { kind: 'window', x: -69, y: -27 },
     { kind: 'forge', x: 55, y: 5 },
-    { kind: 'groundPool', x: -48, y: 26 },
+    { kind: 'forgeGround', x: 55, y: 24 },
+    { kind: 'windowGround', x: -48, y: 26 },
+    { kind: 'windowGround', x: -78, y: 6 },
   ],
   carpintaria: [
     { kind: 'window', x: -50, y: -69 },
     { kind: 'window', x: 17, y: 2 },
     { kind: 'groundPool', x: -62, y: 23 },
+    { kind: 'windowGround', x: 26, y: 30 },
   ],
   'casa-zeca': [
     { kind: 'window', x: -71, y: -46 },
     { kind: 'window', x: -37, y: -19 },
     { kind: 'window', x: -8, y: -5 },
     { kind: 'groundPool', x: -84, y: 14 },
+    { kind: 'windowGround', x: -45, y: 24 },
+    { kind: 'windowGround', x: -16, y: 34 },
   ],
   'casa-cedinho': [
     { kind: 'window', x: -58, y: -48 },
@@ -143,6 +154,12 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'lantern', x: -43, y: 1 },
     { kind: 'lanternGround', x: -43, y: 8 },
     { kind: 'groundPool', x: -95, y: 18 },
+    { kind: 'windowGround', x: 70, y: 34 },
+  ],
+  // The village's street lamp: the lit lantern on top, its pool round the foot.
+  poste: [
+    { kind: 'lantern', x: 0, y: -83 },
+    { kind: 'lanternGround', x: 0, y: 4 },
   ],
 }
 
