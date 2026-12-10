@@ -3,10 +3,8 @@ import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { EFFECT } from '../constants/effects'
 import { FISH_RING_EVERY_MS } from '../constants/motion'
-import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
+import { addStripAnimation, LOOP_FOREVER, PLAY_ONCE } from '../entities/asepriteSheet'
 import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
-
-const PLAY_ONCE = 0
 
 /**
  * The stream's life (beauty pass step 2): looping light dashes drifting downstream over its water cells, more on the

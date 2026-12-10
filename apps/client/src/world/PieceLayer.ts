@@ -1,7 +1,7 @@
 import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
-import { DEPTH, FLAT_PIECES } from '../constants/depth'
+import { DEPTH } from '../constants/depth'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
@@ -34,12 +34,11 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
       })
     }
     // The atlas frame's pivot (the foot) becomes the image's origin.
-    const depth = FLAT_PIECES.has(piece.piece) ? DEPTH.flatPieces : depthOfFoot(pieceSortY(piece))
     return (
       loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
     )
       .setName(piece.piece)
-      .setDepth(depth)
+      .setDepth(depthOfFoot(pieceSortY(piece)))
   })
 
   shadows.render()

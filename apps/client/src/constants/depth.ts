@@ -5,8 +5,6 @@
 export const DEPTH = {
   ground: 0,
   shadows: 1,
-  /** Pieces lying flat on the ground (the pond): under everyone standing on or behind them. */
-  flatPieces: 1.5,
   /** The stream's glints and fish rings: on the water, under everything standing. */
   waterLife: 1.6,
   groundMarkers: 2,
@@ -20,6 +18,3 @@ export const DEPTH = {
   /** Over the world and bubbles, under the screen UI (UI_DEPTH), so proofs read the notices. */
   debugOverlay: 940_000,
 } as const
-
-/** Pieces drawn flat on the ground instead of y-sorted (atelier pieces with no height). */
-export const FLAT_PIECES: ReadonlySet<string> = new Set(['lagoa'])

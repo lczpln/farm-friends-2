@@ -22,6 +22,7 @@ SHED_LOW = 30.0 # at its outer posts
 POST = 3.5
 HEARTH = (18.0, 14.0, 18.0)   # brick hearth: w, h, d
 CHIMNEY = (12.0, 92.0, 12.0)  # its chimney: w, top height, d
+HOOD_DEPTH = 12.0             # the closed hood over the hearth, from its back
 
 
 def slot(name):
@@ -69,13 +70,19 @@ for i, (ex, ey, ez) in enumerate(((-2.5, 7.5, 1), (2, 10, 2.5), (0.5, 13, 0))):
 art_box("glow-spill", (HEARTH[0] + 6, 0.2, 10), (hx, 1.6, hz + HEARTH[2] / 2 + 5), slot("luz-chao"))
 art_box("hearth-rim", (HEARTH[0] + 1, 2, HEARTH[2] + 1), (hx, HEARTH[1] - 1, hz), slot("tijolos-topo"))
 cw, ctop, cd = CHIMNEY
-art_box("hood", (cw + 4, 8, cd), (hx, HEARTH[1] + 12, hz - HEARTH[2] / 2 + cd / 2), bricks)
+# The hood closes the hearth's back and both sides up to the chimney (Lucas, 2026-12-10: open sides read as unfinished);
+# only the front stays open, a mouth onto the coals.
+hood_d = HOOD_DEPTH
+hood_z = hz - HEARTH[2] / 2 + hood_d / 2
+art_box("hood", (HEARTH[0], 8, hood_d), (hx, HEARTH[1] + 12, hood_z), bricks)
+for side, sx in (("l", -1), ("r", 1)):
+    art_box(f"hood-cheek-{side}", (2.5, 8, hood_d), (hx + sx * (HEARTH[0] / 2 - 1.25), HEARTH[1] + 4, hood_z), bricks)
+art_box("hood-lintel", (HEARTH[0] + 1, 1.5, 1.5), (hx, HEARTH[1] + 8.25, hz - HEARTH[2] / 2 + hood_d + 0.25),
+        slot("tijolos-topo"))
 art_box("chimney", (cw, ctop - HEARTH[1] - 16, cd), (hx, (ctop + HEARTH[1] + 16) / 2, hz - HEARTH[2] / 2 + cd / 2),
         bricks)
 art_box("chimney-cap", (cw + 2, 2, cd + 2), (hx, ctop + 1, hz - HEARTH[2] / 2 + cd / 2), slot("tijolos-topo"))
 art_box("chimney-mouth", (cw - 5, 0.5, cd - 5), (hx, ctop + 2.1, hz - HEARTH[2] / 2 + cd / 2), slot("boca"))
-art_box("hood-post-l", (2.5, 8, 2.5), (hx - cw / 2 - 0.75, HEARTH[1] + 4, hz - 1), bricks)
-art_box("hood-post-r", (2.5, 8, 2.5), (hx + cw / 2 + 0.75, HEARTH[1] + 4, hz - 1), bricks)
 # Bellows on the hearth's left side
 art_box("bellows", (6, 4, 11), (hx - HEARTH[0] / 2 - 3, 10, hz + 2), slot("couro"), rot=(0, 0, 12))
 

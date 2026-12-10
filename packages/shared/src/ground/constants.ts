@@ -8,8 +8,24 @@ export const GROUND_TERRAIN = {
   path: 'terra',
   tilled: 'terra-arada',
   grass: 'grama',
+  /** Water (a stream): meets only grass, so the atlas stays under a phone's texture limit (atelier `meets`). */
+  water: 'agua',
 } as const
 export type GroundTerrain = (typeof GROUND_TERRAIN)[keyof typeof GROUND_TERRAIN]
+
+/**
+ * Terrains that border only some others (atelier's `meets`: the tileset has no tiles for the other pairs). A map keeps
+ * them apart from the rest by a cell of a terrain they meet.
+ */
+const ONLY_MEETS: Readonly<Partial<Record<GroundTerrain, readonly GroundTerrain[]>>> = {
+  [GROUND_TERRAIN.water]: [GROUND_TERRAIN.grass],
+}
+
+/** Whether two terrains may share a cell (the ground tileset has their border tiles). */
+export function terrainsMeet(a: GroundTerrain, b: GroundTerrain): boolean {
+  const meets = (x: GroundTerrain, y: GroundTerrain) => x === y || (ONLY_MEETS[x]?.includes(y) ?? true)
+  return meets(a, b) && meets(b, a)
+}
 
 /** States: the same ground in another look, with the same borders. */
 export const GROUND_STATE = {

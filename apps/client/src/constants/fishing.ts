@@ -6,15 +6,18 @@ import { atDensity, ESCAPE, FARM_REFUSAL, type Escape } from '@ff2/shared'
  * rod in hand and a splash: the fight's look follows docs/design/prototypes/pesca.html.
  */
 
-/** The farmer walks to this distance from the pond's centre to cast (inside the server's FISHING_REACH_TILES). */
-export const FISHING_STAND_TILES = 1.7
-/** Directions tried around the pond for a free place to stand, starting from the side the farmer comes from. */
+/**
+ * The farmer walks to the bank at one of these distances from the tapped water (tiles), nearest first; the spot must
+ * stand within the server's FISHING_REACH_TILES of the water.
+ */
+export const FISHING_STAND_RINGS_TILES = [1.3, 1.8, 2.3] as const
+/** Directions tried around the tapped water for a free place to stand, starting from the side the farmer comes from. */
 export const FISHING_STAND_TRIES = 12
 
-/** The bobber in the water: where it lands from the farmer toward the pond's centre, its size and its moves. */
+/** The bobber in the water: where it lands past the water's edge, its size and its moves. */
 export const BOBBER = {
-  /** Share of the way from the farmer to the pond's centre. */
-  landShare: 0.75,
+  /** It lands this far past the water's nearest edge, along the cast (tiles). */
+  intoWaterTiles: 0.6,
   radius: atDensity(2),
   /** Floating: a slow bob of this height and period. */
   bobPx: atDensity(1),
