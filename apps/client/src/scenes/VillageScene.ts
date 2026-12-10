@@ -212,7 +212,14 @@ export class VillageScene extends Phaser.Scene {
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (open) =>
       this.audio.play(open ? SOUND.open : SOUND.close),
     )
-    this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.hud.updateEnergy(this.store.now()) })
+    this.time.addEvent({
+      delay: FARM_REFRESH_MS,
+      loop: true,
+      callback: () => {
+        this.hud.updateEnergy(this.store.now())
+        this.hud.updateClock(this.lighting.hour.minute)
+      },
+    })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)

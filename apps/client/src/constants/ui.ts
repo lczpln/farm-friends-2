@@ -15,16 +15,6 @@ export const FONT_DRAWN_DENSITY = 2
 /** Texture key suffix of a font blown up to the art density. */
 export const BLOWN_FONT_SUFFIX = '@densidade'
 
-/** The "tool in hand" paper strip at the bottom, within thumb reach (interface doc, way 3). */
-export const TOOL_STRIP = {
-  height: atDensity(20),
-  bottomMargin: atDensity(10),
-  padding: atDensity(6),
-  /** Space between the label and the "Pronto" button. */
-  gap: atDensity(8),
-  buttonPadding: atDensity(4),
-  buttonHeight: atDensity(14),
-} as const
 /** The paper panel texture stretched (nine-slice) for paper UI. */
 export const PAPER_PANEL_KEY = 'paper-panel'
 export const PAPER_PANEL_SIZE = atDensity(12)
@@ -33,20 +23,11 @@ export const PAPER_PANEL_CORNER = atDensity(4)
 /** Above the world and the bubbles. */
 export const UI_DEPTH = 950_000
 
-/** In-game text (pt-BR). */
-export const TEXT = {
-  toolInHand: 'Na mão:',
-  done: 'Pronto',
-} as const
-
-/** The top bar on the farm (information only, interface doc): energy, réis, Nível. */
-export const HUD_BAR = {
-  margin: atDensity(4),
+/** A line on paper with an icon (notices, tabs, the energy cost tag, banners): its height, icon and spacing. */
+export const PAPER_LABEL = {
   height: atDensity(20),
-  padding: atDensity(4),
-  /** Space between an icon and its value, and between groups. */
+  /** Space between an icon and its text. */
   iconGap: atDensity(2),
-  groupGap: atDensity(8),
   iconSize: atDensity(16),
 } as const
 
@@ -107,7 +88,6 @@ export const ENERGY_TAG = {
 export const LOW_ENERGY = 15
 
 export const HUD_TEXT = {
-  level: 'Nível',
   bag: 'Bolsa',
   emptyBag: 'Bolsa vazia',
   /** The provisional seed tab of the bag, until the village shop (Lucas, 2026-12-06). */
@@ -142,7 +122,8 @@ export const FEEL = {
   /** A notice stays this long, then fades. */
   toastMs: 2600,
   toastFadeMs: 260,
-  toastTop: atDensity(30),
+  /** Under the HUD's medal (constants/hud.ts: margin 4 + ring 28 at density 1). */
+  toastTop: atDensity(38),
   toastPadding: atDensity(5),
   toastHeight: atDensity(18),
 } as const
@@ -172,7 +153,7 @@ export const TAKE_OVER = { hintAlpha: 0.7, hintGap: atDensity(2) } as const
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
 
 /** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
-export const VISIT_LABEL = { top: atDensity(52) } as const
+export const VISIT_LABEL = { top: atDensity(60) } as const
 
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the
@@ -232,8 +213,8 @@ export const STAR_REVEAL = {
 export const LEVEL_UP = {
   title: (level: number) => `Nível ${level}!`,
   unlocked: 'Novas sementes',
-  /** The ribbon's top, from the screen's top: right under the top bar (a banner, not a modal; critic r2). */
-  top: atDensity(28),
+  /** The ribbon's top, from the screen's top: right under the HUD's medal (a banner, not a modal; critic r2). */
+  top: atDensity(36),
   /** It slides down into place and back up out of sight. */
   slideMs: 260,
   padding: atDensity(6),
@@ -256,8 +237,6 @@ export const LEVEL_UP = {
  */
 export const CAN_FEEL = {
   icon: 'regador',
-  /** "Na mão:" label while the can is in hand: what it holds now. */
-  inHand: (charges: number, max: number) => `Regador ${charges}/${max}`,
   empty: 'Regador vazio',
   /** A cell marked with an empty can: where to fill it. */
   emptyHint: 'Regador vazio: encha no poço',

@@ -1,0 +1,159 @@
+import { atDensity } from '@ff2/shared'
+
+/**
+ * The farm HUD (critique 04, Lucas 2026-12-10: "muito texto e pouco game"): a Nível medal with a gold XP ring and a
+ * segmented energy bar at the top left, the coins' pill and a sun/moon clock at the top right, and a tool chip at the
+ * bottom centre while a tool is in hand. Frames are atelier screen scenes (HUD_SCENE), icons atelier icons; the
+ * ring and the bar's segments are painted here pixel by pixel in the art's own tones. Sizes are art px designed at
+ * density 1 (atDensity), except where a size comes from an atelier picture.
+ */
+
+/** Space between the HUD and the screen's edges. */
+export const HUD_MARGIN = atDensity(4)
+
+/** Drawing order inside the HUD, over UI_DEPTH: the bar's slot and fill, its lightning and number, then the medal. */
+export const HUD_LAYER = {
+  shadow: 0,
+  base: 1,
+  icon: 2,
+  number: 3,
+  medalShadow: 4,
+  medal: 5,
+  medalNumber: 6,
+} as const
+
+/** A 1 px dark shadow down and right of the HUD's frames, so they keep their edge over the house's browns. */
+export const HUD_SHADOW = { colour: 0x30140f, alpha: 0.55, offset: 1 } as const
+
+/**
+ * The XP ring around the Nível medal (the medal picture is 44 art px wide): radii from the ring texture's middle, in
+ * art px. A pixel belongs to the ring's inner line, its band or its outer line by the distance of its centre.
+ */
+export const XP_RING = {
+  key: 'hud-anel-xp',
+  /** The texture is a square this wide; the ring is centred in it. */
+  size: 56,
+  // The line reaches under the medal so no gap shows where its round edge steps.
+  innerLine: 18.5,
+  bandFrom: 22.5,
+  bandTo: 26.5,
+  outerLine: 27.5,
+  /** The ring fills to a new share over this long (ms); a level-up fills it, flashes, and starts the new level. */
+  fillMs: 420,
+  /** A new Nível: the ring flashes bright, stars fly off its rim, the new number pops in from this scale. */
+  levelUpFlashMs: 260,
+  levelUpFlash: 0x806030,
+  numberPopScale: 1.3,
+  numberPopMs: 320,
+  sparks: 6,
+  sparkReach: atDensity(10),
+  sparkMs: 700,
+  /** The small seal star (the bag's quality star): a big star would cover the medal. */
+  sparkIcon: 'estrela-selo',
+  /** XP that no "+XP" flies in with (a correction, XP from other work) shows after this long (ms). */
+  catchUpMs: 3000,
+} as const
+
+/**
+ * The tones of the ring, as 0xRRGGBB: the coin icon's gold for XP, and an empty groove in dark gold (critique 04 r1: a
+ * dark wood groove made the medal read as a barrel lid), dimmer than any lit gold so the fill always reads.
+ */
+export const XP_RING_COLOURS = {
+  line: 0x1b1100,
+  goldLight: 0xfed98f,
+  gold: 0xefc04e,
+  goldShade: 0xd9a826,
+  goldDark: 0xc39108,
+  grooveLit: 0x8a6510,
+  grooveShade: 0x6b4c0a,
+} as const
+
+/** The medal's number in the button face with a 1 px dark shadow under it. */
+export const MEDAL_NUMBER = { shadowColour: 0x30140f, shadowOffset: 1 } as const
+
+/** A ring pixel's light: its outward direction against the light from the upper left (-1 shadow, 1 lit). */
+export const RING_LIGHT_STEPS = { light: 0.45, mid: -0.15, shade: -0.65 } as const
+
+/**
+ * The energy bar: the dark wood slot (atelier `hud-energia`, 124x18 art px) beside the medal, its gold fill cut in
+ * segments of ENERGY_PER_SEGMENT, the lightning icon at its start. Insets are art px inside the slot's picture.
+ */
+export const ENERGY_BAR = {
+  /** The slot starts under the medal's right edge. */
+  overlap: atDensity(4),
+  /** The fill sits inside the slot's dark rim; on the left it leaves room for the lightning icon. */
+  insetLeft: atDensity(13),
+  insetRight: 3,
+  insetY: 4,
+  /** Pixels between two segments (the slot shows through). */
+  gap: 1,
+  /** The lightning icon's middle, from the slot's left edge: clear of the medal, on the slot's empty start. */
+  iconX: atDensity(7),
+  /** The number shows for this long after a tap on the bar. */
+  numberMs: 2000,
+  /** Low energy blinks the fill amber, this often (ms per half blink). */
+  blinkMs: 400,
+} as const
+
+/** Energy one segment holds (100 energy = 10 segments). */
+export const ENERGY_PER_SEGMENT = 10
+/** Under this share of the max the bar blinks and shows its number (critique 04). */
+export const LOW_ENERGY_SHARE = 0.2
+
+/** The fill's tones: the energy icon's gold, and amber while low. Each segment: a lit top row, a shaded bottom row. */
+export const ENERGY_COLOURS = {
+  normal: { light: 0xfed98f, body: 0xefc04e, shade: 0xc39108 },
+  low: { light: 0xf0a860, body: 0xd97a2e, shade: 0xa85a1c },
+} as const
+
+/** The coins' paper pill at the top right: the coin icon rides its left end, the number follows it. */
+export const COIN_PILL = {
+  /** The coin's middle, from the pill's left edge (half of it hangs outside). */
+  coinX: atDensity(2),
+  /** The number's left edge, from the pill's left edge. */
+  textX: atDensity(14),
+  /** Room left for the coin hanging out of the pill. */
+  coinOverhang: atDensity(6),
+} as const
+
+/** The sun/moon clock under the coins (Brasília hour; later it shows rain): day from 6h to 18h. */
+export const CLOCK = {
+  gap: atDensity(2),
+  dayFromMinute: 6 * 60,
+  nightFromMinute: 18 * 60,
+} as const
+
+/**
+ * The chip at the bottom centre while a tool is in hand: the tool's icon in a dark niche, what the tool holds (the
+ * can's water as drops, a seed's count), and the green button that puts the tool down (it replaces "Na mão: ..." and
+ * "Pronto", which sat under the Bolsa). Offsets are art px inside the chip's picture (188x52).
+ */
+export const TOOL_CHIP = {
+  bottomMargin: atDensity(6),
+  /** The niche and the button sit this far inside the chip's left and right ends. */
+  inset: atDensity(3),
+  /** A seed's count tag sits on the niche's upper right corner: its bottom right this far right of and below it. */
+  countOut: atDensity(3),
+  countDrop: atDensity(5),
+  /** The niche: a slot pressed into the paper, like the bag's cells. */
+  nicheKey: 'hud-nicho',
+  nicheSize: atDensity(20),
+  /** The drops: columns per row, and the step between drops. */
+  dropColumns: 5,
+  dropStepX: 13,
+  dropStepY: 15,
+} as const
+
+/** The bottom of the HUD's top left corner (the medal's ring): what sits under the HUD starts lower. */
+export const HUD_BOTTOM = HUD_MARGIN + XP_RING.size
+
+/** Icons of the HUD (atelier icon ids). */
+export const HUD_ICON = {
+  energy: 'energia',
+  coin: 'moeda',
+  day: 'sol',
+  night: 'lua',
+  dropFull: 'gota-cheia',
+  dropEmpty: 'gota-vazia',
+  done: 'confirmar',
+} as const
