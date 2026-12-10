@@ -93,9 +93,9 @@
    },
    {
     "type": "aseprite",
-    "key": "efeito_folha-caindo",
-    "textureURL": "efeitos/folha-caindo.png",
-    "atlasURL": "efeitos/folha-caindo.json"
+    "key": "efeito_folha-solta",
+    "textureURL": "efeitos/folha-solta.png",
+    "atlasURL": "efeitos/folha-solta.json"
    },
    {
     "type": "aseprite",

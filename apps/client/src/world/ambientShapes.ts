@@ -37,10 +37,29 @@ export function fireflyOffset(
   }
 }
 
-/** A firefly's brightness at `ms` (0..1): a soft rise and fall in the lit share of each blink, dark the rest. */
-export function fireflyGlow(ms: number, phase: number, blinkMs: number, litShare: number): number {
-  const within = (ms / blinkMs + phase) % 1
-  return within < litShare ? Math.sin((within / litShare) * Math.PI) : 0
+/**
+ * A firefly's brightness at `ms` (0..1): in the lit share of each blink it lights up over `fadeMs`, holds and goes
+ * out over `fadeMs`; dark the rest.
+ */
+export function fireflyGlow(ms: number, phase: number, blinkMs: number, litShare: number, fadeMs: number): number {
+  const into = ((ms / blinkMs + phase) % 1) * blinkMs
+  const litMs = litShare * blinkMs
+  if (into >= litMs) return 0
+  return Math.min(1, into / fadeMs, (litMs - into) / fadeMs)
+}
+
+/** A firefly's soft halo (0..1) at `distance` px from its heart, out to `radius`, before banding. */
+export function haloShare(distance: number, radius: number): number {
+  return distance >= radius ? 0 : (1 - distance / radius) ** 1.6
+}
+
+/**
+ * How much a sun mote belongs at world point (x, y) (0..1): bands of light slanting down-right from the sun in the
+ * upper left, `spacing` px apart.
+ */
+export function dustBandShare(x: number, y: number, spacing: number): number {
+  const across = (x - y * 2) / spacing
+  return Math.max(0, Math.sin(across * Math.PI * 2)) ** 2
 }
 
 /**
@@ -56,4 +75,17 @@ export function fireflyShape(x: number, y: number, size: number): number {
   const ring = Math.hypot(dx, dy)
   if (ring <= 2.5) return 0.35
   return ring <= 4 && (x + y) % 2 === 0 ? 0.18 : 0
+}
+
+/**
+ * A falling leaf's offset from where it let go at `ms` (world px): a pendulum swinging `swing` either side, slowing
+ * at each turn and rising `rise` there, while it falls `fallSpeed` px a second. `phase` in [0, 1) sets its first swing.
+ */
+export function leafPath(
+  ms: number,
+  phase: number,
+  look: { swing: number; swingRise: number; swingMs: number; fallSpeed: number },
+): { x: number; y: number } {
+  const turn = Math.sin((ms / look.swingMs + phase) * Math.PI * 2)
+  return { x: look.swing * turn, y: (look.fallSpeed * ms) / 1000 - look.swingRise * turn * turn }
 }

@@ -19,36 +19,59 @@ export const LEAF_TREES: ReadonlySet<string> = new Set([
 export const FALLING_LEAVES = {
   /** One leaf from some tree in view, this often (ms). */
   everyMs: { min: 1400, max: 3600 },
-  /** Leaves falling at once, at most (a small pool). */
+  /** Leaves falling or lying at once, at most (a small pool). */
   pool: 4,
   /** Where on the crown a leaf lets go: its lower part, as shares of the piece's picture from the foot up... */
   crownHeight: { min: 0.42, max: 0.62 },
   /** ...and across, as a share of the picture's half width either side of the trunk. */
   crownSpread: 0.6,
+  /**
+   * A pendulum on the way down (critic r1): it swings this far either side (world px), slowing at each turn and
+   * rising a little there, one full swing per `swingMs`, falling `fallSpeed` px per second.
+   */
+  swing: atDensity(5),
+  swingRise: atDensity(1.5),
+  swingMs: 1500,
+  fallSpeed: atDensity(15),
+  /** How far it falls (world px): it lands this far below where it let go, then lies flat, then fades. */
+  fall: { min: atDensity(40), max: atDensity(50) },
+  lieMs: 1000,
+  fadeMs: 400,
 } as const
 
 /** Fireflies: tiny blinking lights wandering low over the stream's bank and round the bushes at night. */
 export const FIREFLIES = {
   /** At most this many on a map. */
-  max: 16,
-  /** Per bush. */
-  perBush: 2,
-  /** Over the stream's bank (water cells), in all. */
-  byWater: 8,
+  max: 48,
+  /** Per bush (critic: 3-4). */
+  perBush: { min: 3, max: 4 },
+  /** Loose groups over the stream's bank (critic: groups of 2-3, not spread evenly, 5+ lit on a stream screen): one
+   * group per this many bank spots (tufts near the water). */
+  bankSpotsPerGroup: 3,
+  perBankGroup: { min: 2, max: 3 },
+  /** How far a group's fireflies scatter from its spot (world px). */
+  groupScatter: atDensity(9),
   /** Fireflies by the water gather over these pieces (grass tufts) within `bankReach` world px of the stream. */
   bankPiece: 'tufo',
   bankReach: atDensity(48),
   /** Shown once the night lights are this far up (0..1). */
   fromLights: 0.6,
-  colour: 0xe4ff5c,
+  /** The 2x2 heart, and the warmer halo round it: a real glow that lifts the ground under it a little. */
+  colour: 0xd8f070,
+  haloColour: 0xf0d878,
+  /** The halo's radius (world px) and its strength at the heart (ADD). */
+  haloRadius: atDensity(7),
+  haloStrength: 0.45,
+  haloBands: 3,
   /** How far one strays from its spot (world px) and how high it hovers over the ground. */
   wander: { x: atDensity(10), y: atDensity(5) },
   hover: { min: atDensity(4), max: atDensity(14) },
   /** One wander loop and one blink, in ms. */
   wanderMs: 9000,
   blinkMs: { min: 1800, max: 3400 },
-  /** Share of a blink spent lit. */
-  litShare: 0.45,
+  /** Share of a blink spent lit, and how long it takes to light up or go out (ms), so the eye can follow one. */
+  litShare: 0.65,
+  fadeMs: 350,
 } as const
 
 /** Sun dust: a few warm motes rising slowly in the low sun's light (golden hours only). */
@@ -62,6 +85,11 @@ export const SUN_DUST = {
     { from: 6 * 60, peak: 7 * 60, to: 8 * 60 + 30 },
     { from: 16 * 60, peak: 17 * 60 + 15, to: 18 * 60 + 20 },
   ],
+  /** Motes gather in diagonal bands of light from the sun (upper left), this far apart (world px), and some round
+   * tree crowns (share of the motes). None over the HUD's strip at the top of the screen (world px at zoom 1). */
+  bandSpacing: atDensity(60),
+  nearTrees: 0.35,
+  hudTop: atDensity(28),
   /** Drift in world px per second (up and with the wind), and a mote's life in ms. */
   velocity: { x: atDensity(3), y: -atDensity(4) },
   lifeMs: { min: 3500, max: 6500 },
@@ -70,5 +98,6 @@ export const SUN_DUST = {
 /** Texture keys drawn in code. */
 export const AMBIENT_TEXTURE = {
   firefly: 'ar-vagalume',
+  fireflyHalo: 'ar-vagalume-halo',
   dust: 'ar-poeira',
 } as const

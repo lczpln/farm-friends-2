@@ -1,0 +1,119 @@
+import Phaser from 'phaser'
+import { AMBIENT_TEXTURE, FIREFLIES } from '../constants/ambient'
+import { LIGHT_DITHER_SHARE, LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
+import { between } from './ambientRandom'
+import { fireflyGlow, fireflyOffset, fireflyShape, haloShare } from './ambientShapes'
+import { bandedShare } from './banding'
+import { shapeTexture } from './glowTexture'
+import { pieceNameOf } from './pieceName'
+
+/** The heart's picture (world px, even so its heart is 2x2): heart and a small cross. */
+const HEART_SIZE = 6
+
+interface Firefly {
+  heart: Phaser.GameObjects.Image
+  halo: Phaser.GameObjects.Image
+  x: number
+  y: number
+  phase: number
+  blinkMs: number
+}
+
+type Spot = { x: number; y: number }
+
+/**
+ * Fireflies at night (beauty pass step 3): a 2x2 yellow-green heart with a warmer dithered halo that lifts the
+ * ground under it a little, wandering low round the bushes and in loose groups over the stream's bank. They light
+ * up and go out softly, lit most of the time, so the eye can follow one. Added over the light map: the night never
+ * dims them.
+ */
+export class Fireflies {
+  private readonly flies: Firefly[] = []
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    pieces: readonly Phaser.GameObjects.Image[],
+    bank: readonly Spot[],
+  ) {
+    shapeTexture(scene, AMBIENT_TEXTURE.firefly, HEART_SIZE, HEART_SIZE, (x, y) => fireflyShape(x, y, HEART_SIZE))
+    const size = FIREFLIES.haloRadius * 2
+    shapeTexture(scene, AMBIENT_TEXTURE.fireflyHalo, size, size, (x, y) => {
+      const share = haloShare(Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2), FIREFLIES.haloRadius)
+      return bandedShare(share, x, y, FIREFLIES.haloBands, LIGHT_DITHER_SHARE) * FIREFLIES.haloStrength
+    })
+    for (const spot of [...bushSpots(pieces), ...bankSpots(pieces, bank)].slice(0, FIREFLIES.max)) {
+      this.flies.push({
+        heart: this.addLight(AMBIENT_TEXTURE.firefly, FIREFLIES.colour),
+        halo: this.addLight(AMBIENT_TEXTURE.fireflyHalo, FIREFLIES.haloColour),
+        x: spot.x,
+        y: spot.y - between(FIREFLIES.hover),
+        phase: Math.random(),
+        blinkMs: between(FIREFLIES.blinkMs),
+      })
+    }
+  }
+
+  /** `lights`: how far the night lights are up (0..1). */
+  update(lights: number): void {
+    const night = lights >= FIREFLIES.fromLights ? lights : 0
+    const ms = this.scene.time.now
+    for (const fly of this.flies) {
+      fly.heart.setVisible(night > 0)
+      fly.halo.setVisible(night > 0)
+      if (night === 0) continue
+      const offset = fireflyOffset(ms, fly.phase, FIREFLIES.wander, FIREFLIES.wanderMs)
+      const alpha = night * fireflyGlow(ms, fly.phase, fly.blinkMs, FIREFLIES.litShare, FIREFLIES.fadeMs)
+      // Whole pixels, so the halo's dither never shimmers.
+      const x = Math.round(fly.x + offset.x)
+      const y = Math.round(fly.y + offset.y)
+      fly.heart.setPosition(x, y).setAlpha(alpha)
+      fly.halo.setPosition(x, y).setAlpha(alpha)
+    }
+  }
+
+  private addLight(texture: string, colour: number): Phaser.GameObjects.Image {
+    return this.scene.add
+      .image(0, 0, texture)
+      .setDepth(LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(colour)
+      .setVisible(false)
+  }
+}
+
+const scattered = (at: Spot, reach: number): Spot => ({
+  x: at.x + (Math.random() * 2 - 1) * reach,
+  y: at.y + (Math.random() * 2 - 1) * reach * 0.5,
+})
+
+/** Three or four round each bush. */
+function bushSpots(pieces: readonly Phaser.GameObjects.Image[]): Spot[] {
+  const spots: Spot[] = []
+  for (const bush of pieces.filter((piece) => pieceNameOf(piece) === 'arbusto')) {
+    const count = Math.round(between(FIREFLIES.perBush))
+    for (let n = 0; n < count; n++) spots.push(scattered(bush, FIREFLIES.groupScatter))
+  }
+  return spots
+}
+
+/**
+ * Loose groups of two or three over the bank's grass: round tufts near the stream (else over the stream itself),
+ * a few group spots picked across the whole bank.
+ */
+function bankSpots(pieces: readonly Phaser.GameObjects.Image[], bank: readonly Spot[]): Spot[] {
+  const nearWater = pieces.filter(
+    (piece) =>
+      pieceNameOf(piece).startsWith(FIREFLIES.bankPiece) &&
+      bank.some((at) => Math.hypot(at.x - piece.x, at.y - piece.y) < FIREFLIES.bankReach),
+  )
+  const anchors = nearWater.length > 0 ? nearWater : bank
+  if (anchors.length === 0) return []
+  const spots: Spot[] = []
+  const step = Math.min(anchors.length, FIREFLIES.bankSpotsPerGroup)
+  for (let n = Math.random() * step; n < anchors.length; n += step) {
+    const anchor = anchors[Math.floor(n)]!
+    const count = Math.round(between(FIREFLIES.perBankGroup))
+    for (let k = 0; k < count; k++) spots.push(scattered(anchor, FIREFLIES.groupScatter))
+  }
+  return spots
+}
