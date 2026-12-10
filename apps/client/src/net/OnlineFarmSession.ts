@@ -98,10 +98,16 @@ export class OwnerFarmSession implements FarmSession {
     void this.room.leave()
   }
 
-  /** Back on the seat after a drop: start again from the server's doc and send what it never took. */
+  /**
+   * Back on the seat after a drop: start again from the server's doc and send what it never took. The steps walked
+   * while away were lost too, so where the farmer stands goes first: the server judges reach on it, and the doc can
+   * arrive before the next frame reports it.
+   */
   private onDoc(message: DocMessage): void {
     this.sync.seed(message.serverTime)
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.answeredSeq)
+    this.reporter.forget()
+    this.reporter.flush()
     for (const { seq, command } of this.predicted.unanswered) this.room.send(FARM_MSG.command, { seq, command })
     this.store.changed()
     if (cells.length > 0) this.events.emit('cellsChanged', cells)
