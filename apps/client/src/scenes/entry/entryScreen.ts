@@ -71,6 +71,28 @@ export function addVeil(
 }
 
 /**
+ * Darkens the screen from `top` down only, fading in over `fadePx` above it, so the controls stand out while the sky
+ * and what stands above them keep the scene's daylight.
+ */
+export function addLowerVeil(
+  scene: Phaser.Scene,
+  top: number,
+  fadePx: number,
+  alpha: number,
+  depth: number,
+): Phaser.GameObjects.Graphics {
+  const { width, height } = scene.scale
+  const fadeTop = top - fadePx
+  return scene.add
+    .graphics()
+    .fillGradientStyle(COLOUR.fadeBlack, COLOUR.fadeBlack, COLOUR.fadeBlack, COLOUR.fadeBlack, 0, 0, alpha, alpha)
+    .fillRect(0, fadeTop, width, fadePx)
+    .fillStyle(COLOUR.fadeBlack, alpha)
+    .fillRect(0, top, width, height - top)
+    .setDepth(depth)
+}
+
+/**
  * Restarts the scene with its state when the game changes size, so the layout is computed again. Phaser also sends
  * RESIZE when the canvas only moves on the page (a click on a text field can scroll it a pixel): that keeps the layout,
  * and restarting would flash the screen and drop the field's focus.

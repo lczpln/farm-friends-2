@@ -1,4 +1,11 @@
-import { CHARACTER_NAME_MAX_LENGTH, FACINGS, validateCharacterName, type CharacterLook, type Facing } from '@ff2/shared'
+import {
+  atDensity,
+  CHARACTER_NAME_MAX_LENGTH,
+  FACINGS,
+  validateCharacterName,
+  type CharacterLook,
+  type Facing,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
 import { nameErrorText } from '../../account/nameErrorText'
@@ -27,10 +34,12 @@ import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
 import { CharacterPreview } from './CharacterPreview'
 import { addLiveBackdrop } from './LiveBackdrop'
-import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { addBackdrop, addLowerVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
 
-/** The farm behind the character is dimmed, so the farmer and the panel stand out. */
+/** The farm behind the name field and the panel is dimmed so they stand out; the sky and the farmer keep the daylight. */
 const BACKDROP_VEIL_ALPHA = 0.35
+/** The dimming fades in over this height above the name field (the farmer stands over it, undimmed). */
+const BACKDROP_VEIL_FADE = atDensity(24)
 /** Rows whose change is a change of clothes (the cloth sound); body and skin are not. */
 const BODY_ROWS: ReadonlySet<DraftOption['id']> = new Set(['corpo', 'pele'])
 const DICE_ICON = 'dado'
@@ -85,7 +94,6 @@ export class CharacterScene extends Phaser.Scene {
     this.audio.load([SOUND.tap, SOUND.confirm, SOUND.denied, SOUND.cloth, SOUND.dice])
     playButtonSounds(this, this.audio)
     if (!addLiveBackdrop(this, ENTRY_SCENE.titleBackdrop)) addBackdrop(this, ENTRY_SCENE.titleBackdrop)
-    addVeil(this, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
     const centreX = this.scale.width / 2
     const fieldHeight = this.textures.getFrame(ENTRY_SCENE.textField).height
     const lift = this.shortScreenLift(fieldHeight)
@@ -109,6 +117,8 @@ export class CharacterScene extends Phaser.Scene {
     this.addTurnButtons(centreX, previewFoot)
 
     const nameFieldY = previewFoot + LAYOUT.panelGap + Math.round(fieldHeight / 2)
+    const fieldTop = nameFieldY - Math.round(fieldHeight / 2)
+    addLowerVeil(this, fieldTop, BACKDROP_VEIL_FADE, BACKDROP_VEIL_ALPHA, ENTRY_DEPTH.backdrop + 1)
     this.nameField = new TextField(
       this,
       centreX,
