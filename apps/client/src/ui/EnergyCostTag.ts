@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
-import { ENERGY_TAG, HUD_BAR, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { ENERGY_TAG, PAPER_LABEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
 import { addPaperSlice, addScreenText } from './paperSlice'
 
@@ -44,12 +44,12 @@ export class EnergyCostTag {
       this.text.setText(`-${cost}`)
     }
     const { padding, height, offsetX, offsetY } = ENERGY_TAG
-    const width = padding * 2 + HUD_BAR.iconSize + this.text.width + 1
+    const width = padding * 2 + PAPER_LABEL.iconSize + this.text.width + 1
     const left = Math.round(screenX + offsetX - width / 2)
     const top = Math.round(screenY + offsetY - height / 2)
     this.panel.setSize(width, height).setPosition(left, top).setVisible(true)
-    this.icon.setPosition(left + padding - 1, Math.round(top + (height - HUD_BAR.iconSize) / 2)).setVisible(true)
-    this.text.setPosition(left + padding + HUD_BAR.iconSize, Math.round(top + (height - this.text.height) / 2))
+    this.icon.setPosition(left + padding - 1, Math.round(top + (height - PAPER_LABEL.iconSize) / 2)).setVisible(true)
+    this.text.setPosition(left + padding + PAPER_LABEL.iconSize, Math.round(top + (height - this.text.height) / 2))
     this.text.setVisible(true)
   }
 
