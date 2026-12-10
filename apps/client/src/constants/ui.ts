@@ -384,15 +384,19 @@ export const FARMER_PIN = {
 } as const
 
 /**
- * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over a curtain
- * that hides the map being built: the title's picture in the hour's colour, dimmed. The bar fills by the steps of
+ * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over the map
+ * being loaded (Lucas, 2026-12-10: a trip shows where it goes), dimmed; before the map is built, the hour's colour, dark. The bar fills by the steps of
  * joining the map's room, then by the loader's progress on what the map still needs (the farmer's look, its sounds).
  */
 export const MAP_LOADING = {
   /** Over everything a map scene draws, HUD and notices included. */
   depth: UI_DEPTH + 1_000,
-  /** Black over the hour-tinted picture, so the bar and the hen stand out. */
+  /** Black over the map, so the bar and the hen stand out. */
   dimAlpha: 0.58,
+  /** Before the map is built, the curtain is the hour's colour this bright (about the map's own mid tones), under the dim. */
+  unbuiltShade: 0.5,
+  /** Once built, the map shows through the curtain over this long. */
+  revealMs: 250,
   /** The curtain lifts once the bar and the hen have left (TIMING.loaderLeaveMs), over this long. */
   curtainLiftMs: 300,
   /** Share of the bar filled once the room took the seat, once it sent the player's doc, once the map is built. */

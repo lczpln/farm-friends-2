@@ -1,10 +1,9 @@
 import type Phaser from 'phaser'
-import { ENTRY_TEXT, LAYOUT } from '../constants/entry'
-import { ENTRY_SCENE } from '../constants/entryArt'
+import { ENTRY_TEXT, LAYOUT, TIMING } from '../constants/entry'
 import { CONNECTION_TEXT } from '../constants/net'
 import { HANGING_SIGN, MAP_LOADING } from '../constants/ui'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
-import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
+import { brazilMinuteOfDay, daylightAt, mixColour } from '../world/daylight'
 import { HangingSign } from './HangingSign'
 import { LoadingScreen } from './LoadingScreen'
 
@@ -13,23 +12,26 @@ export type MapLoadStep = 'joined' | 'doc'
 
 /**
  * What a map scene (farm, village) shows while it joins its room and builds: the loading hen on her straw bar where
- * the title has them, over the title's picture in the hour's colour, dimmed. When the server is out of reach, a paper
+ * the title has them, over the map it is building, dimmed (before the map is built, the hour's colour, dark). When the server is out of reach, a paper
  * sign hanging under the bar says so while the scene tries again; the bar keeps what it reached.
  */
+const BLACK = 0x000000
+
 export class MapLoading {
   private readonly screen: LoadingScreen
   private readonly sign: HangingSign
 
-  constructor(scene: Phaser.Scene) {
+  constructor(private readonly scene: Phaser.Scene) {
     const minute = DEBUG_LIGHT_MINUTE ?? brazilMinuteOfDay(Date.now())
     this.screen = new LoadingScreen(scene, {
       centreX: scene.scale.width / 2,
       centreY: scene.scale.height - LAYOUT.titlePromptFromBottom,
       depth: MAP_LOADING.depth,
       curtain: {
-        picture: ENTRY_SCENE.titleBackdrop,
-        tint: daylightAt(minute).colour,
+        // the place in the hour's light under the dim, before it is built: no picture of somewhere else
+        colour: mixColour(BLACK, daylightAt(minute).colour, MAP_LOADING.unbuiltShade),
         dimAlpha: MAP_LOADING.dimAlpha,
+        revealMs: MAP_LOADING.revealMs,
         liftMs: MAP_LOADING.curtainLiftMs,
       },
     })
@@ -43,10 +45,14 @@ export class MapLoading {
     this.screen.reach(MAP_LOADING[step])
   }
 
-  /** The map is built: the rest of the bar is what the scene's loader still brings in (the farmer's look, sounds). */
-  built(scene: Phaser.Scene): void {
+  /**
+   * The map is built: it shows, dimmed, behind the bar (the player sees where they are going), and the rest of the bar
+   * is what the scene's loader still brings in (the farmer's look, sounds).
+   */
+  built(): void {
+    this.screen.revealBehind()
     this.screen.reach(MAP_LOADING.built)
-    this.screen.follow(scene.load, MAP_LOADING.built, 1)
+    this.screen.follow(this.scene.load, MAP_LOADING.built, 1)
   }
 
   /** The room could not be reached. */
@@ -59,9 +65,9 @@ export class MapLoading {
     this.sign.say(ENTRY_TEXT.connecting, true)
   }
 
-  /** Everything is in: the hen reaches the bar's end, the loader leaves and the map fades in; then `then`. */
+  /** Everything is in: the hen reaches the bar's end, the loader leaves and the map fades in; then `then` (its name card). */
   finish(then: () => void): void {
     this.sign.leave()
-    this.screen.finish(then)
+    this.screen.finish(() => this.scene.time.delayedCall(TIMING.loaderLeaveMs + MAP_LOADING.curtainLiftMs, then))
   }
 }

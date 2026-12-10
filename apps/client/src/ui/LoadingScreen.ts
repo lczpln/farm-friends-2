@@ -13,13 +13,14 @@ export interface LoadingScreenOptions {
 }
 
 /**
- * The curtain: a picture tinted in a colour (the hour's), dimmed by black at `dimAlpha`, over black beyond the
- * picture. It lifts (the scene fades in) once the bar and the hen have left, over `liftMs`.
+ * The curtain: a solid `colour` over what the scene builds, with black at `dimAlpha` over that. Once the scene is
+ * built the solid colour fades away over `revealMs` (the place shows, dimmed, behind the bar); once the bar and the
+ * hen have left the dim lifts over `liftMs`.
  */
 export interface LoadingCurtain {
-  picture: string
-  tint: number
+  colour: number
   dimAlpha: number
+  revealMs: number
   liftMs: number
 }
 
@@ -31,7 +32,7 @@ export interface LoadingCurtain {
 export class LoadingScreen {
   private readonly bar: LoadingBar
   private readonly hen: LoadingHen
-  private readonly curtain: Phaser.GameObjects.GameObject[] = []
+  private readonly curtain: { solid: Phaser.GameObjects.Rectangle; dim: Phaser.GameObjects.Rectangle } | undefined
   private stopFollowing: (() => void) | undefined
   private finishing = false
 
@@ -39,7 +40,7 @@ export class LoadingScreen {
     private readonly scene: Phaser.Scene,
     private readonly options: LoadingScreenOptions,
   ) {
-    if (options.curtain) this.curtain = this.addCurtain(options.curtain, options.depth - 1)
+    this.curtain = options.curtain ? this.addCurtain(options.curtain, options.depth - 1) : undefined
     this.bar = new LoadingBar(scene, options.centreX, options.centreY, options.depth)
     this.bar.set(0)
     const bar = this.bar
@@ -53,6 +54,18 @@ export class LoadingScreen {
   /** The bar's foot: its centre, bottom edge and width (canvas px), where a sign can hang. */
   barFoot(): { x: number; y: number; width: number } {
     return { x: this.bar.centreX(), y: this.bar.bottom(), width: this.bar.width() }
+  }
+
+  /** What the scene built is in place: it shows, dimmed, behind the bar. */
+  revealBehind(): void {
+    const solid = this.curtain?.solid
+    if (!solid || !solid.active) return
+    this.scene.tweens.add({
+      targets: solid,
+      alpha: 0,
+      duration: this.options.curtain?.revealMs,
+      onComplete: () => solid.destroy(),
+    })
   }
 
   /** The load has come this far (0 to 1); a share below the bar's is ignored. */
@@ -89,31 +102,27 @@ export class LoadingScreen {
     })
   }
 
-  private addCurtain(curtain: LoadingCurtain, depth: number): Phaser.GameObjects.GameObject[] {
+  private addCurtain(
+    curtain: LoadingCurtain,
+    depth: number,
+  ): { solid: Phaser.GameObjects.Rectangle; dim: Phaser.GameObjects.Rectangle } {
     const { width, height } = this.scene.scale
-    const black = this.scene.add.rectangle(0, 0, width, height, BLACK, 1)
-    const picture = this.scene.add
-      .image(Math.round(width / 2), 0, curtain.picture)
-      .setOrigin(0.5, 0)
-      .setTint(curtain.tint)
+    const solid = this.scene.add.rectangle(0, 0, width, height, curtain.colour, 1)
     const dim = this.scene.add.rectangle(0, 0, width, height, BLACK, curtain.dimAlpha)
-    for (const rect of [black, dim]) rect.setOrigin(0, 0)
-    const layers = [black, picture, dim]
-    for (const layer of layers) layer.setScrollFactor(0).setDepth(depth)
+    for (const layer of [solid, dim]) layer.setOrigin(0, 0).setScrollFactor(0).setDepth(depth)
     const resize = (size: Phaser.Structs.Size) => {
-      black.setSize(size.width, size.height)
-      dim.setSize(size.width, size.height)
-      picture.setX(Math.round(size.width / 2))
+      if (solid.active) solid.setSize(size.width, size.height)
+      if (dim.active) dim.setSize(size.width, size.height)
     }
     this.scene.scale.on(Phaser.Scale.Events.RESIZE, resize)
-    black.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.scale.off(Phaser.Scale.Events.RESIZE, resize))
-    return layers
+    dim.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.scale.off(Phaser.Scale.Events.RESIZE, resize))
+    return { solid, dim }
   }
 
   private liftCurtain(): void {
     const curtain = this.options.curtain
-    if (!curtain || this.curtain.length === 0) return
-    const layers = this.curtain
+    if (!curtain || !this.curtain) return
+    const layers = [this.curtain.solid, this.curtain.dim].filter((layer) => layer.active)
     this.scene.tweens.add({
       targets: layers,
       alpha: 0,

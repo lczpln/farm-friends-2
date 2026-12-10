@@ -260,7 +260,7 @@ export class FarmScene extends Phaser.Scene {
       { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
       () => this.onConnectionLost(),
     )
-    loading.built(this)
+    loading.built()
     await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
     if (!this.scene.isActive()) return
     loading.finish(() => {
