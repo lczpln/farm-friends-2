@@ -1,4 +1,4 @@
-import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
+import { tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
@@ -27,7 +27,8 @@ export function createPieceLayer(
     const shadowFrame = `${piece.piece}${SHADOW_FRAME_SUFFIX}`
     if (atlas.has(shadowFrame)) {
       const frame = atlas.get(shadowFrame)
-      shadows.add({ frame: shadowFrame, x: foot.x, y: foot.y, pivotX: frame.pivotX, pivotY: frame.pivotY })
+      const height = castHeight(piece, foot.y - frame.pivotY * frame.realHeight, foot.y)
+      shadows.add({ frame: shadowFrame, x: foot.x, y: foot.y, pivotX: frame.pivotX, pivotY: frame.pivotY, height })
     }
     // The atlas frame's pivot (the foot) becomes the image's origin.
     return (
@@ -39,6 +40,14 @@ export function createPieceLayer(
 
   addPieceEffects(scene, images)
   return { images, shadows }
+}
+
+/** How tall a piece stands over the ground behind it (world px): from its sprite's top to its footprint's back. */
+function castHeight(piece: MapPiece, spriteTop: number, footY: number): number {
+  let back = footY
+  const corner = vec2()
+  for (const point of piece.footprint) back = Math.min(back, tileToWorld(point.x, point.y, corner).y)
+  return back - spriteTop
 }
 
 function loopingPiece(scene: Phaser.Scene, name: string, x: number, y: number): Phaser.GameObjects.Sprite | undefined {

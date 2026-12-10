@@ -8,9 +8,10 @@ export const FOOT_SHADOW_HEIGHT = atDensity(5)
 
 /**
  * Ground shadows by the sun's hour (Lucas, 2026-12-10, beauty pass step 3): long and crisp in the low morning and
- * evening sun, short and crisp at noon, faint at night. The painted light stays upper left, so a shadow only turns a
- * little either way on its own side (never flips across the piece). `length` stretches it along the ground from the
- * foot, `turn` (degrees) swings it, `strength` scales SHADOW_ALPHA. Interpolated between keys, wrapping at midnight.
+ * evening sun, as drawn at noon and at night (faint). The painted light stays upper left, so a shadow only turns a
+ * little either way on its own side (never flips across the piece). `length` is how long the shadow lies past the
+ * piece, 1 = as atelier drew it (never shorter: the drawn mask is what touches the piece's base), `turn` (degrees)
+ * swings the extra length, `strength` scales SHADOW_ALPHA. Interpolated between keys, wrapping at midnight.
  */
 export interface SunShadowKey {
   minute: number
@@ -24,10 +25,23 @@ export const SUN_SHADOW_KEYS: readonly SunShadowKey[] = [
   { minute: at(5), length: 1, turn: 0, strength: 0.45 },
   { minute: at(6, 30), length: 1.6, turn: -8, strength: 1 },
   { minute: at(9), length: 1.2, turn: -4, strength: 1.05 },
-  { minute: at(12), length: 0.85, turn: 0, strength: 1.1 },
+  { minute: at(12), length: 1, turn: 0, strength: 1.1 },
   { minute: at(15), length: 1.2, turn: 4, strength: 1.05 },
   { minute: at(17, 30), length: 1.6, turn: 8, strength: 1 },
   { minute: at(19, 30), length: 1, turn: 0, strength: 0.45 },
 ]
 /** The shadows are baked again only when the hour moved this many minutes (a slow, unnoticed change). */
 export const SUN_SHADOW_STEP_MINUTES = 10
+
+/**
+ * Which way a shadow grows on screen as the sun sinks, in degrees below the screen's x axis: away from the painted
+ * upper-left light, measured on the atlas's `_sombra` masks (they lie 10-28 degrees down). Kept under the iso
+ * ground's 26.6 degrees even after the evening `turn`, so a longer shadow never slides out in front of a piece's lit
+ * front-left wall.
+ */
+export const SHADOW_CAST_ANGLE_DEG = 18
+/**
+ * How far the drawn shadow reaches past a piece's footprint for each art px of the piece's height (measured on the
+ * atlas: about a quarter for houses, props and the well). A longer sun shadow adds `length - 1` of that again.
+ */
+export const SHADOW_REACH_PER_HEIGHT = 0.25
