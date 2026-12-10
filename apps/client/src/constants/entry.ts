@@ -95,6 +95,8 @@ export const TIMING = {
   buttonPressMs: 80,
   typewriterCharMs: 28,
   fadeMs: 250,
+  /** Once the game has loaded, the loading bar and its hen fade away together. */
+  loaderLeaveMs: 250,
   /** The biome draw: pictures flash by, slowing down, then the drawn one lands. */
   drawSpinSteps: 12,
   drawFirstStepMs: 60,

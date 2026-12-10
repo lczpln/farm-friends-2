@@ -20,11 +20,11 @@ import { addText } from '../../ui/entryText'
 import { LoadingBar } from '../../ui/LoadingBar'
 import { LoadingHen } from '../../ui/LoadingHen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
-import { ENTRY_SKIPPED, addBackdrop, addLogo, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from './entryScreen'
 
 /**
  * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
- * straw and pecking at it, then "Toque para começar" (the hen keeps pecking at the bar's end). A tap sends the player
+ * straw and pecking at it, then "Toque para começar" (the bar and the hen fade away). A tap sends the player
  * to whatever they still lack (login, character, farm) or into the farm.
  */
 export class TitleScene extends Phaser.Scene {
@@ -66,18 +66,16 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     prepareGameAssets(this)
-    if (this.bar) {
-      // the bar goes; she walks on to where its end was and pecks there
-      const endX = this.bar.innerRight()
-      this.hen?.follow({ startX: endX, footY: this.bar.top() + LOADING_HEN.footIntoBarPx, edgeX: () => endX })
-    }
-    this.bar?.destroy()
+    // the bar and the hen walking on it leave together (she never stands on air) over the steady backdrop: no fade-in
+    // here, the picture has been on screen since the load began
+    this.bar?.fadeOut(TIMING.loaderLeaveMs)
+    this.hen?.fadeOut(TIMING.loaderLeaveMs)
     this.bar = undefined
+    this.hen = undefined
     if (ENTRY_SKIPPED) {
       void this.continueToGame()
       return
     }
-    fadeIn(this)
     this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, ENTRY_TEXT.tapToStart, 0.5, 0.5)
     this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign()
     const prompt = this.prompt

@@ -168,7 +168,7 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
   })
 })
 
-test('without the server the title says so in Portuguese, the hen pecks at the bar, and it offers to try again', async ({
+test('without the server the title says so in Portuguese, the loading hen leaves with the bar, and it offers to try again', async ({
   page,
 }) => {
   // The game is online only: every call to the server fails as if it were down.
@@ -176,20 +176,13 @@ test('without the server the title says so in Portuguese, the hen pecks at the b
   await page.goto(ENTRY_URL)
   await waitForScene(page, 'title')
 
-  // While the title waits, the loading hen catches up with the bar and pecks at its end.
-  const hen = () => page.evaluate(() => window.__ff2entry!.hen())
-  await expect.poll(async () => (await hen())?.cycle, { timeout: STEP_TIMEOUT_MS }).toBe('ciscar-right')
-  const { width, height } = await page.evaluate(() => window.__ff2entry!.layout().screen)
-  const at = (await hen())!
-  // pecking past the middle of the screen (where the full bar ended), feet on screen, on whole px
-  expect(at.x).toBeGreaterThan(width / 2)
-  expect(at.x).toBeLessThan(width)
-  expect(at.y).toBeGreaterThan(height / 2)
-  expect(at.y).toBeLessThan(height)
-  expect(Number.isInteger(at.x) && Number.isInteger(at.y)).toBe(true)
-
   const offline = 'Sem conexão.\nToque para tentar de novo.'
   const texts = () => page.evaluate(() => window.__ff2entry!.texts())
+
+  // Once the game has loaded, the loading bar goes and the hen that walked on it goes with it (never left on air).
+  await expect.poll(texts, { timeout: STEP_TIMEOUT_MS }).toContain('Toque para começar')
+  await expect.poll(() => page.evaluate(() => window.__ff2entry!.hen()), { timeout: STEP_TIMEOUT_MS }).toBeNull()
+
   // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
   await expect
     .poll(
