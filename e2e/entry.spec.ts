@@ -168,11 +168,15 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
   })
 })
 
-test('the title has a hen that follows the loading bar and pecks at its end', async ({ page }) => {
-  // Kept on the title: the server is out of reach, so no tap leaves it.
+test('without the server the title says so in Portuguese, the hen pecks at the bar, and it offers to try again', async ({
+  page,
+}) => {
+  // The game is online only: every call to the server fails as if it were down.
   await page.route('**/api/**', (route) => route.abort('connectionrefused'))
   await page.goto(ENTRY_URL)
   await waitForScene(page, 'title')
+
+  // While the title waits, the loading hen catches up with the bar and pecks at its end.
   const hen = () => page.evaluate(() => window.__ff2entry!.hen())
   await expect.poll(async () => (await hen())?.cycle, { timeout: STEP_TIMEOUT_MS }).toBe('ciscar-right')
   const { width, height } = await page.evaluate(() => window.__ff2entry!.layout().screen)
@@ -183,13 +187,7 @@ test('the title has a hen that follows the loading bar and pecks at its end', as
   expect(at.y).toBeGreaterThan(height / 2)
   expect(at.y).toBeLessThan(height)
   expect(Number.isInteger(at.x) && Number.isInteger(at.y)).toBe(true)
-})
 
-test('without the server the title says so in Portuguese and offers to try again', async ({ page }) => {
-  // The game is online only: every call to the server fails as if it were down.
-  await page.route('**/api/**', (route) => route.abort('connectionrefused'))
-  await page.goto(ENTRY_URL)
-  await waitForScene(page, 'title')
   const offline = 'Sem conexão.\nToque para tentar de novo.'
   const texts = () => page.evaluate(() => window.__ff2entry!.texts())
   // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
