@@ -11,7 +11,10 @@ export interface HenState {
 }
 
 const shownHens = new Set<LoadingHen>()
+let hensShown = 0
 export const loadingHenState = (): HenState | null => [...shownHens][0]?.state() ?? null
+/** How many loading hens have come on screen since the game started (every load shows one). */
+export const loadingHensShown = (): number => hensShown
 
 /** Where the hen walks: from `startX` to the straw's edge, her feet at `footY` (canvas px). */
 export interface HenTrack {
@@ -37,11 +40,14 @@ export class LoadingHen {
   private gone = false
   private onCaughtUp: (() => void) | undefined
   private x: number
+  /** How long she has rested at the straw's edge (picks her rest cycle). */
+  private restMs = 0
   private readonly track: HenTrack
 
   constructor(
     private readonly scene: Phaser.Scene,
     track: HenTrack,
+    private readonly depth: number = ENTRY_DEPTH.characters,
   ) {
     this.track = track
     this.x = track.startX
@@ -52,7 +58,8 @@ export class LoadingHen {
     const pivot = this.sheet.meta.pivot ?? { x: first.w / 2, y: first.h }
     this.sprite = scene.add
       .sprite(0, 0, LOADING_HEN.textureKey)
-      .setDepth(ENTRY_DEPTH.characters)
+      .setDepth(depth)
+      .setScrollFactor(0)
       .setOrigin(pivot.x / first.w, pivot.y / first.h)
     addSheetAnimations(this.sprite, LOADING_HEN.textureKey, this.sheet)
     this.sprite.play(LOADING_HEN.peckTag)
@@ -62,6 +69,7 @@ export class LoadingHen {
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
     shownHens.add(this)
+    hensShown++
   }
 
   /** Calls back once she has caught up with the straw's edge (at once if she already has). */
@@ -106,7 +114,8 @@ export class LoadingHen {
       caughtUp()
     }
     const running = pace.walking && pace.hurry >= LOADING_HEN.runFromHurry
-    const tag = !pace.walking ? LOADING_HEN.peckTag : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
+    this.restMs = pace.walking ? 0 : this.restMs + deltaMs
+    const tag = !pace.walking ? restCycle(this.restMs) : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
     if (this.sprite.anims.currentAnim?.key !== tag) this.sprite.play(tag)
     this.sprite.anims.timeScale = running ? pace.hurry / LOADING_HEN.runStride : pace.hurry
     this.place()
@@ -138,7 +147,8 @@ export class LoadingHen {
       const speck = this.scene.add
         .sprite(0, 0, STRAW_SPECKS.key)
         .setOrigin(originX / width, originY / height)
-        .setDepth(ENTRY_DEPTH.characters + 1)
+        .setDepth(this.depth + 1)
+        .setScrollFactor(0)
         .setVisible(false)
       speck.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => speck.setVisible(false))
       this.specks.push(speck)
@@ -158,4 +168,16 @@ export class LoadingHen {
       .setVisible(true)
       .play(STRAW_SPECKS.key)
   }
+}
+
+const REST_LOOP_MS = LOADING_HEN.rest.reduce((sum, step) => sum + step.ms, 0)
+
+/** Her rest cycle after resting this long: the rest loop's steps in turn. */
+function restCycle(restMs: number): string {
+  let into = restMs % REST_LOOP_MS
+  for (const step of LOADING_HEN.rest) {
+    if (into < step.ms) return step.tag
+    into -= step.ms
+  }
+  return LOADING_HEN.peckTag
 }
