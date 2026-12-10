@@ -608,21 +608,10 @@ function madeira(): Canvas {
 
 export function enxada(): Canvas {
   const c = canvas()
-  // a hoe (after Lucas's reference): a long, slightly bowed handle corner to corner, a small iron collar at its tip
+  // a hoe (after Lucas's reference): the set's straight handle, a small iron collar at its tip
   // and a flat blade, about a third of the icon tall, hanging from it with its bright straight edge at the bottom.
   // An axe's head sits across the handle with its curved edge in line with it.
-  const bow: Pt[] = [
-    [2, 29],
-    [9, 22],
-    [16, 15],
-    [22, 9],
-  ]
-  for (let i = 0; i < bow.length - 1; i++) {
-    const a = bow[i] as Pt
-    const b = bow[i + 1] as Pt
-    const ra = 1.8 - i * 0.2
-    tube(c, a, b, ra, ra - 0.2, 'madeira', { base: 0, range: 2, round: true })
-  }
+  handle(c, [3, 29], [21, 9])
   // the blade: steel flaring from the socket to a wide edge, lit down its left side
   const blade: Pt[] = [
     [23, 9],
