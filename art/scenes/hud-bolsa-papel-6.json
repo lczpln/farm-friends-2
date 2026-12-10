@@ -3,8 +3,8 @@
  "label": "HUD: papel da bolsa, 6 fileiras",
  "mode": "screen",
  "size": [
-  560,
-  720
+  520,
+  672
  ],
  "layers": [
   "fundo"

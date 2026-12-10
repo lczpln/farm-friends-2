@@ -18,34 +18,35 @@ export function ensurePressedSlotTexture(scene: Phaser.Scene, key: string, size:
   g.destroy()
 }
 
-/** A count tag's face and chip colours. */
+/** A count's face, and the chip behind it (none: the face's own outline carries it). */
 export interface CountBadgeLook {
   fontKey: string
-  fill: number
-  edge: number
+  chip?: { fill: number; edge: number }
 }
 
 /** Dark letters on a chip of light paper (the tool chip's seed count). */
 export const PAPER_COUNT_LOOK: CountBadgeLook = {
   fontKey: LABEL_FONT_KEY,
-  fill: BAG_SLOT.colours.light,
-  edge: BAG_SLOT.colours.shadow,
+  chip: { fill: BAG_SLOT.colours.light, edge: BAG_SLOT.colours.shadow },
 }
 
 /**
- * A count on a small chip (a corner tag): placed by its bottom right corner, over the corner of the icon it counts.
+ * A count in a corner (on a small chip, or bare in an outlined face): placed by its bottom right corner, over the corner
+ * of the icon it counts.
  */
 export class CountBadge {
-  private readonly chip: Phaser.GameObjects.Rectangle
+  private readonly chip?: Phaser.GameObjects.Rectangle
   private readonly text: Phaser.GameObjects.BitmapText
 
   constructor(scene: Phaser.Scene, depth: number, look: CountBadgeLook = PAPER_COUNT_LOOK) {
-    this.chip = scene.add
-      .rectangle(0, 0, 1, 1, look.fill)
-      .setStrokeStyle(BAG_SLOT.edge, look.edge)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(depth)
+    this.chip = look.chip
+      ? scene.add
+          .rectangle(0, 0, 1, 1, look.chip.fill)
+          .setStrokeStyle(BAG_SLOT.edge, look.chip.edge)
+          .setOrigin(0, 0)
+          .setScrollFactor(0)
+          .setDepth(depth)
+      : undefined
     this.text = scene.add
       .bitmapText(0, 0, look.fontKey, '')
       .setOrigin(0, 0)
@@ -59,19 +60,19 @@ export class CountBadge {
   }
 
   setVisible(visible: boolean): this {
-    this.chip.setVisible(visible)
+    this.chip?.setVisible(visible)
     this.text.setVisible(visible)
     return this
   }
 
-  /** The text's bottom right corner at (right, bottom); the paper chip pads it. */
+  /** The text's bottom right corner at (right, bottom); a chip pads it. */
   placeBottomRight(right: number, bottom: number, alpha = 1): void {
     const x = right - this.text.width
     const y = bottom - this.text.height
     this.text.setPosition(x, y).setAlpha(alpha)
     const pad = BAG_SLOT.chipPad
     this.chip
-      .setPosition(x - pad, y - pad)
+      ?.setPosition(x - pad, y - pad)
       .setSize(this.text.width + pad * 2, this.text.height + pad * 2)
       .setAlpha(alpha)
   }

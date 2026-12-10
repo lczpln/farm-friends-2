@@ -88,6 +88,8 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
         qty: 0,
         label: String(crop.seedPrice),
       })),
+    // The tab already says these are seeds: the footer names the crop, leaving room for the price.
+    nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
     priceOf: (entry) => cropOfSeed(entry.itemId)?.seedPrice,
     onTap: (entry) => send({ type: FARM_COMMAND.buySeed, seedId: entry.itemId, qty: 1 }, SOUND.buy),
   }

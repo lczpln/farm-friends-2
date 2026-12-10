@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { itemInfo } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
 import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
 import { BagButton } from './bag/BagButton'
@@ -30,18 +30,16 @@ export interface BagView {
   emptyTitle: string
   emptyIcon?: string
   entries(): readonly BagEntry[]
+  /** The name the footer shows for an item (default: the item's own name). */
+  nameOf?(entry: BagEntry): string | undefined
   /** The price the footer shows beside a tapped item's name (what it sells or costs for), if any. */
   priceOf?(entry: BagEntry): number | undefined
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
 }
 
-/** The bag's count tags: light HUD digits on dark wood. */
-const BAG_COUNT_LOOK: CountBadgeLook = {
-  fontKey: HUD_FONT_KEY,
-  fill: BAG.countColours.fill,
-  edge: BAG.countColours.edge,
-}
+/** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
+const BAG_COUNT_LOOK: CountBadgeLook = { fontKey: COUNT_FONT_KEY }
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
@@ -266,10 +264,7 @@ export class BagPanel {
       (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
     const middle = { x: x + cell / 2, y: y + cell / 2 }
     c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
-    c.icon
-      .setPosition(middle.x - BAG.iconNudge, middle.y - BAG.iconNudge)
-      .setScale(scale)
-      .setAlpha(a)
+    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
     if (selected) {
       const side = c.slot.width * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
@@ -305,7 +300,9 @@ export class BagPanel {
       this.sheet.setFooter('')
       return
     }
-    this.sheet.setFooter(itemInfo(entry.itemId)?.name ?? entry.itemId, this.views[this.viewIndex]?.priceOf?.(entry))
+    const view = this.views[this.viewIndex]
+    const name = view?.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
+    this.sheet.setFooter(name, view?.priceOf?.(entry))
   }
 
   private setCellShown(c: Cell, shown: boolean): void {

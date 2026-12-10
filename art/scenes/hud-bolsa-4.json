@@ -3,8 +3,8 @@
  "label": "HUD: moldura de tábua da bolsa, 4 fileiras",
  "mode": "screen",
  "size": [
-  584,
-  536
+  544,
+  504
  ],
  "layers": [
   "fundo"

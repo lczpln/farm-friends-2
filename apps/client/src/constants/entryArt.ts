@@ -52,7 +52,8 @@ export const HUD_SCENE = {
  * the grid inside with the same numbers.
  */
 export const BAG_SHEET_ART = {
-  cell: 26,
+  /** A 32 px icon in a 44 px slot (critique 04 r4: a bigger slot leaves the item looking loose). */
+  cell: 24,
   columns: 5,
   /** The sheet is never shorter than this, so the empty slots show how much it holds. */
   minRows: 3,
@@ -96,7 +97,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
 ]
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
-export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao' } as const
+export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem' } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`

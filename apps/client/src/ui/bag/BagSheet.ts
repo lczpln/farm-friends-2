@@ -21,17 +21,24 @@ export interface SheetContent {
 }
 
 interface TabParts {
+  /** The closed tab: the whole paper picture, its foot behind the frame. */
   paper: Phaser.GameObjects.NineSlice
+  /** The open tab: the picture without its rounded foot, so its sides run straight into the sheet's paper. */
+  openPaper: Phaser.GameObjects.NineSlice
   icon: Phaser.GameObjects.Image
   title: Phaser.GameObjects.BitmapText
   titleIcon: Phaser.GameObjects.Image
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
+/** The open tab's frame of the tab picture: all but its rounded foot. */
+const OPEN_TAB_FRAME = 'aberta'
+/** Phaser's name for a texture's whole picture. */
+const WHOLE_FRAME = '__BASE'
 
 /**
  * The bag sheet (critique 04, Bolsa): it rises out of the Bolsa's corner over a dimmed world. A wood frame with paper
- * inside, drawn for its row count; paper folder tabs on top (the open one merges into the paper, the others sit lower
+ * inside, drawn for its row count; paper folder tabs on top (the open one in front of the frame, the others lower
  * and darker behind the frame); a round wood X on the frame's corner; a strip at the paper's foot that names what was
  * tapped. A tap on the dim, the X or the Bolsa button closes it.
  */
@@ -39,7 +46,6 @@ export class BagSheet {
   private readonly dim: Phaser.GameObjects.Rectangle
   private readonly frame: Phaser.GameObjects.Image
   private readonly paper: Phaser.GameObjects.Image
-  private readonly mouth: Phaser.GameObjects.Rectangle
   private readonly footerLine: Phaser.GameObjects.Rectangle
   private readonly footerName: Phaser.GameObjects.BitmapText
   private readonly footerPrice: Phaser.GameObjects.BitmapText
@@ -84,10 +90,6 @@ export class BagSheet {
       const grid = this.gridOrigin()
       this.content?.onTap(pointer.x - grid.x, pointer.y - grid.y)
     })
-    // The open tab's paper runs on into the sheet's: a patch of its colour over the paper's top edge.
-    this.mouth = fixed(scene.add.rectangle(0, 0, 1, 1, tabPaperColour(scene)))
-      .setOrigin(0, 0)
-      .setDepth(UI_DEPTH + BAG_LAYER.tabMouth)
     this.footerLine = fixed(scene.add.rectangle(0, 0, 1, BAG_SHEET.footerLine.width, BAG_SHEET.footerLine.colour))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + BAG_LAYER.slot)
@@ -122,15 +124,16 @@ export class BagSheet {
       gameObject === this.dim ||
       gameObject === this.paper ||
       gameObject === this.close ||
-      this.tabs.some((tab) => tab.paper === gameObject)
+      this.tabs.some((tab) => tab.paper === gameObject || tab.openPaper === gameObject)
     )
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
     const tab = this.tabs[index]
-    if (!this.open || !tab?.paper.visible) return null
-    const visibleHeight = tab.paper.height - BAG_SHEET.tab.overlap
-    return { x: tab.paper.x + tab.paper.width / 2, y: tab.paper.y + visibleHeight / 2 }
+    const shown = index === this.active ? tab?.openPaper : tab?.paper
+    if (!this.open || !shown?.visible) return null
+    // The part above the frame's top edge, where the tab shows.
+    return { x: shown.x + shown.width / 2, y: Math.round((shown.y + this.frame.y) / 2) }
   }
 
   /**
@@ -230,32 +233,29 @@ export class BagSheet {
     const x = this.place.x
     const y = Math.round(this.place.y + this.offset)
     const a = this.alpha
-    const { border, footer, footerInset, tab } = BAG_SHEET
+    const { footer, footerInset, tab } = BAG_SHEET
     this.dim.setAlpha(a)
     this.frame.setPosition(x, y).setAlpha(a)
+    const border = BAG_SHEET.border
     this.paper.setPosition(x + border, y + border).setAlpha(a)
+    // The open tab's foot covers the paper's top line, so tab and sheet are one piece of paper.
+    const openTop = this.paper.y + 1 - this.openTabHeight()
 
     let tabX = x + tab.firstX
     this.tabs.forEach((parts, i) => {
-      if (!parts.paper.visible) return
+      if (i >= this.shownTabs.length) return
       const isOpen = i === this.active
-      const top = y + tab.overlap - parts.paper.height + border + (isOpen ? 0 : tab.closedDrop)
-      parts.paper.setPosition(tabX, top).setAlpha(a)
-      const visibleHeight = parts.paper.height - tab.overlap - border
-      const middle = top + Math.round(visibleHeight / 2)
+      const top = openTop + (isOpen ? 0 : tab.closedDrop)
+      const shown = isOpen ? parts.openPaper : parts.paper
+      shown.setPosition(tabX, top).setAlpha(a)
+      const middle = top + Math.round((y - openTop) / 2)
       let cursor = tabX + tab.padX
       parts.icon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
       cursor += ICON_SIZE + tab.iconGap
       parts.title.setPosition(cursor, middle - Math.round(parts.title.height / 2)).setAlpha(a)
       cursor += parts.title.width + tab.iconGap
       parts.titleIcon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
-      if (isOpen) {
-        this.mouth
-          .setPosition(tabX + tab.corner / 2, y)
-          .setSize(parts.paper.width - tab.corner, border + tab.overlap)
-          .setAlpha(a)
-      }
-      tabX += parts.paper.width + tab.gap
+      tabX += shown.width + tab.gap
     })
 
     this.close.setPosition(x + this.frame.width - border, y + border).setAlpha(a)
@@ -309,7 +309,8 @@ export class BagSheet {
     this.tabs.forEach((parts, i) => {
       const tab = this.shownTabs[i]
       const isOpen = i === this.active
-      parts.paper.setVisible(tab !== undefined)
+      parts.paper.setVisible(tab !== undefined && !isOpen)
+      parts.openPaper.setVisible(tab !== undefined && isOpen)
       parts.icon.setVisible(tab !== undefined)
       parts.title.setVisible(tab !== undefined && isOpen)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
@@ -320,25 +321,43 @@ export class BagSheet {
       let width = padX * 2 + ICON_SIZE
       if (isOpen) width += iconGap + parts.title.width
       if (isOpen && tab.titleIcon) width += iconGap + ICON_SIZE
-      parts.paper.setSize(width, parts.paper.height)
-      ;(parts.paper.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, parts.paper.height)
-      const depth = UI_DEPTH + (isOpen ? BAG_LAYER.openTab : BAG_LAYER.closedTab)
-      parts.paper.setDepth(depth)
-      if (isOpen) parts.paper.clearTint()
-      else parts.paper.setTint(BAG_SHEET.tab.closedTint)
+      for (const paper of [parts.paper, parts.openPaper]) {
+        paper.setSize(width, paper.height)
+        ;(paper.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, paper.height)
+      }
     })
   }
 
   private makeTab(index: number): TabParts {
     const { corner } = BAG_SHEET.tab
-    const frame = this.scene.textures.getFrame(HUD_SCENE.sheetTab)
+    const frame = this.scene.textures.getFrame(HUD_SCENE.sheetTab, WHOLE_FRAME)
     const paper = this.scene.add
-      .nineslice(0, 0, HUD_SCENE.sheetTab, undefined, frame.width, frame.height, corner, corner, 0, 0)
+      .nineslice(0, 0, HUD_SCENE.sheetTab, WHOLE_FRAME, frame.width, frame.height, corner, corner, 0, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
+      .setDepth(UI_DEPTH + BAG_LAYER.closedTab)
+      .setTint(BAG_SHEET.tab.closedTint)
     paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (index !== this.active) this.onTab(index)
     })
+    const openPaper = this.scene.add
+      .nineslice(
+        0,
+        0,
+        HUD_SCENE.sheetTab,
+        this.ensureOpenTabFrame(),
+        frame.width,
+        this.openTabHeight(),
+        corner,
+        corner,
+        0,
+        0,
+      )
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + BAG_LAYER.openTab)
+    // The open tab takes taps too, so they never reach the ground under it.
+    openPaper.setInteractive()
     const icon = this.scene.add
       .image(0, 0, ICONS_KEY)
       .setOrigin(0, 0)
@@ -350,11 +369,26 @@ export class BagSheet {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + BAG_LAYER.badge)
-    return { paper, icon, title, titleIcon }
+    return { paper, openPaper, icon, title, titleIcon }
+  }
+
+  /** The open tab's height: the tab picture without its rounded foot. */
+  private openTabHeight(): number {
+    // The whole picture's height (the texture's default frame may be the open tab's own frame once it is added).
+    return this.scene.textures.get(HUD_SCENE.sheetTab).getSourceImage().height - BAG_SHEET.tab.footRows
+  }
+
+  /** Adds (once) the tab picture's frame without its foot, and returns its name. */
+  private ensureOpenTabFrame(): string {
+    const texture = this.scene.textures.get(HUD_SCENE.sheetTab)
+    if (!texture.has(OPEN_TAB_FRAME)) {
+      texture.add(OPEN_TAB_FRAME, 0, 0, 0, texture.getSourceImage().width, this.openTabHeight())
+    }
+    return OPEN_TAB_FRAME
   }
 
   private setShown(shown: boolean): void {
-    for (const o of [this.dim, this.frame, this.paper, this.mouth, this.close, this.closeIcon, this.footerLine]) {
+    for (const o of [this.dim, this.frame, this.paper, this.close, this.closeIcon, this.footerLine]) {
       o.setVisible(shown)
     }
     this.footerName.setVisible(shown)
@@ -363,7 +397,8 @@ export class BagSheet {
     this.footerCoin.setVisible(shown && this.footerPrice.text !== '')
     this.tabs.forEach((parts, i) => {
       const tab = shown ? this.shownTabs[i] : undefined
-      parts.paper.setVisible(tab !== undefined)
+      parts.paper.setVisible(tab !== undefined && i !== this.active)
+      parts.openPaper.setVisible(tab !== undefined && i === this.active)
       parts.icon.setVisible(tab !== undefined)
       parts.title.setVisible(tab !== undefined && i === this.active)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && i === this.active)
@@ -376,10 +411,3 @@ export class BagSheet {
 const CLOSE_ICON = 'fechar'
 /** The sheet's first picture (any row count; `show` sets the one it needs). */
 const BAG_SHEET_ROWS_FIRST = 3
-
-/** The tab paper's own colour, read once from the middle of its picture (the mouth patch matches it). */
-function tabPaperColour(scene: Phaser.Scene): number {
-  const frame = scene.textures.getFrame(HUD_SCENE.sheetTab)
-  const colour = scene.textures.getPixel(Math.floor(frame.width / 2), Math.floor(frame.height / 2), HUD_SCENE.sheetTab)
-  return colour ? colour.color : BAG_SHEET.footerLine.colour
-}

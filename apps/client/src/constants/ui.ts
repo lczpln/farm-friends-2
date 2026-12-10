@@ -40,8 +40,8 @@ export const BAG = {
   margin: atDensity(6),
   columns: BAG_SHEET_ART.columns,
   cell: atDensity(BAG_SHEET_ART.cell),
-  /** The count tag's corner sits on the slot's own edge, so it covers as little of the icon as it can. */
-  countInset: atDensity(1),
+  /** The count's corner from the cell's corner: 3 px clear of the slot's edge (critique 04 r4). */
+  countInset: atDensity(2.5),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -51,13 +51,6 @@ export const BAG = {
   starY: atDensity(3.5),
   starStep: atDensity(5),
   maxStars: 3,
-  /** The icon sits this far up and left of the slot's middle, so the count tag leaves the item's face clear. */
-  iconNudge: atDensity(2),
-  /**
-   * The count is a small dark wood tag in the slot's lower right corner, light HUD digits on it, so the item reads
-   * first and the number second (critique 04, Bolsa r1).
-   */
-  countColours: { fill: 0x5a3420, edge: 0x30140f },
   /** The selected slot: a lit rim and a small swell (its name is in the footer). */
   selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
 } as const
@@ -92,8 +85,8 @@ export const BAG_SHEET = {
   /** Space kept above the sheet's tabs (under the HUD's top row). */
   topClearance: atDensity(40),
   tab: {
-    /** How far a tab reaches down behind the frame (only the open one shows through to the paper). */
-    overlap: atDensity(6),
+    /** Rows of the tab picture's rounded foot (and its line), left off the open tab so it runs into the paper. */
+    footRows: 5,
     /** Corner width the tab keeps whole when stretched sideways. */
     corner: atDensity(6),
     padX: atDensity(5),
@@ -101,8 +94,8 @@ export const BAG_SHEET = {
     /** The first tab's left from the frame's left, and the space between tabs. */
     firstX: atDensity(6),
     gap: atDensity(1),
-    /** Closed tabs sit lower and a tone darker, behind the frame. */
-    closedDrop: atDensity(1),
+    /** Closed tabs sit lower and a tone darker, behind the frame (critique 04 r4: 4 to 6 px). */
+    closedDrop: atDensity(2.5),
     closedTint: 0xd8c8a8,
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
@@ -127,9 +120,9 @@ export const BAG_LAYER = {
   dim: 20,
   closedTab: 21,
   frame: 22,
-  openTab: 23,
-  paper: 24,
-  tabMouth: 25,
+  paper: 23,
+  /** Over the paper: its foot hides the paper's top line. */
+  openTab: 24,
   slot: 26,
   selection: 27,
   icon: 28,
