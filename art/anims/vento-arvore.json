@@ -16,8 +16,7 @@
    "parts": [
     "copa",
     "copa-11",
-    "copa-13",
-    "copa-14"
+    "copa-13"
    ],
    "x": {
     "steps": [
@@ -32,7 +31,8 @@
    "op": "move",
    "parts": [
     "copa-15",
-    "copa-12"
+    "copa-12",
+    "copa-14"
    ],
    "x": {
     "steps": [

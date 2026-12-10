@@ -1,0 +1,16 @@
+{
+ "id": "chafariz-agua",
+ "label": "Água do chafariz",
+ "note": "Beauty pass step 2 (Lucas, 2026-12-10: 'não podemos esquecer da água da fonte lá na vila'): the village fountain's two jets arcing from the spouts into the basin, rings where they land, and glints twinkling on the basin. The canvas is the chafariz piece's own frame (106x84, pivot 51,57), so the game lays it on the piece's foot.",
+ "frames": 16,
+ "fps": 8,
+ "canvas": [106, 84],
+ "origin": [51, 57],
+ "layers": [
+  { "count": 8, "life": 13, "emit": { "line": [[41, 21], [41, 22]] }, "velocity": [-0.9, -0.3], "gravity": 0.25, "radius": [0.8, 0.8], "shape": "drop", "stretch": 1.5, "colors": ["@agua-brilho", "@agua+2"], "fade": false },
+  { "count": 8, "life": 13, "emit": { "line": [[54, 21], [54, 22]] }, "velocity": [0.9, -0.3], "gravity": 0.25, "radius": [0.8, 0.8], "shape": "drop", "stretch": 1.5, "colors": ["@agua-brilho", "@agua+2"], "fade": false },
+  { "count": 3, "life": 6, "emit": { "line": [[27, 38], [31, 39]] }, "velocity": [0, 0], "radius": [1, 4], "shape": "ring", "thick": 1, "colors": ["@agua+2", "@agua+1"] },
+  { "count": 3, "life": 6, "emit": { "line": [[64, 38], [68, 39]] }, "velocity": [0, 0], "radius": [1, 4], "shape": "ring", "thick": 1, "colors": ["@agua+2", "@agua+1"] },
+  { "count": 6, "life": 6, "emit": { "path": [[18, 36], [30, 30], [70, 30], [86, 38], [70, 48], [30, 48], [18, 40]] }, "velocity": [0, 0], "radius": [0.5, 1, 0.5], "shape": "dot", "colors": ["@agua-brilho"], "fade": false }
+ ]
+}

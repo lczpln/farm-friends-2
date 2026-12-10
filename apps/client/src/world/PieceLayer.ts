@@ -6,6 +6,7 @@ import { SHADOW_ALPHA } from '../constants/shadow'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfFoot, pieceSortY } from './depth'
+import { addPieceEffects } from './pieceEffects'
 import type { WorldBounds } from './worldBounds'
 
 /**
@@ -42,6 +43,7 @@ export function createPieceLayer(scene: Phaser.Scene, map: GameMap, bounds: Worl
   })
 
   shadows.render()
+  addPieceEffects(scene, images)
   return images
 }
 
