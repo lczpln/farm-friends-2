@@ -17,6 +17,7 @@ import {
   readGround,
   tileToWorld,
   vec2,
+  wildSpotsOf,
   worldToTile,
   type MapDoor,
   type MapPiece,
@@ -50,6 +51,7 @@ import { FARM_REFRESH_MS, WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
   ACTION,
+  ACTION_ICONS,
   ACTION_LABELS,
   DOUBLE_TAP_MS,
   MAX_SEED_BUBBLES,
@@ -109,6 +111,8 @@ import { GrassBends } from '../world/GrassBends'
 import { WaterLife } from '../world/WaterLife'
 import { AmbientLife } from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
+import { FarmClearing } from '../farm/FarmClearing'
+import { isWildAction, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { GroundShadows } from '../world/GroundShadows'
 import { requestTravel } from '../net/requestTravel'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
@@ -117,9 +121,10 @@ import { WorldWalker } from '../world/WorldWalker'
 import { showNameCard } from '../ui/NameCard'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
+import type { WildStagesView } from '../farm/FarmWilds'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
-const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-energy', 'no-seed', 'can-empty'])
+const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-energy', 'no-seed', 'can-empty', 'wild-in-the-way'])
 /** Sound of each piece of plot work. */
 const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.till]: SOUND.till,
@@ -150,6 +155,7 @@ export class FarmScene extends Phaser.Scene {
   private plots: FarmPlots | undefined
   private crops!: CropLayer
   private workEffects!: WorkEffects
+  private clearing!: FarmClearing
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private walker!: WorldWalker
@@ -234,9 +240,10 @@ export class FarmScene extends Phaser.Scene {
       const bounds = worldBoundsOf(this.map)
       const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
       const clock = new GameClock()
+      const wilds = wildSpotsOf(this.map)
       const session = visit
-        ? await VisitorFarmSession.start(room, clock, this.ground)
-        : await OwnerFarmSession.start(room, clock, this.ground)
+        ? await VisitorFarmSession.start(room, clock, this.ground, wilds)
+        : await OwnerFarmSession.start(room, clock, this.ground, wilds)
       if (!this.scene.isActive()) {
         session.close()
         return
@@ -295,6 +302,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
     session.on('corrected', (position) => {
       this.work.clear()
+      this.clearing?.stop()
       this.player.placeAt(position.x, position.y)
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -328,6 +336,21 @@ export class FarmScene extends Phaser.Scene {
     this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
     this.toast = new Toast(this)
     this.veil = new Veil(this)
+    this.clearing = new FarmClearing({
+      scene: this,
+      session,
+      map: this.map,
+      pieceImages,
+      shadows,
+      player: this.player,
+      effects: this.workEffects,
+      audio: this.audio,
+      feedback: this.feedback,
+      toast: this.toast,
+      roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
+      toScreen: (world) => this.toScreen(world),
+      refused: (refusal) => this.onRefused(refusal),
+    })
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(this, () => this.scene.restart(this.entry))
     if (session.visitedFarm !== null) {
@@ -380,6 +403,7 @@ export class FarmScene extends Phaser.Scene {
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => {
       this.work.clear()
+      this.clearing.stop()
       this.fishing?.cancel()
     })
     // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
@@ -415,6 +439,7 @@ export class FarmScene extends Phaser.Scene {
   private setUpTimers(): void {
     this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.refresh() })
     this.store.onChange(() => {
+      this.clearing.sync()
       this.hud.updateEnergy(this.store.now())
       this.bag.refresh()
     })
@@ -432,6 +457,7 @@ export class FarmScene extends Phaser.Scene {
     const now = this.store.now()
     this.visitorPlots?.refresh()
     this.plots?.refresh()
+    this.clearing.sync()
     this.hud.updateEnergy(now)
     this.soundscape.updateClock(now)
   }
@@ -531,12 +557,14 @@ export class FarmScene extends Phaser.Scene {
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
   walkTo(u: number, v: number, onArrival?: () => void): boolean {
     this.work.clear()
+    this.clearing.stop()
     return this.walker.walkTo(u, v, onArrival)
   }
 
   override update(_time: number, deltaMs: number): void {
     if (!this.session) return
     this.work.update(deltaMs)
+    this.clearing.update(deltaMs)
     this.fishing?.update(deltaMs)
     this.walker.update(deltaMs, this.playBlocked)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
@@ -642,7 +670,15 @@ export class FarmScene extends Phaser.Scene {
     else if (choice.action === ACTION.drawWater) this.goToWell()
     else if (choice.action === ACTION.ship) this.walkTo(choice.tile.x, choice.tile.y, () => this.openShippingBox())
     else if (choice.action === ACTION.fish) this.goFishing(choice.tile)
+    else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+  }
+
+  /** "Roçar" or "Cortar": the farmer walks to the piece and clears it (marked plot work waits). */
+  private goClear(pieceId: number, action: WildAction): void {
+    this.work.clear()
+    this.walker.stopFollowing()
+    this.clearing.order(pieceId, action)
   }
 
   /** The gate: the farmer walks into it, the room lets them through (server's call) and the village opens. */
@@ -677,6 +713,7 @@ export class FarmScene extends Phaser.Scene {
   private onRefused(refusal: FarmRefusal): void {
     if (REFUSALS_TO_SOUND.has(refusal)) this.audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) this.feedback.emit('canRefused', {})
+    if (refusal === FARM_REFUSAL.wildInTheWay) this.toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
   }
 
   /** The planting arc: the newest seeds the bag holds, with their counts. */
@@ -786,6 +823,7 @@ export class FarmScene extends Phaser.Scene {
    * rolls no dice), so they show now, over the plot, not when the farmer pulled the crop.
    */
   private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {
+    this.clearing.answered(command, outcome)
     const harvest = outcome.harvest
     if (command.type !== FARM_COMMAND.harvest || !harvest) return
     const at = this.cellOnScreen(command.u, command.v)

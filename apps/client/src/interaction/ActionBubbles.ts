@@ -270,6 +270,12 @@ export class ActionBubbles {
     const target = this.open
     const option = this.options[i]
     if (!target || !option) return undefined
-    return { target: target.target, action: option.action, tile: target.tile, seedId: option.seedId }
+    return {
+      target: target.target,
+      pieceId: target.pieceId,
+      action: option.action,
+      tile: target.tile,
+      seedId: option.seedId,
+    }
   }
 }

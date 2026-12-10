@@ -32,7 +32,6 @@ const withWalk = (actions: readonly ActionId[] = []): readonly ActionId[] => [AC
 interface PieceTarget {
   piece: MapPiece
   target: string
-  anchor: Vec2
   actions: readonly ActionId[]
   image: Phaser.GameObjects.Image
 }
@@ -69,14 +68,7 @@ export class Interactions {
       const image = pieceImages[index]
       if (!actions || !image) return
       image.setInteractive({ pixelPerfect: true })
-      const top = image.getTopCenter()
-      const pieceTarget = {
-        piece,
-        target,
-        anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
-        actions: withWalk(actions),
-        image,
-      }
+      const pieceTarget = { piece, target, actions: withWalk(actions), image }
       this.byImage.set(image, pieceTarget)
       this.pieces.push(pieceTarget)
     })
@@ -109,6 +101,8 @@ export class Interactions {
     let best: PieceTarget | undefined
     let bestDistance = KEYBOARD_REACH_TILES
     for (const pieceTarget of this.pieces) {
+      // A piece cleared away (cut weeds) is not there to act on.
+      if (!pieceTarget.image.visible) continue
       const { x, y } = pieceTarget.piece.position
       const distance = Math.hypot(x - position.x, y - position.y)
       if (distance <= bestDistance) {
@@ -126,13 +120,16 @@ export class Interactions {
     return this.map.zones.some((zone) => zone.kind === kind && isPointInPolygon(centreU, centreV, zone.area))
   }
 
+  /** Bubbles open over the piece's top as it stands now (a felled tree's stump is far lower than the tree). */
   private pieceTarget(piece: PieceTarget, tile: Vec2): Interactable {
+    const top = piece.image.getTopCenter()
     return {
       target: piece.target,
-      anchor: piece.anchor,
+      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
       tile,
       actions: piece.actions,
       outline: { images: [piece.image] },
+      pieceId: piece.piece.id,
     }
   }
 

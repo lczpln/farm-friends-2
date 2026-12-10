@@ -28,6 +28,10 @@ export const CHARACTER_CYCLE = {
   water: 'regar',
   plant: 'plantar',
   harvest: 'colher',
+  /** The machado: a two-handed overhead chop into a trunk (the hit on its event frame). */
+  chop: 'cortar',
+  /** The foice: a low sweep through tall weeds. */
+  cut: 'rocar',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

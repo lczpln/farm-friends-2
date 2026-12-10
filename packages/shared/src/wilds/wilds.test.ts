@@ -150,7 +150,10 @@ describe('chopping with the machado', () => {
     const ctx = farm()
     const grid = new CollisionGrid(10, 10)
     const blocked = () => {
-      blockFarmGround(grid, map, ctx.doc, ctx.ground, wilds, ctx.now)
+      blockFarmGround(grid, map, (piece) => {
+        const spot = wilds.get(piece.id)
+        return spot !== undefined && wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage === null
+      })
       return grid.isBlockedAt(6, 6)
     }
     expect(blocked()).toBe(true)

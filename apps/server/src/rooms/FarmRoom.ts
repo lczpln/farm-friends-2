@@ -281,7 +281,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   private refreshCollision(): void {
     const { map, wilds } = this.world
-    blockFarmGround(this.collision, map, this.farm.doc, this.farm.ground, wilds, this.deps.now())
+    const now = this.deps.now()
+    blockFarmGround(this.collision, map, (piece) => {
+      const spot = wilds.get(piece.id)
+      return spot !== undefined && wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null
+    })
   }
 
   private refreshPlot(u: number, v: number): void {

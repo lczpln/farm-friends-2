@@ -11,6 +11,7 @@ import {
   type PlayerCommand,
   type RefusedMessage,
   type Vec2,
+  type WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { SessionEvents, type FarmSession, type FarmSessionEvents } from '../farm/FarmSession'
@@ -45,10 +46,11 @@ export class OwnerFarmSession implements FarmSession {
     private readonly sync: ClockSync,
     first: DocMessage,
     mapGround: Ground,
+    readonly wilds: WildSpots,
   ) {
     this.pristine = mapGround.clone()
     sync.seed(first.serverTime)
-    this.predicted = new PredictedFarm(first.doc, mapGround, clock.now())
+    this.predicted = new PredictedFarm(first.doc, mapGround, clock.now(), wilds)
     this.ground = this.predicted.state.ground
     this.store = new PlayerStore(this.predicted.state.doc, clock)
     this.biome = first.doc.farm.biome
@@ -60,12 +62,12 @@ export class OwnerFarmSession implements FarmSession {
   }
 
   /** Waits for the owner's doc (sent on joining), then plays on it. `mapGround` becomes the farm's ground. */
-  static start(room: Room, clock: GameClock, mapGround: Ground): Promise<OwnerFarmSession> {
+  static start(room: Room, clock: GameClock, mapGround: Ground, wilds: WildSpots): Promise<OwnerFarmSession> {
     const sync = new ClockSync(room, clock)
     return new Promise((resolve) => {
       const stop = room.onMessage(FARM_MSG.doc, (first: DocMessage) => {
         stop()
-        resolve(new OwnerFarmSession(room, clock, sync, first, mapGround))
+        resolve(new OwnerFarmSession(room, clock, sync, first, mapGround, wilds))
       })
       // Answers sent before the doc are already in it.
       room.onMessage(FARM_MSG.applied, () => undefined)
@@ -151,6 +153,7 @@ export class VisitorFarmSession implements FarmSession {
     private readonly sync: ClockSync,
     clock: GameClock,
     readonly ground: Ground,
+    readonly wilds: WildSpots,
     own: DocMessage,
   ) {
     sync.seed(own.serverTime)
@@ -163,12 +166,12 @@ export class VisitorFarmSession implements FarmSession {
   }
 
   /** Waits for the visitor's own doc (sent on joining), then walks on the farm. */
-  static start(room: Room, clock: GameClock, ground: Ground): Promise<VisitorFarmSession> {
+  static start(room: Room, clock: GameClock, ground: Ground, wilds: WildSpots): Promise<VisitorFarmSession> {
     const sync = new ClockSync(room, clock)
     return new Promise((resolve) => {
       const stop = room.onMessage(FARM_MSG.doc, (own: DocMessage) => {
         stop()
-        resolve(new VisitorFarmSession(room, sync, clock, ground, own))
+        resolve(new VisitorFarmSession(room, sync, clock, ground, wilds, own))
       })
     })
   }
