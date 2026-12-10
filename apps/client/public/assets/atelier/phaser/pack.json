@@ -75,6 +75,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_capim-corte",
+    "textureURL": "efeitos/capim-corte.png",
+    "atlasURL": "efeitos/capim-corte.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_chafariz-agua",
     "textureURL": "efeitos/chafariz-agua.png",
     "atlasURL": "efeitos/chafariz-agua.json"
@@ -114,6 +120,12 @@
     "key": "efeito_grao",
     "textureURL": "efeitos/grao.png",
     "atlasURL": "efeitos/grao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_lascas",
+    "textureURL": "efeitos/lascas.png",
+    "atlasURL": "efeitos/lascas.json"
    },
    {
     "type": "aseprite",
@@ -487,7 +499,7 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher__corpo",
-    "textureURL": "personagens/mulher/corpo.png",
+    "textureURL": "personagens/mulher.png",
     "atlasURL": "personagens/mulher/corpo.json"
    },
    {
@@ -582,8 +594,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_morena__corpo",
-    "textureURL": "personagens/mulher_morena/corpo.png",
-    "atlasURL": "personagens/mulher/corpo.json"
+    "textureURL": "personagens/mulher_morena.png",
+    "atlasURL": "personagens/mulher_morena/corpo.json"
    },
    {
     "type": "json",
@@ -677,8 +689,8 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher_escura__corpo",
-    "textureURL": "personagens/mulher_escura/corpo.png",
-    "atlasURL": "personagens/mulher/corpo.json"
+    "textureURL": "personagens/mulher_escura.png",
+    "atlasURL": "personagens/mulher_escura/corpo.json"
    },
    {
     "type": "json",

@@ -1052,7 +1052,7 @@
    <property name="piece" value="gravetos"/>
    <property name="frame" value="gravetos"/>
   </properties>
-  <image source="pecas/gravetos.png" width="32" height="44"/>
+  <image source="pecas/gravetos.png" width="28" height="38"/>
  </tile>
  <tile id="110">
   <properties>

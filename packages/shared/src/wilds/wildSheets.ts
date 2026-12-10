@@ -16,6 +16,7 @@ export const WILD_FRAME = {
   weeds: 'mato',
   smallTree: 'arvore_pequena',
   stump: 'toco',
+  twigs: 'gravetos',
 } as const
 
 /** Tool tier that fells big trees: ferro (economy-balance.md, "+ árvore grande"). */
@@ -39,7 +40,8 @@ export interface WildAfter {
 }
 
 export interface WildSheet {
-  tool: WildTool
+  /** The tool that cuts it, or null for what the farmer picks up by hand. */
+  tool: WildTool | null
   /** The least tier of the tool that cuts it. */
   minTier: number
   /** Blows to bring it down; each blow costs `energyPerHit`. */
@@ -54,6 +56,8 @@ export const WEEDS_REGROW_MS = 2 * DAY_MS
 /** A cut tree's stump resprouts into the tree unless pulled (design 6c; economy sim REGROW_DAYS_SMALL / _BIG). */
 export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
 export const BIG_TREE_REGROW_MS = 7 * DAY_MS
+/** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
+export const TWIGS_REGROW_MS = 2 * DAY_MS
 /** Weeds may hide a seed (Lucas 2026-12-10). */
 export const WEEDS_SEED_ODDS = 0.15
 
@@ -94,6 +98,16 @@ const STUMP: WildSheet = {
   after: { stage: null, regrowMs: null },
 }
 
+/** Twigs are picked up by hand: a little wood before the axe pays (Lucas 2026-12-10). */
+const TWIGS: WildSheet = {
+  tool: null,
+  minTier: 0,
+  hits: 1,
+  energyPerHit: 1,
+  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 1, seedOdds: 0 },
+  after: { stage: null, regrowMs: TWIGS_REGROW_MS },
+}
+
 /** Big tree frames on the farm maps (atelier `arvore` variants and the pine). */
 const BIG_TREE_FRAMES = [
   'arvore',
@@ -109,6 +123,7 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.weeds, WEEDS],
   [WILD_FRAME.smallTree, SMALL_TREE],
   [WILD_FRAME.stump, STUMP],
+  [WILD_FRAME.twigs, TWIGS],
   ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),
 ])
 

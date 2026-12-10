@@ -4026,8 +4026,8 @@
   {
    "id": 109,
    "image": "pecas/gravetos.png",
-   "imagewidth": 32,
-   "imageheight": 44,
+   "imagewidth": 28,
+   "imageheight": 38,
    "properties": [
     {
      "name": "piece",

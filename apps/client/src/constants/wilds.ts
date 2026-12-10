@@ -2,11 +2,11 @@ import { atDensity } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
-/** The two clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps. */
-export type WildAction = typeof ACTION.cut | typeof ACTION.chop
+/** The clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps, twigs by hand. */
+export type WildAction = typeof ACTION.cut | typeof ACTION.chop | typeof ACTION.gather
 
 export function isWildAction(action: ActionId): action is WildAction {
-  return action === ACTION.cut || action === ACTION.chop
+  return action === ACTION.cut || action === ACTION.chop || action === ACTION.gather
 }
 
 /**
@@ -15,8 +15,10 @@ export function isWildAction(action: ActionId): action is WildAction {
  */
 export const WILD_SWING: Readonly<Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number }>> =
   {
-    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 420, impactMs: 200 },
-    [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 320 },
+    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 430, impactMs: 200 },
+    [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 250 },
+    /** Twigs are picked up with the harvest's stoop (colher "pull" at frame 3). */
+    [ACTION.gather]: { cycle: CHARACTER_CYCLE.harvest, durationMs: 400, impactMs: 190 },
   }
 
 /**
@@ -63,6 +65,9 @@ export const TREE_FALL_FEEL = {
 
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
+
+/** Picked twigs rise into the farmer's hands and are gone. */
+export const TWIGS_PICK_FEEL = { liftPx: atDensity(8), scale: 0.8, ease: 'Back.easeIn', ms: 240 } as const
 
 /** Toasts for clearing refusals (pt-BR). */
 export const WILD_TEXT = {

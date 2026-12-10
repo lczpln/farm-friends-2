@@ -1,0 +1,59 @@
+{
+ "id": "lenha",
+ "label": "Lenha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira-escura+1",
+   "B": "@madeira-escura",
+   "C": "@madeira-escura+2",
+   "D": "@madeira+2",
+   "E": "@madeira+1",
+   "F": "@madeira-escura-1",
+   "G": "@palha+1",
+   "H": "@palha",
+   "I": "@madeira-escura-2",
+   "J": "@madeira",
+   "K": "@madeira-1",
+   "L": "@palha-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".............AAAAAB.............",
+   "............CAAAABBB............",
+   "...........CADDDEEEFF...........",
+   "..........CADDGHHHEEFI..........",
+   ".........AADDGHEEHHEEII.........",
+   ".........AADGHEEEEHHEII.........",
+   ".........AADHEEHHEEHJII.........",
+   ".........BBEHEEHKEELJII.........",
+   ".........BBEHHEEEFLLJII.........",
+   ".........BBEEHHEELFFJII.........",
+   "..........FFEEHHLLJJFI..........",
+   ".......AAAABIEEJJJJIAAAAB.......",
+   ".....CAAAABBBBIIIIACAAAABBF.....",
+   "....CAGDDEEEHFFIIACGDDEEEHFF....",
+   "...AADDDHHHEEEFIACDDDHHHEEEFI...",
+   "...AADGHHEHHHEIIAADGHHEHHHEII...",
+   "...ADDHEEEEEHEEIADDHEEEEEHEEI...",
+   "...ADEHEHHHEHEJIADEHEHHHEHEJI...",
+   "...BEEHEHKHEHJJIBEEHEHKHEHJJI...",
+   "...BEEHEEEFELJJIBEEHEEEFELJJI...",
+   "...BFEHHHEHFFJIIBBEHHHEHFFJII...",
+   "...FFEEEHHLJJFFIFFEEEHHLJJFFI...",
+   "....FFHEEJJJLII..FIHEEJJJLII....",
+   ".....IIIIIIIII....IIIIIIIII.....",
+   ".......IIIII........IIIII.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

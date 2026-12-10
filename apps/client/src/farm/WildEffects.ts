@@ -2,7 +2,7 @@ import { tileToWorld, vec2, type Vec2, type WildSpot } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
-import { STUMP_PULL_FEEL, TREE_FALL_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
+import { STUMP_PULL_FEEL, TREE_FALL_FEEL, TWIGS_PICK_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
 import { depthOfFoot } from '../world/depth'
 import type { WorkEffects } from './WorkEffects'
 
@@ -49,6 +49,21 @@ export class WildEffects {
       onComplete: () => ghost.destroy(),
     })
     this.effects.playAtPoint(EFFECT.weedCut, spot.position.x, spot.position.y)
+  }
+
+  /** Twigs picked up: the pile lifts toward the farmer's hands and is gone in a puff of dust. */
+  twigsPicked(frame: string, spot: WildSpot): void {
+    const ghost = this.ghost(frame, spot)
+    this.scene.tweens.add({
+      targets: ghost,
+      y: ghost.y - TWIGS_PICK_FEEL.liftPx,
+      scale: TWIGS_PICK_FEEL.scale,
+      alpha: 0,
+      ease: TWIGS_PICK_FEEL.ease,
+      duration: TWIGS_PICK_FEEL.ms,
+      onComplete: () => ghost.destroy(),
+    })
+    this.effects.playAtPoint(EFFECT.stepDust, spot.position.x, spot.position.y)
   }
 
   /**

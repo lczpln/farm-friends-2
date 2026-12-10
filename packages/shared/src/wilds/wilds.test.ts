@@ -12,7 +12,7 @@ import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { WILD_FRAME, WEEDS_REGROW_MS, SMALL_TREE_REGROW_MS } from './wildSheets'
+import { WILD_FRAME, WEEDS_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS } from './wildSheets'
 import { wildNow, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
@@ -22,6 +22,7 @@ const WEEDS = 1
 const TREE = 2
 const STUMP = 3
 const BIG_TREE = 4
+const TWIGS = 5
 const TRUNK = [
   { x: 5.6, y: 5.6 },
   { x: 6.4, y: 5.6 },
@@ -39,6 +40,7 @@ const map: GameMap = {
     { id: TREE, piece: WILD_FRAME.smallTree, position: { x: 6, y: 6 }, footprint: TRUNK },
     { id: STUMP, piece: WILD_FRAME.stump, position: { x: 8.5, y: 8.5 }, footprint: [] },
     { id: BIG_TREE, piece: 'pinheiro', position: { x: 1.5, y: 8.5 }, footprint: [] },
+    { id: TWIGS, piece: WILD_FRAME.twigs, position: { x: 4.5, y: 1.5 }, footprint: [] },
   ],
   spawns: new Map(),
   zones: [],
@@ -99,6 +101,17 @@ describe('cutting weeds with the foice', () => {
     expect(plantSeed(ctx, 2, 2, 'semente-rabanete')).toBe(FARM_REFUSAL.wildInTheWay)
     cutWild(ctx, WEEDS)
     expect(plantSeed(ctx, 2, 2, 'semente-rabanete')).toBeNull()
+  })
+})
+
+describe('picking up twigs by hand', () => {
+  it('needs no tool: 1 energy gives 1 lenha, and twigs fall there again later', () => {
+    const ctx = farm()
+    const pick = result(cutWild(ctx, TWIGS))
+    expect(pick).toMatchObject({ felled: true, standing: null, drops: [{ itemId: MATERIAL_ID.lenha, qty: 1 }] })
+    expect(ctx.doc.energy.current).toBe(99)
+    const spot = wilds.get(TWIGS)!
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + TWIGS_REGROW_MS).stage).toBe(WILD_FRAME.twigs)
   })
 })
 

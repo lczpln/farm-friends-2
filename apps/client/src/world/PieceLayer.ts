@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
-import { depthOfFoot, pieceSortY } from './depth'
+import { depthOfPiece } from './depth'
 import { GroundShadows, type ShadowStamp } from './GroundShadows'
 import { addPieceEffects } from './pieceEffects'
 import type { WorldBounds } from './worldBounds'
@@ -31,7 +31,7 @@ export function createPieceLayer(
       loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
     )
       .setName(piece.piece)
-      .setDepth(depthOfFoot(pieceSortY(piece)))
+      .setDepth(depthOfPiece(piece))
   })
 
   addPieceEffects(scene, images)

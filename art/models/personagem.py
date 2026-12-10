@@ -231,6 +231,13 @@ def tools(arm, bones, art_per_unit):
     mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
+    # machado: held like the hoe (handle forward and out to the right), its edge (+x) toward the ground at the blow;
+    # the head runs along the handle where the hoe's blade lies across it
+    mount(arm, "machado.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
+          [("machado.fio", (8, 28.5, 0))])
+    # foice: the long brush hook, held the same way, its hook opening forward and down
+    mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
+          [("foice.lamina", (7, 34, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -302,6 +309,23 @@ CYCLES = {
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
+    # cortar: the axe wound up over the right shoulder, brought down hard and level into the trunk in front (the hit on
+    # frame 3), a beat held on the bite, back
+    "cortar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
+                   (0.16, {"arm.r": -170, "arm.l": -160, "armz.l": -22, "fore.r": -25, "fore.l": -25, "spine": -12,
+                           "twist": 18, "lift": 0.02}),
+                   (0.33, {"arm.r": -24, "arm.l": -28, "armz.l": -20, "fore.r": -8, "spine": 16, "twist": -8, "drop": 0.06}),
+                   (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
+                   (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
+                   (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
+    # rocar: the foice drawn back low to the right, swept through the weeds in front and across to the left (the cut on
+    # frame 3), back
+    "rocar": (6, [(0, {"arm.r": -25, "arm.l": -25, "armz.l": -15}),
+                  (0.16, {"arm.r": -40, "arm.l": -36, "armz.l": -20, "spine": 10, "twist": 40, "drop": 0.06}),
+                  (0.33, {"arm.r": -6, "arm.l": -4, "armz.l": -20, "spine": 22, "twist": -4, "drop": 0.12}),
+                  (0.45, {"arm.r": -4, "arm.l": -2, "armz.l": -18, "spine": 20, "twist": -38, "drop": 0.1}),
+                  (0.7, {"arm.r": -18, "arm.l": -16, "armz.l": -16, "spine": 10, "twist": -14, "drop": 0.04}),
+                  (1, {"arm.r": -25, "arm.l": -25, "armz.l": -15})]),
     # colher: down, both hands on the plant, a pull up (the pull on frame 3)
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),

@@ -36,6 +36,7 @@ function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
 
 /** The tier the player's tool has for this wild thing's tool. */
 function toolTier(ctx: FarmContext, sheet: WildSheet): number {
+  if (sheet.tool === null) return 0
   return ctx.doc.tools.tiers[sheet.tool] ?? 0
 }
 

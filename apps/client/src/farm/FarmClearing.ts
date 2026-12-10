@@ -123,7 +123,10 @@ export class FarmClearing {
     const at = this.onScreen(job.spot.position)
     feedback.emit('worked', { energy: sheet?.energyPerHit ?? 0, screenX: at.x, screenY: at.y })
     const farmer = player.position
-    if (job.action === ACTION.cut) {
+    if (job.action === ACTION.gather) {
+      audio.playInRow(SOUND.harvest)
+      this.look.twigsPicked(before, job.spot)
+    } else if (job.action === ACTION.cut) {
       audio.playInRow(SOUND.scythe)
       this.look.weedsCut(before, job.spot)
     } else if (!cut.felled) {

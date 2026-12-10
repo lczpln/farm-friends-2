@@ -1,4 +1,4 @@
-import { atDensity, WILD_SHEETS, WILD_TOOL, ZONE_KIND } from '@ff2/shared'
+import { atDensity, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -18,16 +18,24 @@ export const ACTION = {
   cut: 'cut',
   /** Chop a tree, or pull its stump, with the machado. */
   chop: 'chop',
+  /** Pick up dry twigs by hand. */
+  gather: 'gather',
   talk: 'talk',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
-/** Wild map frames and the action that clears each (shared WILD_SHEETS: weeds, small and big trees, stumps). */
+/** The action that clears a wild thing: by hand when it needs no tool, else its tool's. */
+function wildActionOf(tool: WildTool | null): ActionId {
+  if (tool === null) return ACTION.gather
+  return tool === WILD_TOOL.foice ? ACTION.cut : ACTION.chop
+}
+
+/** Wild map frames and the action that clears each (shared WILD_SHEETS: weeds, trees, stumps, twigs). */
 const WILD_TARGETS: readonly (readonly [string, ActionId])[] = [...WILD_SHEETS].map(([frame, sheet]) => [
   frame,
-  sheet.tool === WILD_TOOL.foice ? ACTION.cut : ACTION.chop,
+  wildActionOf(sheet.tool),
 ])
 
 /** Zone kinds the client acts on (shared: the server checks them too). */
@@ -59,6 +67,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   fish: 'Pescar',
   cut: 'Roçar',
   chop: 'Cortar',
+  gather: 'Catar',
   talk: 'Conversar',
   travel: 'Ir',
 }
@@ -81,6 +90,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   fish: 'ferramenta-vara',
   cut: 'foice',
   chop: 'machado',
+  gather: 'lenha',
   talk: 'carta',
   travel: 'mapa',
 }
