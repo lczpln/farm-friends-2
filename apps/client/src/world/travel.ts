@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { TRAVEL_FADE_MS } from '../constants/camera'
 import { DOOR_TARGET_PREFIX } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
+import { mapCurtainNow } from '../ui/MapLoading'
 
 /** What a map's scene is started with after a trip through a door. */
 export interface TravelSceneData {
@@ -19,12 +20,16 @@ export function doorOfTarget(map: GameMap, target: string): MapDoor | undefined 
   return map.doors.find((door) => door.name === name)
 }
 
-/** Fades the screen out and starts the scene of another map (the server already put the player there). */
+/**
+ * Fades the screen out, straight into the colour of the next map's loading curtain (no black blink between them), and
+ * starts the scene of that map (the server already put the player there).
+ */
 export function fadeToMap(scene: Phaser.Scene, mapId: MapId): void {
   const camera = scene.cameras.main
   const arrived: TravelSceneData = { arrived: true }
+  const { r, g, b } = Phaser.Display.Color.IntegerToRGB(mapCurtainNow().seen)
   camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(SCENE_OF_MAP[mapId], arrived))
-  camera.fadeOut(TRAVEL_FADE_MS)
+  camera.fadeOut(TRAVEL_FADE_MS, r, g, b)
 }
 
 export function sceneOfMap(mapId: MapId): string {

@@ -393,8 +393,12 @@ export const MAP_LOADING = {
   depth: UI_DEPTH + 1_000,
   /** Black over the map, so the bar and the hen stand out. */
   dimAlpha: 0.58,
-  /** Before the map is built, the curtain is the hour's colour this bright (about the map's own mid tones), under the dim. */
-  unbuiltShade: 0.5,
+  /**
+   * Before the map is built, the curtain stands in for it under the dim: by day the map's warm mid tone (grass and
+   * earth) in the hour's light, so a wait never reads as a grey frozen screen; by night the hour's colour this bright.
+   */
+  unbuiltDayTone: 0xc0a460,
+  unbuiltNightShade: 0.5,
   /** Once built, the map shows through the curtain over this long. */
   revealMs: 250,
   /** The curtain lifts once the bar and the hen have left (TIMING.loaderLeaveMs), over this long. */

@@ -3,7 +3,8 @@ import { ENTRY_TEXT, LAYOUT, TIMING } from '../constants/entry'
 import { CONNECTION_TEXT } from '../constants/net'
 import { HANGING_SIGN, MAP_LOADING } from '../constants/ui'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
-import { brazilMinuteOfDay, daylightAt, mixColour } from '../world/daylight'
+import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
+import { mapCurtainColours, type MapCurtainColours } from './mapCurtain'
 import { HangingSign } from './HangingSign'
 import { LoadingScreen } from './LoadingScreen'
 
@@ -15,21 +16,22 @@ export type MapLoadStep = 'joined' | 'doc'
  * the title has them, over the map it is building, dimmed (before the map is built, the hour's colour, dark). When the server is out of reach, a paper
  * sign hanging under the bar says so while the scene tries again; the bar keeps what it reached.
  */
-const BLACK = 0x000000
+/** The loading curtain's colours now (the debug hour too): a trip fades the old map out straight into them. */
+export function mapCurtainNow(): MapCurtainColours {
+  return mapCurtainColours(daylightAt(DEBUG_LIGHT_MINUTE ?? brazilMinuteOfDay(Date.now())))
+}
 
 export class MapLoading {
   private readonly screen: LoadingScreen
   private readonly sign: HangingSign
 
   constructor(private readonly scene: Phaser.Scene) {
-    const minute = DEBUG_LIGHT_MINUTE ?? brazilMinuteOfDay(Date.now())
     this.screen = new LoadingScreen(scene, {
       centreX: scene.scale.width / 2,
       centreY: scene.scale.height - LAYOUT.titlePromptFromBottom,
       depth: MAP_LOADING.depth,
       curtain: {
-        // the place in the hour's light under the dim, before it is built: no picture of somewhere else
-        colour: mixColour(BLACK, daylightAt(minute).colour, MAP_LOADING.unbuiltShade),
+        colour: mapCurtainNow().solid,
         dimAlpha: MAP_LOADING.dimAlpha,
         revealMs: MAP_LOADING.revealMs,
         liftMs: MAP_LOADING.curtainLiftMs,
