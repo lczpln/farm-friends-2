@@ -9,6 +9,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_galinha",
+    "textureURL": "personagens/galinha.png",
+    "atlasURL": "personagens/galinha.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem",
     "textureURL": "personagens/homem.png",
     "atlasURL": "personagens/homem.json"
@@ -42,6 +48,12 @@
     "key": "personagem_mulher_escura",
     "textureURL": "personagens/mulher_escura.png",
     "atlasURL": "personagens/mulher_escura.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_cisco",
+    "textureURL": "efeitos/cisco.png",
+    "atlasURL": "efeitos/cisco.json"
    },
    {
     "type": "aseprite",

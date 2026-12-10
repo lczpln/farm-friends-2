@@ -1,11 +1,11 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
+import { addStripAnimation } from '../entities/asepriteSheet'
 import type { DollPoint } from '../entities/Paperdoll'
 import { depthOfFoot } from '../world/depth'
 
 const CELL_CENTRE = 0.5
-const MS_PER_SECOND = 1000
 /** Over the crop and the farmer standing on the same cell. */
 const ABOVE_FOOT = 1
 /** A thrown piece in front of the body is drawn just over the farmer, one behind it just under. */
@@ -122,7 +122,7 @@ export class WorkEffects {
     const ready = this.pools.get(effect.key)
     if (ready) return ready
     if (!this.scene.textures.exists(effect.key)) return undefined
-    if (!this.scene.anims.exists(effect.key)) this.addAnimation(effect.key)
+    addStripAnimation(this.scene, effect.key)
     const pool = Array.from({ length: EFFECT_POOL }, () => {
       const sprite = this.scene.add
         .sprite(0, 0, effect.key)
@@ -133,19 +133,5 @@ export class WorkEffects {
     })
     this.pools.set(effect.key, pool)
     return pool
-  }
-
-  /** The strip as one animation, frames in the sheet's order (atelier names them `<tag> <n>`). */
-  private addAnimation(key: string): void {
-    const sheet = this.scene.cache.json.get(key) as { frames: Record<string, { duration: number }> } | undefined
-    if (!sheet) return
-    const names = Object.keys(sheet.frames)
-    const frameMs = sheet.frames[names[0]!]!.duration
-    this.scene.anims.create({
-      key,
-      frames: names.map((frame) => ({ key, frame })),
-      frameRate: MS_PER_SECOND / frameMs,
-      repeat: 0,
-    })
   }
 }
