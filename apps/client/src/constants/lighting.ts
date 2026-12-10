@@ -43,7 +43,7 @@ export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(15), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x0a0502 },
   { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x1c0c06 },
-  { minute: at(18, 30), colour: 0xc890c4, lights: 0.7, glow: 0x200e20 },
+  { minute: at(18, 30), colour: 0x9a8ec8, lights: 0.7, glow: 0x140e22 },
   { minute: at(19), colour: 0x9480c0, lights: 0.9, glow: 0x140c20 },
   { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
 ]
