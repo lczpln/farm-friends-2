@@ -82,6 +82,25 @@ export class Paperdoll {
   }
 
   /**
+   * Lets the looping cycle on show end its round, then plays `cycle` (a gesture settles into rest instead of
+   * snapping out of it mid-move).
+   */
+  playAfterLoop(cycle: CharacterCycle, facing: Facing): void {
+    const tag = cycleTag(cycle, facing)
+    if (tag === this.playing) return
+    this.playing = tag
+    if (!this.sprite.anims.exists(tag)) return
+    if (this.sprite.anims.isPlaying) this.sprite.playAfterRepeat(tag)
+    else this.sprite.play(tag)
+  }
+
+  /** Plays a cycle once, then goes back to `then` (looping). */
+  playOnceThen(cycle: CharacterCycle, then: CharacterCycle, facing: Facing): void {
+    this.playOnce(cycle, facing)
+    this.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.play(then, facing))
+  }
+
+  /**
    * Where a point of the frame on show is (a held piece's anchor, like `regador.bico`), in world px: effects start
    * there (the can's stream from its spout). Undefined when the frame has no such point.
    */

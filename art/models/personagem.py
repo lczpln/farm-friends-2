@@ -392,6 +392,20 @@ CYCLES = {
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),
                    (0.8, {"lift": 0.03, "spine": -6, "arm.r": -8, "arm.l": -8, "fore.r": -120, "fore.l": -120}), (1, {})]),
+    # falar (Lucas 2026-12-10, the farm-creation talk): a loop while a line types out. The right hand comes up, open,
+    # and sweeps out to the side on the stressed beat while the head tips; the left hand answers with a smaller beat.
+    # Moves stay several art px wide, so they read as gestures and never as sub-pixel shimmer.
+    "falar": (8, [(0, {"arm.r": -30, "fore.r": -40, "arm.l": -10, "fore.l": -20}),
+                  (0.25, {"arm.r": -70, "fore.r": -30, "armz.r": -60, "head": 6, "spine": -3, "arm.l": -15, "fore.l": -35}),
+                  (0.5, {"arm.r": -55, "fore.r": -20, "armz.r": -80, "head": -4, "arm.l": -30, "fore.l": -40, "armz.l": 40}),
+                  (0.75, {"arm.r": -75, "fore.r": -35, "armz.r": -45, "head": 5, "spine": -2, "arm.l": -15, "fore.l": -30}),
+                  (1, {"arm.r": -30, "fore.r": -40, "arm.l": -10, "fore.l": -20})]),
+    # concordar: played once by the one listening when a line ends: a nod that bobs the whole body a little (it must
+    # read from behind too, where the face is hidden), both hands opening low at the sides, back to rest
+    "concordar": (6, [(0, {}), (0.3, {"head": 26, "spine": 8, "drop": 0.06, "arm.r": -25, "arm.l": -25, "armz.r": -30,
+                                      "armz.l": 30, "fore.r": -35, "fore.l": -35}),
+                      (0.55, {"head": -6, "lift": 0.02, "arm.r": -15, "arm.l": -15, "armz.r": -20, "armz.l": 20}),
+                      (0.8, {"head": 16, "spine": 4, "drop": 0.03, "arm.r": -10, "arm.l": -10}), (1, {})]),
 }
 
 

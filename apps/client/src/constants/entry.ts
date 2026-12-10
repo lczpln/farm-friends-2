@@ -3,6 +3,7 @@
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
 import { atDensity, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import { LIGHT_MAP_DEPTH } from './lighting'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
 export const ENTRY_QUERY_FLAG = 'entrada'
@@ -16,12 +17,16 @@ export const BUTTON_FONT_INFO_KEY = 'fonte_botao_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 
-/** Above the backdrop, the characters and every widget. */
+/**
+ * Above the backdrop, the characters and every widget. The paper sits above the hour's light map (LIGHT_MAP_DEPTH and
+ * what is added over it), so only the scene behind it takes the light: the farm-creation talk is lit like the farm.
+ */
+const OVER_THE_LIGHT = LIGHT_MAP_DEPTH + 1000
 export const ENTRY_DEPTH = {
   backdrop: 0,
   characters: 10,
-  widgets: 100,
-  overlay: 200,
+  widgets: OVER_THE_LIGHT + 100,
+  overlay: OVER_THE_LIGHT + 200,
 } as const
 
 export const LAYOUT = {
@@ -103,6 +108,9 @@ export const PREVIEW_FEEL = {
   /** Where a drag turns the farmer: this box stands on its feet, centred. */
   dragArea: { width: atDensity(40), height: atDensity(52) },
 } as const
+
+/** The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown. */
+export const TALK_FEEL = { nodAfterMs: 250 } as const
 
 /** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */
 export const BACKDROP_LIFE = { skyDriftPxPerSecond: atDensity(1.5) } as const

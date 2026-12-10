@@ -1,4 +1,12 @@
-import { BIOMES, BIOME_TEXT, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome, type CharacterLook } from '@ff2/shared'
+import {
+  BIOMES,
+  BIOME_TEXT,
+  FARM_NAME_MAX_LENGTH,
+  validateFarmName,
+  type Biome,
+  type CharacterLook,
+  type Facing,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
@@ -29,7 +37,9 @@ import { stackTops } from '../../ui/columnLayout'
 import { addIcon } from '../../ui/icons'
 import { PictureButton } from '../../ui/PictureButton'
 import { TextField } from '../../ui/TextField'
-import { addBackdrop, addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { addVeil, fadeIn, goToStep, relayoutOnResize } from './entryScreen'
+import { LivingStage, type StageBounds } from './LivingStage'
+import { TalkGestures, type Talker } from './TalkGestures'
 
 const VEIL_ALPHA = 0.35
 /** The reveal dims the farm more, so the card column reads as one moment and not as UI over a busy map. */
@@ -42,6 +52,10 @@ const BIOME_ICON: Record<Biome, string> = {
 }
 
 type Step = 'story' | 'deed' | 'reveal'
+
+/** The uncle at the porch faces down-right toward the player, who faces him up-left. */
+const UNCLE_FACING: Facing = 'down-right'
+const PLAYER_FACING: Facing = 'up-left'
 
 interface FarmCreationData {
   look?: CharacterLook | null
@@ -66,6 +80,8 @@ export class FarmCreationScene extends Phaser.Scene {
   private drawPending = false
   /** Tio Cedinho already said his line on the reveal: show "Começar" straight away (after a resize). */
   private talked = false
+  /** Tio Cedinho gestures as he talks, the player nods. */
+  private gestures: TalkGestures | undefined
 
   constructor() {
     super(SCENE_KEY.farmCreation)
@@ -83,9 +99,8 @@ export class FarmCreationScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this)
-    const backdrop = addBackdrop(this, ENTRY_SCENE.abandonedFarm)
-    this.raiseBackdrop(backdrop)
-    this.addCharacters(backdrop)
+    const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
+    this.addCharacters(stage.bounds)
     if (this.step === 'story') this.tellStory()
     else if (this.step === 'deed') this.showDeed()
     else if (this.farm) this.reveal(this.farm, this.drawPending)
@@ -99,27 +114,28 @@ export class FarmCreationScene extends Phaser.Scene {
   }
 
   /**
-   * Slides the backdrop up until the characters' feet clear the speech box (a short phone screen would hide them
-   * behind it), never so far that its bottom edge comes into view.
+   * Slides the backdrop (`height` tall) up until the characters' feet clear the speech box (a short phone screen would
+   * hide them behind it), never so far that its bottom edge comes into view.
    */
-  private raiseBackdrop(backdrop: Phaser.GameObjects.Image): void {
+  private backdropTop(height: number): number {
     const dialogTop = this.scale.height - LAYOUT.dialogFromBottom - this.textures.getFrame(ENTRY_SCENE.dialogBox).height
     const lowestFoot = Math.max(LAYOUT.uncleFoot.y, LAYOUT.playerFoot.y)
     const wanted = dialogTop - LAYOUT.stageAboveDialog - lowestFoot
-    const lowest = this.scale.height - backdrop.height
-    backdrop.setY(Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), 0)))
+    const lowest = this.scale.height - height
+    return Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), 0))
   }
 
   /** The uncle at the foot of the porch steps, the player in front of him, facing each other. */
-  private addCharacters(backdrop: Phaser.GameObjects.Image): void {
-    const left = backdrop.x - Math.floor(backdrop.width / 2)
-    const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
+  private addCharacters(backdrop: StageBounds): void {
+    const place = (look: CharacterLook, foot: { x: number; y: number }, facing: Facing): Talker => {
       const doll = new Paperdoll(this, look)
-      doll.sprite.setPosition(left + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
+      doll.sprite.setPosition(backdrop.x + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
+      return { doll, facing }
     }
-    place(UNCLE_LOOK, LAYOUT.uncleFoot, 'down-right')
-    place(this.look, LAYOUT.playerFoot, 'up-left')
+    const uncle = place(UNCLE_LOOK, LAYOUT.uncleFoot, UNCLE_FACING)
+    const player = place(this.look, LAYOUT.playerFoot, PLAYER_FACING)
+    this.gestures = new TalkGestures(this, uncle, player)
   }
 
   private dialog(): DialogBox {
@@ -130,6 +146,7 @@ export class FarmCreationScene extends Phaser.Scene {
       ENTRY_TEXT.uncleName,
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
+    this.gestures?.follow(box)
     return box
   }
 

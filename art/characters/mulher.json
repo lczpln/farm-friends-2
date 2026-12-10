@@ -206,6 +206,23 @@
      "name": "pull"
     }
    ]
+  },
+  "falar": {
+   "clip": "falar",
+   "frames": 8,
+   "fps": 8
+  },
+  "concordar": {
+   "clip": "concordar",
+   "frames": 6,
+   "durations": [
+    80,
+    180,
+    220,
+    120,
+    180,
+    100
+   ]
   }
  },
  "tools": {

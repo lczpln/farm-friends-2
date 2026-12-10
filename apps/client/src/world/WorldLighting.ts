@@ -1,4 +1,3 @@
-import { tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   CARRIED_LIGHT_LIFT,
@@ -21,7 +20,7 @@ import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './dayli
 import { glowAtlas } from './glowTexture'
 import { loopOnPiece } from './pieceEffects'
 import { pieceNameOf } from './pieceName'
-import { worldBoundsOf } from './worldBounds'
+import type { LitGround } from './worldBounds'
 
 /** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
 interface PlacedLight {
@@ -36,6 +35,8 @@ interface PlacedLight {
 
 /** Bloom halos sit just over the light map, so the night never darkens them. */
 const BLOOM_OVER_MAP = 1
+/** The low sun's glow is added over the light map. */
+const SUN_GLOW_OVER_MAP = 1
 
 const hasBloom = (kind: LightKind): kind is BloomKind => kind in BLOOM_LOOK
 
@@ -88,7 +89,7 @@ export class WorldLighting {
   /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
   constructor(
     private readonly scene: Phaser.Scene,
-    map: GameMap,
+    ground: LitGround,
     private readonly fixedMinute?: number,
   ) {
     const { width, height } = scene.scale
@@ -101,20 +102,11 @@ export class WorldLighting {
       .setVisible(false)
     glowAtlas(scene, GLOW_ATLAS_KEY, LIGHT_LOOK)
     glowAtlas(scene, ATMOSPHERE_TEXTURE.bloom, BLOOM_LOOK)
-    this.atmosphere = new Atmosphere(scene, worldBoundsOf(map))
-    const corners: [number, number][] = [
-      [0, 0],
-      [map.widthTiles, 0],
-      [map.widthTiles, map.heightTiles],
-      [0, map.heightTiles],
-    ]
-    this.groundDiamond = corners.map(([u, v]) => {
-      const at = tileToWorld(u, v, vec2())
-      return new Phaser.Math.Vector2(at.x, at.y)
-    })
+    this.atmosphere = new Atmosphere(scene, ground.bounds, ground.shadowTop)
+    this.groundDiamond = ground.outline.map((at) => new Phaser.Math.Vector2(at.x, at.y))
     this.sunGlow = scene.add
       .graphics()
-      .setDepth(LIGHT_MAP_DEPTH + 1)
+      .setDepth(LIGHT_MAP_DEPTH + SUN_GLOW_OVER_MAP)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     const onResize = (size: Phaser.Structs.Size) => {

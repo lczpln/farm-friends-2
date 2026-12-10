@@ -30,6 +30,10 @@ export const CHARACTER_CYCLE = {
   water: 'regar',
   plant: 'plantar',
   harvest: 'colher',
+  /** A gesture loop while a line types out (the farm-creation talk). */
+  talk: 'falar',
+  /** The one listening nods once when a line ends. */
+  nod: 'concordar',
   /** The character screen's bigger farmer (its own sheets, PORTRAIT_SHEET_SUFFIX): it breathes and blinks. */
   portrait: 'retrato',
 } as const
