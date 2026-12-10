@@ -9,6 +9,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_galinha",
+    "textureURL": "personagens/galinha.png",
+    "atlasURL": "personagens/galinha.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem",
     "textureURL": "personagens/homem.png",
     "atlasURL": "personagens/homem.json"
@@ -45,9 +51,9 @@
    },
    {
     "type": "aseprite",
-    "key": "efeito_agua-brilho",
-    "textureURL": "efeitos/agua-brilho.png",
-    "atlasURL": "efeitos/agua-brilho.json"
+    "key": "efeito_cisco",
+    "textureURL": "efeitos/cisco.png",
+    "atlasURL": "efeitos/cisco.json"
    },
    {
     "type": "aseprite",

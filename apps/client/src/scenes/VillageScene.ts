@@ -52,11 +52,10 @@ import { FarmHud } from '../ui/FarmHud'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
-import { Occlusion } from '../world/Occlusion'
+import { FarmerGhost } from '../world/FarmerGhost'
+import { OcclusionFade } from '../world/OcclusionFade'
+import { pieceCoversPoint } from '../world/pieceOpacity'
 import { createPieceLayer } from '../world/PieceLayer'
-import { createPlaceholderBuildings } from '../world/PlaceholderBuildings'
-import { PlaceLabels } from '../world/PlaceLabels'
-import { createSignLabels } from '../world/SignLabels'
 import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
 import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
@@ -79,7 +78,7 @@ interface Arrival {
 /**
  * Vila do Sino (M4): one village for everyone, in copies of up to 30 players. Online only: the village room decides
  * where each player stands (it checks every step) and lets them out through the gate back to their farm. The HUD and
- * the bag come along from the farm. Buildings are placeholder boxes until their art lands.
+ * the bag come along from the farm.
  */
 export class VillageScene extends Phaser.Scene {
   private map!: GameMap
@@ -95,8 +94,8 @@ export class VillageScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private bag!: BagPanel
-  private occlusion!: Occlusion
-  private placeLabels!: PlaceLabels
+  private occlusion!: OcclusionFade
+  private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   private audio!: GameAudio
   /** Set once the room let the player through the gate: its closing is then expected. */
@@ -174,18 +173,12 @@ export class VillageScene extends Phaser.Scene {
     const room = this.room!
     new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
     const pieceImages = createPieceLayer(this, this.map, worldBoundsOf(this.map))
-    const placeholders = createPlaceholderBuildings(this, this.map)
     this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
     this.lighting.carry(this.player.sprite)
-    this.occlusion = new Occlusion(this.player)
-    this.occlusion.addImages(pieceImages)
-    for (const building of placeholders) this.occlusion.add(building.occluder)
-    this.placeLabels = new PlaceLabels(this.cameras.main, [
-      ...placeholders.map((building) => building.label),
-      ...createSignLabels(this, this.map, pieceImages),
-    ])
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint)
+    this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {
@@ -245,8 +238,8 @@ export class VillageScene extends Phaser.Scene {
     this.walker.update(deltaMs)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
-    this.occlusion.update(deltaMs)
-    this.placeLabels.update(this.remote.nameBounds())
+    this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
+    this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
   }
 

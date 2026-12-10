@@ -10,6 +10,7 @@ import {
   OCCLUSION_HIDE_AFTER_MS,
   OCCLUSION_SHOW_AFTER_MS,
 } from '../constants/render'
+import { sortYOfDepth } from './depth'
 import { pieceNameOf } from './pieceName'
 
 /** A box in world px. */
@@ -115,7 +116,7 @@ export class OcclusionFade {
     this.body.y = footY - FARMER_BODY_HEIGHT_PX
     for (const occluder of this.occluders) {
       occluder.covering =
-        hidesFarmer(occluder.box, occluder.image.y, this.body, footY) &&
+        hidesFarmer(occluder.box, sortYOfDepth(occluder.image.depth), this.body, footY) &&
         BODY_PROBES.some((share) => this.coversPoint(occluder.image, footX, footY - share * FARMER_BODY_HEIGHT_PX))
     }
   }

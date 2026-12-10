@@ -1,0 +1,37 @@
+{
+ "id": "chafariz",
+ "label": "Chafariz da praça",
+ "glb": {
+  "file": "models/chafariz.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "footprint": [
+  84,
+  84
+ ],
+ "materials": {
+  "pedra": {
+   "material": "pedra-base",
+   "uv": "cyl",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "agua": {
+   "material": "agua"
+  },
+  "pedra-clara": {
+   "material": "pedra-base",
+   "uv": "cyl",
+   "values": {
+    "brightness": 0.2
+   }
+  },
+  "bica": {
+   "material": "ferro-fino"
+  }
+ }
+}

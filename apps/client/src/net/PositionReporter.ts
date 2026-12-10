@@ -12,7 +12,10 @@ export class PositionReporter {
   private readonly current: MoveMessage = { x: 0, y: 0, facing: '', moving: false }
   private sentAt = 0
 
-  constructor(private readonly room: Room) {}
+  constructor(private readonly room: Room) {
+    // Reports sent while the connection was down were lost: send the next one even if the farmer stood still.
+    room.onReconnect(() => this.forget())
+  }
 
   report(position: Vec2, facing: Facing, moving: boolean, now = performance.now()): void {
     this.current.x = position.x
@@ -37,6 +40,12 @@ export class PositionReporter {
     this.room.send(FARM_MSG.move, c)
     Object.assign(this.last, c)
     this.sentAt = now
+  }
+
+  /** Forgets what was sent, so the next report goes out whatever it says. */
+  forget(): void {
+    this.last.x = Number.NaN
+    this.last.y = Number.NaN
   }
 
   /** The server put the farmer back: the next report starts from there. */

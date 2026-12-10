@@ -6,7 +6,7 @@ import type { GameClock } from '../state/GameClock'
 /**
  * Keeps the game clock on the server's: asks the time a few times and trusts the reply with the shortest round trip
  * (its network delay is the smallest), assuming the delay is the same both ways. Again every so often, and when the
- * page comes back (a phone that slept).
+ * page comes back (a phone that slept) or the connection does.
  */
 export class ClockSync {
   private best: { rtt: number; offset: number } | null = null
@@ -20,6 +20,8 @@ export class ClockSync {
     private readonly clock: GameClock,
   ) {
     room.onMessage(FARM_MSG.time, (reply: TimeReply) => this.onReply(reply))
+    // Requests sent while the connection was down were lost.
+    room.onReconnect(() => this.burst())
     this.burst()
     this.timer = window.setInterval(() => this.burst(), CLOCK_SYNC.everyMs)
     document.addEventListener('visibilitychange', this.onVisible)

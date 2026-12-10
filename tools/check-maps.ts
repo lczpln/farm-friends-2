@@ -1,17 +1,26 @@
 /**
- * Validates every map in maps/: the loader's own checks, the ground (atelier's tileset), pieces known to the atelier atlas, and doors that lead to
- * a real map and spawn. Exits 1 with every problem listed. Runs in CI.
+ * Validates every map in maps/: the loader's own checks, the ground (atelier's tileset), pieces known to the atelier atlas, doors that lead to
+ * a real map and spawn, and ways kept clear: no piece stands on a spawn, every spawn can walk to every door, and
+ * every free path cell can be walked to (critic, 2026-12-09). Exits 1 with every problem listed. Runs in CI.
  * usage: pnpm check:maps
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  findPath,
+  FOOTPRINT_HALF_SIZE_TILES,
+  GROUND_TERRAIN,
+  DEFAULT_SPAWN,
+  type Ground,
   GroundTileset,
+  isPointInPolygon,
+  vec2,
   loadTiledMap,
   MapFormatError,
   readGround,
   type GameMap,
+  type GroundPolygon,
   type GroundTilesetData,
   type TiledMap,
 } from '@ff2/shared'
@@ -21,11 +30,14 @@ const MAPS_DIR = join(ROOT, 'maps')
 const ATLAS_FILE = join(ROOT, 'apps/client/public/assets/atelier/phaser/pecas.json')
 const GROUND_INFO_FILE = join(ROOT, 'apps/client/public/assets/atelier/tiles/chao.json')
 const MAP_EXTENSION = '.tmj'
+/** A walk counts as reaching a door when it ends this close to the door's middle (tiles). */
+const DOOR_REACH_TILES = 1
 
 const atlasFrames = new Set(Object.keys((JSON.parse(readFileSync(ATLAS_FILE, 'utf8')) as { frames: object }).frames))
 const groundTileset = new GroundTileset(JSON.parse(readFileSync(GROUND_INFO_FILE, 'utf8')) as GroundTilesetData)
 const problems: string[] = []
 const maps = new Map<string, GameMap>()
+const grounds = new Map<string, Ground>()
 
 for (const file of readdirSync(MAPS_DIR).filter((name) => name.endsWith(MAP_EXTENSION))) {
   const id = basename(file, MAP_EXTENSION)
@@ -41,6 +53,7 @@ for (const file of readdirSync(MAPS_DIR).filter((name) => name.endsWith(MAP_EXTE
       }
     }
     problems.push(...groundProblems.map((problem) => `${file}: ${problem}`))
+    grounds.set(id, ground)
   } catch (error) {
     const found = error instanceof MapFormatError ? error.problems : [String(error)]
     problems.push(...found.map((problem) => `${file}: ${problem}`))
@@ -56,6 +69,77 @@ for (const [id, map] of maps) {
     if (!target) problems.push(`${id}: door "${door.name}" leads to unknown map "${door.targetMap}"`)
     else if (!target.spawns.has(door.targetSpawn)) {
       problems.push(`${id}: door "${door.name}" leads to unknown spawn "${door.targetSpawn}" in "${door.targetMap}"`)
+    }
+  }
+}
+
+function middleOf(area: GroundPolygon): { x: number; y: number } {
+  const sum = area.reduce((total, point) => ({ x: total.x + point.x, y: total.y + point.y }), { x: 0, y: 0 })
+  return { x: sum.x / area.length, y: sum.y / area.length }
+}
+
+/** Every collision cell the farmer fits in that can be walked to from `from`. */
+function walkableFrom(map: GameMap, from: { x: number; y: number }): Uint8Array {
+  const grid = map.collision
+  const fits = (column: number, row: number) =>
+    !grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)
+  const seen = new Uint8Array(grid.columns * grid.rows)
+  const start = grid.cellOf(from.y) * grid.columns + grid.cellOf(from.x)
+  const queue = [start]
+  seen[start] = 1
+  while (queue.length > 0) {
+    const cell = queue.pop()!
+    const column = cell % grid.columns
+    const row = Math.floor(cell / grid.columns)
+    for (const [dc, dr] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
+      const [c, r] = [column + dc, row + dr]
+      const next = r * grid.columns + c
+      if (c < 0 || r < 0 || c >= grid.columns || r >= grid.rows || seen[next] || !fits(c, r)) continue
+      seen[next] = 1
+      queue.push(next)
+    }
+  }
+  return seen
+}
+
+for (const [id, map] of maps) {
+  for (const piece of map.pieces) {
+    for (const [name, spawn] of map.spawns) {
+      if (piece.footprint.length > 0 && isPointInPolygon(spawn.x, spawn.y, piece.footprint)) {
+        problems.push(`${id}: piece "${piece.piece}" stands on spawn "${name}"`)
+      }
+    }
+  }
+  for (const [name, spawn] of map.spawns) {
+    if (map.collision.isSquareBlocked(spawn.x, spawn.y, FOOTPRINT_HALF_SIZE_TILES)) {
+      problems.push(`${id}: spawn "${name}" is blocked`)
+      continue
+    }
+    for (const door of map.doors) {
+      const middle = middleOf(door.area)
+      const end = findPath(map.collision, vec2(spawn.x, spawn.y), vec2(middle.x, middle.y)).at(-1)
+      if (!end || Math.hypot(end.x - middle.x, end.y - middle.y) > DOOR_REACH_TILES) {
+        problems.push(`${id}: spawn "${name}" cannot walk to door "${door.name}"`)
+      }
+    }
+  }
+  // No street cut off: the farmer can walk to the middle of every path cell that is free, from the first spawn.
+  const ground = grounds.get(id)
+  const spawn = map.spawns.get(DEFAULT_SPAWN)
+  if (!ground || !spawn) continue
+  const reached = walkableFrom(map, spawn)
+  const grid = map.collision
+  for (let v = 0; v < ground.height; v++) {
+    for (let u = 0; u < ground.width; u++) {
+      if (ground.terrainOf(u, v) !== GROUND_TERRAIN.path) continue
+      const [column, row] = [grid.cellOf(u + 0.5), grid.cellOf(v + 0.5)]
+      if (grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)) continue
+      if (!reached[row * grid.columns + column]) problems.push(`${id}: path cell ${u},${v} cannot be walked to`)
     }
   }
 }

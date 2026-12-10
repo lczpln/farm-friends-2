@@ -17,7 +17,8 @@ export const DEPTH = {
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   bubbles: 900_000,
-  debugOverlay: 1_000_000,
+  /** Over the world and bubbles, under the screen UI (UI_DEPTH), so proofs read the notices. */
+  debugOverlay: 940_000,
 } as const
 
 /** Pieces drawn flat on the ground instead of y-sorted (atelier pieces with no height). */

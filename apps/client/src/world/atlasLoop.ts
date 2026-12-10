@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { LOOP_FOREVER } from './stripAnimation'
+import { LOOP_FOREVER } from '../entities/asepriteSheet'
 
 const MS_PER_SECOND = 1000
 

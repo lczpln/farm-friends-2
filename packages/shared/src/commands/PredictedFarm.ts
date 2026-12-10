@@ -12,7 +12,8 @@ import { applyTilesToGround } from '../farming/plots'
  */
 const PENDING_DICE = () => 1
 
-interface PendingCommand {
+/** A command sent and not answered yet, as it went to the server. */
+export interface PendingCommand {
   seq: number
   command: PlayerCommand
   now: EpochMs
@@ -54,6 +55,11 @@ export class PredictedFarm {
     return this.pending.length
   }
 
+  /** Commands sent and not answered yet, oldest first (to send again after a reconnect). */
+  get unanswered(): readonly PendingCommand[] {
+    return this.pending
+  }
+
   /**
    * Runs a player's command on the predicted farm. Returns its outcome and, when the rules allowed it, the sequence
    * number to send it with (a refused command is not sent: nothing would change).
@@ -75,8 +81,9 @@ export class PredictedFarm {
   }
 
   /**
-   * The server sent its whole doc: on joining, or with the answer to a command it refused (the prediction had
-   * drifted from the truth). Starts again from it; commands sent after `answeredSeq` stay predicted on top.
+   * The server sent its whole doc: on joining, on reconnecting, or with the answer to a command it refused (the
+   * prediction had drifted from the truth). Starts again from it; commands sent after `answeredSeq` stay predicted
+   * on top (the doc already holds the rest).
    */
   reset(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, answeredSeq = Number.POSITIVE_INFINITY): GroundCell[] {
     this.confirmed.doc = cloneDoc(serverDoc)

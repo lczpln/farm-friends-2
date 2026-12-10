@@ -1,6 +1,6 @@
 {
  "id": "titulo-sitio",
- "label": "Tela de título: o sítio (retrato)",
+ "label": "Tela de t\u00edtulo: o s\u00edtio (retrato)",
  "mode": "screen",
  "size": [
   864,
@@ -640,7 +640,7 @@
   {
    "piece": "mato",
    "at": [
-    143,
+    103,
     866
    ],
    "anchor": "foot",
@@ -651,7 +651,7 @@
   {
    "piece": "mato",
    "at": [
-    90,
+    50,
     874
    ],
    "anchor": "foot",
@@ -671,7 +671,7 @@
   {
    "piece": "mato",
    "at": [
-    138,
+    98,
     882
    ],
    "anchor": "foot",
@@ -681,7 +681,7 @@
   {
    "piece": "mato",
    "at": [
-    106,
+    66,
     890
    ],
    "anchor": "foot",
@@ -773,8 +773,8 @@
   {
    "piece": "cerca",
    "at": [
-    48,
-    1096
+    29,
+    1100
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -783,8 +783,8 @@
   {
    "piece": "cerca",
    "at": [
-    176,
-    1148
+    138,
+    1156
    ],
    "anchor": "foot",
    "layer": "coisas",
@@ -814,8 +814,8 @@
   {
    "piece": "porteira",
    "at": [
-    288,
-    1174
+    230,
+    1200
    ],
    "anchor": "foot",
    "layer": "coisas",

@@ -1,9 +1,9 @@
 import { tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
+import { addStripAnimation } from '../entities/asepriteSheet'
 import type { DollPoint } from '../entities/Paperdoll'
 import { depthOfFoot } from '../world/depth'
-import { addStripAnimation } from '../world/stripAnimation'
 
 const CELL_CENTRE = 0.5
 /** Over the crop and the farmer standing on the same cell. */
@@ -122,7 +122,7 @@ export class WorkEffects {
     const ready = this.pools.get(effect.key)
     if (ready) return ready
     if (!this.scene.textures.exists(effect.key)) return undefined
-    addStripAnimation(this.scene, effect.key, 0)
+    addStripAnimation(this.scene, effect.key)
     const pool = Array.from({ length: EFFECT_POOL }, () => {
       const sprite = this.scene.add
         .sprite(0, 0, effect.key)

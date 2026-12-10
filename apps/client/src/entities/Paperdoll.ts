@@ -3,33 +3,14 @@ import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
+import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { CharacterSheets } from './characterSheets'
 
-const MS_PER_SECOND = 1000
-const LOOP_FOREVER = -1
 const PLAY_ONCE = 0
 const WHOLE_SOURCE_FRAME = '__BASE'
 /** Phaser's built-in empty texture: what the sprite shows until its look is loaded. */
 const EMPTY_TEXTURE = '__DEFAULT'
 
-/** The part of an Aseprite sheet (hash format) the game needs. */
-interface AsepriteSheet {
-  frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; duration: number }>
-  meta: {
-    size: { w: number; h: number }
-    frameTags: { name: string; from: number; to: number; direction?: string; repeat?: string }[]
-    /** Where each held piece's hand and anchors are, per frame (frame counted in the whole sheet, art px of the frame). */
-    points?: SheetPoint[]
-  }
-}
-/** A point of a frame (atelier `meta.points`): a held piece's hand or one of its anchors, like `regador.bico`. */
-interface SheetPoint {
-  frame: number
-  name: string
-  x: number
-  y: number
-  front: boolean
-}
 /** A point of the frame on show, in world px, and whether it is in front of the body. */
 export interface DollPoint {
   x: number
@@ -196,31 +177,5 @@ function dropSheets(scene: Phaser.Scene, keys: readonly string[]): void {
   for (const key of keys) {
     if (scene.textures.exists(key)) scene.textures.remove(key)
     if (scene.cache.json.exists(key)) scene.cache.json.remove(key)
-  }
-}
-
-/**
- * Gives the sprite the sheet's tags as animations. Built here rather than with Phaser's createFromAseprite, which
- * expects frames named by their number; atelier names them `<tag> <n>`, so the frames are taken in the sheet's order.
- * Each frame keeps its own duration (work cycles hold the blow longer than the wind-up).
- */
-function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey: string, sheet: AsepriteSheet): void {
-  const names = Object.keys(sheet.frames)
-  for (const tag of sheet.meta.frameTags) {
-    // A new look replaces the tag's frames: the sprite keeps one animation per tag name.
-    sprite.anims.remove(tag.name)
-    const frames = names.slice(tag.from, tag.to + 1)
-    // The shortest frame sets the rate; longer frames add their extra time.
-    const frameMs = Math.min(...frames.map((frame) => sheet.frames[frame]!.duration))
-    sprite.anims.create({
-      key: tag.name,
-      frames: frames.map((frame) => ({
-        key: textureKey,
-        frame,
-        duration: sheet.frames[frame]!.duration - frameMs,
-      })),
-      frameRate: MS_PER_SECOND / frameMs,
-      repeat: LOOP_FOREVER,
-    })
   }
 }

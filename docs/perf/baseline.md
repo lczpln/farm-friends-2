@@ -72,6 +72,19 @@ rows above; the worst case to draw needs a farm grown on the server.
 |---|---|---|---|---|---|---|---|
 | 2026-12-07 | online only, empty field | desktop / phone | 59.7 / 60.0 | 16.68 / 16.67 | 21.67 / 16.68 | 2 / 13 | 23.4 / 23.4 |
 
+Online perf walk with visitors (2026-12-09, M3 farm room follow-ups): `pnpm perf` walks each profile twice, alone and
+with 4 visitors in the farm room (bots with no screen, `apps/server/src/testing/visitorBots.ts`: dev players who join
+by the farm's name and walk the same route at the client's move rate). Same machine, one run:
+
+| date | build | profile | visitors | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 | reconnect on the same seat, visitor HUD | desktop | 0 / 4 | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 2 / 2 | 26.3 / 29.8 |
+| 2026-12-09 | reconnect on the same seat, visitor HUD | phone | 0 / 4 | 60.0 / 60.0 | 16.67 / 16.67 | 16.68 / 16.68 | 13 / 20.4 (max 22) | 28.0 / 29.8 |
+
+Four visitors keep the frame rate; the heap grows about 2-3 MB (their dolls and names). On the phone profile each
+visitor on screen adds about 2 draw calls: every farmer's doll is baked into a texture of its own, so remote farmers
+do not batch with the pieces atlas. Worth packing baked dolls into a shared atlas before busy rooms (village, M4).
+
 Runtime light (2026-12-09, beauty pass step 1): the walk now runs at 22h Brasília (`?perf&hora=22`), the light's
 worst case: the screen light map is redrawn whenever the camera moves with a lit window on screen, and the house's
 lantern flickers. Same machine, same build, back to back (`hora=12` hides the light map; SwiftShader, noisy):

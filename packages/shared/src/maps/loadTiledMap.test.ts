@@ -71,7 +71,7 @@ describe('loadTiledMap', () => {
       }),
     )
     expect(map.widthTiles).toBe(10)
-    expect(map.pieces).toEqual([{ id: 2, piece: 'poco', position: { x: 3, y: 2 } }])
+    expect(map.pieces).toMatchObject([{ id: 2, piece: 'poco', position: { x: 3, y: 2 } }])
     expect(map.spawns.get('start')).toEqual({ x: 1, y: 1 })
     expect(map.zones[0]?.kind).toBe('plot')
     expect(map.doors[0]).toMatchObject({ targetMap: 'town', targetSpawn: 'start' })
@@ -91,6 +91,10 @@ describe('loadTiledMap', () => {
     expect(map.collision.isBlockedAt(3.6, 2.2)).toBe(true)
     expect(map.collision.isBlockedAt(3, 2.9)).toBe(false)
     expect(map.collision.isBlockedAt(4.4, 2)).toBe(false)
+    // The piece keeps its footprint on the map, for checks such as nothing standing on a spawn.
+    const us = map.pieces[0]!.footprint.map((point) => point.x)
+    const vs = map.pieces[0]!.footprint.map((point) => point.y)
+    expect([Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)]).toEqual([2, 4, 1.5, 2.5])
   })
 
   it('lists every problem of a broken map at once', () => {

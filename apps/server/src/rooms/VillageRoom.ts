@@ -72,7 +72,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       }),
     )
     // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
-    client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now() } satisfies DocMessage)
+    // The village takes no commands, so none was answered.
+    client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
   }
 
   override onLeave(client: VillageClient): void {

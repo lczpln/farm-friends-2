@@ -183,7 +183,7 @@ export class WorldLighting {
         const y = Math.round(light.y - top)
         if (!this.inView(x, y, look)) continue
         stamp.tint = look.colour
-        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase)
+        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
         map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
         this.drawn++
       }

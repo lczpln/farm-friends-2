@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { EFFECT } from '../constants/effects'
 import { FISH_RING_EVERY_MS } from '../constants/motion'
-import { addStripAnimation, LOOP_FOREVER } from './stripAnimation'
+import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
 import { layoutWaterLife, type WaterGround } from './waterLife'
 
 const PLAY_ONCE = 0

@@ -1,0 +1,16 @@
+{
+ "id": "ui-barra-palha",
+ "label": "Entrada: Palha que enche a barra de carregar",
+ "mode": "screen",
+ "size": [
+  488,
+  32
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "palha"
+ },
+ "items": []
+}
