@@ -26,6 +26,10 @@ export interface LitGround {
   bounds: WorldBounds
   /** Cloud shadows are cut above this y (a screen scene's sky band ends there); none on a map. */
   shadowTop?: number
+  /** A screen scene's sky band (screen y): lit by its own ramp (SKY_LIGHT_KEYS), not the world's colour. */
+  sky?: { top: number; bottom: number }
+  /** How much of the low sun's glow the ground takes (1 on a map). */
+  glowShare?: number
 }
 
 /** A map's ground: its diamond, and the rectangle round it. */
@@ -39,8 +43,22 @@ export function litGroundOfMap(map: GameMap): LitGround {
   return { outline: corners.map(([u, v]) => tileToWorld(u, v, vec2())), bounds: worldBoundsOf(map) }
 }
 
-/** A flat picture's ground (a screen scene): a rectangle, glowed all over, its clouds' shadows below `shadowTop`. */
-export function litGroundOfRect(bounds: WorldBounds, shadowTop?: number): LitGround {
+/**
+ * A screen scene's ground: the picture's rectangle below its sky band (from `skyBottom`): glowed (by `glowShare` of
+ * the farm's glow) and crossed by cloud shadows; the sky band above it takes its own light.
+ */
+export function litGroundOfScreen(bounds: WorldBounds, skyBottom: number, glowShare: number): LitGround {
+  const ground = { ...bounds, y: skyBottom, height: bounds.y + bounds.height - skyBottom }
+  return {
+    ...litGroundOfRect(ground),
+    shadowTop: skyBottom,
+    sky: { top: Math.min(bounds.y, 0), bottom: skyBottom },
+    glowShare,
+  }
+}
+
+/** A flat rectangle of ground, glowed and crossed by clouds all over. */
+export function litGroundOfRect(bounds: WorldBounds): LitGround {
   const { x, y, width, height } = bounds
   const outline = [
     { x, y },
@@ -48,5 +66,5 @@ export function litGroundOfRect(bounds: WorldBounds, shadowTop?: number): LitGro
     { x: x + width, y: y + height },
     { x, y: y + height },
   ]
-  return { outline, bounds, shadowTop }
+  return { outline, bounds }
 }

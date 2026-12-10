@@ -210,7 +210,16 @@
   "falar": {
    "clip": "falar",
    "frames": 8,
-   "fps": 8
+   "durations": [
+    110,
+    120,
+    200,
+    200,
+    110,
+    130,
+    200,
+    110
+   ]
   },
   "concordar": {
    "clip": "concordar",

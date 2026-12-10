@@ -109,8 +109,29 @@ export const PREVIEW_FEEL = {
   dragArea: { width: atDensity(40), height: atDensity(52) },
 } as const
 
-/** The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown. */
-export const TALK_FEEL = { nodAfterMs: 250 } as const
+/**
+ * The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown; the speaker hops
+ * `hopPx` when a line starts, and the speech dots sit `dotsAboveHead` over their head.
+ */
+export const TALK_FEEL = {
+  nodAfterMs: 250,
+  hopPx: atDensity(1),
+  hopMs: 90,
+  dotsAboveHead: atDensity(4),
+} as const
+
+/** The paper bubble with three bobbing ink dots over whoever is speaking (SpeechDots). */
+export const SPEECH_DOTS = {
+  width: atDensity(17),
+  height: atDensity(9),
+  count: 3,
+  dotRadius: atDensity(1),
+  dotGap: atDensity(4),
+  bobPx: atDensity(1),
+  bobMs: 160,
+  staggerMs: 120,
+  restMs: 260,
+} as const
 
 /** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */
 export const BACKDROP_LIFE = { skyDriftPxPerSecond: atDensity(1.5) } as const

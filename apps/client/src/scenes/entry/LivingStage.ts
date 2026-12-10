@@ -2,7 +2,8 @@ import Phaser from 'phaser'
 import { DEBUG_LIGHT_MINUTE } from '../../debug/debugFlags'
 import { AmbientLife } from '../../world/AmbientLife'
 import { WorldLighting } from '../../world/WorldLighting'
-import { litGroundOfRect } from '../../world/worldBounds'
+import { litGroundOfScreen } from '../../world/worldBounds'
+import { SCREEN_GLOW_SHARE } from '../../constants/lighting'
 import { addBackdrop } from './entryScreen'
 import { addLiveBackdrop, liveSceneInfo } from './LiveBackdrop'
 
@@ -37,14 +38,22 @@ export class LivingStage {
       return
     }
     this.bounds = live.bounds
-    // The clouds' shadows fall on the ground only, below the sky band.
-    this.lighting = new WorldLighting(scene, litGroundOfRect(live.bounds, live.skyBottom), DEBUG_LIGHT_MINUTE)
+    const ground = litGroundOfScreen(live.bounds, live.skyBottom, SCREEN_GLOW_SHARE)
+    this.lighting = new WorldLighting(scene, ground, DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(live.pieces)
     this.ambient = new AmbientLife(scene, live.pieces)
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this),
     )
+  }
+
+  /**
+   * A small warm light on people standing on the stage (the farm's carried light), so they don't sink into the night
+   * (critic r1). `foot` is a screen point.
+   */
+  lightUp(foot: { x: number; y: number }): void {
+    this.lighting?.carry(foot)
   }
 
   private update(): void {

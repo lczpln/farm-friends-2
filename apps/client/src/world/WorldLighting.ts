@@ -6,6 +6,7 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
+  SKY_LIGHT_BANDS,
   NIGHT_EFFECT_LIGHTS,
   NIGHT_EFFECT_OVER_MAP,
   PIECE_NIGHT_EFFECTS,
@@ -16,7 +17,15 @@ import {
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
-import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
+import {
+  brazilMinuteOfDay,
+  daylightAt,
+  flickerAt,
+  mixColour,
+  skyLightAt,
+  type Daylight,
+  type SkyLight,
+} from './daylight'
 import { glowAtlas } from './glowTexture'
 import { loopOnPiece } from './pieceEffects'
 import { pieceNameOf } from './pieceName'
@@ -72,10 +81,23 @@ export class WorldLighting {
   /** Effects shown only at night (PIECE_NIGHT_EFFECTS), such as a lamp caught in the fountain's water. */
   private readonly nightEffects: Phaser.GameObjects.Sprite[] = []
   private readonly daylight: Daylight = { colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 }
+  /** A screen scene's sky band and its own light (undefined on a map). */
+  private readonly sky: LitGround['sky']
+  private readonly skyLight: SkyLight = { top: DAYLIGHT_NEUTRAL, horizon: DAYLIGHT_NEUTRAL }
+  private readonly glowShare: number
   /** Reused for every stamp so a frame allocates nothing. */
   private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
   /** What the map was last drawn for; NaN forces a redraw. */
-  private readonly last = { colour: NaN, lights: NaN, scrollX: NaN, scrollY: NaN, carrierX: NaN, carrierY: NaN }
+  private readonly last = {
+    colour: NaN,
+    lights: NaN,
+    skyTop: NaN,
+    skyHorizon: NaN,
+    scrollX: NaN,
+    scrollY: NaN,
+    carrierX: NaN,
+    carrierY: NaN,
+  }
   private drawn = 0
   /** Whether any light is a flame (then the map is redrawn every night frame). */
   private hasFlames = false
@@ -104,6 +126,8 @@ export class WorldLighting {
     glowAtlas(scene, ATMOSPHERE_TEXTURE.bloom, BLOOM_LOOK)
     this.atmosphere = new Atmosphere(scene, ground.bounds, ground.shadowTop)
     this.groundDiamond = ground.outline.map((at) => new Phaser.Math.Vector2(at.x, at.y))
+    this.sky = ground.sky
+    this.glowShare = ground.glowShare ?? 1
     this.sunGlow = scene.add
       .graphics()
       .setDepth(LIGHT_MAP_DEPTH + SUN_GLOW_OVER_MAP)
@@ -153,7 +177,9 @@ export class WorldLighting {
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
-    const { colour, lights, glow } = daylightAt(minute, undefined, this.daylight)
+    const { colour, lights } = daylightAt(minute, undefined, this.daylight)
+    const glow = this.glowShare === 1 ? this.daylight.glow : mixColour(0, this.daylight.glow, this.glowShare)
+    if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
     this.hour.lights = lights
     this.sunGlow.setVisible(glow !== 0)
@@ -164,7 +190,8 @@ export class WorldLighting {
     for (const sprite of this.nightEffects) sprite.setVisible(lights >= NIGHT_EFFECT_LIGHTS)
     this.atmosphere.update(lights)
     this.updateBloom(lights)
-    const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0
+    const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
+    const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0 && plainSky
     this.map.setVisible(!plainDay)
     if (plainDay) {
       this.drawn = 0
@@ -204,7 +231,11 @@ export class WorldLighting {
     const carrierX = this.carrier?.x ?? 0
     const carrierY = this.carrier?.y ?? 0
     const carried = lights > 0 && (last.carrierX !== carrierX || last.carrierY !== carrierY)
-    if (!moved && !carried && last.colour === colour && last.lights === lights) return false
+    const { top, horizon } = this.skyLight
+    const sameSky = last.skyTop === top && last.skyHorizon === horizon
+    if (!moved && !carried && sameSky && last.colour === colour && last.lights === lights) return false
+    last.skyTop = top
+    last.skyHorizon = horizon
     last.colour = colour
     last.lights = lights
     last.scrollX = camera.scrollX
@@ -217,6 +248,7 @@ export class WorldLighting {
   private redraw(colour: number, strength: number, camera: Phaser.Cameras.Scene2D.Camera, timeMs: number): void {
     const { map, stamp } = this
     map.fill(colour, 1)
+    this.fillSky()
     this.drawn = 0
     if (strength > 0) {
       const left = camera.scrollX
@@ -241,6 +273,19 @@ export class WorldLighting {
       }
     }
     map.render()
+  }
+
+  /** A screen scene's sky band in its own light: hard steps from the horizon colour at the bottom to the top colour. */
+  private fillSky(): void {
+    if (!this.sky) return
+    const { top, bottom } = this.sky
+    const step = (bottom - top) / SKY_LIGHT_BANDS
+    for (let band = 0; band < SKY_LIGHT_BANDS; band++) {
+      const y = Math.round(top + band * step)
+      const share = band / Math.max(1, SKY_LIGHT_BANDS - 1)
+      const colour = mixColour(this.skyLight.top, this.skyLight.horizon, share)
+      this.map.fill(colour, 1, 0, y, this.map.width, Math.round(top + (band + 1) * step) - y)
+    }
   }
 
   /** Whether a pool with its heart at screen point (x, y) reaches into the view. */

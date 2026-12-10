@@ -14,7 +14,7 @@ const PNG_SUFFIX = '.png'
 type Placement = LiveSceneInfo['placements'][number]
 type SpriteInfo = LiveSceneInfo['sprites'][number]
 type Piece = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite
-type Drawn = Piece | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Container
+type Drawn = Piece | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Container | Phaser.GameObjects.Rectangle
 
 /** A live backdrop on screen: every part sits at its screen px (the container stays at the origin). */
 export interface LiveBackdrop {
@@ -53,6 +53,7 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
     if (layer.kind === SKY_KIND) {
       sky = scene.add.tileSprite(x, y, layer.art[0], layer.art[1], layer.file).setOrigin(0, 0)
       birds = scene.add.container(0, 0)
+      if (y > 0) parts.push(skyAbove(scene, layer.file, y))
       parts.push(sky, birds)
     } else parts.push(scene.add.image(x, y, layer.file).setOrigin(0, 0))
   }
@@ -77,6 +78,15 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
 /** A live backdrop's info (atelier's placements), if it is loaded: its size is known before anything is drawn. */
 export function liveSceneInfo(scene: Phaser.Scene, sceneId: string): LiveSceneInfo | undefined {
   return scene.cache.json.get(liveSceneInfoKey(sceneId)) as LiveSceneInfo | undefined
+}
+
+/**
+ * A tall screen keeps the ground at its bottom (Lucas 2026-12-10, critic: the speech box never sits on black), so the
+ * sky goes on above the picture in its top row's colour.
+ */
+function skyAbove(scene: Phaser.Scene, file: string, skyTop: number): Phaser.GameObjects.Rectangle {
+  const colour = scene.textures.getPixel(0, 0, file)?.color ?? 0
+  return scene.add.rectangle(0, 0, scene.scale.width, skyTop, colour).setOrigin(0, 0)
 }
 
 /** The sky band slides on, whole art px at a time, as long as the screen is up. */

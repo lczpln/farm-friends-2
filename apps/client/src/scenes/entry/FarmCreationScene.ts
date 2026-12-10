@@ -101,6 +101,11 @@ export class FarmCreationScene extends Phaser.Scene {
     fadeIn(this)
     const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
     this.addCharacters(stage.bounds)
+    // One pool between the two feet lights them both.
+    stage.lightUp({
+      x: stage.bounds.x + (LAYOUT.uncleFoot.x + LAYOUT.playerFoot.x) / 2,
+      y: stage.bounds.y + (LAYOUT.uncleFoot.y + LAYOUT.playerFoot.y) / 2,
+    })
     if (this.step === 'story') this.tellStory()
     else if (this.step === 'deed') this.showDeed()
     else if (this.farm) this.reveal(this.farm, this.drawPending)
@@ -122,7 +127,8 @@ export class FarmCreationScene extends Phaser.Scene {
     const lowestFoot = Math.max(LAYOUT.uncleFoot.y, LAYOUT.playerFoot.y)
     const wanted = dialogTop - LAYOUT.stageAboveDialog - lowestFoot
     const lowest = this.scale.height - height
-    return Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), 0))
+    // A tall screen anchors the ground at the bottom; the sky goes on above it (LiveBackdrop).
+    return Math.round(Phaser.Math.Clamp(wanted, Math.min(lowest, 0), Math.max(lowest, 0)))
   }
 
   /** The uncle at the foot of the porch steps, the player in front of him, facing each other. */
@@ -135,7 +141,7 @@ export class FarmCreationScene extends Phaser.Scene {
     }
     const uncle = place(UNCLE_LOOK, LAYOUT.uncleFoot, UNCLE_FACING)
     const player = place(this.look, LAYOUT.playerFoot, PLAYER_FACING)
-    this.gestures = new TalkGestures(this, uncle, player)
+    this.gestures = new TalkGestures(this, uncle, player, ENTRY_DEPTH.widgets)
   }
 
   private dialog(): DialogBox {
