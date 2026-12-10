@@ -1,6 +1,7 @@
 import { findPath, vec2, type CollisionGrid, type Vec2, type WildSpot } from '@ff2/shared'
 import type { Player } from '../entities/Player'
 import { WILD_STAND_DIRECTIONS, WILD_STAND_TILES, WILD_SWING, type WildAction } from '../constants/wilds'
+import { ACTION } from '../constants/interaction'
 
 /** One wild piece the farmer was sent to clear. */
 export interface WildJob {
@@ -25,6 +26,7 @@ export class WildWork {
   private state: State = 'idle'
   private swingMs = 0
   private landed = false
+  private swingAction: WildAction = ACTION.chop
 
   constructor(
     private readonly player: Player,
@@ -63,17 +65,17 @@ export class WildWork {
   }
 
   update(deltaMs: number): void {
-    const job = this.job
-    if (!job) return
+    if (this.state === 'idle') return
     if (this.state === 'walking') {
       if (!this.player.isWalkingPath) this.beginSwing()
       return
     }
+    // The swing plays to its end after the last blow, so the job is kept apart from the swing's action.
     this.swingMs += deltaMs
-    const swing = WILD_SWING[job.action]
+    const swing = WILD_SWING[this.swingAction]
     if (!this.landed && this.swingMs >= swing.impactMs) {
       this.landed = true
-      if (this.land(job) === 'done') this.job = undefined
+      if (this.job && this.land(this.job) === 'done') this.job = undefined
     }
     if (this.swingMs < swing.durationMs) return
     if (this.job) this.beginSwing()
@@ -86,6 +88,7 @@ export class WildWork {
   private beginSwing(): void {
     const job = this.job!
     this.player.face(job.spot.position.x, job.spot.position.y)
+    this.swingAction = job.action
     this.player.startWork(WILD_SWING[job.action].cycle)
     this.swingMs = 0
     this.landed = false

@@ -14,7 +14,7 @@ export type WildTool = (typeof WILD_TOOL)[keyof typeof WILD_TOOL]
 /** Atelier frames of the wild pieces. */
 export const WILD_FRAME = {
   weeds: 'mato',
-  smallTree: 'arvore_pequena',
+  smallTree: 'arvore_nova',
   stump: 'toco',
   twigs: 'gravetos',
 } as const

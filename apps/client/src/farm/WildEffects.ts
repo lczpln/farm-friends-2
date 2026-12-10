@@ -2,7 +2,9 @@ import { tileToWorld, vec2, type Vec2, type WildSpot } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
-import { STUMP_PULL_FEEL, TREE_FALL_FEEL, TWIGS_PICK_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
+import { ICONS_KEY } from '../constants/entry'
+import { LOGS_TUMBLE_FEEL, STUMP_PULL_FEEL, TREE_FALL_FEEL, TWIGS_PICK_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
+import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
 import type { WorkEffects } from './WorkEffects'
 
@@ -90,6 +92,7 @@ export class WildEffects {
             const reach = fall.dustReachTiles * away
             this.effects.playAtPoint(EFFECT.dust, spot.position.x + reach, spot.position.y - reach)
             this.effects.playAtPoint(EFFECT.leaves, spot.position.x + reach, spot.position.y - reach)
+            this.logsTumble(spot, away)
           },
         },
         { alpha: 0, duration: fall.fadeMs, onComplete: () => ghost.destroy() },
@@ -112,6 +115,56 @@ export class WildEffects {
     })
     this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
     this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+  }
+
+  /**
+   * Logs knocked off the fallen trunk (Lucas 2026-12-10: "madeiras caindo"): each hops out along the fall, spinning,
+   * bounces once on the grass and fades; the real wood flies to the bag on the server's answer.
+   */
+  private logsTumble(spot: WildSpot, away: number): void {
+    const feel = LOGS_TUMBLE_FEEL
+    const frame = iconFrame(this.scene, feel.iconId)
+    for (let i = 0; i < feel.count; i++) {
+      const reach = (feel.reachTiles[0] + ((feel.reachTiles[1] - feel.reachTiles[0]) * i) / (feel.count - 1)) * away
+      tileToWorld(spot.position.x, spot.position.y, this.foot)
+      const from = { x: this.foot.x, y: this.foot.y }
+      tileToWorld(spot.position.x + reach, spot.position.y - reach * feel.spread[i % feel.spread.length]!, this.foot)
+      const to = { x: this.foot.x, y: this.foot.y }
+      const log = this.scene.add.image(from.x, from.y, ICONS_KEY, frame).setOrigin(0.5, 0.8)
+      log.setDepth(depthOfFoot(to.y) + OVER)
+      const hop = { t: 0 }
+      this.scene.tweens.add({
+        targets: hop,
+        t: 1,
+        delay: i * feel.staggerMs,
+        duration: feel.hopMs,
+        ease: 'Linear',
+        onUpdate: () => {
+          const lift = Math.sin(hop.t * Math.PI) * feel.hopPx
+          log.setPosition(
+            Math.round(from.x + (to.x - from.x) * hop.t),
+            Math.round(from.y + (to.y - from.y) * hop.t - lift),
+          )
+          log.setAngle(away * feel.spinDegrees * hop.t)
+        },
+        onComplete: () =>
+          this.scene.tweens.add({
+            targets: log,
+            y: log.y - feel.bouncePx,
+            duration: feel.bounceMs,
+            yoyo: true,
+            ease: 'Sine.easeOut',
+            onComplete: () =>
+              this.scene.tweens.add({
+                targets: log,
+                alpha: 0,
+                delay: feel.restMs,
+                duration: feel.fadeMs,
+                onComplete: () => log.destroy(),
+              }),
+          }),
+      })
+    }
   }
 
   /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */

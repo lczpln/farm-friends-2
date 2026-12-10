@@ -1373,10 +1373,19 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "tora",
+   "label": "Tora",
    "index": 152,
    "x": 0,
+   "y": 608,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "vidro",
+   "label": "Vidro",
+   "index": 153,
+   "x": 32,
    "y": 608,
    "size": 32,
    "fits": true

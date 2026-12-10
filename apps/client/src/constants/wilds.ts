@@ -63,6 +63,32 @@ export const TREE_FALL_FEEL = {
   dustReachTiles: 1.2,
 } as const
 
+/** Logs knocked off a fallen tree: hops out along the fall (tiles), spin, a bounce, a rest and a fade. */
+export const LOGS_TUMBLE_FEEL = {
+  iconId: 'tora',
+  count: 3,
+  reachTiles: [0.6, 1.4],
+  /** Each log lands a little off the fall's line, by this share of its reach. */
+  spread: [0.4, -0.1, 0.25],
+  staggerMs: 70,
+  hopMs: 320,
+  hopPx: atDensity(14),
+  spinDegrees: 200,
+  bouncePx: atDensity(3),
+  bounceMs: 90,
+  restMs: 500,
+  fadeMs: 250,
+} as const
+
+/** From the last blow until the fallen tree's logs have settled: its wood flies to the bag then. */
+export const TREE_LANDS_MS =
+  TREE_FALL_FEEL.leanMs +
+  TREE_FALL_FEEL.ms +
+  LOGS_TUMBLE_FEEL.staggerMs * (LOGS_TUMBLE_FEEL.count - 1) +
+  LOGS_TUMBLE_FEEL.hopMs +
+  LOGS_TUMBLE_FEEL.bounceMs * 2 +
+  LOGS_TUMBLE_FEEL.restMs
+
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
 
