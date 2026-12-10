@@ -72,6 +72,15 @@
         "audio/sfx/amb_vila.m4a"
       ]
     },
+    "amb_vila_noite": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/amb_vila_noite.ogg",
+        "audio/sfx/amb_vila_noite.m4a"
+      ]
+    },
     "arvore_cai": {
       "kind": "sfx",
       "loop": false,
@@ -178,6 +187,132 @@
       "urls": [
         "audio/sfx/cafe.ogg",
         "audio/sfx/cafe.m4a"
+      ]
+    },
+    "canto_cao_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_cao_1.ogg",
+        "audio/sfx/canto_cao_1.m4a"
+      ]
+    },
+    "canto_cao_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_cao_2.ogg",
+        "audio/sfx/canto_cao_2.m4a"
+      ]
+    },
+    "canto_coruja_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_coruja_1.ogg",
+        "audio/sfx/canto_coruja_1.m4a"
+      ]
+    },
+    "canto_coruja_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_coruja_2.ogg",
+        "audio/sfx/canto_coruja_2.m4a"
+      ]
+    },
+    "canto_galinha_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_galinha_1.ogg",
+        "audio/sfx/canto_galinha_1.m4a"
+      ]
+    },
+    "canto_galinha_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_galinha_2.ogg",
+        "audio/sfx/canto_galinha_2.m4a"
+      ]
+    },
+    "canto_passaro_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_1.ogg",
+        "audio/sfx/canto_passaro_1.m4a"
+      ]
+    },
+    "canto_passaro_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_2.ogg",
+        "audio/sfx/canto_passaro_2.m4a"
+      ]
+    },
+    "canto_passaro_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_3.ogg",
+        "audio/sfx/canto_passaro_3.m4a"
+      ]
+    },
+    "canto_passaro_4": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_4.ogg",
+        "audio/sfx/canto_passaro_4.m4a"
+      ]
+    },
+    "canto_passaro_5": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_5.ogg",
+        "audio/sfx/canto_passaro_5.m4a"
+      ]
+    },
+    "canto_passaro_6": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_passaro_6.ogg",
+        "audio/sfx/canto_passaro_6.m4a"
+      ]
+    },
+    "canto_sapo_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_sapo_1.ogg",
+        "audio/sfx/canto_sapo_1.m4a"
+      ]
+    },
+    "canto_sapo_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/canto_sapo_2.ogg",
+        "audio/sfx/canto_sapo_2.m4a"
       ]
     },
     "carretilha_loop": {
@@ -1692,6 +1827,30 @@
     "cachorro_late": [
       "cachorro_late_1",
       "cachorro_late_2"
+    ],
+    "canto_cao": [
+      "canto_cao_1",
+      "canto_cao_2"
+    ],
+    "canto_coruja": [
+      "canto_coruja_1",
+      "canto_coruja_2"
+    ],
+    "canto_galinha": [
+      "canto_galinha_1",
+      "canto_galinha_2"
+    ],
+    "canto_passaro": [
+      "canto_passaro_1",
+      "canto_passaro_2",
+      "canto_passaro_3",
+      "canto_passaro_4",
+      "canto_passaro_5",
+      "canto_passaro_6"
+    ],
+    "canto_sapo": [
+      "canto_sapo_1",
+      "canto_sapo_2"
     ],
     "colher": [
       "colher_1",
