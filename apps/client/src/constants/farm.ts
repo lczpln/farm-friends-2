@@ -33,3 +33,12 @@ export const THIRST = {
  * rim on the farmer's side (`splashToward` of the way from the well to the farmer, `rimLift` world px up).
  */
 export const WELL_USE = { du: 0, dv: 1.4, splashToward: 0.45, rimLift: atDensity(12) } as const
+/** The well's splash (critic, PR 63 r2): light drops leap 8-12 art px over the rim and fall back over the stone. */
+export const WELL_SPLASH = {
+  count: 4,
+  rise: atDensity(11),
+  spread: atDensity(7),
+  fall: atDensity(4),
+  ms: 420,
+  everyMs: 35,
+} as const

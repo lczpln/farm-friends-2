@@ -32,11 +32,8 @@ export class WorkEffects {
     this.playAtPoint(effect, u + CELL_CENTRE, v + CELL_CENTRE)
   }
 
-  /**
-   * Plays the effect on a ground point (tiles), such as the farmer's foot, or `lift` world px above it (it still
-   * sorts by that ground point). A no-op if its art is not exported.
-   */
-  playAtPoint(effect: EffectArt, u: number, v: number, lift = 0): void {
+  /** Plays the effect on a ground point (tiles), such as the farmer's foot. A no-op if its art is not exported. */
+  playAtPoint(effect: EffectArt, u: number, v: number): void {
     const pool = this.poolOf(effect)
     if (!pool) return
     const index = this.next.get(effect.key) ?? 0
@@ -44,7 +41,7 @@ export class WorkEffects {
     const sprite = pool[index]!
     tileToWorld(u, v, this.foot)
     sprite
-      .setPosition(this.foot.x, this.foot.y - lift)
+      .setPosition(this.foot.x, this.foot.y)
       .setDepth(depthOfFoot(this.foot.y) + ABOVE_FOOT)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
@@ -91,6 +88,46 @@ export class WorkEffects {
           flyer.setVisible(false)
           if (i === 0) this.playAt(effect, u, v)
         },
+      })
+    }
+  }
+
+  /**
+   * A few drops of `art` leap from a ground point (tiles, `lift` world px above it) and fall back, fanned out
+   * sideways: a splash that reads against stone and grass, not only over dark water.
+   */
+  spray(
+    art: EffectArt,
+    u: number,
+    v: number,
+    lift: number,
+    look: { count: number; rise: number; spread: number; fall: number; ms: number; everyMs: number },
+  ): void {
+    if (!this.flyerPoolOf(art)) return
+    tileToWorld(u, v, this.foot)
+    const x = this.foot.x
+    const y = this.foot.y - lift
+    const depth = depthOfFoot(this.foot.y) + ABOVE_FOOT
+    for (let i = 0; i < look.count; i++) {
+      const flyer = this.takeFlyer(art)
+      const side = look.count > 1 ? (i / (look.count - 1)) * 2 - 1 : 0
+      // the middle drops leap highest
+      const rise = look.rise * (1 - Math.abs(side) / 3)
+      flyer.setPosition(x, y).setDepth(depth).setVisible(false)
+      this.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        delay: i * look.everyMs,
+        duration: look.ms,
+        onStart: () => flyer.setVisible(true),
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0
+          flyer.setPosition(
+            Math.round(x + look.spread * side * t),
+            Math.round(y - rise * 4 * t * (1 - t) + look.fall * t * t),
+          )
+        },
+        onComplete: () => flyer.setVisible(false),
       })
     }
   }

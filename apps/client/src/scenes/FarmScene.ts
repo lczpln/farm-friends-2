@@ -46,7 +46,7 @@ import { addText } from '../ui/entryText'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
-import { FARM_REFRESH_MS, WELL_USE } from '../constants/farm'
+import { FARM_REFRESH_MS, WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
   ACTION,
@@ -849,11 +849,12 @@ export class FarmScene extends Phaser.Scene {
     if (this.well) squashFeel(this, this.well, PIECE_SQUASH)
     const toward = WELL_USE.splashToward
     const farmer = this.player.position
-    this.workEffects.playAtPoint(
-      EFFECT.splash,
+    this.workEffects.spray(
+      EFFECT.drop,
       x + (farmer.x - x) * toward,
       y + (farmer.y - y) * toward,
       WELL_USE.rimLift,
+      WELL_SPLASH,
     )
     // Over the farmer's hat, where the harvest stars show: cause and effect together.
     const head = this.farmerOnScreen()
