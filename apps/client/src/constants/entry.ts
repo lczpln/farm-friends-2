@@ -41,7 +41,14 @@ export const LAYOUT = {
   statusLineHeight: atDensity(10),
   previewFoot: atDensity(98),
   previewScale: 2,
-  turnButtonOffsetX: atDensity(46),
+  /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
+  turnButtonOffsetX: atDensity(38),
+  turnButtonAboveFoot: atDensity(14),
+  /**
+   * The dice sits on the options paper's top-left corner (the right one is taken by the first row's arrow), this far
+   * in from its left edge and down from its top, clear of the name field and the "Corpo" label.
+   */
+  diceInset: { x: atDensity(10), y: atDensity(4) },
   optionRowHeight: atDensity(16),
   optionLabelX: atDensity(10),
   optionValueX: atDensity(104),
@@ -73,6 +80,23 @@ export const LAYOUT = {
   /** The drawn ▲/▼ before each line of the biome note: its drawn width (in its icon cell) and the gap to the text. */
   noteMarkerWidth: atDensity(8),
   noteMarkerGap: atDensity(3),
+} as const
+
+/**
+ * The farmer on the character screen answers a change with a hop (squash, rise stretched, land squashed, settle) and a
+ * puff of dust at the feet (Lucas 2026-12-10). Scales are factors of the preview's own scale; a drag across the
+ * farmer of `dragStepPx` turns it one facing.
+ */
+export const PREVIEW_FEEL = {
+  hopPx: atDensity(4),
+  crouch: { scaleX: 1.1, scaleY: 0.9, ms: 60 },
+  rise: { scaleX: 0.94, scaleY: 1.08, ms: 120 },
+  fallMs: 110,
+  land: { scaleX: 1.08, scaleY: 0.92, ms: 70 },
+  settleMs: 120,
+  dragStepPx: atDensity(14),
+  /** Where a drag turns the farmer: this box stands on its feet, centred. */
+  dragArea: { width: atDensity(40), height: atDensity(52) },
 } as const
 
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
@@ -121,6 +145,12 @@ export const COLOUR = {
 export const START_FEEL = { popFromScale: 0.9, pulseScale: 1.05 } as const
 export const PRESSED_TINT = 0xd8c8b0
 export const DISABLED_ALPHA = 0.5
+/** A button that still answers but is not ready yet ("Pronto" with no name): greyed wood, faint label. */
+export const DIMMED_LOOK = { tint: 0x8c8478, captionAlpha: 0.55 } as const
+/** A wood button sinks to this size while pressed (about 5%, Lucas 2026-12-10) and springs back on release. */
+export const BUTTON_FEEL = { pressScale: 0.95, sinkMs: 50, springMs: 120 } as const
+/** "Pronto" pressed with no name: the name field shakes this far, this many swings, over this long. */
+export const FIELD_SHAKE = { px: atDensity(3), swings: 3, ms: 360 } as const
 
 /** Every text of the entry screens (pt-BR, Minas speech for Tio Cedinho). */
 export const ENTRY_TEXT = {
@@ -146,6 +176,8 @@ export const ENTRY_TEXT = {
   deedLabel: 'Nome do sítio:',
   deedPlaceholder: 'Sítio ...',
   characterNamePlaceholder: 'Seu nome',
+  /** The dice button's label (scripted checks press it by this). */
+  randomLook: 'Sortear',
   nameTaken: 'Esse nome já é de outro jogador.',
   biomeTitle: 'Seu chão é',
   uncleName: 'Tio Cedinho',

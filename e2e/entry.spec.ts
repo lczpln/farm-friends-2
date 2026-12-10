@@ -130,6 +130,7 @@ test('a new player goes from the title through login, character and farm creatio
   await waitForScene(page, 'character')
   await press(page, 'Corpo >')
   await press(page, 'Camisa >')
+  await press(page, 'Sortear')
   await press(page, 'Pronto')
   // Without a name the character is not saved.
   expect(await scenes(page)).toContain('character')

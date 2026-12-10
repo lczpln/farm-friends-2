@@ -47,10 +47,15 @@ export class ArrowSelector {
     arrow(LAYOUT.optionArrowOffset, ARROW_RIGHT_ICON, 1)
   }
 
+  /** Shows a choice picked elsewhere (the dice), without calling back. */
+  show(index: number): void {
+    this.index = index
+    retext(this.value, this.choices[index] ?? '', this.valueX, this.centreY)
+  }
+
   private step(by: number): void {
     const count = this.choices.length
-    this.index = (this.index + by + count) % count
-    retext(this.value, this.choices[this.index] ?? '', this.valueX, this.centreY)
+    this.show((this.index + by + count) % count)
     this.onChange(this.index)
   }
 }

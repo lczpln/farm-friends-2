@@ -56,6 +56,11 @@ export class CharacterDraft {
     else this.wearIndex.set(option, index)
   }
 
+  /** The dice: every row picks one of its choices at random (`random` gives [0, 1), Math.random by default). */
+  randomize(random: () => number = Math.random): void {
+    for (const option of this.options()) this.pick(option.id, Math.floor(random() * option.choices.length))
+  }
+
   get body(): CharacterBody {
     return CHARACTER_BODIES[this.bodyIndex] ?? CHARACTER_BODIES[0]
   }

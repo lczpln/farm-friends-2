@@ -19,6 +19,15 @@ sfx("ui_fechar", { norm: -12 }, papel(4000, 1300, 0.12, 5), at(0.1, toc(900, { v
 sfx("ui_negado", { norm: -12 }, toc(420, { vol: 1 }), at(0.09, toc(330, { vol: 0.9 })),
   tone({ wave: "triangle", freq: 220, to: 180, dur: 0.12, env: [0.003, 0.08, 0.3, 0.06], vol: 0.25 }))
 
+// Character screen (Lucas 2026-12-10): clothes changed = a soft swish of cloth (low, muffled, two strokes);
+// the dice = a small wooden die tumbling on paper, its knocks closing up and fading.
+const tecido = (from, to, dur, seed) => noise({ color: "pink", dur, env: [0.02, dur * 0.5, 0.4, 0.06], filter: { type: "bp", from, to, q: 0.6 }, seed })
+sfx("ui_tecido", { norm: -14 }, tecido(500, 1400, 0.12, 41), at(0.07, tecido(1200, 700, 0.1, 42)))
+sfx("ui_dado", { norm: -12, fx: [ROOM()] },
+  [[0, 1500, 0.9], [0.09, 1250, 0.75], [0.16, 1420, 0.6], [0.21, 1300, 0.45], [0.245, 1380, 0.3], [0.27, 1330, 0.2]]
+    .map(([t, f, v]) => at(t, toc(f, { vol: v }))),
+  papel(1800, 2600, 0.25, 43))
+
 sfx("notificacao", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
   sino("E6", { decay: 0.35, vol: 0.6 }), at(0.11, sino("B6", { decay: 0.5, vol: 0.5 })))
 
