@@ -151,10 +151,10 @@
    <property name="piece" value="arvore"/>
    <property name="frame" value="arvore"/>
   </properties>
-  <image source="pecas/arvore.png" width="174" height="320"/>
+  <image source="pecas/arvore.png" width="176" height="320"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="87" y="160">
-    <polygon points="-1.4,-10.54 21.6,0.96 -1.47,12.5 -24.47,1"/>
+   <object id="1" name="pegada" x="88" y="160">
+    <polygon points="-1.38,-10.62 21.71,0.92 -1.41,12.48 -24.49,0.94"/>
    </object>
   </objectgroup>
  </tile>
@@ -164,10 +164,10 @@
    <property name="variant" value="Galhos A"/>
    <property name="frame" value="arvore_galhos-a"/>
   </properties>
-  <image source="pecas/arvore.png" width="174" height="320"/>
+  <image source="pecas/arvore.png" width="176" height="320"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="87" y="160">
-    <polygon points="-1.4,-10.54 21.6,0.96 -1.47,12.5 -24.47,1"/>
+   <object id="1" name="pegada" x="88" y="160">
+    <polygon points="-1.38,-10.62 21.71,0.92 -1.41,12.48 -24.49,0.94"/>
    </object>
   </objectgroup>
  </tile>
@@ -180,7 +180,7 @@
   <image source="pecas/arvore_galhos-b.png" width="178" height="308"/>
   <objectgroup draworder="index">
    <object id="1" name="pegada" x="89" y="154">
-    <polygon points="2.28,-15.44 29.12,-2.02 3.32,10.88 -23.52,-2.54"/>
+    <polygon points="2.11,-16.17 29.35,-2.55 3.18,10.53 -24.06,-3.09"/>
    </object>
   </objectgroup>
  </tile>
@@ -190,10 +190,10 @@
    <property name="variant" value="Galhos C"/>
    <property name="frame" value="arvore_galhos-c"/>
   </properties>
-  <image source="pecas/arvore_galhos-c.png" width="192" height="296"/>
+  <image source="pecas/arvore_galhos-c.png" width="192" height="294"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="96" y="148">
-    <polygon points="-3.7,-12.64 18.78,-1.4 -6.87,11.43 -29.36,0.19"/>
+   <object id="1" name="pegada" x="96" y="147">
+    <polygon points="-3.28,-12.67 18.97,-1.54 -6.81,11.35 -29.07,0.22"/>
    </object>
   </objectgroup>
  </tile>
@@ -203,10 +203,10 @@
    <property name="variant" value="Larga"/>
    <property name="frame" value="arvore_larga"/>
   </properties>
-  <image source="pecas/arvore_larga.png" width="184" height="298"/>
+  <image source="pecas/arvore_larga.png" width="184" height="300"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="92" y="149">
-    <polygon points="-4.76,-9.07 21.12,3.87 -4.35,16.61 -30.23,3.66"/>
+   <object id="1" name="pegada" x="92" y="150">
+    <polygon points="-5.1,-9.1 20.93,3.91 -4.35,16.55 -30.38,3.54"/>
    </object>
   </objectgroup>
  </tile>
@@ -216,10 +216,10 @@
    <property name="variant" value="Alta"/>
    <property name="frame" value="arvore_alta"/>
   </properties>
-  <image source="pecas/arvore_alta.png" width="162" height="392"/>
+  <image source="pecas/arvore_alta.png" width="164" height="392"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="81" y="196">
-    <polygon points="-3.31,-8.44 17.86,2.15 -2.53,12.34 -23.7,1.75"/>
+   <object id="1" name="pegada" x="82" y="196">
+    <polygon points="-3.18,-8.39 17.94,2.17 -2.5,12.39 -23.62,1.83"/>
    </object>
   </objectgroup>
  </tile>
@@ -229,10 +229,10 @@
    <property name="variant" value="Pequena"/>
    <property name="frame" value="arvore_pequena"/>
   </properties>
-  <image source="pecas/arvore_pequena.png" width="96" height="200"/>
+  <image source="pecas/arvore_pequena.png" width="94" height="200"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="48" y="100">
-    <polygon points="-3.39,-5.86 11.64,1.66 -7.52,11.24 -22.55,3.73"/>
+   <object id="1" name="pegada" x="47" y="100">
+    <polygon points="-3.32,-5.86 11.52,1.55 -7.43,11.03 -22.26,3.61"/>
    </object>
   </objectgroup>
  </tile>

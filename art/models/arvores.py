@@ -155,9 +155,11 @@ def trunk_and_limbs(spec, bark, rng):
         # a limb leaves the trunk outward, then bends up into its clump
         mid = start.lerp(target, 0.5)
         mid.z = start.z + (target.z - start.z) * 0.35
-        end = start.lerp(target, 0.8)
+        # the limb ends at its clump's middle, thick enough there that a clump moved by the wind still covers it
+        entry = start.lerp(target, 0.75)
         r0 = top * 0.8
-        tube(f"galho{k}", [(r0, tuple(start)), (r0 * 0.75, tuple(mid)), (r0 * 0.45, tuple(end))], bark, rng)
+        tube(f"galho{k}", [(r0, tuple(start)), (r0 * 0.75, tuple(mid)), (r0 * 0.6, tuple(entry)),
+                           (r0 * 0.5, tuple(target))], bark, rng)
     return trunk_top
 
 
