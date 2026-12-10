@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import {
+  DAYLIGHT_KEYS,
+  DAYLIGHT_NEUTRAL,
+  LIGHT_LOOK,
+  NIGHT_AMBIENT,
+  NIGHT_LIFT,
+  PIECE_LIGHTS,
+} from '../constants/lighting'
+import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour } from './daylight'
+
+const hour = (h: number, m = 0) => h * 60 + m
+const brightness = (colour: number) => ((colour >> 16) & 0xff) + ((colour >> 8) & 0xff) + (colour & 0xff)
+const red = (colour: number) => (colour >> 16) & 0xff
+const blue = (colour: number) => colour & 0xff
+
+describe('daylight ramp', () => {
+  it('keeps its keys in order of minute within one day', () => {
+    for (let i = 1; i < DAYLIGHT_KEYS.length; i++)
+      expect(DAYLIGHT_KEYS[i]!.minute).toBeGreaterThan(DAYLIGHT_KEYS[i - 1]!.minute)
+    expect(DAYLIGHT_KEYS.at(-1)!.minute).toBeLessThan(24 * 60)
+  })
+
+  it('leaves the art untouched at midday, with the night lights off', () => {
+    expect(daylightAt(hour(12))).toEqual({ colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 })
+  })
+
+  it('is dark blue at night, with the lights full on', () => {
+    for (const minute of [hour(22), hour(0), hour(3)]) {
+      const light = daylightAt(minute)
+      expect(light).toEqual({ colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT })
+      expect(blue(light.colour)).toBeGreaterThan(red(light.colour))
+      expect(blue(light.glow)).toBeGreaterThan(red(light.glow))
+    }
+  })
+
+  it('warms the morning gold and the late afternoon orange (more red than blue, with a warm glow)', () => {
+    for (const minute of [hour(7), hour(17, 30)]) {
+      const { colour, glow } = daylightAt(minute)
+      // A light wash (critic: about a fifth), never a sepia filter.
+      expect(red(colour)).toBeGreaterThan(blue(colour) + 20)
+      expect(blue(colour)).toBeGreaterThan(0xc0)
+      expect(red(glow)).toBeGreaterThan(blue(glow))
+    }
+  })
+
+  it('makes dusk more colourful than the late afternoon, not grey', () => {
+    const saturation = (colour: number) => Math.max(red(colour), blue(colour)) - ((colour >> 8) & 0xff)
+    expect(saturation(daylightAt(hour(18, 45)).colour)).toBeGreaterThan(saturation(daylightAt(hour(17, 30)).colour))
+  })
+
+  it('glides between keys instead of stepping, and wraps at midnight', () => {
+    const dusk = daylightAt(hour(19))
+    expect(brightness(dusk.colour)).toBeLessThan(brightness(daylightAt(hour(18, 30)).colour))
+    expect(brightness(dusk.colour)).toBeGreaterThan(brightness(NIGHT_AMBIENT))
+    expect(dusk.lights).toBeGreaterThan(0.7)
+    expect(dusk.lights).toBeLessThan(1)
+    expect(daylightAt(hour(24) + 30)).toEqual(daylightAt(30))
+  })
+
+  it('reads the Brasília minute of the day from an instant (UTC-3)', () => {
+    expect(brazilMinuteOfDay(Date.UTC(2026, 11, 9, 23, 30))).toBe(hour(20, 30))
+    expect(brazilMinuteOfDay(Date.UTC(2026, 11, 10, 2, 0, 30))).toBeCloseTo(hour(23) + 0.5)
+  })
+})
+
+describe('light helpers', () => {
+  it('mixes colours channel by channel', () => {
+    expect(mixColour(0x000000, 0xffffff, 0.5)).toBe(0x808080)
+    expect(mixColour(0xff0000, 0x0000ff, 0)).toBe(0xff0000)
+    expect(mixColour(0xff0000, 0x0000ff, 1)).toBe(0x0000ff)
+  })
+
+  it('parses the debug hour', () => {
+    expect(parseLightHour('21')).toBe(hour(21))
+    expect(parseLightHour('6:30')).toBe(hour(6, 30))
+    expect(parseLightHour('25')).toBeUndefined()
+    expect(parseLightHour('noite')).toBeUndefined()
+    expect(parseLightHour(null)).toBeUndefined()
+  })
+
+  it('keeps steady lights steady and flames within their flicker', () => {
+    expect(flickerAt(1234, 0, 0.3)).toBe(1)
+    for (let t = 0; t < 5000; t += 37) {
+      const factor = flickerAt(t, 0.1, 0.4)
+      expect(factor).toBeGreaterThanOrEqual(0.9)
+      expect(factor).toBeLessThanOrEqual(1.1)
+    }
+  })
+
+  it('gives every piece light a known look', () => {
+    for (const lights of Object.values(PIECE_LIGHTS))
+      for (const light of lights) expect(LIGHT_LOOK[light.kind]).toBeDefined()
+  })
+})
