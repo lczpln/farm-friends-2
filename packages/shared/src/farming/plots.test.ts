@@ -10,7 +10,7 @@ import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
-import { stageIndex, WATERING_LASTS_MS } from './growth'
+import { isThirsty, stageIndex, WATERING_LASTS_MS } from './growth'
 import {
   applyTilesToGround,
   buySeed,
@@ -82,6 +82,20 @@ describe('farm actions', () => {
     expect(checkHarvest(at(ctx, 24 * HOUR_MS + 2 * MINUTE_MS), 2, 2)).toBeNull()
   })
 
+  it('calls a growing crop on a dry plot thirsty, never a wet or a ripe one', () => {
+    const ctx = farm()
+    const sheet = cropById('rabanete')!
+    buySeed(ctx.doc, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    const tile = ctx.doc.tiles[tileKey(2, 2)]!
+    expect(isThirsty(tile, sheet, T0)).toBe(true)
+    waterPlot(ctx, 2, 2)
+    expect(isThirsty(tile, sheet, T0 + MINUTE_MS)).toBe(false)
+    // Ripe while wet, then the water runs out: it waits for the harvest, not for water.
+    expect(isThirsty(tile, sheet, T0 + WATERING_LASTS_MS + HOUR_MS)).toBe(false)
+  })
+
   it('stops growing when the water runs out and picks up again on the next watering', () => {
     const ctx = farm()
     const sheet = cropById('tomate')!
@@ -127,7 +141,7 @@ describe('farm actions', () => {
     // A roll of 0.04 under a 20 % star chance lands in the two-star band (care 1, at the unlock level).
     const later = { ...at(ctx, sheet.growMs), random: () => 0.04 }
     const result = harvestPlot(later, 2, 2)
-    expect(result).toMatchObject({ itemId: 'alface', qty: 1, quality: 2, xp: sheet.xp })
+    expect(result).toMatchObject({ itemId: 'alface', qty: 1, quality: 2, xp: sheet.xp, levelsGained: 0, level: 1 })
     expect(ctx.doc.tiles[tileKey(2, 2)]!.crop).toBeNull()
     expect(ctx.doc.progress.xp).toBe(sheet.xp)
     const reis = ctx.doc.wallet.reis

@@ -158,6 +158,8 @@ export interface HarvestYield {
   quality: number
   xp: number
   levelsGained: number
+  /** The Nível after this harvest's XP. */
+  level: number
 }
 
 export function cropGrownMs(ctx: FarmContext, u: number, v: number): number {
@@ -199,7 +201,7 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   const restedBefore = ctx.doc.progress.restedXp
   const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
   const xp = sheet.xp + restedBefore - ctx.doc.progress.restedXp
-  return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained }
+  return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained, level: ctx.doc.progress.level }
 }
 
 // --- Buy and sell -------------------------------------------------------------------------------------------------

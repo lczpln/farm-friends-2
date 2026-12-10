@@ -18,6 +18,8 @@ import {
   worldToTile,
   type MapDoor,
   type FarmMapFile,
+  type CommandOutcome,
+  type FarmCommand,
   type FarmRefusal,
   type GameMap,
   type Ground,
@@ -72,6 +74,9 @@ import { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { FloatingLabels } from '../ui/kit/FloatingLabels'
+import { LevelUpBanner } from '../ui/LevelUpBanner'
+import { StarReveal } from '../ui/StarReveal'
 import { Toast } from '../ui/kit/Toast'
 import { GameFeedback } from '../state/GameFeedback'
 import { FarmFeel } from '../farm/FarmFeel'
@@ -279,6 +284,7 @@ export class FarmScene extends Phaser.Scene {
       this.plots?.refresh()
     })
     session.on('paid', (reis) => this.feedback.emit('paid', { reis }))
+    session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
     session.on('corrected', (position) => {
       this.work.clear()
       this.player.placeAt(position.x, position.y)
@@ -321,10 +327,14 @@ export class FarmScene extends Phaser.Scene {
     }
     new FarmFeel(this.feedback, {
       flying: new FlyingIcons(this),
+      labels: new FloatingLabels(this),
+      stars: new StarReveal(this),
+      levelUp: new LevelUpBanner(this),
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
       audio: this.audio,
+      screen: () => ({ width: this.scale.width, height: this.scale.height }),
       payoutFrom: () => this.payoutFrom(),
     })
     if (session.canWork) {
@@ -449,6 +459,11 @@ export class FarmScene extends Phaser.Scene {
 
   get energyTag(): EnergyCostTag {
     return this.costTag
+  }
+
+  /** Whether the crop on a cell shows its thirst (scripted checks). */
+  showsThirst(u: number, v: number): boolean {
+    return this.crops.thirstyCells.includes(`${u},${v}`)
   }
 
   isRipe(u: number, v: number): boolean {
@@ -702,23 +717,41 @@ export class FarmScene extends Phaser.Scene {
       return
     }
     const sound = WORK_SOUND[outcome.action]
-    if (sound) this.audio.play(sound)
+    if (sound) this.audio.playInRow(sound)
+    const at = this.cellOnScreen(job.u, job.v)
+    this.feedback.emit('worked', { energy: this.plots?.energyOf(outcome.action) ?? 0, screenX: at.x, screenY: at.y })
     if (outcome.harvest) {
-      const at = this.toScreen(tileToWorld(job.u + CELL_CENTRE, job.v + CELL_CENTRE, this.scratch))
       this.feedback.emit('harvested', {
         itemId: outcome.harvest.itemId,
         qty: outcome.harvest.qty,
         screenX: at.x,
         screenY: at.y,
       })
-      if (outcome.harvest.levelsGained > 0) this.audio.play(SOUND.levelUp)
     }
     const energy = energyAt(this.store.doc.energy, this.store.now())
     if (energy < LOW_ENERGY && !this.lowEnergyWarned) this.audio.play(SOUND.lowEnergy)
     this.lowEnergyWarned = energy < LOW_ENERGY
   }
 
-  /** Walks to the pond's rim on the near side and casts into it. */
+  /**
+   * The server applied one of this player's commands. A harvest's stars and a new Nível are its call (the prediction
+   * rolls no dice), so they show now, over the plot, not when the farmer pulled the crop.
+   */
+  private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {
+    const harvest = outcome.harvest
+    if (command.type !== FARM_COMMAND.harvest || !harvest) return
+    const at = this.cellOnScreen(command.u, command.v)
+    this.feedback.emit('harvestJudged', { stars: harvest.quality, xp: harvest.xp, screenX: at.x, screenY: at.y })
+    if (harvest.levelsGained > 0) {
+      this.feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
+    }
+  }
+
+  /** A cell's middle on the screen. */
+  private cellOnScreen(u: number, v: number): { x: number; y: number } {
+    return this.toScreen(tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.scratch))
+  }
+
   /** Walks to the bank by the tapped water (tiles) and casts into it. */
   private goFishing(tapped: Vec2): void {
     if (!this.fishing) return

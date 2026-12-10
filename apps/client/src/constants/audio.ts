@@ -44,3 +44,15 @@ export const SOUND = {
 
 /** Day ambience per biome (amb_<biome>). */
 export const AMBIENCE_PREFIX = 'amb_'
+
+/**
+ * Actions in a row climb a scale (audit 01, 3.4): the same sound played again within `withinMs` of the last goes one
+ * step up the major pentatonic (semitones), staying on the top step; a pause starts it at the bottom again. Plot work
+ * from the queue and harvesting several plots are the rows; steps stay random.
+ */
+export const SOUND_STREAK = {
+  withinMs: 1500,
+  semitones: [0, 2, 4, 7, 9, 12, 14, 16] as readonly number[],
+} as const
+/** The rising tick of each star of a harvest, one scale step per star. */
+export const STAR_TICK_STEPS: readonly number[] = [0, 4, 7]

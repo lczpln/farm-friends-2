@@ -26,7 +26,9 @@ This page is the rule set that keeps it easy to grow and maintain. Every thread 
 
 ### 2. Feedback events: what just happened
 
-- `state/GameFeedback` is a typed event bus for moments worth a motion or a sound: `harvested`, `paid`. The scene
+- `state/GameFeedback` is a typed event bus for moments worth a motion or a sound: `harvested`, `worked` (energy
+  spent), `harvestJudged` (the server's stars and XP), `levelUp`, `paid`. What the server rolls or decides (stars, a new
+  Nível) is emitted on its answer (the session's `answered`), never from the prediction. The scene
   emits them next to the rule call; `farm/FarmFeel` turns them into animations and sounds.
 - Kept apart from state on purpose: a server patch (M3) or a reload redraws the HUD from the store without replaying
   animations. Add a new event to `FeedbackEvents` with the screen point where it happened.
@@ -38,12 +40,16 @@ This page is the rule set that keeps it easy to grow and maintain. Every thread 
 | `Modal` | Paper modal centred on screen: tab row (optional icon after a title), owner's content, pop-in, one input target (the paper) that routes taps to a tab or a content point |
 | `Toast` | Short notice under the top bar, with an optional icon; a new one replaces the old |
 | `FlyingIcons` | Pooled icons flying in an arc to a target (harvest to the bag, coins to the réis) |
+| `FloatingLabels` | Pooled outlined numbers over the world: rise and fade ("-2" energy) or rise, hold and fly to the top bar ("+12 XP") |
+| `touchPoint.ts` | `aboveTouch`: where the answer to a touch starts, lifted above the finger and pulled inward (audit 01, 3.3) |
 | `feel.ts` | `pressFeel` (button press), `pulseFeel` (value changed), `countUp` (number counts to a new value) |
 
 Screens are built from these: `BagPanel` = `Modal` + an item grid, fed by `BagView`s (title, entries, tap
 handler) from `farm/bagViews.ts`. A new shop or list is a new set of views, not a new panel.
 
 ## Rules
+
+- Every answer to a touch starts at `aboveTouch(point)` (FarmFeel does it for every event), never under the thumb.
 
 - One widget = one class with one job; it owns its game objects, pools them, and creates nothing per frame.
 - All sizes, timings and texts are named constants (`constants/ui.ts`: `HUD_BAR`, `BAG`, `MODAL`, `FEEL`,
