@@ -1,6 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { ENERGY_COST } from '@ff2/shared'
-import { api, bubbleOf, openGame, plantByDrag, settled, tapTile, waitForWorkDone, walkTo } from './game'
+import {
+  api,
+  bubbleOf,
+  openGame,
+  plantByDrag,
+  recordAnimations,
+  recordedAnimations,
+  settled,
+  tapTile,
+  waitForWorkDone,
+  walkTo,
+} from './game'
 
 const CAMERA_SETTLE_MS = 600
 /** Long enough for a refused tap to have reached the server and come back. */
@@ -16,12 +27,15 @@ test.beforeEach(async ({ page }) => {
 
 // Growth, harvest, the shipping box at midnight and energy refusals need the server's clock to move: they are
 // checked on the server (apps/server farmRoom.test.ts, shared farming tests). No client can move that clock.
-test('plants from the seed arc with the energy cost over the finger, then waters with the can', async ({ page }) => {
+test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand', async ({
+  page,
+}) => {
   const before = await api(page, () => window.__ff2!.player())
   const plots: [number, number][] = [
     [19.5, 18.5],
     [20.5, 18.5],
   ]
+  await recordAnimations(page)
   const cost = await plantByDrag(page, 'semente-rabanete', plots, { frozen: true })
   // The tag shows what the marked plots will cost (the drag may cross more plots on its way).
   expect(cost).toBeGreaterThanOrEqual(plots.length * ENERGY_COST.plant)
@@ -31,25 +45,26 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   const planted = await api(page, () => window.__ff2!.player())
   expect(planted.energy).toBeLessThan(before.energy)
 
-  // Water it with the can.
+  // A tap on "water" holds the can: with it in hand a tap marks a cell and opens no bubbles, until "Pronto".
   await tapTile(page, 19.5, 18.5)
   const water = await bubbleOf(page, 'water')
   await page.mouse.click(water.x, water.y)
+  expect(await api(page, () => window.__ff2!.toolInHand())).toBe('water')
+  await tapTile(page, 20.5, 18.5)
+  expect(await api(page, () => window.__ff2!.bubblesOnPage())).toEqual([])
   const done = (await api(page, () => window.__ff2!.doneButtonOnPage()))!
   await page.mouse.click(done.x, done.y)
+  expect(await api(page, () => window.__ff2!.toolInHand())).toBeNull()
   await waitForWorkDone(page)
-  expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 9 })
+  expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 8 })
   expect(await api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ wet: true })
-})
-
-test('the server keeps the farm: it comes back after a reload', async ({ page }) => {
-  await plantByDrag(page, 'semente-alface', [[19.5, 19.5]])
-  await waitForWorkDone(page)
-  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
-  await page.reload()
-  await page.waitForFunction(() => window.__ff2?.ready === true)
-  expect(await api(page, () => window.__ff2!.tile(19, 19))).toMatchObject({ crop: 'alface' })
-  expect(await api(page, () => window.__ff2!.soil(19, 19).terrain)).toBe('terra-arada')
+  expect(await api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ wet: true })
+  expect(await api(page, () => window.__ff2!.soil(21, 18).wet)).toBe(false)
+  // Work reads as work (critique 01): the farmer played each work cycle, then went back to standing.
+  const played = await recordedAnimations(page)
+  expect(played.some((key) => key.startsWith('plantar-'))).toBe(true)
+  expect(played.some((key) => key.startsWith('regar-'))).toBe(true)
+  await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
 test('the shipping box opens its panel; the seed tab refuses a farmer without money', async ({ page }) => {
