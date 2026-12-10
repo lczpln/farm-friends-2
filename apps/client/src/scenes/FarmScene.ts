@@ -99,6 +99,7 @@ import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WORK_LOOK } from '../constants/effects'
+import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { GroundLayer } from '../world/GroundLayer'
 import { GrassBends } from '../world/GrassBends'
 import { WaterLife } from '../world/WaterLife'
@@ -335,6 +336,7 @@ export class FarmScene extends Phaser.Scene {
       bag: this.bag,
       audio: this.audio,
       screen: () => ({ width: this.scale.width, height: this.scale.height }),
+      farmer: () => this.farmerOnScreen(),
       payoutFrom: () => this.payoutFrom(),
     })
     if (session.canWork) {
@@ -531,6 +533,7 @@ export class FarmScene extends Phaser.Scene {
       this.soundscape.playStep(x, y)
       this.stepDust.puff(x, y)
     }
+    this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
@@ -745,6 +748,12 @@ export class FarmScene extends Phaser.Scene {
     if (harvest.levelsGained > 0) {
       this.feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
     }
+  }
+
+  /** The farmer's middle and the top of his head on the screen. */
+  private farmerOnScreen(): { x: number; headTop: number } {
+    const foot = this.toScreen(this.player.sprite)
+    return { x: foot.x, headTop: foot.y - FARMER_HEAD_ABOVE_FOOT * this.cameras.main.zoom }
   }
 
   /** A cell's middle on the screen. */

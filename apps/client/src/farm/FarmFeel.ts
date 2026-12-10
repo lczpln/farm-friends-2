@@ -10,7 +10,7 @@ import type { StarReveal } from '../ui/StarReveal'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
-import { aboveTouch, type ScreenSize } from '../ui/kit/touchPoint'
+import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
 
 /** Units of a harvest shown flying to the bag, at most. */
 const MAX_HARVEST_FLYING = 3
@@ -37,6 +37,8 @@ export class FarmFeel {
       bag: BagPanel
       audio: GameAudio
       screen: () => ScreenSize
+      /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
+      farmer: () => { x: number; headTop: number }
       /** Where payout coins start on the screen (the box, or the top of the screen when it is off screen). */
       payoutFrom: () => ScreenPoint
     },
@@ -49,7 +51,7 @@ export class FarmFeel {
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
-    return aboveTouch({ x: event.screenX, y: event.screenY }, this.parts.screen())
+    return clearOfFarmer(aboveTouch({ x: event.screenX, y: event.screenY }, this.parts.screen()), this.parts.farmer())
   }
 
   private harvested(event: FeedbackEvents['harvested']): void {

@@ -6,7 +6,7 @@ import type { ScreenPoint } from './kit/FlyingIcons'
 
 /**
  * A harvest's stars as the server rolled them (audit 01, 3.2): a row over the plant, the stars popping in one by one,
- * holding, then rising away. Pooled images; `onStar` runs as each star lands (its sound).
+ * holding, then rising and shrinking away. Pooled images; `onStar` runs as each star lands (its sound).
  */
 export class StarReveal {
   private readonly pool: Phaser.GameObjects.Image[] = []
@@ -21,7 +21,7 @@ export class StarReveal {
 
   /** Shows `stars` stars centred on `at`; `onStar(i)` runs as star i pops. */
   reveal(stars: number, at: ScreenPoint, onStar: (index: number) => void = () => {}): void {
-    const { step, everyMs, popScale, popMs, holdMs, rise, fadeMs } = STAR_REVEAL
+    const { step, everyMs, popScale, popMs, holdMs, rise, endScale, leaveMs, cutMs } = STAR_REVEAL
     const left = at.x - ((stars - 1) * step) / 2
     const lastPop = (stars - 1) * everyMs + popMs
     for (let i = 0; i < stars; i++) {
@@ -43,11 +43,16 @@ export class StarReveal {
             onStart: () => onStar(i),
           },
           {
+            // Rises and shrinks in full colour (a slow alpha fade turns muddy over the soil), then is cut.
             y: Math.round(at.y - rise),
-            alpha: 0,
+            scale: endScale,
             delay: lastPop - (i * everyMs + popMs) + holdMs,
-            duration: fadeMs,
+            duration: leaveMs,
             ease: 'Quad.easeIn',
+          },
+          {
+            alpha: 0,
+            duration: cutMs,
             onComplete: () => {
               star.setVisible(false)
               this.shownCount--

@@ -34,6 +34,11 @@ export class CropLayer {
     this.thirst = new ThirstSigns(scene)
   }
 
+  /** Each frame: thirst drops step away from the farmer's foot (world px). */
+  update(now: number, farmerX: number, farmerY: number): void {
+    this.thirst.update(now, farmerX, farmerY)
+  }
+
   /** Cells whose crop shows it is thirsty (scripted checks). */
   get thirstyCells(): string[] {
     return this.thirst.thirstyCells
@@ -43,6 +48,7 @@ export class CropLayer {
   popAt(u: number, v: number): void {
     const image = this.images.get(`${u},${v}`)
     if (!image?.visible) return
+    this.thirst.quiet(this.scene.time.now)
     const pop = (this.popper ??= this.scene.add.image(0, 0, PIECES_ATLAS_KEY))
     this.scene.tweens.killTweensOf(pop)
     pop
@@ -82,8 +88,8 @@ export class CropLayer {
       const tile = tiles[key]!
       const sheet = tile.crop ? cropById(tile.crop.cropId) : undefined
       if (!tile.crop || !sheet) continue
-      const stage = sheet.stages[stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)]!
-      this.place(key, sheet.id, stage, isThirsty(tile, sheet, now, growth))
+      const index = stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)
+      this.place(key, sheet.id, sheet.stages[index]!, isThirsty(tile, sheet, now, growth), index > 0)
     }
     this.hideUnseen()
   }
@@ -94,15 +100,17 @@ export class CropLayer {
     plots.forEach((plot, key) => {
       if (!plot.cropId || !plot.stage) return
       // The room sends stages, not growth: a dry plot whose crop is not at its last (ripe) stage is paused.
-      const ripeStage = cropById(plot.cropId)?.stages.at(-1)
-      this.place(key, plot.cropId, plot.stage, !plot.wet && plot.stage !== ripeStage)
+      const stages = cropById(plot.cropId)?.stages
+      const grown = plot.stage !== stages?.[0]
+      this.place(key, plot.cropId, plot.stage, !plot.wet && plot.stage !== stages?.at(-1), grown)
     })
     this.hideUnseen()
   }
 
-  private place(key: string, cropId: string, stage: string, thirsty: boolean): void {
+  /** `grown`: past the seed stage (a seed keeps its colours when thirsty). */
+  private place(key: string, cropId: string, stage: string, thirsty: boolean, grown: boolean): void {
     const image = this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
-    this.thirst.set(key, image, thirsty)
+    this.thirst.set(key, image, thirsty, grown)
     this.seen.add(key)
   }
 

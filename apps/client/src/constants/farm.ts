@@ -15,10 +15,14 @@ export const FARM_REFRESH_MS = 1000
 export const THIRST = {
   icon: 'sede',
   /** Where the drop's bottom is in its 32 px icon cell (a share of its height). */
-  iconBottom: 26 / 32,
+  iconBottom: 22 / 32,
   gap: atDensity(2),
   bob: atDensity(1),
   bobMs: 900,
-  /** Multiplies the plant's colours: a little straw, a little less green. */
+  /** Hidden this close to the farmer (tiles), so it never sits on him while he works there (critic r2). */
+  hideNearTiles: 1.3,
+  /** Hidden around a harvest's pop, so it never competes with the stars (critic r2). */
+  quietAfterHarvestMs: 1500,
+  /** Multiplies a grown plant's colours (not a seed's): a little straw, a little less green. */
   tint: 0xeedcb4,
 } as const

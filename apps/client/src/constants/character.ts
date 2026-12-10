@@ -1,4 +1,4 @@
-import type { CharacterBody, CharacterLook, CharacterTone, WearChoice } from '@ff2/shared'
+import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type WearChoice } from '@ff2/shared'
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
@@ -50,3 +50,6 @@ export const DEFAULT_LOOK: CharacterLook = {
 export const STEP_INTERVAL_MS = 300
 /** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
 export const STEP_DUST_BACK_TILES = 0.12
+
+/** The top of a farmer's head over their foot (art px; the doll's frame has headroom above it). */
+export const FARMER_HEAD_ABOVE_FOOT = atDensity(25)
