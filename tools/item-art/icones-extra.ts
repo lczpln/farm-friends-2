@@ -608,53 +608,34 @@ function madeira(): Canvas {
 
 export function enxada(): Canvas {
   const c = canvas()
-  handle(c, [3, 29], [24, 8])
-  const blade = [
-    '...#########.',
-    '..###########',
-    '.############',
-    '#############',
-    '#############',
-    '#############',
-    '############.',
-    '###########..',
-    '##########...',
-    '#########....',
-    '########.....',
-    '#######......',
+  // a hoe (after Lucas's reference): the set's straight handle, a small iron collar at its tip
+  // and a flat blade, about a third of the icon tall, hanging from it with its bright straight edge at the bottom.
+  // An axe's head sits across the handle with its curved edge in line with it.
+  handle(c, [3, 29], [21, 11]) // an exact 45 degree run: even steps, no jitter
+  // the blade: steel flaring from the socket to a wide edge, lit down its left side
+  const blade: Pt[] = [
+    [23, 10],
+    [27, 9],
+    [30, 20],
+    [23, 21],
   ]
-  c.stamp(blade, 14, 1, 'ferro', { base: 1, light: 1, dark: 2, shadow: 1, grad: 1.5 })
-  blade.forEach((r, i) => put(c, 14 + r.indexOf('#'), 1 + i, 'algodao', -1))
-  for (let x = 14; x < 21; x++) put(c, x, 12, 'algodao', -2 + (x % 2))
-  for (const [x, y, t] of [
-    [25, 5, 1],
-    [26, 5, 0],
-    [25, 6, -1],
-    [26, 6, -2],
-    [24, 6, 0],
-    [24, 7, -1],
-  ] as const)
-    put(c, x, y, 'madeira-escura', t)
-  for (const [x, y] of [
-    [20, 4],
-    [23, 7],
-  ] as const) {
-    put(c, x, y, 'ferro', 3)
-    put(c, x + 1, y + 1, 'ferro', -3)
-  }
-  for (const [x, y] of [
-    [17, 6],
-    [19, 9],
-    [24, 3],
-    [16, 9],
-  ] as const)
-    put(c, x, y, 'ferro', 0)
+  const { rows, at } = polygonRows(blade)
+  c.stamp(rows, at[0], at[1], 'ferro', { base: 1, light: 1, dark: 1, shadow: 1, grad: 1 })
+  line([23, 11], [23, 20], (x, y) => put(c, x, y, 'ferro', 3))
+  // the sharpened edge: two bright rows along the bottom
+  rows.forEach((r, i) => {
+    if (i < rows.length - 2) return
+    const tone = i === rows.length - 1 ? 0 : -2
+    for (let j = r.indexOf('#'); j <= r.lastIndexOf('#'); j++) put(c, at[0] + j, at[1] + i, 'algodao', tone)
+  })
+  // the collar wrapping the handle's tip
+  box(c, 21, 8, 3, 3, 1, 'ferro', { base: 0 })
   return c
 }
 
 export function machado(): Canvas {
   const c = canvas()
-  handle(c, [3, 29], [21, 9])
+  handle(c, [3, 27], [21, 9]) // exact 45 degrees: even steps
   const head: Pt[] = [
     [16, 5],
     [19, 2],
@@ -690,7 +671,7 @@ export function machado(): Canvas {
 
 function picareta(): Canvas {
   const c = canvas()
-  handle(c, [4, 29], [20, 7])
+  handle(c, [3, 26], [20, 9]) // exact 45 degrees: even steps
   // the pick: a curved bar across the handle's top, pointed at both ends, lit along its upper edge
   for (let k = 0; k <= 40; k++) {
     const t = k / 40
@@ -710,12 +691,12 @@ function picareta(): Canvas {
 
 export function regador(): Canvas {
   const c = canvas()
-  // the spout, rising to the right with its rose
-  line([20, 21], [28, 8], (x, y) => {
+  // the spout, rising to the right with its rose, on an exact 45 degree run (even steps)
+  line([20, 21], [28, 13], (x, y) => {
     put(c, x, y, 'ferro', 1)
     put(c, x + 1, y, 'ferro', -1)
   })
-  tiltedBall(c, 29, 7, 2.5, 3, 0.6, 'ferro', { base: 1, range: 2 })
+  tiltedBall(c, 29, 11, 2.5, 3, 0.6, 'ferro', { base: 1, range: 2 })
   // the body: a can lit as a cylinder, its handle arching over
   for (let a = Math.PI * 1.05; a <= Math.PI * 1.95; a += 0.05)
     put(c, Math.round(13 + Math.cos(a) * 8), Math.round(13 + Math.sin(a) * 7), 'ferro', a < Math.PI * 1.5 ? 1 : -1)
@@ -729,7 +710,8 @@ export function regador(): Canvas {
 function vara(): Canvas {
   const c = canvas()
   // the rod from the grip up to the tip, the line hanging with a bobber
-  line([4, 28], [27, 3], (x, y, k) => {
+  line([4, 28], [27, 5], (x, y, k) => {
+    // exact 45 degrees: even steps
     put(c, x, y, 'ferro', 1)
     if (k < 16) put(c, x + 1, y, 'ferro', -1)
   })
@@ -738,7 +720,7 @@ function vara(): Canvas {
     put(c, x + 1, y, 'palha', -1)
     put(c, x, y + 1, 'palha', -2)
   })
-  line([27, 3], [27, 18], (x, y) => put(c, x, y, 'algodao', 1))
+  line([27, 5], [27, 18], (x, y) => put(c, x, y, 'algodao', 1))
   ball(c, 27, 20, 2, 2.5, 'fruta', { base: 0, range: 2, cut: (_x, y) => y > 20 })
   ball(c, 27, 20, 2, 2.5, 'algodao', { base: 1, range: 1, cut: (_x, y) => y <= 20 })
   // the reel
