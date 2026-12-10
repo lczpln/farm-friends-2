@@ -41,7 +41,7 @@ import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
-import { addText } from '../ui/entryText'
+import { MapLoading } from '../ui/MapLoading'
 import { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
@@ -57,7 +57,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
-import { LABEL_FONT_KEY, TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
+import { TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -111,7 +111,7 @@ import { AmbientLife } from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
 import { requestTravel } from '../net/requestTravel'
-import { doorOfTarget, fadeInMap, fadeToMap, sceneOfMap } from '../world/travel'
+import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
 import { showNameCard } from '../ui/NameCard'
@@ -163,6 +163,7 @@ export class FarmScene extends Phaser.Scene {
   private bag!: BagPanel
   private toast!: Toast
   private veil!: Veil
+  private loading!: MapLoading
   private takenOver!: TakenOverPanel
   private readonly feedback = new GameFeedback()
   private bagViews!: FarmBagViews
@@ -198,6 +199,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.loading = new MapLoading(this)
     void this.connect()
   }
 
@@ -212,51 +214,58 @@ export class FarmScene extends Phaser.Scene {
     if (problems.length > 0) throw new Error(`farm ground (${file}):\n- ${problems.join('\n- ')}`)
   }
 
-  /** Takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says. */
+  /**
+   * Takes a seat in the farm room (one's own, or a dev visit), then builds the farm on what it says, behind the loading
+   * hen; without the server it says so under her bar and tries again.
+   */
   private async connect(): Promise<void> {
-    const status = addText(
-      this,
-      this.scale.width / 2,
-      this.scale.height / 2,
-      LABEL_FONT_KEY,
-      CONNECTION_TEXT.connecting,
-    )
-    status.setScrollFactor(0)
+    const loading = this.loading
+    const visit = DEV_LOGIN_ENABLED ? (new URLSearchParams(window.location.search).get(VISIT_PARAM) ?? '') : ''
+    let session: FarmSession
+    let room: Room
     try {
-      const visit = DEV_LOGIN_ENABLED ? (new URLSearchParams(window.location.search).get(VISIT_PARAM) ?? '') : ''
       const joined = await joinFarmRoom(visit ? { visit } : {})
       // The server says the player is in the village (they left the game there): open it.
       if (joined.onMap) {
         this.scene.start(sceneOfMap(joined.onMap))
         return
       }
-      const room = joined.room
+      loading.reached('joined')
+      room = joined.room
       this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
-      const bounds = worldBoundsOf(this.map)
-      const spawn = this.map.spawns.get(DEFAULT_SPAWN)!
       const clock = new GameClock()
-      const session = visit
+      session = visit
         ? await VisitorFarmSession.start(room, clock, this.ground)
         : await OwnerFarmSession.start(room, clock, this.ground)
-      if (!this.scene.isActive()) {
-        session.close()
-        return
-      }
-      status.destroy()
-      this.room = room
-      const start = visit ? spawn : session.store.doc.location
-      this.build(session, bounds, start)
-      this.connection = new ConnectionWatch(
-        this,
-        room,
-        { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
-        () => this.onConnectionLost(),
-      )
     } catch (error) {
       console.error('[farm] could not join the farm room', error)
-      status.setText(CONNECTION_TEXT.failed)
-      this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart(this.entry))
+      loading.offline()
+      this.time.delayedCall(RECONNECT_AFTER_MS, () => {
+        loading.retrying()
+        void this.connect()
+      })
+      return
     }
+    if (!this.scene.isActive()) {
+      session.close()
+      return
+    }
+    loading.reached('doc')
+    this.room = room
+    const start = visit ? this.map.spawns.get(DEFAULT_SPAWN)! : session.store.doc.location
+    this.build(session, worldBoundsOf(this.map), start)
+    this.connection = new ConnectionWatch(
+      this,
+      room,
+      { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
+      () => this.onConnectionLost(),
+    )
+    loading.built()
+    await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
+    if (!this.scene.isActive()) return
+    loading.finish(() => {
+      if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+    })
   }
 
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
@@ -317,7 +326,7 @@ export class FarmScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
 
-    createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
@@ -375,8 +384,6 @@ export class FarmScene extends Phaser.Scene {
 
     new DebugOverlay(this, this.map)
     exposeDebugApi(this.game, this, this.player, this.bubbles)
-    fadeInMap(this)
-    if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
     exposeWorldDebugApi(this.game, this, {
       player: this.player,
       bubbles: this.bubbles,

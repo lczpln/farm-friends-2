@@ -4,21 +4,12 @@ import { nextEntryStep } from '../../account/entryRoute'
 import { AccountError, type PlayerProfile } from '../../account/AccountGateway'
 import { enterAsDevPlayer } from '../../account/devEntry'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
-import {
-  CONNECTION_NOTICE,
-  ENTRY_DEPTH,
-  ENTRY_TEXT,
-  HUD_FONT_KEY,
-  LAYOUT,
-  LOADING_HEN,
-  TIMING,
-} from '../../constants/entry'
+import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
 import { ENTRY_SCENE } from '../../constants/entryArt'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText } from '../../ui/entryText'
-import { LoadingBar } from '../../ui/LoadingBar'
-import { LoadingHen } from '../../ui/LoadingHen'
+import { LoadingScreen } from '../../ui/LoadingScreen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
 import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from './entryScreen'
 
@@ -28,8 +19,7 @@ import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from 
  * to whatever they still lack (login, character, farm) or into the farm.
  */
 export class TitleScene extends Phaser.Scene {
-  private bar: LoadingBar | undefined
-  private hen: LoadingHen | undefined
+  private loading: LoadingScreen | undefined
   private leaving = false
   private prompt: Phaser.GameObjects.BitmapText | undefined
   private blink: Phaser.Time.TimerEvent | undefined
@@ -41,7 +31,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   init(): void {
-    this.hen = undefined
+    this.loading = undefined
     this.leaving = false
     this.prompt = undefined
     this.blink = undefined
@@ -52,19 +42,17 @@ export class TitleScene extends Phaser.Scene {
   preload(): void {
     addBackdrop(this, ENTRY_SCENE.titleBackdrop)
     addLogo(this)
-    this.bar = new LoadingBar(this, this.scale.width / 2, this.promptY())
-    this.bar.set(0)
-    const bar = this.bar
-    this.hen = new LoadingHen(this, {
-      startX: bar.innerLeft(),
-      footY: bar.top() + LOADING_HEN.footIntoBarPx,
-      edgeX: () => bar.fillEdgeX(),
+    const loading = new LoadingScreen(this, {
+      centreX: this.scale.width / 2,
+      centreY: this.promptY(),
+      depth: ENTRY_DEPTH.characters,
     })
+    this.loading = loading
     // Before the atelier pack is read, the loader counts only the few files queued so far, so its progress would leap
     // ahead and then fall back once the pack adds its files: the bar starts with the pack.
     let packQueued = false
     this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
-      if (packQueued) this.bar?.set(progress)
+      if (packQueued) loading.reach(progress)
     })
     queueGameAssets(this.load, () => (packQueued = true))
   }
@@ -94,26 +82,12 @@ export class TitleScene extends Phaser.Scene {
     })
   }
 
-  /**
-   * Once the hen has reached the full bar's end, the bar and the hen on it leave together (she never stands on air),
-   * over the steady backdrop (no fade-in here, the picture has been on screen since the load began); then `then`.
-   */
+  /** The loader leaves over the steady backdrop (no fade-in here, the picture has been on screen since the load began). */
   private leaveLoader(then: () => void): void {
-    const bar = this.bar
-    const hen = this.hen
-    bar?.set(1)
-    this.bar = undefined
-    this.hen = undefined
-    if (!hen) {
-      bar?.fadeOut(TIMING.loaderLeaveMs)
-      then()
-      return
-    }
-    hen.whenCaughtUp(() => {
-      bar?.fadeOut(TIMING.loaderLeaveMs)
-      hen.fadeOut(TIMING.loaderLeaveMs)
-      then()
-    })
+    const loading = this.loading
+    this.loading = undefined
+    if (loading) loading.finish(then)
+    else then()
   }
 
   private waitForTap(): void {

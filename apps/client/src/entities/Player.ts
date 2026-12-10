@@ -52,6 +52,11 @@ export class Player {
   }
 
   /** Whether the character moved on the last frame (path or keyboard). */
+  /** Ready when the farmer's look is loaded and on the sprite. */
+  get ready(): Promise<void> {
+    return this.doll.ready
+  }
+
   get isMoving(): boolean {
     return this.moving
   }
