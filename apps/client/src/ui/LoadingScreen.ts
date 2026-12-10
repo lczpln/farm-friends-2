@@ -8,11 +8,19 @@ export interface LoadingScreenOptions {
   centreY: number
   /** The bar's depth; the hen and her specks draw just over it. */
   depth: number
-  /**
-   * A full-screen curtain of this colour under the bar hides what the scene builds behind it; it lifts (the scene
-   * fades in) while the bar and the hen leave. None on the title, whose picture shows from the start.
-   */
-  curtain?: { colour: number; liftMs: number }
+  /** A curtain under the bar hides what the scene builds behind it. None on the title, whose picture shows from the start. */
+  curtain?: LoadingCurtain
+}
+
+/**
+ * The curtain: a picture tinted in a colour (the hour's), dimmed by black at `dimAlpha`, over black beyond the
+ * picture. It lifts (the scene fades in) once the bar and the hen have left, over `liftMs`.
+ */
+export interface LoadingCurtain {
+  picture: string
+  tint: number
+  dimAlpha: number
+  liftMs: number
 }
 
 /**
@@ -23,7 +31,7 @@ export interface LoadingScreenOptions {
 export class LoadingScreen {
   private readonly bar: LoadingBar
   private readonly hen: LoadingHen
-  private readonly curtain: Phaser.GameObjects.Rectangle | undefined
+  private readonly curtain: Phaser.GameObjects.GameObject[] = []
   private stopFollowing: (() => void) | undefined
   private finishing = false
 
@@ -31,7 +39,7 @@ export class LoadingScreen {
     private readonly scene: Phaser.Scene,
     private readonly options: LoadingScreenOptions,
   ) {
-    if (options.curtain) this.curtain = this.addCurtain(options.curtain.colour, options.depth - 1)
+    if (options.curtain) this.curtain = this.addCurtain(options.curtain, options.depth - 1)
     this.bar = new LoadingBar(scene, options.centreX, options.centreY, options.depth)
     this.bar.set(0)
     const bar = this.bar
@@ -40,6 +48,11 @@ export class LoadingScreen {
       { startX: bar.innerLeft(), footY: bar.top() + LOADING_HEN.footIntoBarPx, edgeX: () => bar.fillEdgeX() },
       options.depth + 1,
     )
+  }
+
+  /** The bar's foot: its centre, bottom edge and width (canvas px), where a sign can hang. */
+  barFoot(): { x: number; y: number; width: number } {
+    return { x: this.bar.centreX(), y: this.bar.bottom(), width: this.bar.width() }
   }
 
   /** The load has come this far (0 to 1); a share below the bar's is ignored. */
@@ -76,26 +89,39 @@ export class LoadingScreen {
     })
   }
 
-  private addCurtain(colour: number, depth: number): Phaser.GameObjects.Rectangle {
-    const curtain = this.scene.add
-      .rectangle(0, 0, this.scene.scale.width, this.scene.scale.height, colour, 1)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(depth)
-    const resize = (size: Phaser.Structs.Size) => curtain.setSize(size.width, size.height)
+  private addCurtain(curtain: LoadingCurtain, depth: number): Phaser.GameObjects.GameObject[] {
+    const { width, height } = this.scene.scale
+    const black = this.scene.add.rectangle(0, 0, width, height, BLACK, 1)
+    const picture = this.scene.add
+      .image(Math.round(width / 2), 0, curtain.picture)
+      .setOrigin(0.5, 0)
+      .setTint(curtain.tint)
+    const dim = this.scene.add.rectangle(0, 0, width, height, BLACK, curtain.dimAlpha)
+    for (const rect of [black, dim]) rect.setOrigin(0, 0)
+    const layers = [black, picture, dim]
+    for (const layer of layers) layer.setScrollFactor(0).setDepth(depth)
+    const resize = (size: Phaser.Structs.Size) => {
+      black.setSize(size.width, size.height)
+      dim.setSize(size.width, size.height)
+      picture.setX(Math.round(size.width / 2))
+    }
     this.scene.scale.on(Phaser.Scale.Events.RESIZE, resize)
-    curtain.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.scale.off(Phaser.Scale.Events.RESIZE, resize))
-    return curtain
+    black.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.scale.off(Phaser.Scale.Events.RESIZE, resize))
+    return layers
   }
 
   private liftCurtain(): void {
-    const curtain = this.curtain
-    if (!curtain) return
+    const curtain = this.options.curtain
+    if (!curtain || this.curtain.length === 0) return
+    const layers = this.curtain
     this.scene.tweens.add({
-      targets: curtain,
+      targets: layers,
       alpha: 0,
-      duration: this.options.curtain?.liftMs,
-      onComplete: () => curtain.destroy(),
+      delay: TIMING.loaderLeaveMs,
+      duration: curtain.liftMs,
+      onComplete: () => layers.forEach((layer) => layer.destroy()),
     })
   }
 }
+
+const BLACK = 0x000000

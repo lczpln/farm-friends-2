@@ -260,7 +260,7 @@ export class FarmScene extends Phaser.Scene {
       { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
       () => this.onConnectionLost(),
     )
-    loading.built()
+    loading.built(this)
     await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
     if (!this.scene.isActive()) return
     loading.finish(() => {
@@ -326,7 +326,7 @@ export class FarmScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
 
-    createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))

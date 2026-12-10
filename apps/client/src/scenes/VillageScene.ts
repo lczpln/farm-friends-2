@@ -177,7 +177,7 @@ export class VillageScene extends Phaser.Scene {
       this.sync = undefined
     })
     this.build(ground, arrival)
-    loading.built()
+    loading.built(this)
     await this.player.ready.catch((error: unknown) => console.error('[village] the farmer could not be dressed', error))
     if (!this.scene.isActive()) return
     loading.finish(() => showNameCard(this, VILLAGE_NAME))

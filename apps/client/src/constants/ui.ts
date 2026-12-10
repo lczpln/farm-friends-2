@@ -1,3 +1,4 @@
+import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
 import { BAG_SHEET_ART } from './entryArt'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
@@ -383,18 +384,39 @@ export const FARMER_PIN = {
 } as const
 
 /**
- * The loading screen of a map (farm, village): the title's straw bar and hen over a black curtain that hides the map
- * being built and lifts once she reaches the bar's end. The bar fills by the steps of joining the map's room, then by
- * the loader's progress on what the map still needs (the farmer's look, its sounds).
+ * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over a curtain
+ * that hides the map being built: the title's picture in the hour's colour, dimmed. The bar fills by the steps of
+ * joining the map's room, then by the loader's progress on what the map still needs (the farmer's look, its sounds).
  */
 export const MAP_LOADING = {
   /** Over everything a map scene draws, HUD and notices included. */
   depth: UI_DEPTH + 1_000,
-  curtainColour: 0x000000,
+  /** Black over the hour-tinted picture, so the bar and the hen stand out. */
+  dimAlpha: 0.58,
+  /** The curtain lifts once the bar and the hen have left (TIMING.loaderLeaveMs), over this long. */
+  curtainLiftMs: 300,
   /** Share of the bar filled once the room took the seat, once it sent the player's doc, once the map is built. */
   joined: 0.3,
   doc: 0.55,
   built: 0.75,
-  /** The connection notice sits this far below the bar's centre. */
-  noticeBelowPx: atDensity(44),
+} as const
+
+/**
+ * The paper sign hanging under the loading bar by two cords while the server is out of reach ("Sem conexão",
+ * "Conectando..."): narrower than the bar, it swings in (a damped swing, degrees per step) and rises away once the
+ * room answers.
+ */
+export const HANGING_SIGN = {
+  /** The sign is this much narrower than the bar. */
+  narrowerPx: atDensity(8),
+  heightPx: atDensity(30),
+  cordWidthPx: atDensity(1),
+  cordLengthPx: atDensity(4),
+  /** Each cord this far in from the sign's side. */
+  cordInsetPx: atDensity(12),
+  cordColour: BUBBLE_PAPER_COLOURS.outline,
+  swingDegrees: [5, -3.5, 2, -1, 0] as readonly number[],
+  swingStepMs: 110,
+  leaveRisePx: atDensity(8),
+  leaveMs: 200,
 } as const

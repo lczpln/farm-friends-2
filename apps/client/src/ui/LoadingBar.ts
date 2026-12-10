@@ -55,6 +55,19 @@ export class LoadingBar {
     return this.innerLeft() + this.innerWidth()
   }
 
+  /** The frame's bottom edge and width, in canvas px. */
+  bottom(): number {
+    return this.top() + this.frame.height
+  }
+
+  width(): number {
+    return this.frame.width
+  }
+
+  centreX(): number {
+    return this.frame.x
+  }
+
   /** The frame's top edge, in canvas px. */
   top(): number {
     return this.frame.y - Math.floor(this.frame.height / 2)

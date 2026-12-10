@@ -40,6 +40,8 @@ export class LoadingHen {
   private gone = false
   private onCaughtUp: (() => void) | undefined
   private x: number
+  /** How long she has rested at the straw's edge (picks her rest cycle). */
+  private restMs = 0
   private readonly track: HenTrack
 
   constructor(
@@ -112,7 +114,8 @@ export class LoadingHen {
       caughtUp()
     }
     const running = pace.walking && pace.hurry >= LOADING_HEN.runFromHurry
-    const tag = !pace.walking ? LOADING_HEN.peckTag : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
+    this.restMs = pace.walking ? 0 : this.restMs + deltaMs
+    const tag = !pace.walking ? restCycle(this.restMs) : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
     if (this.sprite.anims.currentAnim?.key !== tag) this.sprite.play(tag)
     this.sprite.anims.timeScale = running ? pace.hurry / LOADING_HEN.runStride : pace.hurry
     this.place()
@@ -165,4 +168,16 @@ export class LoadingHen {
       .setVisible(true)
       .play(STRAW_SPECKS.key)
   }
+}
+
+const REST_LOOP_MS = LOADING_HEN.rest.reduce((sum, step) => sum + step.ms, 0)
+
+/** Her rest cycle after resting this long: the rest loop's steps in turn. */
+function restCycle(restMs: number): string {
+  let into = restMs % REST_LOOP_MS
+  for (const step of LOADING_HEN.rest) {
+    if (into < step.ms) return step.tag
+    into -= step.ms
+  }
+  return LOADING_HEN.peckTag
 }

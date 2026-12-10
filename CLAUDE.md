@@ -129,8 +129,9 @@ it was drawn by the same artist as that house.
   (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
   (`ui/ConnectionNotice`) and retries every 5 s or on a tap. Every load looks the same (Lucas, 2026-12-10): the straw bar with the
   loading hen (`ui/LoadingScreen`: follows real progress, never goes back, bar and hen leave together once she reaches
-  the end). Map scenes load behind `ui/MapLoading` (black curtain that lifts as the map fades in; room steps, then the
-  loader's progress on the farmer's look; "Sem conexão" on paper under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
+  the end). Map scenes load behind `ui/MapLoading`: the bar where the title has it, over the title's picture in
+  the hour's colour dimmed (it lifts once the bar and hen have left); room steps, then the loader's progress on the
+  farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
