@@ -68,6 +68,7 @@ export class BagButton {
 
   /** Something landed in the bag: the button hops, and the pip says so until the bag is opened. */
   hop(): void {
+    if (!this.pip.visible) this.bouncePip()
     this.pip.setVisible(true)
     const lift = { y: 0 }
     this.scene.tweens.add({
@@ -78,6 +79,19 @@ export class BagButton {
       ease: 'Quad.easeOut',
       onUpdate: () => this.place(lift.y),
       onComplete: () => this.place(0),
+    })
+  }
+
+  private bouncePip(): void {
+    const { scale, ms } = BAG_BUTTON.pip.bounce
+    this.scene.tweens.killTweensOf(this.pip)
+    this.pip.setScale(0)
+    this.scene.tweens.add({
+      targets: this.pip,
+      scale: { from: 0, to: 1 },
+      duration: ms,
+      ease: 'Back.easeOut',
+      easeParams: [scale],
     })
   }
 

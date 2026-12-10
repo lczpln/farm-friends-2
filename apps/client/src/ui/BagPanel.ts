@@ -1,13 +1,13 @@
 import Phaser from 'phaser'
 import { itemInfo } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { ICONS_KEY } from '../constants/entry'
+import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
 import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
 import { iconFrame } from './icons'
-import { CountBadge, ensurePressedSlotTexture } from './kit/pressedSlot'
+import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
 import { pressFeel } from './kit/feel'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
@@ -26,12 +26,21 @@ export interface BagView {
   title(): string
   /** An icon after the open tab's title (the coin after the box's sum). */
   titleIcon?: string
+  /** The line an empty view shows in the paper's middle, under its faded icon (the tab's unless `emptyIcon`). */
   emptyTitle: string
+  emptyIcon?: string
   entries(): readonly BagEntry[]
   /** The price the footer shows beside a tapped item's name (what it sells or costs for), if any. */
   priceOf?(entry: BagEntry): number | undefined
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
+}
+
+/** The bag's count tags: light HUD digits on dark wood. */
+const BAG_COUNT_LOOK: CountBadgeLook = {
+  fontKey: HUD_FONT_KEY,
+  fill: BAG.countColours.fill,
+  edge: BAG.countColours.edge,
 }
 
 /** Plays a sound by its id (GameAudio). */
@@ -56,6 +65,10 @@ export class BagPanel {
   private readonly button: BagButton
   private readonly sheet: BagSheet
   private readonly cells: Cell[] = []
+  /** The lit rim around the selected slot. */
+  private readonly selectionRim: Phaser.GameObjects.Rectangle
+  /** The selected cell (named in the footer), or -1. */
+  private selected = -1
   private entries: readonly BagEntry[] = []
   private views: readonly BagView[] = []
   private viewIndex = 0
@@ -79,8 +92,15 @@ export class BagPanel {
       () => this.play(SOUND.close),
       () => {
         for (const c of this.cells) this.setCellShown(c, false)
+        this.selectionRim.setVisible(false)
       },
     )
+    this.selectionRim = scene.add
+      .rectangle(0, 0, 1, 1)
+      .setStrokeStyle(BAG.selection.width * 2, BAG.selection.colour)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + BAG_LAYER.selection)
+      .setVisible(false)
     this.button.layout()
     scene.scale.on(Phaser.Scale.Events.RESIZE, () => {
       this.button.layout()
@@ -143,7 +163,7 @@ export class BagPanel {
   open(views: readonly BagView[], index = 0): void {
     this.views = views
     this.viewIndex = index
-    this.sheet.setFooter('')
+    this.selected = 0
     if (views === this.bagViews) this.button.seen()
     if (this.draw()) {
       this.play(SOUND.open)
@@ -158,7 +178,7 @@ export class BagPanel {
   private showTab(index: number): void {
     this.play(SOUND.tap)
     this.viewIndex = index
-    this.sheet.setFooter('')
+    this.selected = 0
     this.draw()
     this.popCells()
   }
@@ -169,12 +189,16 @@ export class BagPanel {
     if (!view) return false
     this.entries = view.entries()
     const { columns } = BAG
+    const empty = this.entries.length === 0
     const rows = Math.min(this.maxRows(), Math.max(BAG_SHEET_ART.minRows, Math.ceil(this.entries.length / columns)))
-    this.slots = rows * columns
+    // An empty view shows no grid, only its faded icon and one line.
+    this.slots = empty ? 0 : rows * columns
     this.shown = Math.min(this.entries.length, this.slots)
+    this.selected = Math.min(this.selected, this.shown - 1)
     while (this.cells.length < this.slots) this.cells.push(this.makeCell())
     this.cells.forEach((c, i) => {
       this.setCellShown(c, i < this.slots)
+      c.slot.setScale(1)
       const entry = i < this.shown ? this.entries[i] : undefined
       c.icon.setVisible(entry !== undefined)
       c.count.setVisible(entry !== undefined)
@@ -183,14 +207,13 @@ export class BagPanel {
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       c.count.setText(entry.label)
     })
-    const tabs = this.views.map((v, i) => {
-      const empty = i === this.viewIndex && this.entries.length === 0
-      return {
-        iconId: v.tabIcon,
-        title: empty ? v.emptyTitle : v.title(),
-        titleIcon: empty ? undefined : v.titleIcon,
-      }
-    })
+    const tabs = this.views.map((v, i) => ({
+      iconId: v.tabIcon,
+      title: v.title(),
+      titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
+    }))
+    this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
+    this.nameSelected()
     return this.sheet.show(tabs, this.viewIndex, rows, {
       layout: (left, top, alpha) => {
         this.grid = { left, top, alpha }
@@ -238,15 +261,19 @@ export class BagPanel {
     const y = top + Math.floor(i / columns) * cell
     const pop = c.pop.value
     const a = alpha * Math.min(1, Math.max(0, pop))
-    const scale = BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop
-    c.slot
-      .setPosition(x + cell / 2, y + cell / 2)
-      .setScale(scale)
-      .setAlpha(a)
+    const selected = i === this.selected
+    const scale =
+      (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
+    const middle = { x: x + cell / 2, y: y + cell / 2 }
+    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
     c.icon
-      .setPosition(x + cell / 2 - BAG.iconLean, y + cell / 2 + BAG.iconDrop)
+      .setPosition(middle.x - BAG.iconNudge, middle.y - BAG.iconNudge)
       .setScale(scale)
       .setAlpha(a)
+    if (selected) {
+      const side = c.slot.width * scale + BAG.selection.width * 2
+      this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
+    }
     c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(a))
     c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
   }
@@ -261,9 +288,24 @@ export class BagPanel {
     if (!entry || !cell) return
     pressFeel(this.scene, [cell.icon])
     const view = this.views[this.viewIndex]
-    this.sheet.setFooter(itemInfo(entry.itemId)?.name ?? entry.itemId, view?.priceOf?.(entry))
+    const before = this.selected
+    this.selected = index
+    this.nameSelected()
+    if (before >= 0) this.placeCell(before)
+    this.placeCell(index)
     if (view?.onTap) view.onTap(entry, { x: cell.icon.x, y: cell.icon.y })
     else this.play(SOUND.tap)
+  }
+
+  /** The footer names the selected item and its price; the rim shows only around a selected cell. */
+  private nameSelected(): void {
+    const entry = this.selected >= 0 ? this.entries[this.selected] : undefined
+    if (!entry) {
+      this.selectionRim.setVisible(false)
+      this.sheet.setFooter('')
+      return
+    }
+    this.sheet.setFooter(itemInfo(entry.itemId)?.name ?? entry.itemId, this.views[this.viewIndex]?.priceOf?.(entry))
   }
 
   private setCellShown(c: Cell, shown: boolean): void {
@@ -290,7 +332,7 @@ export class BagPanel {
         .setScrollFactor(0)
         .setDepth(UI_DEPTH + BAG_LAYER.badge),
     )
-    const count = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge)
+    const count = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge, BAG_COUNT_LOOK)
     return { slot, icon, stars, count, pop: { value: 1 } }
   }
 }

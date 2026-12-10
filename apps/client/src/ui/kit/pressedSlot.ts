@@ -18,24 +18,36 @@ export function ensurePressedSlotTexture(scene: Phaser.Scene, key: string, size:
   g.destroy()
 }
 
+/** A count tag's face and chip colours. */
+export interface CountBadgeLook {
+  fontKey: string
+  fill: number
+  edge: number
+}
+
+/** Dark letters on a chip of light paper (the tool chip's seed count). */
+export const PAPER_COUNT_LOOK: CountBadgeLook = {
+  fontKey: LABEL_FONT_KEY,
+  fill: BAG_SLOT.colours.light,
+  edge: BAG_SLOT.colours.shadow,
+}
+
 /**
- * A count on a small chip of light paper (the bag's corner tag): placed by its bottom right corner, over the corner of
- * the icon it counts.
+ * A count on a small chip (a corner tag): placed by its bottom right corner, over the corner of the icon it counts.
  */
 export class CountBadge {
   private readonly chip: Phaser.GameObjects.Rectangle
   private readonly text: Phaser.GameObjects.BitmapText
 
-  constructor(scene: Phaser.Scene, depth: number) {
+  constructor(scene: Phaser.Scene, depth: number, look: CountBadgeLook = PAPER_COUNT_LOOK) {
     this.chip = scene.add
-      .rectangle(0, 0, 1, 1, BAG_SLOT.colours.light)
-      .setStrokeStyle(BAG_SLOT.edge, BAG_SLOT.colours.shadow)
+      .rectangle(0, 0, 1, 1, look.fill)
+      .setStrokeStyle(BAG_SLOT.edge, look.edge)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(depth)
-    // The count in the small label face, so it stays a corner tag over the icon (critique 01, round 2).
     this.text = scene.add
-      .bitmapText(0, 0, LABEL_FONT_KEY, '')
+      .bitmapText(0, 0, look.fontKey, '')
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(depth + 1)

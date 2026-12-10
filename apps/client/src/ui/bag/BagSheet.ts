@@ -44,6 +44,9 @@ export class BagSheet {
   private readonly footerName: Phaser.GameObjects.BitmapText
   private readonly footerPrice: Phaser.GameObjects.BitmapText
   private readonly footerCoin: Phaser.GameObjects.Image
+  private readonly emptyIcon: Phaser.GameObjects.Image
+  private readonly emptyText: Phaser.GameObjects.BitmapText
+  private empty?: { iconId: string; text: string }
   private readonly close: Phaser.GameObjects.Image
   private readonly closeIcon: Phaser.GameObjects.Image
   private readonly tabs: TabParts[] = []
@@ -93,6 +96,10 @@ export class BagSheet {
     this.footerCoin = fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + BAG_LAYER.icon)
+    this.emptyIcon = fixed(scene.add.image(0, 0, ICONS_KEY))
+      .setScale(BAG_SHEET.empty.iconScale)
+      .setDepth(UI_DEPTH + BAG_LAYER.icon)
+    this.emptyText = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + BAG_LAYER.icon)
     this.close = fixed(scene.add.image(0, 0, HUD_SCENE.closeButton)).setDepth(UI_DEPTH + BAG_LAYER.close)
     this.close.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
     this.closeIcon = fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, CLOSE_ICON))).setDepth(
@@ -152,9 +159,20 @@ export class BagSheet {
       this.scene.scale.height,
     )
     this.setShown(true)
+    this.showEmpty()
     if (opening) this.rise()
     else this.layout()
     return opening
+  }
+
+  /** An empty view: its faded icon and one line in the paper's middle instead of the grid (undefined: the grid). */
+  setEmpty(empty: { iconId: string; text: string } | undefined): void {
+    this.empty = empty
+    if (empty) {
+      this.emptyIcon.setFrame(iconFrame(this.scene, empty.iconId))
+      this.emptyText.setText(empty.text)
+    }
+    this.showEmpty()
   }
 
   /** Names the item last tapped at the paper's foot, with its price when it has one. */
@@ -260,8 +278,28 @@ export class BagSheet {
         textMiddle - Math.round(this.footerPrice.height / 2),
       )
       .setAlpha(a)
+    if (this.empty) {
+      const { gap, iconAlpha, iconScale } = BAG_SHEET.empty
+      const iconHeight = ICON_SIZE * iconScale
+      const blockTop = this.paper.y + Math.round((this.paper.height - iconHeight - gap - this.emptyText.height) / 2)
+      this.emptyIcon.setPosition(this.paper.x + this.paper.width / 2, blockTop + iconHeight / 2).setAlpha(a * iconAlpha)
+      this.emptyText
+        .setPosition(
+          this.paper.x + Math.round((this.paper.width - this.emptyText.width) / 2),
+          blockTop + iconHeight + gap,
+        )
+        .setAlpha(a)
+    }
     const grid = this.gridOrigin()
     this.content?.layout(grid.x, grid.y, a)
+  }
+
+  /** The empty view's icon and line, or the footer, as the view has items or not. */
+  private showEmpty(): void {
+    const empty = this.open && this.empty !== undefined
+    this.emptyIcon.setVisible(empty)
+    this.emptyText.setVisible(empty)
+    this.footerLine.setVisible(this.open && !empty)
   }
 
   /** Sets every tab's parts: the open one wide with its title, the others an icon on darker paper. */
@@ -321,6 +359,7 @@ export class BagSheet {
     }
     this.footerName.setVisible(shown)
     this.footerPrice.setVisible(shown)
+    this.showEmpty()
     this.footerCoin.setVisible(shown && this.footerPrice.text !== '')
     this.tabs.forEach((parts, i) => {
       const tab = shown ? this.shownTabs[i] : undefined

@@ -40,8 +40,8 @@ export const BAG = {
   margin: atDensity(6),
   columns: BAG_SHEET_ART.columns,
   cell: atDensity(BAG_SHEET_ART.cell),
-  /** The count sits inside the slot's lower right corner. */
-  countInset: atDensity(2),
+  /** The count tag's corner sits on the slot's own edge, so it covers as little of the icon as it can. */
+  countInset: atDensity(1),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -50,10 +50,16 @@ export const BAG = {
   starX: atDensity(5),
   starY: atDensity(3.5),
   starStep: atDensity(5),
-  iconDrop: atDensity(1),
-  /** The icon leans a little left, inside the slot, so a two-digit count chip covers less of it (critique 01, round 3). */
-  iconLean: atDensity(1),
   maxStars: 3,
+  /** The icon sits this far up and left of the slot's middle, so the count tag leaves the item's face clear. */
+  iconNudge: atDensity(2),
+  /**
+   * The count is a small dark wood tag in the slot's lower right corner, light HUD digits on it, so the item reads
+   * first and the number second (critique 04, Bolsa r1).
+   */
+  countColours: { fill: 0x5a3420, edge: 0x30140f },
+  /** The selected slot: a lit rim and a small swell (its name is in the footer). */
+  selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
 } as const
 
 /** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
@@ -67,10 +73,12 @@ export const BAG_BUTTON = {
   pip: {
     key: 'bag-pip',
     /** Diameter, and the pip's centre from the button's centre (on the rim, upper right). */
-    size: atDensity(4),
+    size: atDensity(5),
     offsetX: atDensity(8),
     offsetY: -atDensity(8),
     colours: { fill: 0x6cc24a, light: 0xb4ec7c, rim: 0x2f5a1a },
+    /** It bounces once when it appears. */
+    bounce: { scale: 1.5, ms: 160 },
   },
 } as const
 
@@ -101,6 +109,8 @@ export const BAG_SHEET = {
   footerInset: atDensity(6),
   footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
   dim: { colour: 0x000000, alpha: 0.3 },
+  /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
+  empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
   motion: {
     riseFrom: atDensity(24),
     openMs: 180,
@@ -121,8 +131,9 @@ export const BAG_LAYER = {
   paper: 24,
   tabMouth: 25,
   slot: 26,
-  icon: 27,
-  badge: 28,
+  selection: 27,
+  icon: 28,
+  badge: 29,
   close: 30,
   closeIcon: 31,
   buttonShadow: 32,
@@ -170,9 +181,10 @@ export const HUD_TEXT = {
   emptyBag: 'Bolsa vazia',
   /** The provisional seed tab of the bag, until the village shop (Lucas, 2026-12-06). */
   seeds: 'Sementes',
-  /** The shipping box: what it pays at midnight. */
-  shipping: 'Caixa',
-  shippingEmpty: 'Nada a vender',
+  /** The shipping box's tabs: what can be sold, and what is in the box (with what it pays at midnight). */
+  sell: 'Vender',
+  shippingEmpty: 'Nada para vender',
+  emptyBox: 'Caixa vazia',
   inBox: 'Na caixa',
 } as const
 

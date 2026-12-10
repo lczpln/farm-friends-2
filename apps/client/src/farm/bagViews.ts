@@ -93,17 +93,21 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
   }
   const toShip: BagView = {
     tabIcon: BAG_TAB_ICON.toShip,
-    title: () => `${HUD_TEXT.shipping} ${shippingValue(doc)}`,
-    titleIcon: COIN_ICON,
+    title: () => HUD_TEXT.sell,
     emptyTitle: HUD_TEXT.shippingEmpty,
+    emptyIcon: BAG_TAB_ICON.inBox,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
     priceOf: sellPrice,
     onTap: (entry) => send({ type: FARM_COMMAND.ship, ...stack(entry) }, SOUND.itemIn),
   }
   const inBox: BagView = {
     tabIcon: BAG_TAB_ICON.inBox,
-    title: () => HUD_TEXT.inBox,
-    emptyTitle: HUD_TEXT.inBox,
+    title: () => {
+      const sum = shippingValue(doc)
+      return sum > 0 ? `${HUD_TEXT.inBox} ${sum}` : HUD_TEXT.inBox
+    },
+    titleIcon: COIN_ICON,
+    emptyTitle: HUD_TEXT.emptyBox,
     entries: () => stackEntries(doc.shipping.items),
     priceOf: sellPrice,
     onTap: (entry) => send({ type: FARM_COMMAND.unship, ...stack(entry) }, SOUND.itemIn),
