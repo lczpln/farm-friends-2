@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test'
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 
 export const CAMERA_SETTLE_MS = 600
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
@@ -7,10 +7,27 @@ const LOOK = {
   wearing: [{ item: 'cabelo-longo' }, { item: 'camisa' }, { item: 'calca' }, { item: 'botas' }],
 }
 
-/** A dev player with a character and a farm, signed in on a page of their own. */
-export async function newFarmer(browser: Browser, name: string, farmName: string): Promise<Page> {
-  const context = await browser.newContext()
-  const page = await context.newPage()
+/** Signs up a dev player with a character and a farm. */
+export type NewFarmer = (name: string, farmName: string) => Promise<Page>
+
+/**
+ * The test with `newFarmer`: each farmer plays in a browser context of their own, closed when the test ends (a
+ * context left open keeps its game running and slows every test after it on the worker).
+ */
+export const test = base.extend<{ newFarmer: NewFarmer }>({
+  newFarmer: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = []
+    await use(async (name, farmName) => {
+      const context = await browser.newContext()
+      contexts.push(context)
+      return signUp(await context.newPage(), name, farmName)
+    })
+    await Promise.all(contexts.map((context) => context.close()))
+  },
+})
+
+/** A dev player with a character and a farm, signed in on the given page. */
+async function signUp(page: Page, name: string, farmName: string): Promise<Page> {
   await page.goto('/')
   const statuses = await page.evaluate(
     async ({ name, farmName, look }) => {

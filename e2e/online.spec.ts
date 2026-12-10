@@ -1,6 +1,6 @@
-import { expect, test, type Page, type WebSocketRoute } from '@playwright/test'
+import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import { api, bubbleOf, freezeGame, openGame, tapTile, waitForWorkDone, walkTo, plantByDrag } from './game'
-import { CAMERA_SETTLE_MS, newFarmer } from './online'
+import { CAMERA_SETTLE_MS, test } from './online'
 
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
 const RECONNECT_MIN_UPTIME_MS = 5_500
@@ -18,13 +18,13 @@ const answered = (page: Page) =>
   page.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: ANSWER_TIMEOUT_MS })
 
 test('online: the server keeps the farm, and a visitor (dev) and the owner see each other walk', async ({
-  browser,
+  newFarmer,
 }) => {
   // Three full game loads (owner, owner reload, visitor) in one test: slow CI runners pass 30 s.
   test.slow()
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
-  const owner = await newFarmer(browser, `Dona${tag}`, farmName)
+  const owner = await newFarmer(`Dona${tag}`, farmName)
   const ownerErrors = await openGame(owner)
 
   // Planting runs at once on the prediction; the server's answers leave it as it was.
@@ -44,7 +44,7 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
   // A visitor (dev builds only) joins the same farm room by its name.
-  const visitor = await newFarmer(browser, `Visita${tag}`, `Outro ${tag}`)
+  const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
   const visitorErrors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
@@ -93,11 +93,11 @@ async function cuttableRooms(page: Page) {
 }
 
 test('online: a dropped connection comes back on the same seat, without loading the farm again', async ({
-  browser,
+  newFarmer,
 }) => {
   test.slow()
   const tag = unique()
-  const owner = await newFarmer(browser, `Volta${tag}`, `Sitio Volta ${tag}`)
+  const owner = await newFarmer(`Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
   await owner.clock.install()
   const errors = await openGame(owner)
@@ -149,13 +149,13 @@ test('online: a dropped connection comes back on the same seat, without loading 
   expect(otherErrors).toEqual([])
 })
 
-test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ browser }) => {
+test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ newFarmer }) => {
   test.slow()
   const tag = unique()
   const farmName = `Sitio Casa ${tag}`
-  const owner = await newFarmer(browser, `Casa${tag}`, farmName)
+  const owner = await newFarmer(`Casa${tag}`, farmName)
   await openGame(owner)
-  const visitor = await newFarmer(browser, `Ver${tag}`, `Outro Ver ${tag}`)
+  const visitor = await newFarmer(`Ver${tag}`, `Outro Ver ${tag}`)
   const errors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
   const seen = await api(visitor, () => window.__ff2!.player())
   // A new farmer starts with seeds and a full bar; a blank doc held neither.
