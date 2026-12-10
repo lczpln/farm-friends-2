@@ -273,8 +273,8 @@ export const LOADING_HEN = {
   /** The sheet's event on the frames her beak hits the straw, and the point at her beak's tip. */
   peckEvent: 'bica',
   beakPoint: 'bico',
-  /** How she follows the straw's edge (ui/henPace.ts): her walk matches her stride; far behind she hurries. */
-  gait: { walkPxPerSecond: atDensity(22), catchUpPerSecond: 2.5, maxHurry: 3, arrivePx: atDensity(2) },
+  /** How she follows the straw's edge (ui/henPace.ts): her walk matches her stride; behind it she keeps up with the progress. */
+  gait: { walkPxPerSecond: atDensity(22), catchUpPerSecond: 8, maxHurry: 3, arrivePx: atDensity(2) },
   /** From this hurry on she runs (the run cycle's stride is this much longer than the walk's). */
   runFromHurry: 1.6,
   runStride: 1.5,

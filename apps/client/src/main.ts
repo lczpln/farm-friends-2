@@ -26,7 +26,15 @@ const game = new Phaser.Game({
 
 exposeEntryDebugApi(game)
 
+/**
+ * A phone's keyboard shrinks the window while a text field is being typed into. Laying the screen out again for it
+ * would rebuild the field and close the keyboard (which grows the window back, another relayout): keep the game's
+ * size while typing, and fit it again on the resize that comes when the keyboard closes.
+ */
+const typing = () => document.activeElement instanceof HTMLInputElement
+
 window.addEventListener('resize', () => {
+  if (typing()) return
   const next = fit()
   game.scale.resize(next.width, next.height)
   game.scale.setZoom(next.cssZoom)
