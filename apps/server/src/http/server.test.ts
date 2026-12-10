@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultStarterLook, GAME_PATH, HASHED_ASSETS_DIR, isBiome, STARTER_SEEDS } from '@ff2/shared'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
 import { DEV_SIGN_IN_PATH } from '../auth/devLogin/devLoginPlugin'
@@ -26,34 +26,10 @@ interface Running {
   stop: () => Promise<void>
 }
 
-// Each server boots its own PGlite (about 1.5 s), so tests that need the same setup share one server.
 const running: Running[] = []
-afterAll(async () => {
+afterEach(async () => {
   await Promise.all(running.splice(0).map((server) => server.stop()))
 })
-
-/** One server per describe block: started before its tests, read through the returned getter. */
-function sharedServer(start: () => Promise<Running>): () => Running {
-  let server: Running | undefined
-  beforeAll(async () => {
-    server = await start()
-  }, 30_000)
-  return () => server!
-}
-
-/** Static front ends on disk: the site at / and the game at /jogar/, with a hashed bundle and a plain art file. */
-async function writeFrontEnds(): Promise<FrontEndDirs> {
-  const root = await mkdtemp(join(tmpdir(), 'ff2-front-'))
-  const site = join(root, 'site')
-  const game = join(root, 'game')
-  for (const dir of [site, game]) await mkdir(join(dir, HASHED_ASSETS_DIR), { recursive: true })
-  await writeFile(join(site, 'index.html'), 'site')
-  await writeFile(join(game, 'index.html'), 'game')
-  await writeFile(join(game, HASHED_ASSETS_DIR, 'main-AbC123xy.js'), 'code')
-  await mkdir(join(game, 'assets'), { recursive: true })
-  await writeFile(join(game, 'assets', 'pecas.png'), 'art')
-  return { site: `${site}/`, game: `${game}/` }
-}
 
 async function startServer(env: Record<string, string>, frontEnds?: FrontEndDirs): Promise<Running> {
   const { db, close } = await createTestDatabase()
@@ -108,39 +84,12 @@ async function devSignIn(server: Running, name: string): Promise<string> {
   return cookie
 }
 
-describe('HTTP server in production setup (no dev login)', () => {
-  const plain = sharedServer(async () => startServer({}, await writeFrontEnds()))
-
+describe('HTTP server', () => {
   it('answers the health check', async () => {
-    const server = plain()
+    const server = await startServer({})
     expect(await (await request(server, 'GET', HEALTH_PATH)).json()).toEqual({ ok: true })
   })
 
-  it('has no dev login unless FF2_DEV_LOGIN=1', async () => {
-    const response = await request(plain(), 'POST', `${AUTH_BASE_PATH}${DEV_SIGN_IN_PATH}`, { body: {} })
-    expect(response.status).toBe(404)
-  })
-
-  it('needs a session for the profile', async () => {
-    expect((await request(plain(), 'GET', ACCOUNT_ROUTES.profile)).status).toBe(401)
-  })
-
-  it('serves the site at / and the game at /jogar/, caching only hashed build files for long', async () => {
-    const server = plain()
-    const home = await request(server, 'GET', '/')
-    expect([await home.text(), home.headers.get('cache-control')]).toEqual(['site', 'no-cache'])
-    expect(await (await request(server, 'GET', GAME_PATH)).text()).toBe('game')
-    const bundle = await request(server, 'GET', `${GAME_PATH}${HASHED_ASSETS_DIR}/main-AbC123xy.js`)
-    expect(bundle.headers.get('cache-control')).toContain('immutable')
-    const art = await request(server, 'GET', `${GAME_PATH}assets/pecas.png`)
-    expect(art.headers.get('cache-control')).toBe('no-cache')
-    const bare = await fetch(`${server.url}${GAME_PATH.slice(0, -1)}`, { redirect: 'manual' })
-    expect([bare.status, bare.headers.get('location')]).toEqual([301, GAME_PATH])
-    expect((await request(server, 'GET', '/nada')).status).toBe(404)
-  })
-})
-
-describe('HTTP server with Google sign-in', () => {
   it('sends Google sign-in to Google with the client page as callback', async () => {
     const server = await startServer({ [ENV.googleClientId]: 'id', [ENV.googleClientSecret]: 'secret' })
     const response = await request(server, 'POST', `${AUTH_BASE_PATH}/sign-in/social`, {
@@ -150,13 +99,9 @@ describe('HTTP server with Google sign-in', () => {
     const { url } = (await response.json()) as { url: string }
     expect(new URL(url).hostname).toBe('accounts.google.com')
   })
-})
-
-describe('HTTP server with the dev login', () => {
-  const dev = sharedServer(() => startServer({ [ENV.devLogin]: '1' }))
 
   it('refuses invalid JSON and oversized bodies with their codes', async () => {
-    const server = dev()
+    const server = await startServer({ [ENV.devLogin]: '1' })
     const cookie = await devSignIn(server, 'Json')
     const invalid = await fetch(`${server.url}${ACCOUNT_ROUTES.farm}`, {
       method: 'POST',
@@ -171,8 +116,19 @@ describe('HTTP server with the dev login', () => {
     expect([huge.status, await huge.json()]).toEqual([413, { error: 'corpo-grande-demais' }])
   })
 
+  it('has no dev login unless FF2_DEV_LOGIN=1', async () => {
+    const server = await startServer({})
+    const response = await request(server, 'POST', `${AUTH_BASE_PATH}${DEV_SIGN_IN_PATH}`, { body: {} })
+    expect(response.status).toBe(404)
+  })
+
+  it('needs a session for the profile', async () => {
+    const server = await startServer({})
+    expect((await request(server, 'GET', ACCOUNT_ROUTES.profile)).status).toBe(401)
+  })
+
   it('takes a dev player through character and farm creation', async () => {
-    const server = dev()
+    const server = await startServer({ [ENV.devLogin]: '1' })
     const cookie = await devSignIn(server, 'Lucas')
     const session = (await (await request(server, 'GET', `${AUTH_BASE_PATH}/get-session`, { cookie })).json()) as {
       user: { id: string; name: string }
@@ -207,12 +163,12 @@ describe('HTTP server with the dev login', () => {
 
     const profile = await (await request(server, 'GET', ACCOUNT_ROUTES.profile, { cookie })).json()
     expect(profile).toEqual({ character: look, characterName: 'Lucas', farm })
+    expect(server.store.playerCount).toBe(1)
     const seeds = server.store.getPlayer(session.user.id)?.inventory.map((stack) => [stack.itemId, stack.qty])
     expect(Object.fromEntries(seeds ?? [])).toEqual(STARTER_SEEDS)
   }, 30_000)
-
   it('keeps character and farm names unique, ignoring case and accents', async () => {
-    const server = dev()
+    const server = await startServer({ [ENV.devLogin]: '1' })
     const look = defaultStarterLook('homem')
     const first = await devSignIn(server, 'Primeiro')
     const second = await devSignIn(server, 'Segundo')
@@ -232,4 +188,28 @@ describe('HTTP server with the dev login', () => {
     expect([farmTaken.status, await farmTaken.json()]).toEqual([409, { error: 'nome-em-uso' }])
     expect((await farm(second, 'Sítio Bonito')).status).toBe(201)
   }, 30_000)
+  it('serves the site at / and the game at /jogar/, caching only hashed build files for long', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'ff2-front-'))
+    const site = join(root, 'site')
+    const game = join(root, 'game')
+    for (const dir of [site, game]) await mkdir(join(dir, HASHED_ASSETS_DIR), { recursive: true })
+    await writeFile(join(site, 'index.html'), 'site')
+    await writeFile(join(game, 'index.html'), 'game')
+    await writeFile(join(game, HASHED_ASSETS_DIR, 'main-AbC123xy.js'), 'code')
+    await mkdir(join(game, 'assets'), { recursive: true })
+    await writeFile(join(game, 'assets', 'pecas.png'), 'art')
+    const server = await startServer({}, { site: `${site}/`, game: `${game}/` })
+
+    const home = await request(server, 'GET', '/')
+    expect([await home.text(), home.headers.get('cache-control')]).toEqual(['site', 'no-cache'])
+    expect(await (await request(server, 'GET', GAME_PATH)).text()).toBe('game')
+    const bundle = await request(server, 'GET', `${GAME_PATH}${HASHED_ASSETS_DIR}/main-AbC123xy.js`)
+    expect(bundle.headers.get('cache-control')).toContain('immutable')
+    const art = await request(server, 'GET', `${GAME_PATH}assets/pecas.png`)
+    expect(art.headers.get('cache-control')).toBe('no-cache')
+    const bare = await fetch(`${server.url}${GAME_PATH.slice(0, -1)}`, { redirect: 'manual' })
+    expect([bare.status, bare.headers.get('location')]).toEqual([301, GAME_PATH])
+    expect((await request(server, 'GET', ACCOUNT_ROUTES.profile)).status).toBe(401)
+    expect((await request(server, 'GET', '/nada')).status).toBe(404)
+  })
 })
