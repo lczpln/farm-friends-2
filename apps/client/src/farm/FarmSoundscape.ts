@@ -1,23 +1,28 @@
-import { GROUND_TERRAIN, isBrazilNight, type Ground } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { GROUND_TERRAIN, type Ground } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
-import { AMBIENCE_PREFIX, SOUND } from '../constants/audio'
+import { PlaceSoundscape } from '../audio/PlaceSoundscape'
+import { farmSounds, SOUND } from '../constants/audio'
 
 /**
- * The farm's sound bed: day or night music and ambience by the Brasília hour (the biome's ambience by day), and
- * footsteps by the ground under the farmer.
+ * The farm's sound bed: day or night music, ambience and far calls by the Brasília hour (the biome's ambience by
+ * day), and footsteps by the ground under the farmer.
  */
 export class FarmSoundscape {
+  private readonly place: PlaceSoundscape
+
   constructor(
+    scene: Phaser.Scene,
     private readonly audio: GameAudio,
     private readonly ground: Ground,
-    private readonly biome: string,
-  ) {}
+    biome: string,
+  ) {
+    this.place = new PlaceSoundscape(scene, audio, farmSounds(biome))
+  }
 
-  /** Picks music and ambience for the hour at `now`. Cheap; call every refresh. */
-  updateClock(now: number): void {
-    const day = !isBrazilNight(now)
-    this.audio.playMusic(day ? SOUND.musicDay : SOUND.musicNight)
-    this.audio.playAmbience(day ? `${AMBIENCE_PREFIX}${this.biome}` : SOUND.ambienceNight)
+  /** Picks music, ambience and calls for the Brasília minute of the day. Cheap; call every frame. */
+  updateHour(minuteOfDay: number): void {
+    this.place.updateHour(minuteOfDay)
   }
 
   /** One footstep's sound, by the ground under the farmer at (u, v) tiles. */
@@ -28,6 +33,6 @@ export class FarmSoundscape {
 
   /** Every id the farm may play, for the background loader. */
   static soundIds(biome: string): string[] {
-    return [...Object.values(SOUND), `${AMBIENCE_PREFIX}${biome}`]
+    return [...Object.values(SOUND), ...PlaceSoundscape.soundIds(farmSounds(biome))]
   }
 }
