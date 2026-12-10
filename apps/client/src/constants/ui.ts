@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { BUBBLE_RADIUS } from './interaction'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -245,4 +246,46 @@ export const CAN_FEEL = {
   lastDropsSemitones: -7,
   /** Its notices over the farmer stay up this long. */
   labelMs: 1500,
+} as const
+
+/**
+ * The farmer's pin (Lucas, 2026-12-10, "como os apps de mapa"): when a pan leaves the farmer off the screen, a paper
+ * bubble with the farmer's head rides the screen's edge on the way to them, an arrow on its rim pointing at them; a
+ * tap glides the view back. It springs in and out like the action bubbles and floats gently while shown.
+ */
+export const FARMER_PIN = {
+  /** Kept this far inside the screen's edges, and clear of the HUD above and the Bolsa below. */
+  margin: atDensity(3),
+  /** Under the HUD and the panels (the Bolsa's modal covers it). */
+  depth: UI_DEPTH - 2,
+  /**
+   * The paper tail on the bubble's rim, pointing at the farmer (bubble + tail read as one map pin). Provisional, drawn
+   * in code in the bubble's paper tones like the bubbles themselves, until atelier's paper material exists.
+   */
+  tailKey: 'farmer-pin-tail',
+  tailLength: atDensity(7),
+  tailHalfWidth: atDensity(5),
+  /** The tail's base tucks this far under the bubble's rim, so the two join without a seam. */
+  tailTuck: atDensity(2),
+  /** Even turns the tail takes (a pixel tail at any angle shimmers). */
+  tailSteps: 16,
+  /** From the pin's middle to the tail's tip: the pin keeps this far (plus margin) inside the free area. */
+  reach: atDensity(18),
+  /** Half the farmer's width on the screen: the pin shows once no pixel of them does. */
+  bodyHalfWidth: atDensity(8),
+  /** The farmer's head, cut round from their own look (idle, facing the player, so the face reads). */
+  portraitKey: 'farmer-pin-portrait',
+  portraitFrame: 'idle-down 0',
+  /** The cut's radius: inside the bubble's outline and shaded rim. */
+  portraitRadius: BUBBLE_RADIUS - 3,
+  /** The cut is centred this far below the top of the head (hat, face and a little of the shoulders show). */
+  portraitFocusBelowHead: atDensity(10),
+  inMs: 260,
+  inEase: 'Back.easeOut',
+  fromScale: 0.3,
+  outMs: 110,
+  outScale: 0.3,
+  /** It floats up and down this far, once per floatMs. */
+  floatPx: atDensity(1),
+  floatMs: 1600,
 } as const

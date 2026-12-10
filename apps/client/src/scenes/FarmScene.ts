@@ -85,6 +85,7 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { createFarmBagViews, type FarmBagViews } from '../farm/bagViews'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
+import { FarmerPin } from '../ui/FarmerPin'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { ToolChip, type ToolLook } from '../ui/hud/ToolChip'
@@ -158,6 +159,7 @@ export class FarmScene extends Phaser.Scene {
   private chip!: ToolChip
   private work!: WorkQueue
   private hud!: FarmHud
+  private farmerPin!: FarmerPin
   private bag!: BagPanel
   private toast!: Toast
   private veil!: Veil
@@ -359,6 +361,15 @@ export class FarmScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
 
     this.setUpInput()
+    this.farmerPin = new FarmerPin(
+      this,
+      this.player.sprite,
+      () => ({ top: this.hud.bottom, bottom: Math.min(this.bag.buttonTop, this.chip.top ?? Infinity) }),
+      () => {
+        this.audio.play(SOUND.tap)
+        this.walker.recentre()
+      },
+    )
     this.setUpTimers()
     this.refresh()
 
@@ -520,6 +531,11 @@ export class FarmScene extends Phaser.Scene {
     return this.painter.isHolding ? this.painter.action : undefined
   }
 
+  /** The farmer's pin's middle on the screen while the farmer is off it (scripted checks). */
+  farmerPinCentre(): { x: number; y: number } | undefined {
+    return this.farmerPin.centre()
+  }
+
   doneButtonCentre(): { x: number; y: number } | undefined {
     return this.chip.doneButtonCentre()
   }
@@ -535,6 +551,7 @@ export class FarmScene extends Phaser.Scene {
     this.work.update(deltaMs)
     this.fishing?.update(deltaMs)
     this.walker.update(deltaMs, this.playBlocked)
+    this.farmerPin.update(this.time.now)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     if (this.stepClock.tick(deltaMs, this.player.isMoving)) {
@@ -556,7 +573,12 @@ export class FarmScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.chip.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.takenOver.owns(o),
+        this.bubbles.owns(o) ||
+        this.chip.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.takenOver.owns(o),
     )
   }
 

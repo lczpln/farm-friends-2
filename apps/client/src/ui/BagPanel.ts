@@ -114,6 +114,11 @@ export class BagPanel {
     return this.modal.isSettled ? this.modal.tabCentre(index) : null
   }
 
+  /** The Bolsa button's top edge on the screen: what floats over the world keeps above it. */
+  get buttonTop(): number {
+    return this.button.y
+  }
+
   buttonCentre(): { x: number; y: number } {
     return { x: this.button.x + BAG.buttonSize / 2, y: this.button.y + BAG.buttonSize / 2 }
   }
