@@ -1,0 +1,17 @@
+{
+ "id": "hud-bolsa-papel-4",
+ "label": "HUD: papel da bolsa, 4 fileiras",
+ "mode": "screen",
+ "size": [
+  520,
+  480
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

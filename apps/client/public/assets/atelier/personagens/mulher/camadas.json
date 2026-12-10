@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": null,
  "frameArt": [
-  129,
-  108
+  99,
+  84
  ],
  "pivot": [
-  64,
-  77
+  49,
+  61
  ],
  "pixelScale": 2,
  "rows": [
@@ -137,80 +137,6 @@
     80,
     70,
     60
-   ],
-   "dirs": [
-    "down",
-    "up",
-    "left",
-    "right",
-    "down-left",
-    "down-right",
-    "up-left",
-    "up-right"
-   ]
-  },
-  {
-   "name": "cortar",
-   "frames": 6,
-   "fps": 8,
-   "loop": true,
-   "durations": [
-    80,
-    80,
-    90,
-    70,
-    130,
-    110
-   ],
-   "dirs": [
-    "down",
-    "up",
-    "left",
-    "right",
-    "down-left",
-    "down-right",
-    "up-left",
-    "up-right"
-   ]
-  },
-  {
-   "name": "rocar",
-   "frames": 8,
-   "fps": 8,
-   "loop": true,
-   "durations": [
-    60,
-    50,
-    70,
-    150,
-    90,
-    60,
-    130,
-    90
-   ],
-   "dirs": [
-    "down",
-    "up",
-    "left",
-    "right",
-    "down-left",
-    "down-right",
-    "up-left",
-    "up-right"
-   ]
-  },
-  {
-   "name": "catar",
-   "frames": 6,
-   "fps": 8,
-   "loop": true,
-   "durations": [
-    70,
-    90,
-    110,
-    170,
-    120,
-    90
    ],
    "dirs": [
     "down",

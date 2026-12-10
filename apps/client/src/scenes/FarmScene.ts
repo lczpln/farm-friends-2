@@ -331,7 +331,7 @@ export class FarmScene extends Phaser.Scene {
     this.costTag = new EnergyCostTag(this)
     this.audio = new GameAudio(this)
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
-    this.bag = new BagPanel(this, this.bagViews.bag, (open) => this.audio.play(open ? SOUND.open : SOUND.close))
+    this.bag = new BagPanel(this, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(this)
     this.veil = new Veil(this)
     this.clearing = new FarmClearing({
@@ -453,7 +453,6 @@ export class FarmScene extends Phaser.Scene {
     this.plots?.refresh()
     this.clearing.sync()
     this.hud.updateEnergy(now)
-    this.hud.updateClock(this.lighting.hour.minute)
   }
 
   // --- For scripted checks ------------------------------------------------------------------------------------------
@@ -575,6 +574,7 @@ export class FarmScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 
