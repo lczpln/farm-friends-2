@@ -109,7 +109,7 @@ it was drawn by the same artist as that house.
   effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are
   thrown in an arc from a point of the sheet (`meta.points`: `regador.bico`, the `semente-mao` hand) onto the cell
   (`WorkEffects.throwOnto`); the farmer works from the cell's edge (`WORK_REACH_TILES`).
-- Still provisional: the action bubbles' paper texture and icons, the "Na mão" strip paper and the foot shadow
+- Still provisional: the action bubbles' paper texture and icons and the foot shadow
   (drawn in code until atelier's paper material and the character shadow are exported for the game).
 - Screen (Lucas, 2026-12-05): played upright on phones. About 360 art px (180 at density 1) across at a whole device zoom; a wider
   window shows a centred 9:16 column. The camera is not clamped: at the map's edge the player sees black beyond it.
@@ -118,7 +118,7 @@ it was drawn by the same artist as that house.
   two fingers always, one finger unless the drag starts on a bubble or a tool is in hand (then it paints). The camera
   follows the player again on a walk order. `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
-  the cells crossed; a tap on it holds the tool ("Na mão" strip, "Pronto" ends it) and taps or one-finger drags mark
+  the cells crossed; a tap on it holds the tool (the tool chip, its green check ends it) and taps or one-finger drags mark
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
@@ -175,9 +175,14 @@ it was drawn by the same artist as that house.
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
   `isThirsty`: dry plot, not ripe) shows the `sede` drop over it and a drier tint (`farm/ThirstSigns`).
-  The can's water shows on the "Na mão" strip ("Regador 7/10"); it says "Regador vazio" when it runs dry, marks
+  The can's water shows as drops on the tool chip; it says "Regador vazio" when it runs dry, marks
   past its water are refused at once with a toast pointing to the well (`farm/workBudget.ts`), and drawing water
   squashes the well, splashes and says "Regador cheio".
+- HUD (critique 04, Lucas 2026-12-10): no text where a picture says it. Top left the Nível medal with a gold XP ring
+  (`levelShare`; the ring advances when the "+XP" lands) and the energy bar in segments of 10 (number only on a tap
+  or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
+  the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
+  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts).
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.

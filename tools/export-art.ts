@@ -12,7 +12,7 @@ import {
   ATELIER_FONT,
   BIOME_SCENE,
   ENTRY_SCENE,
-  ENTRY_SCENE_IDS,
+  SCREEN_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
   fontImageFile,
@@ -119,7 +119,7 @@ for (const section of Object.values(pack)) {
 const manifest = JSON.parse(readFileSync(join(EXPORT_DIR, MANIFEST_FILE), 'utf8')) as { scenes: ManifestScene[] }
 copyInto(CLIENT_ASSETS_DIR, [
   ...[...urls].map((url) => ({ from: join(EXPORT_DIR, url), to: join(CLIENT_ASSETS_DIR, url) })),
-  ...scenePictureJobs(manifest, ENTRY_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
+  ...scenePictureJobs(manifest, SCREEN_SCENE_IDS, CLIENT_ASSETS_DIR, sceneFile),
 ])
 
 rmSync(MAPS_TILESET_DIR, { recursive: true, force: true })

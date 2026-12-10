@@ -4,7 +4,6 @@ import {
   WATERING_CAN_CHARGES,
   FARM_PIECE,
   isNearPiece,
-  cropOfSeed,
   CROPS,
   DEFAULT_SPAWN,
   doorCentre,
@@ -50,7 +49,7 @@ import { FARM_REFRESH_MS, WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import {
   ACTION,
-  ACTION_LABELS,
+  ACTION_ICONS,
   DOUBLE_TAP_MS,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
@@ -58,7 +57,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { SCENE_KEY } from '../constants/scenes'
-import { CAN_FEEL, LABEL_FONT_KEY, TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
+import { LABEL_FONT_KEY, TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { Player } from '../entities/Player'
@@ -88,7 +87,7 @@ import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { createWorkMarkTextures } from '../work/workMarkTextures'
-import { ToolStrip } from '../ui/ToolStrip'
+import { ToolChip, type ToolLook } from '../ui/hud/ToolChip'
 import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FishingSpot } from '../fishing/FishingSpot'
@@ -156,7 +155,7 @@ export class FarmScene extends Phaser.Scene {
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
-  private strip!: ToolStrip
+  private chip!: ToolChip
   private work!: WorkQueue
   private hud!: FarmHud
   private bag!: BagPanel
@@ -320,7 +319,7 @@ export class FarmScene extends Phaser.Scene {
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
-    this.strip = new ToolStrip(this, () => this.putToolDown())
+    this.chip = new ToolChip(this, () => this.putToolDown())
     this.hud = new FarmHud(this, this.store)
     this.costTag = new EnergyCostTag(this)
     this.audio = new GameAudio(this)
@@ -355,7 +354,7 @@ export class FarmScene extends Phaser.Scene {
         toScreen: (world) => this.toScreen(world),
       })
     }
-    this.soundscape = new FarmSoundscape(this.audio, this.ground, session.biome)
+    this.soundscape = new FarmSoundscape(this, this.audio, this.ground, session.biome)
     this.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
 
@@ -417,23 +416,19 @@ export class FarmScene extends Phaser.Scene {
     this.store.onChange(() => {
       this.hud.updateEnergy(this.store.now())
       this.bag.refresh()
+      // The can's water and the seeds left change as the farmer works.
+      if (this.chip.isShown && this.lastAction) this.chip.show(this.toolLook(this.lastAction))
     })
-    this.store.watch(
-      (doc) => doc.tools.canCharges,
-      () => {
-        if (this.painter.isHolding && this.painter.action === ACTION.water) this.strip.show(this.canInHand())
-      },
-    )
   }
 
-  /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
+  /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight. */
   private refresh(): void {
     if (!this.session) return
     const now = this.store.now()
     this.visitorPlots?.refresh()
     this.plots?.refresh()
     this.hud.updateEnergy(now)
-    this.soundscape.updateClock(now)
+    this.hud.updateClock(this.lighting.hour.minute)
   }
 
   // --- For scripted checks ------------------------------------------------------------------------------------------
@@ -525,7 +520,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   doneButtonCentre(): { x: number; y: number } | undefined {
-    return this.strip.doneButtonCentre()
+    return this.chip.doneButtonCentre()
   }
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
@@ -552,13 +547,17 @@ export class FarmScene extends Phaser.Scene {
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
+    this.soundscape.updateHour(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 
   // --- Taps and bubbles ---------------------------------------------------------------------------------------------
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.strip.owns(o) || this.bag.owns(o) || this.takenOver.owns(o))
+    return over.some(
+      (o) =>
+        this.bubbles.owns(o) || this.chip.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.takenOver.owns(o),
+    )
   }
 
   /**
@@ -633,7 +632,7 @@ export class FarmScene extends Phaser.Scene {
     if (this.isPaint(choice)) {
       // A tap on a paint bubble: its cell is marked and the tool stays in hand until "Pronto".
       this.painter.release()
-      if (this.painter.isHolding) this.strip.show(this.toolLabel(choice))
+      if (this.painter.isHolding) this.chip.show(this.toolLook(choice))
       return
     }
     this.putToolDown()
@@ -661,16 +660,18 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
-  private toolLabel(choice: ChosenAction): string {
-    if (choice.action === ACTION.water) return this.canInHand()
-    const seed = choice.seedId ? cropOfSeed(choice.seedId) : undefined
-    return seed ? seed.name : ACTION_LABELS[choice.action]
-  }
-
-  /** The can in hand and the water it holds ("Regador 7/10"). */
-  private canInHand(): string {
-    const tools = this.store.doc.tools
-    return CAN_FEEL.inHand(tools.canCharges, WATERING_CAN_CHARGES[tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!)
+  /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */
+  private toolLook(choice: ChosenAction): ToolLook {
+    const doc = this.store.doc
+    if (choice.action === ACTION.water) {
+      const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
+      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max } }
+    }
+    if (choice.seedId) {
+      const count = doc.inventory.find((s) => s.itemId === choice.seedId && s.quality === 0)?.qty ?? 0
+      return { iconId: choice.seedId, count }
+    }
+    return { iconId: ACTION_ICONS[choice.action] }
   }
 
   /** A refusal worth a sound says no; an empty can also says where to fill it. */
@@ -890,7 +891,7 @@ export class FarmScene extends Phaser.Scene {
 
   private putToolDown(): void {
     this.painter.done()
-    this.strip.hide()
+    this.chip.hide()
     this.costTag.hide()
   }
 }

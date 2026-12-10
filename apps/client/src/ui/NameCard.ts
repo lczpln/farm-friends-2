@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
-import { HUD_BAR, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { HUD_BOTTOM } from '../constants/hud'
+import { LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { NAME_CARD } from '../constants/worldFeel'
 import { addPaperSlice, addScreenText } from './paperSlice'
 
@@ -11,7 +12,7 @@ export function showNameCard(scene: Phaser.Scene, name: string, delayMs = 0): vo
   const text = addScreenText(scene, LABEL_FONT_KEY, name).setDepth(UI_DEPTH + 9)
   const width = text.width + NAME_CARD.padding * 2
   const left = Math.round((scene.scale.width - width) / 2)
-  const top = HUD_BAR.margin + HUD_BAR.height + NAME_CARD.gap
+  const top = HUD_BOTTOM + NAME_CARD.gap
   const panel = addPaperSlice(scene, width, NAME_CARD.height, UI_DEPTH + 8).setPosition(left, top)
   text.setPosition(left + NAME_CARD.padding, Math.round(top + (NAME_CARD.height - text.height) / 2))
   const parts = [panel, text]

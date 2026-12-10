@@ -1,0 +1,16 @@
+{
+ "id": "hud-energia",
+ "label": "HUD: trilho da barra de energia",
+ "mode": "screen",
+ "size": [
+  248,
+  36
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}
