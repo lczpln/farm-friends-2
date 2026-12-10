@@ -354,7 +354,7 @@ export class FarmScene extends Phaser.Scene {
         toScreen: (world) => this.toScreen(world),
       })
     }
-    this.soundscape = new FarmSoundscape(this.audio, this.ground, session.biome)
+    this.soundscape = new FarmSoundscape(this, this.audio, this.ground, session.biome)
     this.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
 
@@ -421,7 +421,7 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
-  /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight, music follows the hour. */
+  /** Once a second: water runs out, crops move on, energy refills, the box is paid at midnight. */
   private refresh(): void {
     if (!this.session) return
     const now = this.store.now()
@@ -429,7 +429,6 @@ export class FarmScene extends Phaser.Scene {
     this.plots?.refresh()
     this.hud.updateEnergy(now)
     this.hud.updateClock(this.lighting.hour.minute)
-    this.soundscape.updateClock(now)
   }
 
   // --- For scripted checks ------------------------------------------------------------------------------------------
@@ -548,6 +547,7 @@ export class FarmScene extends Phaser.Scene {
     this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
+    this.soundscape.updateHour(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }
 
