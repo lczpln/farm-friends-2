@@ -35,6 +35,7 @@ export class LoadingHen {
   private readonly specks: Phaser.GameObjects.Sprite[] = []
   private nextSpeck = 0
   private gone = false
+  private onCaughtUp: (() => void) | undefined
   private x: number
   private readonly track: HenTrack
 
@@ -61,6 +62,11 @@ export class LoadingHen {
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
     shownHens.add(this)
+  }
+
+  /** Calls back once she has caught up with the straw's edge (at once if she already has). */
+  whenCaughtUp(callback: () => void): void {
+    this.onCaughtUp = callback
   }
 
   /** She leaves with the bar she walks on: fades away, then is gone. */
@@ -94,6 +100,11 @@ export class LoadingHen {
     const target = this.track.edgeX() - LOADING_HEN.behindEdgePx
     const pace = stepHen(this.x, target, deltaMs, LOADING_HEN.gait)
     this.x = pace.x
+    if (!pace.walking && this.onCaughtUp) {
+      const caughtUp = this.onCaughtUp
+      this.onCaughtUp = undefined
+      caughtUp()
+    }
     const running = pace.walking && pace.hurry >= LOADING_HEN.runFromHurry
     const tag = !pace.walking ? LOADING_HEN.peckTag : running ? LOADING_HEN.runTag : LOADING_HEN.walkTag
     if (this.sprite.anims.currentAnim?.key !== tag) this.sprite.play(tag)
