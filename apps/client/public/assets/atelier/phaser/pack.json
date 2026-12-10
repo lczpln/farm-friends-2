@@ -69,6 +69,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_chafariz-noite",
+    "textureURL": "efeitos/chafariz-noite.png",
+    "atlasURL": "efeitos/chafariz-noite.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_cisco",
     "textureURL": "efeitos/cisco.png",
     "atlasURL": "efeitos/cisco.json"

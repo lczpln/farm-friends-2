@@ -4,7 +4,7 @@ import { DEPTH } from '../constants/depth'
 import { EFFECT } from '../constants/effects'
 import { FISH_RING_EVERY_MS } from '../constants/motion'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
-import { layoutWaterLife, type WaterGround } from './waterLife'
+import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
 
 const PLAY_ONCE = 0
 

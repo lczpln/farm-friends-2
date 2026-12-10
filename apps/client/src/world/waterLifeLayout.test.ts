@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutWaterLife, WATER_GLINT, type WaterGround } from './waterLife'
+import { layoutWaterLife, WATER_GLINT, type WaterGround } from './waterLifeLayout'
 
 /** A ground drawn as text: `~` water, `.` grass. */
 function groundOf(rows: string[]): WaterGround {

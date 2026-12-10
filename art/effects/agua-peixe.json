@@ -1,17 +1,14 @@
 {
  "id": "agua-peixe",
  "label": "Peixe na água",
- "note": "Beauty pass step 2 (critic round 1): once in a while a small ring where a fish touched the surface, played once at a random water cell of the remanso.",
- "frames": 4,
+ "note": "Beauty pass step 2 (critic rounds 1-2): now and then a fish touches the surface in the backwater: a 2 px splash, then a ring lying flat on the water (2:1, about 8x4, 14x7, 20x10) that fades. Played once at a random deep cell.",
+ "frames": 5,
  "fps": 6,
  "burst": true,
- "canvas": [24, 12],
- "origin": [12, 6],
- "count": 1,
- "life": 4,
- "velocity": [0, 0],
- "radius": [1, 5],
- "shape": "ring",
- "thick": 1,
- "colors": ["@agua-brilho", "@agua+2", "@agua+1"]
+ "canvas": [26, 14],
+ "origin": [13, 7],
+ "layers": [
+  { "count": 3, "life": 2, "velocity": [0, -1.4], "spread": [1.4, 0.6], "radius": [0.7, 0.7], "shape": "dot", "colors": ["@agua-brilho", "@agua+2"], "fade": false },
+  { "count": 1, "start": 1, "life": 4, "velocity": [0, 0], "radius": [4, 10], "shape": "ring", "flat": 0.5, "thick": 1, "colors": ["@agua-brilho", "@agua+2", "@agua+1"], "fade": 0.4 }
+ ]
 }

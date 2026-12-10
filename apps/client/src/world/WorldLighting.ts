@@ -7,12 +7,16 @@ import {
   GLOW_ATLAS_KEY,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
+  NIGHT_EFFECT_LIGHTS,
+  NIGHT_EFFECT_OVER_MAP,
+  PIECE_NIGHT_EFFECTS,
   PIECE_LIGHTS,
   type LightKind,
   type LightLook,
 } from '../constants/lighting'
 import { brazilMinuteOfDay, daylightAt, flickerAt, type Daylight } from './daylight'
 import { glowAtlas } from './glowTexture'
+import { loopOnPiece } from './pieceEffects'
 import { pieceNameOf } from './pieceName'
 
 /** A light placed in the world: its heart (world px), look, pool texture and flicker phase. */
@@ -53,6 +57,8 @@ export class WorldLighting {
   private readonly groundDiamond: Phaser.Math.Vector2[]
   private glowDrawn = 0
   private readonly lights: PlacedLight[] = []
+  /** Effects shown only at night (PIECE_NIGHT_EFFECTS), such as a lamp caught in the fountain's water. */
+  private readonly nightEffects: Phaser.GameObjects.Sprite[] = []
   private readonly daylight: Daylight = { colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 }
   /** Reused for every stamp so a frame allocates nothing. */
   private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
@@ -103,9 +109,13 @@ export class WorldLighting {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
   }
 
-  /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot. */
+  /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot, and its night effects. */
   addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
     for (const piece of pieces) {
+      const night = PIECE_NIGHT_EFFECTS[pieceNameOf(piece)]
+      const sprite = night ? loopOnPiece(this.scene, piece, night) : undefined
+      // Over the light map: a lamp's own glint is light, not something the night darkens.
+      if (sprite) this.nightEffects.push(sprite.setVisible(false).setDepth(LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP))
       for (const light of PIECE_LIGHTS[pieceNameOf(piece)] ?? []) {
         const offsetX = piece.flipX ? -light.x : light.x
         this.addLight(piece.x + offsetX, piece.y + light.y, light.kind)
@@ -133,6 +143,7 @@ export class WorldLighting {
       this.glowDrawn = glow
       this.sunGlow.clear().fillStyle(glow).fillPoints(this.groundDiamond, true)
     }
+    for (const sprite of this.nightEffects) sprite.setVisible(lights >= NIGHT_EFFECT_LIGHTS)
     const plainDay = colour === DAYLIGHT_NEUTRAL && lights === 0
     this.map.setVisible(!plainDay)
     if (plainDay) {

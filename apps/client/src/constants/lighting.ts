@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { EFFECT, type EffectArt } from './effects'
 
 /**
  * Runtime light (critic + Lucas, 2026-12-09, step 1 of the beauty pass). Atelier paints the sun into every asset;
@@ -240,3 +241,14 @@ export const CARRIED_LIGHT_LIFT = atDensity(8)
 
 /** Debug builds only: `?hora=21` or `?hora=21:30` shows that Brasília hour's light (proofs and checks). */
 export const LIGHT_HOUR_QUERY = 'hora'
+
+/**
+ * Effects a piece shows only while the night lights shine (a lamp caught in the fountain's water, critic 2026-12-10),
+ * laid on the piece's foot like PIECE_LOOP_EFFECTS. Shown when the hour's light strength reaches NIGHT_EFFECT_LIGHTS.
+ */
+export const PIECE_NIGHT_EFFECTS: Readonly<Record<string, EffectArt>> = {
+  chafariz: EFFECT.fountainNight,
+}
+export const NIGHT_EFFECT_LIGHTS = 0.5
+/** Night effects draw this far over the light map (LIGHT_MAP_DEPTH), with the sun glow, so the night never dims them. */
+export const NIGHT_EFFECT_OVER_MAP = 1
