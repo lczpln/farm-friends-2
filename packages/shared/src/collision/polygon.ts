@@ -44,3 +44,51 @@ export function isPointInPolygon(x: number, y: number, polygon: GroundPolygon): 
   }
   return inside
 }
+
+/**
+ * Whether the polygon covers some area of the axis-aligned rectangle [minX, maxX] x [minY, maxY]; touching an edge
+ * does not count.
+ */
+export function doesPolygonOverlapRect(
+  polygon: GroundPolygon,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+): boolean {
+  const middleX = (minX + maxX) / 2
+  const middleY = (minY + maxY) / 2
+  if (isPointInPolygon(middleX, middleY, polygon)) return true
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    if (doesSegmentCrossRectInside(polygon[j]!, polygon[i]!, minX, minY, maxX, maxY)) return true
+  }
+  return false
+}
+
+/** Whether the segment a-b passes through the open inside of the rectangle (Liang-Barsky clipping). */
+function doesSegmentCrossRectInside(a: Vec2, b: Vec2, minX: number, minY: number, maxX: number, maxY: number): boolean {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  let enter = 0
+  let leave = 1
+  const edges: readonly (readonly [number, number])[] = [
+    [-dx, a.x - minX],
+    [dx, maxX - a.x],
+    [-dy, a.y - minY],
+    [dy, maxY - a.y],
+  ]
+  for (const [toward, room] of edges) {
+    if (toward === 0) {
+      if (room <= 0) return false
+      continue
+    }
+    const t = room / toward
+    if (toward < 0) enter = Math.max(enter, t)
+    else leave = Math.min(leave, t)
+  }
+  if (enter >= leave) return false
+  // The clipped piece's middle must lie strictly inside, so a segment that only grazes an edge or a corner misses.
+  const insideX = a.x + dx * ((enter + leave) / 2)
+  const insideY = a.y + dy * ((enter + leave) / 2)
+  return insideX > minX && insideX < maxX && insideY > minY && insideY < maxY
+}

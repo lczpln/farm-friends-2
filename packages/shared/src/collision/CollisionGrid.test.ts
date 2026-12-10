@@ -49,6 +49,14 @@ describe('moveWithCollision', () => {
     expect(position.x).toBeGreaterThan(4.5)
   })
 
+  it('stops at a wall thinner than a collision cell that lies between cell centres, like a fence run', () => {
+    const grid = new CollisionGrid(10, 10)
+    // Cell centres sit at 4.875 and 5.125: this wall covers neither.
+    grid.blockPolygon(square(4.89, 0, 5.11, 10))
+    const position = moveWithCollision(grid, vec2(4, 5), 2, 0, 0.2)
+    expect(position.x).toBeLessThan(4.89)
+  })
+
   it('slides along a wall when moving diagonally into it', () => {
     const grid = new CollisionGrid(10, 10)
     grid.blockPolygon(square(5, 0, 6, 10))
