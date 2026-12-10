@@ -1,4 +1,6 @@
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../constants/debug'
+import { LIGHT_HOUR_QUERY } from '../constants/lighting'
+import { parseLightHour } from '../world/daylight'
 
 const query = new URLSearchParams(window.location.search)
 
@@ -6,3 +8,6 @@ const query = new URLSearchParams(window.location.search)
 export const DEBUG_ENABLED = import.meta.env.DEV || query.has(DEBUG_QUERY_FLAG) || query.has(PERF_QUERY_FLAG)
 /** The perf probe (frame times, draw calls) is on with ?perf only, so it never skews normal play. */
 export const PERF_ENABLED = query.has(PERF_QUERY_FLAG)
+
+/** Debug builds only: the Brasília minute of the day the world's light shows instead of the clock's (`?hora=21:30`). */
+export const DEBUG_LIGHT_MINUTE = DEBUG_ENABLED ? parseLightHour(query.get(LIGHT_HOUR_QUERY)) : undefined
