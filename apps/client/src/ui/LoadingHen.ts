@@ -34,8 +34,9 @@ export class LoadingHen {
   private readonly pecks = new Map<string, SheetPoint>()
   private readonly specks: Phaser.GameObjects.Sprite[] = []
   private nextSpeck = 0
+  private gone = false
   private x: number
-  private track: HenTrack
+  private readonly track: HenTrack
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -62,9 +63,15 @@ export class LoadingHen {
     shownHens.add(this)
   }
 
-  /** She keeps walking after a new edge (the bar's end once the load is done). */
-  follow(track: HenTrack): void {
-    this.track = track
+  /** She leaves with the bar she walks on: fades away, then is gone. */
+  fadeOut(durationMs: number): void {
+    shownHens.delete(this)
+    this.scene.tweens.add({
+      targets: [this.sprite, ...this.specks],
+      alpha: 0,
+      duration: durationMs,
+      onComplete: () => this.destroy(),
+    })
   }
 
   state(): HenState {
@@ -72,6 +79,8 @@ export class LoadingHen {
   }
 
   destroy(): void {
+    if (this.gone) return
+    this.gone = true
     shownHens.delete(this)
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
@@ -80,6 +89,8 @@ export class LoadingHen {
   }
 
   private update(_time: number, deltaMs: number): void {
+    // her fade can end earlier in the same update step, after this listener was already queued
+    if (this.gone) return
     const target = this.track.edgeX() - LOADING_HEN.behindEdgePx
     const pace = stepHen(this.x, target, deltaMs, LOADING_HEN.gait)
     this.x = pace.x

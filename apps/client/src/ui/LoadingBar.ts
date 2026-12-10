@@ -51,6 +51,16 @@ export class LoadingBar {
     return this.frame.y - Math.floor(this.frame.height / 2)
   }
 
+  /** Fades away, then is gone (the game has loaded). */
+  fadeOut(durationMs: number): void {
+    this.frame.scene.tweens.add({
+      targets: [this.frame, ...this.straw],
+      alpha: 0,
+      duration: durationMs,
+      onComplete: () => this.destroy(),
+    })
+  }
+
   destroy(): void {
     this.frame.destroy()
     for (const row of this.straw) row.destroy()
