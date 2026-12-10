@@ -23,11 +23,12 @@ export interface WaterLifeLayout {
   deep: { u: number; v: number }[]
 }
 
-/** Glint chances per water cell: the open stream, the bank on the light side, and the deep backwater (two each). */
+/**
+ * Glints only on the bank facing the sun (critic round 6): the middle stays calm and dark, so the current lines read
+ * against it and a fish's ring shows there.
+ */
 export const WATER_GLINT = {
-  openChance: 0.4,
-  lightBankChance: 0.8,
-  deepCount: 2,
+  lightBankChance: 0.7,
   /** How far a glint moves from its cell's middle (tiles), so the glints never line up on the grid. */
   jitterTiles: 0.25,
 } as const
@@ -63,19 +64,9 @@ export function layoutWaterLife(ground: WaterGround, water: string): WaterLifeLa
       // The sun is up-left: the bank facing it (the cell up-left or up-right on screen is not water) catches the light.
       const lightBank = !isWater(u - 1, v) || !isWater(u, v - 1)
       if (isDeep) deep.push({ u, v })
-      const count = isDeep
-        ? WATER_GLINT.deepCount
-        : cellNoise(u, v, 0) < (lightBank ? WATER_GLINT.lightBankChance : WATER_GLINT.openChance)
-          ? 1
-          : 0
-      for (let k = 0; k < count; k++) {
-        const jitter = (salt: number) => (cellNoise(u, v, salt) * 2 - 1) * WATER_GLINT.jitterTiles
-        glints.push({
-          u: u + 0.5 + jitter(3 * k + 1),
-          v: v + 0.5 + jitter(3 * k + 2),
-          phase: cellNoise(u, v, 3 * k + 3),
-        })
-      }
+      if (!lightBank || cellNoise(u, v, 0) >= WATER_GLINT.lightBankChance) continue
+      const jitter = (salt: number) => (cellNoise(u, v, salt) * 2 - 1) * WATER_GLINT.jitterTiles
+      glints.push({ u: u + 0.5 + jitter(1), v: v + 0.5 + jitter(2), phase: cellNoise(u, v, 3) })
     }
   }
   return { glints, deep }

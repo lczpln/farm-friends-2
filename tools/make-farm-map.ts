@@ -95,7 +95,7 @@ const FAR_BANK_GREENERY: readonly Placed[] = [
  * BANK_TUFTS_ONE_IN, stones half in the water on about one in BANK_STONES_ONE_IN, and big stones at the backwater.
  */
 const BANK_TUFT_FRAMES = ['tufo_g', 'tufo_m', 'tufo_p', 'tufo_m'] as const
-const BANK_STONE_FRAMES = ['pedrinhas_m', 'pedrinhas_g'] as const
+const BANK_STONE_FRAMES = ['pedrinhas_dupla', 'pedrinhas_cinco', 'pedrinhas_trio', 'pedrinhas_m'] as const
 const BANK_TUFTS_ONE_IN = 4
 const BANK_STONES_ONE_IN = 5
 /** How far (tiles) a bank stone moves from its grass cell's middle toward the water. */
@@ -110,7 +110,7 @@ const TUFT_CLUMP: readonly (readonly [number, number])[] = [
 /** Big stones where the backwater meets the near bank, beside where one fishes. */
 const BACKWATER_STONES: readonly Placed[] = [
   ['pedrinhas_g', 9, 24.6],
-  ['pedrinhas_g', 8.9, 27.2],
+  ['pedrinhas_trio', 8.9, 27.2],
 ]
 const STREAM_GRASS_GAP_CELLS = 2
 const STREAM_NAME = 'riacho'

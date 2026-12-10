@@ -1,19 +1,14 @@
 {
  "id": "agua-brilho",
  "label": "Brilho na água corrente",
- "note": "Beauty pass step 2 (Lucas, 2026-12-10): moving water without animating the ground tiles. The game loops a few of these over the stream's water cells, more on the light side of each curve, near the banks and in the remanso. One shape only (critic round 1): short dashes laid along the flow, mostly down and a little left on screen (the riacho runs +v fast, +u slow), in the light water tone with a brighter head.",
+ "note": "Beauty pass step 2 (Lucas, 2026-12-10; critic round 6): a current line, not particles. Three short dashes in a row along the flow (mostly down and a little left on screen: the riacho runs +v fast, +u slow), 3-4 px each with a 2-3 px gap, born together and drifting together, the lead one brightest, fading as the loop ends. The game lays one on the stream's sun-facing bank and leaves the middle calm.",
  "frames": 12,
  "fps": 6,
  "canvas": [48, 24],
  "origin": [24, 12],
- "count": 7,
- "life": 9,
- "lifeVary": 0.3,
- "emit": { "disc": 15 },
- "velocity": [-0.3, 0.55],
- "radius": [1, 1],
- "shape": "streak",
- "stretch": 2.5,
- "colors": ["@agua+2", "@agua-brilho", "@agua+2"],
- "fade": false
+ "layers": [
+  { "origin": [21, 17], "count": 1, "life": 12, "velocity": [-0.3, 0.55], "radius": [0.6, 0.6], "shape": "streak", "stretch": 5, "colors": ["@agua+2", "@agua-brilho", "@agua-brilho"], "fade": 0.35 },
+  { "origin": [24, 12], "count": 1, "life": 12, "velocity": [-0.3, 0.55], "radius": [0.6, 0.6], "shape": "streak", "stretch": 5, "colors": ["@agua+1", "@agua+2", "@agua+2"], "fade": 0.35 },
+  { "origin": [27, 7], "count": 1, "life": 12, "velocity": [-0.3, 0.55], "radius": [0.6, 0.6], "shape": "streak", "stretch": 4, "colors": ["@agua+1", "@agua+2", "@agua+1"], "fade": 0.35 }
+ ]
 }

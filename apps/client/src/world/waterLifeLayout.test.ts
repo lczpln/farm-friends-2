@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutWaterLife, WATER_GLINT, type WaterGround } from './waterLifeLayout'
+import { layoutWaterLife, type WaterGround } from './waterLifeLayout'
 
 /** A ground drawn as text: `~` water, `.` grass. */
 function groundOf(rows: string[]): WaterGround {
@@ -17,11 +17,15 @@ describe('water life layout', () => {
     expect(layoutWaterLife(pool, 'agua').deep).toEqual([{ u: 2, v: 2 }])
   })
 
-  it('gives every deep cell its glints, each on its own cell and never off the water', () => {
+  it('glints only on the bank facing the sun, leaving the middle calm, and never off the water', () => {
     const { glints } = layoutWaterLife(pool, 'agua')
-    const inDeep = glints.filter((glint) => Math.floor(glint.u) === 2 && Math.floor(glint.v) === 2)
-    expect(inDeep).toHaveLength(WATER_GLINT.deepCount)
-    for (const glint of glints) expect(pool.terrainOf(Math.floor(glint.u), Math.floor(glint.v))).toBe('agua')
+    expect(glints.length).toBeGreaterThan(0)
+    for (const glint of glints) {
+      const u = Math.floor(glint.u)
+      const v = Math.floor(glint.v)
+      expect(pool.terrainOf(u, v)).toBe('agua')
+      expect(pool.terrainOf(u - 1, v) !== 'agua' || pool.terrainOf(u, v - 1) !== 'agua').toBe(true)
+    }
   })
 
   it('lays the same glints every time', () => {
