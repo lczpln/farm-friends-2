@@ -79,19 +79,16 @@ export const bagPaperScene = (rows: number) => `hud-bolsa-papel-${rows}`
 
 /**
  * The menu under the Nível medal (Lucas 2026-12-11): a wood frame with paper inside, like the bag sheet, hung from the
- * medal by a wood strap. On top the player's card ("Som + ficha do jogador": a big Nível medal, the name, the farm and
- * an XP bar), a line, then a sound row (the speaker on a wood disc) over one row per volume (icon, word, a slot of
+ * medal by a wood strap. On top the player's card ("Som + ficha do jogador": the name, the farm and an XP bar; the lit
+ * HUD medal above says the Nível), a line, then a sound row (the speaker on a wood disc) over one row per volume (icon, word, a slot of
  * segments). Sizes in density-1 art px; tools/entry-ui.ts draws the scenes from them and the game lays the rows out
  * with them.
  */
 export const MENU_SHEET_ART = {
   border: 3,
   padding: 5,
-  /** The card: the medal (22 px) beside the name, the farm and the XP bar. */
-  card: 40,
-  medal: 22,
-  /** Between the card's medal and its column of text. */
-  cardGap: 6,
+  /** The card: the name, the farm and the XP bar. */
+  card: 42,
   xpBar: { h: 9 },
   /** Between the card and the sound, with a hairline in its middle. */
   dividerGap: 8,
@@ -121,10 +118,10 @@ export function menuPaperSize(): { w: number; h: number } {
   }
 }
 
-/** The card's XP bar: the column beside the medal, in density-1 art px. */
+/** The card's XP bar: the paper's width inside its margins, in density-1 art px. */
 export function menuXpBarSize(): { w: number; h: number } {
   const a = MENU_SHEET_ART
-  return { w: menuPaperSize().w - a.padding * 2 - a.medal - a.cardGap, h: a.xpBar.h }
+  return { w: menuPaperSize().w - a.padding * 2, h: a.xpBar.h }
 }
 
 export const MENU_SCENE = {

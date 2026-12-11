@@ -48,7 +48,7 @@ export class FarmHud {
       () => ({ medalX: this.medal.centre().x, left: HUD_MARGIN, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
-        return { name: options.playerName(), farm: this.store.doc.farm.name, level, xp, span: levelSpan(level) }
+        return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
       },
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),

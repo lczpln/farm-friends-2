@@ -161,7 +161,7 @@ export const HUD_ICON = {
 
 /**
  * The menu under the Nível medal (Lucas 2026-12-11): a wood sheet hung from the medal by a wood strap, below the
- * clock. On top the player's card (a big Nível medal, the name, the farm, an XP bar), a hairline, then the sound: the
+ * clock. On top the player's card (the name, the farm, an XP bar), a hairline, then the sound: the
  * speaker on a wood disc turns all sound on or off, and a row per group (music, ambience, effects) sets its volume in
  * segments. Sizes from MENU_SHEET_ART (density 1). While it is open the HUD's medal stands over the dim, its ring lit.
  */
@@ -176,7 +176,10 @@ export const MENU = {
   litRing: 0x3a2a08,
   card: {
     height: atDensity(MENU_SHEET_ART.card),
-    gap: atDensity(MENU_SHEET_ART.cardGap),
+    /** The name in the button face's size, filled with the paper's ink (critique r2: dark on paper is content). */
+    ink: 0x30140f,
+    /** The XP bar always shows a little gold, so it reads as a bar at 0 XP (critique r2). */
+    xpMinGold: 3,
     /** The farm's line is lighter than the name (ink at this alpha on the paper). */
     farmAlpha: 0.7,
     /** Between the name, the farm and the XP bar. */
@@ -204,6 +207,8 @@ export const MENU = {
   fillTones: ENERGY_COLOURS.normal,
   /** The XP bar's gold: the medal ring's. */
   xpTones: { light: XP_RING_COLOURS.goldLight, body: XP_RING_COLOURS.gold, shade: XP_RING_COLOURS.goldDark },
+  /** The XP bar's empty part: paper pressed in (a cut: its top row in shadow, its bottom row lit). */
+  xpEmptyTones: { light: 0xa88c66, body: 0xc7ab84, shade: 0xdcc6a0 },
   /**
    * A level not reached, or XP not had: the XP ring's empty groove, a cut (its top row in shadow, its bottom row lit),
    * so the five steps read as five cells even when empty.
