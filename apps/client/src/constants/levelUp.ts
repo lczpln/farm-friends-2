@@ -16,8 +16,8 @@ export const LEVEL_UP = {
   /** The world steps back so the gold stands out, but stays in view (critic r2). */
   veilAlpha: 0.45,
   veilMs: 220,
-  /** The medal's middle in the stage, as a share of the screen's height. */
-  stageY: 0.32,
+  /** The medal's middle in the stage, as a share of the screen's height: high enough that the title clears the farmer. */
+  stageY: 0.28,
   /** The stand-in grows to a whole scale, so its pixels stay square. */
   medalScale: 2,
   flyInMs: 350,
