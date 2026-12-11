@@ -26,8 +26,12 @@ export const WILD_SWING: Readonly<
    * (foice_zas) starts as the blade leaves the wind-up, so it peaks on the cut.
    */
   [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330, whooshMs: 200 },
-  /** The axe: wound up level, swung into the trunk (frame 3) plus the pause on the bite. */
-  [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560 + 90, impactMs: 250 },
+  /**
+   * The axe (Lucas 2026-12-11: like the picareta): raised over the head in both hands and held there (frame 2,
+   * critic r19: the top must last), brought straight down into the trunk (frame 3), held on the bite (the hit pause),
+   * then pulled free.
+   */
+  [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 620 + 90, impactMs: 310 },
   /**
    * The picareta: raised over the head and brought down hard on the rock (frame 3), held on the bite (the hit pause),
    * then pulled free.

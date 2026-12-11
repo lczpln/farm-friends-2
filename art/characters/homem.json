@@ -273,9 +273,9 @@
    "durations": [
     80,
     80,
+    150,
     90,
-    70,
-    130,
+    110,
     110
    ],
    "events": [
@@ -502,7 +502,20 @@
    ],
    "points": [],
    "dirs": {
-    "up": 40
+    "up": 25,
+    "up-left": 25,
+    "up-right": -25
+   }
+  },
+  {
+   "about": "giro.machado",
+   "slots": [
+    "machado-cabeca",
+    "machado-fio"
+   ],
+   "points": [],
+   "dirs": {
+    "down": 45
    }
   },
   {
@@ -535,6 +548,7 @@
    "up-right"
   ],
   "cortar": [
+   "down-right",
    "up-right"
   ],
   "minerar": [
