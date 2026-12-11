@@ -1,5 +1,4 @@
 import {
-  NPC_ASLEEP_LINE,
   NPC_LINES,
   VILLAGE_MSG,
   VILLAGE_NPCS,
@@ -14,7 +13,7 @@ import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { LAYOUT, NEPHEW_WORD } from '../constants/entry'
 import { UI_DEPTH } from '../constants/ui'
-import { NPC_TALK_DEPTH_OVER_UI } from '../constants/village'
+import { NPC_CLOSED_NOTE, NPC_TALK_DEPTH_OVER_UI } from '../constants/village'
 import { DialogBox } from '../ui/DialogBox'
 import type { Toast } from '../ui/kit/Toast'
 
@@ -26,6 +25,7 @@ type Play = (id: string, semitones?: number) => void
  */
 export class NpcTalk {
   private box: DialogBox | undefined
+  private speaker: VillageNpcId | undefined
   /** The last box shown, kept after it closes: the tap that closed it still reaches the scene after the box. */
   private lastBox: DialogBox | undefined
 
@@ -38,6 +38,11 @@ export class NpcTalk {
     private readonly body: () => CharacterBody,
   ) {
     room.onMessage(VILLAGE_MSG.said, (reply: NpcSaidReply) => this.onSaid(reply))
+  }
+
+  /** Who is talking now, if anyone. */
+  get speaking(): VillageNpcId | undefined {
+    return this.speaker
   }
 
   get isOpen(): boolean {
@@ -55,9 +60,9 @@ export class NpcTalk {
     this.room.send(VILLAGE_MSG.talk, { npc } satisfies NpcTalkRequest)
   }
 
-  /** A closed door or a sleeping NPC answers, never nothing (docs/design/village.md section 3). */
+  /** A closed door or a sleeping NPC answers, never nothing (docs/design/village.md section 3): when they open. */
   asleep(): void {
-    this.toast.show(NPC_ASLEEP_LINE)
+    this.toast.show(NPC_CLOSED_NOTE)
     this.play(SOUND.tap)
   }
 
@@ -90,9 +95,11 @@ export class NpcTalk {
     for (const child of box.container.list) (child as Phaser.GameObjects.Image).setScrollFactor(0)
     this.box = box
     this.lastBox = box
+    this.speaker = npc
     box.say([line], () => {
       box.container.destroy()
       this.box = undefined
+      this.speaker = undefined
     })
   }
 }

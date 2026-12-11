@@ -38,12 +38,12 @@ export class RemoteFigure {
   private readonly world = vec2()
   private facing: Facing = 'down'
 
-  constructor(scene: Phaser.Scene, view: FigureView, now: number, chipColour: number = NAME_CHIP.colour) {
+  constructor(scene: Phaser.Scene, view: FigureView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look))
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
     this.chip = scene.add
-      .rectangle(0, 0, this.name.width + NAME_CHIP.padX * 2, this.name.height + NAME_CHIP.padY * 2, chipColour)
+      .rectangle(0, 0, this.name.width + NAME_CHIP.padX * 2, this.name.height + NAME_CHIP.padY * 2, NAME_CHIP.colour)
       .setAlpha(NAME_CHIP.alpha)
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.names - 1)
@@ -97,6 +97,12 @@ export class RemoteFigure {
   /** Where the farmer stands (world px). */
   get foot(): { x: number; y: number } {
     return this.doll.sprite
+  }
+
+  /** Leaves the name chip off (a village NPC wears its own paper tag). */
+  hideName(): void {
+    this.name.setVisible(false)
+    this.chip.setVisible(false)
   }
 
   /** Settles once the look is baked onto the sprite (its frame size is then real). */

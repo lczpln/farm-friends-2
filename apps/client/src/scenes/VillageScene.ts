@@ -74,6 +74,7 @@ import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
+import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
@@ -119,6 +120,7 @@ export class VillageScene extends Phaser.Scene {
   private leaving = false
   private loading!: MapLoading
   private npcs!: VillageNpcFigures
+  private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private toast!: Toast
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
@@ -219,6 +221,7 @@ export class VillageScene extends Phaser.Scene {
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
     this.npcs = new VillageNpcFigures(this, room)
+    this.closedHomes = new ClosedHomes(this, this.map)
     this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {
@@ -230,6 +233,8 @@ export class VillageScene extends Phaser.Scene {
       this,
       (choice) => this.onAction(choice),
       () => undefined,
+      // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
+      () => this.hud.bottom,
     )
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
@@ -307,7 +312,13 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
-    this.npcs.update()
+    this.npcs.update(deltaMs, {
+      player: this.player.position,
+      talking: this.talk.speaking,
+      bubblesOpen: this.bubbles.isOpen,
+      hudBottomWorldY: this.cameras.main.worldView.y + this.hud.bottom,
+    })
+    this.closedHomes.update((npc) => this.npcs.isOutside(npc))
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
@@ -348,7 +359,7 @@ export class VillageScene extends Phaser.Scene {
       this.audio.play(SOUND.bubbles)
       return
     }
-    this.answerIfAsleep(over)
+    this.answerIfAsleep(over, worldX, worldY)
     this.bubbles.show(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
   }
@@ -361,6 +372,7 @@ export class VillageScene extends Phaser.Scene {
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
       tile: vec2(tile.x, tile.y),
       actions: [ACTION.walk, ACTION.talk],
+      outline: { images: [this.npcs.figureOf(npc)!.sprite] },
     }
   }
 
@@ -375,10 +387,12 @@ export class VillageScene extends Phaser.Scene {
     })
   }
 
-  /** A tap on the home of an NPC who is in for the night: "zzz... volta às 5h". */
-  private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
+  /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
+  private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[], worldX: number, worldY: number): void {
     const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
-    if (npc && !this.npcs.isOutside(npc)) this.talk.asleep()
+    if (!npc || this.npcs.isOutside(npc)) return
+    this.closedHomes.snore(worldX, worldY)
+    this.talk.asleep()
   }
 
   private openNearest(): void {

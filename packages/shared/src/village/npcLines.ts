@@ -36,6 +36,3 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'O sino da capela tá quietinho faz tempo...',
   ],
 }
-
-/** What a closed door or a sleeping NPC answers at night (docs: never nothing). */
-export const NPC_ASLEEP_LINE = 'zzz... volta às 5h'

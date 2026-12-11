@@ -56,7 +56,7 @@ export interface NpcTalkRequest {
 
 export interface NpcSaidReply {
   npc: string
-  /** Index into the NPC's NPC_LINES; `asleep` at night (NPC_ASLEEP_LINE); `far` when the player is out of reach. */
+  /** Index into the NPC's NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
   line: number | 'asleep' | 'far'
 }
 
