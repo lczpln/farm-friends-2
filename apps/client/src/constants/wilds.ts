@@ -253,7 +253,7 @@ const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']
  * The icon of each tool at each tier: the starting iron is the tool's own icon; the next tiers are its linked
  * variants (bronze is drawn by the copper "-madeira" variant until the tier icons are redrawn).
  */
-const TIER_ICON_SUFFIX: readonly string[] = ['', '-madeira', '-aco', '-temperado']
+const TIER_ICON_SUFFIX: readonly string[] = ['', '-bronze', '-prata', '-ouro']
 
 /** Refusal when the tool's tier is too low (critic r1: short): "Precisa de bronze" (pt-BR). */
 export function needTierText(tier: number): string {

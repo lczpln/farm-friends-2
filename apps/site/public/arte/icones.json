@@ -383,8 +383,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-madeira",
-   "label": "Enxada de madeira",
+   "id": "ferramenta-enxada-bronze",
+   "label": "Enxada de bronze",
    "index": 42,
    "x": 64,
    "y": 160,
@@ -392,8 +392,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-aco",
-   "label": "Enxada de aço",
+   "id": "ferramenta-enxada-prata",
+   "label": "Enxada de prata",
    "index": 43,
    "x": 96,
    "y": 160,
@@ -401,8 +401,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-enxada-temperado",
-   "label": "Enxada de aço temperado",
+   "id": "ferramenta-enxada-ouro",
+   "label": "Enxada de ouro",
    "index": 44,
    "x": 128,
    "y": 160,
@@ -419,8 +419,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-madeira",
-   "label": "Machado de madeira",
+   "id": "ferramenta-machado-bronze",
+   "label": "Machado de bronze",
    "index": 46,
    "x": 192,
    "y": 160,
@@ -428,8 +428,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-aco",
-   "label": "Machado de aço",
+   "id": "ferramenta-machado-prata",
+   "label": "Machado de prata",
    "index": 47,
    "x": 224,
    "y": 160,
@@ -437,8 +437,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-machado-temperado",
-   "label": "Machado de aço temperado",
+   "id": "ferramenta-machado-ouro",
+   "label": "Machado de ouro",
    "index": 48,
    "x": 0,
    "y": 192,
@@ -455,8 +455,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-madeira",
-   "label": "Picareta de madeira",
+   "id": "ferramenta-picareta-bronze",
+   "label": "Picareta de bronze",
    "index": 50,
    "x": 64,
    "y": 192,
@@ -464,8 +464,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-aco",
-   "label": "Picareta de aço",
+   "id": "ferramenta-picareta-prata",
+   "label": "Picareta de prata",
    "index": 51,
    "x": 96,
    "y": 192,
@@ -473,8 +473,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-picareta-temperado",
-   "label": "Picareta de aço temperado",
+   "id": "ferramenta-picareta-ouro",
+   "label": "Picareta de ouro",
    "index": 52,
    "x": 128,
    "y": 192,
@@ -491,8 +491,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-madeira",
-   "label": "Regador de madeira",
+   "id": "ferramenta-regador-bronze",
+   "label": "Regador de bronze",
    "index": 54,
    "x": 192,
    "y": 192,
@@ -500,8 +500,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-aco",
-   "label": "Regador de aço",
+   "id": "ferramenta-regador-prata",
+   "label": "Regador de prata",
    "index": 55,
    "x": 224,
    "y": 192,
@@ -509,8 +509,8 @@
    "fits": true
   },
   {
-   "id": "ferramenta-regador-temperado",
-   "label": "Regador de aço temperado",
+   "id": "ferramenta-regador-ouro",
+   "label": "Regador de ouro",
    "index": 56,
    "x": 0,
    "y": 224,

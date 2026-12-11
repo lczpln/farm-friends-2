@@ -2306,8 +2306,8 @@
   {
    "id": 64,
    "image": "pecas/cascalho.png",
-   "imagewidth": 32,
-   "imageheight": 34,
+   "imagewidth": 46,
+   "imageheight": 42,
    "properties": [
     {
      "name": "piece",

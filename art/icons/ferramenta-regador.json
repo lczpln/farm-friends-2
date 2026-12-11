@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "note": "Tool; the base is the iron tier (the start), the other tiers are linked variants (swap of the metal): bronze, prata, ouro.",
  "size": 32,
  "pixels": {
   "shade": false,
@@ -53,22 +53,22 @@
   ]
  },
  "variants": {
-  "madeira": {
-   "label": "Regador de madeira",
+  "bronze": {
+   "label": "Regador de bronze",
    "swap": {
-    "ferro": "madeira-escura"
+    "ferro": "laranja"
    }
   },
-  "aco": {
-   "label": "Regador de aço",
+  "prata": {
+   "label": "Regador de prata",
    "swap": {
-    "ferro": "ardosia"
+    "ferro": "agua-brilho"
    }
   },
-  "temperado": {
-   "label": "Regador de aço temperado",
+  "ouro": {
+   "label": "Regador de ouro",
    "swap": {
-    "ferro": "agua"
+    "ferro": "milho"
    }
   }
  }

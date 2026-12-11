@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "note": "Tool; the base is the iron tier (the start), the other tiers are linked variants (swap of the metal): bronze, prata, ouro.",
  "size": 32,
  "pixels": {
   "shade": false,
@@ -59,22 +59,22 @@
   ]
  },
  "variants": {
-  "madeira": {
-   "label": "Enxada de madeira",
+  "bronze": {
+   "label": "Enxada de bronze",
    "swap": {
-    "ferro": "madeira-escura"
+    "ferro": "laranja"
    }
   },
-  "aco": {
-   "label": "Enxada de aço",
+  "prata": {
+   "label": "Enxada de prata",
    "swap": {
-    "ferro": "ardosia"
+    "ferro": "agua-brilho"
    }
   },
-  "temperado": {
-   "label": "Enxada de aço temperado",
+  "ouro": {
+   "label": "Enxada de ouro",
    "swap": {
-    "ferro": "agua"
+    "ferro": "milho"
    }
   }
  }

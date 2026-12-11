@@ -12,7 +12,8 @@ import { type Canvas, center, grid } from './painter'
 
 /** The drawing must leave this many art px of the cell free for the outline. */
 const OUTLINE_ROOM = 2
-const TOOL_NOTE = 'Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).'
+const TOOL_NOTE =
+  'Tool; the base is the iron tier (the start), the other tiers are linked variants (swap of the metal): bronze, prata, ouro.'
 
 /** id, label, drawing */
 export type Icon = readonly [id: string, label: string, draw: () => Canvas]

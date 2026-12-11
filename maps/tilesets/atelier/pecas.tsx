@@ -612,7 +612,7 @@
    <property name="piece" value="cascalho"/>
    <property name="frame" value="cascalho"/>
   </properties>
-  <image source="pecas/cascalho.png" width="32" height="34"/>
+  <image source="pecas/cascalho.png" width="46" height="42"/>
  </tile>
  <tile id="65">
   <properties>

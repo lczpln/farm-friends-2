@@ -746,10 +746,10 @@ function vara(): Canvas {
 
 /** label suffix and swap of the head's metal, per tier */
 export const TIERS: ToolTiers = {
-  madeira: ['de madeira', { ferro: 'madeira-escura' }],
   ferro: ['de ferro', {}],
-  aco: ['de aço', { ferro: 'ardosia' }],
-  temperado: ['de aço temperado', { ferro: 'agua' }],
+  bronze: ['de bronze', { ferro: 'laranja' }],
+  prata: ['de prata', { ferro: 'agua-brilho' }],
+  ouro: ['de ouro', { ferro: 'milho' }],
 }
 /** The rod's base is bamboo; the other tiers swap the cane (and its nodes, which read as a jointed rod). */
 const ROD_TIERS: ToolTiers = {

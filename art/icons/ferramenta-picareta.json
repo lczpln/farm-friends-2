@@ -4,7 +4,7 @@
  "outline": {
   "place": "outside"
  },
- "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "note": "Tool; the base is the iron tier (the start), the other tiers are linked variants (swap of the metal): bronze, prata, ouro.",
  "size": 32,
  "pixels": {
   "shade": false,
@@ -60,22 +60,22 @@
   ]
  },
  "variants": {
-  "madeira": {
-   "label": "Picareta de madeira",
+  "bronze": {
+   "label": "Picareta de bronze",
    "swap": {
-    "ferro": "madeira-escura"
+    "ferro": "laranja"
    }
   },
-  "aco": {
-   "label": "Picareta de aço",
+  "prata": {
+   "label": "Picareta de prata",
    "swap": {
-    "ferro": "ardosia"
+    "ferro": "agua-brilho"
    }
   },
-  "temperado": {
-   "label": "Picareta de aço temperado",
+  "ouro": {
+   "label": "Picareta de ouro",
    "swap": {
-    "ferro": "agua"
+    "ferro": "milho"
    }
   }
  }
