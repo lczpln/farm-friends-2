@@ -48,6 +48,9 @@ export const LEVEL_UP = {
   unlockRowGap: atDensity(16),
   unlockMargin: atDensity(16),
   labelGap: atDensity(3),
+  /** The name's parchment tag: room round the ink. */
+  tagPaddingX: atDensity(4),
+  tagPaddingY: atDensity(2),
   /** The whole show holds this long after the last unlock lands, then everything goes home. */
   holdMs: 800,
   /** Unlocks fly to the Bolsa or the energy bar one after another, the medal last. */
