@@ -1,0 +1,17 @@
+{
+ "id": "vila-fechado",
+ "label": "Vila: plaquinha \"Fechado\" na porta",
+ "mode": "screen",
+ "size": [
+  132,
+  32
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

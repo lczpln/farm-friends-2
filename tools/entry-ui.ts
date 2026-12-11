@@ -31,6 +31,8 @@ const PAPER = 'papel'
 const SLOT = 'encaixe'
 /** The farm HUD's widgets are named `hud-*`; the rest belong to the entry screens. */
 const HUD_PREFIX = 'hud-'
+/** Village props drawn as screen scenes (a door's plank). */
+const VILLAGE_PREFIX = 'vila-'
 
 interface Widget {
   readonly label: string
@@ -91,6 +93,8 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
+  // The village (critic 2026-12-11): a plank hung on a villager's door at night, "Fechado" painted on it.
+  'vila-fechado': { label: 'plaquinha "Fechado" na porta', material: WOOD, preset: 'HUD', w: 33, h: 8 },
 }
 
 /** One wood frame and its paper for every row count the bag sheet can show. */
@@ -144,7 +148,7 @@ export function scene(id: string, { label, material, preset, values, w, h }: Wid
   }
   return {
     id,
-    label: `${id.startsWith(HUD_PREFIX) ? 'HUD' : 'Entrada'}: ${label}`,
+    label: `${id.startsWith(HUD_PREFIX) ? 'HUD' : id.startsWith(VILLAGE_PREFIX) ? 'Vila' : 'Entrada'}: ${label}`,
     mode: 'screen',
     size: [w * ART_DENSITY * ART_PIXEL, h * ART_DENSITY * ART_PIXEL],
     layers: ['fundo'],

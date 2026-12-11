@@ -2,7 +2,7 @@ import { isVillageNpcId, VILLAGE_NPCS, type NpcView, type Vec2, type VillageNpcI
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { DEPTH } from '../constants/depth'
-import { HAT_ITEM, NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
+import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { PaperTag } from '../ui/PaperTag'
 
@@ -26,7 +26,7 @@ interface Villager {
 
 const headAboveFootOf = (id: VillageNpcId): number => {
   const look = VILLAGE_NPCS[id].look
-  const hat = look.wearing.some((worn) => worn.item === HAT_ITEM) ? NPC_HAT_CROWN : 0
+  const hat = Math.max(0, ...look.wearing.map((worn) => NPC_HAT_CROWN[worn.item] ?? 0))
   return NPC_HEAD_ABOVE_FOOT[look.body] + hat
 }
 

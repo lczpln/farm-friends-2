@@ -31,12 +31,16 @@ export const NPC_TAG = {
   fadePerSecond: 5,
 } as const
 /**
- * The top of a villager's head over their foot (art px, measured on the 2x sheets): by body, plus the straw hat's crown.
+ * The top of a villager's head over their foot (art px, measured on the 2x sheets): by body, plus a hat's crown.
  */
 export const NPC_HEAD_ABOVE_FOOT = { homem: 41, mulher: 39 } as const
-export const NPC_HAT_CROWN = 5
-/** The worn item that raises the head's top. */
-export const HAT_ITEM = 'chapeu'
+/** Worn items that raise the head's top, and by how much (art px, measured on the 2x sheets). */
+export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
+  chapeu: 5,
+  'chapeu-pescador': 4,
+  boina: 1,
+  lenco: 2,
+}
 
 /** At night, a tap on a closed home: "z z z" floats up from where it landed, and a short note says when they open. */
 export const NIGHT_ZZZ = {
@@ -52,6 +56,20 @@ export const NIGHT_ZZZ = {
   startScale: 0.5,
 } as const
 export const NPC_CLOSED_NOTE = 'Abre às 5h'
-/** The "Fechado" tag on a closed door: this high over the door's ground spot (art px). */
-export const CLOSED_TAG_ABOVE_DOOR = 30
-export const CLOSED_TAG_TEXT = 'Fechado'
+/**
+ * The "Fechado" plank hung on a closed door (critic 2026-12-11): its nail this high over the door's ground spot, the
+ * plank `drop` under the nail, the twine from the nail to `inset` in from its top corners (world px).
+ */
+export const CLOSED_PLAQUE = {
+  nailAboveDoor: 104,
+  drop: 14,
+  inset: 10,
+  twine: 0x30140f, // @contorno
+  twineWidth: 2,
+  nail: 0x5a4c4c, // @ferro
+  nailSize: 4,
+  textNudgeY: 1,
+} as const
+/** Where a home's door is off its villager's `casa` spot (world px, x only): the spot sits on the free lane beside it. */
+export const CLOSED_PLAQUE_DOOR_X: Readonly<Partial<Record<VillageNpcId, number>>> = { lurdinha: 64 }
+export const CLOSED_PLAQUE_TEXT = 'Fechado'

@@ -560,6 +560,19 @@
    ]
   },
   {
+   "item": "boina",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/boina.png",
+     "atlasScreen": "personagens/homem/boina@2x.png",
+     "sheet": "personagens/homem/boina.json"
+    }
+   ]
+  },
+  {
    "item": "chapeu",
    "slot": "hat",
    "layer": 5,
@@ -569,6 +582,38 @@
      "atlas": "personagens/homem/chapeu.png",
      "atlasScreen": "personagens/homem/chapeu@2x.png",
      "sheet": "personagens/homem/chapeu.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu-pescador",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/chapeu-pescador.png",
+     "atlasScreen": "personagens/homem/chapeu-pescador@2x.png",
+     "sheet": "personagens/homem/chapeu-pescador.json"
+    }
+   ]
+  },
+  {
+   "item": "lenco",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/lenco.png",
+     "atlasScreen": "personagens/homem/lenco@2x.png",
+     "sheet": "personagens/homem/lenco.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/homem/lenco_azul.png",
+     "atlasScreen": "personagens/homem/lenco_azul@2x.png",
+     "sheet": "personagens/homem/lenco_azul.json"
     }
    ]
   },
@@ -606,6 +651,25 @@
      "atlas": "personagens/homem/barba_cinza.png",
      "atlasScreen": "personagens/homem/barba_cinza@2x.png",
      "sheet": "personagens/homem/barba_cinza.json"
+    }
+   ]
+  },
+  {
+   "item": "avental",
+   "slot": "apron",
+   "layer": 7,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/avental.png",
+     "atlasScreen": "personagens/homem/avental@2x.png",
+     "sheet": "personagens/homem/avental.json"
+    },
+    {
+     "variant": "couro",
+     "atlas": "personagens/homem/avental_couro.png",
+     "atlasScreen": "personagens/homem/avental_couro@2x.png",
+     "sheet": "personagens/homem/avental_couro.json"
     }
    ]
   }

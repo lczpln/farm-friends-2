@@ -338,6 +338,75 @@ def wardrobe(arm, b, bones):
     crown = ellipsoid("chapeu.copa", (HEAD_R * 0.72, HEAD_R * 0.72, HAT_CROWN_H), (0, 0.1, brim_z), "chapeu-copa", 16, 12)
     on_head(tip_back(keep_above(crown, brim_z)), arm)
     on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.07), HEAD_R * 0.73, HEAD_R * 0.715, "chapeu-fita", 16, caps=False)), arm)
+    villager_wear(arm, b)
+
+
+# ---- the villagers' own pieces (Lucas 2026-12-11): new wear for the village's people, built as ordinary items so a
+# player can wear them once the wardrobe and the loom unlock
+
+LENCO_FRONT_Z = 0.22  # over HEAD_Z: the scarf's edge across the forehead, above the eyes
+LENCO_NAPE_DROP = 0.5  # head radii lower at the back: it covers the head down to the nape
+PESCADOR_BRIM_Z = 0.42  # over HEAD_Z
+APRON_TOP = 1.5  # the bib's top (just under the collar)
+APRON_HEM = 0.42  # the skirt's hem, about the knee
+APRON_WAIST = 1.02
+
+
+def keep_above_sloped(obj, z_front, drop_back):
+    """Cut a head cover flat at z_front over the forehead, its edge falling drop_back lower toward the nape."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    def floor_at(v):
+        back = min(1.0, max(0.0, (v.co.y / HEAD_R + 0.3) / 1.1))
+        return z_front - drop_back * back
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < floor_at(v)], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def keep_front(obj, y):
+    """Keep only what is in front of depth y (an apron: the front half of a shell)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > y], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def villager_wear(arm, b):
+    # lenco: a head scarf over the hair, its edge across the forehead and lower round the back, the bun bulging under
+    # it, knotted at the nape with two short tails (Lucas 2026-12-11: on the head, with the bun)
+    scarf = ellipsoid("lenco", (HEAD_R + 0.07, HEAD_R * 0.95 + 0.07, HEAD_R * 0.96 + 0.06), (0, 0.03, HEAD_Z + 0.03), "lenco", 32, 28)
+    scarf = keep_above_sloped(scarf, HEAD_Z + LENCO_FRONT_Z, HEAD_R * LENCO_NAPE_DROP)
+    bun = ellipsoid("lenco.coque", (HEAD_R * 0.42, HEAD_R * 0.42, HEAD_R * 0.34), (0, HEAD_R * 0.36, HEAD_Z + HEAD_R * 1.02), "lenco", 14, 10)
+    on_head(merged(scarf, bun), arm)
+    knot_z = HEAD_Z - HEAD_R * 0.1
+    on_head(ellipsoid("lenco.no", (HEAD_R * 0.24, HEAD_R * 0.18, HEAD_R * 0.18), (0, HEAD_R * 1.1, knot_z), "lenco-no", 10, 8), arm)
+    for sx in (1, -1):
+        on_head(capsule(f"lenco.ponta.{sx}", (sx * HEAD_R * 0.08, HEAD_R * 1.1, knot_z), (sx * HEAD_R * 0.32, HEAD_R * 1.18, knot_z - HEAD_R * 0.62), HEAD_R * 0.12, HEAD_R * 0.06, "lenco-no", 8), arm)
+    # avental: a bib over the chest and a skirt to the knee, the front half of shells a cloth over the shirt and the
+    # trousers, tied with a band round the waist (one item: pano for the venda, couro for the forge, as variants)
+    out = CLOTH * 2.4
+    bib_rings = [r for r in grown(b["torso"], out) if APRON_WAIST - 0.02 <= r[0] <= APRON_TOP]
+    bind(keep_front(loft("avental.peito", bib_rings, "avental"), -0.04), arm, "spine")
+    hx, hy = b["hips"][0] + out, b["hips"][1] + out
+    skirt = [(APRON_WAIST, hx * 0.98, hy), (HIP_Z, hx * 1.06, hy * 1.08), (APRON_HEM, hx * 1.12, hy * 1.12)]
+    bind(keep_front(loft("avental.saia", skirt, "avental"), -0.02), arm, "hips")
+    waist = [r for r in grown(b["torso"], out + 0.012) if r[0] <= APRON_WAIST + 0.06][-1]
+    bind(loft("avental.cordao", [(APRON_WAIST - 0.03, waist[1], waist[2]), (APRON_WAIST + 0.03, waist[1], waist[2])], "avental-cordao", 20, 2.4), arm, "spine")
+    # chapeu-pescador: a bucket hat, a soft rounded crown and a short brim sloping down all round (Seu Zeca)
+    pz = HEAD_Z + PESCADOR_BRIM_Z
+    crown = ellipsoid("pescador.copa", (HEAD_R * 0.8, HEAD_R * 0.8, HEAD_R * 0.62), (0, 0.06, pz), "pescador", 18, 12)
+    on_head(tip_back(keep_above(crown, pz - 0.02)), arm)
+    on_head(tip_back(capsule("pescador.aba", (0, 0.06, pz), (0, 0.06, pz - 0.13), HEAD_R * 0.8, HEAD_R * 1.18, "pescador-aba", 20, caps=False)), arm)
+    # boina: a flat cap (Mane), a full soft top leaning forward over a short stiff peak above the brow
+    cap_z = HEAD_Z + HEAD_R * 0.45
+    top = ellipsoid("boina", (HEAD_R * 1.08, HEAD_R * 1.12, HEAD_R * 0.5), (0, -HEAD_R * 0.06, cap_z), "boina", 20, 12)
+    on_head(keep_above(top, cap_z - HEAD_R * 0.22), arm)
+    peak = keep_front(disc("boina.pala", HEAD_R * 0.9, 0.035, (0, -HEAD_R * 0.38, cap_z - HEAD_R * 0.2), "boina-pala", 20), -HEAD_R * 0.62)
+    on_head(peak, arm)
 
 
 # ---- tools: the approved tool models (art/models/enxada|regador|semente-mao.glb, built in art units by their own

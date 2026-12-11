@@ -1,0 +1,10 @@
+{
+ "id": "lenco",
+ "label": "Lenço de cabeça",
+ "slot": "hat",
+ "layer": 5,
+ "slots": ["lenco", "lenco-no"],
+ "colors": {"lenco": "@fruta", "lenco-no": "@tijolo"},
+ "variants": {"azul": {"colors": {"lenco": "@ardosia", "lenco-no": "@ardosia"}}},
+ "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
+}
