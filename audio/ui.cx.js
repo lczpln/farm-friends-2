@@ -51,6 +51,15 @@ sfx("xp_ganho", { norm: -15, fx: [ROOM()] },
 sfx("carregado", { norm: -14, fx: [ROOM()] },
   [0, 0.09].map((t, i) => at(t, voz(600 - i * 30, 560 - i * 30, 0.045, { formant: 1500, env: [0.005, 0.025, 0.6, 0.02], vol: 0.6, seed: 61 + i }))),
   at(0.2, sino("G6", { ratio: 3.5, index: 1.2, decay: 0.35, vol: 0.35 })))
+// The Bolsa: a tool or seed out into the hand = a leather/cloth rustle rising, then a light metal clink; back in =
+// the rustle falling and the flap's soft pat (both ~150 ms).
+const couro = (from, to, dur, seed) => noise({ color: "brown", dur, env: [0.012, dur * 0.6, 0.35, 0.04], filter: { type: "bp", from, to, q: 1.1 }, seed })
+sfx("tirar_bolsa", { norm: -12, fx: [ROOM()] },
+  couro(450, 1300, 0.1, 71), noise({ color: "pink", dur: 0.08, env: [0.01, 0.05, 0.2, 0.03], filter: { type: "bp", from: 2000, to: 3400, q: 1 }, vol: 0.25, seed: 72 }),
+  at(0.09, tone({ wave: "fm", freq: 2350, fm: { ratio: 2.76, index: 1.6, decay: 0.02 }, dur: 0.006, env: [0.0005, 0.07, 0, 0.05], vol: 0.1 })))
+sfx("guardar_bolsa", { norm: -12, fx: [ROOM()] },
+  couro(1200, 420, 0.11, 73),
+  at(0.1, baque(170, { body: 0.012, decay: 0.05, crack: 0.012, cutoff: 900, color: "brown", noise: 0.8, vol: 0.6, seed: 74 })))
 sfx("inventario_cheio", { norm: -11 }, toc(500), at(0.08, toc(500)), at(0.16, toc(400)))
 // Low energy: a slow tired sigh down, soft.
 sfx("energia_baixa", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },

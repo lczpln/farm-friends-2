@@ -29,6 +29,10 @@ export const SOUND = {
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',
+  /** The tool in hand lands back in the Bolsa: the leather rustle falling, the flap's pat. */
+  toolStowed: 'guardar_bolsa',
+  /** A tool or seed taken out of the Bolsa into the hand: a leather rustle and a light metal clink. */
+  toolTaken: 'tirar_bolsa',
   levelUp: 'jingle_nivel',
   lowEnergy: 'energia_baixa',
   coin: 'moeda',
