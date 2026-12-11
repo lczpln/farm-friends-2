@@ -1,7 +1,7 @@
 {
  "id": "lenha",
  "label": "pilha de lenha",
- "note": "Firewood stacked beside the house: bark logs with pale cut ends.",
+ "note": "Firewood stacked beside the house: bark logs with grain along them and ringed, pale cut ends (models/toras.py).",
  "glb": {
   "file": "models/lenha.glb",
   "unit": 2,
@@ -9,195 +9,220 @@
   "stamps": {
    "ponta-1": {
     "rows": [
-     ".LLL..",
-     "LLmrm.",
-     "Lmrpr.",
-     "mmrrms",
-     ".mmss.",
-     ".ss..."
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": 0,
-    "dy": 0
+    "minPx": 12
    },
    "ponta-2": {
     "rows": [
-     ".LLm..",
-     "LmrrL.",
-     "Lrm.rs",
-     "mrpm.s",
-     "mmrrs.",
-     "..ss.."
+     ".rrr.",
+     "r...r",
+     "r.pcr",
+     "r..cr",
+     ".rrr."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": 1,
-    "dy": 0
+    "minPx": 12
    },
    "ponta-3": {
     "rows": [
-     ".LL...",
-     "LLrrm.",
-     "Lr.pr.",
-     "mrrrms",
-     ".msss.",
-     "..s..."
+     "..rr.",
+     ".r..r",
+     "r.p.r",
+     "rc.r.",
+     ".rr.."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": 0,
-    "dy": 0
+    "minPx": 12
    },
    "ponta-4": {
     "rows": [
-     ".LLm..",
-     "LmrrL.",
-     "Lrm.rs",
-     "mrpm.s",
-     "mmrrs.",
-     "..ss.."
+     ".rrr.",
+     "r...r",
+     "r.pcr",
+     "r..cr",
+     ".rrr."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": 0,
-    "dy": 0
+    "minPx": 12
    },
    "ponta-5": {
     "rows": [
-     ".LLL..",
-     "LLmrm.",
-     "Lmrpr.",
-     "mmrrms",
-     ".mmss.",
-     ".ss..."
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": 0,
-    "dy": 1
+    "minPx": 12
    },
    "ponta-6": {
     "rows": [
-     ".LL...",
-     "LLrrm.",
-     "Lr.pr.",
-     "mrrrms",
-     ".msss.",
-     "..s..."
+     "..rr.",
+     ".r..r",
+     "r.p.r",
+     "rc.r.",
+     ".rr.."
     ],
     "legend": {
-     "L": "#e8c27a",
-     "m": "#d0a058",
-     "s": "#a87838",
-     "r": "#8a6a3a",
-     "p": "#5a3a22"
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
     },
     "replace": "none",
-    "minPx": 3,
-    "dx": -1,
-    "dy": 0
+    "minPx": 12
    }
   }
  },
  "materials": {
-  "casca": {
-   "material": "casca",
-   "uv": "cyl",
-   "values": {
-    "amplitude": 0.03
-   }
-  },
-  "pontas": {
+  "casca-1": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-1": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-2": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-2": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-3": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-3": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-4": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-4": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-5": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-5": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-6": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "ponta-6": {
    "material": "plain",
-   "values": {
-    "color": "@palha",
-    "amplitude": 0.04
-   }
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   }
  },
  "density": 2,
  "outline": {
   "scope": "both"
- },
- "polish": {
-  "tones": 3
  }
 }

@@ -8,12 +8,17 @@ const PREVIEW_PORT = 4173
 /** The landing site (apps/site) is previewed beside the game; e2e/site.spec.ts opens it by this address. */
 export const SITE_PREVIEW_PORT = 4180
 const E2E_GAME_SERVER_PORT = 2610
+/** Far past the slowest check on CI's 2 cores (the village trip has its own, longer). */
+const TEST_HANG_GUARD_MS = 120_000
 const GAME_ORIGIN = `http://localhost:${PREVIEW_PORT}`
 
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.spec.ts',
-  timeout: 30_000,
+  // The only clock in the checks: a guard against a hang. Every wait inside waits for the game's state (a walk is
+  // judged by its progress, the camera by frames), so a slow runner makes a test longer, never red.
+  timeout: TEST_HANG_GUARD_MS,
+  expect: { timeout: TEST_HANG_GUARD_MS },
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: GAME_ORIGIN, trace: 'off' },
   projects: [

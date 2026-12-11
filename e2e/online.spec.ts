@@ -1,35 +1,39 @@
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
-import { api, bubbleOf, freezeGame, openGame, tapTile, waitForWorkDone, walkTo, plantByDrag } from './game'
-import { CAMERA_SETTLE_MS, test } from './online'
+import {
+  api,
+  bubbleOf,
+  cameraSettled,
+  freezeGame,
+  openGame,
+  tapTile,
+  waitForWorkDone,
+  walkTo,
+  plantByDrag,
+  startingAt,
+} from './game'
+import { test } from './online'
 
 /** Colyseus reconnects only a room joined at least this long ago (its reconnection.minUptime, 5 s), plus margin. */
 const RECONNECT_MIN_UPTIME_MS = 5_500
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
 const MAY_TRY_RECONNECT = 4010
-const RECONNECT_TIMEOUT_MS = 20_000
 const stateIs = (page: Page, state: string) =>
-  page.waitForFunction((want) => window.__ff2!.connectionState() === want, state, { timeout: RECONNECT_TIMEOUT_MS })
+  page.waitForFunction((want) => window.__ff2!.connectionState() === want, state)
 const unique = () => Math.random().toString(36).slice(2, 6)
-const ANSWER_TIMEOUT_MS = 5_000
 /** A closed tab leaves at once; far under the 60 s a dropped seat waits for its farmer. */
 const CLOSED_TAB_GONE_MS = 15_000
 
-const answered = (page: Page) =>
-  page.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: ANSWER_TIMEOUT_MS })
+const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
 test('online: the server keeps the farm, and a visitor (dev) and the owner see each other walk', async ({
   newFarmer,
 }) => {
-  // Three full game loads (owner, owner reload, visitor) in one test: slow CI runners pass 30 s.
-  test.slow()
   const tag = Math.random().toString(36).slice(2, 6)
   const farmName = `Sitio ${tag}`
   const owner = await newFarmer(`Dona${tag}`, farmName)
-  const ownerErrors = await openGame(owner)
+  const ownerErrors = await openGame(owner, startingAt(21.5, 21.5))
 
   // Planting runs at once on the prediction; the server's answers leave it as it was.
-  await walkTo(owner, 21.5, 21.5)
-  await owner.waitForTimeout(CAMERA_SETTLE_MS)
   const before = await api(owner, () => window.__ff2!.player())
   await plantByDrag(owner, 'semente-rabanete', [[19.5, 18.5]])
   await waitForWorkDone(owner)
@@ -56,7 +60,7 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
   // A visitor only walks: a plot offers nothing but walking.
-  await visitor.waitForTimeout(CAMERA_SETTLE_MS)
+  await cameraSettled(visitor)
   await tapTile(visitor, 19.5, 19.5)
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
   expect(options.map((option) => option.action)).toEqual(['walk'])
@@ -97,15 +101,13 @@ async function cuttableRooms(page: Page) {
 test('online: a dropped connection comes back on the same seat, without loading the farm again', async ({
   newFarmer,
 }) => {
-  test.slow()
   const tag = unique()
   const owner = await newFarmer(`Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
   await owner.clock.install()
-  const errors = await openGame(owner)
+  const errors = await openGame(owner, startingAt(21.5, 21.5))
   // A mark on this scene's debug API: loading the farm again would make a new one.
   await owner.evaluate(() => Object.assign(window.__ff2!, { sameScene: true }))
-  await walkTo(owner, 21.5, 21.5)
   await owner.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
 
   // A cell is marked for planting with the game held still, and the connection drops before the farmer gets
@@ -128,7 +130,7 @@ test('online: a dropped connection comes back on the same seat, without loading 
   // Back on the same seat: the server takes the planting and the farm plays again.
   network.restore()
   await stateIs(owner, 'up')
-  await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0, null, { timeout: RECONNECT_TIMEOUT_MS })
+  await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
@@ -152,7 +154,6 @@ test('online: a dropped connection comes back on the same seat, without loading 
 })
 
 test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ newFarmer }) => {
-  test.slow()
   const tag = unique()
   const farmName = `Sitio Casa ${tag}`
   const owner = await newFarmer(`Casa${tag}`, farmName)

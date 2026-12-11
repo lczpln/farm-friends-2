@@ -1,7 +1,8 @@
 """Cut wood: a stump with roots, and the firewood stack. Art units, atelier axes via common.art_*.
 
-Pick one with an argument after the script: `mlab blender madeira.py toco --out toco.glb` (toco, lenha).
-Bark is slot "casca"; every cut face is its own slot ("corte", "ponta-1"...) that the piece stamps the rings on.
+Pick one with an argument after the script: `mlab blender madeira.py toco --out toco.glb` (toco, lenha, tora, feixe).
+The stump's bark is slot "casca", its cut top "corte" (the piece stamps the rings); the firewood's logs come from
+toras.py (bark grain and ringed ends as small pictures, slots "casca-N" and "ponta-N").
 """
 import math
 import os
@@ -13,16 +14,25 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import export, material, mesh_object, reset  # noqa: E402
+from toras import log  # noqa: E402
 
 BARK_BUMP = 0.08     # how far the bark strays from round, part of the radius
 SEGMENTS = 14
+LOG_RADIUS = 3.3    # firewood about 1.3x true size beside the house, so the rings reach 2 art px
+LOG_LENGTH = 13.0
+LOG_TONES = (0.0, 0.12, -0.1, 0.06, -0.05, 0.1)  # each log's bark a little lighter or darker
+MODELS = ("toco", "lenha", "tora", "feixe")
+# tora: one log off a felled tree (dropped, flying to the bag); feixe: a small bundle, the bag's lenha icon
+ICON_RIM = 0.88  # icon logs: a 1 px bark rim at 32 px
+BUNDLE = [(-3.4, 2.8), (3.4, 2.8), (0.0, 7.6)]
+STACK = [(-6.4, 3.3), (0.0, 3.2), (6.4, 3.3), (-3.2, 8.8), (3.2, 8.8), (0.0, 14.3)]  # (x, height) per log
 
 
 def model_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
-    if not names or names[0] not in ("toco", "lenha"):
-        raise SystemExit("madeira.py needs a model name: toco, lenha")
+    if not names or names[0] not in MODELS:
+        raise SystemExit(f"madeira.py needs a model name: {', '.join(MODELS)}")
     return names[0]
 
 
@@ -81,24 +91,30 @@ def root(name, a, b, r1, r2, bark):
 
 reset()
 name = model_name()
-rng = random.Random(7 if name == "toco" else 11)
-bark = material("casca", (0.3, 0.17, 0.12))
+rng = random.Random({"toco": 7, "lenha": 11, "tora": 3, "feixe": 5}[name])
 if name == "toco":
+    bark = material("casca", (0.3, 0.17, 0.12))
     # the old SDF stump: trunk r 4.6 to 9 high, a flare r 5.6 at the foot, three roots, a pale cut top
     cut = material("corte", (0.6, 0.53, 0.38))
     trunk("tronco", [(5.8, 0.0), (5.2, 1.2), (4.7, 2.6), (4.6, 6.0), (4.5, 9.0)], bark, cut, rng=rng)
     for k, (a, b, r1, r2) in enumerate([((4, 1, 3), (8.5, 0.0, 5), 1.4, 0.7), ((-4, 1, 2), (-8, 0.0, 4.5), 1.3, 0.6),
                                         ((1, 1, -4), (2, 0.0, -8), 1.3, 0.6)]):
         root(f"raiz{k}", a, b, r1, r2, bark)
+elif name == "lenha":
+    # three logs, two on them, one on top, front ends toward the eye; lengths, shifts and a small swing vary so
+    # the ends do not line up like a wall
+    for k, (x, y) in enumerate(STACK):
+        r = LOG_RADIUS * (1 + 0.06 * (2 * rng.random() - 1))
+        length = LOG_LENGTH * (1 + 0.13 * (2 * rng.random() - 1))
+        shift = 1.6 * (2 * rng.random() - 1)  # the logs are not cut flush
+        log(f"tora{k}", r, length, (x, shift, y), rng, bark_slot=f"casca-{k + 1}", end_slot=f"ponta-{k + 1}",
+            turn=3 * (2 * rng.random() - 1), tone=LOG_TONES[k % len(LOG_TONES)])
+elif name == "tora":
+    log("tora", LOG_RADIUS, LOG_LENGTH, (0, 0, LOG_RADIUS), rng, bark_slot="casca-1", end_slot="ponta-1",
+        rim=ICON_RIM, knots=False)
 else:
-    # the old stack: three logs, two on them, one on top; front ends toward the eye, each its own slot
-    back = material("pontas", (0.6, 0.53, 0.38))
-    logs = [(-5.3, 2.6), (0.0, 2.6), (5.3, 2.6), (-2.65, 7.0), (2.65, 7.0), (0.0, 11.4)]
-    for k, (x, y) in enumerate(logs):
-        r = 2.6 * (1 + 0.06 * (2 * rng.random() - 1))
-        half = 6.0 + 0.8 * (2 * rng.random() - 1)
-        shift = 0.35 * (2 * rng.random() - 1)  # the logs are not cut flush
-        front = material(f"ponta-{k + 1}", (0.6, 0.53, 0.38))
-        obj = trunk(f"tora{k}", [(r, -half + shift), (r, half + shift)], bark, front, bottom=back, rng=rng, axis="y")
-        obj.location = (x, 0, y)
+    for k, (x, y) in enumerate(BUNDLE):
+        log(f"tora{k}", 2.8, 9.0 + 1.2 * (2 * rng.random() - 1), (x, 1.2 * (2 * rng.random() - 1), y), rng,
+            bark_slot=f"casca-{k + 1}", end_slot=f"ponta-{k + 1}", turn=4 * (2 * rng.random() - 1),
+            tone=LOG_TONES[k], rim=ICON_RIM, knots=False)
 export(f"{name}.glb")
