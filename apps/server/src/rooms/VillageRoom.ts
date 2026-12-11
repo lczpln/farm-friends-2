@@ -6,18 +6,23 @@ import {
   MAP_SPAWN,
   StepBudget,
   TRAVEL_MSG,
+  VILLAGE_MSG,
+  VILLAGE_NPCS,
   VILLAGE_ROOM_MAX_PLAYERS,
+  isVillageNpcId,
+  type NpcSaidReply,
   type CorrectMessage,
   type DocMessage,
   type TimeReply,
   type Location,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
-import { MAX_MESSAGES_PER_SECOND, SEAT_RESERVATION_SECONDS } from './constants'
+import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { answerTravel } from './travel'
-import { VillageRoomState } from './VillageRoomState'
+import { NpcState, VillageRoomState } from './VillageRoomState'
+import { VillageNpcs } from './villageNpcs'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
@@ -46,8 +51,27 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
+  private npcs!: VillageNpcs
 
   override onCreate(): void {
+    this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
+      const info = VILLAGE_NPCS[npc]
+      // The actor places them at once (post by day, home at night).
+      const look = JSON.stringify(info.look)
+      const state = new NpcState({
+        name: info.name,
+        look,
+        x: 0,
+        y: 0,
+        facing: info.postFacing,
+        moving: false,
+        outside: false,
+      })
+      this.state.npcs.set(npc, state)
+      return state
+    })
+    this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
+    this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -95,6 +119,19 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!farmer) return
     const result = applyMove(farmer, message, this.deps.maps.village.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+  }
+
+  /** The village's people live by the room's clock; they notice the players around them. */
+  private tickNpcs(): void {
+    const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
+    this.npcs.update(NPC_TICK_MS, this.deps.now(), players)
+  }
+
+  private onTalk(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || !isRecord(message) || !isVillageNpcId(message.npc)) return
+    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now())
+    client.send(VILLAGE_MSG.said, { npc: message.npc, line } satisfies NpcSaidReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

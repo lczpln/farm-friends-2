@@ -201,7 +201,7 @@ export interface LiveSceneInfo {
 }
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
-export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem' } as const
+export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem', name: 'nome' } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`

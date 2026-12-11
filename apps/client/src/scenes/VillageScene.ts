@@ -1,6 +1,7 @@
 import {
   doorCentre,
   FARM_MSG,
+  VILLAGE_NPCS,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -14,12 +15,13 @@ import {
   type GroundTilesetData,
   type MapDoor,
   type TiledMap,
+  type VillageNpcId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
-import { SOUND, VILLAGE_SOUNDS } from '../constants/audio'
+import { SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
@@ -27,6 +29,8 @@ import { ACTION } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
+import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
+import { NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -36,7 +40,7 @@ import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import type { ChosenAction } from '../interaction/Interactable'
+import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
@@ -67,6 +71,10 @@ import { worldBoundsOf } from '../world/worldBounds'
 import { WorldWalker } from '../world/WorldWalker'
 import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
+import { Toast } from '../ui/kit/Toast'
+import { NpcTalk } from '../village/NpcTalk'
+import { VillageNpcFigures } from '../village/VillageNpcFigures'
+import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
@@ -111,6 +119,12 @@ export class VillageScene extends Phaser.Scene {
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
+  private npcs!: VillageNpcFigures
+  private closedHomes!: ClosedHomes
+  private talk!: NpcTalk
+  private toast!: Toast
+  /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
+  private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   private readonly scratch = vec2()
 
   constructor() {
@@ -206,6 +220,9 @@ export class VillageScene extends Phaser.Scene {
     this.grass = new GrassBends(this, pieceImages)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
+    this.npcs = new VillageNpcFigures(this, room)
+    this.closedHomes = new ClosedHomes(this, this.map)
+    this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)
     room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {
       this.reporter.corrected(at)
@@ -216,10 +233,13 @@ export class VillageScene extends Phaser.Scene {
       this,
       (choice) => this.onAction(choice),
       () => undefined,
+      // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
+      () => this.hud.bottom,
     )
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
-    this.audio.load([...VILLAGE_UI_SOUNDS, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
+    const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
+    this.audio.load([...VILLAGE_UI_SOUNDS, ...voices, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.hud = new FarmHud(this, this.store, {
@@ -231,6 +251,14 @@ export class VillageScene extends Phaser.Scene {
       },
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.toast = new Toast(this)
+    this.talk = new NpcTalk(
+      this,
+      room,
+      this.toast,
+      (id, semitones) => this.audio.play(id, semitones),
+      () => this.store.doc.look.body,
+    )
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
@@ -273,6 +301,7 @@ export class VillageScene extends Phaser.Scene {
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
+      npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
     })
   }
@@ -283,9 +312,16 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.npcs.update(deltaMs, {
+      player: this.player.position,
+      talking: this.talk.speaking,
+      bubblesOpen: this.bubbles.isOpen,
+      hudBottomWorldY: this.cameras.main.worldView.y + this.hud.bottom,
+    })
+    this.closedHomes.update((npc) => this.npcs.isOutside(npc))
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.grass.update([this.player.sprite, ...this.remote.feet()])
+    this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
@@ -294,12 +330,15 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o))
+    return over.some(
+      (o) =>
+        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o) || this.talk.owns(o),
+    )
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -314,8 +353,46 @@ export class VillageScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    const npc = this.npcs.npcAmong(over)
+    if (npc) {
+      this.bubbles.show(this.npcTarget(npc, tile))
+      this.audio.play(SOUND.bubbles)
+      return
+    }
+    this.answerIfAsleep(over)
     this.bubbles.show(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
+  }
+
+  /** An NPC's bubbles: walk there or talk, over their head. */
+  private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
+    const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
+    return {
+      target: `${NPC_TARGET_PREFIX}${npc}`,
+      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
+      tile: vec2(tile.x, tile.y),
+      actions: [ACTION.walk, ACTION.talk],
+      outline: { images: [this.npcs.figureOf(npc)!.sprite] },
+    }
+  }
+
+  /** The NPCs' buildings take taps, so a closed door at night answers. */
+  private markHomes(pieceImages: readonly Phaser.GameObjects.Image[]): void {
+    this.map.pieces.forEach((piece, index) => {
+      const npc = NPC_HOME_PIECE[piece.piece]
+      const image = pieceImages[index]
+      if (!npc || !image) return
+      image.setInteractive({ pixelPerfect: true })
+      this.homes.set(image, npc)
+    })
+  }
+
+  /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
+  private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
+    const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
+    if (!npc || this.npcs.isOutside(npc)) return
+    this.closedHomes.snore(npc)
+    this.talk.asleep()
   }
 
   private openNearest(): void {
@@ -327,8 +404,28 @@ export class VillageScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
-    if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
+    const npc = choice.target.startsWith(NPC_TARGET_PREFIX) ? choice.target.slice(NPC_TARGET_PREFIX.length) : ''
+    if (npc in VILLAGE_NPCS) this.goTalkTo(npc as VillageNpcId, choice.action === ACTION.talk)
+    else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+  }
+
+  /** Walks up beside an NPC (on the farmer's side of them), then, for a talk, asks the room what they say. */
+  private goTalkTo(npc: VillageNpcId, talk: boolean): void {
+    const at = this.npcs.positionOf(npc)
+    if (!at || !this.walker) return
+    const from = this.player.position
+    const away = Math.hypot(from.x - at.x, from.y - at.y)
+    const stand = away <= NPC_TALK_STAND_TILES ? 0 : NPC_TALK_STAND_TILES / away
+    const u = away === 0 ? at.x : at.x + (from.x - at.x) * stand
+    const v = away === 0 ? at.y : at.y + (from.y - at.y) * stand
+    const ask = () => {
+      if (!talk) return
+      // The room judges the reach from where the player stands: report the stop before asking.
+      this.reporter.report(this.player.position, this.player.facing, false)
+      this.talk.ask(npc)
+    }
+    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(u, v, ask)) ask()
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */

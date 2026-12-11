@@ -91,7 +91,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   cut: 'foice',
   chop: 'machado',
   gather: 'lenha',
-  talk: 'carta',
+  talk: 'conversar',
   travel: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

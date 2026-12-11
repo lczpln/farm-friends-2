@@ -370,6 +370,7 @@ export class FarmScene extends Phaser.Scene {
       feedback: this.feedback,
       toast: this.toast,
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
+      shakeLeavesLoose: (tree) => this.ambient.shakeLoose(tree),
       toScreen: (world) => this.toScreen(world),
       refused: (refusal) => this.onRefused(refusal),
     })
