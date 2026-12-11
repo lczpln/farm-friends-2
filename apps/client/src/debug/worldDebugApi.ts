@@ -25,6 +25,8 @@ export interface WorldDebugApi {
   bubbleActions(): string[]
   /** The names of the other players drawn on this map. */
   otherPlayers(): string[]
+  /** The village's people drawn now (name and where they stand, tiles); none off the village. */
+  npcs(): { name: string; u: number; v: number }[]
   /** The world's runtime light now (hour colour, night lights). */
   lighting(): LightingState | undefined
 }
@@ -41,6 +43,7 @@ export interface WorldDebugSource {
   bubbles: ActionBubbles
   walkTo: (u: number, v: number) => boolean
   otherPlayers?: () => string[]
+  npcs?: () => { name: string; u: number; v: number }[]
   lighting?: () => LightingState
 }
 
@@ -71,6 +74,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(game, scene, centre.x, centre.y)),
     bubbleActions: () => bubbles.shownOptions().map((option) => option.action),
     otherPlayers: () => source.otherPlayers?.() ?? [],
+    npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),
   }
 }

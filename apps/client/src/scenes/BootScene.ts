@@ -4,6 +4,8 @@ import {
   BUTTON_FONT_INFO_KEY,
   BUTTON_FONT_KEY,
   COUNT_FONT_INFO_KEY,
+  NAME_FONT_INFO_KEY,
+  NAME_FONT_KEY,
   COUNT_FONT_KEY,
   HUD_FONT_INFO_KEY,
   HUD_FONT_KEY,
@@ -44,6 +46,8 @@ export class BootScene extends Phaser.Scene {
     this.load.json(BUTTON_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.button))
     this.load.image(COUNT_FONT_KEY, fontImageFile(ATELIER_FONT.count))
     this.load.json(COUNT_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.count))
+    this.load.image(NAME_FONT_KEY, fontImageFile(ATELIER_FONT.name))
+    this.load.json(NAME_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.name))
     this.load.image(LABEL_FONT_KEY, fontImageFile(ATELIER_FONT.label))
     this.load.json(LABEL_FONT_INFO_KEY, fontInfoFile(ATELIER_FONT.label))
     this.load.spritesheet(ICONS_KEY, ICONS_IMAGE_FILE, { frameWidth: ICON_CELL_PX, frameHeight: ICON_CELL_PX })
@@ -57,6 +61,7 @@ export class BootScene extends Phaser.Scene {
     registerAtelierFont(this, BUTTON_FONT_KEY, BUTTON_FONT_INFO_KEY)
     registerAtelierFont(this, LABEL_FONT_KEY, LABEL_FONT_INFO_KEY)
     registerAtelierFont(this, COUNT_FONT_KEY, COUNT_FONT_INFO_KEY)
+    registerAtelierFont(this, NAME_FONT_KEY, NAME_FONT_INFO_KEY)
     this.scene.start(SCENE_KEY.title)
   }
 }

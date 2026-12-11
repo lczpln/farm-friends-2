@@ -17,6 +17,8 @@ export interface DebugApi {
   isWalking(): boolean
   /** The animation the farmer's sprite plays (`<cycle>-<facing>`), or null before the look is baked. */
   animation(): string | null
+  /** Footsteps landed so far (each plays a step sound and puffs dust). */
+  steps(): number
   /** The keys of the work effects on show now (dust, drops in flight, a splash). */
   workEffects(): string[]
   walkTo(u: number, v: number): boolean
@@ -135,6 +137,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     textureMemory: () => textureMemory(game),
     workEffects: () => scene.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
+    steps: () => player.stepsTaken,
     walkTo: (u, v) => scene.walkTo(u, v),
     fishing: () => scene.fishingDebug,
     tileToPage: (u, v) => {
