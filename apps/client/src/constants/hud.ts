@@ -152,6 +152,8 @@ export const TOOL_CHIP = {
   putAwayDrop: atDensity(40),
   putAwayMs: 150,
   putAwayEase: 'Quad.easeIn',
+  /** The put-away tool's flight into the Bolsa: quicker and lower than a harvest's, shrinking as it goes in. */
+  stowFlight: { ms: 280, arc: atDensity(12), endScale: 0.8 },
 } as const
 
 /** The bottom of the HUD's top left corner (the medal's ring): what sits under the HUD starts lower. */

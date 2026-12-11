@@ -1,6 +1,7 @@
 import { CROPS } from '@ff2/shared'
 import { CAN_FEEL, COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
+import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
@@ -102,6 +103,7 @@ export class FarmFeel {
         bag.nudgeButton()
         audio.play(SOUND.toolStowed)
       },
+      TOOL_CHIP.stowFlight,
     )
   }
 
