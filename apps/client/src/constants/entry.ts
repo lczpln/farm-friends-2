@@ -2,7 +2,7 @@
  * The entry screens (title, login, character creation, farm creation): layout in art px of the game canvas, timings,
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
-import { atDensity, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import { atDensity, BALD_STYLE, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
 export const ENTRY_QUERY_FLAG = 'entrada'
@@ -42,14 +42,26 @@ export const LAYOUT = {
   titleRoom: atDensity(40),
   /** The status line under "Pronto" (one line of the HUD font). */
   statusLineHeight: atDensity(10),
-  previewFoot: atDensity(98),
-  previewScale: 2,
-  turnButtonOffsetX: atDensity(46),
-  optionRowHeight: atDensity(16),
+  previewFoot: atDensity(122),
+  /** The farmer is drawn at its size (the portrait sheets are three times the farm's), never blown up (Lucas 2026-12-10). */
+  previewScale: 1,
+  /** The turn arrows stand beside the farmer's knees, near the thumb (Lucas 2026-12-10), not by its head. */
+  turnButtonOffsetX: atDensity(38),
+  turnButtonAboveFoot: atDensity(20),
+  /** Rows of the options paper: four at most a step, so the round arrows keep a gap and the pips fit. */
+  optionRowHeight: atDensity(20),
+  /** The first row's top, down from the paper's top; "Sortear" sits at the paper's foot, its middle this far up. */
+  optionsTop: atDensity(6),
+  randomButtonFromBottom: atDensity(13),
+  /** In a button with an icon before its label: the gap between them. */
+  iconLabelGap: atDensity(2),
   optionLabelX: atDensity(10),
   optionValueX: atDensity(104),
   optionArrowOffset: atDensity(40),
-  panelGap: atDensity(6),
+  panelGap: atDensity(5),
+  /** Half a round wood button (ui-bolha, 20 wide): the back arrow beside a plank. */
+  roundButtonHalf: atDensity(10),
+  backButtonGap: atDensity(2),
   /**
    * Farm creation: where the two characters stand on the backdrop (art px from its top-left), on the grass in front
    * of the porch steps of sitio-abandonado. The backdrop slides up until both feet clear the speech box.
@@ -76,6 +88,49 @@ export const LAYOUT = {
   /** The drawn ▲/▼ before each line of the biome note: its drawn width (in its icon cell) and the gap to the text. */
   noteMarkerWidth: atDensity(8),
   noteMarkerGap: atDensity(3),
+} as const
+
+/**
+ * The farmer on the character screen answers a change with a hop (squash, rise stretched, land squashed, settle) and a
+ * puff of dust at the feet (Lucas 2026-12-10). Scales are factors of the preview's own scale; a drag across the
+ * farmer of `dragStepPx` turns it one facing.
+ */
+export const PREVIEW_FEEL = {
+  hopPx: atDensity(4),
+  crouch: { scaleX: 1.1, scaleY: 0.9, ms: 60 },
+  rise: { scaleX: 0.94, scaleY: 1.08, ms: 120 },
+  fallMs: 110,
+  land: { scaleX: 1.08, scaleY: 0.92, ms: 70 },
+  settleMs: 120,
+  dragStepPx: atDensity(14),
+  /** Where a drag turns the farmer: this box stands on its feet, centred. */
+  dragArea: { width: atDensity(40), height: atDensity(52) },
+} as const
+
+/** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */
+export const BACKDROP_LIFE = { skyDriftPxPerSecond: atDensity(1.5) } as const
+
+/**
+ * Birds far away crossing the character screen's sky (art/pieces/passaro-*: three drawn wing poses). A flock of 1-3
+ * every gapMs, at heightShare of the sky band; each flaps flapsPerBurst beats (poseMs a pose), then glides on open
+ * wings (glideFrame) for glideMs. Slow and small, so they read as far.
+ */
+export const DISTANT_BIRDS = {
+  flapFrames: ['passaro-cima', 'passaro-meio', 'passaro-baixo', 'passaro-meio'],
+  glideFrame: 'passaro-meio',
+  /** Where glideFrame is in flapFrames: the flap goes on from there. */
+  glidePose: 1,
+  poseMs: 110,
+  flapsPerBurst: [2, 4],
+  glideMs: [900, 2200],
+  firstDelayMs: 2500,
+  gapMs: [9000, 18000],
+  flock: [1, 3],
+  /** Each follower: px behind the one before, and px above or below the lead. */
+  flockOffset: [atDensity(9), atDensity(4)],
+  heightShare: [0.2, 0.6],
+  speedPxPerSecond: atDensity(10),
+  speedSpread: [0.85, 1.15],
 } as const
 
 /** The title screen's backdrop is drawn from this art row at the top of the screen, so the house sits high. */
@@ -124,6 +179,53 @@ export const COLOUR = {
 export const START_FEEL = { popFromScale: 0.9, pulseScale: 1.05 } as const
 export const PRESSED_TINT = 0xd8c8b0
 export const DISABLED_ALPHA = 0.5
+/**
+ * A button that still answers but is not ready yet ("Pronto" with no name): its plank keeps its light wood, about 30%
+ * less saturated (ColorMatrix saturate), the label in the plank's mid tone, and no press spring (critic r1). When it
+ * becomes ready it pops from `readyPopScale` back to its size.
+ */
+/** Which choice a row shows, as pips under its value (critic 2026-12-10: dots read at a glance, "1/6" did not). */
+export const OPTION_PIPS = {
+  valueRise: atDensity(4),
+  pipsDrop: atDensity(6),
+  spacing: atDensity(5),
+  current: 'pip-cheio',
+  other: 'pip-vazio',
+} as const
+
+/**
+ * Character creation in steps (Lucas 2026-12-10): each step's title on the banner and its rows on the paper. The name
+ * is asked on the first step, which only moves on with a valid name; "Sortear" rolls the step's own rows.
+ */
+export const CHARACTER_STEPS = [
+  { title: 'Nome e corpo', rows: ['corpo'], askName: true, dice: false, hatOff: false },
+  // the hat comes off while the hair is picked: it would hide the cut
+  { title: 'Cabelo e pele', rows: ['corte', 'cabelo', 'pele', 'barba'], askName: false, dice: true, hatOff: true },
+  { title: 'Roupas', rows: ['camisa', 'calca', 'botas', 'chapeu'], askName: false, dice: true, hatOff: false },
+] as const satisfies readonly {
+  title: string
+  rows: readonly CharacterOption[]
+  askName: boolean
+  dice: boolean
+  hatOff: boolean
+}[]
+/** The hat's wear item, taken off the farmer on a step with `hatOff`. */
+export const HAT_ITEM = 'chapeu'
+/** The progress dots under the banner: done and current steps, steps to come; their spacing and drop. */
+export const STEP_DOTS = {
+  done: 'etapa-feita',
+  todo: 'etapa-aberta',
+  spacing: atDensity(10),
+  belowBanner: atDensity(7),
+} as const
+/** A new step's widgets fade in over this long. */
+export const STEP_FADE_MS = 140
+
+export const DIMMED_LOOK = { saturate: -0.45, captionTint: 0xc8925f, readyPopScale: 1.06, readyPopMs: 180 } as const
+/** A wood button sinks to this size while pressed (about 5%, Lucas 2026-12-10) and springs back on release. */
+export const BUTTON_FEEL = { pressScale: 0.95, sinkMs: 50, springMs: 120 } as const
+/** "Pronto" pressed with no name: the name field shakes this far, this many swings, over this long. */
+export const FIELD_SHAKE = { px: atDensity(3), swings: 3, ms: 360 } as const
 
 /** Every text of the entry screens (pt-BR, Minas speech for Tio Cedinho). */
 export const ENTRY_TEXT = {
@@ -138,8 +240,9 @@ export const ENTRY_TEXT = {
   /** Shown while trying again, followed by dots that come and go (CONNECTION_NOTICE). */
   connecting: 'Conectando',
   offlineSignIn: 'Sem conexão. Tente de novo.',
-  characterTitle: 'Seu personagem',
   ready: 'Pronto',
+  nextStep: 'Próximo',
+  previousStep: 'Voltar',
   next: 'Continuar',
   sign: 'Assinar',
   start: 'Começar',
@@ -149,6 +252,8 @@ export const ENTRY_TEXT = {
   deedLabel: 'Nome do sítio:',
   deedPlaceholder: 'Sítio ...',
   characterNamePlaceholder: 'Seu nome',
+  /** The dice button's label (scripted checks press it by this). */
+  randomLook: 'Sortear',
   nameTaken: 'Esse nome já é de outro jogador.',
   biomeTitle: 'Seu chão é',
   uncleName: 'Tio Cedinho',
@@ -175,11 +280,14 @@ export const UNCLE_BEFORE_DRAW = 'Agora vamos ver que chão te coube...'
 export const NEPHEW_WORD: Record<CharacterBody, string> = { homem: 'sobrinho', mulher: 'sobrinha' }
 
 /** Character creation: the rows of the options panel, in order. */
-export type CharacterOption = 'corpo' | 'pele' | WearSlot
+export type CharacterOption = 'corpo' | 'pele' | 'corte' | WearSlot
 export const CHARACTER_OPTION_LABEL: Record<CharacterOption, string> = {
   corpo: 'Corpo',
   pele: 'Pele',
-  cabelo: 'Cabelo',
+  corte: 'Corte',
+  /** The hair's colour (beside "Corte" on the hair step, so one word reads). */
+  cabelo: 'Cor',
+  barba: 'Barba',
   camisa: 'Camisa',
   calca: 'Calça',
   botas: 'Botas',
@@ -191,12 +299,24 @@ export const TONE_LABEL = { base: 'Clara', morena: 'Morena', escura: 'Escura' } 
 /** Colour names of the wear variants (atelier variant ids); `base` is each item's own colour. */
 export const WEAR_VARIANT_LABEL: Record<WearSlot, Record<string, string>> = {
   cabelo: { base: 'Castanho', loiro: 'Loiro', ruivo: 'Ruivo', grisalho: 'Grisalho' },
+  barba: { com: 'Com' },
   camisa: { base: 'Vermelha', azul: 'Azul', verde: 'Verde', creme: 'Creme' },
   calca: { base: 'Azul', marrom: 'Marrom', caqui: 'Cáqui' },
   botas: { base: 'Escuras', claras: 'Claras' },
   chapeu: { base: 'Palha' },
 }
 export const NO_ITEM_LABEL = 'Sem'
+/** The hair styles (atelier wear items) by name. */
+export const HAIR_STYLE_LABEL: Record<string, string> = {
+  'cabelo-curto': 'Curto',
+  'cabelo-raspado': 'Raspado',
+  'cabelo-topete': 'Topete',
+  'cabelo-moicano': 'Moicano',
+  'cabelo-longo': 'Longo',
+  'cabelo-coque': 'Coque',
+  'cabelo-chanel': 'Chanel',
+  [BALD_STYLE]: 'Careca',
+}
 
 /**
  * The hen of the loading screen (atelier character `galinha`, art/characters/galinha.json): she walks along the
