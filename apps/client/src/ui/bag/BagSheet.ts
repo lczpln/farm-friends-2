@@ -1,8 +1,9 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { bagFrameScene, bagPaperScene, HUD_SCENE } from '../../constants/entryArt'
-import { BAG_LAYER, BAG_SHEET, COIN_ICON, FEEL, LABEL_FONT_KEY, PAPER_LABEL, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, BAG_SHEET, COIN_ICON, LABEL_FONT_KEY, PAPER_LABEL, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
+import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 
 /** A folder tab: its icon always, its title (and an icon after it, a coin after a sum) only while open. */
@@ -37,13 +38,13 @@ const OPEN_TAB_FRAME = 'aberta'
 const WHOLE_FRAME = '__BASE'
 
 /**
- * The bag sheet (critique 04, Bolsa): it rises out of the Bolsa's corner over a dimmed world. A wood frame with paper
- * inside, drawn for its row count; paper folder tabs on top (the open one in front of the frame, the others lower
+ * The bag sheet (critique 04, Bolsa): a wood sheet (kit/WoodSheet) that rises out of the Bolsa's corner over a dimmed
+ * world, its frame and paper drawn for its row count; paper folder tabs on top (the open one in front of the frame, the others lower
  * and darker behind the frame); a round wood X on the frame's corner; a strip at the paper's foot that names what was
  * tapped. A tap on the dim, the X or the Bolsa button closes it.
  */
 export class BagSheet {
-  private readonly dim: Phaser.GameObjects.Rectangle
+  private readonly sheet: WoodSheet
   private readonly frame: Phaser.GameObjects.Image
   private readonly paper: Phaser.GameObjects.Image
   private readonly footerLine: Phaser.GameObjects.Rectangle
@@ -53,18 +54,10 @@ export class BagSheet {
   private readonly emptyIcon: Phaser.GameObjects.Image
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private empty?: { iconId: string; text: string }
-  private readonly close: Phaser.GameObjects.Image
-  private readonly closeIcon: Phaser.GameObjects.Image
   private readonly tabs: TabParts[] = []
   private shownTabs: readonly SheetTab[] = []
   private active = 0
   private content?: SheetContent
-  private open = false
-  /** The motion: how far below its place the sheet is, and its fade. */
-  private offset = 0
-  private alpha = 1
-  /** The sheet's resting place: the frame's top left. */
-  private place = { x: 0, y: 0 }
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -72,21 +65,26 @@ export class BagSheet {
     private readonly corner: () => { right: number; top: number },
     private readonly onTab: (index: number) => void,
     /** It starts to drop out (its sound), then it is gone (its owner hides what it drew on it). */
-    private readonly onClose: () => void,
+    onClose: () => void,
     private readonly onHidden: () => void,
   ) {
     const fixed = <T extends Phaser.GameObjects.Components.ScrollFactor>(o: T) => o.setScrollFactor(0)
-    this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, BAG_SHEET.dim.colour, BAG_SHEET.dim.alpha))
-      .setOrigin(0, 0)
-      .setDepth(UI_DEPTH + BAG_LAYER.dim)
-    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
-    this.frame = fixed(scene.add.image(0, 0, bagFrameScene(BAG_SHEET_ROWS_FIRST)))
-      .setOrigin(0, 0)
-      .setDepth(UI_DEPTH + BAG_LAYER.frame)
-    this.paper = fixed(scene.add.image(0, 0, bagPaperScene(BAG_SHEET_ROWS_FIRST)))
-      .setOrigin(0, 0)
-      .setDepth(UI_DEPTH + BAG_LAYER.paper)
-    this.paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+    this.sheet = new WoodSheet(scene, {
+      layers: BAG_LAYER,
+      frameKey: bagFrameScene(BAG_SHEET_ROWS_FIRST),
+      paperKey: bagPaperScene(BAG_SHEET_ROWS_FIRST),
+      border: BAG_SHEET.border,
+      from: 'below',
+      layout: (x, y, alpha) => this.layout(x, y, alpha),
+      onClose,
+      onHidden: () => {
+        this.setShown(false)
+        this.onHidden()
+      },
+    })
+    this.frame = this.sheet.frame
+    this.paper = this.sheet.paper
+    this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       const grid = this.gridOrigin()
       this.content?.onTap(pointer.x - grid.x, pointer.y - grid.y)
     })
@@ -102,36 +100,28 @@ export class BagSheet {
       .setScale(BAG_SHEET.empty.iconScale)
       .setDepth(UI_DEPTH + BAG_LAYER.icon)
     this.emptyText = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + BAG_LAYER.icon)
-    this.close = fixed(scene.add.image(0, 0, HUD_SCENE.closeButton)).setDepth(UI_DEPTH + BAG_LAYER.close)
-    this.close.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
-    this.closeIcon = fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, CLOSE_ICON))).setDepth(
-      UI_DEPTH + BAG_LAYER.closeIcon,
-    )
     this.setShown(false)
   }
 
   get isOpen(): boolean {
-    return this.open
+    return this.sheet.isOpen
   }
 
   /** Open and done rising (scripted checks aim only at a still sheet). */
   get isSettled(): boolean {
-    return this.open && this.offset === 0
+    return this.sheet.isSettled
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
-      gameObject === this.dim ||
-      gameObject === this.paper ||
-      gameObject === this.close ||
-      this.tabs.some((tab) => tab.paper === gameObject || tab.openPaper === gameObject)
+      this.sheet.owns(gameObject) || this.tabs.some((tab) => tab.paper === gameObject || tab.openPaper === gameObject)
     )
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
     const tab = this.tabs[index]
     const shown = index === this.active ? tab?.openPaper : tab?.paper
-    if (!this.open || !shown?.visible) return null
+    if (!this.isOpen || !shown?.visible) return null
     // The part above the frame's top edge, where the tab shows.
     return { x: shown.x + shown.width / 2, y: Math.round((shown.y + this.frame.y) / 2) }
   }
@@ -141,30 +131,17 @@ export class BagSheet {
    * owner pops its cells in).
    */
   show(tabs: readonly SheetTab[], active: number, rows: number, content: SheetContent): boolean {
-    const opening = !this.open
-    this.open = true
     this.shownTabs = tabs
     this.active = active
     this.content = content
-    this.frame.setTexture(bagFrameScene(rows))
-    this.paper.setTexture(bagPaperScene(rows))
-    // The hit area was made at the first picture's size.
-    ;(this.paper.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(this.paper.width, this.paper.height)
+    this.sheet.setPictures(bagFrameScene(rows), bagPaperScene(rows))
     this.writeTabs()
     const button = this.corner()
-    this.place = {
-      x: Math.round(button.right - this.frame.width),
-      y: Math.round(button.top - BAG_SHEET.aboveButton - this.frame.height),
-    }
-    this.dim.setSize(this.scene.scale.width, this.scene.scale.height)
-    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(
-      this.scene.scale.width,
-      this.scene.scale.height,
-    )
+    const opening = this.sheet.show({
+      x: button.right - this.frame.width,
+      y: button.top - BAG_SHEET.aboveButton - this.frame.height,
+    })
     this.setShown(true)
-    this.showEmpty()
-    if (opening) this.rise()
-    else this.layout()
     return opening
   }
 
@@ -182,62 +159,22 @@ export class BagSheet {
   setFooter(name: string, price?: number): void {
     this.footerName.setText(name)
     this.footerPrice.setText(price === undefined ? '' : String(price))
-    this.footerCoin.setVisible(this.open && price !== undefined)
-    this.layout()
+    this.footerCoin.setVisible(this.isOpen && price !== undefined)
+    if (this.isOpen) this.sheet.layout()
   }
 
   /** Drops out and hides; the owner hears it at once (its sound, its cells). */
   hide(): void {
-    if (!this.open) return
-    this.open = false
-    this.scene.tweens.killTweensOf(this)
-    const { closeMs, dropTo } = BAG_SHEET.motion
-    this.scene.tweens.add({
-      targets: this,
-      offset: dropTo,
-      alpha: 0,
-      duration: closeMs,
-      ease: 'Quad.easeIn',
-      onUpdate: () => this.layout(),
-      onComplete: () => {
-        this.setShown(false)
-        this.onHidden()
-      },
-    })
-    this.onClose()
-  }
-
-  private rise(): void {
-    const { riseFrom, openMs } = BAG_SHEET.motion
-    this.offset = riseFrom
-    this.alpha = FEEL.popStartAlpha
-    this.layout()
-    this.scene.tweens.killTweensOf(this)
-    this.scene.tweens.add({
-      targets: this,
-      offset: 0,
-      alpha: 1,
-      duration: openMs,
-      ease: 'Back.easeOut',
-      onUpdate: () => this.layout(),
-      onComplete: () => this.layout(),
-    })
+    this.sheet.hide()
   }
 
   private gridOrigin(): { x: number; y: number } {
     return { x: this.paper.x + BAG_SHEET.padding, y: this.paper.y + BAG_SHEET.padding }
   }
 
-  /** Lays everything out at the motion's offset and fade. */
-  private layout(): void {
-    const x = this.place.x
-    const y = Math.round(this.place.y + this.offset)
-    const a = this.alpha
+  /** Lays the tabs, the footer and the owner's grid out with the sheet's frame at (x, y), at the motion's fade. */
+  private layout(x: number, y: number, a: number): void {
     const { footer, footerInset, tab } = BAG_SHEET
-    this.dim.setAlpha(a)
-    this.frame.setPosition(x, y).setAlpha(a)
-    const border = BAG_SHEET.border
-    this.paper.setPosition(x + border, y + border).setAlpha(a)
     // The open tab's foot covers the paper's top line, so tab and sheet are one piece of paper.
     const openTop = this.paper.y + 1 - this.openTabHeight()
 
@@ -257,9 +194,6 @@ export class BagSheet {
       parts.titleIcon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
       tabX += shown.width + tab.gap
     })
-
-    this.close.setPosition(x + this.frame.width - border, y + border).setAlpha(a)
-    this.closeIcon.setPosition(this.close.x, this.close.y).setAlpha(a)
 
     const footTop = this.paper.y + this.paper.height - BAG_SHEET.padding - footer
     this.footerLine
@@ -296,10 +230,10 @@ export class BagSheet {
 
   /** The empty view's icon and line, or the footer, as the view has items or not. */
   private showEmpty(): void {
-    const empty = this.open && this.empty !== undefined
+    const empty = this.isOpen && this.empty !== undefined
     this.emptyIcon.setVisible(empty)
     this.emptyText.setVisible(empty)
-    this.footerLine.setVisible(this.open && !empty)
+    this.footerLine.setVisible(this.isOpen && !empty)
   }
 
   /** Sets every tab's parts: the open one wide with its title, the others an icon on darker paper. */
@@ -388,9 +322,7 @@ export class BagSheet {
   }
 
   private setShown(shown: boolean): void {
-    for (const o of [this.dim, this.frame, this.paper, this.close, this.closeIcon, this.footerLine]) {
-      o.setVisible(shown)
-    }
+    this.footerLine.setVisible(shown)
     this.footerName.setVisible(shown)
     this.footerPrice.setVisible(shown)
     this.showEmpty()
@@ -407,7 +339,5 @@ export class BagSheet {
   }
 }
 
-/** The X on the close button. */
-const CLOSE_ICON = 'fechar'
 /** The sheet's first picture (any row count; `show` sets the one it needs). */
 const BAG_SHEET_ROWS_FIRST = 3

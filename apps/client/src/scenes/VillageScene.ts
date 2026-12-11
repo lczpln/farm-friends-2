@@ -40,6 +40,7 @@ import type { ChosenAction } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
+import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
@@ -221,7 +222,14 @@ export class VillageScene extends Phaser.Scene {
     this.audio.load([...VILLAGE_UI_SOUNDS, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
-    this.hud = new FarmHud(this, this.store)
+    this.hud = new FarmHud(this, this.store, {
+      playerName: () => ownFarmerName(this.room),
+      play: (id, semitones) => this.audio.play(id, semitones),
+      onMenuOpen: () => {
+        this.bag.close()
+        this.bubbles.close()
+      },
+    })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
@@ -286,7 +294,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    return over.some((o) => this.bubbles.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o))
+    return over.some((o) => this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o))
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
@@ -294,6 +302,10 @@ export class VillageScene extends Phaser.Scene {
     if (this.pan.consumedGesture || this.startsOnUi(over)) return
     if (this.bag.isOpen) {
       this.bag.close()
+      return
+    }
+    if (this.hud.isMenuOpen) {
+      this.hud.closeMenu()
       return
     }
     // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.

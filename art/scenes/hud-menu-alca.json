@@ -1,0 +1,17 @@
+{
+ "id": "hud-menu-alca",
+ "label": "HUD: alça de tábua do menu",
+ "mode": "screen",
+ "size": [
+  32,
+  96
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}
