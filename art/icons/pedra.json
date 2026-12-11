@@ -8,13 +8,13 @@
  "pixels": {
   "shade": false,
   "legend": {
-   "A": "@pedra+2",
-   "B": "@pedra",
-   "C": "@pedra+1",
-   "D": "@pedra-1",
-   "E": "@pedra-2",
-   "F": "@pedra-3",
-   "G": "@pedra-4"
+   "A": "@pedra+3",
+   "B": "@pedra+1",
+   "C": "@pedra+2",
+   "D": "@pedra",
+   "E": "@pedra-1",
+   "F": "@pedra-2",
+   "G": "@pedra-3"
   },
   "rows": [
    "................................",
@@ -50,5 +50,6 @@
    "................................",
    "................................"
   ]
- }
+ },
+ "note": "Stone (critic 2026-12-11: read as a stone, not a clod of earth): a lighter body with a bright top, still the rock's own stone."
 }

@@ -3,7 +3,19 @@
  "label": "Corpo base (mulher)",
  "note": "Bare body made in Blender (art/models/personagem.py): clothes and hair are wear/*.json slots of the same model, drawn as paperdoll layers. Neutral cotton underwear on the body.",
  "glb": {
-  "bands": {"camisa": 3, "calca": 3, "calca-perna-l": 3, "calca-perna-r": 3, "botas": 3, "botas-l": 3, "botas-r": 3, "roupa-cima": 3, "roupa-baixo": 3, "calca-vinco": 3, "pele-braco": 3},
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3
+  },
   "file": "models/mulher.glb",
   "height": 46,
   "materials": {
@@ -134,6 +146,29 @@
      "color": "@ferro",
      "amplitude": 0.06,
      "brightness": 0.8
+    }
+   },
+   "picareta-cabo": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira",
+     "amplitude": 0.12
+    }
+   },
+   "picareta-cabeca": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.12,
+     "brightness": 0.4
+    }
+   },
+   "picareta-ponta": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.06,
+     "brightness": 0.65
     }
    }
   }
@@ -313,6 +348,24 @@
     180,
     100
    ]
+  },
+  "minerar": {
+   "clip": "minerar",
+   "frames": 6,
+   "durations": [
+    80,
+    150,
+    70,
+    130,
+    110,
+    110
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "hit"
+    }
+   ]
   }
  },
  "tools": {
@@ -354,6 +407,15 @@
   ],
   "foice-fio": [
    "rocar"
+  ],
+  "picareta-cabo": [
+   "minerar"
+  ],
+  "picareta-cabeca": [
+   "minerar"
+  ],
+  "picareta-ponta": [
+   "minerar"
   ]
  },
  "wardrobe": [
@@ -442,6 +504,22 @@
    "dirs": {
     "up": 40
    }
+  },
+  {
+   "about": "giro.regador",
+   "slots": [
+    "picareta-cabo",
+    "picareta-cabeca",
+    "picareta-ponta"
+   ],
+   "points": [
+    "picareta.ponta"
+   ],
+   "dirs": {
+    "up": 25,
+    "up-left": 25,
+    "up-right": -25
+   }
   }
  ],
  "mirror": {
@@ -457,6 +535,10 @@
    "up-right"
   ],
   "cortar": [
+   "up-right"
+  ],
+  "minerar": [
+   "down-right",
    "up-right"
   ]
  },

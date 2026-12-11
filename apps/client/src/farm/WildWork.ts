@@ -108,7 +108,8 @@ export class WildWork {
    * undefined when none can be reached.
    */
   private standFor(job: WildJob): Vec2[] | undefined {
-    const reach = job.solid ? WILD_STAND_TILES.trunk : WILD_STAND_TILES.weeds
+    const reach =
+      job.action === ACTION.mine ? WILD_STAND_TILES.rock : job.solid ? WILD_STAND_TILES.trunk : WILD_STAND_TILES.weeds
     const foot = job.spot.position
     const here = this.player.position
     if (Math.hypot(here.x - foot.x, here.y - foot.y) <= reach + STAND_SLACK_TILES) return []

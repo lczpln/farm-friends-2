@@ -346,11 +346,11 @@ export function check(): string[] {
   }
 
   // Public river: worth going to, but a home spot of the same group pays more and filters the pool.
-  const aco = rodOf('aco')
-  const publicShare = best(PUBLIC_SPOT, aco.id, pescaAt(aco)) / farmAt(aco.nivel)
+  const prata = rodOf('prata')
+  const publicShare = best(PUBLIC_SPOT, prata.id, pescaAt(prata)) / farmAt(prata.nivel)
   if (!(PUBLIC_SHARE[0] <= publicShare && publicShare <= PUBLIC_SHARE[1]))
-    errors.push(`public river with ${aco.name} pays ${percent(publicShare)} of farming (want 15-22 %)`)
-  for (const r of RODS.slice(rank('aco'))) {
+    errors.push(`public river with ${prata.name} pays ${percent(publicShare)} of farming (want 15-22 %)`)
+  for (const r of RODS.slice(rank('prata'))) {
     if (best(PUBLIC_SPOT, r.id, 10) >= best('lagoa', r.id, 10))
       errors.push(`public river pays as much as the lagoa with the ${r.name}`)
   }
@@ -372,8 +372,8 @@ export function check(): string[] {
   // Bought bait loses money with the iron rod and pays with the best rod.
   const boa = baitOf('isca-boa')
   for (const [rod, shouldPay] of [
-    ['ferro', false],
-    ['temperado', true],
+    ['bronze', false],
+    ['ouro', true],
   ] as const) {
     const pesca = pescaAt(rodOf(rod))
     const [spot] = bestSpot(rod, pesca)

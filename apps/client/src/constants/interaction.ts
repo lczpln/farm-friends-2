@@ -18,6 +18,8 @@ export const ACTION = {
   cut: 'cut',
   /** Chop a tree, or pull its stump, with the machado. */
   chop: 'chop',
+  /** Break a rock with the picareta (Lucas 2026-12-11). */
+  mine: 'mine',
   /** Pick up dry twigs by hand. */
   gather: 'gather',
   talk: 'talk',
@@ -29,10 +31,11 @@ export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 /** The action that clears a wild thing: by hand when it needs no tool, else its tool's. */
 function wildActionOf(tool: WildTool | null): ActionId {
   if (tool === null) return ACTION.gather
-  return tool === WILD_TOOL.foice ? ACTION.cut : ACTION.chop
+  if (tool === WILD_TOOL.foice) return ACTION.cut
+  return tool === WILD_TOOL.picareta ? ACTION.mine : ACTION.chop
 }
 
-/** Wild map frames and the action that clears each (shared WILD_SHEETS: weeds, trees, stumps, twigs). */
+/** Wild map frames and the action that clears each (shared WILD_SHEETS: weeds, trees, stumps, twigs, rocks). */
 const WILD_TARGETS: readonly (readonly [string, ActionId])[] = [...WILD_SHEETS].map(([frame, sheet]) => [
   frame,
   wildActionOf(sheet.tool),
@@ -52,7 +55,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
-  /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado. */
+  /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
 /** Action names shown to the player (pt-BR). */
@@ -67,6 +70,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   fish: 'Pescar',
   cut: 'Roçar',
   chop: 'Cortar',
+  mine: 'Quebrar',
   gather: 'Catar',
   talk: 'Conversar',
   travel: 'Ir',
@@ -90,6 +94,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   fish: 'ferramenta-vara',
   cut: 'foice',
   chop: 'machado',
+  mine: 'ferramenta-picareta',
   gather: 'lenha',
   talk: 'conversar',
   travel: 'mapa',
