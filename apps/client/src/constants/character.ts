@@ -1,11 +1,4 @@
-import {
-  WALK_SPEED_TILES_PER_SECOND,
-  atDensity,
-  type CharacterBody,
-  type CharacterLook,
-  type CharacterTone,
-  type WearChoice,
-} from '@ff2/shared'
+import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type WearChoice } from '@ff2/shared'
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
