@@ -17,6 +17,7 @@ import {
 } from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
+import { shiverAngle } from './shiver'
 import { SlashArc } from './SlashArc'
 import type { WorkEffects } from './WorkEffects'
 
@@ -30,27 +31,44 @@ const OVER = 0.5
  */
 export class WildEffects {
   private readonly foot = vec2()
+  /** The shiver running on each struck tree, so the next blow restarts it. */
+  private readonly shivers = new Map<Phaser.GameObjects.Image, Phaser.Tweens.Tween>()
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly effects: WorkEffects,
+    /** Shakes a few leaves loose from a struck tree's crown (FallingLeaves.shakeLoose). */
+    private readonly shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void,
   ) {}
 
-  /** A blow on a trunk that still stands: it shudders away from the farmer, chips fly and leaves drop. */
+  /** A blow on a trunk that still stands: it shivers away from the farmer, chips fly and leaves shake loose. */
   trunkHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
     const away = this.awayFrom(spot, farmer)
-    this.scene.tweens.killTweensOf(image)
+    this.shivers.get(image)?.stop()
     image.setAngle(0)
-    this.scene.tweens.add({
-      targets: image,
-      angle: { from: away * WILD_HIT_FEEL.shakeDegrees, to: 0 },
-      ease: 'Elastic.easeOut',
+    const shiver = this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
       duration: WILD_HIT_FEEL.shakeMs,
+      onUpdate: (tween) => image.setAngle(shiverAngle(tween.getValue() ?? 1, away)),
+      onStop: () => image.setAngle(0),
+      onComplete: () => {
+        image.setAngle(0)
+        this.shivers.delete(image)
+      },
     })
+    this.shivers.set(image, shiver)
+    this.shakeLeavesLoose(image)
     this.scene.cameras.main.shake(WILD_HIT_FEEL.cameraShakeMs, WILD_HIT_FEEL.cameraShakeIntensity)
     const toward = this.toward(spot, farmer, WILD_HIT_FEEL.chipsTowardTiles)
     this.effects.playAtPoint(EFFECT.chips, toward.x, toward.y)
     this.effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
+  }
+
+  /** The struck tree stands still again (felled: its stump must not go on shivering). */
+  stopShiver(image: Phaser.GameObjects.Image): void {
+    this.shivers.get(image)?.stop()
+    this.shivers.delete(image)
   }
 
   /**
@@ -288,7 +306,7 @@ export class WildEffects {
     this.scene.tweens.chain({
       targets: ghost,
       tweens: [
-        { angle: away * fall.leanDegrees, ease: 'Sine.easeInOut', duration: fall.leanMs },
+        { angle: away * fall.leanDegrees, ease: fall.leanEase, duration: fall.leanMs },
         { angle: away * fall.degrees, ease: fall.ease, duration: fall.ms },
         {
           angle: away * (fall.degrees - fall.bounceDegrees),

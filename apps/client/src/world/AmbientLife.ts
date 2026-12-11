@@ -31,6 +31,11 @@ export class AmbientLife {
     this.dust = new SunDust(scene, pieces)
   }
 
+  /** A blow on a trunk shakes a few leaves loose from its crown. */
+  shakeLoose(tree: Phaser.GameObjects.Image): void {
+    this.leaves.shakeLoose(tree)
+  }
+
   /** Once a frame, after the light. */
   update(hour: AmbientHour): void {
     this.leaves.update()

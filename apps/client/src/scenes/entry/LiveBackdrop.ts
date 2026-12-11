@@ -13,41 +13,80 @@ const PNG_SUFFIX = '.png'
 
 type Placement = LiveSceneInfo['placements'][number]
 type SpriteInfo = LiveSceneInfo['sprites'][number]
-type Drawn =
-  Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Container
+type Piece = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite
+type Drawn = Piece | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Container | Phaser.GameObjects.Rectangle
+
+/** A live backdrop on screen: every part sits at its screen px (the container stays at the origin). */
+export interface LiveBackdrop {
+  container: Phaser.GameObjects.Container
+  /** The placed pieces (trees, bushes, the house...), at their foot: the air's life and the lights read them. */
+  pieces: Piece[]
+  /** The picture's rectangle on screen, and where its sky band ends (the ground starts below it). */
+  bounds: { x: number; y: number; width: number; height: number }
+  skyBottom: number
+}
+
+/** A point of the scene's own px moved onto the screen. */
+interface Offset {
+  x: number
+  y: number
+}
 
 /**
  * A screen scene drawn by the game from atelier's placements instead of its flat picture, so it lives: the sky band
  * drifts sideways (its clouds wrap, atelier sky puffs `wrap`), birds cross it far away (DistantBirds), and grass, bushes and trees play their wind sway
  * (PIECE_LOOPS). Everything is drawn in atelier's order (background layers, then each placement's shadow and sprite),
- * so it looks like the picture when still. Laid like addBackdrop: centred across, from the top.
+ * so it looks like the picture when still. Laid like addBackdrop: centred across, from `top` (0: the screen's top).
  * Returns undefined when the scene's info is not loaded (the caller keeps the flat picture).
  */
-export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string): Phaser.GameObjects.Container | undefined {
-  const info = scene.cache.json.get(liveSceneInfoKey(sceneId)) as LiveSceneInfo | undefined
+export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): LiveBackdrop | undefined {
+  const info = liveSceneInfo(scene, sceneId)
   if (!info || !scene.textures.exists(PIECES_ATLAS_KEY)) return undefined
-  const left = Math.round(scene.scale.width / 2) - Math.floor(info.art[0] / 2)
+  const at: Offset = { x: Math.round(scene.scale.width / 2) - Math.floor(info.art[0] / 2), y: top }
   const parts: Drawn[] = []
+  const pieces: Piece[] = []
   let sky: Phaser.GameObjects.TileSprite | undefined
   let birds: Phaser.GameObjects.Container | undefined
   for (const layer of info.backgroundLayers) {
-    const [x, y] = layer.at
+    const x = layer.at[0] + at.x
+    const y = layer.at[1] + at.y
     if (layer.kind === SKY_KIND) {
       sky = scene.add.tileSprite(x, y, layer.art[0], layer.art[1], layer.file).setOrigin(0, 0)
       birds = scene.add.container(0, 0)
+      if (y > 0) parts.push(skyAbove(scene, layer.file, y))
       parts.push(sky, birds)
     } else parts.push(scene.add.image(x, y, layer.file).setOrigin(0, 0))
   }
-  for (const placement of info.placements) {
-    const sprite = info.sprites[placement.sprite]
+  for (const item of info.placements) {
+    const sprite = info.sprites[item.sprite]
     if (!sprite) continue
+    const placement = { ...item, x: item.x + at.x, y: item.y + at.y }
     if (sprite.shadow) parts.push(addFilePicture(scene, sprite, sprite.shadow, placement))
-    parts.push(addPiece(scene, sprite, placement))
+    const piece = addPiece(scene, sprite, placement)
+    // The piece's name, whatever frame a swaying one shows (pieceNameOf reads it).
+    piece.setName(loopName(placement))
+    parts.push(piece)
+    pieces.push(piece)
   }
-  const container = scene.add.container(left, 0, parts).setDepth(ENTRY_DEPTH.backdrop)
+  const container = scene.add.container(0, 0, parts).setDepth(ENTRY_DEPTH.backdrop)
   if (sky) driftSky(scene, sky)
   if (sky && birds) flyDistantBirds(scene, birds, skyBand(sky))
-  return container
+  const bounds = { x: at.x, y: at.y, width: info.art[0], height: info.art[1] }
+  return { container, pieces, bounds, skyBottom: sky ? sky.y + sky.height : at.y }
+}
+
+/** A live backdrop's info (atelier's placements), if it is loaded: its size is known before anything is drawn. */
+export function liveSceneInfo(scene: Phaser.Scene, sceneId: string): LiveSceneInfo | undefined {
+  return scene.cache.json.get(liveSceneInfoKey(sceneId)) as LiveSceneInfo | undefined
+}
+
+/**
+ * A tall screen keeps the ground at its bottom (Lucas 2026-12-10, critic: the speech box never sits on black), so the
+ * sky goes on above the picture in its top row's colour.
+ */
+function skyAbove(scene: Phaser.Scene, file: string, skyTop: number): Phaser.GameObjects.Rectangle {
+  const colour = scene.textures.getPixel(0, 0, file)?.color ?? 0
+  return scene.add.rectangle(0, 0, scene.scale.width, skyTop, colour).setOrigin(0, 0)
 }
 
 /** The sky band slides on, whole art px at a time, as long as the screen is up. */
@@ -67,7 +106,7 @@ function skyBand(sky: Phaser.GameObjects.TileSprite): SkyBand {
 }
 
 /** The placement's piece: its wind sway when it has one, else its still picture. */
-function addPiece(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement): Drawn {
+function addPiece(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement): Piece {
   const loopKey = PIECE_LOOPS[loopName(placement)]
   const frames = loopKey ? addAtlasLoop(scene, PIECES_ATLAS_KEY, loopKey) : 0
   if (!loopKey || !frames) return addStill(scene, sprite, placement)
@@ -84,7 +123,7 @@ function addPiece(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement)
  * A still piece: its atlas frame (`pecas/<frame>.png` in the info; the frame carries its pivot). A flipped piece is
  * its own picture in the export; the game mirrors the piece's atlas frame instead, or loads that picture.
  */
-function addStill(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement): Drawn {
+function addStill(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement): Piece {
   const frame = sprite.file.startsWith(PIECES_FILE_PREFIX)
     ? sprite.file.slice(PIECES_FILE_PREFIX.length, -PNG_SUFFIX.length)
     : placement.flip && pieceFrame(scene, placement)
@@ -96,7 +135,7 @@ function addStill(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement)
  * A picture loaded under its own file name, standing on the sprite's pivot. Shadows always come this way: a screen
  * scene lays the export's own shadow picture (the soft `@sombra` ground), not the atlas's dark mask the farm tints.
  */
-function addFilePicture(scene: Phaser.Scene, sprite: SpriteInfo, file: string, placement: Placement): Drawn {
+function addFilePicture(scene: Phaser.Scene, sprite: SpriteInfo, file: string, placement: Placement): Piece {
   const [pivotX, pivotY] = sprite.pivot
   return scene.add.image(placement.x, placement.y, file).setOrigin(pivotX / sprite.art[0], pivotY / sprite.art[1])
 }

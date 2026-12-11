@@ -1,5 +1,5 @@
 import { brazilClock, type BrazilClock } from '@ff2/shared'
-import { DAYLIGHT_KEYS, FLICKER_HZ, type DaylightKey } from '../constants/lighting'
+import { DAYLIGHT_KEYS, FLICKER_HZ, SKY_LIGHT_KEYS, type DaylightKey, type SkyLightKey } from '../constants/lighting'
 
 const MINUTES_PER_DAY = 24 * 60
 const CHANNEL_MAX = 0xff
@@ -48,6 +48,36 @@ export function daylightAt(
   keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   out: Daylight = { colour: 0, lights: 0, glow: 0 },
 ): Daylight {
+  const { from, to, t } = rampAt(keys, minuteOfDay)
+  out.colour = mixColour(from.colour, to.colour, t)
+  out.lights = from.lights + (to.lights - from.lights) * t
+  out.glow = mixColour(from.glow, to.glow, t)
+  return out
+}
+
+/** A screen scene's own sky light at one moment: what its sky band is multiplied by, at the top and the horizon. */
+export interface SkyLight {
+  top: number
+  horizon: number
+}
+
+/** The sky's light at a minute of the Brasília day (SKY_LIGHT_KEYS), written into `out`. */
+export function skyLightAt(
+  minuteOfDay: number,
+  keys: readonly SkyLightKey[] = SKY_LIGHT_KEYS,
+  out: SkyLight = { top: 0, horizon: 0 },
+): SkyLight {
+  const { from, to, t } = rampAt(keys, minuteOfDay)
+  out.top = mixColour(from.top, to.top, t)
+  out.horizon = mixColour(from.horizon, to.horizon, t)
+  return out
+}
+
+/** The two keys of a ramp (in order of minute, wrapping at midnight) around a minute, and how far it is between them. */
+function rampAt<Key extends { minute: number }>(
+  keys: readonly Key[],
+  minuteOfDay: number,
+): { from: Key; to: Key; t: number } {
   const minute = ((minuteOfDay % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
   let after = keys.findIndex((key) => key.minute > minute)
   if (after === -1) after = 0
@@ -55,11 +85,7 @@ export function daylightAt(
   const from = keys[before]!
   const to = keys[after]!
   const span = (to.minute - from.minute + MINUTES_PER_DAY) % MINUTES_PER_DAY || MINUTES_PER_DAY
-  const t = ((minute - from.minute + MINUTES_PER_DAY) % MINUTES_PER_DAY) / span
-  out.colour = mixColour(from.colour, to.colour, t)
-  out.lights = from.lights + (to.lights - from.lights) * t
-  out.glow = mixColour(from.glow, to.glow, t)
-  return out
+  return { from, to, t: ((minute - from.minute + MINUTES_PER_DAY) % MINUTES_PER_DAY) / span }
 }
 
 /** Parses the debug hour (`21`, `21:30`) into minutes of the day, or undefined when absent or malformed. */

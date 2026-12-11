@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MINUTE_MS } from '../constants/time'
 import type { EnergyState } from '../player/PlayerDoc'
-import { energyAt, maxEnergyForLevel, msUntilEnergy, settleEnergy, spendEnergy } from './energy'
+import { energyAt, fitEnergyBar, maxEnergyForLevel, msUntilEnergy, settleEnergy, spendEnergy } from './energy'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const state = (current: number, sleep: EnergyState['sleep'] = null): EnergyState => ({
@@ -41,9 +41,17 @@ describe('energy', () => {
     expect(msUntilEnergy(state(5), 2, T0)).toBe(0)
   })
 
-  it('grows the bar 10 every 5 levels', () => {
+  it('grows the bar 5 every 5 levels', () => {
     expect(maxEnergyForLevel(1)).toBe(100)
-    expect(maxEnergyForLevel(5)).toBe(110)
-    expect(maxEnergyForLevel(23)).toBe(140)
+    expect(maxEnergyForLevel(5)).toBe(105)
+    expect(maxEnergyForLevel(23)).toBe(120)
+    expect(maxEnergyForLevel(40)).toBe(140)
+  })
+
+  it('fits the bar to a new level and keeps regenerating into the new room', () => {
+    const s = state(100)
+    fitEnergyBar(s, 5, T0 + 60 * MINUTE_MS)
+    expect(s).toMatchObject({ current: 100, max: 105, updatedAt: T0 + 60 * MINUTE_MS })
+    expect(energyAt(s, T0 + 70 * MINUTE_MS)).toBe(105)
   })
 })

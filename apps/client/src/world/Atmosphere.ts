@@ -23,6 +23,8 @@ interface Cloud {
   sprite: Phaser.GameObjects.Image
   startX: number
   startY: number
+  /** Rows cut off its top (above the ground), as last set. */
+  cut: number
 }
 
 /**
@@ -34,9 +36,11 @@ export class Atmosphere {
   private readonly vignette: Phaser.GameObjects.Image
   private readonly clouds: Cloud[] = []
 
+  /** `shadowTop`: cloud shadows are cut above this y (a screen scene's sky band ends there). */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly bounds: WorldBounds,
+    private readonly shadowTop = Number.NEGATIVE_INFINITY,
   ) {
     this.vignette = scene.add
       .image(0, 0, this.drawVignette())
@@ -82,7 +86,17 @@ export class Atmosphere {
           ),
         ),
       )
+      this.cutAboveGround(cloud)
     }
+  }
+
+  /** A shadow lies on the ground only: the part above `shadowTop` (a screen scene's sky) is cut off. */
+  private cutAboveGround(cloud: Cloud): void {
+    const { sprite } = cloud
+    const cut = Phaser.Math.Clamp(this.shadowTop - (sprite.y - sprite.height / 2), 0, sprite.height)
+    if (cut === cloud.cut) return
+    cloud.cut = cut
+    sprite.setCrop(0, cut, sprite.width, sprite.height - cut)
   }
 
   private drawVignette(): string {
@@ -113,6 +127,7 @@ export class Atmosphere {
       // Two low-discrepancy sequences, so the clouds spread over the span instead of bunching.
       startX: x + spanX * ((n * GOLDEN_STEP) % 1),
       startY: y + spanY * ((n * PLASTIC_STEP + 0.3) % 1),
+      cut: 0,
     }
   }
 }

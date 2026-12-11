@@ -224,6 +224,56 @@
    ]
   },
   {
+   "name": "falar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    110,
+    120,
+    200,
+    200,
+    110,
+    130,
+    200,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "concordar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    180,
+    220,
+    120,
+    180,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
    "name": "minerar",
    "frames": 6,
    "fps": 8,

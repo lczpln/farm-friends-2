@@ -3,7 +3,19 @@
  "label": "Corpo base (homem)",
  "note": "Bare body made in Blender (art/models/personagem.py): clothes and hair are wear/*.json slots of the same model, drawn as paperdoll layers. Neutral cotton underwear on the body.",
  "glb": {
-  "bands": {"camisa": 3, "calca": 3, "calca-perna-l": 3, "calca-perna-r": 3, "botas": 3, "botas-l": 3, "botas-r": 3, "roupa-cima": 3, "roupa-baixo": 3, "calca-vinco": 3, "pele-braco": 3},
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3
+  },
   "file": "models/homem.glb",
   "height": 48,
   "materials": {
@@ -311,6 +323,32 @@
     }
    ]
   },
+  "falar": {
+   "clip": "falar",
+   "frames": 8,
+   "durations": [
+    110,
+    120,
+    200,
+    200,
+    110,
+    130,
+    200,
+    110
+   ]
+  },
+  "concordar": {
+   "clip": "concordar",
+   "frames": 6,
+   "durations": [
+    80,
+    180,
+    220,
+    120,
+    180,
+    100
+   ]
+  },
   "minerar": {
    "clip": "minerar",
    "frames": 6,
@@ -397,13 +435,15 @@
  "variants": {
   "morena": {
    "colors": {
-    "pele": "@pele-morena", "pele-braco": "@pele-morena",
+    "pele": "@pele-morena",
+    "pele-braco": "@pele-morena",
     "cabeca": "@pele-morena"
    }
   },
   "escura": {
    "colors": {
-    "pele": "@pele-escura", "pele-braco": "@pele-escura",
+    "pele": "@pele-escura",
+    "pele-braco": "@pele-escura",
     "cabeca": "@pele-escura"
    }
   }

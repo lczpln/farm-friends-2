@@ -1,4 +1,3 @@
-import { CROPS } from '@ff2/shared'
 import { CAN_FEEL, COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
@@ -6,8 +5,8 @@ import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
-import type { LevelUpBanner } from '../ui/LevelUpBanner'
 import type { StarReveal } from '../ui/StarReveal'
+import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { DEFAULT_FLIGHT, type FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
@@ -22,7 +21,7 @@ const ENERGY_ICON = 'energia'
 /**
  * The farm's game feel: turns feedback events into motion and sound. Every answer to a touch starts above the
  * touched spot (aboveTouch), never under the thumb: a harvest flies into the bag, its stars pop in one by one and its
- * XP flies into the Nível, energy spent rises as "-2", a new Nível opens its banner; Danilo's payout flies coins into
+ * XP flies into the Nível, energy spent rises as "-2", a new Nível gets its show; Danilo's payout flies coins into
  * the réis. State itself is drawn by the widgets watching the store.
  */
 export class FarmFeel {
@@ -32,7 +31,7 @@ export class FarmFeel {
       flying: FlyingIcons
       labels: FloatingLabels
       stars: StarReveal
-      levelUp: LevelUpBanner
+      levelUp: LevelUpCelebration
       toast: Toast
       hud: FarmHud
       bag: BagPanel
@@ -126,18 +125,14 @@ export class FarmFeel {
       () => {
         hud.pulseLevel()
         audio.play(SOUND.xpIn)
+        this.parts.levelUp.xpLanded()
       },
     )
   }
 
-  /** A new Nível: the jingle and the banner with the seeds it unlocked. */
+  /** A new Nível: its show starts when the harvest's "+XP" lands in the ring (LevelUpCelebration). */
   private levelUp(event: FeedbackEvents['levelUp']): void {
-    const unlocked = CROPS.filter((crop) => crop.unlockLevel > event.from && crop.unlockLevel <= event.to)
-    this.parts.levelUp.show(
-      event.to,
-      unlocked.map((crop) => crop.seedId),
-    )
-    this.parts.audio.play(SOUND.levelUp)
+    this.parts.levelUp.arm(event.from, event.to)
   }
 
   private worked(event: FeedbackEvents['worked']): void {

@@ -146,7 +146,7 @@ Those come in when the systems exist; the real proof is playtesting with the num
 
 Lucas (2026-12-06): the old costs spend too much. `pnpm exec tsx tools/crops/energy-sim.ts` checks it minute by minute for
 7 days: a player who farms **non-stop from 7:00 to 23:00** (sleeps in bed at night) and a casual one (four 10-minute
-visits). Energy: bar 100 (+10 every 5 levels); **regen 0.5 per minute awake and 1 per minute × bed while asleep, at
+visits). Energy: bar 100 (+5 every 5 levels; was +10 until Lucas cut it on 2026-12-11); **regen 0.5 per minute awake and 1 per minute × bed while asleep, at
 any hour** (Lucas, 2026-12-06, decided in the prices thread; both players log out in bed). Each cycle costs planting +
 one watering per time the plot dries; tilling is paid once when a plot is opened; harvesting is free.
 

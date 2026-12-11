@@ -1,15 +1,17 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
+import { NOTICE_SCENE } from '../../constants/entryArt'
 import { FEEL, PAPER_LABEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
-import { addPaperSlice, addScreenText } from '../paperSlice'
+import { addScreenText } from '../paperSlice'
+import { CutPaper } from './CutPaper'
 
 /**
- * A short paper notice centred under the top bar ("Danilo passou: +120" with a coin), fading after a while, or held
+ * A short notice on the parchment (critique 06: the same paper as the menu, cut to size) centred under the top bar ("Danilo passou: +120" with a coin), fading after a while, or held
  * until `hide` (a state such as "Reconectando..."). A new notice replaces the one shown.
  */
 export class Toast {
-  private readonly panel: Phaser.GameObjects.NineSlice
+  private readonly panel: CutPaper
   private readonly text: Phaser.GameObjects.BitmapText
   private readonly icon: Phaser.GameObjects.Image
   private hideTimer?: Phaser.Time.TimerEvent
@@ -19,7 +21,7 @@ export class Toast {
     /** The paper's top on the screen (art px); notices sit under the top bar. */
     private readonly top: number = FEEL.toastTop,
   ) {
-    this.panel = addPaperSlice(scene, FEEL.toastHeight, FEEL.toastHeight, UI_DEPTH + 6)
+    this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, UI_DEPTH + 6)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + 7)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY)
@@ -86,7 +88,7 @@ export class Toast {
     const width = padding * 2 + textWidth + iconWidth
     const height = Math.max(FEEL.toastHeight, this.text.height + padding * 2)
     const left = Math.round((this.scene.scale.width - width) / 2)
-    this.panel.setSize(width, height).setPosition(left, top)
+    this.panel.place(left, top, width, height)
     this.text.setPosition(left + padding, Math.round(top + (height - this.text.height) / 2))
     this.icon.setPosition(
       left + padding + textWidth + PAPER_LABEL.iconGap,
@@ -101,8 +103,8 @@ export class Toast {
     this.hideTimer = undefined
   }
 
-  private parts(): (Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
-    return [this.panel, this.text, this.icon]
+  private parts(): (Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image)[] {
+    return [...this.panel.parts, this.text, this.icon]
   }
 
   private setVisible(visible: boolean, withIcon = visible): void {
