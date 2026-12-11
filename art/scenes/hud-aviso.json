@@ -1,0 +1,17 @@
+{
+ "id": "hud-aviso",
+ "label": "HUD: moldura de tábua do aviso",
+ "mode": "screen",
+ "size": [
+  696,
+  320
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

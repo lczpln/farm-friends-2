@@ -172,7 +172,7 @@ it was drawn by the same artist as that house.
   Lucas 2026-12-07) + a dev-login preview of the client (`playwright.config.ts`).
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
-  `ui/kit/` (Modal, Toast, FlyingIcons, feel). New screens are views fed to existing components.
+  `ui/kit/` (WoodSheet, CutPaper, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
   random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps.
 - Light (Lucas, 2026-12-09, beauty pass step 1): atelier paints the sun into the art; at runtime `world/WorldLighting`

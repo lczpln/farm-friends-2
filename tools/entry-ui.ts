@@ -24,6 +24,8 @@ import {
   MENU_SHEET_ART,
   menuPaperSize,
   menuXpBarSize,
+  NOTICE_ART,
+  NOTICE_SCENE,
 } from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
@@ -91,6 +93,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
+  ...noticeWidgets(),
 }
 
 /** One wood frame and its paper for every row count the bag sheet can show. */
@@ -133,6 +136,29 @@ function menuSheetWidgets(): Record<string, Widget> {
     [MENU_SCENE.volumeTrack]: { label: 'trilho do volume', material: SLOT, preset: null, ...MENU_SHEET_ART.track },
     [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
     [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
+  }
+}
+
+/** The parchment notices (critique 06): the other-tab panel's wood frame and paper, and the toast's strip. */
+function noticeWidgets(): Record<string, Widget> {
+  const { panel, strip, border } = NOTICE_ART
+  return {
+    [NOTICE_SCENE.frame]: {
+      label: 'moldura de tábua do aviso',
+      material: WOOD,
+      preset: 'HUD',
+      w: panel.w + border * 2,
+      h: panel.h + border * 2,
+    },
+    [NOTICE_SCENE.paper]: { label: 'papel do aviso', material: PAPER, preset: 'Etiqueta', ...panel },
+    [NOTICE_SCENE.strip]: {
+      label: 'tira de papel dos recados',
+      material: PAPER,
+      preset: 'Etiqueta',
+      // No crease: the strip is cut at any width, and a crease would end abruptly at the cut.
+      values: { creaseCount: 0 },
+      ...strip,
+    },
   }
 }
 

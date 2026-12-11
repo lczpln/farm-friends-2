@@ -1,6 +1,6 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
-import { BAG_SHEET_ART } from './entryArt'
+import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -166,21 +166,10 @@ export const BAG_SLOT = {
 /** The icon of one quality star. */
 export const QUALITY_STAR_ICON = 'estrela-selo'
 
-/** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
- * faded the tabs not shown are. */
-export const MODAL = {
-  padding: atDensity(6),
-  titleHeight: atDensity(12),
-  tabGap: atDensity(8),
-  inactiveTabAlpha: 0.45,
-} as const
-
-/** The energy cost tag over the finger while painting: offset up and left so the finger does not hide it. */
+/** The energy cost over the finger while painting: offset up and left so the finger does not hide it. */
 export const ENERGY_TAG = {
   offsetX: atDensity(-26),
   offsetY: atDensity(-22),
-  padding: atDensity(3),
-  height: atDensity(18),
 } as const
 
 /** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
@@ -226,6 +215,8 @@ export const FEEL = {
   toastTop: atDensity(38),
   toastPadding: atDensity(5),
   toastHeight: atDensity(18),
+  /** The toast paper is cut from its strip keeping this much of the right and bottom edges (past its round corner). */
+  toastCorner: atDensity(8),
 } as const
 
 /** The coin icon (réis) and the HUD notices' texts. */
@@ -247,7 +238,18 @@ export const VEIL = {
 } as const
 
 /** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
-export const TAKE_OVER = { hintAlpha: 0.7, hintGap: atDensity(2) } as const
+/** Dark text on the parchment (its outline tone): titles drawn in a face filled with it. */
+export const PAPER_INK = BUBBLE_PAPER_COLOURS.outline
+
+export const TAKE_OVER = {
+  border: atDensity(NOTICE_ART.border),
+  padding: atDensity(NOTICE_ART.padding),
+  /** The title is the paper's ink, like the menu card's name. */
+  ink: PAPER_INK,
+  hintAlpha: 0.7,
+} as const
+/** Draw order of the other-tab sheet (added to UI_DEPTH): over everything, the Nível menu included. */
+export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, close: 64, closeIcon: 65 } as const
 
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
@@ -312,6 +314,8 @@ export const STAR_REVEAL = {
 /** The level-up banner: a paper ribbon in the upper third with the new Nível and the seeds it unlocked. */
 export const LEVEL_UP = {
   title: (level: number) => `Nível ${level}!`,
+  /** The title is the paper's ink, like the menu card's name. */
+  ink: PAPER_INK,
   unlocked: 'Novas sementes',
   /** The ribbon's top, from the screen's top: right under the HUD's medal (a banner, not a modal; critic r2). */
   top: atDensity(36),

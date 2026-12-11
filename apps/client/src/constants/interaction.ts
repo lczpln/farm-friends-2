@@ -151,15 +151,16 @@ export const BUBBLE_RADIUS = atDensity(11)
 /** Distance from the thing's anchor to the bubbles' centres. */
 export const BUBBLE_ARC_RADIUS = atDensity(36)
 /**
- * Provisional paper look drawn in code (Lucas: bubbles are paper), until the paper texture comes from atelier:
- * cream paper lit from the upper left, a tone outline and a few fibres.
+ * Paper drawn in code (Lucas: bubbles are paper), until the paper texture comes from atelier: the ramp of atelier's
+ * peach parchment (the Bolsa, the menu, the dialogue box; critique 06), lit from the upper left, a tone outline and
+ * a few fibres.
  */
 export const BUBBLE_PAPER_COLOURS = {
   outline: 0x30140f,
-  paper: 0xead9b0,
-  light: 0xf6ead0,
-  shade: 0xcdb68a,
-  fibre: 0xc4a97c,
+  paper: 0xf9d2ab,
+  light: 0xfde3c6,
+  shade: 0xefc69b,
+  fibre: 0xe5b27b,
 } as const
 /** Fibre specks on the paper: one every this many pixels, placed by a fixed hash so every bubble matches. */
 export const BUBBLE_PAPER_FIBRE_SPACING = atDensity(7)

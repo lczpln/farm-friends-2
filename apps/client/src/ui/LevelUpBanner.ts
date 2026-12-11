@@ -1,5 +1,5 @@
 import { cropOfSeed } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { PAPER_LABEL, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
@@ -20,7 +20,7 @@ interface SeedCell {
 }
 
 /**
- * The biggest moment of the loop: a paper banner right under the top bar, "Nível 5!" and the seeds the new level
+ * The biggest moment of the loop: a parchment banner right under the top bar, "Nível 5!" and the seeds the new level
  * unlocked (icon and name), sliding down with a few stars thrown out of it, then sliding back up by itself (a banner,
  * not a modal: it never covers the farm's middle). A newer level-up replaces the one shown.
  */
@@ -38,7 +38,11 @@ export class LevelUpBanner {
 
   constructor(private readonly scene: Phaser.Scene) {
     this.panel = addPaperSlice(scene, PAPER_LABEL.height, PAPER_LABEL.height, UI_DEPTH + 11)
-    this.title = addScreenText(scene, BUTTON_FONT_KEY).setDepth(UI_DEPTH + 12)
+    // The button face filled with ink: a light hollow face fades on the parchment (critique 06 r1).
+    this.title = addScreenText(scene, BUTTON_FONT_KEY)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(LEVEL_UP.ink)
+      .setDepth(UI_DEPTH + 12)
     this.unlocked = addScreenText(scene, LABEL_FONT_KEY, LEVEL_UP.unlocked).setDepth(UI_DEPTH + 12)
     this.sparks = new Sparks(scene, LEVEL_UP.sparks, UI_DEPTH + 10, LEVEL_UP_SPARK_ICON)
     this.setVisible(false)

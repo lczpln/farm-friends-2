@@ -1,0 +1,20 @@
+{
+ "id": "hud-aviso-tira",
+ "label": "HUD: tira de papel dos recados",
+ "mode": "screen",
+ "size": [
+  688,
+  176
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta",
+  "values": {
+   "creaseCount": 0
+  }
+ },
+ "items": []
+}
