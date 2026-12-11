@@ -1,16 +1,13 @@
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
-import { ringPixel } from './hudMath'
-
-const BYTE = 255
-const CHANNELS = 4
+import { paintRing } from './hudMath'
 
 /**
  * The Nível medal: a wood disc with the number, and a gold ring around it that fills with the XP of the level. The XP a
@@ -30,6 +27,8 @@ export class LevelMedal {
   private shown = 0
   private level: number
   private fill?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween
+  /** Gone from the HUD while its stand-in celebrates a new Nível in the middle of the screen. */
+  private away = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -115,8 +114,15 @@ export class LevelMedal {
     })
   }
 
-  /** The ring closed: it flashes bright gold, stars fly off its rim and the new number pops in (never hidden). */
+  /**
+   * The ring closed: it flashes bright gold, stars fly off its rim and the new number pops in (never hidden). While the
+   * medal is away (the level-up's stand-in shows all that), it only takes the new number.
+   */
   private levelUp(level: number): void {
+    for (const text of [this.number, this.numberShadow]) text.setText(String(level))
+    this.placeNumber()
+    // The level-up's stand-in medal does the show; this one only takes its new number.
+    if (this.away) return
     this.ring.setTintMode(Phaser.TintModes.ADD).setTint(XP_RING.levelUpFlash)
     const radius = XP_RING.outerLine
     this.sparks.burst({
@@ -130,8 +136,6 @@ export class LevelMedal {
       fromAngle: -Math.PI / 8,
       toAngle: Math.PI + Math.PI / 8,
     })
-    for (const text of [this.number, this.numberShadow]) text.setText(String(level))
-    this.placeNumber()
     const texts = [this.number, this.numberShadow]
     this.scene.tweens.killTweensOf(texts)
     for (const text of texts) text.setScale(XP_RING.numberPopScale)
@@ -152,6 +156,26 @@ export class LevelMedal {
     this.shadow.setLayer(raised ? MENU_LAYER.medalShadow : HUD_LAYER.medalShadow)
     if (raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
     else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+  }
+
+  /** Leaves the HUD (a new Nível's stand-in flies off with its look) or comes back, squashing into its place. */
+  setAway(away: boolean, land?: { scaleX: number; scaleY: number; ms: number }): void {
+    this.away = away
+    for (const part of this.parts()) part.setVisible(!away)
+    this.shadow.setVisible(!away)
+    if (away || !land) return
+    const parts = this.parts()
+    this.scene.tweens.killTweensOf(parts)
+    for (const part of parts) part.setScale(1)
+    this.scene.tweens.add({
+      targets: parts,
+      scaleX: land.scaleX,
+      scaleY: land.scaleY,
+      duration: land.ms,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => parts.forEach((part) => part.setScale(1)),
+    })
   }
 
   /** XP landed: the medal swells. */
@@ -192,22 +216,7 @@ export class LevelMedal {
 
   private paint(share: number): void {
     this.shown = share
-    const data = this.pixels.data
-    for (let y = 0; y < XP_RING.size; y++) {
-      for (let x = 0; x < XP_RING.size; x++) {
-        const i = (y * XP_RING.size + x) * CHANNELS
-        const kind = ringPixel(x, y, share)
-        if (kind === 'none') {
-          data[i + 3] = 0
-          continue
-        }
-        const colour = XP_RING_COLOURS[kind]
-        data[i] = (colour >> 16) & BYTE
-        data[i + 1] = (colour >> 8) & BYTE
-        data[i + 2] = colour & BYTE
-        data[i + 3] = BYTE
-      }
-    }
+    paintRing(this.pixels.data, share)
     this.canvas.context.putImageData(this.pixels, 0, 0)
     this.canvas.refresh()
   }

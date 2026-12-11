@@ -80,7 +80,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { FloatingLabels } from '../ui/kit/FloatingLabels'
-import { LevelUpBanner } from '../ui/LevelUpBanner'
+import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { Toast } from '../ui/kit/Toast'
 import { GameFeedback } from '../state/GameFeedback'
@@ -171,6 +171,7 @@ export class FarmScene extends Phaser.Scene {
   private veil!: Veil
   private loading!: MapLoading
   private takenOver!: TakenOverPanel
+  private levelUp!: LevelUpCelebration
   private readonly feedback = new GameFeedback()
   private bagViews!: FarmBagViews
   private costTag!: EnergyCostTag
@@ -378,11 +379,18 @@ export class FarmScene extends Phaser.Scene {
     if (session.visitedFarm !== null) {
       new Toast(this, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
     }
+    this.levelUp = new LevelUpCelebration(this, {
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      farmerFeet: () => this.toScreen(this.player.sprite),
+      hopFarmer: (look) => this.player.hop(look),
+    })
     new FarmFeel(this.feedback, {
       flying: new FlyingIcons(this),
       labels: new FloatingLabels(this),
       stars: new StarReveal(this),
-      levelUp: new LevelUpBanner(this),
+      levelUp: this.levelUp,
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
@@ -627,6 +635,7 @@ export class FarmScene extends Phaser.Scene {
         this.hud.owns(o) ||
         this.bag.owns(o) ||
         this.farmerPin.owns(o) ||
+        this.levelUp.owns(o) ||
         this.takenOver.owns(o),
     )
   }

@@ -1,0 +1,389 @@
+import { levelUnlocks, type LevelUnlock } from '@ff2/shared'
+import Phaser from 'phaser'
+import type { GameAudio } from '../../audio/GameAudio'
+import { SOUND } from '../../constants/audio'
+import { BUTTON_FONT_KEY, HUD_FONT_KEY } from '../../constants/entry'
+import { HUD_SCENE } from '../../constants/entryArt'
+import { MEDAL_NUMBER, XP_RING } from '../../constants/hud'
+import { LEVEL_UP } from '../../constants/levelUp'
+import { UI_DEPTH, VEIL } from '../../constants/ui'
+import type { BagPanel } from '../BagPanel'
+import type { FarmHud } from '../FarmHud'
+import { paintRing } from '../hud/hudMath'
+import { shakeFeel } from '../kit/feel'
+import type { ScreenPoint } from '../kit/FlyingIcons'
+import { Sparks } from '../kit/Sparks'
+import { SunRays } from './SunRays'
+import { UnlockBadge } from './UnlockBadge'
+
+const FULL_RING_KEY = 'nivel-anel-cheio'
+const FULL_TURN = Math.PI * 2
+
+/** What the level-up show reaches outside itself. */
+export interface LevelUpStage {
+  hud: FarmHud
+  bag: BagPanel
+  audio: GameAudio
+  /** The farmer's feet on the screen, and his hop. */
+  farmerFeet: () => ScreenPoint
+  hopFarmer: (look: typeof LEVEL_UP.hop) => void
+}
+
+type Phase = 'idle' | 'showing' | 'leaving'
+
+/**
+ * A new Nível, as a moment (Lucas 2026-12-11, design A "girassol"; constants/levelUp.ts has the timeline). It waits
+ * for the "+XP" to land in the ring (the server already decided the level), then the medal's stand-in flies to the
+ * middle, the sunflower opens behind it, the number rolls, the unlocks pop out and go home, and the medal returns.
+ * While it plays a catcher over the world takes every tap: a tap hurries the show to its end.
+ */
+export class LevelUpCelebration {
+  private readonly catcher: Phaser.GameObjects.Zone
+  private readonly veil: Phaser.GameObjects.Rectangle
+  private readonly rays: SunRays
+  private readonly ring: Phaser.GameObjects.Image
+  private readonly number: Phaser.GameObjects.BitmapText
+  private readonly numberShadow: Phaser.GameObjects.BitmapText
+  private readonly medal: Phaser.GameObjects.Container
+  private readonly title: Phaser.GameObjects.BitmapText
+  private readonly sparks: Sparks
+  private readonly feetSparks: Sparks
+  private readonly badges: UnlockBadge[] = []
+  private phase: Phase = 'idle'
+  private armed?: { from: number; to: number }
+  private queued?: { from: number; to: number }
+  private fallback?: Phaser.Time.TimerEvent
+  private leaveTimer?: Phaser.Time.TimerEvent
+  private shown: { to: number; unlocks: LevelUnlock[]; slots: ScreenPoint[] } | undefined
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly stage: LevelUpStage,
+  ) {
+    const depth = (layer: number) => UI_DEPTH + layer
+    const { layer } = LEVEL_UP
+    this.catcher = scene.add
+      .zone(0, 0, scene.scale.width, scene.scale.height)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(depth(layer.catcher))
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.hurry())
+    this.veil = scene.add
+      .rectangle(0, 0, scene.scale.width, scene.scale.height, VEIL.colour, 1)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(depth(layer.veil))
+      .setAlpha(0)
+      .setVisible(false)
+    this.rays = new SunRays(scene, depth(layer.rays))
+    this.ring = scene.add.image(0, 0, this.fullRingKey())
+    const disc = scene.add.image(0, 0, HUD_SCENE.medal)
+    this.numberShadow = scene.add
+      .bitmapText(MEDAL_NUMBER.shadowOffset, MEDAL_NUMBER.shadowOffset, BUTTON_FONT_KEY, '')
+      .setOrigin(0.5, 0.5)
+      .setTint(MEDAL_NUMBER.shadowColour)
+    this.number = scene.add.bitmapText(0, 0, BUTTON_FONT_KEY, '').setOrigin(0.5, 0.5)
+    this.medal = scene.add
+      .container(0, 0, [this.ring, disc, this.numberShadow, this.number])
+      .setScrollFactor(0)
+      .setDepth(depth(layer.medal))
+      .setVisible(false)
+    this.title = scene.add
+      .bitmapText(0, 0, HUD_FONT_KEY, '')
+      .setOrigin(0.5, 0.5)
+      .setScrollFactor(0)
+      .setDepth(depth(layer.number))
+      .setVisible(false)
+    this.sparks = new Sparks(scene, LEVEL_UP.sparks, depth(layer.sparks), LEVEL_UP.sparkIcon)
+    this.feetSparks = new Sparks(scene, LEVEL_UP.feetSparks, depth(layer.catcher) - 1, LEVEL_UP.feetSparkIcon)
+    const resize = (size: Phaser.Structs.Size) => {
+      this.veil.setSize(size.width, size.height)
+      this.catcher.setSize(size.width, size.height)
+    }
+    scene.scale.on(Phaser.Scale.Events.RESIZE, resize)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, resize))
+  }
+
+  /** The level shown now, or null (scripted checks). */
+  get shownLevel(): number | null {
+    return this.phase === 'idle' ? null : (this.shown?.to ?? null)
+  }
+
+  /** Whether a tap landed on the show (it takes every tap while it plays). */
+  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    return this.phase !== 'idle' && gameObject === this.catcher
+  }
+
+  /**
+   * The server raised the Nível: the show waits for the "+XP" to land in the ring (xpLanded), or starts by itself a
+   * moment later if none flies in.
+   */
+  arm(from: number, to: number): void {
+    this.armed = this.armed ? { from: this.armed.from, to } : { from, to }
+    this.fallback?.remove()
+    this.fallback = this.scene.time.delayedCall(LEVEL_UP.fallbackMs, () => this.xpLanded())
+  }
+
+  /** XP landed in the ring: an armed level-up starts now. */
+  xpLanded(): void {
+    const next = this.armed
+    if (!next) return
+    this.armed = undefined
+    this.fallback?.remove()
+    if (this.phase !== 'idle') {
+      this.queued = this.queued ? { from: this.queued.from, to: next.to } : next
+      return
+    }
+    this.start(next.from, next.to)
+  }
+
+  private start(from: number, to: number): void {
+    const unlocks = levelUnlocks(from, to)
+    const centre = this.stageCentre()
+    this.shown = { to, unlocks, slots: this.unlockSlots(unlocks.length, centre, to) }
+    this.phase = 'showing'
+    this.catcher.setInteractive()
+    this.stage.audio.play(SOUND.levelUp)
+    this.fadeVeil(LEVEL_UP.veilAlpha)
+    this.flyMedalIn(from, to, centre)
+    this.celebrateFarmer()
+    unlocks.forEach((unlock, i) => this.popUnlock(unlock, i, centre))
+    const lastPop = unlocks.length > 0 ? LEVEL_UP.unlockFirstMs + unlocks.length * LEVEL_UP.unlockEveryMs : 0
+    const settled = Math.max(lastPop + LEVEL_UP.unlockPopMs, LEVEL_UP.rollAtMs + LEVEL_UP.rollPopMs)
+    this.leaveTimer = this.scene.time.delayedCall(settled + LEVEL_UP.holdMs, () => this.leave())
+  }
+
+  /** The medal leaves the HUD and grows in the middle; the sunflower opens; the number rolls over. */
+  private flyMedalIn(from: number, to: number, centre: ScreenPoint): void {
+    const home = this.stage.hud.medalCentre()
+    this.stage.hud.setMedalAway(true)
+    this.setNumber(String(from))
+    this.medal.setPosition(home.x, home.y).setScale(1).setVisible(true)
+    this.scene.tweens.add({
+      targets: this.medal,
+      x: centre.x,
+      y: centre.y,
+      scale: LEVEL_UP.medalScale,
+      duration: LEVEL_UP.flyInMs,
+      ease: 'Back.easeOut',
+      onComplete: () => this.medal.setPosition(Math.round(centre.x), Math.round(centre.y)),
+    })
+    this.rays.open(centre.x, centre.y)
+    const texts = [this.number, this.numberShadow]
+    this.scene.tweens.add({
+      targets: texts,
+      scaleY: 0,
+      delay: LEVEL_UP.rollAtMs,
+      duration: LEVEL_UP.rollSquashMs,
+      ease: 'Quad.easeIn',
+      onComplete: () => this.rollOver(to, centre),
+    })
+  }
+
+  private rollOver(to: number, centre: ScreenPoint): void {
+    const texts = [this.number, this.numberShadow]
+    this.setNumber(String(to))
+    this.scene.tweens.add({ targets: texts, scaleY: 1, duration: LEVEL_UP.rollPopMs, ease: 'Back.easeOut' })
+    this.scene.tweens.add({
+      targets: this.medal,
+      scale: LEVEL_UP.medalScale * LEVEL_UP.rollSwell,
+      duration: LEVEL_UP.rollSwellMs,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    })
+    shakeFeel(this.scene, [this.medal], LEVEL_UP.shake)
+    const radius = (XP_RING.outerLine * LEVEL_UP.medalScale) / 2
+    this.sparks.burst({
+      ...centre,
+      halfWidth: radius,
+      halfHeight: radius,
+      reach: LEVEL_UP.sparkReach,
+      ms: LEVEL_UP.sparkMs,
+      fromAngle: 0,
+      toAngle: FULL_TURN,
+    })
+    this.showTitle(to, centre)
+  }
+
+  private showTitle(to: number, centre: ScreenPoint): void {
+    this.title.setText(LEVEL_UP.title(to)).setScale(LEVEL_UP.titleScale)
+    const width = this.title.width
+    const height = this.title.height
+    const medalHalf = (XP_RING.size * LEVEL_UP.medalScale) / 2
+    const y = centre.y + medalHalf + LEVEL_UP.titleGap + height / 2
+    // Its top left on a whole pixel: the face keeps all its glyph columns.
+    this.title.setPosition(Math.round(centre.x - width / 2) + width / 2, Math.round(y - height / 2) + height / 2)
+    this.title.setScale(0).setVisible(true)
+    this.scene.tweens.add({
+      targets: this.title,
+      scale: LEVEL_UP.titleScale,
+      duration: LEVEL_UP.titlePopMs,
+      ease: 'Back.easeOut',
+    })
+  }
+
+  /** Down in the world the farmer hops, small stars flying from his feet. */
+  private celebrateFarmer(): void {
+    const feet = this.stage.farmerFeet()
+    this.stage.hopFarmer(LEVEL_UP.hop)
+    this.feetSparks.burst({
+      ...feet,
+      halfWidth: 0,
+      halfHeight: 0,
+      reach: LEVEL_UP.feetSparkReach,
+      ms: LEVEL_UP.feetSparkMs,
+      // Up and to the sides, out of the ground.
+      fromAngle: Math.PI,
+      toAngle: FULL_TURN,
+    })
+  }
+
+  /** Each unlock pops out of the medal's middle to its place in the row, on a rising note. */
+  private popUnlock(unlock: LevelUnlock, i: number, centre: ScreenPoint): void {
+    const badge = (this.badges[i] ??= new UnlockBadge(this.scene))
+    badge.show(unlock)
+    const slot = this.shown!.slots[i]!
+    badge.container.setPosition(centre.x, centre.y).setScale(0)
+    this.scene.tweens.add({
+      targets: badge.container,
+      x: slot.x,
+      y: slot.y,
+      scale: 1,
+      delay: LEVEL_UP.unlockFirstMs + i * LEVEL_UP.unlockEveryMs,
+      duration: LEVEL_UP.unlockPopMs,
+      ease: 'Back.easeOut',
+      onStart: () => this.stage.audio.play(SOUND.confirm, LEVEL_UP.unlockSteps[i] ?? 0),
+    })
+  }
+
+  /** A tap: whatever is still on its way lands at once, and the show goes home. */
+  private hurry(): void {
+    if (this.phase !== 'showing' || !this.shown) return
+    this.leaveTimer?.remove()
+    const centre = this.stageCentre()
+    this.scene.tweens.killTweensOf([this.medal, this.number, this.numberShadow, this.title])
+    this.medal.setPosition(Math.round(centre.x), Math.round(centre.y)).setScale(LEVEL_UP.medalScale)
+    if (this.number.text !== String(this.shown.to)) this.rollOver(this.shown.to, centre)
+    this.scene.tweens.killTweensOf([this.number, this.numberShadow, this.title])
+    for (const text of [this.number, this.numberShadow]) text.setScale(1)
+    this.title.setScale(LEVEL_UP.titleScale)
+    this.shown.unlocks.forEach((_, i) => {
+      const badge = this.badges[i]!
+      this.scene.tweens.killTweensOf(badge.container)
+      const slot = this.shown!.slots[i]!
+      badge.container.setPosition(slot.x, slot.y).setScale(1)
+    })
+    this.leave()
+  }
+
+  /** Every unlock flies home, the sunflower closes, the world comes back and the medal returns to the HUD. */
+  private leave(): void {
+    if (this.phase !== 'showing' || !this.shown) return
+    this.phase = 'leaving'
+    const count = this.shown.unlocks.length
+    for (let i = 0; i < count; i++) this.sendHome(this.badges[i]!, i)
+    this.scene.tweens.add({ targets: this.title, scale: 0, duration: LEVEL_UP.titlePopMs, ease: 'Quad.easeIn' })
+    this.rays.close()
+    this.fadeVeil(0)
+    this.scene.tweens.add({
+      targets: this.medal,
+      x: () => this.stage.hud.medalCentre().x,
+      y: () => this.stage.hud.medalCentre().y,
+      scale: 1,
+      delay: LEVEL_UP.medalHomeDelayMs + count * LEVEL_UP.homeEveryMs,
+      duration: LEVEL_UP.medalHomeMs,
+      ease: 'Quad.easeIn',
+      onComplete: () => this.medalHome(),
+    })
+  }
+
+  private sendHome(badge: UnlockBadge, i: number): void {
+    const from = { x: badge.container.x, y: badge.container.y }
+    const flight = { t: 0 }
+    badge.dropName(LEVEL_UP.titlePopMs)
+    this.scene.tweens.add({
+      targets: flight,
+      t: 1,
+      delay: i * LEVEL_UP.homeEveryMs,
+      duration: LEVEL_UP.homeMs,
+      ease: 'Sine.easeIn',
+      onUpdate: () => {
+        const end = this.homeOf(badge)
+        const lift = Math.sin(flight.t * Math.PI) * LEVEL_UP.homeArc
+        badge.container
+          .setPosition(
+            Math.round(Phaser.Math.Linear(from.x, end.x, flight.t)),
+            Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift),
+          )
+          .setScale(Phaser.Math.Linear(1, LEVEL_UP.homeEndScale, flight.t))
+      },
+      onComplete: () => {
+        badge.hide()
+        if (badge.home === 'bag') this.stage.bag.pulseButton()
+        else this.stage.hud.pulseEnergy()
+        this.stage.audio.play(SOUND.xpIn)
+      },
+    })
+  }
+
+  private medalHome(): void {
+    this.medal.setVisible(false)
+    this.stage.hud.setMedalAway(false, LEVEL_UP.land)
+    this.stage.audio.play(SOUND.tap)
+    this.catcher.disableInteractive()
+    this.phase = 'idle'
+    const next = this.queued
+    this.queued = undefined
+    if (next) this.start(next.from, next.to)
+  }
+
+  private homeOf(badge: UnlockBadge): ScreenPoint {
+    return badge.home === 'bag' ? this.stage.bag.buttonMouth() : this.stage.hud.energyCentre()
+  }
+
+  /** The medal's place on the stage: the screen's middle, in its upper part (the farmer stays in view below). */
+  private stageCentre(): ScreenPoint {
+    return {
+      x: Math.round(this.scene.scale.width / 2),
+      y: Math.round(this.scene.scale.height * LEVEL_UP.stageY),
+    }
+  }
+
+  /** Where each unlock rests: a row under the title, spread evenly, narrower when many share the width. */
+  private unlockSlots(count: number, centre: ScreenPoint, to: number): ScreenPoint[] {
+    const medalHalf = (XP_RING.size * LEVEL_UP.medalScale) / 2
+    this.title.setText(LEVEL_UP.title(to)).setScale(LEVEL_UP.titleScale)
+    const titleBottom = centre.y + medalHalf + LEVEL_UP.titleGap + this.title.height
+    const room = (this.scene.scale.width - LEVEL_UP.unlockMargin * 2) / Math.max(1, count)
+    const gap = Math.min(LEVEL_UP.unlockGap, room)
+    const y = Math.round(titleBottom + LEVEL_UP.unlockRowGap + LEVEL_UP.unlockIconHalf)
+    return Array.from({ length: count }, (_, i) => ({ x: Math.round(centre.x + (i - (count - 1) / 2) * gap), y }))
+  }
+
+  private setNumber(text: string): void {
+    this.number.setText(text)
+    this.numberShadow.setText(text)
+  }
+
+  private fadeVeil(alpha: number): void {
+    this.scene.tweens.killTweensOf(this.veil)
+    this.veil.setVisible(true)
+    this.scene.tweens.add({
+      targets: this.veil,
+      alpha,
+      duration: LEVEL_UP.veilMs,
+      onComplete: () => this.veil.setVisible(alpha > 0),
+    })
+  }
+
+  /** The stand-in's ring, painted full once (the HUD's ring is mid-fill when the level turns). */
+  private fullRingKey(): string {
+    if (this.scene.textures.exists(FULL_RING_KEY)) return FULL_RING_KEY
+    const canvas = this.scene.textures.createCanvas(FULL_RING_KEY, XP_RING.size, XP_RING.size)!
+    const pixels = canvas.context.createImageData(XP_RING.size, XP_RING.size)
+    paintRing(pixels.data, 1)
+    canvas.context.putImageData(pixels, 0, 0)
+    canvas.refresh()
+    return FULL_RING_KEY
+  }
+}

@@ -193,7 +193,10 @@ it was drawn by the same artist as that house.
   not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
-  (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
+  show on the server's answer, never from the prediction. A new Nível is a show (`ui/levelUp/LevelUpCelebration`, Lucas
+  2026-12-11 "girassol"): once the "+XP" lands, the medal flies to the middle over sunflower rays (`SunRays`, painted in
+  art px, dithered soft edges), its number rolls, the unlocks (shared `levelUnlocks`) pop out and fly to the Bolsa or the
+  energy bar, the farmer hops; a tap hurries it. A thirsty crop (shared
   `isThirsty`: dry plot, not ripe) shows the `sede` drop over it and a drier tint (`farm/ThirstSigns`).
   The can's water shows as drops on the tool chip; it says "Regador vazio" when it runs dry, marks
   past its water are refused at once with a toast pointing to the well (`farm/workBudget.ts`), and drawing water
