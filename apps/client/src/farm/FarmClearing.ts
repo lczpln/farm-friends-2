@@ -78,7 +78,14 @@ export class FarmClearing {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
     const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
     this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf)
-    this.work = new WildWork(player, map.collision, (job) => this.land(job))
+    this.work = new WildWork(
+      player,
+      map.collision,
+      (job) => this.land(job),
+      (action) => {
+        if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
+      },
+    )
     this.look = new WildEffects(scene, effects)
   }
 
@@ -148,6 +155,8 @@ export class FarmClearing {
     scene.time.delayedCall(delayMs, () => {
       for (const drop of drops) {
         if (drop.itemId === MATERIAL_ID.lenha) {
+          // The thuds come as the first logs touch the grass.
+          scene.time.delayedCall(LOGS_TUMBLE_FEEL.hopMs, () => this.parts.audio.play(SOUND.logsLand))
           this.look.logsTumble(spot, fall?.away ?? 1, drop.qty, (at) => {
             const screen = toScreen(at)
             feedback.emit('collected', { iconId: LOGS_TUMBLE_FEEL.iconId, screenX: screen.x, screenY: screen.y })
