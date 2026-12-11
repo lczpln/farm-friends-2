@@ -35,6 +35,13 @@ sfx("compra", { norm: -11, fx: [ROOM()] },
 
 sfx("item_pegar", { norm: -11, fx: [ROOM()] },
   bolha(600, { up: 2, slide: 0.06, dur: 0.06, vol: 0.55 }), at(0.05, sino("A6", { decay: 0.18, vol: 0.35 })))
+// XP lands in the Nível medal: a tiny rising sparkle, softer than a coin (it comes after every harvest).
+sfx("xp_ganho", { norm: -15, fx: [ROOM()] },
+  sino("E7", { ratio: 4, index: 1, decay: 0.08, vol: 0.5 }), at(0.045, sino("B7", { ratio: 4, index: 1, decay: 0.2, vol: 0.4 })))
+// The loading hen reaches the end of her straw: a content little "có-có" and a soft bell (the map is ready).
+sfx("carregado", { norm: -14, fx: [ROOM()] },
+  [0, 0.09].map((t, i) => at(t, voz(600 - i * 30, 560 - i * 30, 0.045, { formant: 1500, env: [0.005, 0.025, 0.6, 0.02], vol: 0.6, seed: 61 + i }))),
+  at(0.2, sino("G6", { ratio: 3.5, index: 1.2, decay: 0.35, vol: 0.35 })))
 sfx("inventario_cheio", { norm: -11 }, toc(500), at(0.08, toc(500)), at(0.16, toc(400)))
 // Low energy: a slow tired sigh down, soft.
 sfx("energia_baixa", { norm: -11, fx: [reverb({ size: 0.4, mix: 0.2 })] },
