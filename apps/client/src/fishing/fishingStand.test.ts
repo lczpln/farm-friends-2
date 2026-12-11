@@ -12,6 +12,7 @@ function streamMap(): GameMap {
     widthTiles: 20,
     heightTiles: 20,
     collision,
+    blockers: [],
     pieces: [],
     spawns: new Map(),
     zones: [{ name: 'riacho', kind: ZONE_KIND.water, area }],

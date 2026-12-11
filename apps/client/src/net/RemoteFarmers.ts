@@ -1,14 +1,13 @@
 import { isFacing, tileToWorld, vec2, type FarmerView, type Facing } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
-import { FOOT_SHADOW_KEY } from '../constants/assets'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { DEPTH } from '../constants/depth'
 import { REMOTE_DELAY_MS } from '../constants/net'
-import { SHADOW_ALPHA } from '../constants/shadow'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { NAME_CHIP } from '../constants/worldFeel'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
+import { FigureShadow } from '../entities/FigureShadow'
 import { Paperdoll } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
@@ -27,7 +26,7 @@ interface Sample {
 class RemoteFarmer {
   private readonly samples: Sample[] = []
   private readonly doll: Paperdoll
-  private readonly shadow: Phaser.GameObjects.Image
+  private readonly shadow: FigureShadow
   readonly name: Phaser.GameObjects.BitmapText
   private readonly chip: Phaser.GameObjects.Rectangle
   private readonly world = vec2()
@@ -35,7 +34,7 @@ class RemoteFarmer {
 
   constructor(scene: Phaser.Scene, view: FarmerView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look))
-    this.shadow = scene.add.image(0, 0, FOOT_SHADOW_KEY).setAlpha(SHADOW_ALPHA).setDepth(DEPTH.shadows)
+    this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
     this.chip = scene.add
       .rectangle(0, 0, this.name.width + NAME_CHIP.padX * 2, this.name.height + NAME_CHIP.padY * 2, NAME_CHIP.colour)
@@ -77,7 +76,7 @@ class RemoteFarmer {
     this.doll.play(moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     const sprite = this.doll.sprite
     sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
-    this.shadow.setPosition(this.world.x, this.world.y)
+    this.shadow.follow()
     placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
     placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)
   }

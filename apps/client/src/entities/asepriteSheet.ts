@@ -46,14 +46,14 @@ export function addSheetAnimations(sprite: Phaser.GameObjects.Sprite, textureKey
     // A new look replaces the tag's frames: the sprite keeps one animation per tag name.
     sprite.anims.remove(tag.name)
     const frames = names.slice(tag.from, tag.to + 1)
-    // The shortest frame sets the rate; longer frames add their extra time.
+    // Phaser 4 shows a frame for its own `duration` (ms), not the rate's time plus it; the shortest sets the rate.
     const frameMs = Math.min(...frames.map((frame) => sheet.frames[frame]!.duration))
     sprite.anims.create({
       key: tag.name,
       frames: frames.map((frame) => ({
         key: textureKey,
         frame,
-        duration: sheet.frames[frame]!.duration - frameMs,
+        duration: sheet.frames[frame]!.duration,
       })),
       frameRate: MS_PER_SECOND / frameMs,
       repeat: LOOP_FOREVER,
@@ -76,11 +76,11 @@ export function addStripAnimation(scene: Phaser.Scene, key: string, repeat = PLA
   if (!sheet) return undefined
   const names = Object.keys(sheet.frames)
   if (!scene.anims.exists(key)) {
-    // The shortest frame sets the rate; longer frames add their extra time.
+    // Phaser 4 shows a frame for its own `duration` (ms), not the rate's time plus it; the shortest sets the rate.
     const frameMs = Math.min(...names.map((name) => sheet.frames[name]!.duration))
     scene.anims.create({
       key,
-      frames: names.map((frame) => ({ key, frame, duration: sheet.frames[frame]!.duration - frameMs })),
+      frames: names.map((frame) => ({ key, frame, duration: sheet.frames[frame]!.duration })),
       frameRate: MS_PER_SECOND / frameMs,
       repeat,
     })

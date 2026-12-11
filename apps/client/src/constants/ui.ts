@@ -1,3 +1,4 @@
+import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
 import { BAG_SHEET_ART } from './entryArt'
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
@@ -101,15 +102,25 @@ export const BAG_SHEET = {
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
   footerInset: atDensity(6),
   footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
-  dim: { colour: 0x000000, alpha: 0.3 },
   /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
   empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
+  /** The cells pop in one after another while the sheet rises. */
   motion: {
-    riseFrom: atDensity(24),
-    openMs: 180,
     cascadeMs: 20,
     cellPopMs: 140,
     cellPopFrom: 0.6,
+  },
+} as const
+
+/**
+ * A wood sheet over the dimmed world (ui/kit/WoodSheet: the bag's and the menu's): it springs in from its button, this
+ * far away and half faded, and drops back towards it when it closes.
+ */
+export const WOOD_SHEET = {
+  dim: { colour: 0x000000, alpha: 0.3 },
+  motion: {
+    springFrom: atDensity(24),
+    openMs: 180,
     closeMs: 120,
     dropTo: atDensity(14),
   },
@@ -380,4 +391,50 @@ export const FARMER_PIN = {
   /** It floats up and down this far, once per floatMs. */
   floatPx: atDensity(1),
   floatMs: 1600,
+} as const
+
+/**
+ * The loading screen of a map (farm, village): the title's straw bar and hen, where the title has them, over the map
+ * being loaded (Lucas, 2026-12-10: a trip shows where it goes), dimmed; before the map is built, the hour's colour, dark. The bar fills by the steps of
+ * joining the map's room, then by the loader's progress on what the map still needs (the farmer's look, its sounds).
+ */
+export const MAP_LOADING = {
+  /** Over everything a map scene draws, HUD and notices included. */
+  depth: UI_DEPTH + 1_000,
+  /** Black over the map, so the bar and the hen stand out. */
+  dimAlpha: 0.58,
+  /**
+   * Before the map is built, the curtain stands in for it under the dim: by day the map's warm mid tone (grass and
+   * earth) in the hour's light, so a wait never reads as a grey frozen screen; by night the hour's colour this bright.
+   */
+  unbuiltDayTone: 0xc0a460,
+  unbuiltNightShade: 0.5,
+  /** Once built, the map shows through the curtain over this long. */
+  revealMs: 250,
+  /** The curtain lifts once the bar and the hen have left (TIMING.loaderLeaveMs), over this long. */
+  curtainLiftMs: 300,
+  /** Share of the bar filled once the room took the seat, once it sent the player's doc, once the map is built. */
+  joined: 0.3,
+  doc: 0.55,
+  built: 0.75,
+} as const
+
+/**
+ * The paper sign hanging under the loading bar by two cords while the server is out of reach ("Sem conexão",
+ * "Conectando..."): narrower than the bar, it swings in (a damped swing, degrees per step) and rises away once the
+ * room answers.
+ */
+export const HANGING_SIGN = {
+  /** The sign is this much narrower than the bar. */
+  narrowerPx: atDensity(8),
+  heightPx: atDensity(30),
+  cordWidthPx: atDensity(1),
+  cordLengthPx: atDensity(4),
+  /** Each cord this far in from the sign's side. */
+  cordInsetPx: atDensity(12),
+  cordColour: BUBBLE_PAPER_COLOURS.outline,
+  swingDegrees: [5, -3.5, 2, -1, 0] as readonly number[],
+  swingStepMs: 110,
+  leaveRisePx: atDensity(8),
+  leaveMs: 200,
 } as const

@@ -1,0 +1,185 @@
+import { atDensity, type Facing } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
+import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+
+/** The clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps, twigs by hand. */
+export type WildAction = typeof ACTION.cut | typeof ACTION.chop | typeof ACTION.gather
+
+export function isWildAction(action: ActionId): action is WildAction {
+  return action === ACTION.cut || action === ACTION.chop || action === ACTION.gather
+}
+
+/**
+ * How a blow plays: the farmer's cycle, how long it takes and when the tool lands in it (ms from its start, the
+ * cycle's event frame in art/characters; workTiming.test.ts checks them against the exported sheet).
+ */
+export const WILD_SWING: Readonly<
+  Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number; whooshMs?: number }>
+> = {
+  /**
+   * The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut; its whoosh
+   * (foice_zas) starts as the blade leaves the wind-up, so it peaks on the cut.
+   */
+  [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330, whooshMs: 200 },
+  /** The axe: wound up level, swung into the trunk (frame 3) plus the pause on the bite. */
+  [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560 + 90, impactMs: 250 },
+  /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
+  [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
+}
+
+/**
+ * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk. The stand is
+ * inside the server's WILD_REACH_TILES so the blow is never refused for reach.
+ */
+export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95 } as const
+/** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
+export const WILD_STAND_DIRECTIONS = 8
+
+/**
+ * What a blow looks like on the piece (Lucas 2026-12-10: movement, animation and look tell what happens): a tree
+ * shudders from its foot.
+ */
+export const WILD_HIT_FEEL = {
+  /** A trunk struck: the tree leans this far (degrees) away from the blow and shakes back, in this long. */
+  shakeDegrees: 4,
+  shakeMs: 260,
+  /**
+   * The axe bites (Lucas 2026-12-11: a sideways blow with an impact on the tree): the farmer holds the bite this long,
+   * the camera gives a small knock, and chips burst on the side of the trunk the blow came from (tiles toward him).
+   */
+  holdMs: 90,
+  cameraShakeMs: 80,
+  cameraShakeIntensity: 0.003,
+  chipsTowardTiles: 0.3,
+} as const
+
+/**
+ * The views of the rocar cycle drawn from the mirrored model (art/characters homem/mulher "mirror"): there the foice
+ * is in the far hand and the stroke runs the other way on screen (critic r6: in the up-right view the wind-up stood
+ * over the hat), so the slash arc turns the other way too.
+ */
+export const ROCAR_MIRRORED: readonly Facing[] = ['up-right']
+
+/**
+ * The foice's stroke read as a sword cut (Lucas 2026-12-10: "um efeito de corte como de espada"): a bright crescent
+ * swept round the farmer through the weeds in front of him, thick at its head and thinning to nothing at its tail,
+ * falling as it goes, the way the blade travels on screen; the farmer holds the cut a beat (the hit pause) and the camera gives a nudge.
+ */
+export const SLASH_FEEL = {
+  /** Round the farmer's foot, in tiles; the arc runs from this angle (degrees off the line to the weeds) to minus it. */
+  radiusTiles: 0.85,
+  fromDegrees: 70,
+  /** How high the blade passes over the ground: at the start of the arc and at its end. */
+  startLiftPx: atDensity(14),
+  endLiftPx: atDensity(4),
+  /** The crescent's widest (at its head) and the share of the arc it covers behind the head. */
+  widthPx: atDensity(8),
+  tailShare: 0.6,
+  /** The head runs the arc in this long, then the tail catches up and it is gone. */
+  sweepMs: 80,
+  fadeMs: 110,
+  /** Pale green glow, then a cream core along the outer edge (the blade's lit side). */
+  glowColour: 0xcfeaa0,
+  coreColour: 0xfff8e0,
+  coreShare: 0.45,
+  /** The farmer holds the cut this long (the hit pause), and the camera nudges. */
+  holdMs: 70,
+  shakeMs: 70,
+  shakeIntensity: 0.0025,
+} as const
+
+/**
+ * The cut clump: its top is thrown off along the stroke, turning over as it falls and fades; a stubble of its foot
+ * stays a moment and fades (the weeds grow back from it, slowly).
+ */
+export const WEEDS_CUT_FEEL = {
+  /** The share of the clump's height left standing as stubble. */
+  stubbleShare: 0.32,
+  stubbleRestMs: 900,
+  stubbleFadeMs: 300,
+  /**
+   * The top is flung low (critic r5) and sideways on the screen, away from the farmer (critic r6): this far past the
+   * clump (px), and at least this far from the farmer's middle, so what rises from it is never lifted over his head
+   * (TOUCH_FEEDBACK.nearFarmer); it lands this far below the lower of the clump's and the farmer's feet.
+   */
+  throwSidePx: atDensity(6),
+  throwClearPx: atDensity(22),
+  throwDropPx: atDensity(2),
+  throwHopPx: atDensity(6),
+  throwSpinDegrees: 80,
+  throwMs: 320,
+  restMs: 250,
+  throwFadeMs: 200,
+  /** Loose blades flung out at the cut, the arc's colours: how many, how high, how long, spin. */
+  bladeCount: 4,
+  /** The blades fan out this wide (radians) round the sideways throw, this far (px). */
+  bladeSpread: 1.2,
+  bladeReachPx: [atDensity(8), atDensity(20)],
+  bladeHopPx: atDensity(8),
+  bladeMs: 340,
+  bladeSpinDegrees: 300,
+  bladeSizePx: [atDensity(1), atDensity(4)],
+} as const
+
+/** What the weeds give flies to the bag once the cut top has landed. */
+export const WEEDS_LANDS_MS = WEEDS_CUT_FEEL.throwMs + WEEDS_CUT_FEEL.restMs
+
+/**
+ * A tree's fall, timed on the sound arvore_cai (creak, leaves rushing, the trunk landing at 1.15 s): a copy of the
+ * tree leans a little away from the farmer while it creaks, then tips over, slowly then fast, lands with a bounce, a
+ * puff of dust and a small camera jolt, and fades; the stump stays.
+ */
+export const TREE_FALL_FEEL = {
+  leanDegrees: 8,
+  leanMs: 450,
+  degrees: 86,
+  ms: 700,
+  ease: 'Quad.easeIn',
+  bounceDegrees: 6,
+  bounceMs: 150,
+  fadeMs: 320,
+  /** The camera jolts when it lands (Phaser camera shake: ms and intensity). */
+  shakeMs: 140,
+  shakeIntensity: 0.004,
+  /** Where the dust rises: this far (tiles) from the foot, along the fall. */
+  dustReachTiles: 1.2,
+} as const
+
+/**
+ * A fallen tree breaks into its wood (Lucas 2026-12-11: as many logs as go into the bag): one log per lenha the server
+ * rolled hops out along the fall (tiles), spinning, bounces, rests a beat and flies itself into the Bolsa.
+ */
+export const LOGS_TUMBLE_FEEL = {
+  iconId: 'tora',
+  reachTiles: [0.6, 1.4],
+  /** Each log lands a little off the fall's line, by this share of its reach. */
+  spread: [0.4, -0.1, 0.25],
+  staggerMs: 70,
+  hopMs: 320,
+  hopPx: atDensity(14),
+  spinDegrees: 200,
+  bouncePx: atDensity(3),
+  bounceMs: 90,
+  /** On the grass this long before it flies to the bag: long enough to count them, no longer. */
+  restMs: 180,
+} as const
+
+/**
+ * From the last blow until the trunk hits the ground: the tree breaks into its logs then (or on the server's answer,
+ * if that comes later), and anything else it dropped flies to the bag.
+ */
+export const TREE_TRUNK_LANDS_MS = TREE_FALL_FEEL.leanMs + TREE_FALL_FEEL.ms
+
+/** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
+export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
+
+/** Picked twigs are drawn up into the farmer's hands (this high over his foot), shrinking, and are gone. */
+export const TWIGS_PICK_FEEL = { handPx: atDensity(14), scale: 0.6, ease: 'Sine.easeIn', ms: 260 } as const
+
+/** Toasts for clearing refusals (pt-BR). */
+export const WILD_TEXT = {
+  needIronAxe: 'Essa árvore pede um machado de ferro',
+  seedFound: 'Achou uma semente!',
+  /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
+  clearFirst: 'Roce o mato antes',
+} as const

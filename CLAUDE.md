@@ -127,7 +127,12 @@ it was drawn by the same artist as that house.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
   Character -> Farm creation (Tio Cedinho, the deed, the biome draw) -> Farm. Scenes call `AccountGateway`
   (`apps/client/src/account/`, http only: apps/server's routes). Without the server the title shows "Sem conexão" on paper
-  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
+  (`ui/ConnectionNotice`) and retries every 5 s or on a tap. Every load looks the same (Lucas, 2026-12-10): the straw bar with the
+  loading hen (`ui/LoadingScreen`: follows real progress, never goes back, bar and hen leave together once she reaches
+  the end). Map scenes load behind `ui/MapLoading`: the bar where the title has it, over the map being loaded,
+  dimmed (a trip shows where it goes, Lucas 2026-12-10; the hour's colour, dark, until it is built; the dim lifts once
+  the bar and hen have left); room steps, then the loader's progress on the
+  farmer's look; a paper sign (`ui/HangingSign`) hangs under the bar while it retries). `?debug`/`?perf` in a dev-login build skip the entry screens as a fresh dev player
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
@@ -173,6 +178,15 @@ it was drawn by the same artist as that house.
   piece's windows, lamps or forge there when its art lands), and a warm additive sun glow over the ground diamond at
   dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
+- Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
+  pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
+  pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`
+  (`world/pieceLightShader`, swapped into Phaser's quad batch) adds a directional sun (`pieceSun`: the painted light
+  at noon and all night, lower, turned and warmer towards the golden hours) to Phaser's lamps (lanterns and forge,
+  `LAMP_LIGHTS`, colour through the night tint), takes it as a share of the painted light (`PAINTED_LIGHT`, must
+  match the export), bands it in eighths and caps it. At the painted light a piece is its painted picture; black
+  normals (glass, `@janela`) stay unlit. Foliage (a colour leading with green, `FOLIAGE`) takes only the sun's value,
+  not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
@@ -184,7 +198,10 @@ it was drawn by the same artist as that house.
   (`levelShare`; the ring advances when the "+XP" lands) and the energy bar in segments of 10 (number only on a tap
   or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
   the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
-  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts). The Bolsa (critique 04, Bolsa): the medal's wood disc at the bottom right (hops and wears a green pip when something lands) opens a sheet that rises from its corner over a dimmed world (`ui/bag/BagSheet`): a wood frame and paper drawn per row count (`hud-bolsa-<rows>`, 3 to 6), paper folder tabs (icon always, title only when open; the open one is the tab picture without its foot, drawn over the frame and the paper's top line so tab and sheet are one paper), a wood X, 5 columns of 44 px slots with empty ones filling the rows, counts in the small outlined `contagem` digit font (art/fonts), the selected item's name and price at the paper's foot. The shipping box opens the same sheet.
+  + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts). The Bolsa (critique 04, Bolsa): the medal's wood disc at the bottom right (hops and wears a green pip when something lands) opens a sheet that rises from its corner over a dimmed world (`ui/bag/BagSheet`): a wood frame and paper drawn per row count (`hud-bolsa-<rows>`, 3 to 6), paper folder tabs (icon always, title only when open; the open one is the tab picture without its foot, drawn over the frame and the paper's top line so tab and sheet are one paper), a wood X, 5 columns of 44 px slots with empty ones filling the rows, counts in the small outlined `contagem` digit font (art/fonts), the selected item's name and price at the paper's foot. The shipping box opens the same sheet. A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,
+  farm, Nível, XP) and the sound (speaker on/off, Música/Ambiente/Efeitos volumes in 5 segments). Both sheets share
+  `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser
+  (localStorage, Lucas 2026-12-11); GameAudio.busVolume applies them, also to loops already playing.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.

@@ -101,6 +101,21 @@ sfx("toco_arrancar", { norm: -8 },
 ;[0, 1].forEach((i) => sfx("foice_" + (i + 1), { norm: -11 },
   noise({ dur: 0.16, env: [0.03, 0.08, 0.3, 0.05], filter: { type: "bp", from: 1200 + i * 300, to: 5500, q: 1.4 }, vol: 0.5, seed: 330 + i }),
   at(0.12, noise({ dur: 0.08, env: [0.002, 0.06, 0.1, 0.04], filter: { type: "hp", cutoff: 3500 }, vol: 0.4, seed: 335 + i }))))
+// Brush hook "zás": the sword-like slash through the air before the cut lands (foice_N). A tight band of air
+// sweeping up then falling back as the blade passes, a thin metal glint on top.
+;[0, 1].forEach((i) => sfx("foice_zas_" + (i + 1), { norm: -12 },
+  noise({ dur: 0.11, env: [0.035, 0.04, 0.6, 0.06], filter: { type: "bp", from: 700 + i * 150, to: 3600 + i * 400, q: 3 }, vol: 0.7, seed: 336 + i }),
+  at(0.09, noise({ dur: 0.08, env: [0.002, 0.05, 0.3, 0.06], filter: { type: "bp", from: 3600 + i * 400, to: 1400, q: 2.2 }, vol: 0.5, seed: 338 + i })),
+  at(0.06, tone({ wave: "fm", freq: 3100 + i * 180, fm: { ratio: 1.41, index: 0.8, decay: 0.05 }, dur: 0.02, env: [0.01, 0.06, 0, 0.05], vol: 0.05 }))))
+// Logs land: the felled trunk breaks into logs that drop and roll, hollow woody knocks with a bounce or two each.
+const tora = (freq, seed, vol = 1) => [
+  baque(freq, { body: 0.04, decay: 0.16, crack: 0.03, cutoff: 900, color: "brown", noise: 1.1, vol, seed }),
+  toc(freq * 2.6, { vol: vol * 0.55, seed: seed + 1 }),
+  at(0.07, toc(freq * 2.8, { vol: vol * 0.22 })),
+]
+sfx("toras_caem", { norm: -8, fx: [reverb({ size: 0.4, mix: 0.14 }), limiter({ ceiling: 0.9 })] },
+  tora(95, 370), at(0.09, tora(112, 372, 0.75)), at(0.17, tora(88, 374, 0.85)),
+  at(0.26, toc(300, { vol: 0.25 })))
 sfx("galhos", { norm: -11 }, espalhar(5, 0.15, 340, (r) => [toc(600 + r() * 600, { vol: 0.4 }), noise({ dur: 0.006, env: [0.0005, 0.015, 0, 0.01], filter: { type: "bp", cutoff: 3000, q: 1 }, vol: 0.4 })]))
 // Pickaxe on rock: metal clink (inharmonic FM ring) + stone crack.
 V3.forEach((i) => sfx("picareta_" + (i + 1), { norm: -8, fx: [reverb({ size: 0.4, mix: 0.15 })] },

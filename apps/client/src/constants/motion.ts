@@ -18,6 +18,21 @@ export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   tufo_capim: 'pilha_vento-tufo-capim',
   tufo_flor: 'pilha_vento-tufo-flor',
   tufo_ralo: 'pilha_vento-tufo-ralo',
+  laranjeira: 'pilha_vento-laranjeira-com-fruta',
+  laranjeira_jovem: 'pilha_vento-laranjeira-jovem',
+  laranjeira_adulta: 'pilha_vento-laranjeira-adulta',
+  laranjeira_flor: 'pilha_vento-laranjeira-flor',
+  'laranjeira_com-fruta': 'pilha_vento-laranjeira-com-fruta',
+  mangueira: 'pilha_vento-mangueira-com-fruta',
+  mangueira_jovem: 'pilha_vento-mangueira-jovem',
+  mangueira_adulta: 'pilha_vento-mangueira-adulta',
+  mangueira_flor: 'pilha_vento-mangueira-flor',
+  'mangueira_com-fruta': 'pilha_vento-mangueira-com-fruta',
+  jabuticabeira: 'pilha_vento-jabuticabeira-com-fruta',
+  jabuticabeira_jovem: 'pilha_vento-jabuticabeira-jovem',
+  jabuticabeira_adulta: 'pilha_vento-jabuticabeira-adulta',
+  jabuticabeira_flor: 'pilha_vento-jabuticabeira-flor',
+  'jabuticabeira_com-fruta': 'pilha_vento-jabuticabeira-com-fruta',
 }
 
 /** A grass tuft's two bends under a foot (atelier stacks `pisada-tufo-<form>-<dir|esq>`, played once). */

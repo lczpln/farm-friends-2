@@ -14,10 +14,8 @@
   {
    "op": "move",
    "parts": [
-    "copa-1",
-    "copa-2",
-    "copa-3",
-    "copa-4"
+    "copa-4",
+    "copa-5"
    ],
    "x": {
     "steps": [
@@ -26,7 +24,24 @@
      1,
      0
     ]
-   }
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-3"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
   }
- ]
+ ],
+ "note": "Wind falloff: top clumps 2 px, middle 1, low side clumps a frame behind, trunk still; \"hole\" paints the shade the moved clumps uncover (critic 2026-12-10: no light seams)."
 }

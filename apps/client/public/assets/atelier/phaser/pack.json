@@ -8,6 +8,13 @@
     "atlasURL": "phaser/pecas.json"
    },
    {
+    "type": "atlas",
+    "key": "pecas_luz",
+    "textureURL": "phaser/pecas_cor.png",
+    "normalMap": "phaser/pecas_n.png",
+    "atlasURL": "phaser/pecas.json"
+   },
+   {
     "type": "aseprite",
     "key": "personagem_galinha",
     "textureURL": "personagens/galinha.png",
@@ -111,6 +118,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_capim-corte",
+    "textureURL": "efeitos/capim-corte.png",
+    "atlasURL": "efeitos/capim-corte.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_chafariz-agua",
     "textureURL": "efeitos/chafariz-agua.png",
     "atlasURL": "efeitos/chafariz-agua.json"
@@ -150,6 +163,12 @@
     "key": "efeito_grao",
     "textureURL": "efeitos/grao.png",
     "atlasURL": "efeitos/grao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_lascas",
+    "textureURL": "efeitos/lascas.png",
+    "atlasURL": "efeitos/lascas.json"
    },
    {
     "type": "aseprite",
@@ -1099,7 +1118,7 @@
    {
     "type": "aseprite",
     "key": "personagem_homem__corpo",
-    "textureURL": "personagens/homem/corpo.png",
+    "textureURL": "personagens/homem.png",
     "atlasURL": "personagens/homem/corpo.json"
    },
    {
@@ -1404,8 +1423,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_morena__corpo",
-    "textureURL": "personagens/homem_morena/corpo.png",
-    "atlasURL": "personagens/homem/corpo.json"
+    "textureURL": "personagens/homem_morena.png",
+    "atlasURL": "personagens/homem_morena/corpo.json"
    },
    {
     "type": "json",
@@ -1709,8 +1728,8 @@
    {
     "type": "aseprite",
     "key": "personagem_homem_escura__corpo",
-    "textureURL": "personagens/homem_escura/corpo.png",
-    "atlasURL": "personagens/homem/corpo.json"
+    "textureURL": "personagens/homem_escura.png",
+    "atlasURL": "personagens/homem_escura/corpo.json"
    },
    {
     "type": "json",

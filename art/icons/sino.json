@@ -1,0 +1,54 @@
+{
+ "id": "sino",
+ "label": "Efeitos",
+ "note": "Menu under the Nível medal: the sound effects volume (a gold bell).",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@milho-1",
+   "C": "@milho",
+   "D": "@milho-2",
+   "E": "@madeira-escura",
+   "F": "@madeira-escura-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...............AB...............",
+   "...............AB...............",
+   ".............AACCAB.............",
+   "............ACCCCCCB............",
+   "...........ACCCCCCCCB...........",
+   "..........ACCCCCCCCCCB..........",
+   ".........ACCCCCCCCCCCCB.........",
+   ".........ACCCCCCCCCCCCB.........",
+   ".........ACCCCCCCCCCCCB.........",
+   ".........ACCCCCCCCCCCCB.........",
+   ".........ACCCCCCCCCCCCB.........",
+   "........ACCCCCCCCCCCCCCB........",
+   "........ACCCCCCCCCCCCCCB........",
+   ".......ACCCCCCCCCCCCCCCCB.......",
+   ".......ACCCCCCCCCCCCCCCCB.......",
+   "......ACCCCCCCCCCCCCCCCCCB......",
+   "......ACCCCCCCCCCCCCCCCCCB......",
+   ".....BBBBBBBBBBBBBBBBBBBBBB.....",
+   ".....CCCCCCCCCCCCCCCCCCCCCD.....",
+   ".....DDDDDDDDDDDDDDDDDDDDDD.....",
+   "..............EEEF..............",
+   "..............EEEF..............",
+   "..............FFFF..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

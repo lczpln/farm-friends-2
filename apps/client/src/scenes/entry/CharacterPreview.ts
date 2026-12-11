@@ -24,7 +24,7 @@ export class CharacterPreview {
     private readonly footY: number,
     private readonly baseScale: number,
   ) {
-    this.doll = new Paperdoll(scene, look, PORTRAIT_SHEET_SUFFIX)
+    this.doll = new Paperdoll(scene, look, [CHARACTER_CYCLE.portrait], PORTRAIT_SHEET_SUFFIX)
     this.doll.sprite.setPosition(footX, footY).setScale(baseScale).setDepth(ENTRY_DEPTH.characters)
     this.doll.play(CHARACTER_CYCLE.portrait, facingNow)
     this.dust = this.addDust()

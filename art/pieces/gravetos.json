@@ -1,7 +1,7 @@
 {
  "id": "gravetos",
  "label": "Gravetos (catar)",
- "note": "Clearable: a few dry twigs, drawn and outlined so they stand apart from the flat decoration.",
+ "note": "Clearable: a small pile of dry twigs to pick up (Lucas 2026-12-10 redraw: read at a glance as a pile, not two crossed sticks), lying flat on the ground under the farmer.",
  "groups": [],
  "defaults": {},
  "parts": [
@@ -15,33 +15,36 @@
      0
     ],
     "legend": {
-     "g": "@madeira",
-     "G": "@madeira+2",
-     "d": "@madeira-escura"
+     "G": "@madeira+1",
+     "g": "@madeira-escura+1",
+     "d": "@madeira-escura-2",
+     "c": "@madeira+2",
+     "l": "@folha+1",
+     "L": "@folha"
     },
     "rows": [
      "................................",
-     ".............................G..",
-     "...........................GGgd.",
-     ".........................GGggd..",
-     "........................Gggd....",
-     ".............G........GGgd......",
-     ".............gd.....GGggd.......",
-     ".............gd....Gggd.........",
-     "..............gd.GGgd...........",
-     "..............gdGggd............",
-     ".............GGgdd........G.....",
-     "............Ggggd.......GGgd....",
-     "..........GGgd........GGggd.....",
-     "........GGgdd.......GGggdd......",
-     ".......Gggd.....GGGGggdd........",
-     ".....GGgd....GGGggggd...........",
-     "...GGggd..GGGgdgd...............",
-     "..GggdGGGGgggd..................",
-     "..gdGGggggd.....................",
-     "....ggd.........................",
      "................................",
-     "................................"
+     "................................",
+     "................................",
+     "........................GG......",
+     ".......................Gdd......",
+     "....................GGGd........",
+     "...................Gggg.........",
+     "........l.......cGGgddd.........",
+     "........G......GcgGd............",
+     "........g...GGGgddgGGG...GG.....",
+     "........gG.Ggggd..dgggG.Gdd.....",
+     "........dcGgddd....dddgGGG......",
+     ".......Ggcgd........GgdgggG.....",
+     "....GGGgddd......GGGgddddddGG...",
+     "...cgggd........Ggggd......dd...",
+     "...cddd......GGGgddd............",
+     "...d........Ggggd...............",
+     ".........GGGgddd................",
+     "........cgggd...................",
+     "........cddd....................",
+     "........d......................."
     ]
    }
   }

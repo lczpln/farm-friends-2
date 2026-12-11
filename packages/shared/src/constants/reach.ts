@@ -14,6 +14,9 @@ export const POSITION_SLACK_TILES = 0.5
 
 /** The farmer casts into the water from within this distance of the water's edge (a water zone), in tiles. */
 export const FISHING_REACH_TILES = 1.5
+/** The farmer strikes a wild piece (weeds, a tree, a stump) from within this distance of its foot, in tiles. */
+export const WILD_REACH_TILES = 1.6
+
 /** Map pieces the farm's actions use. */
 export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote' } as const
 

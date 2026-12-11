@@ -2,7 +2,10 @@ import { BIOMES, BIOME_TEXT, FARM_NAME_MAX_LENGTH, validateFarmName, type Biome,
 import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
-import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
+import { GameAudio } from '../../audio/GameAudio'
+import { ENTRY_MUSIC, NPC_VOICE, SOUND } from '../../constants/audio'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
+import { CHARACTER_CYCLE, DEFAULT_LOOK, ENTRY_DOLL_CYCLES } from '../../constants/character'
 import {
   BUTTON_FONT_KEY,
   NOTE_MARKER_ICON,
@@ -66,6 +69,7 @@ export class FarmCreationScene extends Phaser.Scene {
   private drawPending = false
   /** Tio Cedinho already said his line on the reveal: show "Começar" straight away (after a resize). */
   private talked = false
+  private audio!: GameAudio
 
   constructor() {
     super(SCENE_KEY.farmCreation)
@@ -83,6 +87,10 @@ export class FarmCreationScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this)
+    this.audio = new GameAudio(this)
+    this.audio.load([SOUND.tap, NPC_VOICE.uncle])
+    playButtonSounds(this, this.audio)
+    this.audio.playAcrossScenes(ENTRY_MUSIC)
     const backdrop = addBackdrop(this, ENTRY_SCENE.abandonedFarm)
     this.raiseBackdrop(backdrop)
     this.addCharacters(backdrop)
@@ -114,7 +122,7 @@ export class FarmCreationScene extends Phaser.Scene {
   private addCharacters(backdrop: Phaser.GameObjects.Image): void {
     const left = backdrop.x - Math.floor(backdrop.width / 2)
     const place = (look: CharacterLook, foot: { x: number; y: number }, facing: 'down-right' | 'up-left') => {
-      const doll = new Paperdoll(this, look)
+      const doll = new Paperdoll(this, look, ENTRY_DOLL_CYCLES)
       doll.sprite.setPosition(left + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
     }
@@ -128,6 +136,7 @@ export class FarmCreationScene extends Phaser.Scene {
       this.scale.width / 2,
       this.scale.height - LAYOUT.dialogFromBottom,
       ENTRY_TEXT.uncleName,
+      (semitones) => this.audio.play(NPC_VOICE.uncle, semitones),
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
     return box

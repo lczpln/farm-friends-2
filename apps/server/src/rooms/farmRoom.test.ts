@@ -26,6 +26,8 @@ import {
   PredictedFarm,
   ROOMS_WS_PATH,
   tileKey,
+  totalOf,
+  WILD_FRAME,
   type AppliedCommand,
   type DocMessage,
   type FarmSeatReply,
@@ -59,6 +61,7 @@ interface RoomState {
   farmName: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
+  wilds: Map<string, string>
 }
 
 let url = ''
@@ -162,13 +165,29 @@ async function until(check: () => boolean): Promise<void> {
   expect(check()).toBe(true)
 }
 
+/** A free place to stand within reach of a piece's foot. */
+function standBeside(map: GameMap, foot: { x: number; y: number }): { x: number; y: number } {
+  for (const [du, dv] of [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+    [1, 1],
+    [-1, -1],
+  ] as const) {
+    const at = { x: foot.x + du, y: foot.y + dv }
+    if (!map.collision.isSquareBlocked(at.x, at.y, 0.18)) return at
+  }
+  throw new Error('nowhere to stand beside the piece')
+}
+
 /** A field cell the farmer can till, and where to stand beside it. */
 function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } {
   const ground = world.newGround()
   for (let v = 0; v < world.map.heightTiles; v++) {
     for (let u = 0; u < world.map.widthTiles; u++) {
       if (!isWorkableCell(world.map, u, v)) continue
-      if (!canTill(ground, u, v)) continue
+      if (!canTill(ground, u, v) || world.wilds.inCell(u, v).length > 0) continue
       const stand = { x: u + 0.5, y: v + 0.5 }
       if (!world.map.collision.isSquareBlocked(stand.x, stand.y, 0.18)) return { u, v, stand }
     }
@@ -451,6 +470,47 @@ describe('farm room', () => {
       await until(() => stateOf(newer).farmers.size === 1)
       expect([...stateOf(newer).farmers.keys()]).toEqual([newer.sessionId])
       await newer.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'cuts weeds only from beside them: the server rolls what falls, and visitors see them gone',
+    async () => {
+      const owner = await newFarmer('Roça', 'Sítio da Roça')
+      const visitor = await newFarmer('Espia', 'Sítio da Espia')
+      const doc = store.getPlayer(owner.id)!
+      // The farm's own map: a rio farm has the stream map, whose pieces have other ids.
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
+
+      const room = await joinRoom(owner.cookie)
+      const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      const first = await docs.next()
+      await applied.next() // the joining tick
+      const watcher = await joinRoom(visitor.cookie, 'sitio da roca')
+      await until(() => stateOf(watcher).farmers?.has(room.sessionId) === true)
+
+      const predicted = new PredictedFarm(first.doc, farm.newGround(), Date.now(), farm.wilds)
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      const answer = await applied.next()
+      expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
+      expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
+      expect(totalOf(doc.inventory, 'capim')).toBe(1)
+      await until(() => stateOf(watcher).wilds?.get(String(weeds.id)) === '')
+
+      // Another wild piece far away: refused where the farmer stands.
+      const far = [...farm.wilds.all()].find(
+        (spot) => Math.hypot(spot.position.x - weeds.position.x, spot.position.y - weeds.position.y) > 4,
+      )!
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: far.id } })
+      expect((await refused.next()).refusal).toBe('too-far')
+
+      await watcher.leave()
+      await room.leave()
     },
     TIMEOUT_MS,
   )
