@@ -8,7 +8,7 @@ export type Session = readonly [start: number, end: number]
 export const MINUTES_PER_DAY = 1440
 export const MINUTES_PER_HOUR = 60
 export const START_MONEY = 50
-/** The game's energy bar (@ff2/shared energy.ts): 100, +10 every 5 levels. */
+/** The game's energy bar (@ff2/shared energy.ts): 100, +5 every 5 levels. */
 export const ENERGY_START_MAX = ENERGY_BASE_MAX
 export const ACTIONS_PER_MINUTE = 20 // a person can tap/drag about this many plot actions in a minute
 /** Days ahead searched for the player's return. */
