@@ -16,7 +16,6 @@
    "flor-7",
    "flor-8",
    "flor-9",
-   "flor-10",
    "flor-11",
    "flor-12"
   ]
@@ -26,17 +25,6 @@
    "material": "casca",
    "uv": "cyl"
   },
-  "fruta-2": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
-    "milho",
-    "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
   "fruta-4": {
    "material": "plain",
    "textureMode": "albedo",
@@ -44,18 +32,8 @@
     "folha",
     "milho",
     "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-5": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
-    "milho",
-    "laranja",
-    "fruta"
+    "fruta",
+    "madeira-escura"
    ],
    "albedoClean": 0
   },
@@ -66,29 +44,8 @@
     "folha",
     "milho",
     "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-8": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
-    "milho",
-    "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-9": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
-    "milho",
-    "laranja",
-    "fruta"
+    "fruta",
+    "madeira-escura"
    ],
    "albedoClean": 0
   },
@@ -99,7 +56,8 @@
     "folha",
     "milho",
     "laranja",
-    "fruta"
+    "fruta",
+    "madeira-escura"
    ],
    "albedoClean": 0
   },
@@ -110,7 +68,8 @@
     "folha",
     "milho",
     "laranja",
-    "fruta"
+    "fruta",
+    "madeira-escura"
    ],
    "albedoClean": 0
   },
@@ -187,15 +146,6 @@
    ]
   },
   "flor-9": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "pele",
-    "milho",
-    "algodao"
-   ]
-  },
-  "flor-10": {
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
@@ -288,15 +238,10 @@
      "flor-7",
      "flor-8",
      "flor-9",
-     "flor-10",
      "flor-11",
      "flor-12",
-     "fruta-2",
      "fruta-4",
-     "fruta-5",
      "fruta-6",
-     "fruta-8",
-     "fruta-9",
      "fruta-10",
      "fruta-11"
     ]
@@ -314,15 +259,10 @@
      "flor-7",
      "flor-8",
      "flor-9",
-     "flor-10",
      "flor-11",
      "flor-12",
-     "fruta-2",
      "fruta-4",
-     "fruta-5",
      "fruta-6",
-     "fruta-8",
-     "fruta-9",
      "fruta-10",
      "fruta-11"
     ]
@@ -331,12 +271,8 @@
   "Flor": {
    "glb": {
     "hide": [
-     "fruta-2",
      "fruta-4",
-     "fruta-5",
      "fruta-6",
-     "fruta-8",
-     "fruta-9",
      "fruta-10",
      "fruta-11"
     ]
@@ -354,7 +290,6 @@
      "flor-7",
      "flor-8",
      "flor-9",
-     "flor-10",
      "flor-11",
      "flor-12"
     ]

@@ -1292,10 +1292,10 @@
    <property name="piece" value="mangueira"/>
    <property name="frame" value="mangueira"/>
   </properties>
-  <image source="pecas/mangueira.png" width="172" height="284"/>
+  <image source="pecas/mangueira.png" width="176" height="282"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="86" y="142">
-    <polygon points="-2.41,-12.79 21.71,-0.73 -3.83,12.04 -27.96,-0.02"/>
+   <object id="1" name="pegada" x="88" y="141">
+    <polygon points="-1.51,-11.56 22.4,0.39 -2.68,12.94 -26.59,0.98"/>
    </object>
   </objectgroup>
  </tile>
@@ -1344,10 +1344,10 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="mangueira_flor"/>
   </properties>
-  <image source="pecas/mangueira_flor.png" width="174" height="280"/>
+  <image source="pecas/mangueira_flor.png" width="176" height="280"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="87" y="140">
-    <polygon points="-0.31,-11.04 23.54,0.89 -1.66,13.48 -25.51,1.56"/>
+   <object id="1" name="pegada" x="88" y="140">
+    <polygon points="-0.64,-11.07 24.05,1.28 -0.91,13.76 -25.61,1.41"/>
    </object>
   </objectgroup>
  </tile>
@@ -1357,10 +1357,10 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="mangueira_com-fruta"/>
   </properties>
-  <image source="pecas/mangueira.png" width="172" height="284"/>
+  <image source="pecas/mangueira.png" width="176" height="282"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="86" y="142">
-    <polygon points="-2.41,-12.79 21.71,-0.73 -3.83,12.04 -27.96,-0.02"/>
+   <object id="1" name="pegada" x="88" y="141">
+    <polygon points="-1.51,-11.56 22.4,0.39 -2.68,12.94 -26.59,0.98"/>
    </object>
   </objectgroup>
  </tile>

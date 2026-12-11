@@ -23,6 +23,9 @@ from common import export, material, mesh_object, reset  # noqa: E402
 LEAF = (0.25, 0.4, 0.2)
 SPACING = 2.6      # fruit and flowers stay this many of their radii apart, so each reads as its own
 FRONT_LIMIT = 0.45  # a fruit or flower sits only where the clump faces the camera (direction y below this)
+MANGO_TALL = 1.35   # a mango is this much taller than wide (in its radius)
+MANGO_GROUP_GAP = 7.0  # mango groups stand this far apart across the screen
+MANGO_STALK = (0.3, 0.2, 0.12)
 MANGO_CLEAR = 12.0  # mangoes hang at least this far from the trunk across the screen (x + y in the iso view)
 RIM_SHARE = 0.5    # this share of the fruit sits on the crown's outline (left and right sides), where it shows best
 
@@ -48,14 +51,14 @@ TREES = {
     },
     # broad, dark and heavy: the crown wider than tall, mangoes hanging under it
     "mangueira": {
-        "seed": 12,
+        "seed": 12, "deco": 101,
         "trunk": (6.4, 3.8, 20.0, (0.0, 0.0)),
         "clumps": tufts(19, [(0, 4, 48, "L"), (-15, 2, 43, "L"), (15, 1, 44, "L"),
                              (-27, -1, 37, "M"), (27, -2, 38, "M"), (0, -10, 40, "M"), (-8, 9, 58, "M"), (9, 7, 57, "M"),
                              (-33, -4, 31, "S"), (33, -5, 32, "S"), (-16, -11, 33, "S"), (17, -12, 34, "S")]),
         "limbs": [(16, 1), (17, 2), (15, 3), (16, 4), (14, 5), (15, 6)],
         "roots": 3,
-        "fruit": {"kind": "mango", "count": 30, "size": 3.0},
+        "fruit": {"kind": "mango", "count": 16, "size": 2.9},
         "flower": {"kind": "panicle", "count": 40, "size": 1.05},
     },
     # several pale stems from a low fork, a low wide crown; flowers and fruit grow on the bark
@@ -116,6 +119,8 @@ def mango_picture(name, width=8, rows=4):
     base = ramp_colours(MANGO_RAMP, rows)
 
     def colour_at(x, y):
+        if x == width - 1 and y == len(MANGO_RAMP) * rows - 1:
+            return MANGO_STALK
         c = base(x, y)
         band = y // rows
         if x <= 1 and 0 <= band <= 2:
@@ -173,14 +178,14 @@ def ball(bm, at, r, squash=1.0, uv=None):
                 loop[uv].uv = (0.5, min(0.99, max(0.01, (loop.vert.co.z - at.z + r * squash) / (2 * r * squash))))
 
 
-def mango(bm, at, r, uv, rng, stalk=None):
+def mango(bm, at, r, uv, rng, stalk=None, lean=1):
     """A fat bean on a short stalk, a little tilted, ripening from green at the foot to red on top."""
-    tilt = rng.uniform(-0.35, 0.35)
+    tilt = lean * rng.uniform(0.15, 0.35)
     geo = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     for v in geo["verts"]:
         x, y, z = v.co
         bean = (1 + 0.2 * x) * (1 + 0.22 * -z)  # one side fuller and wider below: a bean, not a drop
-        p = Vector((x * r * 0.9 * bean, y * r * 0.85 * bean, z * r * 1.15))
+        p = Vector((x * r * 0.85 * bean, y * r * 0.8 * bean, z * r * MANGO_TALL))
         p = Vector((p.x * math.cos(tilt) - p.z * math.sin(tilt), p.y, p.x * math.sin(tilt) + p.z * math.cos(tilt)))
         v.co = p + at
     faces = {f for v in geo["verts"] for f in v.link_faces}
@@ -190,15 +195,15 @@ def mango(bm, at, r, uv, rng, stalk=None):
         for loop in f.loops:
             rel = loop.vert.co - at
             # along the bean and a little across it: the colour line runs diagonal, as on a real mango
-            h = (rel.dot(up) + 0.35 * rel.dot(side)) / (2.3 * r) + 0.5
+            h = (rel.dot(up) + 0.35 * rel.dot(side)) / (2 * MANGO_TALL * r) + 0.5
             loop[uv].uv = (min(0.99, max(0.01, (rel.x - rel.y * 0.5 + r) / (2 * r))), min(0.99, max(0.01, h)))
     length = stalk if stalk is not None else r * 1.4
-    stem = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.35, radius2=0.35, depth=length)
+    stem = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.5, radius2=0.5, depth=length)
     for v in stem["verts"]:
-        v.co += at + Vector((0, 0, r * 1.15 + length * 0.5))
+        v.co += at + Vector((0, 0, r * MANGO_TALL + length * 0.5))
     for f in {f for v in stem["verts"] for f in v.link_faces}:
         for loop in f.loops:
-            loop[uv].uv = (0.9, 0.99)  # the stalk takes the green
+            loop[uv].uv = (0.99, 0.99)  # the stalk: the picture's dark top-right pixel
 
 
 def panicle(bm, at, r, uv):
@@ -212,6 +217,31 @@ def panicle(bm, at, r, uv):
         for f in {f for v in geo["verts"] for f in v.link_faces}:
             for loop in f.loops:
                 loop[uv].uv = (0.5, min(0.99, max(0.01, (loop.vert.co.z - at.z + r) / (r * 3.6))))
+
+
+def screen_x(p):
+    """Where a point falls across the screen in the iso view."""
+    return (p.x + p.y) * 0.7071
+
+
+def hang_group(bm, twig, r, uv, rng, spec, feet):
+    """A pair or a trio of mangoes hanging from one twig, side by side across the screen with a gap, each on its
+    own dark stalk; none on the trunk or low. Returns how many were hung."""
+    group = rng.choice((2, 2, 3))
+    across = Vector((0.7071, 0.7071, 0))
+    hung = 0
+    for g in range(group):
+        stalk = rng.uniform(1.4, 2.0)
+        off = across * ((g - (group - 1) / 2) * r * 2.9) + Vector((0, -0.4, -rng.uniform(0, 0.5) * r))
+        foot = twig + off - Vector((0, 0, stalk + r * MANGO_TALL))
+        low = foot.z - r * MANGO_TALL < spec["trunk"][2] * 0.5
+        on_trunk = abs(screen_x(foot)) < MANGO_CLEAR and foot.z - r * MANGO_TALL < spec["trunk"][2] * 1.05
+        if low or on_trunk or any((foot - q).length < r * 2.7 for q in feet):
+            continue
+        feet.append(foot)
+        mango(bm, foot, r * rng.uniform(0.92, 1.05), uv, rng, stalk, lean=1 if g % 2 else -1)
+        hung += 1
+    return max(hung, 1)
 
 
 def inside_other(p, k, clumps, margin=0.9):
@@ -237,7 +267,7 @@ def on_clumps(spec, what, rng, pictures):
     kind = look["kind"]
     clumps = spec["clumps"]
     rim = sorted(outermost(clumps))
-    per, spots = {}, []
+    per, spots, feet = {}, [], []
     tries = placed = rim_placed = 0
     while placed < look["count"] and tries < look["count"] * 300:
         tries += 1
@@ -263,10 +293,10 @@ def on_clumps(spec, what, rng, pictures):
         p = Vector(c) + Vector((d.x * rr[0], d.y * rr[1], d.z * rr[2] * 0.82)) * out
         if inside_other(p, k, clumps):
             continue
-        if kind == "mango" and abs(p.x + p.y) * 0.7071 < MANGO_CLEAR:
-            continue  # never on the trunk: from the limbs, under the crown's rim
         if any((p - q).length < look["size"] * SPACING for q in spots):
             continue
+        if kind == "mango" and any(abs(screen_x(p) - screen_x(q)) < MANGO_GROUP_GAP for q in spots):
+            continue  # groups spread round the crown, a gap between each
         spots.append(p)
         rim_placed += 1 if on_rim else 0
         bm = per.setdefault(k, bmesh.new())
@@ -277,16 +307,7 @@ def on_clumps(spec, what, rng, pictures):
         elif kind == "panicle":
             panicle(bm, p, r, uv)
         else:
-            # a pair or a trio hanging from one twig, each on its own visible stalk
-            group = rng.choice((2, 2, 3))
-            for g in range(group):
-                stalk = rng.uniform(2.4, 3.4)
-                off = Vector(((g - (group - 1) / 2) * r * 2.6, -0.5 - 0.3 * g, -rng.uniform(0, 0.6) * r))
-                foot = p + off - Vector((0, 0, stalk + r * 1.15))
-                if foot.z - r * 1.15 < spec["trunk"][2] * 0.5 or abs(foot.x + foot.y) * 0.7071 < MANGO_CLEAR:
-                    continue  # nothing below half the trunk, nothing on it
-                mango(bm, foot, r * rng.uniform(0.92, 1.05), uv, rng, stalk)
-            placed += group - 1
+            placed += hang_group(bm, p, r, uv, rng, spec, feet) - 1
         placed += 1
     slot = "fruta" if what == "fruit" else "flor"
     img = pictures.get(kind)
@@ -387,7 +408,7 @@ if __name__ == "__main__":
             roots(spec["roots"], spec["trunk"][0], bark, rng)
         for k, (centre, radii) in enumerate(spec["clumps"]):
             clump(f"copa-{k + 1}", centre, radii, rng, material(f"copa-{k + 1}", LEAF))
-        deco = random.Random(spec["seed"] + 100)
+        deco = random.Random(spec.get("deco", spec["seed"] + 100))
         pictures = {"mango": mango_picture("manga"), "panicle": ramp_picture("panicula", PANICLE_RAMP)}
         if name == "jabuticabeira":
             on_bark(spec, "flower", deco, stems)
