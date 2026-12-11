@@ -1,15 +1,2 @@
-import type { CharacterLook } from './character'
-
-/** Tio Cedinho: the old uncle who hands the farm over. White hair and beard under a straw hat. */
-export const UNCLE_LOOK: CharacterLook = {
-  body: 'homem',
-  tone: 'morena',
-  wearing: [
-    { item: 'botas' },
-    { item: 'calca', variant: 'marrom' },
-    { item: 'camisa', variant: 'verde' },
-    { item: 'cabelo-curto', variant: 'branco' },
-    { item: 'barba', variant: 'grisalho' },
-    { item: 'chapeu' },
-  ],
-}
+/** Tio Cedinho's look lives with the village's people in @ff2/shared (the village room sends it too). */
+export { UNCLE_LOOK } from '@ff2/shared'

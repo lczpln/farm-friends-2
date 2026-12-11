@@ -1,0 +1,51 @@
+{
+ "id": "conversar",
+ "label": "Conversar",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "B": "@algodao",
+   "C": "@algodao+1",
+   "H": "@algodao-1",
+   "K": "@madeira-escura"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........CCCCCCBBBBBB..........",
+   "........CCCCCCBBBBBBBBBB........",
+   "......CCCCCCCBBBBBBBBBBBBB......",
+   ".....CCCCCCBBBBBBBBBBBBBBBB.....",
+   ".....CCCCCBBBBBBBBBBBBBBBBB.....",
+   "....CCCCBBBBBBBBBBBBBBBBBBBB....",
+   "....CCCBBBBBBBBBBBBBBBBBBBBB....",
+   "....CBBBBBKKBBBKKBBBKKBBBBHH....",
+   "....BBBBBBKKBBBKKBBBKKBBBHHH....",
+   "....BBBBBBBBBBBBBBBBBBBHHHHH....",
+   "....BBBBBBBBBBBBBBBBBBHHHHHH....",
+   ".....BBBBBBBBBBBBBBBHHHHHHH.....",
+   ".....BBBBBBBBBBBBBBHHHHHHHH.....",
+   "......BBBBBBBBBBBHHHHHHHHH......",
+   ".......BBBBBBBBBHHHHHHHH........",
+   ".......BBHBBBBHHHHHHHH..........",
+   "........BBH.....................",
+   ".......BBH......................",
+   "......BBH.......................",
+   "......BB........................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

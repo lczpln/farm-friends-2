@@ -66,6 +66,11 @@ export class DialogBox {
     })
   }
 
+  /** Whether a tapped object is this box's paper (a scene's own tap handler then leaves the tap to the box). */
+  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    return gameObject === this.paper
+  }
+
   get height(): number {
     return this.paper.height
   }

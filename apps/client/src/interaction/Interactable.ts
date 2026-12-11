@@ -4,7 +4,7 @@ import type { ActionId } from '../constants/interaction'
 
 /** What lights up while a thing's bubbles are open: its sprites' rims, a cell of ground (whole tiles), or both. */
 export interface OutlineTarget {
-  images?: readonly Phaser.GameObjects.Image[]
+  images?: readonly (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[]
   cell?: Vec2
 }
 

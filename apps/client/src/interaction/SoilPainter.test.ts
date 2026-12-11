@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { ACTION, type ActionId } from '../constants/interaction'
 import { SoilPainter, type Cell } from './SoilPainter'
 
-function painter() {
+/** The field is the cells with u below FIELD_EDGE; marking it always succeeds unless a cell needs nothing. */
+const FIELD_EDGE = 10
+
+function painter(needsWork: (cell: Cell) => boolean = () => true) {
   const marks: string[] = []
-  const tool = new SoilPainter((cell: Cell, action: ActionId) => {
-    marks.push(`${action}@${cell.u},${cell.v}`)
-    return true
-  })
+  const tool = new SoilPainter(
+    (cell: Cell, action: ActionId) => {
+      if (cell.u >= FIELD_EDGE || !needsWork(cell)) return false
+      marks.push(`${action}@${cell.u},${cell.v}`)
+      return true
+    },
+    (cell: Cell) => cell.u < FIELD_EDGE,
+  )
   return { tool, marks }
 }
 
@@ -30,20 +37,37 @@ describe('SoilPainter (way 3)', () => {
     tool.release()
     expect(tool.isHolding).toBe(true)
     expect(tool.paintsOnDrag).toBe(true)
-    expect(tool.tap({ u: 4, v: 4 })).toBe(true)
+    expect(tool.tap({ u: 4, v: 4 })).toBe('marked')
     tool.dragOver({ u: 4, v: 5 })
     tool.release()
     expect(tool.isHolding).toBe(true)
     tool.done()
-    expect(tool.tap({ u: 9, v: 9 })).toBe(false)
+    expect(tool.tap({ u: 9, v: 9 })).toBe('none')
     expect(marks).toEqual(['water@2,3', 'water@4,4', 'water@4,5'])
   })
 
   it('does nothing on the ground while idle', () => {
     const { tool, marks } = painter()
     tool.dragOver({ u: 1, v: 1 })
-    expect(tool.tap({ u: 1, v: 1 })).toBe(false)
+    expect(tool.tap({ u: 1, v: 1 })).toBe('none')
     expect(tool.paintsOnDrag).toBe(false)
     expect(marks).toEqual([])
+  })
+
+  it('a tap where the tool can never work puts it down; one where it only needs nothing now keeps it', () => {
+    const watered = { u: 3, v: 3 }
+    const { tool, marks } = painter((cell) => cell.u !== watered.u || cell.v !== watered.v)
+    tool.press(ACTION.water, { u: 2, v: 2 })
+    tool.release()
+    expect(tool.tap(watered)).toBe('marked')
+    expect(tool.isHolding).toBe(true)
+    // A drag that wanders out of the field keeps the tool: only a tap puts it away.
+    tool.dragOver({ u: FIELD_EDGE + 1, v: 2 })
+    expect(tool.isHolding).toBe(true)
+    expect(tool.tap({ u: FIELD_EDGE + 2, v: 2 })).toBe('putDown')
+    expect(tool.isHolding).toBe(false)
+    expect(tool.paintsOnDrag).toBe(false)
+    expect(tool.tap({ u: 4, v: 4 })).toBe('none')
+    expect(marks).toEqual(['water@2,2'])
   })
 })
