@@ -151,6 +151,12 @@ export class BagPanel {
     this.button.hop()
   }
 
+  /** Something of the player's went back in (the tool in hand): the button hops, but nothing new is shown. */
+  nudgeButton(): void {
+    if (this.isOpen) return
+    this.button.hop(false)
+  }
+
   toggle(): void {
     this.play(SOUND.tap)
     if (this.isOpen) this.close()

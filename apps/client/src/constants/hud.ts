@@ -147,9 +147,11 @@ export const TOOL_CHIP = {
   takeUpMs: 200,
   takeUpEase: 'Back.easeOut',
   /** Put away (its check, or a tap where the tool can never work): the chip drops off the bottom of the screen. */
+  /** It first jolts up this far on the frame of the touch, so the touch is answered at once (critic, PR 89 r1). */
+  putAwayJolt: atDensity(1),
   putAwayDrop: atDensity(40),
-  putAwayMs: 180,
-  putAwayEase: 'Back.easeIn',
+  putAwayMs: 150,
+  putAwayEase: 'Quad.easeIn',
 } as const
 
 /** The bottom of the HUD's top left corner (the medal's ring): what sits under the HUD starts lower. */

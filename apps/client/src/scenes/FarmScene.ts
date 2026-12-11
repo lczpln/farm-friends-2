@@ -707,13 +707,14 @@ export class FarmScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.lastAction = choice
-    this.audio.play(SOUND.tap)
     if (this.isPaint(choice)) {
-      // A tap on a paint bubble: its cell is marked and the tool stays in hand until "Pronto".
+      // A tap on a paint bubble: its cell is marked and the tool comes out of the Bolsa into the hand until put away.
       this.painter.release()
+      this.audio.play(this.painter.isHolding ? SOUND.toolTaken : SOUND.tap)
       if (this.painter.isHolding) this.chip.show(this.toolLook(choice))
       return
     }
+    this.audio.play(SOUND.tap)
     this.putToolDown()
     if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.walk) this.walkTo(choice.tile.x, choice.tile.y)
@@ -993,9 +994,9 @@ export class FarmScene extends Phaser.Scene {
   /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
   private putToolAway(): void {
     this.painter.done()
-    this.chip.putAway()
+    const tool = this.chip.putAway()
     this.costTag.hide()
-    this.audio.play(SOUND.close)
+    if (tool) this.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
 }
 

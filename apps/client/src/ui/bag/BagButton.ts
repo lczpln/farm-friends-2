@@ -66,10 +66,10 @@ export class BagButton {
     this.place(0)
   }
 
-  /** Something landed in the bag: the button hops, and the pip says so until the bag is opened. */
-  hop(): void {
-    if (!this.pip.visible) this.bouncePip()
-    this.pip.setVisible(true)
+  /** Something landed in the bag: the button hops, and (when it is news) the pip says so until the bag is opened. */
+  hop(news = true): void {
+    if (news && !this.pip.visible) this.bouncePip()
+    if (news) this.pip.setVisible(true)
     const lift = { y: 0 }
     this.scene.tweens.add({
       targets: lift,

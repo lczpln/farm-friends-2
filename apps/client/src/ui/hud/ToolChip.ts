@@ -106,12 +106,24 @@ export class ToolChip {
     }
   }
 
-  /** The player put the tool away: the chip slides down off the screen, then hides. */
-  putAway(): void {
-    if (!this.isShown) return
-    this.leaving = this.slideTween(this.slide, TOOL_CHIP.putAwayDrop, TOOL_CHIP.putAwayMs, TOOL_CHIP.putAwayEase, () =>
-      this.hide(),
+  /**
+   * The player put the tool away: the tool leaves its niche (the caller flies it to the Bolsa from the returned point),
+   * the chip jolts up on the very frame of the touch, then drops off the screen empty and hides (critic, PR 89 r1).
+   */
+  putAway(): { iconId: string; x: number; y: number } | undefined {
+    const look = this.look
+    if (!this.isShown || !look) return undefined
+    const from = { iconId: look.iconId, x: this.tool.x, y: this.tool.y }
+    this.tool.setVisible(false)
+    this.count.setVisible(false)
+    this.leaving = this.slideTween(
+      -TOOL_CHIP.putAwayJolt,
+      TOOL_CHIP.putAwayDrop,
+      TOOL_CHIP.putAwayMs,
+      TOOL_CHIP.putAwayEase,
+      () => this.hide(),
     )
+    return from
   }
 
   /** A tool taken in hand: the chip rises from below the screen and settles with a small bounce. */

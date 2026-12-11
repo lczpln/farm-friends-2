@@ -25,6 +25,10 @@ export const SOUND = {
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',
+  /** The tool in hand lands back in the Bolsa (provisional: the item sound until its own leather/cloth sound). */
+  toolStowed: 'item_pegar',
+  /** A tool taken out of the Bolsa into the hand (provisional: the bubble tap until its own sound). */
+  toolTaken: 'ui_toque',
   levelUp: 'jingle_nivel',
   lowEnergy: 'energia_baixa',
   coin: 'moeda',

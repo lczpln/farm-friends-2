@@ -45,6 +45,7 @@ export class FarmFeel {
   ) {
     feedback.on('harvested', (event) => this.harvested(event))
     feedback.on('collected', (event) => this.collected(event))
+    feedback.on('toolStowed', (event) => this.toolStowed(event))
     feedback.on('harvestJudged', (event) => this.harvestJudged(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
@@ -85,6 +86,21 @@ export class FarmFeel {
       () => {
         bag.pulseButton()
         audio.play(SOUND.itemIn)
+      },
+    )
+  }
+
+  /** The tool goes back into the Bolsa: it shows where the tool went, so putting it away never reads as an error. */
+  private toolStowed(event: FeedbackEvents['toolStowed']): void {
+    const { flying, bag, audio } = this.parts
+    flying.fly(
+      event.iconId,
+      { x: event.screenX, y: event.screenY },
+      () => bag.buttonCentre(),
+      1,
+      () => {
+        bag.nudgeButton()
+        audio.play(SOUND.toolStowed)
       },
     )
   }
