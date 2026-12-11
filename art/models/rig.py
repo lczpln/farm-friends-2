@@ -108,15 +108,18 @@ def key_world(arm, bone, euler_deg, frame):
     pb.rotation_quaternion = (rest.inverted() @ rot_w @ rest).to_quaternion()
     pb.keyframe_insert("rotation_quaternion", frame=frame)
 
-def action(arm, name, frames, pose_at):
+def action(arm, name, frames, pose_at, first=1):
+    """Key the clip at frames first..first+frames. The glTF keeps those times as they are and atelier stretches a clip
+    from time 0 to its last key, so with first=1 its sheet frame f shows the pose at t=(7f/6 - 1)/6 (between two keys);
+    first=0 makes sheet frame f the pose at t=f/frames exactly."""
     arm.animation_data_create()
     act = bpy.data.actions.new(name)
     arm.animation_data.action = act
     for f in range(frames + 1):
-        pose_at(f / frames, f + 1)
+        pose_at(f / frames, f + first)
     track = arm.animation_data.nla_tracks.new()
     track.name = name
-    track.strips.new(name, 1, act)
+    track.strips.new(name, first, act)
     arm.animation_data.action = None
 
 def lerp_keys(keys, t):

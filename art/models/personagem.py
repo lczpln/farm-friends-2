@@ -395,12 +395,12 @@ def basis(z_to, x_to):
 # The axe comes straight down over the head (Lucas 2026-12-11: "erguer o machado acima da cabeça... um golpe reto de
 # cima para baixo, assim como na mineração"): its edge leads the stroke and its broad face stands upright (solved in
 # hand space for the bite; critic r20: an edge laid flat showed the thin bit and read as a spear)
-AXE_EDGE = (0, 0.71, 0.71)
-# ...and its handle runs on from the fists the way an overhead chop holds it (solved so the bit stands high over the hat
-# on the wind-up and the handle tips down about 30 degrees into the trunk at the bite; the hoe-style grip held it at
-# right angles to the forearm, which laid it flat behind the head and at the knees, critic r18); held near the bit so
+AXE_EDGE = (0, 0.99, 0.14)
+# ...and its handle runs on in line with the forearms, 8 degrees off (Lucas 2026-12-11: "erguer rente à posição do
+# braço"; a grip 49 degrees off the forearm left the axe at 45 degrees with the arms straight up), so the bit stands
+# straight over the hat on the wind-up and the wrists break to tip the handle 30 degrees down into the trunk; held near the bit so
 # little handle shows past the fists and the bit is the biggest light mass (critic r19: a long handle read as a spear)
-AXE_HANDLE = (-0.3, 0.4, -0.4)
+AXE_HANDLE = (0, 0.14, -0.99)
 
 
 def tools(arm, bones, art_per_unit):
@@ -468,7 +468,12 @@ def pose(arm, frame, v):
 
 
 def cycle(arm, name, frames, keys):
-    action(arm, name, frames, lambda t, frame: pose(arm, frame, lerp_keys(keys, t)))
+    action(arm, name, frames, lambda t, frame: pose(arm, frame, lerp_keys(keys, t)), 0 if name in EXACT_CYCLES else 1)
+
+
+# Cycles keyed from frame 0, so each sheet frame shows its key's pose whole (rig.action); the others keep the older
+# keying, where a sheet frame falls between two keys, until each is re-timed and reviewed
+EXACT_CYCLES = {"cortar"}
 
 
 # The walk: each foot is planted for half the cycle and slides back under the body at an even pace (the stance), so the
@@ -517,7 +522,7 @@ def walk(arm):
 ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
 
 # The cortar rest: the axe held in both hands, the left on the knob below the right
-CORTAR_REST = {"arm.r": -34, "arm.l": -28, "armz.l": -16, "fore.r": -68, "fore.l": -68}
+CORTAR_REST = {"arm.r": -60, "arm.l": -54, "army.r": -15, "armz.l": -16, "fore.r": -14, "fore.l": -14}
 
 # the portrait (character screen, Lucas 2026-12-10): drawn at PORTRAIT_ART px tall, the torso, arms and head rise one
 # whole art pixel on the in-breath (the legs stay), so the breath shows and never shuffles shading below a pixel
@@ -555,18 +560,20 @@ CYCLES = {
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
     # cortar (Lucas 2026-12-11, after playing the sideways swing: two hands, the axe raised over the head and brought
-    # straight down, like minerar): the axe raised high over the head with a lean back (the bit up and back, never
-    # level behind the head: that reads flat in the side views), brought down hard into the
-    # trunk in front, the body sinking into it (the hit on frame 3, t=0.33), held on the bite, then pulled free and
-    # back to rest
+    # straight down, like minerar; then "erguer rente à posição do braço": the axe straight up in line with the arms).
+    # Keyed exactly per sheet frame (EXACT_CYCLES): rest (the axe tipped a little out, critic r22: straight down by the
+    # leg read as a rifle), lifting, the axe up over the hat with a lean back, tipped a little out so the bit clears the
+    # hat in the front view (frame 2, held; critic r22), the bite with the body sinking into it (frame 3), held, pulled free
     "cortar": (6, [(0, CORTAR_REST),
-                   (0.16, {"arm.r": -180, "arm.l": -172, "armz.l": -20, "fore.r": -20, "fore.l": -20, "spine": -14,
-                           "lift": 0.03, "head": -8}),
-                   (0.33, {"arm.r": -84, "arm.l": -78, "armz.l": -18, "fore.r": -14, "fore.l": -14, "spine": 0,
+                   (1 / 6, {"arm.r": -110, "arm.l": -102, "armz.l": -18, "fore.r": -15, "fore.l": -15, "spine": -7,
+                           "lift": 0.015, "head": -4}),
+                   (2 / 6, {"arm.r": -158, "arm.l": -150, "army.r": -10, "army.l": 10, "armz.l": -20, "fore.r": -16,
+                           "fore.l": -16, "spine": -14, "lift": 0.03, "head": -8}),
+                   (3 / 6, {"arm.r": -98, "arm.l": -92, "armz.l": -18, "fore.r": 30, "fore.l": 30, "spine": 0,
                            "drop": 0.04}),
-                   (0.45, {"arm.r": -80, "arm.l": -74, "armz.l": -18, "fore.r": -12, "fore.l": -12, "spine": 2,
+                   (4 / 6, {"arm.r": -94, "arm.l": -88, "armz.l": -18, "fore.r": 34, "fore.l": 34, "spine": 2,
                            "drop": 0.05}),
-                   (0.7, {"arm.r": -110, "arm.l": -104, "armz.l": -18, "fore.r": -20, "fore.l": -20, "spine": 2,
+                   (5 / 6, {"arm.r": -106, "arm.l": -100, "armz.l": -18, "fore.r": 26, "fore.l": 26, "spine": 2,
                           "drop": 0.03}),
                    (1, CORTAR_REST)]),
     # minerar (Lucas 2026-12-11: like the axe, the blow stops on impact): the pickaxe raised high over the head with a
