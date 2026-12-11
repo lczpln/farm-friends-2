@@ -74,14 +74,14 @@ export const WALK_STEP_FRAMES: readonly number[] = [0, 4]
 /** The walk cycle's pace as drawn (art/characters/*.json, walk `fps`). */
 export const WALK_DRAWN_FPS = 10
 /**
- * The ground one step of the walk covers, in tiles: how far the planted foot slides back under the body (art/models/
- * personagem.py WALK_STRIDE_DEG; measured on the model: 0.978 units of the 2.64 that make a tile's side).
+ * Footsteps per second while walking (critic, 2026-12-11): a calm walk. Holding the ground exactly at the walking speed
+ * would take about 8.7 steps a second with these short legs, which reads as frantic; at this pace the planted foot slides
+ * a little, hidden by the dust and the shadow.
  */
-export const WALK_STEP_TILES = 0.37
-/** The ground the walk cycle covers per second as drawn, in tiles. */
-const WALK_DRAWN_TILES_PER_SECOND = (WALK_STEP_TILES * WALK_STEP_FRAMES.length * WALK_DRAWN_FPS) / WALK_CYCLE_FRAMES
-/** The walk cycle plays this much faster than drawn, so the planted foot keeps pace with the ground going by. */
-export const WALK_CYCLE_TIME_SCALE = WALK_SPEED_TILES_PER_SECOND / WALK_DRAWN_TILES_PER_SECOND
+export const WALK_STEPS_PER_SECOND = 3
+/** The walk cycle plays this much faster than drawn, to take WALK_STEPS_PER_SECOND. */
+export const WALK_CYCLE_TIME_SCALE =
+  (WALK_STEPS_PER_SECOND * WALK_CYCLE_FRAMES) / (WALK_STEP_FRAMES.length * WALK_DRAWN_FPS)
 /** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
 export const STEP_DUST_BACK_TILES = 0.12
 
