@@ -143,6 +143,13 @@ export const TOOL_CHIP = {
   dropColumns: 5,
   dropStepX: 13,
   dropStepY: 15,
+  /** Taken in hand: the chip rises from below the screen and overshoots a little before it settles. */
+  takeUpMs: 200,
+  takeUpEase: 'Back.easeOut',
+  /** Put away (its check, or a tap where the tool can never work): the chip drops off the bottom of the screen. */
+  putAwayDrop: atDensity(40),
+  putAwayMs: 180,
+  putAwayEase: 'Back.easeIn',
 } as const
 
 /** The bottom of the HUD's top left corner (the medal's ring): what sits under the HUD starts lower. */

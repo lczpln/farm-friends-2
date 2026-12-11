@@ -341,8 +341,11 @@ export class FarmScene extends Phaser.Scene {
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
-    this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
-    this.chip = new ToolChip(this, () => this.putToolDown())
+    this.painter = new SoilPainter(
+      (cell, action, seedId) => this.markCell(cell, action, seedId),
+      (cell) => this.isFieldCell(cell),
+    )
+    this.chip = new ToolChip(this, () => this.putToolAway())
     this.hud = new FarmHud(this, this.store, {
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones) => this.audio.play(id, semitones),
@@ -648,7 +651,9 @@ export class FarmScene extends Phaser.Scene {
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
     const cell = cellOf(tile.x, tile.y)
-    if (this.painter.tap(cell)) return
+    const painted = this.painter.tap(cell)
+    if (painted === 'putDown') this.putToolAway()
+    if (painted !== 'none') return
     if (this.doubleTap.tap(cell, this.time.now) && this.isRipe(cell.u, cell.v)) {
       this.bubbles.close()
       this.markCell(cell, ACTION.harvest)
@@ -810,9 +815,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
   private markCell(cell: Cell, action: ActionId, seedId?: string): boolean {
-    if (!this.plots) return false
-    if (!this.interactions.cellInZone(cell.u, cell.v, ZONE_KIND.plot)) return false
-    if (this.map.collision.isBlockedAt(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE)) return false
+    if (!this.plots || !this.isFieldCell(cell)) return false
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId }
     const refusal = this.plots.check(job, this.work.pending)
     if (refusal) {
@@ -820,6 +823,14 @@ export class FarmScene extends Phaser.Scene {
       return false
     }
     return this.work.add(job)
+  }
+
+  /** A cell the plot tools can ever work: in the field, with nothing built on it. */
+  private isFieldCell(cell: Cell): boolean {
+    return (
+      this.interactions.cellInZone(cell.u, cell.v, ZONE_KIND.plot) &&
+      !this.map.collision.isBlockedAt(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE)
+    )
   }
 
   /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. */
@@ -977,6 +988,14 @@ export class FarmScene extends Phaser.Scene {
     this.painter.done()
     this.chip.hide()
     this.costTag.hide()
+  }
+
+  /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
+  private putToolAway(): void {
+    this.painter.done()
+    this.chip.putAway()
+    this.costTag.hide()
+    this.audio.play(SOUND.close)
   }
 }
 
