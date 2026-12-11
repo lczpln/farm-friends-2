@@ -125,8 +125,8 @@ export class EnergyBar {
     const innerTop = this.top + ENERGY_BAR.insetY
     const innerWidth = this.track.width - ENERGY_BAR.insetLeft - ENERGY_BAR.insetRight
     const innerHeight = this.track.height - ENERGY_BAR.insetY * 2
-    const { count, full, partial } = energySegments(this.energy, this.max)
-    const spans = segmentSpans(innerWidth, count, ENERGY_BAR.gap)
+    const { count, full, partial, lastShare } = energySegments(this.energy, this.max)
+    const spans = segmentSpans(innerWidth, count, ENERGY_BAR.gap, lastShare)
     this.fill.clear()
     spans.forEach((span, i) => {
       const width = i < full ? span.width : i === full ? Math.round(span.width * partial) : 0

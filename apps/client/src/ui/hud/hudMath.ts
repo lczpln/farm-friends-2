@@ -1,19 +1,26 @@
 import { CLOCK, ENERGY_PER_SEGMENT, RING_LIGHT_STEPS, XP_RING } from '../../constants/hud'
 
-/** How the energy bar shows `energy` of `max`: its segments, how many are full, and how much of the next one is. */
+/**
+ * How the energy bar shows `energy` of `max`: its segments, how many are full, and how much of the next one is. A bar
+ * that is not a whole number of segments (the bar grows 5 every 5 Níveis) ends in a short segment holding the rest.
+ */
 export interface EnergySegments {
   count: number
   full: number
   /** 0..1 of the segment after the full ones. */
   partial: number
+  /** The last segment's size as a share of a whole one, 0..1. */
+  lastShare: number
 }
 
 export function energySegments(energy: number, max: number): EnergySegments {
   const count = Math.max(1, Math.ceil(max / ENERGY_PER_SEGMENT))
+  const lastHolds = max - (count - 1) * ENERGY_PER_SEGMENT
   const clamped = Math.min(Math.max(energy, 0), max)
-  const full = Math.min(count, Math.floor(clamped / ENERGY_PER_SEGMENT))
-  const partial = full >= count ? 0 : (clamped - full * ENERGY_PER_SEGMENT) / ENERGY_PER_SEGMENT
-  return { count, full, partial }
+  const full = Math.min(count - 1, Math.floor(clamped / ENERGY_PER_SEGMENT)) + (clamped >= max ? 1 : 0)
+  const holds = full === count - 1 ? lastHolds : ENERGY_PER_SEGMENT
+  const partial = full >= count ? 0 : (clamped - full * ENERGY_PER_SEGMENT) / holds
+  return { count, full, partial, lastShare: lastHolds / ENERGY_PER_SEGMENT }
 }
 
 /** One segment's place inside the bar's fill: its left edge and width, whole pixels. */
@@ -22,15 +29,21 @@ export interface Span {
   width: number
 }
 
-/** Cuts `width` px into `count` segments `gap` px apart; the pixels left over widen the first segments by one. */
-export function segmentSpans(width: number, count: number, gap: number): Span[] {
+/**
+ * Cuts `width` px into `count` segments `gap` px apart, the last one `lastShare` of a whole one; the pixels left
+ * over widen the first segments by one.
+ */
+export function segmentSpans(width: number, count: number, gap: number, lastShare = 1): Span[] {
   const room = width - gap * (count - 1)
-  const base = Math.floor(room / count)
-  const extra = room - base * count
+  const lastWidth = count === 1 ? room : Math.round((room / (count - 1 + lastShare)) * lastShare)
+  const evenRoom = room - lastWidth
+  const even = count - 1
+  const base = even > 0 ? Math.floor(evenRoom / even) : 0
+  const extra = evenRoom - base * even
   const spans: Span[] = []
   let x = 0
   for (let i = 0; i < count; i++) {
-    const segment = base + (i < extra ? 1 : 0)
+    const segment = i === even ? lastWidth : base + (i < extra ? 1 : 0)
     spans.push({ x, width: segment })
     x += segment + gap
   }
