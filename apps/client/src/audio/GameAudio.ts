@@ -1,9 +1,17 @@
 import Phaser from 'phaser'
 import { AUDIO_BUS_VOLUME, AUDIO_DETUNE_CENTS, AUDIO_FADE_MS, AUDIO_MANIFEST_KEY, AUDIO_PATH } from '../constants/audio'
+import { SoundPrefs } from '../state/SoundPrefs'
+import { busGain } from './soundSettings'
 import { SoundStreak } from './soundStreak'
 import { pickSound, soundsFor, type SoundManifest } from './soundManifest'
 
 const CENTS_PER_SEMITONE = 100
+
+/**
+ * How far each loop is through its fade (0 silent, 1 at its volume). Kept for the whole game, so a music carried into
+ * the next scene finishes its fade there, and a change in the menu keeps every fade where it is.
+ */
+const fades = new WeakMap<Phaser.Sound.BaseSound, number>()
 
 /**
  * Plays the exported sounds: one-shots with a random variant and a small random pitch, and one music and one
@@ -17,9 +25,13 @@ export class GameAudio {
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
   private readonly streak = new SoundStreak()
+  private readonly prefs: SoundPrefs
 
   constructor(private readonly scene: Phaser.Scene) {
     this.manifest = scene.cache.json.get(AUDIO_MANIFEST_KEY) as SoundManifest | undefined
+    this.prefs = SoundPrefs.of(scene.game)
+    const stop = this.prefs.watch(() => this.applyVolumes())
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
   }
 
   /** Queues the files of these ids that are not loaded yet and starts loading them; `onLoaded` runs once they are in. */
@@ -81,9 +93,13 @@ export class GameAudio {
   playAcrossScenes(id: string): void {
     this.load([id], () => {
       if (!this.scene.sys.isActive()) return
-      const music = this.scene.sound.get(id) ?? this.scene.sound.add(id, { loop: true, volume: 0 })
+      let music = this.scene.sound.get(id)
+      if (!music) {
+        music = this.scene.sound.add(id, { loop: true, volume: 0 })
+        fades.set(music, 0)
+      }
       if (!music.isPlaying) music.play()
-      this.fadeTo(music, this.busVolume(id))
+      this.fadeTo(music, 1)
     })
   }
 
@@ -116,17 +132,41 @@ export class GameAudio {
     if (!wanted || current?.key === wanted || !this.scene.cache.audio.exists(wanted)) return current
     if (current) this.fadeTo(current, 0, () => current.destroy())
     const next = this.scene.sound.add(wanted, { loop: true, volume: 0 })
+    fades.set(next, 0)
     next.play()
-    this.fadeTo(next, this.busVolume(wanted))
+    this.fadeTo(next, 1)
     return next
   }
 
-  private fadeTo(sound: Phaser.Sound.BaseSound, volume: number, then?: () => void): void {
-    this.scene.tweens.add({ targets: sound, volume, duration: AUDIO_FADE_MS, onComplete: then })
+  /** Fades a loop to `share` of its volume; the volume is read at every step, so the menu's sliders reach it. */
+  private fadeTo(sound: Phaser.Sound.BaseSound, share: number, then?: () => void): void {
+    const fade = { share: fades.get(sound) ?? 1 }
+    this.scene.tweens.add({
+      targets: fade,
+      share,
+      duration: AUDIO_FADE_MS,
+      onUpdate: () => {
+        fades.set(sound, fade.share)
+        this.setLoopVolume(sound)
+      },
+      onComplete: then,
+    })
   }
 
-  /** The volume a sound plays at: its bus's (AUDIO_BUS_VOLUME). */
+  /** The player changed the sound settings: every loop playing takes its new volume at once. */
+  private applyVolumes(): void {
+    for (const sound of this.scene.sound.getAllPlaying()) {
+      if ((sound as Phaser.Sound.WebAudioSound).loop) this.setLoopVolume(sound)
+    }
+  }
+
+  private setLoopVolume(sound: Phaser.Sound.BaseSound): void {
+    ;(sound as Phaser.Sound.WebAudioSound).setVolume((fades.get(sound) ?? 1) * this.busVolume(sound.key))
+  }
+
+  /** The volume a sound plays at: its bus's level in the mix (AUDIO_BUS_VOLUME) times the player's setting for it. */
   busVolume(key: string): number {
-    return AUDIO_BUS_VOLUME[this.manifest?.sounds[key]?.bus ?? ''] ?? 1
+    const bus = this.manifest?.sounds[key]?.bus
+    return (AUDIO_BUS_VOLUME[bus ?? ''] ?? 1) * busGain(this.prefs.settings, bus)
   }
 }

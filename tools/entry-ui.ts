@@ -15,7 +15,16 @@ import { REPO_ROOT } from './lib/paths'
 import { ART_DENSITY } from './lib/paths'
 import type { JsonValue } from './lib/pyJson'
 import { ART_PIXEL, type Scene, writeScene } from './lib/scene'
-import { BAG_SHEET_ART, bagFrameScene, bagPaperScene, bagPaperSize } from '../apps/client/src/constants/entryArt'
+import {
+  BAG_SHEET_ART,
+  bagFrameScene,
+  bagPaperScene,
+  bagPaperSize,
+  MENU_SCENE,
+  MENU_SHEET_ART,
+  menuPaperSize,
+  menuXpBarSize,
+} from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
@@ -79,6 +88,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'hud-aba': { label: 'aba de papel da bolsa', material: PAPER, preset: 'Etiqueta', w: 40, h: 26 },
   'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
   ...bagSheetWidgets(),
+  ...menuSheetWidgets(),
 }
 
 /** One wood frame and its paper for every row count the bag sheet can show. */
@@ -103,6 +113,25 @@ function bagSheetWidgets(): Record<string, Widget> {
     }
   }
   return widgets
+}
+
+/** The menu under the Nível medal: its wood frame and strap, its paper, the XP and volume slots. */
+function menuSheetWidgets(): Record<string, Widget> {
+  const paper = menuPaperSize()
+  const border = MENU_SHEET_ART.border * 2
+  return {
+    [MENU_SCENE.frame]: {
+      label: 'moldura de tábua do menu do Nível',
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    },
+    [MENU_SCENE.paper]: { label: 'papel do menu do Nível', material: PAPER, preset: 'Etiqueta', ...paper },
+    [MENU_SCENE.volumeTrack]: { label: 'trilho do volume', material: SLOT, preset: null, ...MENU_SHEET_ART.track },
+    [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
+    [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
+  }
 }
 
 export function scene(id: string, { label, material, preset, values, w, h }: Widget): Scene {
