@@ -84,8 +84,10 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 |---|---|---|
 | `machado_1..3` | Axe on a trunk | v1 |
 | `arvore_cai` | Tree falls (creak + crash) | v1 |
+| `toras_caem` | The felled trunk breaks into logs that land, a few short wooden thuds (~0.4 s; each log then flies to the bag with `item_pegar`) | v1 |
 | `toco_arrancar` | Pull a stump | v1 |
 | `foice_1..2` | Cut scrub/tall weeds | v1 |
+| `foice_zas_1..2` | The foice's slash through the air, at the swing (before `foice_N`) | v1 |
 | `galhos` | Pick up twigs | v1 |
 | `picareta_1..3` | Pickaxe on rock | v1 |
 | `pedra_quebra` | Rock breaks | v1 |
