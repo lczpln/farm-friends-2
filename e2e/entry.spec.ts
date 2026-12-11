@@ -4,8 +4,6 @@ import { E2E_HOUR } from './game'
 
 /** ?entrada shows the entry screens even with the debug API on (?debug alone goes straight to the farm). */
 const ENTRY_URL = `/?debug&entrada&${E2E_HOUR}`
-const STEP_TIMEOUT_MS = 10_000
-const WHOLE_ENTRY_TIMEOUT_MS = 90_000
 /** Taps on the speech box (bottom of the screen) until the deed's field shows. */
 const MAX_DIALOG_TAPS = 20
 /** Phaser checks the canvas's place on the page every 500 ms (ScaleManager.resizeInterval); wait past one check. */
@@ -17,11 +15,11 @@ const scenes = (page: Page) => page.evaluate(() => window.__ff2entry!.scenes())
 const buttons = (page: Page) => page.evaluate(() => window.__ff2entry!.buttons())
 
 async function waitForScene(page: Page, key: string): Promise<void> {
-  await expect.poll(() => scenes(page), { timeout: STEP_TIMEOUT_MS }).toContain(key)
+  await expect.poll(() => scenes(page)).toContain(key)
 }
 
 async function press(page: Page, label: string): Promise<void> {
-  await expect.poll(() => buttons(page), { timeout: STEP_TIMEOUT_MS }).toContain(label)
+  await expect.poll(() => buttons(page)).toContain(label)
   expect(await page.evaluate((l) => window.__ff2entry!.press(l), label)).toBe(true)
 }
 
@@ -50,16 +48,13 @@ async function checkRevealLayout(page: Page): Promise<void> {
   let dialog: ScreenRect | undefined
   let covered = false
   await expect
-    .poll(
-      async () => {
-        const layout = await page.evaluate(() => window.__ff2entry!.layout())
-        for (const button of layout.buttons) for (const box of layout.dialogs) covered ||= overlaps(button.rect, box)
-        dialog = layout.dialogs[0] ?? dialog
-        if (dialog) await tapRect(page, dialog)
-        return layout.buttons.map((button) => button.label)
-      },
-      { timeout: STEP_TIMEOUT_MS },
-    )
+    .poll(async () => {
+      const layout = await page.evaluate(() => window.__ff2entry!.layout())
+      for (const button of layout.buttons) for (const box of layout.dialogs) covered ||= overlaps(button.rect, box)
+      dialog = layout.dialogs[0] ?? dialog
+      if (dialog) await tapRect(page, dialog)
+      return layout.buttons.map((button) => button.label)
+    })
     .toContain('Começar')
   expect(covered).toBe(false)
   const layout = await page.evaluate(() => window.__ff2entry!.layout())
@@ -81,13 +76,10 @@ async function openTitle(page: Page): Promise<string[]> {
   await waitForScene(page, 'title')
   // The tap is taken once the game has loaded behind the bar.
   await expect
-    .poll(
-      async () => {
-        await tapScreen(page, 0.5)
-        return scenes(page)
-      },
-      { timeout: STEP_TIMEOUT_MS },
-    )
+    .poll(async () => {
+      await tapScreen(page, 0.5)
+      return scenes(page)
+    })
     .not.toContain('title')
   return errors
 }
@@ -125,8 +117,6 @@ async function signDeed(page: Page): Promise<void> {
 }
 
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
-  // the whole entry flow, three character steps and two loads of the game: more than the default 30 s on CI's 2 cores
-  test.setTimeout(WHOLE_ENTRY_TIMEOUT_MS)
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
@@ -160,12 +150,12 @@ test('a new player goes from the title through login, character and farm creatio
   await signDeed(page)
   await checkRevealLayout(page)
   await press(page, 'Começar')
-  await page.waitForFunction(() => window.__ff2?.ready === true, null, { timeout: STEP_TIMEOUT_MS })
+  await page.waitForFunction(() => window.__ff2?.ready === true)
   expect(errors).toEqual([])
 
   // Back on the title, a player with a farm goes straight in.
   await openTitle(page)
-  await page.waitForFunction(() => window.__ff2?.ready === true, null, { timeout: STEP_TIMEOUT_MS })
+  await page.waitForFunction(() => window.__ff2?.ready === true)
   expect(await scenes(page)).toEqual(['farm'])
 })
 
@@ -206,20 +196,17 @@ test('without the server the title says so in Portuguese, the loading hen leaves
   const texts = () => page.evaluate(() => window.__ff2entry!.texts())
 
   // Once the game has loaded, the loading bar goes and the hen that walked on it goes with it (never left on air).
-  await expect.poll(texts, { timeout: STEP_TIMEOUT_MS }).toContain('Toque para começar')
-  await expect.poll(() => page.evaluate(() => window.__ff2entry!.hen()), { timeout: STEP_TIMEOUT_MS }).toBeNull()
+  await expect.poll(texts).toContain('Toque para começar')
+  await expect.poll(() => page.evaluate(() => window.__ff2entry!.hen())).toBeNull()
 
   // The tap is taken once the game has loaded behind the bar; then the try shows "Conectando" and fails.
   await expect
-    .poll(
-      async () => {
-        await tapScreen(page, 0.5)
-        return (await texts()).some((text) => text.startsWith('Conectando') || text === offline)
-      },
-      { timeout: STEP_TIMEOUT_MS },
-    )
+    .poll(async () => {
+      await tapScreen(page, 0.5)
+      return (await texts()).some((text) => text.startsWith('Conectando') || text === offline)
+    })
     .toBe(true)
-  await expect.poll(texts, { timeout: STEP_TIMEOUT_MS }).toContain(offline)
+  await expect.poll(texts).toContain(offline)
   expect(await scenes(page)).toEqual(['title'])
 
   // Back online, it tries again by itself (every few seconds) and goes on to the login without a tap.
