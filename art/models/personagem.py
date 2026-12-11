@@ -107,6 +107,13 @@ def merged(obj, extra):
     return obj
 
 
+def flat_top(obj, z):
+    """Press a mesh flat above height z: a straw crown's flat top (critic 2026-12-11: a domed tip read as a cone)."""
+    for v in obj.data.vertices:
+        v.co.z = min(v.co.z, z)
+    return obj
+
+
 def keep_above_fringe(obj, z, fringe):
     """keep_above, with the front edge lowered by fringe(x) (x in head radii, a drop in head radii): the cap's own
     edge cut into a fringe, so the hairline is not one straight line (Lucas 2026-12-10) and no lock is a separate blob
@@ -177,8 +184,12 @@ QUIFF_TURN = 16  # degrees it turns, its tip to one side
 EYE_X = 0.1
 EYE_Z = 0.0
 EYE_R = (0.085, 0.012, 0.12)  # flush: a bulge shades the face around it
-HAT_BRIM_Z = 0.47
-HAT_CROWN_H = 0.5
+HAT_BRIM_Z = 0.36
+HAT_CROWN_H = 0.62
+# the crown is pressed flat this high over the brim, so its top is a few px wide at 1x
+HAT_CROWN_TOP = 0.52
+HAT_CROWN_R = 0.86
+HAT_BRIM_R = 1.4
 
 
 def tip_back(obj):
@@ -334,10 +345,10 @@ def wardrobe(arm, b, bones):
     # chapeu: a straw hat, tipped back so the eyes show under its brim from the iso camera: a flat brim, a domed
     # crown rising above it (its own slot, a tone darker) and a thin band between them
     brim_z = HEAD_Z + HAT_BRIM_Z
-    on_head(tip_back(disc("chapeu.aba", HEAD_R * 1.38, 0.04, (0, 0.1, brim_z), "chapeu")), arm)
-    crown = ellipsoid("chapeu.copa", (HEAD_R * 0.72, HEAD_R * 0.72, HAT_CROWN_H), (0, 0.1, brim_z), "chapeu-copa", 16, 12)
-    on_head(tip_back(keep_above(crown, brim_z)), arm)
-    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.07), HEAD_R * 0.73, HEAD_R * 0.715, "chapeu-fita", 16, caps=False)), arm)
+    on_head(tip_back(disc("chapeu.aba", HEAD_R * HAT_BRIM_R, 0.04, (0, 0.1, brim_z), "chapeu")), arm)
+    crown = ellipsoid("chapeu.copa", (HEAD_R * HAT_CROWN_R, HEAD_R * HAT_CROWN_R, HAT_CROWN_H), (0, 0.1, brim_z), "chapeu-copa", 16, 12)
+    on_head(tip_back(flat_top(keep_above(crown, brim_z), brim_z + HAT_CROWN_TOP)), arm)
+    on_head(tip_back(capsule("chapeu.fita", (0, 0.1, brim_z + 0.02), (0, 0.1, brim_z + 0.12), HEAD_R * (HAT_CROWN_R + 0.04), HEAD_R * (HAT_CROWN_R + 0.01), "chapeu-fita", 16, caps=False)), arm)
 
 
 # ---- tools: the approved tool models (art/models/enxada|regador|semente-mao.glb, built in art units by their own
