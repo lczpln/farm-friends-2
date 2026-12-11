@@ -747,7 +747,7 @@ function vara(): Canvas {
 /** label suffix and swap of the head's metal, per tier */
 export const TIERS: ToolTiers = {
   ferro: ['de ferro', {}],
-  bronze: ['de bronze', { ferro: 'laranja' }],
+  bronze: ['de bronze', { ferro: 'tijolo' }],
   prata: ['de prata', { ferro: 'agua-brilho' }],
   ouro: ['de ouro', { ferro: 'milho' }],
 }
