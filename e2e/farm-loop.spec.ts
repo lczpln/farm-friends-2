@@ -21,8 +21,6 @@ test.beforeEach(async ({ page }) => {
   // A controllable clock (it runs at real speed until paused) lets plantByDrag freeze frames during a drag.
   await page.clock.install()
   await openGame(page)
-  await walkTo(page, 21.5, 21.5)
-  await page.waitForTimeout(CAMERA_SETTLE_MS)
 })
 
 // Growth, harvest, the shipping box at midnight and energy refusals need the server's clock to move: they are
@@ -33,6 +31,8 @@ const OFF_FIELD = { x: 15.5, y: 18.5 }
 test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand', async ({
   page,
 }) => {
+  await walkTo(page, 21.5, 21.5)
+  await page.waitForTimeout(CAMERA_SETTLE_MS)
   const before = await api(page, () => window.__ff2!.player())
   const plots: [number, number][] = [
     [19.5, 18.5],
@@ -75,6 +75,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
 })
 
 test('the shipping box opens its panel; the seed tab refuses a farmer without money', async ({ page }) => {
+  // Straight from the spawn: a walk to the field first would double the test's walking on a slow runner.
   await walkTo(page, 16.5, 12.5)
   await page.waitForTimeout(CAMERA_SETTLE_MS)
   // A point on the box's sprite, a little above its foot.
