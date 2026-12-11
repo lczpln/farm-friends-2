@@ -1,0 +1,52 @@
+{
+ "id": "dado",
+ "label": "Sortear",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "T": "@algodao+2",
+   "E": "@algodao+3",
+   "L": "@algodao",
+   "R": "@algodao-3",
+   "P": "@madeira-escura-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............TTTT..............",
+   "............TTTTTTTT............",
+   "..........TTTTTTTTTTTT..........",
+   "........TTTTTTTTTTTTTTTT........",
+   "......TTTTTTTTTPPPTTTTTTTT......",
+   ".....LEETTTTTTTPPPTTTTTTEER.....",
+   ".....LLLEETTTTTTTTTTTTEERRR.....",
+   ".....LLLLLEETTTTTTTTEERRRRR.....",
+   ".....LLLLLLLEETTTTEERRRRRRR.....",
+   ".....LLLLLLLLLEEEERRRRRRRRR.....",
+   ".....LLLPPLLLLLLRRRRRRRRRRR.....",
+   ".....LLLPPLLLLLLRRRRRRRRPPR.....",
+   ".....LLLLLLLLLLLRRRRRRRRPPR.....",
+   ".....LLLLLLLLLLLRRRRRPPRRRR.....",
+   ".....LLLLLLLLLLLRRRRRPPRRRR.....",
+   ".....LLLLLLLPPLLRRPPRRRRRRR.....",
+   ".....LLLLLLLPPLLRRPPRRRRRRR.....",
+   "......LLLLLLLLLLRRRRRRRRRR......",
+   "........LLLLLLLLRRRRRRRR........",
+   "..........LLLLLLRRRRRR..........",
+   "............LLLLRRRR............",
+   "..............LLRR..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

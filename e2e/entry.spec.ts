@@ -5,6 +5,7 @@ import { E2E_HOUR } from './game'
 /** ?entrada shows the entry screens even with the debug API on (?debug alone goes straight to the farm). */
 const ENTRY_URL = `/?debug&entrada&${E2E_HOUR}`
 const STEP_TIMEOUT_MS = 10_000
+const WHOLE_ENTRY_TIMEOUT_MS = 90_000
 /** Taps on the speech box (bottom of the screen) until the deed's field shows. */
 const MAX_DIALOG_TAPS = 20
 /** Phaser checks the canvas's place on the page every 500 ms (ScaleManager.resizeInterval); wait past one check. */
@@ -124,21 +125,18 @@ async function signDeed(page: Page): Promise<void> {
 }
 
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
-  // Two full game loads (the new player, then back through the title) plus the whole entry flow. Since the pieces
-  // are lit (two 4096 px atlases, colour + normal map, PR 81) it sits right on 30 s on the 2-core software-GL runner
-  // beside the other worker; locally it takes about 16 s.
-  test.slow()
+  // the whole entry flow, three character steps and two loads of the game: more than the default 30 s on CI's 2 cores
+  test.setTimeout(WHOLE_ENTRY_TIMEOUT_MS)
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
   await signInAsNewPlayer(page)
 
   await waitForScene(page, 'character')
+  // Three steps (name and body, hair and skin, clothes): the first one goes on only with a name.
   await press(page, 'Corpo >')
-  await press(page, 'Camisa >')
-  await press(page, 'Pronto')
-  // Without a name the character is not saved.
-  expect(await scenes(page)).toContain('character')
+  await press(page, 'Próximo')
+  expect(await buttons(page)).toContain('Corpo >')
   // A click on the name field keeps its focus even if the page shifts under it (Phaser reports a moved canvas as a
   // resize) or a phone keyboard shrinks the window: the screen must not lay itself out again and drop the field.
   const field = page.locator('#game input')
@@ -152,6 +150,11 @@ test('a new player goes from the title through login, character and farm creatio
   await expect(field).toHaveValue(characterName)
   await page.evaluate(() => (document.body.style.paddingTop = ''))
   await page.setViewportSize(viewport)
+  await press(page, 'Próximo')
+  await press(page, 'Corte >')
+  await press(page, 'Sortear')
+  await press(page, 'Próximo')
+  await press(page, 'Camisa >')
   await press(page, 'Pronto')
 
   await signDeed(page)
@@ -179,6 +182,10 @@ test.describe('on a wide, short window (iPhone SE with the browser bars)', () =>
     expect(await offscreen()).toEqual([])
     const characterName = `Zé ${Math.random().toString(36).slice(2, 8)}`
     expect(await page.evaluate((name) => window.__ff2entry!.typeName(name), characterName)).toBe(true)
+    for (const step of ['Próximo', 'Próximo']) {
+      await press(page, step)
+      expect(await offscreen()).toEqual([])
+    }
     await press(page, 'Pronto')
     await signDeed(page)
     await checkRevealLayout(page)

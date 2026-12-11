@@ -61,3 +61,25 @@ export function squashFeel(
     onComplete: () => target.setScale(1),
   })
 }
+
+/** Something that must be filled shakes sideways (a refused "Pronto" shakes the empty name field) and settles back. */
+export function shakeFeel(
+  scene: Phaser.Scene,
+  targets: readonly Scalable[],
+  look: { px: number; swings: number; ms: number },
+): void {
+  const homes = targets.map((target) => target.x)
+  const swing = { t: 0 }
+  scene.tweens.killTweensOf(swing)
+  scene.tweens.add({
+    targets: swing,
+    t: 1,
+    duration: look.ms,
+    onUpdate: () => {
+      // A sine that fades out: whole px, so the pixel art stays on its grid.
+      const offset = Math.round(Math.sin(swing.t * Math.PI * 2 * look.swings) * look.px * (1 - swing.t))
+      targets.forEach((target, i) => (target.x = homes[i]! + offset))
+    },
+    onComplete: () => targets.forEach((target, i) => (target.x = homes[i]!)),
+  })
+}
