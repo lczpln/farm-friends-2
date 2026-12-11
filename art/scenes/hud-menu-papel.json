@@ -3,8 +3,8 @@
  "label": "HUD: papel do menu do Nível",
  "mode": "screen",
  "size": [
-  608,
-  584
+  544,
+  592
  ],
  "layers": [
   "fundo"

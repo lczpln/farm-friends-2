@@ -1,6 +1,6 @@
 import { energyAt, levelShare, levelSpan } from '@ff2/shared'
 import Phaser from 'phaser'
-import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, XP_RING } from '../constants/hud'
+import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, XP_RING } from '../constants/hud'
 import type { PlayerStore } from '../state/PlayerStore'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
@@ -45,12 +45,13 @@ export class FarmHud {
     this.medal = new LevelMedal(scene, progress.level, levelShare(progress), () => this.toggleMenu(options))
     this.menu = new GameMenu(
       scene,
-      () => ({ ...this.medal.centre(), radius: this.medal.size / 2 }),
+      () => ({ medalX: this.medal.centre().x, left: HUD_MARGIN, top: this.bottom + MENU.belowHud }),
       () => {
         const { level, xp } = this.store.doc.progress
         return { name: options.playerName(), farm: this.store.doc.farm.name, level, xp, span: levelSpan(level) }
       },
       (id, semitones) => options.play(id, semitones),
+      (open) => this.medal.setRaised(open),
     )
     this.energy = new EnergyBar(scene)
     this.coins = new CoinPill(scene, store.doc.wallet.reis)

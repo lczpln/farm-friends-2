@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_LAYER, MEDAL_NUMBER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { Sparks } from '../kit/Sparks'
@@ -136,6 +136,22 @@ export class LevelMedal {
     this.scene.tweens.killTweensOf(texts)
     for (const text of texts) text.setScale(XP_RING.numberPopScale)
     this.scene.tweens.add({ targets: texts, scale: 1, duration: XP_RING.numberPopMs, ease: 'Back.easeOut' })
+  }
+
+  /**
+   * While the menu hangs from it the medal stands over the menu's dim, its ring lit (critique r1: the sheet reads as
+   * coming out of it). A level-up flash, which tints the ring too, clears this light; it is rare while the menu is open.
+   */
+  setRaised(raised: boolean): void {
+    const medal = raised ? MENU_LAYER.medal : HUD_LAYER.medal
+    const number = raised ? MENU_LAYER.medalNumber : HUD_LAYER.medalNumber
+    this.ring.setDepth(UI_DEPTH + medal)
+    this.disc.setDepth(UI_DEPTH + medal)
+    this.number.setDepth(UI_DEPTH + number)
+    this.numberShadow.setDepth(UI_DEPTH + number)
+    this.shadow.setLayer(raised ? MENU_LAYER.medalShadow : HUD_LAYER.medalShadow)
+    if (raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
+    else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
   }
 
   /** XP landed: the medal swells. */

@@ -24,6 +24,8 @@ export interface WoodSheetOptions {
   /** The wood around the paper, in art px. */
   border: number
   from: SheetSide
+  /** How dark the world under it gets (default WOOD_SHEET.dim.alpha). */
+  dimAlpha?: number
   /** Lays the owner's own objects out at the motion's place and fade (the frame's top left). */
   layout(frameX: number, frameY: number, alpha: number): void
   /** It starts to go (the owner's sound), then it is gone (the owner hides what it drew on it). */
@@ -58,7 +60,7 @@ export class WoodSheet {
   ) {
     const { layers } = options
     const fixed = <T extends Phaser.GameObjects.Components.ScrollFactor>(o: T) => o.setScrollFactor(0)
-    this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, WOOD_SHEET.dim.colour, WOOD_SHEET.dim.alpha))
+    this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, WOOD_SHEET.dim.colour, options.dimAlpha ?? WOOD_SHEET.dim.alpha))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.dim)
     this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())

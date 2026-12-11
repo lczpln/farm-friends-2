@@ -23,6 +23,7 @@ import {
   MENU_SCENE,
   MENU_SHEET_ART,
   menuPaperSize,
+  menuXpBarSize,
 } from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
@@ -114,7 +115,7 @@ function bagSheetWidgets(): Record<string, Widget> {
   return widgets
 }
 
-/** The menu under the Nível medal: its wood frame, its paper and a volume's slot. */
+/** The menu under the Nível medal: its wood frame and strap, its paper, the XP and volume slots. */
 function menuSheetWidgets(): Record<string, Widget> {
   const paper = menuPaperSize()
   const border = MENU_SHEET_ART.border * 2
@@ -128,6 +129,8 @@ function menuSheetWidgets(): Record<string, Widget> {
     },
     [MENU_SCENE.paper]: { label: 'papel do menu do Nível', material: PAPER, preset: 'Etiqueta', ...paper },
     [MENU_SCENE.volumeTrack]: { label: 'trilho do volume', material: SLOT, preset: null, ...MENU_SHEET_ART.track },
+    [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
+    [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
   }
 }
 

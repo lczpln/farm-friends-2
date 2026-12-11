@@ -20,14 +20,23 @@ const GROUPS: readonly { group: SoundGroup; icon: string }[] = [
   { group: 'effects', icon: MENU_ICON.effects },
 ]
 
+/** Where the menu hangs: under the HUD medal's middle (its strap), its top left clear of the clock. */
+export interface MenuAnchor {
+  medalX: number
+  left: number
+  top: number
+}
+
 /**
- * The menu a tap on the Nível medal opens (Lucas 2026-12-11): a wood sheet that drops from the medal with the
- * player's card on top and the sound under it. The speaker turns all sound on or off; each group's slot sets its
+ * The menu a tap on the Nível medal opens (Lucas 2026-12-11): a wood sheet hung from the medal by a wood strap, with
+ * the player's card on top and the sound under it. The speaker turns all sound on or off; each group's slot sets its
  * volume, and every change ticks (higher for a louder level) so the player hears it. Settings are the game's
  * (state/SoundPrefs), kept in this browser.
  */
 export class GameMenu {
   private readonly sheet: WoodSheet
+  private readonly strap: Phaser.GameObjects.Image
+  private anchor: MenuAnchor = { medalX: 0, left: 0, top: 0 }
   private readonly card: PlayerCard
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
@@ -37,10 +46,11 @@ export class GameMenu {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    /** The medal's middle and its ring's radius: the sheet hangs under it. */
-    private readonly medal: () => { x: number; y: number; radius: number },
+    private readonly place: () => MenuAnchor,
     private readonly info: () => PlayerCardInfo,
     private readonly play: PlaySound,
+    /** The menu opens or starts to close (the HUD raises and lights its medal while it is open). */
+    private readonly onOpenChange: (open: boolean) => void,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
@@ -49,10 +59,19 @@ export class GameMenu {
       paperKey: MENU_SCENE.paper,
       border: MENU.border,
       from: 'above',
+      dimAlpha: MENU.dimAlpha,
       layout: (x, y, alpha) => this.layout(x, y, alpha),
-      onClose: () => this.play(SOUND.close),
+      onClose: () => {
+        this.play(SOUND.close)
+        this.onOpenChange(false)
+      },
       onHidden: () => this.setContentVisible(false),
     })
+    this.strap = scene.add
+      .image(0, 0, MENU_SCENE.strap)
+      .setOrigin(0.5, 1)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + MENU_LAYER.strap)
     this.card = new PlayerCard(scene)
     this.divider = scene.add
       .rectangle(0, 0, 1, MENU.divider.width, MENU.divider.colour)
@@ -100,8 +119,9 @@ export class GameMenu {
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
-    const medal = this.medal()
-    this.sheet.show({ x: medal.x - medal.radius, y: medal.y + medal.radius + MENU.belowMedal })
+    this.anchor = this.place()
+    this.onOpenChange(true)
+    this.sheet.show({ x: this.anchor.left, y: this.anchor.top })
     this.play(SOUND.open)
   }
 
@@ -131,6 +151,7 @@ export class GameMenu {
 
   private setContentVisible(visible: boolean): void {
     this.card.setVisible(visible)
+    this.strap.setVisible(visible)
     this.divider.setVisible(visible)
     this.soundButton.setVisible(visible)
     this.soundWord.setVisible(visible)
@@ -141,8 +162,10 @@ export class GameMenu {
   private layout(x: number, y: number, alpha: number): void {
     const left = x + MENU.border + MENU.padding
     const right = x + this.sheet.frame.width - MENU.border - MENU.padding
+    // The strap runs from under the medal into the frame's top, so the sheet hangs from it.
+    this.strap.setPosition(this.anchor.medalX, y + MENU.border).setAlpha(alpha)
     let top = y + MENU.border + MENU.padding
-    this.card.layout(left, right, top, alpha)
+    this.card.layout(left, top, alpha)
     top += MENU.card.height
 
     const dividerY = top + Math.round(MENU.divider.gap / 2)

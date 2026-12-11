@@ -1,0 +1,16 @@
+{
+ "id": "hud-menu-xp",
+ "label": "HUD: trilho do XP na ficha",
+ "mode": "screen",
+ "size": [
+  392,
+  36
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

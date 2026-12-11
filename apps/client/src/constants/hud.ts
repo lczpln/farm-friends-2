@@ -1,5 +1,5 @@
 import { atDensity } from '@ff2/shared'
-import { MENU_SHEET_ART, menuCardHeight } from './entryArt'
+import { MENU_SHEET_ART } from './entryArt'
 
 /**
  * The farm HUD (critique 04, Lucas 2026-12-10: "muito texto e pouco game"): a Nível medal with a gold XP ring and a
@@ -160,19 +160,29 @@ export const HUD_ICON = {
 } as const
 
 /**
- * The menu under the Nível medal (Lucas 2026-12-11): a wood sheet that drops from the medal. On top the player's card
- * (name, farm, Nível and XP), a hairline, then the sound: the speaker on a wood disc turns all sound on or off, and a
- * row per group (music, ambience, effects) sets its volume in segments. Sizes from MENU_SHEET_ART (density 1).
+ * The menu under the Nível medal (Lucas 2026-12-11): a wood sheet hung from the medal by a wood strap, below the
+ * clock. On top the player's card (a big Nível medal, the name, the farm, an XP bar), a hairline, then the sound: the
+ * speaker on a wood disc turns all sound on or off, and a row per group (music, ambience, effects) sets its volume in
+ * segments. Sizes from MENU_SHEET_ART (density 1). While it is open the HUD's medal stands over the dim, its ring lit.
  */
 export const MENU = {
   border: atDensity(MENU_SHEET_ART.border),
   padding: atDensity(MENU_SHEET_ART.padding),
-  /** Space between the medal's ring and the sheet's top. */
-  belowMedal: atDensity(2),
+  /** Space between the HUD's lowest piece (the clock) and the sheet's top. */
+  belowHud: atDensity(4),
+  /** The world under the menu is darker than under the bag (critique r1: the sheet must stand out). */
+  dimAlpha: 0.5,
+  /** The HUD medal's ring while the menu is open: lit (added to its gold). */
+  litRing: 0x3a2a08,
   card: {
-    height: atDensity(menuCardHeight()),
-    line: atDensity(MENU_SHEET_ART.cardLine),
+    height: atDensity(MENU_SHEET_ART.card),
     gap: atDensity(MENU_SHEET_ART.cardGap),
+    /** The farm's line is lighter than the name (ink at this alpha on the paper). */
+    farmAlpha: 0.7,
+    /** Between the name, the farm and the XP bar. */
+    lineGap: atDensity(1),
+    /** The gold inside the XP slot's rim. */
+    xpInset: 2,
   },
   divider: { gap: atDensity(MENU_SHEET_ART.dividerGap), colour: 0xc9b088, width: atDensity(0.5) },
   sound: { row: atDensity(MENU_SHEET_ART.soundRow), iconGap: atDensity(MENU_SHEET_ART.gap) },
@@ -192,9 +202,11 @@ export const MENU = {
   },
   /** The fill of a volume: the energy bar's gold. */
   fillTones: ENERGY_COLOURS.normal,
+  /** The XP bar's gold: the medal ring's. */
+  xpTones: { light: XP_RING_COLOURS.goldLight, body: XP_RING_COLOURS.gold, shade: XP_RING_COLOURS.goldDark },
   /**
-   * A level not reached: the XP ring's empty groove, a cut (its top row in shadow, its bottom row lit), so the five
-   * steps read as five cells even when empty.
+   * A level not reached, or XP not had: the XP ring's empty groove, a cut (its top row in shadow, its bottom row lit),
+   * so the five steps read as five cells even when empty.
    */
   emptyTones: {
     light: XP_RING_COLOURS.grooveShade,
@@ -203,14 +215,21 @@ export const MENU = {
   },
 } as const
 
-/** The menu's draw order (added to UI_DEPTH): over the HUD and the bag, so its dim covers the Bolsa button too. */
+/**
+ * The menu's draw order (added to UI_DEPTH): over the HUD and the bag, so its dim covers the Bolsa button too. The
+ * HUD's medal rises to `medal` while the menu is open, over the dim and the strap it hangs the sheet from.
+ */
 export const MENU_LAYER = {
   dim: 40,
-  frame: 42,
-  paper: 43,
-  slot: 46,
-  fill: 47,
-  content: 48,
+  strap: 41,
+  medalShadow: 42,
+  medal: 43,
+  medalNumber: 44,
+  frame: 45,
+  paper: 46,
+  slot: 47,
+  fill: 48,
+  content: 49,
   close: 50,
   closeIcon: 51,
 } as const
@@ -227,7 +246,6 @@ export const MENU_ICON = {
 /** The menu's words (pt-BR). */
 export const MENU_TEXT = {
   sound: 'Som',
-  level: (level: number) => `Nível ${level}`,
-  xp: (xp: number, span: number) => `${xp}/${span} XP`,
+  xp: (xp: number, span: number) => `${xp}/${span}`,
   groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
 } as const

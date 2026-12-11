@@ -3,8 +3,8 @@
  "label": "HUD: trilho do volume",
  "mode": "screen",
  "size": [
-  280,
-  36
+  224,
+  44
  ],
  "layers": [
   "fundo"
