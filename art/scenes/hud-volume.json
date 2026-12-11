@@ -1,0 +1,16 @@
+{
+ "id": "hud-volume",
+ "label": "HUD: trilho do volume",
+ "mode": "screen",
+ "size": [
+  280,
+  36
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

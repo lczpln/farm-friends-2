@@ -1,0 +1,17 @@
+{
+ "id": "hud-menu-papel",
+ "label": "HUD: papel do menu do Nível",
+ "mode": "screen",
+ "size": [
+  608,
+  584
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

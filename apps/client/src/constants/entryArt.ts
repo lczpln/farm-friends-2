@@ -77,6 +77,58 @@ export function bagPaperSize(rows: number): { w: number; h: number } {
 export const bagFrameScene = (rows: number) => `hud-bolsa-${rows}`
 export const bagPaperScene = (rows: number) => `hud-bolsa-papel-${rows}`
 
+/**
+ * The menu under the Nível medal (Lucas 2026-12-11): a wood frame with paper inside, like the bag sheet, that drops
+ * from the medal. On top the player's card (name, farm, Nível and XP: "Som + ficha do jogador"), a line, then a sound
+ * row (the speaker on a wood disc) over one row per volume (icon, word, a slot of segments).
+ * Sizes in density-1 art px; tools/entry-ui.ts draws the scenes from them and the game lays the rows out with them.
+ */
+export const MENU_SHEET_ART = {
+  border: 3,
+  padding: 6,
+  /** The player's card: three lines of the paper's font (12 px each), a little apart. */
+  cardLine: 12,
+  cardLines: 3,
+  cardGap: 2,
+  /** Between the card and the sound, with a hairline in its middle. */
+  dividerGap: 8,
+  /** The sound row: the speaker's wood disc (the medal picture, 22 px). */
+  soundRow: 22,
+  /** Between the sound row and the volumes. */
+  sectionGap: 6,
+  volumeRow: 16,
+  volumeRows: 3,
+  volumeGap: 5,
+  /** The volume row: its icon, the word ("Ambiente" is the longest), and the slot. */
+  icon: 16,
+  word: 46,
+  gap: 4,
+  track: { w: 70, h: 9 },
+} as const
+
+/** The menu's paper, in density-1 art px. */
+export function menuPaperSize(): { w: number; h: number } {
+  const a = MENU_SHEET_ART
+  const volumes = a.volumeRows * a.volumeRow + (a.volumeRows - 1) * a.volumeGap
+  return {
+    w: a.padding * 2 + a.icon + a.gap + a.word + a.gap + a.track.w,
+    h: a.padding * 2 + menuCardHeight() + a.dividerGap + a.soundRow + a.sectionGap + volumes,
+  }
+}
+
+/** The player's card at the menu's top, in density-1 art px. */
+export function menuCardHeight(): number {
+  const a = MENU_SHEET_ART
+  return a.cardLines * a.cardLine + (a.cardLines - 1) * a.cardGap
+}
+
+export const MENU_SCENE = {
+  frame: 'hud-menu',
+  paper: 'hud-menu-papel',
+  /** A volume's slot: dark wood, the segments painted in it. */
+  volumeTrack: 'hud-volume',
+} as const
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
@@ -93,6 +145,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(ENTRY_SCENE),
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),
+  ...Object.values(MENU_SCENE),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
 

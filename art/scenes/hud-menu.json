@@ -1,0 +1,17 @@
+{
+ "id": "hud-menu",
+ "label": "HUD: moldura de tábua do menu do Nível",
+ "mode": "screen",
+ "size": [
+  632,
+  608
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

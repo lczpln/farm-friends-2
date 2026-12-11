@@ -40,6 +40,7 @@ import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
+import { ownFarmerName } from '../net/ownFarmerName'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { MapLoading } from '../ui/MapLoading'
@@ -342,7 +343,14 @@ export class FarmScene extends Phaser.Scene {
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter((cell, action, seedId) => this.markCell(cell, action, seedId))
     this.chip = new ToolChip(this, () => this.putToolDown())
-    this.hud = new FarmHud(this, this.store)
+    this.hud = new FarmHud(this, this.store, {
+      playerName: () => ownFarmerName(this.room),
+      play: (id, semitones) => this.audio.play(id, semitones),
+      onMenuOpen: () => {
+        this.bag.close()
+        this.bubbles.close()
+      },
+    })
     this.costTag = new EnergyCostTag(this)
     this.audio = new GameAudio(this)
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
@@ -632,6 +640,10 @@ export class FarmScene extends Phaser.Scene {
     if (this.playBlocked) return
     if (this.bag.isOpen) {
       this.bag.close()
+      return
+    }
+    if (this.hud.isMenuOpen) {
+      this.hud.closeMenu()
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)

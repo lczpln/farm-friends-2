@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { MENU_SHEET_ART, menuCardHeight } from './entryArt'
 
 /**
  * The farm HUD (critique 04, Lucas 2026-12-10: "muito texto e pouco game"): a Nível medal with a gold XP ring and a
@@ -156,4 +157,77 @@ export const HUD_ICON = {
   dropFull: 'gota-cheia',
   dropEmpty: 'gota-vazia',
   done: 'confirmar',
+} as const
+
+/**
+ * The menu under the Nível medal (Lucas 2026-12-11): a wood sheet that drops from the medal. On top the player's card
+ * (name, farm, Nível and XP), a hairline, then the sound: the speaker on a wood disc turns all sound on or off, and a
+ * row per group (music, ambience, effects) sets its volume in segments. Sizes from MENU_SHEET_ART (density 1).
+ */
+export const MENU = {
+  border: atDensity(MENU_SHEET_ART.border),
+  padding: atDensity(MENU_SHEET_ART.padding),
+  /** Space between the medal's ring and the sheet's top. */
+  belowMedal: atDensity(2),
+  card: {
+    height: atDensity(menuCardHeight()),
+    line: atDensity(MENU_SHEET_ART.cardLine),
+    gap: atDensity(MENU_SHEET_ART.cardGap),
+  },
+  divider: { gap: atDensity(MENU_SHEET_ART.dividerGap), colour: 0xc9b088, width: atDensity(0.5) },
+  sound: { row: atDensity(MENU_SHEET_ART.soundRow), iconGap: atDensity(MENU_SHEET_ART.gap) },
+  sectionGap: atDensity(MENU_SHEET_ART.sectionGap),
+  volume: {
+    row: atDensity(MENU_SHEET_ART.volumeRow),
+    rowGap: atDensity(MENU_SHEET_ART.volumeGap),
+    icon: atDensity(MENU_SHEET_ART.icon),
+    word: atDensity(MENU_SHEET_ART.word),
+    space: atDensity(MENU_SHEET_ART.gap),
+    /** The fill sits inside the slot's dark rim (like the energy bar's). */
+    insetX: 3,
+    insetY: 4,
+    gap: 1,
+    /** Rows are faded while all sound is off (they still take taps). */
+    mutedAlpha: 0.45,
+  },
+  /** The fill of a volume: the energy bar's gold. */
+  fillTones: ENERGY_COLOURS.normal,
+  /**
+   * A level not reached: the XP ring's empty groove, a cut (its top row in shadow, its bottom row lit), so the five
+   * steps read as five cells even when empty.
+   */
+  emptyTones: {
+    light: XP_RING_COLOURS.grooveShade,
+    body: 0x7a580d,
+    shade: XP_RING_COLOURS.grooveLit,
+  },
+} as const
+
+/** The menu's draw order (added to UI_DEPTH): over the HUD and the bag, so its dim covers the Bolsa button too. */
+export const MENU_LAYER = {
+  dim: 40,
+  frame: 42,
+  paper: 43,
+  slot: 46,
+  fill: 47,
+  content: 48,
+  close: 50,
+  closeIcon: 51,
+} as const
+
+/** The menu's icons (atelier icon ids). */
+export const MENU_ICON = {
+  soundOn: 'som',
+  soundOff: 'mudo',
+  music: 'musica',
+  ambience: 'passaro',
+  effects: 'sino',
+} as const
+
+/** The menu's words (pt-BR). */
+export const MENU_TEXT = {
+  sound: 'Som',
+  level: (level: number) => `Nível ${level}`,
+  xp: (xp: number, span: number) => `${xp}/${span} XP`,
+  groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
 } as const
