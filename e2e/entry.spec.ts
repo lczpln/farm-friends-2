@@ -124,6 +124,10 @@ async function signDeed(page: Page): Promise<void> {
 }
 
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
+  // Two full game loads (the new player, then back through the title) plus the whole entry flow. Since the pieces
+  // are lit (two 4096 px atlases, colour + normal map, PR 81) it sits right on 30 s on the 2-core software-GL runner
+  // beside the other worker; locally it takes about 16 s.
+  test.slow()
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])
