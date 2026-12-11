@@ -37,6 +37,11 @@ export class DropShadow {
       .setVisible(this.source.visible)
   }
 
+  /** Moves the shadow to another HUD layer (under its frame there). */
+  setLayer(layer: number): void {
+    this.shadow.setDepth(UI_DEPTH + layer)
+  }
+
   setVisible(visible: boolean): void {
     this.shadow.setVisible(visible)
   }

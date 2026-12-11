@@ -102,15 +102,25 @@ export const BAG_SHEET = {
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
   footerInset: atDensity(6),
   footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
-  dim: { colour: 0x000000, alpha: 0.3 },
   /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
   empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
+  /** The cells pop in one after another while the sheet rises. */
   motion: {
-    riseFrom: atDensity(24),
-    openMs: 180,
     cascadeMs: 20,
     cellPopMs: 140,
     cellPopFrom: 0.6,
+  },
+} as const
+
+/**
+ * A wood sheet over the dimmed world (ui/kit/WoodSheet: the bag's and the menu's): it springs in from its button, this
+ * far away and half faded, and drops back towards it when it closes.
+ */
+export const WOOD_SHEET = {
+  dim: { colour: 0x000000, alpha: 0.3 },
+  motion: {
+    springFrom: atDensity(24),
+    openMs: 180,
     closeMs: 120,
     dropTo: atDensity(14),
   },

@@ -137,3 +137,18 @@ export const SOUND_STREAK = {
 } as const
 /** The rising tick of each star of a harvest, one scale step per star. */
 export const STAR_TICK_STEPS: readonly number[] = [0, 4, 7]
+
+/** The groups the player sets apart in the menu under the Nível medal. */
+export type SoundGroup = 'music' | 'ambience' | 'effects'
+/** The group of each bus (a bus not listed is an effect: soundSettings.groupOfBus). */
+export const SOUND_GROUP_OF_BUS: Readonly<Record<string, SoundGroup>> = {
+  music: 'music',
+  ambience: 'ambience',
+  jingle: 'effects',
+  sfx: 'effects',
+  ui: 'effects',
+}
+/** Whole steps of a group's volume (one segment each on its track). */
+export const SOUND_LEVELS = 5
+/** Where this browser keeps the player's sound settings (Lucas 2026-12-11: on the device, not on the server). */
+export const SOUND_SETTINGS_STORAGE_KEY = 'ff2.sound'
