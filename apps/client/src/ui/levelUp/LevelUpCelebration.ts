@@ -27,6 +27,8 @@ export interface LevelUpStage {
   /** The farmer's feet on the screen, and his hop. */
   farmerFeet: () => ScreenPoint
   hopFarmer: (look: typeof LEVEL_UP.hop) => void
+  /** Stands the farmer over the veil (a depth) or back in the world (undefined). */
+  raiseFarmer: (depth: number | undefined) => void
 }
 
 type Phase = 'idle' | 'showing' | 'leaving'
@@ -225,6 +227,7 @@ export class LevelUpCelebration {
   /** Down in the world the farmer hops, small stars flying from his feet. */
   private celebrateFarmer(): void {
     const feet = this.stage.farmerFeet()
+    this.stage.raiseFarmer(UI_DEPTH + LEVEL_UP.layer.farmer)
     this.stage.hopFarmer(LEVEL_UP.hop)
     this.feetSparks.burst({
       ...feet,
@@ -284,7 +287,7 @@ export class LevelUpCelebration {
     for (let i = 0; i < count; i++) this.sendHome(this.badges[i]!, i)
     this.scene.tweens.add({ targets: this.title, scale: 0, duration: LEVEL_UP.titlePopMs, ease: 'Quad.easeIn' })
     this.rays.close()
-    this.fadeVeil(0)
+    this.fadeVeil(0, () => this.stage.raiseFarmer(undefined))
     this.scene.tweens.add({
       targets: this.medal,
       x: () => this.stage.hud.medalCentre().x,
@@ -365,14 +368,17 @@ export class LevelUpCelebration {
     this.numberShadow.setText(text)
   }
 
-  private fadeVeil(alpha: number): void {
+  private fadeVeil(alpha: number, onDone?: () => void): void {
     this.scene.tweens.killTweensOf(this.veil)
     this.veil.setVisible(true)
     this.scene.tweens.add({
       targets: this.veil,
       alpha,
       duration: LEVEL_UP.veilMs,
-      onComplete: () => this.veil.setVisible(alpha > 0),
+      onComplete: () => {
+        this.veil.setVisible(alpha > 0)
+        onDone?.()
+      },
     })
   }
 

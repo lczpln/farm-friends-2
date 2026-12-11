@@ -8,13 +8,13 @@ const BAYER_SIDE = 4
 
 export type RayShape = Pick<
   typeof SUN_RAYS,
-  'radius' | 'inner' | 'glowRadius' | 'glowLight' | 'count' | 'halfWidth' | 'soft' | 'roundness' | 'tipLight'
+  'radius' | 'inner' | 'glowRadius' | 'glowLight' | 'count' | 'halfWidth' | 'soft' | 'roundness'
 >
 
 /**
  * The light (0..1) of the sunflower at a point `distance` art px from its middle, `angle` radians round it, with the
- * petals turned by `turn`: rounded petals wider in the middle than at the tip, their edges fading over `soft` px, and
- * a soft glow round the middle.
+ * petals turned by `turn`: rounded petals wider in the middle than at the tip, solid inside, only their side and tip
+ * fading over `soft` px, and a soft glow round the middle.
  */
 export function rayLight(distance: number, angle: number, turn: number, shape: RayShape = SUN_RAYS): number {
   if (distance >= shape.radius) return 0
@@ -25,9 +25,11 @@ export function rayLight(distance: number, angle: number, turn: number, shape: R
   const offset = wrap(angle - turn, period) - period / 2
   const across = Math.abs(offset) * distance
   const width = shape.halfWidth * Math.pow(Math.sin(Math.PI * along), shape.roundness)
-  const edge = clamp01((width - across) / shape.soft + 0.5)
-  const fade = 1 - (1 - shape.tipLight) * along
-  return Math.max(glow, edge * fade)
+  // Solid inside; only the last `soft` px of the side and of the tip fade (critic r2: a dither over the whole petal
+  // read as a mosquito net).
+  const side = clamp01((width - across) / shape.soft)
+  const tip = clamp01((shape.radius - distance) / shape.soft)
+  return Math.max(glow, Math.min(side, tip))
 }
 
 /** Which of the two tones the petal at `angle` is in (they alternate round the flower). */

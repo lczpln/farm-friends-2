@@ -385,6 +385,7 @@ export class FarmScene extends Phaser.Scene {
       audio: this.audio,
       farmerFeet: () => this.toScreen(this.player.sprite),
       hopFarmer: (look) => this.player.hop(look),
+      raiseFarmer: (depth) => this.player.setRaised(depth),
     })
     new FarmFeel(this.feedback, {
       flying: new FlyingIcons(this),

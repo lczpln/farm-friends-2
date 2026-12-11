@@ -1,5 +1,5 @@
 import { ART_DENSITY } from '@ff2/shared'
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import { SUN_RAYS } from '../../constants/levelUp'
 import { ditherLevel, rayLight, rayTone } from './rayMath'
 
@@ -8,7 +8,7 @@ const CHANNELS = 4
 
 /**
  * The sunflower of gold light behind the level-up medal: painted pixel by pixel in art px (rayMath) and shown at the
- * art density with added light. It turns by repainting a step at a time, so its pixels never leave their grid.
+ * art density. It turns by repainting a step at a time, so its pixels never leave their grid.
  */
 export class SunRays {
   private readonly image: Phaser.GameObjects.Image
@@ -39,12 +39,7 @@ export class SunRays {
         this.angle[y * this.side + x] = Math.atan2(dy, dx)
       }
     }
-    this.image = scene.add
-      .image(0, 0, SUN_RAYS.key)
-      .setScrollFactor(0)
-      .setDepth(depth)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setVisible(false)
+    this.image = scene.add.image(0, 0, SUN_RAYS.key).setScrollFactor(0).setDepth(depth).setVisible(false)
   }
 
   /** Opens round (`x`, `y`) and starts turning. */

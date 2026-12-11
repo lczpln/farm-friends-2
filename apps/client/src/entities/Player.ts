@@ -45,6 +45,8 @@ export class Player {
   private readonly direction = vec2()
   /** How high a hop has lifted the farmer off the ground (world px); his shadows stay on the ground. */
   private lift = 0
+  /** A depth over the world (a level-up stands the farmer over its veil), or undefined: his foot's depth. */
+  private raisedDepth: number | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -159,6 +161,12 @@ export class Player {
     })
   }
 
+  /** Stands the farmer over everything under `depth` (a level-up's veil), or back in the world with undefined. */
+  setRaised(depth: number | undefined): void {
+    this.raisedDepth = depth
+    this.placeSprite()
+  }
+
   /** Turns to face a ground point (tiles), e.g. the tile being worked. */
   face(u: number, v: number): void {
     this.facing = facingOfTileDelta(u - this.position.x, v - this.position.y, this.facing)
@@ -172,7 +180,9 @@ export class Player {
   }
 
   private placeSprite(): void {
-    this.sprite.setPosition(this.world.x, this.world.y - Math.round(this.lift)).setDepth(depthOfFoot(this.world.y))
+    this.sprite
+      .setPosition(this.world.x, this.world.y - Math.round(this.lift))
+      .setDepth(this.raisedDepth ?? depthOfFoot(this.world.y))
     this.shadow.follow(this.world.y)
   }
 }

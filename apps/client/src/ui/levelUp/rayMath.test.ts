@@ -8,7 +8,7 @@ const PERIOD = (Math.PI * 2) / SUN_RAYS.count
 describe('sunflower rays', () => {
   it('lights a petal fully in its middle and nothing between two petals or past the tips', () => {
     const middleOfPetal = PERIOD / 2
-    expect(rayLight(PETAL_MIDDLE, middleOfPetal, 0)).toBeGreaterThan(0.6)
+    expect(rayLight(PETAL_MIDDLE, middleOfPetal, 0)).toBe(1)
     expect(rayLight(PETAL_MIDDLE, 0, 0)).toBe(0)
     expect(rayLight(SUN_RAYS.radius, middleOfPetal, 0)).toBe(0)
   })
@@ -19,8 +19,14 @@ describe('sunflower rays', () => {
     for (let px = 0; px <= SUN_RAYS.halfWidth + SUN_RAYS.soft; px++) {
       edges.push(rayLight(PETAL_MIDDLE, middleOfPetal + px / PETAL_MIDDLE, 0))
     }
-    const between = edges.filter((light) => light > 0.05 && light < 0.6)
+    const between = edges.filter((light) => light > 0.05 && light < 0.95)
     expect(between.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('fills the petal solid and fades only its last pixels', () => {
+    const middleOfPetal = PERIOD / 2
+    expect(rayLight(PETAL_MIDDLE, middleOfPetal, 0)).toBe(1)
+    expect(rayLight(SUN_RAYS.radius - 1, middleOfPetal, 0)).toBeLessThan(1)
   })
 
   it('rounds the petal off towards its tip', () => {
