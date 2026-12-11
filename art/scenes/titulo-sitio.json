@@ -1,6 +1,6 @@
 {
  "id": "titulo-sitio",
- "label": "Tela de t\u00edtulo: o s\u00edtio (retrato)",
+ "label": "Tela de título: o sítio (retrato)",
  "mode": "screen",
  "size": [
   864,
@@ -48,7 +48,8 @@
      "yRange": [
       0.04,
       0.88
-     ]
+     ],
+     "wrap": true
     }
    }
   },

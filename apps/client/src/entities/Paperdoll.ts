@@ -2,7 +2,7 @@ import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
-import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
+import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { sheetForCycles } from './sheetCycles'
 import { CharacterSheets } from './characterSheets'
@@ -51,7 +51,7 @@ export class Paperdoll {
   /** The cycle last asked for (its tag may wait for the look to load). */
   private cycle: CharacterCycle | undefined
   private look: BakedLook | undefined
-  private wanted: CharacterLook | undefined
+  private wanted: SheetLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
 
@@ -63,13 +63,16 @@ export class Paperdoll {
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
     private readonly cycles?: readonly CharacterCycle[],
+    /** Draws the body from other sheets of it (`-retrato`: the character screen's bigger farmer). */
+    private readonly bodySheetSuffix = '',
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
     this.setLook(look)
   }
 
   /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. */
-  setLook(look: CharacterLook): void {
+  setLook(worn: CharacterLook): void {
+    const look: SheetLook = { ...worn, body: `${worn.body}${this.bodySheetSuffix}` }
     this.wanted = look
     const now = bakedLook(this.scene, look, this.cycles)
     if (now) {
@@ -158,7 +161,7 @@ export class Paperdoll {
 /** The look's layer table (eager: atelier's camadas.json) and its baked texture key. */
 function lookInfo(
   scene: Phaser.Scene,
-  look: CharacterLook,
+  look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): { info: CharacterLayersInfo; keys: string[]; textureKey: string } {
   const info = scene.cache.json.get(layersInfoKey(look)) as CharacterLayersInfo | undefined
@@ -171,7 +174,7 @@ function lookInfo(
 /** The look already baked, or undefined. */
 function bakedLook(
   scene: Phaser.Scene,
-  look: CharacterLook,
+  look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): BakedLook | undefined {
   const { textureKey } = lookInfo(scene, look, cycles)
@@ -181,7 +184,7 @@ function bakedLook(
 /** Loads the look's sheets, bakes the part its cycles take into one texture and drops them. */
 async function loadLook(
   scene: Phaser.Scene,
-  look: CharacterLook,
+  look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): Promise<BakedLook> {
   const { info, keys, textureKey } = lookInfo(scene, look, cycles)

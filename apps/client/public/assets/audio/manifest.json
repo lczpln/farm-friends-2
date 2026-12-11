@@ -1116,6 +1116,15 @@
         "audio/sfx/gotas.m4a"
       ]
     },
+    "guardar_bolsa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/guardar_bolsa.ogg",
+        "audio/sfx/guardar_bolsa.m4a"
+      ]
+    },
     "inventario_cheio": {
       "kind": "sfx",
       "loop": false,
@@ -1692,6 +1701,15 @@
         "audio/music/tema.m4a"
       ]
     },
+    "tirar_bolsa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/tirar_bolsa.ogg",
+        "audio/sfx/tirar_bolsa.m4a"
+      ]
+    },
     "toco_arrancar": {
       "kind": "sfx",
       "loop": false,
@@ -1764,6 +1782,15 @@
         "audio/sfx/ui_confirmar.m4a"
       ]
     },
+    "ui_dado": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/ui_dado.ogg",
+        "audio/sfx/ui_dado.m4a"
+      ]
+    },
     "ui_fechar": {
       "kind": "sfx",
       "loop": false,
@@ -1780,6 +1807,15 @@
       "urls": [
         "audio/sfx/ui_negado.ogg",
         "audio/sfx/ui_negado.m4a"
+      ]
+    },
+    "ui_tecido": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/ui_tecido.ogg",
+        "audio/sfx/ui_tecido.m4a"
       ]
     },
     "ui_toque": {

@@ -1,4 +1,5 @@
 import {
+  BALD_STYLE,
   CHARACTER_BODIES,
   CHARACTER_TONES,
   STARTER_WEAR,
@@ -7,53 +8,104 @@ import {
   type CharacterTone,
   type StarterWearSlot,
   type WearChoice,
+  type WearSlot,
 } from '@ff2/shared'
 
 /** The skin tones in the order the screen offers them: the base tone (no variant) first. */
 const TONES: readonly (CharacterTone | undefined)[] = [undefined, ...CHARACTER_TONES]
 
+/**
+ * A row of the creation screen: the body, the skin, the hair style (`corte`), or a wear slot's colour (for a slot that
+ * takes another's colour, the beard: only with or without).
+ */
+export type DraftRow = 'corpo' | 'pele' | 'corte' | WearSlot
+
 /** One row of choices: what the screen steps through, and which one is picked. */
 export interface DraftOption {
-  id: 'corpo' | 'pele' | StarterWearSlot['slot']
-  /** Choice ids: a body, a tone ('base' for none), a wear variant ('base' for the item's own colours) or 'sem'. */
+  id: DraftRow
+  /** Choice ids: a body, a tone ('base' for none), a hair item, a wear variant ('base': the item's own colours), 'sem'/'com'. */
   choices: readonly string[]
   index: number
 }
 
 export const BASE_CHOICE = 'base'
 export const NO_ITEM_CHOICE = 'sem'
+export const WITH_ITEM_CHOICE = 'com'
+/** The slot whose items are offered as styles in the `corte` row. */
+const STYLE_SLOT: WearSlot = 'cabelo'
 
 const choiceOf = (variant: string | undefined) => variant ?? BASE_CHOICE
 
 /**
- * The character being made on the creation screen: one picked index per row (body, skin, each starter wear slot),
- * turned into a look only from what STARTER_WEAR offers, so the result always passes isStarterLook.
+ * The character being made on the creation screen: one picked index per row, turned into a look only from what
+ * STARTER_WEAR offers, so the result always passes isStarterLook.
  */
 export class CharacterDraft {
   private bodyIndex = 0
   private toneIndex = 0
-  private readonly wearIndex = new Map<StarterWearSlot['slot'], number>()
+  /** The hair style picked, kept across a change of body (every body may wear every style); unset: the body's own. */
+  private style: string | undefined
+  /** Per slot, the variant's place in its `variants`; one past the end is "sem" (an optional slot left empty). */
+  private readonly variantIndex = new Map<WearSlot, number>()
 
   constructor(look?: CharacterLook) {
     if (look) this.adopt(look)
   }
 
+  /** The rows on offer to the current body, in the screen's order. */
   options(): DraftOption[] {
-    return [
+    const options: DraftOption[] = [
       { id: 'corpo', choices: CHARACTER_BODIES, index: this.bodyIndex },
       { id: 'pele', choices: TONES.map(choiceOf), index: this.toneIndex },
-      ...STARTER_WEAR.map((slot) => ({
+    ]
+    const styles = this.styles()
+    options.push({ id: 'corte', choices: styles, index: Math.max(0, styles.indexOf(this.styleChoice())) })
+    for (const slot of STARTER_WEAR) {
+      if (this.itemsOf(slot).length === 0) continue
+      const index = this.variantIndex.get(slot.slot) ?? (slot.colourOf ? slot.variants.length : 0)
+      if (slot.colourOf) {
+        options.push({
+          id: slot.slot,
+          choices: [NO_ITEM_CHOICE, WITH_ITEM_CHOICE],
+          index: index < slot.variants.length ? 1 : 0,
+        })
+        continue
+      }
+      options.push({
         id: slot.slot,
         choices: [...slot.variants.map(choiceOf), ...(slot.optional ? [NO_ITEM_CHOICE] : [])],
-        index: this.wearIndex.get(slot.slot) ?? 0,
-      })),
-    ]
+        index,
+      })
+    }
+    return options
   }
 
-  pick(option: DraftOption['id'], index: number): void {
-    if (option === 'corpo') this.bodyIndex = index
-    else if (option === 'pele') this.toneIndex = index
-    else this.wearIndex.set(option, index)
+  /** The row `id` on offer now, if the current body has it. */
+  option(id: DraftRow): DraftOption | undefined {
+    return this.options().find((option) => option.id === id)
+  }
+
+  pick(row: DraftRow, index: number): void {
+    if (row === 'corpo') this.bodyIndex = index
+    else if (row === 'pele') this.toneIndex = index
+    else if (row === 'corte') this.style = this.styles()[index]
+    else {
+      const slot = slotOf(row)
+      // a slot that takes another's colour is only worn (any variant: look() colours it) or not
+      if (slot.colourOf) this.variantIndex.set(row, index === 1 ? 0 : slot.variants.length)
+      else this.variantIndex.set(row, index)
+    }
+  }
+
+  /** The dice: the given rows (all by default) pick one of their choices at random (`random` gives [0, 1)). */
+  randomize(rows?: readonly DraftRow[], random: () => number = Math.random): void {
+    const rolls = (option: DraftOption) => !rows || rows.includes(option.id)
+    // the body first: the other rows' choices (the hair styles' order, the beard) depend on it
+    const body = this.options()[0]
+    if (body && rolls(body)) this.pick(body.id, Math.floor(random() * body.choices.length))
+    for (const option of this.options().slice(1)) {
+      if (rolls(option)) this.pick(option.id, Math.floor(random() * option.choices.length))
+    }
   }
 
   get body(): CharacterBody {
@@ -65,13 +117,36 @@ export class CharacterDraft {
     const tone = TONES[this.toneIndex]
     const wearing: WearChoice[] = []
     for (const slot of STARTER_WEAR) {
-      const index = this.wearIndex.get(slot.slot) ?? 0
-      if (index >= slot.variants.length) continue // the "sem" choice of an optional slot
-      const variant = slot.variants[index]
-      const item = slot.itemByBody[body]
+      const item = slot.slot === STYLE_SLOT ? this.styleItem() : this.itemsOf(slot)[0]
+      // a bald head wears no hair item; the hair colour stays picked for the beard
+      const worn = this.variantIndex.get(slot.slot) ?? (slot.colourOf ? slot.variants.length : 0)
+      if (item === undefined || worn >= slot.variants.length) continue // not offered, or the "sem" choice
+      const place = slot.colourOf ? (this.variantIndex.get(slot.colourOf) ?? 0) : worn
+      const variant = slot.variants[place]
       wearing.push(variant === undefined ? { item } : { item, variant })
     }
     return tone === undefined ? { body, wearing } : { body, tone, wearing }
+  }
+
+  private itemsOf(slot: StarterWearSlot): readonly string[] {
+    return slot.itemsByBody[this.body]
+  }
+
+  /** The `corte` row's choices: the body's hair items, then a bald head where the hair may be left bare. */
+  private styles(): readonly string[] {
+    const slot = slotOf(STYLE_SLOT)
+    return slot.mayBeBare ? [...this.itemsOf(slot), BALD_STYLE] : this.itemsOf(slot)
+  }
+
+  private styleChoice(): string {
+    const styles = this.styles()
+    return this.style !== undefined && styles.includes(this.style) ? this.style : (styles[0] ?? BALD_STYLE)
+  }
+
+  /** The hair item worn, none for a bald head. */
+  private styleItem(): string | undefined {
+    const choice = this.styleChoice()
+    return choice === BALD_STYLE ? undefined : choice
   }
 
   /** Starts from a saved look (back to the screen after a resize); unknown wear is ignored. */
@@ -79,9 +154,24 @@ export class CharacterDraft {
     this.bodyIndex = Math.max(0, CHARACTER_BODIES.indexOf(look.body))
     this.toneIndex = Math.max(0, TONES.indexOf(look.tone))
     for (const slot of STARTER_WEAR) {
-      const worn = look.wearing.find((choice) => choice.item === slot.itemByBody[look.body])
+      const items = slot.itemsByBody[look.body]
+      const worn = look.wearing.find((choice) => items.includes(choice.item))
+      if (slot.slot === STYLE_SLOT) this.style = worn ? worn.item : BALD_STYLE
       const index = worn ? slot.variants.indexOf(worn.variant) : slot.optional ? slot.variants.length : 0
-      this.wearIndex.set(slot.slot, Math.max(0, index))
+      this.variantIndex.set(slot.slot, Math.max(0, index))
+      // a bald head's hair colour is its beard's
+      if (
+        slot.colourOf &&
+        worn &&
+        !look.wearing.some((choice) => slotOf(slot.colourOf!).itemsByBody[look.body].includes(choice.item))
+      )
+        this.variantIndex.set(slot.colourOf, Math.max(0, index))
     }
   }
+}
+
+function slotOf(id: WearSlot): StarterWearSlot {
+  const slot = STARTER_WEAR.find((entry) => entry.slot === id)
+  if (!slot) throw new Error(`no starter wear slot "${id}"`)
+  return slot
 }

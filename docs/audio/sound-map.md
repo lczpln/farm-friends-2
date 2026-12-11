@@ -39,9 +39,13 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `ui_abrir` / `ui_fechar` | Panel (inventory, shop, notebook) open/close: paper | v1 |
 | `ui_aba` | Tab switch | v1 |
 | `ui_negado` | Not allowed (no energy, full, locked) | v1 |
+| `ui_tecido` | Character screen: a clothing or hair option changes (cloth swish) | v1 |
+| `ui_dado` | Character screen: the dice draws a random look (dice roll) | v1 |
 | `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
 | `moeda` / `venda` / `compra` | One coin / sale at Tia Lurdinha / purchase | v1 |
 | `item_pegar` | Item to inventory | v1 |
+| `tirar_bolsa` | A tool or seed comes out of the Bolsa into the hand (leather rustle + light clink) | v1 |
+| `guardar_bolsa` | The tool in hand goes back into the Bolsa (rustle falling + the flap's pat) | v1 |
 | `xp_ganho` | The "+XP" lands in the Nível medal (soft rising sparkle) | v1 |
 | `carregado` | The loading hen reaches the end of her straw on a map load (farm, village) | v1 |
 | `inventario_cheio` | Barn/inventory full | v1 |

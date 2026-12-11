@@ -1,10 +1,10 @@
 {
  "id": "ui-painel",
- "label": "Entrada: Painel de papel (opções)",
+ "label": "Entrada: Painel de papel (4 opções + Sortear)",
  "mode": "screen",
  "size": [
   624,
-  528
+  448
  ],
  "layers": [
   "fundo"

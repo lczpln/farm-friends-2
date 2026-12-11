@@ -123,7 +123,8 @@ it was drawn by the same artist as that house.
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
-  the cells crossed; a tap on it holds the tool (the tool chip, its green check ends it) and taps or one-finger drags mark
+  the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
+  tool can never work, puts it away and the chip slides down, Lucas 2026-12-11) and taps or one-finger drags mark
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
@@ -181,6 +182,15 @@ it was drawn by the same artist as that house.
   piece's windows, lamps or forge there when its art lands), and a warm additive sun glow over the ground diamond at
   dawn and dusk. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
+- Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
+  pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
+  pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`
+  (`world/pieceLightShader`, swapped into Phaser's quad batch) adds a directional sun (`pieceSun`: the painted light
+  at noon and all night, lower, turned and warmer towards the golden hours) to Phaser's lamps (lanterns and forge,
+  `LAMP_LIGHTS`, colour through the night tint), takes it as a share of the painted light (`PAINTED_LIGHT`, must
+  match the export), bands it in eighths and caps it. At the painted light a piece is its painted picture; black
+  normals (glass, `@janela`) stay unlit. Foliage (a colour leading with green, `FOLIAGE`) takes only the sun's value,
+  not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared

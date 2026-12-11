@@ -14,9 +14,12 @@ export const ENTRY_SCENE = {
   /** The note's width: the big "Começar" that ends farm creation. */
   wideButton: 'ui-botao-largo',
   paperButton: 'ui-botao-papel',
+  /** "Sortear" at the foot of the options paper. */
+  smallButton: 'ui-botao-pequeno',
   roundButton: 'ui-bolha',
   banner: 'ui-faixa',
   optionsPanel: 'ui-painel',
+  shortPanel: 'ui-painel-curto',
   dialogBox: 'ui-dialogo',
   deed: 'ui-escritura',
   textField: 'ui-campo',
@@ -153,6 +156,26 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(MENU_SCENE),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
+
+/**
+ * Backdrops the game draws itself from the scene's placements (LiveBackdrop: the clouds drift, grass and trees sway)
+ * instead of the flat picture. `pnpm art:export` copies each one's info (`cenas/<id>.json`, atelier's placements and
+ * background layers, plus each placement's `flip` from the scene) and the files it names that are not in the pieces
+ * atlas (sky and hill layers, a flipped piece's picture) and every ground shadow (the scene's soft `@sombra` pictures).
+ */
+export const LIVE_BACKDROP_SCENES: readonly string[] = [ENTRY_SCENE.titleBackdrop]
+export const liveSceneInfoFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.json`
+export const liveSceneInfoKey = (sceneId: string) => `cena-viva_${sceneId}`
+/** Files of the pieces atlas are named `pecas/<frame>.png` in a scene's info; the rest load under their own path. */
+export const PIECES_FILE_PREFIX = 'pecas/'
+
+/** What atelier's export says about a screen scene (`cenas/<id>.json`), the part LiveBackdrop reads. */
+export interface LiveSceneInfo {
+  art: [number, number]
+  backgroundLayers: { name: string; kind: string; at: [number, number]; art: [number, number]; file: string }[]
+  sprites: { file: string; shadow?: string; art: [number, number]; pivot: [number, number] }[]
+  placements: { piece: string; variant: string | null; sprite: number; x: number; y: number; flip?: 'x' }[]
+}
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
 export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem' } as const

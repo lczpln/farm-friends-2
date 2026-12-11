@@ -4,20 +4,50 @@
  "slot": "bottom",
  "layer": 2,
  "slots": [
-  "calca"
+  "calca",
+  "calca-perna-l",
+  "calca-perna-r",
+  "calca-vinco"
  ],
  "colors": {
-  "calca": "@agua"
+  "calca": "@agua",
+  "calca-perna-l": "@agua",
+  "calca-perna-r": "@agua",
+  "calca-vinco": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "brightness": -0.35
+   }
+  }
  },
  "variants": {
   "marrom": {
    "colors": {
-    "calca": "@madeira-escura"
+    "calca": "@madeira-escura",
+    "calca-perna-l": "@madeira-escura",
+    "calca-perna-r": "@madeira-escura",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@madeira-escura",
+      "brightness": -0.35
+     }
+    }
    }
   },
   "caqui": {
    "colors": {
-    "calca": "@capacho"
+    "calca": "@capacho",
+    "calca-perna-l": "@capacho",
+    "calca-perna-r": "@capacho",
+    "calca-vinco": {
+     "material": "plain",
+     "values": {
+      "color": "@capacho",
+      "brightness": -0.35
+     }
+    }
    }
   }
  },

@@ -1,0 +1,17 @@
+{
+ "id": "ui-painel-curto",
+ "label": "Entrada: Painel de papel (1 opção)",
+ "mode": "screen",
+ "size": [
+  624,
+  128
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

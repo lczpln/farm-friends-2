@@ -64,7 +64,9 @@ export class TapOutline {
     const copy = (this.rim[index] ??= this.scene.add
       .image(0, 0, image.texture.key)
       .setTintMode(Phaser.TintModes.FILL)
-      .setTint(TAP_OUTLINE.rimColour))
+      .setTint(TAP_OUTLINE.rimColour)
+      // A flat rim colour: never shaded by the pieces lighting (world/PieceLighting lights pieces-atlas images).
+      .setLighting(false))
     copy
       .setTexture(image.texture.key, image.frame.name)
       .setOrigin(image.originX, image.originY)
