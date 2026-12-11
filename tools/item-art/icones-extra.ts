@@ -669,31 +669,43 @@ export function machado(): Canvas {
   return c
 }
 
-/** The middle of the pick's head, over the handle's top, and how far each arm runs from it (art px). */
-const PICK_MIDDLE_X = 21
-const PICK_ARM = 10
-/** How high the head arches over its tips, and where its tips sit. */
-const PICK_ARCH = 6
-const PICK_TIP_Y = 10
+/** Where the handle meets the pick's head (art px). */
+const PICK_EYE: Pt = [21, 9]
+/** The head is a crescent square across the handle: its outer edge a circle of this radius, its underside a second
+ * circle sunk this far down the handle (so the underside curves more), and this thick over the eye. */
+const PICK_OUTER = 9.5
+const PICK_SINK = 3.2
+const PICK_THICK = 3.4
 
 function picareta(): Canvas {
   const c = canvas()
-  handle(c, [3, 26], [21, 8]) // exact 45 degrees: even steps
-  // The pick as in the farmer's hand (Lucas 2026-12-11): a curved bar arching over the handle's top with the handle in
-  // its middle and the same iron on both sides, pointed at both ends, lit along its upper edge.
-  for (let k = 0; k <= 46; k++) {
-    const t = k / 46
-    const x = PICK_MIDDLE_X + (t * 2 - 1) * PICK_ARM
-    const y = PICK_TIP_Y - Math.sin(t * Math.PI) * PICK_ARCH
-    const r = 2.2 * Math.sin(Math.min(1, Math.sin(t * Math.PI) * 1.6) * (Math.PI / 2)) + 0.4
-    for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) {
-      if (Math.abs(i) > r) continue
-      put(c, Math.round(x), Math.round(y + i), 'ferro', i < -r + 1 ? 2 : i > r - 1 ? -2 : 0)
+  handle(c, [3, 27], [22, 8]) // exact 45 degrees: even steps, its top through the head's middle
+  // The pick as in the farmer's hand (Lucas 2026-12-11): the handle runs into the middle of the head, the same iron on
+  // both sides, the head arching away from the handle's foot and curved underneath, thinning to its two points.
+  // Worked out in the head's own axes: u across the handle, v up the handle, the eye at 0.
+  const across: Pt = [Math.SQRT1_2, Math.SQRT1_2]
+  const up: Pt = [Math.SQRT1_2, -Math.SQRT1_2]
+  const outerV = 1 - PICK_OUTER
+  const innerV = outerV - PICK_SINK
+  const innerR = PICK_OUTER + PICK_SINK - PICK_THICK
+  const head = new Set<string>()
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const dx = x - PICK_EYE[0]
+      const dy = y - PICK_EYE[1]
+      const u = dx * across[0] + dy * across[1]
+      const v = dx * up[0] + dy * up[1]
+      const inOuter = u * u + (v - outerV) ** 2 <= PICK_OUTER * PICK_OUTER
+      const inInner = u * u + (v - innerV) ** 2 <= innerR * innerR
+      if (inOuter && !inInner && v > outerV) head.add(`${x},${y}`)
     }
+  const has = (x: number, y: number): boolean => head.has(`${x},${y}`)
+  for (const key of head) {
+    const [x, y] = key.split(',').map(Number) as [number, number]
+    const lit = !has(x - 1, y) || !has(x, y - 1)
+    const dark = !has(x + 1, y) || !has(x, y + 1)
+    put(c, x, y, 'ferro', lit && !dark ? 2 : dark && !lit ? -2 : 0)
   }
-  put(c, Math.round(PICK_MIDDLE_X - PICK_ARM), PICK_TIP_Y, 'algodao', 0)
-  put(c, Math.round(PICK_MIDDLE_X + PICK_ARM), PICK_TIP_Y, 'algodao', 0)
-  box(c, PICK_MIDDLE_X - 2, PICK_TIP_Y - PICK_ARCH - 1, 4, 4, 1, 'madeira-escura', { base: 0 })
   return c
 }
 
