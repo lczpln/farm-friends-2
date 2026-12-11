@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { FALLING_LEAVES, LEAF_TREES } from '../constants/ambient'
+import { FALLING_LEAVES, LEAF_TREES, SHAKEN_LEAVES } from '../constants/ambient'
 import { EFFECT } from '../constants/effects'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
 import { between } from './ambientRandom'
@@ -17,7 +17,11 @@ interface Leaf {
   bornMs: number
   fallMs: number
   phase: number
+  /** How it swings and falls: the idle drift, or a leaf a blow shook loose. */
+  look: LeafLook
 }
+
+type LeafLook = Parameters<typeof leafPath>[2]
 
 /**
  * Now and then a dry leaf lets go of a broadleaf tree in view (beauty pass step 3): it tumbles face to edge
@@ -33,17 +37,36 @@ export class FallingLeaves {
     pieces: readonly Phaser.GameObjects.Image[],
   ) {
     this.trees = pieces.filter((piece) => LEAF_TREES.has(pieceNameOf(piece)))
-    const tumble = this.trees.length > 0 ? addStripAnimation(scene, EFFECT.leafTumble.key, LOOP_FOREVER) : undefined
+    const tumble = addStripAnimation(scene, EFFECT.leafTumble.key, LOOP_FOREVER)
     if (!tumble) return
     this.tumbleFrames = tumble.frames
-    for (let n = 0; n < FALLING_LEAVES.pool; n++) {
+    for (let n = 0; n < FALLING_LEAVES.pool + SHAKEN_LEAVES.pool; n++) {
       const sprite = scene.add
         .sprite(0, 0, EFFECT.leafTumble.key)
         .setOrigin(...EFFECT.leafTumble.origin)
         .setVisible(false)
-      this.leaves.push({ sprite, x: 0, y: 0, bornMs: 0, fallMs: 0, phase: 0 })
+      this.leaves.push({ sprite, x: 0, y: 0, bornMs: 0, fallMs: 0, phase: 0, look: FALLING_LEAVES })
     }
-    this.schedule()
+    if (this.trees.length > 0) this.schedule()
+  }
+
+  /** A blow on a trunk shakes a few leaves loose from its crown at once (Lucas 2026-12-11). */
+  shakeLoose(tree: Phaser.GameObjects.Image): void {
+    const count = Math.round(between(SHAKEN_LEAVES.perBlow))
+    for (let n = 0; n < count; n++) {
+      const leaf = this.leaves.find(({ sprite }) => !sprite.visible)
+      if (!leaf) return
+      const height = between(SHAKEN_LEAVES.crownHeight) * tree.displayHeight
+      // All the way down to the ground round the trunk's foot.
+      this.letGo(
+        leaf,
+        tree,
+        height,
+        SHAKEN_LEAVES.crownSpread,
+        height + between(SHAKEN_LEAVES.landBelowFoot),
+        SHAKEN_LEAVES,
+      )
+    }
   }
 
   update(): void {
@@ -51,7 +74,7 @@ export class FallingLeaves {
     for (const leaf of this.leaves) {
       if (!leaf.sprite.visible) continue
       const age = ms - leaf.bornMs
-      const path = leafPath(Math.min(age, leaf.fallMs), leaf.phase, FALLING_LEAVES)
+      const path = leafPath(Math.min(age, leaf.fallMs), leaf.phase, leaf.look)
       leaf.sprite.setPosition(Math.round(leaf.x + path.x), Math.round(leaf.y + path.y))
       const lying = age - leaf.fallMs
       if (lying < 0) continue
@@ -70,18 +93,33 @@ export class FallingLeaves {
     })
   }
 
-  /** One leaf from a tree in view, if any is and a leaf of the pool is free. */
+  /** One leaf from a tree in view, if any is and one of the idle leaves is free (blows keep the rest). */
   private drop(): void {
     const view = this.scene.cameras.main.worldView
     const inView = this.trees.filter((tree) => view.contains(tree.x, tree.y - tree.displayHeight / 2))
+    const falling = this.leaves.filter(({ sprite }) => sprite.visible).length
     const leaf = this.leaves.find(({ sprite }) => !sprite.visible)
-    if (inView.length === 0 || !leaf) return
+    if (inView.length === 0 || !leaf || falling >= FALLING_LEAVES.pool) return
     const tree = inView[Math.floor(Math.random() * inView.length)]!
-    leaf.x = tree.x + (Math.random() * 2 - 1) * FALLING_LEAVES.crownSpread * (tree.displayWidth / 2)
-    leaf.y = tree.y - between(FALLING_LEAVES.crownHeight) * tree.displayHeight
+    const height = between(FALLING_LEAVES.crownHeight) * tree.displayHeight
+    this.letGo(leaf, tree, height, FALLING_LEAVES.crownSpread, between(FALLING_LEAVES.fall), FALLING_LEAVES)
+  }
+
+  /** Sends a free leaf off `height` world px up the tree, `spread` of its half width aside, to fall `fall` px. */
+  private letGo(
+    leaf: Leaf,
+    tree: Phaser.GameObjects.Image,
+    height: number,
+    spread: number,
+    fall: number,
+    look: LeafLook,
+  ): void {
+    leaf.x = tree.x + (Math.random() * 2 - 1) * spread * (tree.displayWidth / 2)
+    leaf.y = tree.y - height
     leaf.phase = Math.random()
+    leaf.look = look
     leaf.bornMs = this.scene.time.now
-    leaf.fallMs = (between(FALLING_LEAVES.fall) / FALLING_LEAVES.fallSpeed) * 1000
+    leaf.fallMs = (fall / look.fallSpeed) * 1000
     leaf.sprite
       .setPosition(Math.round(leaf.x), Math.round(leaf.y))
       .setFlipX(Math.random() < 0.5)

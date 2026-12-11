@@ -39,6 +39,25 @@ export const FALLING_LEAVES = {
   fadeMs: 400,
 } as const
 
+/**
+ * A blow on a trunk shakes leaves loose (Lucas 2026-12-11): 2-3 per blow from anywhere on the crown, tumbling and
+ * swinging like the idle ones but quicker, all the way down to the ground round the trunk's foot.
+ */
+export const SHAKEN_LEAVES = {
+  perBlow: { min: 2, max: 3 },
+  /** Leaves that can be falling or lying from blows at once, on top of the idle ones. */
+  pool: 9,
+  /** Where they let go: shares of the piece's picture from the foot up, and of its half width either side. */
+  crownHeight: { min: 0.45, max: 0.8 },
+  crownSpread: 0.75,
+  /** They land this far below the trunk's foot (world px): on the ground in front of it, not on its base. */
+  landBelowFoot: { min: atDensity(2), max: atDensity(10) },
+  swing: atDensity(6),
+  swingRise: atDensity(1.5),
+  swingMs: 1100,
+  fallSpeed: atDensity(32),
+} as const
+
 /** Fireflies: tiny blinking lights wandering low over the stream's bank and round the bushes at night. */
 export const FIREFLIES = {
   /** At most this many on a map. */
