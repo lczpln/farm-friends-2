@@ -75,5 +75,36 @@
    "rim": 0.7,
    "fringe": 2
   }
- ]
+ ],
+ "sides": {
+  "height": 52,
+  "vary": 18,
+  "foot": 6,
+  "shade": 0.74,
+  "period": 12,
+  "dark": "@terra-molhada",
+  "pebbles": "@pedra",
+  "layers": [
+   {
+    "color": "@terra-arada",
+    "to": 14,
+    "tone": 3
+   },
+   {
+    "color": "@terra",
+    "to": 30,
+    "tone": 3.6
+   },
+   {
+    "color": "@capacho",
+    "to": 36,
+    "tone": 3.2,
+    "gaps": 0.32
+   },
+   {
+    "color": "@terra",
+    "tone": 2.8
+   }
+  ]
+ }
 }
