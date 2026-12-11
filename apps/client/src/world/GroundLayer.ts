@@ -1,6 +1,9 @@
 import { MAP_LAYER, TILE_HALF_WIDTH, type Ground } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { GROUND_BANKS_INFO_KEY, GROUND_BANKS_TEXTURE_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
+import { GroundBanks } from './GroundBanks'
+import type { GroundBanksData } from './groundBankCells'
 
 /** Cells around a changed cell whose borders change with it (its corners are theirs too). */
 const NEIGHBOURHOOD = 1
@@ -9,11 +12,13 @@ const NEIGHBOURHOOD = 1
  * Draws the map's ground from the Ground model with atelier's ground tileset. Every cell is laid from its corners
  * (not from the tile Tiled saved), and a changed cell re-lays itself and its neighbours.
  * Phaser places a tile's bounding box at (u - v) * half width, so the layer is shifted half a tile left to put the
- * map's top corner at world (0, 0), as in @ff2/shared's projection.
+ * map's top corner at world (0, 0), as in @ff2/shared's projection. Under its two front edges lies the bank of earth
+ * (GroundBanks), so the map reads as a block.
  */
 export class GroundLayer {
   private readonly layer: Phaser.Tilemaps.TilemapLayer
   private readonly firstGid: number
+  private readonly banks: GroundBanks
 
   constructor(
     scene: Phaser.Scene,
@@ -29,13 +34,17 @@ export class GroundLayer {
     this.layer = layer.setDepth(DEPTH.ground) as Phaser.Tilemaps.TilemapLayer
     this.firstGid = tileset.firstgid
     for (let v = 0; v < ground.height; v++) for (let u = 0; u < ground.width; u++) this.lay(u, v)
+    const banks = scene.cache.json.get(GROUND_BANKS_INFO_KEY) as GroundBanksData
+    this.banks = new GroundBanks(scene, ground, banks, GROUND_BANKS_TEXTURE_KEY)
   }
 
   /** Re-lays a changed cell and the cells around it. */
   refresh(u: number, v: number): void {
     for (let dv = -NEIGHBOURHOOD; dv <= NEIGHBOURHOOD; dv++) {
       for (let du = -NEIGHBOURHOOD; du <= NEIGHBOURHOOD; du++) {
-        if (this.ground.contains(u + du, v + dv)) this.lay(u + du, v + dv)
+        if (!this.ground.contains(u + du, v + dv)) continue
+        this.lay(u + du, v + dv)
+        this.banks.refresh(u + du, v + dv)
       }
     }
   }

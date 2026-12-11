@@ -3,6 +3,8 @@
  * offset by WORLD_SPRITES so they always stay above the shadows.
  */
 export const DEPTH = {
+  /** The bank of earth under the map's front edges (world/GroundBanks), behind the ground. */
+  groundBanks: -1,
   ground: 0,
   shadows: 1,
   /** The stream's glints and fish rings: on the water, under everything standing. */

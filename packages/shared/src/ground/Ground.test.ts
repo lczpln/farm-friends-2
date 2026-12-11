@@ -34,6 +34,16 @@ describe('GroundTileset', () => {
 })
 
 describe('Ground', () => {
+  it('shows the upper terrain of a lower side corners, as the map edge bank draws it', () => {
+    const ground = new Ground(tileset, 4, 4)
+    // cell (1, 3) tilled shows tilled soil; its left neighbour shares one corner of that side: grass lies over it
+    expect(ground.setCell(1, 3, GROUND_TERRAIN.tilled)).toBe(true)
+    expect(ground.sideTerrain(1, 3, 'left')).toBe(GROUND_TERRAIN.tilled)
+    expect(ground.sideTerrain(0, 3, 'left')).toBe(GROUND_TERRAIN.grass)
+    const path = new Ground(tileset, 4, 4, GROUND_TERRAIN.path)
+    expect(path.sideTerrain(3, 3, 'right')).toBe(GROUND_TERRAIN.path)
+  })
+
   it('tills a cell: its four corners change, so the neighbours get borders', () => {
     const ground = new Ground(tileset, 5, 5)
     expect(ground.setCell(2, 2, GROUND_TERRAIN.tilled)).toBe(true)
