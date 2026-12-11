@@ -30,6 +30,8 @@ export const EFFECT = {
   stepDust: effect('passo', [28, 16], [14, 12]),
   /** A dry leaf tumbling face to edge in place, looped; world/FallingLeaves swings it down and lays it flat. */
   leafTumble: effect('folha-solta', [12, 12], [6, 6]),
+  /** A green leaf a blow shook off a tree's crown, tumbling the same way (FallingLeaves.shakeLoose). */
+  leafGreen: effect('folha-verde', [12, 12], [6, 6]),
   /** A flick of blades and specks on each step on grass. */
   stepGrass: effect('passo-grama', [24, 14], [12, 11]),
   /** A current line on the stream, along the flow the bank follows (critic round 7): +v, +u, or flat in a bend. */

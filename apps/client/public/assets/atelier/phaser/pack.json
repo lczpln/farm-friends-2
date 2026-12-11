@@ -148,6 +148,12 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_folha-verde",
+    "textureURL": "efeitos/folha-verde.png",
+    "atlasURL": "efeitos/folha-verde.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_folhas",
     "textureURL": "efeitos/folhas.png",
     "atlasURL": "efeitos/folhas.json"

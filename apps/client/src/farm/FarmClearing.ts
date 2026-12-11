@@ -53,6 +53,8 @@ export interface ClearingParts {
   roomView?: WildStagesView
   /** A world point on the screen. */
   toScreen: (world: Vec2) => Vec2
+  /** Shakes a few leaves loose from a struck tree's crown. */
+  shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void
   /** A refusal the plot work also answers (no energy). */
   refused: (refusal: FarmRefusal) => void
 }
@@ -86,7 +88,7 @@ export class FarmClearing {
         if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
       },
     )
-    this.look = new WildEffects(scene, effects)
+    this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose)
   }
 
   get isBusy(): boolean {
@@ -200,6 +202,8 @@ export class FarmClearing {
       audio.playInRow(SOUND.chop)
       audio.play(SOUND.treeFalls)
       player.holdPose(WILD_HIT_FEEL.holdMs)
+      const stump = this.wilds.imageOf(job.spot.id)
+      if (stump) this.look.stopShiver(stump)
       const away = this.look.treeFalls(before, job.spot, farmer)
       this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TREE_TRUNK_LANDS_MS, away })
     } else {

@@ -8,6 +8,7 @@ import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
+import { levelSpan } from '../progress/level'
 import { tileKey } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
 import { isThirsty, stageIndex, WATERING_LASTS_MS } from './growth'
@@ -129,6 +130,19 @@ describe('farm actions', () => {
     expect(checkWater(at(ctx, WATERING_LASTS_MS * 0.6), 2, 2)).toBeNull()
     ctx.doc.tools.canCharges = 0
     expect(checkWater(at(ctx, WATERING_LASTS_MS), 2, 2)).toBe(FARM_REFUSAL.canEmpty)
+  })
+
+  it('grows the energy bar when a harvest lifts the farm to Nível 5', () => {
+    const ctx = farm()
+    const sheet = cropById('alface')!
+    buySeed(ctx.doc, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    waterPlot(ctx, 2, 2)
+    ctx.doc.progress.level = 4
+    ctx.doc.progress.xp = levelSpan(4) - 1
+    expect(harvestPlot(at(ctx, sheet.growMs), 2, 2)).toMatchObject({ levelsGained: 1, level: 5 })
+    expect(ctx.doc.energy.max).toBe(105)
   })
 
   it('harvests a ripe crop into the bag with XP, then sells it at its quality price', () => {

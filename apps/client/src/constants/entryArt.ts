@@ -137,6 +137,28 @@ export const MENU_SCENE = {
   strap: 'hud-menu-alca',
 } as const
 
+/**
+ * Notices on the parchment (critique 06): the "Aberta em outra aba" panel is a wood frame with paper inside,
+ * like the menu (paper is what is read, wood frames it, the wood button acts); the toast is the same parchment cut to
+ * the notice's size from one strip as big as the widest notice (a cut keeps the grain a stretch would smear). Sizes
+ * in density-1 art px.
+ */
+export const NOTICE_ART = {
+  border: 3,
+  /** The panel's paper: its title on one line with equal margins (critic r1). */
+  padding: 4,
+  panel: { w: 172, h: 74 },
+  /** The strip parchment notices are cut from (the toast, small tags): the column's width less its margins, tall
+   * enough for a notice of several lines. */
+  strip: { w: 172, h: 84 },
+} as const
+
+export const NOTICE_SCENE = {
+  frame: 'hud-aviso',
+  paper: 'hud-aviso-papel',
+  strip: 'hud-aviso-tira',
+} as const
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
@@ -154,6 +176,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),
   ...Object.values(MENU_SCENE),
+  ...Object.values(NOTICE_SCENE),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
 

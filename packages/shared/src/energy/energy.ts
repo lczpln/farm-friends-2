@@ -2,12 +2,13 @@ import { MINUTE_MS } from '../constants/time'
 import type { EnergyState, EpochMs } from '../player/PlayerDoc'
 
 /**
- * Energy (design 6g, crops-balance.md section 5, decided 2026-12-06): a bar of 100 that grows 10 every 5 levels,
- * regenerating at the same rate day and night: 0.5 per minute awake, 1 per minute times the bed while asleep.
+ * Energy (design 6g, crops-balance.md section 5, decided 2026-12-06): a bar of 100 that grows 5 every 5 levels (Lucas,
+ * 2026-12-11: +10 gave too much, the Nível has no cap), regenerating at the same rate day and night: 0.5 per minute
+ * awake, 1 per minute times the bed while asleep.
  * Only work costs energy; harvesting and walking are free.
  */
 export const ENERGY_BASE_MAX = 100
-export const ENERGY_MAX_STEP = 10
+export const ENERGY_MAX_STEP = 5
 export const ENERGY_MAX_STEP_LEVELS = 5
 export const ENERGY_REGEN_AWAKE_PER_MINUTE = 0.5
 export const ENERGY_REGEN_ASLEEP_PER_MINUTE = 1
@@ -25,6 +26,14 @@ export type EnergyWork = keyof typeof ENERGY_COST
 
 export function maxEnergyForLevel(level: number): number {
   return ENERGY_BASE_MAX + ENERGY_MAX_STEP * Math.floor(level / ENERGY_MAX_STEP_LEVELS)
+}
+
+/** Gives the bar the room of the farm's Nível; call after any farm XP, since a level gained grows it. */
+export function fitEnergyBar(state: EnergyState, level: number, now: EpochMs): void {
+  const max = maxEnergyForLevel(level)
+  if (max === state.max) return
+  settleEnergy(state, now)
+  state.max = max
 }
 
 function regenPerMs(state: EnergyState): number {

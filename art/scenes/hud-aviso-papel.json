@@ -1,0 +1,17 @@
+{
+ "id": "hud-aviso-papel",
+ "label": "HUD: papel do aviso",
+ "mode": "screen",
+ "size": [
+  688,
+  296
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

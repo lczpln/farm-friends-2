@@ -1,4 +1,4 @@
-import { hasEnergy, spendEnergy } from '../energy/energy'
+import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
 import { seedsUnlockedAt } from '../items/catalogue'
@@ -66,6 +66,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   spendEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)
   const xp = sideWorkXp(ctx.doc.progress.level, sheet.energyPerHit)
   const levelsGained = addFarmXp(ctx.doc.progress, xp)
+  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
 
   const hits = before.hits + 1
   if (hits < sheet.hits) {
