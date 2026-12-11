@@ -1,12 +1,14 @@
 import { cropOfSeed } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { PAPER_LABEL, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
+import { NOTICE_SCENE } from '../constants/entryArt'
+import { FEEL, LABEL_FONT_KEY, LEVEL_UP, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
+import { CutPaper } from './kit/CutPaper'
 import { Sparks } from './kit/Sparks'
-import { addPaperSlice, addScreenText } from './paperSlice'
+import { addScreenText } from './paperSlice'
 
-type Part = Phaser.GameObjects.NineSlice | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image
+type Part = Phaser.GameObjects.BitmapText | Phaser.GameObjects.Image
 
 /** The burst's directions (radians, 0 = right, down is positive): a half ring under the banner's middle. */
 const SPARK_FROM = -Math.PI / 8
@@ -25,7 +27,7 @@ interface SeedCell {
  * not a modal: it never covers the farm's middle). A newer level-up replaces the one shown.
  */
 export class LevelUpBanner {
-  private readonly panel: Phaser.GameObjects.NineSlice
+  private readonly panel: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly unlocked: Phaser.GameObjects.BitmapText
   private readonly seeds: SeedCell[] = []
@@ -37,7 +39,8 @@ export class LevelUpBanner {
   private height = 0
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.panel = addPaperSlice(scene, PAPER_LABEL.height, PAPER_LABEL.height, UI_DEPTH + 11)
+    // The toast's parchment strip, cut to size (critique 06 r2): the same fibre as the other notices.
+    this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, UI_DEPTH + 11)
     // The button face filled with ink: a light hollow face fades on the parchment (critique 06 r1).
     this.title = addScreenText(scene, BUTTON_FONT_KEY)
       .setTintMode(Phaser.TintModes.FILL)
@@ -63,7 +66,7 @@ export class LevelUpBanner {
     const unlockHeight = seedIds.length > 0 ? lineGap + this.unlocked.height + lineGap + row.height : 0
     this.height = padding * 2 + this.title.height + unlockHeight
     const middle = Math.round(this.scene.scale.width / 2)
-    this.panel.setSize(width, this.height).setPosition(Math.round(middle - width / 2), top)
+    this.panel.place(Math.round(middle - width / 2), top, width, this.height)
     this.title.setPosition(Math.round(middle - this.title.width / 2), top + padding)
     const labelTop = top + padding + this.title.height + lineGap
     this.unlocked.setPosition(Math.round(middle - this.unlocked.width / 2), labelTop)
@@ -149,7 +152,7 @@ export class LevelUpBanner {
 
   private parts(): Part[] {
     const seeds = this.seeds.slice(0, this.shownSeeds).flatMap((cell) => [cell.icon, cell.name])
-    return [this.panel, this.title, this.unlocked, ...seeds]
+    return [...this.panel.parts, this.title, this.unlocked, ...seeds]
   }
 
   private setVisible(visible: boolean, withSeeds = visible): void {

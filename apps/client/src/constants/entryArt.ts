@@ -147,9 +147,10 @@ export const NOTICE_ART = {
   border: 3,
   /** The panel's paper: its title on one line with equal margins (critic r1). */
   padding: 4,
-  panel: { w: 168, h: 74 },
-  /** The toast strip: the column's width less its margins, tall enough for three lines. */
-  strip: { w: 172, h: 44 },
+  panel: { w: 172, h: 74 },
+  /** The strip the toast and the level banner are cut from: the column's width less its margins, as tall as the banner
+   * with a row of unlocked seeds. */
+  strip: { w: 172, h: 84 },
 } as const
 
 export const NOTICE_SCENE = {
