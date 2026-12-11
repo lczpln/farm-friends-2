@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { BUTTON_FONT_KEY, HUD_FONT_KEY } from '../../constants/entry'
+import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { MENU_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
@@ -48,7 +48,8 @@ export class PlayerCard {
       .graphics()
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.fill)
-    this.xpNumber = addScreenText(scene, HUD_FONT_KEY).setDepth(depth)
+    // Ink without an outline, calm over the bar (critique final note).
+    this.xpNumber = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
   }
 
   show(info: PlayerCardInfo): void {
