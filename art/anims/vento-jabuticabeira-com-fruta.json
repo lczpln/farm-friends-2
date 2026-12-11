@@ -1,0 +1,69 @@
+{
+ "id": "vento-jabuticabeira-com-fruta",
+ "label": "Vento: jabuticabeira com fruta",
+ "of": "jabuticabeira@Com fruta",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa-1",
+    "copa-8",
+    "copa-9"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-2",
+    "copa-3",
+    "copa-5",
+    "copa-6",
+    "copa-7"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-4",
+    "copa-10",
+    "copa-11"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  }
+ ],
+ "note": "Wind falloff as vento-arvore: top clumps 2 px (1 when young), middle 1, low a frame behind; a clump's flowers and fruit (flor-N, fruta-N) move with it."
+}

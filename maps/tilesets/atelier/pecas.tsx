@@ -1072,10 +1072,10 @@
    <property name="piece" value="jabuticabeira"/>
    <property name="frame" value="jabuticabeira"/>
   </properties>
-  <image source="pecas/jabuticabeira.png" width="110" height="188"/>
+  <image source="pecas/jabuticabeira.png" width="144" height="242"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="55" y="94">
-    <polygon points="-6.05,-9.9 19.93,3.09 4.74,10.69 -21.24,-2.3"/>
+   <object id="1" name="pegada" x="72" y="121">
+    <polygon points="-1.23,-8.69 17.22,0.53 1.28,8.5 -17.17,-0.73"/>
    </object>
   </objectgroup>
  </tile>
@@ -1085,10 +1085,10 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="jabuticabeira_muda"/>
   </properties>
-  <image source="pecas/jabuticabeira_muda.png" width="48" height="82"/>
+  <image source="pecas/jabuticabeira_muda.png" width="40" height="76"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="24" y="41">
-    <polygon points="-3.19,-2.18 5.23,2.03 1.89,3.7 -6.54,-0.51"/>
+   <object id="1" name="pegada" x="20" y="38">
+    <polygon points="0.23,-0.98 3.16,0.49 -0.8,2.48 -3.74,1.01"/>
    </object>
   </objectgroup>
  </tile>
@@ -1098,10 +1098,10 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="jabuticabeira_jovem"/>
   </properties>
-  <image source="pecas/jabuticabeira_jovem.png" width="78" height="138"/>
+  <image source="pecas/jabuticabeira_jovem.png" width="96" height="162"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="39" y="69">
-    <polygon points="-7,-6.67 13.44,3.55 4.73,7.9 -15.71,-2.32"/>
+   <object id="1" name="pegada" x="48" y="81">
+    <polygon points="0.8,-5.46 13.41,0.84 2.46,6.32 -10.15,0.01"/>
    </object>
   </objectgroup>
  </tile>
@@ -1111,10 +1111,10 @@
    <property name="variant" value="Adulta"/>
    <property name="frame" value="jabuticabeira_adulta"/>
   </properties>
-  <image source="pecas/jabuticabeira_adulta.png" width="110" height="188"/>
+  <image source="pecas/jabuticabeira_adulta.png" width="144" height="242"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="55" y="94">
-    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
+   <object id="1" name="pegada" x="72" y="121">
+    <polygon points="2.12,-7.02 17.22,0.53 1.28,8.5 -13.81,0.95"/>
    </object>
   </objectgroup>
  </tile>
@@ -1124,10 +1124,10 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="jabuticabeira_flor"/>
   </properties>
-  <image source="pecas/jabuticabeira_flor.png" width="110" height="188"/>
+  <image source="pecas/jabuticabeira_flor.png" width="144" height="242"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="55" y="94">
-    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
+   <object id="1" name="pegada" x="72" y="121">
+    <polygon points="2.12,-7.02 17.19,0.52 1.26,8.49 -13.81,0.95"/>
    </object>
   </objectgroup>
  </tile>
@@ -1137,10 +1137,10 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="jabuticabeira_com-fruta"/>
   </properties>
-  <image source="pecas/jabuticabeira_com-fruta.png" width="110" height="188"/>
+  <image source="pecas/jabuticabeira.png" width="144" height="242"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="55" y="94">
-    <polygon points="-5.85,-9.24 19.6,3.48 4.93,10.82 -20.52,-1.91"/>
+   <object id="1" name="pegada" x="72" y="121">
+    <polygon points="-1.23,-8.69 17.22,0.53 1.28,8.5 -17.17,-0.73"/>
    </object>
   </objectgroup>
  </tile>
@@ -1156,10 +1156,10 @@
    <property name="piece" value="laranjeira"/>
    <property name="frame" value="laranjeira"/>
   </properties>
-  <image source="pecas/laranjeira.png" width="112" height="200"/>
+  <image source="pecas/laranjeira.png" width="124" height="210"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="100">
-    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   <object id="1" name="pegada" x="62" y="105">
+    <polygon points="0.43,-9.11 18.18,-0.23 -1.36,9.53 -19.11,0.66"/>
    </object>
   </objectgroup>
  </tile>
@@ -1169,10 +1169,10 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="laranjeira_muda"/>
   </properties>
-  <image source="pecas/laranjeira_muda.png" width="46" height="90"/>
+  <image source="pecas/laranjeira_muda.png" width="36" height="76"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="23" y="45">
-    <polygon points="-3.05,-2.32 5.78,2.1 2.32,3.83 -6.51,-0.58"/>
+   <object id="1" name="pegada" x="18" y="38">
+    <polygon points="-0.46,-0.79 2.48,0.68 -1.38,2.61 -4.33,1.14"/>
    </object>
   </objectgroup>
  </tile>
@@ -1182,10 +1182,10 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="laranjeira_jovem"/>
   </properties>
-  <image source="pecas/laranjeira_jovem.png" width="78" height="148"/>
+  <image source="pecas/laranjeira_jovem.png" width="78" height="138"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="39" y="74">
-    <polygon points="-5.81,-5.09 10.71,3.17 4.88,6.09 -11.65,-2.17"/>
+   <object id="1" name="pegada" x="39" y="69">
+    <polygon points="0.98,-6.31 12.39,-0.6 -0.23,5.71 -11.65,0"/>
    </object>
   </objectgroup>
  </tile>
@@ -1195,10 +1195,10 @@
    <property name="variant" value="Adulta"/>
    <property name="frame" value="laranjeira_adulta"/>
   </properties>
-  <image source="pecas/laranjeira_adulta.png" width="112" height="200"/>
+  <image source="pecas/laranjeira_adulta.png" width="120" height="210"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="100">
-    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   <object id="1" name="pegada" x="60" y="105">
+    <polygon points="1.59,-8.35 19.42,0.56 0.01,10.26 -17.81,1.35"/>
    </object>
   </objectgroup>
  </tile>
@@ -1208,10 +1208,10 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="laranjeira_flor"/>
   </properties>
-  <image source="pecas/laranjeira_flor.png" width="112" height="200"/>
+  <image source="pecas/laranjeira_flor.png" width="124" height="212"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="100">
-    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   <object id="1" name="pegada" x="62" y="106">
+    <polygon points="2.97,-8.42 19.87,0.04 0.53,9.71 -16.38,1.26"/>
    </object>
   </objectgroup>
  </tile>
@@ -1221,10 +1221,10 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="laranjeira_com-fruta"/>
   </properties>
-  <image source="pecas/laranjeira.png" width="112" height="200"/>
+  <image source="pecas/laranjeira.png" width="124" height="210"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="56" y="100">
-    <polygon points="-6.27,-6.55 13.78,3.47 4.84,7.94 -15.2,-2.09"/>
+   <object id="1" name="pegada" x="62" y="105">
+    <polygon points="0.43,-9.11 18.18,-0.23 -1.36,9.53 -19.11,0.66"/>
    </object>
   </objectgroup>
  </tile>
@@ -1292,10 +1292,10 @@
    <property name="piece" value="mangueira"/>
    <property name="frame" value="mangueira"/>
   </properties>
-  <image source="pecas/mangueira.png" width="132" height="220"/>
+  <image source="pecas/mangueira.png" width="172" height="280"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="66" y="110">
-    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
+   <object id="1" name="pegada" x="86" y="140">
+    <polygon points="-1.25,-11.75 22.6,0.17 -2.6,12.77 -26.45,0.84"/>
    </object>
   </objectgroup>
  </tile>
@@ -1305,10 +1305,10 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="mangueira_muda"/>
   </properties>
-  <image source="pecas/mangueira_muda.png" width="48" height="98"/>
+  <image source="pecas/mangueira_muda.png" width="40" height="76"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="24" y="49">
-    <polygon points="-3.32,-2.18 5.75,2.36 2.46,4 -6.61,-0.53"/>
+   <object id="1" name="pegada" x="20" y="38">
+    <polygon points="-1.8,-0.58 1.96,1.3 -1.11,2.83 -4.86,0.95"/>
    </object>
   </objectgroup>
  </tile>
@@ -1318,10 +1318,10 @@
    <property name="variant" value="Jovem"/>
    <property name="frame" value="mangueira_jovem"/>
   </properties>
-  <image source="pecas/mangueira_jovem.png" width="86" height="156"/>
+  <image source="pecas/mangueira_jovem.png" width="114" height="186"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="43" y="78">
-    <polygon points="-6.08,-5.9 12.26,3.27 4.78,7.01 -13.55,-2.16"/>
+   <object id="1" name="pegada" x="57" y="93">
+    <polygon points="-0.79,-6.99 14.93,0.88 -1.09,8.89 -16.81,1.02"/>
    </object>
   </objectgroup>
  </tile>
@@ -1331,10 +1331,10 @@
    <property name="variant" value="Adulta"/>
    <property name="frame" value="mangueira_adulta"/>
   </properties>
-  <image source="pecas/mangueira_adulta.png" width="132" height="220"/>
+  <image source="pecas/mangueira_adulta.png" width="174" height="278"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="66" y="110">
-    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
+   <object id="1" name="pegada" x="87" y="139">
+    <polygon points="-0.41,-11.08 23.44,0.84 -1.76,13.44 -25.6,1.51"/>
    </object>
   </objectgroup>
  </tile>
@@ -1344,10 +1344,10 @@
    <property name="variant" value="Flor"/>
    <property name="frame" value="mangueira_flor"/>
   </properties>
-  <image source="pecas/mangueira_flor.png" width="132" height="220"/>
+  <image source="pecas/mangueira_flor.png" width="174" height="280"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="66" y="110">
-    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
+   <object id="1" name="pegada" x="87" y="140">
+    <polygon points="-0.31,-11.04 23.54,0.89 -1.66,13.48 -25.51,1.56"/>
    </object>
   </objectgroup>
  </tile>
@@ -1357,10 +1357,10 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="mangueira_com-fruta"/>
   </properties>
-  <image source="pecas/mangueira.png" width="132" height="220"/>
+  <image source="pecas/mangueira.png" width="172" height="280"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="66" y="110">
-    <polygon points="-6.75,-8.73 17.73,3.51 4.91,9.92 -19.57,-2.32"/>
+   <object id="1" name="pegada" x="86" y="140">
+    <polygon points="-1.25,-11.75 22.6,0.17 -2.6,12.77 -26.45,0.84"/>
    </object>
   </objectgroup>
  </tile>
