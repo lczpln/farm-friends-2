@@ -1,0 +1,9 @@
+[Unit]
+Description=Farm Friends 2: deploy the latest main if it moved
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/bin/bash /home/ubuntu/farm-friends-2/deploy/oracle/update.sh
