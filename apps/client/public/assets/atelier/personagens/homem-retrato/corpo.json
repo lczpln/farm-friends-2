@@ -1414,6 +1414,14 @@
    {
     "tag": "retrato-down",
     "frame": 0,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 126,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 0,
     "name": "enxada.lamina",
     "x": 13,
     "y": 167,
@@ -1462,6 +1470,14 @@
    {
     "tag": "retrato-down",
     "frame": 1,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 126,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 1,
     "name": "enxada.lamina",
     "x": 13,
     "y": 167,
@@ -1505,6 +1521,14 @@
     "name": "semente-mao",
     "x": 49,
     "y": 110,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 2,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 126,
     "front": false
    },
    {
@@ -1553,6 +1577,14 @@
     "name": "semente-mao",
     "x": 49,
     "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 3,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 125,
     "front": false
    },
    {
@@ -1606,6 +1638,14 @@
    {
     "tag": "retrato-down",
     "frame": 4,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 125,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 4,
     "name": "enxada.lamina",
     "x": 13,
     "y": 166,
@@ -1654,6 +1694,14 @@
    {
     "tag": "retrato-down",
     "frame": 5,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 125,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 5,
     "name": "enxada.lamina",
     "x": 13,
     "y": 166,
@@ -1697,6 +1745,14 @@
     "name": "semente-mao",
     "x": 49,
     "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 6,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 126,
     "front": false
    },
    {
@@ -1745,6 +1801,14 @@
     "name": "semente-mao",
     "x": 49,
     "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 7,
+    "name": "lampiao.chama",
+    "x": 103,
+    "y": 126,
     "front": false
    },
    {
@@ -1798,6 +1862,14 @@
    {
     "tag": "retrato-up",
     "frame": 8,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 122,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 8,
     "name": "enxada.lamina",
     "x": 139,
     "y": 84,
@@ -1846,6 +1918,14 @@
    {
     "tag": "retrato-up",
     "frame": 9,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 122,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 9,
     "name": "enxada.lamina",
     "x": 139,
     "y": 84,
@@ -1889,6 +1969,14 @@
     "name": "semente-mao",
     "x": 103,
     "y": 108,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 10,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 122,
     "front": false
    },
    {
@@ -1937,6 +2025,14 @@
     "name": "semente-mao",
     "x": 103,
     "y": 107,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 11,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 121,
     "front": false
    },
    {
@@ -1990,6 +2086,14 @@
    {
     "tag": "retrato-up",
     "frame": 12,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 121,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 12,
     "name": "enxada.lamina",
     "x": 139,
     "y": 83,
@@ -2038,6 +2142,14 @@
    {
     "tag": "retrato-up",
     "frame": 13,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 121,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 13,
     "name": "enxada.lamina",
     "x": 139,
     "y": 83,
@@ -2081,6 +2193,14 @@
     "name": "semente-mao",
     "x": 103,
     "y": 107,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 14,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 122,
     "front": false
    },
    {
@@ -2129,6 +2249,14 @@
     "name": "semente-mao",
     "x": 103,
     "y": 107,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 15,
+    "name": "lampiao.chama",
+    "x": 49,
+    "y": 122,
     "front": false
    },
    {
@@ -2182,6 +2310,14 @@
    {
     "tag": "retrato-left",
     "frame": 16,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 138,
+    "front": true
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 16,
     "name": "enxada.lamina",
     "x": -6,
     "y": 94,
@@ -2230,6 +2366,14 @@
    {
     "tag": "retrato-left",
     "frame": 17,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 138,
+    "front": true
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 17,
     "name": "enxada.lamina",
     "x": -6,
     "y": 94,
@@ -2274,6 +2418,14 @@
     "x": 74,
     "y": 95,
     "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 18,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 137,
+    "front": true
    },
    {
     "tag": "retrato-left",
@@ -2322,6 +2474,14 @@
     "x": 74,
     "y": 95,
     "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 19,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 137,
+    "front": true
    },
    {
     "tag": "retrato-left",
@@ -2374,6 +2534,14 @@
    {
     "tag": "retrato-left",
     "frame": 20,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 137,
+    "front": true
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 20,
     "name": "enxada.lamina",
     "x": -6,
     "y": 93,
@@ -2422,6 +2590,14 @@
    {
     "tag": "retrato-left",
     "frame": 21,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 137,
+    "front": true
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 21,
     "name": "enxada.lamina",
     "x": -6,
     "y": 93,
@@ -2466,6 +2642,14 @@
     "x": 74,
     "y": 94,
     "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 22,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 137,
+    "front": true
    },
    {
     "tag": "retrato-left",
@@ -2514,6 +2698,14 @@
     "x": 74,
     "y": 95,
     "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 23,
+    "name": "lampiao.chama",
+    "x": 72,
+    "y": 138,
+    "front": true
    },
    {
     "tag": "retrato-left",
@@ -2561,6 +2753,14 @@
     "name": "semente-mao",
     "x": 74,
     "y": 95,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 24,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 110,
     "front": false
    },
    {
@@ -2614,6 +2814,14 @@
    {
     "tag": "retrato-right",
     "frame": 25,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 110,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 25,
     "name": "enxada.lamina",
     "x": 158,
     "y": 157,
@@ -2662,6 +2870,14 @@
    {
     "tag": "retrato-right",
     "frame": 26,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 110,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 26,
     "name": "enxada.lamina",
     "x": 158,
     "y": 157,
@@ -2710,6 +2926,14 @@
    {
     "tag": "retrato-right",
     "frame": 27,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 27,
     "name": "enxada.lamina",
     "x": 158,
     "y": 156,
@@ -2758,6 +2982,14 @@
    {
     "tag": "retrato-right",
     "frame": 28,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 28,
     "name": "enxada.lamina",
     "x": 158,
     "y": 156,
@@ -2806,6 +3038,14 @@
    {
     "tag": "retrato-right",
     "frame": 29,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 109,
+    "front": false
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 29,
     "name": "enxada.lamina",
     "x": 158,
     "y": 156,
@@ -2850,6 +3090,14 @@
     "x": 78,
     "y": 121,
     "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 30,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 110,
+    "front": false
    },
    {
     "tag": "retrato-right",
@@ -2898,6 +3146,14 @@
     "x": 78,
     "y": 122,
     "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 31,
+    "name": "lampiao.chama",
+    "x": 80,
+    "y": 110,
+    "front": false
    },
    {
     "tag": "retrato-right",
@@ -2950,6 +3206,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 32,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 135,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 32,
     "name": "enxada.lamina",
     "x": -27,
     "y": 132,
@@ -2998,6 +3262,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 33,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 135,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 33,
     "name": "enxada.lamina",
     "x": -27,
     "y": 132,
@@ -3041,6 +3313,14 @@
     "name": "semente-mao",
     "x": 55,
     "y": 100,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 34,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 135,
     "front": false
    },
    {
@@ -3089,6 +3369,14 @@
     "name": "semente-mao",
     "x": 55,
     "y": 99,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 35,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 134,
     "front": false
    },
    {
@@ -3142,6 +3430,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 36,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 134,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 36,
     "name": "enxada.lamina",
     "x": -27,
     "y": 131,
@@ -3190,6 +3486,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 37,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 134,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 37,
     "name": "enxada.lamina",
     "x": -27,
     "y": 131,
@@ -3233,6 +3537,14 @@
     "name": "semente-mao",
     "x": 55,
     "y": 99,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 38,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 135,
     "front": false
    },
    {
@@ -3281,6 +3593,14 @@
     "name": "semente-mao",
     "x": 55,
     "y": 99,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 39,
+    "name": "lampiao.chama",
+    "x": 93,
+    "y": 135,
     "front": false
    },
    {
@@ -3334,6 +3654,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 40,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 116,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 40,
     "name": "enxada.lamina",
     "x": 90,
     "y": 177,
@@ -3382,6 +3710,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 41,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 116,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 41,
     "name": "enxada.lamina",
     "x": 90,
     "y": 177,
@@ -3426,6 +3762,14 @@
     "x": 58,
     "y": 119,
     "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 42,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 115,
+    "front": false
    },
    {
     "tag": "retrato-down-right",
@@ -3474,6 +3818,14 @@
     "x": 58,
     "y": 119,
     "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 43,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 115,
+    "front": false
    },
    {
     "tag": "retrato-down-right",
@@ -3526,6 +3878,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 44,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 115,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 44,
     "name": "enxada.lamina",
     "x": 90,
     "y": 176,
@@ -3574,6 +3934,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 45,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 115,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 45,
     "name": "enxada.lamina",
     "x": 90,
     "y": 176,
@@ -3618,6 +3986,14 @@
     "x": 58,
     "y": 118,
     "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 46,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 115,
+    "front": false
    },
    {
     "tag": "retrato-down-right",
@@ -3666,6 +4042,14 @@
     "x": 58,
     "y": 119,
     "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 47,
+    "name": "lampiao.chama",
+    "x": 98,
+    "y": 116,
+    "front": false
    },
    {
     "tag": "retrato-down-right",
@@ -3718,6 +4102,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 48,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 132,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 48,
     "name": "enxada.lamina",
     "x": 62,
     "y": 74,
@@ -3766,6 +4158,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 49,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 132,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 49,
     "name": "enxada.lamina",
     "x": 62,
     "y": 74,
@@ -3814,6 +4214,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 50,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 132,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 50,
     "name": "enxada.lamina",
     "x": 62,
     "y": 74,
@@ -3857,6 +4265,14 @@
     "name": "semente-mao",
     "x": 94,
     "y": 98,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 51,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 131,
     "front": false
    },
    {
@@ -3910,6 +4326,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 52,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 131,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 52,
     "name": "enxada.lamina",
     "x": 62,
     "y": 73,
@@ -3958,6 +4382,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 53,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 131,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 53,
     "name": "enxada.lamina",
     "x": 62,
     "y": 73,
@@ -4001,6 +4433,14 @@
     "name": "semente-mao",
     "x": 94,
     "y": 97,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 54,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 132,
     "front": false
    },
    {
@@ -4054,6 +4494,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 55,
+    "name": "lampiao.chama",
+    "x": 54,
+    "y": 132,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 55,
     "name": "enxada.lamina",
     "x": 62,
     "y": 74,
@@ -4102,6 +4550,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 56,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 113,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 56,
     "name": "enxada.lamina",
     "x": 179,
     "y": 119,
@@ -4150,6 +4606,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 57,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 113,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 57,
     "name": "enxada.lamina",
     "x": 179,
     "y": 119,
@@ -4198,6 +4662,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 58,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 113,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 58,
     "name": "enxada.lamina",
     "x": 179,
     "y": 118,
@@ -4246,6 +4718,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 59,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 59,
     "name": "enxada.lamina",
     "x": 179,
     "y": 118,
@@ -4294,6 +4774,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 60,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 60,
     "name": "enxada.lamina",
     "x": 179,
     "y": 118,
@@ -4342,6 +4830,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 61,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 61,
     "name": "enxada.lamina",
     "x": 179,
     "y": 118,
@@ -4386,6 +4882,14 @@
     "x": 97,
     "y": 117,
     "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 62,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 113,
+    "front": false
    },
    {
     "tag": "retrato-up-right",
@@ -4434,6 +4938,14 @@
     "x": 97,
     "y": 117,
     "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 63,
+    "name": "lampiao.chama",
+    "x": 59,
+    "y": 113,
+    "front": false
    },
    {
     "tag": "retrato-up-right",
