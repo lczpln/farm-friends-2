@@ -6,7 +6,8 @@ import { StepBudget } from './checkStep'
 const UPDATE_MS = 100
 
 describe('server check of walking steps', () => {
-  const grid = new CollisionGrid(20, 20)
+  // Wide enough for 5 s of walking at full speed.
+  const grid = new CollisionGrid(40, 40)
 
   it('lets a normal walk through, update after update', () => {
     const budget = new StepBudget(0)

@@ -1,7 +1,7 @@
 /** Walking rules shared by the client (prediction) and the server (speed checks, from M3). */
 
-/** Walking speed in tiles per second along the ground. */
-export const WALK_SPEED_TILES_PER_SECOND = 3.2
+/** Walking speed in tiles per second along the ground (Lucas, 2026-12-11: 3.2 felt a bit slow on the phone). */
+export const WALK_SPEED_TILES_PER_SECOND = 4
 
 /** Half the side of the character's square footprint on the ground, in tiles. */
 export const FOOTPRINT_HALF_SIZE_TILES = 0.18

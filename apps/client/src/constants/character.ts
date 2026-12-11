@@ -1,4 +1,11 @@
-import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type WearChoice } from '@ff2/shared'
+import {
+  WALK_SPEED_TILES_PER_SECOND,
+  atDensity,
+  type CharacterBody,
+  type CharacterLook,
+  type CharacterTone,
+  type WearChoice,
+} from '@ff2/shared'
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
@@ -57,8 +64,14 @@ export const DEFAULT_LOOK: CharacterLook = {
   ],
 }
 
-/** A footstep (its sound and the dust at the foot) every this many ms while walking. */
-export const STEP_INTERVAL_MS = 300
+/** The walking speed the walk cycle's frames were timed for (tiles per second): its feet keep the ground at it. */
+export const WALK_CYCLE_DRAWN_SPEED_TILES_PER_SECOND = 3.2
+/** The walk cycle plays this much faster than drawn, so the feet keep pace with the walking speed (no sliding). */
+export const WALK_CYCLE_TIME_SCALE = WALK_SPEED_TILES_PER_SECOND / WALK_CYCLE_DRAWN_SPEED_TILES_PER_SECOND
+/** A footstep every this many ms at the drawn pace. */
+const DRAWN_STEP_INTERVAL_MS = 300
+/** A footstep (its sound and the dust at the foot) every this many ms while walking, quickened with the cycle. */
+export const STEP_INTERVAL_MS = DRAWN_STEP_INTERVAL_MS / WALK_CYCLE_TIME_SCALE
 /** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
 export const STEP_DUST_BACK_TILES = 0.12
 

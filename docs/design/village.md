@@ -23,7 +23,7 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **Top: the chapel square.** The chapel (ruin) with a tall bell tower, the bandstand (coreto, ruin) and Tio
   Cedinho's house.
 - **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left), serra (top right).
-- **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Seu Zeca 7 s, Tio Cedinho 11 s, chapel 12 s.
+- **Walk from the gate** (4 tiles/s since 2026-12-11): venda 5 s, fair 6 s, Seu Zeca 6 s, Tio Cedinho 9 s, chapel 10 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho
   meets you at the gate with one line. The village is called **Vila do Sino** (Lucas, 2026-12-07), after the chapel bell.

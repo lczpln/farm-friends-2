@@ -1,13 +1,15 @@
 import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
-import { BAKED_CHARACTER_PREFIX } from '../constants/character'
+import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { sheetForCycles } from './sheetCycles'
 import { CharacterSheets } from './characterSheets'
 
 const PLAY_ONCE = 0
+/** Cycles other than the walk play at the pace their frames were drawn for. */
+const DRAWN_TIME_SCALE = 1
 const WHOLE_SOURCE_FRAME = '__BASE'
 /** Phaser's built-in empty texture: what the sprite shows until its look is loaded. */
 const EMPTY_TEXTURE = '__DEFAULT'
@@ -79,12 +81,15 @@ export class Paperdoll {
   /** Plays a cycle facing a direction; a no-op when it is already playing. */
   play(cycle: CharacterCycle, facing: Facing): void {
     this.playTag(cycleTag(cycle, facing))
+    // Walking runs faster than its frames were timed for; every other cycle plays as drawn.
+    this.sprite.anims.timeScale = cycle === CHARACTER_CYCLE.walk ? WALK_CYCLE_TIME_SCALE : DRAWN_TIME_SCALE
   }
 
   /** Plays a cycle once from its first frame (a work action), even if it is the one playing. */
   playOnce(cycle: CharacterCycle, facing: Facing): void {
     const tag = cycleTag(cycle, facing)
     this.playing = tag
+    this.sprite.anims.timeScale = DRAWN_TIME_SCALE
     if (this.sprite.anims.exists(tag)) this.sprite.play({ key: tag, repeat: PLAY_ONCE }, false)
   }
 
