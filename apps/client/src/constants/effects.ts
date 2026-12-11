@@ -24,6 +24,8 @@ export const EFFECT = {
   leaves: effect('folhas', [56, 56], [28, 40]),
   /** Wood chips off a trunk at each blow of the machado (Lucas 2026-12-10). */
   chips: effect('lascas', [56, 48], [28, 36]),
+  /** Stone chips and a spark off a rock at each blow of the picareta (Lucas 2026-12-11). */
+  stoneChips: effect('lascas-pedra', [56, 48], [28, 36]),
   /** Cut blades and seed heads thrown up by the foice. */
   weedCut: effect('capim-corte', [56, 48], [28, 38]),
   /** A puff at the farmer's foot on each step on bare or tilled earth. */

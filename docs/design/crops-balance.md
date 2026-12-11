@@ -208,7 +208,7 @@ here are **proposals** in named constants at the top of the file.
 | Node | Energy | Gives | Comes back in | Per farm (mata / serra / rio / campo) |
 |---|---|---|---|---|
 | Small tree | 4 | 3 wood | 3 days (stump resprouts) | 30 / 15 / 10 / 6 |
-| Big tree (iron axe, level 10) | 8 | 10 wood | 7 days | 10 / 5 / 3 / 1 |
+| Big tree (bronze axe, level 10) | 8 | 10 wood | 7 days | 10 / 5 / 3 / 1 |
 | Rock | 4 | 2 stone | 2 days | 10 / 30 / 12 / 15 |
 | Fishing cast (rio from day 1, others after the bridge) | 2 | 70 % a fish, 12 réis | — | unlimited |
 

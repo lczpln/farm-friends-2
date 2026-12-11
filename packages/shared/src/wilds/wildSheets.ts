@@ -4,11 +4,15 @@ import type { ToolId } from '../player/PlayerDoc'
 
 /**
  * Wild things on the farm the player cuts (Lucas 2026-12-10, thread "Cortar lenha e mato na fazenda"): tall weeds with
- * the foice, small trees and stumps with the machado. Big trees wait for the iron axe (economy-balance.md tool table).
+ * the foice, small trees and stumps with the machado, small rocks with the picareta (Lucas 2026-12-11, thread "Minerar
+ * pedras com picareta na fazenda"). Big trees and big rocks wait for the bronze tools (economy-balance.md tool table).
  * Each sheet is keyed by the atelier frame that stands on the map.
  */
 
-export const WILD_TOOL = { foice: 'foice', machado: 'machado' } as const satisfies Record<string, ToolId>
+export const WILD_TOOL = { foice: 'foice', machado: 'machado', picareta: 'picareta' } as const satisfies Record<
+  string,
+  ToolId
+>
 export type WildTool = (typeof WILD_TOOL)[keyof typeof WILD_TOOL]
 
 /** Atelier frames of the wild pieces. */
@@ -17,10 +21,14 @@ export const WILD_FRAME = {
   smallTree: 'arvore_nova',
   stump: 'toco',
   twigs: 'gravetos',
+  smallRock: 'rocha_pequena',
+  bigRock: 'rocha_grande',
 } as const
 
-/** Tool tier that fells big trees: ferro (economy-balance.md, "+ árvore grande"). */
+/** Tool tier that fells big trees: bronze, the one after the starting iron (economy-balance.md, "+ árvore grande"). */
 export const BIG_TREE_AXE_TIER = 1
+/** Tool tier that breaks big rocks: bronze too (Lucas 2026-12-11: like the axe). */
+export const BIG_ROCK_PICKAXE_TIER = 1
 
 /** What one cut-down stage gives, rolled by the server's dice. */
 export interface WildDrops {
@@ -58,6 +66,8 @@ export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
 export const BIG_TREE_REGROW_MS = 7 * DAY_MS
 /** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
 export const TWIGS_REGROW_MS = 2 * DAY_MS
+/** The ground pushes stones up again where rocks were broken (Lucas 2026-12-11: "voltam"; design 6b erosion). */
+export const ROCK_REGROW_MS = 3 * DAY_MS
 /** Weeds may hide a seed (Lucas 2026-12-10). */
 export const WEEDS_SEED_ODDS = 0.15
 
@@ -108,6 +118,25 @@ const TWIGS: WildSheet = {
   after: { stage: null, regrowMs: TWIGS_REGROW_MS },
 }
 
+/** A small rock breaks in two blows of the starting picareta into a few stones (Lucas 2026-12-11). */
+const SMALL_ROCK: WildSheet = {
+  tool: WILD_TOOL.picareta,
+  minTier: 0,
+  hits: 2,
+  energyPerHit: 2,
+  drops: { itemId: MATERIAL_ID.pedra, min: 1, max: 3, seedOdds: 0 },
+  after: { stage: null, regrowMs: ROCK_REGROW_MS },
+}
+
+const BIG_ROCK: WildSheet = {
+  tool: WILD_TOOL.picareta,
+  minTier: BIG_ROCK_PICKAXE_TIER,
+  hits: 4,
+  energyPerHit: 2,
+  drops: { itemId: MATERIAL_ID.pedra, min: 4, max: 6, seedOdds: 0 },
+  after: { stage: null, regrowMs: ROCK_REGROW_MS },
+}
+
 /** Big tree frames on the farm maps (atelier `arvore` variants and the pine). */
 const BIG_TREE_FRAMES = [
   'arvore',
@@ -124,6 +153,8 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.smallTree, SMALL_TREE],
   [WILD_FRAME.stump, STUMP],
   [WILD_FRAME.twigs, TWIGS],
+  [WILD_FRAME.smallRock, SMALL_ROCK],
+  [WILD_FRAME.bigRock, BIG_ROCK],
   ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),
 ])
 

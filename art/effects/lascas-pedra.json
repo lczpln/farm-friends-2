@@ -1,0 +1,96 @@
+{
+ "id": "lascas-pedra",
+ "label": "Lascas da picareta",
+ "note": "Stone chips off a rock at each pickaxe blow (thread 'Minerar pedras com picareta'): a bright spark where iron meets stone, grey chips flung up and out that tumble and fall, and a pale puff of rock dust, once.",
+ "frames": 8,
+ "fps": 20,
+ "canvas": [
+  56,
+  48
+ ],
+ "origin": [
+  28,
+  36
+ ],
+ "burst": true,
+ "colors": [
+  "@pedra+2",
+  "@pedra+1",
+  "@pedra"
+ ],
+ "layers": [
+  {
+   "count": 3,
+   "life": 5,
+   "speed": [
+    0.5,
+    1.2
+   ],
+   "angle": [
+    -160,
+    -20
+   ],
+   "radius": [
+    4,
+    6.5,
+    2.5
+   ],
+   "shape": "puff",
+   "colors": [
+    "@pedra+2",
+    "@pedra+1"
+   ],
+   "fade": 0.5
+  },
+  {
+   "count": 4,
+   "life": 2,
+   "speed": [
+    2.5,
+    4
+   ],
+   "angle": [
+    -170,
+    -10
+   ],
+   "radius": [
+    1,
+    0.8
+   ],
+   "shape": "dot",
+   "colors": [
+    "@milho+2",
+    "@palha+2"
+   ],
+   "fade": 0.5
+  },
+  {
+   "count": 6,
+   "life": 7,
+   "lifeVary": 0.2,
+   "speed": [
+    2.8,
+    4.6
+   ],
+   "angle": [
+    -160,
+    -20
+   ],
+   "gravity": 0.6,
+   "drag": 0.06,
+   "spin": 30,
+   "radius": [
+    2.6,
+    1.8
+   ],
+   "sizeVary": 0.4,
+   "shape": "blob",
+   "outline": true,
+   "fade": 0.3,
+   "colors": [
+    "@pedra+1",
+    "@pedra"
+   ]
+  }
+ ]
+}

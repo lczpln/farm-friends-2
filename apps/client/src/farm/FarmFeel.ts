@@ -7,7 +7,7 @@ import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
-import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import { DEFAULT_FLIGHT, type FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
 import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
@@ -87,6 +87,7 @@ export class FarmFeel {
         bag.pulseButton()
         audio.play(SOUND.itemIn)
       },
+      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1 },
     )
   }
 

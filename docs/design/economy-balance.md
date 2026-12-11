@@ -33,16 +33,16 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 | Tier | Level | DAY | Blacksmith (réis) | At your own forge | Energy of its work |
 |---|---|---|---|---|---|
-| Ferro | 8 | 0.5 | 1.150 | 383 + 3 bars + 2 charcoal | ×0.85 |
-| Aço | 18 | 0.6 | 17.500 | 5.833 + 6 bars + 6 charcoal | ×0.7 |
-| Aço temperado | 30 | 0.8 | 96.000 | 32.000 + 10 bars + 12 charcoal | ×0.55 |
+| Bronze | 8 | 0.5 | 1.150 | 383 + 3 bars + 2 charcoal | ×0.85 |
+| Prata | 18 | 0.6 | 17.500 | 5.833 + 6 bars + 6 charcoal | ×0.7 |
+| Ouro | 30 | 0.8 | 96.000 | 32.000 + 10 bars + 12 charcoal | ×0.55 |
 
-| Tool | Madeira | Ferro | Aço | Aço temperado |
+| Tool | Ferro (start) | Bronze | Prata | Ouro |
 |---|---|---|---|---|
 | Enxada | 1 canteiro | 3 em linha | 5 em cruz | 3×3 |
 | Regador | 10 cargas | 20 cargas, 3 em linha | 40 cargas, 5 em cruz | 80 cargas, 3×3 |
-| Machado | árvore pequena | + árvore grande | + madeira de lei (ipê, jatobá) | + arranca toco num golpe |
-| Picareta | pedra, argila, calcário | + minério de ferro | + quartzo e camada funda | + ouro e pedras raras |
+| Machado | árvore pequena e toco | + árvore grande | + madeira de lei (ipê, jatobá) | + arranca toco num golpe |
+| Picareta | rocha pequena (pedra) | + rocha grande, minério de ferro | + quartzo e camada funda | + ouro e pedras raras |
 | Vara de pescar | anel normal | anel +15 %, lança mais longe | anel +30 %, peixe grande | anel +45 %, pirarucu |
 
 ### Beds
@@ -205,10 +205,13 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 ## 2. Notes on the tables
 
-**Tools.** No durability (decided); four tiers, the wooden one is the starting kit. The blacksmith sells for coins
+**Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools
+make no sense) and climbs bronze, prata, ouro (more may follow); the tier numbers in code are 0 = ferro, 1 = bronze,
+2 = prata, 3 = ouro. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
 only; with your own forge you pay a third of the coins and bring iron bars and charcoal, which makes the forge (and
 trade with serra and mata players) worth it. Each tier cuts the energy of that tool's work (×0.85, ×0.7, ×0.55) and
-opens content: the iron axe fells big trees, the steel pickaxe reaches quartz and the deep layer. The hoe and the
+opens content: the bronze axe fells big trees and the bronze pickaxe breaks big rocks, the prata pickaxe reaches
+quartz and the deep layer. The hoe and the
 watering can grow in area, which fits the drag-to-paint controls (UI doc).
 
 **Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at

@@ -7,7 +7,7 @@
 /** Energy one cast costs (economy rules, PR 8). Losing the fish costs nothing more. */
 export const CAST_ENERGY = 2
 
-export type RodId = 'bambu' | 'ferro' | 'aco' | 'temperado'
+export type RodId = 'bambu' | 'bronze' | 'prata' | 'ouro'
 export interface Rod {
   id: RodId
   name: string
@@ -16,9 +16,9 @@ export interface Rod {
 }
 export const RODS: readonly Rod[] = [
   { id: 'bambu', name: 'Vara de bambu', nivel: 1, ring: 1.0 },
-  { id: 'ferro', name: 'Vara de ferro', nivel: 8, ring: 1.15 },
-  { id: 'aco', name: 'Vara de aço', nivel: 18, ring: 1.3 },
-  { id: 'temperado', name: 'Vara de aço temperado', nivel: 30, ring: 1.45 },
+  { id: 'bronze', name: 'Vara de bronze', nivel: 8, ring: 1.15 },
+  { id: 'prata', name: 'Vara de prata', nivel: 18, ring: 1.3 },
+  { id: 'ouro', name: 'Vara de ouro', nivel: 30, ring: 1.45 },
 ]
 export const rodOf = (id: RodId): Rod => RODS.find((r) => r.id === id)!
 export const rodRank = (id: RodId): number => RODS.findIndex((r) => r.id === id)
@@ -187,7 +187,7 @@ export const FISH: readonly Fish[] = [
     kind: 'strike',
     stars: 3,
     fight: { beatS: 1, hits: 5 },
-    rod: 'ferro',
+    rod: 'bronze',
     size: [30, 60],
     price: 65,
     spots: { rio: [2, 3], estrada: [2, 3], lagoa: [12, 20] },
@@ -200,7 +200,7 @@ export const FISH: readonly Fish[] = [
     kind: 'jump',
     stars: 4,
     fight: { beatS: 0.95, hits: 6 },
-    rod: 'ferro',
+    rod: 'bronze',
     size: [50, 100],
     price: 175,
     spots: { rio: [1, 0], estrada: [1, 0.5], corredeira: [3, 1], barco: [4, 2] },
@@ -213,7 +213,7 @@ export const FISH: readonly Fish[] = [
     kind: 'heavy',
     stars: 3,
     fight: { beatS: 0.9, hits: 6 },
-    rod: 'aco',
+    rod: 'prata',
     size: [30, 60],
     price: 1200,
     spots: { estrada: [3.8, 3.8], lagoa: [5.5, 5.5] },
@@ -226,7 +226,7 @@ export const FISH: readonly Fish[] = [
     kind: 'strike',
     stars: 4,
     fight: { beatS: 1, hits: 6 },
-    rod: 'aco',
+    rod: 'prata',
     size: [30, 70],
     price: 2000,
     spots: { estrada: [2.2, 0.8], lagoa: [3.5, 1.5] },
@@ -239,7 +239,7 @@ export const FISH: readonly Fish[] = [
     kind: 'heavy',
     stars: 4,
     fight: { beatS: 0.9, hits: 6 },
-    rod: 'aco',
+    rod: 'prata',
     size: [80, 150],
     price: 2000,
     spots: { barco: [3, 4] },
@@ -252,7 +252,7 @@ export const FISH: readonly Fish[] = [
     kind: 'vanish',
     stars: 5,
     fight: { beatS: 1, hits: 6 },
-    rod: 'aco',
+    rod: 'prata',
     size: [50, 100],
     price: 6200,
     spots: { barco: [0.6, 1] },
@@ -265,7 +265,7 @@ export const FISH: readonly Fish[] = [
     kind: 'heavy',
     stars: 5,
     fight: { beatS: 0.9, hits: 7 },
-    rod: 'temperado',
+    rod: 'ouro',
     size: [150, 300],
     price: 88000,
     spots: { barco: [0.08, 0.08] },
@@ -275,7 +275,7 @@ export const FISH: readonly Fish[] = [
 ]
 /** The best rod draws big fish (80 cm or more) more often: "peixe grande" of PR 7's rod tiers. */
 export const BIG_FISH_CM = 80
-export const BIG_FISH_FACTOR: Readonly<Record<RodId, number>> = { bambu: 1, ferro: 1, aco: 1, temperado: 2 }
+export const BIG_FISH_FACTOR: Readonly<Record<RodId, number>> = { bambu: 1, bronze: 1, prata: 1, ouro: 2 }
 
 /**
  * Size is drawn as u in [0, 1] of the species' range, u = r ** (1 / (1 + bonus)) with r uniform: with no bonus the

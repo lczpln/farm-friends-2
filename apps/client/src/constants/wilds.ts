@@ -1,12 +1,17 @@
-import { atDensity, type Facing } from '@ff2/shared'
+import { atDensity, type Facing, type WildTool } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
-/** The clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps, twigs by hand. */
-export type WildAction = typeof ACTION.cut | typeof ACTION.chop | typeof ACTION.gather
+/**
+ * The clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps, twigs by hand; the
+ * picareta on rocks (Lucas 2026-12-11).
+ */
+export type WildAction = typeof ACTION.cut | typeof ACTION.chop | typeof ACTION.gather | typeof ACTION.mine
+
+const WILD_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.cut, ACTION.chop, ACTION.gather, ACTION.mine])
 
 export function isWildAction(action: ActionId): action is WildAction {
-  return action === ACTION.cut || action === ACTION.chop || action === ACTION.gather
+  return WILD_ACTIONS.has(action)
 }
 
 /**
@@ -23,15 +28,20 @@ export const WILD_SWING: Readonly<
   [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330, whooshMs: 200 },
   /** The axe: wound up level, swung into the trunk (frame 3) plus the pause on the bite. */
   [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560 + 90, impactMs: 250 },
+  /**
+   * The picareta: raised over the head and brought down hard on the rock (frame 3), held on the bite (the hit pause),
+   * then pulled free.
+   */
+  [ACTION.mine]: { cycle: CHARACTER_CYCLE.mine, durationMs: 650 + 120, impactMs: 300 },
   /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
   [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
 }
 
 /**
- * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk. The stand is
- * inside the server's WILD_REACH_TILES so the blow is never refused for reach.
+ * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk, close over a
+ * rock so the pick lands on it. The stand is inside the server's WILD_REACH_TILES so the blow is never refused for reach.
  */
-export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95 } as const
+export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95, rock: 0.75 } as const
 /** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
 export const WILD_STAND_DIRECTIONS = 8
 
@@ -183,9 +193,87 @@ export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'B
 /** Picked twigs are drawn up into the farmer's hands (this high over his foot), shrinking, and are gone. */
 export const TWIGS_PICK_FEEL = { handPx: atDensity(14), scale: 0.6, ease: 'Sine.easeIn', ms: 260 } as const
 
+/**
+ * A blow on a rock that still stands (Lucas 2026-12-11: like the tree): the rock jolts down and back on the bite, the
+ * farmer holds it, the camera knocks a little harder than the axe's, and stone chips with a spark burst on his side.
+ */
+export const ROCK_HIT_FEEL = {
+  squashY: 0.9,
+  stretchX: 1.06,
+  squashMs: 140,
+  /** The hit-stop on the bite (critic r1: 1 to 2 frames). */
+  holdMs: 120,
+  cameraShakeMs: 90,
+  cameraShakeIntensity: 0.004,
+  chipsTowardTiles: 0.35,
+} as const
+
+/**
+ * The last blow breaks the rock into its stones (Lucas 2026-12-11: as many as go into the bag): the rock swells and
+ * bursts in dust and chips, and one stone per pedra the server rolled hops out round it, bounces, rests a beat and
+ * flies itself into the Bolsa.
+ */
+export const ROCK_BREAK_FEEL = {
+  iconId: 'pedra',
+  /** Stones are drawn smaller than the bag's icon: chunks off a rock, not boulders. */
+  stoneScale: 0.55,
+  swellScale: 1.12,
+  burstMs: 160,
+  shakeMs: 140,
+  shakeIntensity: 0.005,
+  /** The stones fan round the rock, away from the farmer: this far (tiles), across this angle (radians). */
+  reachTiles: [0.55, 1.1],
+  fanRadians: 2.2,
+  staggerMs: 50,
+  hopMs: 280,
+  hopPx: atDensity(12),
+  spinDegrees: 160,
+  bouncePx: atDensity(2),
+  bounceMs: 80,
+  restMs: 180,
+} as const
+
+/**
+ * What a rock shows between blows and after it breaks (critic 2026-12-11): a crack over its face (icons racha-1, then
+ * racha-2 from half the blows), sized to the rock and dropped a little below its middle; once broken, gravel on
+ * turned earth (piece cascalho) lies flat where it stood until it comes back.
+ */
+export const ROCK_MARKS = {
+  crackIcons: ['racha-1', 'racha-2'],
+  /** The crack's 32 px icon covers a rock this tall (px) at scale 1, and never grows past crackMaxScale. */
+  crackFitPx: 30,
+  crackMaxScale: 1.6,
+  crackDrop: 0.08,
+  overRock: 0.01,
+  rubbleFrame: 'cascalho',
+} as const
+
+/**
+ * A blow the tool is too weak for (critic r1: show it, few words): the tool bounces off with a clang, a spark and a
+ * shake of the piece, and a short toast with the icon of the tier it needs.
+ */
+export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140 } as const
+
+/** Tool tiers by number (Lucas 2026-12-11: everyone starts with iron, then bronze, prata, ouro). */
+const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']
+/**
+ * The icon of each tool at each tier: the starting iron is the tool's own icon; the next tiers are its linked
+ * variants (bronze is drawn by the copper "-madeira" variant until the tier icons are redrawn).
+ */
+const TIER_ICON_SUFFIX: readonly string[] = ['', '-bronze', '-prata', '-ouro']
+
+/** Refusal when the tool's tier is too low (critic r1: short): "Precisa de bronze" (pt-BR). */
+export function needTierText(tier: number): string {
+  return `Precisa de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`
+}
+
+/** The icon of a tool at a tier, for the refusal's toast. */
+export function toolTierIcon(tool: WildTool, tier: number): string {
+  return `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
+}
+
 /** Toasts for clearing refusals (pt-BR). */
 export const WILD_TEXT = {
-  needIronAxe: 'Essa árvore pede um machado de ferro',
   seedFound: 'Achou uma semente!',
   /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
   clearFirst: 'Roce o mato antes',

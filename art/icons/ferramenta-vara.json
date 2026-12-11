@@ -4,27 +4,24 @@
  "outline": {
   "place": "outside"
  },
- "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "note": "Tool; the base is the bamboo rod every farmer starts with (Lucas 2026-12-11: it must read as bamboo; critic r1): a yellow-green cane, 3 px at the butt thinning to the tip, rings across its whole width (2 dark rows and a light bulge), a cord bound round the butt, the line and a red bobber. The other tiers swap the cane for their metal.",
  "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
    "A": "@algodao+1",
-   "B": "@ferro+1",
-   "C": "@ferro-1",
+   "B": "@milho+1",
+   "M": "@grama+2",
+   "C": "@grama",
+   "L": "@milho+2",
+   "N": "@grama-3",
+   "W": "@algodao",
+   "X": "@algodao-2",
    "D": "@fruta+1",
    "E": "@fruta",
    "F": "@fruta-1",
-   "G": "@ardosia+1",
-   "H": "@ardosia",
-   "I": "@ardosia+2",
-   "J": "@ardosia-2",
    "K": "@fruta-2",
-   "L": "@ardosia-1",
-   "M": "@algodao",
-   "N": "@ardosia+3",
-   "O": "@palha+1",
-   "P": "@palha-2"
+   "Y": "@algodao"
   },
   "rows": [
    "................................",
@@ -35,26 +32,26 @@
    ".........................BA.....",
    "........................B.A.....",
    ".......................B..A.....",
-   "......................B...A.....",
-   ".....................B....A.....",
-   "....................B.....A.....",
-   "...................B......A.....",
+   "......................BC..A.....",
+   ".....................NN...A.....",
+   "....................NN....A.....",
+   "...................LL.....A.....",
    "..................BC......A.....",
    ".................BC.......A.....",
    "................BC........A.....",
-   "...............BC.........A.....",
-   "..............BC..........A.....",
-   ".............BC.........DDEF....",
-   "........GGGHBC..........DDEF....",
-   ".......GIGGHJ...........EEFK....",
-   ".......GGGHLJ...........MMMM....",
-   ".......HHHNJJ...................",
-   ".......LLLJJJ...................",
-   ".......OJJJJ....................",
-   "......OP........................",
-   ".....OP.........................",
-   "....OP..........................",
-   "...BP...........................",
+   "...............NNN........A.....",
+   "..............NNN.........A.....",
+   ".............LLL........DDEF....",
+   "............BMC.........DDEF....",
+   "...........BMC..........EEFK....",
+   "..........BMC...........YYYY....",
+   ".........NNN....................",
+   "........NNN.....................",
+   ".......LLL......................",
+   "......BMC.......................",
+   ".....WWX........................",
+   "....BMC.........................",
+   "...WWX..........................",
    "................................",
    "................................",
    "................................",
@@ -62,22 +59,24 @@
   ]
  },
  "variants": {
-  "bambu": {
-   "label": "Vara de pescar de bambu",
+  "bronze": {
+   "label": "Vara de pescar de bronze",
    "swap": {
-    "ferro": "palha"
+    "milho": "tijolo",
+    "grama": "madeira-escura"
    }
   },
-  "aco": {
-   "label": "Vara de pescar de aço",
+  "prata": {
+   "label": "Vara de pescar de prata",
    "swap": {
-    "ferro": "ardosia"
+    "milho": "agua-brilho",
+    "grama": "ardosia"
    }
   },
-  "temperado": {
-   "label": "Vara de pescar de aço temperado",
+  "ouro": {
+   "label": "Vara de pescar de ouro",
    "swap": {
-    "ferro": "agua"
+    "grama": "milho"
    }
   }
  }

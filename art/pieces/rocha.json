@@ -70,7 +70,8 @@
   },
   "Grande": {
    "glb": {
-    "file": "models/rocha-grande.glb"
+    "file": "models/rocha-grande.glb",
+    "unit": 3
    }
   }
  }
