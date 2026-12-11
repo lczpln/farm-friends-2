@@ -1,0 +1,19 @@
+[Unit]
+Description=Farm Friends 2 game server
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/farm-friends-2
+EnvironmentFile=/etc/ff2/env
+ExecStart=/usr/bin/node apps/server/dist/main.mjs
+Restart=always
+RestartSec=5
+# SIGTERM lets the server write every dirty farm to Postgres before it exits.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
