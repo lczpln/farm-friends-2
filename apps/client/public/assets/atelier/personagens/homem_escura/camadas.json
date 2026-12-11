@@ -634,6 +634,19 @@
    ]
   },
   {
+   "item": "boina",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_escura/boina.png",
+     "atlasScreen": "personagens/homem_escura/boina@2x.png",
+     "sheet": "personagens/homem/boina.json"
+    }
+   ]
+  },
+  {
    "item": "chapeu",
    "slot": "hat",
    "layer": 5,
@@ -643,6 +656,38 @@
      "atlas": "personagens/homem_escura/chapeu.png",
      "atlasScreen": "personagens/homem_escura/chapeu@2x.png",
      "sheet": "personagens/homem/chapeu.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu-pescador",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_escura/chapeu-pescador.png",
+     "atlasScreen": "personagens/homem_escura/chapeu-pescador@2x.png",
+     "sheet": "personagens/homem/chapeu-pescador.json"
+    }
+   ]
+  },
+  {
+   "item": "lenco",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_escura/lenco.png",
+     "atlasScreen": "personagens/homem_escura/lenco@2x.png",
+     "sheet": "personagens/homem/lenco.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/homem_escura/lenco_azul.png",
+     "atlasScreen": "personagens/homem_escura/lenco_azul@2x.png",
+     "sheet": "personagens/homem/lenco_azul.json"
     }
    ]
   },
@@ -680,6 +725,25 @@
      "atlas": "personagens/homem_escura/barba_cinza.png",
      "atlasScreen": "personagens/homem_escura/barba_cinza@2x.png",
      "sheet": "personagens/homem/barba_cinza.json"
+    }
+   ]
+  },
+  {
+   "item": "avental",
+   "slot": "apron",
+   "layer": 7,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_escura/avental.png",
+     "atlasScreen": "personagens/homem_escura/avental@2x.png",
+     "sheet": "personagens/homem/avental.json"
+    },
+    {
+     "variant": "couro",
+     "atlas": "personagens/homem_escura/avental_couro.png",
+     "atlasScreen": "personagens/homem_escura/avental_couro@2x.png",
+     "sheet": "personagens/homem/avental_couro.json"
     }
    ]
   }

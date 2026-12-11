@@ -17,9 +17,12 @@ export const BUTTON_FONT_INFO_KEY = 'fonte_botao_info'
 /** Small outlined digits for the counts in an item's corner (3x5 dots, about 70 % of the HUD face). */
 export const COUNT_FONT_KEY = 'fonte_contagem'
 export const COUNT_FONT_INFO_KEY = 'fonte_contagem_info'
-/** Small dark capitals for paper tags in the world: the village people's names, "Fechado" (3x5 dots, critic 2026-12-11). */
+/** Small dark capitals for paper tags in the world: the village people's names (3x5 dots, critic 2026-12-11). */
 export const NAME_FONT_KEY = 'fonte_nome'
 export const NAME_FONT_INFO_KEY = 'fonte_nome_info'
+/** The same capitals in cream, painted on wood: the "Fechado" plank on a villager's door. */
+export const PLAQUE_FONT_KEY = 'fonte_placa'
+export const PLAQUE_FONT_INFO_KEY = 'fonte_placa_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 

@@ -8,12 +8,12 @@
  "pixels": {
   "shade": false,
   "legend": {
-   "A": "@ardosia+2",
-   "H": "@ardosia+3",
-   "B": "@ardosia",
-   "C": "@ardosia-1",
-   "E": "@ardosia-3",
-   "F": "@ardosia-4"
+   "A": "@pedra+2",
+   "H": "@pedra+3",
+   "B": "@pedra",
+   "C": "@pedra-1",
+   "E": "@pedra-3",
+   "F": "@pedra-4"
   },
   "rows": [
    "................................",
@@ -50,5 +50,5 @@
    "................................"
   ]
  },
- "note": "Stone (critic 2026-12-11: it read as bread or a potato): a chunky cool grey stone with hard facets, lit top, middle left face, darker front and right faces, a bright edge where the top breaks and a 1 px crack."
+ "note": "Stone: chunky faceted stone in the map rocks colour (@pedra, like the rocha pieces and the casa-pedra walls), hard facets, lit top, darker front and right faces, a bright edge where the top breaks, a 1 px crack. Lucas 2026-12-11: icon and map rocks must read as the same item."
 }

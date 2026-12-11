@@ -1,0 +1,9 @@
+{
+ "id": "chapeu-pescador",
+ "label": "Chapéu de pescador",
+ "slot": "hat",
+ "layer": 5,
+ "slots": ["pescador", "pescador-aba"],
+ "colors": {"pescador": "@capacho", "pescador-aba": "@capacho"},
+ "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
+}
