@@ -6,6 +6,8 @@ export interface FeedbackEvents {
   harvested: { itemId: string; qty: number; screenX: number; screenY: number }
   /** One thing lying in the world (a log off a fallen tree) flies from where it lies into the bag, drawn as this icon. */
   collected: { iconId: string; screenX: number; screenY: number; fromScale?: number }
+  /** The tool in hand was put away: its icon flies from the tool chip into the Bolsa (nothing new in it, no pip). */
+  toolStowed: { iconId: string; screenX: number; screenY: number }
   /** What the server rolled for a harvest of this player's: its stars and the XP it gave. */
   harvestJudged: { stars: number; xp: number; screenX: number; screenY: number }
   /** The server raised the player's Nível. */

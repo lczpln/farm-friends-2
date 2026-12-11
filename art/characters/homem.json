@@ -171,7 +171,17 @@
   "walk": {
    "clip": "walk",
    "frames": 8,
-   "fps": 10
+   "fps": 10,
+   "events": [
+    {
+     "frame": 0,
+     "name": "step"
+    },
+    {
+     "frame": 4,
+     "name": "step"
+    }
+   ]
   },
   "arar": {
    "clip": "arar",

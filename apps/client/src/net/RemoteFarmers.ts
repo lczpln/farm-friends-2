@@ -22,8 +22,14 @@ interface Sample {
   y: number
 }
 
-/** Another player in the room: drawn where they were REMOTE_DELAY_MS ago, moving smoothly between updates. */
-class RemoteFarmer {
+/** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
+export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'>
+
+/**
+ * Someone in the room drawn from its state (another player, a village NPC): where they were REMOTE_DELAY_MS ago,
+ * moving smoothly between updates, with their name on a chip.
+ */
+export class RemoteFigure {
   private readonly samples: Sample[] = []
   private readonly doll: Paperdoll
   private readonly shadow: FigureShadow
@@ -32,7 +38,7 @@ class RemoteFarmer {
   private readonly world = vec2()
   private facing: Facing = 'down'
 
-  constructor(scene: Phaser.Scene, view: FarmerView, now: number) {
+  constructor(scene: Phaser.Scene, view: FigureView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look))
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
@@ -45,7 +51,7 @@ class RemoteFarmer {
   }
 
   /** Records the room's latest position when it moved. */
-  take(view: FarmerView, now: number): void {
+  take(view: FigureView, now: number): void {
     const last = this.samples[this.samples.length - 1]
     if (isFacing(view.facing)) this.facing = view.facing
     if (last && last.x === view.x && last.y === view.y) return
@@ -93,6 +99,22 @@ class RemoteFarmer {
     return this.doll.sprite
   }
 
+  /** Leaves the name chip off (a village NPC wears its own paper tag). */
+  hideName(): void {
+    this.name.setVisible(false)
+    this.chip.setVisible(false)
+  }
+
+  /** Settles once the look is baked onto the sprite (its frame size is then real). */
+  get ready(): Promise<void> {
+    return this.doll.ready
+  }
+
+  /** The drawn figure (taps hit it). */
+  get sprite(): Phaser.GameObjects.Sprite {
+    return this.doll.sprite
+  }
+
   /** Where the name chip is (world px). */
   nameBounds(): Phaser.Geom.Rectangle {
     return this.chip.getBounds()
@@ -104,7 +126,7 @@ class RemoteFarmer {
  * drawn by its own Player, never from the room (it moves at once).
  */
 export class RemoteFarmers {
-  private readonly farmers = new Map<string, RemoteFarmer>()
+  private readonly farmers = new Map<string, RemoteFigure>()
   private readonly present = new Set<string>()
 
   constructor(
@@ -121,7 +143,7 @@ export class RemoteFarmers {
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId)
       if (!farmer) {
-        farmer = new RemoteFarmer(this.scene, view, now)
+        farmer = new RemoteFigure(this.scene, view, now)
         this.farmers.set(sessionId, farmer)
       } else farmer.take(view, now)
       farmer.draw(now, view.moving)

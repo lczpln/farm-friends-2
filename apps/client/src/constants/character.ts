@@ -63,8 +63,24 @@ export const DEFAULT_LOOK: CharacterLook = {
   ],
 }
 
-/** A footstep (its sound and the dust at the foot) every this many ms while walking. */
-export const STEP_INTERVAL_MS = 300
+/** The walk cycle's frames (art/characters/*.json, cycle `walk`). */
+export const WALK_CYCLE_FRAMES = 8
+/**
+ * The walk cycle's frames where a foot lands (the `step` events of the walk in art/characters/*.json): a footstep's
+ * sound and dust go off there, so they keep time with the feet at any pace.
+ */
+export const WALK_STEP_FRAMES: readonly number[] = [0, 4]
+/** The walk cycle's pace as drawn (art/characters/*.json, walk `fps`). */
+export const WALK_DRAWN_FPS = 10
+/**
+ * Footsteps per second while walking (critic, 2026-12-11): a calm walk. Holding the ground exactly at the walking speed
+ * would take about 8.7 steps a second with these short legs, which reads as frantic; at this pace the planted foot slides
+ * a little, hidden by the dust and the shadow.
+ */
+export const WALK_STEPS_PER_SECOND = 3
+/** The walk cycle plays this much faster than drawn, to take WALK_STEPS_PER_SECOND. */
+export const WALK_CYCLE_TIME_SCALE =
+  (WALK_STEPS_PER_SECOND * WALK_CYCLE_FRAMES) / (WALK_STEP_FRAMES.length * WALK_DRAWN_FPS)
 /** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
 export const STEP_DUST_BACK_TILES = 0.12
 

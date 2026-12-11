@@ -7,7 +7,16 @@
  * Run `pnpm art:export` first so the tilesets are current.
  * usage: pnpm map:village
  */
-import { DEFAULT_SPAWN, GROUND_TERRAIN, MAP_ID, MAP_SPAWN, type Ground } from '@ff2/shared'
+import {
+  DEFAULT_SPAWN,
+  GROUND_TERRAIN,
+  MAP_ID,
+  MAP_SPAWN,
+  npcSpawn,
+  strollSpawn,
+  type Ground,
+  type VillageNpcId,
+} from '@ff2/shared'
 import {
   cellNoise,
   cellsOf,
@@ -120,6 +129,26 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
   [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
+]
+
+/**
+ * The village's people (docs/design/village.md section 4): the door each goes in by (`casa`, on the face turned to
+ * the camera) and their post a step out from it, where they stand by day. Tia Lurdinha stands at the end of the fair stall, in sight (behind it she was hidden).
+ */
+const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]; posto: readonly [number, number] }>> =
+  {
+    lurdinha: { casa: [20.6, 16.7], posto: [20.3, 17.7] },
+    cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
+    mane: { casa: [22.6, 31.2], posto: [21.4, 31.8] },
+    zeca: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
+    cedinho: { casa: [3.3, 10.3], posto: [4.2, 11.2] },
+  }
+/** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
+const STROLL_LOOP: readonly (readonly [number, number])[] = [
+  [17.6, 20.9],
+  [21.2, 21.4],
+  [21.4, 18.6],
+  [17.4, 18.7],
 ]
 
 /** The gate to the farms (on the bottom left edge, across the street): walking through it leads home. */
@@ -335,6 +364,11 @@ function writeMap(): void {
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
   map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)
+  for (const [npc, spots] of Object.entries(NPC_SPOTS) as [VillageNpcId, (typeof NPC_SPOTS)[VillageNpcId]][]) {
+    map.addSpawn(npcSpawn(npc, 'casa'), spots.casa[0] + BORDER_TILES, spots.casa[1] + BORDER_TILES)
+    map.addSpawn(npcSpawn(npc, 'posto'), spots.posto[0] + BORDER_TILES, spots.posto[1] + BORDER_TILES)
+  }
+  STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
   map.write(MAP_FILE)

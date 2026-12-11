@@ -53,6 +53,8 @@ export class ActionBubbles {
     private readonly scene: Phaser.Scene,
     onChoose: (choice: ChosenAction) => void,
     onPress: (choice: ChosenAction) => void,
+    /** Screen px kept free at the top (the HUD's bottom); none by default. */
+    private readonly topInset: () => number = () => 0,
   ) {
     this.outline = new TapOutline(scene)
     this.burst = {
@@ -247,7 +249,7 @@ export class ActionBubbles {
     })
   }
 
-  /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge). */
+  /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
   private keepOnScreen(count: number): void {
     const view = this.scene.cameras.main.worldView
     const margin = BUBBLE_RADIUS + BUBBLE_SCREEN_MARGIN_PX
@@ -257,7 +259,7 @@ export class ActionBubbles {
       const { x, y } = this.centres[i]!
       dx = Math.max(dx, view.left + margin - x)
       dx = Math.min(dx, view.right - margin - x)
-      dy = Math.max(dy, view.top + margin - y)
+      dy = Math.max(dy, view.top + this.topInset() + margin - y)
     }
     if (dx === 0 && dy === 0) return
     for (let i = 0; i < count; i++) {

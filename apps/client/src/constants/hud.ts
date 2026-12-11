@@ -143,6 +143,17 @@ export const TOOL_CHIP = {
   dropColumns: 5,
   dropStepX: 13,
   dropStepY: 15,
+  /** Taken in hand: the chip rises from below the screen and overshoots a little before it settles. */
+  takeUpMs: 200,
+  takeUpEase: 'Back.easeOut',
+  /** Put away (its check, or a tap where the tool can never work): the chip drops off the bottom of the screen. */
+  /** It first jolts up this far on the frame of the touch, so the touch is answered at once (critic, PR 89 r1). */
+  putAwayJolt: atDensity(1),
+  putAwayDrop: atDensity(40),
+  putAwayMs: 150,
+  putAwayEase: 'Quad.easeIn',
+  /** The put-away tool's flight into the Bolsa: quicker and lower than a harvest's, shrinking as it goes in. */
+  stowFlight: { ms: 280, arc: atDensity(12), endScale: 0.8 },
 } as const
 
 /** The bottom of the HUD's top left corner (the medal's ring): what sits under the HUD starts lower. */

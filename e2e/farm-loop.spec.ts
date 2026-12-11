@@ -27,6 +27,9 @@ test.beforeEach(async ({ page }) => {
 
 // Growth, harvest, the shipping box at midnight and energy refusals need the server's clock to move: they are
 // checked on the server (apps/server farmRoom.test.ts, shared farming tests). No client can move that clock.
+/** A ground point beside the field (maps/farm.tmj zone "field": cells u 17-24, v 16-23). */
+const OFF_FIELD = { x: 15.5, y: 18.5 }
+
 test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand', async ({
   page,
 }) => {
@@ -48,16 +51,17 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   const planted = await api(page, () => window.__ff2!.player())
   expect(planted.energy).toBeLessThan(before.energy)
 
-  // A tap on "water" holds the can: with it in hand a tap marks a cell and opens no bubbles, until "Pronto".
+  // A tap on "water" holds the can: with it in hand a tap in the field marks a cell and opens no bubbles; a tap off
+  // the field, where the can can never work, puts it away (Lucas, 2026-12-11) and opens nothing either.
   await tapTile(page, 19.5, 18.5)
   const water = await bubbleOf(page, 'water')
   await page.mouse.click(water.x, water.y)
   expect(await api(page, () => window.__ff2!.toolInHand())).toBe('water')
   await tapTile(page, 20.5, 18.5)
   expect(await api(page, () => window.__ff2!.bubblesOnPage())).toEqual([])
-  const done = (await api(page, () => window.__ff2!.doneButtonOnPage()))!
-  await page.mouse.click(done.x, done.y)
+  await tapTile(page, OFF_FIELD.x, OFF_FIELD.y)
   expect(await api(page, () => window.__ff2!.toolInHand())).toBeNull()
+  expect(await api(page, () => window.__ff2!.bubblesOnPage())).toEqual([])
   await waitForWorkDone(page)
   expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 8 })
   await expect.poll(() => api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ wet: true, thirsty: false })

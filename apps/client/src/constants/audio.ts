@@ -1,3 +1,5 @@
+import type { VillageNpcId } from '@ff2/shared'
+
 /** Sounds from audio/ (chirp), exported by `pnpm audio:export` with a manifest (docs/audio/sound-map.md). */
 export const AUDIO_PATH = 'assets/'
 export const AUDIO_MANIFEST_KEY = 'audio-manifest'
@@ -29,6 +31,10 @@ export const SOUND = {
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',
+  /** The tool in hand lands back in the Bolsa: the leather rustle falling, the flap's pat. */
+  toolStowed: 'guardar_bolsa',
+  /** A tool or seed taken out of the Bolsa into the hand: a leather rustle and a light metal clink. */
+  toolTaken: 'tirar_bolsa',
   levelUp: 'jingle_nivel',
   lowEnergy: 'energia_baixa',
   coin: 'moeda',
@@ -66,10 +72,23 @@ export const SOUND = {
 /** The title theme: from the title through the entry screens, faded out when the farm comes in (GameAudio.playAcrossScenes). */
 export const ENTRY_MUSIC = 'tema'
 
-/** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js; tia, mane, zeca, ferreiro and feirante are exported for when they talk). */
+/** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js). */
 export const NPC_VOICE = {
   uncle: 'fala_tio',
 } as const
+
+/**
+ * The village's people's voices, by VillageNpcId: a syllable family and a pitch step (semitones) on top of the line's
+ * own. Dona Cida speaks with Tia Lurdinha's syllables two semitones lower, a woman's voice (Lucas 2026-12-07) without
+ * a new export (chirp cannot build here).
+ */
+export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number }>> = {
+  lurdinha: { id: 'fala_tia', semitones: 0 },
+  cida: { id: 'fala_tia', semitones: -2 },
+  mane: { id: 'fala_mane', semitones: 0 },
+  zeca: { id: 'fala_zeca', semitones: 0 },
+  cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
+}
 
 /**
  * How a typed line is voiced (audio/demo-falas.cx.js, as voiced-gibberish games do): one syllable every
