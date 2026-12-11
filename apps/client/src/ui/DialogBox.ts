@@ -29,6 +29,9 @@ export class DialogBox {
   private lineIndex = 0
   private lineStartedAt = 0
   private onDone: () => void = () => {}
+  /** Whether the line on show is still typing out, as last told to `onSpeaking`. */
+  private speaking = false
+  private onSpeaking: (speaking: boolean) => void = () => {}
   private readonly voice: DialogVoice | undefined
 
   constructor(
@@ -84,6 +87,11 @@ export class DialogBox {
     this.startLine(0)
   }
 
+  /** Told true when a line starts typing out and false when it is all shown (the speaker gestures meanwhile). */
+  whileSpeaking(listener: (speaking: boolean) => void): void {
+    this.onSpeaking = listener
+  }
+
   /** Finishes the typing, or goes to the next line. */
   advance(): void {
     if (!this.lineFinished()) {
@@ -124,6 +132,11 @@ export class DialogBox {
     const shown = Math.min(line.length, this.shownCharacters())
     if (this.body.text.length !== shown) this.body.setText(line.slice(0, shown))
     this.voice?.reached(shown)
+    const speaking = shown < line.length
+    if (speaking !== this.speaking) {
+      this.speaking = speaking
+      this.onSpeaking(speaking)
+    }
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
     this.mark.setVisible(shown === line.length && blinkOn)
   }

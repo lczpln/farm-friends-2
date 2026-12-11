@@ -3,6 +3,7 @@
  * colours and every text the player reads (pt-BR). Pictures are in constants/entryArt.ts.
  */
 import { atDensity, BALD_STYLE, type CharacterBody, type FarmNameProblem, type WearSlot } from '@ff2/shared'
+import { LIGHT_MAP_DEPTH } from './lighting'
 
 /** Query flag that shows the entry screens even with ?debug or ?perf (which skip them straight to the farm). */
 export const ENTRY_QUERY_FLAG = 'entrada'
@@ -22,12 +23,16 @@ export const NAME_FONT_INFO_KEY = 'fonte_nome_info'
 export const ICONS_KEY = 'icones'
 export const ICONS_INFO_KEY = 'icones_info'
 
-/** Above the backdrop, the characters and every widget. */
+/**
+ * Above the backdrop, the characters and every widget. The paper sits above the hour's light map (LIGHT_MAP_DEPTH and
+ * what is added over it), so only the scene behind it takes the light: the farm-creation talk is lit like the farm.
+ */
+const OVER_THE_LIGHT = LIGHT_MAP_DEPTH + 1000
 export const ENTRY_DEPTH = {
   backdrop: 0,
   characters: 10,
-  widgets: 100,
-  overlay: 200,
+  widgets: OVER_THE_LIGHT + 100,
+  overlay: OVER_THE_LIGHT + 200,
 } as const
 
 export const LAYOUT = {
@@ -108,6 +113,30 @@ export const PREVIEW_FEEL = {
   dragStepPx: atDensity(14),
   /** Where a drag turns the farmer: this box stands on its feet, centred. */
   dragArea: { width: atDensity(40), height: atDensity(52) },
+} as const
+
+/**
+ * The farm-creation talk (TalkGestures): the listener nods this long after a line is all shown; the speaker hops
+ * `hopPx` when a line starts, and the speech dots sit `dotsAboveHead` over their head.
+ */
+export const TALK_FEEL = {
+  nodAfterMs: 250,
+  hopPx: atDensity(1),
+  hopMs: 90,
+  dotsAboveHead: atDensity(4),
+} as const
+
+/** The paper bubble with three bobbing ink dots over whoever is speaking (SpeechDots). */
+export const SPEECH_DOTS = {
+  width: atDensity(17),
+  height: atDensity(9),
+  count: 3,
+  dotRadius: atDensity(1),
+  dotGap: atDensity(4),
+  bobPx: atDensity(1),
+  bobMs: 160,
+  staggerMs: 120,
+  restMs: 260,
 } as const
 
 /** The live backdrop (LiveBackdrop): the sky band drifts sideways this fast, whole art px at a time. */

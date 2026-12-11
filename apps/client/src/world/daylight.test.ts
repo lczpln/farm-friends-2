@@ -7,7 +7,8 @@ import {
   NIGHT_LIFT,
   PIECE_LIGHTS,
 } from '../constants/lighting'
-import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour } from './daylight'
+import { SKY_LIGHT_KEYS } from '../constants/lighting'
+import { brazilMinuteOfDay, daylightAt, flickerAt, mixColour, parseLightHour, skyLightAt } from './daylight'
 
 const hour = (h: number, m = 0) => h * 60 + m
 const brightness = (colour: number) => ((colour >> 16) & 0xff) + ((colour >> 8) & 0xff) + (colour & 0xff)
@@ -64,6 +65,24 @@ describe('daylight ramp', () => {
   it('reads the Brasília minute of the day from an instant (UTC-3)', () => {
     expect(brazilMinuteOfDay(Date.UTC(2026, 11, 9, 23, 30))).toBe(hour(20, 30))
     expect(brazilMinuteOfDay(Date.UTC(2026, 11, 10, 2, 0, 30))).toBeCloseTo(hour(23) + 0.5)
+  })
+})
+
+describe('screen sky ramp', () => {
+  const red = (colour: number) => (colour >> 16) & 0xff
+  const blue = (colour: number) => colour & 0xff
+
+  it('keeps its keys in order and leaves the sky untouched at midday', () => {
+    const minutes = SKY_LIGHT_KEYS.map((key) => key.minute)
+    expect(minutes).toEqual([...minutes].sort((a, b) => a - b))
+    expect(skyLightAt(12 * 60)).toEqual({ top: 0xffffff, horizon: 0xffffff })
+  })
+
+  it('warms the horizon over the top at sunset, and is blue at night', () => {
+    const dusk = skyLightAt(17 * 60 + 30)
+    expect(red(dusk.horizon) - blue(dusk.horizon)).toBeGreaterThan(red(dusk.top) - blue(dusk.top))
+    const night = skyLightAt(23 * 60)
+    expect(blue(night.top)).toBeGreaterThan(red(night.top))
   })
 })
 
