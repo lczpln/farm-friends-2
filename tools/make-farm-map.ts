@@ -174,7 +174,7 @@ const CLEARABLES: readonly Placed[] = [
   ['gravetos', 6.8, 7.6],
   ['gravetos', 28.6, 5.4],
   ['gravetos', 29.8, 18],
-  // A few young trees east of the field: the wooden axe's first wood (Lucas 2026-12-10).
+  // A few young trees east of the field: the starting iron axe's first wood (Lucas 2026-12-10).
   ['arvore_nova', 27, 16],
   ['arvore_nova', 28.5, 20.5],
   ['arvore_nova', 26.5, 25],

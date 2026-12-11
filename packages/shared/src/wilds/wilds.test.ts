@@ -145,7 +145,7 @@ describe('chopping with the machado', () => {
     expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 30 * DAY_MS).stage).toBeNull()
   })
 
-  it('refuses big trees until the iron axe', () => {
+  it('refuses big trees until the bronze axe', () => {
     const ctx = farm()
     expect(cutWild(ctx, BIG_TREE)).toBe(FARM_REFUSAL.toolTooWeak)
     ctx.doc.tools.tiers.machado = 1

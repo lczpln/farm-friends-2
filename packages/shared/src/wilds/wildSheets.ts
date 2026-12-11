@@ -4,7 +4,7 @@ import type { ToolId } from '../player/PlayerDoc'
 
 /**
  * Wild things on the farm the player cuts (Lucas 2026-12-10, thread "Cortar lenha e mato na fazenda"): tall weeds with
- * the foice, small trees and stumps with the machado. Big trees wait for the iron axe (economy-balance.md tool table).
+ * the foice, small trees and stumps with the machado. Big trees wait for the bronze axe (economy-balance.md tool table).
  * Each sheet is keyed by the atelier frame that stands on the map.
  */
 
@@ -19,7 +19,7 @@ export const WILD_FRAME = {
   twigs: 'gravetos',
 } as const
 
-/** Tool tier that fells big trees: ferro (economy-balance.md, "+ árvore grande"). */
+/** Tool tier that fells big trees: bronze, the one after the starting iron (economy-balance.md, "+ árvore grande"). */
 export const BIG_TREE_AXE_TIER = 1
 
 /** What one cut-down stage gives, rolled by the server's dice. */
