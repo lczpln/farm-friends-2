@@ -130,7 +130,7 @@ export interface ShippingBox {
 export type ToolId = 'enxada' | 'regador' | 'machado' | 'picareta' | 'vara' | 'foice'
 
 export interface ToolsState {
-  /** Tier per tool: 0 madeira (bambu for the rod), 1 ferro, 2 aço, 3 aço temperado. */
+  /** Tier per tool: 0 ferro (bambu for the rod), 1 bronze, 2 prata, 3 ouro (Lucas 2026-12-11). */
   tiers: Record<ToolId, number>
   /** Waterings left in the can; refilled at the well. */
   canCharges: number

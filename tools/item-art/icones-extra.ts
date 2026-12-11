@@ -754,9 +754,9 @@ export const TIERS: ToolTiers = {
 /** The rod's base is bamboo; the other tiers swap the cane (and its nodes, which read as a jointed rod). */
 const ROD_TIERS: ToolTiers = {
   bambu: ['de bambu', {}],
-  ferro: ['de ferro', { milho: 'ferro', grama: 'ferro' }],
-  aco: ['de aço', { milho: 'agua-brilho', grama: 'ardosia' }],
-  temperado: ['de aço temperado', { milho: 'agua', grama: 'agua' }],
+  bronze: ['de bronze', { milho: 'tijolo', grama: 'madeira-escura' }],
+  prata: ['de prata', { milho: 'agua-brilho', grama: 'ardosia' }],
+  ouro: ['de ouro', { grama: 'milho' }],
 }
 
 export const ICONS: readonly Icon[] = [

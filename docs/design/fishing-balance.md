@@ -27,10 +27,10 @@ asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never 
 
 | Rod | Nível | Ring | Extra |
 |---|---|---|---|
-| Vara de bambu | 1 (start, free) | normal | replaces PR 7's "madeira" tier for the rod |
-| Vara de ferro | 8 | +15 % | opens traíra, dourado |
-| Vara de aço | 18 | +30 % | opens pacu, tucunaré, pintado, arraia |
-| Vara de aço temperado | 30 | +45 % | opens pirarucu; big fish (80 cm+) bite 2× as often |
+| Vara de bambu | 1 (start, free) | normal | the start (Lucas 2026-12-11: rods go bambu, bronze, prata, ouro) |
+| Vara de bronze | 8 | +15 % | opens traíra, dourado |
+| Vara de prata | 18 | +30 % | opens pacu, tucunaré, pintado, arraia |
+| Vara de ouro | 30 | +45 % | opens pirarucu; big fish (80 cm+) bite 2× as often |
 
 ## Spots
 
@@ -60,18 +60,18 @@ or the lagoa bites only from the pesca level shown. Price is at quality Comum. F
 | Cascudo | comum | estrada 10/10 (pesca 3), corredeira 35/35 | deep | ★★ | bambu | 15–30 cm | 16 | +0.1 |
 | Bagre | comum | rio 0/35, estrada 0/30, barco 0/30 | deep | ★★ | bambu | 30–60 cm | 18 | +0.1 |
 | Mandi | comum | rio 0/25, estrada 0/20 | nibble | ★★ | bambu | 15–30 cm | 17 | +0.1 |
-| Traíra | incomum | rio 2/3, estrada 2/3, lagoa 12/20 | strike | ★★★ | ferro | 30–60 cm | 65 | +0.3 |
-| Dourado | raro | rio 1/0, estrada 1/0.5 (pesca 3), corredeira 3/1, barco 4/2 | jump | ★★★★ | ferro | 50–100 cm | 175 | +0.5 |
-| Pacu | raro | estrada 3.8/3.8 (pesca 5), lagoa 5.5/5.5 | heavy | ★★★ | aco | 30–60 cm | 1200 | +0.3 |
-| Tucunaré | raro | estrada 2.2/0.8 (pesca 5), lagoa 3.5/1.5 | strike | ★★★★ | aco | 30–70 cm | 2000 | +0.5 |
-| Pintado | raro | barco 3/4 | heavy | ★★★★ | aco | 80–150 cm | 2000 | +0.5 |
-| Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | aco | 50–100 cm | 6200 | +0.8 |
-| Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | temperado | 150–300 cm | 88000 | +0.8 |
+| Traíra | incomum | rio 2/3, estrada 2/3, lagoa 12/20 | strike | ★★★ | bronze | 30–60 cm | 65 | +0.3 |
+| Dourado | raro | rio 1/0, estrada 1/0.5 (pesca 3), corredeira 3/1, barco 4/2 | jump | ★★★★ | bronze | 50–100 cm | 175 | +0.5 |
+| Pacu | raro | estrada 3.8/3.8 (pesca 5), lagoa 5.5/5.5 | heavy | ★★★ | prata | 30–60 cm | 1200 | +0.3 |
+| Tucunaré | raro | estrada 2.2/0.8 (pesca 5), lagoa 3.5/1.5 | strike | ★★★★ | prata | 30–70 cm | 2000 | +0.5 |
+| Pintado | raro | barco 3/4 | heavy | ★★★★ | prata | 80–150 cm | 2000 | +0.5 |
+| Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | prata | 50–100 cm | 6200 | +0.8 |
+| Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | ouro | 150–300 cm | 88000 | +0.8 |
 
 Difficulty sets how unpredictable the fish's rhythm is (section "Minigame"). Tuned in play tests.
 
 A fair player (40+, Normal) lands 95 % of ★ bites, 90 % ★★, 80 % ★★★, 65 % ★★★★ and 50 % ★★★★★; a wider ring divides
-the escapes (aço temperado: a ★★★★★ fish escapes 34 % instead of 50 %).
+the escapes (ouro: a ★★★★★ fish escapes 34 % instead of 50 %).
 
 ## Quality = size
 
@@ -103,7 +103,7 @@ Prices were lowered 20 % from the first pass so the 15–35 % rule holds with qu
 A cast costs 2 energy. Pesca level in each column is a casual player's at that Nível (`economy-sim.ts`, mata casual:
 pesca 2 at Nível 8, 5 at Nível 18, 8 at Nível 30; a rio farm runs 1–2 levels ahead). Quality counted, no bait.
 
-| Lugar (pesca) | Vara de bambu (Nível 1) | Vara de ferro (Nível 8) | Vara de aço (Nível 18) | Vara de aço temperado (Nível 30) |
+| Lugar (pesca) | Vara de bambu (Nível 1) | Vara de bronze (Nível 8) | Vara de prata (Nível 18) | Vara de ouro (Nível 30) |
 |---|---|---|---|---|
 | Rio do quintal (1) | 6 / 9 | 7 / 10 | 7 / 10 | 8 / 10 |
 | Rio da estrada (1) | 6 / 8 | 6 / 9 | 47 / 39 | 49 / 41 |
@@ -117,16 +117,16 @@ The rule, at the best spot open at that pesca level (a friend's or the public on
 | Vara | Nível | Pesca | Melhor lugar aberto | Réis por energia | % da lavoura no nível | Pesca XP por energia |
 |---|---|---|---|---|---|---|
 | Vara de bambu | 1 | 1 | Rio do quintal (noite) | 8.8 | 294% | 0.38 |
-| Vara de ferro | 8 | 2 | Rio do quintal (noite) | 9.7 | 35% | 0.39 |
-| Vara de aço | 18 | 5 | Lagoa (noite) | 99.0 | 32% | 0.41 |
-| Vara de aço temperado | 30 | 8 | Barco do Seu Zeca | 410.2 | 30% | 0.45 |
+| Vara de bronze | 8 | 2 | Rio do quintal (noite) | 9.7 | 35% | 0.39 |
+| Vara de prata | 18 | 5 | Lagoa (noite) | 99.0 | 32% | 0.41 |
+| Vara de ouro | 30 | 8 | Barco do Seu Zeca | 410.2 | 30% | 0.45 |
 
 The home river stays a small steady income (better at night: bagre, mandi). A rio casual has about 1.7× the coins on
 days 1–3 at the same level (PR 8's sim with these fish still passes its checks).
 
 ## Home spot or public river
 
-With the vara de aço and pesca 5, the public river pays 15 % of farming and the lagoa 32 %. Prize fish, one catch in
+With the vara de prata and pesca 5, the public river pays 15 % of farming and the lagoa 32 %. Prize fish, one catch in
 N casts:
 
 | Peixe | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |
@@ -153,7 +153,7 @@ nothing).
 
 Réis per energy at each rod's best open spot, and the change against minhoca (bait price taken off):
 
-| Isca | Vara de bambu: melhor lugar | Vara de ferro: melhor lugar | Vara de aço: melhor lugar | Vara de aço temperado: melhor lugar |
+| Isca | Vara de bambu: melhor lugar | Vara de bronze: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
 |---|---|---|---|---|
 | Minhoca | 9 (+0%) | 10 (+0%) | 99 (+0%) | 410 (+0%) |
 | Massa de fubá | 9 (+0%) | 10 (-1%) | 113 (+14%) | 319 (-22%) |
@@ -170,13 +170,13 @@ lendário ~65 (about three quarters of a day of a casual's income, before qualit
 
 | Peixe | Lugar, vara | 1 em N lances | Preço Comum | Energia de lavoura | Dias de renda (DAY) |
 |---|---|---|---|---|---|
-| Traíra | lagoa, ferro | 7 | 65 | 2.3 | 0.02 |
-| Dourado | barco, ferro | 10 | 175 | 6.2 | 0.06 |
-| Pacu | lagoa, aco | 17 | 1200 | 3.9 | 0.04 |
-| Tucunaré | lagoa, aco | 32 | 2000 | 6.5 | 0.07 |
-| Pintado | barco, aco | 15 | 2000 | 6.5 | 0.07 |
-| Arraia | barco, aco | 88 | 6200 | 20.2 | 0.21 |
-| Pirarucu | barco, temperado | 385 | 88000 | 64.2 | 0.73 |
+| Traíra | lagoa, bronze | 7 | 65 | 2.3 | 0.02 |
+| Dourado | barco, bronze | 10 | 175 | 6.2 | 0.06 |
+| Pacu | lagoa, prata | 17 | 1200 | 3.9 | 0.04 |
+| Tucunaré | lagoa, prata | 32 | 2000 | 6.5 | 0.07 |
+| Pintado | barco, prata | 15 | 2000 | 6.5 | 0.07 |
+| Arraia | barco, prata | 88 | 6200 | 20.2 | 0.21 |
+| Pirarucu | barco, ouro | 385 | 88000 | 64.2 | 0.73 |
 
 ## XP
 

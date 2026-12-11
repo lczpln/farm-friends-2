@@ -59,29 +59,24 @@
   ]
  },
  "variants": {
-  "bambu": {
-   "label": "Vara de pescar de bambu",
-   "swap": {}
-  },
-  "ferro": {
-   "label": "Vara de pescar de ferro",
+  "bronze": {
+   "label": "Vara de pescar de bronze",
    "swap": {
-    "milho": "ferro",
-    "grama": "ferro"
+    "milho": "tijolo",
+    "grama": "madeira-escura"
    }
   },
-  "aco": {
-   "label": "Vara de pescar de aço",
+  "prata": {
+   "label": "Vara de pescar de prata",
    "swap": {
     "milho": "agua-brilho",
     "grama": "ardosia"
    }
   },
-  "temperado": {
-   "label": "Vara de pescar de aço temperado",
+  "ouro": {
+   "label": "Vara de pescar de ouro",
    "swap": {
-    "milho": "agua",
-    "grama": "agua"
+    "grama": "milho"
    }
   }
  }
