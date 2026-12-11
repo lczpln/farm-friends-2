@@ -8,13 +8,6 @@
     "atlasURL": "phaser/pecas.json"
    },
    {
-    "type": "atlas",
-    "key": "pecas_luz",
-    "textureURL": "phaser/pecas_cor.png",
-    "normalMap": "phaser/pecas_n.png",
-    "atlasURL": "phaser/pecas.json"
-   },
-   {
     "type": "aseprite",
     "key": "personagem_galinha",
     "textureURL": "personagens/galinha.png",
