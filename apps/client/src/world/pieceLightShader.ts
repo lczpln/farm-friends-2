@@ -1,5 +1,12 @@
 import Phaser from 'phaser'
-import { EMISSIVE_NORMAL_Z, LIGHT_SHARE_CAP, LIGHT_SHARE_STEPS, PAINTED_LIGHT } from '../constants/pieceLighting'
+import {
+  EMISSIVE_NORMAL_Z,
+  FOLIAGE,
+  LIGHT_SHARE_CAP,
+  LIGHT_SHARE_STEPS,
+  LUMA_WEIGHTS,
+  PAINTED_LIGHT,
+} from '../constants/pieceLighting'
 import type { PieceSun } from './pieceSun'
 
 /** Phaser's quad batch (images and sprites) and the lighting step its fragment shader runs. */
@@ -22,7 +29,8 @@ const glslVec3 = ({ x, y, z }: { x: number; y: number; z: number }): string =>
  * `getLighting`; the sun is a direction (a point light would be culled first, being the farthest). The light is then
  * taken as a share of the light atelier painted under (the colour is the painted one divided by it), rounded to flat
  * bands and capped, so at the painted light a piece is exactly its painted picture. Glass and flames (black normal)
- * keep their colour.
+ * keep their colour. Foliage (a colour that leads with green) takes only the sun's value, not its warm tint, and a
+ * lower cap, so its lit side turns a lighter green instead of pink or cream.
  */
 const PIECE_LIGHTING_GLSL = `
 uniform vec3 ${UNIFORM.sunDirection};
@@ -31,9 +39,12 @@ uniform vec3 ${UNIFORM.sunLight};
 vec4 applyLighting (vec4 fragColor, vec3 normal)
 {
     if (normal.z < ${glslFloat(EMISSIVE_NORMAL_Z)}) return fragColor;
-    vec3 light = getLighting(fragColor, normal).rgb + ${UNIFORM.sunLight} * max(dot(normal, ${UNIFORM.sunDirection}), 0.0);
+    bool foliage = fragColor.g >= fragColor.r * ${glslFloat(FOLIAGE.greenOverRed)} && fragColor.g > fragColor.b * ${glslFloat(FOLIAGE.greenOverBlue)};
+    vec3 sunLight = foliage ? vec3(dot(${UNIFORM.sunLight}, ${glslVec3({ x: LUMA_WEIGHTS.r, y: LUMA_WEIGHTS.g, z: LUMA_WEIGHTS.b })})) : ${UNIFORM.sunLight};
+    float cap = foliage ? ${glslFloat(FOLIAGE.capShare)} : ${glslFloat(LIGHT_SHARE_CAP)};
+    vec3 light = getLighting(fragColor, normal).rgb + sunLight * max(dot(normal, ${UNIFORM.sunDirection}), 0.0);
     float painted = ${glslFloat(PAINTED_LIGHT.ambient)} + ${glslFloat(PAINTED_LIGHT.sun)} * max(dot(normal, normalize(${glslVec3(PAINTED_LIGHT.direction)})), 0.0);
-    vec3 share = min(floor(light / painted * ${glslFloat(LIGHT_SHARE_STEPS)} + 0.5) / ${glslFloat(LIGHT_SHARE_STEPS)}, vec3(${glslFloat(LIGHT_SHARE_CAP)}));
+    vec3 share = min(floor(light / painted * ${glslFloat(LIGHT_SHARE_STEPS)} + 0.5) / ${glslFloat(LIGHT_SHARE_STEPS)}, vec3(cap));
     return fragColor * vec4(share * painted, 1.0);
 }
 `

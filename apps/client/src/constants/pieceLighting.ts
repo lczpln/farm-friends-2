@@ -34,6 +34,22 @@ export const LIGHT_SHARE_STEPS = 8
  * cream (critic, normal-map round 5).
  */
 export const LIGHT_SHARE_CAP = 1.1
+/**
+ * Foliage (leaves, bushes, pines, weeds, vines, crop leaves) keeps its green under the warm sun (critic, integration
+ * round): a warm light multiplied over green pulls it pink and cream. A pixel whose colour leads with green by this
+ * share takes only the sun's value, not its tint, and a lower cap.
+ */
+export const FOLIAGE = {
+  /**
+   * A pixel counts as foliage when green is at least red times greenOverRed and above blue times greenOverBlue: the
+   * leaf ramp's pale yellow-green highlights count, neutral greys (stone, roofs) and warm wood do not.
+   */
+  greenOverRed: 1,
+  greenOverBlue: 1.15,
+  capShare: 1.05,
+} as const
+/** Rec. 601 weights: the sun's value for foliage. */
+export const LUMA_WEIGHTS = { r: 0.299, g: 0.587, b: 0.114 } as const
 /** Glass and flames carry a black normal (atelier export.delit.emissive): decoded, its z is about -0.58. */
 export const EMISSIVE_NORMAL_Z = -0.3
 

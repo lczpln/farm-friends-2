@@ -185,7 +185,8 @@ it was drawn by the same artist as that house.
   at noon and all night, lower, turned and warmer towards the golden hours) to Phaser's lamps (lanterns and forge,
   `LAMP_LIGHTS`, colour through the night tint), takes it as a share of the painted light (`PAINTED_LIGHT`, must
   match the export), bands it in eighths and caps it. At the painted light a piece is its painted picture; black
-  normals (glass, `@janela`) stay unlit. Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
+  normals (glass, `@janela`) stay unlit. Foliage (a colour leading with green, `FOLIAGE`) takes only the sun's value,
+  not its warm tint, and caps at 1.05, so leaves never turn pink or cream (critic). Copies of a piece that must stay flat (the tap rim) call `setLighting(false)`.
 - Loop feedback (audit 01 P1): every answer to a touch starts at `aboveTouch` (`ui/kit/touchPoint.ts`); plot work
   shows its energy as a rising "-2" (`FloatingLabels`); a harvest's stars, XP (flies into the Nível) and a new Nível
   (`LevelUpBanner`, unlocked seeds) show on the server's answer, never from the prediction. A thirsty crop (shared
