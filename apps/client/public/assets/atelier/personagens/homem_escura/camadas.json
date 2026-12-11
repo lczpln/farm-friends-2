@@ -2,11 +2,11 @@
  "character": "homem",
  "variant": "escura",
  "frameArt": [
-  103,
-  87
+  105,
+  86
  ],
  "pivot": [
-  51,
+  52,
   63
  ],
  "pixelScale": 2,

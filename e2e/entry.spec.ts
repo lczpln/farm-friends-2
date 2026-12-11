@@ -5,6 +5,7 @@ import { E2E_HOUR } from './game'
 /** ?entrada shows the entry screens even with the debug API on (?debug alone goes straight to the farm). */
 const ENTRY_URL = `/?debug&entrada&${E2E_HOUR}`
 const STEP_TIMEOUT_MS = 10_000
+const WHOLE_ENTRY_TIMEOUT_MS = 90_000
 /** Taps on the speech box (bottom of the screen) until the deed's field shows. */
 const MAX_DIALOG_TAPS = 20
 /** Phaser checks the canvas's place on the page every 500 ms (ScaleManager.resizeInterval); wait past one check. */
@@ -124,6 +125,8 @@ async function signDeed(page: Page): Promise<void> {
 }
 
 test('a new player goes from the title through login, character and farm creation into the farm', async ({ page }) => {
+  // the whole entry flow, three character steps and two loads of the game: more than the default 30 s on CI's 2 cores
+  test.setTimeout(WHOLE_ENTRY_TIMEOUT_MS)
   const errors = await openTitle(page)
   await waitForScene(page, 'login')
   expect(await buttons(page)).toEqual(['Entrar com Google', 'Entrar sem conta (dev)'])

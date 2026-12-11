@@ -3,64 +3,1302 @@
  "label": "Moicano",
  "slot": "hair",
  "layer": 4,
- "slots": [
-  "cabelo-moicano",
-  "cabelo-moicano-lados"
- ],
  "colors": {
-  "cabelo-moicano": "@cabelo",
-  "cabelo-moicano-lados": {
-   "material": "rente",
-   "values": {
-    "color": "@cabelo"
-   }
-  }
+  "cabelo-moicano": "@cabelo"
  },
  "variants": {
   "loiro": {
    "colors": {
-    "cabelo-moicano": "@palha",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@palha"
-     }
-    }
+    "cabelo-moicano": "@palha"
    }
   },
   "ruivo": {
    "colors": {
-    "cabelo-moicano": "@tijolo",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@tijolo"
-     }
-    }
+    "cabelo-moicano": "@tijolo"
    }
   },
   "grisalho": {
    "colors": {
-    "cabelo-moicano": "@ferro",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@ferro"
-     }
-    }
+    "cabelo-moicano": "@ferro"
    }
   },
   "branco": {
    "colors": {
-    "cabelo-moicano": "@algodao",
-    "cabelo-moicano-lados": {
-     "material": "rente",
-     "values": {
-      "color": "@algodao"
-     }
-    }
+    "cabelo-moicano": "@algodao"
    }
   }
  },
- "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10: moicano): a crest, the sides shaved to stubble."
+ "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. A hair style of the character screen (Lucas 2026-12-10: moicano): a crest from the forehead to the nape, the scalp bare at the sides.",
+ "drawn": [
+  {
+   "height": 144,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "cabelo-moicano-2",
+    "b": "cabelo-moicano-1",
+    "c": "cabelo-moicano",
+    "d": "cabelo-moicano+1",
+    "e": "cabelo-moicano+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      ".......ooo.......",
+      "......oeeeo......",
+      ".....oeeeedo.....",
+      "....oeeeeedco....",
+      "....oeeeeedco....",
+      "...oeeeeeedcco...",
+      "...oeeeeeedcco...",
+      "..oeeeaaaaaccco..",
+      "..oeeaeeeedacco..",
+      "..oeaeeeeedcaco..",
+      ".oeeaeeeeedcacco.",
+      ".oeaeeeeeedccaco.",
+      ".oeaeeeeeedccaco.",
+      ".oeaeeeeeddbcaco.",
+      ".oaeeeeeeddbccao.",
+      ".oeeeeeeeddbccco.",
+      "oeaaeeeeeddbcaabo",
+      "oaaaeeeeeddbcaaao",
+      ".aeaeeeeedcbcaca.",
+      ".adaeeeeedcbcada.",
+      ".adeeeeeedcbccda.",
+      ".adeeeeeedcbccda.",
+      ".addeeeeedbbcdda.",
+      ".addeeeeedbbcdda.",
+      ".adddeeeecbbddda.",
+      ".adddeeedcbbddda.",
+      ".addddeedcbdddda.",
+      ".addddeedcbdddda.",
+      ".adddadadadaddca.",
+      ".saaasasasasaaas.",
+      ".sssssssssssssss.",
+      "..sss.s.s.s.sss.."
+     ],
+     "anchor": [
+      8,
+      40
+     ]
+    },
+    "up": {
+     "rows": [
+      "........o........",
+      "......ooeoo......",
+      ".....oeeeedo.....",
+      "....oeeeeedco....",
+      "....oeeeeedco....",
+      "...oeeeeeeccco...",
+      "...oeeeeeeccco...",
+      "..oeeeeaaacccco..",
+      "..oeeeaeedadcco..",
+      "..oeeaeedddacco..",
+      "..oeaeeeddddaco..",
+      ".oeaaeeeeeddaaco.",
+      ".oeaeddeedddcaco.",
+      ".oeaeeeddddccaco.",
+      ".oaeeeeeeddcccao.",
+      ".oeedddeedddccco.",
+      "odaaeddedddccaado",
+      ".aaaaeeeeddcaaaa.",
+      ".aaaceeedddccaaa.",
+      ".aaaeeeeddddcaaa.",
+      ".aaaeeeeddddcaaa.",
+      ".aaaeeeeecddcaaa.",
+      "adaaeeeeecdccaada",
+      "saaaeeeeeccccaaas",
+      "saaaeeeeeccbcaaas",
+      ".aaaeeeecccbcaaa.",
+      ".aeaeeeccccbbaca.",
+      ".aeaeeeccccbbaca.",
+      "addaeeeccccbbadda",
+      "sadaeeeecccbbadas",
+      "saddaeeeccbbabdas",
+      ".addeeecccbbbbba.",
+      ".addeeecccbbbbba.",
+      ".addeeecccbbbbba.",
+      ".adeeeedccbbbbba.",
+      ".saeeaedccbabbas.",
+      ".saeeeedccbbbbas.",
+      "..aeeddddcbbbba..",
+      "..aeeddddcbbbba..",
+      "..adeddddcbbbba..",
+      "..sadcddddbbbas..",
+      "..sadcddddbbbas..",
+      "...accddddcbba...",
+      "...accdddccbba...",
+      "...saccdccccas...",
+      "...ssacccccass...",
+      "....sacccccas....",
+      ".....accccca.....",
+      ".....accccca.....",
+      ".....sacccas.....",
+      ".....sacccas.....",
+      "......accca......",
+      "......accca......",
+      "......aaaaa......",
+      "......sssss......",
+      "......sssss......"
+     ],
+     "anchor": [
+      8,
+      39
+     ]
+    },
+    "left": {
+     "rows": [
+      ".......................oo.......................",
+      "......................oeeo......................",
+      ".....................oeeeeo.....................",
+      "............oo.....ooeeeeeeo......o.............",
+      "...........oeeooooodeeeeeeeeooooooeo............",
+      "...........oeeeeeeeeeeeeeeeeeeeeeeeeo...........",
+      "..........oeeeeeeeeeeeeeeeeeddeeeeeeo...........",
+      "..........oeeeeeeeeeeeeeeeeeedddddeco...........",
+      ".........oeeeeeeeeeeeeeeddddedddddecco..........",
+      ".........oeeeeeeeeeeeeeeeddddddddddcceo.........",
+      ".......ooeeeeeeeeeeeeeeeeeddddddddddeeco........",
+      "......oeeeeeeeeeeeeeeeeeeeeeedeeddddeeecoo......",
+      ".....oeeeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeccdo.....",
+      "....oeeeeeeeeeeeeeeeeeeeeeeeedddddddeeecccco....",
+      "...oeeeeeeeeeeeeeeeeeeedddddddddddedceeeeecdo...",
+      "..oeeeeeeeeeeeeeeeeeeddddddddeeeeeecceeecccbo...",
+      "..oeeeeeeeeeeeeeeeddddddddddeeeeddeecccccccbo...",
+      "..oeeeeeeeeeeeeeedddddddddeeeedddeeebbddccccbo..",
+      ".oeeeeeeeeeeeeaaaaaaaaaaadeedddeedebbbdcdcccco..",
+      ".oeeeeeeedaaaasssssssssssaaadddccdeeebdcdcccbo..",
+      ".oeeeedddassssssssssssssssssaaddccceebddddccbbo.",
+      "oeeeeddaasssss...........sssssaacccccbdddddccbo.",
+      "oeedddasss..................ssssabcccbddddddcbo.",
+      "oeddaasss.....................sssaaccbcdddddcbo.",
+      "oeaasss.........................sssacbcddddcdbbo",
+      "odasss...........................sssabcddddcdbbo",
+      ".aas...............................sabcddddcdcbo",
+      ".ss.................................sabdddccccbo",
+      ".ss.................................ssabddccccbo",
+      ".....................................ssaddccccbo",
+      "......................................saadccccbo",
+      ".......................................saaccccco",
+      ".......................................saacccco.",
+      "........................................sabccco.",
+      "........................................sabccbo.",
+      ".........................................saccbo.",
+      ".........................................saccco.",
+      "..........................................abbo..",
+      "..........................................abbo..",
+      "..........................................abbo..",
+      "..........................................aao...",
+      "..........................................sao...",
+      "..........................................sao...",
+      "..........................................ao....",
+      "..........................................ao....",
+      "..........................................ao....",
+      "..........................................ao....",
+      "..........................................o.....",
+      ".........................................ao.....",
+      ".........................................ao.....",
+      ".........................................o......"
+     ],
+     "anchor": [
+      19,
+      39
+     ]
+    },
+    "right": {
+     "rows": [
+      ".......................oo.......................",
+      "......................odeo......................",
+      ".....................odeeeo.....................",
+      ".............o......odeeeeeoo.....oo............",
+      "............odooooooeeeeeeeeeoooooddo...........",
+      "...........oeeeeeeeeeeeeeeeeeeeeeeedo...........",
+      "...........oeeeeeeeeeeeeeeeeeeeedddddo..........",
+      "...........oeeeeeeeeeeeeeeeeeeeedddddo..........",
+      "..........oeeeeeeeeeeeeeeeeeedddddddddo.........",
+      ".........oeeeeeeeeeeeeeeeeeeedddddddddo.........",
+      "........oeeeeeeeeeeeeeeeddeeeedddddddddoo.......",
+      "......ooeeeeeeeeeeeeeeededdeeedddddddddddo......",
+      ".....oeeeeeeeeeeeeeeeeddedddddddddddddddddo.....",
+      "....odeeeeeeeeeeeeeeedddeddddddddddddddddddo....",
+      "...odeeeeeeeeeeeeeedddddddddddddddddddddddddo...",
+      "...oeeeeeeeeeeeeedddddddddddddddddddddddddddco..",
+      "...oeeeeeeeeeeeedddddddddddddddddddddddddddddo..",
+      "..oeeeeeeeeeeeeddddddddddddeeedddddddddddddddo..",
+      "..oeeeeeeeeeeeeddddddddaaaaaaaaaaadddddddddddco.",
+      "..oeeeeeeeeededdddddaaasssssssssssaaaacdddddddo.",
+      ".oceeeeeeeedddddddaassssssssssssssssssacccddddo.",
+      ".oceeeeeeeeeddddaasssss...........sssssaaccdddco",
+      ".oeeeeeedeeedddassss..................sssacccdco",
+      ".oeeeeeeddeddaasss.....................sssaaccco",
+      "oeeeeeedddddasss.........................sssaaco",
+      "oeceeeeedddasss...........................sssabo",
+      "oececeeeeddas...............................saa.",
+      "oeeccdeeeeas.................................ss.",
+      "oeedcdeedass.................................ss.",
+      "oeedccceass.....................................",
+      "oceeccceas......................................",
+      "oceeccdas.......................................",
+      ".oeeeeaas.......................................",
+      ".oeeedas........................................",
+      ".ocddeas........................................",
+      ".ocddas.........................................",
+      ".odcdas.........................................",
+      "..ocda..........................................",
+      "..odba..........................................",
+      "..odba..........................................",
+      "...oca..........................................",
+      "...oas..........................................",
+      "...oas..........................................",
+      "....oa..........................................",
+      "....oa..........................................",
+      "....oa..........................................",
+      "....oa..........................................",
+      ".....o..........................................",
+      ".....oa.........................................",
+      ".....oa.........................................",
+      "......o........................................."
+     ],
+     "anchor": [
+      28,
+      39
+     ]
+    },
+    "down-left": {
+     "rows": [
+      "...................oo..................",
+      "..................oeeo.................",
+      "..................oeeeo.....o..........",
+      ".................oeeeedo..oodo.........",
+      "................oeeeedddoodccco........",
+      "...........ooooooeeeeddaddddddo........",
+      "..........oeeeeeeeeedddddddddco........",
+      "..........oeeeddeedddddddddddcco.......",
+      "..........oeeedddddddddddddddcco.......",
+      ".........oeeeedddddddddddddcccabo......",
+      ".........oeeeddddddddddddddcddaaeo.....",
+      ".........oeeeddddddddddddddddddcceo....",
+      "........oeeeeddddddddddddddddccccbeo...",
+      ".......oeeeeccddddddddddddddcccccbbbo..",
+      ".......oeeecccdddddddddddcccccdeebbbo..",
+      "......oeeecccdddddddddddcccccddeebcbo..",
+      ".....oeeecccdddddddddddcccccddceebcbo..",
+      "....oeeeccccdddddddddccccccddccbbbcabo.",
+      "....oeeecccddddddddddddaaaadcccddbbcbo.",
+      "....oeeecccdddddddeaaaassssaaacddbbcco.",
+      "....oeecccdddddddaasssssssssssabbbbcco.",
+      "...oeeecccddddddassssss....ssssaacbcco.",
+      "...aaeecccdddddasss...........sssabcaco",
+      "..adaeccccddddass..............sssacaco",
+      "..adaecccddddaas.................ssaaco",
+      ".addaeccddddass...................ssabo",
+      ".addeccddddasss....................sabo",
+      "aaadeaddddass.......................sao",
+      "sssaasaaaaas........................ss.",
+      "sssssssssss..........................s.",
+      "...ss.sssss............................"
+     ],
+     "anchor": [
+      17,
+      40
+     ]
+    },
+    "down-right": {
+     "rows": [
+      "..................oo...................",
+      ".................odeo..................",
+      "..........o.....oeeeo..................",
+      ".........odoo..oeeeeeo.................",
+      "........oeeeeooeeeeeedo................",
+      "........oeeeeeeaeeeeeeoooooo...........",
+      "........oeeeeeeeeeeeeeeeeeedo..........",
+      ".......oeeeeeeeeeeeeeeeeeeedo..........",
+      ".......oeeeeeeeeeeeeeeeeeeeeo..........",
+      "......oeaeeeeeeeeeeeeeeeeeeeco.........",
+      ".....oeaaeeeeeeeeeeeeeeeeeeeeo.........",
+      "....odeeeeeeeeeeeeeeeeeeeeeeeo.........",
+      "...oeeeeeeeeeeeeeeeeeeeeeeeeedo........",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeedco.......",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeeeeo.......",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeeeedo......",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeeeeddo.....",
+      ".oeaeeeeeeeeeeeeeeeeeeeeeeeeeeeedco....",
+      ".odeeeeeeeeeaaaaeeeeeeeeeeeeeeeedco....",
+      ".oddeeeeeaaassssaaaadeeeeeeeeeeedco....",
+      ".oedeeeeasssssssssssaadeeeeeeeeedco....",
+      ".oedeeaassss....ssssssaddeeeeeeeddbo...",
+      "ocadeasss...........sssadddeeeeeddaa...",
+      "ocadasss..............ssaddddeedddaca..",
+      "ocaass.................saaddddedddaca..",
+      "ocass...................ssaddccdddabca.",
+      "ocas....................sssaccccdddbba.",
+      "oas.......................ssaccccadbaaa",
+      ".ss........................saaaaasaasss",
+      ".s..........................sssssssssss",
+      "............................sssss.ss..."
+     ],
+     "anchor": [
+      21,
+      40
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "...................oo.................",
+      "..................oeeo................",
+      "...........o.....oeeeo................",
+      "..........odoo..oeeeeeo...............",
+      ".........oeeedooeeeeeeco..............",
+      ".........oeeeeeeaeeeeeeoooooo.........",
+      ".........oeeeeeeeeeeeeeedddedo........",
+      "........oeeeeeeeeeeeeeeeeedeco........",
+      "........oeeeeeeeeeeeeeeeeedeco........",
+      ".......oeaeeeeeeeeeeeeeeeedecdo.......",
+      "......oeaaeeeeeeeeeeeeeeeeecceo.......",
+      ".....oeeeeeeeeeeeeeeeeeeeeeceeo.......",
+      "....oeeeeeeeeeeeeeeeeeeeedeeecco......",
+      "...oeeeeeeeeeeeeeeeeeeeeddeeeeeo......",
+      "...oeeeeeeeeeeeeeeeeeeeeccccedddo.....",
+      "...oeeeeeeeeeeeeeeeeeeedeccdeedddo....",
+      "...oeeeeeeeeeeeeeeeeeeddeeeddeedddo...",
+      "..oeaeeaaaaddeeeeeeeeeddeeeccccccdco..",
+      "..oeaaassssaaaaeeeedddeeeeeeccccccco..",
+      ".ooasssssssssssadeedeeeecceeecccccco..",
+      "oaassss....sssssaaeeeeeecceeecccccco..",
+      ".sss...........sssadddeeecedeeeccccbo.",
+      ".ss.............sssaddddeceddeeecccbo.",
+      "..................saadddeceedeeccccbo.",
+      "...................ssaddeceedeeccccbo.",
+      "...................sssaeeceedddccccbo.",
+      ".....................ssacceeddddcccbbo",
+      "......................sabceeedddcccbbo",
+      ".......................abbeeeddddccbbo",
+      ".......................sabeeeddddccba.",
+      ".......................ssabeddddddcca.",
+      "........................sabcddddddcca.",
+      ".........................abcdddddddca.",
+      ".........................abbcddddddca.",
+      ".........................sabccdddddca.",
+      ".........................ssaccdddddaa.",
+      "..........................ssacdddddaa.",
+      "...........................sacdddddaa.",
+      "............................accddcdaa.",
+      "............................acccdccaa.",
+      "............................sacccccaa.",
+      "............................sacbccaaa.",
+      ".............................acbcccba.",
+      ".............................sabbcbas.",
+      ".............................sabbbbas.",
+      "..............................abbbba..",
+      "..............................abbbba..",
+      "..............................abbbas..",
+      "..............................sabbas..",
+      "..............................sabas...",
+      "..............................abbas...",
+      "..............................abba....",
+      "..............................aaas....",
+      "..............................ssss....",
+      "..............................sss....."
+     ],
+     "anchor": [
+      16,
+      39
+     ]
+    },
+    "up-right": {
+     "rows": [
+      ".................oo...................",
+      "................oeeo..................",
+      "................oeedo.....o...........",
+      "...............oeeeddo..oodo..........",
+      "..............oeeeedddooddddo.........",
+      ".........ooooooeeedddaddddddo.........",
+      "........oeeeeeeeddddddddddddo.........",
+      "........oeeedeedddddddddddddco........",
+      "........oeeeddddddddddddddddco........",
+      ".......oeeeddddddddddddddddcaco.......",
+      ".......oeeeedddddddddddddddcaaco......",
+      ".......oeeeedddddddddddddddccccco.....",
+      "......oeeeddddddddddddddddccccccco....",
+      "......oeeeddddddddddddddddcccccccco...",
+      ".....oeeedddddddddddddddcccccccccco...",
+      "....oeeeeddddddddddddddccccccccccco...",
+      "...oeeedddddddddddddddddcccccccccco...",
+      "..oceeedddddddddddddddddceeaaaaccaco..",
+      "..oceeeddddddddddddddddaaaassssaaaco..",
+      "..oeeeedddddddddddddddasssssssssssaoo.",
+      "..oeedddddddddddddddaasssss....ssssaao",
+      ".oeeecdddddddddddddasss...........sss.",
+      ".oeeecddddddddddddasss.............ss.",
+      ".oeeeccddddddddddaas..................",
+      ".oeeeccdddddddddass...................",
+      ".oeeecccdddddddasss...................",
+      "oceeccccddddddass.....................",
+      "oceccccccdddddas......................",
+      "ocecccccccdddda.......................",
+      ".aeccccccccdeas.......................",
+      ".aeccccccccdass.......................",
+      ".aecccccccedas........................",
+      ".acccccccceda.........................",
+      ".acccccccdeea.........................",
+      ".acccccceddas.........................",
+      ".aacccccedass.........................",
+      ".aaccccceass..........................",
+      ".aaccccceas...........................",
+      ".aadcccdda............................",
+      ".aadcceeda............................",
+      ".aaddceeas............................",
+      ".adaddddas............................",
+      ".adddddda.............................",
+      ".saddddas.............................",
+      ".saccccas.............................",
+      "..acccca..............................",
+      "..acccca..............................",
+      "..saccca..............................",
+      "..saccas..............................",
+      "...sacas..............................",
+      "...sacca..............................",
+      "....acca..............................",
+      "....saaa..............................",
+      "....ssss..............................",
+      ".....sss.............................."
+     ],
+     "anchor": [
+      21,
+      39
+     ]
+    }
+   }
+  },
+  {
+   "height": 48,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "cabelo-moicano-2",
+    "b": "cabelo-moicano-1",
+    "c": "cabelo-moicano",
+    "d": "cabelo-moicano+1",
+    "e": "cabelo-moicano+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "...o...",
+      "..oeo..",
+      ".oeeco.",
+      ".oeeco.",
+      "oeaeaco",
+      "oeaeaco",
+      "oeeebco",
+      ".aeeba.",
+      ".aeeba.",
+      ".aedba.",
+      ".aaaaa.",
+      ".sssss."
+     ],
+     "anchor": [
+      3,
+      14
+     ]
+    },
+    "up": {
+     "rows": [
+      "..ooo..",
+      ".oeeco.",
+      ".oeeco.",
+      ".oeeco.",
+      "oeaeaco",
+      "oeeedco",
+      ".aeeca.",
+      ".aeeca.",
+      ".aeeba.",
+      ".aecba.",
+      ".aecba.",
+      ".aecba.",
+      ".aecba.",
+      ".addba.",
+      ".sadas.",
+      "..aca..",
+      "..aca..",
+      "..sas..",
+      "...s..."
+     ],
+     "anchor": [
+      3,
+      13
+     ]
+    },
+    "left": {
+     "rows": [
+      "........oo........",
+      ".....oooeeooo.....",
+      "....oeeeeedeeo....",
+      "...oeeeeeddddeo...",
+      "..oeeeeeeeedddeo..",
+      ".oeeeeeedddeeddbo.",
+      ".oeeaaaaaaaeccdco.",
+      "oeaasssssssaabdco.",
+      "oass.......ssadcbo",
+      ".s...........adcbo",
+      ".............sacco",
+      "..............sao.",
+      "...............ao.",
+      "...............ao.",
+      "...............ao.",
+      "...............o.."
+     ],
+     "anchor": [
+      7,
+      13
+     ]
+    },
+    "right": {
+     "rows": [
+      "........oo........",
+      ".....oooeeooo.....",
+      "....oeeeeeeedo....",
+      "...oeeeeeeedddo...",
+      "..oeeeeededddddo..",
+      ".oeeeeeeddddddddo.",
+      ".oeeeedaaaaaaaddo.",
+      ".oeeeaasssssssaaco",
+      "oeedass.......ssao",
+      "oecda...........s.",
+      "oecas.............",
+      ".oas..............",
+      ".oa...............",
+      ".oa...............",
+      ".oa...............",
+      "..o..............."
+     ],
+     "anchor": [
+      10,
+      13
+     ]
+    },
+    "down-left": {
+     "rows": [
+      ".......o......",
+      "......oeooo...",
+      "....ooeedddo..",
+      "...oeddddddo..",
+      "...oeddddddbo.",
+      "..oeedddddccbo",
+      "..oeddddaaddco",
+      ".oecddaassaaco",
+      "odacdass..ssao",
+      ".aedas......s.",
+      ".saas.........",
+      "..ss.........."
+     ],
+     "anchor": [
+      6,
+      14
+     ]
+    },
+    "down-right": {
+     "rows": [
+      "......o.......",
+      "...ooodo......",
+      "..oeeeeeoo....",
+      "..oeeeeeeeo...",
+      ".oeeeeeeeeo...",
+      "oeeeeeeeeeco..",
+      "oeeeaaeeeeeo..",
+      "oeaassaaeeeco.",
+      "oass..ssaeeaco",
+      ".s......sacda.",
+      ".........saas.",
+      "..........ss.."
+     ],
+     "anchor": [
+      7,
+      14
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "......o......",
+      "...oooeooo...",
+      "..oeeeeeddo..",
+      "..oeeeeeeeo..",
+      ".oeeeeeedeo..",
+      "oeaaeeeededo.",
+      "oassaadececco",
+      ".s..ssaececco",
+      "......sacccco",
+      ".......saedco",
+      "........aeda.",
+      "........abda.",
+      "........sada.",
+      ".........saa.",
+      "..........aa.",
+      "..........aa.",
+      "..........aa.",
+      "..........as.",
+      "..........s.."
+     ],
+     "anchor": [
+      5,
+      13
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "......o......",
+      "...oooeooo...",
+      "..oeeeddddo..",
+      "..oedddddco..",
+      "..oedddddcco.",
+      ".oedddddcaaco",
+      "oeeddddaassao",
+      "oeddddass..s.",
+      "oecddas......",
+      "occdas.......",
+      ".acca........",
+      ".acda........",
+      ".acas........",
+      ".aas.........",
+      ".aa..........",
+      ".aa..........",
+      ".aa..........",
+      ".sa..........",
+      "..s.........."
+     ],
+     "anchor": [
+      7,
+      13
+     ]
+    }
+   }
+  },
+  {
+   "height": 138,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "cabelo-moicano-2",
+    "b": "cabelo-moicano-1",
+    "c": "cabelo-moicano",
+    "d": "cabelo-moicano+1",
+    "e": "cabelo-moicano+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      ".......ooo.......",
+      "......oeeeo......",
+      ".....oeeeedo.....",
+      "....oeeeeedco....",
+      "....oeeeeedco....",
+      "...oeeeeeedcco...",
+      "...oeeeaaadcco...",
+      "..oeeeaeeeaccco..",
+      "..oeeaeeeedacco..",
+      "..oeaeeeeedcaco..",
+      "..oeaeeeeedcaco..",
+      ".oeaeeeeeedccaco.",
+      ".oeaeeeeeddbcaco.",
+      ".oeaeeeeeddbcaco.",
+      ".oaeeeeeeddbccao.",
+      ".oeaeeeeeddbcaco.",
+      "oeaaaeeeedcbaaaco",
+      ".adaaeeeedcbaaea.",
+      ".adaeeeeedcbcaca.",
+      ".saeeeeeedbbccas.",
+      ".addeeeeedbbcdda.",
+      ".addeeeeedbbcdda.",
+      ".adddeeeedbbddda.",
+      ".adddeeeecbbddda.",
+      ".adddeeedcbbddda.",
+      ".sadddeedcbdddas.",
+      ".sadddeedcbdddas.",
+      ".asaaaaaaaaaaasa.",
+      ".sssssssssssssss.",
+      ".s.sssssssssss.s."
+     ],
+     "anchor": [
+      8,
+      38
+     ]
+    },
+    "up": {
+     "rows": [
+      ".......ooo.......",
+      "......oeeeo......",
+      ".....oeeeedo.....",
+      "....oeeeeedco....",
+      "....oeeeeedco....",
+      "...oeeeeeeccco...",
+      "...oeeeeadccco...",
+      "..oeeeaaeaaccco..",
+      "..oeeaeeeddacco..",
+      "..oeaeeedddcaco..",
+      "..oeaeeeeeddaco..",
+      ".oeaeeeeeeddcaco.",
+      ".oeaeeeddddccaco.",
+      ".oeadddeeddccaco.",
+      ".oaedededdddccao.",
+      "odaacededddccaado",
+      ".aaaaeeeeddcaaaa.",
+      ".aaaaeeedddcaaaa.",
+      ".aaaeeeeddddcaaa.",
+      ".aaaeeeeddddcaaa.",
+      ".aaaeeeeecddcaaa.",
+      ".aaaeeeeeccccaaa.",
+      ".acaeeeeeccccaca.",
+      ".acaeeeecccbcaca.",
+      ".saaeeeecccbcaas.",
+      ".aeaeeeccccbbaca.",
+      ".adaeeeccccbbada.",
+      ".adeeeeecccbbcda.",
+      ".addaeeecccbadda.",
+      ".sadaeeeccbbadas.",
+      ".sadeeecccbbbbas.",
+      ".addeeecccbbbbba.",
+      ".adeeeedccbbbbba.",
+      ".saeeeedccbbbbas.",
+      ".saeeeedccbbbbas.",
+      "..aeeddddcbbbba..",
+      "..adeddddcbbbba..",
+      "..saeddddcbbbas..",
+      "..saddddddbbbas..",
+      "...sacddddbbas...",
+      "...sacddddcbas...",
+      "....accddccba....",
+      "....accdcccca....",
+      "....sacccccas....",
+      "....sacccccas....",
+      ".....accccca.....",
+      ".....accccca.....",
+      ".....sacccas.....",
+      ".....sacccas.....",
+      "......accca......",
+      "......aaaaa......",
+      "......sssss......",
+      "......sssss......"
+     ],
+     "anchor": [
+      8,
+      37
+     ]
+    },
+    "left": {
+     "rows": [
+      "......................o.......................",
+      ".....................odo......................",
+      "....................oeedo.....................",
+      "...................oeeeeeo....................",
+      "...........ooooo.ooeeeeeeeoo.ooooo............",
+      "..........oeeeeeoeeeeeeeeeeeoccccco...........",
+      "..........oeeeeeeeeeeeeeeeddeeeeeco...........",
+      "..........oeeeeeeeeeeeeeeeedddddecco..........",
+      ".........oeeeeeeeeeeeeddedeedddddceo..........",
+      "........oeeeeeeeeeeeeeeddddddddddeeeo.........",
+      ".......oeeeeeeeeeeeeeeeeeddddddddeeebo........",
+      "......oeeeeeeeeeeeeeeeeeeeeddeeddeeebdo.......",
+      "....ooeeeeeeeeeeeeeeeeeeeeeeeeeddcceeeeoo.....",
+      "...oeeeeeeeeeeeeeeeeeeeeeeeedddddcbbceccco....",
+      "..oeeeeeeeeeeeeeeeeeeeddddddddddddddceeecdo...",
+      "..oeeeeeeeeeeeeeeeeeddddddddeeeeeebbcceccbo...",
+      "..oeeeeeeeeeeeeeeddddddddddeeedddcbbcccccbo...",
+      ".odeeeeeeeeeeeeedddddddddeeedddcccbbdcccccbo..",
+      ".oeeeeeeeeeeaaaaaaaaaaaaaeeddddcdcbedddcccbo..",
+      ".oeeeeeedaaasssssssssssssaadeedcdcbeddddccbo..",
+      "oeeeeeddassssssssssssssssssaabccceccddddccbbo.",
+      "oeeedddassss.............ssssacccecccddddccbo.",
+      "oeeddaass..................sssaacccccdddddcbo.",
+      "oedaasss.....................sssaacbcdddddcbo.",
+      "odassss.......................ssssabcddddddbo.",
+      ".aass...........................ssabcddddcdbbo",
+      ".ss...............................sabddddcccbo",
+      ".ss...............................ssabddccccbo",
+      "...................................ssaddccccbo",
+      "....................................saaddcccbo",
+      ".....................................saacccco.",
+      ".....................................saacccco.",
+      "......................................sabccco.",
+      "......................................sabccco.",
+      ".......................................saccbo.",
+      ".......................................saccbo.",
+      "........................................abbo..",
+      "........................................abbo..",
+      "........................................aabo..",
+      "........................................aao...",
+      "........................................sao...",
+      "........................................so....",
+      "........................................ao....",
+      "........................................ao....",
+      "........................................ao....",
+      "........................................ao....",
+      "........................................o.....",
+      ".......................................ao.....",
+      ".......................................o......"
+     ],
+     "anchor": [
+      18,
+      38
+     ]
+    },
+    "right": {
+     "rows": [
+      ".......................o......................",
+      "......................odo.....................",
+      ".....................oeedo....................",
+      "....................oeeeeeo...................",
+      "............ooooo.ooeeeeeeeoo.ooooo...........",
+      "...........oeeeeeodeeeeeeeeeeoeedddo..........",
+      "...........oeeeeeeeeeeeeeeeeeeeddddo..........",
+      "..........oeeeeeeeeeeeeeeeeeeeeddddo..........",
+      "..........oeeeeeeeeeeeeeeeeeddddddddo.........",
+      ".........oeeeeeeeeeeeeeeeeeedddddddddo........",
+      "........oeeeeeeeeeeeeeeedeeeedddddddddo.......",
+      ".......oeeeeeeeeeeeeeeeeddeeeddddddddddo......",
+      ".....ooeeeeeeeeeeeeeeedeeddeddddddddddddoo....",
+      "....odeeeeeeeeeeeeeeeddeddddddddddddddddddo...",
+      "...odeeeeeeeeeeeeedddddddddddddddddddddddddo..",
+      "...oeeeeeeeeeeeeeddddddddddddddddddddddddddo..",
+      "...oeeeeeeeeeeeddddddddddddddddddddddddddddo..",
+      "..oceeeeeeeeeeddddddddddddeeeddddddddddddddco.",
+      "..oeeeeeeeeeeedddddddaaaaaaaaaaaaaddddddddddo.",
+      "..oeeeeeeeeddedddddaasssssssssssssaaacddddddo.",
+      ".oceeeeeeeeddddddaassssssssssssssssssaccddddco",
+      ".oceeeeeeeedddddassss.............ssssacccddco",
+      ".oceeeeedeedddaasss..................ssaaccdco",
+      ".oceeeedddddaasss.....................sssaacco",
+      ".oceeeeedddassss.......................ssssabo",
+      "oeceeeeedddass...........................ssaa.",
+      "oeecceeeedas...............................ss.",
+      "oeedcceeeass...............................ss.",
+      "oeedccceass...................................",
+      "oceeccceas....................................",
+      ".oeeccdas.....................................",
+      ".oeeeedas.....................................",
+      ".oeeedas......................................",
+      ".oceceas......................................",
+      ".occcas.......................................",
+      ".odcdas.......................................",
+      "..ocda........................................",
+      "..odba........................................",
+      "..odba........................................",
+      "...oca........................................",
+      "...oas........................................",
+      "....os........................................",
+      "....oa........................................",
+      "....oa........................................",
+      "....oa........................................",
+      "....oa........................................",
+      ".....o........................................",
+      ".....oa.......................................",
+      "......o......................................."
+     ],
+     "anchor": [
+      27,
+      38
+     ]
+    },
+    "down-left": {
+     "rows": [
+      "..................oo.................",
+      ".................oeeo................",
+      "................oeeeeo...ooo.........",
+      "................oeeeddoooecco........",
+      "...............oeeeeddadddddo........",
+      "..........oooooeeeedddaddddddo.......",
+      ".........oeeeeeeeedddddddddcco.......",
+      ".........oeeeddddddddddddddddo.......",
+      ".........oeeedddddddddddddccabo......",
+      ".........oeeeddddddddddddcccdabo.....",
+      "........oeeedddddddddddddddddcbbo....",
+      "........oeeeddddddddddddddddcdddeo...",
+      ".......oeeedddddddddddddddccccdbbbo..",
+      "......oeeedddddddddddddcccccddddbbo..",
+      ".....oeeecccddddddddddcccccddccccbo..",
+      "....oeeeccccdddddddddcccccddcccdcabo.",
+      "....oeeecccdddddddddcccccdddceedcabo.",
+      "....oeecccdddddddddddaaaaadccbbdccco.",
+      "...oeeecccdddddddeaaasssssaabccdccco.",
+      "...oeeecccddddddaassssssssssaacbccabo",
+      "..odaecccddddddasssss.....ssssabbcaco",
+      ".oddaecccdddddasss..........sssabbaco",
+      "..aaeecccddddass..............ssabcco",
+      ".adaecccddddass................ssacco",
+      ".adeeccddddass..................ssabo",
+      "aadeecddddass....................ssao",
+      "asaaaaaddass......................ss.",
+      "sssssssaaas........................s.",
+      "s.ssssssss...........................",
+      ".......sss..........................."
+     ],
+     "anchor": [
+      16,
+      38
+     ]
+    },
+    "down-right": {
+     "rows": [
+      ".................oo..................",
+      "................oeeo.................",
+      ".........ooo...oeeeeo................",
+      "........oeeeoooeeeeeo................",
+      "........oeeeeeaeeeeeeo...............",
+      ".......oeeeeeeaeeeeeeeooooo..........",
+      ".......oeeeeeeeeeeeeeeeeeeco.........",
+      ".......oeeeeeeeeeeeeeeeeeeeo.........",
+      "......oeaeeeeeeeeeeeeeeeeeeo.........",
+      ".....oeaeeeeeeeeeeeeeeeeeeeo.........",
+      "....oeeeeeeeeeeeeeeeeeeeeeeco........",
+      "...odeeeeeeeeeeeeeeeeeeeeeeeo........",
+      "..oedeeeeeeeeeeeeeeeeeeeeeeedo.......",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeedo......",
+      "..oeeeeeeeeeeeeeeeeeeeeeeeeeedco.....",
+      ".oeaeeeeeeeeeeeeeeeeeeeeeeeeeedco....",
+      ".odaeeeeeeeeeeeeeeeeeeeeeeeeeedco....",
+      ".odeeeeeeeeaaaaaeeeeeeeeeeeeeeddo....",
+      ".odeeeeedaasssssaaadeeeeeeeeeeddbo...",
+      "ocadeeeaassssssssssaaddeeeeeeeddco...",
+      "ocadeeassss.....sssssaddeeeeeeddaco..",
+      "ocadeasss..........sssadddeeeeddacco.",
+      "ocedass..............ssadddeeedddaa..",
+      "oceass................ssadddcedddaca.",
+      "ocass..................ssadcccdddbba.",
+      "oass....................ssaccccddbbaa",
+      ".ss......................ssaccaaaaasa",
+      ".s........................saaasssssss",
+      "...........................ssssssss.s",
+      "...........................sss......."
+     ],
+     "anchor": [
+      20,
+      38
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "..................ooo................",
+      ".................oeeeo...............",
+      "...........oo...oeeeeo...............",
+      "..........oedooooeeeeeo..............",
+      ".........oeeeeeeaeeeeedo.............",
+      ".........oeeeeeeaeeeeeeooooo.........",
+      ".........oeeeeeeeeeeeeeeedeeo........",
+      "........oeeeeeeeeeeeeeeeedeeco.......",
+      "........oeeeeeeeeeeeeeeeedecco.......",
+      "......ooeaeeeeeeeeeeeeeeedeceo.......",
+      ".....oeaeeeeeeeeeeeeeeeeececedo......",
+      "....oeeeeeeeeeeeeeeeeeeeeccccco......",
+      "....oeeeeeeeeeeeeeeeeeeeeecceedo.....",
+      "....oeeeeeeeeeeeeeeeeeeeeeeedddco....",
+      "...oeaeeeeeeeeeeeeeeeeeeeeeeedddo....",
+      "...oeaeeeeeeeeeeeeeeeeddeeeeeeeddo...",
+      "...oeeeaaaaadeeeeeeeeeedeeecccccdco..",
+      "...oaaasssssaaadeeeddeedeeeccccccco..",
+      "..oaassssssssssaaeeeeeeeeeeecccccco..",
+      ".oassss.....sssssaeeeeeeeeeeeeccccco.",
+      "oasss..........sssadeeedeeedeeecccco.",
+      ".ss..............ssadeedeeedeeccccco.",
+      ".s................ssadeeceeddeccccco.",
+      "...................ssadecceedeccccbo.",
+      "....................ssaeceeedddcccbbo",
+      ".....................ssacceedddcccbbo",
+      "......................sabeeeddddccbbo",
+      ".......................abbeeddddccba.",
+      ".......................sabcedddddcca.",
+      ".......................ssacedddddcca.",
+      "........................sabeddddddca.",
+      ".........................abcddddddca.",
+      ".........................abccdddddca.",
+      ".........................sabccddddda.",
+      ".........................ssaccddddca.",
+      "..........................saccddddaa.",
+      "...........................accddddaa.",
+      "...........................saccdccaa.",
+      "...........................ssaccccaa.",
+      "............................sacccaba.",
+      ".............................abcccba.",
+      ".............................abbccas.",
+      ".............................sabbbas.",
+      ".............................sabbba..",
+      "..............................abbba..",
+      "..............................abbas..",
+      "..............................abbas..",
+      "..............................abba...",
+      ".............................abbas...",
+      ".............................aaaas...",
+      ".............................ssss....",
+      ".............................ssss...."
+     ],
+     "anchor": [
+      16,
+      37
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "................ooo..................",
+      "...............oeeeo.................",
+      "...............oeeddo...oo...........",
+      "..............oeeeddooooddo..........",
+      ".............oeeedddaddddddo.........",
+      ".........oooooeeddddaddddddo.........",
+      "........oeeeeedddddddddddddo.........",
+      ".......oeeeddeedddddddddddcco........",
+      ".......oeeedddddddddddddddcco........",
+      ".......oeeeeddddddddddddddcacoo......",
+      "......oeeeeddddddddddddddccccaco.....",
+      "......oeeedddddddddddddddccccccco....",
+      ".....odeeeddddddddddddddcccccccco....",
+      "....oeeeeddddddddddddddccccccccco....",
+      "....oeeeddddddddddddddcccccccccaco...",
+      "...oeeeddddddddddddddddccccccccaco...",
+      "..oeeeeddddddddddddddddcdaaaaaccco...",
+      "..oeeeeddddddddddddddeaaasssssaaao...",
+      "..oeeeddddddddddddddaassssssssssaao..",
+      ".oeeeddddddddddddddasssss.....ssssao.",
+      ".oeeedddddddddddddasss..........sssao",
+      ".oeeecdddddddddddass..............ss.",
+      ".oeeecddddddddddass................s.",
+      ".oeeeccddddddddass...................",
+      "oceeccccddddddass....................",
+      "oceeccccdddddass.....................",
+      "oceccccccddddas......................",
+      ".aecccccccddda.......................",
+      ".aecccccccdeas.......................",
+      ".aecccccccdass.......................",
+      ".acccccccceas........................",
+      ".accccccceea.........................",
+      ".accccccddea.........................",
+      ".accccceedas.........................",
+      ".adccccdeass.........................",
+      ".aaccccdeas..........................",
+      ".aadcccdea...........................",
+      ".aadccedas...........................",
+      ".aaddceass...........................",
+      ".adadddas............................",
+      ".addddda.............................",
+      ".sadddda.............................",
+      ".sacccas.............................",
+      "..acccas.............................",
+      "..accca..............................",
+      "..sacca..............................",
+      "..sacca..............................",
+      "...acca..............................",
+      "...sacca.............................",
+      "...saaaa.............................",
+      "....ssss.............................",
+      "....ssss............................."
+     ],
+     "anchor": [
+      20,
+      37
+     ]
+    }
+   }
+  },
+  {
+   "height": 46,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "cabelo-moicano-2",
+    "b": "cabelo-moicano-1",
+    "c": "cabelo-moicano",
+    "d": "cabelo-moicano+1",
+    "e": "cabelo-moicano+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "..ooo..",
+      ".oeeco.",
+      ".oeeco.",
+      ".oeeco.",
+      "oeaeaco",
+      "oeeebco",
+      "oeaeado",
+      ".aeeba.",
+      ".aeeba.",
+      ".aaaaa.",
+      ".sssss."
+     ],
+     "anchor": [
+      3,
+      13
+     ]
+    },
+    "up": {
+     "rows": [
+      "...o...",
+      "..oeo..",
+      ".oeeco.",
+      ".oeeco.",
+      "oeaeaco",
+      "oeaeaco",
+      "oeaeaco",
+      ".aeeca.",
+      ".aeeca.",
+      ".aecba.",
+      ".aecba.",
+      ".aecba.",
+      ".aecba.",
+      ".sadas.",
+      "..ada..",
+      "..aca..",
+      "..aca..",
+      "..sas..",
+      "...s..."
+     ],
+     "anchor": [
+      3,
+      13
+     ]
+    },
+    "left": {
+     "rows": [
+      ".......o........",
+      "....oooeoooo....",
+      "...oeeeeeeeco...",
+      "...oeeeeddddo...",
+      ".ooeeeeeeeedbo..",
+      "oeeeeeeddddddbo.",
+      "oeeaaaaaaaddddbo",
+      "oeasssssssaeddbo",
+      "oas.......sabddo",
+      ".s.........sadco",
+      "............saco",
+      ".............aco",
+      ".............sao",
+      "..............ao",
+      "..............o.",
+      "................",
+      ".............ao.",
+      ".............o.."
+     ],
+     "anchor": [
+      6,
+      13
+     ]
+    },
+    "right": {
+     "rows": [
+      "........o.......",
+      "....ooooeooo....",
+      "...oeeeeeeeeo...",
+      "...oeeeeeeddo...",
+      "..oeeeeededddoo.",
+      ".oeeeedddddddddo",
+      "oeeeedaaaaaaaddo",
+      "oeeedasssssssado",
+      "oeedas.......sao",
+      "oeeas.........s.",
+      "oeas............",
+      "oea.............",
+      "oas.............",
+      "oa..............",
+      ".o..............",
+      "................",
+      ".oa.............",
+      "..o............."
+     ],
+     "anchor": [
+      9,
+      13
+     ]
+    },
+    "down-left": {
+     "rows": [
+      ".......o......",
+      "......oeooo...",
+      "....ooeddddo..",
+      "...oedddddco..",
+      "...oedddddcbo.",
+      "..oeddddccdbbo",
+      "..ocddaaaaabco",
+      ".oecdasssssaco",
+      "odecas.....sao",
+      ".aaas.......s.",
+      ".sss.........."
+     ],
+     "anchor": [
+      6,
+      13
+     ]
+    },
+    "down-right": {
+     "rows": [
+      "......o.......",
+      "...oooeo......",
+      "..oeeeeeoo....",
+      "..oeeeeeeeo...",
+      ".oeeeeeeeeo...",
+      "oeeeeeeeeeeo..",
+      "odeaaaaaeeeo..",
+      "odasssssaeeco.",
+      "oas.....saedco",
+      ".s.......saaa.",
+      "..........sss."
+     ],
+     "anchor": [
+      7,
+      13
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "......o......",
+      "...ooodo.....",
+      "..oeeeeeoo...",
+      "..oeeeeecco..",
+      ".oeeeeeecco..",
+      ".oeeeeeeeddo.",
+      "oaaaaaeeecco.",
+      ".sssssaeeecbo",
+      "......sacdcco",
+      ".......saddco",
+      "........addco",
+      "........adda.",
+      "........sada.",
+      ".........ada.",
+      ".........saa.",
+      "..........aa.",
+      "..........as.",
+      "..........a..",
+      "..........s.."
+     ],
+     "anchor": [
+      5,
+      13
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "......o......",
+      ".....oeooo...",
+      "...ooeddddo..",
+      "..oddddddco..",
+      "..oedddddcco.",
+      ".oeeddddccco.",
+      ".oeddddaaaaao",
+      "oeddddasssss.",
+      "oecddas......",
+      "oecdas.......",
+      "oecca........",
+      ".acca........",
+      ".acas........",
+      ".aca.........",
+      ".aas.........",
+      ".aa..........",
+      ".sa..........",
+      "..a..........",
+      "..s.........."
+     ],
+     "anchor": [
+      7,
+      13
+     ]
+    }
+   }
+  }
+ ]
 }
