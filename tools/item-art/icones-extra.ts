@@ -673,8 +673,8 @@ export function machado(): Canvas {
 const PICK_EYE: Pt = [20, 9]
 const PICK_ARM = 11
 /** How far the arms bend down toward the handle's foot at their tips, and the head's thickness over the eye. */
-const PICK_DROOP = 2.5
-const PICK_THICK = 2.4
+const PICK_DROOP = 3
+const PICK_THICK = 1.8
 
 function picareta(): Canvas {
   const c = canvas()
@@ -688,7 +688,7 @@ function picareta(): Canvas {
   for (let k = -60; k <= 60; k++) {
     const t = k / 60
     const u = t * PICK_ARM
-    const r = PICK_THICK * (1 - Math.abs(t) ** 1.6) + 0.45
+    const r = PICK_THICK * (1 - Math.abs(t)) + 0.35
     for (let w = -r; w <= r; w += 0.25) {
       const v = -PICK_DROOP * t * t + w
       const x = Math.round(PICK_EYE[0] + u * along[0] + v * up[0])
