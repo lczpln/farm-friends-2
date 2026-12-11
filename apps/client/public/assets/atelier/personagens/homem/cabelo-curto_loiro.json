@@ -9859,6 +9859,86 @@
   },
   "events": [
    {
+    "tag": "walk-down",
+    "frame": 32,
+    "name": "step"
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up",
+    "frame": 40,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up",
+    "frame": 44,
+    "name": "step"
+   },
+   {
+    "tag": "walk-left",
+    "frame": 48,
+    "name": "step"
+   },
+   {
+    "tag": "walk-left",
+    "frame": 52,
+    "name": "step"
+   },
+   {
+    "tag": "walk-right",
+    "frame": 56,
+    "name": "step"
+   },
+   {
+    "tag": "walk-right",
+    "frame": 60,
+    "name": "step"
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 64,
+    "name": "step"
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 68,
+    "name": "step"
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 72,
+    "name": "step"
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 76,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 80,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 84,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 88,
+    "name": "step"
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 92,
+    "name": "step"
+   },
+   {
     "tag": "arar-down",
     "frame": 99,
     "name": "hit"

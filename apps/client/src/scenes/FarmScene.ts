@@ -96,7 +96,6 @@ import { WorkQueue, type WorkJob } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FishingSpot } from '../fishing/FishingSpot'
 import { bobberSpot, fishingStand } from '../fishing/fishingStand'
-import { StepClock } from '../farm/StepClock'
 import { StepDust } from '../farm/StepDust'
 import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionCutout } from '../world/OcclusionCutout'
@@ -177,7 +176,6 @@ export class FarmScene extends Phaser.Scene {
   private costTag!: EnergyCostTag
   private audio!: GameAudio
   private soundscape!: FarmSoundscape
-  private readonly stepClock = new StepClock()
   private stepDust!: StepDust
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -603,7 +601,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
-    if (this.stepClock.tick(deltaMs, this.player.isMoving)) {
+    if (this.player.stepLanded) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)
       this.stepDust.puff(x, y)
