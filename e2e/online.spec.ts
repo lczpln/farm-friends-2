@@ -49,8 +49,10 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
-  // The visitor's own steps reach the owner's screen through the room.
-  await walkTo(visitor, 20.5, 21.5)
+  // The visitor's own steps reach the owner's screen through the room. A short walk to just outside the field's
+  // fence, in view of the plot: on the CI runner a starved page runs game time slower than the clock (frames past
+  // Phaser's 200 ms cap), and the old walk round the fence into the field took past the 20 s walk limit.
+  await walkTo(visitor, 15.5, 18.5)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
   // A visitor only walks: a plot offers nothing but walking.

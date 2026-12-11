@@ -145,10 +145,21 @@ export class BagPanel {
     return this.button.centre
   }
 
+  /** Where things flying into the bag go in. */
+  buttonMouth(): { x: number; y: number } {
+    return this.button.mouth
+  }
+
   /** Something landed in the bag: the button hops and shows it has something new. */
   pulseButton(): void {
     if (this.isOpen) return
     this.button.hop()
+  }
+
+  /** Something of the player's went back in (the tool in hand): the button hops, but nothing new is shown. */
+  nudgeButton(): void {
+    if (this.isOpen) return
+    this.button.hop(false)
   }
 
   toggle(): void {

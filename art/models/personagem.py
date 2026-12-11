@@ -509,13 +509,13 @@ CYCLES = {
     # cortar (Lucas 2026-12-11: like the rocar stroke, the axe turned on its side, its edge toward the tree, held in both
     # hands): the right hand a third up the handle, the left on the knob below it, two fists apart (the left arm's
     # angles are solved so the hand meets the knob on both builds; the right arm comes in, army.r, to meet it). The
-    # torso winds round and the axe is drawn back behind the body, its bit up at the shoulder so it shows past the back
-    # (critic r10/r11: never raised beside the head, never hidden), then swung into the trunk straight in front at chest
+    # torso winds round and the axe is drawn back behind the body, the bit up over the shoulder at hat height so the
+    # stroke comes down on a diagonal (Lucas 2026-12-11: "um pouco mais na diagonal"; critic r11: never hidden), swung into the trunk straight in front at chest
     # height, the handle tipped up about 27 degrees: in the iso front views a level handle runs toward the camera and
     # draws the bit at the feet, tipped up it bites at the hands' screen height (critic r11) (the hit on frame 3, t=0.33, the game holds it), a yank to pull the bit out, then back
     "cortar": (6, [(0, CORTAR_REST),
-                   (0.16, {"arm.r": -26, "army.r": -42, "armz.r": 50, "arm.l": 29, "army.l": 38, "armz.l": -11,
-                           "fore.r": -10, "fore.l": 2, "spine": -6, "twist": 115, "drop": 0.08, "head": -4}),
+                   (0.16, {"arm.r": -60, "army.r": -26, "armz.r": 70, "arm.l": 41, "army.l": 33, "armz.l": -24,
+                           "fore.r": -20, "fore.l": -76, "spine": -6, "twist": 130, "drop": 0.08, "head": -4}),
                    (0.33, {"arm.r": -66, "army.r": -35, "arm.l": -1, "army.l": 49, "armz.l": 42, "fore.r": 10,
                            "fore.l": -27, "spine": 10, "twist": 36, "drop": 0.1}),
                    (0.5, {"arm.r": -56, "army.r": -29, "arm.l": 11, "army.l": 39, "armz.l": 52, "fore.r": 12,
