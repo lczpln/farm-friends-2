@@ -24,6 +24,8 @@ export interface WoodSheetOptions {
   /** The wood around the paper, in art px. */
   border: number
   from: SheetSide
+  /** False for a sheet the player cannot dismiss (no X, the dim does not close it); default true. */
+  closable?: boolean
   /** How dark the world under it gets (default WOOD_SHEET.dim.alpha). */
   dimAlpha?: number
   /** Lays the owner's own objects out at the motion's place and fade (the frame's top left). */
@@ -63,7 +65,10 @@ export class WoodSheet {
     this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, WOOD_SHEET.dim.colour, options.dimAlpha ?? WOOD_SHEET.dim.alpha))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.dim)
-    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
+    // The dim always takes the taps, so the world under a sheet is never touched through it.
+    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      if (this.closable) this.hide()
+    })
     this.frame = fixed(scene.add.image(0, 0, options.frameKey))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.frame)
@@ -77,6 +82,10 @@ export class WoodSheet {
       UI_DEPTH + layers.closeIcon,
     )
     this.setShown(false)
+  }
+
+  private get closable(): boolean {
+    return this.options.closable ?? true
   }
 
   get isOpen(): boolean {
@@ -172,6 +181,7 @@ export class WoodSheet {
   }
 
   private setShown(shown: boolean): void {
-    for (const o of [this.dim, this.frame, this.paper, this.close, this.closeIcon]) o.setVisible(shown)
+    for (const o of [this.dim, this.frame, this.paper]) o.setVisible(shown)
+    for (const o of [this.close, this.closeIcon]) o.setVisible(shown && this.closable)
   }
 }

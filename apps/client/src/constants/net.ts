@@ -31,7 +31,7 @@ export const CONNECTION_TEXT = {
   failed: 'Sem conexão. Tentando de novo...',
   /** The same on the loading screen's paper, in two lines. */
   failedOnPaper: 'Sem conexão.\nTentando de novo...',
-  replaced: 'Fazenda aberta em outra aba',
+  replaced: 'Aberta em outra aba',
   replacedHint: 'Feche esta aba ou jogue aqui.',
   takeBack: 'Jogar aqui',
   /** A visitor's line: whose farm this is. */

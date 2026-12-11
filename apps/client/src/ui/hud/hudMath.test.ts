@@ -4,10 +4,17 @@ import { energySegments, isDaytime, ringPixel, segmentSpans } from './hudMath'
 
 describe('energy bar', () => {
   it('cuts the energy into segments of ten, the last one part full', () => {
-    expect(energySegments(100, 100)).toEqual({ count: 10, full: 10, partial: 0 })
-    expect(energySegments(73, 100)).toEqual({ count: 10, full: 7, partial: 0.3 })
-    expect(energySegments(-5, 100)).toEqual({ count: 10, full: 0, partial: 0 })
-    expect(energySegments(120, 120).count).toBe(12)
+    expect(energySegments(100, 100)).toEqual({ count: 10, full: 10, partial: 0, lastShare: 1 })
+    expect(energySegments(73, 100)).toEqual({ count: 10, full: 7, partial: 0.3, lastShare: 1 })
+    expect(energySegments(-5, 100)).toEqual({ count: 10, full: 0, partial: 0, lastShare: 1 })
+  })
+
+  it('ends a bar of 105 in a half segment that fills with the last 5', () => {
+    expect(energySegments(105, 105)).toEqual({ count: 11, full: 11, partial: 0, lastShare: 0.5 })
+    expect(energySegments(104, 105)).toMatchObject({ full: 10, partial: 0.8 })
+    const spans = segmentSpans(103, 11, 1, 0.5)
+    expect(spans[10]!.width).toBe(4) // half of the 8.9 px a whole segment gets
+    expect(spans[10]!.x + spans[10]!.width).toBe(103)
   })
 
   it('lays segments edge to edge on whole pixels, gaps between them', () => {

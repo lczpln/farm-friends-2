@@ -1,4 +1,4 @@
-import { hasEnergy, spendEnergy } from '../energy/energy'
+import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
 import { addCraftXp, sideWorkXp } from '../progress/crafts'
@@ -115,6 +115,7 @@ export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
   spendEnergy(doc.energy, CAST_ENERGY, now)
   addCraftXp(doc.crafts.pesca, PESCA_XP_PER_ENERGY * CAST_ENERGY)
   addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
+  fitEnergyBar(doc.energy, doc.progress.level, now)
 
   const biteAt = now + CAST_FLIGHT_MS + Math.round(BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0]))
   const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt), pesca)

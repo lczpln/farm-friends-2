@@ -1,6 +1,12 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
-import { BAG_SHEET_ART } from './entryArt'
+import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
+/**
+ * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
+ * (margin 4 + coin pill 15 + gap 2 + clock 20 at density 1), so a wide notice never covers it (Lucas, 2026-12-11).
+ */
+export const NOTICE_TOP = atDensity(45)
+
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -166,21 +172,10 @@ export const BAG_SLOT = {
 /** The icon of one quality star. */
 export const QUALITY_STAR_ICON = 'estrela-selo'
 
-/** A paper modal (ui/kit/Modal): margin inside the paper, the tab row's height, space between tab titles, and how
- * faded the tabs not shown are. */
-export const MODAL = {
-  padding: atDensity(6),
-  titleHeight: atDensity(12),
-  tabGap: atDensity(8),
-  inactiveTabAlpha: 0.45,
-} as const
-
-/** The energy cost tag over the finger while painting: offset up and left so the finger does not hide it. */
+/** The energy cost over the finger while painting: offset up and left so the finger does not hide it. */
 export const ENERGY_TAG = {
   offsetX: atDensity(-26),
   offsetY: atDensity(-22),
-  padding: atDensity(3),
-  height: atDensity(18),
 } as const
 
 /** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
@@ -222,10 +217,11 @@ export const FEEL = {
   /** A notice stays this long, then fades. */
   toastMs: 2600,
   toastFadeMs: 260,
-  /** Under the HUD's medal (constants/hud.ts: margin 4 + ring 28 at density 1). */
-  toastTop: atDensity(38),
+  toastTop: NOTICE_TOP,
   toastPadding: atDensity(5),
   toastHeight: atDensity(18),
+  /** The toast paper is cut from its strip keeping this much of the right and bottom edges (past its round corner). */
+  toastCorner: atDensity(8),
 } as const
 
 /** The coin icon (réis) and the HUD notices' texts. */
@@ -247,13 +243,24 @@ export const VEIL = {
 } as const
 
 /** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
-export const TAKE_OVER = { hintAlpha: 0.7, hintGap: atDensity(2) } as const
+/** Dark text on the parchment (its outline tone): titles drawn in a face filled with it. */
+export const PAPER_INK = BUBBLE_PAPER_COLOURS.outline
+
+export const TAKE_OVER = {
+  border: atDensity(NOTICE_ART.border),
+  padding: atDensity(NOTICE_ART.padding),
+  /** The title is the paper's ink, like the menu card's name. */
+  ink: PAPER_INK,
+  hintAlpha: 0.7,
+} as const
+/** Draw order of the other-tab sheet (added to UI_DEPTH): over everything, the Nível menu included. */
+export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, close: 64, closeIcon: 65 } as const
 
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
 
 /** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
-export const VISIT_LABEL = { top: atDensity(60) } as const
+export const VISIT_LABEL = { top: atDensity(66) } as const
 
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the
@@ -307,28 +314,6 @@ export const STAR_REVEAL = {
   endScale: 0.8,
   leaveMs: 260,
   cutMs: 60,
-} as const
-
-/** The level-up banner: a paper ribbon in the upper third with the new Nível and the seeds it unlocked. */
-export const LEVEL_UP = {
-  title: (level: number) => `Nível ${level}!`,
-  unlocked: 'Novas sementes',
-  /** The ribbon's top, from the screen's top: right under the HUD's medal (a banner, not a modal; critic r2). */
-  top: atDensity(36),
-  /** It slides down into place and back up out of sight. */
-  slideMs: 260,
-  padding: atDensity(6),
-  lineGap: atDensity(3),
-  iconGap: atDensity(2),
-  holdMs: 2600,
-  /** Stars thrown out of the banner as it opens. */
-  sparks: 6,
-  sparkReach: atDensity(18),
-  /** The burst flies this long, the last third fading. */
-  sparkMs: 900,
-  /** The seed's name under its icon, and the space between two seeds. */
-  nameGap: atDensity(1),
-  seedGap: atDensity(6),
 } as const
 
 /**

@@ -1,4 +1,4 @@
-import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
+import { ENERGY_COST, fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
@@ -215,6 +215,7 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   addItem(ctx.doc.inventory, sheet.id, sheet.units, quality)
   const restedBefore = ctx.doc.progress.restedXp
   const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
+  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
   const xp = sheet.xp + restedBefore - ctx.doc.progress.restedXp
   return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained, level: ctx.doc.progress.level }
 }

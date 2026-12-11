@@ -1,32 +1,31 @@
 import type Phaser from 'phaser'
-import { ICONS_KEY } from '../constants/entry'
-import { ENERGY_TAG, PAPER_LABEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { ENERGY_TAG, FLOAT_LABEL, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from './icons'
-import { addPaperSlice, addScreenText } from './paperSlice'
+import { addScreenText } from './paperSlice'
 
 /**
- * The energy the marked work will cost, shown over the finger while painting (interface doc): "-6" beside the
- * energy icon, on a small paper tag up and to the left of the finger.
+ * The energy the marked work will cost, shown over the finger while painting (interface doc): the energy icon and
+ * "-6" up and to the left of the finger. No paper under it (Lucas, 2026-12-11): it is drawn like the "-2" and "+XP"
+ * that rise from the work, outlined in the HUD font, so every number an action spends or earns looks the same.
  */
 export class EnergyCostTag {
-  private readonly panel: Phaser.GameObjects.NineSlice
   private readonly icon: Phaser.GameObjects.Image
   private readonly text: Phaser.GameObjects.BitmapText
   private cost = -1
 
   constructor(scene: Phaser.Scene) {
-    this.panel = addPaperSlice(scene, ENERGY_TAG.height, ENERGY_TAG.height, UI_DEPTH + 2)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, 'energia'))
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 3)
-    this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + 3)
+    this.text = addScreenText(scene, HUD_FONT_KEY).setDepth(UI_DEPTH + 3)
     this.hide()
   }
 
   get isShown(): boolean {
-    return this.panel.visible
+    return this.text.visible
   }
 
   get shownCost(): number | null {
@@ -43,18 +42,15 @@ export class EnergyCostTag {
       this.cost = cost
       this.text.setText(`-${cost}`)
     }
-    const { padding, height, offsetX, offsetY } = ENERGY_TAG
-    const width = padding * 2 + PAPER_LABEL.iconSize + this.text.width + 1
-    const left = Math.round(screenX + offsetX - width / 2)
-    const top = Math.round(screenY + offsetY - height / 2)
-    this.panel.setSize(width, height).setPosition(left, top).setVisible(true)
-    this.icon.setPosition(left + padding - 1, Math.round(top + (height - PAPER_LABEL.iconSize) / 2)).setVisible(true)
-    this.text.setPosition(left + padding + PAPER_LABEL.iconSize, Math.round(top + (height - this.text.height) / 2))
-    this.text.setVisible(true)
+    const { offsetX, offsetY } = ENERGY_TAG
+    const iconWidth = this.icon.width + FLOAT_LABEL.iconGap
+    const left = Math.round(screenX + offsetX - (iconWidth + this.text.width) / 2)
+    const middle = screenY + offsetY
+    this.icon.setPosition(left, Math.round(middle - this.icon.height / 2)).setVisible(true)
+    this.text.setPosition(left + iconWidth, Math.round(middle - this.text.height / 2)).setVisible(true)
   }
 
   hide(): void {
-    this.panel.setVisible(false)
     this.icon.setVisible(false)
     this.text.setVisible(false)
   }

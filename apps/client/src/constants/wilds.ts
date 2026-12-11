@@ -40,9 +40,14 @@ export const WILD_STAND_DIRECTIONS = 8
  * shudders from its foot.
  */
 export const WILD_HIT_FEEL = {
-  /** A trunk struck: the tree leans this far (degrees) away from the blow and shakes back, in this long. */
-  shakeDegrees: 4,
-  shakeMs: 260,
+  /**
+   * A trunk struck shivers (Lucas 2026-12-11: "a árvore tremer um pouco"): it leans this far (degrees) away from the
+   * blow and shakes back and forth `shivers` times about its foot, dying out, in this long; leaves shake loose
+   * (SHAKEN_LEAVES).
+   */
+  shakeDegrees: 3.5,
+  shivers: 3,
+  shakeMs: 340,
   /**
    * The axe bites (Lucas 2026-12-11: a sideways blow with an impact on the tree): the farmer holds the bite this long,
    * the camera gives a small knock, and chips burst on the side of the trunk the blow came from (tiles toward him).
@@ -130,10 +135,12 @@ export const WEEDS_LANDS_MS = WEEDS_CUT_FEEL.throwMs + WEEDS_CUT_FEEL.restMs
  * puff of dust and a small camera jolt, and fades; the stump stays.
  */
 export const TREE_FALL_FEEL = {
-  leanDegrees: 8,
-  leanMs: 450,
+  /** The lean starts on the frame the stump shows (critic r15: a still tree beside its stump reads as a bug). */
+  leanDegrees: 10,
+  leanMs: 300,
+  leanEase: 'Sine.easeOut',
   degrees: 86,
-  ms: 700,
+  ms: 850,
   ease: 'Quad.easeIn',
   bounceDegrees: 6,
   bounceMs: 150,
