@@ -31,16 +31,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
-    "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-3": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -51,6 +42,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -61,6 +53,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -71,16 +64,18 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
    "albedoClean": 0
   },
-  "fruta-7": {
+  "fruta-8": {
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -91,6 +86,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -101,6 +97,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -111,16 +108,7 @@
    "textureMode": "albedo",
    "albedoRoles": [
     "folha",
-    "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-12": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "folha",
+    "milho",
     "laranja",
     "fruta"
    ],
@@ -304,15 +292,13 @@
      "flor-11",
      "flor-12",
      "fruta-2",
-     "fruta-3",
      "fruta-4",
      "fruta-5",
      "fruta-6",
-     "fruta-7",
+     "fruta-8",
      "fruta-9",
      "fruta-10",
-     "fruta-11",
-     "fruta-12"
+     "fruta-11"
     ]
    }
   },
@@ -332,15 +318,13 @@
      "flor-11",
      "flor-12",
      "fruta-2",
-     "fruta-3",
      "fruta-4",
      "fruta-5",
      "fruta-6",
-     "fruta-7",
+     "fruta-8",
      "fruta-9",
      "fruta-10",
-     "fruta-11",
-     "fruta-12"
+     "fruta-11"
     ]
    }
   },
@@ -348,15 +332,13 @@
    "glb": {
     "hide": [
      "fruta-2",
-     "fruta-3",
      "fruta-4",
      "fruta-5",
      "fruta-6",
-     "fruta-7",
+     "fruta-8",
      "fruta-9",
      "fruta-10",
-     "fruta-11",
-     "fruta-12"
+     "fruta-11"
     ]
    }
   },

@@ -5062,8 +5062,8 @@
   {
    "id": 131,
    "image": "pecas/mangueira.png",
-   "imagewidth": 160,
-   "imageheight": 286,
+   "imagewidth": 172,
+   "imageheight": 284,
    "properties": [
     {
      "name": "piece",
@@ -5093,24 +5093,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 80,
-      "y": 143,
+      "x": 86,
+      "y": 142,
       "polygon": [
        {
-        "x": -8.45,
-        "y": -15.25
+        "x": -2.41,
+        "y": -12.79
        },
        {
-        "x": 15.4,
-        "y": -3.32
+        "x": 21.71,
+        "y": -0.73
        },
        {
-        "x": -9.8,
-        "y": 9.27
+        "x": -3.83,
+        "y": 12.04
        },
        {
-        "x": -33.64,
-        "y": -2.65
+        "x": -27.96,
+        "y": -0.02
        }
       ]
      }
@@ -5372,8 +5372,8 @@
   {
    "id": 136,
    "image": "pecas/mangueira.png",
-   "imagewidth": 160,
-   "imageheight": 286,
+   "imagewidth": 172,
+   "imageheight": 284,
    "properties": [
     {
      "name": "piece",
@@ -5408,24 +5408,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 80,
-      "y": 143,
+      "x": 86,
+      "y": 142,
       "polygon": [
        {
-        "x": -8.45,
-        "y": -15.25
+        "x": -2.41,
+        "y": -12.79
        },
        {
-        "x": 15.4,
-        "y": -3.32
+        "x": 21.71,
+        "y": -0.73
        },
        {
-        "x": -9.8,
-        "y": 9.27
+        "x": -3.83,
+        "y": 12.04
        },
        {
-        "x": -33.64,
-        "y": -2.65
+        "x": -27.96,
+        "y": -0.02
        }
       ]
      }
