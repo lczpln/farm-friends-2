@@ -331,18 +331,19 @@ CYCLES = {
     # cortar (Lucas 2026-12-11: like the rocar stroke, the axe turned on its side, its edge toward the tree, held in both
     # hands): the right hand a third up the handle, the left on the knob below it, two fists apart (the left arm's
     # angles are solved so the hand meets the knob on both builds; the right arm comes in, army.r, to meet it). The
-    # torso winds round and the axe is drawn back level behind the body (critic r10: never raised beside the head),
-    # then swung into the trunk in front, a little across the body and tipped up so the front views never show it
-    # pointing at the feet (the hit on frame 3, t=0.33, the game holds it), a yank to pull the bit out, then back
+    # torso winds round and the axe is drawn back behind the body, its bit up at the shoulder so it shows past the back
+    # (critic r10/r11: never raised beside the head, never hidden), then swung into the trunk straight in front at chest
+    # height, the handle tipped up about 27 degrees: in the iso front views a level handle runs toward the camera and
+    # draws the bit at the feet, tipped up it bites at the hands' screen height (critic r11) (the hit on frame 3, t=0.33, the game holds it), a yank to pull the bit out, then back
     "cortar": (6, [(0, CORTAR_REST),
-                   (0.16, {"arm.r": -26, "army.r": -58, "armz.r": 50, "arm.l": 50, "army.l": 61, "armz.l": -2,
-                           "fore.r": 14, "fore.l": -1, "spine": -6, "twist": 105, "drop": 0.08, "head": -4}),
-                   (0.33, {"arm.r": -58, "army.r": -27, "arm.l": 18, "army.l": 38, "armz.l": 51, "fore.r": 20,
-                           "fore.l": -23, "spine": 10, "twist": 20, "drop": 0.1}),
-                   (0.5, {"arm.r": -48, "army.r": -25, "arm.l": 29, "army.l": 25, "armz.l": 66, "fore.r": 22,
-                          "fore.l": -17, "spine": 6, "twist": 27, "drop": 0.08}),
-                   (0.7, {"arm.r": -38, "army.r": -27, "arm.l": 29, "army.l": 20, "armz.l": 63, "fore.r": 14,
-                          "fore.l": -18, "spine": 3, "twist": 26, "drop": 0.03}),
+                   (0.16, {"arm.r": -26, "army.r": -42, "armz.r": 50, "arm.l": 29, "army.l": 38, "armz.l": -11,
+                           "fore.r": -10, "fore.l": 2, "spine": -6, "twist": 115, "drop": 0.08, "head": -4}),
+                   (0.33, {"arm.r": -66, "army.r": -35, "arm.l": -1, "army.l": 49, "armz.l": 42, "fore.r": 10,
+                           "fore.l": -27, "spine": 10, "twist": 36, "drop": 0.1}),
+                   (0.5, {"arm.r": -56, "army.r": -29, "arm.l": 11, "army.l": 39, "armz.l": 52, "fore.r": 12,
+                          "fore.l": -18, "spine": 6, "twist": 42, "drop": 0.08}),
+                   (0.7, {"arm.r": -46, "army.r": -29, "arm.l": 9, "army.l": 33, "armz.l": 46, "fore.r": 6,
+                          "fore.l": -13, "spine": 3, "twist": 40, "drop": 0.03}),
                    (1, CORTAR_REST)]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
