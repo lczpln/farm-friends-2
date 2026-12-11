@@ -10,11 +10,12 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { CHARACTER_CYCLE, type CharacterCycle, type CharacterLook } from '../constants/character'
+import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
 import { FigureShadow } from './FigureShadow'
 import { Paperdoll, type DollPoint } from './Paperdoll'
+import { WalkSteps } from './WalkSteps'
 
 const MS_PER_SECOND = 1000
 
@@ -32,6 +33,11 @@ export class Player {
   private readonly shadow: FigureShadow
   private readonly walker = new PathWalker()
   private moving = false
+  private readonly steps = new WalkSteps(WALK_CYCLE_FRAMES)
+  /** A foot landed on the last frame (the walk cycle's step frames). */
+  private landed = false
+  /** Footsteps landed since the farmer arrived (read by scripted checks). */
+  stepsTaken = 0
   /** The work cycle playing (a hoe swing...), or undefined: then the farmer idles or walks. */
   private working: CharacterCycle | undefined
   private readonly world = vec2()
@@ -59,6 +65,11 @@ export class Player {
 
   get isMoving(): boolean {
     return this.moving
+  }
+
+  /** Whether a foot landed on the last frame: a footstep's sound and dust go off there. */
+  get stepLanded(): boolean {
+    return this.landed
   }
 
   get isWalkingPath(): boolean {
@@ -96,6 +107,8 @@ export class Player {
     if (walking) this.working = undefined
     if (walking) this.facing = facingOfTileDelta(du, dv, this.facing)
     this.syncSprites(walking)
+    this.landed = this.steps.update(walking ? this.doll.walkFrame() : undefined)
+    if (this.landed) this.stepsTaken++
   }
 
   /** Plays a work cycle once, facing the way it faces now (call face() first); walking ends it. */
