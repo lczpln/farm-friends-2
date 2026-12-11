@@ -1,0 +1,60 @@
+import { atDensity } from '@ff2/shared'
+import type { LightKind } from './lighting'
+import { PAPER_INK } from './ui'
+
+/** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
+export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
+
+/**
+ * Danilo's note for a player who was away at midnight (Lucas 2026-12-11; critic r1: a loose folded paper, not a framed
+ * panel): tilted a little, pinned at the top, a dog-eared corner, his title in ink, what he took in pressed slots with
+ * their counts like the Bolsa, the paid line with a coin, and his scrawl. Sizes in art px.
+ */
+export const DANILO_NOTE_LOOK = {
+  /** The tilt (degrees): a paper left on the box, not a window. */
+  tiltDegrees: -2.5,
+  padding: atDensity(6),
+  ink: PAPER_INK,
+  /** Items shown in the row at most; more kinds end in "+N". */
+  maxIcons: 5,
+  /** The slots: a pressed square of the Bolsa's look, their gap, and the count's corner inset. */
+  slot: atDensity(22),
+  slotGap: atDensity(3),
+  countInset: atDensity(2.5),
+  /** The row sits this far above the paper's middle, between the title and the paid line. */
+  rowLift: atDensity(5),
+  /** The paid line's coin, before the text. */
+  coinGap: atDensity(3),
+  /** The pin at the top middle: a red head with a light spot and its shadow on the paper. */
+  pin: { radius: atDensity(3.5), head: 0xc0473a, rim: 0x30140f, spot: 0xf2b7a0, shadow: 0x000000, shadowAlpha: 0.25 },
+  /** The folded corner at the bottom right: the back of the paper, in shadow. */
+  dogEar: { size: atDensity(10), back: 0xdcc69c, crease: 0xb39a6e },
+  /** His scrawl under the paid line, at the right: a pen line of a few loops, in faded ink (art px). */
+  scrawl: { width: atDensity(22), height: atDensity(4), loops: 3, line: atDensity(1), alpha: 0.7 },
+  /** It drops in from above and swings to its tilt; it folds away upwards when read. */
+  motion: { inMs: 320, dropFrom: atDensity(40), swingDegrees: 4, outMs: 220, dimAlpha: 0.35 },
+} as const
+
+/**
+ * Danilo's lantern at night (Lucas 2026-12-11): its flame at his hand and a warm pool on the ground that walk with him
+ * (world px from his foot), so he reads from afar as someone coming.
+ */
+export const DANILO_LANTERN_LIGHTS = [
+  { kind: 'lantern', x: atDensity(5), y: -atDensity(12) },
+  { kind: 'lanternGround', x: atDensity(3), y: 0 },
+] as const satisfies readonly { kind: LightKind; x: number; y: number }[]
+
+/** Draw order of Danilo's note (added to UI_DEPTH): over the HUD and the bag, under the other-tab sheet. */
+export const DANILO_NOTE_DEPTH = { dim: 50, paper: 51 } as const
+
+/**
+ * Danilo empties the box (critic r1, the "sold" moment): the box squashes once per handful and what he took flies in an
+ * arc from it to his head (one icon per item kind, at most `maxIcons`, `everyMs` apart).
+ */
+export const DANILO_EMPTY_BOX = {
+  maxIcons: 6,
+  everyMs: 180,
+  /** The icons fly to his chest, this far over his foot (art px). */
+  toAboveFoot: 26,
+  flight: { ms: 520, arc: 36, endScale: 0.6 },
+} as const

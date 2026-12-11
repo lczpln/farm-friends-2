@@ -53,6 +53,15 @@ const SUN_GLOW_OVER_MAP = 1
 
 const hasBloom = (kind: LightKind): kind is BloomKind => kind in BLOOM_LOOK
 
+/** A light that moves with someone (the farmer's glow, a lantern in a hand): offset from their foot (world px). */
+interface CarriedLight {
+  target: { x: number; y: number }
+  kind: LightKind
+  x: number
+  y: number
+  phase: number
+}
+
 /** What scripted checks read of the light (debug API). */
 export interface LightingState {
   /** The colour the world is multiplied by, as #rrggbb. */
@@ -101,15 +110,14 @@ export class WorldLighting {
     skyHorizon: NaN,
     scrollX: NaN,
     scrollY: NaN,
-    carrierX: NaN,
-    carrierY: NaN,
+    carried: NaN,
   }
   private drawn = 0
   /** Whether any light is a flame (then the map is redrawn every night frame). */
   private hasFlames = false
   private lastFlickerStep = -1
-  /** Who carries the moving light (the farmer), if anyone. */
-  private carrier: { x: number; y: number } | undefined
+  /** Lights that move with someone: the farmer's glow, Danilo's lantern. */
+  private readonly carried: CarriedLight[] = []
   private readonly atmosphere: Atmosphere
   /** The pieces lit by their normal maps: the hour's sun and the lamps. */
   private readonly pieceLighting: PieceLighting
@@ -181,7 +189,21 @@ export class WorldLighting {
 
   /** The farmer's own small light, following them (on the foot). */
   carry(target: { x: number; y: number }): void {
-    this.carrier = target
+    this.carryLights(target, [{ kind: 'carried', x: 0, y: -CARRIED_LIGHT_LIFT }])
+  }
+
+  /** Lights that follow someone's foot at these offsets (world px); the returned call puts them out. */
+  carryLights(
+    target: { x: number; y: number },
+    lights: readonly { kind: LightKind; x: number; y: number }[],
+  ): () => void {
+    const added = lights.map((light, i) => ({ target, ...light, phase: ((this.lights.length + i) * PHASE_STEP) % 1 }))
+    this.carried.push(...added)
+    if (lights.some((light) => LIGHT_LOOK[light.kind].flicker > 0)) this.hasFlames = true
+    return () => {
+      for (const light of added) this.carried.splice(this.carried.indexOf(light), 1)
+      this.last.carried = NaN
+    }
   }
 
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
@@ -239,9 +261,12 @@ export class WorldLighting {
       lights > 0 &&
       (last.scrollX !== camera.scrollX || last.scrollY !== camera.scrollY) &&
       (this.drawn > 0 || this.anyLightInView(camera))
-    const carrierX = this.carrier?.x ?? 0
-    const carrierY = this.carrier?.y ?? 0
-    const carried = lights > 0 && (last.carrierX !== carrierX || last.carrierY !== carrierY)
+    // One number that changes when any carried light moves (a sum of positions, weighted so moves never cancel).
+    const carriedAt = this.carried.reduce(
+      (sum, light, i) => sum + (i + 1) * (light.target.x * 7919 + light.target.y),
+      0,
+    )
+    const carried = lights > 0 && last.carried !== carriedAt
     const { top, horizon } = this.skyLight
     const sameSky = last.skyTop === top && last.skyHorizon === horizon
     if (!moved && !carried && sameSky && last.colour === colour && last.lights === lights) return false
@@ -251,8 +276,7 @@ export class WorldLighting {
     last.lights = lights
     last.scrollX = camera.scrollX
     last.scrollY = camera.scrollY
-    last.carrierX = carrierX
-    last.carrierY = carrierY
+    last.carried = carriedAt
     return true
   }
 
@@ -274,13 +298,15 @@ export class WorldLighting {
         map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
         this.drawn++
       }
-      if (this.carrier) {
-        const look = LIGHT_LOOK.carried
+      for (const light of this.carried) {
+        const look = LIGHT_LOOK[light.kind]
+        const x = Math.round(light.target.x + light.x - left)
+        const y = Math.round(light.target.y + light.y - top)
+        if (!this.inView(x, y, look)) continue
         stamp.tint = look.colour
-        stamp.alpha = look.strength * strength
-        const x = Math.round(this.carrier.x - left)
-        const y = Math.round(this.carrier.y - CARRIED_LIGHT_LIFT - top)
-        map.stamp(GLOW_ATLAS_KEY, 'carried', x, y, stamp)
+        stamp.alpha = look.strength * strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
+        map.stamp(GLOW_ATLAS_KEY, light.kind, x, y, stamp)
+        if (look.flicker > 0) this.drawn++
       }
     }
     map.render()

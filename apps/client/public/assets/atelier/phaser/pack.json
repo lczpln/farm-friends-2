@@ -279,6 +279,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem-retrato__camisa_branca",
+    "textureURL": "personagens/homem-retrato/camisa_branca.png",
+    "atlasURL": "personagens/homem-retrato/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato__cabelo-chanel",
     "textureURL": "personagens/homem-retrato/cabelo-chanel.png",
     "atlasURL": "personagens/homem-retrato/cabelo-chanel.json"
@@ -581,6 +587,12 @@
     "key": "personagem_homem-retrato_morena__camisa_creme",
     "textureURL": "personagens/homem-retrato_morena/camisa_creme.png",
     "atlasURL": "personagens/homem-retrato/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem-retrato_morena__camisa_branca",
+    "textureURL": "personagens/homem-retrato_morena/camisa_branca.png",
+    "atlasURL": "personagens/homem-retrato/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -889,6 +901,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem-retrato_escura__camisa_branca",
+    "textureURL": "personagens/homem-retrato_escura/camisa_branca.png",
+    "atlasURL": "personagens/homem-retrato/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem-retrato_escura__cabelo-chanel",
     "textureURL": "personagens/homem-retrato_escura/cabelo-chanel.png",
     "atlasURL": "personagens/homem-retrato/cabelo-chanel.json"
@@ -1194,6 +1212,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__camisa_branca",
+    "textureURL": "personagens/homem/camisa_branca.png",
+    "atlasURL": "personagens/homem/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-chanel",
     "textureURL": "personagens/homem/cabelo-chanel.png",
     "atlasURL": "personagens/homem/cabelo-chanel.json"
@@ -1398,9 +1422,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__saco",
+    "textureURL": "personagens/homem/saco.png",
+    "atlasURL": "personagens/homem/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__boina",
     "textureURL": "personagens/homem/boina.png",
     "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__bone",
+    "textureURL": "personagens/homem/bone.png",
+    "atlasURL": "personagens/homem/bone.json"
    },
    {
     "type": "aseprite",
@@ -1458,6 +1494,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cavanhaque",
+    "textureURL": "personagens/homem/cavanhaque.png",
+    "atlasURL": "personagens/homem/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cavanhaque_grisalho",
+    "textureURL": "personagens/homem/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/homem/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cavanhaque_loiro",
+    "textureURL": "personagens/homem/cavanhaque_loiro.png",
+    "atlasURL": "personagens/homem/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cavanhaque_ruivo",
+    "textureURL": "personagens/homem/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/homem/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__avental",
     "textureURL": "personagens/homem/avental.png",
     "atlasURL": "personagens/homem/avental.json"
@@ -1467,6 +1527,18 @@
     "key": "personagem_homem__avental_couro",
     "textureURL": "personagens/homem/avental_couro.png",
     "atlasURL": "personagens/homem/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__oculos",
+    "textureURL": "personagens/homem/oculos.png",
+    "atlasURL": "personagens/homem/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__lampiao",
+    "textureURL": "personagens/homem/lampiao.png",
+    "atlasURL": "personagens/homem/lampiao.json"
    },
    {
     "type": "aseprite",
@@ -1532,6 +1604,12 @@
     "key": "personagem_homem_morena__camisa_creme",
     "textureURL": "personagens/homem_morena/camisa_creme.png",
     "atlasURL": "personagens/homem/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__camisa_branca",
+    "textureURL": "personagens/homem_morena/camisa_branca.png",
+    "atlasURL": "personagens/homem/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -1739,9 +1817,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__saco",
+    "textureURL": "personagens/homem_morena/saco.png",
+    "atlasURL": "personagens/homem/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__boina",
     "textureURL": "personagens/homem_morena/boina.png",
     "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__bone",
+    "textureURL": "personagens/homem_morena/bone.png",
+    "atlasURL": "personagens/homem/bone.json"
    },
    {
     "type": "aseprite",
@@ -1799,6 +1889,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__cavanhaque",
+    "textureURL": "personagens/homem_morena/cavanhaque.png",
+    "atlasURL": "personagens/homem/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__cavanhaque_grisalho",
+    "textureURL": "personagens/homem_morena/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/homem/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__cavanhaque_loiro",
+    "textureURL": "personagens/homem_morena/cavanhaque_loiro.png",
+    "atlasURL": "personagens/homem/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__cavanhaque_ruivo",
+    "textureURL": "personagens/homem_morena/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/homem/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__avental",
     "textureURL": "personagens/homem_morena/avental.png",
     "atlasURL": "personagens/homem/avental.json"
@@ -1808,6 +1922,18 @@
     "key": "personagem_homem_morena__avental_couro",
     "textureURL": "personagens/homem_morena/avental_couro.png",
     "atlasURL": "personagens/homem/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__oculos",
+    "textureURL": "personagens/homem/oculos.png",
+    "atlasURL": "personagens/homem_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__lampiao",
+    "textureURL": "personagens/homem_morena/lampiao.png",
+    "atlasURL": "personagens/homem/lampiao.json"
    },
    {
     "type": "aseprite",
@@ -1873,6 +1999,12 @@
     "key": "personagem_homem_escura__camisa_creme",
     "textureURL": "personagens/homem_escura/camisa_creme.png",
     "atlasURL": "personagens/homem/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__camisa_branca",
+    "textureURL": "personagens/homem_escura/camisa_branca.png",
+    "atlasURL": "personagens/homem/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -2080,9 +2212,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_escura__saco",
+    "textureURL": "personagens/homem_escura/saco.png",
+    "atlasURL": "personagens/homem/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__boina",
     "textureURL": "personagens/homem_escura/boina.png",
     "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__bone",
+    "textureURL": "personagens/homem_escura/bone.png",
+    "atlasURL": "personagens/homem/bone.json"
    },
    {
     "type": "aseprite",
@@ -2140,6 +2284,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_escura__cavanhaque",
+    "textureURL": "personagens/homem_escura/cavanhaque.png",
+    "atlasURL": "personagens/homem/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__cavanhaque_grisalho",
+    "textureURL": "personagens/homem_escura/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/homem/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__cavanhaque_loiro",
+    "textureURL": "personagens/homem_escura/cavanhaque_loiro.png",
+    "atlasURL": "personagens/homem/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__cavanhaque_ruivo",
+    "textureURL": "personagens/homem_escura/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/homem/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__avental",
     "textureURL": "personagens/homem_escura/avental.png",
     "atlasURL": "personagens/homem/avental.json"
@@ -2149,6 +2317,18 @@
     "key": "personagem_homem_escura__avental_couro",
     "textureURL": "personagens/homem_escura/avental_couro.png",
     "atlasURL": "personagens/homem/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__oculos",
+    "textureURL": "personagens/homem/oculos.png",
+    "atlasURL": "personagens/homem_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__lampiao",
+    "textureURL": "personagens/homem_escura/lampiao.png",
+    "atlasURL": "personagens/homem/lampiao.json"
    },
    {
     "type": "aseprite",
@@ -2214,6 +2394,12 @@
     "key": "personagem_mulher-retrato__camisa_creme",
     "textureURL": "personagens/mulher-retrato/camisa_creme.png",
     "atlasURL": "personagens/mulher-retrato/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato__camisa_branca",
+    "textureURL": "personagens/mulher-retrato/camisa_branca.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -2522,6 +2708,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__camisa_branca",
+    "textureURL": "personagens/mulher-retrato_morena/camisa_branca.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_morena__cabelo-chanel",
     "textureURL": "personagens/mulher-retrato_morena/cabelo-chanel.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-chanel.json"
@@ -2824,6 +3016,12 @@
     "key": "personagem_mulher-retrato_escura__camisa_creme",
     "textureURL": "personagens/mulher-retrato_escura/camisa_creme.png",
     "atlasURL": "personagens/mulher-retrato/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__camisa_branca",
+    "textureURL": "personagens/mulher-retrato_escura/camisa_branca.png",
+    "atlasURL": "personagens/mulher-retrato/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -3132,6 +3330,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__camisa_branca",
+    "textureURL": "personagens/mulher/camisa_branca.png",
+    "atlasURL": "personagens/mulher/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__cabelo-chanel",
     "textureURL": "personagens/mulher/cabelo-chanel.png",
     "atlasURL": "personagens/mulher/cabelo-chanel.json"
@@ -3336,9 +3540,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__saco",
+    "textureURL": "personagens/mulher/saco.png",
+    "atlasURL": "personagens/mulher/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__boina",
     "textureURL": "personagens/mulher/boina.png",
     "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__bone",
+    "textureURL": "personagens/mulher/bone.png",
+    "atlasURL": "personagens/mulher/bone.json"
    },
    {
     "type": "aseprite",
@@ -3396,6 +3612,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__cavanhaque",
+    "textureURL": "personagens/mulher/cavanhaque.png",
+    "atlasURL": "personagens/mulher/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cavanhaque_grisalho",
+    "textureURL": "personagens/mulher/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/mulher/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cavanhaque_loiro",
+    "textureURL": "personagens/mulher/cavanhaque_loiro.png",
+    "atlasURL": "personagens/mulher/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cavanhaque_ruivo",
+    "textureURL": "personagens/mulher/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/mulher/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__avental",
     "textureURL": "personagens/mulher/avental.png",
     "atlasURL": "personagens/mulher/avental.json"
@@ -3405,6 +3645,18 @@
     "key": "personagem_mulher__avental_couro",
     "textureURL": "personagens/mulher/avental_couro.png",
     "atlasURL": "personagens/mulher/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__oculos",
+    "textureURL": "personagens/mulher/oculos.png",
+    "atlasURL": "personagens/mulher/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__lampiao",
+    "textureURL": "personagens/mulher/lampiao.png",
+    "atlasURL": "personagens/mulher/lampiao.json"
    },
    {
     "type": "aseprite",
@@ -3470,6 +3722,12 @@
     "key": "personagem_mulher_morena__camisa_creme",
     "textureURL": "personagens/mulher_morena/camisa_creme.png",
     "atlasURL": "personagens/mulher/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__camisa_branca",
+    "textureURL": "personagens/mulher_morena/camisa_branca.png",
+    "atlasURL": "personagens/mulher/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -3677,9 +3935,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__saco",
+    "textureURL": "personagens/mulher_morena/saco.png",
+    "atlasURL": "personagens/mulher/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__boina",
     "textureURL": "personagens/mulher_morena/boina.png",
     "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__bone",
+    "textureURL": "personagens/mulher_morena/bone.png",
+    "atlasURL": "personagens/mulher/bone.json"
    },
    {
     "type": "aseprite",
@@ -3737,6 +4007,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__cavanhaque",
+    "textureURL": "personagens/mulher_morena/cavanhaque.png",
+    "atlasURL": "personagens/mulher/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__cavanhaque_grisalho",
+    "textureURL": "personagens/mulher_morena/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/mulher/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__cavanhaque_loiro",
+    "textureURL": "personagens/mulher_morena/cavanhaque_loiro.png",
+    "atlasURL": "personagens/mulher/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__cavanhaque_ruivo",
+    "textureURL": "personagens/mulher_morena/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/mulher/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__avental",
     "textureURL": "personagens/mulher_morena/avental.png",
     "atlasURL": "personagens/mulher/avental.json"
@@ -3746,6 +4040,18 @@
     "key": "personagem_mulher_morena__avental_couro",
     "textureURL": "personagens/mulher_morena/avental_couro.png",
     "atlasURL": "personagens/mulher/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__oculos",
+    "textureURL": "personagens/mulher/oculos.png",
+    "atlasURL": "personagens/mulher_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__lampiao",
+    "textureURL": "personagens/mulher_morena/lampiao.png",
+    "atlasURL": "personagens/mulher/lampiao.json"
    },
    {
     "type": "aseprite",
@@ -3811,6 +4117,12 @@
     "key": "personagem_mulher_escura__camisa_creme",
     "textureURL": "personagens/mulher_escura/camisa_creme.png",
     "atlasURL": "personagens/mulher/camisa_creme.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__camisa_branca",
+    "textureURL": "personagens/mulher_escura/camisa_branca.png",
+    "atlasURL": "personagens/mulher/camisa_branca.json"
    },
    {
     "type": "aseprite",
@@ -4018,9 +4330,21 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__saco",
+    "textureURL": "personagens/mulher_escura/saco.png",
+    "atlasURL": "personagens/mulher/saco.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__boina",
     "textureURL": "personagens/mulher_escura/boina.png",
     "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__bone",
+    "textureURL": "personagens/mulher_escura/bone.png",
+    "atlasURL": "personagens/mulher/bone.json"
    },
    {
     "type": "aseprite",
@@ -4078,6 +4402,30 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__cavanhaque",
+    "textureURL": "personagens/mulher_escura/cavanhaque.png",
+    "atlasURL": "personagens/mulher/cavanhaque.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__cavanhaque_grisalho",
+    "textureURL": "personagens/mulher_escura/cavanhaque_grisalho.png",
+    "atlasURL": "personagens/mulher/cavanhaque_grisalho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__cavanhaque_loiro",
+    "textureURL": "personagens/mulher_escura/cavanhaque_loiro.png",
+    "atlasURL": "personagens/mulher/cavanhaque_loiro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__cavanhaque_ruivo",
+    "textureURL": "personagens/mulher_escura/cavanhaque_ruivo.png",
+    "atlasURL": "personagens/mulher/cavanhaque_ruivo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__avental",
     "textureURL": "personagens/mulher_escura/avental.png",
     "atlasURL": "personagens/mulher/avental.json"
@@ -4087,6 +4435,18 @@
     "key": "personagem_mulher_escura__avental_couro",
     "textureURL": "personagens/mulher_escura/avental_couro.png",
     "atlasURL": "personagens/mulher/avental_couro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__oculos",
+    "textureURL": "personagens/mulher/oculos.png",
+    "atlasURL": "personagens/mulher_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__lampiao",
+    "textureURL": "personagens/mulher_escura/lampiao.png",
+    "atlasURL": "personagens/mulher/lampiao.json"
    },
    {
     "type": "image",

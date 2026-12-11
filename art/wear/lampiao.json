@@ -1,0 +1,15 @@
+{
+ "id": "lampiao",
+ "label": "Lampião",
+ "slot": "hand-left",
+ "layer": 9,
+ "slots": [
+  "lampiao",
+  "lampiao-vidro"
+ ],
+ "colors": {
+  "lampiao": "@ferro",
+  "lampiao-vidro": "@janela"
+ },
+ "note": "Meshes of art/models/personagem.py (carter_wear) bound to the left forearm; the game lights it at night. A piece of Danilo the carter (Lucas 2026-12-11, drawn from the real Danilo), reusable by players once the wardrobe unlocks."
+}

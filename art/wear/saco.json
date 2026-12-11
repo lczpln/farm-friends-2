@@ -1,0 +1,17 @@
+{
+ "id": "saco",
+ "label": "Saco de estopa",
+ "slot": "back",
+ "layer": 4,
+ "slots": [
+  "saco",
+  "saco-boca",
+  "saco-alca"
+ ],
+ "colors": {
+  "saco": "@capacho",
+  "saco-boca": "@palha",
+  "saco-alca": "@madeira-escura"
+ },
+ "note": "Meshes of art/models/personagem.py (carter_wear) bound to the spine. A piece of Danilo the carter (Lucas 2026-12-11, drawn from the real Danilo), reusable by players once the wardrobe unlocks."
+}

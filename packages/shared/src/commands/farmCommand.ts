@@ -20,6 +20,8 @@ export const FARM_COMMAND = {
   reel: 'reel',
   /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
   cut: 'cut',
+  /** The player read Danilo's note about the last midnight's payout. */
+  readNote: 'readNote',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -73,13 +75,26 @@ export interface CutCommand {
   pieceId: number
 }
 
+/** Danilo's note was read (or he paid in person): the farm stops showing it. */
+export interface ReadNoteCommand {
+  type: typeof FARM_COMMAND.readNote
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
 }
 
 /** What a player may send. */
 export type PlayerCommand =
-  CellCommand | PlantCommand | RefillCommand | StackCommand | BuySeedCommand | CastCommand | ReelCommand | CutCommand
+  | CellCommand
+  | PlantCommand
+  | RefillCommand
+  | StackCommand
+  | BuySeedCommand
+  | CastCommand
+  | ReelCommand
+  | CutCommand
+  | ReadNoteCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -132,6 +147,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
+    case FARM_COMMAND.readNote:
+      return { type: raw.type }
     default:
       return null
   }

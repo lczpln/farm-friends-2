@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 3
+export const PLAYER_DOC_VERSION = 4
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -122,8 +122,22 @@ export interface ShippingBox {
   items: ItemStack[]
   /** Brazil day (brazilDay) the items went in; the next midnight collects them. */
   day: number
-  /** The last collection, for the morning notice; null before the first. */
-  lastPayout: { day: number; reis: number } | null
+  /** The last collection, for Danilo's note; null before the first. */
+  lastPayout: Payout | null
+}
+
+/** What Danilo took from the box at a midnight and paid for it (Lucas 2026-12-11). */
+export interface Payout {
+  /** Brazil day of the midnight it was collected. */
+  day: number
+  reis: number
+  /** What was in the box. */
+  items: ItemStack[]
+  /**
+   * The player has been told: Danilo paid them in person (online at midnight) or they read his note on the next
+   * entry. Until then the farm shows the note.
+   */
+  seen: boolean
 }
 
 /** Hand tools (economy-balance.md): enxada, regador, machado, picareta, vara; foice cuts tall weeds (version 3). */

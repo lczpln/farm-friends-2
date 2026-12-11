@@ -159,6 +159,13 @@ export const NOTICE_SCENE = {
   strip: 'hud-aviso-tira',
 } as const
 
+/**
+ * Danilo's note (critic 2026-12-11: a loose, folded paper, not a framed panel): its paper, with heavier creases, in
+ * density-1 art px.
+ */
+export const DANILO_NOTE_ART = { w: 150, h: 92 } as const
+export const DANILO_NOTE_SCENE = 'hud-bilhete' as const
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
@@ -181,6 +188,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(HUD_SCENE),
   ...Object.values(MENU_SCENE),
   ...Object.values(NOTICE_SCENE),
+  DANILO_NOTE_SCENE,
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
 

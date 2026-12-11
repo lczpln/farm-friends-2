@@ -16,6 +16,12 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const tools = doc.tools as { tiers: Record<string, number> }
     return { ...upgraded, tools: { ...tools, tiers: { ...tools.tiers, foice: 0 } } }
   },
+  /** 3 -> 4: Danilo's note (Lucas 2026-12-11): a payout remembers what was taken; an old one counts as told. */
+  3: (doc) => {
+    const shipping = doc.shipping as { lastPayout: Record<string, unknown> | null }
+    const lastPayout = shipping.lastPayout && { ...shipping.lastPayout, items: [], seen: true }
+    return { ...doc, shipping: { ...shipping, lastPayout } }
+  },
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

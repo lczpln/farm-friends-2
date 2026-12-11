@@ -1,0 +1,233 @@
+import { DANILO_NOTE, type ItemStack } from '@ff2/shared'
+import Phaser from 'phaser'
+import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
+import { BUTTON_FONT_KEY, COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { DANILO_NOTE_SCENE } from '../constants/entryArt'
+import { BAG_SLOT, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { iconFrame } from '../ui/icons'
+import { ensurePressedSlotTexture } from '../ui/kit/pressedSlot'
+
+/** What the note says: what Danilo took and what he paid. */
+export interface DaniloNoteContent {
+  items: readonly ItemStack[]
+  reis: number
+}
+
+/** The pressed slot's picture under each item (the Bolsa's look, at the note's slot size). */
+const SLOT_KEY = 'danilo-note-slot'
+
+/** One count per item, whatever its quality: the note shows what went, the stars were judged at the harvest. */
+function countsByItem(items: readonly ItemStack[]): { itemId: string; qty: number }[] {
+  const counts = new Map<string, number>()
+  for (const stack of items) counts.set(stack.itemId, (counts.get(stack.itemId) ?? 0) + stack.qty)
+  return [...counts].map(([itemId, qty]) => ({ itemId, qty }))
+}
+
+/**
+ * Danilo's note (Lucas 2026-12-11; critic r1: a loose paper, not a framed panel): a player who was away at midnight
+ * finds it on entering the farm. A folded sheet pinned at the top and tilted a little, a dog-eared corner, "Do Danilo"
+ * in ink, what he took in pressed slots with their counts, what he paid by a coin, and his scrawl. A tap anywhere folds
+ * it away; then `onClosed` gets the coin's place on the screen and the coins fly from there.
+ */
+export class DaniloNote {
+  private readonly dim: Phaser.GameObjects.Rectangle
+  private readonly note: Phaser.GameObjects.Container
+  private readonly paper: Phaser.GameObjects.Image
+  private readonly coin: Phaser.GameObjects.Image
+  private readonly paid: Phaser.GameObjects.BitmapText
+  private readonly more: Phaser.GameObjects.BitmapText
+  private readonly row: Phaser.GameObjects.Container
+  private open = false
+  private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
+
+  constructor(private readonly scene: Phaser.Scene) {
+    const look = DANILO_NOTE_LOOK
+    ensurePressedSlotTexture(scene, SLOT_KEY, look.slot)
+    this.dim = scene.add
+      .rectangle(0, 0, 1, 1, 0x000000, look.motion.dimAlpha)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + DANILO_NOTE_DEPTH.dim)
+      .setVisible(false)
+    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
+
+    // Everything on the note is drawn around its middle, so the tilt and the fold turn it as one sheet.
+    this.paper = scene.add.image(0, 0, DANILO_NOTE_SCENE)
+    const halfW = Math.round(this.paper.width / 2)
+    const halfH = Math.round(this.paper.height / 2)
+    this.paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
+    const top = -halfH + look.padding
+    const title = scene.add
+      .bitmapText(0, top, BUTTON_FONT_KEY, DANILO_NOTE.title)
+      .setOrigin(0.5, 0)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(look.ink)
+    this.paid = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0.5)
+    this.coin = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)).setOrigin(0, 0.5)
+    this.more = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0.5)
+    this.row = scene.add.container(0, 0)
+    this.note = scene.add
+      .container(0, 0, [
+        this.paper,
+        this.dogEar(halfW, halfH),
+        this.pin(-halfH),
+        title,
+        this.row,
+        this.coin,
+        this.paid,
+        this.more,
+        this.scrawl(halfW, halfH),
+      ])
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + DANILO_NOTE_DEPTH.paper)
+      .setVisible(false)
+    // A container's children test their own scroll factor for taps.
+    this.paper.setScrollFactor(0)
+  }
+
+  get isOpen(): boolean {
+    return this.open
+  }
+
+  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    return gameObject === this.dim || gameObject === this.paper
+  }
+
+  show(content: DaniloNoteContent, onClosed: (coinAt: { x: number; y: number }) => void): void {
+    this.onClosed = onClosed
+    this.open = true
+    this.fill(content)
+    const { width, height } = this.scene.scale
+    const { motion, tiltDegrees } = DANILO_NOTE_LOOK
+    this.dim.setSize(width, height).setVisible(true).setAlpha(0)
+    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
+    const middle = { x: Math.round(width / 2), y: Math.round(height / 2) }
+    this.note
+      .setPosition(middle.x, middle.y - motion.dropFrom)
+      .setAngle(tiltDegrees + motion.swingDegrees)
+      .setScale(1)
+      .setAlpha(0)
+      .setVisible(true)
+    this.scene.tweens.add({ targets: this.dim, alpha: 1, duration: motion.inMs })
+    this.scene.tweens.add({
+      targets: this.note,
+      y: middle.y,
+      angle: tiltDegrees,
+      alpha: 1,
+      duration: motion.inMs,
+      ease: 'Back.easeOut',
+    })
+  }
+
+  /** Lays out what he took and what he paid on the paper. */
+  private fill(content: DaniloNoteContent): void {
+    const look = DANILO_NOTE_LOOK
+    const counts = countsByItem(content.items)
+    const shown = counts.length > look.maxIcons ? counts.slice(0, look.maxIcons - 1) : counts
+    this.row.removeAll(true)
+    const step = look.slot + look.slotGap
+    this.more.setText(counts.length > shown.length ? `+${counts.length - shown.length}` : '')
+    const moreWidth = this.more.text ? look.slotGap + this.more.width : 0
+    const rowWidth = shown.length * step - look.slotGap + moreWidth
+    let left = -Math.round(rowWidth / 2)
+    const rowY = -look.rowLift
+    for (const { itemId, qty } of shown) {
+      const centre = left + look.slot / 2
+      const slot = this.scene.add.image(centre, rowY, SLOT_KEY)
+      const icon = this.scene.add.image(centre, rowY, ICONS_KEY, iconFrame(this.scene, itemId))
+      const count = this.scene.add
+        .bitmapText(
+          left + look.slot - look.countInset,
+          rowY + look.slot / 2 - look.countInset,
+          COUNT_FONT_KEY,
+          String(qty),
+        )
+        .setOrigin(1, 1)
+      this.row.add([slot, icon, count])
+      left += step
+    }
+    this.more.setPosition(left, rowY)
+
+    this.paid.setText(DANILO_NOTE.paid.replace('{reis}', String(content.reis)))
+    const lineWidth = this.coin.width + look.coinGap + this.paid.width
+    const lineY =
+      Math.round(this.paper.height / 2) - look.padding - Math.round(this.coin.height / 2) - look.scrawl.height
+    const lineLeft = -Math.round(lineWidth / 2)
+    this.coin.setPosition(lineLeft, lineY)
+    this.paid.setPosition(lineLeft + this.coin.width + look.coinGap, lineY)
+  }
+
+  private close(): void {
+    if (!this.open) return
+    this.open = false
+    const coinAt = this.coinOnScreen()
+    const { motion } = DANILO_NOTE_LOOK
+    // Folded away: the sheet flattens to a line and lifts off, then the coins fly from where the coin was.
+    this.scene.tweens.add({ targets: this.dim, alpha: 0, duration: motion.outMs })
+    this.scene.tweens.add({
+      targets: this.note,
+      scaleY: 0,
+      y: this.note.y - motion.dropFrom,
+      alpha: 0,
+      duration: motion.outMs,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        this.note.setVisible(false)
+        this.dim.setVisible(false)
+      },
+    })
+    const onClosed = this.onClosed
+    this.onClosed = undefined
+    onClosed?.(coinAt)
+  }
+
+  /** The coin's middle on the screen, through the note's tilt. */
+  private coinOnScreen(): { x: number; y: number } {
+    const local = { x: this.coin.x + this.coin.width / 2, y: this.coin.y }
+    const point = this.note.getWorldTransformMatrix().transformPoint(local.x, local.y)
+    return { x: point.x, y: point.y }
+  }
+
+  /** The red pin at the top middle, with its shadow on the paper. */
+  private pin(top: number): Phaser.GameObjects.Graphics {
+    const { radius, head, rim, spot, shadow, shadowAlpha } = DANILO_NOTE_LOOK.pin
+    const g = this.scene.add.graphics()
+    const y = top + radius * 2
+    g.fillStyle(shadow, shadowAlpha).fillCircle(radius / 2, y + radius / 2, radius)
+    g.fillStyle(rim).fillCircle(0, y, radius + 1)
+    g.fillStyle(head).fillCircle(0, y, radius)
+    g.fillStyle(spot).fillRect(-Math.round(radius / 2), y - Math.round(radius / 2), 2, 2)
+    return g
+  }
+
+  /** The bottom right corner folded over: the paper's back, in shadow, along a crease. */
+  private dogEar(halfW: number, halfH: number): Phaser.GameObjects.Graphics {
+    const { size, back, crease } = DANILO_NOTE_LOOK.dogEar
+    const g = this.scene.add.graphics()
+    const right = halfW
+    const bottom = halfH
+    g.fillStyle(back).fillTriangle(right - size, bottom, right, bottom - size, right - size, bottom - size)
+    g.lineStyle(BAG_SLOT.edge, crease).lineBetween(right - size, bottom, right, bottom - size)
+    return g
+  }
+
+  /** His scrawl under the paid line, at the right: a pen line of a few loops. */
+  private scrawl(halfW: number, halfH: number): Phaser.GameObjects.Graphics {
+    const { width, height, loops, line, alpha } = DANILO_NOTE_LOOK.scrawl
+    const { padding, dogEar } = DANILO_NOTE_LOOK
+    const g = this.scene.add.graphics().lineStyle(line, DANILO_NOTE_LOOK.ink, alpha)
+    const left = halfW - padding - dogEar.size - width
+    const baseline = halfH - padding
+    g.beginPath()
+    const points = loops * 8
+    for (let i = 0; i <= points; i++) {
+      const t = i / points
+      const x = left + t * width
+      const y = baseline - height / 2 - (Math.sin(t * loops * Math.PI * 2) * height) / 2
+      if (i === 0) g.moveTo(x, y)
+      else g.lineTo(x, y)
+    }
+    g.strokePath()
+    return g
+  }
+}

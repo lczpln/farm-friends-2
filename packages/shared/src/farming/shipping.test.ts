@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { addItem, countOf } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { collectShipping, shipItem, shippingValue, unshipItem } from './shipping'
+import {
+  collectShipping,
+  isShippingDue,
+  markPayoutSeen,
+  unreadPayoutReis,
+  shipItem,
+  shippingValue,
+  unshipItem,
+} from './shipping'
 import { FARM_REFUSAL } from './plots'
 
 /** 2026-12-06 22:00 in Brasília (01:00 UTC on the 7th). */
@@ -28,13 +36,28 @@ describe('shipping box', () => {
     expect(shipItem(d, 'milho', 4, 0, EVENING)).toBeNull()
     expect(shipItem(d, 'milho', 1, 3, EVENING)).toBeNull()
     expect(shippingValue(d)).toBe(4 * 300 + 750)
+    expect(isShippingDue(d, EVENING + HOUR)).toBe(false)
     expect(collectShipping(d, EVENING + HOUR)).toBe(0)
     expect(d.wallet.reis).toBe(0)
     // 00:30 the next day.
+    expect(isShippingDue(d, EVENING + 2.5 * HOUR)).toBe(true)
     expect(collectShipping(d, EVENING + 2.5 * HOUR)).toBe(1950)
     expect(d.wallet.reis).toBe(1950)
     expect(d.shipping.items).toEqual([])
-    expect(d.shipping.lastPayout).toMatchObject({ reis: 1950 })
+    expect(isShippingDue(d, EVENING + 2.5 * HOUR)).toBe(false)
+    // Danilo's note keeps what he took until the player has been told.
+    expect(d.shipping.lastPayout).toMatchObject({
+      reis: 1950,
+      seen: false,
+      items: [
+        { itemId: 'milho', quality: 0, qty: 4 },
+        { itemId: 'milho', quality: 3, qty: 1 },
+      ],
+    })
+    expect(unreadPayoutReis(d)).toBe(1950)
+    markPayoutSeen(d)
+    expect(d.shipping.lastPayout?.seen).toBe(true)
+    expect(unreadPayoutReis(d)).toBe(0)
   })
 
   it('collects what was waiting before taking new items for the next night', () => {

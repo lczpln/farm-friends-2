@@ -1,0 +1,27 @@
+{
+ "id": "bone",
+ "label": "Boné",
+ "slot": "hat",
+ "layer": 5,
+ "slots": [
+  "bone",
+  "bone-aba"
+ ],
+ "colors": {
+  "bone": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "brightness": -0.5
+   }
+  },
+  "bone-aba": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "brightness": -0.1
+   }
+  }
+ },
+ "note": "Meshes of art/models/personagem.py (carter_wear) bound to the body skeleton. A piece of Danilo the carter (Lucas 2026-12-11, drawn from the real Danilo), reusable by players once the wardrobe unlocks."
+}

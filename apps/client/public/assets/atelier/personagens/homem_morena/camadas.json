@@ -377,6 +377,12 @@
      "atlas": "personagens/homem_morena/camisa_creme.png",
      "atlasScreen": "personagens/homem_morena/camisa_creme@2x.png",
      "sheet": "personagens/homem/camisa_creme.json"
+    },
+    {
+     "variant": "branca",
+     "atlas": "personagens/homem_morena/camisa_branca.png",
+     "atlasScreen": "personagens/homem_morena/camisa_branca@2x.png",
+     "sheet": "personagens/homem/camisa_branca.json"
     }
    ]
   },
@@ -634,6 +640,19 @@
    ]
   },
   {
+   "item": "saco",
+   "slot": "back",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/saco.png",
+     "atlasScreen": "personagens/homem_morena/saco@2x.png",
+     "sheet": "personagens/homem/saco.json"
+    }
+   ]
+  },
+  {
    "item": "boina",
    "slot": "hat",
    "layer": 5,
@@ -643,6 +662,19 @@
      "atlas": "personagens/homem_morena/boina.png",
      "atlasScreen": "personagens/homem_morena/boina@2x.png",
      "sheet": "personagens/homem/boina.json"
+    }
+   ]
+  },
+  {
+   "item": "bone",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/bone.png",
+     "atlasScreen": "personagens/homem_morena/bone@2x.png",
+     "sheet": "personagens/homem/bone.json"
     }
    ]
   },
@@ -729,6 +761,37 @@
    ]
   },
   {
+   "item": "cavanhaque",
+   "slot": "beard",
+   "layer": 6,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cavanhaque.png",
+     "atlasScreen": "personagens/homem_morena/cavanhaque@2x.png",
+     "sheet": "personagens/homem/cavanhaque.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cavanhaque_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cavanhaque_grisalho@2x.png",
+     "sheet": "personagens/homem/cavanhaque_grisalho.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cavanhaque_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cavanhaque_loiro@2x.png",
+     "sheet": "personagens/homem/cavanhaque_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cavanhaque_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cavanhaque_ruivo@2x.png",
+     "sheet": "personagens/homem/cavanhaque_ruivo.json"
+    }
+   ]
+  },
+  {
    "item": "avental",
    "slot": "apron",
    "layer": 7,
@@ -744,6 +807,32 @@
      "atlas": "personagens/homem_morena/avental_couro.png",
      "atlasScreen": "personagens/homem_morena/avental_couro@2x.png",
      "sheet": "personagens/homem/avental_couro.json"
+    }
+   ]
+  },
+  {
+   "item": "oculos",
+   "slot": "eyes",
+   "layer": 8,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem/oculos.png",
+     "atlasScreen": "personagens/homem/oculos@2x.png",
+     "sheet": "personagens/homem_escura/oculos.json"
+    }
+   ]
+  },
+  {
+   "item": "lampiao",
+   "slot": "hand-left",
+   "layer": 9,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/lampiao.png",
+     "atlasScreen": "personagens/homem_morena/lampiao@2x.png",
+     "sheet": "personagens/homem/lampiao.json"
     }
    ]
   }

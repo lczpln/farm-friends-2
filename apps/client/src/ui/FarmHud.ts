@@ -1,4 +1,5 @@
-import { energyAt, levelShare, levelSpan } from '@ff2/shared'
+import { energyAt, levelShare, levelSpan, unreadPayoutReis, type PlayerDoc } from '@ff2/shared'
+import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
 import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, XP_RING } from '../constants/hud'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -32,6 +33,8 @@ export class FarmHud {
   private readonly medal: LevelMedal
   private readonly energy: EnergyBar
   private readonly coins: CoinPill
+  /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
+  private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
   private readonly menu: GameMenu
   private catchUp?: Phaser.Time.TimerEvent
@@ -54,12 +57,14 @@ export class FarmHud {
       (open) => this.medal.setRaised(open),
     )
     this.energy = new EnergyBar(scene)
-    this.coins = new CoinPill(scene, store.doc.wallet.reis)
+    // Réis Danilo paid count in only once he (or his note) tells the player: the coins fly in then.
+    const shownReis = (doc: PlayerDoc) => doc.wallet.reis - unreadPayoutReis(doc)
+    this.coins = new CoinPill(scene, shownReis(store.doc))
     this.clock = new DayClock(scene)
-    store.watch(
-      (doc) => doc.wallet.reis,
-      (reis, before) => this.coins.show(reis, before),
-    )
+    store.watch(shownReis, (reis, before) => {
+      this.coins.show(reis, before, this.coinTiming)
+      this.coinTiming = undefined
+    })
     store.watch(
       (doc) => doc.progress.xp,
       () => this.ringLater(),
@@ -101,6 +106,11 @@ export class FarmHud {
   /** The bottom of the HUD on the screen: what floats over the world keeps below it. */
   get bottom(): number {
     return Math.max(HUD_BOTTOM, this.clock.bottom)
+  }
+
+  /** The next rise of the réis rolls over this (coins already on their way); a plain rise rolls at once. */
+  rollNextRiseOver(timing: CountTiming): void {
+    this.coinTiming = timing
   }
 
   /** The coin's centre on the screen (where flying coins land). */

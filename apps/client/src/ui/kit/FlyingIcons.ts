@@ -28,6 +28,11 @@ export class FlyingIcons {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
+  /** When the first of `count` icons lands and how long until the last one does (ms). */
+  static landings(count: number, look: FlightLook = DEFAULT_FLIGHT): { firstMs: number; spreadMs: number } {
+    return { firstMs: look.ms, spreadMs: Math.max(0, count - 1) * FEEL.flyStaggerMs }
+  }
+
   /**
    * Flies `count` copies of an icon, one after another; `onLand` runs as each one lands. An icon that starts as
    * something smaller in the world (a stone off a rock) starts at the look's `startScale` and grows on the way.

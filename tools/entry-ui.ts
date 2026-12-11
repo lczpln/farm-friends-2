@@ -26,6 +26,8 @@ import {
   menuXpBarSize,
   NOTICE_ART,
   NOTICE_SCENE,
+  DANILO_NOTE_ART,
+  DANILO_NOTE_SCENE,
 } from '../apps/client/src/constants/entryArt'
 
 const WOOD = 'painel-tabua'
@@ -155,6 +157,14 @@ function noticeWidgets(): Record<string, Widget> {
       h: panel.h + border * 2,
     },
     [NOTICE_SCENE.paper]: { label: 'papel do aviso', material: PAPER, preset: 'Etiqueta', ...panel },
+    // Danilo's note: a loose sheet folded in his pocket, so its creases show.
+    [DANILO_NOTE_SCENE]: {
+      label: 'bilhete do Danilo (papel solto, dobrado)',
+      material: PAPER,
+      preset: 'Etiqueta',
+      values: { creaseCount: 3, creaseAmount: 0.24 },
+      ...DANILO_NOTE_ART,
+    },
     [NOTICE_SCENE.strip]: {
       label: 'tira de papel dos recados',
       material: PAPER,

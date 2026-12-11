@@ -17,6 +17,12 @@ export function pulseFeel(scene: Phaser.Scene, targets: readonly Scalable[]): vo
   scene.tweens.add({ targets, scale: FEEL.pulseScale, duration: FEEL.pulseMs / 2, yoyo: true, ease: 'Quad.easeOut' })
 }
 
+/** When a count starts rolling and how long it rolls (ms). */
+export interface CountTiming {
+  delayMs: number
+  durationMs: number
+}
+
 /**
  * Counts a shown number from `from` to `to`, calling `show` with whole values. Returns the tween so a newer change
  * can stop it.
@@ -26,12 +32,14 @@ export function countUp(
   from: number,
   to: number,
   show: (value: number) => void,
+  timing: CountTiming = { delayMs: 0, durationMs: FEEL.countUpMs },
 ): Phaser.Tweens.Tween {
   const counter = { value: from }
   return scene.tweens.add({
     targets: counter,
     value: to,
-    duration: FEEL.countUpMs,
+    delay: timing.delayMs,
+    duration: timing.durationMs,
     ease: 'Quad.easeOut',
     onUpdate: () => show(Math.round(counter.value)),
     onComplete: () => show(to),

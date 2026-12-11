@@ -1,4 +1,5 @@
 import { schema, t, type SchemaType } from '@colyseus/schema'
+import { NpcState } from './npcState'
 
 /**
  * The farm room's render state (Colyseus schema): what every player in the room needs to draw, never rules. Field
@@ -42,6 +43,8 @@ export const FarmRoomState = schema(
     plots: t.map(PlotState),
     /** By map piece id; only wild pieces the owner cut: the frame standing there, '' for clear ground. */
     wilds: t.map('string'),
+    /** Danilo, out on the farm while he collects the shipping box at midnight (`outside` false otherwise). */
+    danilo: NpcState,
   },
   'FarmRoom',
 )

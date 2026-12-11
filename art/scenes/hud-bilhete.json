@@ -1,0 +1,21 @@
+{
+ "id": "hud-bilhete",
+ "label": "HUD: bilhete do Danilo (papel solto, dobrado)",
+ "mode": "screen",
+ "size": [
+  600,
+  368
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta",
+  "values": {
+   "creaseCount": 3,
+   "creaseAmount": 0.24
+  }
+ },
+ "items": []
+}

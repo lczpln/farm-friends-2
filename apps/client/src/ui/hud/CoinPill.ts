@@ -4,7 +4,7 @@ import { HUD_SCENE } from '../../constants/entryArt'
 import { COIN_PILL, HUD_ICON, HUD_LAYER } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
-import { countUp, pulseFeel } from '../kit/feel'
+import { countUp, pulseFeel, type CountTiming } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
 
@@ -63,13 +63,14 @@ export class CoinPill {
     pulseFeel(this.scene, [this.coin])
   }
 
-  show(reis: number, before: number): void {
+  /** Shows a new sum; a rise rolls up (over `timing`, e.g. while paid coins fly in). */
+  show(reis: number, before: number, timing?: CountTiming): void {
     this.count?.stop()
     const show = (value: number) => {
       this.number.setText(String(value))
       this.placeNumber()
     }
-    if (reis > before) this.count = countUp(this.scene, before, reis, show)
+    if (reis > before) this.count = countUp(this.scene, before, reis, show, timing)
     else {
       show(reis)
       this.pulse()

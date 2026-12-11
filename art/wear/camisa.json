@@ -24,6 +24,17 @@
    "colors": {
     "camisa": "@algodao"
    }
+  },
+  "branca": {
+   "colors": {
+    "camisa": {
+     "material": "plain",
+     "values": {
+      "color": "@algodao",
+      "brightness": 0.3
+     }
+    }
+   }
   }
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer."
