@@ -52,7 +52,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `energia_baixa` | Energy under 15 | v1 |
 | `carta` | Letter in the farm mailbox (level unlocks) | v1 |
 | `pagina_caderno` | Notebook page found | v1 |
-| `fala_<npc>_1..9` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk | v1 |
+| `fala_<npc>_1..9` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk, the village's people when talked to (client `VILLAGE_NPC_VOICE`: Dona Cida = `tia` 2 semitones lower) | v1 |
 | `jingle_nivel` | Level up | v1 |
 | `jingle_missao` | Tio Cedinho's order done | v1 |
 | `jingle_conserto` | A repair finishes (instant or Mané's timer) | v1 |

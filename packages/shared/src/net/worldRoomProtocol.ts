@@ -41,3 +41,34 @@ export interface OnOtherMapReply {
 export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
   return typeof value === 'object' && value !== null && 'onMap' in value && typeof value.onMap === 'string'
 }
+
+/** The village's people (stage 4): talking to one. */
+export const VILLAGE_MSG = {
+  /** client -> server: talk to this NPC (the player walked up to them). */
+  talk: 'npc-talk',
+  /** server -> client: what they said, or why not. */
+  said: 'npc-said',
+} as const
+
+export interface NpcTalkRequest {
+  npc: string
+}
+
+export interface NpcSaidReply {
+  npc: string
+  /** Index into the NPC's NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
+  line: number | 'asleep' | 'far'
+}
+
+/** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */
+export interface NpcView {
+  name: string
+  /** CharacterLook as JSON. */
+  look: string
+  x: number
+  y: number
+  facing: string
+  moving: boolean
+  /** False while they are inside their home (night): not drawn. */
+  outside: boolean
+}

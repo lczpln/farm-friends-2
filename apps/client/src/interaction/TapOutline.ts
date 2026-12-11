@@ -60,7 +60,12 @@ export class TapOutline {
     for (const copy of this.rim) copy.setVisible(false)
   }
 
-  private rimCopy(index: number, image: Phaser.GameObjects.Image, dx: number, dy: number): void {
+  private rimCopy(
+    index: number,
+    image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
+    dx: number,
+    dy: number,
+  ): void {
     const copy = (this.rim[index] ??= this.scene.add
       .image(0, 0, image.texture.key)
       .setTintMode(Phaser.TintModes.FILL)
