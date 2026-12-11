@@ -1,6 +1,12 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
+/**
+ * Where notices hang (the toast, the level banner): under the HUD's lowest piece, the sun/moon clock at the top right
+ * (margin 4 + coin pill 15 + gap 2 + clock 20 at density 1), so a wide notice never covers it (Lucas, 2026-12-11).
+ */
+export const NOTICE_TOP = atDensity(45)
+
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 
 /** Atelier's label font (dark text for paper), as the pack-less files `pnpm art:export` copies. */
@@ -211,8 +217,7 @@ export const FEEL = {
   /** A notice stays this long, then fades. */
   toastMs: 2600,
   toastFadeMs: 260,
-  /** Under the HUD's medal (constants/hud.ts: margin 4 + ring 28 at density 1). */
-  toastTop: atDensity(38),
+  toastTop: NOTICE_TOP,
   toastPadding: atDensity(5),
   toastHeight: atDensity(18),
   /** The toast paper is cut from its strip keeping this much of the right and bottom edges (past its round corner). */
@@ -255,7 +260,7 @@ export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, clo
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
 
 /** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
-export const VISIT_LABEL = { top: atDensity(60) } as const
+export const VISIT_LABEL = { top: atDensity(66) } as const
 
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the
@@ -317,8 +322,8 @@ export const LEVEL_UP = {
   /** The title is the paper's ink, like the menu card's name. */
   ink: PAPER_INK,
   unlocked: 'Novas sementes',
-  /** The ribbon's top, from the screen's top: right under the HUD's medal (a banner, not a modal; critic r2). */
-  top: atDensity(36),
+  /** The ribbon's top: where the notices hang, under the HUD (a banner, not a modal; critic r2). */
+  top: NOTICE_TOP,
   /** It slides down into place and back up out of sight. */
   slideMs: 260,
   padding: atDensity(6),
