@@ -219,6 +219,12 @@ def basis(z_to, x_to):
     return Matrix((x, z.cross(x), z)).transposed()
 
 
+# The axe is held turned on its side (Lucas 2026-12-11: "virado de lado com a lâmina voltada para a árvore"): its
+# edge faces across, toward the body's right, the way the level swing travels at the hit, not down as for an
+# overhead chop (its small z rolls it back level once the right arm comes in to meet the left hand)
+AXE_EDGE = (-1, 0, 0.5)
+
+
 def tools(arm, bones, art_per_unit):
     hand = Vector(bones["forearm.r"][1])
     unit = 1 / art_per_unit
@@ -235,9 +241,10 @@ def tools(arm, bones, art_per_unit):
     mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
-    # machado: held like the hoe (handle forward and out to the right), its edge (+x) toward the ground at the blow;
-    # the head runs along the handle where the hoe's blade lies across it
-    mount(arm, "machado.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.15, hand,
+    # machado: held like the hoe (handle forward and out to the right), turned on its side (AXE_EDGE), gripped a third
+    # up the handle (the left hand takes the knob) and a little larger than the hoe so the bit is the biggest light
+    # mass in hand (critic r10: a long thin handle read as a spear)
+    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.3, hand,
           [("machado.fio", (8, 28.5, 0))])
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
@@ -299,6 +306,9 @@ def walk(arm):
 # a tool held forward points away from the camera and climbs the screen) it never stands over the hat (critic r7)
 ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
 
+# The cortar rest: the axe held in both hands, the left on the knob below the right
+CORTAR_REST = {"arm.r": -20, "army.r": -29, "arm.l": 0, "army.l": 22, "armz.l": -23, "fore.l": -6}
+
 CYCLES = {
     # idle holds still: a breath smaller than an art pixel only reshuffles shading and edge pixels (reads as flicker)
     "idle": (4, [(0, {}), (1, {})]),
@@ -318,19 +328,23 @@ CYCLES = {
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
-    # cortar (Lucas 2026-12-11: a sideways swing that bites the trunk, not a diagonal through the tree): the torso winds
-    # round and the axe is drawn back level at the shoulder, then swung flat across into the trunk in front at waist
-    # height, where it stops (the hit on frame 3, t=0.33), held on the bite with a small recoil, then pulled back
-    "cortar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
-                   (0.16, {"arm.r": -30, "arm.l": -28, "armz.l": -22, "fore.r": 18, "fore.l": 18, "spine": -4,
-                           "twist": 75, "drop": 0.08, "head": -4}),
-                   (0.33, {"arm.r": -46, "arm.l": -42, "armz.l": -20, "fore.r": 4, "fore.l": 4, "spine": 10,
-                           "twist": -2, "drop": 0.1}),
-                   (0.45, {"arm.r": -44, "arm.l": -40, "armz.l": -20, "fore.r": 6, "fore.l": 6, "spine": 8,
-                           "twist": 4, "drop": 0.09}),
-                   (0.7, {"arm.r": -32, "arm.l": -30, "armz.l": -17, "fore.r": 4, "fore.l": 4, "spine": 4, "twist": 18,
-                          "drop": 0.03}),
-                   (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
+    # cortar (Lucas 2026-12-11: like the rocar stroke, the axe turned on its side, its edge toward the tree, held in both
+    # hands): the right hand a third up the handle, the left on the knob below it, two fists apart (the left arm's
+    # angles are solved so the hand meets the knob on both builds; the right arm comes in, army.r, to meet it). The
+    # torso winds round and the axe is drawn back behind the body, its bit up at the shoulder so it shows past the back
+    # (critic r10/r11: never raised beside the head, never hidden), then swung into the trunk straight in front at chest
+    # height, the handle tipped up about 27 degrees: in the iso front views a level handle runs toward the camera and
+    # draws the bit at the feet, tipped up it bites at the hands' screen height (critic r11) (the hit on frame 3, t=0.33, the game holds it), a yank to pull the bit out, then back
+    "cortar": (6, [(0, CORTAR_REST),
+                   (0.16, {"arm.r": -26, "army.r": -42, "armz.r": 50, "arm.l": 29, "army.l": 38, "armz.l": -11,
+                           "fore.r": -10, "fore.l": 2, "spine": -6, "twist": 115, "drop": 0.08, "head": -4}),
+                   (0.33, {"arm.r": -66, "army.r": -35, "arm.l": -1, "army.l": 49, "armz.l": 42, "fore.r": 10,
+                           "fore.l": -27, "spine": 10, "twist": 36, "drop": 0.1}),
+                   (0.5, {"arm.r": -56, "army.r": -29, "arm.l": 11, "army.l": 39, "armz.l": 52, "fore.r": 12,
+                          "fore.l": -18, "spine": 6, "twist": 42, "drop": 0.08}),
+                   (0.7, {"arm.r": -46, "army.r": -29, "arm.l": 9, "army.l": 33, "armz.l": 46, "fore.r": 6,
+                          "fore.l": -13, "spine": 3, "twist": 40, "drop": 0.03}),
+                   (1, CORTAR_REST)]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
     # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the
