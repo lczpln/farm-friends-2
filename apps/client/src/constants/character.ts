@@ -1,4 +1,11 @@
-import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type WearChoice } from '@ff2/shared'
+import {
+  WALK_SPEED_TILES_PER_SECOND,
+  atDensity,
+  type CharacterBody,
+  type CharacterLook,
+  type CharacterTone,
+  type WearChoice,
+} from '@ff2/shared'
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
@@ -57,8 +64,24 @@ export const DEFAULT_LOOK: CharacterLook = {
   ],
 }
 
-/** A footstep (its sound and the dust at the foot) every this many ms while walking. */
-export const STEP_INTERVAL_MS = 300
+/** The walk cycle's frames (art/characters/*.json, cycle `walk`). */
+export const WALK_CYCLE_FRAMES = 8
+/**
+ * The walk cycle's frames where a foot lands (the `step` events of the walk in art/characters/*.json): a footstep's
+ * sound and dust go off there, so they keep time with the feet at any pace.
+ */
+export const WALK_STEP_FRAMES: readonly number[] = [0, 4]
+/** The walk cycle's pace as drawn (art/characters/*.json, walk `fps`). */
+export const WALK_DRAWN_FPS = 10
+/**
+ * The ground one step of the walk covers, in tiles: how far the planted foot slides back under the body (art/models/
+ * personagem.py WALK_STRIDE_DEG; measured on the model: 0.978 units of the 2.64 that make a tile's side).
+ */
+export const WALK_STEP_TILES = 0.37
+/** The ground the walk cycle covers per second as drawn, in tiles. */
+const WALK_DRAWN_TILES_PER_SECOND = (WALK_STEP_TILES * WALK_STEP_FRAMES.length * WALK_DRAWN_FPS) / WALK_CYCLE_FRAMES
+/** The walk cycle plays this much faster than drawn, so the planted foot keeps pace with the ground going by. */
+export const WALK_CYCLE_TIME_SCALE = WALK_SPEED_TILES_PER_SECOND / WALK_DRAWN_TILES_PER_SECOND
 /** How far behind the foot (tiles, against the walk) a step's puff starts, so it reads as kicked up. */
 export const STEP_DUST_BACK_TILES = 0.12
 

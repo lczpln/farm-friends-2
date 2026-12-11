@@ -103,7 +103,10 @@ it was drawn by the same artist as that house.
   order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
   frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
   Character sheets load on demand (`entities/characterPack.ts` takes them out of the pack, `characterSheets.ts`
-  loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Work
+  loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. The walk
+  plants each foot for half its cycle and slides it back at an even pace; the client plays it at the pace where that
+  matches the walking speed (`WALK_CYCLE_TIME_SCALE` from `WALK_STEP_TILES`, constants/character.ts), so feet hold the
+  ground; footsteps (sound + dust) go off on its `step` events (`WALK_STEP_FRAMES`, entities/WalkSteps.ts). Work
   cycles (`arar`, `regar`, `plantar`, `colher`) carry their tool as a held piece shown only in that cycle; the farm
   rule lands at the cycle's event frame (`WORK_IMPACT_MS`, checked by `work/workTiming.test.ts`) and the matching
   effect (`constants/effects.ts` `WORK_LOOK`, art/effects) plays on the cell. Water and seeds are

@@ -1,13 +1,17 @@
 import type { Facing } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
-import { BAKED_CHARACTER_PREFIX } from '../constants/character'
+import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { sheetForCycles } from './sheetCycles'
 import { CharacterSheets } from './characterSheets'
 
 const PLAY_ONCE = 0
+/** Phaser numbers an animation's frames from 1; the art numbers them from 0. */
+const FIRST_ANIMATION_FRAME_INDEX = 1
+/** Cycles other than the walk play at the pace they were drawn for. */
+const DRAWN_TIME_SCALE = 1
 const WHOLE_SOURCE_FRAME = '__BASE'
 /** Phaser's built-in empty texture: what the sprite shows until its look is loaded. */
 const EMPTY_TEXTURE = '__DEFAULT'
@@ -44,6 +48,8 @@ const baked = new Map<string, BakedLook>()
 export class Paperdoll {
   readonly sprite: Phaser.GameObjects.Sprite
   private playing = ''
+  /** The cycle last asked for (its tag may wait for the look to load). */
+  private cycle: CharacterCycle | undefined
   private look: BakedLook | undefined
   private wanted: CharacterLook | undefined
   /** Ready when the look last asked for is on the sprite. */
@@ -78,14 +84,27 @@ export class Paperdoll {
 
   /** Plays a cycle facing a direction; a no-op when it is already playing. */
   play(cycle: CharacterCycle, facing: Facing): void {
+    this.cycle = cycle
     this.playTag(cycleTag(cycle, facing))
+    // The walk runs at the pace where its feet hold the ground; every other cycle plays as drawn.
+    this.sprite.anims.timeScale = cycle === CHARACTER_CYCLE.walk ? WALK_CYCLE_TIME_SCALE : DRAWN_TIME_SCALE
   }
 
   /** Plays a cycle once from its first frame (a work action), even if it is the one playing. */
   playOnce(cycle: CharacterCycle, facing: Facing): void {
     const tag = cycleTag(cycle, facing)
+    this.cycle = cycle
     this.playing = tag
+    this.sprite.anims.timeScale = DRAWN_TIME_SCALE
     if (this.sprite.anims.exists(tag)) this.sprite.play({ key: tag, repeat: PLAY_ONCE }, false)
+  }
+
+  /** The walk cycle's frame on show (from 0), or undefined when the doll is not walking. */
+  walkFrame(): number | undefined {
+    const anims = this.sprite.anims
+    if (this.cycle !== CHARACTER_CYCLE.walk || anims.currentAnim?.key !== this.playing || !anims.currentFrame)
+      return undefined
+    return anims.currentFrame.index - FIRST_ANIMATION_FRAME_INDEX
   }
 
   /** Holds the frame on show this long, then plays on (a blow's hit pause). */

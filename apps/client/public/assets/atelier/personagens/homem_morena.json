@@ -10304,8 +10304,8 @@
     "tag": "walk-down",
     "frame": 32,
     "name": "enxada.lamina",
-    "x": 41,
-    "y": 69,
+    "x": 45,
+    "y": 77,
     "front": true
    },
    {
@@ -10313,7 +10313,7 @@
     "frame": 32,
     "name": "foice.lamina",
     "x": 35,
-    "y": 72,
+    "y": 83,
     "front": true
    },
    {
@@ -10321,220 +10321,20 @@
     "frame": 32,
     "name": "machado.fio",
     "x": 33,
-    "y": 50,
+    "y": 59,
     "front": true
    },
    {
     "tag": "walk-down",
     "frame": 32,
     "name": "regador.bico",
-    "x": 49,
-    "y": 62,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 32,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 49,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 33,
-    "name": "enxada.lamina",
-    "x": 41,
-    "y": 68,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 33,
-    "name": "foice.lamina",
-    "x": 35,
-    "y": 70,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 33,
-    "name": "machado.fio",
-    "x": 33,
-    "y": 49,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 33,
-    "name": "regador.bico",
-    "x": 49,
-    "y": 62,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 33,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 49,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 34,
-    "name": "enxada.lamina",
-    "x": 37,
-    "y": 58,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 34,
-    "name": "foice.lamina",
-    "x": 35,
-    "y": 57,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 34,
-    "name": "machado.fio",
-    "x": 33,
-    "y": 42,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 34,
-    "name": "regador.bico",
-    "x": 43,
-    "y": 61,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 34,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 50,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 35,
-    "name": "enxada.lamina",
-    "x": 37,
-    "y": 56,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 35,
-    "name": "foice.lamina",
-    "x": 35,
-    "y": 55,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 35,
-    "name": "machado.fio",
-    "x": 33,
-    "y": 41,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 35,
-    "name": "regador.bico",
-    "x": 42,
+    "x": 57,
     "y": 60,
     "front": false
    },
    {
     "tag": "walk-down",
-    "frame": 35,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 51,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 36,
-    "name": "enxada.lamina",
-    "x": 40,
-    "y": 64,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 36,
-    "name": "foice.lamina",
-    "x": 35,
-    "y": 66,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 36,
-    "name": "machado.fio",
-    "x": 33,
-    "y": 47,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 36,
-    "name": "regador.bico",
-    "x": 46,
-    "y": 62,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 36,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 50,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 37,
-    "name": "enxada.lamina",
-    "x": 42,
-    "y": 70,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 37,
-    "name": "foice.lamina",
-    "x": 35,
-    "y": 74,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 37,
-    "name": "machado.fio",
-    "x": 33,
-    "y": 51,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 37,
-    "name": "regador.bico",
-    "x": 51,
-    "y": 61,
-    "front": false
-   },
-   {
-    "tag": "walk-down",
-    "frame": 37,
+    "frame": 32,
     "name": "semente-mao",
     "x": 52,
     "y": 48,
@@ -10542,34 +10342,234 @@
    },
    {
     "tag": "walk-down",
-    "frame": 38,
+    "frame": 33,
     "name": "enxada.lamina",
-    "x": 43,
-    "y": 72,
-    "front": true
-   },
-   {
-    "tag": "walk-down",
-    "frame": 38,
-    "name": "foice.lamina",
-    "x": 35,
+    "x": 45,
     "y": 76,
     "front": true
    },
    {
     "tag": "walk-down",
+    "frame": 33,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 82,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 33,
+    "name": "machado.fio",
+    "x": 33,
+    "y": 59,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 33,
+    "name": "regador.bico",
+    "x": 57,
+    "y": 60,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 33,
+    "name": "semente-mao",
+    "x": 52,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 34,
+    "name": "enxada.lamina",
+    "x": 41,
+    "y": 69,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 34,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 72,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 34,
+    "name": "machado.fio",
+    "x": 33,
+    "y": 51,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 34,
+    "name": "regador.bico",
+    "x": 49,
+    "y": 63,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 34,
+    "name": "semente-mao",
+    "x": 52,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 35,
+    "name": "enxada.lamina",
+    "x": 37,
+    "y": 58,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 35,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 57,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 35,
+    "name": "machado.fio",
+    "x": 33,
+    "y": 43,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 35,
+    "name": "regador.bico",
+    "x": 43,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 35,
+    "name": "semente-mao",
+    "x": 52,
+    "y": 51,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "enxada.lamina",
+    "x": 36,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 54,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "machado.fio",
+    "x": 33,
+    "y": 42,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "regador.bico",
+    "x": 41,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 36,
+    "name": "semente-mao",
+    "x": 52,
+    "y": 53,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 37,
+    "name": "enxada.lamina",
+    "x": 38,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 37,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 62,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 37,
+    "name": "machado.fio",
+    "x": 33,
+    "y": 46,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 37,
+    "name": "regador.bico",
+    "x": 44,
+    "y": 63,
+    "front": false
+   },
+   {
+    "tag": "walk-down",
+    "frame": 37,
+    "name": "semente-mao",
+    "x": 52,
+    "y": 52,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 38,
+    "name": "enxada.lamina",
+    "x": 41,
+    "y": 68,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
+    "frame": 38,
+    "name": "foice.lamina",
+    "x": 35,
+    "y": 71,
+    "front": true
+   },
+   {
+    "tag": "walk-down",
     "frame": 38,
     "name": "machado.fio",
     "x": 33,
-    "y": 53,
+    "y": 50,
     "front": true
    },
    {
     "tag": "walk-down",
     "frame": 38,
     "name": "regador.bico",
-    "x": 53,
-    "y": 60,
+    "x": 48,
+    "y": 63,
     "front": false
    },
    {
@@ -10577,7 +10577,7 @@
     "frame": 38,
     "name": "semente-mao",
     "x": 52,
-    "y": 47,
+    "y": 50,
     "front": false
    },
    {
@@ -10585,7 +10585,7 @@
     "frame": 39,
     "name": "enxada.lamina",
     "x": 43,
-    "y": 71,
+    "y": 73,
     "front": true
    },
    {
@@ -10593,7 +10593,7 @@
     "frame": 39,
     "name": "foice.lamina",
     "x": 35,
-    "y": 75,
+    "y": 77,
     "front": true
    },
    {
@@ -10601,15 +10601,15 @@
     "frame": 39,
     "name": "machado.fio",
     "x": 33,
-    "y": 52,
+    "y": 54,
     "front": true
    },
    {
     "tag": "walk-down",
     "frame": 39,
     "name": "regador.bico",
-    "x": 52,
-    "y": 60,
+    "x": 53,
+    "y": 62,
     "front": false
    },
    {
@@ -10617,7 +10617,7 @@
     "frame": 39,
     "name": "semente-mao",
     "x": 52,
-    "y": 47,
+    "y": 49,
     "front": false
    },
    {
@@ -12545,12 +12545,92 @@
     "frame": 40,
     "name": "enxada.lamina",
     "x": 82,
-    "y": 39,
+    "y": 59,
     "front": false
    },
    {
     "tag": "walk-up",
     "frame": 40,
+    "name": "foice.lamina",
+    "x": 64,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 40,
+    "name": "machado.fio",
+    "x": 89,
+    "y": 44,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 40,
+    "name": "regador.bico",
+    "x": 65,
+    "y": 65,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 40,
+    "name": "semente-mao",
+    "x": 70,
+    "y": 53,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 41,
+    "name": "enxada.lamina",
+    "x": 82,
+    "y": 57,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 41,
+    "name": "foice.lamina",
+    "x": 63,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 41,
+    "name": "machado.fio",
+    "x": 89,
+    "y": 42,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 41,
+    "name": "regador.bico",
+    "x": 65,
+    "y": 65,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 41,
+    "name": "semente-mao",
+    "x": 70,
+    "y": 52,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 42,
+    "name": "enxada.lamina",
+    "x": 82,
+    "y": 39,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 42,
     "name": "foice.lamina",
     "x": 59,
     "y": 32,
@@ -12558,7 +12638,7 @@
    },
    {
     "tag": "walk-up",
-    "frame": 40,
+    "frame": 42,
     "name": "machado.fio",
     "x": 89,
     "y": 31,
@@ -12566,7 +12646,7 @@
    },
    {
     "tag": "walk-up",
-    "frame": 40,
+    "frame": 42,
     "name": "regador.bico",
     "x": 73,
     "y": 61,
@@ -12574,105 +12654,25 @@
    },
    {
     "tag": "walk-up",
-    "frame": 40,
+    "frame": 42,
     "name": "semente-mao",
     "x": 70,
-    "y": 48,
+    "y": 49,
     "front": false
    },
    {
     "tag": "walk-up",
-    "frame": 41,
+    "frame": 43,
     "name": "enxada.lamina",
     "x": 82,
-    "y": 38,
+    "y": 24,
     "front": false
    },
    {
     "tag": "walk-up",
-    "frame": 41,
-    "name": "foice.lamina",
-    "x": 59,
-    "y": 30,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 41,
-    "name": "machado.fio",
-    "x": 89,
-    "y": 30,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 41,
-    "name": "regador.bico",
-    "x": 73,
-    "y": 60,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 41,
-    "name": "semente-mao",
-    "x": 70,
-    "y": 48,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 42,
-    "name": "enxada.lamina",
-    "x": 82,
-    "y": 25,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 42,
+    "frame": 43,
     "name": "foice.lamina",
     "x": 60,
-    "y": 15,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 42,
-    "name": "machado.fio",
-    "x": 89,
-    "y": 24,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 42,
-    "name": "regador.bico",
-    "x": 79,
-    "y": 55,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 42,
-    "name": "semente-mao",
-    "x": 70,
-    "y": 45,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 43,
-    "name": "enxada.lamina",
-    "x": 82,
-    "y": 24,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 43,
-    "name": "foice.lamina",
-    "x": 61,
     "y": 13,
     "front": false
    },
@@ -12688,8 +12688,8 @@
     "tag": "walk-up",
     "frame": 43,
     "name": "regador.bico",
-    "x": 80,
-    "y": 54,
+    "x": 79,
+    "y": 55,
     "front": false
    },
    {
@@ -12705,31 +12705,31 @@
     "frame": 44,
     "name": "enxada.lamina",
     "x": 82,
-    "y": 33,
+    "y": 22,
     "front": false
    },
    {
     "tag": "walk-up",
     "frame": 44,
     "name": "foice.lamina",
-    "x": 59,
+    "x": 62,
+    "y": 11,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 44,
+    "name": "machado.fio",
+    "x": 89,
     "y": 24,
     "front": false
    },
    {
     "tag": "walk-up",
     "frame": 44,
-    "name": "machado.fio",
-    "x": 89,
-    "y": 27,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 44,
     "name": "regador.bico",
-    "x": 76,
-    "y": 59,
+    "x": 81,
+    "y": 54,
     "front": false
    },
    {
@@ -12737,7 +12737,7 @@
     "frame": 44,
     "name": "semente-mao",
     "x": 70,
-    "y": 47,
+    "y": 45,
     "front": false
    },
    {
@@ -12745,7 +12745,7 @@
     "frame": 45,
     "name": "enxada.lamina",
     "x": 82,
-    "y": 43,
+    "y": 29,
     "front": false
    },
    {
@@ -12753,7 +12753,7 @@
     "frame": 45,
     "name": "foice.lamina",
     "x": 59,
-    "y": 37,
+    "y": 19,
     "front": false
    },
    {
@@ -12761,15 +12761,15 @@
     "frame": 45,
     "name": "machado.fio",
     "x": 89,
-    "y": 33,
+    "y": 26,
     "front": false
    },
    {
     "tag": "walk-up",
     "frame": 45,
     "name": "regador.bico",
-    "x": 71,
-    "y": 62,
+    "x": 78,
+    "y": 58,
     "front": false
    },
    {
@@ -12777,7 +12777,7 @@
     "frame": 45,
     "name": "semente-mao",
     "x": 70,
-    "y": 49,
+    "y": 47,
     "front": false
    },
    {
@@ -12785,12 +12785,52 @@
     "frame": 46,
     "name": "enxada.lamina",
     "x": 82,
-    "y": 47,
+    "y": 37,
     "front": false
    },
    {
     "tag": "walk-up",
     "frame": 46,
+    "name": "foice.lamina",
+    "x": 59,
+    "y": 30,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 46,
+    "name": "machado.fio",
+    "x": 89,
+    "y": 30,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 46,
+    "name": "regador.bico",
+    "x": 74,
+    "y": 61,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 46,
+    "name": "semente-mao",
+    "x": 70,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 47,
+    "name": "enxada.lamina",
+    "x": 82,
+    "y": 47,
+    "front": false
+   },
+   {
+    "tag": "walk-up",
+    "frame": 47,
     "name": "foice.lamina",
     "x": 60,
     "y": 42,
@@ -12798,7 +12838,7 @@
    },
    {
     "tag": "walk-up",
-    "frame": 46,
+    "frame": 47,
     "name": "machado.fio",
     "x": 89,
     "y": 36,
@@ -12806,50 +12846,10 @@
    },
    {
     "tag": "walk-up",
-    "frame": 46,
+    "frame": 47,
     "name": "regador.bico",
     "x": 69,
     "y": 63,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 46,
-    "name": "semente-mao",
-    "x": 70,
-    "y": 50,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 47,
-    "name": "enxada.lamina",
-    "x": 82,
-    "y": 46,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 47,
-    "name": "foice.lamina",
-    "x": 60,
-    "y": 40,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 47,
-    "name": "machado.fio",
-    "x": 89,
-    "y": 35,
-    "front": false
-   },
-   {
-    "tag": "walk-up",
-    "frame": 47,
-    "name": "regador.bico",
-    "x": 70,
-    "y": 62,
     "front": false
    },
    {
@@ -14784,13 +14784,93 @@
     "tag": "walk-left",
     "frame": 48,
     "name": "enxada.lamina",
-    "x": 33,
-    "y": 43,
+    "x": 46,
+    "y": 56,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 48,
+    "name": "foice.lamina",
+    "x": 36,
+    "y": 57,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 48,
+    "name": "machado.fio",
+    "x": 45,
+    "y": 37,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 48,
+    "name": "regador.bico",
+    "x": 72,
+    "y": 58,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 48,
+    "name": "semente-mao",
+    "x": 66,
+    "y": 46,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 49,
+    "name": "enxada.lamina",
+    "x": 44,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 49,
+    "name": "foice.lamina",
+    "x": 34,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 49,
+    "name": "machado.fio",
+    "x": 45,
+    "y": 36,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 49,
+    "name": "regador.bico",
+    "x": 70,
+    "y": 58,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 49,
+    "name": "semente-mao",
+    "x": 66,
+    "y": 46,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 50,
+    "name": "enxada.lamina",
+    "x": 32,
+    "y": 43,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 50,
     "name": "foice.lamina",
     "x": 22,
     "y": 39,
@@ -14798,257 +14878,177 @@
    },
    {
     "tag": "walk-left",
-    "frame": 48,
-    "name": "machado.fio",
-    "x": 42,
-    "y": 26,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 48,
-    "name": "regador.bico",
-    "x": 58,
-    "y": 57,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 48,
-    "name": "semente-mao",
-    "x": 60,
-    "y": 44,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 49,
-    "name": "enxada.lamina",
-    "x": 32,
-    "y": 41,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 49,
-    "name": "foice.lamina",
-    "x": 22,
-    "y": 38,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 49,
-    "name": "machado.fio",
-    "x": 42,
-    "y": 25,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 49,
-    "name": "regador.bico",
-    "x": 56,
-    "y": 56,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 49,
-    "name": "semente-mao",
-    "x": 60,
-    "y": 44,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 50,
-    "name": "enxada.lamina",
-    "x": 29,
-    "y": 31,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 50,
-    "name": "foice.lamina",
-    "x": 20,
-    "y": 24,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
     "frame": 50,
     "name": "machado.fio",
-    "x": 43,
-    "y": 19,
+    "x": 41,
+    "y": 27,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 50,
     "name": "regador.bico",
-    "x": 47,
-    "y": 53,
+    "x": 57,
+    "y": 58,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 50,
     "name": "semente-mao",
-    "x": 56,
-    "y": 43,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 51,
-    "name": "enxada.lamina",
-    "x": 29,
-    "y": 29,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 51,
-    "name": "foice.lamina",
-    "x": 20,
-    "y": 22,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 51,
-    "name": "machado.fio",
-    "x": 44,
-    "y": 18,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 51,
-    "name": "regador.bico",
-    "x": 46,
-    "y": 53,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 51,
-    "name": "semente-mao",
-    "x": 55,
-    "y": 43,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 52,
-    "name": "enxada.lamina",
-    "x": 30,
-    "y": 37,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 52,
-    "name": "foice.lamina",
-    "x": 20,
-    "y": 32,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 52,
-    "name": "machado.fio",
-    "x": 42,
-    "y": 23,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 52,
-    "name": "regador.bico",
-    "x": 53,
-    "y": 56,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 52,
-    "name": "semente-mao",
-    "x": 58,
-    "y": 44,
-    "front": false
-   },
-   {
-    "tag": "walk-left",
-    "frame": 53,
-    "name": "enxada.lamina",
-    "x": 36,
+    "x": 59,
     "y": 45,
     "front": false
    },
    {
     "tag": "walk-left",
-    "frame": 53,
+    "frame": 51,
+    "name": "enxada.lamina",
+    "x": 28,
+    "y": 30,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 51,
     "name": "foice.lamina",
-    "x": 25,
+    "x": 19,
+    "y": 23,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 51,
+    "name": "machado.fio",
+    "x": 42,
+    "y": 19,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 51,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 54,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 51,
+    "name": "semente-mao",
+    "x": 54,
     "y": 43,
     "front": false
    },
    {
     "tag": "walk-left",
-    "frame": 53,
+    "frame": 52,
+    "name": "enxada.lamina",
+    "x": 28,
+    "y": 28,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 52,
+    "name": "foice.lamina",
+    "x": 20,
+    "y": 20,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 52,
     "name": "machado.fio",
+    "x": 43,
+    "y": 18,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 52,
+    "name": "regador.bico",
     "x": 42,
+    "y": 53,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 52,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 44,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 53,
+    "name": "enxada.lamina",
+    "x": 28,
+    "y": 35,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 53,
+    "name": "foice.lamina",
+    "x": 19,
     "y": 28,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 53,
+    "name": "machado.fio",
+    "x": 42,
+    "y": 22,
+    "front": false
+   },
+   {
+    "tag": "walk-left",
+    "frame": 53,
     "name": "regador.bico",
-    "x": 61,
-    "y": 57,
+    "x": 47,
+    "y": 56,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 53,
     "name": "semente-mao",
-    "x": 62,
-    "y": 44,
+    "x": 55,
+    "y": 45,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 54,
     "name": "enxada.lamina",
-    "x": 39,
-    "y": 48,
+    "x": 31,
+    "y": 42,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 54,
     "name": "foice.lamina",
-    "x": 28,
-    "y": 47,
+    "x": 21,
+    "y": 38,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 54,
     "name": "machado.fio",
-    "x": 44,
-    "y": 30,
+    "x": 41,
+    "y": 26,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 54,
     "name": "regador.bico",
-    "x": 65,
+    "x": 55,
     "y": 57,
     "front": false
    },
@@ -15056,16 +15056,16 @@
     "tag": "walk-left",
     "frame": 54,
     "name": "semente-mao",
-    "x": 64,
-    "y": 44,
+    "x": 59,
+    "y": 45,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 55,
     "name": "enxada.lamina",
-    "x": 38,
-    "y": 47,
+    "x": 37,
+    "y": 49,
     "front": false
    },
    {
@@ -15073,15 +15073,15 @@
     "frame": 55,
     "name": "foice.lamina",
     "x": 27,
-    "y": 45,
+    "y": 47,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 55,
     "name": "machado.fio",
-    "x": 43,
-    "y": 29,
+    "x": 42,
+    "y": 31,
     "front": false
    },
    {
@@ -15089,15 +15089,15 @@
     "frame": 55,
     "name": "regador.bico",
     "x": 63,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
     "tag": "walk-left",
     "frame": 55,
     "name": "semente-mao",
-    "x": 63,
-    "y": 44,
+    "x": 62,
+    "y": 45,
     "front": false
    },
    {
@@ -17024,13 +17024,93 @@
     "tag": "walk-right",
     "frame": 56,
     "name": "enxada.lamina",
-    "x": 89,
-    "y": 64,
+    "x": 76,
+    "y": 77,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 56,
+    "name": "foice.lamina",
+    "x": 86,
+    "y": 83,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 56,
+    "name": "machado.fio",
+    "x": 77,
+    "y": 66,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 56,
+    "name": "regador.bico",
+    "x": 50,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "walk-right",
+    "frame": 56,
+    "name": "semente-mao",
+    "x": 56,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 57,
+    "name": "enxada.lamina",
+    "x": 78,
+    "y": 76,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 57,
+    "name": "foice.lamina",
+    "x": 88,
+    "y": 82,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 57,
+    "name": "machado.fio",
+    "x": 77,
+    "y": 65,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 57,
+    "name": "regador.bico",
+    "x": 52,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "walk-right",
+    "frame": 57,
+    "name": "semente-mao",
+    "x": 56,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 58,
+    "name": "enxada.lamina",
+    "x": 90,
+    "y": 64,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 58,
     "name": "foice.lamina",
     "x": 100,
     "y": 65,
@@ -17038,87 +17118,87 @@
    },
    {
     "tag": "walk-right",
-    "frame": 56,
+    "frame": 58,
     "name": "machado.fio",
-    "x": 80,
+    "x": 81,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 58,
+    "name": "regador.bico",
+    "x": 65,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "walk-right",
+    "frame": 58,
+    "name": "semente-mao",
+    "x": 63,
     "y": 54,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 56,
-    "name": "regador.bico",
-    "x": 64,
-    "y": 66,
-    "front": false
-   },
-   {
-    "tag": "walk-right",
-    "frame": 56,
-    "name": "semente-mao",
-    "x": 62,
-    "y": 53,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 57,
+    "frame": 59,
     "name": "enxada.lamina",
-    "x": 90,
-    "y": 62,
+    "x": 94,
+    "y": 51,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 57,
+    "frame": 59,
     "name": "foice.lamina",
-    "x": 100,
-    "y": 64,
+    "x": 103,
+    "y": 49,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 57,
+    "frame": 59,
     "name": "machado.fio",
     "x": 80,
-    "y": 54,
+    "y": 47,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 57,
+    "frame": 59,
     "name": "regador.bico",
-    "x": 66,
-    "y": 66,
+    "x": 77,
+    "y": 63,
     "front": false
    },
    {
     "tag": "walk-right",
-    "frame": 57,
+    "frame": 59,
     "name": "semente-mao",
-    "x": 62,
+    "x": 68,
     "y": 53,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 58,
+    "frame": 60,
     "name": "enxada.lamina",
-    "x": 93,
-    "y": 52,
+    "x": 94,
+    "y": 49,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 58,
+    "frame": 60,
     "name": "foice.lamina",
     "x": 102,
-    "y": 50,
+    "y": 46,
     "front": true
    },
    {
     "tag": "walk-right",
-    "frame": 58,
+    "frame": 60,
     "name": "machado.fio",
     "x": 79,
     "y": 47,
@@ -17126,97 +17206,17 @@
    },
    {
     "tag": "walk-right",
-    "frame": 58,
+    "frame": 60,
     "name": "regador.bico",
-    "x": 75,
-    "y": 63,
-    "front": false
-   },
-   {
-    "tag": "walk-right",
-    "frame": 58,
-    "name": "semente-mao",
-    "x": 66,
-    "y": 52,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 59,
-    "name": "enxada.lamina",
-    "x": 93,
-    "y": 50,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 59,
-    "name": "foice.lamina",
-    "x": 102,
-    "y": 47,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 59,
-    "name": "machado.fio",
-    "x": 78,
-    "y": 47,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 59,
-    "name": "regador.bico",
-    "x": 76,
+    "x": 80,
     "y": 62,
     "front": false
    },
    {
     "tag": "walk-right",
-    "frame": 59,
+    "frame": 60,
     "name": "semente-mao",
-    "x": 67,
-    "y": 52,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 60,
-    "name": "enxada.lamina",
-    "x": 92,
-    "y": 59,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 60,
-    "name": "foice.lamina",
-    "x": 102,
-    "y": 58,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 60,
-    "name": "machado.fio",
-    "x": 80,
-    "y": 51,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 60,
-    "name": "regador.bico",
     "x": 69,
-    "y": 65,
-    "front": false
-   },
-   {
-    "tag": "walk-right",
-    "frame": 60,
-    "name": "semente-mao",
-    "x": 64,
     "y": 53,
     "front": true
    },
@@ -17224,71 +17224,71 @@
     "tag": "walk-right",
     "frame": 61,
     "name": "enxada.lamina",
-    "x": 86,
-    "y": 66,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 61,
-    "name": "foice.lamina",
-    "x": 97,
-    "y": 69,
-    "front": true
-   },
-   {
-    "tag": "walk-right",
-    "frame": 61,
-    "name": "machado.fio",
-    "x": 80,
+    "x": 94,
     "y": 56,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 61,
+    "name": "foice.lamina",
+    "x": 103,
+    "y": 54,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 61,
+    "name": "machado.fio",
+    "x": 80,
+    "y": 50,
+    "front": true
+   },
+   {
+    "tag": "walk-right",
+    "frame": 61,
     "name": "regador.bico",
-    "x": 61,
-    "y": 66,
+    "x": 75,
+    "y": 65,
     "front": false
    },
    {
     "tag": "walk-right",
     "frame": 61,
     "name": "semente-mao",
-    "x": 60,
-    "y": 53,
+    "x": 67,
+    "y": 54,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 62,
     "name": "enxada.lamina",
-    "x": 83,
-    "y": 69,
+    "x": 91,
+    "y": 63,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 62,
     "name": "foice.lamina",
-    "x": 94,
-    "y": 73,
+    "x": 101,
+    "y": 64,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 62,
     "name": "machado.fio",
-    "x": 78,
-    "y": 59,
+    "x": 81,
+    "y": 54,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 62,
     "name": "regador.bico",
-    "x": 57,
+    "x": 67,
     "y": 66,
     "front": false
    },
@@ -17296,16 +17296,16 @@
     "tag": "walk-right",
     "frame": 62,
     "name": "semente-mao",
-    "x": 58,
-    "y": 53,
+    "x": 63,
+    "y": 54,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 63,
     "name": "enxada.lamina",
-    "x": 84,
-    "y": 68,
+    "x": 85,
+    "y": 70,
     "front": true
    },
    {
@@ -17313,15 +17313,15 @@
     "frame": 63,
     "name": "foice.lamina",
     "x": 95,
-    "y": 71,
+    "y": 73,
     "front": true
    },
    {
     "tag": "walk-right",
     "frame": 63,
     "name": "machado.fio",
-    "x": 79,
-    "y": 58,
+    "x": 80,
+    "y": 59,
     "front": true
    },
    {
@@ -17329,15 +17329,15 @@
     "frame": 63,
     "name": "regador.bico",
     "x": 59,
-    "y": 66,
+    "y": 67,
     "front": false
    },
    {
     "tag": "walk-right",
     "frame": 63,
     "name": "semente-mao",
-    "x": 59,
-    "y": 53,
+    "x": 60,
+    "y": 54,
     "front": true
    },
    {
@@ -19264,13 +19264,93 @@
     "tag": "walk-down-left",
     "frame": 64,
     "name": "enxada.lamina",
+    "x": 35,
+    "y": 64,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 64,
+    "name": "foice.lamina",
+    "x": 25,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 64,
+    "name": "machado.fio",
+    "x": 30,
+    "y": 47,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 64,
+    "name": "regador.bico",
+    "x": 62,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 64,
+    "name": "semente-mao",
+    "x": 58,
+    "y": 45,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 65,
+    "name": "enxada.lamina",
+    "x": 34,
+    "y": 64,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 65,
+    "name": "foice.lamina",
+    "x": 24,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 65,
+    "name": "machado.fio",
+    "x": 29,
+    "y": 46,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 65,
+    "name": "regador.bico",
+    "x": 61,
+    "y": 56,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 65,
+    "name": "semente-mao",
+    "x": 58,
+    "y": 45,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 66,
+    "name": "enxada.lamina",
     "x": 26,
     "y": 56,
     "front": false
    },
    {
     "tag": "walk-down-left",
-    "frame": 64,
+    "frame": 66,
     "name": "foice.lamina",
     "x": 15,
     "y": 57,
@@ -19278,71 +19358,31 @@
    },
    {
     "tag": "walk-down-left",
-    "frame": 64,
+    "frame": 66,
     "name": "machado.fio",
     "x": 27,
-    "y": 37,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 64,
-    "name": "regador.bico",
-    "x": 52,
-    "y": 59,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 64,
-    "name": "semente-mao",
-    "x": 54,
-    "y": 45,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 65,
-    "name": "enxada.lamina",
-    "x": 26,
-    "y": 55,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 65,
-    "name": "foice.lamina",
-    "x": 15,
-    "y": 55,
-    "front": true
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 65,
-    "name": "machado.fio",
-    "x": 27,
-    "y": 36,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 65,
-    "name": "regador.bico",
-    "x": 51,
-    "y": 59,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 65,
-    "name": "semente-mao",
-    "x": 54,
-    "y": 46,
+    "y": 38,
     "front": false
    },
    {
     "tag": "walk-down-left",
     "frame": 66,
+    "name": "regador.bico",
+    "x": 51,
+    "y": 61,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 66,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 47,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 67,
     "name": "enxada.lamina",
     "x": 23,
     "y": 45,
@@ -19350,7 +19390,7 @@
    },
    {
     "tag": "walk-down-left",
-    "frame": 66,
+    "frame": 67,
     "name": "foice.lamina",
     "x": 13,
     "y": 42,
@@ -19358,7 +19398,7 @@
    },
    {
     "tag": "walk-down-left",
-    "frame": 66,
+    "frame": 67,
     "name": "machado.fio",
     "x": 28,
     "y": 30,
@@ -19366,50 +19406,10 @@
    },
    {
     "tag": "walk-down-left",
-    "frame": 66,
-    "name": "regador.bico",
-    "x": 45,
-    "y": 60,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 66,
-    "name": "semente-mao",
-    "x": 51,
-    "y": 46,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 67,
-    "name": "enxada.lamina",
-    "x": 23,
-    "y": 44,
-    "front": true
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 67,
-    "name": "foice.lamina",
-    "x": 14,
-    "y": 40,
-    "front": true
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 67,
-    "name": "machado.fio",
-    "x": 29,
-    "y": 29,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
     "frame": 67,
     "name": "regador.bico",
-    "x": 44,
-    "y": 60,
+    "x": 43,
+    "y": 61,
     "front": false
    },
    {
@@ -19417,151 +19417,151 @@
     "frame": 67,
     "name": "semente-mao",
     "x": 50,
-    "y": 46,
+    "y": 47,
     "front": false
    },
    {
     "tag": "walk-down-left",
     "frame": 68,
     "name": "enxada.lamina",
-    "x": 24,
-    "y": 51,
+    "x": 23,
+    "y": 43,
     "front": true
    },
    {
     "tag": "walk-down-left",
     "frame": 68,
     "name": "foice.lamina",
-    "x": 14,
-    "y": 51,
+    "x": 13,
+    "y": 38,
     "front": true
    },
    {
     "tag": "walk-down-left",
     "frame": 68,
     "name": "machado.fio",
-    "x": 27,
-    "y": 34,
+    "x": 28,
+    "y": 29,
     "front": false
    },
    {
     "tag": "walk-down-left",
     "frame": 68,
     "name": "regador.bico",
-    "x": 49,
-    "y": 60,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 68,
-    "name": "semente-mao",
-    "x": 52,
-    "y": 46,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 69,
-    "name": "enxada.lamina",
-    "x": 28,
-    "y": 57,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 69,
-    "name": "foice.lamina",
-    "x": 17,
-    "y": 60,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 69,
-    "name": "machado.fio",
-    "x": 28,
-    "y": 39,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 69,
-    "name": "regador.bico",
-    "x": 55,
-    "y": 58,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 69,
-    "name": "semente-mao",
-    "x": 55,
-    "y": 45,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 70,
-    "name": "enxada.lamina",
-    "x": 30,
-    "y": 59,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 70,
-    "name": "foice.lamina",
-    "x": 19,
-    "y": 62,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 70,
-    "name": "machado.fio",
-    "x": 29,
-    "y": 41,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 70,
-    "name": "regador.bico",
-    "x": 57,
-    "y": 57,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 70,
-    "name": "semente-mao",
-    "x": 57,
-    "y": 44,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 71,
-    "name": "enxada.lamina",
-    "x": 30,
-    "y": 58,
-    "front": false
-   },
-   {
-    "tag": "walk-down-left",
-    "frame": 71,
-    "name": "foice.lamina",
-    "x": 19,
+    "x": 41,
     "y": 61,
     "front": false
    },
    {
     "tag": "walk-down-left",
+    "frame": 68,
+    "name": "semente-mao",
+    "x": 49,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 69,
+    "name": "enxada.lamina",
+    "x": 23,
+    "y": 49,
+    "front": true
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 69,
+    "name": "foice.lamina",
+    "x": 13,
+    "y": 47,
+    "front": true
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 69,
+    "name": "machado.fio",
+    "x": 27,
+    "y": 33,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 69,
+    "name": "regador.bico",
+    "x": 45,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 69,
+    "name": "semente-mao",
+    "x": 50,
+    "y": 48,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 70,
+    "name": "enxada.lamina",
+    "x": 25,
+    "y": 55,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 70,
+    "name": "foice.lamina",
+    "x": 14,
+    "y": 56,
+    "front": true
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 70,
+    "name": "machado.fio",
+    "x": 27,
+    "y": 37,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 70,
+    "name": "regador.bico",
+    "x": 50,
+    "y": 61,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 70,
+    "name": "semente-mao",
+    "x": 53,
+    "y": 47,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 71,
+    "name": "enxada.lamina",
+    "x": 29,
+    "y": 60,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
+    "frame": 71,
+    "name": "foice.lamina",
+    "x": 18,
+    "y": 63,
+    "front": false
+   },
+   {
+    "tag": "walk-down-left",
     "frame": 71,
     "name": "machado.fio",
     "x": 28,
-    "y": 40,
+    "y": 42,
     "front": false
    },
    {
@@ -19569,7 +19569,7 @@
     "frame": 71,
     "name": "regador.bico",
     "x": 56,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -19577,7 +19577,7 @@
     "frame": 71,
     "name": "semente-mao",
     "x": 56,
-    "y": 45,
+    "y": 46,
     "front": false
    },
    {
@@ -21504,119 +21504,119 @@
     "tag": "walk-down-right",
     "frame": 72,
     "name": "enxada.lamina",
+    "x": 57,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 72,
+    "name": "foice.lamina",
+    "x": 60,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 72,
+    "name": "machado.fio",
+    "x": 52,
+    "y": 67,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 72,
+    "name": "regador.bico",
+    "x": 47,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 72,
+    "name": "semente-mao",
+    "x": 51,
+    "y": 52,
+    "front": false
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 73,
+    "name": "enxada.lamina",
+    "x": 58,
+    "y": 79,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 73,
+    "name": "foice.lamina",
+    "x": 62,
+    "y": 88,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 73,
+    "name": "machado.fio",
+    "x": 53,
+    "y": 66,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 73,
+    "name": "regador.bico",
+    "x": 48,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 73,
+    "name": "semente-mao",
+    "x": 51,
+    "y": 52,
+    "front": false
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 74,
+    "name": "enxada.lamina",
     "x": 66,
     "y": 71,
     "front": true
    },
    {
     "tag": "walk-down-right",
-    "frame": 72,
+    "frame": 74,
     "name": "foice.lamina",
     "x": 70,
-    "y": 75,
+    "y": 76,
     "front": true
    },
    {
     "tag": "walk-down-right",
-    "frame": 72,
+    "frame": 74,
     "name": "machado.fio",
     "x": 55,
-    "y": 57,
+    "y": 58,
     "front": true
    },
    {
     "tag": "walk-down-right",
-    "frame": 72,
-    "name": "regador.bico",
-    "x": 57,
-    "y": 65,
-    "front": false
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 72,
-    "name": "semente-mao",
-    "x": 55,
-    "y": 52,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 73,
-    "name": "enxada.lamina",
-    "x": 66,
-    "y": 70,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 73,
-    "name": "foice.lamina",
-    "x": 70,
-    "y": 74,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 73,
-    "name": "machado.fio",
-    "x": 55,
-    "y": 56,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 73,
+    "frame": 74,
     "name": "regador.bico",
     "x": 58,
-    "y": 66,
+    "y": 67,
     "front": false
    },
    {
     "tag": "walk-down-right",
-    "frame": 73,
+    "frame": 74,
     "name": "semente-mao",
     "x": 56,
-    "y": 52,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 74,
-    "name": "enxada.lamina",
-    "x": 69,
-    "y": 60,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 74,
-    "name": "foice.lamina",
-    "x": 72,
-    "y": 60,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 74,
-    "name": "machado.fio",
-    "x": 54,
-    "y": 49,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 74,
-    "name": "regador.bico",
-    "x": 65,
-    "y": 66,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 74,
-    "name": "semente-mao",
-    "x": 58,
     "y": 53,
     "front": true
    },
@@ -21624,8 +21624,8 @@
     "tag": "walk-down-right",
     "frame": 75,
     "name": "enxada.lamina",
-    "x": 69,
-    "y": 59,
+    "x": 70,
+    "y": 60,
     "front": true
    },
    {
@@ -21633,23 +21633,23 @@
     "frame": 75,
     "name": "foice.lamina",
     "x": 72,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 75,
     "name": "machado.fio",
-    "x": 53,
-    "y": 49,
+    "x": 54,
+    "y": 50,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 75,
     "name": "regador.bico",
-    "x": 65,
-    "y": 66,
+    "x": 66,
+    "y": 67,
     "front": true
    },
    {
@@ -21657,15 +21657,15 @@
     "frame": 75,
     "name": "semente-mao",
     "x": 59,
-    "y": 53,
+    "y": 54,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 76,
     "name": "enxada.lamina",
-    "x": 68,
-    "y": 66,
+    "x": 70,
+    "y": 58,
     "front": true
    },
    {
@@ -21673,111 +21673,111 @@
     "frame": 76,
     "name": "foice.lamina",
     "x": 72,
-    "y": 69,
+    "y": 57,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 76,
     "name": "machado.fio",
-    "x": 55,
-    "y": 54,
+    "x": 54,
+    "y": 49,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 76,
     "name": "regador.bico",
-    "x": 60,
-    "y": 66,
+    "x": 68,
+    "y": 68,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 76,
     "name": "semente-mao",
-    "x": 57,
-    "y": 52,
+    "x": 60,
+    "y": 55,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 77,
     "name": "enxada.lamina",
-    "x": 64,
-    "y": 72,
+    "x": 69,
+    "y": 64,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 77,
     "name": "foice.lamina",
-    "x": 68,
-    "y": 78,
+    "x": 73,
+    "y": 65,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 77,
     "name": "machado.fio",
-    "x": 54,
-    "y": 59,
+    "x": 55,
+    "y": 53,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 77,
     "name": "regador.bico",
-    "x": 54,
-    "y": 65,
-    "front": false
+    "x": 64,
+    "y": 69,
+    "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 77,
     "name": "semente-mao",
-    "x": 54,
-    "y": 51,
+    "x": 59,
+    "y": 55,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 78,
     "name": "enxada.lamina",
-    "x": 62,
+    "x": 67,
+    "y": 70,
+    "front": true
+   },
+   {
+    "tag": "walk-down-right",
+    "frame": 78,
+    "name": "foice.lamina",
+    "x": 71,
     "y": 74,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 78,
-    "name": "foice.lamina",
-    "x": 66,
-    "y": 81,
-    "front": true
-   },
-   {
-    "tag": "walk-down-right",
-    "frame": 78,
     "name": "machado.fio",
-    "x": 53,
-    "y": 61,
+    "x": 55,
+    "y": 57,
     "front": true
    },
    {
     "tag": "walk-down-right",
     "frame": 78,
     "name": "regador.bico",
-    "x": 52,
-    "y": 63,
+    "x": 59,
+    "y": 67,
     "front": false
    },
    {
     "tag": "walk-down-right",
     "frame": 78,
     "name": "semente-mao",
-    "x": 53,
-    "y": 51,
+    "x": 56,
+    "y": 53,
     "front": true
    },
    {
@@ -21785,7 +21785,7 @@
     "frame": 79,
     "name": "enxada.lamina",
     "x": 63,
-    "y": 73,
+    "y": 75,
     "front": true
    },
    {
@@ -21793,7 +21793,7 @@
     "frame": 79,
     "name": "foice.lamina",
     "x": 67,
-    "y": 80,
+    "y": 82,
     "front": true
    },
    {
@@ -21801,7 +21801,7 @@
     "frame": 79,
     "name": "machado.fio",
     "x": 54,
-    "y": 60,
+    "y": 62,
     "front": true
    },
    {
@@ -21809,15 +21809,15 @@
     "frame": 79,
     "name": "regador.bico",
     "x": 53,
-    "y": 64,
+    "y": 65,
     "front": false
    },
    {
     "tag": "walk-down-right",
     "frame": 79,
     "name": "semente-mao",
-    "x": 53,
-    "y": 51,
+    "x": 54,
+    "y": 52,
     "front": true
    },
    {
@@ -23744,101 +23744,141 @@
     "tag": "walk-up-left",
     "frame": 80,
     "name": "enxada.lamina",
-    "x": 56,
+    "x": 65,
+    "y": 53,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 80,
+    "name": "foice.lamina",
+    "x": 62,
+    "y": 52,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 80,
+    "name": "machado.fio",
+    "x": 70,
     "y": 36,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 80,
+    "name": "regador.bico",
+    "x": 75,
+    "y": 63,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 80,
+    "name": "semente-mao",
+    "x": 71,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 81,
+    "name": "enxada.lamina",
+    "x": 64,
+    "y": 52,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 81,
+    "name": "foice.lamina",
+    "x": 60,
+    "y": 50,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 81,
+    "name": "machado.fio",
+    "x": 69,
+    "y": 35,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 81,
+    "name": "regador.bico",
+    "x": 74,
+    "y": 62,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 81,
+    "name": "semente-mao",
+    "x": 71,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 82,
+    "name": "enxada.lamina",
+    "x": 56,
+    "y": 36,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 82,
     "name": "foice.lamina",
     "x": 52,
-    "y": 30,
+    "y": 29,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 80,
+    "frame": 82,
     "name": "machado.fio",
     "x": 67,
-    "y": 23,
+    "y": 24,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 80,
+    "frame": 82,
     "name": "regador.bico",
-    "x": 65,
+    "x": 64,
     "y": 57,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 80,
-    "name": "semente-mao",
-    "x": 67,
-    "y": 45,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 81,
-    "name": "enxada.lamina",
-    "x": 56,
-    "y": 34,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 81,
-    "name": "foice.lamina",
-    "x": 52,
-    "y": 28,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 81,
-    "name": "machado.fio",
-    "x": 67,
-    "y": 23,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 81,
-    "name": "regador.bico",
-    "x": 64,
-    "y": 56,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 81,
+    "frame": 82,
     "name": "semente-mao",
     "x": 66,
-    "y": 45,
+    "y": 46,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 82,
+    "frame": 83,
     "name": "enxada.lamina",
-    "x": 53,
-    "y": 23,
+    "x": 52,
+    "y": 22,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 82,
+    "frame": 83,
     "name": "foice.lamina",
     "x": 50,
-    "y": 13,
+    "y": 12,
     "front": false
    },
    {
     "tag": "walk-up-left",
-    "frame": 82,
+    "frame": 83,
     "name": "machado.fio",
     "x": 68,
     "y": 17,
@@ -23846,49 +23886,9 @@
    },
    {
     "tag": "walk-up-left",
-    "frame": 82,
-    "name": "regador.bico",
-    "x": 57,
-    "y": 50,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 82,
-    "name": "semente-mao",
-    "x": 64,
-    "y": 42,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 83,
-    "name": "enxada.lamina",
-    "x": 53,
-    "y": 21,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 83,
-    "name": "foice.lamina",
-    "x": 50,
-    "y": 11,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 83,
-    "name": "machado.fio",
-    "x": 69,
-    "y": 16,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
     "frame": 83,
     "name": "regador.bico",
-    "x": 57,
+    "x": 56,
     "y": 49,
     "front": false
    },
@@ -23904,8 +23904,8 @@
     "tag": "walk-up-left",
     "frame": 84,
     "name": "enxada.lamina",
-    "x": 54,
-    "y": 30,
+    "x": 52,
+    "y": 20,
     "front": false
    },
    {
@@ -23913,111 +23913,111 @@
     "frame": 84,
     "name": "foice.lamina",
     "x": 50,
-    "y": 22,
+    "y": 9,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 84,
     "name": "machado.fio",
-    "x": 67,
-    "y": 20,
+    "x": 68,
+    "y": 16,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 84,
     "name": "regador.bico",
-    "x": 62,
-    "y": 54,
+    "x": 54,
+    "y": 48,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 84,
     "name": "semente-mao",
-    "x": 65,
-    "y": 44,
+    "x": 62,
+    "y": 42,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 85,
     "name": "enxada.lamina",
-    "x": 58,
-    "y": 39,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 85,
-    "name": "foice.lamina",
-    "x": 54,
-    "y": 34,
-    "front": false
-   },
-   {
-    "tag": "walk-up-left",
-    "frame": 85,
-    "name": "machado.fio",
-    "x": 68,
+    "x": 53,
     "y": 26,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 85,
+    "name": "foice.lamina",
+    "x": 49,
+    "y": 17,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 85,
+    "name": "machado.fio",
+    "x": 67,
+    "y": 19,
+    "front": false
+   },
+   {
+    "tag": "walk-up-left",
+    "frame": 85,
     "name": "regador.bico",
-    "x": 68,
-    "y": 58,
+    "x": 58,
+    "y": 52,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 85,
     "name": "semente-mao",
-    "x": 68,
-    "y": 46,
+    "x": 63,
+    "y": 44,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 86,
     "name": "enxada.lamina",
-    "x": 60,
-    "y": 43,
+    "x": 55,
+    "y": 34,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 86,
     "name": "foice.lamina",
-    "x": 56,
-    "y": 39,
+    "x": 51,
+    "y": 27,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 86,
     "name": "machado.fio",
-    "x": 69,
-    "y": 28,
+    "x": 67,
+    "y": 23,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 86,
     "name": "regador.bico",
-    "x": 70,
-    "y": 60,
+    "x": 63,
+    "y": 56,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 86,
     "name": "semente-mao",
-    "x": 69,
-    "y": 46,
+    "x": 66,
+    "y": 45,
     "front": false
    },
    {
@@ -24025,7 +24025,7 @@
     "frame": 87,
     "name": "enxada.lamina",
     "x": 59,
-    "y": 42,
+    "y": 43,
     "front": false
    },
    {
@@ -24033,7 +24033,7 @@
     "frame": 87,
     "name": "foice.lamina",
     "x": 55,
-    "y": 37,
+    "y": 39,
     "front": false
    },
    {
@@ -24041,7 +24041,7 @@
     "frame": 87,
     "name": "machado.fio",
     "x": 68,
-    "y": 27,
+    "y": 28,
     "front": false
    },
    {
@@ -24049,15 +24049,15 @@
     "frame": 87,
     "name": "regador.bico",
     "x": 69,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
     "tag": "walk-up-left",
     "frame": 87,
     "name": "semente-mao",
-    "x": 69,
-    "y": 46,
+    "x": 68,
+    "y": 47,
     "front": false
    },
    {
@@ -25984,13 +25984,93 @@
     "tag": "walk-up-right",
     "frame": 88,
     "name": "enxada.lamina",
+    "x": 87,
+    "y": 68,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 88,
+    "name": "foice.lamina",
+    "x": 97,
+    "y": 71,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 88,
+    "name": "machado.fio",
+    "x": 92,
+    "y": 56,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 88,
+    "name": "regador.bico",
+    "x": 60,
+    "y": 69,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 88,
+    "name": "semente-mao",
+    "x": 64,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 89,
+    "name": "enxada.lamina",
+    "x": 88,
+    "y": 67,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 89,
+    "name": "foice.lamina",
+    "x": 98,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 89,
+    "name": "machado.fio",
+    "x": 93,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 89,
+    "name": "regador.bico",
+    "x": 61,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 89,
+    "name": "semente-mao",
+    "x": 64,
+    "y": 55,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 90,
+    "name": "enxada.lamina",
     "x": 96,
     "y": 51,
     "front": false
    },
    {
     "tag": "walk-up-right",
-    "frame": 88,
+    "frame": 90,
     "name": "foice.lamina",
     "x": 107,
     "y": 48,
@@ -25998,87 +26078,47 @@
    },
    {
     "tag": "walk-up-right",
-    "frame": 88,
+    "frame": 90,
     "name": "machado.fio",
     "x": 95,
-    "y": 43,
+    "y": 44,
     "front": true
    },
    {
     "tag": "walk-up-right",
-    "frame": 88,
-    "name": "regador.bico",
-    "x": 70,
-    "y": 63,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 88,
-    "name": "semente-mao",
-    "x": 68,
-    "y": 51,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 89,
-    "name": "enxada.lamina",
-    "x": 96,
-    "y": 49,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 89,
-    "name": "foice.lamina",
-    "x": 107,
-    "y": 46,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 89,
-    "name": "machado.fio",
-    "x": 95,
-    "y": 43,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 89,
+    "frame": 90,
     "name": "regador.bico",
     "x": 71,
-    "y": 63,
+    "y": 64,
     "front": false
    },
    {
     "tag": "walk-up-right",
-    "frame": 89,
+    "frame": 90,
     "name": "semente-mao",
-    "x": 68,
-    "y": 51,
+    "x": 69,
+    "y": 52,
     "front": true
    },
    {
     "tag": "walk-up-right",
-    "frame": 90,
+    "frame": 91,
     "name": "enxada.lamina",
     "x": 99,
-    "y": 38,
+    "y": 37,
     "front": false
    },
    {
     "tag": "walk-up-right",
-    "frame": 90,
+    "frame": 91,
     "name": "foice.lamina",
     "x": 109,
-    "y": 31,
+    "y": 30,
     "front": false
    },
    {
     "tag": "walk-up-right",
-    "frame": 90,
+    "frame": 91,
     "name": "machado.fio",
     "x": 94,
     "y": 37,
@@ -26086,50 +26126,10 @@
    },
    {
     "tag": "walk-up-right",
-    "frame": 90,
+    "frame": 91,
     "name": "regador.bico",
-    "x": 77,
+    "x": 79,
     "y": 56,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 90,
-    "name": "semente-mao",
-    "x": 71,
-    "y": 49,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 91,
-    "name": "enxada.lamina",
-    "x": 99,
-    "y": 36,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 91,
-    "name": "foice.lamina",
-    "x": 108,
-    "y": 29,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 91,
-    "name": "machado.fio",
-    "x": 93,
-    "y": 36,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 91,
-    "name": "regador.bico",
-    "x": 78,
-    "y": 55,
     "front": false
    },
    {
@@ -26144,136 +26144,136 @@
     "tag": "walk-up-right",
     "frame": 92,
     "name": "enxada.lamina",
-    "x": 98,
-    "y": 45,
+    "x": 99,
+    "y": 34,
     "front": false
    },
    {
     "tag": "walk-up-right",
     "frame": 92,
     "name": "foice.lamina",
-    "x": 108,
-    "y": 40,
+    "x": 109,
+    "y": 27,
     "front": false
    },
    {
     "tag": "walk-up-right",
     "frame": 92,
     "name": "machado.fio",
-    "x": 95,
-    "y": 40,
+    "x": 94,
+    "y": 36,
     "front": true
    },
    {
     "tag": "walk-up-right",
     "frame": 92,
     "name": "regador.bico",
-    "x": 73,
-    "y": 60,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 92,
-    "name": "semente-mao",
-    "x": 70,
-    "y": 50,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 93,
-    "name": "enxada.lamina",
-    "x": 94,
+    "x": 81,
     "y": 54,
     "front": false
    },
    {
     "tag": "walk-up-right",
+    "frame": 92,
+    "name": "semente-mao",
+    "x": 73,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 93,
+    "name": "enxada.lamina",
+    "x": 99,
+    "y": 41,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
     "frame": 93,
     "name": "foice.lamina",
-    "x": 105,
-    "y": 52,
+    "x": 109,
+    "y": 35,
     "front": false
    },
    {
     "tag": "walk-up-right",
     "frame": 93,
     "name": "machado.fio",
-    "x": 94,
-    "y": 46,
+    "x": 95,
+    "y": 39,
     "front": true
    },
    {
     "tag": "walk-up-right",
     "frame": 93,
     "name": "regador.bico",
-    "x": 67,
-    "y": 65,
+    "x": 77,
+    "y": 59,
     "front": false
    },
    {
     "tag": "walk-up-right",
     "frame": 93,
     "name": "semente-mao",
-    "x": 67,
-    "y": 52,
-    "front": true
+    "x": 72,
+    "y": 51,
+    "front": false
    },
    {
     "tag": "walk-up-right",
     "frame": 94,
     "name": "enxada.lamina",
-    "x": 92,
+    "x": 97,
+    "y": 49,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 94,
+    "name": "foice.lamina",
+    "x": 108,
+    "y": 46,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 94,
+    "name": "machado.fio",
+    "x": 95,
+    "y": 43,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 94,
+    "name": "regador.bico",
+    "x": 72,
+    "y": 63,
+    "front": false
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 94,
+    "name": "semente-mao",
+    "x": 69,
+    "y": 52,
+    "front": true
+   },
+   {
+    "tag": "walk-up-right",
+    "frame": 95,
+    "name": "enxada.lamina",
+    "x": 93,
     "y": 58,
     "front": false
    },
    {
     "tag": "walk-up-right",
-    "frame": 94,
-    "name": "foice.lamina",
-    "x": 103,
-    "y": 57,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 94,
-    "name": "machado.fio",
-    "x": 93,
-    "y": 48,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 94,
-    "name": "regador.bico",
-    "x": 65,
-    "y": 66,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 94,
-    "name": "semente-mao",
-    "x": 65,
-    "y": 53,
-    "front": true
-   },
-   {
-    "tag": "walk-up-right",
-    "frame": 95,
-    "name": "enxada.lamina",
-    "x": 92,
-    "y": 57,
-    "front": false
-   },
-   {
-    "tag": "walk-up-right",
     "frame": 95,
     "name": "foice.lamina",
-    "x": 103,
-    "y": 55,
+    "x": 104,
+    "y": 57,
     "front": false
    },
    {
@@ -26281,7 +26281,7 @@
     "frame": 95,
     "name": "machado.fio",
     "x": 94,
-    "y": 47,
+    "y": 48,
     "front": true
    },
    {
@@ -26289,7 +26289,7 @@
     "frame": 95,
     "name": "regador.bico",
     "x": 66,
-    "y": 65,
+    "y": 66,
     "front": false
    },
    {
@@ -26297,7 +26297,7 @@
     "frame": 95,
     "name": "semente-mao",
     "x": 66,
-    "y": 52,
+    "y": 53,
     "front": true
    },
    {

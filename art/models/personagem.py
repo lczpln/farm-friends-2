@@ -289,15 +289,43 @@ def cycle(arm, name, frames, keys):
     action(arm, name, frames, lambda t, frame: pose(arm, frame, lerp_keys(keys, t)))
 
 
+# The walk: each foot is planted for half the cycle and slides back under the body at an even pace (the stance), so the
+# game can play the cycle at the pace where that slide matches the ground going by and the feet hold the ground; then it
+# swings forward with the knee bent. The planted leg is straight, so the hips ride lowest at a foot's landing.
+WALK_STRIDE_DEG = 40  # the planted thigh's swing either side of straight down, at a foot's landing and lift-off
+WALK_KNEE_SWING = 55  # the swinging knee's bend at mid-swing (the foot clears the ground)
+WALK_ARM_SHARE = 0.8  # each arm swings this share of the opposite leg's thigh
+WALK_LEAN = 5  # a brisk walker leans a little forward
+LEG_LENGTH = HIP_Z - ANKLE_Z
+# The foot's reach ahead of the hip at landing (and behind it at lift-off), in model units: a step is twice it
+WALK_REACH = LEG_LENGTH * math.sin(math.radians(WALK_STRIDE_DEG))
+
+
+def walk_leg(phase):
+    """Thigh, knee (degrees) and the hips' drop for one leg at a phase of the cycle (0 = its foot lands)."""
+    if phase < 0.5:  # stance: the foot slides back at an even pace, the leg straight
+        reach = WALK_REACH * (1 - 4 * phase)
+        return -math.degrees(math.asin(reach / LEG_LENGTH)), 0.0, LEG_LENGTH - math.sqrt(LEG_LENGTH ** 2 - reach ** 2)
+    swing = (phase - 0.5) / 0.5  # swing: the foot comes forward from behind, the knee bending up and back down
+    reach = -WALK_REACH * math.cos(math.pi * swing)
+    knee = WALK_KNEE_SWING * math.sin(math.pi * swing)
+    return -math.degrees(math.asin(reach / LEG_LENGTH)) - knee * 0.5, knee, 0.0
+
+
 def walk(arm):
     def at(t, frame):
-        s, c = math.sin(2 * math.pi * t), math.cos(2 * math.pi * t)
-        v = {"lift": abs(c) * 0.05}
-        for side, k in (("l", 1), ("r", -1)):
-            v[f"thigh.{side}"] = -k * s * 28
-            v[f"shin.{side}"] = max(0, k * c) * 34
-            v[f"arm.{side}"] = k * s * 24
-            v[f"fore.{side}"] = -abs(s) * 10 - 8
+        v = {"spine": WALK_LEAN}
+        drop = 0.0
+        legs = {}
+        for side, offset in (("r", 0.0), ("l", 0.5)):
+            thigh, knee, leg_drop = walk_leg((t + offset) % 1)
+            legs[side] = thigh
+            v[f"thigh.{side}"], v[f"shin.{side}"] = thigh, knee
+            drop = max(drop, leg_drop)
+        for side, other in (("l", "r"), ("r", "l")):
+            v[f"arm.{side}"] = WALK_ARM_SHARE * legs[other]
+            v[f"fore.{side}"] = -14
+        v["lift"] = -drop
         pose(arm, frame, v)
     action(arm, "walk", 8, at)
 
