@@ -101,7 +101,7 @@ beforeAll(async () => {
     now: () => Date.now() + clockShiftMs,
     random: () => 0,
   })
-  registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, allowVisits: true })
+  registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
@@ -531,6 +531,29 @@ describe('farm room', () => {
     const someone = await newFarmer('Tia', 'Sítio da Tia')
     const response = await post(FARM_ROOM_JOIN_PATH, someone.cookie, { visit: 'Nenhum Lugar' })
     expect(response.status).toBe(404)
+  })
+
+  it('starts the owner where a dev check asks, on free ground only', async () => {
+    const owner = await newFarmer('Rui', 'Sítio do Rui')
+    const farmMap = worlds.of(store.getPlayer(owner.id)!.farm.biome).map
+    // A spot under a piece or a collision blocker, inside the map.
+    const cells = Array.from({ length: farmMap.widthTiles * farmMap.heightTiles }, (_, i) => ({
+      x: (i % farmMap.widthTiles) + 0.5,
+      y: Math.floor(i / farmMap.widthTiles) + 0.5,
+    }))
+    const blocked = cells.find((at) => farmMap.collision.isBlockedAt(at.x, at.y))!
+    const refused = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAt: blocked })
+    expect(refused.status).toBe(400)
+
+    const free = fieldCell().stand
+    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAt: free })
+    expect(response.status).toBe(200)
+    const reply = (await response.json()) as FarmSeatReply
+    const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+    await until(() => stateOf(room).farmers?.size === 1)
+    const [farmer] = [...stateOf(room).farmers.values()]
+    expect({ x: farmer!.x, y: farmer!.y }).toEqual(free)
+    await room.leave()
   })
 })
 
