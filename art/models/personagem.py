@@ -518,6 +518,9 @@ def tools(arm, bones, art_per_unit):
     # mass in hand (critic r10: a long thin handle read as a spear)
     mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.3, hand,
           [("machado.fio", (8, 28.5, 0))])
+    # picareta: held like the axe, its pick (+x) toward the ground at the blow and its head across the handle
+    mount(arm, "picareta.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.25, hand,
+          [("picareta.ponta", (13.4, 24.0, 0))])
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
           [("foice.lamina", (13, 44, 0))])
@@ -661,6 +664,20 @@ CYCLES = {
                    (0.7, {"arm.r": -46, "army.r": -29, "arm.l": 9, "army.l": 33, "armz.l": 46, "fore.r": 6,
                           "fore.l": -13, "spine": 3, "twist": 40, "drop": 0.03}),
                    (1, CORTAR_REST)]),
+    # minerar (Lucas 2026-12-11: like the axe, the blow stops on impact): the pickaxe raised high over the head with a
+    # lean back, brought down hard onto the rock in front, the body sinking into it (the hit on frame 3, t=0.33), held on
+    # the bite, then levered free and back to rest
+    # (critic r1: the high frame over the head, a steep fall into the rock, a follow-through and a held bite)
+    "minerar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
+                    (0.16, {"arm.r": -175, "arm.l": -170, "armz.l": -20, "fore.r": -35, "fore.l": -35, "spine": -14,
+                            "lift": 0.03, "head": -8}),
+                    (0.33, {"arm.r": -38, "arm.l": -42, "armz.l": -18, "fore.r": 4, "fore.l": 4, "spine": 32,
+                            "drop": 0.16}),
+                    (0.45, {"arm.r": -32, "arm.l": -36, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": 36,
+                            "drop": 0.18}),
+                    (0.7, {"arm.r": -62, "arm.l": -62, "armz.l": -17, "fore.r": -24, "fore.l": -24, "spine": 12,
+                           "drop": 0.05}),
+                    (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
     # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the

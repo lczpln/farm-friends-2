@@ -1,0 +1,6 @@
+# Template: setup.sh fills the domain and port and writes it to /etc/caddy/Caddyfile.
+# Caddy gets and renews the HTTPS certificate on its own and passes WebSockets (Colyseus) through.
+{$FF2_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{$FF2_PORT}
+}

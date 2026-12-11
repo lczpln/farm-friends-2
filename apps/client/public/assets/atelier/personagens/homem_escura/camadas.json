@@ -3,11 +3,11 @@
  "variant": "escura",
  "frameArt": [
   121,
-  95
+  96
  ],
  "pivot": [
   60,
-  63
+  64
  ],
  "pixelScale": 2,
  "rows": [
@@ -261,6 +261,30 @@
     120,
     180,
     100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "minerar",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    150,
+    70,
+    130,
+    110,
+    110
    ],
    "dirs": [
     "down",

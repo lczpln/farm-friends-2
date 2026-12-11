@@ -669,23 +669,43 @@ export function machado(): Canvas {
   return c
 }
 
+/** Where the handle meets the pick's head (art px). */
+const PICK_EYE: Pt = [21, 9]
+/** The head is a crescent square across the handle: its outer edge a circle of this radius, its underside a second
+ * circle sunk this far down the handle (so the underside curves more), and this thick over the eye. */
+const PICK_OUTER = 9.5
+const PICK_SINK = 3.2
+const PICK_THICK = 3.4
+
 function picareta(): Canvas {
   const c = canvas()
-  handle(c, [3, 26], [20, 9]) // exact 45 degrees: even steps
-  // the pick: a curved bar across the handle's top, pointed at both ends, lit along its upper edge
-  for (let k = 0; k <= 40; k++) {
-    const t = k / 40
-    const x = 4 + t * 25
-    const y = 9 - Math.sin(t * Math.PI) * 6 + t * 2
-    const r = 2.2 * Math.sin(Math.min(1, Math.sin(t * Math.PI) * 1.6) * (Math.PI / 2)) + 0.4
-    for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) {
-      if (Math.abs(i) > r) continue
-      put(c, Math.round(x), Math.round(y + i), 'ferro', i < -r + 1 ? 2 : i > r - 1 ? -2 : 0)
+  handle(c, [3, 27], [22, 8]) // exact 45 degrees: even steps, its top through the head's middle
+  // The pick as in the farmer's hand (Lucas 2026-12-11): the handle runs into the middle of the head, the same iron on
+  // both sides, the head arching away from the handle's foot and curved underneath, thinning to its two points.
+  // Worked out in the head's own axes: u across the handle, v up the handle, the eye at 0.
+  const across: Pt = [Math.SQRT1_2, Math.SQRT1_2]
+  const up: Pt = [Math.SQRT1_2, -Math.SQRT1_2]
+  const outerV = 1 - PICK_OUTER
+  const innerV = outerV - PICK_SINK
+  const innerR = PICK_OUTER + PICK_SINK - PICK_THICK
+  const head = new Set<string>()
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const dx = x - PICK_EYE[0]
+      const dy = y - PICK_EYE[1]
+      const u = dx * across[0] + dy * across[1]
+      const v = dx * up[0] + dy * up[1]
+      const inOuter = u * u + (v - outerV) ** 2 <= PICK_OUTER * PICK_OUTER
+      const inInner = u * u + (v - innerV) ** 2 <= innerR * innerR
+      if (inOuter && !inInner && v > outerV) head.add(`${x},${y}`)
     }
+  const has = (x: number, y: number): boolean => head.has(`${x},${y}`)
+  for (const key of head) {
+    const [x, y] = key.split(',').map(Number) as [number, number]
+    const lit = !has(x - 1, y) || !has(x, y - 1)
+    const dark = !has(x + 1, y) || !has(x, y + 1)
+    put(c, x, y, 'ferro', lit && !dark ? 2 : dark && !lit ? -2 : 0)
   }
-  put(c, 4, 9, 'algodao', 0)
-  put(c, 29, 11, 'algodao', 0)
-  box(c, 17, 5, 4, 4, 1, 'madeira-escura', { base: 0 })
   return c
 }
 
@@ -707,40 +727,56 @@ export function regador(): Canvas {
   return c
 }
 
+/** Rows of the bamboo cane's rings: two dark rows across its whole width, then a light bulge (critic r1). */
+const BAMBOO_RINGS = [9, 15, 21]
+/** The bobber's fruta tones, row by row, over its white belly. */
+const BOBBER: readonly (readonly number[])[] = [
+  [1, 1, 0, -1],
+  [1, 1, 0, -1],
+  [0, 0, -1, -2],
+]
+
 function vara(): Canvas {
   const c = canvas()
-  // the rod from the grip up to the tip, the line hanging with a bobber
-  line([4, 28], [27, 5], (x, y, k) => {
-    // exact 45 degrees: even steps
-    put(c, x, y, 'ferro', 1)
-    if (k < 16) put(c, x + 1, y, 'ferro', -1)
-  })
-  line([5, 27], [8, 24], (x, y) => {
-    put(c, x, y, 'palha', 1)
-    put(c, x + 1, y, 'palha', -1)
-    put(c, x, y + 1, 'palha', -2)
-  })
-  line([27, 5], [27, 18], (x, y) => put(c, x, y, 'algodao', 1))
-  ball(c, 27, 20, 2, 2.5, 'fruta', { base: 0, range: 2, cut: (_x, y) => y > 20 })
-  ball(c, 27, 20, 2, 2.5, 'algodao', { base: 1, range: 1, cut: (_x, y) => y <= 20 })
-  // the reel
-  ball(c, 11, 22, 3, 3, 'ardosia', { base: 0, range: 2 })
-  put(c, 11, 22, 'ardosia', 3)
+  // The bamboo rod every farmer starts with (Lucas 2026-12-11: it must read as bamboo): a yellow-green cane at exact
+  // 45 degrees, 3 px at the butt, 2 px from row 14 and 1 px at the tip, ringed across its width; a cord at the butt.
+  for (let y = 4; y <= 16; y++) put(c, 26, y, 'algodao', 1)
+  for (let y = 5; y <= 27; y++) {
+    const x = 30 - y
+    const width = y < 8 ? 1 : y < 15 ? 2 : 3
+    const dark = BAMBOO_RINGS.includes(y) || BAMBOO_RINGS.includes(y - 1)
+    const bulge = BAMBOO_RINGS.includes(y - 2)
+    for (let i = 0; i < width; i++) {
+      if (dark) put(c, x + i, y, 'grama', -3)
+      else if (bulge) put(c, x + i, y, 'milho', 2)
+      else if (i === 0) put(c, x + i, y, 'milho', 1)
+      else put(c, x + i, y, 'grama', i === width - 1 ? 0 : 2)
+    }
+  }
+  for (const y of [25, 27]) {
+    put(c, 30 - y, y, 'algodao', 0)
+    put(c, 31 - y, y, 'algodao', 0)
+    put(c, 32 - y, y, 'algodao', -2)
+  }
+  // the red bobber, lit from the left, its white belly at the waterline
+  BOBBER.forEach((row, i) => row.forEach((tone, j) => put(c, 24 + j, 17 + i, 'fruta', tone)))
+  for (let x = 24; x <= 27; x++) put(c, x, 20, 'algodao', 0)
   return c
 }
 
 /** label suffix and swap of the head's metal, per tier */
 export const TIERS: ToolTiers = {
-  madeira: ['de madeira', { ferro: 'madeira-escura' }],
   ferro: ['de ferro', {}],
-  aco: ['de aço', { ferro: 'ardosia' }],
-  temperado: ['de aço temperado', { ferro: 'agua' }],
+  bronze: ['de bronze', { ferro: 'tijolo' }],
+  prata: ['de prata', { ferro: 'agua-brilho' }],
+  ouro: ['de ouro', { ferro: 'milho' }],
 }
+/** The rod's base is bamboo; the other tiers swap the cane (and its nodes, which read as a jointed rod). */
 const ROD_TIERS: ToolTiers = {
-  bambu: ['de bambu', { ferro: 'palha' }],
-  ferro: ['de ferro', {}],
-  aco: ['de aço', { ferro: 'ardosia' }],
-  temperado: ['de aço temperado', { ferro: 'agua' }],
+  bambu: ['de bambu', {}],
+  bronze: ['de bronze', { milho: 'tijolo', grama: 'madeira-escura' }],
+  prata: ['de prata', { milho: 'agua-brilho', grama: 'ardosia' }],
+  ouro: ['de ouro', { grama: 'milho' }],
 }
 
 export const ICONS: readonly Icon[] = [
