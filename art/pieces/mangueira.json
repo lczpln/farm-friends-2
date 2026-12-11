@@ -30,8 +30,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -41,8 +40,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -52,8 +50,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -63,8 +60,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -74,8 +70,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -85,19 +80,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
-    "laranja",
-    "fruta"
-   ],
-   "albedoClean": 0
-  },
-  "fruta-8": {
-   "material": "plain",
-   "textureMode": "albedo",
-   "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -107,8 +90,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -118,8 +100,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -129,8 +110,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -140,8 +120,7 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "grama",
-    "milho",
+    "folha",
     "laranja",
     "fruta"
    ],
@@ -330,7 +309,6 @@
      "fruta-5",
      "fruta-6",
      "fruta-7",
-     "fruta-8",
      "fruta-9",
      "fruta-10",
      "fruta-11",
@@ -359,7 +337,6 @@
      "fruta-5",
      "fruta-6",
      "fruta-7",
-     "fruta-8",
      "fruta-9",
      "fruta-10",
      "fruta-11",
@@ -376,7 +353,6 @@
      "fruta-5",
      "fruta-6",
      "fruta-7",
-     "fruta-8",
      "fruta-9",
      "fruta-10",
      "fruta-11",

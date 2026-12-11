@@ -26,9 +26,10 @@ FRONT_LIMIT = 0.45  # a fruit or flower sits only where the clump faces the came
 RIM_SHARE = 0.5    # this share of the fruit sits on the crown's outline (left and right sides), where it shows best
 
 # colour ramps, bottom to top (sRGB 0..1); the piece quantizes them to its palette roles
-MANGO_RAMP = [(0.45, 0.6, 0.25), (0.62, 0.68, 0.25), (0.88, 0.7, 0.22), (0.85, 0.48, 0.18), (0.75, 0.25, 0.2)]
+MANGO_RAMP = [(0.85, 0.47, 0.16), (0.86, 0.5, 0.17), (0.88, 0.6, 0.2), (0.9, 0.7, 0.24), (0.48, 0.6, 0.25)]  # warm body, green shoulder
+MANGO_BLUSH = (0.75, 0.28, 0.2)  # a red blush only on the lit side
 PANICLE_RAMP = [(0.85, 0.62, 0.5), (0.9, 0.8, 0.55), (0.93, 0.88, 0.7)]
-BARK_PATCHES = [(0.68, 0.6, 0.44), (0.68, 0.6, 0.44), (0.68, 0.6, 0.44), (0.5, 0.4, 0.33), (0.5, 0.4, 0.33), (0.5, 0.36, 0.26)]  # beige leads; cinnamon least
+BARK_PATCHES = [(0.52, 0.47, 0.4), (0.52, 0.47, 0.4), (0.52, 0.47, 0.4), (0.44, 0.37, 0.32), (0.44, 0.37, 0.32), (0.46, 0.33, 0.25)]  # grey-beige leads; cinnamon least
 BARK_SEAM = (0.36, 0.22, 0.16)  # the dark rim along part of the plates  # beige, green-grey, rust
 
 TREES = {
@@ -53,7 +54,7 @@ TREES = {
                              (-33, -4, 31, "S"), (33, -5, 32, "S"), (-16, -11, 33, "S"), (17, -12, 34, "S")]),
         "limbs": [(16, 1), (17, 2), (15, 3), (16, 4), (14, 5), (15, 6)],
         "roots": 3,
-        "fruit": {"kind": "mango", "count": 28, "size": 2.5},
+        "fruit": {"kind": "mango", "count": 16, "size": 3.1},
         "flower": {"kind": "panicle", "count": 40, "size": 1.05},
     },
     # several pale stems from a low fork, a low wide crown; flowers and fruit grow on the bark
@@ -63,8 +64,8 @@ TREES = {
         "clumps": tufts(14, [(0, 4, 47, "L"), (-13, 2, 44, "L"), (13, 1, 45, "L"),
                              (-24, -1, 39, "M"), (24, -2, 40, "M"), (-6, -8, 41, "M"), (7, -9, 40, "M"),
                              (-8, 9, 55, "S"), (9, 7, 54, "S"), (-30, -4, 34, "S"), (30, -5, 35, "S")]),
-        "fruit": {"kind": "berry", "count": 130, "size": 1.45},
-        "flower": {"kind": "speck", "count": 40, "size": 0.8},
+        "fruit": {"kind": "berry", "count": 300, "size": 1.2},
+        "flower": {"kind": "speck", "count": 40, "size": 0.55},
     },
 }
 
@@ -94,15 +95,32 @@ def picture(name, width, height, colour_at):
     return img
 
 
-def ramp_picture(name, ramp, width=1, rows=1):
-    """A bottom-to-top ramp; with rows > 1 each colour takes that many rows and the row where two meet is a
-    checker of both (a 1 px dither between bands)."""
+def ramp_colours(ramp, rows=1):
+    """colour_at(x, y) of a bottom-to-top ramp; with rows > 1 each colour takes that many rows and the row where
+    two meet is a checker of both (a 1 px dither between bands)."""
     def colour_at(x, y):
         band, inner = divmod(y, rows)
         if rows > 1 and inner == rows - 1 and band + 1 < len(ramp):
             return ramp[band + (x + y) % 2]
         return ramp[band]
-    return picture(name, width, len(ramp) * rows, colour_at)
+    return colour_at
+
+
+def ramp_picture(name, ramp, width=1, rows=1):
+    return picture(name, width, len(ramp) * rows, ramp_colours(ramp, rows))
+
+
+def mango_picture(name, width=8, rows=4):
+    """The mango ramp (dithered bands) with a red blush on the lit left side of the body."""
+    base = ramp_colours(MANGO_RAMP, rows)
+
+    def colour_at(x, y):
+        c = base(x, y)
+        band = y // rows
+        if x <= 1 and 1 <= band <= 3 and c != MANGO_RAMP[-1]:
+            return MANGO_BLUSH if (x + y) % 2 == 0 or x == 0 else c
+        return c
+    return picture(name, width, len(MANGO_RAMP) * rows, colour_at)
 
 
 def bark_picture(name, size=32, seed=3):
@@ -160,8 +178,8 @@ def mango(bm, at, r, uv, rng):
     geo = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     for v in geo["verts"]:
         x, y, z = v.co
-        bean = 1 + 0.25 * x  # one side fuller: a bean, not an egg
-        p = Vector((x * r * 0.85 * bean, y * r * 0.8, z * r * 1.35))
+        bean = (1 + 0.2 * x) * (1 + 0.22 * -z)  # one side fuller and wider below: a bean, not a drop
+        p = Vector((x * r * 0.9 * bean, y * r * 0.85 * bean, z * r * 1.15))
         p = Vector((p.x * math.cos(tilt) - p.z * math.sin(tilt), p.y, p.x * math.sin(tilt) + p.z * math.cos(tilt)))
         v.co = p + at
     faces = {f for v in geo["verts"] for f in v.link_faces}
@@ -171,14 +189,14 @@ def mango(bm, at, r, uv, rng):
         for loop in f.loops:
             rel = loop.vert.co - at
             # along the bean and a little across it: the colour line runs diagonal, as on a real mango
-            h = (rel.dot(up) + 0.35 * rel.dot(side)) / (2.7 * r) + 0.5
-            loop[uv].uv = ((rel.x + r) / (2 * r) % 1.0, min(0.99, max(0.01, h)))
+            h = (rel.dot(up) + 0.35 * rel.dot(side)) / (2.3 * r) + 0.5
+            loop[uv].uv = (min(0.99, max(0.01, (rel.x - rel.y * 0.5 + r) / (2 * r))), min(0.99, max(0.01, h)))
     stalk = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.35, radius2=0.35, depth=r * 1.4)
     for v in stalk["verts"]:
-        v.co += at + Vector((0, 0, r * 1.35 + r * 0.6))
+        v.co += at + Vector((0, 0, r * 1.15 + r * 0.6))
     for f in {f for v in stalk["verts"] for f in v.link_faces}:
         for loop in f.loops:
-            loop[uv].uv = (0.5, 0.05)  # the stalk takes the green
+            loop[uv].uv = (0.9, 0.99)  # the stalk takes the green
 
 
 def panicle(bm, at, r, uv):
@@ -233,7 +251,7 @@ def on_clumps(spec, what, rng, pictures):
             continue
         if on_rim and (abs(d.x) < 0.75 or (d.x < 0) != (c[0] < 0)):
             continue  # on the outline: the clump's outer side
-        if kind == "mango" and d.z > 0.5:
+        if kind == "mango" and d.z > 0.1:
             continue  # mangoes hang from the front and the lower half
         if kind == "panicle" and d.z < 0.2:
             continue  # panicles stand on top
@@ -255,8 +273,11 @@ def on_clumps(spec, what, rng, pictures):
         elif kind == "panicle":
             panicle(bm, p, r, uv)
         else:
-            low = d.z < -0.2 or rng.random() < 0.4  # some hang clear below the leaves: that sells "mango"
-            mango(bm, p + Vector((0, -r * 0.5, -r * (2.2 if low else 1.2))), r, uv, rng)
+            low = d.z < -0.2 or rng.random() < 0.6  # most hang clear below the leaves, in pairs: that sells "mango"
+            foot = p + Vector((0, -r * 0.5, -r * (2.2 if low else 1.2)))
+            mango(bm, foot, r, uv, rng)
+            if low:
+                mango(bm, foot + Vector((r * 2.7, -r * 0.3, -r * 0.6)), r * 0.95, uv, rng)
         placed += 1
     slot = "fruta" if what == "fruit" else "flor"
     img = pictures.get(kind)
@@ -272,30 +293,30 @@ def on_bark(spec, what, rng, stems):
     look = spec[what]
     bm = bmesh.new()
     spots = []
-    bunches = look["count"] if look["kind"] == "speck" else look["count"] // 3
-    per_bunch = 4 if look["kind"] == "speck" else 5
+    bunches = look["count"] if look["kind"] == "speck" else look["count"] // 8
+    per_bunch = 4 if look["kind"] == "speck" else 8
     made = tries = 0
     while made < bunches and tries < bunches * 400:
         tries += 1
         a, b, r0, r1 = stems[rng.randrange(len(stems))]
-        t = rng.uniform(0.1, 0.78)
+        t = rng.uniform(0.05, 0.6) if look["kind"] == "berry" else rng.uniform(0.1, 0.78)
         axis = b - a
         side = axis.cross(Vector((0, 0, 1)))
         side = side.normalized() if side.length > 1e-6 else Vector((1, 0, 0))
         up = axis.cross(side).normalized()
         ang = rng.uniform(0, 2 * math.pi)
         placed = 0
-        for _ in range(per_bunch * 6):
+        for _ in range(per_bunch * 20):
             if placed >= per_bunch:
                 break
-            tt = t + rng.uniform(-0.06, 0.06)
-            aa = ang + rng.uniform(-0.6, 0.6)
+            tt = t + rng.uniform(-0.1, 0.1)
+            aa = ang + rng.uniform(-1.0, 1.0)
             out = (side * math.cos(aa) + up * math.sin(aa)).normalized()
             if out.y > -0.25:
                 continue  # only on the face the camera sees
             rad = r0 + (r1 - r0) * tt
             p = a + axis * tt + out * (rad + look["size"] * 0.45)
-            if any((p - q).length < look["size"] * 2.3 for q in spots):
+            if any((p - q).length < look["size"] * 2.25 for q in spots):  # a bunch: close, a pixel of bark between
                 continue
             spots.append(p)
             ball(bm, p, look["size"] * rng.uniform(0.9, 1.1))
@@ -358,7 +379,7 @@ if __name__ == "__main__":
         for k, (centre, radii) in enumerate(spec["clumps"]):
             clump(f"copa-{k + 1}", centre, radii, rng, material(f"copa-{k + 1}", LEAF))
         deco = random.Random(spec["seed"] + 100)
-        pictures = {"mango": ramp_picture("manga", MANGO_RAMP, width=8, rows=4), "panicle": ramp_picture("panicula", PANICLE_RAMP)}
+        pictures = {"mango": mango_picture("manga"), "panicle": ramp_picture("panicula", PANICLE_RAMP)}
         if name == "jabuticabeira":
             on_bark(spec, "flower", deco, stems)
             on_bark(spec, "fruit", deco, stems)

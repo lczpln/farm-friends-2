@@ -1075,7 +1075,7 @@
   <image source="pecas/jabuticabeira.png" width="144" height="242"/>
   <objectgroup draworder="index">
    <object id="1" name="pegada" x="72" y="121">
-    <polygon points="-1.23,-8.69 17.22,0.53 1.28,8.5 -17.17,-0.73"/>
+    <polygon points="1.58,-7.29 16.88,0.36 0.35,8.63 -14.95,0.98"/>
    </object>
   </objectgroup>
  </tile>
@@ -1127,7 +1127,7 @@
   <image source="pecas/jabuticabeira_flor.png" width="144" height="242"/>
   <objectgroup draworder="index">
    <object id="1" name="pegada" x="72" y="121">
-    <polygon points="2.12,-7.02 17.19,0.52 1.26,8.49 -13.81,0.95"/>
+    <polygon points="0.77,-7.69 17.22,0.53 1.28,8.5 -15.16,0.28"/>
    </object>
   </objectgroup>
  </tile>
@@ -1140,7 +1140,7 @@
   <image source="pecas/jabuticabeira.png" width="144" height="242"/>
   <objectgroup draworder="index">
    <object id="1" name="pegada" x="72" y="121">
-    <polygon points="-1.23,-8.69 17.22,0.53 1.28,8.5 -17.17,-0.73"/>
+    <polygon points="1.58,-7.29 16.88,0.36 0.35,8.63 -14.95,0.98"/>
    </object>
   </objectgroup>
  </tile>
@@ -1292,10 +1292,10 @@
    <property name="piece" value="mangueira"/>
    <property name="frame" value="mangueira"/>
   </properties>
-  <image source="pecas/mangueira.png" width="172" height="280"/>
+  <image source="pecas/mangueira.png" width="160" height="286"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="86" y="140">
-    <polygon points="-1.25,-11.75 22.6,0.17 -2.6,12.77 -26.45,0.84"/>
+   <object id="1" name="pegada" x="80" y="143">
+    <polygon points="-8.45,-15.25 15.4,-3.32 -9.8,9.27 -33.64,-2.65"/>
    </object>
   </objectgroup>
  </tile>
@@ -1357,10 +1357,10 @@
    <property name="variant" value="Com fruta"/>
    <property name="frame" value="mangueira_com-fruta"/>
   </properties>
-  <image source="pecas/mangueira.png" width="172" height="280"/>
+  <image source="pecas/mangueira.png" width="160" height="286"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="86" y="140">
-    <polygon points="-1.25,-11.75 22.6,0.17 -2.6,12.77 -26.45,0.84"/>
+   <object id="1" name="pegada" x="80" y="143">
+    <polygon points="-8.45,-15.25 15.4,-3.32 -9.8,9.27 -33.64,-2.65"/>
    </object>
   </objectgroup>
  </tile>

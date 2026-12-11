@@ -15,8 +15,8 @@
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
-    "capacho",
     "pedra",
+    "terra",
     "madeira-escura"
    ],
    "albedoClean": 0,
@@ -33,7 +33,7 @@
   "flor": {
    "material": "plain",
    "values": {
-    "color": "@algodao+3",
+    "color": "@algodao+1",
     "amplitude": 0.04,
     "noiseAmount": 0
    }
