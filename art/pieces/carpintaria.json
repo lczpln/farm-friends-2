@@ -6,7 +6,89 @@
   "unit": 2,
   "center": false,
   "ground": false,
-  "textureMode": "material"
+  "textureMode": "material",
+  "stamps": {
+   "toras-ponta-1": {
+    "rows": [
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "toras-ponta-2": {
+    "rows": [
+     ".rrr.",
+     "r...r",
+     "r.pcr",
+     "r..cr",
+     ".rrr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "toras-ponta-3": {
+    "rows": [
+     "..rr.",
+     ".r..r",
+     "r.p.r",
+     "rc.r.",
+     ".rr.."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "toras-ponta-4": {
+    "rows": [
+     ".rrr.",
+     "r...r",
+     "r.pcr",
+     "r..cr",
+     ".rrr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "toras-ponta-5": {
+    "rows": [
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   }
+  }
  },
  "contact": {
   "under": -2,
@@ -24,13 +106,13 @@
   "paredes": {
    "material": "tabuas",
    "values": {
-    "brightness": 0.0
+    "brightness": 0
    }
   },
   "cantos": {
    "material": "@madeira-escura",
    "values": {
-    "brightness": 0.0
+    "brightness": 0
    }
   },
   "telhado": {
@@ -71,7 +153,7 @@
    "material": "tabuas",
    "values": {
     "color": "@madeira-escura",
-    "brightness": 0.0
+    "brightness": 0
    },
    "uvTurn": true
   },
@@ -82,8 +164,100 @@
     "brightness": 0.15
    }
   },
-  "toras": {
-   "material": "casca"
+  "toras-1": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-ponta-1": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-2": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-ponta-2": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-3": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-ponta-3": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-4": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-ponta-4": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-5": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "madeira-escura",
+    "terra-molhada"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "toras-ponta-5": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
   },
   "cavalete": {
    "material": "@madeira",
