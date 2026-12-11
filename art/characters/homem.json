@@ -345,12 +345,12 @@
    "clip": "minerar",
    "frames": 6,
    "durations": [
-    90,
     80,
-    80,
-    90,
+    150,
+    70,
     130,
-    130
+    110,
+    110
    ],
    "events": [
     {
@@ -487,6 +487,22 @@
    "points": [],
    "dirs": {
     "up": 40
+   }
+  },
+  {
+   "about": "giro.regador",
+   "slots": [
+    "picareta-cabo",
+    "picareta-cabeca",
+    "picareta-ponta"
+   ],
+   "points": [
+    "picareta.ponta"
+   ],
+   "dirs": {
+    "up": 25,
+    "up-left": 25,
+    "up-right": -25
    }
   }
  ],

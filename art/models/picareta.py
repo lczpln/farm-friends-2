@@ -19,15 +19,16 @@ art_cylinder("handle", 1.7, 30, (0, 15, 0), handle)
 HEAD_Y = 29.0
 # the head as one bent bar (x along it, y up): thick over the eye, arching down and thinning to the pick's point at
 # +x and to the chisel's flat edge at -x
-HEAD = [(-11.0, -2.6), (-10.6, -0.4), (-7.0, 1.4), (-3.0, 2.4), (0.0, 2.6), (3.0, 2.4), (7.0, 1.2), (10.5, -1.6),
-        (12.8, -4.2), (10.0, -2.8), (6.5, -0.6), (3.0, 0.4), (0.0, 0.5), (-3.0, 0.4), (-7.0, -0.6), (-10.4, -2.8),
-        (-11.6, -3.2)]
-prism("head", HEAD, 2.4, iron, centre=(0, HEAD_Y, 0))
+# (critic r1: the 1 px head vanished on the grass) thick over the eye, 3 to 4 units, thinning toward both ends
+HEAD = [(-11.6, -3.4), (-11.2, -0.6), (-7.0, 1.8), (-3.0, 3.2), (0.0, 3.5), (3.0, 3.2), (7.0, 1.6), (10.6, -1.6),
+        (13.4, -5.0), (10.2, -3.4), (6.6, -1.2), (3.0, -0.4), (0.0, -0.4), (-3.0, -0.4), (-7.0, -1.4), (-10.6, -3.4),
+        (-12.2, -4.0)]
+prism("head", HEAD, 3.0, iron, centre=(0, HEAD_Y, 0))
 # the eye: a collar round the handle where the head sits
 art_box("eye", (3.6, 4.0, 3.2), (0, HEAD_Y + 0.6, 0), iron)
 # the worn bright point of the pick and the chisel's edge
-POINT = [(10.2, -1.9), (12.8, -4.2), (9.8, -2.9)]
-prism("point", POINT, 2.6, edge, centre=(0, HEAD_Y, 0))
-CHISEL = [(-11.0, -2.6), (-10.8, -1.2), (-11.6, -3.2)]
-prism("chisel", CHISEL, 2.6, edge, centre=(0, HEAD_Y, 0))
+POINT = [(10.4, -1.8), (13.4, -5.0), (10.0, -3.3)]
+prism("point", POINT, 3.2, edge, centre=(0, HEAD_Y, 0))
+CHISEL = [(-11.6, -3.4), (-11.2, -0.8), (-12.2, -4.0)]
+prism("chisel", CHISEL, 3.2, edge, centre=(0, HEAD_Y, 0))
 export("picareta.glb")

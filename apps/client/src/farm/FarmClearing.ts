@@ -15,14 +15,15 @@ import {
   type WildDrop,
   type WildSheet,
   type WildSpot,
-  type WildTool,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { ACTION, ACTION_ICONS, type ActionId } from '../constants/interaction'
+import { ACTION } from '../constants/interaction'
 import {
   LOGS_TUMBLE_FEEL,
-  needBetterToolText,
+  needTierText,
+  toolTierIcon,
+  TOO_WEAK_FEEL,
   ROCK_BREAK_FEEL,
   ROCK_HIT_FEEL,
   SLASH_FEEL,
@@ -42,13 +43,6 @@ import type { FarmSession } from './FarmSession'
 import { WildEffects } from './WildEffects'
 import { WildWork, type BlowResult, type WildJob } from './WildWork'
 import type { WorkEffects } from './WorkEffects'
-
-/** The bubble action of each clearing tool, for its icon on a refusal. */
-const TOOL_ACTION: Readonly<Record<WildTool, ActionId>> = {
-  [WILD_TOOL.foice]: ACTION.cut,
-  [WILD_TOOL.machado]: ACTION.chop,
-  [WILD_TOOL.picareta]: ACTION.mine,
-}
 
 /** What the clearing work needs from the farm scene. */
 export interface ClearingParts {
@@ -92,7 +86,8 @@ export class FarmClearing {
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
     const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
-    this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf)
+    const hitsOf = roomView ? undefined : FarmWilds.hitsFromDoc(session)
+    this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf, hitsOf)
     this.work = new WildWork(
       player,
       map.collision,
@@ -222,7 +217,9 @@ export class FarmClearing {
     const before = this.wilds.stageNow(job.spot.id)
     const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
     if (outcome.refusal || !outcome.cut || before === null) {
-      this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut, before === null ? undefined : wildSheetOf(before))
+      const sheet = before === null ? undefined : wildSheetOf(before)
+      if (outcome.refusal === FARM_REFUSAL.toolTooWeak) this.bounceOff(job)
+      this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut, sheet)
       return 'done'
     }
     const cut = outcome.cut
@@ -267,11 +264,24 @@ export class FarmClearing {
     return cut.felled ? 'done' : 'again'
   }
 
+  /**
+   * The tool is too weak for the piece (critic r1: show it): it bounces off with a clang, a spark and chips, the piece
+   * shakes and the farmer holds the jarred pose.
+   */
+  private bounceOff(job: WildJob): void {
+    const { audio, player } = this.parts
+    audio.play(job.action === ACTION.mine ? SOUND.pickaxe : SOUND.chop)
+    player.holdPose(TOO_WEAK_FEEL.holdMs)
+    const image = this.wilds.imageOf(job.spot.id)
+    if (!image) return
+    if (job.action === ACTION.mine) this.look.rockHit(image, job.spot, player.position)
+    else this.look.trunkHit(image, job.spot, player.position)
+  }
+
   private refused(refusal: FarmRefusal, sheet?: WildSheet): void {
     if (refusal === FARM_REFUSAL.toolTooWeak && sheet?.tool) {
       this.parts.audio.play(SOUND.denied)
-      const text = needBetterToolText(sheet.tool, sheet.minTier, WILD_TEXT.bigThing[sheet.tool])
-      this.parts.toast.show(text, ACTION_ICONS[TOOL_ACTION[sheet.tool]])
+      this.parts.toast.show(needTierText(sheet.minTier), toolTierIcon(sheet.tool, sheet.minTier))
       return
     }
     this.parts.refused(refusal)

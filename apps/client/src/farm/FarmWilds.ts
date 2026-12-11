@@ -5,9 +5,12 @@ import { PIECE_LOOPS } from '../constants/motion'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
 import type { FarmSession } from './FarmSession'
+import { isRockSpot, RockMarks } from './RockMarks'
 
 /** What stands on a wild spot as the screen should show it: a frame, or null for clear ground. */
 type StageOf = (spot: WildSpot) => string | null
+/** The blows already struck on what stands on a wild spot (0 when unknown, as for a visitor). */
+type HitsOf = (spot: WildSpot) => number
 
 /** A visitor reads cut pieces from the room (by piece id; '' is clear ground, no entry the map's own piece). */
 export interface WildStagesView {
@@ -22,6 +25,8 @@ export interface WildStagesView {
 export class FarmWilds {
   private readonly images = new Map<number, Phaser.GameObjects.Image>()
   private readonly shown = new Map<number, string | null>()
+  private readonly shownHits = new Map<number, number>()
+  private readonly rockMarks: RockMarks | undefined
 
   constructor(
     private readonly map: GameMap,
@@ -29,18 +34,26 @@ export class FarmWilds {
     pieceImages: readonly Phaser.GameObjects.Image[],
     private readonly shadows: GroundShadows,
     private readonly stageOf: StageOf,
+    private readonly hitsOf: HitsOf = () => 0,
   ) {
     for (const spot of session.wilds.all()) {
       const index = map.pieces.findIndex((piece) => piece.id === spot.id)
       const image = pieceImages[index]
       if (image) this.images.set(spot.id, image)
     }
+    const anyImage = this.images.values().next().value
+    this.rockMarks = anyImage ? new RockMarks(anyImage.scene) : undefined
     this.sync()
   }
 
   /** On the owner's farm: what the predicted doc says, at the game's time. */
   static fromDoc(session: FarmSession): StageOf {
     return (spot) => wildNow(session.store.doc, session.ground, spot, session.store.now()).stage
+  }
+
+  /** On the owner's farm: the blows already struck, from the predicted doc. */
+  static hitsFromDoc(session: FarmSession): HitsOf {
+    return (spot) => wildNow(session.store.doc, session.ground, spot, session.store.now()).hits
   }
 
   /** As a visitor: what the room shows. */
@@ -67,6 +80,11 @@ export class FarmWilds {
     let cleared = false
     for (const spot of this.session.wilds.all()) {
       const stage = this.stageOf(spot)
+      const hits = this.hitsOf(spot)
+      if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage && this.shownHits.get(spot.id) === hits) continue
+      this.shownHits.set(spot.id, hits)
+      const image = this.images.get(spot.id)
+      if (image && isRockSpot(spot)) this.rockMarks?.update(spot, stage, hits, image)
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true

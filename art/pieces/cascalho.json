@@ -1,0 +1,49 @@
+{
+ "id": "cascalho",
+ "label": "Cascalho (rocha quebrada)",
+ "note": "Where a rock was broken with the picareta (thread 'Minerar pedras com picareta', critic r1): loose grey-brown stones on a patch of turned dark earth, flat on the ground under the farmer, until the rock comes back.",
+ "footprint": false,
+ "groups": [],
+ "defaults": {},
+ "parts": [
+  {
+   "id": "cascalho",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "t": "@terra-2",
+     "e": "@terra-3",
+     "L": "@pedra+2",
+     "M": "@pedra+1",
+     "D": "@pedra-1",
+     "s": "@terra-4"
+    },
+    "rows": [
+     "....................................",
+     "....................................",
+     "..............t.t.t..t..............",
+     "..........t.tettttettttet...........",
+     ".......t.ettttLLDttettttetttt.......",
+     "......ttttetttDDDtttetttteLLDt......",
+     ".....tetLLLDttsssttttettttDDDtte....",
+     "....ttteMMMDettttettLLLLDtsssttte...",
+     "...ettttDDDDtettttetMMMMDtttettt....",
+     "....etLDssssttetttteDDDDDttttLDtt...",
+     "...tteDDttettttettttsssssetttDDt....",
+     "....ttsstttLLDttettttettLLDttss.....",
+     "....tttetttDDDtttLLLDtetDDDett......",
+     ".....t.tettssstttMMMDttessste.......",
+     "........tettttettDDDDtttettt........",
+     "..........e.tttetsssstttt...........",
+     "..............t.e.t..e..............",
+     "...................................."
+    ]
+   }
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { atDensity, WILD_TOOL, type Facing, type WildTool } from '@ff2/shared'
+import { atDensity, type Facing, type WildTool } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
@@ -32,7 +32,7 @@ export const WILD_SWING: Readonly<
    * The picareta: raised over the head and brought down hard on the rock (frame 3), held on the bite (the hit pause),
    * then pulled free.
    */
-  [ACTION.mine]: { cycle: CHARACTER_CYCLE.mine, durationMs: 600 + 90, impactMs: 250 },
+  [ACTION.mine]: { cycle: CHARACTER_CYCLE.mine, durationMs: 650 + 120, impactMs: 300 },
   /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
   [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
 }
@@ -194,7 +194,8 @@ export const ROCK_HIT_FEEL = {
   squashY: 0.9,
   stretchX: 1.06,
   squashMs: 140,
-  holdMs: 90,
+  /** The hit-stop on the bite (critic r1: 1 to 2 frames). */
+  holdMs: 120,
   cameraShakeMs: 90,
   cameraShakeIntensity: 0.004,
   chipsTowardTiles: 0.35,
@@ -225,25 +226,47 @@ export const ROCK_BREAK_FEEL = {
   restMs: 180,
 } as const
 
-/** The tool each clearing needs, named in the refusal when the farmer's tier is too low. */
-const TOOL_NAMES: Readonly<Record<WildTool, string>> = {
-  [WILD_TOOL.foice]: 'uma foice',
-  [WILD_TOOL.machado]: 'um machado',
-  [WILD_TOOL.picareta]: 'uma picareta',
-}
+/**
+ * What a rock shows between blows and after it breaks (critic 2026-12-11): a crack over its face (icons racha-1, then
+ * racha-2 from half the blows), sized to the rock and dropped a little below its middle; once broken, gravel on
+ * turned earth (piece cascalho) lies flat where it stood until it comes back.
+ */
+export const ROCK_MARKS = {
+  crackIcons: ['racha-1', 'racha-2'],
+  /** The crack's 32 px icon covers a rock this tall (px) at scale 1, and never grows past crackMaxScale. */
+  crackFitPx: 30,
+  crackMaxScale: 1.6,
+  crackDrop: 0.08,
+  overRock: 0.01,
+  rubbleFrame: 'cascalho',
+} as const
+
+/**
+ * A blow the tool is too weak for (critic r1: show it, few words): the tool bounces off with a clang, a spark and a
+ * shake of the piece, and a short toast with the icon of the tier it needs.
+ */
+export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140 } as const
 
 /** Tool tiers by number (Lucas 2026-12-11: everyone starts with iron, then bronze, prata, ouro). */
 const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']
+/**
+ * The icon of each tool at each tier: the starting iron is the tool's own icon; the next tiers are its linked
+ * variants (bronze is drawn by the copper "-madeira" variant until the tier icons are redrawn).
+ */
+const TIER_ICON_SUFFIX: readonly string[] = ['', '-madeira', '-aco', '-temperado']
 
-/** Refusal when the tool's tier is too low: "Essa rocha pede uma picareta de bronze" (pt-BR). */
-export function needBetterToolText(tool: WildTool, tier: number, thing: string): string {
-  return `${thing} pede ${TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`
+/** Refusal when the tool's tier is too low (critic r1: short): "Precisa de bronze" (pt-BR). */
+export function needTierText(tier: number): string {
+  return `Precisa de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`
+}
+
+/** The icon of a tool at a tier, for the refusal's toast. */
+export function toolTierIcon(tool: WildTool, tier: number): string {
+  return `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 }
 
 /** Toasts for clearing refusals (pt-BR). */
 export const WILD_TEXT = {
-  /** What a refused blow names, by the piece's tool. */
-  bigThing: { foice: 'Esse mato', machado: 'Essa árvore', picareta: 'Essa rocha' } satisfies Record<WildTool, string>,
   seedFound: 'Achou uma semente!',
   /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
   clearFirst: 'Roce o mato antes',
