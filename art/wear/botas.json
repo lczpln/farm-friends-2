@@ -4,15 +4,23 @@
  "slot": "feet",
  "layer": 1,
  "slots": [
-  "botas"
+  "botas",
+  "botas-sola",
+  "botas-l",
+  "botas-r"
  ],
  "colors": {
-  "botas": "@madeira-escura"
+  "botas": "@madeira-escura",
+  "botas-sola": "@telhado",
+  "botas-l": "@madeira-escura",
+  "botas-r": "@madeira-escura"
  },
  "variants": {
   "claras": {
    "colors": {
-    "botas": "@madeira"
+    "botas": "@madeira",
+    "botas-l": "@madeira",
+    "botas-r": "@madeira"
    }
   }
  },

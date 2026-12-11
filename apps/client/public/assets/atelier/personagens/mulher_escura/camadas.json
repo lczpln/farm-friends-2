@@ -2,12 +2,12 @@
  "character": "mulher",
  "variant": "escura",
  "frameArt": [
-  99,
-  84
+  103,
+  85
  ],
  "pivot": [
-  49,
-  61
+  51,
+  62
  ],
  "pixelScale": 2,
  "rows": [
@@ -151,9 +151,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/mulher_escura/corpo.png",
+  "atlas": "personagens/mulher_escura.png",
   "atlasScreen": "personagens/mulher_escura/corpo@2x.png",
-  "sheet": "personagens/mulher/corpo.json",
+  "sheet": "personagens/mulher_escura/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
  "layers": [
