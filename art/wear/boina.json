@@ -1,0 +1,9 @@
+{
+ "id": "boina",
+ "label": "Boina",
+ "slot": "hat",
+ "layer": 5,
+ "slots": ["boina", "boina-pala"],
+ "colors": {"boina": "@pedra", "boina-pala": "@pedra"},
+ "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
+}
