@@ -318,14 +318,18 @@ CYCLES = {
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
-    # cortar: the axe wound up over the right shoulder, brought down hard and level into the trunk in front (the hit on
-    # frame 3), a beat held on the bite, back
+    # cortar (Lucas 2026-12-11: a sideways swing that bites the trunk, not a diagonal through the tree): the torso winds
+    # round and the axe is drawn back level at the shoulder, then swung flat across into the trunk in front at waist
+    # height, where it stops (the hit on frame 3, t=0.33), held on the bite with a small recoil, then pulled back
     "cortar": (6, [(0, {"arm.r": -20, "arm.l": -20, "armz.l": -15}),
-                   (0.16, {"arm.r": -170, "arm.l": -160, "armz.l": -22, "fore.r": -25, "fore.l": -25, "spine": -12,
-                           "twist": 48, "lift": 0.02}),
-                   (0.33, {"arm.r": -24, "arm.l": -28, "armz.l": -20, "fore.r": -8, "spine": 16, "twist": -8, "drop": 0.06}),
-                   (0.45, {"arm.r": -20, "arm.l": -24, "armz.l": -20, "fore.r": -8, "spine": 18, "twist": -10, "drop": 0.07}),
-                   (0.7, {"arm.r": -32, "arm.l": -32, "armz.l": -17, "spine": 8, "drop": 0.03}),
+                   (0.16, {"arm.r": -30, "arm.l": -28, "armz.l": -22, "fore.r": 18, "fore.l": 18, "spine": -4,
+                           "twist": 75, "drop": 0.08, "head": -4}),
+                   (0.33, {"arm.r": -46, "arm.l": -42, "armz.l": -20, "fore.r": 4, "fore.l": 4, "spine": 10,
+                           "twist": -2, "drop": 0.1}),
+                   (0.45, {"arm.r": -44, "arm.l": -40, "armz.l": -20, "fore.r": 6, "fore.l": 6, "spine": 8,
+                           "twist": 4, "drop": 0.09}),
+                   (0.7, {"arm.r": -32, "arm.l": -30, "armz.l": -17, "fore.r": 4, "fore.l": 4, "spine": 4, "twist": 18,
+                          "drop": 0.03}),
                    (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the

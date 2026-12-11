@@ -1,6 +1,7 @@
 import {
   FARM_COMMAND,
   FARM_REFUSAL,
+  MATERIAL_ID,
   WILD_FRAME,
   tileToWorld,
   vec2,
@@ -10,11 +11,21 @@ import {
   type FarmRefusal,
   type GameMap,
   type Vec2,
+  type WildDrop,
+  type WildSpot,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
-import { SLASH_FEEL, TREE_LANDS_MS, WEEDS_LANDS_MS, WILD_TEXT, type WildAction } from '../constants/wilds'
+import {
+  LOGS_TUMBLE_FEEL,
+  SLASH_FEEL,
+  TREE_TRUNK_LANDS_MS,
+  WEEDS_LANDS_MS,
+  WILD_HIT_FEEL,
+  WILD_TEXT,
+  type WildAction,
+} from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { GameAudio } from '../audio/GameAudio'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -60,12 +71,21 @@ export class FarmClearing {
 
   /** Where each cut clump's top landed (world px), until the server's answer shows what fell from it. */
   private readonly landedTops = new Map<number, Vec2>()
+  /** Trees falling on screen: when their trunk hits the ground (scene ms) and the side they fall to. */
+  private readonly fallingTrees = new Map<number, { landsAt: number; away: number }>()
 
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
     const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
     this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf)
-    this.work = new WildWork(player, map.collision, (job) => this.land(job))
+    this.work = new WildWork(
+      player,
+      map.collision,
+      (job) => this.land(job),
+      (action) => {
+        if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
+      },
+    )
     this.look = new WildEffects(scene, effects)
   }
 
@@ -105,8 +125,12 @@ export class FarmClearing {
     if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
     const spot = this.parts.session.wilds.get(cut.pieceId)
     if (!spot) return
-    // A felled tree's wood flies once the trunk lands and its logs settle; cut weeds once their top has landed.
-    const delayMs = cut.standing !== null ? TREE_LANDS_MS : spot.frame === WILD_FRAME.weeds ? WEEDS_LANDS_MS : 0
+    if (cut.standing !== null) {
+      this.treeBreaks(spot, cut.drops)
+      return
+    }
+    // Cut weeds: what fell flies once their top has landed.
+    const delayMs = spot.frame === WILD_FRAME.weeds ? WEEDS_LANDS_MS : 0
     this.parts.scene.time.delayedCall(delayMs, () => {
       // Cut weeds: what fell rises from where their top landed, beside the farmer, not from under his hat.
       const top = this.landedTops.get(spot.id)
@@ -115,6 +139,32 @@ export class FarmClearing {
       for (const drop of cut.drops) {
         this.parts.feedback.emit('harvested', { itemId: drop.itemId, qty: drop.qty, screenX: at.x, screenY: at.y })
         if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
+      }
+    })
+  }
+
+  /**
+   * A felled tree's wood: when its trunk hits the ground (at once, if the answer came later) it breaks into one log
+   * per lenha the server gave, and each log flies itself into the bag; anything else it dropped flies from the trunk.
+   */
+  private treeBreaks(spot: WildSpot, drops: readonly WildDrop[]): void {
+    const { scene, feedback, toScreen } = this.parts
+    const fall = this.fallingTrees.get(spot.id)
+    this.fallingTrees.delete(spot.id)
+    const delayMs = fall ? Math.max(0, fall.landsAt - scene.time.now) : 0
+    scene.time.delayedCall(delayMs, () => {
+      for (const drop of drops) {
+        if (drop.itemId === MATERIAL_ID.lenha) {
+          // The thuds come as the first logs touch the grass.
+          scene.time.delayedCall(LOGS_TUMBLE_FEEL.hopMs, () => this.parts.audio.play(SOUND.logsLand))
+          this.look.logsTumble(spot, fall?.away ?? 1, drop.qty, (at) => {
+            const screen = toScreen(at)
+            feedback.emit('collected', { iconId: LOGS_TUMBLE_FEEL.iconId, screenX: screen.x, screenY: screen.y })
+          })
+          continue
+        }
+        const at = this.onScreen(spot.position)
+        feedback.emit('harvested', { itemId: drop.itemId, qty: drop.qty, screenX: at.x, screenY: at.y })
       }
     })
   }
@@ -143,12 +193,15 @@ export class FarmClearing {
       this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
     } else if (!cut.felled) {
       audio.playInRow(SOUND.chop)
+      player.holdPose(WILD_HIT_FEEL.holdMs)
       const image = this.wilds.imageOf(job.spot.id)
       if (image) this.look.trunkHit(image, job.spot, farmer)
     } else if (cut.standing !== null) {
       audio.playInRow(SOUND.chop)
       audio.play(SOUND.treeFalls)
-      this.look.treeFalls(before, job.spot, farmer)
+      player.holdPose(WILD_HIT_FEEL.holdMs)
+      const away = this.look.treeFalls(before, job.spot, farmer)
+      this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TREE_TRUNK_LANDS_MS, away })
     } else {
       audio.play(SOUND.stumpPulled)
       this.look.stumpPulled(before, job.spot, farmer)

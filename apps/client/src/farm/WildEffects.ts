@@ -45,7 +45,16 @@ export class WildEffects {
       ease: 'Elastic.easeOut',
       duration: WILD_HIT_FEEL.shakeMs,
     })
-    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+    this.scene.cameras.main.shake(WILD_HIT_FEEL.cameraShakeMs, WILD_HIT_FEEL.cameraShakeIntensity)
+    const toward = WILD_HIT_FEEL.chipsTowardTiles
+    const dx = farmer.x - spot.position.x
+    const dy = farmer.y - spot.position.y
+    const length = Math.hypot(dx, dy) || 1
+    this.effects.playAtPoint(
+      EFFECT.chips,
+      spot.position.x + (dx / length) * toward,
+      spot.position.y + (dy / length) * toward,
+    )
     this.effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
   }
 
@@ -182,9 +191,10 @@ export class WildEffects {
 
   /**
    * The last blow on a tree: it leans while it creaks, tips over away from the farmer, slowly then fast, lands with a
-   * bounce, dust and a jolt of the camera, and fades.
+   * bounce, dust and a jolt of the camera, and fades. Returns the side it falls to (+1 right on the screen), where
+   * its logs will tumble.
    */
-  treeFalls(frame: string, spot: WildSpot, farmer: Vec2): void {
+  treeFalls(frame: string, spot: WildSpot, farmer: Vec2): number {
     const away = this.awayFrom(spot, farmer)
     const ghost = this.ghost(frame, spot)
     const fall = TREE_FALL_FEEL
@@ -204,12 +214,12 @@ export class WildEffects {
             const reach = fall.dustReachTiles * away
             this.effects.playAtPoint(EFFECT.dust, spot.position.x + reach, spot.position.y - reach)
             this.effects.playAtPoint(EFFECT.leaves, spot.position.x + reach, spot.position.y - reach)
-            this.logsTumble(spot, away)
           },
         },
         { alpha: 0, duration: fall.fadeMs, onComplete: () => ghost.destroy() },
       ],
     })
+    return away
   }
 
   /** The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. */
@@ -230,14 +240,16 @@ export class WildEffects {
   }
 
   /**
-   * Logs knocked off the fallen trunk (Lucas 2026-12-10: "madeiras caindo"): each hops out along the fall, spinning,
-   * bounces once on the grass and fades; the real wood flies to the bag on the server's answer.
+   * The fallen trunk breaks into `count` logs, the wood the server gave (Lucas 2026-12-10: "madeiras caindo";
+   * 2026-12-11: as many as go into the bag): each hops out along the fall, spinning, bounces once on the grass and
+   * rests a beat; then `settled` gets where it lies (world px) and the log is gone, to fly on as the bag's icon.
    */
-  private logsTumble(spot: WildSpot, away: number): void {
+  logsTumble(spot: WildSpot, away: number, count: number, settled: (at: Vec2) => void): void {
     const feel = LOGS_TUMBLE_FEEL
     const frame = iconFrame(this.scene, feel.iconId)
-    for (let i = 0; i < feel.count; i++) {
-      const reach = (feel.reachTiles[0] + ((feel.reachTiles[1] - feel.reachTiles[0]) * i) / (feel.count - 1)) * away
+    for (let i = 0; i < count; i++) {
+      const share = count > 1 ? i / (count - 1) : 0.5
+      const reach = (feel.reachTiles[0] + (feel.reachTiles[1] - feel.reachTiles[0]) * share) * away
       tileToWorld(spot.position.x, spot.position.y, this.foot)
       const from = { x: this.foot.x, y: this.foot.y }
       tileToWorld(spot.position.x + reach, spot.position.y - reach * feel.spread[i % feel.spread.length]!, this.foot)
@@ -267,12 +279,9 @@ export class WildEffects {
             yoyo: true,
             ease: 'Sine.easeOut',
             onComplete: () =>
-              this.scene.tweens.add({
-                targets: log,
-                alpha: 0,
-                delay: feel.restMs,
-                duration: feel.fadeMs,
-                onComplete: () => log.destroy(),
+              this.scene.time.delayedCall(feel.restMs, () => {
+                settled(vec2(log.x, log.y))
+                log.destroy()
               }),
           }),
       })

@@ -26,12 +26,15 @@ export class WildWork {
   private state: State = 'idle'
   private swingMs = 0
   private landed = false
+  private whooshed = false
   private swingAction: WildAction = ACTION.chop
 
   constructor(
     private readonly player: Player,
     private readonly collision: CollisionGrid,
     private readonly land: (job: WildJob) => BlowResult,
+    /** The swing's whoosh moment (WILD_SWING whooshMs), before the blow lands. */
+    private readonly whoosh: (action: WildAction) => void = () => {},
   ) {}
 
   get isBusy(): boolean {
@@ -73,6 +76,10 @@ export class WildWork {
     // The swing plays to its end after the last blow, so the job is kept apart from the swing's action.
     this.swingMs += deltaMs
     const swing = WILD_SWING[this.swingAction]
+    if (!this.whooshed && swing.whooshMs !== undefined && this.swingMs >= swing.whooshMs) {
+      this.whooshed = true
+      if (this.job) this.whoosh(this.swingAction)
+    }
     if (!this.landed && this.swingMs >= swing.impactMs) {
       this.landed = true
       if (this.job && this.land(this.job) === 'done') this.job = undefined
@@ -92,6 +99,7 @@ export class WildWork {
     this.player.startWork(WILD_SWING[job.action].cycle)
     this.swingMs = 0
     this.landed = false
+    this.whooshed = false
     this.state = 'swinging'
   }
 

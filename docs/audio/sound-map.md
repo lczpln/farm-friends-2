@@ -42,11 +42,13 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `notificacao` | Toast: letter arrived, dog barked at home, friend visit | v1 |
 | `moeda` / `venda` / `compra` | One coin / sale at Tia Lurdinha / purchase | v1 |
 | `item_pegar` | Item to inventory | v1 |
+| `xp_ganho` | The "+XP" lands in the Nível medal (soft rising sparkle) | v1 |
+| `carregado` | The loading hen reaches the end of her straw on a map load (farm, village) | v1 |
 | `inventario_cheio` | Barn/inventory full | v1 |
 | `energia_baixa` | Energy under 15 | v1 |
 | `carta` | Letter in the farm mailbox (level unlocks) | v1 |
 | `pagina_caderno` | Notebook page found | v1 |
-| `fala_<npc>_1..9` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js` | v2 |
+| `fala_<npc>_1..9` (`tio`, `tia`, `mane`, `zeca`, `ferreiro`, `feirante`) | NPC voice in an invented language built from Lucas's recorded syllables (`audio/voz/lucas2.wav`, 2026-12-06): while a line types out, play a random syllable every 2-3 letters; shift each word's pitch (±1 semitone, declining over the line, rising on "?"), overlap syllables slightly inside a word and leave ~60 ms between words. Listen in context with `audio/demo-falas.cx.js`. Played by `DialogBox` (client `audio/dialogVoice.ts`); Tio Cedinho speaks on the farm-creation talk | v1 |
 | `jingle_nivel` | Level up | v1 |
 | `jingle_missao` | Tio Cedinho's order done | v1 |
 | `jingle_conserto` | A repair finishes (instant or Mané's timer) | v1 |
@@ -84,8 +86,10 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 |---|---|---|
 | `machado_1..3` | Axe on a trunk | v1 |
 | `arvore_cai` | Tree falls (creak + crash) | v1 |
+| `toras_caem` | The felled trunk breaks into logs that land, a few short wooden thuds (~0.4 s; each log then flies to the bag with `item_pegar`) | v1 |
 | `toco_arrancar` | Pull a stump | v1 |
 | `foice_1..2` | Cut scrub/tall weeds | v1 |
+| `foice_zas_1..2` | The foice's slash through the air, at the swing (before `foice_N`) | v1 |
 | `galhos` | Pick up twigs | v1 |
 | `picareta_1..3` | Pickaxe on rock | v1 |
 | `pedra_quebra` | Rock breaks | v1 |
@@ -179,7 +183,7 @@ Looping, light enough to play for an hour. Brazilian country colours, own melodi
 
 | Id | Where | Feel | Status |
 |---|---|---|---|
-| `tema` | Title / loading | Viola caipira + flute, warm | v1 |
+| `tema` | Title, login, character and farm creation (one play carried across the screens, `GameAudio.playAcrossScenes`); fades out when the farm loads | Viola caipira + flute, warm | v1 |
 | `fazenda_dia` | Own farm, day | Calm toada, viola + violão, light zabumba | v1 |
 | `fazenda_noite` | Farm at night | Slow, music-box/viola harmonics, sparse | v1 |
 | `vila` | Village, shop, fair | Lively baião-ish: sanfona, zabumba, triângulo | v1 |
