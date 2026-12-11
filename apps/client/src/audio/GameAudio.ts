@@ -22,8 +22,8 @@ export class GameAudio {
     this.manifest = scene.cache.json.get(AUDIO_MANIFEST_KEY) as SoundManifest | undefined
   }
 
-  /** Queues the files of these ids that are not loaded yet and starts loading them. */
-  load(ids: readonly string[]): void {
+  /** Queues the files of these ids that are not loaded yet and starts loading them; `onLoaded` runs once they are in. */
+  load(ids: readonly string[], onLoaded?: () => void): void {
     if (!this.manifest) return
     const load = this.scene.load
     load.setPath(AUDIO_PATH)
@@ -33,8 +33,14 @@ export class GameAudio {
       load.audio(key, this.manifest.sounds[key]!.urls)
       queued++
     }
-    if (queued === 0) return
-    load.once(Phaser.Loader.Events.COMPLETE, () => this.startLoops())
+    if (queued === 0) {
+      onLoaded?.()
+      return
+    }
+    load.once(Phaser.Loader.Events.COMPLETE, () => {
+      this.startLoops()
+      onLoaded?.()
+    })
     load.start()
   }
 
@@ -47,7 +53,7 @@ export class GameAudio {
     if (!key || !this.scene.cache.audio.exists(key)) return
     const detune =
       semitones === undefined ? (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS : semitones * CENTS_PER_SEMITONE
-    this.scene.sound.play(key, { volume: this.volumeOf(key), detune })
+    this.scene.sound.play(key, { volume: this.busVolume(key), detune })
   }
 
   /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */
@@ -68,6 +74,33 @@ export class GameAudio {
     this.startLoops()
   }
 
+  /**
+   * A music that outlives the scene (the title theme over the entry screens): it lives on the game's sound manager,
+   * starts once, and plays on into the next scene that asks for it, which also finishes a fade a scene change cut short.
+   */
+  playAcrossScenes(id: string): void {
+    this.load([id], () => {
+      if (!this.scene.sys.isActive()) return
+      const music = this.scene.sound.get(id) ?? this.scene.sound.add(id, { loop: true, volume: 0 })
+      if (!music.isPlaying) music.play()
+      this.fadeTo(music, this.busVolume(id))
+    })
+  }
+
+  /** The music of `playAcrossScenes` fades out and goes (at once if this scene ends first, never left half loud). */
+  stopAcrossScenes(id: string): void {
+    const music = this.scene.sound.get(id)
+    if (!music) return
+    let gone = false
+    const destroy = () => {
+      if (gone) return
+      gone = true
+      music.destroy()
+    }
+    this.fadeTo(music, 0, destroy)
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, destroy)
+  }
+
   stopAll(): void {
     this.music?.destroy()
     this.ambience?.destroy()
@@ -84,7 +117,7 @@ export class GameAudio {
     if (current) this.fadeTo(current, 0, () => current.destroy())
     const next = this.scene.sound.add(wanted, { loop: true, volume: 0 })
     next.play()
-    this.fadeTo(next, this.volumeOf(wanted))
+    this.fadeTo(next, this.busVolume(wanted))
     return next
   }
 
@@ -92,7 +125,8 @@ export class GameAudio {
     this.scene.tweens.add({ targets: sound, volume, duration: AUDIO_FADE_MS, onComplete: then })
   }
 
-  private volumeOf(key: string): number {
+  /** The volume a sound plays at: its bus's (AUDIO_BUS_VOLUME). */
+  busVolume(key: string): number {
     return AUDIO_BUS_VOLUME[this.manifest?.sounds[key]?.bus ?? ''] ?? 1
   }
 }

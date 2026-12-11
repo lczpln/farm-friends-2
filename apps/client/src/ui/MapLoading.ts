@@ -67,9 +67,15 @@ export class MapLoading {
     this.sign.say(ENTRY_TEXT.connecting, true)
   }
 
-  /** Everything is in: the hen reaches the bar's end, the loader leaves and the map fades in; then `then` (its name card). */
-  finish(then: () => void): void {
+  /**
+   * Everything is in: the hen reaches the bar's end (`arrived`, her sound), the loader leaves and the map fades in;
+   * then `then` (its name card).
+   */
+  finish(then: () => void, arrived?: () => void): void {
     this.sign.leave()
-    this.screen.finish(() => this.scene.time.delayedCall(TIMING.loaderLeaveMs + MAP_LOADING.curtainLiftMs, then))
+    this.screen.finish(() => {
+      arrived?.()
+      this.scene.time.delayedCall(TIMING.loaderLeaveMs + MAP_LOADING.curtainLiftMs, then)
+    })
   }
 }

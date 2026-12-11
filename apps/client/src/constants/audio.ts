@@ -30,6 +30,10 @@ export const SOUND = {
   coin: 'moeda',
   sell: 'venda',
   buy: 'compra',
+  /** The "+XP" lands in the Nível medal. */
+  xpIn: 'xp_ganho',
+  /** The loading hen reaches the end of her straw: the map is ready. */
+  mapReady: 'carregado',
   till: 'enxada',
   plant: 'plantar',
   water: 'regar',
@@ -49,6 +53,31 @@ export const SOUND = {
   logsLand: 'toras_caem',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',
+} as const
+
+/** The title theme: from the title through the entry screens, faded out when the farm comes in (GameAudio.playAcrossScenes). */
+export const ENTRY_MUSIC = 'tema'
+
+/** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js; tia, mane, zeca, ferreiro and feirante are exported for when they talk). */
+export const NPC_VOICE = {
+  uncle: 'fala_tio',
+} as const
+
+/**
+ * How a typed line is voiced (audio/demo-falas.cx.js, as voiced-gibberish games do): one syllable every
+ * `lettersPerSyllable` letters of a word, each word on its own pitch (a random step of up to `wordSpread` semitones,
+ * the first word `firstWordLift` higher, the line falling `lineFall` over its words), the last word falling
+ * `endFall` or, on a question, rising `questionRise` over its syllables.
+ */
+export const DIALOG_VOICE = {
+  lettersPerSyllable: 2.5,
+  wordSpread: 1.2,
+  firstWordLift: 0.8,
+  lineFall: 1.5,
+  endFall: 1.5,
+  questionRise: 3,
+  /** More syllables than this due in one frame means the line was skipped to its end: stay quiet. */
+  maxDuePerFrame: 2,
 } as const
 
 /** Day ambience per biome (amb_<biome>). */
