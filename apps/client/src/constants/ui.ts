@@ -64,6 +64,10 @@ export const BAG_BUTTON = {
   hop: atDensity(3),
   hopMs: 90,
   squash: { scaleX: 1.12, scaleY: 0.88, ms: 90 },
+  /** Something landing in it: it stretches up and narrows, then springs back with a little overshoot. */
+  receive: { scaleX: 0.92, scaleY: 1.12, inMs: 70, backMs: 160 },
+  /** A thing flying in aims this far above the button's middle: the bag's mouth. */
+  mouthAbove: atDensity(5),
   pip: {
     key: 'bag-pip',
     /** Diameter, and the pip's centre from the button's centre (on the rim, upper right). */
@@ -144,6 +148,8 @@ export const BAG_LAYER = {
   button: 33,
   buttonIcon: 34,
   pip: 35,
+  /** Icons flying into the bag are drawn over its button, so they go in through its mouth (critic, PR 89 r3). */
+  flyingIcon: 36,
 } as const
 /**
  * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from

@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
-import { FEEL, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, FEEL, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 
 export interface ScreenPoint {
@@ -68,7 +68,7 @@ export class FlyingIcons {
       this.scene.add
         .image(0, 0, ICONS_KEY)
         .setScrollFactor(0)
-        .setDepth(UI_DEPTH + 10)
+        .setDepth(UI_DEPTH + BAG_LAYER.flyingIcon)
     )
   }
 }

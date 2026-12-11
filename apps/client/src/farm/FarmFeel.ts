@@ -97,7 +97,7 @@ export class FarmFeel {
     flying.fly(
       event.iconId,
       { x: event.screenX, y: event.screenY },
-      () => bag.buttonCentre(),
+      () => bag.buttonMouth(),
       1,
       () => {
         bag.nudgeButton()
