@@ -5,6 +5,7 @@ import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfPiece } from './depth'
 import { GroundShadows, type ShadowStamp } from './GroundShadows'
+import { loopSpreadAt } from './loopSpread'
 import { addPieceEffects } from './pieceEffects'
 import type { WorldBounds } from './worldBounds'
 
@@ -65,17 +66,11 @@ function loopingPiece(scene: Phaser.Scene, name: string, x: number, y: number): 
   const key = PIECE_LOOPS[name]
   const frames = key ? addAtlasLoop(scene, PIECES_ATLAS_KEY, key) : 0
   if (!key || !frames) return undefined
-  const spread = spreadAt(x, y)
+  const spread = loopSpreadAt(x, y)
   // Each atlas frame carries its pivot, so the sprite stands on the piece's foot on every frame.
   return scene.add.sprite(x, y, PIECES_ATLAS_KEY, `${key} 0`).play({
     key,
     startFrame: Math.floor(spread * frames),
     timeScale: 1 + (spread * 2 - 1) * LOOP_SPEED_SPREAD,
   })
-}
-
-/** A steady number in [0, 1) for a place on the map, so the same tree always sways the same way. */
-function spreadAt(x: number, y: number): number {
-  const hash = Math.imul(Math.round(x) ^ Math.imul(Math.round(y), 0x9e3779b1), 0x85ebca6b) >>> 0
-  return (hash % 1024) / 1024
 }

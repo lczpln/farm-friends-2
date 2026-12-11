@@ -133,3 +133,25 @@ def export_rigged(path):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_materials="EXPORT",
                               export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
+
+
+def loft(name, rings, slot, segments=20, power=2.4):
+    """A closed tube through horizontal rings (z, half width, half depth), each a superellipse (power 2 = an ellipse,
+    higher = squarer): a torso that narrows at the waist and slopes into the shoulders, which no ellipsoid can."""
+    bm = bmesh.new()
+    loops = []
+    for z, rx, ry in rings:
+        loop = []
+        for j in range(segments):
+            a = 2 * math.pi * j / segments
+            c, s = math.cos(a), math.sin(a)
+            loop.append(bm.verts.new((rx * math.copysign(abs(c) ** (2 / power), c), ry * math.copysign(abs(s) ** (2 / power), s), z)))
+        loops.append(loop)
+    for lo, hi in zip(loops, loops[1:]):
+        for j in range(segments):
+            k = (j + 1) % segments
+            bm.faces.new((lo[j], lo[k], hi[k], hi[j]))
+    bm.faces.new(list(reversed(loops[0])))
+    bm.faces.new(loops[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return link(name, bm, slot)
