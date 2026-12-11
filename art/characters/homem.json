@@ -426,6 +426,18 @@
    "dirs": {
     "up": 40
    }
+  },
+  {
+   "about": "giro.regador",
+   "slots": [
+    "machado-cabo",
+    "machado-cabeca",
+    "machado-fio"
+   ],
+   "points": [],
+   "dirs": {
+    "up": 40
+   }
   }
  ],
  "mirror": {
@@ -438,6 +450,9 @@
    "up-right"
   ],
   "rocar": [
+   "up-right"
+  ],
+  "cortar": [
    "up-right"
   ]
  }

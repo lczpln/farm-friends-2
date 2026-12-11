@@ -43,6 +43,10 @@ export const SOUND = {
   stumpPulled: 'toco_arrancar',
   /** The foice through tall weeds (variants foice_1..2). */
   scythe: 'foice',
+  /** The foice's blade whistling through the air before the cut (variants foice_zas_1..2). */
+  scytheWhoosh: 'foice_zas',
+  /** A fallen tree's logs thudding on the grass. */
+  logsLand: 'toras_caem',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',
 } as const

@@ -13,14 +13,19 @@ export function isWildAction(action: ActionId): action is WildAction {
  * How a blow plays: the farmer's cycle, how long it takes and when the tool lands in it (ms from its start, the
  * cycle's event frame in art/characters; workTiming.test.ts checks them against the exported sheet).
  */
-export const WILD_SWING: Readonly<Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number }>> =
-  {
-    /** The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut. */
-    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330 },
-    [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 250 },
-    /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
-    [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
-  }
+export const WILD_SWING: Readonly<
+  Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number; whooshMs?: number }>
+> = {
+  /**
+   * The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut; its whoosh
+   * (foice_zas) starts as the blade leaves the wind-up, so it peaks on the cut.
+   */
+  [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330, whooshMs: 200 },
+  /** The axe: wound up level, swung into the trunk (frame 3) plus the pause on the bite. */
+  [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560 + 90, impactMs: 250 },
+  /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
+  [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
+}
 
 /**
  * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk. The stand is
