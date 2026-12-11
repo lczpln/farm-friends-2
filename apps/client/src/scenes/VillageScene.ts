@@ -69,7 +69,7 @@ import { WorldLighting } from '../world/WorldLighting'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
-const VILLAGE_UI_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close]
+const VILLAGE_UI_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close, SOUND.mapReady]
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -180,7 +180,10 @@ export class VillageScene extends Phaser.Scene {
     loading.built()
     await this.player.ready.catch((error: unknown) => console.error('[village] the farmer could not be dressed', error))
     if (!this.scene.isActive()) return
-    loading.finish(() => showNameCard(this, VILLAGE_NAME))
+    loading.finish(
+      () => showNameCard(this, VILLAGE_NAME),
+      () => this.audio.play(SOUND.mapReady),
+    )
   }
 
   private onConnectionLost(): void {

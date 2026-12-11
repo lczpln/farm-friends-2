@@ -8,6 +8,8 @@ import { pulseFeel } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
 import { energySegments, segmentSpans } from './hudMath'
+import { SOUND } from '../../constants/audio'
+import { askButtonSound } from '../kit/buttonSounds'
 
 type Tones = (typeof ENERGY_COLOURS)[keyof typeof ENERGY_COLOURS]
 
@@ -46,7 +48,10 @@ export class EnergyBar {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.icon)
     this.number = addScreenText(scene, HUD_FONT_KEY).setDepth(UI_DEPTH + HUD_LAYER.number)
-    this.track.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showNumber())
+    this.track.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      askButtonSound(scene, SOUND.tap)
+      this.showNumber()
+    })
     this.blink = scene.time.addEvent({
       delay: ENERGY_BAR.blinkMs,
       loop: true,

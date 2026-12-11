@@ -1,5 +1,8 @@
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
+import { ENTRY_MUSIC, SOUND } from '../../constants/audio'
+import { GameAudio } from '../../audio/GameAudio'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { nextEntryStep } from '../../account/entryRoute'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
 import { ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT } from '../../constants/entry'
@@ -22,6 +25,10 @@ export class LoginScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this)
+    const audio = new GameAudio(this)
+    audio.load([SOUND.tap])
+    playButtonSounds(this, audio)
+    audio.playAcrossScenes(ENTRY_MUSIC)
     addBackdrop(this, ENTRY_SCENE.titleBackdrop)
     addLogo(this)
     const centreX = this.scale.width / 2

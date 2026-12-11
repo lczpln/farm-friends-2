@@ -44,7 +44,8 @@ import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { MapLoading } from '../ui/MapLoading'
 import { GameAudio } from '../audio/GameAudio'
-import { SOUND } from '../constants/audio'
+import { playButtonSounds } from '../ui/kit/buttonSounds'
+import { ENTRY_MUSIC, SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { FARM_REFRESH_MS, WELL_SPLASH, WELL_USE } from '../constants/farm'
 import { ACTION_KEYS, TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
@@ -269,9 +270,12 @@ export class FarmScene extends Phaser.Scene {
     loading.built()
     await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
     if (!this.scene.isActive()) return
-    loading.finish(() => {
-      if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
-    })
+    loading.finish(
+      () => {
+        if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+      },
+      () => this.audio.play(SOUND.mapReady),
+    )
   }
 
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
@@ -390,6 +394,8 @@ export class FarmScene extends Phaser.Scene {
     this.soundscape = new FarmSoundscape(this, this.audio, this.ground, session.biome)
     this.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    playButtonSounds(this, this.audio)
+    this.audio.stopAcrossScenes(ENTRY_MUSIC)
 
     this.setUpInput()
     this.farmerPin = new FarmerPin(

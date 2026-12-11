@@ -104,7 +104,10 @@ export class FarmFeel {
       xpAt,
       () => hud.levelCentre(),
       { holdMs, flyMs: XP_LABEL.flyMs },
-      () => hud.pulseLevel(),
+      () => {
+        hud.pulseLevel()
+        audio.play(SOUND.xpIn)
+      },
     )
   }
 
