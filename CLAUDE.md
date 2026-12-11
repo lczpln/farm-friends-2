@@ -96,6 +96,9 @@ it was drawn by the same artist as that house.
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
   cells between a path and tilled soil. Tile ids are image places (row * columns + col), not atelier's `index`.
+  The map is a block (Lucas 2026-12-11, "Barranco"): atelier `chao` "sides" exports `tiles/chao_lados` (an earth bank
+  per terrain x face x place, period 12, plus a front corner); `world/GroundBanks` hangs one under every cell of the two
+  front edges (`groundBankCells`, depth `groundBanks`), its terrain from `Ground.sideTerrain`.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
