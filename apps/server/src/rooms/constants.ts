@@ -13,3 +13,5 @@ export const SEAT_RESERVATION_SECONDS = 15
  * retries for about a minute) and goes on where it was, without loading the farm again.
  */
 export const RECONNECT_WINDOW_SECONDS = 60
+/** How often the village's NPCs take a step and look around, in ms (10 a second: smooth at the client's delay). */
+export const NPC_TICK_MS = 100
