@@ -124,6 +124,16 @@ export class FarmHud {
     this.showRing()
   }
 
+  /** The medal leaves the HUD while a new Nível is celebrated with its stand-in, and squashes back into place. */
+  setMedalAway(away: boolean, land?: { scaleX: number; scaleY: number; ms: number }): void {
+    this.medal.setAway(away, land)
+  }
+
+  /** The energy bar's lightning on the screen (where a bigger bar's unlock lands). */
+  energyCentre(): { x: number; y: number } {
+    return this.energy.iconCentre()
+  }
+
   /** Energy was spent: the bar's lightning swells. */
   pulseEnergy(): void {
     this.energy.pulse()

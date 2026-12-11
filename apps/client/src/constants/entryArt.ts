@@ -148,8 +148,8 @@ export const NOTICE_ART = {
   /** The panel's paper: its title on one line with equal margins (critic r1). */
   padding: 4,
   panel: { w: 172, h: 74 },
-  /** The strip the toast and the level banner are cut from: the column's width less its margins, as tall as the banner
-   * with a row of unlocked seeds. */
+  /** The strip parchment notices are cut from (the toast, small tags): the column's width less its margins, tall
+   * enough for a notice of several lines. */
   strip: { w: 172, h: 84 },
 } as const
 

@@ -1,4 +1,4 @@
-import { CLOCK, ENERGY_PER_SEGMENT, RING_LIGHT_STEPS, XP_RING } from '../../constants/hud'
+import { CLOCK, ENERGY_PER_SEGMENT, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
  * How the energy bar shows `energy` of `max`: its segments, how many are full, and how much of the next one is. A bar
@@ -81,4 +81,26 @@ export function ringPixel(x: number, y: number, share: number): RingPixel {
   if (light > RING_LIGHT_STEPS.mid) return 'gold'
   if (light > RING_LIGHT_STEPS.shade) return 'goldShade'
   return 'goldDark'
+}
+
+const BYTE = 255
+const CHANNELS = 4
+
+/** Paints the XP ring at `share` into RGBA pixels XP_RING.size wide (the medal's ring, or a full one for the level-up). */
+export function paintRing(data: Uint8ClampedArray, share: number): void {
+  for (let y = 0; y < XP_RING.size; y++) {
+    for (let x = 0; x < XP_RING.size; x++) {
+      const i = (y * XP_RING.size + x) * CHANNELS
+      const kind = ringPixel(x, y, share)
+      if (kind === 'none') {
+        data[i + 3] = 0
+        continue
+      }
+      const colour = XP_RING_COLOURS[kind]
+      data[i] = (colour >> 16) & BYTE
+      data[i + 1] = (colour >> 8) & BYTE
+      data[i + 2] = colour & BYTE
+      data[i + 3] = BYTE
+    }
+  }
 }

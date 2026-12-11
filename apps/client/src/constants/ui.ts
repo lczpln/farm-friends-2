@@ -2,7 +2,7 @@ import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { atDensity } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
- * Where notices hang (the toast, the level banner): under the HUD's lowest piece, the sun/moon clock at the top right
+ * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
  * (margin 4 + coin pill 15 + gap 2 + clock 20 at density 1), so a wide notice never covers it (Lucas, 2026-12-11).
  */
 export const NOTICE_TOP = atDensity(45)
@@ -314,30 +314,6 @@ export const STAR_REVEAL = {
   endScale: 0.8,
   leaveMs: 260,
   cutMs: 60,
-} as const
-
-/** The level-up banner: a paper ribbon in the upper third with the new Nível and the seeds it unlocked. */
-export const LEVEL_UP = {
-  title: (level: number) => `Nível ${level}!`,
-  /** The title is the paper's ink, like the menu card's name. */
-  ink: PAPER_INK,
-  unlocked: 'Novas sementes',
-  /** The ribbon's top: where the notices hang, under the HUD (a banner, not a modal; critic r2). */
-  top: NOTICE_TOP,
-  /** It slides down into place and back up out of sight. */
-  slideMs: 260,
-  padding: atDensity(6),
-  lineGap: atDensity(3),
-  iconGap: atDensity(2),
-  holdMs: 2600,
-  /** Stars thrown out of the banner as it opens. */
-  sparks: 6,
-  sparkReach: atDensity(18),
-  /** The burst flies this long, the last third fading. */
-  sparkMs: 900,
-  /** The seed's name under its icon, and the space between two seeds. */
-  nameGap: atDensity(1),
-  seedGap: atDensity(6),
 } as const
 
 /**
