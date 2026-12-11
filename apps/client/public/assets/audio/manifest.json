@@ -1116,6 +1116,15 @@
         "audio/sfx/gotas.m4a"
       ]
     },
+    "guardar_bolsa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/guardar_bolsa.ogg",
+        "audio/sfx/guardar_bolsa.m4a"
+      ]
+    },
     "inventario_cheio": {
       "kind": "sfx",
       "loop": false,
@@ -1690,6 +1699,15 @@
       "urls": [
         "audio/music/tema.ogg",
         "audio/music/tema.m4a"
+      ]
+    },
+    "tirar_bolsa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/tirar_bolsa.ogg",
+        "audio/sfx/tirar_bolsa.m4a"
       ]
     },
     "toco_arrancar": {
