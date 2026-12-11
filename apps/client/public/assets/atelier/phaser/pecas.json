@@ -7608,6 +7608,78 @@
     "y": 0.84
    }
   },
+  "passaro-baixo": {
+   "frame": {
+    "x": 763,
+    "y": 1714,
+    "w": 14,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 6
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.83333
+   }
+  },
+  "passaro-cima": {
+   "frame": {
+    "x": 720,
+    "y": 1714,
+    "w": 16,
+    "h": 7
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 7
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 7
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 1.14286
+   }
+  },
+  "passaro-meio": {
+   "frame": {
+    "x": 779,
+    "y": 1714,
+    "w": 16,
+    "h": 5
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 5
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 5
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 1.2
+   }
+  },
   "pedrinhas": {
    "frame": {
     "x": 3962,
@@ -7634,7 +7706,7 @@
   },
   "pedrinhas_p": {
    "frame": {
-    "x": 735,
+    "x": 753,
     "y": 1714,
     "w": 8,
     "h": 7
@@ -7706,7 +7778,7 @@
   },
   "pedrinhas_dupla": {
    "frame": {
-    "x": 720,
+    "x": 738,
     "y": 1714,
     "w": 13,
     "h": 7
@@ -8978,7 +9050,7 @@
   },
   "semente-mao": {
    "frame": {
-    "x": 745,
+    "x": 797,
     "y": 1714,
     "w": 5,
     "h": 5

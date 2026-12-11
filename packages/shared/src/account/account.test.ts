@@ -66,15 +66,43 @@ describe('character looks', () => {
     expect(isStarterLook(look)).toBe(true)
   })
 
-  it('refuses a missing slot, an unknown variant, another body’s hair or an extra item', () => {
+  it('refuses a missing slot, an unknown variant or an extra item', () => {
     const base = defaultStarterLook('homem')
-    expect(isStarterLook({ ...base, wearing: base.wearing.slice(1) })).toBe(false)
+    expect(isStarterLook({ ...base, wearing: base.wearing.filter((w) => w.item !== 'camisa') })).toBe(false)
     expect(
       isStarterLook({ ...base, wearing: [...base.wearing.slice(1), { item: 'cabelo-curto', variant: 'azul' }] }),
     ).toBe(false)
-    expect(isStarterLook({ ...base, wearing: [...base.wearing.slice(1), { item: 'cabelo-longo' }] })).toBe(false)
     expect(isStarterLook({ ...base, wearing: [...base.wearing, { item: 'coroa' }] })).toBe(false)
     expect(isStarterLook({ ...base, wearing: [...base.wearing, { item: 'botas' }] })).toBe(false)
+  })
+
+  it('offers every hair style to both bodies', () => {
+    const base = defaultStarterLook('homem')
+    const withHair = (item: string) => ({ ...base, wearing: [{ item, variant: 'ruivo' }, ...base.wearing.slice(1)] })
+    expect(isStarterLook(withHair('cabelo-coque'))).toBe(true)
+    expect(isStarterLook(withHair('cabelo-raspado'))).toBe(true)
+  })
+
+  it('takes the beard in the hair’s colour, and only on a body that offers it', () => {
+    const man = defaultStarterLook('homem')
+    const hair = { item: 'cabelo-curto', variant: 'grisalho' }
+    const withBeard = (variant?: string) => ({
+      ...man,
+      wearing: [hair, ...man.wearing.slice(1), variant ? { item: 'barba', variant } : { item: 'barba' }],
+    })
+    expect(isStarterLook(withBeard('cinza'))).toBe(true)
+    expect(isStarterLook(withBeard('ruivo'))).toBe(false)
+    expect(isStarterLook(withBeard())).toBe(false)
+    const woman = defaultStarterLook('mulher')
+    expect(isStarterLook({ ...woman, wearing: [...woman.wearing, { item: 'barba' }] })).toBe(false)
+  })
+
+  it('lets a new look go bald, the beard then in any offered colour', () => {
+    const man = defaultStarterLook('homem')
+    const bald = { ...man, wearing: man.wearing.slice(1) }
+    expect(isStarterLook(bald)).toBe(true)
+    expect(isStarterLook({ ...bald, wearing: [...bald.wearing, { item: 'barba', variant: 'ruivo' }] })).toBe(true)
+    expect(isStarterLook({ ...bald, wearing: [...bald.wearing, { item: 'barba', variant: 'roxo' }] })).toBe(false)
   })
 
   it('checks the stored shape without knowing the catalogue', () => {

@@ -2,11 +2,11 @@
  "character": "homem",
  "variant": "morena",
  "frameArt": [
-  123,
+  121,
   96
  ],
  "pivot": [
-  61,
+  60,
   64
  ],
  "pixelScale": 2,
@@ -331,6 +331,80 @@
    ]
   },
   {
+   "item": "cabelo-chanel",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-chanel.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-chanel@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-chanel_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-chanel_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-chanel_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-chanel_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-chanel_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-chanel_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-chanel_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-chanel_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-chanel_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-coque",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-coque.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-coque@2x.png",
+     "sheet": "personagens/homem/cabelo-coque.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-coque_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-coque_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-coque_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-coque_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-coque_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-coque_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-coque_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-coque_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-coque_branco.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-curto",
    "slot": "hair",
    "layer": 4,
@@ -368,6 +442,148 @@
    ]
   },
   {
+   "item": "cabelo-longo",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-longo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-longo@2x.png",
+     "sheet": "personagens/homem/cabelo-longo.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-longo_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-longo_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-longo_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-longo_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-longo_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-longo_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-longo_grisalho.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-moicano",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-moicano.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-moicano_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-moicano_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-moicano_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-moicano_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-moicano_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-moicano_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-raspado",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-raspado.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-raspado@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-raspado_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-raspado_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-raspado_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-raspado_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-raspado_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-raspado_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-raspado_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-raspado_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-raspado_branco.json"
+    }
+   ]
+  },
+  {
+   "item": "cabelo-topete",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/cabelo-topete.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-topete@2x.png",
+     "sheet": "personagens/homem/cabelo-topete.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/cabelo-topete_loiro.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-topete_loiro@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/cabelo-topete_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-topete_ruivo@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_ruivo.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/homem_morena/cabelo-topete_grisalho.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-topete_grisalho@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_grisalho.json"
+    },
+    {
+     "variant": "branco",
+     "atlas": "personagens/homem_morena/cabelo-topete_branco.png",
+     "atlasScreen": "personagens/homem_morena/cabelo-topete_branco@2x.png",
+     "sheet": "personagens/homem/cabelo-topete_branco.json"
+    }
+   ]
+  },
+  {
    "item": "chapeu",
    "slot": "hat",
    "layer": 5,
@@ -396,6 +612,24 @@
      "atlas": "personagens/homem_morena/barba_grisalho.png",
      "atlasScreen": "personagens/homem_morena/barba_grisalho@2x.png",
      "sheet": "personagens/homem/barba_grisalho.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/homem_morena/barba_loiro.png",
+     "atlasScreen": "personagens/homem_morena/barba_loiro@2x.png",
+     "sheet": "personagens/homem/barba_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/homem_morena/barba_ruivo.png",
+     "atlasScreen": "personagens/homem_morena/barba_ruivo@2x.png",
+     "sheet": "personagens/homem/barba_ruivo.json"
+    },
+    {
+     "variant": "cinza",
+     "atlas": "personagens/homem_morena/barba_cinza.png",
+     "atlasScreen": "personagens/homem_morena/barba_cinza@2x.png",
+     "sheet": "personagens/homem/barba_cinza.json"
     }
    ]
   }
