@@ -309,28 +309,6 @@ export const STAR_REVEAL = {
   cutMs: 60,
 } as const
 
-/** The level-up banner: a paper ribbon in the upper third with the new Nível and the seeds it unlocked. */
-export const LEVEL_UP = {
-  title: (level: number) => `Nível ${level}!`,
-  unlocked: 'Novas sementes',
-  /** The ribbon's top, from the screen's top: right under the HUD's medal (a banner, not a modal; critic r2). */
-  top: atDensity(36),
-  /** It slides down into place and back up out of sight. */
-  slideMs: 260,
-  padding: atDensity(6),
-  lineGap: atDensity(3),
-  iconGap: atDensity(2),
-  holdMs: 2600,
-  /** Stars thrown out of the banner as it opens. */
-  sparks: 6,
-  sparkReach: atDensity(18),
-  /** The burst flies this long, the last third fading. */
-  sparkMs: 900,
-  /** The seed's name under its icon, and the space between two seeds. */
-  nameGap: atDensity(1),
-  seedGap: atDensity(6),
-} as const
-
 /**
  * The watering can's moments (Lucas 2026-12-10: it ran dry and filled up without a sign): its water while it is in
  * hand, a notice when it runs dry, and the well's answer when it is filled.

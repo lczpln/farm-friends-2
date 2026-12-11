@@ -40,10 +40,10 @@ export class FigureShadow {
       .setDepth(DEPTH.shadows)
   }
 
-  /** Call after the figure moved or changed frame. */
-  follow(): void {
+  /** Call after the figure moved or changed frame; `groundY` is where its foot touches the ground (below it in a hop). */
+  follow(groundY: number = this.figure.y): void {
     const { figure, cast } = this
-    this.foot.setPosition(figure.x, figure.y)
+    this.foot.setPosition(figure.x, groundY)
     const sun = this.scene.registry.get(SUN_SHADOW_REGISTRY_KEY) as SunShadowKey | undefined
     cast.setVisible(sun !== undefined && figure.visible)
     if (!sun) return
@@ -53,7 +53,7 @@ export class FigureShadow {
     cast
       .setOrigin(figure.originX, figure.originY)
       .setFlipX(figure.flipX)
-      .setPosition(figure.x, figure.y)
+      .setPosition(figure.x, groundY)
       .setAngle(UPRIGHT_TO_GROUND_DEG + SHADOW_CAST_ANGLE_DEG + sun.turn)
       .setScale(figure.scaleX * LYING_WIDTH_SCALE, figure.scaleY * reach)
       .setAlpha(SHADOW_ALPHA * sun.strength)

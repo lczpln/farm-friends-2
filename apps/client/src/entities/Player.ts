@@ -43,9 +43,13 @@ export class Player {
   private readonly world = vec2()
   private readonly moved = vec2()
   private readonly direction = vec2()
+  /** How high a hop has lifted the farmer off the ground (world px); his shadows stay on the ground. */
+  private lift = 0
+  /** A depth over the world (a level-up stands the farmer over its veil), or undefined: his foot's depth. */
+  private raisedDepth: number | undefined
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     start: Vec2,
     private readonly grid: CollisionGrid,
     look: CharacterLook,
@@ -141,6 +145,28 @@ export class Player {
     this.syncSprites(false)
   }
 
+  /** A happy hop (a new Nível): the farmer leaves the ground and lands again, wherever he is going. */
+  hop(look: { height: number; upMs: number; downMs: number }): void {
+    const jump = { lift: 0 }
+    const lift = () => {
+      this.lift = jump.lift
+      this.placeSprite()
+    }
+    this.scene.tweens.chain({
+      targets: jump,
+      tweens: [
+        { lift: look.height, duration: look.upMs, ease: 'Quad.easeOut', onUpdate: lift },
+        { lift: 0, duration: look.downMs, ease: 'Quad.easeIn', onUpdate: lift, onComplete: lift },
+      ],
+    })
+  }
+
+  /** Stands the farmer over everything under `depth` (a level-up's veil), or back in the world with undefined. */
+  setRaised(depth: number | undefined): void {
+    this.raisedDepth = depth
+    this.placeSprite()
+  }
+
   /** Turns to face a ground point (tiles), e.g. the tile being worked. */
   face(u: number, v: number): void {
     this.facing = facingOfTileDelta(u - this.position.x, v - this.position.y, this.facing)
@@ -150,7 +176,13 @@ export class Player {
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
     if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
-    this.sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
-    this.shadow.follow()
+    this.placeSprite()
+  }
+
+  private placeSprite(): void {
+    this.sprite
+      .setPosition(this.world.x, this.world.y - Math.round(this.lift))
+      .setDepth(this.raisedDepth ?? depthOfFoot(this.world.y))
+    this.shadow.follow(this.world.y)
   }
 }
