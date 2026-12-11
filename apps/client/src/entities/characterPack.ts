@@ -6,6 +6,8 @@ interface PackFile {
   key: string
   textureURL?: string
   atlasURL?: string
+  /** A lit atlas's normal map (pecas_luz). */
+  normalMap?: string
   url?: string
 }
 /** A Phaser asset pack: sections of files (atelier writes `atelier` and `meta`). */
