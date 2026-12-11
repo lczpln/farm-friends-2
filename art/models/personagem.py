@@ -694,6 +694,22 @@ CYCLES = {
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),
                    (0.8, {"lift": 0.03, "spine": -6, "arm.r": -8, "arm.l": -8, "fore.r": -120, "fore.l": -120}), (1, {})]),
+    # falar (Lucas 2026-12-10, the farm-creation talk): a loop while a line types out. The left arm (the one nearest the
+    # camera when the speaker faces down-right) swings out of the body's outline (side.l raises it sideways), opens and
+    # holds (the long frames in the character's durations) while the head tips; then the right hand answers with a
+    # smaller beat. At game size (~35 px) only moves several art px outside the silhouette read (critic r1).
+    "falar": (8, [(0, {"arm.l": -20, "fore.l": -40, "arm.r": -8, "fore.r": -20}),
+                  (0.25, {"arm.l": -45, "army.l": -70, "fore.l": -25, "armz.l": 30, "head": 10, "spine": -4}),
+                  (0.375, {"arm.l": -50, "army.l": -78, "fore.l": -20, "armz.l": 35, "head": 10, "spine": -4}),
+                  (0.55, {"arm.l": -25, "fore.l": -45, "head": -2, "arm.r": -20, "fore.r": -40}),
+                  (0.75, {"arm.l": -15, "fore.l": -30, "arm.r": -40, "army.r": 35, "fore.r": -45, "head": -8}),
+                  (1, {"arm.l": -20, "fore.l": -40, "arm.r": -8, "fore.r": -20})]),
+    # concordar: played once by the one listening when a line ends: a nod that bobs the whole body a little (it must
+    # read from behind too, where the face is hidden), both hands opening low at the sides, back to rest
+    "concordar": (6, [(0, {}), (0.3, {"head": 38, "spine": 12, "drop": 0.1, "arm.r": -25, "arm.l": -25, "army.r": 25,
+                                      "army.l": -25, "fore.r": -35, "fore.l": -35}),
+                      (0.55, {"head": -6, "lift": 0.02, "arm.r": -15, "arm.l": -15, "army.r": 15, "army.l": -15}),
+                      (0.8, {"head": 26, "spine": 6, "drop": 0.05, "arm.r": -10, "arm.l": -10}), (1, {})]),
 }
 
 

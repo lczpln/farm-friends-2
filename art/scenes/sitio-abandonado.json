@@ -28,14 +28,16 @@
      "#b7c1bd",
      "@algodao"
     ],
-    "bands": 4,
+    "bands": 6,
     "bandSizes": [
-     0.4,
-     0.25,
-     0.2,
-     0.15
+     0.3,
+     0.18,
+     0.15,
+     0.13,
+     0.12,
+     0.12
     ],
-    "edge": 1,
+    "edge": 6,
     "puffs": {
      "count": 5,
      "size": [
@@ -617,16 +619,6 @@
    "layer": "coisas",
    "shadow": "ground",
    "flip": "x"
-  },
-  {
-   "piece": "gravetos",
-   "at": [
-    344,
-    999
-   ],
-   "anchor": "foot",
-   "layer": "coisas",
-   "shadow": "ground"
   },
   {
    "piece": "toco",

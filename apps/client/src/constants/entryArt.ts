@@ -190,7 +190,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
  * background layers, plus each placement's `flip` from the scene) and the files it names that are not in the pieces
  * atlas (sky and hill layers, a flipped piece's picture) and every ground shadow (the scene's soft `@sombra` pictures).
  */
-export const LIVE_BACKDROP_SCENES: readonly string[] = [ENTRY_SCENE.titleBackdrop]
+export const LIVE_BACKDROP_SCENES: readonly string[] = [ENTRY_SCENE.titleBackdrop, ENTRY_SCENE.abandonedFarm]
 export const liveSceneInfoFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.json`
 export const liveSceneInfoKey = (sceneId: string) => `cena-viva_${sceneId}`
 /** Files of the pieces atlas are named `pecas/<frame>.png` in a scene's info; the rest load under their own path. */

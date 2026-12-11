@@ -119,7 +119,7 @@ import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { WorldWalker } from '../world/WorldWalker'
 import { showNameCard } from '../ui/NameCard'
-import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
+import { litGroundOfMap, worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 import type { WildStagesView } from '../farm/FarmWilds'
 
@@ -303,7 +303,7 @@ export class FarmScene extends Phaser.Scene {
     const waterLife = new WaterLife(this, this.ground, GROUND_TERRAIN.water)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.grass = new GrassBends(this, pieceImages)
-    this.lighting = new WorldLighting(this, this.map, DEBUG_LIGHT_MINUTE)
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages, waterLife.bank)
     if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)

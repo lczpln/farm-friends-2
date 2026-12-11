@@ -287,6 +287,32 @@
      "name": "pick"
     }
    ]
+  },
+  "falar": {
+   "clip": "falar",
+   "frames": 8,
+   "durations": [
+    110,
+    120,
+    200,
+    200,
+    110,
+    130,
+    200,
+    110
+   ]
+  },
+  "concordar": {
+   "clip": "concordar",
+   "frames": 6,
+   "durations": [
+    80,
+    180,
+    220,
+    120,
+    180,
+    100
+   ]
   }
  },
  "tools": {
@@ -351,13 +377,15 @@
  "variants": {
   "morena": {
    "colors": {
-    "pele": "@pele-morena", "pele-braco": "@pele-morena",
+    "pele": "@pele-morena",
+    "pele-braco": "@pele-morena",
     "cabeca": "@pele-morena"
    }
   },
   "escura": {
    "colors": {
-    "pele": "@pele-escura", "pele-braco": "@pele-escura",
+    "pele": "@pele-escura",
+    "pele-braco": "@pele-escura",
     "cabeca": "@pele-escura"
    }
   }

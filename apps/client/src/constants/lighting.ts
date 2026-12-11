@@ -48,6 +48,39 @@ export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
 ]
 
+/** One point of a screen scene's sky ramp: at `minute` its sky band is multiplied from `top` down to `horizon`. */
+export interface SkyLightKey {
+  minute: number
+  top: number
+  horizon: number
+}
+
+/**
+ * A screen scene's sky has its own light instead of the world's (critic r1 on the farm-creation talk: the world's warm
+ * multiply turned the sky olive at dusk): light orange at the horizon rising to blue-violet at dusk, a pink dawn, a
+ * deep blue night, untouched by day. Same hours as DAYLIGHT_KEYS.
+ */
+export const SKY_LIGHT_KEYS: readonly SkyLightKey[] = [
+  { minute: at(0), top: 0x2c3870, horizon: 0x4a5a94 },
+  { minute: at(4, 30), top: 0x2c3870, horizon: 0x4a5a94 },
+  { minute: at(5, 30), top: 0x8a7ab8, horizon: 0xf0b0a0 },
+  { minute: at(6, 30), top: 0xe8e4f4, horizon: 0xffe0c8 },
+  { minute: at(9), top: DAYLIGHT_NEUTRAL, horizon: DAYLIGHT_NEUTRAL },
+  { minute: at(15), top: DAYLIGHT_NEUTRAL, horizon: DAYLIGHT_NEUTRAL },
+  { minute: at(16, 30), top: 0xf2eefc, horizon: 0xfff0dc },
+  { minute: at(17, 30), top: 0xb4aee0, horizon: 0xffc898 },
+  { minute: at(18, 30), top: 0x7468b0, horizon: 0xe89c80 },
+  { minute: at(19, 45), top: 0x2c3870, horizon: 0x4a5a94 },
+]
+/** The sky band is lit in this many hard steps from the horizon up (pixel art: no smooth gradient). */
+export const SKY_LIGHT_BANDS = 6
+/** Rows of checker dither where two sky bands meet, and the dither strip's texture (wider than any screen). */
+export const SKY_DITHER_ROWS = atDensity(1)
+export const SKY_DITHER_WIDTH = 2048
+export const SKY_DITHER_KEY = 'sky-dither'
+/** A screen scene's low-sun glow, as a share of the farm's: the ground warms to peach instead of mustard (critic r1). */
+export const SCREEN_GLOW_SHARE = 0.15
+
 /** Above every y-sorted world sprite and the farmer's ghost, under names, bubbles and the HUD. */
 export const LIGHT_MAP_DEPTH = 750_000
 
