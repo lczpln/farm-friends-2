@@ -1438,6 +1438,14 @@
    {
     "tag": "retrato-down",
     "frame": 0,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 156,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 0,
     "name": "regador.bico",
     "x": 29,
     "y": 129,
@@ -1478,6 +1486,14 @@
    {
     "tag": "retrato-down",
     "frame": 1,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 156,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 1,
     "name": "regador.bico",
     "x": 29,
     "y": 129,
@@ -1518,6 +1534,14 @@
    {
     "tag": "retrato-down",
     "frame": 2,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 156,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 2,
     "name": "regador.bico",
     "x": 29,
     "y": 128,
@@ -1558,6 +1582,14 @@
    {
     "tag": "retrato-down",
     "frame": 3,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 155,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 3,
     "name": "regador.bico",
     "x": 29,
     "y": 128,
@@ -1598,6 +1630,14 @@
    {
     "tag": "retrato-down",
     "frame": 4,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 155,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 4,
     "name": "regador.bico",
     "x": 29,
     "y": 128,
@@ -1638,6 +1678,14 @@
    {
     "tag": "retrato-down",
     "frame": 5,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 155,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 5,
     "name": "regador.bico",
     "x": 29,
     "y": 128,
@@ -1673,6 +1721,14 @@
     "name": "machado.fio",
     "x": -29,
     "y": 93,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 6,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 156,
     "front": true
    },
    {
@@ -1718,6 +1774,14 @@
    {
     "tag": "retrato-down",
     "frame": 7,
+    "name": "picareta.ponta",
+    "x": -4,
+    "y": 156,
+    "front": true
+   },
+   {
+    "tag": "retrato-down",
+    "frame": 7,
     "name": "regador.bico",
     "x": 29,
     "y": 129,
@@ -1758,6 +1822,14 @@
    {
     "tag": "retrato-up",
     "frame": 8,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 80,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 8,
     "name": "regador.bico",
     "x": 83,
     "y": 121,
@@ -1798,6 +1870,14 @@
    {
     "tag": "retrato-up",
     "frame": 9,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 80,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 9,
     "name": "regador.bico",
     "x": 83,
     "y": 121,
@@ -1838,6 +1918,14 @@
    {
     "tag": "retrato-up",
     "frame": 10,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 10,
     "name": "regador.bico",
     "x": 83,
     "y": 121,
@@ -1878,6 +1966,14 @@
    {
     "tag": "retrato-up",
     "frame": 11,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 11,
     "name": "regador.bico",
     "x": 83,
     "y": 120,
@@ -1918,6 +2014,14 @@
    {
     "tag": "retrato-up",
     "frame": 12,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 12,
     "name": "regador.bico",
     "x": 83,
     "y": 120,
@@ -1958,6 +2062,14 @@
    {
     "tag": "retrato-up",
     "frame": 13,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 79,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 13,
     "name": "regador.bico",
     "x": 83,
     "y": 120,
@@ -1993,6 +2105,14 @@
     "name": "machado.fio",
     "x": 141,
     "y": 34,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 14,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 79,
     "front": false
    },
    {
@@ -2038,6 +2158,14 @@
    {
     "tag": "retrato-up",
     "frame": 15,
+    "name": "picareta.ponta",
+    "x": 116,
+    "y": 80,
+    "front": false
+   },
+   {
+    "tag": "retrato-up",
+    "frame": 15,
     "name": "regador.bico",
     "x": 83,
     "y": 121,
@@ -2078,6 +2206,14 @@
    {
     "tag": "retrato-left",
     "frame": 16,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 16,
     "name": "regador.bico",
     "x": 48,
     "y": 111,
@@ -2118,6 +2254,14 @@
    {
     "tag": "retrato-left",
     "frame": 17,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 17,
     "name": "regador.bico",
     "x": 48,
     "y": 111,
@@ -2158,6 +2302,14 @@
    {
     "tag": "retrato-left",
     "frame": 18,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 18,
     "name": "regador.bico",
     "x": 48,
     "y": 111,
@@ -2198,6 +2350,14 @@
    {
     "tag": "retrato-left",
     "frame": 19,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 19,
     "name": "regador.bico",
     "x": 48,
     "y": 110,
@@ -2238,6 +2398,14 @@
    {
     "tag": "retrato-left",
     "frame": 20,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 20,
     "name": "regador.bico",
     "x": 48,
     "y": 110,
@@ -2278,6 +2446,14 @@
    {
     "tag": "retrato-left",
     "frame": 21,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 87,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 21,
     "name": "regador.bico",
     "x": 48,
     "y": 110,
@@ -2313,6 +2489,14 @@
     "name": "machado.fio",
     "x": -3,
     "y": 21,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 22,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 88,
     "front": false
    },
    {
@@ -2358,6 +2542,14 @@
    {
     "tag": "retrato-left",
     "frame": 23,
+    "name": "picareta.ponta",
+    "x": -21,
+    "y": 88,
+    "front": false
+   },
+   {
+    "tag": "retrato-left",
+    "frame": 23,
     "name": "regador.bico",
     "x": 48,
     "y": 111,
@@ -2398,6 +2590,14 @@
    {
     "tag": "retrato-right",
     "frame": 24,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 148,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 24,
     "name": "regador.bico",
     "x": 64,
     "y": 139,
@@ -2438,6 +2638,14 @@
    {
     "tag": "retrato-right",
     "frame": 25,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 148,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 25,
     "name": "regador.bico",
     "x": 64,
     "y": 139,
@@ -2478,6 +2686,14 @@
    {
     "tag": "retrato-right",
     "frame": 26,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 148,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 26,
     "name": "regador.bico",
     "x": 64,
     "y": 138,
@@ -2518,6 +2734,14 @@
    {
     "tag": "retrato-right",
     "frame": 27,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 147,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 27,
     "name": "regador.bico",
     "x": 64,
     "y": 138,
@@ -2558,6 +2782,14 @@
    {
     "tag": "retrato-right",
     "frame": 28,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 147,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 28,
     "name": "regador.bico",
     "x": 64,
     "y": 138,
@@ -2598,6 +2830,14 @@
    {
     "tag": "retrato-right",
     "frame": 29,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 147,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 29,
     "name": "regador.bico",
     "x": 64,
     "y": 138,
@@ -2638,6 +2878,14 @@
    {
     "tag": "retrato-right",
     "frame": 30,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 148,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 30,
     "name": "regador.bico",
     "x": 64,
     "y": 138,
@@ -2673,6 +2921,14 @@
     "name": "machado.fio",
     "x": 115,
     "y": 106,
+    "front": true
+   },
+   {
+    "tag": "retrato-right",
+    "frame": 31,
+    "name": "picareta.ponta",
+    "x": 133,
+    "y": 148,
     "front": true
    },
    {
@@ -2718,6 +2974,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 32,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 124,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 32,
     "name": "regador.bico",
     "x": 31,
     "y": 118,
@@ -2758,6 +3022,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 33,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 124,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 33,
     "name": "regador.bico",
     "x": 31,
     "y": 118,
@@ -2798,6 +3070,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 34,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 124,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 34,
     "name": "regador.bico",
     "x": 31,
     "y": 118,
@@ -2838,6 +3118,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 35,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 123,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 35,
     "name": "regador.bico",
     "x": 31,
     "y": 117,
@@ -2878,6 +3166,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 36,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 123,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 36,
     "name": "regador.bico",
     "x": 31,
     "y": 117,
@@ -2918,6 +3214,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 37,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 123,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 37,
     "name": "regador.bico",
     "x": 31,
     "y": 117,
@@ -2958,6 +3262,14 @@
    {
     "tag": "retrato-down-left",
     "frame": 38,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 124,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 38,
     "name": "regador.bico",
     "x": 31,
     "y": 118,
@@ -2993,6 +3305,14 @@
     "name": "machado.fio",
     "x": -45,
     "y": 55,
+    "front": false
+   },
+   {
+    "tag": "retrato-down-left",
+    "frame": 39,
+    "name": "picareta.ponta",
+    "x": -41,
+    "y": 124,
     "front": false
    },
    {
@@ -3038,6 +3358,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 40,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 166,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 40,
     "name": "regador.bico",
     "x": 42,
     "y": 137,
@@ -3078,6 +3406,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 41,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 166,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 41,
     "name": "regador.bico",
     "x": 42,
     "y": 137,
@@ -3118,6 +3454,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 42,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 166,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 42,
     "name": "regador.bico",
     "x": 42,
     "y": 137,
@@ -3158,6 +3502,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 43,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 165,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 43,
     "name": "regador.bico",
     "x": 42,
     "y": 136,
@@ -3198,6 +3550,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 44,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 165,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 44,
     "name": "regador.bico",
     "x": 42,
     "y": 136,
@@ -3238,6 +3598,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 45,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 165,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 45,
     "name": "regador.bico",
     "x": 42,
     "y": 136,
@@ -3273,6 +3641,14 @@
     "name": "machado.fio",
     "x": 38,
     "y": 114,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 46,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 166,
     "front": true
    },
    {
@@ -3318,6 +3694,14 @@
    {
     "tag": "retrato-down-right",
     "frame": 47,
+    "name": "picareta.ponta",
+    "x": 68,
+    "y": 166,
+    "front": true
+   },
+   {
+    "tag": "retrato-down-right",
+    "frame": 47,
     "name": "regador.bico",
     "x": 42,
     "y": 137,
@@ -3358,6 +3742,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 48,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 48,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3398,6 +3790,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 49,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 49,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3438,6 +3838,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 50,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 50,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3478,6 +3886,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 51,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 51,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3518,6 +3934,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 52,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 52,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3558,6 +3982,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 53,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 69,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 53,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3598,6 +4030,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 54,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 54,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3638,6 +4078,14 @@
    {
     "tag": "retrato-up-left",
     "frame": 55,
+    "name": "picareta.ponta",
+    "x": 44,
+    "y": 70,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-left",
+    "frame": 55,
     "name": "regador.bico",
     "x": 70,
     "y": 112,
@@ -3678,6 +4126,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 56,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 56,
     "name": "regador.bico",
     "x": 81,
     "y": 132,
@@ -3718,6 +4174,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 57,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 57,
     "name": "regador.bico",
     "x": 81,
     "y": 132,
@@ -3758,6 +4222,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 58,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 58,
     "name": "regador.bico",
     "x": 81,
     "y": 132,
@@ -3798,6 +4270,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 59,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 111,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 59,
     "name": "regador.bico",
     "x": 81,
     "y": 131,
@@ -3838,6 +4318,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 60,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 111,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 60,
     "name": "regador.bico",
     "x": 81,
     "y": 131,
@@ -3878,6 +4366,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 61,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 111,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 61,
     "name": "regador.bico",
     "x": 81,
     "y": 131,
@@ -3918,6 +4414,14 @@
    {
     "tag": "retrato-up-right",
     "frame": 62,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 112,
+    "front": false
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 62,
     "name": "regador.bico",
     "x": 81,
     "y": 132,
@@ -3954,6 +4458,14 @@
     "x": 157,
     "y": 73,
     "front": true
+   },
+   {
+    "tag": "retrato-up-right",
+    "frame": 63,
+    "name": "picareta.ponta",
+    "x": 153,
+    "y": 112,
+    "front": false
    },
    {
     "tag": "retrato-up-right",

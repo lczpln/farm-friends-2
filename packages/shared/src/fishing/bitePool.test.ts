@@ -10,7 +10,7 @@ describe('bite pool', () => {
     const night = bitePool('rio', 'bambu', true, 1).map(([f]) => f.id)
     expect(night).toContain('bagre')
     expect(night).toContain('mandi')
-    expect(bitePool('rio', 'ferro', false, 1).map(([f]) => f.id)).toContain('traira')
+    expect(bitePool('rio', 'bronze', false, 1).map(([f]) => f.id)).toContain('traira')
   })
 
   it('picks fish by their share of the pool', () => {

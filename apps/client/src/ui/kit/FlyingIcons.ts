@@ -17,16 +17,21 @@ export interface FlightLook {
   ms: number
   arc: number
   endScale: number
+  /** The size it leaves at (a stone off a rock is smaller than the bag's icon); 1 when left out. */
+  startScale?: number
 }
 
-const DEFAULT_FLIGHT: FlightLook = { ms: FEEL.flyMs, arc: FEEL.flyArc, endScale: 1 }
+export const DEFAULT_FLIGHT: FlightLook = { ms: FEEL.flyMs, arc: FEEL.flyArc, endScale: 1 }
 
 export class FlyingIcons {
   private readonly pool: Phaser.GameObjects.Image[] = []
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** Flies `count` copies of an icon, one after another; `onLand` runs as each one lands. */
+  /**
+   * Flies `count` copies of an icon, one after another; `onLand` runs as each one lands. An icon that starts as
+   * something smaller in the world (a stone off a rock) starts at the look's `startScale` and grows on the way.
+   */
   fly(
     iconId: string,
     from: ScreenPoint,
@@ -37,7 +42,11 @@ export class FlyingIcons {
   ): void {
     const frame = iconFrame(this.scene, iconId)
     for (let i = 0; i < count; i++) {
-      const icon = this.take().setFrame(frame).setPosition(from.x, from.y).setAlpha(0).setScale(1)
+      const icon = this.take()
+        .setFrame(frame)
+        .setPosition(from.x, from.y)
+        .setAlpha(0)
+        .setScale(look.startScale ?? 1)
       const flight = { t: 0 }
       this.scene.tweens.add({
         targets: flight,
@@ -50,7 +59,7 @@ export class FlyingIcons {
           const end = to()
           const x = Phaser.Math.Linear(from.x, end.x, flight.t)
           const lift = Math.sin(flight.t * Math.PI) * look.arc
-          icon.setScale(Phaser.Math.Linear(1, look.endScale, flight.t))
+          icon.setScale(Phaser.Math.Linear(look.startScale ?? 1, look.endScale, flight.t))
           icon.setPosition(Math.round(x), Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift))
         },
         onComplete: () => {

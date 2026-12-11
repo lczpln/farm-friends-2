@@ -34,7 +34,7 @@ export const NAP_UNTIL_SHARE = 0.9 // ... or until the bar is this full
 
 // --- Gathering (proposal) ---
 export type Biome = 'mata' | 'serra' | 'rio' | 'campo'
-/** Trees and rocks on a farm by biome: [small trees, big trees, rocks]. Big trees need the iron axe. */
+/** Trees and rocks on a farm by biome: [small trees, big trees, rocks]. Big trees need the bronze axe. */
 export const NODES: Readonly<Record<Biome, readonly [small: number, big: number, rocks: number]>> = {
   mata: [30, 10, 10],
   serra: [15, 5, 30],

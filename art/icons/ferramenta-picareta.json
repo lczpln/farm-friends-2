@@ -4,78 +4,72 @@
  "outline": {
   "place": "outside"
  },
- "note": "Tool; the base is the iron tier, the other tiers are linked variants (swap of the metal).",
+ "note": "Tool; the base is the iron tier (the start), the other tiers are linked variants (swap of the metal): bronze, prata, ouro.",
  "size": 32,
  "pixels": {
   "shade": false,
   "legend": {
    "A": "@ferro+2",
    "B": "@ferro",
-   "C": "@madeira-escura+2",
-   "D": "@madeira-escura+1",
-   "E": "@madeira-escura",
-   "F": "@madeira-escura-2",
-   "G": "@ferro-2",
-   "H": "@madeira-escura-1",
-   "I": "@algodao",
-   "J": "@madeira+2",
-   "K": "@madeira",
-   "L": "@madeira-1",
-   "M": "@madeira-3",
-   "N": "@madeira-2"
+   "C": "@ferro-2",
+   "D": "@madeira+2",
+   "E": "@madeira",
+   "F": "@madeira-1",
+   "G": "@madeira-3",
+   "H": "@madeira-2"
   },
   "rows": [
    "................................",
    "................................",
    "................................",
-   "............AAAAAAA.............",
-   ".........AAABBBBBBBAA...........",
-   ".......AABBBBBBBBCCCCAA.........",
-   "......ABBBBBBBBBDEEEFBAA........",
-   "......BBBBBBGGGGDEEEFBBBAA......",
-   "....AABBBGGG....DEEEFBBBBB......",
-   "....BBBGGG......EHHHFGBBBBA.....",
-   "...IGGGG...........JK.GGBBBA....",
-   "..................JKLM..GGGA....",
-   ".................JKLM......GI...",
-   "................JKLM............",
-   "...............JKLM.............",
-   "..............JNLM..............",
-   ".............JKLM...............",
-   "............JKLM................",
-   "...........JKLM.................",
-   "..........JKLM..................",
-   ".........JKLM...................",
-   "........JNLM....................",
-   ".......JKLM.....................",
-   "......JKLM......................",
-   ".....JKLM.......................",
-   "....JKLM........................",
-   "...JKLM.........................",
-   "..JNLM..........................",
-   "...LM...........................",
+   "................................",
+   "..............AAAAAAB...........",
+   "............AABCBBBBBAB.........",
+   "...........BCCC.BCCBBBBBDE......",
+   "...................BCBBBBFG.....",
+   ".....................BBBBB......",
+   ".....................DBBBC......",
+   "....................DEFABBB.....",
+   "...................DEFGBBBC.....",
+   "..................DEFG..ABC.....",
+   ".................DHFG...ABC.....",
+   "................DEFG....BBC.....",
+   "...............DEFG......AC.....",
+   "..............DEFG......ABC.....",
+   ".............DEFG.......AC......",
+   "............DEFG........AC......",
+   "...........DHFG.........B.......",
+   "..........DEFG..................",
+   ".........DEFG...................",
+   "........DEFG....................",
+   ".......DEFG.....................",
+   "......DEFG......................",
+   ".....DHFG.......................",
+   "......FG........................",
+   "................................",
+   "................................",
    "................................",
    "................................",
    "................................"
   ]
  },
  "variants": {
-  "madeira": {
-   "label": "Picareta de madeira",
+  "bronze": {
+   "label": "Picareta de bronze",
    "swap": {
-    "ferro": "madeira-escura"
+    "ferro": "tijolo"
    }
   },
-  "aco": {
-   "label": "Picareta de aço",
+  "prata": {
+   "label": "Picareta de prata",
    "swap": {
-    "ferro": "ardosia"
+    "ferro": "agua-brilho"
    }
   },
-  "temperado": {
-   "label": "Picareta de aço temperado",
+  "ouro": {
+   "label": "Picareta de ouro",
    "swap": {
-    "ferro": "agua"
+    "ferro": "milho"
    }
   }
  }

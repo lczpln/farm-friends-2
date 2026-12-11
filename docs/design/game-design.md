@@ -293,7 +293,7 @@ Details below are *proposed:*
   big ones are Mané's with a timer (section 4).
 - **Optional care action** at each workshop (strike the iron on time, keep the kiln's fire, pound with the monjolo's
   rhythm) raises quality; never required, so nobody is excluded.
-- **Tools have no durability (decided); they improve by tiers** (wood, iron, steel...). Tiers gate content: better
+- **Tools have no durability (decided); they improve by tiers** (iron at the start, then bronze, prata, ouro; Lucas 2026-12-11). Tiers gate content: better
   axes fell bigger and harder trees, better pickaxes reach better ores and the deep layer.
 - **Social:** parts are trade items at the fair and on the request board ("need 40 tiles"). A player can open a
   workshop to family and friends: they bring the fuel, the owner gets a small fee and reputation; the best forge
