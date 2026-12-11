@@ -92,7 +92,8 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
         { item: 'botas', variant: 'claras' },
         { item: 'calca', variant: 'caqui' },
         { item: 'camisa', variant: 'azul' },
-        { item: 'cabelo-topete' },
+        // a close crop under the cap: a quiff poked out over it (critic 2026-12-11)
+        { item: 'cabelo-raspado' },
         { item: 'barba' },
         { item: 'boina' },
       ],

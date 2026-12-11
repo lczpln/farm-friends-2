@@ -1,4 +1,4 @@
-{"id": "placa", "label": "Placa (letras claras pintadas na madeira: o Fechado das portas)", "size": 20, "smooth": true, "fill": "@algodao", "outline": false, "case": "upper", "glyphs": {"kind": "bits", "height": 5, "chars": {
+{"id": "placa", "label": "Placa (letras claras pintadas na madeira: o Fechado das portas)", "size": 20, "smooth": true, "fill": "@janela", "outline": false, "case": "upper", "glyphs": {"kind": "bits", "height": 5, "chars": {
   "A": [".#.", "#.#", "###", "#.#", "#.#"],
   "B": ["##.", "#.#", "##.", "#.#", "##."],
   "C": [".##", "#..", "#..", "#..", ".##"],

@@ -3,8 +3,28 @@
  "label": "Avental",
  "slot": "apron",
  "layer": 7,
- "slots": ["avental", "avental-cordao"],
- "colors": {"avental": "@ardosia", "avental-cordao": "@ardosia"},
- "variants": {"couro": {"colors": {"avental": "@madeira", "avental-cordao": "@madeira-escura"}}},
+ "slots": [
+  "avental",
+  "avental-cordao"
+ ],
+ "colors": {
+  "avental": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "brightness": 0.3,
+    "amplitude": 0.08
+   }
+  },
+  "avental-cordao": "@agua"
+ },
+ "variants": {
+  "couro": {
+   "colors": {
+    "avental": "@madeira",
+    "avental-cordao": "@madeira-escura"
+   }
+  }
+ },
  "note": "Meshes of art/models/personagem.py (villager_wear) bound to the body skeleton; drawn over the bare body as a paperdoll layer. A villager piece (Lucas 2026-12-11), reusable by players once the wardrobe unlocks."
 }
