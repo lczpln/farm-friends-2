@@ -22,6 +22,7 @@ import {
 import { splitCharacterSheets, type AssetPack } from '../entities/characterPack'
 import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
+import { useLitPieces } from '../world/litPiecesPack'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
 
 /**
@@ -41,7 +42,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, onPackQueued: 
   load.once(
     `${Phaser.Loader.Events.FILE_KEY_COMPLETE}json-${ATELIER_PACK_JSON_KEY}`,
     (_key: string, _type: string, data: AssetPack) => {
-      const { pack, sheets } = splitCharacterSheets(data)
+      const { pack, sheets } = splitCharacterSheets(useLitPieces(data))
       CharacterSheets.install(load.scene.game, new CharacterSheets(sheets, ATELIER_PATH))
       load.setPath(ATELIER_PATH)
       load.addPack(pack)

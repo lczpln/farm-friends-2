@@ -44,6 +44,7 @@ export class FarmFeel {
     },
   ) {
     feedback.on('harvested', (event) => this.harvested(event))
+    feedback.on('collected', (event) => this.collected(event))
     feedback.on('harvestJudged', (event) => this.harvestJudged(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
@@ -73,6 +74,21 @@ export class FarmFeel {
     )
   }
 
+  /** Not an answer to a touch: it starts right where the thing lies, so it reads as that thing going into the bag. */
+  private collected(event: FeedbackEvents['collected']): void {
+    const { flying, bag, audio } = this.parts
+    flying.fly(
+      event.iconId,
+      { x: event.screenX, y: event.screenY },
+      () => bag.buttonCentre(),
+      1,
+      () => {
+        bag.pulseButton()
+        audio.play(SOUND.itemIn)
+      },
+    )
+  }
+
   /** The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível. */
   private harvestJudged(event: FeedbackEvents['harvestJudged']): void {
     const { labels, stars, hud, audio } = this.parts
@@ -88,7 +104,10 @@ export class FarmFeel {
       xpAt,
       () => hud.levelCentre(),
       { holdMs, flyMs: XP_LABEL.flyMs },
-      () => hud.pulseLevel(),
+      () => {
+        hud.pulseLevel()
+        audio.play(SOUND.xpIn)
+      },
     )
   }
 

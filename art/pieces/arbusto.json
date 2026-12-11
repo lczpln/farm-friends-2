@@ -1,26 +1,59 @@
 {
  "id": "arbusto",
  "label": "arbusto",
- "kit": "bush",
- "colors": {
-  "leaf": "folha",
-  "shade": "pinho",
-  "tip": "grama",
-  "fruit": "flor"
+ "note": "Bush from art/models/arvores.py (Blender): three leaf clumps, each its own slot copa-N.",
+ "glb": {
+  "file": "models/arbusto.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "shadowOval": {
+   "rx": 1,
+   "ry": 1.1,
+   "offsetX": 2,
+   "offsetY": -3
+  }
  },
- "values": {
-  "w": 52,
-  "h": 36,
-  "scale": 12,
-  "scaleShape": "1",
-  "scaleCast": 4,
-  "scaleGrade": 0.6,
-  "scaleGlint": 2,
-  "scaleDome": 2,
-  "scaleDark": 0.5,
-  "scaleLight": 0.25,
-  "scaleSun": 0.08,
-  "depth": 1.6
+ "materials": {
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     11,
+     13
+    ],
+    "shape": 1,
+    "shares": [
+     0.24,
+     0.36,
+     0.32,
+     0.08
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "cast": [
+     3,
+     0
+    ],
+    "grade": 0.5,
+    "hang": 0,
+    "dome": 2,
+    "jitter": 0.5
+   }
+  }
  },
  "polish": {
   "holes": true

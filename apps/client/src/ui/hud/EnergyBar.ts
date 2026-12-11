@@ -5,9 +5,12 @@ import { ENERGY_BAR, ENERGY_COLOURS, HUD_ICON, HUD_LAYER, LOW_ENERGY_SHARE } fro
 import { UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { pulseFeel } from '../kit/feel'
+import { fillSegment } from '../kit/segments'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
 import { energySegments, segmentSpans } from './hudMath'
+import { SOUND } from '../../constants/audio'
+import { askButtonSound } from '../kit/buttonSounds'
 
 type Tones = (typeof ENERGY_COLOURS)[keyof typeof ENERGY_COLOURS]
 
@@ -46,7 +49,10 @@ export class EnergyBar {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.icon)
     this.number = addScreenText(scene, HUD_FONT_KEY).setDepth(UI_DEPTH + HUD_LAYER.number)
-    this.track.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showNumber())
+    this.track.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      askButtonSound(scene, SOUND.tap)
+      this.showNumber()
+    })
     this.blink = scene.time.addEvent({
       delay: ENERGY_BAR.blinkMs,
       loop: true,
@@ -124,7 +130,7 @@ export class EnergyBar {
     this.fill.clear()
     spans.forEach((span, i) => {
       const width = i < full ? span.width : i === full ? Math.round(span.width * partial) : 0
-      if (width > 0) this.segment(innerLeft + span.x, innerTop, width, innerHeight, tones)
+      if (width > 0) fillSegment(this.fill, innerLeft + span.x, innerTop, width, innerHeight, tones)
     })
     this.number.setVisible(this.isLow || this.numberUntil > 0)
     if (this.number.visible) {
@@ -135,12 +141,5 @@ export class EnergyBar {
         Math.round(innerTop + innerHeight / 2 - this.number.height / 2),
       )
     }
-  }
-
-  /** One segment: a lit top row, the body, a shaded bottom row (light from above). */
-  private segment(x: number, y: number, width: number, height: number, tones: Tones): void {
-    this.fill.fillStyle(tones.body).fillRect(x, y, width, height)
-    this.fill.fillStyle(tones.light).fillRect(x, y, width, 1)
-    this.fill.fillStyle(tones.shade).fillRect(x, y + height - 1, width, 1)
   }
 }

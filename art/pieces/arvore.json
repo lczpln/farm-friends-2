@@ -1,80 +1,103 @@
 {
  "id": "arvore",
  "label": "arvore",
- "kit": "tree",
- "colors": {
-  "leaf": "folha",
-  "shade": "pinho",
-  "tip": "grama",
-  "bark": "madeira-escura",
-  "ridge": "madeira"
+ "note": "Broadleaf tree from art/models/arvores.py (Blender): a bark trunk forking into limbs under a crown of leaf clumps, each clump its own slot copa-N (the wind moves them). Presets swap the model.",
+ "glb": {
+  "file": "models/arvore.glb",
+  "unit": 2,
+  "textureMode": "material"
  },
- "values": {
-  "crownW": 120,
-  "crownH": 108,
-  "trunkH": 64,
-  "trunkW": 20,
-  "flare": 1.5,
-  "roots": 2,
-  "scale": 11,
-  "scaleTall": 1.2,
-  "scaleShape": "1",
-  "scaleRim": 1,
-  "scaleDark": 0.55,
-  "scaleLight": 0.28,
-  "scaleSun": 0.08,
-  "scaleTop": 0.6,
-  "scaleCast": 4,
-  "scaleGrade": 0.6,
-  "scaleGlint": 2,
-  "barkFlat": 1,
-  "taper": 0.8,
-  "scaleDome": 2,
-  "crownRound": 1,
-  "crownIrregular": 0,
-  "lump": 0.32,
-  "lobes": 6,
-  "limbs": 7,
-  "limbLen": 0.7,
-  "tuft": 0.56,
-  "limbSpread": 58,
-  "branchW": 0.5
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "cyl"
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     13,
+     15
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     3,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
+    "dome": 2,
+    "jitter": 0.5
+   }
+  }
  },
  "polish": {
   "holes": true
  },
  "density": 2,
  "presets": {
-  "Galhos A": {
-   "seed": 1
-  },
+  "Galhos A": {},
   "Galhos B": {
-   "seed": 3
+   "glb": {
+    "rot": [
+     0,
+     180,
+     0
+    ]
+   }
   },
   "Galhos C": {
-   "seed": 4
+   "glb": {
+    "rot": [
+     0,
+     -110,
+     0
+    ]
+   }
   },
   "Larga": {
-   "seed": 2,
-   "crownW": 150,
-   "limbSpread": 70,
-   "limbLen": 0.6
+   "glb": {
+    "file": "models/arvore-larga.glb"
+   }
   },
   "Alta": {
-   "seed": 6,
-   "crownW": 96,
-   "crownH": 130,
-   "limbSpread": 40,
-   "trunkH": 72
+   "glb": {
+    "file": "models/arvore-alta.glb"
+   }
   },
   "Pequena": {
-   "seed": 5,
-   "crownW": 84,
-   "crownH": 80,
-   "trunkH": 40,
-   "trunkW": 14,
-   "limbs": 4,
-   "tuft": 0.62
+   "glb": {
+    "file": "models/arvore-pequena.glb"
+   }
+  },
+  "Nova": {
+   "glb": {
+    "file": "models/arvore-pequena.glb",
+    "unit": 1.5
+   }
   }
  }
 }

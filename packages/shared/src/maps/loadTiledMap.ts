@@ -33,12 +33,15 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
   const areaOf = (object: TiledObject): GroundPolygon => objectArea(object, toTile)
 
   const collision = new CollisionGrid(tiled.width, tiled.height)
+  const blockers: GroundPolygon[] = []
   for (const object of objectsOf(tiled, MAP_LAYER.collision)) {
     if (object.point) {
       problems.push(`collision object ${object.id} is a point; draw a polygon or rectangle`)
       continue
     }
-    collision.blockPolygon(areaOf(object))
+    const area = areaOf(object)
+    blockers.push(area)
+    collision.blockPolygon(area)
   }
 
   // Pieces are tile objects from atelier's pieces tileset: the point is the foot, the tile names the atlas frame,
@@ -82,7 +85,7 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
   }
 
   if (problems.length > 0) throw new MapFormatError(problems)
-  return { widthTiles: tiled.width, heightTiles: tiled.height, collision, pieces, spawns, zones, doors }
+  return { widthTiles: tiled.width, heightTiles: tiled.height, collision, blockers, pieces, spawns, zones, doors }
 }
 
 function objectsOf(tiled: TiledMap, layerName: string): TiledObject[] {

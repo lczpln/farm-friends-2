@@ -22,11 +22,11 @@ export function addAtlasLoop(scene: Phaser.Scene, atlasKey: string, key: string)
   if (!names.length || scene.anims.exists(key)) return names.length
   const data = names.map((name) => atlas.get(name).customData as LoopFrameData)
   const durations = data.map((frame) => frame.duration ?? MS_PER_SECOND)
-  // The shortest frame sets the rate; longer frames add their extra time.
+  // Phaser 4 shows a frame for its own `duration` (ms), not the rate's time plus it; the shortest sets the rate.
   const frameMs = Math.min(...durations)
   scene.anims.create({
     key,
-    frames: names.map((frame, n) => ({ key: atlasKey, frame, duration: durations[n]! - frameMs })),
+    frames: names.map((frame, n) => ({ key: atlasKey, frame, duration: durations[n]! })),
     frameRate: MS_PER_SECOND / frameMs,
     repeat: data[0]?.once ? PLAY_ONCE : LOOP_FOREVER,
   })

@@ -31,6 +31,7 @@ import {
 } from './daylight'
 import { glowAtlas } from './glowTexture'
 import { loopOnPiece } from './pieceEffects'
+import { PieceLighting } from './PieceLighting'
 import { pieceNameOf } from './pieceName'
 import type { LitGround } from './worldBounds'
 
@@ -110,6 +111,8 @@ export class WorldLighting {
   /** Who carries the moving light (the farmer), if anyone. */
   private carrier: { x: number; y: number } | undefined
   private readonly atmosphere: Atmosphere
+  /** The pieces lit by their normal maps: the hour's sun and the lamps. */
+  private readonly pieceLighting: PieceLighting
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
   readonly hour: AmbientHour = { minute: 0, lights: 0 }
 
@@ -133,6 +136,7 @@ export class WorldLighting {
     this.groundDiamond = ground.outline.map((at) => new Phaser.Math.Vector2(at.x, at.y))
     this.sky = ground.sky
     this.glowShare = ground.glowShare ?? 1
+    this.pieceLighting = new PieceLighting(scene)
     this.sunGlow = scene.add
       .graphics()
       .setDepth(LIGHT_MAP_DEPTH + SUN_GLOW_OVER_MAP)
@@ -146,8 +150,9 @@ export class WorldLighting {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
   }
 
-  /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot, and its night effects. */
+  /** Adds the lights of every piece that carries some (PIECE_LIGHTS), at the piece's foot, its lamps and night effects. */
   addPieceLights(pieces: readonly Phaser.GameObjects.Image[]): void {
+    this.pieceLighting.addPieceLamps(pieces)
     for (const piece of pieces) {
       const night = PIECE_NIGHT_EFFECTS[pieceNameOf(piece)]
       const sprite = night ? loopOnPiece(this.scene, piece, night) : undefined
@@ -187,6 +192,7 @@ export class WorldLighting {
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
     this.hour.lights = lights
+    this.pieceLighting.update(minute, lights, colour)
     this.sunGlow.setVisible(glow !== 0)
     if (glow !== 0 && glow !== this.glowDrawn) {
       this.glowDrawn = glow

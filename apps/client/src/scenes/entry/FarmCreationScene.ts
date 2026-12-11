@@ -10,7 +10,10 @@ import {
 import Phaser from 'phaser'
 import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
-import { CHARACTER_CYCLE, DEFAULT_LOOK } from '../../constants/character'
+import { GameAudio } from '../../audio/GameAudio'
+import { ENTRY_MUSIC, NPC_VOICE, SOUND } from '../../constants/audio'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
+import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
   BUTTON_FONT_KEY,
   NOTE_MARKER_ICON,
@@ -82,6 +85,7 @@ export class FarmCreationScene extends Phaser.Scene {
   private talked = false
   /** Tio Cedinho gestures as he talks, the player nods. */
   private gestures: TalkGestures | undefined
+  private audio!: GameAudio
 
   constructor() {
     super(SCENE_KEY.farmCreation)
@@ -99,6 +103,10 @@ export class FarmCreationScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this)
+    this.audio = new GameAudio(this)
+    this.audio.load([SOUND.tap, NPC_VOICE.uncle])
+    playButtonSounds(this, this.audio)
+    this.audio.playAcrossScenes(ENTRY_MUSIC)
     const stage = new LivingStage(this, ENTRY_SCENE.abandonedFarm, (height) => this.backdropTop(height))
     this.addCharacters(stage.bounds)
     // One pool between the two feet lights them both.
@@ -136,7 +144,7 @@ export class FarmCreationScene extends Phaser.Scene {
   /** The uncle at the foot of the porch steps, the player in front of him, facing each other. */
   private addCharacters(backdrop: StageBounds): void {
     const place = (look: CharacterLook, foot: { x: number; y: number }, facing: Facing): Talker => {
-      const doll = new Paperdoll(this, look)
+      const doll = new Paperdoll(this, look, TALK_DOLL_CYCLES)
       doll.sprite.setPosition(backdrop.x + foot.x, backdrop.y + foot.y).setDepth(ENTRY_DEPTH.characters)
       doll.play(CHARACTER_CYCLE.idle, facing)
       return { doll, facing }
@@ -152,6 +160,7 @@ export class FarmCreationScene extends Phaser.Scene {
       this.scale.width / 2,
       this.scale.height - LAYOUT.dialogFromBottom,
       ENTRY_TEXT.uncleName,
+      (semitones) => this.audio.play(NPC_VOICE.uncle, semitones),
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
     this.gestures?.follow(box)

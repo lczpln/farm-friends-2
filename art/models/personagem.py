@@ -381,6 +381,12 @@ def basis(z_to, x_to):
     return Matrix((x, z.cross(x), z)).transposed()
 
 
+# The axe is held turned on its side (Lucas 2026-12-11: "virado de lado com a lâmina voltada para a árvore"): its
+# edge faces across, toward the body's right, the way the level swing travels at the hit, not down as for an
+# overhead chop (its small z rolls it back level once the right arm comes in to meet the left hand)
+AXE_EDGE = (-1, 0, 0.5)
+
+
 def tools(arm, bones, art_per_unit):
     hand = Vector(bones["forearm.r"][1])
     unit = 1 / art_per_unit
@@ -397,6 +403,14 @@ def tools(arm, bones, art_per_unit):
     mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
+    # machado: held like the hoe (handle forward and out to the right), turned on its side (AXE_EDGE), gripped a third
+    # up the handle (the left hand takes the knob) and a little larger than the hoe so the bit is the biggest light
+    # mass in hand (critic r10: a long thin handle read as a spear)
+    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.3, hand,
+          [("machado.fio", (8, 28.5, 0))])
+    # foice: the long brush hook, held the same way, its hook opening forward and down
+    mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
+          [("foice.lamina", (13, 44, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -427,7 +441,8 @@ def pose(arm, frame, v):
     for side in ("l", "r"):
         key_world(arm, f"thigh.{side}", (thigh + v.get(f"thigh.{side}", 0), 0, 0), frame)
         key_world(arm, f"shin.{side}", (knee + v.get(f"shin.{side}", 0), 0, 0), frame)
-        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), v.get(f"side.{side}", 0), v.get(f"armz.{side}", 0)), frame)
+        key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), v.get(f"army.{side}", 0), v.get(f"armz.{side}", 0)),
+                  frame)
         key_world(arm, f"forearm.{side}", (v.get(f"fore.{side}", -6), 0, 0), frame)
     key_lift(arm, v.get("lift", 0) - v.get("drop", 0), frame)
 
@@ -448,6 +463,13 @@ def walk(arm):
         pose(arm, frame, v)
     action(arm, "walk", 8, at)
 
+
+# The rocar rest: the foice hangs low, its handle sloping down and a little to the side, so in the back views (where
+# a tool held forward points away from the camera and climbs the screen) it never stands over the hat (critic r7)
+ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
+
+# The cortar rest: the axe held in both hands, the left on the knob below the right
+CORTAR_REST = {"arm.r": -20, "army.r": -29, "arm.l": 0, "army.l": 22, "armz.l": -23, "fore.l": -6}
 
 # the portrait (character screen, Lucas 2026-12-10): drawn at PORTRAIT_ART px tall, the torso, arms and head rise one
 # whole art pixel on the in-breath (the legs stay), so the breath shows and never shuffles shading below a pixel
@@ -484,6 +506,52 @@ CYCLES = {
     "plantar": (6, [(0, {"arm.r": -10}), (0.35, {"drop": 0.26, "spine": 20, "arm.r": -45, "fore.r": -10}),
                     (0.55, {"drop": 0.28, "spine": 22, "arm.r": -50, "fore.r": -5}),
                     (0.75, {"drop": 0.22, "spine": 16, "arm.r": -40}), (1, {"arm.r": -10})]),
+    # cortar (Lucas 2026-12-11: like the rocar stroke, the axe turned on its side, its edge toward the tree, held in both
+    # hands): the right hand a third up the handle, the left on the knob below it, two fists apart (the left arm's
+    # angles are solved so the hand meets the knob on both builds; the right arm comes in, army.r, to meet it). The
+    # torso winds round and the axe is drawn back behind the body, its bit up at the shoulder so it shows past the back
+    # (critic r10/r11: never raised beside the head, never hidden), then swung into the trunk straight in front at chest
+    # height, the handle tipped up about 27 degrees: in the iso front views a level handle runs toward the camera and
+    # draws the bit at the feet, tipped up it bites at the hands' screen height (critic r11) (the hit on frame 3, t=0.33, the game holds it), a yank to pull the bit out, then back
+    "cortar": (6, [(0, CORTAR_REST),
+                   (0.16, {"arm.r": -26, "army.r": -42, "armz.r": 50, "arm.l": 29, "army.l": 38, "armz.l": -11,
+                           "fore.r": -10, "fore.l": 2, "spine": -6, "twist": 115, "drop": 0.08, "head": -4}),
+                   (0.33, {"arm.r": -66, "army.r": -35, "arm.l": -1, "army.l": 49, "armz.l": 42, "fore.r": 10,
+                           "fore.l": -27, "spine": 10, "twist": 36, "drop": 0.1}),
+                   (0.5, {"arm.r": -56, "army.r": -29, "arm.l": 11, "army.l": 39, "armz.l": 52, "fore.r": 12,
+                          "fore.l": -18, "spine": 6, "twist": 42, "drop": 0.08}),
+                   (0.7, {"arm.r": -46, "army.r": -29, "arm.l": 9, "army.l": 33, "armz.l": 46, "fore.r": 6,
+                          "fore.l": -13, "spine": 3, "twist": 40, "drop": 0.03}),
+                   (1, CORTAR_REST)]),
+    # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
+    # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
+    # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the
+    # weeds (the cut on frame 4, t=0.375 shows there), carried on round low to the far hip (critic r7: after the cut the
+    # tip never rises over the shoulder), then back to rest low
+    "rocar": (8, [(0, ROCAR_REST),
+                  (0.125, {"arm.r": -28, "arm.l": -26, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": -2,
+                           "twist": 38, "drop": 0.07}),
+                  (0.25, {"arm.r": -22, "arm.l": -20, "armz.l": -22, "fore.r": 22, "fore.l": 22, "spine": -4,
+                          "twist": 72, "drop": 0.12, "head": -4}),
+                  (0.375, {"arm.r": -26, "arm.l": -22, "armz.l": -20, "fore.r": -6, "fore.l": -6, "spine": 26,
+                           "twist": 4, "drop": 0.16}),
+                  (0.5, {"arm.r": -20, "arm.l": -18, "armz.l": -18, "fore.r": 8, "fore.l": 8, "spine": 22, "twist": -45,
+                         "drop": 0.14}),
+                  (0.625, {"arm.r": -12, "arm.l": -10, "armz.l": -16, "fore.r": 16, "fore.l": 16, "spine": 16,
+                           "twist": -60, "drop": 0.1}),
+                  (0.75, {"arm.r": -14, "arm.l": -12, "armz.l": -16, "fore.r": 10, "fore.l": 10, "spine": 8,
+                          "twist": -38, "drop": 0.05}),
+                  (0.875, {"arm.r": -14, "arm.l": -12, "armz.l": -15, "fore.r": 16, "fore.l": 16, "spine": 3,
+                           "twist": -22, "drop": 0.02}),
+                  (1, ROCAR_REST)]),
+    # catar: a deep stoop, both hands to the twigs on the ground, held while they are gathered (the pick on frame 3,
+    # critic r1: show the stoop), then up with the bundle at the chest
+    "catar": (6, [(0, {}),
+                  (0.16, {"drop": 0.14, "spine": 24, "arm.r": -30, "arm.l": -30}),
+                  (0.33, {"drop": 0.24, "spine": 38, "arm.r": -48, "arm.l": -44, "fore.r": -10, "fore.l": -10}),
+                  (0.5, {"drop": 0.24, "spine": 38, "arm.r": -46, "arm.l": -42, "fore.r": -14, "fore.l": -14}),
+                  (0.7, {"drop": 0.06, "spine": 8, "arm.r": -40, "arm.l": -40, "fore.r": -80, "fore.l": -80}),
+                  (1, {})]),
     # colher: down, both hands on the plant, a pull up (the pull on frame 3)
     "colher": (6, [(0, {}), (0.35, {"drop": 0.2, "spine": 30, "arm.r": -40, "arm.l": -40}),
                    (0.55, {"drop": 0.06, "spine": -8, "arm.r": -70, "arm.l": -70, "fore.r": -40, "fore.l": -40}),
@@ -493,16 +561,16 @@ CYCLES = {
     # holds (the long frames in the character's durations) while the head tips; then the right hand answers with a
     # smaller beat. At game size (~35 px) only moves several art px outside the silhouette read (critic r1).
     "falar": (8, [(0, {"arm.l": -20, "fore.l": -40, "arm.r": -8, "fore.r": -20}),
-                  (0.25, {"arm.l": -45, "side.l": -70, "fore.l": -25, "armz.l": 30, "head": 10, "spine": -4}),
-                  (0.375, {"arm.l": -50, "side.l": -78, "fore.l": -20, "armz.l": 35, "head": 10, "spine": -4}),
+                  (0.25, {"arm.l": -45, "army.l": -70, "fore.l": -25, "armz.l": 30, "head": 10, "spine": -4}),
+                  (0.375, {"arm.l": -50, "army.l": -78, "fore.l": -20, "armz.l": 35, "head": 10, "spine": -4}),
                   (0.55, {"arm.l": -25, "fore.l": -45, "head": -2, "arm.r": -20, "fore.r": -40}),
-                  (0.75, {"arm.l": -15, "fore.l": -30, "arm.r": -40, "side.r": 35, "fore.r": -45, "head": -8}),
+                  (0.75, {"arm.l": -15, "fore.l": -30, "arm.r": -40, "army.r": 35, "fore.r": -45, "head": -8}),
                   (1, {"arm.l": -20, "fore.l": -40, "arm.r": -8, "fore.r": -20})]),
     # concordar: played once by the one listening when a line ends: a nod that bobs the whole body a little (it must
     # read from behind too, where the face is hidden), both hands opening low at the sides, back to rest
-    "concordar": (6, [(0, {}), (0.3, {"head": 38, "spine": 12, "drop": 0.1, "arm.r": -25, "arm.l": -25, "side.r": 25,
-                                      "side.l": -25, "fore.r": -35, "fore.l": -35}),
-                      (0.55, {"head": -6, "lift": 0.02, "arm.r": -15, "arm.l": -15, "side.r": 15, "side.l": -15}),
+    "concordar": (6, [(0, {}), (0.3, {"head": 38, "spine": 12, "drop": 0.1, "arm.r": -25, "arm.l": -25, "army.r": 25,
+                                      "army.l": -25, "fore.r": -35, "fore.l": -35}),
+                      (0.55, {"head": -6, "lift": 0.02, "arm.r": -15, "arm.l": -15, "army.r": 15, "army.l": -15}),
                       (0.8, {"head": 26, "spine": 6, "drop": 0.05, "arm.r": -10, "arm.l": -10}), (1, {})]),
 }
 

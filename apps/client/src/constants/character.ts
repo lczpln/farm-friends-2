@@ -36,8 +36,25 @@ export const CHARACTER_CYCLE = {
   nod: 'concordar',
   /** The character screen's bigger farmer (its own sheets, PORTRAIT_SHEET_SUFFIX): it breathes and blinks. */
   portrait: 'retrato',
+  /** The machado: a two-handed overhead chop into a trunk (the hit on its event frame). */
+  chop: 'cortar',
+  /** The foice: a low sweep through tall weeds. */
+  cut: 'rocar',
+  gather: 'catar',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
+
+/**
+ * The cycles the entry screens' dolls play: they only stand. Only that part of each sheet is baked there, so changing
+ * a look stays quick however many work cycles the sheets carry.
+ */
+export const ENTRY_DOLL_CYCLES: readonly CharacterCycle[] = [CHARACTER_CYCLE.idle]
+/** The farm-creation talk's dolls: standing, gesturing while they talk, nodding while they listen. */
+export const TALK_DOLL_CYCLES: readonly CharacterCycle[] = [
+  CHARACTER_CYCLE.idle,
+  CHARACTER_CYCLE.talk,
+  CHARACTER_CYCLE.nod,
+]
 
 /** How a character looks (body, skin, what they wear) and one worn item: the shared shape the server stores. */
 export type { CharacterLook, WearChoice as WornItem }

@@ -30,6 +30,15 @@ export function mixColour(from: number, to: number, t: number): number {
   return mixed
 }
 
+/** Multiplies two 0xRRGGBB colours channel by channel (a light on a surface). */
+export function multiplyColour(a: number, b: number): number {
+  let product = 0
+  for (const shift of [16, 8, 0]) {
+    product |= Math.round((((a >> shift) & CHANNEL_MAX) * ((b >> shift) & CHANNEL_MAX)) / CHANNEL_MAX) << shift
+  }
+  return product
+}
+
 /**
  * The day's light at a minute of the Brasília day (0..1440), read from a ramp of keys in order of minute that wraps
  * at midnight. Writes into `out` so the per-frame call allocates nothing.

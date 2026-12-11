@@ -315,6 +315,15 @@
         "audio/sfx/canto_sapo_2.m4a"
       ]
     },
+    "carregado": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/carregado.ogg",
+        "audio/sfx/carregado.m4a"
+      ]
+    },
     "carretilha_loop": {
       "kind": "sfx",
       "loop": true,
@@ -1026,6 +1035,24 @@
         "audio/sfx/foice_2.m4a"
       ]
     },
+    "foice_zas_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/foice_zas_1.ogg",
+        "audio/sfx/foice_zas_1.m4a"
+      ]
+    },
+    "foice_zas_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/foice_zas_2.ogg",
+        "audio/sfx/foice_zas_2.m4a"
+      ]
+    },
     "fole": {
       "kind": "sfx",
       "loop": false,
@@ -1674,6 +1701,15 @@
         "audio/sfx/toco_arrancar.m4a"
       ]
     },
+    "toras_caem": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/toras_caem.ogg",
+        "audio/sfx/toras_caem.m4a"
+      ]
+    },
     "trovao_longe": {
       "kind": "sfx",
       "loop": false,
@@ -1835,6 +1871,15 @@
         "audio/sfx/visita_chega.ogg",
         "audio/sfx/visita_chega.m4a"
       ]
+    },
+    "xp_ganho": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/xp_ganho.ogg",
+        "audio/sfx/xp_ganho.m4a"
+      ]
     }
   },
   "variants": {
@@ -1949,6 +1994,10 @@
     "foice": [
       "foice_1",
       "foice_2"
+    ],
+    "foice_zas": [
+      "foice_zas_1",
+      "foice_zas_2"
     ],
     "galinha": [
       "galinha_1",

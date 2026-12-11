@@ -60,6 +60,8 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 0, quality: 0 })).toBeNull()
     expect(parsePlayerCommand({ type: 'ship', itemId: 'rabanete', qty: 1, quality: 9 })).toBeNull()
     expect(parsePlayerCommand({ type: 'tick' })).toBeNull()
+    expect(parsePlayerCommand({ type: 'cut', pieceId: 12, stage: 'mato' })).toEqual({ type: 'cut', pieceId: 12 })
+    expect(parsePlayerCommand({ type: 'cut', pieceId: 0 })).toBeNull()
     expect(parsePlayerCommand('till')).toBeNull()
     expect(parsePlayerCommand(null)).toBeNull()
   })

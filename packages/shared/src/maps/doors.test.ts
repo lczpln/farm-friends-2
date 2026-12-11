@@ -14,6 +14,7 @@ const map: GameMap = {
   widthTiles: 36,
   heightTiles: 36,
   collision: new CollisionGrid(36, 36),
+  blockers: [],
   pieces: [],
   spawns: new Map(),
   zones: [],

@@ -2,6 +2,7 @@ import type { FarmContext } from '../farming/plots'
 import { applyTilesToGround } from '../farming/plots'
 import type { Ground } from '../ground/Ground'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import type { WildSpots } from '../wilds/wildSpots'
 import { seasonGrowth } from '../seasons/seasonGrowth'
 import type { AppliedCommand } from './applied'
 import { recordDice, replayDice } from './dice'
@@ -12,11 +13,20 @@ import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
 export interface FarmState {
   doc: PlayerDoc
   ground: Ground
+  /** The map's wild pieces (what the player can cut); none on a farm without them. */
+  wilds?: WildSpots
 }
 
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
 export function farmContext(state: FarmState, now: EpochMs, random?: () => number): FarmContext {
-  return { doc: state.doc, ground: state.ground, now, growth: seasonGrowth(state.doc.farm.biome), random }
+  return {
+    doc: state.doc,
+    ground: state.ground,
+    now,
+    growth: seasonGrowth(state.doc.farm.biome),
+    random,
+    wilds: state.wilds,
+  }
 }
 
 /**

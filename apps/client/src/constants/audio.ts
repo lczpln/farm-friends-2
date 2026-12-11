@@ -34,13 +34,54 @@ export const SOUND = {
   coin: 'moeda',
   sell: 'venda',
   buy: 'compra',
+  /** The "+XP" lands in the Nível medal. */
+  xpIn: 'xp_ganho',
+  /** The loading hen reaches the end of her straw: the map is ready. */
+  mapReady: 'carregado',
   till: 'enxada',
   plant: 'plantar',
   water: 'regar',
   harvest: 'colher',
   drawWater: 'gotas',
+  /** A blow of the machado on a trunk (variants machado_1..3). */
+  chop: 'machado',
+  /** The creak and crash of a felled tree. */
+  treeFalls: 'arvore_cai',
+  /** A stump wrenched out. */
+  stumpPulled: 'toco_arrancar',
+  /** The foice through tall weeds (variants foice_1..2). */
+  scythe: 'foice',
+  /** The foice's blade whistling through the air before the cut (variants foice_zas_1..2). */
+  scytheWhoosh: 'foice_zas',
+  /** A fallen tree's logs thudding on the grass. */
+  logsLand: 'toras_caem',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',
+} as const
+
+/** The title theme: from the title through the entry screens, faded out when the farm comes in (GameAudio.playAcrossScenes). */
+export const ENTRY_MUSIC = 'tema'
+
+/** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js; tia, mane, zeca, ferreiro and feirante are exported for when they talk). */
+export const NPC_VOICE = {
+  uncle: 'fala_tio',
+} as const
+
+/**
+ * How a typed line is voiced (audio/demo-falas.cx.js, as voiced-gibberish games do): one syllable every
+ * `lettersPerSyllable` letters of a word, each word on its own pitch (a random step of up to `wordSpread` semitones,
+ * the first word `firstWordLift` higher, the line falling `lineFall` over its words), the last word falling
+ * `endFall` or, on a question, rising `questionRise` over its syllables.
+ */
+export const DIALOG_VOICE = {
+  lettersPerSyllable: 2.5,
+  wordSpread: 1.2,
+  firstWordLift: 0.8,
+  lineFall: 1.5,
+  endFall: 1.5,
+  questionRise: 3,
+  /** More syllables than this due in one frame means the line was skipped to its end: stay quiet. */
+  maxDuePerFrame: 2,
 } as const
 
 /** Day ambience per biome (amb_<biome>). */
@@ -100,3 +141,18 @@ export const SOUND_STREAK = {
 } as const
 /** The rising tick of each star of a harvest, one scale step per star. */
 export const STAR_TICK_STEPS: readonly number[] = [0, 4, 7]
+
+/** The groups the player sets apart in the menu under the Nível medal. */
+export type SoundGroup = 'music' | 'ambience' | 'effects'
+/** The group of each bus (a bus not listed is an effect: soundSettings.groupOfBus). */
+export const SOUND_GROUP_OF_BUS: Readonly<Record<string, SoundGroup>> = {
+  music: 'music',
+  ambience: 'ambience',
+  jingle: 'effects',
+  sfx: 'effects',
+  ui: 'effects',
+}
+/** Whole steps of a group's volume (one segment each on its track). */
+export const SOUND_LEVELS = 5
+/** Where this browser keeps the player's sound settings (Lucas 2026-12-11: on the device, not on the server). */
+export const SOUND_SETTINGS_STORAGE_KEY = 'ff2.sound'

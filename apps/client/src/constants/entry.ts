@@ -359,6 +359,14 @@ export const LOADING_HEN = {
   walkTag: 'walk-right',
   runTag: 'correr-right',
   peckTag: 'ciscar-right',
+  /**
+   * Caught up with the straw she rests in a loop of cycles (ms each): pecking, then looking around, so a long wait
+   * never shows her frozen.
+   */
+  rest: [
+    { tag: 'ciscar-right', ms: 1800 },
+    { tag: 'idle-right', ms: 1400 },
+  ] as readonly { tag: string; ms: number }[],
   /** The sheet's event on the frames her beak hits the straw, and the point at her beak's tip. */
   peckEvent: 'bica',
   beakPoint: 'bico',

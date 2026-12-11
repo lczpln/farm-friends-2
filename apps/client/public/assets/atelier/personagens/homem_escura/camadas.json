@@ -2,11 +2,11 @@
  "character": "homem",
  "variant": "escura",
  "frameArt": [
-  105,
-  86
+  121,
+  95
  ],
  "pivot": [
-  52,
+  60,
   63
  ],
  "pixelScale": 2,
@@ -61,10 +61,10 @@
    "durations": [
     70,
     90,
+    80,
     40,
     70,
-    70,
-    60
+    50
    ],
    "dirs": [
     "down",
@@ -150,18 +150,16 @@
    ]
   },
   {
-   "name": "falar",
-   "frames": 8,
+   "name": "cortar",
+   "frames": 6,
    "fps": 8,
    "loop": true,
    "durations": [
-    110,
-    120,
-    200,
-    200,
-    110,
+    80,
+    80,
+    90,
+    70,
     130,
-    200,
     110
    ],
    "dirs": [
@@ -176,17 +174,43 @@
    ]
   },
   {
-   "name": "concordar",
+   "name": "rocar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    60,
+    50,
+    70,
+    150,
+    90,
+    60,
+    130,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "catar",
    "frames": 6,
    "fps": 8,
    "loop": true,
    "durations": [
-    80,
-    180,
-    220,
+    70,
+    90,
+    110,
+    170,
     120,
-    180,
-    100
+    90
    ],
    "dirs": [
     "down",
@@ -201,9 +225,9 @@
   }
  ],
  "body": {
-  "atlas": "personagens/homem_escura/corpo.png",
+  "atlas": "personagens/homem_escura.png",
   "atlasScreen": "personagens/homem_escura/corpo@2x.png",
-  "sheet": "personagens/homem/corpo.json",
+  "sheet": "personagens/homem_escura/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [

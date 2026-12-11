@@ -43,9 +43,9 @@ export class ConnectionNotice {
   }
 
   /** The server is still out of reach; `again` shakes the paper (a retry failed). */
-  showOffline(again: boolean): void {
+  showOffline(again: boolean, text: string = ENTRY_TEXT.offline): void {
     this.connecting = false
-    this.setText(ENTRY_TEXT.offline)
+    this.setText(text)
     this.container.setVisible(true)
     if (again) this.shake()
   }
