@@ -24,7 +24,7 @@ LEAF = (0.25, 0.4, 0.2)
 SPACING = 2.6      # fruit and flowers stay this many of their radii apart, so each reads as its own
 FRONT_LIMIT = 0.45  # a fruit or flower sits only where the clump faces the camera (direction y below this)
 MANGO_TALL = 1.35   # a mango is this much taller than wide (in its radius)
-MANGO_GROUP_GAP = 7.0  # mango groups stand this far apart across the screen
+MANGO_GROUP_GAP = 5.0  # mango groups stand this far apart across the screen
 MANGO_STALK = (0.3, 0.2, 0.12)
 MANGO_CLEAR = 12.0  # mangoes hang at least this far from the trunk across the screen (x + y in the iso view)
 RIM_SHARE = 0.5    # this share of the fruit sits on the crown's outline (left and right sides), where it shows best
@@ -51,14 +51,14 @@ TREES = {
     },
     # broad, dark and heavy: the crown wider than tall, mangoes hanging under it
     "mangueira": {
-        "seed": 12, "deco": 101,
+        "seed": 12, "deco": 108,
         "trunk": (6.4, 3.8, 20.0, (0.0, 0.0)),
         "clumps": tufts(19, [(0, 4, 48, "L"), (-15, 2, 43, "L"), (15, 1, 44, "L"),
                              (-27, -1, 37, "M"), (27, -2, 38, "M"), (0, -10, 40, "M"), (-8, 9, 58, "M"), (9, 7, 57, "M"),
                              (-33, -4, 31, "S"), (33, -5, 32, "S"), (-16, -11, 33, "S"), (17, -12, 34, "S")]),
         "limbs": [(16, 1), (17, 2), (15, 3), (16, 4), (14, 5), (15, 6)],
         "roots": 3,
-        "fruit": {"kind": "mango", "count": 16, "size": 2.9},
+        "fruit": {"kind": "mango", "count": 24, "size": 2.9},
         "flower": {"kind": "panicle", "count": 40, "size": 1.05},
     },
     # several pale stems from a low fork, a low wide crown; flowers and fruit grow on the bark
@@ -293,7 +293,7 @@ def on_clumps(spec, what, rng, pictures):
         p = Vector(c) + Vector((d.x * rr[0], d.y * rr[1], d.z * rr[2] * 0.82)) * out
         if inside_other(p, k, clumps):
             continue
-        if any((p - q).length < look["size"] * SPACING for q in spots):
+        if kind != "mango" and any((p - q).length < look["size"] * SPACING for q in spots):
             continue
         if kind == "mango" and any(abs(screen_x(p) - screen_x(q)) < MANGO_GROUP_GAP for q in spots):
             continue  # groups spread round the crown, a gap between each

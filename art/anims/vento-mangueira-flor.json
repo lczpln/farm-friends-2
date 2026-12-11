@@ -43,6 +43,7 @@
     "fruta-4",
     "copa-5",
     "flor-5",
+    "fruta-5",
     "copa-6",
     "flor-6",
     "fruta-6"
@@ -62,13 +63,15 @@
    "parts": [
     "copa-9",
     "flor-9",
+    "fruta-9",
     "copa-10",
+    "flor-10",
     "fruta-10",
     "copa-11",
     "flor-11",
-    "fruta-11",
     "copa-12",
-    "flor-12"
+    "flor-12",
+    "fruta-12"
    ],
    "x": {
     "steps": [

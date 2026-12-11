@@ -16,6 +16,7 @@
    "flor-7",
    "flor-8",
    "flor-9",
+   "flor-10",
    "flor-11",
    "flor-12"
   ]
@@ -26,6 +27,18 @@
    "uv": "cyl"
   },
   "fruta-4": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "folha",
+    "milho",
+    "laranja",
+    "fruta",
+    "madeira-escura"
+   ],
+   "albedoClean": 0
+  },
+  "fruta-5": {
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
@@ -49,6 +62,18 @@
    ],
    "albedoClean": 0
   },
+  "fruta-9": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "folha",
+    "milho",
+    "laranja",
+    "fruta",
+    "madeira-escura"
+   ],
+   "albedoClean": 0
+  },
   "fruta-10": {
    "material": "plain",
    "textureMode": "albedo",
@@ -61,7 +86,7 @@
    ],
    "albedoClean": 0
   },
-  "fruta-11": {
+  "fruta-12": {
    "material": "plain",
    "textureMode": "albedo",
    "albedoRoles": [
@@ -154,6 +179,15 @@
     "algodao"
    ]
   },
+  "flor-10": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "pele",
+    "milho",
+    "algodao"
+   ]
+  },
   "flor-11": {
    "material": "plain",
    "textureMode": "albedo",
@@ -238,12 +272,15 @@
      "flor-7",
      "flor-8",
      "flor-9",
+     "flor-10",
      "flor-11",
      "flor-12",
      "fruta-4",
+     "fruta-5",
      "fruta-6",
+     "fruta-9",
      "fruta-10",
-     "fruta-11"
+     "fruta-12"
     ]
    }
   },
@@ -259,12 +296,15 @@
      "flor-7",
      "flor-8",
      "flor-9",
+     "flor-10",
      "flor-11",
      "flor-12",
      "fruta-4",
+     "fruta-5",
      "fruta-6",
+     "fruta-9",
      "fruta-10",
-     "fruta-11"
+     "fruta-12"
     ]
    }
   },
@@ -272,9 +312,11 @@
    "glb": {
     "hide": [
      "fruta-4",
+     "fruta-5",
      "fruta-6",
+     "fruta-9",
      "fruta-10",
-     "fruta-11"
+     "fruta-12"
     ]
    }
   },
@@ -290,6 +332,7 @@
      "flor-7",
      "flor-8",
      "flor-9",
+     "flor-10",
      "flor-11",
      "flor-12"
     ]
