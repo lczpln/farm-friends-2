@@ -48,6 +48,8 @@ export const NIGHT_ZZZ = {
   riseMs: 1100,
   /** Each letter a little right of the one before (art px). */
   drift: 6,
+  /** A letter grows from this scale to full size as it rises. */
+  startScale: 0.5,
 } as const
 export const NPC_CLOSED_NOTE = 'Abre às 5h'
 /** The "Fechado" tag on a closed door: this high over the door's ground spot (art px). */

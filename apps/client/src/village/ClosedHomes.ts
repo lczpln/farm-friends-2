@@ -1,7 +1,7 @@
 import { npcSpawn, tileToWorld, vec2, VILLAGE_NPC_IDS, type GameMap, type VillageNpcId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
-import { NAME_FONT_KEY } from '../constants/entry'
+import { HUD_FONT_KEY } from '../constants/entry'
 import { CLOSED_TAG_ABOVE_DOOR, CLOSED_TAG_TEXT, NIGHT_ZZZ, NPC_TAG } from '../constants/village'
 import { PaperTag } from '../ui/PaperTag'
 
@@ -13,6 +13,7 @@ const SLEEP_LETTER = 'Z'
  */
 export class ClosedHomes {
   private readonly tags = new Map<VillageNpcId, PaperTag>()
+  private readonly doors = new Map<VillageNpcId, { x: number; y: number }>()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -25,6 +26,7 @@ export class ClosedHomes {
       const tag = new PaperTag(scene, CLOSED_TAG_TEXT, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
       tag.placeFoot(at.x, at.y - CLOSED_TAG_ABOVE_DOOR)
       this.tags.set(npc, tag)
+      this.doors.set(npc, { x: at.x, y: tag.top })
     }
   }
 
@@ -33,19 +35,23 @@ export class ClosedHomes {
     for (const [npc, tag] of this.tags) tag.setAlpha(isOutside(npc) ? 0 : 1)
   }
 
-  /** "z z z" floating up from a tapped point (world px). */
-  snore(x: number, y: number): void {
+  /** "z z z" floating up from a villager's door, over its "Fechado" tag: light letters with an outline, so they read on the night. */
+  snore(npc: VillageNpcId): void {
+    const door = this.doors.get(npc)
+    if (!door) return
     for (let i = 0; i < NIGHT_ZZZ.letters; i++) {
       const letter = this.scene.add
-        .bitmapText(Math.round(x + i * NIGHT_ZZZ.drift), Math.round(y), NAME_FONT_KEY, SLEEP_LETTER)
+        .bitmapText(Math.round(door.x + i * NIGHT_ZZZ.drift), Math.round(door.y), HUD_FONT_KEY, SLEEP_LETTER)
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.names + 2)
+        .setScale(NIGHT_ZZZ.startScale)
         .setAlpha(0)
       this.scene.tweens.add({
         targets: letter,
         delay: i * NIGHT_ZZZ.staggerMs,
         y: letter.y - NIGHT_ZZZ.rise,
-        alpha: { from: 1, to: 0 },
+        scale: 1,
+        alpha: { from: 1, to: 0, ease: 'Cubic.easeIn' },
         duration: NIGHT_ZZZ.riseMs,
         ease: 'Sine.easeOut',
         onComplete: () => letter.destroy(),

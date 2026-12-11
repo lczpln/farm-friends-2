@@ -359,7 +359,7 @@ export class VillageScene extends Phaser.Scene {
       this.audio.play(SOUND.bubbles)
       return
     }
-    this.answerIfAsleep(over, worldX, worldY)
+    this.answerIfAsleep(over)
     this.bubbles.show(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
   }
@@ -388,10 +388,10 @@ export class VillageScene extends Phaser.Scene {
   }
 
   /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
-  private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[], worldX: number, worldY: number): void {
+  private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
     const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
     if (!npc || this.npcs.isOutside(npc)) return
-    this.closedHomes.snore(worldX, worldY)
+    this.closedHomes.snore(npc)
     this.talk.asleep()
   }
 
