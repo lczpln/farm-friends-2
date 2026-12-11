@@ -44,6 +44,7 @@ export class FarmFeel {
     },
   ) {
     feedback.on('harvested', (event) => this.harvested(event))
+    feedback.on('collected', (event) => this.collected(event))
     feedback.on('harvestJudged', (event) => this.harvestJudged(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
@@ -69,6 +70,21 @@ export class FarmFeel {
         bag.pulseButton()
         if (first) audio.play(SOUND.itemIn)
         first = false
+      },
+    )
+  }
+
+  /** Not an answer to a touch: it starts right where the thing lies, so it reads as that thing going into the bag. */
+  private collected(event: FeedbackEvents['collected']): void {
+    const { flying, bag, audio } = this.parts
+    flying.fly(
+      event.iconId,
+      { x: event.screenX, y: event.screenY },
+      () => bag.buttonCentre(),
+      1,
+      () => {
+        bag.pulseButton()
+        audio.play(SOUND.itemIn)
       },
     )
   }
