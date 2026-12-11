@@ -1,9 +1,9 @@
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { HUD_LAYER, MEDAL_NUMBER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
-import { pulseFeel } from '../kit/feel'
+import { pressFeel, pulseFeel } from '../kit/feel'
 import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
@@ -35,6 +35,8 @@ export class LevelMedal {
     private readonly scene: Phaser.Scene,
     level: number,
     share: number,
+    /** A tap on the medal (it opens the menu). */
+    onPress: () => void,
   ) {
     this.level = level
     // A scene that starts again paints its own ring: the old one went with the old scene's medal.
@@ -58,6 +60,13 @@ export class LevelMedal {
     this.number = addScreenText(scene, BUTTON_FONT_KEY, String(level))
       .setOrigin(0.5, 0.5)
       .setDepth(UI_DEPTH + HUD_LAYER.medalNumber)
+    this.ring
+      .setInteractive(
+        new Phaser.Geom.Circle(XP_RING.size / 2, XP_RING.size / 2, XP_RING.outerLine),
+        Phaser.Geom.Circle.Contains,
+      )
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(this.scene, this.parts()))
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress)
     this.sparks = new Sparks(scene, XP_RING.sparks, UI_DEPTH + HUD_LAYER.medalNumber, XP_RING.sparkIcon)
     this.paint(share)
   }
@@ -129,9 +138,29 @@ export class LevelMedal {
     this.scene.tweens.add({ targets: texts, scale: 1, duration: XP_RING.numberPopMs, ease: 'Back.easeOut' })
   }
 
+  /**
+   * While the menu hangs from it the medal stands over the menu's dim, its ring lit (critique r1: the sheet reads as
+   * coming out of it). A level-up flash, which tints the ring too, clears this light; it is rare while the menu is open.
+   */
+  setRaised(raised: boolean): void {
+    const medal = raised ? MENU_LAYER.medal : HUD_LAYER.medal
+    const number = raised ? MENU_LAYER.medalNumber : HUD_LAYER.medalNumber
+    this.ring.setDepth(UI_DEPTH + medal)
+    this.disc.setDepth(UI_DEPTH + medal)
+    this.number.setDepth(UI_DEPTH + number)
+    this.numberShadow.setDepth(UI_DEPTH + number)
+    this.shadow.setLayer(raised ? MENU_LAYER.medalShadow : HUD_LAYER.medalShadow)
+    if (raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
+    else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+  }
+
   /** XP landed: the medal swells. */
   pulse(): void {
-    pulseFeel(this.scene, [this.ring, this.disc, this.number, this.numberShadow])
+    pulseFeel(this.scene, this.parts())
+  }
+
+  private parts(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
+    return [this.ring, this.disc, this.number, this.numberShadow]
   }
 
   private tweenShare(from: number, to: number): Phaser.Tweens.Tween {

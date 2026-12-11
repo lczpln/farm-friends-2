@@ -4,6 +4,7 @@ import { ENTRY_SCENE } from '../constants/entryArt'
 import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
 import { splitIntoPages } from './dialogPages'
+import { DialogVoice } from '../audio/dialogVoice'
 
 const CONTINUE_MARK = '↓'
 
@@ -15,7 +16,7 @@ export const visibleDialogBoxes = (): DialogBox[] =>
 /**
  * A paper speech box at the bottom of the screen: the speaker's name, then the line typed out letter by letter.
  * A tap finishes the line, the next tap moves on. Time comes from the scene clock, so a slow frame skips letters
- * instead of slowing the text down.
+ * instead of slowing the text down. With a `speak`, the speaker's voice babbles the line as it types (DialogVoice).
  */
 export class DialogBox {
   readonly container: Phaser.GameObjects.Container
@@ -28,13 +29,16 @@ export class DialogBox {
   private lineIndex = 0
   private lineStartedAt = 0
   private onDone: () => void = () => {}
+  private readonly voice: DialogVoice | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
     centreX: number,
     bottom: number,
     speaker: string,
+    speak?: (semitones: number) => void,
   ) {
+    this.voice = speak && new DialogVoice(speak)
     const paper = scene.add.image(0, 0, ENTRY_SCENE.dialogBox)
     this.paper = paper
     const left = -Math.floor(paper.width / 2) + LAYOUT.dialogPadding
@@ -95,6 +99,7 @@ export class DialogBox {
   private startLine(index: number): void {
     this.lineIndex = index
     this.lineStartedAt = this.scene.time.now
+    this.voice?.startLine(this.currentLine())
   }
 
   private currentLine(): string {
@@ -113,6 +118,7 @@ export class DialogBox {
     const line = this.currentLine()
     const shown = Math.min(line.length, this.shownCharacters())
     if (this.body.text.length !== shown) this.body.setText(line.slice(0, shown))
+    this.voice?.reached(shown)
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
     this.mark.setVisible(shown === line.length && blinkOn)
   }

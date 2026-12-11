@@ -1,0 +1,88 @@
+{
+ "id": "vento-mangueira-adulta",
+ "label": "Vento: mangueira adulta",
+ "of": "mangueira@Adulta",
+ "frames": 4,
+ "fps": 4,
+ "durations": [
+  700,
+  450,
+  700,
+  450
+ ],
+ "animate": [
+  {
+   "op": "move",
+   "parts": [
+    "copa-1",
+    "flor-1",
+    "copa-3",
+    "flor-3",
+    "copa-7",
+    "flor-7",
+    "copa-8",
+    "flor-8"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     2,
+     1
+    ]
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-2",
+    "flor-2",
+    "copa-4",
+    "flor-4",
+    "fruta-4",
+    "copa-5",
+    "flor-5",
+    "fruta-5",
+    "copa-6",
+    "flor-6",
+    "fruta-6"
+   ],
+   "x": {
+    "steps": [
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  },
+  {
+   "op": "move",
+   "parts": [
+    "copa-9",
+    "flor-9",
+    "fruta-9",
+    "copa-10",
+    "flor-10",
+    "fruta-10",
+    "copa-11",
+    "flor-11",
+    "copa-12",
+    "flor-12",
+    "fruta-12"
+   ],
+   "x": {
+    "steps": [
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "hole": "@pinho"
+  }
+ ],
+ "note": "Wind falloff as vento-arvore: top clumps 2 px (1 when young), middle 1, low a frame behind; a clump's flowers and fruit (flor-N, fruta-N) move with it."
+}

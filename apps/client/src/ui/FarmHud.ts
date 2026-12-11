@@ -1,11 +1,22 @@
-import { energyAt, levelShare } from '@ff2/shared'
+import { energyAt, levelShare, levelSpan } from '@ff2/shared'
 import Phaser from 'phaser'
-import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, XP_RING } from '../constants/hud'
+import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, XP_RING } from '../constants/hud'
 import type { PlayerStore } from '../state/PlayerStore'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
 import { EnergyBar } from './hud/EnergyBar'
 import { LevelMedal } from './hud/LevelMedal'
+import { GameMenu } from './menu/GameMenu'
+
+/** What the HUD's menu needs from its scene. */
+export interface FarmHudOptions {
+  /** The player's character name (the menu's card). */
+  playerName(): string
+  /** Plays a sound by its id, at a pitch in semitones when given (GameAudio). */
+  play(id: string, semitones?: number): void
+  /** The menu is about to open: the scene closes what would sit under it (the bag, bubbles). */
+  onMenuOpen(): void
+}
 
 /**
  * The farm's HUD (critique 04): at the top left the Nível medal, its gold ring filling with the level's XP, and the
@@ -14,20 +25,34 @@ import { LevelMedal } from './hud/LevelMedal'
  *
  * The ring follows the XP the farmer has once it lands: the predicted harvest adds XP at once, but the ring waits for
  * the server's "+XP" to fly into it (`pulseLevel`), or catches up on its own after `XP_RING.catchUpMs`.
+ *
+ * A tap on the medal opens the menu (ui/menu/GameMenu: the player's card and the sound).
  */
 export class FarmHud {
   private readonly medal: LevelMedal
   private readonly energy: EnergyBar
   private readonly coins: CoinPill
   private readonly clock: DayClock
+  private readonly menu: GameMenu
   private catchUp?: Phaser.Time.TimerEvent
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly store: PlayerStore,
+    options: FarmHudOptions,
   ) {
     const progress = store.doc.progress
-    this.medal = new LevelMedal(scene, progress.level, levelShare(progress))
+    this.medal = new LevelMedal(scene, progress.level, levelShare(progress), () => this.toggleMenu(options))
+    this.menu = new GameMenu(
+      scene,
+      () => ({ medalX: this.medal.centre().x, left: HUD_MARGIN, top: this.bottom + MENU.belowHud }),
+      () => {
+        const { level, xp } = this.store.doc.progress
+        return { name: options.playerName(), farm: this.store.doc.farm.name, xp, span: levelSpan(level) }
+      },
+      (id, semitones) => options.play(id, semitones),
+      (open) => this.medal.setRaised(open),
+    )
     this.energy = new EnergyBar(scene)
     this.coins = new CoinPill(scene, store.doc.wallet.reis)
     this.clock = new DayClock(scene)
@@ -52,7 +77,25 @@ export class FarmHud {
 
   /** Whether a game object is part of the HUD (taps on it are not taps on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.medal.owns(gameObject) || this.energy.owns(gameObject)
+    return this.medal.owns(gameObject) || this.energy.owns(gameObject) || this.menu.owns(gameObject)
+  }
+
+  get isMenuOpen(): boolean {
+    return this.menu.isOpen
+  }
+
+  closeMenu(): void {
+    this.menu.close()
+  }
+
+  /** The menu's speaker, once the menu is still (scripted checks). */
+  menuSoundButton(): { x: number; y: number } | null {
+    return this.menu.soundButtonCentre()
+  }
+
+  /** The medal's middle on the screen (scripted checks tap it to open the menu). */
+  medalCentre(): { x: number; y: number } {
+    return this.medal.centre()
   }
 
   /** The bottom of the HUD on the screen: what floats over the world keeps below it. */
@@ -68,6 +111,11 @@ export class FarmHud {
   /** The Nível medal's centre on the screen (where a harvest's XP lands). */
   levelCentre(): { x: number; y: number } {
     return this.medal.centre()
+  }
+
+  private toggleMenu(options: FarmHudOptions): void {
+    if (!this.menu.isOpen) options.onMenuOpen()
+    this.menu.toggle()
   }
 
   /** XP landed in the ring: the medal swells and the ring fills to the XP the farmer has now. */

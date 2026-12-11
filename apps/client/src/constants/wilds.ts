@@ -13,14 +13,19 @@ export function isWildAction(action: ActionId): action is WildAction {
  * How a blow plays: the farmer's cycle, how long it takes and when the tool lands in it (ms from its start, the
  * cycle's event frame in art/characters; workTiming.test.ts checks them against the exported sheet).
  */
-export const WILD_SWING: Readonly<Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number }>> =
-  {
-    /** The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut. */
-    [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330 },
-    [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560, impactMs: 250 },
-    /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
-    [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
-  }
+export const WILD_SWING: Readonly<
+  Record<WildAction, { cycle: CharacterCycle; durationMs: number; impactMs: number; whooshMs?: number }>
+> = {
+  /**
+   * The foice: an 8-frame sword stroke (wind-up held, the cut on frame 4) plus the pause on the cut; its whoosh
+   * (foice_zas) starts as the blade leaves the wind-up, so it peaks on the cut.
+   */
+  [ACTION.cut]: { cycle: CHARACTER_CYCLE.cut, durationMs: 700 + 70, impactMs: 330, whooshMs: 200 },
+  /** The axe: wound up level, swung into the trunk (frame 3) plus the pause on the bite. */
+  [ACTION.chop]: { cycle: CHARACTER_CYCLE.chop, durationMs: 560 + 90, impactMs: 250 },
+  /** Twigs: a deep stoop held while they are gathered (catar "pick" at frame 3). */
+  [ACTION.gather]: { cycle: CHARACTER_CYCLE.gather, durationMs: 650, impactMs: 270 },
+}
 
 /**
  * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk. The stand is
@@ -38,6 +43,14 @@ export const WILD_HIT_FEEL = {
   /** A trunk struck: the tree leans this far (degrees) away from the blow and shakes back, in this long. */
   shakeDegrees: 4,
   shakeMs: 260,
+  /**
+   * The axe bites (Lucas 2026-12-11: a sideways blow with an impact on the tree): the farmer holds the bite this long,
+   * the camera gives a small knock, and chips burst on the side of the trunk the blow came from (tiles toward him).
+   */
+  holdMs: 90,
+  cameraShakeMs: 80,
+  cameraShakeIntensity: 0.003,
+  chipsTowardTiles: 0.3,
 } as const
 
 /**
@@ -132,10 +145,12 @@ export const TREE_FALL_FEEL = {
   dustReachTiles: 1.2,
 } as const
 
-/** Logs knocked off a fallen tree: hops out along the fall (tiles), spin, a bounce, a rest and a fade. */
+/**
+ * A fallen tree breaks into its wood (Lucas 2026-12-11: as many logs as go into the bag): one log per lenha the server
+ * rolled hops out along the fall (tiles), spinning, bounces, rests a beat and flies itself into the Bolsa.
+ */
 export const LOGS_TUMBLE_FEEL = {
   iconId: 'tora',
-  count: 3,
   reachTiles: [0.6, 1.4],
   /** Each log lands a little off the fall's line, by this share of its reach. */
   spread: [0.4, -0.1, 0.25],
@@ -145,18 +160,15 @@ export const LOGS_TUMBLE_FEEL = {
   spinDegrees: 200,
   bouncePx: atDensity(3),
   bounceMs: 90,
-  restMs: 500,
-  fadeMs: 250,
+  /** On the grass this long before it flies to the bag: long enough to count them, no longer. */
+  restMs: 180,
 } as const
 
-/** From the last blow until the fallen tree's logs have settled: its wood flies to the bag then. */
-export const TREE_LANDS_MS =
-  TREE_FALL_FEEL.leanMs +
-  TREE_FALL_FEEL.ms +
-  LOGS_TUMBLE_FEEL.staggerMs * (LOGS_TUMBLE_FEEL.count - 1) +
-  LOGS_TUMBLE_FEEL.hopMs +
-  LOGS_TUMBLE_FEEL.bounceMs * 2 +
-  LOGS_TUMBLE_FEEL.restMs
+/**
+ * From the last blow until the trunk hits the ground: the tree breaks into its logs then (or on the server's answer,
+ * if that comes later), and anything else it dropped flies to the bag.
+ */
+export const TREE_TRUNK_LANDS_MS = TREE_FALL_FEEL.leanMs + TREE_FALL_FEEL.ms
 
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const

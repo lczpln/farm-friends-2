@@ -1,5 +1,8 @@
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
+import { ENTRY_MUSIC, SOUND } from '../../constants/audio'
+import { GameAudio } from '../../audio/GameAudio'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { nextEntryStep } from '../../account/entryRoute'
 import { AccountError, type PlayerProfile } from '../../account/AccountGateway'
 import { enterAsDevPlayer } from '../../account/devEntry'
@@ -64,6 +67,10 @@ export class TitleScene extends Phaser.Scene {
       void this.continueToGame()
       return
     }
+    const audio = new GameAudio(this)
+    audio.load([SOUND.tap])
+    playButtonSounds(this, audio)
+    audio.playAcrossScenes(ENTRY_MUSIC)
     this.leaveLoader(() => this.showPrompt())
     this.waitForTap()
     relayoutOnResize(this, () => ({}))
