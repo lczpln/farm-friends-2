@@ -31,7 +31,7 @@ export const NIGHT_LIFT = 0x0a0e1a
 
 /**
  * The day's colour ramp, in order, interpolated linearly between keys and wrapping at midnight: golden morning,
- * neutral midday, orange late afternoon, a short purple dusk, dark blue night. Fixed hours (no seasons yet).
+ * neutral midday, orange late afternoon, a short golden dusk (warm grass and paths, critic 2026-12-11) fading through rose-lilac, dark blue night. Fixed hours (no seasons yet).
  */
 export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(0), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
@@ -43,8 +43,8 @@ export const DAYLIGHT_KEYS: readonly DaylightKey[] = [
   { minute: at(15), colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 },
   { minute: at(16, 30), colour: 0xfff6ec, lights: 0, glow: 0x0a0502 },
   { minute: at(17, 30), colour: 0xffe4d0, lights: 0.2, glow: 0x1c0c06 },
-  { minute: at(18, 30), colour: 0x9a8ec8, lights: 0.7, glow: 0x140e22 },
-  { minute: at(19), colour: 0x9480c0, lights: 0.9, glow: 0x140c20 },
+  { minute: at(18, 30), colour: 0xf0b47e, lights: 0.6, glow: 0x22100a },
+  { minute: at(19), colour: 0xa890b0, lights: 0.85, glow: 0x180e18 },
   { minute: at(19, 45), colour: NIGHT_AMBIENT, lights: 1, glow: NIGHT_LIFT },
 ]
 
