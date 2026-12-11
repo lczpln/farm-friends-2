@@ -143,7 +143,10 @@
     "glb": false,
     "turns": 1,
     "lean": true,
-    "loopsInAtlas": true
+    "loopsInAtlas": true,
+    "delit": {
+     "emissive": ["@janela"]
+    }
    },
    "text": {
     "titleCase": "upper"

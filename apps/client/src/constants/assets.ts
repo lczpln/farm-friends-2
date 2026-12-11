@@ -7,6 +7,11 @@ export const ATELIER_PACK_URL = 'phaser/pack.json'
 export const ATELIER_PACK_JSON_KEY = 'atelier-pack-json'
 /** The atlas of every atelier piece; `<piece>_sombra` frames are their ground shadows. */
 export const PIECES_ATLAS_KEY = 'pecas'
+/**
+ * Atelier's pack entry for the pieces atlas lit at runtime (export.delit): the de-lit colour with its normal map, in the
+ * pieces atlas's layout. The game loads it under PIECES_ATLAS_KEY in place of the painted atlas (world/litPiecesPack).
+ */
+export const PIECES_LIT_PACK_KEY = 'pecas_luz'
 export const SHADOW_FRAME_SUFFIX = '_sombra'
 
 export const MAPS_PATH = 'maps/'
