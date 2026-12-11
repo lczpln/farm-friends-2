@@ -9,7 +9,7 @@
   "chapeu-fita"
  ],
  "colors": {
-  "chapeu-fita": "@madeira-escura"
+  "chapeu-fita": "@telhado"
  },
  "note": "Meshes of art/models/personagem.py bound to the body skeleton; drawn over the bare body as a paperdoll layer. The straw of brim and crown is set in each character's glb.materials (a tone below the face, the crown darker)."
 }
