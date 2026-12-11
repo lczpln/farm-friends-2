@@ -1,7 +1,4 @@
-import { test, type Page } from '@playwright/test'
-
-/** When each page started opening the game: its test began about then. */
-const openedAt = new WeakMap<Page, number>()
+import type { Page } from '@playwright/test'
 
 /**
  * The Brasília hour every check plays at (debug builds read `?hora=`): plain midday, so a run never depends on the
@@ -12,7 +9,6 @@ export const E2E_HOUR = 'hora=12'
 
 /** Opens the game with its debug API at E2E_HOUR (unless the query names an hour) and waits until the farm is ready. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
-  openedAt.set(page, Date.now())
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
@@ -23,46 +19,86 @@ export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
   return errors
 }
 
+/**
+ * The query that opens the game with the farmer already standing on a ground point of their farm (dev-login builds,
+ * `?inicio=`): a check starts where it plays instead of walking there first (Lucas, 2026-12-11).
+ */
+export const startingAt = (u: number, v: number) => `debug&inicio=${u},${v}`
+
 export const position = (page: Page) => page.evaluate(() => window.__ff2!.position())
 
-/** Walks to a ground point by the tap-to-walk path and waits until the character stops. */
+/**
+ * Walks to a ground point by the tap-to-walk path and waits until the character stops. A walk is judged by its
+ * progress, never by a stopwatch: on a slow runner it takes longer but still moves every frame. It fails only when the
+ * farmer stands still for STUCK_FRAMES frames in a row while still walking (blocked, or the server holding them).
+ */
 export async function walkTo(page: Page, u: number, v: number): Promise<{ u: number; v: number }> {
-  const started = await page.evaluate(([tu, tv]) => window.__ff2!.walkTo(tu!, tv!), [u, v])
+  const started = await page.evaluate(([tu, tv]) => window.__ff2world!.walkTo(tu!, tv!), [u, v])
   if (!started) throw new Error(`no path to ${u}, ${v}`)
-  const startedAt = Date.now()
-  // Leaves the test time to say what the walk looked like if it does not end.
-  const left = test.info().timeout - (Date.now() - (openedAt.get(page) ?? Date.now())) - SNAPSHOT_RESERVE_MS
-  try {
-    await page.waitForFunction(() => !window.__ff2!.isWalking(), null, { timeout: Math.min(WALK_TIMEOUT_MS, left) })
-  } catch (error) {
-    const snapshot = await walkSnapshot(page)
-    throw new Error(`walk to ${u}, ${v} did not end after ${Date.now() - startedAt} ms: ${snapshot}`, { cause: error })
-  }
-  return position(page)
+  const stuck = await page.evaluate(
+    (stuckFrames) =>
+      new Promise<{ u: number; v: number } | null>((resolve) => {
+        const world = window.__ff2world!
+        let last = world.position()
+        let still = 0
+        const look = () => {
+          if (!world.isWalking()) return resolve(null)
+          const now = world.position()
+          still = now.u === last.u && now.v === last.v ? still + 1 : 0
+          last = now
+          if (still >= stuckFrames) return resolve(now)
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      }),
+    STUCK_FRAMES,
+  )
+  if (stuck) throw new Error(`walk to ${u}, ${v} stuck at ${JSON.stringify(stuck)}`)
+  return page.evaluate(() => window.__ff2world!.position())
 }
 
-const WALK_TIMEOUT_MS = 20_000
-/** How long apart the two looks of a walk that did not end are taken: moving slowly, or stuck. */
-const SNAPSHOT_GAP_MS = 1_000
-const SNAPSHOT_RESERVE_MS = 3_000
+/** Frames a walking farmer may stand still before the walk counts as stuck (about 2 s at 60 fps). */
+const STUCK_FRAMES = 120
+/** Frames the camera must hold its place to count as settled (its glide moves it by whole pixels, see PixelCamera). */
+const STILL_FRAMES = 10
 
-/** What a walk that did not end looked like: where the farmer was twice, a second apart, and the connection. */
-async function walkSnapshot(page: Page): Promise<string> {
-  const look = () =>
-    page.evaluate(() => ({
-      position: window.__ff2!.position(),
-      walking: window.__ff2!.isWalking(),
-      connection: window.__ff2!.connectionState(),
-    }))
-  const first = await look()
-  await page.waitForTimeout(SNAPSHOT_GAP_MS)
-  return JSON.stringify({ first, second: await look() })
-}
+/** Waits until the page has drawn this many frames. */
+export const frames = (page: Page, count: number) =>
+  page.evaluate(
+    (left) =>
+      new Promise<void>((resolve) => {
+        const tick = () => (--left <= 0 ? resolve() : requestAnimationFrame(tick))
+        requestAnimationFrame(tick)
+      }),
+    count,
+  )
+
+/**
+ * Waits until the camera stops moving: it glides after the farmer a share of the way each frame, so how long that
+ * takes in ms depends on the frame rate. Counted in frames it is the same on any machine.
+ */
+export const cameraSettled = (page: Page) =>
+  page.evaluate(
+    (stillFrames) =>
+      new Promise<void>((resolve) => {
+        const probe = () => JSON.stringify(window.__ff2world!.tileToPage(0, 0))
+        let last = probe()
+        let still = 0
+        const look = () => {
+          const now = probe()
+          still = now === last ? still + 1 : 0
+          last = now
+          if (still >= stillFrames) return resolve()
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      }),
+    STILL_FRAMES,
+  )
 
 const DRAG_STEPS = 8
 /** pauseAt takes a time ahead of the page clock; this margin covers the round trip that read it. */
 const PAUSE_AHEAD_MS = 500
-const WORK_TIMEOUT_MS = 20_000
 
 export const api = <T>(page: Page, call: () => T) => page.evaluate(call)
 /** Where a bag cell or tab is once the panel stopped rising. */
@@ -72,8 +108,7 @@ export const settled = async (page: Page, find: (index: number) => { x: number; 
 }
 export const tileOnPage = (page: Page, u: number, v: number) =>
   page.evaluate(([tu, tv]) => window.__ff2!.tileToPage(tu!, tv!), [u, v])
-export const waitForWorkDone = (page: Page) =>
-  page.waitForFunction(() => window.__ff2!.pendingWork() === 0, null, { timeout: WORK_TIMEOUT_MS })
+export const waitForWorkDone = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingWork() === 0)
 
 export async function bubbleOf(page: Page, action: string, seedId?: string) {
   const options = await api(page, () => window.__ff2!.bubbleOptions())

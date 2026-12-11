@@ -1,7 +1,7 @@
 {
  "id": "toco",
  "label": "Toco (limpar com machado)",
- "note": "Clearable: a cut stump, outlined volume with roots and a light cut top.",
+ "note": "Clearable: a cut stump, outlined volume with roots; its cut top in the firewood logs' palha and rings (models/toras.py).",
  "glb": {
   "file": "models/toco.glb",
   "unit": 2,
@@ -20,10 +20,10 @@
      "....dddddddd....."
     ],
     "legend": {
-     "L": "#d8c79e",
-     "d": "#8a7350",
-     "r": "#a08a62",
-     "p": "#4a2a18"
+     "L": "#f0c27e",
+     "d": "#6b3a24",
+     "r": "#8a5a2c",
+     "p": "#4e2c14"
     },
     "replace": "none",
     "minPx": 4,
@@ -42,7 +42,7 @@
   "corte": {
    "material": "plain",
    "values": {
-    "color": "@capacho",
+    "color": "@palha",
     "amplitude": 0.05
    }
   }

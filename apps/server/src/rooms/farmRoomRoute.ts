@@ -1,5 +1,6 @@
 import {
   farmMapFileOf,
+  FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
   isMapId,
   MAP_ID,
@@ -7,6 +8,7 @@ import {
   type FarmSeatReply,
   type JoinFarmRequest,
   type OnOtherMapReply,
+  type PlayerDoc,
   type PlayerId,
 } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
@@ -19,6 +21,7 @@ import { farms } from '../db/schema'
 import { HTTP_ERROR_CODE, HTTP_STATUS } from '../http/httpErrors'
 import type { GameStore } from '../store/GameStore'
 import type { GameRooms } from './attachGameRooms'
+import type { FarmWorlds } from './farmWorld'
 
 export interface FarmRoomRouteDeps {
   auth: Auth
@@ -28,9 +31,16 @@ export interface FarmRoomRouteDeps {
   rooms: GameRooms
   /** Visiting another farm is for dev builds only in M3 (Lucas, 2026-12-07); friends and invites come in M5. */
   allowVisits: boolean
+  /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
+  allowDevStart: boolean
+  worlds: FarmWorlds
 }
 
-export const FARM_ROOM_ERROR = { noFarm: 'sem-fazenda', farmNotFound: 'fazenda-nao-encontrada' } as const
+export const FARM_ROOM_ERROR = {
+  noFarm: 'sem-fazenda',
+  farmNotFound: 'fazenda-nao-encontrada',
+  startBlocked: 'inicio-bloqueado',
+} as const
 
 /**
  * Hands out a seat in a farm room. The session says who the player is and the server says which farm: one's own,
@@ -50,6 +60,12 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.village
       return { onMap } satisfies OnOtherMapReply
     }
+    const startAt = request.body?.startAt
+    if (!visit && startAt && deps.allowDevStart) {
+      if (!placeAt(doc, startAt, deps.worlds)) {
+        return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
+      }
+    }
     let owner = doc
     let ownerId: PlayerId = playerId
     if (visit && deps.allowVisits) {
@@ -66,6 +82,15 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     const seat = await deps.rooms.seatIn(ownerId, { playerId, name: profile.characterName ?? '' })
     return { seat, farmMap: farmMapFileOf(owner.farm.biome) } satisfies FarmSeatReply
   })
+}
+
+/** Puts the owner on a free ground point of their farm (dev start); false when the farmer cannot stand there. */
+function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorlds): boolean {
+  const { x, y } = at
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false
+  if (worlds.of(doc.farm.biome).map.collision.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)) return false
+  doc.location = { mapId: MAP_ID.farm, x, y }
+  return true
 }
 
 async function farmOwnerByName(db: Database, name: string): Promise<PlayerId | undefined> {

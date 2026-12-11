@@ -1,0 +1,57 @@
+{
+ "id": "tora",
+ "label": "tora",
+ "note": "One firewood log (models/toras.py), the log a felled tree drops; also its icon.",
+ "glb": {
+  "file": "models/tora.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "ponta-1": {
+    "rows": [
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   }
+  },
+  "rot": [
+   0,
+   200,
+   0
+  ]
+ },
+ "materials": {
+  "casca-1": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.03
+   },
+   "textureMode": "blend",
+   "textureStrength": 1
+  },
+  "ponta-1": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  }
+ },
+ "density": 2,
+ "outline": {
+  "scope": "both"
+ }
+}

@@ -32,8 +32,8 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
-import { DEV_LOGIN_ENABLED } from '../constants/account'
-import { CONNECTION_TEXT, RECONNECT_AFTER_MS, VISIT_PARAM } from '../constants/net'
+import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
+import { devFarmRequest } from '../net/devFarmRequest'
 import { Veil } from '../ui/kit/Veil'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { FarmSession } from '../farm/FarmSession'
@@ -226,11 +226,12 @@ export class FarmScene extends Phaser.Scene {
    */
   private async connect(): Promise<void> {
     const loading = this.loading
-    const visit = DEV_LOGIN_ENABLED ? (new URLSearchParams(window.location.search).get(VISIT_PARAM) ?? '') : ''
+    const request = devFarmRequest(window.location.search)
+    const visit = request.visit ?? ''
     let session: FarmSession
     let room: Room
     try {
-      const joined = await joinFarmRoom(visit ? { visit } : {})
+      const joined = await joinFarmRoom(request)
       // The server says the player is in the village (they left the game there): open it.
       if (joined.onMap) {
         this.scene.start(sceneOfMap(joined.onMap))

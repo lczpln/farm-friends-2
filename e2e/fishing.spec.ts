@@ -1,11 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { CAST_ENERGY, HOME_SPOT_BY_BIOME, type Biome } from '@ff2/shared'
 import { FISHING_TEXT } from '../apps/client/src/constants/fishing'
-import { api, bubbleOf, openGame, tapTile, walkTo } from './game'
+import { api, bubbleOf, cameraSettled, openGame, tapTile, walkTo } from './game'
 
-const CAMERA_SETTLE_MS = 600
-const BITE_TIMEOUT_MS = 15_000
-const FIGHT_TIMEOUT_MS = 60_000
 const CATCH_SHOWN_TIMEOUT_MS = 3_000
 
 /**
@@ -15,7 +12,6 @@ const CATCH_SHOWN_TIMEOUT_MS = 3_000
  * agree with the screen.
  */
 test('casts into the stream, hooks on the bite and plays the rhythm fight to its end', async ({ page }) => {
-  test.setTimeout(FIGHT_TIMEOUT_MS + BITE_TIMEOUT_MS)
   await openGame(page)
   const start = await api(page, () => window.__ff2!.fishing())
   if (HOME_SPOT_BY_BIOME[start.biome as Biome] !== 'rio') {
@@ -24,7 +20,7 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   }
   const bank = start.bank!
   await walkTo(page, bank.u, bank.v)
-  await page.waitForTimeout(CAMERA_SETTLE_MS)
+  await cameraSettled(page)
   const before = await api(page, () => window.__ff2!.player())
   const water = (await api(page, () => window.__ff2!.fishing())).water!
 
@@ -32,7 +28,7 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   const fish = await bubbleOf(page, 'fish')
   await page.mouse.click(fish.x, fish.y)
 
-  await page.waitForFunction(() => window.__ff2!.fishing().state === 'bite', null, { timeout: BITE_TIMEOUT_MS })
+  await page.waitForFunction(() => window.__ff2!.fishing().state === 'bite')
   await page.keyboard.press('Space')
   await page.waitForFunction(() => window.__ff2!.fishing().state !== 'bite')
   while ((await api(page, () => window.__ff2!.fishing().state)) === 'fighting') {
@@ -41,7 +37,7 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
     await page.keyboard.press('Space')
     await page.waitForTimeout(50)
   }
-  await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle', null, { timeout: FIGHT_TIMEOUT_MS })
+  await page.waitForFunction(() => window.__ff2!.fishing().state === 'idle')
   // A landed fish pops up over the farmer with its name and size for a moment before flying to the bag; an escape
   // shows its notice. Both are read in one wait, as they show, since either fades within seconds.
   const escapes = Object.values(FISHING_TEXT.escaped)
