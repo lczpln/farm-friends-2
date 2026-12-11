@@ -49,6 +49,10 @@ export const SOUND = {
   scythe: 'foice',
   /** The foice's blade whistling through the air before the cut (variants foice_zas_1..2). */
   scytheWhoosh: 'foice_zas',
+  /** The picareta on a rock: a metal clink and a crack (variants picareta_1..3). */
+  pickaxe: 'picareta',
+  /** A rock bursting into stones. */
+  rockBreaks: 'pedra_quebra',
   /** A fallen tree's logs thudding on the grass. */
   logsLand: 'toras_caem',
   stepGrass: 'passo_grama',

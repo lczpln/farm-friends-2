@@ -12,7 +12,7 @@ import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { WILD_FRAME, WEEDS_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS } from './wildSheets'
+import { ROCK_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { wildNow, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
@@ -23,6 +23,8 @@ const TREE = 2
 const STUMP = 3
 const BIG_TREE = 4
 const TWIGS = 5
+const ROCK = 6
+const BIG_ROCK = 7
 const TRUNK = [
   { x: 5.6, y: 5.6 },
   { x: 6.4, y: 5.6 },
@@ -41,6 +43,8 @@ const map: GameMap = {
     { id: STUMP, piece: WILD_FRAME.stump, position: { x: 8.5, y: 8.5 }, footprint: [] },
     { id: BIG_TREE, piece: 'pinheiro', position: { x: 1.5, y: 8.5 }, footprint: [] },
     { id: TWIGS, piece: WILD_FRAME.twigs, position: { x: 4.5, y: 1.5 }, footprint: [] },
+    { id: ROCK, piece: WILD_FRAME.smallRock, position: { x: 8.5, y: 2.5 }, footprint: [] },
+    { id: BIG_ROCK, piece: WILD_FRAME.bigRock, position: { x: 8.5, y: 5.5 }, footprint: [] },
   ],
   spawns: new Map(),
   zones: [],
@@ -175,5 +179,26 @@ describe('chopping with the machado', () => {
     cutWild(ctx, TREE)
     cutWild(ctx, TREE)
     expect(blocked()).toBe(false)
+  })
+})
+
+describe('breaking rocks with the picareta', () => {
+  it('breaks a small rock in two blows of 2 energy into 1-3 pedra, and it comes back in place', () => {
+    const ctx = farm()
+    expect(result(cutWild(ctx, ROCK))).toMatchObject({ felled: false, hitsLeft: 1, drops: [] })
+    const broken = result(cutWild(ctx, ROCK))
+    expect(broken).toMatchObject({ felled: true, standing: null, drops: [{ itemId: MATERIAL_ID.pedra, qty: 3 }] })
+    expect(ctx.doc.energy.current).toBe(96)
+    const spot = wilds.get(ROCK)!
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS - 1).stage).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS).stage).toBe(WILD_FRAME.smallRock)
+  })
+
+  it('refuses big rocks until the bronze picareta (Lucas 2026-12-11: like the axe)', () => {
+    const ctx = farm()
+    expect(cutWild(ctx, BIG_ROCK)).toBe(FARM_REFUSAL.toolTooWeak)
+    ctx.doc.tools.tiers.picareta = 1
+    for (let i = 0; i < 3; i++) expect(result(cutWild(ctx, BIG_ROCK)).felled).toBe(false)
+    expect(result(cutWild(ctx, BIG_ROCK)).drops).toEqual([{ itemId: MATERIAL_ID.pedra, qty: 6 }])
   })
 })

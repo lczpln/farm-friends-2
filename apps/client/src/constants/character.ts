@@ -33,6 +33,8 @@ export const CHARACTER_CYCLE = {
   /** The foice: a low sweep through tall weeds. */
   cut: 'rocar',
   gather: 'catar',
+  /** The picareta: an overhead blow down onto a rock (Lucas 2026-12-11). */
+  mine: 'minerar',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

@@ -3,6 +3,7 @@ import {
   FARM_REFUSAL,
   MATERIAL_ID,
   WILD_FRAME,
+  WILD_TOOL,
   tileToWorld,
   vec2,
   wildSheetOf,
@@ -12,13 +13,18 @@ import {
   type GameMap,
   type Vec2,
   type WildDrop,
+  type WildSheet,
   type WildSpot,
+  type WildTool,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { ACTION } from '../constants/interaction'
+import { ACTION, ACTION_ICONS, type ActionId } from '../constants/interaction'
 import {
   LOGS_TUMBLE_FEEL,
+  needBetterToolText,
+  ROCK_BREAK_FEEL,
+  ROCK_HIT_FEEL,
   SLASH_FEEL,
   TREE_TRUNK_LANDS_MS,
   WEEDS_LANDS_MS,
@@ -36,6 +42,13 @@ import type { FarmSession } from './FarmSession'
 import { WildEffects } from './WildEffects'
 import { WildWork, type BlowResult, type WildJob } from './WildWork'
 import type { WorkEffects } from './WorkEffects'
+
+/** The bubble action of each clearing tool, for its icon on a refusal. */
+const TOOL_ACTION: Readonly<Record<WildTool, ActionId>> = {
+  [WILD_TOOL.foice]: ACTION.cut,
+  [WILD_TOOL.machado]: ACTION.chop,
+  [WILD_TOOL.picareta]: ACTION.mine,
+}
 
 /** What the clearing work needs from the farm scene. */
 export interface ClearingParts {
@@ -71,6 +84,8 @@ export class FarmClearing {
 
   /** Where each cut clump's top landed (world px), until the server's answer shows what fell from it. */
   private readonly landedTops = new Map<number, Vec2>()
+  /** Rocks bursting on screen: when the burst is over (scene ms), so the stones come out of it. */
+  private readonly burstingRocks = new Map<number, number>()
   /** Trees falling on screen: when their trunk hits the ground (scene ms) and the side they fall to. */
   private readonly fallingTrees = new Map<number, { landsAt: number; away: number }>()
 
@@ -125,6 +140,10 @@ export class FarmClearing {
     if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
     const spot = this.parts.session.wilds.get(cut.pieceId)
     if (!spot) return
+    if (wildSheetOf(cut.stage)?.tool === WILD_TOOL.picareta) {
+      this.rockBreaks(spot, cut.drops)
+      return
+    }
     if (cut.standing !== null) {
       this.treeBreaks(spot, cut.drops)
       return
@@ -169,13 +188,36 @@ export class FarmClearing {
     })
   }
 
+  /**
+   * A broken rock's stones: once its burst is over (at once, if the answer came later) one stone per pedra the server
+   * gave hops out round it and flies itself into the bag; anything else it gave flies from where it stood.
+   */
+  private rockBreaks(spot: WildSpot, drops: readonly WildDrop[]): void {
+    const { scene, feedback, toScreen, player } = this.parts
+    const burstEnds = this.burstingRocks.get(spot.id) ?? 0
+    this.burstingRocks.delete(spot.id)
+    scene.time.delayedCall(Math.max(0, burstEnds - scene.time.now), () => {
+      for (const drop of drops) {
+        if (drop.itemId === MATERIAL_ID.pedra) {
+          this.look.rockStones(spot, player.position, drop.qty, (at) => {
+            const screen = toScreen(at)
+            feedback.emit('collected', { iconId: ROCK_BREAK_FEEL.iconId, screenX: screen.x, screenY: screen.y })
+          })
+          continue
+        }
+        const at = this.onScreen(spot.position)
+        feedback.emit('harvested', { itemId: drop.itemId, qty: drop.qty, screenX: at.x, screenY: at.y })
+      }
+    })
+  }
+
   /** A blow lands on the cycle's impact frame: send it, then show what it did. */
   private land(job: WildJob): BlowResult {
     const { session, audio, player, feedback } = this.parts
     const before = this.wilds.stageNow(job.spot.id)
     const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
     if (outcome.refusal || !outcome.cut || before === null) {
-      this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut)
+      this.refused(outcome.refusal ?? FARM_REFUSAL.nothingToCut, before === null ? undefined : wildSheetOf(before))
       return 'done'
     }
     const cut = outcome.cut
@@ -191,6 +233,17 @@ export class FarmClearing {
       audio.playInRow(SOUND.scythe)
       player.holdPose(SLASH_FEEL.holdMs)
       this.landedTops.set(job.spot.id, this.look.weedsCut(before, job.spot, farmer, player.facing))
+    } else if (job.action === ACTION.mine) {
+      audio.playInRow(SOUND.pickaxe)
+      player.holdPose(ROCK_HIT_FEEL.holdMs)
+      if (cut.felled) {
+        audio.play(SOUND.rockBreaks)
+        this.look.rockBursts(before, job.spot, farmer)
+        this.burstingRocks.set(job.spot.id, this.parts.scene.time.now + ROCK_BREAK_FEEL.burstMs)
+      } else {
+        const image = this.wilds.imageOf(job.spot.id)
+        if (image) this.look.rockHit(image, job.spot, farmer)
+      }
     } else if (!cut.felled) {
       audio.playInRow(SOUND.chop)
       player.holdPose(WILD_HIT_FEEL.holdMs)
@@ -209,10 +262,11 @@ export class FarmClearing {
     return cut.felled ? 'done' : 'again'
   }
 
-  private refused(refusal: FarmRefusal): void {
-    if (refusal === FARM_REFUSAL.toolTooWeak) {
+  private refused(refusal: FarmRefusal, sheet?: WildSheet): void {
+    if (refusal === FARM_REFUSAL.toolTooWeak && sheet?.tool) {
       this.parts.audio.play(SOUND.denied)
-      this.parts.toast.show(WILD_TEXT.needIronAxe, 'machado')
+      const text = needBetterToolText(sheet.tool, sheet.minTier, WILD_TEXT.bigThing[sheet.tool])
+      this.parts.toast.show(text, ACTION_ICONS[TOOL_ACTION[sheet.tool]])
       return
     }
     this.parts.refused(refusal)

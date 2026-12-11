@@ -6,6 +6,8 @@ import { ICONS_KEY } from '../constants/entry'
 import {
   LOGS_TUMBLE_FEEL,
   ROCAR_MIRRORED,
+  ROCK_BREAK_FEEL,
+  ROCK_HIT_FEEL,
   SLASH_FEEL,
   STUMP_PULL_FEEL,
   TREE_FALL_FEEL,
@@ -46,16 +48,100 @@ export class WildEffects {
       duration: WILD_HIT_FEEL.shakeMs,
     })
     this.scene.cameras.main.shake(WILD_HIT_FEEL.cameraShakeMs, WILD_HIT_FEEL.cameraShakeIntensity)
-    const toward = WILD_HIT_FEEL.chipsTowardTiles
-    const dx = farmer.x - spot.position.x
-    const dy = farmer.y - spot.position.y
-    const length = Math.hypot(dx, dy) || 1
-    this.effects.playAtPoint(
-      EFFECT.chips,
-      spot.position.x + (dx / length) * toward,
-      spot.position.y + (dy / length) * toward,
-    )
+    const toward = this.toward(spot, farmer, WILD_HIT_FEEL.chipsTowardTiles)
+    this.effects.playAtPoint(EFFECT.chips, toward.x, toward.y)
     this.effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
+  }
+
+  /**
+   * A blow on a rock that still stands (Lucas 2026-12-11): it jolts squat on the bite and springs back, the camera
+   * knocks, and stone chips with a spark burst on the side the blow came from.
+   */
+  rockHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
+    const feel = ROCK_HIT_FEEL
+    this.scene.tweens.killTweensOf(image)
+    image.setScale(feel.stretchX, feel.squashY)
+    this.scene.tweens.add({ targets: image, scaleX: 1, scaleY: 1, ease: 'Back.easeOut', duration: feel.squashMs })
+    this.scene.cameras.main.shake(feel.cameraShakeMs, feel.cameraShakeIntensity)
+    const toward = this.toward(spot, farmer, feel.chipsTowardTiles)
+    this.effects.playAtPoint(EFFECT.stoneChips, toward.x, toward.y)
+  }
+
+  /**
+   * The last blow on a rock: it swells and bursts in rock dust, chips and a jolt of the camera, and is gone. Its
+   * stones come out on the server's answer (rockStones).
+   */
+  rockBursts(frame: string, spot: WildSpot, farmer: Vec2): void {
+    const feel = ROCK_BREAK_FEEL
+    const ghost = this.ghost(frame, spot)
+    this.scene.tweens.add({
+      targets: ghost,
+      scale: feel.swellScale,
+      alpha: 0,
+      ease: 'Quad.easeOut',
+      duration: feel.burstMs,
+      onComplete: () => ghost.destroy(),
+    })
+    this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
+    this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x, spot.position.y)
+    const toward = this.toward(spot, farmer, ROCK_HIT_FEEL.chipsTowardTiles)
+    this.effects.playAtPoint(EFFECT.stoneChips, toward.x, toward.y)
+  }
+
+  /**
+   * A broken rock's stones (Lucas 2026-12-11: as many as go into the bag): one per pedra the server gave hops out of
+   * where the rock stood, fanned round the side away from the farmer, spinning, bounces, rests a beat; then
+   * `settled` gets where it lies (world px) and the stone is gone, to fly on as the bag's icon.
+   */
+  rockStones(spot: WildSpot, farmer: Vec2, count: number, settled: (at: Vec2) => void): void {
+    const feel = ROCK_BREAK_FEEL
+    const frame = iconFrame(this.scene, feel.iconId)
+    // The fan's middle points from the farmer through the rock, so no stone lands on him.
+    const middle = Math.atan2(spot.position.y - farmer.y, spot.position.x - farmer.x)
+    const from = this.footOf(spot)
+    for (let i = 0; i < count; i++) {
+      const share = count > 1 ? i / (count - 1) : 0.5
+      const angle = middle + (share - 0.5) * feel.fanRadians
+      const reach = feel.reachTiles[i % 2]!
+      tileToWorld(spot.position.x + Math.cos(angle) * reach, spot.position.y + Math.sin(angle) * reach, this.foot)
+      const to = { x: this.foot.x, y: this.foot.y }
+      const stone = this.scene.add
+        .image(from.x, from.y, ICONS_KEY, frame)
+        .setOrigin(0.5, 0.8)
+        .setScale(feel.stoneScale)
+        .setDepth(depthOfFoot(to.y) + OVER)
+      const spin = (to.x >= from.x ? 1 : -1) * feel.spinDegrees
+      const hop = { t: 0 }
+      this.scene.tweens.add({
+        targets: hop,
+        t: 1,
+        delay: i * feel.staggerMs,
+        duration: feel.hopMs,
+        ease: 'Linear',
+        onUpdate: () => {
+          const lift = Math.sin(hop.t * Math.PI) * feel.hopPx
+          stone.setPosition(
+            Math.round(from.x + (to.x - from.x) * hop.t),
+            Math.round(from.y + (to.y - from.y) * hop.t - lift),
+          )
+          stone.setAngle(spin * hop.t)
+        },
+        onComplete: () =>
+          this.scene.tweens.add({
+            targets: stone,
+            y: stone.y - feel.bouncePx,
+            duration: feel.bounceMs,
+            yoyo: true,
+            ease: 'Sine.easeOut',
+            onComplete: () =>
+              this.scene.time.delayedCall(feel.restMs, () => {
+                settled(vec2(stone.x, stone.y))
+                stone.destroy()
+              }),
+          }),
+      })
+    }
   }
 
   /**
@@ -286,6 +372,14 @@ export class WildEffects {
           }),
       })
     }
+  }
+
+  /** A point this far (tiles) from the piece's foot toward the farmer: where a blow's chips burst. */
+  private toward(spot: WildSpot, farmer: Vec2, tiles: number): Vec2 {
+    const dx = farmer.x - spot.position.x
+    const dy = farmer.y - spot.position.y
+    const length = Math.hypot(dx, dy) || 1
+    return vec2(spot.position.x + (dx / length) * tiles, spot.position.y + (dy / length) * tiles)
   }
 
   private footOf(spot: Pick<WildSpot, 'position'>): Vec2 {

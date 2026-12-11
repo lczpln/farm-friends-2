@@ -167,6 +167,18 @@ const CLEARABLES: readonly Placed[] = [
   ['rocha_pequena', 23.5, 22.5],
   ['rocha_pequena', 6.5, 26.5],
   ['rocha_grande', 28.5, 17.5],
+  // More rocks for the picareta (Lucas 2026-12-11: they come back, and the farm gets more): a stony patch in the
+  // south-east and one in the north-east, a few loose ones; the big ones wait for the bronze picareta.
+  ['rocha_pequena', 30.5, 24.5],
+  ['rocha_pequena', 31.6, 25.9],
+  ['rocha_pequena', 29.3, 26.3],
+  ['rocha_grande', 31.6, 23.1],
+  ['rocha_pequena', 24.5, 6.5],
+  ['rocha_pequena', 25.9, 7.7],
+  ['rocha_grande', 21.5, 3.2],
+  ['rocha_pequena', 9.5, 3.5],
+  ['rocha_pequena', 14.5, 21],
+  ['rocha_pequena', 33.5, 8.5],
   ['toco', 22.5, 17.5],
   ['toco', 4.5, 16.5],
   ['gravetos', 18.5, 22.5],
