@@ -37,14 +37,15 @@ This page is the rule set that keeps it easy to grow and maintain. Every thread 
 
 | Component | Job |
 |---|---|
-| `Modal` | Paper modal centred on screen: tab row (optional icon after a title), owner's content, pop-in, one input target (the paper) that routes taps to a tab or a content point |
-| `Toast` | Short notice under the top bar, with an optional icon; a new one replaces the old |
+| `WoodSheet` | Wood frame with parchment inside over a dimmed world (the Bolsa, the Nível menu, the other-tab notice): springs in from its button, the owner lays its content on the paper; `closable: false` for a sheet with no X |
+| `CutPaper` | Parchment of any size cut from one big atelier paper picture (four corner crops, nothing stretched, so the grain stays) |
+| `Toast` | Short notice under the top bar on `CutPaper`, with an optional icon; a new one replaces the old |
 | `FlyingIcons` | Pooled icons flying in an arc to a target (harvest to the bag, coins to the réis) |
 | `FloatingLabels` | Pooled outlined numbers over the world: rise and fade ("-2" energy) or rise, hold and fly to the top bar ("+12 XP") |
 | `touchPoint.ts` | `aboveTouch`: where the answer to a touch starts, lifted above the finger and pulled inward (audit 01, 3.3) |
 | `feel.ts` | `pressFeel` (button press), `pulseFeel` (value changed), `countUp` (number counts to a new value) |
 
-Screens are built from these: `BagPanel` = `Modal` + an item grid, fed by `BagView`s (title, entries, tap
+Screens are built from these: `BagPanel` = `WoodSheet` + an item grid, fed by `BagView`s (title, entries, tap
 handler) from `farm/bagViews.ts`. A new shop or list is a new set of views, not a new panel.
 
 ## Rules
@@ -52,7 +53,7 @@ handler) from `farm/bagViews.ts`. A new shop or list is a new set of views, not 
 - Every answer to a touch starts at `aboveTouch(point)` (FarmFeel does it for every event), never under the thumb.
 
 - One widget = one class with one job; it owns its game objects, pools them, and creates nothing per frame.
-- All sizes, timings and texts are named constants (`constants/ui.ts`: `HUD_BAR`, `BAG`, `MODAL`, `FEEL`,
+- All sizes, timings and texts are named constants (`constants/ui.ts`: `HUD_BAR`, `BAG`, `FEEL`,
   `HUD_TEXT`, `NOTICE_TEXT`). Pixel sizes are in 1x art px; the 2x move scales them in one place.
 - Screen UI uses `setScrollFactor(0)` and a depth above `UI_DEPTH`; text is placed on whole pixels.
 - One input target per panel: make the paper interactive and route taps by position (no hit zones per cell).
