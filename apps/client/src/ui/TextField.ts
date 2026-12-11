@@ -1,13 +1,19 @@
 import Phaser from 'phaser'
 import { atDensity } from '@ff2/shared'
-import { HUD_FONT_KEY, TIMING } from '../constants/entry'
+import { FIELD_SHAKE, HUD_FONT_KEY, TIMING } from '../constants/entry'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { GAME_PARENT_ELEMENT_ID } from '../constants/render'
 import { addText } from './entryText'
+import { addIcon } from './icons'
+import { shakeFeel } from './kit/feel'
 
 const CARET = '_'
 /** The typed text's distance from the slot's left edge (art px). */
 const TEXT_INSET = atDensity(5)
+/** The placeholder reads on the dark slot (0.45 was too faint) yet never as a typed name (0.75 did, critic r1). */
+const PLACEHOLDER_ALPHA = 0.6
+/** A drawn icon at the slot's right end sits this far in from the edge (to its middle). */
+const ICON_INSET = atDensity(10)
 /** Phones zoom into inputs whose text is under 16 CSS px; the input is invisible, so size it up. */
 const INPUT_FONT_CSS_PX = 16
 
@@ -25,6 +31,10 @@ export class TextField {
   private readonly slot: Phaser.GameObjects.Image
   private readonly shown: Phaser.GameObjects.BitmapText
   private readonly placeholder: Phaser.GameObjects.BitmapText
+  private icon: Phaser.GameObjects.Image | undefined
+  private readonly listeners: ((value: string) => void)[] = []
+  /** The text the listeners last heard of; checked every frame, so every way the text changes is caught. */
+  private heard = ''
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -37,7 +47,7 @@ export class TextField {
     this.slot = scene.add.image(Math.round(centreX), Math.round(centreY), ENTRY_SCENE.textField)
     const left = this.slot.x - Math.floor(this.slot.width / 2) + TEXT_INSET
     this.shown = addText(scene, left, centreY, HUD_FONT_KEY, '', 0, 0.5)
-    this.placeholder = addText(scene, left, centreY, HUD_FONT_KEY, placeholder, 0, 0.5).setAlpha(0.45)
+    this.placeholder = addText(scene, left, centreY, HUD_FONT_KEY, placeholder, 0, 0.5).setAlpha(PLACEHOLDER_ALPHA)
 
     this.input = document.createElement('input')
     Object.assign(this.input, { type: 'text', maxLength, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' })
@@ -76,8 +86,25 @@ export class TextField {
   }
 
   setDepth(depth: number): this {
-    for (const object of [this.slot, this.shown, this.placeholder]) object.setDepth(depth)
+    for (const object of this.parts()) object.setDepth(depth)
     return this
+  }
+
+  /** A drawn icon at the slot's right end (the pencil says it can be written in). */
+  addIcon(iconId: string): this {
+    const right = this.slot.x + Math.floor(this.slot.width / 2)
+    this.icon = addIcon(this.scene, right - ICON_INSET, this.slot.y, iconId).setDepth(this.slot.depth)
+    return this
+  }
+
+  /** Calls back on every change of the text (typed, pasted, filled in by the browser or set by code). */
+  onInput(listener: (value: string) => void): void {
+    this.listeners.push(listener)
+  }
+
+  /** Shakes the slot: it has to be filled first. */
+  shake(): void {
+    shakeFeel(this.scene, this.parts(), FIELD_SHAKE)
   }
 
   focus(): void {
@@ -89,6 +116,11 @@ export class TextField {
     this.input.remove()
     this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.place, this)
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
+  }
+
+  /** The field's drawn parts (slot, text, placeholder, icon). */
+  parts(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
+    return this.icon ? [this.slot, this.shown, this.placeholder, this.icon] : [this.slot, this.shown, this.placeholder]
   }
 
   /** Lays the <input> over the slot, in page pixels. */
@@ -107,6 +139,10 @@ export class TextField {
   }
 
   private update(): void {
+    if (this.input.value !== this.heard) {
+      this.heard = this.input.value
+      for (const listener of this.listeners) listener(this.heard)
+    }
     const focused = document.activeElement === this.input
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
     const text = this.input.value + (focused && blinkOn ? CARET : '')
