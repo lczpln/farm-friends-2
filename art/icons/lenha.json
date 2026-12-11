@@ -1,55 +1,9 @@
 {
  "id": "lenha",
  "label": "Lenha",
- "outline": {
-  "place": "outside"
- },
+ "note": "The bag's firewood: the feixe piece (models/toras.py), the same logs as the woodpiles and the dropped tora.",
  "size": 32,
- "pixels": {
-  "shade": false,
-  "legend": {
-   "B": "@madeira-escura+2",
-   "b": "@madeira-escura",
-   "k": "@madeira-escura-2",
-   "K": "@madeira-escura-3",
-   "R": "@madeira-escura-1",
-   "W": "@madeira",
-   "w": "@madeira+3"
-  },
-  "rows": [
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   ".........RRRRBBBBBBBBBBBBBBb....",
-   "........RRwwRRBBBBBBBBBBBBBb....",
-   "........RwWWwRbKbbbbbbbbbbKb....",
-   ".......RwWwwWwRbbbbbbbbbKbbb....",
-   ".......RwwWWwwRbbbbbbbKbbbbb....",
-   ".......RwWwwWwRkkkkkKkkkkkkk....",
-   "........RwWWwRkkkkKkkkkkkkkk....",
-   "........RRwwRRkkkkkkkkkkkkkk....",
-   "....RRRRRBBBBBBBBBBBBBBBkkkk....",
-   "...RRwwwRRBBBBBBBBBBBBBBb.......",
-   "...RwWwWwRKbbbbbbbbbbKbbb.......",
-   "...RWwwwWRbbbbbbbbbKbbbbb.......",
-   "...RWwWwWRbbbbbbbKbbbbbbb.......",
-   "...RWwwwWRkkkkkKkkkkkkkkk.......",
-   "...RwWwWwRkkkKkkkkkkkkkkk.......",
-   "...RRwwwRRkkkkkkkkkkkkkkk.......",
-   "....RRRRRkkkkkkkkkkkkkkk........",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................",
-   "................................"
-  ]
- },
- "note": "Firewood: two side-view logs, cut ends with rings toward the left (critic r1: the stacked round ends read as bread rolls)."
+ "from": {
+  "piece": "feixe"
+ }
 }
