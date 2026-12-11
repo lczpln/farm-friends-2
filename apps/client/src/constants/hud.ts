@@ -115,6 +115,10 @@ export const COIN_PILL = {
   textX: atDensity(14),
   /** Room left for the coin hanging out of the pill. */
   coinOverhang: atDensity(6),
+  /** The pill's round ends, kept whole when it grows for a long sum (only the middle stretches). */
+  capWidth: atDensity(8),
+  /** Paper kept right of the number's last digit when the pill grows. */
+  textEndPad: atDensity(7),
 } as const
 
 /** The sun/moon clock under the coins (Brasília hour; later it shows rain): day from 6h to 18h. */

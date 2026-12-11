@@ -4,6 +4,7 @@ import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { formatReis } from '../ui/formatReis'
 import { iconFrame } from '../ui/icons'
 import { ensurePressedSlotTexture } from '../ui/kit/pressedSlot'
 
@@ -148,7 +149,7 @@ export class DaniloNote {
     }
     this.more.setPosition(left, rowY)
 
-    this.paid.setText(DANILO_NOTE.paid.replace('{reis}', String(content.reis)))
+    this.paid.setText(DANILO_NOTE.paid.replace('{reis}', formatReis(content.reis)))
     const lineWidth = this.coin.width + look.coinGap + this.paid.width
     const lineY =
       Math.round(this.paper.height / 2) - look.padding - Math.round(this.coin.height / 2) - look.scrawl.height

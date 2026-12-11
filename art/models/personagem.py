@@ -463,11 +463,12 @@ def villager_wear(arm, b):
 
 
 
-# Danilo's lantern hangs this far under his left hand (units), its glass this tall.
-LANTERN_DROP = 0.12
+# Danilo's lantern: its cap sits this far under the hand that grips the bail's top (units), the wire this thick.
+LANTERN_BAIL_RISE = 0.15
+LANTERN_WIRE = 0.045
 # The cap's bill dips at its tip (degrees about the body's side axis).
 BONE_BILL_DIP = 4
-LANTERN_GLASS = (0.2, 0.36)
+LANTERN_GLASS = (0.22, 0.32)
 
 
 def carter_wear(arm, b, bones):
@@ -484,18 +485,25 @@ def carter_wear(arm, b, bones):
     # the bill dips a little at its tip, as a worn cap's does
     bill.data.transform(Matrix.Translation((0, -HEAD_R * 0.6, bill_z)) @ Matrix.Rotation(math.radians(BONE_BILL_DIP), 4, "X") @ Matrix.Translation((0, HEAD_R * 0.6, -bill_z)))
     on_head(bill, arm)
-    # lampiao: a small hurricane lantern hanging from the left hand by its bail: an iron cap and base, the lit glass
+    # lampiao: a small hurricane lantern carried at the hip by its bail (critic r2: it read as a grey box at the foot):
+    # the hand grips the top of a wire arch that stands well clear of the iron cap, the lit glass under it, an iron
+    # base; the game draws the flame's core at the `lampiao.chama` point (the glass's middle)
     hand = Vector(bones["forearm.l"][1])
-    top = hand.z - LANTERN_DROP
+    top = hand.z - LANTERN_BAIL_RISE
     gw, gh = LANTERN_GLASS
-    bail = capsule("lampiao.alca", (hand.x, hand.y - 0.07, hand.z + 0.03), (hand.x, hand.y + 0.07, hand.z + 0.03), 0.035, 0.035, "lampiao", 6)
-    stem = capsule("lampiao.haste", (hand.x, hand.y, hand.z), (hand.x, hand.y, top), 0.035, 0.035, "lampiao", 6)
-    cap = ellipsoid("lampiao.tampa", (gw * 1.2, gw * 1.2, 0.08), (hand.x, hand.y, top - 0.03), "lampiao", 12, 6)
-    glass = ellipsoid("lampiao.vidro", (gw, gw, gh / 2), (hand.x, hand.y, top - 0.04 - gh / 2), "lampiao-vidro", 12, 8)
-    base = disc("lampiao.base", gw * 1.25, 0.07, (hand.x, hand.y, top - 0.07 - gh), "lampiao", 12)
-    for part in (bail, stem, cap, base):
+    arch_x = gw * 0.95
+    arch = [
+        capsule("lampiao.alca", (hand.x - arch_x, hand.y, hand.z), (hand.x + arch_x, hand.y, hand.z), LANTERN_WIRE, LANTERN_WIRE, "lampiao", 6),
+        capsule("lampiao.alca.l", (hand.x - arch_x, hand.y, hand.z), (hand.x - arch_x, hand.y, top), LANTERN_WIRE, LANTERN_WIRE, "lampiao", 6),
+        capsule("lampiao.alca.r", (hand.x + arch_x, hand.y, hand.z), (hand.x + arch_x, hand.y, top), LANTERN_WIRE, LANTERN_WIRE, "lampiao", 6),
+    ]
+    cap = ellipsoid("lampiao.tampa", (gw * 1.15, gw * 1.15, 0.07), (hand.x, hand.y, top), "lampiao", 12, 6)
+    glass_z = top - 0.04 - gh / 2
+    glass = ellipsoid("lampiao.vidro", (gw, gw, gh / 2), (hand.x, hand.y, glass_z), "lampiao-vidro", 12, 8)
+    base = disc("lampiao.base", gw * 1.2, 0.06, (hand.x, hand.y, glass_z - gh / 2 - 0.03), "lampiao", 12)
+    for part in (*arch, cap, glass, base):
         bind(part, arm, "forearm.l")
-    bind(glass, arm, "forearm.l")
+    point("lampiao.chama", (hand.x, hand.y, glass_z), arm, "forearm.l")
     # saco: a burlap sack slung on the back, its strap across the chest from the right shoulder to the left hip
     back = b["chest"][1] + 0.12
     bind(ellipsoid("saco", (0.3, 0.17, 0.36), (0.04, back, CHEST_Z + 0.06), "saco", 16, 10), arm, "spine")

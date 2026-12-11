@@ -60,6 +60,8 @@ interface CarriedLight {
   x: number
   y: number
   phase: number
+  /** Its additive halo, for kinds that have one (a lantern's glass and its pool). */
+  bloom?: Phaser.GameObjects.Image
 }
 
 /** What scripted checks read of the light (debug API). */
@@ -175,16 +177,20 @@ export class WorldLighting {
 
   addLight(x: number, y: number, kind: LightKind): void {
     const look = LIGHT_LOOK[kind]
-    const bloom = hasBloom(kind)
-      ? this.scene.add
-          .image(x, y, ATMOSPHERE_TEXTURE.bloom, kind)
-          .setDepth(LIGHT_MAP_DEPTH + BLOOM_OVER_MAP)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setTint(BLOOM_LOOK[kind].colour)
-          .setVisible(false)
-      : undefined
+    const bloom = this.addBloom(x, y, kind)
     this.lights.push({ x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom })
     if (look.flicker > 0) this.hasFlames = true
+  }
+
+  /** A kind's additive halo over the light map, hidden until the night's lights show it; none for other kinds. */
+  private addBloom(x: number, y: number, kind: LightKind): Phaser.GameObjects.Image | undefined {
+    if (!hasBloom(kind)) return undefined
+    return this.scene.add
+      .image(x, y, ATMOSPHERE_TEXTURE.bloom, kind)
+      .setDepth(LIGHT_MAP_DEPTH + BLOOM_OVER_MAP)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(BLOOM_LOOK[kind].colour)
+      .setVisible(false)
   }
 
   /** The farmer's own small light, following them (on the foot). */
@@ -197,11 +203,19 @@ export class WorldLighting {
     target: { x: number; y: number },
     lights: readonly { kind: LightKind; x: number; y: number }[],
   ): () => void {
-    const added = lights.map((light, i) => ({ target, ...light, phase: ((this.lights.length + i) * PHASE_STEP) % 1 }))
+    const added: CarriedLight[] = lights.map((light, i) => ({
+      target,
+      ...light,
+      phase: ((this.lights.length + i) * PHASE_STEP) % 1,
+      bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
+    }))
     this.carried.push(...added)
     if (lights.some((light) => LIGHT_LOOK[light.kind].flicker > 0)) this.hasFlames = true
     return () => {
-      for (const light of added) this.carried.splice(this.carried.indexOf(light), 1)
+      for (const light of added) {
+        this.carried.splice(this.carried.indexOf(light), 1)
+        light.bloom?.destroy()
+      }
       this.last.carried = NaN
     }
   }
@@ -244,10 +258,11 @@ export class WorldLighting {
   private updateBloom(lights: number): void {
     // Step with the light map's flames, so a halo and its pool waver together.
     const timeMs = Math.floor(this.scene.time.now / FLICKER_STEP_MS) * FLICKER_STEP_MS
-    for (const light of this.lights) {
+    for (const light of [...this.lights, ...this.carried]) {
       if (!light.bloom) continue
       light.bloom.setVisible(lights > 0)
       if (lights === 0 || !hasBloom(light.kind)) continue
+      if ('target' in light) light.bloom.setPosition(light.target.x + light.x, light.target.y + light.y)
       const look = BLOOM_LOOK[light.kind]
       light.bloom.setAlpha(look.strength * lights * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed))
     }

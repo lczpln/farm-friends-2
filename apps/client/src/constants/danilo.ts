@@ -36,13 +36,23 @@ export const DANILO_NOTE_LOOK = {
 } as const
 
 /**
- * Danilo's lantern at night (Lucas 2026-12-11): its flame at his hand and a warm pool on the ground that walk with him
- * (world px from his foot), so he reads from afar as someone coming.
+ * Danilo's lantern at night (Lucas 2026-12-11; critic r2: it must read as a lantern before it reads as Danilo). The
+ * light, the flame's core and the pool walk with the lantern's glass, the sheet point `point` of his frame; until his
+ * sheet is baked they sit at `fallback` from his foot (world px). The pool lies on the ground under the glass.
  */
-export const DANILO_LANTERN_LIGHTS = [
-  { kind: 'lantern', x: atDensity(5), y: -atDensity(12) },
-  { kind: 'lanternGround', x: atDensity(3), y: 0 },
-] as const satisfies readonly { kind: LightKind; x: number; y: number }[]
+export const DANILO_LANTERN = {
+  point: 'lampiao.chama',
+  fallback: { x: atDensity(5), y: -atDensity(12) },
+  glass: [{ kind: 'lantern', x: 0, y: 0 }],
+  ground: [{ kind: 'lanternGround', x: 0, y: 0 }],
+  /** The flame's core over the glass, drawn over the night (art px at density 2): light yellow in an amber halo. */
+  flame: { coreWidth: 2, coreHeight: 3, halo: 1, core: 0xfff4b0, haloColour: 0xffa040 },
+  /** Over the light map, so the night never dims the flame. */
+  flameOverLightMap: 2,
+} as const satisfies Record<string, unknown> & {
+  glass: readonly { kind: LightKind; x: number; y: number }[]
+  ground: readonly { kind: LightKind; x: number; y: number }[]
+}
 
 /** Draw order of Danilo's note (added to UI_DEPTH): over the HUD and the bag, under the other-tab sheet. */
 export const DANILO_NOTE_DEPTH = { dim: 50, paper: 51 } as const

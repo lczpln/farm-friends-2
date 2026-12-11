@@ -9,16 +9,18 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
-import { DANILO_EMPTY_BOX, DANILO_LANTERN_LIGHTS, DANILO_VOICE } from '../constants/danilo'
+import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
 import { PIECE_SQUASH } from '../constants/effects'
 import { DEPTH } from '../constants/depth'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
+import { formatReis } from '../ui/formatReis'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { squashFeel } from '../ui/kit/feel'
 import { PaperTag } from '../ui/PaperTag'
 import { openSpeechBox } from '../ui/speechBox'
+import { DaniloLantern, type CarryLights } from './DaniloLantern'
 import { DaniloNote } from './DaniloNote'
 
 /** Where coins fly from on the screen. */
@@ -38,15 +40,14 @@ interface DaniloParts {
   /** A world point on the screen. */
   toScreen: (world: ScreenPoint) => ScreenPoint
   /** Lights that walk with him (his lantern); the returned call puts them out. */
-  carryLights: (target: ScreenPoint, lights: typeof DANILO_LANTERN_LIGHTS) => () => void
+  carryLights: CarryLights
 }
 
 /** His figure while he is on the farm: drawn like a villager, with his paper name tag over his hat. */
 interface Figure {
   body: RemoteFigure
   tag: PaperTag
-  /** Puts his lantern's light out when he leaves. */
-  putOutLantern: () => void
+  lantern: DaniloLantern
 }
 
 /** The top of his head over his foot: a man's head and his cap's crown (art px). */
@@ -129,10 +130,11 @@ export class DaniloOnFarm {
       body.hideName()
       const tag = new PaperTag(this.scene, DANILO_NAME, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
       tag.setAlpha(1)
-      this.figure = { body, tag, putOutLantern: this.parts.carryLights(body.sprite, DANILO_LANTERN_LIGHTS) }
+      this.figure = { body, tag, lantern: new DaniloLantern(this.scene, body, this.parts.carryLights) }
     } else this.figure.body.take(view, now)
     const { body, tag } = this.figure
     body.draw(now, view.moving)
+    this.figure.lantern.follow()
     tag.placeFoot(body.foot.x, body.foot.y - HEAD_ABOVE_FOOT - NPC_TAG.gapOverHead)
   }
 
@@ -140,7 +142,7 @@ export class DaniloOnFarm {
     if (!this.figure) return
     this.figure.body.destroy()
     this.figure.tag.destroy()
-    this.figure.putOutLantern()
+    this.figure.lantern.destroy()
     this.figure = undefined
   }
 
@@ -162,7 +164,7 @@ export class DaniloOnFarm {
       said.line === 'greet'
         ? DANILO_LINES.greet[said.index % DANILO_LINES.greet.length]!
         : said.line === 'paid'
-          ? DANILO_LINES.paid.replace('{reis}', String(said.reis))
+          ? DANILO_LINES.paid.replace('{reis}', formatReis(said.reis))
           : DANILO_LINES.empty
     if (said.line === 'paid') this.emptyBox()
     // A new line replaces the one still open: he moves on whether it was read or not.

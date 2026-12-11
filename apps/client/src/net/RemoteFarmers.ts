@@ -8,7 +8,7 @@ import { HUD_FONT_KEY } from '../constants/entry'
 import { NAME_CHIP } from '../constants/worldFeel'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { FigureShadow } from '../entities/FigureShadow'
-import { Paperdoll } from '../entities/Paperdoll'
+import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
 import { parseLook } from './parseLook'
@@ -97,6 +97,11 @@ export class RemoteFigure {
   /** Where the farmer stands (world px). */
   get foot(): { x: number; y: number } {
     return this.doll.sprite
+  }
+
+  /** Where a point of the frame on show is (world px), e.g. a carried lantern's flame; undefined without one. */
+  pointOf(name: string): DollPoint | undefined {
+    return this.doll.pointOf(name)
   }
 
   /** Leaves the name chip off (a village NPC wears its own paper tag). */
