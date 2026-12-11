@@ -52,7 +52,9 @@ export class PieceLighting {
         const look = LAMP_LIGHTS[spot.kind]
         if (!look) continue
         const x = piece.x + (piece.flipX ? -spot.x : spot.x)
-        const light = this.scene.lights.addLight(x, piece.y + spot.y, look.radius, look.colour, 0, look.z)
+        const light = this.scene.lights
+          .addLight(x, piece.y + spot.y, look.radius, look.colour, 0, look.z)
+          .setVisible(false)
         this.lamps.push({ look, light })
       }
     }
@@ -71,6 +73,8 @@ export class PieceLighting {
       const { colour, gain } = lampThroughTint(look.colour, tint)
       light.setColor(colour)
       light.intensity = look.intensity * nightLights * gain
+      // A dark lamp is left out of the shader's loop (by day there is none to run).
+      light.setVisible(light.intensity > 0)
     }
   }
 

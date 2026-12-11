@@ -26,7 +26,7 @@ const glslVec3 = ({ x, y, z }: { x: number; y: number; z: number }): string =>
 
 /**
  * Replaces Phaser's `applyLighting` for lit quads. Phaser's lights (the lamps) and its ambient come from
- * `getLighting`; the sun is a direction (a point light would be culled first, being the farthest). The light is then
+ * `lampLighting` (Phaser's math); the sun is a direction (a point light would be culled first, being the farthest). The light is then
  * taken as a share of the light atelier painted under (the colour is the painted one divided by it), rounded to flat
  * bands and capped, so at the painted light a piece is exactly its painted picture. Glass and flames (black normal)
  * keep their colour. Foliage (a colour that leads with green) takes only the sun's value, not its warm tint, and a
@@ -36,13 +36,32 @@ const PIECE_LIGHTING_GLSL = `
 uniform vec3 ${UNIFORM.sunDirection};
 uniform vec3 ${UNIFORM.sunLight};
 
+// Phaser's getLighting without its cone and self-shadow, stopping at the last lamp in view: by day there is none,
+// and a fixed loop over every light slot per pixel is what costs on software GL (CI, low phones).
+vec3 lampLighting (vec3 normal)
+{
+    vec3 sum = uAmbientLightColor;
+    vec2 res = vec2(min(uResolution.x, uResolution.y)) * uCamera.w;
+    for (int index = 0; index < kMaxLights; ++index)
+    {
+        if (index >= uLightCount) break;
+        Light light = uLights[index];
+        vec3 lightDir = vec3((light.position.xy - gl_FragCoord.xy) / res, light.position.z / res.x);
+        float distance = length(lightDir) * uCamera.w;
+        float radius = light.radius / res.x * uCamera.w * uCamera.w;
+        float attenuation = clamp(1.0 - distance * distance / (radius * radius), 0.0, 1.0);
+        sum += light.color * (attenuation * light.intensity * max(dot(normal, normalize(lightDir)), 0.0));
+    }
+    return sum;
+}
+
 vec4 applyLighting (vec4 fragColor, vec3 normal)
 {
     if (normal.z < ${glslFloat(EMISSIVE_NORMAL_Z)}) return fragColor;
     bool foliage = fragColor.g >= fragColor.r * ${glslFloat(FOLIAGE.greenOverRed)} && fragColor.g > fragColor.b * ${glslFloat(FOLIAGE.greenOverBlue)};
     vec3 sunLight = foliage ? vec3(dot(${UNIFORM.sunLight}, ${glslVec3({ x: LUMA_WEIGHTS.r, y: LUMA_WEIGHTS.g, z: LUMA_WEIGHTS.b })})) : ${UNIFORM.sunLight};
     float cap = foliage ? ${glslFloat(FOLIAGE.capShare)} : ${glslFloat(LIGHT_SHARE_CAP)};
-    vec3 light = getLighting(fragColor, normal).rgb + sunLight * max(dot(normal, ${UNIFORM.sunDirection}), 0.0);
+    vec3 light = lampLighting(normal) + sunLight * max(dot(normal, ${UNIFORM.sunDirection}), 0.0);
     float painted = ${glslFloat(PAINTED_LIGHT.ambient)} + ${glslFloat(PAINTED_LIGHT.sun)} * max(dot(normal, normalize(${glslVec3(PAINTED_LIGHT.direction)})), 0.0);
     vec3 share = min(floor(light / painted * ${glslFloat(LIGHT_SHARE_STEPS)} + 0.5) / ${glslFloat(LIGHT_SHARE_STEPS)}, vec3(cap));
     return fragColor * vec4(share * painted, 1.0);
