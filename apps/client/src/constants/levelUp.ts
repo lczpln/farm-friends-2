@@ -12,7 +12,7 @@ export const LEVEL_UP = {
   energyLabel: (amount: number) => `+${amount} energia`,
   energyIcon: 'energia',
   /** Over the HUD and the Bolsa (their layers stay under 40): the stand-in medal, its rays and the unlocks. */
-  layer: { catcher: 60, veil: 61, rays: 62, farmer: 63, medal: 64, number: 65, unlock: 66, sparks: 67 },
+  layer: { catcher: 60, veil: 61, farmer: 62, rays: 63, medal: 64, number: 65, unlock: 66, sparks: 67 },
   /** The world steps back so the gold stands out, but stays in view (critic r2). */
   veilAlpha: 0.45,
   veilMs: 220,
@@ -63,7 +63,7 @@ export const LEVEL_UP = {
   fallbackMs: 1400,
   /**
    * Down in the world the farmer hops for joy, small stars flying from his feet (critic r1: the world answers); he stands
-   * over the veil while the show plays, so the hop is seen (critic r2).
+   * over the veil while the show plays, under the sunflower (Lucas 2026-12-11: the effect stays over him).
    */
   hop: { height: atDensity(8), upMs: 190, downMs: 170 },
   feetSparks: 8,
@@ -90,13 +90,13 @@ export const SUN_RAYS = {
   glowLight: 0.55,
   count: 12,
   /** The petals' half width at their widest (art px), and how far their edge fades (art px). */
-  halfWidth: 9,
+  halfWidth: 13,
   soft: 3,
   /** How round the petal is: below 1 it stays full longer and rounds off at the tip. */
   roundness: 0.55,
   /** Light levels the dither steps through, and the brightest one's alpha. */
   levels: 4,
-  maxAlpha: 0.8,
+  maxAlpha: 0.62,
   tones: [XP_RING_COLOURS.goldLight, XP_RING_COLOURS.gold],
   /** The petals turn this far every step (radians), a step every this long. */
   turnPerStep: 0.035,
