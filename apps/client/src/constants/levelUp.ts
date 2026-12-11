@@ -47,7 +47,8 @@ export const LEVEL_UP = {
   unlockGap: atDensity(72),
   unlockRowGap: atDensity(16),
   unlockMargin: atDensity(16),
-  labelGap: atDensity(3),
+  /** The tag touches the icon's foot, over its clear bottom rows (critic: a gap made it read as loose). */
+  labelGap: -atDensity(3),
   /** The name's parchment tag: room round the ink. */
   tagPaddingX: atDensity(4),
   tagPaddingY: atDensity(2),
