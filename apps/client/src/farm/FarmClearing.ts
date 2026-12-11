@@ -201,7 +201,12 @@ export class FarmClearing {
         if (drop.itemId === MATERIAL_ID.pedra) {
           this.look.rockStones(spot, player.position, drop.qty, (at) => {
             const screen = toScreen(at)
-            feedback.emit('collected', { iconId: ROCK_BREAK_FEEL.iconId, screenX: screen.x, screenY: screen.y })
+            feedback.emit('collected', {
+              iconId: ROCK_BREAK_FEEL.iconId,
+              screenX: screen.x,
+              screenY: screen.y,
+              fromScale: ROCK_BREAK_FEEL.stoneScale,
+            })
           })
           continue
         }

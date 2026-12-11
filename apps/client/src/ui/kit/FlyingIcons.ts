@@ -17,11 +17,21 @@ export class FlyingIcons {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** Flies `count` copies of an icon, one after another; `onLand` runs as each one lands. */
-  fly(iconId: string, from: ScreenPoint, to: () => ScreenPoint, count = 1, onLand: () => void = () => {}): void {
+  /**
+   * Flies `count` copies of an icon, one after another; `onLand` runs as each one lands. An icon that starts as
+   * something smaller in the world (a stone off a rock) starts at `fromScale` and grows to the bag's size on the way.
+   */
+  fly(
+    iconId: string,
+    from: ScreenPoint,
+    to: () => ScreenPoint,
+    count = 1,
+    onLand: () => void = () => {},
+    fromScale = 1,
+  ): void {
     const frame = iconFrame(this.scene, iconId)
     for (let i = 0; i < count; i++) {
-      const icon = this.take().setFrame(frame).setPosition(from.x, from.y).setAlpha(0)
+      const icon = this.take().setFrame(frame).setPosition(from.x, from.y).setAlpha(0).setScale(fromScale)
       const flight = { t: 0 }
       this.scene.tweens.add({
         targets: flight,
@@ -35,6 +45,7 @@ export class FlyingIcons {
           const x = Phaser.Math.Linear(from.x, end.x, flight.t)
           const lift = Math.sin(flight.t * Math.PI) * FEEL.flyArc
           icon.setPosition(Math.round(x), Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift))
+          icon.setScale(Phaser.Math.Linear(fromScale, 1, flight.t))
         },
         onComplete: () => {
           icon.setVisible(false)

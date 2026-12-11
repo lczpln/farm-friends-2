@@ -86,6 +86,7 @@ export class FarmFeel {
         bag.pulseButton()
         audio.play(SOUND.itemIn)
       },
+      event.fromScale,
     )
   }
 

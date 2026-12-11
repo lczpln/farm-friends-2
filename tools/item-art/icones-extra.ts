@@ -707,25 +707,34 @@ export function regador(): Canvas {
   return c
 }
 
+/** Dark rings of the bamboo cane (rows), each with a light bulge just above it. */
+const BAMBOO_NODES = [8, 13, 18, 23]
+/** The bobber's fruta tones, row by row, over its white belly. */
+const BOBBER: readonly (readonly number[])[] = [
+  [1, 1, 0, -1],
+  [1, 1, 0, -1],
+  [0, 0, -1, -2],
+]
+
 function vara(): Canvas {
   const c = canvas()
-  // the rod from the grip up to the tip, the line hanging with a bobber
-  line([4, 28], [27, 5], (x, y, k) => {
-    // exact 45 degrees: even steps
-    put(c, x, y, 'ferro', 1)
-    if (k < 16) put(c, x + 1, y, 'ferro', -1)
-  })
-  line([5, 27], [8, 24], (x, y) => {
-    put(c, x, y, 'palha', 1)
-    put(c, x + 1, y, 'palha', -1)
-    put(c, x, y + 1, 'palha', -2)
-  })
-  line([27, 5], [27, 18], (x, y) => put(c, x, y, 'algodao', 1))
-  ball(c, 27, 20, 2, 2.5, 'fruta', { base: 0, range: 2, cut: (_x, y) => y > 20 })
-  ball(c, 27, 20, 2, 2.5, 'algodao', { base: 1, range: 1, cut: (_x, y) => y <= 20 })
-  // the reel
-  ball(c, 11, 22, 3, 3, 'ardosia', { base: 0, range: 2 })
-  put(c, 11, 22, 'ardosia', 3)
+  // The bamboo rod every farmer starts with (Lucas 2026-12-11: it must read as bamboo): a straw cane at exact 45
+  // degrees, two px thick below the tip, green-dark nodes with a light bulge above each, a cord bound round the butt.
+  for (let y = 4; y <= 16; y++) put(c, 26, y, 'algodao', 1)
+  for (let y = 5; y <= 27; y++) {
+    const x = 30 - y
+    const node = BAMBOO_NODES.includes(y)
+    if (node) put(c, x, y, 'grama', -2)
+    else put(c, x, y, 'palha', BAMBOO_NODES.includes(y + 1) ? 3 : 2)
+    if (y >= 7) put(c, x + 1, y, node ? 'grama' : 'palha', node ? -2 : 0)
+  }
+  for (const y of [24, 26]) {
+    put(c, 30 - y, y, 'algodao', 0)
+    put(c, 31 - y, y, 'algodao', -2)
+  }
+  // the red bobber, lit from the left, its white belly at the waterline
+  BOBBER.forEach((row, i) => row.forEach((tone, j) => put(c, 24 + j, 17 + i, 'fruta', tone)))
+  for (let x = 24; x <= 27; x++) put(c, x, 20, 'algodao', 0)
   return c
 }
 
@@ -736,11 +745,12 @@ export const TIERS: ToolTiers = {
   aco: ['de aço', { ferro: 'ardosia' }],
   temperado: ['de aço temperado', { ferro: 'agua' }],
 }
+/** The rod's base is bamboo; the other tiers swap the cane (and its nodes, which read as a jointed rod). */
 const ROD_TIERS: ToolTiers = {
-  bambu: ['de bambu', { ferro: 'palha' }],
-  ferro: ['de ferro', {}],
-  aco: ['de aço', { ferro: 'ardosia' }],
-  temperado: ['de aço temperado', { ferro: 'agua' }],
+  bambu: ['de bambu', {}],
+  ferro: ['de ferro', { palha: 'ferro', grama: 'ferro' }],
+  aco: ['de aço', { palha: 'ardosia', grama: 'ardosia' }],
+  temperado: ['de aço temperado', { palha: 'agua', grama: 'agua' }],
 }
 
 export const ICONS: readonly Icon[] = [

@@ -38,10 +38,10 @@ export const WILD_SWING: Readonly<
 }
 
 /**
- * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk. The stand is
- * inside the server's WILD_REACH_TILES so the blow is never refused for reach.
+ * Where the farmer stands to strike (tiles from the piece's foot): beside weeds, a step off a trunk, close over a
+ * rock so the pick lands on it. The stand is inside the server's WILD_REACH_TILES so the blow is never refused for reach.
  */
-export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95 } as const
+export const WILD_STAND_TILES = { weeds: 0.55, trunk: 0.95, rock: 0.75 } as const
 /** Stand points tried around the foot, this many, evenly round it; the reachable one nearest the farmer wins. */
 export const WILD_STAND_DIRECTIONS = 8
 
@@ -208,7 +208,7 @@ export const ROCK_HIT_FEEL = {
 export const ROCK_BREAK_FEEL = {
   iconId: 'pedra',
   /** Stones are drawn smaller than the bag's icon: chunks off a rock, not boulders. */
-  stoneScale: 0.75,
+  stoneScale: 0.55,
   swellScale: 1.12,
   burstMs: 160,
   shakeMs: 140,
