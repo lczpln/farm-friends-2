@@ -669,23 +669,53 @@ export function machado(): Canvas {
   return c
 }
 
+/** Where the pick's head sits on its handle, and how long each arm runs from it (art px, along the head). */
+const PICK_EYE: Pt = [20, 9]
+const PICK_ARM = 11
+/** How far the arms bend down toward the handle's foot at their tips, and the head's thickness over the eye. */
+const PICK_DROOP = 2.5
+const PICK_THICK = 2.4
+
 function picareta(): Canvas {
   const c = canvas()
   handle(c, [3, 26], [20, 9]) // exact 45 degrees: even steps
-  // the pick: a curved bar across the handle's top, pointed at both ends, lit along its upper edge
-  for (let k = 0; k <= 40; k++) {
-    const t = k / 40
-    const x = 4 + t * 25
-    const y = 9 - Math.sin(t * Math.PI) * 6 + t * 2
-    const r = 2.2 * Math.sin(Math.min(1, Math.sin(t * Math.PI) * 1.6) * (Math.PI / 2)) + 0.4
-    for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) {
-      if (Math.abs(i) > r) continue
-      put(c, Math.round(x), Math.round(y + i), 'ferro', i < -r + 1 ? 2 : i > r - 1 ? -2 : 0)
+  // The head as in the farmer's hand (Lucas 2026-12-11): one arc square across the handle, the handle in its middle
+  // and the same iron on both sides, thinning to the point and the chisel. Drawn in the head's own axes (u along it,
+  // v along the handle) and turned onto the 45 degree handle.
+  const head = new Set<string>()
+  const along: Pt = [Math.SQRT1_2, Math.SQRT1_2]
+  const up: Pt = [Math.SQRT1_2, -Math.SQRT1_2]
+  for (let k = -60; k <= 60; k++) {
+    const t = k / 60
+    const u = t * PICK_ARM
+    const r = PICK_THICK * (1 - Math.abs(t) ** 1.6) + 0.45
+    for (let w = -r; w <= r; w += 0.25) {
+      const v = -PICK_DROOP * t * t + w
+      const x = Math.round(PICK_EYE[0] + u * along[0] + v * up[0])
+      const y = Math.round(PICK_EYE[1] + u * along[1] + v * up[1])
+      head.add(`${x},${y}`)
     }
   }
-  put(c, 4, 9, 'algodao', 0)
-  put(c, 29, 11, 'algodao', 0)
-  box(c, 17, 5, 4, 4, 1, 'madeira-escura', { base: 0 })
+  const has = (x: number, y: number): boolean => head.has(`${x},${y}`)
+  for (const key of head) {
+    const [x, y] = key.split(',').map(Number) as [number, number]
+    const lit = !has(x - 1, y) || !has(x, y - 1)
+    const dark = !has(x + 1, y) || !has(x, y + 1)
+    put(c, x, y, 'ferro', lit && !dark ? 2 : dark && !lit ? -2 : 0)
+  }
+  // the worn bright tips
+  for (const t of [-1, 1]) {
+    const v = -PICK_DROOP
+    put(
+      c,
+      Math.round(PICK_EYE[0] + t * PICK_ARM * along[0] + v * up[0]),
+      Math.round(PICK_EYE[1] + t * PICK_ARM * along[1] + v * up[1]),
+      'algodao',
+      0,
+    )
+  }
+  // the collar where the handle goes through the head
+  box(c, PICK_EYE[0] - 2, PICK_EYE[1] - 3, 4, 4, 1, 'madeira-escura', { base: 0 })
   return c
 }
 
