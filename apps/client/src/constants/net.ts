@@ -21,6 +21,8 @@ export const QUEUED_WHILE_DROPPED = 0
 
 /** A dev build visits another farm with `?visitar=<farm name>` (Lucas, 2026-12-07: visits are dev only in M3). */
 export const VISIT_PARAM = 'visitar'
+/** A dev build starts the owner on a ground point with `?inicio=<u>,<v>` (scripted checks, Lucas 2026-12-11). */
+export const DEV_START_PARAM = 'inicio'
 
 /** What the farm says about its connection to the game server (pt-BR, in-game text). */
 export const CONNECTION_TEXT = {

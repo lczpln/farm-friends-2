@@ -216,6 +216,13 @@ it was drawn by the same artist as that house.
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
+  Dev-login builds take `?inicio=<u>,<v>`: the server starts the owner on that free ground point (`startAt` in the seat
+  request, refused on blocked ground; never in production), so an e2e starts where it plays (`startingAt` in e2e/game.ts).
+- E2e waits (Lucas, 2026-12-11): a slow runner must make a test longer, never red. Wait for state, never for ms: a walk
+  by its progress (`walkTo` fails only when the farmer stands still while walking), the camera by frames
+  (`cameraSettled`), a command by its answer (`pendingCommands`). No per-wait timeouts; the config's
+  `TEST_HANG_GUARD_MS` is the one clock, a guard against hangs. Fixed waits only where the rule is a time (Colyseus'
+  reconnect uptime, a held key). Check with `CI=1 taskset -c 0 pnpm e2e` (one core, slower than CI).
 - Every rule or gameplay change gets a Vitest test. Record perf before and after optimizing (`docs/perf/baseline.md`).
 - Test policy (Lucas, 2026-12-10): no redundant tests. A test must catch a breakage no other test catches. Rules,
   numbers and pure logic are Vitest tests. An e2e proves a player flow end to end (input -> scene -> server -> screen)

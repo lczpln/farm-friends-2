@@ -1,6 +1,5 @@
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 
-export const CAMERA_SETTLE_MS = 600
 /** A starter look the server accepts (shared defaultStarterLook('mulher')). */
 const LOOK = {
   body: 'mulher',

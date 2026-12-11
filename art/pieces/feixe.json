@@ -1,0 +1,125 @@
+{
+ "id": "feixe",
+ "label": "feixe de lenha",
+ "note": "A small bundle of firewood logs (models/toras.py): the bag's lenha icon.",
+ "glb": {
+  "file": "models/feixe.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "stamps": {
+   "ponta-1": {
+    "rows": [
+     ".rr..",
+     "r..r.",
+     "r.p.r",
+     ".r..r",
+     "..rr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "ponta-2": {
+    "rows": [
+     ".rrr.",
+     "r...r",
+     "r.pcr",
+     "r..cr",
+     ".rrr."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   },
+   "ponta-3": {
+    "rows": [
+     "..rr.",
+     ".r..r",
+     "r.p.r",
+     "rc.r.",
+     ".rr.."
+    ],
+    "legend": {
+     "r": "#8a5a2c",
+     "p": "#4e2c14",
+     "c": "#74482a"
+    },
+    "replace": "none",
+    "minPx": 12
+   }
+  },
+  "rot": [
+   0,
+   32,
+   0
+  ]
+ },
+ "materials": {
+  "casca-1": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.03
+   },
+   "textureMode": "blend",
+   "textureStrength": 1
+  },
+  "ponta-1": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-2": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.03
+   },
+   "textureMode": "blend",
+   "textureStrength": 1
+  },
+  "ponta-2": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  },
+  "casca-3": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.03
+   },
+   "textureMode": "blend",
+   "textureStrength": 1
+  },
+  "ponta-3": {
+   "material": "plain",
+   "textureMode": "albedo",
+   "albedoRoles": [
+    "palha"
+   ],
+   "albedoClean": 0,
+   "textureStrength": 1.2
+  }
+ },
+ "density": 2,
+ "outline": {
+  "scope": "both"
+ }
+}

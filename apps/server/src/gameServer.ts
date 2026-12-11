@@ -49,7 +49,16 @@ export async function startGameServer(
     now: Date.now,
     random: Math.random,
   })
-  registerFarmRoomRoute(http, { auth, accounts, db, store, rooms, allowVisits: !config.production })
+  registerFarmRoomRoute(http, {
+    auth,
+    accounts,
+    db,
+    store,
+    rooms,
+    worlds,
+    allowVisits: !config.production,
+    allowDevStart: config.devLogin,
+  })
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   await http.listen({ port: config.port, host: LISTEN_HOST })
   console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)

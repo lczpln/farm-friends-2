@@ -634,6 +634,19 @@
    ]
   },
   {
+   "item": "boina",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/boina.png",
+     "atlasScreen": "personagens/mulher/boina@2x.png",
+     "sheet": "personagens/mulher/boina.json"
+    }
+   ]
+  },
+  {
    "item": "chapeu",
    "slot": "hat",
    "layer": 5,
@@ -643,6 +656,38 @@
      "atlas": "personagens/mulher/chapeu.png",
      "atlasScreen": "personagens/mulher/chapeu@2x.png",
      "sheet": "personagens/mulher/chapeu.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu-pescador",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/chapeu-pescador.png",
+     "atlasScreen": "personagens/mulher/chapeu-pescador@2x.png",
+     "sheet": "personagens/mulher/chapeu-pescador.json"
+    }
+   ]
+  },
+  {
+   "item": "lenco",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/lenco.png",
+     "atlasScreen": "personagens/mulher/lenco@2x.png",
+     "sheet": "personagens/mulher/lenco.json"
+    },
+    {
+     "variant": "azul",
+     "atlas": "personagens/mulher/lenco_azul.png",
+     "atlasScreen": "personagens/mulher/lenco_azul@2x.png",
+     "sheet": "personagens/mulher/lenco_azul.json"
     }
    ]
   },
@@ -680,6 +725,25 @@
      "atlas": "personagens/mulher/barba_cinza.png",
      "atlasScreen": "personagens/mulher/barba_cinza@2x.png",
      "sheet": "personagens/mulher/barba_cinza.json"
+    }
+   ]
+  },
+  {
+   "item": "avental",
+   "slot": "apron",
+   "layer": 7,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/avental.png",
+     "atlasScreen": "personagens/mulher/avental@2x.png",
+     "sheet": "personagens/mulher/avental.json"
+    },
+    {
+     "variant": "couro",
+     "atlas": "personagens/mulher/avental_couro.png",
+     "atlasScreen": "personagens/mulher/avental_couro@2x.png",
+     "sheet": "personagens/mulher/avental_couro.json"
     }
    ]
   }
