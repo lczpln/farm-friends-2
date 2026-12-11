@@ -4102,6 +4102,16 @@
     "type": "tilemapTiledJSON",
     "key": "mapa_chao",
     "url": "tiles/chao.tmj"
+   },
+   {
+    "type": "image",
+    "key": "tiles_chao_lados",
+    "url": "tiles/chao_lados.png"
+   },
+   {
+    "type": "json",
+    "key": "tiles_chao_lados_info",
+    "url": "tiles/chao_lados.json"
    }
   ]
  },
