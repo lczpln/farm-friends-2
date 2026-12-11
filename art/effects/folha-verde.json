@@ -1,0 +1,33 @@
+{
+ "id": "folha-verde",
+ "label": "Folha verde girando",
+ "note": "A green leaf a blow shook off a tree's crown, tumbling face to edge (flip), looped in place; the game swings it down to the ground (world/FallingLeaves.shakeLoose). The crown's own green so it reads as coming from that tree, not as a spark (critic lenha r15).",
+ "frames": 12,
+ "fps": 12,
+ "canvas": [
+  12,
+  12
+ ],
+ "origin": [
+  6,
+  6
+ ],
+ "count": 1,
+ "life": 12,
+ "velocity": [
+  0,
+  0
+ ],
+ "radius": [
+  3.5,
+  3.5
+ ],
+ "shape": "blob",
+ "wobble": 0.35,
+ "flip": 30,
+ "outline": false,
+ "fade": false,
+ "colors": [
+  "@folha"
+ ]
+}

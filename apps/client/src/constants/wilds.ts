@@ -135,10 +135,12 @@ export const WEEDS_LANDS_MS = WEEDS_CUT_FEEL.throwMs + WEEDS_CUT_FEEL.restMs
  * puff of dust and a small camera jolt, and fades; the stump stays.
  */
 export const TREE_FALL_FEEL = {
-  leanDegrees: 8,
-  leanMs: 450,
+  /** The lean starts on the frame the stump shows (critic r15: a still tree beside its stump reads as a bug). */
+  leanDegrees: 10,
+  leanMs: 300,
+  leanEase: 'Sine.easeOut',
   degrees: 86,
-  ms: 700,
+  ms: 850,
   ease: 'Quad.easeIn',
   bounceDegrees: 6,
   bounceMs: 150,

@@ -220,7 +220,7 @@ export class WildEffects {
     this.scene.tweens.chain({
       targets: ghost,
       tweens: [
-        { angle: away * fall.leanDegrees, ease: 'Sine.easeInOut', duration: fall.leanMs },
+        { angle: away * fall.leanDegrees, ease: fall.leanEase, duration: fall.leanMs },
         { angle: away * fall.degrees, ease: fall.ease, duration: fall.ms },
         {
           angle: away * (fall.degrees - fall.bounceDegrees),

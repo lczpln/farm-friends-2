@@ -31,6 +31,9 @@ export class FallingLeaves {
   private readonly trees: Phaser.GameObjects.Image[]
   private readonly leaves: Leaf[] = []
   private tumbleFrames = 1
+  private greenFrames = 1
+  /** Blows so far, so every few a dry leaf falls among the green ones. */
+  private blows = 0
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -40,6 +43,7 @@ export class FallingLeaves {
     const tumble = addStripAnimation(scene, EFFECT.leafTumble.key, LOOP_FOREVER)
     if (!tumble) return
     this.tumbleFrames = tumble.frames
+    this.greenFrames = addStripAnimation(scene, EFFECT.leafGreen.key, LOOP_FOREVER)?.frames ?? 1
     for (let n = 0; n < FALLING_LEAVES.pool + SHAKEN_LEAVES.pool; n++) {
       const sprite = scene.add
         .sprite(0, 0, EFFECT.leafTumble.key)
@@ -52,8 +56,9 @@ export class FallingLeaves {
 
   /** A blow on a trunk shakes a few leaves loose from its crown at once (Lucas 2026-12-11). */
   shakeLoose(tree: Phaser.GameObjects.Image): void {
-    const count = Math.round(between(SHAKEN_LEAVES.perBlow))
-    for (let n = 0; n < count; n++) {
+    this.blows += 1
+    const dryOne = this.blows % SHAKEN_LEAVES.dryEveryBlows === 0
+    for (let n = 0; n < SHAKEN_LEAVES.perBlow; n++) {
       const leaf = this.leaves.find(({ sprite }) => !sprite.visible)
       if (!leaf) return
       const height = between(SHAKEN_LEAVES.crownHeight) * tree.displayHeight
@@ -65,6 +70,7 @@ export class FallingLeaves {
         SHAKEN_LEAVES.crownSpread,
         height + between(SHAKEN_LEAVES.landBelowFoot),
         SHAKEN_LEAVES,
+        dryOne && n === 0 ? EFFECT.leafTumble.key : EFFECT.leafGreen.key,
       )
     }
   }
@@ -93,6 +99,10 @@ export class FallingLeaves {
     })
   }
 
+  private framesOf(strip: string): number {
+    return strip === EFFECT.leafGreen.key ? this.greenFrames : this.tumbleFrames
+  }
+
   /** One leaf from a tree in view, if any is and one of the idle leaves is free (blows keep the rest). */
   private drop(): void {
     const view = this.scene.cameras.main.worldView
@@ -113,6 +123,7 @@ export class FallingLeaves {
     spread: number,
     fall: number,
     look: LeafLook,
+    strip: string = EFFECT.leafTumble.key,
   ): void {
     leaf.x = tree.x + (Math.random() * 2 - 1) * spread * (tree.displayWidth / 2)
     leaf.y = tree.y - height
@@ -126,6 +137,6 @@ export class FallingLeaves {
       .setDepth(tree.depth + OVER_TREE)
       .setAlpha(1)
       .setVisible(true)
-      .play({ key: EFFECT.leafTumble.key, startFrame: Math.floor(Math.random() * this.tumbleFrames) })
+      .play({ key: strip, startFrame: Math.floor(Math.random() * this.framesOf(strip)) })
   }
 }

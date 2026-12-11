@@ -40,11 +40,13 @@ export const FALLING_LEAVES = {
 } as const
 
 /**
- * A blow on a trunk shakes leaves loose (Lucas 2026-12-11): 2-3 per blow from anywhere on the crown, tumbling and
+ * A blow on a trunk shakes leaves loose (Lucas 2026-12-11): 3 per blow from anywhere on the crown, tumbling and
  * swinging like the idle ones but quicker, all the way down to the ground round the trunk's foot.
  */
 export const SHAKEN_LEAVES = {
-  perBlow: { min: 2, max: 3 },
+  /** Green leaves of the crown (critic r15: orange specks read as sparks), and now and then a dry one among them. */
+  perBlow: 3,
+  dryEveryBlows: 3,
   /** Leaves that can be falling or lying from blows at once, on top of the idle ones. */
   pool: 9,
   /** Where they let go: shares of the piece's picture from the foot up, and of its half width either side. */
