@@ -4,10 +4,12 @@ under the ridge, planks and logs stacked under a lean-to on the right, a sawhors
 Units: art px at density 1 (pieces/carpintaria.json "unit": 2), atelier axes through common (y up, z toward the eye).
 """
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import art_box, at, cylinder, export, gable_roof, material, prism, reset  # noqa: E402
+from common import art_box, at, export, gable_roof, material, prism, reset  # noqa: E402
+from toras import log  # noqa: E402
 
 W = 66.0        # gable front (along x)
 D = 70.0        # depth (along z)
@@ -56,9 +58,12 @@ prism("lean-roof", [(0, 0), (lx + 4, -(lh - llow) - 2), (lx + 4, -(lh - llow) - 
 planks = slot("tabuas-pilha")
 for i in range(5):
     art_box(f"plank{i}", (16, 2, ll - 8), (W / 2 + 9 + (i % 2) * 0.8, 1 + i * 2.1, lz), planks)
-logs = slot("toras")
-for i, (ly, lxo) in enumerate(((3.2, 0), (3.2, 6.6), (8.8, 3.3))):
-    cylinder(f"log{i}", 3.2, 20, at(W / 2 + 6 + lxo, ly, FRONT + 6), logs, rot=(90, 0, 0), segments=10)
+rng = random.Random(4)
+for i, (ly, lxo) in enumerate(((3.3, 0), (3.3, 7.4), (3.3, 14.8), (9.2, 3.7), (9.2, 11.1))):  # firewood logs
+    length = 20 * (1 + 0.13 * (2 * rng.random() - 1))
+    log(f"log{i}", 3.3, length, at(W / 2 + 6 + lxo, ly, FRONT + 6 + 1.6 * rng.random()), rng,
+        bark_slot=f"toras-{i + 1}", end_slot=f"toras-ponta-{i + 1}", turn=3 * (2 * rng.random() - 1),
+        tone=(0.0, 0.12, -0.1, 0.06, -0.05)[i])
 
 # Out front: a sawhorse with a plank on it, sawdust under it
 saw = slot("cavalete")
