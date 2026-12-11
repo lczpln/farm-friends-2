@@ -66,10 +66,10 @@ export class BagButton {
     this.place(0)
   }
 
-  /** Something landed in the bag: the button hops, and the pip says so until the bag is opened. */
-  hop(): void {
-    if (!this.pip.visible) this.bouncePip()
-    this.pip.setVisible(true)
+  /** Something landed in the bag: the button hops, and (when it is news) the pip says so until the bag is opened. */
+  hop(news = true): void {
+    if (news && !this.pip.visible) this.bouncePip()
+    if (news) this.pip.setVisible(true)
     const lift = { y: 0 }
     this.scene.tweens.add({
       targets: lift,
@@ -80,6 +80,27 @@ export class BagButton {
       onUpdate: () => this.place(lift.y),
       onComplete: () => this.place(0),
     })
+    this.stretch()
+  }
+
+  /** Taking something in, the bag stretches up and narrows, then springs back past its shape (critic, PR 89 r3). */
+  private stretch(): void {
+    const { scaleX, scaleY, inMs, backMs } = BAG_BUTTON.receive
+    const parts = [this.disc, this.icon]
+    this.scene.tweens.killTweensOf(parts)
+    for (const part of parts) part.setScale(1)
+    this.scene.tweens.chain({
+      targets: parts,
+      tweens: [
+        { scaleX, scaleY, duration: inMs, ease: 'Quad.easeOut', onUpdate: () => this.shadow.follow() },
+        { scaleX: 1, scaleY: 1, duration: backMs, ease: 'Back.easeOut', onUpdate: () => this.shadow.follow() },
+      ],
+    })
+  }
+
+  /** Where a thing flying into the bag goes in: the mouth, just above the middle. */
+  get mouth(): { x: number; y: number } {
+    return { x: this.rest.x, y: this.rest.y - BAG_BUTTON.mouthAbove }
   }
 
   private bouncePip(): void {

@@ -32,6 +32,10 @@ export class ToolChip {
   private readonly count: CountBadge
   private readonly drops: Phaser.GameObjects.Image[] = []
   private look: ToolLook | undefined
+  /** How far the chip has slid down while being put away (screen art px); 0 at rest. */
+  private slide = 0
+  private leaving: Phaser.Tweens.Tween | undefined
+  private arriving: Phaser.Tweens.Tween | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -59,8 +63,9 @@ export class ToolChip {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, relayout))
   }
 
+  /** Shown with a tool in hand (a chip sliding away no longer counts). */
   get isShown(): boolean {
-    return this.chip.visible
+    return this.chip.visible && !this.leaving
   }
 
   /** Whether a game object is part of the chip (taps on it are not taps on the ground). */
@@ -81,9 +86,11 @@ export class ToolChip {
 
   /** Shows the chip for a tool, or updates it (a drop used, a seed planted); the tool swells when it changes. */
   show(look: ToolLook): void {
+    const arrives = !this.isShown
+    this.stopLeaving()
     const before = this.look
     this.look = look
-    const toolChanged = before?.iconId !== look.iconId || !this.isShown
+    const toolChanged = before?.iconId !== look.iconId || arrives
     // The chip is as long as what it holds: the can's drops need the long one (critique 04 r1).
     this.chip.setTexture(look.water ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort)
     for (const part of this.fixedParts()) part.setVisible(true)
@@ -91,6 +98,7 @@ export class ToolChip {
     this.count.setVisible(look.count !== undefined).setText(look.count === undefined ? '' : String(look.count))
     this.setDrops(look.water)
     this.layout()
+    if (arrives) this.slideIn()
     if (toolChanged) pulseFeel(this.scene, [this.tool])
     else if (look.water && before?.water && look.water.left < before.water.left) {
       const emptied = this.drops[look.water.left]
@@ -98,11 +106,71 @@ export class ToolChip {
     }
   }
 
+  /**
+   * The player put the tool away: the tool leaves its niche (the caller flies it to the Bolsa from the returned point),
+   * the chip jolts up on the very frame of the touch, then drops off the screen empty and hides (critic, PR 89 r1).
+   */
+  putAway(): { iconId: string; x: number; y: number } | undefined {
+    const look = this.look
+    if (!this.isShown || !look) return undefined
+    const from = { iconId: look.iconId, x: this.tool.x, y: this.tool.y }
+    this.tool.setVisible(false)
+    this.count.setVisible(false)
+    this.leaving = this.slideTween(
+      -TOOL_CHIP.putAwayJolt,
+      TOOL_CHIP.putAwayDrop,
+      TOOL_CHIP.putAwayMs,
+      TOOL_CHIP.putAwayEase,
+      () => this.hide(),
+    )
+    return from
+  }
+
+  /** A tool taken in hand: the chip rises from below the screen and settles with a small bounce. */
+  private slideIn(): void {
+    // Taken up again while sliding away: rise from where it is.
+    const from = this.slide > 0 ? this.slide : TOOL_CHIP.putAwayDrop
+    this.arriving = this.slideTween(from, 0, TOOL_CHIP.takeUpMs, TOOL_CHIP.takeUpEase, () => {
+      this.arriving = undefined
+    })
+  }
+
+  private slideTween(from: number, to: number, duration: number, ease: string, onComplete: () => void) {
+    this.stopArriving()
+    const slid = { px: from }
+    this.slide = from
+    this.layout()
+    return this.scene.tweens.add({
+      targets: slid,
+      px: to,
+      duration,
+      ease,
+      onUpdate: () => {
+        this.slide = Math.round(slid.px)
+        this.layout()
+      },
+      onComplete,
+    })
+  }
+
+  private stopArriving(): void {
+    this.arriving?.remove()
+    this.arriving = undefined
+  }
+
   hide(): void {
+    this.stopArriving()
+    this.stopLeaving()
+    this.slide = 0
     this.look = undefined
     for (const part of [...this.fixedParts(), ...this.drops]) part.setVisible(false)
     this.count.setVisible(false)
     this.chipShadow.setVisible(false)
+  }
+
+  private stopLeaving(): void {
+    this.leaving?.remove()
+    this.leaving = undefined
   }
 
   private fixedParts() {
@@ -127,9 +195,9 @@ export class ToolChip {
   }
 
   private layout(): void {
-    if (!this.isShown) return
+    if (!this.chip.visible) return
     const left = Math.round((this.scene.scale.width - this.chip.width) / 2)
-    const top = this.scene.scale.height - TOOL_CHIP.bottomMargin - this.chip.height
+    const top = this.scene.scale.height - TOOL_CHIP.bottomMargin - this.chip.height + this.slide
     const middleY = top + this.chip.height / 2
     this.chip.setPosition(left, top)
     this.chipShadow.follow()

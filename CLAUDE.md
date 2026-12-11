@@ -120,7 +120,8 @@ it was drawn by the same artist as that house.
   rides the edge pointing at them (`ui/FarmerPin`, farm and village, clear of the HUD and the Bolsa); a tap on it glides
   the view back (Lucas, 2026-12-10). `ACTIONS_BY_TARGET` lists actions. Desktop: WASD/arrows walk, mouse
   works as one finger, E/Space opens the nearest. Way 3 is in: in the plot zone, drag from the Arar/Regar bubble marks
-  the cells crossed; a tap on it holds the tool (the tool chip, its green check ends it) and taps or one-finger drags mark
+  the cells crossed; a tap on it holds the tool (the tool chip rises with a bounce; its green check, or a tap off the field where the
+  tool can never work, puts it away and the chip slides down, Lucas 2026-12-11) and taps or one-finger drags mark
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
