@@ -1,12 +1,13 @@
 {
  "id": "tora",
  "label": "Tora",
- "note": "One log knocked off a felled tree: the tora piece (models/toras.py), as the woodpiles' logs.",
+ "note": "One log knocked off a felled tree: the tora piece (models/toras.py), as the woodpiles' logs; drawn again to fill its cell (from.fit, atelier round 65).",
  "size": 32,
  "outline": {
   "place": "outside"
  },
  "from": {
-  "piece": "tora"
+  "piece": "tora",
+  "fit": true
  }
 }
