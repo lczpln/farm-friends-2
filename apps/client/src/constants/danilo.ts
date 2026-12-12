@@ -67,11 +67,13 @@ export const DANILO_NOTE_DEPTH = { dim: 50, paper: 51 } as const
 export const DANILO_EMPTY_BOX = {
   maxIcons: 6,
   everyMs: 200,
-  flight: { ms: 460, arc: atDensity(14), scale: 0.5, endScale: 0.35 },
+  flight: { ms: 460, arc: atDensity(7), scale: 0.5, endScale: 0.35 },
   boxTopAboveFoot: atDensity(10),
-  shoulderAboveFoot: atDensity(24),
+  shoulderAboveFoot: 26,
   boxSquash: { squash: 0.14, rebound: 0.05, downMs: 70, upMs: 90, settleMs: 80 },
   heft: { scaleY: 0.97, ms: 80 },
+  /** The flying items' depth over the light map (the names are higher still). */
+  flightOverLightMap: 2,
   tagAlpha: 0.3,
   tagBackAfterMs: 300,
   /** The server sends his line right after the payment; past this the coins fly anyway (a lost message). */

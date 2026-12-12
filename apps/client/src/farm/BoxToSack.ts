@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { DANILO_EMPTY_BOX } from '../constants/danilo'
 import { ICONS_KEY } from '../constants/entry'
 import { iconFrame } from '../ui/icons'
-import { depthOfFoot } from '../world/depth'
+import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 
 type WorldPoint = { x: number; y: number }
 
@@ -54,14 +54,15 @@ function squashWithRebound(scene: Phaser.Scene, box: Phaser.GameObjects.Image): 
   })
 }
 
-/** One item in a small arc from the box's top to his shoulder, drawn over him and under his tag; he hefts the sack. */
+/** One item in a small arc from the box's top to his shoulder, drawn over the night and under his tag; he hefts the sack. */
 function flyToShoulder(scene: Phaser.Scene, parts: BoxToSackParts, itemId: string): void {
   const { flight, shoulderAboveFoot, boxTopAboveFoot, heft } = DANILO_EMPTY_BOX
   const from = { x: parts.box.x, y: parts.box.y - boxTopAboveFoot }
   const icon = scene.add
     .image(from.x, from.y, ICONS_KEY, iconFrame(scene, itemId))
     .setScale(flight.scale)
-    .setDepth(depthOfFoot(Math.max(parts.foot.y, parts.box.y)) + 1)
+    // over the night's light map (critic r4 proof: dimmed, they vanished at night) and under the names
+    .setDepth(LIGHT_MAP_DEPTH + DANILO_EMPTY_BOX.flightOverLightMap)
   const t = { at: 0 }
   scene.tweens.add({
     targets: t,
