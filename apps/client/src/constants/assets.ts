@@ -23,6 +23,9 @@ export const VILLAGE_MAP_URL = 'vila.tmj'
 /** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */
 export const GROUND_TILESET_TEXTURE_KEY = 'tiles_chao'
 export const GROUND_TILESET_INFO_KEY = 'tiles_chao_info'
+/** The tileset's banks under a map's front edges (pack keys): their frames and the table of what each frame is. */
+export const GROUND_BANKS_TEXTURE_KEY = 'tiles_chao_lados'
+export const GROUND_BANKS_INFO_KEY = 'tiles_chao_lados_info'
 
 /** Textures generated at boot for things atelier does not export yet. */
 export const FOOT_SHADOW_KEY = 'foot-shadow'

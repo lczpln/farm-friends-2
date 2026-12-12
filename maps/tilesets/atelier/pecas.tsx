@@ -982,10 +982,10 @@
    <property name="piece" value="feixe"/>
    <property name="frame" value="feixe"/>
   </properties>
-  <image source="pecas/feixe.png" width="30" height="46"/>
+  <image source="pecas/feixe.png" width="34" height="52"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="15" y="23">
-    <polygon points="-0.72,-2.87 12.44,3.71 0.66,9.6 -12.5,3.02"/>
+   <object id="1" name="pegada" x="17" y="26">
+    <polygon points="-0.79,-2.89 12.37,3.69 0.66,9.55 -12.5,2.97"/>
    </object>
   </objectgroup>
  </tile>

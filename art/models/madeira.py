@@ -24,7 +24,8 @@ LOG_TONES = (0.0, 0.12, -0.1, 0.06, -0.05, 0.1)  # each log's bark a little ligh
 MODELS = ("toco", "lenha", "tora", "feixe")
 # tora: one log off a felled tree (dropped, flying to the bag); feixe: a small bundle, the bag's lenha icon
 ICON_RIM = 0.88  # icon logs: a 1 px bark rim at 32 px
-BUNDLE = [(-3.4, 2.8), (3.4, 2.8), (0.0, 7.6)]
+BUNDLE = [(-3.4, 2.8), (3.4, 2.8), (0.0, 8.8)]  # (x, height) per log
+BUNDLE_TOP_SETBACK = 1.0  # the top log sits back, so a dark gap parts its end from the front ends at 32 px
 STACK = [(-6.4, 3.3), (0.0, 3.2), (6.4, 3.3), (-3.2, 8.8), (3.2, 8.8), (0.0, 14.3)]  # (x, height) per log
 
 
@@ -114,7 +115,8 @@ elif name == "tora":
         rim=ICON_RIM, knots=False)
 else:
     for k, (x, y) in enumerate(BUNDLE):
-        log(f"tora{k}", 2.8, 9.0 + 1.2 * (2 * rng.random() - 1), (x, 1.2 * (2 * rng.random() - 1), y), rng,
+        setback = BUNDLE_TOP_SETBACK if k == len(BUNDLE) - 1 else 0.0
+        log(f"tora{k}", 2.8, 9.0 + 1.2 * (2 * rng.random() - 1), (x, 1.2 * (2 * rng.random() - 1) + setback, y), rng,
             bark_slot=f"casca-{k + 1}", end_slot=f"ponta-{k + 1}", turn=4 * (2 * rng.random() - 1),
             tone=LOG_TONES[k], rim=ICON_RIM, knots=False)
 export(f"{name}.glb")
