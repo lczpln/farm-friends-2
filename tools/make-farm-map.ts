@@ -133,10 +133,10 @@ const YARD: readonly Placed[] = [
   ['barril', 15.4, 10.2],
   // Lucas 2026-12-11: the mailbox by the house (letters come home) and the shipping box out by the gate, where
   // Danilo comes in at midnight.
-  ['caixa-correio', 15.6, 11.4],
+  ['caixa-correio', 14.6, 12.2],
   ['lenha', 9.2, 12.6],
   ['balde', 17.6, 10.8],
-  ['caixote', 13.6, 31.5],
+  ['caixote', 9.9, 31.4],
   // The signpost by the path reads the way to the village (painted on the piece).
   ['placa-vila', 9.8, 29.5],
 ]
