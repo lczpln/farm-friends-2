@@ -16,13 +16,28 @@ export function collectShipping(doc: PlayerDoc, now: EpochMs): number {
   const box = doc.shipping
   const today = brazilDay(now)
   if (box.items.length === 0 || today <= box.day) return 0
-  let reis = 0
-  for (const stack of box.items)
-    reis += priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * stack.qty
+  const reis = shippingValue(doc)
+  const items = box.items.map((stack) => ({ ...stack }))
   box.items.length = 0
   doc.wallet.reis += reis
-  box.lastPayout = { day: today, reis }
+  box.lastPayout = { day: today, reis, items, seen: false }
   return reis
+}
+
+/** A midnight has passed since items went in the box: Danilo has something to collect. */
+export function isShippingDue(doc: PlayerDoc, now: EpochMs): boolean {
+  return doc.shipping.items.length > 0 && brazilDay(now) > doc.shipping.day
+}
+
+/** The player has been told of the last payout (Danilo in person, or his note read). */
+export function markPayoutSeen(doc: PlayerDoc): void {
+  if (doc.shipping.lastPayout) doc.shipping.lastPayout.seen = true
+}
+
+/** Réis paid that the player has not been told of yet: the HUD counts them in when Danilo or his note says so. */
+export function unreadPayoutReis(doc: PlayerDoc): number {
+  const payout = doc.shipping.lastPayout
+  return payout && !payout.seen ? payout.reis : 0
 }
 
 /** What the box will pay at midnight. */

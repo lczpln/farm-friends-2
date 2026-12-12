@@ -88,6 +88,8 @@ export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, s
       const far = Math.hypot(piece.position.x - farmer.x, piece.position.y - farmer.y) > WILD_REACH_TILES + slack
       return far ? PLACE_REFUSAL.tooFar : null
     }
+    case FARM_COMMAND.readNote:
+      return null
     case FARM_COMMAND.buySeed:
       // Provisional seed tab in the bag (Lucas, 2026-12-06): buys anywhere until the village shop exists.
       return null

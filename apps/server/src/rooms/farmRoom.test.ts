@@ -344,10 +344,15 @@ describe('farm room', () => {
         const reis = doc.wallet.reis
         await room.leave()
 
+        // Away at midnight: the box is paid on the next entry and Danilo's note waits until it is read.
         clockShiftMs += DAY_MS
-        ;({ room } = await join())
+        ;({ room, applied } = await join())
         expect(doc.shipping.items).toEqual([])
         expect(doc.wallet.reis).toBeGreaterThan(reis)
+        expect(doc.shipping.lastPayout).toMatchObject({ reis: doc.wallet.reis - reis, seen: false })
+        room.send(FARM_MSG.command, { seq: 7, command: { type: 'readNote' } })
+        await applied.next()
+        expect(doc.shipping.lastPayout?.seen).toBe(true)
         await room.leave()
       } finally {
         clockShiftMs = 0

@@ -7,6 +7,11 @@ import {
   FACINGS,
   FARM_CLOSE,
   FARM_MSG,
+  FARM_PIECE,
+  DANILO_LINES,
+  MAP_SPAWN,
+  brazilDay,
+  isShippingDue,
   MAP_ID,
   TRAVEL_MSG,
   checkPlace,
@@ -22,6 +27,7 @@ import {
   wildNow,
   type AppliedCommand,
   type CorrectMessage,
+  type DaniloSaidMessage,
   type DocMessage,
   type FarmCommand,
   type FarmState,
@@ -33,16 +39,21 @@ import {
 import type { GameStore } from '../store/GameStore'
 import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
+import { DaniloVisit, standBeside } from './daniloVisit'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 import {
   MAX_MESSAGES_PER_SECOND,
+  NPC_TICK_MS,
   OWNER_TICK_MS,
   PLOT_VIEW_REFRESH_MS,
   RECONNECT_WINDOW_SECONDS,
   SEAT_RESERVATION_SECONDS,
 } from './constants'
+
+/** How far from the shipping box Danilo looks for a free cell to stand on (tiles). */
+const DANILO_STAND_REACH = 2
 
 export interface FarmRoomDeps {
   store: GameStore
@@ -100,6 +111,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private collision!: CollisionGrid
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
   private ownerReconnection: Deferred | undefined
+  /** Danilo's midnight round; none on a map without a gate or a box. */
+  private danilo: DaniloVisit | undefined
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -120,6 +133,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
     this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
+    this.danilo = this.makeDanilo()
+    this.clock.setInterval(() => this.updateDanilo(NPC_TICK_MS), NPC_TICK_MS)
   }
 
   override onJoin(client: FarmClient, _options: unknown, auth: SeatAuth): void {
@@ -251,9 +266,46 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     client.send(FARM_MSG.refused, reply)
   }
 
-  /** The game sees the owner while they are here: rested XP stays fair and the box pays at midnight. */
+  /**
+   * The game sees the owner while they are here: rested XP stays fair and the box pays at midnight. With something in
+   * the box at midnight, Danilo comes for it: the box is paid when he reaches it, not before.
+   */
   private tickOwner(): void {
-    if (this.ownerClient()) this.run({ type: 'tick' })
+    if (!this.ownerClient() || this.danilo?.active) return
+    if (this.danilo && isShippingDue(this.farm.doc, this.deps.now())) {
+      this.danilo.start()
+      const index = Math.floor(this.deps.random() * DANILO_LINES.greet.length)
+      this.broadcast(FARM_MSG.danilo, { line: 'greet', index, reis: 0 } satisfies DaniloSaidMessage)
+      return
+    }
+    this.run({ type: 'tick' })
+  }
+
+  // --- Danilo -------------------------------------------------------------------------------------------------------
+
+  private makeDanilo(): DaniloVisit | undefined {
+    const { map } = this.world
+    const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
+    const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)?.position
+    if (!gate || !box) return undefined
+    const stand = standBeside(this.collision, box, DANILO_STAND_REACH)
+    return new DaniloVisit(this.state.danilo, gate, stand, box, this.collision)
+  }
+
+  /** His round: at the box he collects and pays (the owner's coins fly), and the owner has been told in person. */
+  private updateDanilo(deltaMs: number): void {
+    const now = this.deps.now()
+    if (this.danilo?.update(deltaMs, now) !== 'atBox') return
+    // The owner left meanwhile: nothing is paid in an empty farm; their note waits for the next entry.
+    if (!this.ownerClient()) return
+    this.run({ type: 'tick' })
+    const payout = this.farm.doc.shipping.lastPayout
+    const fresh = payout && !payout.seen && payout.day === brazilDay(now)
+    const said: DaniloSaidMessage = fresh
+      ? { line: 'paid', index: 0, reis: payout.reis }
+      : { line: 'empty', index: 0, reis: 0 }
+    this.broadcast(FARM_MSG.danilo, said)
+    if (fresh) this.run({ type: 'readNote' })
   }
 
   // --- Views --------------------------------------------------------------------------------------------------------

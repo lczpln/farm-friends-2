@@ -127,6 +127,12 @@
      "atlas": "personagens/homem-retrato/camisa_creme.png",
      "atlasScreen": "personagens/homem-retrato/camisa_creme@2x.png",
      "sheet": "personagens/homem-retrato/camisa_creme.json"
+    },
+    {
+     "variant": "branca",
+     "atlas": "personagens/homem-retrato/camisa_branca.png",
+     "atlasScreen": "personagens/homem-retrato/camisa_branca@2x.png",
+     "sheet": "personagens/homem-retrato/camisa_branca.json"
     }
    ]
   },

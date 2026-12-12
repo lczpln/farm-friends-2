@@ -1,4 +1,4 @@
-import { CAN_FEEL, COIN_ICON, FEEL, NOTICE_TEXT, STAR_REVEAL, XP_LABEL } from '../constants/ui'
+import { CAN_FEEL, COIN_ICON, FEEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
@@ -7,7 +7,7 @@ import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
-import { DEFAULT_FLIGHT, type FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
+import { DEFAULT_FLIGHT, FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
 import { aboveTouch, clearOfFarmer, type ScreenSize } from '../ui/kit/touchPoint'
@@ -52,7 +52,7 @@ export class FarmFeel {
     feedback.on('canEmptied', (event) => this.canEmptied(event))
     feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, CAN_FEEL.icon))
     feedback.on('canFilled', (event) => this.canFilled(event))
-    feedback.on('paid', (event) => this.paid(event.reis))
+    feedback.on('paid', (event) => this.paid(event))
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
@@ -154,20 +154,26 @@ export class FarmFeel {
     this.parts.audio.play(SOUND.drawWater)
   }
 
-  private paid(reis: number): void {
-    const { flying, toast, hud, audio } = this.parts
-    toast.show(NOTICE_TEXT.payout(reis), COIN_ICON)
+  /** Danilo paid (he said so, or his note did): the coins fly into the réis pill. */
+  private paid(event: FeedbackEvents['paid']): void {
+    const { flying, hud, audio } = this.parts
+    const { reis } = event
     audio.play(SOUND.sell)
     const coins = Math.max(1, Math.min(FEEL.maxCoinsFlying, Math.ceil(reis / REIS_PER_COIN)))
+    // The réis roll up from the first coin's landing to the last one's (the told payout shows right after this).
+    const look = { ...DEFAULT_FLIGHT, delayMs: event.afterMs ?? 0 }
+    const { firstMs, spreadMs } = FlyingIcons.landings(coins, look)
+    hud.rollNextRiseOver({ delayMs: firstMs, durationMs: Math.max(spreadMs, FEEL.countUpMs) })
     flying.fly(
       COIN_ICON,
-      this.parts.payoutFrom(),
+      event.from ?? this.parts.payoutFrom(),
       () => hud.coinCentre(),
       coins,
       () => {
         hud.pulseCoin()
         audio.play(SOUND.coin)
       },
+      look,
     )
   }
 }

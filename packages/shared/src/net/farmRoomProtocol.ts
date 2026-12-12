@@ -34,6 +34,8 @@ export const FARM_MSG = {
   refused: 'refused',
   /** server -> client: your reported position was not allowed; you are here. */
   correct: 'correct',
+  /** server -> everyone on the farm: Danilo says something on his midnight round. */
+  danilo: 'danilo',
 } as const
 
 /**
@@ -109,6 +111,16 @@ export interface RefusedMessage {
   refusal: string
   doc: PlayerDoc
   serverTime: EpochMs
+}
+
+/**
+ * Danilo speaks (DANILO_LINES): `greet` when he comes in (`index` picks the line), `paid` at the box with what he paid
+ * (the owner's coins fly then), `empty` when the box had already been settled.
+ */
+export interface DaniloSaidMessage {
+  line: 'greet' | 'paid' | 'empty'
+  index: number
+  reis: number
 }
 
 export interface CorrectMessage {

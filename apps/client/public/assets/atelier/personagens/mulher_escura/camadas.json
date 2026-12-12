@@ -377,6 +377,12 @@
      "atlas": "personagens/mulher_escura/camisa_creme.png",
      "atlasScreen": "personagens/mulher_escura/camisa_creme@2x.png",
      "sheet": "personagens/mulher/camisa_creme.json"
+    },
+    {
+     "variant": "branca",
+     "atlas": "personagens/mulher_escura/camisa_branca.png",
+     "atlasScreen": "personagens/mulher_escura/camisa_branca@2x.png",
+     "sheet": "personagens/mulher/camisa_branca.json"
     }
    ]
   },
@@ -634,6 +640,19 @@
    ]
   },
   {
+   "item": "saco",
+   "slot": "back",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/saco.png",
+     "atlasScreen": "personagens/mulher_escura/saco@2x.png",
+     "sheet": "personagens/mulher/saco.json"
+    }
+   ]
+  },
+  {
    "item": "boina",
    "slot": "hat",
    "layer": 5,
@@ -643,6 +662,19 @@
      "atlas": "personagens/mulher_escura/boina.png",
      "atlasScreen": "personagens/mulher_escura/boina@2x.png",
      "sheet": "personagens/mulher/boina.json"
+    }
+   ]
+  },
+  {
+   "item": "bone",
+   "slot": "hat",
+   "layer": 5,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/bone.png",
+     "atlasScreen": "personagens/mulher_escura/bone@2x.png",
+     "sheet": "personagens/mulher/bone.json"
     }
    ]
   },
@@ -729,6 +761,37 @@
    ]
   },
   {
+   "item": "cavanhaque",
+   "slot": "beard",
+   "layer": 6,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/cavanhaque.png",
+     "atlasScreen": "personagens/mulher_escura/cavanhaque@2x.png",
+     "sheet": "personagens/mulher/cavanhaque.json"
+    },
+    {
+     "variant": "grisalho",
+     "atlas": "personagens/mulher_escura/cavanhaque_grisalho.png",
+     "atlasScreen": "personagens/mulher_escura/cavanhaque_grisalho@2x.png",
+     "sheet": "personagens/mulher/cavanhaque_grisalho.json"
+    },
+    {
+     "variant": "loiro",
+     "atlas": "personagens/mulher_escura/cavanhaque_loiro.png",
+     "atlasScreen": "personagens/mulher_escura/cavanhaque_loiro@2x.png",
+     "sheet": "personagens/mulher/cavanhaque_loiro.json"
+    },
+    {
+     "variant": "ruivo",
+     "atlas": "personagens/mulher_escura/cavanhaque_ruivo.png",
+     "atlasScreen": "personagens/mulher_escura/cavanhaque_ruivo@2x.png",
+     "sheet": "personagens/mulher/cavanhaque_ruivo.json"
+    }
+   ]
+  },
+  {
    "item": "avental",
    "slot": "apron",
    "layer": 7,
@@ -744,6 +807,32 @@
      "atlas": "personagens/mulher_escura/avental_couro.png",
      "atlasScreen": "personagens/mulher_escura/avental_couro@2x.png",
      "sheet": "personagens/mulher/avental_couro.json"
+    }
+   ]
+  },
+  {
+   "item": "oculos",
+   "slot": "eyes",
+   "layer": 8,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher/oculos.png",
+     "atlasScreen": "personagens/mulher/oculos@2x.png",
+     "sheet": "personagens/mulher_escura/oculos.json"
+    }
+   ]
+  },
+  {
+   "item": "lampiao",
+   "slot": "hand-left",
+   "layer": 9,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/lampiao.png",
+     "atlasScreen": "personagens/mulher_escura/lampiao@2x.png",
+     "sheet": "personagens/mulher/lampiao.json"
     }
    ]
   }

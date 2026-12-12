@@ -3,19 +3,16 @@ import {
   NPC_TALK_HOLD_MS,
   NPC_TALK_REACH_TILES,
   NPC_WALK_SPEED_TILES_PER_SECOND,
-  PATH_ARRIVAL_DISTANCE_TILES,
   VILLAGE_NPCS,
   VILLAGE_NPC_IDS,
   brazilDay,
   brazilMinuteOfDay,
   facingOfTileDelta,
-  findPath,
   isFacing,
   isVillageOpen,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
-  vec2,
   type CollisionGrid,
   type Facing,
   type GameMap,
@@ -24,6 +21,7 @@ import {
   type VillageNpcId,
   NPC_LINES,
 } from '@ff2/shared'
+import { NpcWalker } from './npcWalker'
 
 /** The fields of an NPC the room shares with its players (NpcView); the schema object or a plain one in tests. */
 export interface NpcFields {
@@ -68,9 +66,7 @@ export function npcSpotsOf(map: GameMap): Map<VillageNpcId, NpcSpots> {
  * stroll minute, back in at 19h. They stop and turn to a player who comes close, and hold still after a talk.
  */
 class NpcActor {
-  /** Points still to reach, the next first; each leg is pathfound when it starts. */
-  private goals: Vec2[] = []
-  private path: Vec2[] = []
+  private readonly walker: NpcWalker
   private errand: Errand = 'post'
   private heldUntil = 0
   private strolledOnDay = -1
@@ -79,9 +75,10 @@ class NpcActor {
     readonly id: VillageNpcId,
     readonly state: NpcFields,
     private readonly spots: NpcSpots,
-    private readonly grid: CollisionGrid,
+    grid: CollisionGrid,
     now: number,
   ) {
+    this.walker = new NpcWalker(grid, NPC_WALK_SPEED_TILES_PER_SECOND)
     // A room opening mid-day finds them already at their post (or already in, at night).
     const open = isVillageOpen(brazilMinuteOfDay(now))
     const at = open ? spots.post : spots.home
@@ -97,7 +94,7 @@ class NpcActor {
   update(deltaMs: number, now: number, players: readonly Vec2[]): void {
     this.followTheClock(now)
     const near = this.nearest(players, NPC_NOTICE_TILES)
-    const walking = this.goals.length > 0 && this.state.outside
+    const walking = this.walker.walking && this.state.outside
     if (!walking) {
       this.state.moving = false
       this.state.facing = near ? this.facingTo(near) : VILLAGE_NPCS[this.id].postFacing
@@ -146,37 +143,13 @@ class NpcActor {
 
   private setOff(errand: Errand, goals: Vec2[]): void {
     this.errand = errand
-    this.goals = goals.map((goal) => vec2(goal.x, goal.y))
-    this.path = []
+    this.walker.setOff(goals)
   }
 
   private walk(deltaMs: number): void {
-    let budget = (NPC_WALK_SPEED_TILES_PER_SECOND * deltaMs) / 1000
-    while (budget > 0 && this.goals.length > 0) {
-      if (this.path.length === 0) {
-        this.path = findPath(this.grid, this.state, this.goals[0]!)
-        // Nowhere to go (a goal walled in): give the leg up rather than stand trying.
-        if (this.path.length === 0) this.path = [this.goals[0]!]
-      }
-      const next = this.path[0]!
-      const du = next.x - this.state.x
-      const dv = next.y - this.state.y
-      const distance = Math.hypot(du, dv)
-      if (distance > 0) this.state.facing = facingOfTileDelta(du, dv, this.facing)
-      if (distance <= budget + PATH_ARRIVAL_DISTANCE_TILES) {
-        this.state.x = next.x
-        this.state.y = next.y
-        budget -= distance
-        this.path.shift()
-        if (this.path.length === 0) this.goals.shift()
-        continue
-      }
-      this.state.x += (du / distance) * budget
-      this.state.y += (dv / distance) * budget
-      budget = 0
-    }
-    this.state.moving = this.goals.length > 0
-    if (this.goals.length === 0) this.arrive()
+    const arrived = this.walker.step(this.state, deltaMs, this.facing)
+    this.state.moving = this.walker.walking
+    if (arrived) this.arrive()
   }
 
   private arrive(): void {

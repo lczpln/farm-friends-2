@@ -127,6 +127,12 @@
      "atlas": "personagens/mulher-retrato/camisa_creme.png",
      "atlasScreen": "personagens/mulher-retrato/camisa_creme@2x.png",
      "sheet": "personagens/mulher-retrato/camisa_creme.json"
+    },
+    {
+     "variant": "branca",
+     "atlas": "personagens/mulher-retrato/camisa_branca.png",
+     "atlasScreen": "personagens/mulher-retrato/camisa_branca@2x.png",
+     "sheet": "personagens/mulher-retrato/camisa_branca.json"
     }
    ]
   },

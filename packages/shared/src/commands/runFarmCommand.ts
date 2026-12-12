@@ -1,4 +1,4 @@
-import { collectShipping, shipItem, unshipItem } from '../farming/shipping'
+import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
 import {
   buySeed,
   harvestPlot,
@@ -69,6 +69,9 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
       const result = cutWild(ctx, command.pieceId)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
+    case FARM_COMMAND.readNote:
+      markPayoutSeen(ctx.doc)
+      return ALLOWED
     case FARM_COMMAND.tick: {
       seePlayer(ctx.doc.progress, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)

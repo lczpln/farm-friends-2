@@ -4,6 +4,7 @@ import { bagFrameScene, bagPaperScene, HUD_SCENE } from '../../constants/entryAr
 import { BAG_LAYER, BAG_SHEET, COIN_ICON, LABEL_FONT_KEY, PAPER_LABEL, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { WoodSheet } from '../kit/WoodSheet'
+import { formatReis } from '../formatReis'
 import { addScreenText } from '../paperSlice'
 
 /** A folder tab: its icon always, its title (and an icon after it, a coin after a sum) only while open. */
@@ -158,7 +159,7 @@ export class BagSheet {
   /** Names the item last tapped at the paper's foot, with its price when it has one. */
   setFooter(name: string, price?: number): void {
     this.footerName.setText(name)
-    this.footerPrice.setText(price === undefined ? '' : String(price))
+    this.footerPrice.setText(price === undefined ? '' : formatReis(price))
     this.footerCoin.setVisible(this.isOpen && price !== undefined)
     if (this.isOpen) this.sheet.layout()
   }

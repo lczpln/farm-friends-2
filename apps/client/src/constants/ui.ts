@@ -224,12 +224,8 @@ export const FEEL = {
   toastCorner: atDensity(8),
 } as const
 
-/** The coin icon (réis) and the HUD notices' texts. */
+/** The coin icon (réis). */
 export const COIN_ICON = 'moeda'
-export const NOTICE_TEXT = {
-  /** Danilo's midnight payout: "Danilo passou: +120". */
-  payout: (reis: number) => `Danilo passou: +${reis}`,
-} as const
 
 /** The dark veil over the world while it cannot be played (connection down, farm taken by another tab). */
 export const VEIL = {

@@ -53,4 +53,15 @@ describe('upgradePlayerDoc', () => {
     delete v2.wilds
     expect(upgradePlayerDoc(v2)).toEqual(doc)
   })
+
+  it('upgrades a version 3 doc: an old payout counts as told, with no items', () => {
+    const doc = newDoc()
+    doc.shipping.lastPayout = { day: 20431, reis: 300, items: [], seen: true }
+    const v3: Record<string, unknown> = {
+      ...doc,
+      v: 3,
+      shipping: { ...doc.shipping, lastPayout: { day: 20431, reis: 300 } },
+    }
+    expect(upgradePlayerDoc(v3)).toEqual(doc)
+  })
 })

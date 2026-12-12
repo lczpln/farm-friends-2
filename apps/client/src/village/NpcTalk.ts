@@ -11,10 +11,10 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
-import { LAYOUT, NEPHEW_WORD } from '../constants/entry'
-import { UI_DEPTH } from '../constants/ui'
-import { NPC_CLOSED_NOTE, NPC_TALK_DEPTH_OVER_UI } from '../constants/village'
-import { DialogBox } from '../ui/DialogBox'
+import { NEPHEW_WORD } from '../constants/entry'
+import { NPC_CLOSED_NOTE } from '../constants/village'
+import type { DialogBox } from '../ui/DialogBox'
+import { openSpeechBox } from '../ui/speechBox'
 import type { Toast } from '../ui/kit/Toast'
 
 type Play = (id: string, semitones?: number) => void
@@ -82,17 +82,7 @@ export class NpcTalk {
   }
 
   private show(npc: VillageNpcId, line: string): void {
-    const voice = VILLAGE_NPC_VOICE[npc]
-    const box = new DialogBox(
-      this.scene,
-      this.scene.scale.width / 2,
-      this.scene.scale.height - LAYOUT.dialogFromBottom,
-      VILLAGE_NPCS[npc].name,
-      (semitones) => this.play(voice.id, semitones + voice.semitones),
-    )
-    // Fixed on the screen; each child too, since the input tests a child's own scroll factor.
-    box.container.setScrollFactor(0).setDepth(UI_DEPTH + NPC_TALK_DEPTH_OVER_UI)
-    for (const child of box.container.list) (child as Phaser.GameObjects.Image).setScrollFactor(0)
+    const box = openSpeechBox(this.scene, VILLAGE_NPCS[npc].name, VILLAGE_NPC_VOICE[npc], this.play)
     this.box = box
     this.lastBox = box
     this.speaker = npc

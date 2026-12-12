@@ -39,6 +39,7 @@ export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
   chapeu: 5,
   'chapeu-pescador': 4,
   boina: 1,
+  bone: 1,
   lenco: 2,
 }
 

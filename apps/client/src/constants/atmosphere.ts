@@ -57,6 +57,18 @@ export const BLOOM_LOOK = {
     flicker: 0.05,
     flickerSpeed: 1.4,
   },
+  /**
+   * A carried lantern's pool, added over the light map (critic, Danilo r2): a multiplied amber over night grass alone
+   * turns olive, this keeps it warm like the house windows.
+   */
+  lanternGround: {
+    radiusX: atDensity(22),
+    radiusY: atDensity(11),
+    colour: 0xffa850,
+    strength: 0.22,
+    flicker: 0.08,
+    flickerSpeed: 1,
+  },
   forge: {
     radiusX: atDensity(18),
     radiusY: atDensity(14),

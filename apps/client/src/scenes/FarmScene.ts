@@ -43,6 +43,7 @@ import { joinFarmRoom } from '../net/joinRoom'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
+import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { MapLoading } from '../ui/MapLoading'
 import { GameAudio } from '../audio/GameAudio'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
@@ -149,6 +150,8 @@ export class FarmScene extends Phaser.Scene {
   private session: FarmSession | undefined
   private room: Room | undefined
   private remoteFarmers: RemoteFarmers | undefined
+  /** Danilo's midnight round, his lines and his note (on the farm room only). */
+  private danilo: DaniloOnFarm | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -274,6 +277,7 @@ export class FarmScene extends Phaser.Scene {
     loading.finish(
       () => {
         if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        this.danilo?.allowNotes()
       },
       () => this.audio.play(SOUND.mapReady),
     )
@@ -307,12 +311,27 @@ export class FarmScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages, waterLife.bank)
-    if (this.room) this.remoteFarmers = new RemoteFarmers(this, this.room)
+    if (this.room) {
+      this.remoteFarmers = new RemoteFarmers(this, this.room)
+      this.danilo = new DaniloOnFarm(this, this.room, {
+        play: (id, semitones) => this.audio.play(id, semitones),
+        pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
+        payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
+        readNote: () => session.run({ type: 'readNote' }),
+        box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
+        toScreen: (world) => this.toScreen(world),
+        dust: (at) => {
+          const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+          this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+        },
+        carryLights: (target, lights) => this.lighting.carryLights(target, lights),
+      })
+    }
     session.on('cellsChanged', (cells) => {
       for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
       this.plots?.refresh()
     })
-    session.on('paid', (reis) => this.feedback.emit('paid', { reis }))
+    session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
     session.on('corrected', (position) => {
       this.work.clear()
@@ -324,6 +343,8 @@ export class FarmScene extends Phaser.Scene {
       this.session = undefined
       this.room = undefined
       this.remoteFarmers = undefined
+      this.danilo?.destroy()
+      this.danilo = undefined
       this.visitorPlots = undefined
       this.connection = undefined
     })
@@ -612,6 +633,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
+    this.danilo?.update()
     if (this.player.stepLanded) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)
@@ -620,7 +642,7 @@ export class FarmScene extends Phaser.Scene {
     this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? [])])
+    this.grass.update([this.player.sprite, ...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()])
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
@@ -639,8 +661,14 @@ export class FarmScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.farmerPin.owns(o) ||
         this.levelUp.owns(o) ||
-        this.takenOver.owns(o),
+        this.takenOver.owns(o) ||
+        (this.danilo?.owns(o) ?? false),
     )
+  }
+
+  private daniloFeet(): { x: number; y: number }[] {
+    const foot = this.danilo?.foot()
+    return foot ? [foot] : []
   }
 
   /**

@@ -1,0 +1,507 @@
+{
+ "id": "oculos",
+ "label": "Óculos escuros",
+ "slot": "eyes",
+ "layer": 8,
+ "colors": {
+  "oculos": "@ferro"
+ },
+ "note": "Drawn per direction over the drawn face (scratch generator gen3.mjs style oculos). A piece of Danilo the carter (Lucas 2026-12-11, drawn from the real Danilo), reusable by players once the wardrobe unlocks.",
+ "drawn": [
+  {
+   "height": 144,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "oculos-2",
+    "b": "oculos-1",
+    "c": "oculos",
+    "d": "oculos+1",
+    "e": "oculos+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "a...............................................a",
+      "aa............dbb...............dbb............aa",
+      "aaaa........dddbbbb...........dddbbbb........aaaa",
+      ".aaaaaaa...ddddbbbbb.........ddddbbbbb...aaaaaaa.",
+      "...aaaaaaa.ddddbbbbbaaaaaaaaaddddbbbbb.aaaaaaa...",
+      "......aaaa.bbbbbbbbbbaaaaaaabbbbbbbbbb.aaaa......",
+      "...........bbbbbbbbbb.......bbbbbbbbbb...........",
+      "...........bbbbbbbbbb.......bbbbbbbbbb...........",
+      "...........bbbbbbbbb.........bbbbbbbbb...........",
+      "............bbbbbbbb.........bbbbbbbb............",
+      ".............bbbbb.............bbbbb............."
+     ],
+     "anchor": [
+      24,
+      0
+     ]
+    },
+    "up": {
+     "rows": [
+      "a...............................................a",
+      "a...............................................a",
+      "a...............................................a"
+     ],
+     "anchor": [
+      24,
+      0
+     ]
+    },
+    "left": {
+     "rows": [
+      "adb..........................",
+      "adbb.........................",
+      "adbbb........................",
+      "abbbb........................",
+      ".bbbbaaa.....................",
+      ".bbbb.aaaaaaaaaaa............",
+      ".bbbb.aaaaaaaaaaaaaaaaaaaaaaa",
+      ".bbbb.........aaaaaaaaaaaaaaa",
+      "..bbb........................",
+      "...bb........................"
+     ],
+     "anchor": [
+      24,
+      1
+     ]
+    },
+    "right": {
+     "rows": [
+      "..........................bba",
+      ".........................ddba",
+      "........................dddba",
+      "........................dddba",
+      ".....................aaabbbb.",
+      "............aaaaaaaaaaa.bbbb.",
+      "aaaaaaaaaaaaaaaaaaaaaaa.bbbb.",
+      "aaaaaaaaaaaaaaa.........bbbb.",
+      "........................bbb..",
+      "........................bb..."
+     ],
+     "anchor": [
+      4,
+      1
+     ]
+    },
+    "down-left": {
+     "rows": [
+      ".dbb........................................",
+      "adbb........................................",
+      "adbbb........dbbb...........................",
+      "abbbbaa.....ddbbbb..........................",
+      ".bbbbaaaaaadddbbbbbb.....................aaa",
+      ".bbbbaaaaaadddbbbbbb............aaaaaaaaaaaa",
+      ".bbbb.....bbbbbbbbbb..aaaaaaaaaaaaaaaaaaaaa.",
+      ".bbbb.....bbbbbbbbbbb.aaaaaaaaaaaaa.........",
+      "..bbb......bbbbbbbbbb.......................",
+      "..bbb......bbbbbbbbb........................",
+      "............bbbbbbbb........................",
+      "..............bbbbb........................."
+     ],
+     "anchor": [
+      24,
+      1
+     ]
+    },
+    "down-right": {
+     "rows": [
+      "........................................dbb.",
+      "........................................dbba",
+      "...........................dbbb........ddbba",
+      "..........................ddbbbb.....aaddbba",
+      "aaa.....................ddddbbbbbaaaaaabbbb.",
+      "aaaaaaaaaaaa............ddddbbbbbaaaaaabbbb.",
+      ".aaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbb.....bbbb.",
+      ".........aaaaaaaaaaaaa.bbbbbbbbbbb.....bbbb.",
+      ".......................bbbbbbbbbb......bbb..",
+      "........................bbbbbbbbb......bbb..",
+      "........................bbbbbbbb............",
+      ".........................bbbbb.............."
+     ],
+     "anchor": [
+      19,
+      1
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "a..........",
+      "aa.........",
+      "aaaa.......",
+      ".aaaaaaa...",
+      "...aaaaaaaa",
+      "......aaaaa"
+     ],
+     "anchor": [
+      24,
+      0
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "..........a",
+      ".........aa",
+      ".......aaaa",
+      "...aaaaaaa.",
+      "aaaaaaaa...",
+      "aaaaa......"
+     ],
+     "anchor": [
+      -14,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "height": 48,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "oculos-2",
+    "b": "oculos-1",
+    "c": "oculos",
+    "d": "oculos+1",
+    "e": "oculos+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "a...............a",
+      ".aa.dbb...dbb.aa.",
+      "....bbb...bbb....",
+      "....bbb...bbb...."
+     ],
+     "anchor": [
+      8,
+      0
+     ]
+    },
+    "up": {
+     "rows": [
+      "a...............a"
+     ],
+     "anchor": [
+      8,
+      0
+     ]
+    },
+    "left": {
+     "rows": [
+      "ab........",
+      ".ba.......",
+      ".b...aaaaa"
+     ],
+     "anchor": [
+      8,
+      0
+     ]
+    },
+    "right": {
+     "rows": [
+      "........da",
+      ".......ab.",
+      "aaaaa...b."
+     ],
+     "anchor": [
+      1,
+      0
+     ]
+    },
+    "down-left": {
+     "rows": [
+      "ab.............",
+      ".baabbb.......a",
+      ".b..bbb.aaaa...",
+      "....bbb........"
+     ],
+     "anchor": [
+      8,
+      0
+     ]
+    },
+    "down-right": {
+     "rows": [
+      ".............da",
+      "a.......dbbaab.",
+      "...aaaa.bbb..b.",
+      "........bbb...."
+     ],
+     "anchor": [
+      6,
+      0
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "a..",
+      ".aa"
+     ],
+     "anchor": [
+      8,
+      0
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "..a",
+      "aa."
+     ],
+     "anchor": [
+      -6,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "height": 138,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "oculos-2",
+    "b": "oculos-1",
+    "c": "oculos",
+    "d": "oculos+1",
+    "e": "oculos+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "a.............................................a",
+      "aa...........dbbb.............dbbb...........aa",
+      "aaaa.......dddbbbb...........ddbbbbb.......aaaa",
+      ".aaaaaaa...dddbbbbb.........dddbbbbb...aaaaaaa.",
+      "...aaaaaaabbbdbbbbbaaaaaaaaadddbbbbbbaaaaaaa...",
+      ".......aaabbbbbbbbbbaaaaaaabbbbbbbbbbaaa.......",
+      "..........bbbbbbbbbb.......bbbbbbbbbb..........",
+      "...........bbbbbbbbb.......bbbbbbbbb...........",
+      "...........bbbbbbbb.........bbbbbbbb...........",
+      "............bbbbbb...........bbbbbb............",
+      "..............bb...............bb.............."
+     ],
+     "anchor": [
+      23,
+      0
+     ]
+    },
+    "up": {
+     "rows": [
+      "a.............................................a",
+      "a.............................................a",
+      "a.............................................a"
+     ],
+     "anchor": [
+      23,
+      0
+     ]
+    },
+    "left": {
+     "rows": [
+      "adb........................",
+      "adbb.......................",
+      "adbb.......................",
+      ".bbbb......................",
+      ".bbbbaaa...................",
+      ".bbbbaaaaaaaaaaaaaaa.......",
+      ".bbbb..aaaaaaaaaaaaaaaaaaaa",
+      "..bbb.............aaaaaaaaa",
+      "..bbb......................",
+      "...b......................."
+     ],
+     "anchor": [
+      23,
+      1
+     ]
+    },
+    "right": {
+     "rows": [
+      "........................dba",
+      ".......................ddba",
+      ".......................ddba",
+      "......................dddb.",
+      "...................aaabbbb.",
+      ".......aaaaaaaaaaaaaaabbbb.",
+      "aaaaaaaaaaaaaaaaaaaa..bbbb.",
+      "aaaaaaaaa.............bbb..",
+      "......................bbb..",
+      ".......................b..."
+     ],
+     "anchor": [
+      3,
+      1
+     ]
+    },
+    "down-left": {
+     "rows": [
+      ".db.......................................",
+      "adbb......................................",
+      "adbbb........dbb..........................",
+      "abbbaaa....dddbbbb........................",
+      ".bbbbaaaaaddddbbbbb....................aaa",
+      ".bbbbaaaaabbbdbbbbb........aaaaaaaaaaaaaaa",
+      ".bbbb.....bbbbbbbbbb.aaaaaaaaaaaaaaaaaaa..",
+      ".bbbb.....bbbbbbbbbb.aaaaaaaa.............",
+      "..bbb......bbbbbbbbb......................",
+      "...b.......bbbbbbbb.......................",
+      "............bbbbbbb.......................",
+      "..............bbb........................."
+     ],
+     "anchor": [
+      23,
+      1
+     ]
+    },
+    "down-right": {
+     "rows": [
+      ".......................................bb.",
+      "......................................dbba",
+      "..........................dbb........ddbba",
+      "........................dddbbbb....aaadbba",
+      "aaa....................ddddbbbbbaaaaabbbb.",
+      "aaaaaaaaaaaaaaa........ddddbbbbbaaaaabbbb.",
+      "..aaaaaaaaaaaaaaaaaaa.bbbbbbbbbb.....bbbb.",
+      ".............aaaaaaaa.bbbbbbbbbb.....bbbb.",
+      "......................bbbbbbbbb......bbb..",
+      ".......................bbbbbbbb.......b...",
+      ".......................bbbbbbb............",
+      ".........................bbb.............."
+     ],
+     "anchor": [
+      18,
+      1
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "a..........",
+      "aa.........",
+      "aaaa.......",
+      ".aaaaaaa...",
+      "...aaaaaaaa",
+      ".......aaaa"
+     ],
+     "anchor": [
+      23,
+      0
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "..........a",
+      ".........aa",
+      ".......aaaa",
+      "...aaaaaaa.",
+      "aaaaaaaa...",
+      "aaaa......."
+     ],
+     "anchor": [
+      -13,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "height": 46,
+   "legend": {
+    "s": "^pele-1",
+    "o": "@contorno",
+    "a": "oculos-2",
+    "b": "oculos-1",
+    "c": "oculos",
+    "d": "oculos+1",
+    "e": "oculos+2"
+   },
+   "views": {
+    "down": {
+     "rows": [
+      "aa.dbb...dbb.aa",
+      "...bbb...bbb...",
+      "....bb...bb...."
+     ],
+     "anchor": [
+      7,
+      -1
+     ]
+    },
+    "up": {
+     "rows": [
+      "."
+     ],
+     "anchor": [
+      -14,
+      -14
+     ]
+    },
+    "left": {
+     "rows": [
+      "b........",
+      "ba.......",
+      "b....aaaa"
+     ],
+     "anchor": [
+      7,
+      0
+     ]
+    },
+    "right": {
+     "rows": [
+      "........d",
+      ".......ab",
+      "aaaa....b"
+     ],
+     "anchor": [
+      1,
+      0
+     ]
+    },
+    "down-left": {
+     "rows": [
+      "b.............",
+      "baabbb.......a",
+      "b..bbb.aaa....",
+      "....bb........"
+     ],
+     "anchor": [
+      7,
+      0
+     ]
+    },
+    "down-right": {
+     "rows": [
+      ".............d",
+      "a.......dbbaab",
+      "....aaa.bbb..b",
+      "........bb...."
+     ],
+     "anchor": [
+      6,
+      0
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "aa"
+     ],
+     "anchor": [
+      7,
+      -1
+     ]
+    },
+    "up-right": {
+     "rows": [
+      "aa"
+     ],
+     "anchor": [
+      -6,
+      -1
+     ]
+    }
+   }
+  }
+ ]
+}
