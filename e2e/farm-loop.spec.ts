@@ -69,9 +69,9 @@ test('plants from the seed arc with the energy cost over the finger, then waters
 })
 
 test('the shipping box opens its panel; the seed tab refuses a farmer without money', async ({ page }) => {
-  await openGame(page, startingAt(16.5, 12.5))
-  // A point on the box's sprite, a little above its foot.
-  await tapTile(page, 15.4, 11)
+  await openGame(page, startingAt(14.5, 32.5))
+  // A point on the box's sprite (out by the gate), a little above its foot.
+  await tapTile(page, 13.4, 31.1)
   const ship = await bubbleOf(page, 'ship')
   await page.mouse.click(ship.x, ship.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
