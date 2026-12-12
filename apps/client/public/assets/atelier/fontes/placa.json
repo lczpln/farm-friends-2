@@ -1,0 +1,500 @@
+{
+ "font": "placa",
+ "face": "placa",
+ "size": 20,
+ "image": "placa.png",
+ "pixelScale": 2,
+ "capHeight": 10,
+ "base": 16,
+ "lineHeight": 20,
+ "style": {
+  "fill": "@janela",
+  "gradient": null,
+  "outline": false,
+  "outlineWidth": 2,
+  "shadow": false,
+  "light": true,
+  "shine": 0,
+  "spacing": 0
+ },
+ "draw": "pen on the baseline; for each character draw its rect with its top left at (pen + xoffset, baseline + yoffset), each over the one before, then move the pen by xadvance. No kerning. Art pixels",
+ "chars": {
+  "A": {
+   "x": 2,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "B": {
+   "x": 10,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "C": {
+   "x": 18,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "D": {
+   "x": 26,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "E": {
+   "x": 34,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "F": {
+   "x": 42,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "G": {
+   "x": 50,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "H": {
+   "x": 58,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "I": {
+   "x": 66,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "J": {
+   "x": 74,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "K": {
+   "x": 82,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "L": {
+   "x": 90,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "M": {
+   "x": 98,
+   "y": 2,
+   "w": 10,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 12
+  },
+  "N": {
+   "x": 110,
+   "y": 2,
+   "w": 8,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 10
+  },
+  "O": {
+   "x": 120,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "P": {
+   "x": 128,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "Q": {
+   "x": 136,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "R": {
+   "x": 144,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "S": {
+   "x": 152,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "T": {
+   "x": 160,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "U": {
+   "x": 168,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "V": {
+   "x": 176,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "W": {
+   "x": 184,
+   "y": 2,
+   "w": 10,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 12
+  },
+  "X": {
+   "x": 196,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "Y": {
+   "x": 204,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "Z": {
+   "x": 212,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "-": {
+   "x": 220,
+   "y": 2,
+   "w": 6,
+   "h": 2,
+   "xoffset": 0,
+   "yoffset": -6,
+   "xadvance": 8
+  },
+  "'": {
+   "x": 228,
+   "y": 2,
+   "w": 2,
+   "h": 4,
+   "xoffset": 2,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  " ": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "xoffset": 0,
+   "yoffset": 0,
+   "xadvance": 8
+  },
+  "Á": {
+   "x": 232,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "À": {
+   "x": 240,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Â": {
+   "x": 248,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ã": {
+   "x": 256,
+   "y": 2,
+   "w": 10,
+   "h": 16,
+   "xoffset": -2,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ä": {
+   "x": 268,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -14,
+   "xadvance": 8
+  },
+  "É": {
+   "x": 276,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "È": {
+   "x": 284,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ê": {
+   "x": 292,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ë": {
+   "x": 300,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -14,
+   "xadvance": 8
+  },
+  "Í": {
+   "x": 308,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ì": {
+   "x": 316,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Î": {
+   "x": 324,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ï": {
+   "x": 332,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -14,
+   "xadvance": 8
+  },
+  "Ó": {
+   "x": 340,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ò": {
+   "x": 348,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ô": {
+   "x": 356,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Õ": {
+   "x": 364,
+   "y": 2,
+   "w": 10,
+   "h": 16,
+   "xoffset": -2,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ö": {
+   "x": 376,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -14,
+   "xadvance": 8
+  },
+  "Ú": {
+   "x": 384,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ù": {
+   "x": 392,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Û": {
+   "x": 400,
+   "y": 2,
+   "w": 6,
+   "h": 16,
+   "xoffset": 0,
+   "yoffset": -16,
+   "xadvance": 8
+  },
+  "Ü": {
+   "x": 408,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -14,
+   "xadvance": 8
+  },
+  "Ç": {
+   "x": 416,
+   "y": 2,
+   "w": 6,
+   "h": 14,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "Ñ": {
+   "x": 424,
+   "y": 2,
+   "w": 10,
+   "h": 16,
+   "xoffset": -2,
+   "yoffset": -16,
+   "xadvance": 10
+  }
+ }
+}

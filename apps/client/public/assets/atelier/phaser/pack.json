@@ -1398,9 +1398,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__boina",
+    "textureURL": "personagens/homem/boina.png",
+    "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__chapeu",
     "textureURL": "personagens/homem/chapeu.png",
     "atlasURL": "personagens/homem/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__chapeu-pescador",
+    "textureURL": "personagens/homem/chapeu-pescador.png",
+    "atlasURL": "personagens/homem/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__lenco",
+    "textureURL": "personagens/homem/lenco.png",
+    "atlasURL": "personagens/homem/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__lenco_azul",
+    "textureURL": "personagens/homem/lenco_azul.png",
+    "atlasURL": "personagens/homem/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -1431,6 +1455,18 @@
     "key": "personagem_homem__barba_cinza",
     "textureURL": "personagens/homem/barba_cinza.png",
     "atlasURL": "personagens/homem/barba_cinza.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__avental",
+    "textureURL": "personagens/homem/avental.png",
+    "atlasURL": "personagens/homem/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__avental_couro",
+    "textureURL": "personagens/homem/avental_couro.png",
+    "atlasURL": "personagens/homem/avental_couro.json"
    },
    {
     "type": "aseprite",
@@ -1703,9 +1739,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__boina",
+    "textureURL": "personagens/homem_morena/boina.png",
+    "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__chapeu",
     "textureURL": "personagens/homem_morena/chapeu.png",
     "atlasURL": "personagens/homem/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__chapeu-pescador",
+    "textureURL": "personagens/homem_morena/chapeu-pescador.png",
+    "atlasURL": "personagens/homem/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__lenco",
+    "textureURL": "personagens/homem_morena/lenco.png",
+    "atlasURL": "personagens/homem/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__lenco_azul",
+    "textureURL": "personagens/homem_morena/lenco_azul.png",
+    "atlasURL": "personagens/homem/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -1736,6 +1796,18 @@
     "key": "personagem_homem_morena__barba_cinza",
     "textureURL": "personagens/homem_morena/barba_cinza.png",
     "atlasURL": "personagens/homem/barba_cinza.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__avental",
+    "textureURL": "personagens/homem_morena/avental.png",
+    "atlasURL": "personagens/homem/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__avental_couro",
+    "textureURL": "personagens/homem_morena/avental_couro.png",
+    "atlasURL": "personagens/homem/avental_couro.json"
    },
    {
     "type": "aseprite",
@@ -2008,9 +2080,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_escura__boina",
+    "textureURL": "personagens/homem_escura/boina.png",
+    "atlasURL": "personagens/homem/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__chapeu",
     "textureURL": "personagens/homem_escura/chapeu.png",
     "atlasURL": "personagens/homem/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__chapeu-pescador",
+    "textureURL": "personagens/homem_escura/chapeu-pescador.png",
+    "atlasURL": "personagens/homem/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__lenco",
+    "textureURL": "personagens/homem_escura/lenco.png",
+    "atlasURL": "personagens/homem/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__lenco_azul",
+    "textureURL": "personagens/homem_escura/lenco_azul.png",
+    "atlasURL": "personagens/homem/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -2041,6 +2137,18 @@
     "key": "personagem_homem_escura__barba_cinza",
     "textureURL": "personagens/homem_escura/barba_cinza.png",
     "atlasURL": "personagens/homem/barba_cinza.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__avental",
+    "textureURL": "personagens/homem_escura/avental.png",
+    "atlasURL": "personagens/homem/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__avental_couro",
+    "textureURL": "personagens/homem_escura/avental_couro.png",
+    "atlasURL": "personagens/homem/avental_couro.json"
    },
    {
     "type": "aseprite",
@@ -3228,9 +3336,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__boina",
+    "textureURL": "personagens/mulher/boina.png",
+    "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__chapeu",
     "textureURL": "personagens/mulher/chapeu.png",
     "atlasURL": "personagens/mulher/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__chapeu-pescador",
+    "textureURL": "personagens/mulher/chapeu-pescador.png",
+    "atlasURL": "personagens/mulher/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__lenco",
+    "textureURL": "personagens/mulher/lenco.png",
+    "atlasURL": "personagens/mulher/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__lenco_azul",
+    "textureURL": "personagens/mulher/lenco_azul.png",
+    "atlasURL": "personagens/mulher/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -3261,6 +3393,18 @@
     "key": "personagem_mulher__barba_cinza",
     "textureURL": "personagens/mulher/barba_cinza.png",
     "atlasURL": "personagens/mulher/barba_cinza.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__avental",
+    "textureURL": "personagens/mulher/avental.png",
+    "atlasURL": "personagens/mulher/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__avental_couro",
+    "textureURL": "personagens/mulher/avental_couro.png",
+    "atlasURL": "personagens/mulher/avental_couro.json"
    },
    {
     "type": "aseprite",
@@ -3533,9 +3677,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__boina",
+    "textureURL": "personagens/mulher_morena/boina.png",
+    "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__chapeu",
     "textureURL": "personagens/mulher_morena/chapeu.png",
     "atlasURL": "personagens/mulher/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__chapeu-pescador",
+    "textureURL": "personagens/mulher_morena/chapeu-pescador.png",
+    "atlasURL": "personagens/mulher/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__lenco",
+    "textureURL": "personagens/mulher_morena/lenco.png",
+    "atlasURL": "personagens/mulher/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__lenco_azul",
+    "textureURL": "personagens/mulher_morena/lenco_azul.png",
+    "atlasURL": "personagens/mulher/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -3566,6 +3734,18 @@
     "key": "personagem_mulher_morena__barba_cinza",
     "textureURL": "personagens/mulher_morena/barba_cinza.png",
     "atlasURL": "personagens/mulher/barba_cinza.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__avental",
+    "textureURL": "personagens/mulher_morena/avental.png",
+    "atlasURL": "personagens/mulher/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__avental_couro",
+    "textureURL": "personagens/mulher_morena/avental_couro.png",
+    "atlasURL": "personagens/mulher/avental_couro.json"
    },
    {
     "type": "aseprite",
@@ -3838,9 +4018,33 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__boina",
+    "textureURL": "personagens/mulher_escura/boina.png",
+    "atlasURL": "personagens/mulher/boina.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__chapeu",
     "textureURL": "personagens/mulher_escura/chapeu.png",
     "atlasURL": "personagens/mulher/chapeu.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__chapeu-pescador",
+    "textureURL": "personagens/mulher_escura/chapeu-pescador.png",
+    "atlasURL": "personagens/mulher/chapeu-pescador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__lenco",
+    "textureURL": "personagens/mulher_escura/lenco.png",
+    "atlasURL": "personagens/mulher/lenco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__lenco_azul",
+    "textureURL": "personagens/mulher_escura/lenco_azul.png",
+    "atlasURL": "personagens/mulher/lenco_azul.json"
    },
    {
     "type": "aseprite",
@@ -3873,6 +4077,18 @@
     "atlasURL": "personagens/mulher/barba_cinza.json"
    },
    {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__avental",
+    "textureURL": "personagens/mulher_escura/avental.png",
+    "atlasURL": "personagens/mulher/avental.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__avental_couro",
+    "textureURL": "personagens/mulher_escura/avental_couro.png",
+    "atlasURL": "personagens/mulher/avental_couro.json"
+   },
+   {
     "type": "image",
     "key": "tiles_chao",
     "url": "tiles/chao.png"
@@ -3886,6 +4102,16 @@
     "type": "tilemapTiledJSON",
     "key": "mapa_chao",
     "url": "tiles/chao.tmj"
+   },
+   {
+    "type": "image",
+    "key": "tiles_chao_lados",
+    "url": "tiles/chao_lados.png"
+   },
+   {
+    "type": "json",
+    "key": "tiles_chao_lados_info",
+    "url": "tiles/chao_lados.json"
    }
   ]
  },

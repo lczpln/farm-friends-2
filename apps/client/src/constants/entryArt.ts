@@ -171,7 +171,11 @@ export const SCENES_DIR = 'cenas/'
 export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
 
 /** Every scene picture the game loads at boot: the entry screens' and the HUD's. */
+/** Village props drawn as screen scenes (tools/entry-ui.ts). */
+export const VILLAGE_SCENE = { closedPlank: 'vila-fechado' } as const
+
 export const SCREEN_SCENE_IDS: readonly string[] = [
+  ...Object.values(VILLAGE_SCENE),
   ...Object.values(ENTRY_SCENE),
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),
@@ -201,7 +205,14 @@ export interface LiveSceneInfo {
 }
 
 /** Atelier fonts (export `fontes/<id>.png` + `.json`): light letters on wood, dark letters on paper. */
-export const ATELIER_FONT = { hud: 'hud', label: 'rotulo', button: 'botao', count: 'contagem', name: 'nome' } as const
+export const ATELIER_FONT = {
+  hud: 'hud',
+  label: 'rotulo',
+  button: 'botao',
+  count: 'contagem',
+  name: 'nome',
+  plaque: 'placa',
+} as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
 export const fontInfoFile = (fontId: string) => `${FONTS_DIR}${fontId}.json`

@@ -2,17 +2,18 @@ import { npcSpawn, tileToWorld, vec2, VILLAGE_NPC_IDS, type GameMap, type Villag
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { CLOSED_TAG_ABOVE_DOOR, CLOSED_TAG_TEXT, NIGHT_ZZZ, NPC_TAG } from '../constants/village'
-import { PaperTag } from '../ui/PaperTag'
+import { CLOSED_PLAQUE, CLOSED_PLAQUE_DOOR_X, CLOSED_PLAQUE_TEXT, NIGHT_ZZZ } from '../constants/village'
+import { depthOfFoot } from '../world/depth'
+import { HangingPlaque } from './HangingPlaque'
 
 const SLEEP_LETTER = 'Z'
 
 /**
  * The village at night, at its doors (critic 2026-12-11: a toast far from the venda did not read as "it sleeps"): a
- * "Fechado" tag hangs on each villager's door while they are in, and a tap there sends "z z z" floating up from it.
+ * "Fechado" plank hangs on each villager's door while they are in, and a tap there sends "z z z" floating up from it.
  */
 export class ClosedHomes {
-  private readonly tags = new Map<VillageNpcId, PaperTag>()
+  private readonly plaques = new Map<VillageNpcId, HangingPlaque>()
   private readonly doors = new Map<VillageNpcId, { x: number; y: number }>()
 
   constructor(
@@ -23,19 +24,26 @@ export class ClosedHomes {
       const door = map.spawns.get(npcSpawn(npc, 'casa'))
       if (!door) continue
       const at = tileToWorld(door.x, door.y, vec2())
-      const tag = new PaperTag(scene, CLOSED_TAG_TEXT, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
-      tag.placeFoot(at.x, at.y - CLOSED_TAG_ABOVE_DOOR)
-      this.tags.set(npc, tag)
-      this.doors.set(npc, { x: at.x, y: tag.top })
+      const doorX = at.x + (CLOSED_PLAQUE_DOOR_X[npc] ?? 0)
+      // sorted with the door's ground spot: over its own building, under the night's light and anyone in front
+      const plaque = new HangingPlaque(
+        scene,
+        CLOSED_PLAQUE_TEXT,
+        doorX,
+        at.y - CLOSED_PLAQUE.nailAboveDoor,
+        depthOfFoot(at.y),
+      )
+      this.plaques.set(npc, plaque)
+      this.doors.set(npc, { x: doorX, y: plaque.top })
     }
   }
 
-  /** Shows the tag on the doors of those who are in. */
+  /** Hangs the plank on the doors of those who are in. */
   update(isOutside: (npc: VillageNpcId) => boolean): void {
-    for (const [npc, tag] of this.tags) tag.setAlpha(isOutside(npc) ? 0 : 1)
+    for (const [npc, plaque] of this.plaques) plaque.setVisible(!isOutside(npc))
   }
 
-  /** "z z z" floating up from a villager's door, over its "Fechado" tag: light letters with an outline, so they read on the night. */
+  /** "z z z" floating up from a villager's door, over its "Fechado" plank: light letters with an outline, so they read on the night. */
   snore(npc: VillageNpcId): void {
     const door = this.doors.get(npc)
     if (!door) return

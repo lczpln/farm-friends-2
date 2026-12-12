@@ -430,7 +430,11 @@
   "cabelo-longo",
   "cabelo-coque",
   "cabelo-chanel",
-  "barba"
+  "barba",
+  "lenco",
+  "avental",
+  "chapeu-pescador",
+  "boina"
  ],
  "variants": {
   "morena": {

@@ -16,6 +16,11 @@ const CORNER_OFFSETS: readonly (readonly [number, number])[] = [
 ]
 const CORNERS_PER_CELL = CORNER_OFFSETS.length
 
+/** A cell's two lower sides, the ones a map's front edges show as a bank (atelier's tileset "sides"). */
+export type GroundSide = 'left' | 'right'
+/** The corners (indices into CORNER_OFFSETS) along each lower side of a cell's diamond. */
+const SIDE_CORNERS: Readonly<Record<GroundSide, readonly [number, number]>> = { left: [2, 3], right: [3, 1] }
+
 /**
  * The ground of a map as terrains on the corners of its cells (atelier's corner tiles): the truth for what each cell
  * shows. Changing a cell's terrain sets its four corners, so the eight cells around it change their borders too.
@@ -84,6 +89,13 @@ export class Ground {
     if (!this.contains(u, v)) return undefined
     const corners = this.cornersOfCell(u, v)
     return corners.every((terrain) => terrain === corners[0]) ? this.tileset.terrains[corners[0]!] : undefined
+  }
+
+  /** The terrain a cell shows along one of its lower sides: the upper of that side's two corners (grass over a path). */
+  sideTerrain(u: number, v: number, side: GroundSide): string {
+    const corners = this.cornersOfCell(u, v)
+    const [first, second] = SIDE_CORNERS[side]
+    return this.tileset.terrains[Math.max(corners[first]!, corners[second]!)]!
   }
 
   /** The tile index to lay at a cell (base or state tile); -1 if the tileset has none for its corners. */
