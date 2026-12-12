@@ -4,6 +4,8 @@ import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { LightingState } from '../world/WorldLighting'
 import { DEBUG_ENABLED } from './debugFlags'
+import { textureMemory, texturePeak } from './textureMemory'
+import { dollsDressing } from '../entities/Paperdoll'
 
 export interface ScreenPoint {
   x: number
@@ -29,6 +31,13 @@ export interface WorldDebugApi {
   npcs(): { name: string; u: number; v: number }[]
   /** The world's runtime light now (hour colour, night lights). */
   lighting(): LightingState | undefined
+  /** Texture memory held now, in MB (decoded RGBA). */
+  textureMb(): number
+  /** The most texture memory held at once since the last reset (a map trip's peak), in MB. */
+  texturePeakMb(): number
+  resetTexturePeak(): void
+  /** Character looks still loading or baking (0 once every figure on the map is dressed). */
+  dollsDressing(): number
 }
 
 declare global {
@@ -62,6 +71,7 @@ export function worldToPage(game: Phaser.Game, scene: Phaser.Scene, worldX: numb
 export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, source: WorldDebugSource): void {
   if (!DEBUG_ENABLED) return
   const { player, bubbles } = source
+  const peak = texturePeak(game)
   window.__ff2world = {
     scene: () => scene.scene.key,
     position: () => ({ u: player.position.x, v: player.position.y }),
@@ -76,5 +86,9 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     otherPlayers: () => source.otherPlayers?.() ?? [],
     npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),
+    textureMb: () => textureMemory(game).mb,
+    texturePeakMb: () => peak.read(),
+    resetTexturePeak: () => peak.reset(),
+    dollsDressing: () => dollsDressing(),
   }
 }

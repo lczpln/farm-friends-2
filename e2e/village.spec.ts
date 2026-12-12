@@ -6,6 +6,13 @@ import { test } from './online'
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
 const VILLAGE_TEST_TIMEOUT_MS = 240_000
+/**
+ * Most texture memory (decoded, MB) a trip to the village may hold at once: dressing every NPC together once held
+ * 1.1 GB and an iPhone's tab died (Lucas 2026-12-12); one look at a time, NPCs with only their cycles, it is ~430.
+ */
+const VILLAGE_TRIP_PEAK_MB = 600
+/** What coming home may hold beyond leaving it: the village's NPC dolls are freed with the village. */
+const HOME_AGAIN_SLACK_MB = 10
 /** How many frames a point must stay put on the page to count as settled (the bubbles pop in frame by frame). */
 const SETTLE_FRAMES = 10
 
@@ -49,8 +56,12 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   const biaErrors = await openGame(bia, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
   const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
+  const farmTextures = await lu.evaluate(() => window.__ff2world!.textureMb())
+  await lu.evaluate(() => window.__ff2world!.resetTexturePeak())
   await goThroughGate(lu, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(lu, 'village')
+  await lu.waitForFunction(() => window.__ff2world!.dollsDressing() === 0)
+  expect(await lu.evaluate(() => window.__ff2world!.texturePeakMb())).toBeLessThan(VILLAGE_TRIP_PEAK_MB)
   // The village loads behind the loading hen on her straw bar, who leaves once it is in.
   expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
@@ -74,6 +85,7 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   await goThroughGate(lu, VILLAGE_GATE.near, VILLAGE_GATE.door)
   await sceneIs(lu, 'farm')
   await lu.waitForFunction(() => window.__ff2?.ready === true)
+  expect(await lu.evaluate(() => window.__ff2world!.textureMb())).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)
   const home = await lu.evaluate(() => window.__ff2world!.position())
   expect(Math.hypot(home.u - FARM_GATE.near[0], home.v - FARM_GATE.near[1])).toBeLessThan(1)
   await sees(bia, `Lu${tag}`, false)

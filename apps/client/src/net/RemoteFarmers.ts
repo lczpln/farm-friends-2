@@ -13,6 +13,12 @@ import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
 import { parseLook } from './parseLook'
 
+/**
+ * The cycles a figure drawn from the room plays: its doll bakes only those (a fraction of the whole sheet) and frees
+ * them when it goes, so a map full of NPCs stays light on a phone (Lucas 2026-12-12).
+ */
+const REMOTE_FIGURE_CYCLES = [CHARACTER_CYCLE.idle, CHARACTER_CYCLE.walk] as const
+
 /** Samples kept per remote farmer: enough to span the drawing delay at the room's patch rate. */
 const MAX_SAMPLES = 8
 
@@ -39,7 +45,7 @@ export class RemoteFigure {
   private facing: Facing = 'down'
 
   constructor(scene: Phaser.Scene, view: FigureView, now: number) {
-    this.doll = new Paperdoll(scene, parseLook(view.look))
+    this.doll = new Paperdoll(scene, parseLook(view.look), REMOTE_FIGURE_CYCLES, { releases: true })
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = scene.add.bitmapText(0, 0, HUD_FONT_KEY, view.name).setOrigin(0.5, 1).setDepth(DEPTH.names)
     this.chip = scene.add
