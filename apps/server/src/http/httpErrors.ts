@@ -19,6 +19,7 @@ export const HTTP_ERROR_CODE = {
   notFound: 'nao-encontrado',
   invalidJson: 'json-invalido',
   bodyTooLarge: 'corpo-grande-demais',
+  invalidReport: 'relatorio-invalido',
   internal: 'erro-interno',
 } as const
 

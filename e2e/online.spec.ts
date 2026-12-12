@@ -148,6 +148,14 @@ test('online: a dropped connection comes back on the same seat, without loading 
   await owner.mouse.click(button.x, button.y)
   await stateIs(other, 'replaced')
   await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
+
+  // The farm loaded again on the same scene object: work there plays its feedback on this load's views only (a
+  // feedback bus kept from the load before froze the game on the iPhone, Lucas 2026-12-12).
+  await cameraSettled(owner)
+  await plantByDrag(owner, 'semente-rabanete', [[20.5, 18.5]])
+  await waitForWorkDone(owner)
+  await answered(owner)
+  expect(await api(owner, () => window.__ff2!.tile(20, 18))).toMatchObject({ crop: 'rabanete' })
   // Colyseus logs a dropped socket as an error; nothing else may.
   expect(errors.filter((error) => !error.includes('WebSocket'))).toEqual([])
   expect(otherErrors).toEqual([])
