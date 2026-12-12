@@ -175,7 +175,9 @@ export class FarmScene extends Phaser.Scene {
   private loading!: MapLoading
   private takenOver!: TakenOverPanel
   private levelUp!: LevelUpCelebration
-  private readonly feedback = new GameFeedback()
+  /** New on every load: Phaser restarts a scene on the same object, and a bus kept from the load before would still
+   * drive that load's destroyed views (the game froze on the next blow after a reload, Lucas 2026-12-12). */
+  private feedback!: GameFeedback
   private bagViews!: FarmBagViews
   private costTag!: EnergyCostTag
   private audio!: GameAudio
@@ -189,7 +191,7 @@ export class FarmScene extends Phaser.Scene {
   private ambient!: AmbientLife
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
-  private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
+  private doubleTap!: DoubleTap
   private lastTapped: Interactable | undefined
   private lowEnergyWarned = false
   /** The well's piece, which squashes when the can is filled. */
@@ -208,6 +210,10 @@ export class FarmScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.feedback = new GameFeedback()
+    this.doubleTap = new DoubleTap(DOUBLE_TAP_MS)
+    this.lastTapped = undefined
+    this.lowEnergyWarned = false
     this.loading = new MapLoading(this)
     void this.connect()
   }

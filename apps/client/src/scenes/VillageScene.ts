@@ -133,6 +133,8 @@ export class VillageScene extends Phaser.Scene {
 
   create(): void {
     this.leaving = false
+    // Phaser restarts a scene on the same object: the last visit's buildings are gone.
+    this.homes.clear()
     this.walker = undefined
     const tiled = this.cache.tilemap.get(VILLAGE_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
