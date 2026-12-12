@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import type { LightKind } from './lighting'
-import { PAPER_INK } from './ui'
+import { FEEL, PAPER_INK } from './ui'
 
 /** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
 export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
@@ -75,7 +75,8 @@ export const DANILO_EMPTY_BOX = {
   /** The flying items' depth over the light map (the names are higher still). */
   flightOverLightMap: 2,
   tagAlpha: 0.3,
-  tagBackAfterMs: 300,
+  /** The tag stays faded until the last coin of a full burst has flown past it (critic r4: coin and letters crossed). */
+  tagBackAfterMs: FEEL.flyMs + (FEEL.maxCoinsFlying - 1) * FEEL.flyStaggerMs,
   /** The server sends his line right after the payment; past this the coins fly anyway (a lost message). */
   saidWaitMs: 1500,
 } as const
