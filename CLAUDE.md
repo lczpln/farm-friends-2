@@ -215,6 +215,10 @@ it was drawn by the same artist as that house.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
+- Client errors (Lucas, 2026-12-12): `debug/ErrorReporter` sends uncaught errors and rejections (max 10 a page) to
+  `POST /api/client-errors`; servers that are not production log them as `[client-error]` (a phone's console is out of
+  reach, and an error inside a frame stops Phaser's loop for good). Stacks are minified: map them with a sourcemap build
+  of the same commit.
 - Debug: `?debug` shows collision (F2 toggles) and exposes `window.__ff2` (used by e2e); `?perf` adds the perf probe.
   Dev-login builds take `?inicio=<u>,<v>`: the server starts the owner on that free ground point (`startAt` in the seat
   request, refused on blocked ground; never in production), so an e2e starts where it plays (`startingAt` in e2e/game.ts).

@@ -8,7 +8,11 @@ import { FarmCreationScene } from './scenes/entry/FarmCreationScene'
 import { LoginScene } from './scenes/entry/LoginScene'
 import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
+import { ErrorReporter } from './debug/errorReporter'
 import { computeViewport } from './view/viewport'
+
+// First, so an error while the game starts is reported too.
+new ErrorReporter().install()
 
 const fit = () => computeViewport(window.innerWidth, window.innerHeight, window.devicePixelRatio)
 const viewport = fit()

@@ -4,6 +4,7 @@ import { loadAuthPlugins } from './auth/loadAuthPlugins'
 import type { ServerConfig } from './config/env'
 import type { Database } from './db/database'
 import { loadFarmSpawn } from './farmSpawn'
+import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
@@ -60,6 +61,8 @@ export async function startGameServer(
     allowDevStart: config.devLogin,
   })
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
+  // Test servers log the errors players' devices hit (a phone's console is out of reach).
+  if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })
   console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
   if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')
