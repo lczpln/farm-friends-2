@@ -221,8 +221,5 @@
    "textureStrength": 1.2
   }
  },
- "density": 2,
- "outline": {
-  "scope": "both"
- }
+ "density": 2
 }

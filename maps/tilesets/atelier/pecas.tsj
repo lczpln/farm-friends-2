@@ -3829,8 +3829,8 @@
   {
    "id": 100,
    "image": "pecas/feixe.png",
-   "imagewidth": 30,
-   "imageheight": 46,
+   "imagewidth": 34,
+   "imageheight": 52,
    "properties": [
     {
      "name": "piece",
@@ -3860,24 +3860,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 15,
-      "y": 23,
+      "x": 17,
+      "y": 26,
       "polygon": [
        {
-        "x": -0.72,
-        "y": -2.87
+        "x": -0.79,
+        "y": -2.89
        },
        {
-        "x": 12.44,
-        "y": 3.71
+        "x": 12.37,
+        "y": 3.69
        },
        {
         "x": 0.66,
-        "y": 9.6
+        "y": 9.55
        },
        {
         "x": -12.5,
-        "y": 3.02
+        "y": 2.97
        }
       ]
      }
