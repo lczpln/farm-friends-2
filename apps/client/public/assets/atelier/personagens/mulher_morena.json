@@ -13769,7 +13769,7 @@
     "frame": 0,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -13825,7 +13825,7 @@
     "frame": 1,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -13881,7 +13881,7 @@
     "frame": 2,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -13937,7 +13937,7 @@
     "frame": 3,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -13993,7 +13993,7 @@
     "frame": 32,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -14049,7 +14049,7 @@
     "frame": 33,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 59,
+    "y": 61,
     "front": true
    },
    {
@@ -14105,7 +14105,7 @@
     "frame": 34,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -14161,7 +14161,7 @@
     "frame": 35,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -14217,7 +14217,7 @@
     "frame": 36,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -14273,7 +14273,7 @@
     "frame": 37,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -14329,7 +14329,7 @@
     "frame": 38,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -14385,7 +14385,7 @@
     "frame": 39,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 58,
+    "y": 59,
     "front": true
    },
    {
@@ -14440,8 +14440,8 @@
     "tag": "arar-down",
     "frame": 96,
     "name": "lampiao.chama",
-    "x": 66,
-    "y": 57,
+    "x": 65,
+    "y": 58,
     "front": false
    },
    {
@@ -14496,8 +14496,8 @@
     "tag": "arar-down",
     "frame": 97,
     "name": "lampiao.chama",
-    "x": 64,
-    "y": 56,
+    "x": 63,
+    "y": 58,
     "front": true
    },
    {
@@ -14553,7 +14553,7 @@
     "frame": 98,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 29,
+    "y": 28,
     "front": true
    },
    {
@@ -14608,8 +14608,8 @@
     "tag": "arar-down",
     "frame": 99,
     "name": "lampiao.chama",
-    "x": 62,
-    "y": 55,
+    "x": 61,
+    "y": 56,
     "front": true
    },
    {
@@ -14665,7 +14665,7 @@
     "frame": 100,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 61,
+    "y": 62,
     "front": true
    },
    {
@@ -14721,7 +14721,7 @@
     "frame": 101,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 59,
+    "y": 60,
     "front": true
    },
    {
@@ -14777,7 +14777,7 @@
     "frame": 144,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -14833,7 +14833,7 @@
     "frame": 145,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -14889,7 +14889,7 @@
     "frame": 146,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -14945,7 +14945,7 @@
     "frame": 147,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -15001,7 +15001,7 @@
     "frame": 148,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -15057,7 +15057,7 @@
     "frame": 149,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -15113,7 +15113,7 @@
     "frame": 192,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -15169,7 +15169,7 @@
     "frame": 193,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -15225,7 +15225,7 @@
     "frame": 194,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -15281,7 +15281,7 @@
     "frame": 195,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -15337,7 +15337,7 @@
     "frame": 196,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -15393,7 +15393,7 @@
     "frame": 197,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -15449,7 +15449,7 @@
     "frame": 240,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -15505,7 +15505,7 @@
     "frame": 241,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -15561,7 +15561,7 @@
     "frame": 242,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -15617,7 +15617,7 @@
     "frame": 243,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 59,
+    "y": 60,
     "front": true
    },
    {
@@ -15785,7 +15785,7 @@
     "frame": 288,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -15840,8 +15840,8 @@
     "tag": "cortar-down",
     "frame": 289,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 54,
+    "x": 59,
+    "y": 55,
     "front": false
    },
    {
@@ -15896,8 +15896,8 @@
     "tag": "cortar-down",
     "frame": 290,
     "name": "lampiao.chama",
-    "x": 63,
-    "y": 53,
+    "x": 64,
+    "y": 54,
     "front": false
    },
    {
@@ -15952,8 +15952,8 @@
     "tag": "cortar-down",
     "frame": 291,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 57,
+    "x": 66,
+    "y": 58,
     "front": false
    },
    {
@@ -16009,7 +16009,7 @@
     "frame": 292,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 56,
+    "y": 58,
     "front": false
    },
    {
@@ -16065,7 +16065,7 @@
     "frame": 293,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -16121,7 +16121,7 @@
     "frame": 336,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -16177,7 +16177,7 @@
     "frame": 337,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -16233,7 +16233,7 @@
     "frame": 338,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -16289,7 +16289,7 @@
     "frame": 339,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -16344,8 +16344,8 @@
     "tag": "rocar-down",
     "frame": 340,
     "name": "lampiao.chama",
-    "x": 64,
-    "y": 60,
+    "x": 63,
+    "y": 61,
     "front": false
    },
    {
@@ -16401,7 +16401,7 @@
     "frame": 341,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -16457,7 +16457,7 @@
     "frame": 342,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 60,
     "front": false
    },
    {
@@ -16513,7 +16513,7 @@
     "frame": 343,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -16569,7 +16569,7 @@
     "frame": 400,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -16625,7 +16625,7 @@
     "frame": 401,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -16681,7 +16681,7 @@
     "frame": 402,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 62,
+    "y": 63,
     "front": false
    },
    {
@@ -16737,7 +16737,7 @@
     "frame": 403,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 65,
+    "y": 66,
     "front": false
    },
    {
@@ -16793,7 +16793,7 @@
     "frame": 404,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 58,
     "front": true
    },
    {
@@ -16849,7 +16849,7 @@
     "frame": 405,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": true
    },
    {
@@ -16905,7 +16905,7 @@
     "frame": 448,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": true
    },
    {
@@ -16961,7 +16961,7 @@
     "frame": 449,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 55,
+    "y": 56,
     "front": true
    },
    {
@@ -17016,8 +17016,8 @@
     "tag": "falar-down",
     "frame": 450,
     "name": "lampiao.chama",
-    "x": 77,
-    "y": 49,
+    "x": 78,
+    "y": 50,
     "front": true
    },
    {
@@ -17072,8 +17072,8 @@
     "tag": "falar-down",
     "frame": 451,
     "name": "lampiao.chama",
-    "x": 80,
-    "y": 43,
+    "x": 81,
+    "y": 44,
     "front": true
    },
    {
@@ -17128,8 +17128,8 @@
     "tag": "falar-down",
     "frame": 452,
     "name": "lampiao.chama",
-    "x": 77,
-    "y": 49,
+    "x": 78,
+    "y": 50,
     "front": true
    },
    {
@@ -17185,7 +17185,7 @@
     "frame": 453,
     "name": "lampiao.chama",
     "x": 69,
-    "y": 55,
+    "y": 56,
     "front": true
    },
    {
@@ -17241,7 +17241,7 @@
     "frame": 454,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 58,
     "front": true
    },
    {
@@ -17297,7 +17297,7 @@
     "frame": 455,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": true
    },
    {
@@ -17353,7 +17353,7 @@
     "frame": 512,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -17409,7 +17409,7 @@
     "frame": 513,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -17464,8 +17464,8 @@
     "tag": "concordar-down",
     "frame": 514,
     "name": "lampiao.chama",
-    "x": 71,
-    "y": 57,
+    "x": 72,
+    "y": 59,
     "front": true
    },
    {
@@ -17521,7 +17521,7 @@
     "frame": 515,
     "name": "lampiao.chama",
     "x": 72,
-    "y": 57,
+    "y": 58,
     "front": true
    },
    {
@@ -17577,7 +17577,7 @@
     "frame": 516,
     "name": "lampiao.chama",
     "x": 70,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -17633,7 +17633,7 @@
     "frame": 517,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -17688,8 +17688,8 @@
     "tag": "minerar-down",
     "frame": 560,
     "name": "lampiao.chama",
-    "x": 66,
-    "y": 57,
+    "x": 65,
+    "y": 58,
     "front": false
    },
    {
@@ -17745,7 +17745,7 @@
     "frame": 561,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 56,
+    "y": 57,
     "front": true
    },
    {
@@ -17800,8 +17800,8 @@
     "tag": "minerar-down",
     "frame": 562,
     "name": "lampiao.chama",
-    "x": 64,
-    "y": 35,
+    "x": 63,
+    "y": 34,
     "front": true
    },
    {
@@ -17856,8 +17856,8 @@
     "tag": "minerar-down",
     "frame": 563,
     "name": "lampiao.chama",
-    "x": 64,
-    "y": 62,
+    "x": 63,
+    "y": 63,
     "front": false
    },
    {
@@ -17913,7 +17913,7 @@
     "frame": 564,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -17969,7 +17969,7 @@
     "frame": 565,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 57,
+    "y": 59,
     "front": true
    },
    {
@@ -18025,7 +18025,7 @@
     "frame": 4,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -18081,7 +18081,7 @@
     "frame": 5,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -18137,7 +18137,7 @@
     "frame": 6,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -18193,7 +18193,7 @@
     "frame": 7,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -18249,7 +18249,7 @@
     "frame": 40,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 48,
+    "y": 49,
     "front": false
    },
    {
@@ -18361,7 +18361,7 @@
     "frame": 42,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -18417,7 +18417,7 @@
     "frame": 43,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -18473,7 +18473,7 @@
     "frame": 44,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -18529,7 +18529,7 @@
     "frame": 45,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -18696,8 +18696,8 @@
     "tag": "arar-up",
     "frame": 102,
     "name": "lampiao.chama",
-    "x": 52,
-    "y": 51,
+    "x": 53,
+    "y": 52,
     "front": false
    },
    {
@@ -18752,7 +18752,7 @@
     "tag": "arar-up",
     "frame": 103,
     "name": "lampiao.chama",
-    "x": 54,
+    "x": 55,
     "y": 44,
     "front": false
    },
@@ -18809,7 +18809,7 @@
     "frame": 104,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 23,
+    "y": 21,
     "front": true
    },
    {
@@ -18864,8 +18864,8 @@
     "tag": "arar-up",
     "frame": 105,
     "name": "lampiao.chama",
-    "x": 56,
-    "y": 37,
+    "x": 57,
+    "y": 36,
     "front": false
    },
    {
@@ -18921,7 +18921,7 @@
     "frame": 106,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 49,
+    "y": 50,
     "front": false
    },
    {
@@ -18977,7 +18977,7 @@
     "frame": 107,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 48,
+    "y": 49,
     "front": false
    },
    {
@@ -19033,7 +19033,7 @@
     "frame": 150,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -19089,7 +19089,7 @@
     "frame": 151,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -19145,7 +19145,7 @@
     "frame": 152,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 56,
     "front": false
    },
    {
@@ -19201,7 +19201,7 @@
     "frame": 153,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -19257,7 +19257,7 @@
     "frame": 154,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -19313,7 +19313,7 @@
     "frame": 155,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -19369,7 +19369,7 @@
     "frame": 198,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -19425,7 +19425,7 @@
     "frame": 199,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 56,
     "front": false
    },
    {
@@ -19481,7 +19481,7 @@
     "frame": 200,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -19537,7 +19537,7 @@
     "frame": 201,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -19593,7 +19593,7 @@
     "frame": 202,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -19649,7 +19649,7 @@
     "frame": 203,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -19705,7 +19705,7 @@
     "frame": 246,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -19761,7 +19761,7 @@
     "frame": 247,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -19817,7 +19817,7 @@
     "frame": 248,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 53,
+    "y": 55,
     "front": false
    },
    {
@@ -19929,7 +19929,7 @@
     "frame": 250,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 32,
+    "y": 30,
     "front": false
    },
    {
@@ -19985,7 +19985,7 @@
     "frame": 251,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 33,
+    "y": 32,
     "front": false
    },
    {
@@ -20041,7 +20041,7 @@
     "frame": 294,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -20096,8 +20096,8 @@
     "tag": "cortar-up",
     "frame": 295,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 55,
+    "x": 59,
+    "y": 56,
     "front": false
    },
    {
@@ -20152,7 +20152,7 @@
     "tag": "cortar-up",
     "frame": 296,
     "name": "lampiao.chama",
-    "x": 55,
+    "x": 54,
     "y": 53,
     "front": false
    },
@@ -20208,7 +20208,7 @@
     "tag": "cortar-up",
     "frame": 297,
     "name": "lampiao.chama",
-    "x": 53,
+    "x": 52,
     "y": 51,
     "front": false
    },
@@ -20265,7 +20265,7 @@
     "frame": 298,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -20321,7 +20321,7 @@
     "frame": 299,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -20377,7 +20377,7 @@
     "frame": 344,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -20433,7 +20433,7 @@
     "frame": 345,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 53,
+    "y": 55,
     "front": false
    },
    {
@@ -20489,7 +20489,7 @@
     "frame": 346,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -20545,7 +20545,7 @@
     "frame": 347,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -20600,8 +20600,8 @@
     "tag": "rocar-up",
     "frame": 348,
     "name": "lampiao.chama",
-    "x": 54,
-    "y": 55,
+    "x": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -20657,7 +20657,7 @@
     "frame": 349,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 53,
+    "y": 55,
     "front": false
    },
    {
@@ -20713,7 +20713,7 @@
     "frame": 350,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -20769,7 +20769,7 @@
     "frame": 351,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -20825,7 +20825,7 @@
     "frame": 406,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -20881,7 +20881,7 @@
     "frame": 407,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -20937,7 +20937,7 @@
     "frame": 408,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -20993,7 +20993,7 @@
     "frame": 409,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -21049,7 +21049,7 @@
     "frame": 410,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 41,
+    "y": 40,
     "front": false
    },
    {
@@ -21272,7 +21272,7 @@
     "tag": "falar-up",
     "frame": 458,
     "name": "lampiao.chama",
-    "x": 41,
+    "x": 40,
     "y": 39,
     "front": false
    },
@@ -21328,7 +21328,7 @@
     "tag": "falar-up",
     "frame": 459,
     "name": "lampiao.chama",
-    "x": 38,
+    "x": 37,
     "y": 35,
     "front": false
    },
@@ -21384,8 +21384,8 @@
     "tag": "falar-up",
     "frame": 460,
     "name": "lampiao.chama",
-    "x": 41,
-    "y": 39,
+    "x": 40,
+    "y": 38,
     "front": false
    },
    {
@@ -21553,7 +21553,7 @@
     "frame": 463,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 45,
+    "y": 46,
     "front": false
    },
    {
@@ -21609,7 +21609,7 @@
     "frame": 518,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -21665,7 +21665,7 @@
     "frame": 519,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -21720,8 +21720,8 @@
     "tag": "concordar-up",
     "frame": 520,
     "name": "lampiao.chama",
-    "x": 47,
-    "y": 48,
+    "x": 46,
+    "y": 49,
     "front": false
    },
    {
@@ -21833,7 +21833,7 @@
     "frame": 522,
     "name": "lampiao.chama",
     "x": 48,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -21889,7 +21889,7 @@
     "frame": 523,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -21944,8 +21944,8 @@
     "tag": "minerar-up",
     "frame": 566,
     "name": "lampiao.chama",
-    "x": 52,
-    "y": 51,
+    "x": 53,
+    "y": 52,
     "front": false
    },
    {
@@ -22001,7 +22001,7 @@
     "frame": 567,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 42,
+    "y": 43,
     "front": false
    },
    {
@@ -22056,8 +22056,8 @@
     "tag": "minerar-up",
     "frame": 568,
     "name": "lampiao.chama",
-    "x": 54,
-    "y": 23,
+    "x": 55,
+    "y": 22,
     "front": false
    },
    {
@@ -22112,8 +22112,8 @@
     "tag": "minerar-up",
     "frame": 569,
     "name": "lampiao.chama",
-    "x": 54,
-    "y": 55,
+    "x": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -22281,8 +22281,8 @@
     "frame": 8,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "idle-left",
@@ -22337,8 +22337,8 @@
     "frame": 9,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "idle-left",
@@ -22393,8 +22393,8 @@
     "frame": 10,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "idle-left",
@@ -22449,8 +22449,8 @@
     "frame": 11,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "idle-left",
@@ -22504,8 +22504,8 @@
     "tag": "walk-left",
     "frame": 48,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 58,
+    "x": 47,
+    "y": 59,
     "front": true
    },
    {
@@ -22560,8 +22560,8 @@
     "tag": "walk-left",
     "frame": 49,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 58,
+    "x": 47,
+    "y": 59,
     "front": true
    },
    {
@@ -22617,8 +22617,8 @@
     "frame": 50,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "walk-left",
@@ -22672,9 +22672,9 @@
     "tag": "walk-left",
     "frame": 51,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 59,
-    "front": true
+    "x": 58,
+    "y": 60,
+    "front": false
    },
    {
     "tag": "walk-left",
@@ -22729,8 +22729,8 @@
     "frame": 52,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 59,
-    "front": true
+    "y": 61,
+    "front": false
    },
    {
     "tag": "walk-left",
@@ -22785,7 +22785,7 @@
     "frame": 53,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -22841,7 +22841,7 @@
     "frame": 54,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 58,
+    "y": 59,
     "front": true
    },
    {
@@ -22896,8 +22896,8 @@
     "tag": "walk-left",
     "frame": 55,
     "name": "lampiao.chama",
-    "x": 47,
-    "y": 56,
+    "x": 46,
+    "y": 57,
     "front": true
    },
    {
@@ -22952,8 +22952,8 @@
     "tag": "arar-left",
     "frame": 108,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 57,
+    "x": 52,
+    "y": 58,
     "front": false
    },
    {
@@ -23008,8 +23008,8 @@
     "tag": "arar-left",
     "frame": 109,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 52,
+    "x": 45,
+    "y": 53,
     "front": false
    },
    {
@@ -23064,8 +23064,8 @@
     "tag": "arar-left",
     "frame": 110,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 29,
+    "x": 52,
+    "y": 27,
     "front": true
    },
    {
@@ -23120,9 +23120,9 @@
     "tag": "arar-left",
     "frame": 111,
     "name": "lampiao.chama",
-    "x": 40,
+    "x": 39,
     "y": 47,
-    "front": true
+    "front": false
    },
    {
     "tag": "arar-left",
@@ -23177,7 +23177,7 @@
     "frame": 112,
     "name": "lampiao.chama",
     "x": 47,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -23233,7 +23233,7 @@
     "frame": 113,
     "name": "lampiao.chama",
     "x": 48,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -23289,8 +23289,8 @@
     "frame": 156,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23345,8 +23345,8 @@
     "frame": 157,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23401,8 +23401,8 @@
     "frame": 158,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23457,8 +23457,8 @@
     "frame": 159,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23513,8 +23513,8 @@
     "frame": 160,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23569,8 +23569,8 @@
     "frame": 161,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "regar-left",
@@ -23625,8 +23625,8 @@
     "frame": 204,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "plantar-left",
@@ -23681,8 +23681,8 @@
     "frame": 205,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "plantar-left",
@@ -23736,8 +23736,8 @@
     "tag": "plantar-left",
     "frame": 206,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 61,
+    "x": 60,
+    "y": 62,
     "front": false
    },
    {
@@ -23792,8 +23792,8 @@
     "tag": "plantar-left",
     "frame": 207,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 62,
+    "x": 61,
+    "y": 64,
     "front": false
    },
    {
@@ -23848,8 +23848,8 @@
     "tag": "plantar-left",
     "frame": 208,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 62,
+    "x": 61,
+    "y": 64,
     "front": false
    },
    {
@@ -23904,8 +23904,8 @@
     "tag": "plantar-left",
     "frame": 209,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 61,
+    "x": 60,
+    "y": 63,
     "front": false
    },
    {
@@ -23961,8 +23961,8 @@
     "frame": 252,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "colher-left",
@@ -24017,8 +24017,8 @@
     "frame": 253,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "colher-left",
@@ -24073,7 +24073,7 @@
     "frame": 254,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 61,
+    "y": 62,
     "front": false
    },
    {
@@ -24128,8 +24128,8 @@
     "tag": "colher-left",
     "frame": 255,
     "name": "lampiao.chama",
-    "x": 43,
-    "y": 55,
+    "x": 42,
+    "y": 56,
     "front": true
    },
    {
@@ -24184,8 +24184,8 @@
     "tag": "colher-left",
     "frame": 256,
     "name": "lampiao.chama",
-    "x": 45,
-    "y": 43,
+    "x": 44,
+    "y": 42,
     "front": true
    },
    {
@@ -24240,8 +24240,8 @@
     "tag": "colher-left",
     "frame": 257,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 43,
+    "x": 47,
+    "y": 42,
     "front": true
    },
    {
@@ -24297,7 +24297,7 @@
     "frame": 300,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -24352,7 +24352,7 @@
     "tag": "cortar-left",
     "frame": 301,
     "name": "lampiao.chama",
-    "x": 60,
+    "x": 59,
     "y": 55,
     "front": false
    },
@@ -24409,7 +24409,7 @@
     "frame": 302,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -24464,8 +24464,8 @@
     "tag": "cortar-left",
     "frame": 303,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 57,
+    "x": 52,
+    "y": 58,
     "front": false
    },
    {
@@ -24520,8 +24520,8 @@
     "tag": "cortar-left",
     "frame": 304,
     "name": "lampiao.chama",
-    "x": 55,
-    "y": 56,
+    "x": 54,
+    "y": 57,
     "front": false
    },
    {
@@ -24576,8 +24576,8 @@
     "tag": "cortar-left",
     "frame": 305,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 55,
+    "x": 56,
+    "y": 56,
     "front": false
    },
    {
@@ -24633,8 +24633,8 @@
     "frame": 352,
     "name": "lampiao.chama",
     "x": 56,
-    "y": 58,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "rocar-left",
@@ -24688,8 +24688,8 @@
     "tag": "rocar-left",
     "frame": 353,
     "name": "lampiao.chama",
-    "x": 56,
-    "y": 58,
+    "x": 57,
+    "y": 60,
     "front": false
    },
    {
@@ -24744,8 +24744,8 @@
     "tag": "rocar-left",
     "frame": 354,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 59,
+    "x": 59,
+    "y": 61,
     "front": true
    },
    {
@@ -24801,7 +24801,7 @@
     "frame": 355,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -24857,7 +24857,7 @@
     "frame": 356,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -24913,7 +24913,7 @@
     "frame": 357,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -24969,7 +24969,7 @@
     "frame": 358,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 58,
+    "y": 60,
     "front": false
    },
    {
@@ -25025,7 +25025,7 @@
     "frame": 359,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 58,
+    "y": 60,
     "front": false
    },
    {
@@ -25081,8 +25081,8 @@
     "frame": 412,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "catar-left",
@@ -25137,8 +25137,8 @@
     "frame": 413,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "catar-left",
@@ -25192,8 +25192,8 @@
     "tag": "catar-left",
     "frame": 414,
     "name": "lampiao.chama",
-    "x": 52,
-    "y": 62,
+    "x": 51,
+    "y": 63,
     "front": false
    },
    {
@@ -25248,8 +25248,8 @@
     "tag": "catar-left",
     "frame": 415,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 64,
+    "x": 48,
+    "y": 65,
     "front": false
    },
    {
@@ -25304,7 +25304,7 @@
     "tag": "catar-left",
     "frame": 416,
     "name": "lampiao.chama",
-    "x": 42,
+    "x": 41,
     "y": 53,
     "front": true
    },
@@ -25360,8 +25360,8 @@
     "tag": "catar-left",
     "frame": 417,
     "name": "lampiao.chama",
-    "x": 45,
-    "y": 52,
+    "x": 44,
+    "y": 53,
     "front": true
    },
    {
@@ -25416,8 +25416,8 @@
     "tag": "falar-left",
     "frame": 464,
     "name": "lampiao.chama",
-    "x": 47,
-    "y": 53,
+    "x": 46,
+    "y": 54,
     "front": true
    },
    {
@@ -25472,7 +25472,7 @@
     "tag": "falar-left",
     "frame": 465,
     "name": "lampiao.chama",
-    "x": 47,
+    "x": 46,
     "y": 54,
     "front": true
    },
@@ -25528,8 +25528,8 @@
     "tag": "falar-left",
     "frame": 466,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 53,
+    "x": 48,
+    "y": 54,
     "front": true
    },
    {
@@ -25584,7 +25584,7 @@
     "tag": "falar-left",
     "frame": 467,
     "name": "lampiao.chama",
-    "x": 51,
+    "x": 50,
     "y": 50,
     "front": true
    },
@@ -25640,8 +25640,8 @@
     "tag": "falar-left",
     "frame": 468,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 53,
+    "x": 47,
+    "y": 54,
     "front": true
    },
    {
@@ -25696,8 +25696,8 @@
     "tag": "falar-left",
     "frame": 469,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 53,
+    "x": 45,
+    "y": 54,
     "front": true
    },
    {
@@ -25752,8 +25752,8 @@
     "tag": "falar-left",
     "frame": 470,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 55,
+    "x": 47,
+    "y": 56,
     "front": true
    },
    {
@@ -25808,8 +25808,8 @@
     "tag": "falar-left",
     "frame": 471,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 55,
+    "x": 47,
+    "y": 56,
     "front": true
    },
    {
@@ -25865,8 +25865,8 @@
     "frame": 524,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 59,
-    "front": true
+    "y": 60,
+    "front": false
    },
    {
     "tag": "concordar-left",
@@ -25921,7 +25921,7 @@
     "frame": 525,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 59,
+    "y": 60,
     "front": true
    },
    {
@@ -25976,8 +25976,8 @@
     "tag": "concordar-left",
     "frame": 526,
     "name": "lampiao.chama",
-    "x": 50,
-    "y": 59,
+    "x": 49,
+    "y": 60,
     "front": true
    },
    {
@@ -26032,8 +26032,8 @@
     "tag": "concordar-left",
     "frame": 527,
     "name": "lampiao.chama",
-    "x": 50,
-    "y": 59,
+    "x": 49,
+    "y": 60,
     "front": true
    },
    {
@@ -26089,7 +26089,7 @@
     "frame": 528,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 59,
+    "y": 61,
     "front": true
    },
    {
@@ -26145,8 +26145,8 @@
     "frame": 529,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 59,
-    "front": true
+    "y": 61,
+    "front": false
    },
    {
     "tag": "concordar-left",
@@ -26200,8 +26200,8 @@
     "tag": "minerar-left",
     "frame": 572,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 57,
+    "x": 52,
+    "y": 58,
     "front": false
    },
    {
@@ -26256,9 +26256,9 @@
     "tag": "minerar-left",
     "frame": 573,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 51,
-    "front": true
+    "x": 45,
+    "y": 52,
+    "front": false
    },
    {
     "tag": "minerar-left",
@@ -26313,7 +26313,7 @@
     "frame": 574,
     "name": "lampiao.chama",
     "x": 47,
-    "y": 31,
+    "y": 30,
     "front": true
    },
    {
@@ -26369,7 +26369,7 @@
     "frame": 575,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 61,
+    "y": 62,
     "front": false
    },
    {
@@ -26424,8 +26424,8 @@
     "tag": "minerar-left",
     "frame": 576,
     "name": "lampiao.chama",
-    "x": 44,
-    "y": 54,
+    "x": 43,
+    "y": 55,
     "front": false
    },
    {
@@ -26480,7 +26480,7 @@
     "tag": "minerar-left",
     "frame": 577,
     "name": "lampiao.chama",
-    "x": 44,
+    "x": 43,
     "y": 52,
     "front": false
    },
@@ -26537,7 +26537,7 @@
     "frame": 12,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -26593,7 +26593,7 @@
     "frame": 13,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -26649,7 +26649,7 @@
     "frame": 14,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -26705,7 +26705,7 @@
     "frame": 15,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -26760,8 +26760,8 @@
     "tag": "walk-right",
     "frame": 56,
     "name": "lampiao.chama",
-    "x": 70,
-    "y": 50,
+    "x": 71,
+    "y": 51,
     "front": false
    },
    {
@@ -26816,8 +26816,8 @@
     "tag": "walk-right",
     "frame": 57,
     "name": "lampiao.chama",
-    "x": 70,
-    "y": 50,
+    "x": 71,
+    "y": 51,
     "front": false
    },
    {
@@ -26873,7 +26873,7 @@
     "frame": 58,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 50,
+    "y": 52,
     "front": false
    },
    {
@@ -26928,8 +26928,8 @@
     "tag": "walk-right",
     "frame": 59,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 51,
+    "x": 60,
+    "y": 52,
     "front": false
    },
    {
@@ -26985,7 +26985,7 @@
     "frame": 60,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27041,7 +27041,7 @@
     "frame": 61,
     "name": "lampiao.chama",
     "x": 56,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -27097,7 +27097,7 @@
     "frame": 62,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 50,
+    "y": 51,
     "front": false
    },
    {
@@ -27152,7 +27152,7 @@
     "tag": "walk-right",
     "frame": 63,
     "name": "lampiao.chama",
-    "x": 71,
+    "x": 72,
     "y": 48,
     "front": false
    },
@@ -27208,8 +27208,8 @@
     "tag": "arar-right",
     "frame": 114,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 51,
+    "x": 66,
+    "y": 52,
     "front": false
    },
    {
@@ -27264,8 +27264,8 @@
     "tag": "arar-right",
     "frame": 115,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 48,
+    "x": 73,
+    "y": 49,
     "front": false
    },
    {
@@ -27320,8 +27320,8 @@
     "tag": "arar-right",
     "frame": 116,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 23,
+    "x": 66,
+    "y": 22,
     "front": true
    },
    {
@@ -27376,7 +27376,7 @@
     "tag": "arar-right",
     "frame": 117,
     "name": "lampiao.chama",
-    "x": 78,
+    "x": 79,
     "y": 45,
     "front": false
    },
@@ -27433,7 +27433,7 @@
     "frame": 118,
     "name": "lampiao.chama",
     "x": 71,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -27489,7 +27489,7 @@
     "frame": 119,
     "name": "lampiao.chama",
     "x": 70,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27545,7 +27545,7 @@
     "frame": 162,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27601,7 +27601,7 @@
     "frame": 163,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27657,7 +27657,7 @@
     "frame": 164,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27713,7 +27713,7 @@
     "frame": 165,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27769,7 +27769,7 @@
     "frame": 166,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27825,7 +27825,7 @@
     "frame": 167,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27881,7 +27881,7 @@
     "frame": 210,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27937,7 +27937,7 @@
     "frame": 211,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -27992,8 +27992,8 @@
     "tag": "plantar-right",
     "frame": 212,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 53,
+    "x": 58,
+    "y": 54,
     "front": false
    },
    {
@@ -28048,8 +28048,8 @@
     "tag": "plantar-right",
     "frame": 213,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 54,
+    "x": 57,
+    "y": 56,
     "front": false
    },
    {
@@ -28104,8 +28104,8 @@
     "tag": "plantar-right",
     "frame": 214,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 54,
+    "x": 57,
+    "y": 55,
     "front": false
    },
    {
@@ -28160,8 +28160,8 @@
     "tag": "plantar-right",
     "frame": 215,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 53,
+    "x": 58,
+    "y": 54,
     "front": false
    },
    {
@@ -28217,7 +28217,7 @@
     "frame": 258,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -28273,7 +28273,7 @@
     "frame": 259,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -28329,7 +28329,7 @@
     "frame": 260,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -28384,8 +28384,8 @@
     "tag": "colher-right",
     "frame": 261,
     "name": "lampiao.chama",
-    "x": 75,
-    "y": 47,
+    "x": 76,
+    "y": 48,
     "front": false
    },
    {
@@ -28440,7 +28440,7 @@
     "tag": "colher-right",
     "frame": 262,
     "name": "lampiao.chama",
-    "x": 73,
+    "x": 74,
     "y": 34,
     "front": false
    },
@@ -28496,7 +28496,7 @@
     "tag": "colher-right",
     "frame": 263,
     "name": "lampiao.chama",
-    "x": 69,
+    "x": 71,
     "y": 34,
     "front": false
    },
@@ -28553,7 +28553,7 @@
     "frame": 306,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -28608,8 +28608,8 @@
     "tag": "cortar-right",
     "frame": 307,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 54,
+    "x": 59,
+    "y": 55,
     "front": false
    },
    {
@@ -28720,8 +28720,8 @@
     "tag": "cortar-right",
     "frame": 309,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 51,
+    "x": 66,
+    "y": 52,
     "front": false
    },
    {
@@ -28776,8 +28776,8 @@
     "tag": "cortar-right",
     "frame": 310,
     "name": "lampiao.chama",
-    "x": 63,
-    "y": 52,
+    "x": 64,
+    "y": 53,
     "front": false
    },
    {
@@ -28832,8 +28832,8 @@
     "tag": "cortar-right",
     "frame": 311,
     "name": "lampiao.chama",
-    "x": 61,
-    "y": 54,
+    "x": 62,
+    "y": 55,
     "front": false
    },
    {
@@ -28889,7 +28889,7 @@
     "frame": 360,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -28944,8 +28944,8 @@
     "tag": "rocar-right",
     "frame": 361,
     "name": "lampiao.chama",
-    "x": 62,
-    "y": 51,
+    "x": 61,
+    "y": 52,
     "front": false
    },
    {
@@ -29000,8 +29000,8 @@
     "tag": "rocar-right",
     "frame": 362,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 51,
+    "x": 59,
+    "y": 52,
     "front": false
    },
    {
@@ -29057,7 +29057,7 @@
     "frame": 363,
     "name": "lampiao.chama",
     "x": 56,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -29113,7 +29113,7 @@
     "frame": 364,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -29169,7 +29169,7 @@
     "frame": 365,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -29225,7 +29225,7 @@
     "frame": 366,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -29281,7 +29281,7 @@
     "frame": 367,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -29337,7 +29337,7 @@
     "frame": 418,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -29393,7 +29393,7 @@
     "frame": 419,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -29448,8 +29448,8 @@
     "tag": "catar-right",
     "frame": 420,
     "name": "lampiao.chama",
-    "x": 66,
-    "y": 54,
+    "x": 67,
+    "y": 55,
     "front": false
    },
    {
@@ -29504,8 +29504,8 @@
     "tag": "catar-right",
     "frame": 421,
     "name": "lampiao.chama",
-    "x": 69,
-    "y": 55,
+    "x": 70,
+    "y": 57,
     "front": false
    },
    {
@@ -29560,7 +29560,7 @@
     "tag": "catar-right",
     "frame": 422,
     "name": "lampiao.chama",
-    "x": 76,
+    "x": 77,
     "y": 45,
     "front": false
    },
@@ -29616,7 +29616,7 @@
     "tag": "catar-right",
     "frame": 423,
     "name": "lampiao.chama",
-    "x": 73,
+    "x": 74,
     "y": 44,
     "front": false
    },
@@ -29672,8 +29672,8 @@
     "tag": "falar-right",
     "frame": 472,
     "name": "lampiao.chama",
-    "x": 71,
-    "y": 45,
+    "x": 72,
+    "y": 46,
     "front": false
    },
    {
@@ -29728,8 +29728,8 @@
     "tag": "falar-right",
     "frame": 473,
     "name": "lampiao.chama",
-    "x": 71,
-    "y": 44,
+    "x": 72,
+    "y": 45,
     "front": false
    },
    {
@@ -29784,7 +29784,7 @@
     "tag": "falar-right",
     "frame": 474,
     "name": "lampiao.chama",
-    "x": 69,
+    "x": 70,
     "y": 35,
     "front": false
    },
@@ -29840,8 +29840,8 @@
     "tag": "falar-right",
     "frame": 475,
     "name": "lampiao.chama",
-    "x": 67,
-    "y": 29,
+    "x": 68,
+    "y": 28,
     "front": false
    },
    {
@@ -29896,7 +29896,7 @@
     "tag": "falar-right",
     "frame": 476,
     "name": "lampiao.chama",
-    "x": 70,
+    "x": 71,
     "y": 35,
     "front": false
    },
@@ -29952,8 +29952,8 @@
     "tag": "falar-right",
     "frame": 477,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 43,
+    "x": 73,
+    "y": 44,
     "front": false
    },
    {
@@ -30008,8 +30008,8 @@
     "tag": "falar-right",
     "frame": 478,
     "name": "lampiao.chama",
-    "x": 69,
-    "y": 47,
+    "x": 71,
+    "y": 48,
     "front": false
    },
    {
@@ -30064,7 +30064,7 @@
     "tag": "falar-right",
     "frame": 479,
     "name": "lampiao.chama",
-    "x": 70,
+    "x": 71,
     "y": 47,
     "front": false
    },
@@ -30121,7 +30121,7 @@
     "frame": 530,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -30177,7 +30177,7 @@
     "frame": 531,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 50,
+    "y": 52,
     "front": false
    },
    {
@@ -30232,7 +30232,7 @@
     "tag": "concordar-right",
     "frame": 532,
     "name": "lampiao.chama",
-    "x": 68,
+    "x": 69,
     "y": 47,
     "front": false
    },
@@ -30288,7 +30288,7 @@
     "tag": "concordar-right",
     "frame": 533,
     "name": "lampiao.chama",
-    "x": 68,
+    "x": 69,
     "y": 46,
     "front": false
    },
@@ -30345,7 +30345,7 @@
     "frame": 534,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 48,
+    "y": 49,
     "front": false
    },
    {
@@ -30401,7 +30401,7 @@
     "frame": 535,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -30456,8 +30456,8 @@
     "tag": "minerar-right",
     "frame": 578,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 51,
+    "x": 66,
+    "y": 52,
     "front": false
    },
    {
@@ -30512,8 +30512,8 @@
     "tag": "minerar-right",
     "frame": 579,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 47,
+    "x": 73,
+    "y": 48,
     "front": false
    },
    {
@@ -30625,7 +30625,7 @@
     "frame": 581,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -30680,8 +30680,8 @@
     "tag": "minerar-right",
     "frame": 582,
     "name": "lampiao.chama",
-    "x": 74,
-    "y": 51,
+    "x": 75,
+    "y": 52,
     "front": false
    },
    {
@@ -30736,8 +30736,8 @@
     "tag": "minerar-right",
     "frame": 583,
     "name": "lampiao.chama",
-    "x": 74,
-    "y": 48,
+    "x": 75,
+    "y": 49,
     "front": false
    },
    {
@@ -30793,7 +30793,7 @@
     "frame": 16,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -30849,7 +30849,7 @@
     "frame": 17,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -30905,7 +30905,7 @@
     "frame": 18,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -30961,7 +30961,7 @@
     "frame": 19,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -31016,8 +31016,8 @@
     "tag": "walk-down-left",
     "frame": 64,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 61,
+    "x": 56,
+    "y": 62,
     "front": true
    },
    {
@@ -31073,7 +31073,7 @@
     "frame": 65,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 61,
+    "y": 62,
     "front": true
    },
    {
@@ -31128,8 +31128,8 @@
     "tag": "walk-down-left",
     "frame": 66,
     "name": "lampiao.chama",
-    "x": 61,
-    "y": 59,
+    "x": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -31185,7 +31185,7 @@
     "frame": 67,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -31241,7 +31241,7 @@
     "frame": 68,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -31297,7 +31297,7 @@
     "frame": 69,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -31353,7 +31353,7 @@
     "frame": 70,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 59,
+    "y": 60,
     "front": true
    },
    {
@@ -31409,7 +31409,7 @@
     "frame": 71,
     "name": "lampiao.chama",
     "x": 56,
-    "y": 59,
+    "y": 60,
     "front": true
    },
    {
@@ -31465,7 +31465,7 @@
     "frame": 120,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
@@ -31520,8 +31520,8 @@
     "tag": "arar-down-left",
     "frame": 121,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 56,
+    "x": 52,
+    "y": 57,
     "front": true
    },
    {
@@ -31577,7 +31577,7 @@
     "frame": 122,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 30,
+    "y": 29,
     "front": true
    },
    {
@@ -31632,8 +31632,8 @@
     "tag": "arar-down-left",
     "frame": 123,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 53,
+    "x": 46,
+    "y": 54,
     "front": true
    },
    {
@@ -31688,8 +31688,8 @@
     "tag": "arar-down-left",
     "frame": 124,
     "name": "lampiao.chama",
-    "x": 54,
-    "y": 61,
+    "x": 53,
+    "y": 62,
     "front": true
    },
    {
@@ -31744,8 +31744,8 @@
     "tag": "arar-down-left",
     "frame": 125,
     "name": "lampiao.chama",
-    "x": 55,
-    "y": 59,
+    "x": 54,
+    "y": 60,
     "front": true
    },
    {
@@ -31801,7 +31801,7 @@
     "frame": 168,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -31857,7 +31857,7 @@
     "frame": 169,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -31913,7 +31913,7 @@
     "frame": 170,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -31969,7 +31969,7 @@
     "frame": 171,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32025,7 +32025,7 @@
     "frame": 172,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32081,7 +32081,7 @@
     "frame": 173,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32137,7 +32137,7 @@
     "frame": 216,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32193,7 +32193,7 @@
     "frame": 217,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32249,7 +32249,7 @@
     "frame": 218,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -32305,7 +32305,7 @@
     "frame": 219,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 61,
+    "y": 62,
     "front": false
    },
    {
@@ -32361,7 +32361,7 @@
     "frame": 220,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 61,
+    "y": 62,
     "front": false
    },
    {
@@ -32417,7 +32417,7 @@
     "frame": 221,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -32473,7 +32473,7 @@
     "frame": 264,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -32529,7 +32529,7 @@
     "frame": 265,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 58,
+    "y": 60,
     "front": false
    },
    {
@@ -32585,7 +32585,7 @@
     "frame": 266,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 62,
+    "y": 63,
     "front": true
    },
    {
@@ -32641,7 +32641,7 @@
     "frame": 267,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -32696,7 +32696,7 @@
     "tag": "colher-down-left",
     "frame": 268,
     "name": "lampiao.chama",
-    "x": 55,
+    "x": 54,
     "y": 46,
     "front": true
    },
@@ -32809,7 +32809,7 @@
     "frame": 312,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -32864,8 +32864,8 @@
     "tag": "cortar-down-left",
     "frame": 313,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 54,
+    "x": 59,
+    "y": 55,
     "front": false
    },
    {
@@ -32921,7 +32921,7 @@
     "frame": 314,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -32977,7 +32977,7 @@
     "frame": 315,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
@@ -33032,8 +33032,8 @@
     "tag": "cortar-down-left",
     "frame": 316,
     "name": "lampiao.chama",
-    "x": 59,
-    "y": 57,
+    "x": 58,
+    "y": 58,
     "front": false
    },
    {
@@ -33088,8 +33088,8 @@
     "tag": "cortar-down-left",
     "frame": 317,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 55,
+    "x": 57,
+    "y": 56,
     "front": false
    },
    {
@@ -33144,8 +33144,8 @@
     "tag": "rocar-down-left",
     "frame": 368,
     "name": "lampiao.chama",
-    "x": 62,
-    "y": 58,
+    "x": 63,
+    "y": 59,
     "front": false
    },
    {
@@ -33201,7 +33201,7 @@
     "frame": 369,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -33256,8 +33256,8 @@
     "tag": "rocar-down-left",
     "frame": 370,
     "name": "lampiao.chama",
-    "x": 66,
-    "y": 58,
+    "x": 65,
+    "y": 59,
     "front": false
    },
    {
@@ -33313,7 +33313,7 @@
     "frame": 371,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -33369,7 +33369,7 @@
     "frame": 372,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 61,
+    "y": 62,
     "front": false
    },
    {
@@ -33424,8 +33424,8 @@
     "tag": "rocar-down-left",
     "frame": 373,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 60,
+    "x": 59,
+    "y": 61,
     "front": false
    },
    {
@@ -33481,7 +33481,7 @@
     "frame": 374,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 59,
+    "y": 61,
     "front": false
    },
    {
@@ -33537,7 +33537,7 @@
     "frame": 375,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -33593,7 +33593,7 @@
     "frame": 424,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -33649,7 +33649,7 @@
     "frame": 425,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -33704,8 +33704,8 @@
     "tag": "catar-down-left",
     "frame": 426,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 64,
+    "x": 59,
+    "y": 65,
     "front": true
    },
    {
@@ -33760,8 +33760,8 @@
     "tag": "catar-down-left",
     "frame": 427,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 66,
+    "x": 57,
+    "y": 67,
     "front": true
    },
    {
@@ -33816,8 +33816,8 @@
     "tag": "catar-down-left",
     "frame": 428,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 58,
+    "x": 52,
+    "y": 59,
     "front": true
    },
    {
@@ -33872,8 +33872,8 @@
     "tag": "catar-down-left",
     "frame": 429,
     "name": "lampiao.chama",
-    "x": 55,
-    "y": 56,
+    "x": 54,
+    "y": 57,
     "front": true
    },
    {
@@ -33928,8 +33928,8 @@
     "tag": "falar-down-left",
     "frame": 480,
     "name": "lampiao.chama",
-    "x": 56,
-    "y": 57,
+    "x": 55,
+    "y": 58,
     "front": true
    },
    {
@@ -33984,8 +33984,8 @@
     "tag": "falar-down-left",
     "frame": 481,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 57,
+    "x": 56,
+    "y": 58,
     "front": true
    },
    {
@@ -34041,7 +34041,7 @@
     "frame": 482,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 54,
+    "y": 55,
     "front": true
    },
    {
@@ -34097,7 +34097,7 @@
     "frame": 483,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 49,
+    "y": 50,
     "front": true
    },
    {
@@ -34153,7 +34153,7 @@
     "frame": 484,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 54,
+    "y": 55,
     "front": true
    },
    {
@@ -34208,8 +34208,8 @@
     "tag": "falar-down-left",
     "frame": 485,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 56,
+    "x": 56,
+    "y": 57,
     "front": true
    },
    {
@@ -34265,7 +34265,7 @@
     "frame": 486,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 58,
+    "y": 59,
     "front": true
    },
    {
@@ -34320,8 +34320,8 @@
     "tag": "falar-down-left",
     "frame": 487,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 57,
+    "x": 56,
+    "y": 59,
     "front": true
    },
    {
@@ -34377,7 +34377,7 @@
     "frame": 536,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -34433,7 +34433,7 @@
     "frame": 537,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 58,
+    "y": 60,
     "front": false
    },
    {
@@ -34489,7 +34489,7 @@
     "frame": 538,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 60,
+    "y": 62,
     "front": true
    },
    {
@@ -34545,7 +34545,7 @@
     "frame": 539,
     "name": "lampiao.chama",
     "x": 62,
-    "y": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -34601,7 +34601,7 @@
     "frame": 540,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 59,
+    "y": 61,
     "front": true
    },
    {
@@ -34656,9 +34656,9 @@
     "tag": "concordar-down-left",
     "frame": 541,
     "name": "lampiao.chama",
-    "x": 63,
-    "y": 59,
-    "front": true
+    "x": 62,
+    "y": 61,
+    "front": false
    },
    {
     "tag": "concordar-down-left",
@@ -34713,7 +34713,7 @@
     "frame": 584,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
@@ -34768,8 +34768,8 @@
     "tag": "minerar-down-left",
     "frame": 585,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 55,
+    "x": 52,
+    "y": 56,
     "front": true
    },
    {
@@ -34824,7 +34824,7 @@
     "tag": "minerar-down-left",
     "frame": 586,
     "name": "lampiao.chama",
-    "x": 54,
+    "x": 53,
     "y": 34,
     "front": true
    },
@@ -34881,7 +34881,7 @@
     "frame": 587,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 63,
+    "y": 64,
     "front": false
    },
    {
@@ -34936,8 +34936,8 @@
     "tag": "minerar-down-left",
     "frame": 588,
     "name": "lampiao.chama",
-    "x": 51,
-    "y": 59,
+    "x": 50,
+    "y": 60,
     "front": true
    },
    {
@@ -34992,8 +34992,8 @@
     "tag": "minerar-down-left",
     "frame": 589,
     "name": "lampiao.chama",
-    "x": 51,
-    "y": 56,
+    "x": 50,
+    "y": 57,
     "front": true
    },
    {
@@ -35049,7 +35049,7 @@
     "frame": 20,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -35105,7 +35105,7 @@
     "frame": 21,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -35161,7 +35161,7 @@
     "frame": 22,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -35217,7 +35217,7 @@
     "frame": 23,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -35273,7 +35273,7 @@
     "frame": 72,
     "name": "lampiao.chama",
     "x": 73,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -35328,8 +35328,8 @@
     "tag": "walk-down-right",
     "frame": 73,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 55,
+    "x": 73,
+    "y": 56,
     "front": false
    },
    {
@@ -35385,7 +35385,7 @@
     "frame": 74,
     "name": "lampiao.chama",
     "x": 69,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -35441,7 +35441,7 @@
     "frame": 75,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -35497,7 +35497,7 @@
     "frame": 76,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -35553,7 +35553,7 @@
     "frame": 77,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -35608,8 +35608,8 @@
     "tag": "walk-down-right",
     "frame": 78,
     "name": "lampiao.chama",
-    "x": 69,
-    "y": 53,
+    "x": 70,
+    "y": 55,
     "front": false
    },
    {
@@ -35664,8 +35664,8 @@
     "tag": "walk-down-right",
     "frame": 79,
     "name": "lampiao.chama",
-    "x": 73,
-    "y": 53,
+    "x": 74,
+    "y": 54,
     "front": false
    },
    {
@@ -35721,7 +35721,7 @@
     "frame": 126,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
@@ -35776,8 +35776,8 @@
     "tag": "arar-down-right",
     "frame": 127,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 56,
+    "x": 66,
+    "y": 57,
     "front": true
    },
    {
@@ -35833,7 +35833,7 @@
     "frame": 128,
     "name": "lampiao.chama",
     "x": 60,
-    "y": 30,
+    "y": 29,
     "front": true
    },
    {
@@ -35888,8 +35888,8 @@
     "tag": "arar-down-right",
     "frame": 129,
     "name": "lampiao.chama",
-    "x": 70,
-    "y": 53,
+    "x": 72,
+    "y": 54,
     "front": true
    },
    {
@@ -35944,8 +35944,8 @@
     "tag": "arar-down-right",
     "frame": 130,
     "name": "lampiao.chama",
-    "x": 64,
-    "y": 61,
+    "x": 65,
+    "y": 62,
     "front": true
    },
    {
@@ -36000,8 +36000,8 @@
     "tag": "arar-down-right",
     "frame": 131,
     "name": "lampiao.chama",
-    "x": 63,
-    "y": 59,
+    "x": 64,
+    "y": 60,
     "front": true
    },
    {
@@ -36057,7 +36057,7 @@
     "frame": 174,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36113,7 +36113,7 @@
     "frame": 175,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36169,7 +36169,7 @@
     "frame": 176,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36225,7 +36225,7 @@
     "frame": 177,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36281,7 +36281,7 @@
     "frame": 178,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36337,7 +36337,7 @@
     "frame": 179,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -36393,7 +36393,7 @@
     "frame": 222,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -36448,8 +36448,8 @@
     "tag": "plantar-down-right",
     "frame": 223,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 52,
+    "x": 66,
+    "y": 54,
     "front": false
    },
    {
@@ -36505,7 +36505,7 @@
     "frame": 224,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -36561,7 +36561,7 @@
     "frame": 225,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -36617,7 +36617,7 @@
     "frame": 226,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -36673,7 +36673,7 @@
     "frame": 227,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -36729,7 +36729,7 @@
     "frame": 270,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -36785,7 +36785,7 @@
     "frame": 271,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -36840,8 +36840,8 @@
     "tag": "colher-down-right",
     "frame": 272,
     "name": "lampiao.chama",
-    "x": 69,
-    "y": 56,
+    "x": 70,
+    "y": 58,
     "front": false
    },
    {
@@ -36896,8 +36896,8 @@
     "tag": "colher-down-right",
     "frame": 273,
     "name": "lampiao.chama",
-    "x": 76,
-    "y": 54,
+    "x": 77,
+    "y": 55,
     "front": true
    },
    {
@@ -36952,7 +36952,7 @@
     "tag": "colher-down-right",
     "frame": 274,
     "name": "lampiao.chama",
-    "x": 75,
+    "x": 76,
     "y": 41,
     "front": true
    },
@@ -37008,7 +37008,7 @@
     "tag": "colher-down-right",
     "frame": 275,
     "name": "lampiao.chama",
-    "x": 72,
+    "x": 73,
     "y": 39,
     "front": true
    },
@@ -37064,8 +37064,8 @@
     "tag": "cortar-down-right",
     "frame": 318,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 54,
+    "x": 59,
+    "y": 55,
     "front": false
    },
    {
@@ -37121,7 +37121,7 @@
     "frame": 319,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -37176,8 +37176,8 @@
     "tag": "cortar-down-right",
     "frame": 320,
     "name": "lampiao.chama",
-    "x": 62,
-    "y": 51,
+    "x": 63,
+    "y": 52,
     "front": false
    },
    {
@@ -37232,8 +37232,8 @@
     "tag": "cortar-down-right",
     "frame": 321,
     "name": "lampiao.chama",
-    "x": 68,
-    "y": 54,
+    "x": 69,
+    "y": 55,
     "front": false
    },
    {
@@ -37289,7 +37289,7 @@
     "frame": 322,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -37344,8 +37344,8 @@
     "tag": "cortar-down-right",
     "frame": 323,
     "name": "lampiao.chama",
-    "x": 61,
-    "y": 55,
+    "x": 62,
+    "y": 56,
     "front": false
    },
    {
@@ -37401,7 +37401,7 @@
     "frame": 376,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -37457,7 +37457,7 @@
     "frame": 377,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -37513,7 +37513,7 @@
     "frame": 378,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -37569,7 +37569,7 @@
     "frame": 379,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -37625,7 +37625,7 @@
     "frame": 380,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -37681,7 +37681,7 @@
     "frame": 381,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -37737,7 +37737,7 @@
     "frame": 382,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -37793,7 +37793,7 @@
     "frame": 383,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -37849,7 +37849,7 @@
     "frame": 430,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 54,
     "front": false
    },
    {
@@ -37905,7 +37905,7 @@
     "frame": 431,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -37961,7 +37961,7 @@
     "frame": 432,
     "name": "lampiao.chama",
     "x": 70,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -38017,7 +38017,7 @@
     "frame": 433,
     "name": "lampiao.chama",
     "x": 72,
-    "y": 60,
+    "y": 62,
     "front": false
    },
    {
@@ -38072,8 +38072,8 @@
     "tag": "catar-down-right",
     "frame": 434,
     "name": "lampiao.chama",
-    "x": 77,
-    "y": 52,
+    "x": 78,
+    "y": 53,
     "front": true
    },
    {
@@ -38128,8 +38128,8 @@
     "tag": "catar-down-right",
     "frame": 435,
     "name": "lampiao.chama",
-    "x": 75,
-    "y": 50,
+    "x": 76,
+    "y": 51,
     "front": true
    },
    {
@@ -38184,8 +38184,8 @@
     "tag": "falar-down-right",
     "frame": 488,
     "name": "lampiao.chama",
-    "x": 73,
-    "y": 51,
+    "x": 74,
+    "y": 52,
     "front": false
    },
    {
@@ -38240,8 +38240,8 @@
     "tag": "falar-down-right",
     "frame": 489,
     "name": "lampiao.chama",
-    "x": 74,
-    "y": 50,
+    "x": 75,
+    "y": 51,
     "front": false
    },
    {
@@ -38296,8 +38296,8 @@
     "tag": "falar-down-right",
     "frame": 490,
     "name": "lampiao.chama",
-    "x": 79,
-    "y": 41,
+    "x": 80,
+    "y": 42,
     "front": false
    },
    {
@@ -38352,7 +38352,7 @@
     "tag": "falar-down-right",
     "frame": 491,
     "name": "lampiao.chama",
-    "x": 79,
+    "x": 81,
     "y": 35,
     "front": false
    },
@@ -38408,8 +38408,8 @@
     "tag": "falar-down-right",
     "frame": 492,
     "name": "lampiao.chama",
-    "x": 79,
-    "y": 41,
+    "x": 80,
+    "y": 42,
     "front": false
    },
    {
@@ -38464,8 +38464,8 @@
     "tag": "falar-down-right",
     "frame": 493,
     "name": "lampiao.chama",
-    "x": 75,
-    "y": 49,
+    "x": 76,
+    "y": 50,
     "front": false
    },
    {
@@ -38520,8 +38520,8 @@
     "tag": "falar-down-right",
     "frame": 494,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 52,
+    "x": 73,
+    "y": 53,
     "front": false
    },
    {
@@ -38576,8 +38576,8 @@
     "tag": "falar-down-right",
     "frame": 495,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 52,
+    "x": 73,
+    "y": 53,
     "front": false
    },
    {
@@ -38633,7 +38633,7 @@
     "frame": 542,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -38689,7 +38689,7 @@
     "frame": 543,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -38744,8 +38744,8 @@
     "tag": "concordar-down-right",
     "frame": 544,
     "name": "lampiao.chama",
-    "x": 74,
-    "y": 52,
+    "x": 75,
+    "y": 53,
     "front": false
    },
    {
@@ -38800,8 +38800,8 @@
     "tag": "concordar-down-right",
     "frame": 545,
     "name": "lampiao.chama",
-    "x": 74,
-    "y": 51,
+    "x": 75,
+    "y": 52,
     "front": false
    },
    {
@@ -38856,8 +38856,8 @@
     "tag": "concordar-down-right",
     "frame": 546,
     "name": "lampiao.chama",
-    "x": 70,
-    "y": 51,
+    "x": 71,
+    "y": 53,
     "front": false
    },
    {
@@ -38913,7 +38913,7 @@
     "frame": 547,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 53,
+    "y": 55,
     "front": false
    },
    {
@@ -38969,7 +38969,7 @@
     "frame": 590,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 58,
+    "y": 60,
     "front": true
    },
    {
@@ -39024,8 +39024,8 @@
     "tag": "minerar-down-right",
     "frame": 591,
     "name": "lampiao.chama",
-    "x": 65,
-    "y": 55,
+    "x": 66,
+    "y": 56,
     "front": true
    },
    {
@@ -39080,7 +39080,7 @@
     "tag": "minerar-down-right",
     "frame": 592,
     "name": "lampiao.chama",
-    "x": 64,
+    "x": 65,
     "y": 34,
     "front": true
    },
@@ -39137,7 +39137,7 @@
     "frame": 593,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 63,
+    "y": 64,
     "front": false
    },
    {
@@ -39192,8 +39192,8 @@
     "tag": "minerar-down-right",
     "frame": 594,
     "name": "lampiao.chama",
-    "x": 67,
-    "y": 59,
+    "x": 68,
+    "y": 60,
     "front": true
    },
    {
@@ -39248,8 +39248,8 @@
     "tag": "minerar-down-right",
     "frame": 595,
     "name": "lampiao.chama",
-    "x": 67,
-    "y": 56,
+    "x": 68,
+    "y": 57,
     "front": true
    },
    {
@@ -39305,7 +39305,7 @@
     "frame": 24,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -39361,7 +39361,7 @@
     "frame": 25,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -39417,7 +39417,7 @@
     "frame": 26,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -39473,7 +39473,7 @@
     "frame": 27,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -39529,7 +39529,7 @@
     "frame": 80,
     "name": "lampiao.chama",
     "x": 45,
-    "y": 53,
+    "y": 54,
     "front": false
    },
    {
@@ -39584,8 +39584,8 @@
     "tag": "walk-up-left",
     "frame": 81,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 53,
+    "x": 45,
+    "y": 54,
     "front": false
    },
    {
@@ -39641,7 +39641,7 @@
     "frame": 82,
     "name": "lampiao.chama",
     "x": 49,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -39697,7 +39697,7 @@
     "frame": 83,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -39753,7 +39753,7 @@
     "frame": 84,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 60,
+    "y": 61,
     "front": true
    },
    {
@@ -39809,7 +39809,7 @@
     "frame": 85,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 59,
+    "y": 61,
     "front": false
    },
    {
@@ -39864,8 +39864,8 @@
     "tag": "walk-up-left",
     "frame": 86,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 54,
+    "x": 48,
+    "y": 55,
     "front": false
    },
    {
@@ -39920,8 +39920,8 @@
     "tag": "walk-up-left",
     "frame": 87,
     "name": "lampiao.chama",
-    "x": 45,
-    "y": 50,
+    "x": 44,
+    "y": 51,
     "front": false
    },
    {
@@ -39977,7 +39977,7 @@
     "frame": 132,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -40032,8 +40032,8 @@
     "tag": "arar-up-left",
     "frame": 133,
     "name": "lampiao.chama",
-    "x": 47,
-    "y": 47,
+    "x": 46,
+    "y": 48,
     "front": false
    },
    {
@@ -40089,7 +40089,7 @@
     "frame": 134,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 26,
+    "y": 24,
     "front": true
    },
    {
@@ -40201,7 +40201,7 @@
     "frame": 136,
     "name": "lampiao.chama",
     "x": 48,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -40313,7 +40313,7 @@
     "frame": 180,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -40369,7 +40369,7 @@
     "frame": 181,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -40425,7 +40425,7 @@
     "frame": 182,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -40481,7 +40481,7 @@
     "frame": 183,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -40537,7 +40537,7 @@
     "frame": 184,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -40593,7 +40593,7 @@
     "frame": 185,
     "name": "lampiao.chama",
     "x": 64,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -40649,7 +40649,7 @@
     "frame": 228,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -40704,8 +40704,8 @@
     "tag": "plantar-up-left",
     "frame": 229,
     "name": "lampiao.chama",
-    "x": 53,
-    "y": 57,
+    "x": 52,
+    "y": 59,
     "front": false
    },
    {
@@ -40761,7 +40761,7 @@
     "frame": 230,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -40817,7 +40817,7 @@
     "frame": 231,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 62,
+    "y": 63,
     "front": false
    },
    {
@@ -40873,7 +40873,7 @@
     "frame": 232,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 62,
+    "y": 63,
     "front": false
    },
    {
@@ -40929,7 +40929,7 @@
     "frame": 233,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 60,
+    "y": 62,
     "front": false
    },
    {
@@ -40985,7 +40985,7 @@
     "frame": 276,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -41041,7 +41041,7 @@
     "frame": 277,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -41096,8 +41096,8 @@
     "tag": "colher-up-left",
     "frame": 278,
     "name": "lampiao.chama",
-    "x": 49,
-    "y": 57,
+    "x": 48,
+    "y": 58,
     "front": false
    },
    {
@@ -41152,7 +41152,7 @@
     "tag": "colher-up-left",
     "frame": 279,
     "name": "lampiao.chama",
-    "x": 42,
+    "x": 41,
     "y": 48,
     "front": false
    },
@@ -41208,8 +41208,8 @@
     "tag": "colher-up-left",
     "frame": 280,
     "name": "lampiao.chama",
-    "x": 43,
-    "y": 36,
+    "x": 42,
+    "y": 35,
     "front": false
    },
    {
@@ -41264,8 +41264,8 @@
     "tag": "colher-up-left",
     "frame": 281,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 38,
+    "x": 45,
+    "y": 37,
     "front": true
    },
    {
@@ -41320,8 +41320,8 @@
     "tag": "cortar-up-left",
     "frame": 324,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 55,
+    "x": 59,
+    "y": 56,
     "front": false
    },
    {
@@ -41377,7 +41377,7 @@
     "frame": 325,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -41432,8 +41432,8 @@
     "tag": "cortar-up-left",
     "frame": 326,
     "name": "lampiao.chama",
-    "x": 56,
-    "y": 54,
+    "x": 55,
+    "y": 55,
     "front": false
    },
    {
@@ -41488,8 +41488,8 @@
     "tag": "cortar-up-left",
     "frame": 327,
     "name": "lampiao.chama",
-    "x": 50,
-    "y": 54,
+    "x": 49,
+    "y": 55,
     "front": false
    },
    {
@@ -41545,7 +41545,7 @@
     "frame": 328,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -41600,7 +41600,7 @@
     "tag": "cortar-up-left",
     "frame": 329,
     "name": "lampiao.chama",
-    "x": 57,
+    "x": 56,
     "y": 54,
     "front": false
    },
@@ -41657,7 +41657,7 @@
     "frame": 384,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 56,
+    "y": 58,
     "front": false
    },
    {
@@ -41713,7 +41713,7 @@
     "frame": 385,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 56,
+    "y": 58,
     "front": false
    },
    {
@@ -41769,7 +41769,7 @@
     "frame": 386,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -41825,7 +41825,7 @@
     "frame": 387,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -41881,7 +41881,7 @@
     "frame": 388,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -41937,7 +41937,7 @@
     "frame": 389,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -41993,7 +41993,7 @@
     "frame": 390,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -42049,7 +42049,7 @@
     "frame": 391,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -42105,7 +42105,7 @@
     "frame": 436,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -42161,7 +42161,7 @@
     "frame": 437,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -42217,7 +42217,7 @@
     "frame": 438,
     "name": "lampiao.chama",
     "x": 48,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -42273,7 +42273,7 @@
     "frame": 439,
     "name": "lampiao.chama",
     "x": 46,
-    "y": 59,
+    "y": 60,
     "front": false
    },
    {
@@ -42328,7 +42328,7 @@
     "tag": "catar-up-left",
     "frame": 440,
     "name": "lampiao.chama",
-    "x": 41,
+    "x": 40,
     "y": 46,
     "front": false
    },
@@ -42384,7 +42384,7 @@
     "tag": "catar-up-left",
     "frame": 441,
     "name": "lampiao.chama",
-    "x": 43,
+    "x": 42,
     "y": 46,
     "front": false
    },
@@ -42440,7 +42440,7 @@
     "tag": "falar-up-left",
     "frame": 496,
     "name": "lampiao.chama",
-    "x": 45,
+    "x": 44,
     "y": 48,
     "front": false
    },
@@ -42496,7 +42496,7 @@
     "tag": "falar-up-left",
     "frame": 497,
     "name": "lampiao.chama",
-    "x": 44,
+    "x": 43,
     "y": 48,
     "front": false
    },
@@ -42552,7 +42552,7 @@
     "tag": "falar-up-left",
     "frame": 498,
     "name": "lampiao.chama",
-    "x": 39,
+    "x": 38,
     "y": 47,
     "front": true
    },
@@ -42608,7 +42608,7 @@
     "tag": "falar-up-left",
     "frame": 499,
     "name": "lampiao.chama",
-    "x": 39,
+    "x": 37,
     "y": 44,
     "front": true
    },
@@ -42664,8 +42664,8 @@
     "tag": "falar-up-left",
     "frame": 500,
     "name": "lampiao.chama",
-    "x": 39,
-    "y": 46,
+    "x": 38,
+    "y": 47,
     "front": true
    },
    {
@@ -42720,7 +42720,7 @@
     "tag": "falar-up-left",
     "frame": 501,
     "name": "lampiao.chama",
-    "x": 43,
+    "x": 42,
     "y": 47,
     "front": false
    },
@@ -42776,8 +42776,8 @@
     "tag": "falar-up-left",
     "frame": 502,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 50,
+    "x": 45,
+    "y": 51,
     "front": false
    },
    {
@@ -42832,7 +42832,7 @@
     "tag": "falar-up-left",
     "frame": 503,
     "name": "lampiao.chama",
-    "x": 46,
+    "x": 45,
     "y": 50,
     "front": false
    },
@@ -42889,7 +42889,7 @@
     "frame": 548,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -42945,7 +42945,7 @@
     "frame": 549,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 57,
+    "y": 59,
     "front": false
    },
    {
@@ -43000,8 +43000,8 @@
     "tag": "concordar-up-left",
     "frame": 550,
     "name": "lampiao.chama",
-    "x": 44,
-    "y": 54,
+    "x": 43,
+    "y": 55,
     "front": false
    },
    {
@@ -43056,7 +43056,7 @@
     "tag": "concordar-up-left",
     "frame": 551,
     "name": "lampiao.chama",
-    "x": 44,
+    "x": 43,
     "y": 54,
     "front": false
    },
@@ -43112,8 +43112,8 @@
     "tag": "concordar-up-left",
     "frame": 552,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 56,
+    "x": 47,
+    "y": 57,
     "front": false
    },
    {
@@ -43169,7 +43169,7 @@
     "frame": 553,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 57,
+    "y": 58,
     "front": false
    },
    {
@@ -43225,7 +43225,7 @@
     "frame": 596,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -43280,7 +43280,7 @@
     "tag": "minerar-up-left",
     "frame": 597,
     "name": "lampiao.chama",
-    "x": 47,
+    "x": 46,
     "y": 46,
     "front": false
    },
@@ -43336,8 +43336,8 @@
     "tag": "minerar-up-left",
     "frame": 598,
     "name": "lampiao.chama",
-    "x": 48,
-    "y": 26,
+    "x": 47,
+    "y": 25,
     "front": true
    },
    {
@@ -43393,7 +43393,7 @@
     "frame": 599,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -43448,8 +43448,8 @@
     "tag": "minerar-up-left",
     "frame": 600,
     "name": "lampiao.chama",
-    "x": 46,
-    "y": 48,
+    "x": 45,
+    "y": 49,
     "front": false
    },
    {
@@ -43504,7 +43504,7 @@
     "tag": "minerar-up-left",
     "frame": 601,
     "name": "lampiao.chama",
-    "x": 46,
+    "x": 45,
     "y": 46,
     "front": false
    },
@@ -43561,7 +43561,7 @@
     "frame": 28,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -43617,7 +43617,7 @@
     "frame": 29,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -43673,7 +43673,7 @@
     "frame": 30,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -43729,7 +43729,7 @@
     "frame": 31,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -43784,8 +43784,8 @@
     "tag": "walk-up-right",
     "frame": 88,
     "name": "lampiao.chama",
-    "x": 61,
-    "y": 47,
+    "x": 62,
+    "y": 48,
     "front": false
    },
    {
@@ -43896,8 +43896,8 @@
     "tag": "walk-up-right",
     "frame": 90,
     "name": "lampiao.chama",
-    "x": 57,
-    "y": 50,
+    "x": 58,
+    "y": 51,
     "front": false
    },
    {
@@ -43953,7 +43953,7 @@
     "frame": 91,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44009,7 +44009,7 @@
     "frame": 92,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -44065,7 +44065,7 @@
     "frame": 93,
     "name": "lampiao.chama",
     "x": 51,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -44121,7 +44121,7 @@
     "frame": 94,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 49,
+    "y": 50,
     "front": false
    },
    {
@@ -44233,7 +44233,7 @@
     "frame": 138,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -44288,8 +44288,8 @@
     "tag": "arar-up-right",
     "frame": 139,
     "name": "lampiao.chama",
-    "x": 71,
-    "y": 47,
+    "x": 72,
+    "y": 48,
     "front": false
    },
    {
@@ -44345,7 +44345,7 @@
     "frame": 140,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 26,
+    "y": 24,
     "front": true
    },
    {
@@ -44457,7 +44457,7 @@
     "frame": 142,
     "name": "lampiao.chama",
     "x": 70,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44569,7 +44569,7 @@
     "frame": 186,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -44625,7 +44625,7 @@
     "frame": 187,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -44681,7 +44681,7 @@
     "frame": 188,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44737,7 +44737,7 @@
     "frame": 189,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44793,7 +44793,7 @@
     "frame": 190,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44849,7 +44849,7 @@
     "frame": 191,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -44905,7 +44905,7 @@
     "frame": 234,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -44961,7 +44961,7 @@
     "frame": 235,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -45017,7 +45017,7 @@
     "frame": 236,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 54,
+    "y": 56,
     "front": false
    },
    {
@@ -45073,7 +45073,7 @@
     "frame": 237,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -45129,7 +45129,7 @@
     "frame": 238,
     "name": "lampiao.chama",
     "x": 52,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -45185,7 +45185,7 @@
     "frame": 239,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 54,
+    "y": 56,
     "front": false
    },
    {
@@ -45241,7 +45241,7 @@
     "frame": 282,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -45297,7 +45297,7 @@
     "frame": 283,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -45353,7 +45353,7 @@
     "frame": 284,
     "name": "lampiao.chama",
     "x": 58,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -45464,8 +45464,8 @@
     "tag": "colher-up-right",
     "frame": 286,
     "name": "lampiao.chama",
-    "x": 63,
-    "y": 31,
+    "x": 64,
+    "y": 30,
     "front": false
    },
    {
@@ -45521,7 +45521,7 @@
     "frame": 287,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 32,
+    "y": 31,
     "front": false
    },
    {
@@ -45576,8 +45576,8 @@
     "tag": "cortar-up-right",
     "frame": 330,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 55,
+    "x": 59,
+    "y": 56,
     "front": false
    },
    {
@@ -45633,7 +45633,7 @@
     "frame": 331,
     "name": "lampiao.chama",
     "x": 59,
-    "y": 55,
+    "y": 56,
     "front": false
    },
    {
@@ -45688,8 +45688,8 @@
     "tag": "cortar-up-right",
     "frame": 332,
     "name": "lampiao.chama",
-    "x": 62,
-    "y": 54,
+    "x": 63,
+    "y": 55,
     "front": false
    },
    {
@@ -45744,8 +45744,8 @@
     "tag": "cortar-up-right",
     "frame": 333,
     "name": "lampiao.chama",
-    "x": 68,
-    "y": 54,
+    "x": 69,
+    "y": 55,
     "front": false
    },
    {
@@ -45801,7 +45801,7 @@
     "frame": 334,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -45856,7 +45856,7 @@
     "tag": "cortar-up-right",
     "frame": 335,
     "name": "lampiao.chama",
-    "x": 61,
+    "x": 62,
     "y": 54,
     "front": false
    },
@@ -45913,7 +45913,7 @@
     "frame": 392,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 56,
+    "y": 58,
     "front": false
    },
    {
@@ -45969,7 +45969,7 @@
     "frame": 393,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 56,
+    "y": 58,
     "front": false
    },
    {
@@ -46025,7 +46025,7 @@
     "frame": 394,
     "name": "lampiao.chama",
     "x": 65,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -46081,7 +46081,7 @@
     "frame": 395,
     "name": "lampiao.chama",
     "x": 63,
-    "y": 60,
+    "y": 61,
     "front": false
    },
    {
@@ -46137,7 +46137,7 @@
     "frame": 396,
     "name": "lampiao.chama",
     "x": 66,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -46193,7 +46193,7 @@
     "frame": 397,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -46249,7 +46249,7 @@
     "frame": 398,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 55,
+    "y": 57,
     "front": false
    },
    {
@@ -46305,7 +46305,7 @@
     "frame": 399,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 56,
+    "y": 57,
     "front": false
    },
    {
@@ -46361,7 +46361,7 @@
     "frame": 442,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -46417,7 +46417,7 @@
     "frame": 443,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 51,
+    "y": 53,
     "front": false
    },
    {
@@ -46472,8 +46472,8 @@
     "tag": "catar-up-right",
     "frame": 444,
     "name": "lampiao.chama",
-    "x": 58,
-    "y": 53,
+    "x": 59,
+    "y": 54,
     "front": false
    },
    {
@@ -46528,8 +46528,8 @@
     "tag": "catar-up-right",
     "frame": 445,
     "name": "lampiao.chama",
-    "x": 60,
-    "y": 53,
+    "x": 61,
+    "y": 54,
     "front": false
    },
    {
@@ -46584,7 +46584,7 @@
     "tag": "catar-up-right",
     "frame": 446,
     "name": "lampiao.chama",
-    "x": 65,
+    "x": 66,
     "y": 40,
     "front": false
    },
@@ -46640,7 +46640,7 @@
     "tag": "catar-up-right",
     "frame": 447,
     "name": "lampiao.chama",
-    "x": 63,
+    "x": 64,
     "y": 40,
     "front": false
    },
@@ -46696,7 +46696,7 @@
     "tag": "falar-up-right",
     "frame": 504,
     "name": "lampiao.chama",
-    "x": 62,
+    "x": 63,
     "y": 42,
     "front": false
    },
@@ -46752,7 +46752,7 @@
     "tag": "falar-up-right",
     "frame": 505,
     "name": "lampiao.chama",
-    "x": 61,
+    "x": 62,
     "y": 42,
     "front": false
    },
@@ -46865,7 +46865,7 @@
     "frame": 507,
     "name": "lampiao.chama",
     "x": 50,
-    "y": 29,
+    "y": 28,
     "front": false
    },
    {
@@ -46976,7 +46976,7 @@
     "tag": "falar-up-right",
     "frame": 509,
     "name": "lampiao.chama",
-    "x": 61,
+    "x": 62,
     "y": 40,
     "front": false
    },
@@ -47033,7 +47033,7 @@
     "frame": 510,
     "name": "lampiao.chama",
     "x": 61,
-    "y": 44,
+    "y": 45,
     "front": false
    },
    {
@@ -47088,7 +47088,7 @@
     "tag": "falar-up-right",
     "frame": 511,
     "name": "lampiao.chama",
-    "x": 61,
+    "x": 62,
     "y": 44,
     "front": false
    },
@@ -47145,7 +47145,7 @@
     "frame": 554,
     "name": "lampiao.chama",
     "x": 53,
-    "y": 52,
+    "y": 53,
     "front": false
    },
    {
@@ -47201,7 +47201,7 @@
     "frame": 555,
     "name": "lampiao.chama",
     "x": 54,
-    "y": 51,
+    "y": 52,
     "front": false
    },
    {
@@ -47257,7 +47257,7 @@
     "frame": 556,
     "name": "lampiao.chama",
     "x": 57,
-    "y": 45,
+    "y": 46,
     "front": false
    },
    {
@@ -47313,7 +47313,7 @@
     "frame": 557,
     "name": "lampiao.chama",
     "x": 56,
-    "y": 44,
+    "y": 45,
     "front": false
    },
    {
@@ -47369,7 +47369,7 @@
     "frame": 558,
     "name": "lampiao.chama",
     "x": 55,
-    "y": 48,
+    "y": 49,
     "front": false
    },
    {
@@ -47424,8 +47424,8 @@
     "tag": "concordar-up-right",
     "frame": 559,
     "name": "lampiao.chama",
-    "x": 55,
-    "y": 51,
+    "x": 56,
+    "y": 52,
     "front": false
    },
    {
@@ -47481,7 +47481,7 @@
     "frame": 602,
     "name": "lampiao.chama",
     "x": 68,
-    "y": 54,
+    "y": 55,
     "front": false
    },
    {
@@ -47536,7 +47536,7 @@
     "tag": "minerar-up-right",
     "frame": 603,
     "name": "lampiao.chama",
-    "x": 71,
+    "x": 72,
     "y": 46,
     "front": false
    },
@@ -47592,8 +47592,8 @@
     "tag": "minerar-up-right",
     "frame": 604,
     "name": "lampiao.chama",
-    "x": 70,
-    "y": 26,
+    "x": 71,
+    "y": 25,
     "front": true
    },
    {
@@ -47649,7 +47649,7 @@
     "frame": 605,
     "name": "lampiao.chama",
     "x": 67,
-    "y": 58,
+    "y": 59,
     "front": false
    },
    {
@@ -47704,8 +47704,8 @@
     "tag": "minerar-up-right",
     "frame": 606,
     "name": "lampiao.chama",
-    "x": 72,
-    "y": 48,
+    "x": 73,
+    "y": 49,
     "front": false
    },
    {
@@ -47760,7 +47760,7 @@
     "tag": "minerar-up-right",
     "frame": 607,
     "name": "lampiao.chama",
-    "x": 72,
+    "x": 73,
     "y": 46,
     "front": false
    },
