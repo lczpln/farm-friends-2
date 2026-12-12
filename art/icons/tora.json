@@ -3,6 +3,9 @@
  "label": "Tora",
  "note": "One log knocked off a felled tree: the tora piece (models/toras.py), as the woodpiles' logs.",
  "size": 32,
+ "outline": {
+  "place": "outside"
+ },
  "from": {
   "piece": "tora"
  }

@@ -3,6 +3,9 @@
  "label": "Lenha",
  "note": "The bag's firewood: the feixe piece (models/toras.py), the same logs as the woodpiles and the dropped tora.",
  "size": 32,
+ "outline": {
+  "place": "outside"
+ },
  "from": {
   "piece": "feixe"
  }
