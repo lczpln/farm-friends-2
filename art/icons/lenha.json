@@ -1,12 +1,12 @@
 {
  "id": "lenha",
  "label": "Lenha",
- "note": "The bag's firewood: the feixe piece (models/toras.py), the same logs as the woodpiles and the dropped tora.",
+ "note": "The bag's firewood: one simple log, the tora piece (models/toras.py), the same log a felled tree drops (Lucas 2026-12-12: always the single log, never the 3-log feixe).",
  "size": 32,
  "outline": {
   "place": "outside"
  },
  "from": {
-  "piece": "feixe"
+  "piece": "tora"
  }
 }
