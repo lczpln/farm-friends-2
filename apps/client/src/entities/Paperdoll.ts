@@ -4,7 +4,7 @@ import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
-import { sheetForCycles } from './sheetCycles'
+import { sheetForCycles, type SheetArea } from './sheetCycles'
 import { CharacterSheets } from './characterSheets'
 
 const PLAY_ONCE = 0
@@ -27,6 +27,17 @@ export interface DollPoint {
   front: boolean
 }
 
+/** How a doll is drawn and kept. */
+export interface DollOptions {
+  /** Draws the body from other sheets of it (`-retrato`: the character screen's bigger farmer). */
+  bodySheetSuffix?: string
+  /**
+   * Frees the baked look when the last doll wearing it is destroyed (figures that come and go with a map, like the
+   * village's NPCs); the player's own doll keeps its look for the next map.
+   */
+  releases?: boolean
+}
+
 /** A look baked into one texture, with the sheet its frames and tags come from. */
 interface BakedLook {
   textureKey: string
@@ -37,6 +48,17 @@ interface BakedLook {
 }
 /** Looks baked so far, by baked texture key (their layer sheets are dropped once baked). */
 const baked = new Map<string, BakedLook>()
+/** How many releasing dolls wear each baked look: the last one to let go frees its texture. */
+const wearers = new Map<string, number>()
+/**
+ * Looks bake one after another: a look's layer sheets are tens of MB of video memory each, and a scene that dresses
+ * many figures at once (the village's NPCs) held them all together and crashed an iPhone's tab (Lucas 2026-12-12).
+ */
+let bakeQueue: Promise<unknown> = Promise.resolve()
+let looksWaiting = 0
+
+/** Looks asked for and not baked yet (scripted checks wait for a map's figures to be dressed). */
+export const dollsDressing = (): number => looksWaiting
 
 /**
  * A character drawn as atelier's paperdoll: the bare body and the clothes worn, by their layer. Every layer sheet
@@ -54,6 +76,8 @@ export class Paperdoll {
   private wanted: SheetLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
+  /** The baked look this doll counts as wearing (releasing dolls only). */
+  private worn: string | undefined
 
   /**
    * `cycles` limits the doll to those cycles (the entry screens only stand idle): only their part of each sheet is
@@ -63,16 +87,16 @@ export class Paperdoll {
     private readonly scene: Phaser.Scene,
     look: CharacterLook,
     private readonly cycles?: readonly CharacterCycle[],
-    /** Draws the body from other sheets of it (`-retrato`: the character screen's bigger farmer). */
-    private readonly bodySheetSuffix = '',
+    private readonly options: DollOptions = {},
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
+    if (options.releases) this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.letGo())
     this.setLook(look)
   }
 
   /** Dresses the doll (character creation too): the new look is loaded and baked once, and the cycle keeps playing. */
   setLook(worn: CharacterLook): void {
-    const look: SheetLook = { ...worn, body: `${worn.body}${this.bodySheetSuffix}` }
+    const look: SheetLook = { ...worn, body: `${worn.body}${this.options.bodySheetSuffix ?? ''}` }
     this.wanted = look
     const now = bakedLook(this.scene, look, this.cycles)
     if (now) {
@@ -82,6 +106,8 @@ export class Paperdoll {
     }
     this.ready = loadLook(this.scene, look, this.cycles).then((loaded) => {
       if (this.wanted === look && this.sprite.active) this.apply(loaded)
+      // Gone (or dressed again) while its look waited its turn: nobody may wear it.
+      else if (this.options.releases) freeIfUnworn(this.scene, loaded.textureKey)
     })
   }
 
@@ -157,6 +183,11 @@ export class Paperdoll {
 
   private apply(look: BakedLook): void {
     const { textureKey, sheet, info } = look
+    if (this.options.releases && this.worn !== textureKey) {
+      this.letGo()
+      this.worn = textureKey
+      wearers.set(textureKey, (wearers.get(textureKey) ?? 0) + 1)
+    }
     this.look = look
     const [frameWidth, frameHeight] = info.frameArt
     const [footX, footY] = info.pivot
@@ -168,6 +199,20 @@ export class Paperdoll {
     const playing = this.playing
     this.playing = ''
     if (playing) this.playTag(playing)
+  }
+
+  /** Stops wearing the baked look; the last wearer frees its texture. */
+  private letGo(): void {
+    const key = this.worn
+    if (key === undefined) return
+    this.worn = undefined
+    const left = (wearers.get(key) ?? 1) - 1
+    if (left > 0) {
+      wearers.set(key, left)
+      return
+    }
+    wearers.delete(key)
+    freeIfUnworn(this.scene, key)
   }
 
   private playTag(tag: string): void {
@@ -190,6 +235,13 @@ function lookInfo(
   return { info, keys, textureKey: `${BAKED_CHARACTER_PREFIX}${keys.join('+')}${scope}` }
 }
 
+/** Frees a baked look no doll wears. */
+function freeIfUnworn(scene: Phaser.Scene, key: string): void {
+  if (wearers.has(key)) return
+  baked.delete(key)
+  if (scene.sys.textures.exists(key)) scene.sys.textures.remove(key)
+}
+
 /** The look already baked, or undefined. */
 function bakedLook(
   scene: Phaser.Scene,
@@ -200,24 +252,41 @@ function bakedLook(
   return scene.textures.exists(textureKey) ? baked.get(textureKey) : undefined
 }
 
-/** Loads the look's sheets, bakes the part its cycles take into one texture and drops them. */
-async function loadLook(
+/** Loads, bakes and drops a look's sheets after the looks asked for before it (bakeQueue). */
+function loadLook(
   scene: Phaser.Scene,
   look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
 ): Promise<BakedLook> {
-  const { info, keys, textureKey } = lookInfo(scene, look, cycles)
-  await CharacterSheets.of(scene).load(scene, keys)
+  looksWaiting++
+  const turn = bakeQueue.then(() => bakeLook(scene, look, cycles)).finally(() => looksWaiting--)
+  bakeQueue = turn.catch(() => undefined)
+  return turn
+}
+
+/** Loads the look's sheets, bakes the part its cycles take into one texture and drops them before the next look. */
+async function bakeLook(
+  scene: Phaser.Scene,
+  look: SheetLook,
+  cycles: readonly CharacterCycle[] | undefined,
+): Promise<BakedLook> {
   const already = bakedLook(scene, look, cycles)
   if (already) return already
+  const { info, keys, textureKey } = lookInfo(scene, look, cycles)
+  await CharacterSheets.of(scene).load(scene, keys)
   const whole = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
   if (!whole) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
   const { sheet, area } = sheetForCycles(whole, cycles)
   bake(scene, textureKey, keys, sheet, area)
   const result = { textureKey, sheet, info, points: pointsByFrame(sheet) }
   baked.set(textureKey, result)
-  // The layers are in the baked texture now; drop them after the frame that drew it.
-  scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => dropSheets(scene, keys))
+  // The layers are in the baked texture now; drop them after the frame that drew it, before the next look loads.
+  await new Promise<void>((resolve) =>
+    scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+      dropSheets(scene, keys)
+      resolve()
+    }),
+  )
   return result
 }
 
@@ -244,7 +313,7 @@ function bake(
   textureKey: string,
   layerKeys: readonly string[],
   sheet: AsepriteSheet,
-  area: { x: number; w: number },
+  area: SheetArea,
 ): void {
   const texture = scene.textures.addDynamicTexture(textureKey, sheet.meta.size.w, sheet.meta.size.h)
   if (!texture) throw new Error(`cannot make texture "${textureKey}"`)
@@ -255,13 +324,13 @@ function bake(
   for (const [name, { frame }] of Object.entries(sheet.frames)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
 }
 
-/** The frame of a layer sheet that covers `area`: the whole sheet, or a frame cut to that column. */
-function sourceFrame(scene: Phaser.Scene, key: string, area: { x: number; w: number }): string {
+/** The frame of a layer sheet that covers `area`: the whole sheet, or a frame cut to that rectangle. */
+function sourceFrame(scene: Phaser.Scene, key: string, area: SheetArea): string {
   const source = scene.textures.get(key)
   const whole = source.get(WHOLE_SOURCE_FRAME)
-  if (area.x === 0 && area.w === whole.width) return WHOLE_SOURCE_FRAME
-  const name = `${BAKE_SOURCE_FRAME}:${area.x}:${area.w}`
-  if (!source.has(name)) source.add(name, whole.sourceIndex, area.x, 0, area.w, whole.height)
+  if (area.x === 0 && area.y === 0 && area.w === whole.width && area.h === whole.height) return WHOLE_SOURCE_FRAME
+  const name = `${BAKE_SOURCE_FRAME}:${area.x}:${area.y}:${area.w}:${area.h}`
+  if (!source.has(name)) source.add(name, whole.sourceIndex, area.x, area.y, area.w, area.h)
   return name
 }
 

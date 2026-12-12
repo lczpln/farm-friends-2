@@ -1,11 +1,11 @@
 import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
-import { CHARACTER_KEY_PREFIX } from '../constants/character'
 import type Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
 import { DEBUG_ENABLED, PERF_ENABLED } from './debugFlags'
-import { BYTES_PER_MB, PerfProbe, type PerfStats } from './PerfProbe'
+import { PerfProbe, type PerfStats } from './PerfProbe'
+import { textureMemory } from './textureMemory'
 
 import { worldToPage as pageOfWorld, type ScreenPoint } from './worldDebugApi'
 
@@ -106,18 +106,6 @@ declare global {
 }
 
 let probe: PerfProbe | undefined
-
-const BYTES_PER_PIXEL = 4
-function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number } {
-  let bytes = 0
-  let characterSheets = 0
-  for (const key of game.textures.getTextureKeys()) {
-    const texture = game.textures.get(key)
-    for (const source of texture.source) bytes += source.width * source.height * BYTES_PER_PIXEL
-    if (key.startsWith(CHARACTER_KEY_PREFIX)) characterSheets++
-  }
-  return { mb: bytes / BYTES_PER_MB, characterSheets }
-}
 
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {
   if (!DEBUG_ENABLED) return

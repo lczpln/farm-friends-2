@@ -106,7 +106,10 @@ it was drawn by the same artist as that house.
   order from `camadas.json`) are baked once into one texture, so a character is one sprite. Atelier names Aseprite
   frames `<tag> <n>`, so animations are built from frameTags (Phaser's createFromAseprite wants numbered frames).
   Character sheets load on demand (`entities/characterPack.ts` takes them out of the pack, `characterSheets.ts`
-  loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. The walk
+  loads the sheets a look wears, `Paperdoll` bakes them and drops the layers): never load every sheet at boot. Looks
+  bake one at a time (a layer sheet is ~37 MB decoded; the village dressing its NPCs together killed an iPhone tab,
+  Lucas 2026-12-12); figures drawn from a room (`RemoteFigure`: NPCs, Danilo, other players) bake only idle + walk
+  and free their look with the map. The village e2e caps the trip's texture peak (`__ff2world.texturePeakMb`). The walk
   plants each foot for half its cycle and slides it back at an even pace; the client plays it at a calm 3 steps a second
   (`WALK_STEPS_PER_SECOND`, constants/character.ts; holding the ground exactly would take ~8.7 and read as frantic);
   footsteps (sound + dust) go off on its `step` events (`WALK_STEP_FRAMES`, entities/WalkSteps.ts). Work
