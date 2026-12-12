@@ -161,7 +161,8 @@ export class FarmFeel {
     audio.play(SOUND.sell)
     const coins = Math.max(1, Math.min(FEEL.maxCoinsFlying, Math.ceil(reis / REIS_PER_COIN)))
     // The réis roll up from the first coin's landing to the last one's (the told payout shows right after this).
-    const { firstMs, spreadMs } = FlyingIcons.landings(coins)
+    const look = { ...DEFAULT_FLIGHT, delayMs: event.afterMs ?? 0 }
+    const { firstMs, spreadMs } = FlyingIcons.landings(coins, look)
     hud.rollNextRiseOver({ delayMs: firstMs, durationMs: Math.max(spreadMs, FEEL.countUpMs) })
     flying.fly(
       COIN_ICON,
@@ -172,6 +173,7 @@ export class FarmFeel {
         hud.pulseCoin()
         audio.play(SOUND.coin)
       },
+      look,
     )
   }
 }

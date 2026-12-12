@@ -315,11 +315,15 @@ export class FarmScene extends Phaser.Scene {
       this.remoteFarmers = new RemoteFarmers(this, this.room)
       this.danilo = new DaniloOnFarm(this, this.room, {
         play: (id, semitones) => this.audio.play(id, semitones),
-        pay: (reis, from) => this.feedback.emit('paid', { reis, from }),
+        pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.toScreen(world),
+        dust: (at) => {
+          const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+          this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+        },
         carryLights: (target, lights) => this.lighting.carryLights(target, lights),
       })
     }

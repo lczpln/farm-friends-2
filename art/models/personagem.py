@@ -464,7 +464,7 @@ def villager_wear(arm, b):
 
 
 # Danilo's lantern: its cap sits this far under the hand that grips the bail's top (units), the wire this thick.
-LANTERN_BAIL_RISE = 0.15
+LANTERN_BAIL_RISE = 0.24
 LANTERN_WIRE = 0.045
 # The cap's bill dips at its tip (degrees about the body's side axis).
 BONE_BILL_DIP = 4
@@ -485,7 +485,7 @@ def carter_wear(arm, b, bones):
     # the bill dips a little at its tip, as a worn cap's does
     bill.data.transform(Matrix.Translation((0, -HEAD_R * 0.6, bill_z)) @ Matrix.Rotation(math.radians(BONE_BILL_DIP), 4, "X") @ Matrix.Translation((0, HEAD_R * 0.6, -bill_z)))
     on_head(bill, arm)
-    # lampiao: a small hurricane lantern carried at the hip by its bail (critic r2: it read as a grey box at the foot):
+    # lampiao: a small hurricane lantern carried low by its bail beside the dark trousers (critic r2-r3: a grey box at the foot, then white on the white shirt):
     # the hand grips the top of a wire arch that stands well clear of the iron cap, the lit glass under it, an iron
     # base; the game draws the flame's core at the `lampiao.chama` point (the glass's middle)
     hand = Vector(bones["forearm.l"][1])

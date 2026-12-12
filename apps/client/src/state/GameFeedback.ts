@@ -20,8 +20,8 @@ export interface FeedbackEvents {
   canRefused: Record<string, never>
   /** The can was filled at the well (over the farmer). */
   canFilled: { screenX: number; screenY: number }
-  /** The box was paid: coins fly from `from` (screen px; the shipping box when left out). */
-  paid: { reis: number; from?: { x: number; y: number } }
+  /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */
+  paid: { reis: number; from?: { x: number; y: number }; afterMs?: number }
 }
 export type FeedbackName = keyof FeedbackEvents
 

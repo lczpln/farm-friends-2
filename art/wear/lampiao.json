@@ -8,7 +8,13 @@
   "lampiao-vidro"
  ],
  "colors": {
-  "lampiao": "@ferro",
+  "lampiao": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "brightness": -0.45
+   }
+  },
   "lampiao-vidro": {
    "material": "plain",
    "values": {

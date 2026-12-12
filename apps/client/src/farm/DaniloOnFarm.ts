@@ -10,16 +10,14 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
-import { PIECE_SQUASH } from '../constants/effects'
 import { DEPTH } from '../constants/depth'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
 import { formatReis } from '../ui/formatReis'
-import { FlyingIcons } from '../ui/kit/FlyingIcons'
-import { squashFeel } from '../ui/kit/feel'
 import { PaperTag } from '../ui/PaperTag'
 import { openSpeechBox } from '../ui/speechBox'
+import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
 import { DaniloNote } from './DaniloNote'
 
@@ -29,8 +27,8 @@ type ScreenPoint = { x: number; y: number }
 interface DaniloParts {
   /** Plays a sound by id, shifted by semitones. */
   play: (id: string, semitones?: number) => void
-  /** The player's coins arrive: they fly from `from` (the box when left out) into the réis pill. */
-  pay: (reis: number, from?: ScreenPoint) => void
+  /** The player's coins arrive: they fly from `from` (the box when left out) into the réis pill, `afterMs` from now. */
+  pay: (reis: number, from?: ScreenPoint, afterMs?: number) => void
   /** The owner's doc's last payout (null for a visitor, who gets no note). */
   payout: () => Payout | null
   /** Tells the server the note was read. */
@@ -39,6 +37,8 @@ interface DaniloParts {
   box: Phaser.GameObjects.Image | undefined
   /** A world point on the screen. */
   toScreen: (world: ScreenPoint) => ScreenPoint
+  /** A puff of dust on the ground at a world point. */
+  dust: (at: ScreenPoint) => void
   /** Lights that walk with him (his lantern); the returned call puts them out. */
   carryLights: CarryLights
 }
@@ -63,7 +63,8 @@ export class DaniloOnFarm {
   private figure: Figure | undefined
   private box: DialogBox | undefined
   private readonly note: DaniloNote
-  private readonly flying: FlyingIcons
+  /** The coins of a payment whose line has not come yet. */
+  private unsaidPay: Phaser.Time.TimerEvent | undefined
   /** Notes wait for the farm to be on screen (the loading is over). */
   private notesAllowed = false
 
@@ -73,7 +74,6 @@ export class DaniloOnFarm {
     private readonly parts: DaniloParts,
   ) {
     this.note = new DaniloNote(scene)
-    this.flying = new FlyingIcons(scene)
     room.onMessage(FARM_MSG.danilo, (said: DaniloSaidMessage) => this.onSaid(said))
   }
 
@@ -97,11 +97,13 @@ export class DaniloOnFarm {
   }
 
   /**
-   * The box was paid (the server's answer). With him at the box the coins fly from it now; otherwise the player was
-   * away, and his note pays them when it is read.
+   * The box was paid (the server's answer). With him at the box his line follows at once and the coins fly from him
+   * once the box is emptied (a lost line pays anyway); otherwise the player was away, and his note pays them when read.
    */
   paid(reis: number): void {
-    if (this.isHere) this.parts.pay(reis)
+    if (!this.isHere) return
+    this.unsaidPay?.remove()
+    this.unsaidPay = this.scene.time.delayedCall(DANILO_EMPTY_BOX.saidWaitMs, () => this.parts.pay(reis))
   }
 
   update(now = performance.now()): void {
@@ -166,7 +168,7 @@ export class DaniloOnFarm {
         : said.line === 'paid'
           ? DANILO_LINES.paid.replace('{reis}', formatReis(said.reis))
           : DANILO_LINES.empty
-    if (said.line === 'paid') this.emptyBox()
+    if (said.line === 'paid') this.emptyBox(said.reis)
     // A new line replaces the one still open: he moves on whether it was read or not.
     this.box?.container.destroy()
     const box = openSpeechBox(this.scene, DANILO_NAME, DANILO_VOICE, this.parts.play)
@@ -178,22 +180,24 @@ export class DaniloOnFarm {
   }
 
   /** The box squashes and what he took flies from it to him, one kind after another. */
-  private emptyBox(): void {
+  /** He empties the box into his sack, then the coins leave him for the réis pill. */
+  private emptyBox(reis: number): void {
+    this.unsaidPay?.remove()
+    this.unsaidPay = undefined
     const box = this.parts.box
-    const items = this.parts.payout()?.items ?? []
-    if (!box) return
-    const kinds = [...new Set(items.map((stack) => stack.itemId))].slice(0, DANILO_EMPTY_BOX.maxIcons)
-    const toDanilo = () => {
-      const foot = this.figure?.body.foot ?? box
-      return this.parts.toScreen({ x: foot.x, y: foot.y - DANILO_EMPTY_BOX.toAboveFoot })
+    if (!box || !this.figure) {
+      this.parts.pay(reis)
+      return
     }
-    if (kinds.length === 0) squashFeel(this.scene, box, PIECE_SQUASH)
-    kinds.forEach((itemId, i) => {
-      this.scene.time.delayedCall(i * DANILO_EMPTY_BOX.everyMs, () => {
-        squashFeel(this.scene, box, PIECE_SQUASH)
-        this.flying.fly(itemId, this.parts.toScreen(box), toDanilo, 1, undefined, DANILO_EMPTY_BOX.flight)
-      })
-    })
+    const { body, tag } = this.figure
+    const items = (this.parts.payout()?.items ?? []).map((stack) => stack.itemId)
+    const doneMs = emptyBoxIntoSack(
+      this.scene,
+      { box, body: body.sprite, foot: body.foot, tag, dust: this.parts.dust },
+      items,
+    )
+    const foot = body.foot
+    this.parts.pay(reis, this.parts.toScreen({ x: foot.x, y: foot.y - DANILO_EMPTY_BOX.shoulderAboveFoot }), doneMs)
   }
 
   private view(): NpcView | undefined {

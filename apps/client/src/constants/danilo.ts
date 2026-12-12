@@ -58,13 +58,22 @@ export const DANILO_LANTERN = {
 export const DANILO_NOTE_DEPTH = { dim: 50, paper: 51 } as const
 
 /**
- * Danilo empties the box (critic r1, the "sold" moment): the box squashes once per handful and what he took flies in an
- * arc from it to his head (one icon per item kind, at most `maxIcons`, `everyMs` apart).
+ * Danilo empties the box (critic r1-r3, the "sold" moment): the box squashes once per handful with a rebound and a
+ * puff of dust; what he took (one icon per item kind, at most `maxIcons`, `everyMs` apart) flies in a small arc, in the
+ * world at about half the Bolsa's size, from the box's top to his shoulder where the sack hangs, under his name tag
+ * (faded meanwhile); he hefts the sack as each lands. The coins leave him for the réis only after the last item.
+ * Sizes in world px (art px at density 2).
  */
 export const DANILO_EMPTY_BOX = {
   maxIcons: 6,
-  everyMs: 180,
-  /** The icons fly to his chest, this far over his foot (art px). */
-  toAboveFoot: 26,
-  flight: { ms: 520, arc: 36, endScale: 0.6 },
+  everyMs: 200,
+  flight: { ms: 460, arc: atDensity(14), scale: 0.5, endScale: 0.35 },
+  boxTopAboveFoot: atDensity(10),
+  shoulderAboveFoot: atDensity(24),
+  boxSquash: { squash: 0.14, rebound: 0.05, downMs: 70, upMs: 90, settleMs: 80 },
+  heft: { scaleY: 0.97, ms: 80 },
+  tagAlpha: 0.3,
+  tagBackAfterMs: 300,
+  /** The server sends his line right after the payment; past this the coins fly anyway (a lost message). */
+  saidWaitMs: 1500,
 } as const
