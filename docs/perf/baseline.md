@@ -53,3 +53,15 @@ client refactor (farm work through a session, commands in shared), not the netwo
 No change beyond run-to-run noise. Online adds per frame: one position report (sent at most ~10 times a second) and
 each other farmer in the room (one paperdoll sprite, its shadow and its name, interpolated without allocation).
 An online perf walk with visitors is still to do.
+
+Texture memory optimization (2026-12-13):
+- Character sheets load on demand (`entities/characterPack.ts` splits `personagem_*` out of `pack.json`,
+  `characterSheets.ts` deduplicates concurrent loads and ref-counts sheet retention, `Paperdoll` bakes into one
+  ref-counted `DynamicTexture` per game and frees it when no doll wears it): −126 MB on `main` (and avoids ~781 MB
+  with work-cycle sheets).
+- Ground tileset `chao.png` packed densely (`tools/pack-ground-tileset.ts`, invoked by `tools/export-art.ts`):
+  `3072x2624` (70% empty slots, 30.75 MB) -> `2048x1184` (0 empty slots, 9.25 MB; −21.50 MB).
+- Entry-only textures (`ENTRY_SCENE_IDS`) released when entering `FarmScene` (`releaseEntryArt`): −5.05 MB.
+- Static ground shadows `RenderTexture` (`world/PieceLayer.ts`) tightly bounded to stamped shadows (`2304x1152` ->
+  `1691x961` on `farm.tmj`): −3.93 MB.
+- Total uncompressed GPU texture memory on the farm (`window.__ff2.textureMemory()`): ~178 MB -> ~25.6 MB (−85.6%).

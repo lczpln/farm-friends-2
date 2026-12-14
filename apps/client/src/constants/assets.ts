@@ -2,6 +2,8 @@
 
 export const ATELIER_PATH = 'assets/atelier/'
 export const ATELIER_PACK_KEY = 'atelier'
+/** Key for reading atelier's pack.json as JSON so character sheets can be split out and loaded on demand. */
+export const ATELIER_PACK_JSON_KEY = 'atelier-pack'
 export const ATELIER_PACK_URL = 'phaser/pack.json'
 /** The atlas of every atelier piece; `<piece>_sombra` frames are their ground shadows. */
 export const PIECES_ATLAS_KEY = 'pecas'

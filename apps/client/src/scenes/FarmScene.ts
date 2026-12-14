@@ -90,6 +90,7 @@ import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
+import { releaseEntryArt } from './gameAssets'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
 const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-energy', 'no-seed', 'can-empty'])
@@ -156,6 +157,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   create(): void {
+    releaseEntryArt(this)
     const tiled = this.cache.tilemap.get(FARM_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
     const bounds = worldBoundsOf(this.map)
@@ -218,7 +220,7 @@ export class FarmScene extends Phaser.Scene {
     this.ground = session.ground
     applyTilesToGround(this.ground, this.store.doc, this.store.now())
     this.groundLayer = new GroundLayer(this, FARM_MAP_KEY, this.ground, GROUND_TILESET_TEXTURE_KEY)
-    const pieceImages = createPieceLayer(this, this.map, bounds)
+    const pieceImages = createPieceLayer(this, this.map)
     const crops = new CropLayer(this)
     this.plots = new FarmPlots(session, this.groundLayer, crops)
     if (this.room && !session.canWork)

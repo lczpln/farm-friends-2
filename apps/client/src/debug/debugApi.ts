@@ -1,5 +1,6 @@
 import { addItem, energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { BAKED_CHARACTER_PREFIX, CHARACTER_KEY_PREFIX } from '../constants/character'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
@@ -73,6 +74,8 @@ export interface DebugApi {
   /** Writes the save now. */
   save(): void
   cameraScroll(): ScreenPoint
+  /** Uncompressed GPU texture memory (MB) across every loaded Phaser texture, plus character sheet counts. */
+  textureMemory(): { mb: number; characterSheets: number; bakedPaperdolls: number }
   perfReset(): void
   perfStats(): PerfStats | null
 }
@@ -84,6 +87,22 @@ declare global {
 }
 
 let probe: PerfProbe | undefined
+
+const BYTES_PER_PIXEL = 4
+const BYTES_PER_MB = 1024 * 1024
+
+function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number; bakedPaperdolls: number } {
+  let bytes = 0
+  let characterSheets = 0
+  let bakedPaperdolls = 0
+  for (const key of game.textures.getTextureKeys()) {
+    const texture = game.textures.get(key)
+    for (const source of texture.source) bytes += source.width * source.height * BYTES_PER_PIXEL
+    if (key.startsWith(CHARACTER_KEY_PREFIX)) characterSheets++
+    if (key.startsWith(BAKED_CHARACTER_PREFIX)) bakedPaperdolls++
+  }
+  return { mb: bytes / BYTES_PER_MB, characterSheets, bakedPaperdolls }
+}
 
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {
   if (!DEBUG_ENABLED) return
@@ -183,6 +202,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     save: () => scene.playerStore.flush(),
     fillField: () => scene.fillField(),
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
+    textureMemory: () => textureMemory(game),
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
   }
