@@ -6,6 +6,7 @@ import {
   freezeGame,
   openGame,
   tapTile,
+  unfreezeGame,
   waitForWorkDone,
   walkTo,
   plantByDrag,
@@ -104,7 +105,6 @@ test('online: a dropped connection comes back on the same seat, without loading 
   const tag = unique()
   const owner = await newFarmer(`Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
-  await owner.clock.install()
   const errors = await openGame(owner, startingAt(21.5, 21.5))
   // A mark on this scene's debug API: loading the farm again would make a new one.
   await owner.evaluate(() => Object.assign(window.__ff2!, { sameScene: true }))
@@ -119,7 +119,7 @@ test('online: a dropped connection comes back on the same seat, without loading 
   await freezeGame(owner)
   await owner.mouse.click(seed.x, seed.y)
   await network.drop()
-  await owner.clock.resume()
+  await unfreezeGame(owner)
   await stateIs(owner, 'reconnecting')
   expect(await api(owner, () => window.__ff2!.noticeText())).toMatch(/^Reconectando/)
   await waitForWorkDone(owner)
