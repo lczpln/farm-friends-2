@@ -1,4 +1,4 @@
-import { blockFarmGround, tileToWorld, vec2, wildNow, type GameMap, type WildSpot } from '@ff2/shared'
+import { blockFarmGround, GROUND_TERRAIN, tileToWorld, vec2, wildNow, type GameMap, type WildSpot } from '@ff2/shared'
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { PIECE_LOOPS } from '../constants/motion'
@@ -26,6 +26,7 @@ export class FarmWilds {
   private readonly images = new Map<number, Phaser.GameObjects.Image>()
   private readonly shown = new Map<number, string | null>()
   private readonly shownHits = new Map<number, number>()
+  private readonly shownTilled = new Map<number, boolean>()
   private readonly rockMarks: RockMarks | undefined
 
   constructor(
@@ -81,10 +82,19 @@ export class FarmWilds {
     for (const spot of this.session.wilds.all()) {
       const stage = this.stageOf(spot)
       const hits = this.hitsOf(spot)
-      if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage && this.shownHits.get(spot.id) === hits) continue
+      const tilled = this.session.ground.terrainOf(spot.u, spot.v) === GROUND_TERRAIN.tilled
+      if (
+        this.shown.has(spot.id) &&
+        this.shown.get(spot.id) === stage &&
+        this.shownHits.get(spot.id) === hits &&
+        this.shownTilled.get(spot.id) === tilled
+      ) {
+        continue
+      }
       this.shownHits.set(spot.id, hits)
+      this.shownTilled.set(spot.id, tilled)
       const image = this.images.get(spot.id)
-      if (image && isRockSpot(spot)) this.rockMarks?.update(spot, stage, hits, image)
+      if (image && isRockSpot(spot)) this.rockMarks?.update(spot, stage, hits, image, tilled)
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
