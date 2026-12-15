@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -28,14 +28,16 @@ describe('audio manifest rules', () => {
     expect(busOf('machado_1', 'sfx')).toBe('sfx')
   })
 
-  it('groups numbered variants and lists ogg before m4a', () => {
+  it('groups numbered variants, lists ogg before m4a for sfx, and m4a only for music', () => {
     const m = buildManifest([
       { id: 'passo_terra_2', kind: 'sfx' },
       { id: 'passo_terra_1', kind: 'sfx' },
       { id: 'regar', kind: 'sfx' },
+      { id: 'tema', kind: 'music' },
     ])
     expect(m.variants).toEqual({ passo_terra: ['passo_terra_1', 'passo_terra_2'] })
     expect(m.sounds.regar!.urls).toEqual(['audio/sfx/regar.ogg', 'audio/sfx/regar.m4a'])
+    expect(m.sounds.tema!.urls).toEqual(['audio/music/tema.m4a'])
   })
 })
 
@@ -47,6 +49,20 @@ describe('exported audio (pnpm audio:export)', () => {
       .flatMap((s) => s.urls)
       .filter((url) => !existsSync(join(ASSETS, url)))
     expect(missing).toEqual([])
+  })
+
+  it('publishes music as .m4a only and keeps both formats for sfx', () => {
+    const musicFiles = readdirSync(join(ASSETS, 'audio/music'))
+    expect(musicFiles.length).toBeGreaterThan(0)
+    expect(musicFiles.every((f) => f.endsWith('.m4a'))).toBe(true)
+
+    for (const [id, entry] of Object.entries(manifest.sounds)) {
+      if (entry.kind === 'music') {
+        expect(entry.urls, id).toEqual([`audio/music/${id}.m4a`])
+      } else {
+        expect(entry.urls, id).toEqual([`audio/sfx/${id}.ogg`, `audio/sfx/${id}.m4a`])
+      }
+    }
   })
 
   it('covers the core of the sound map', () => {

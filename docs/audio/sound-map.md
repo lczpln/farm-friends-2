@@ -1,8 +1,8 @@
 # farm-friends-2: sound map
 
 Every sound the game needs, from `docs/design/game-design.md` (sections 4-9) and the interface/fishing prototypes.
-Sources live in `audio/*.cx.js` (chirp DSL, see "Engine"); `pnpm audio:export` writes `.ogg` + `.m4a` to
-`apps/client/public/assets/audio/`. Ids are Portuguese, like the art pieces. Status: **v1** = first pass made,
+Sources live in `audio/*.cx.js` (chirp DSL, see "Engine"); `pnpm audio:export` writes `.ogg` + `.m4a` for sfx and
+`.m4a` only for music to `apps/client/public/assets/audio/`. Ids are Portuguese, like the art pieces. Status: **v1** = first pass made,
 **later** = waits for its system.
 
 ## Direction
