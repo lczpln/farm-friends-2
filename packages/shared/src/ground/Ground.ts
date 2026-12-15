@@ -100,8 +100,9 @@ export class Ground {
 
   /** The tile index to lay at a cell (base or state tile); -1 if the tileset has none for its corners. */
   tileAt(u: number, v: number): number {
-    const state = this.looksWet(u, v) ? GROUND_STATE.wet : undefined
-    return this.tileset.tileFor(this.cornersOfCell(u, v), u, v, state)
+    const corners = this.cornersOfCell(u, v)
+    const state = this.looksWet(u, v, corners) ? GROUND_STATE.wet : undefined
+    return this.tileset.tileFor(corners, u, v, state)
   }
 
   /** Whether the whole cell can become this terrain without any cell around it meeting three terrains. */
@@ -147,13 +148,16 @@ export class Ground {
   }
 
   /**
-   * A tilled cell looks wet when watered; a border cell looks wet when one of its tilled corners belongs to a wet
-   * tilled cell, so the wet patch keeps its soft edge.
+   * A fully tilled cell looks wet only when watered itself; a border cell (with at least one non-tilled corner) looks
+   * wet when one of its tilled corners belongs to a wet tilled cell, so the wet patch keeps its soft edge without
+   * making neighbouring dry plots look watered.
    */
-  private looksWet(u: number, v: number): boolean {
+  private looksWet(u: number, v: number, corners: readonly number[]): boolean {
     if (this.isWet(u, v)) return true
-    for (const [du, dv] of CORNER_OFFSETS) {
-      if (this.corners[this.cornerIndex(u + du, v + dv)] !== this.tilled) continue
+    if (corners.every((terrain) => terrain === this.tilled)) return false
+    for (let corner = 0; corner < CORNERS_PER_CELL; corner++) {
+      if (corners[corner] !== this.tilled) continue
+      const [du, dv] = CORNER_OFFSETS[corner]!
       // The four cells around this corner.
       for (const [cu, cv] of CORNER_OFFSETS) {
         if (this.isWet(u + du - cu, v + dv - cv)) return true
