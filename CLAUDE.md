@@ -51,6 +51,7 @@ it was drawn by the same artist as that house.
 
 ## Working rules
 
+- The plan is docs/plan/roadmap.md; work one issue at a time and close it from the PR.
 - Never push to main without the owner's explicit ok; work on a branch. Commit messages in English.
 - Reply to the owner in Portuguese, terse. Model-facing text (docs, prompts, this file) in English.
 - Third-party references are for style only; the owner's own art may be followed closely.
