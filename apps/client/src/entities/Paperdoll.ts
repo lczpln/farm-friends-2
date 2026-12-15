@@ -4,7 +4,7 @@ import type { CharacterCycle, CharacterLook } from '../constants/character'
 import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '../constants/character'
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
-import { sheetForCycles } from './sheetCycles'
+import { sheetForCycles, type SheetArea } from './sheetCycles'
 import { CharacterSheets } from './characterSheets'
 
 const PLAY_ONCE = 0
@@ -39,7 +39,13 @@ interface BakedLookEntry {
 
 interface BakedLookCache {
   entries: Map<string, BakedLookEntry>
-  inFlight: Map<string, Promise<BakedLookEntry>>
+  inFlight: Map<string, Promise<BakedLookEntry | undefined>>
+  /**
+   * Looks bake one after another: a look's layer sheets are tens of MB of video memory each, and a scene that dresses
+   * many figures at once (the village's NPCs) held them all together and crashed an iPhone's tab (Lucas 2026-12-12).
+   */
+  bakeQueue: Promise<unknown>
+  looksWaiting: number
 }
 
 const caches = new WeakMap<Phaser.Game, BakedLookCache>()
@@ -47,11 +53,14 @@ const caches = new WeakMap<Phaser.Game, BakedLookCache>()
 function cacheOf(game: Phaser.Game): BakedLookCache {
   let cache = caches.get(game)
   if (!cache) {
-    cache = { entries: new Map(), inFlight: new Map() }
+    cache = { entries: new Map(), inFlight: new Map(), bakeQueue: Promise.resolve(), looksWaiting: 0 }
     caches.set(game, cache)
   }
   return cache
 }
+
+/** Looks asked for and not baked yet (scripted checks wait for a map's figures to be dressed). */
+export const dollsDressing = (game: Phaser.Game): number => caches.get(game)?.looksWaiting ?? 0
 
 /**
  * A character drawn as atelier's paperdoll: the bare body and the clothes worn, by their layer. Every layer sheet
@@ -101,6 +110,7 @@ export class Paperdoll {
       return
     }
     this.ready = acquireBakedLook(this.scene, look, this.cycles).then((loaded) => {
+      if (!loaded) return
       if (this.wanted === look && this.sprite.active) {
         this.apply(loaded)
       } else {
@@ -246,14 +256,15 @@ function releaseBaked(scene: Phaser.Scene, entry: BakedLookEntry): void {
 }
 
 /**
- * Loads a look's layer sheets, bakes the part its cycles take into one DynamicTexture (deduplicating concurrent bakes
- * of the same look), drops the layer sheets after the frame that renders the bake, and returns a retained entry.
+ * Loads a look's layer sheets, bakes the part its cycles take into one DynamicTexture (one look at a time via
+ * `bakeQueue`, deduplicating concurrent requests for the same look), drops the layer sheets after the frame that
+ * renders the bake before the next look loads, and returns a retained entry.
  */
 async function acquireBakedLook(
   scene: Phaser.Scene,
   look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
-): Promise<BakedLookEntry> {
+): Promise<BakedLookEntry | undefined> {
   const { info, keys, textureKey } = lookInfo(scene, look, cycles)
   const cache = cacheOf(scene.game)
 
@@ -262,14 +273,21 @@ async function acquireBakedLook(
 
   let pending = cache.inFlight.get(textureKey)
   if (!pending) {
-    pending = bakeLookOnce(scene, look, cycles, info, keys, textureKey, cache).finally(() => {
-      if (cache.inFlight.get(textureKey) === pending) cache.inFlight.delete(textureKey)
-    })
-    cache.inFlight.set(textureKey, pending)
+    cache.looksWaiting++
+    const turn = cache.bakeQueue
+      .then(() => bakeLookOnce(scene, look, cycles, info, keys, textureKey, cache))
+      .finally(() => {
+        cache.looksWaiting--
+        if (cache.inFlight.get(textureKey) === turn) cache.inFlight.delete(textureKey)
+      })
+    cache.bakeQueue = turn.catch(() => undefined)
+    cache.inFlight.set(textureKey, turn)
+    pending = turn
   }
 
   const entry = await pending
-  if (!scene.textures.exists(textureKey)) return acquireBakedLook(scene, look, cycles)
+  if (!scene.sys.isActive()) return undefined
+  if (!entry || !scene.textures.exists(textureKey)) return acquireBakedLook(scene, look, cycles)
   entry.refs++
   return entry
 }
@@ -282,10 +300,14 @@ async function bakeLookOnce(
   keys: readonly string[],
   textureKey: string,
   cache: BakedLookCache,
-): Promise<BakedLookEntry> {
+): Promise<BakedLookEntry | undefined> {
+  if (!scene.sys.isActive()) return undefined
+  const already = cache.entries.get(textureKey)
+  if (already && scene.textures.exists(textureKey)) return already
   const releaseSheets = await CharacterSheets.of(scene).acquire(scene, keys)
   let deferredRelease = false
   try {
+    if (!scene.sys.isActive()) return undefined
     const existing = cache.entries.get(textureKey)
     if (existing && scene.textures.exists(textureKey)) return existing
     const whole = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
@@ -294,9 +316,14 @@ async function bakeLookOnce(
     bake(scene, textureKey, keys, sheet, area)
     const entry: BakedLookEntry = { textureKey, sheet, info, points: pointsByFrame(sheet), refs: 0 }
     cache.entries.set(textureKey, entry)
-    // The layers are stamped into the baked texture; release them after the frame that draws it.
+    // The layers are stamped into the baked texture; release them after the frame that draws it, before the next look loads.
     deferredRelease = true
-    scene.game.events.once(Phaser.Core.Events.POST_RENDER, releaseSheets)
+    await new Promise<void>((resolve) =>
+      scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        releaseSheets()
+        resolve()
+      }),
+    )
     return entry
   } finally {
     if (!deferredRelease) releaseSheets()
@@ -326,7 +353,7 @@ function bake(
   textureKey: string,
   layerKeys: readonly string[],
   sheet: AsepriteSheet,
-  area: { x: number; w: number },
+  area: SheetArea,
 ): void {
   const texture = scene.textures.addDynamicTexture(textureKey, sheet.meta.size.w, sheet.meta.size.h)
   if (!texture) throw new Error(`cannot make texture "${textureKey}"`)
@@ -337,12 +364,12 @@ function bake(
   for (const [name, { frame }] of Object.entries(sheet.frames)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
 }
 
-/** The frame of a layer sheet that covers `area`: the whole sheet, or a frame cut to that column. */
-function sourceFrame(scene: Phaser.Scene, key: string, area: { x: number; w: number }): string {
+/** The frame of a layer sheet that covers `area`: the whole sheet, or a frame cut to that rectangle. */
+function sourceFrame(scene: Phaser.Scene, key: string, area: SheetArea): string {
   const source = scene.textures.get(key)
   const whole = source.get(WHOLE_SOURCE_FRAME)
-  if (area.x === 0 && area.w === whole.width) return WHOLE_SOURCE_FRAME
-  const name = `${BAKE_SOURCE_FRAME}:${area.x}:${area.w}`
-  if (!source.has(name)) source.add(name, whole.sourceIndex, area.x, 0, area.w, whole.height)
+  if (area.x === 0 && area.y === 0 && area.w === whole.width && area.h === whole.height) return WHOLE_SOURCE_FRAME
+  const name = `${BAKE_SOURCE_FRAME}:${area.x}:${area.y}:${area.w}:${area.h}`
+  if (!source.has(name)) source.add(name, whole.sourceIndex, area.x, area.y, area.w, area.h)
   return name
 }
