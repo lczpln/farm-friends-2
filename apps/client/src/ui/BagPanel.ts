@@ -100,10 +100,12 @@ export class BagPanel {
       .setDepth(UI_DEPTH + BAG_LAYER.selection)
       .setVisible(false)
     this.button.layout()
-    scene.scale.on(Phaser.Scale.Events.RESIZE, () => {
+    const onResize = () => {
       this.button.layout()
       this.refresh()
-    })
+    }
+    scene.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
   }
 
   get isOpen(): boolean {

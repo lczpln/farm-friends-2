@@ -289,9 +289,11 @@ export class VillageScene extends Phaser.Scene {
       },
       (dx, dy) => this.walker?.panBy(dx, dy),
     )
-    this.scale.on(Phaser.Scale.Events.RESIZE, (size: Phaser.Structs.Size) => {
+    const onResize = (size: Phaser.Structs.Size) => {
       this.cameras.main.setSize(size.width, size.height)
-    })
+    }
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize))
     if (this.input.keyboard) {
       for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.openNearest())
     }
