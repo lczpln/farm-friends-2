@@ -98,3 +98,11 @@ lantern flickers. Same machine, same build, back to back (`hora=12` hides the li
 Night adds 3 draw calls (light map fill, its pools in one batch from one atlas, the multiply over the screen) and
 two full-screen passes at art resolution. SwiftShader renders on the CPU, so those passes cost it 3-6 fps; on a real
 GPU a 360x640 pass is negligible. To check on a phone: `?perf&hora=22` and `window.__ff2.perfStats()`.
+
+Texture memory optimization (2026-12-13, merged onto main 2026-12-15):
+- `CharacterSheets.acquire()` deduplicates concurrent layer loads and ref-counts sheet retention; `Paperdoll`
+  ref-counts baked `DynamicTexture` entries per game and frees them when no doll wears them.
+- Ground tileset `chao.png` packed densely (`tools/pack-ground-tileset.ts`, invoked by `tools/export-art.ts`):
+  `4096x3136` (49.00 MB) -> `2048x1440` (11.25 MB; −37.75 MB).
+- Entry-only textures (entry backdrops, live backdrop layers, biome cards, entry-only widgets) released when
+  entering `FarmScene` (`releaseEntryArt`).

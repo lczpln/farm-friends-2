@@ -123,6 +123,7 @@ import { showNameCard } from '../ui/NameCard'
 import { litGroundOfMap, worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
 import type { WildStagesView } from '../farm/FarmWilds'
+import { releaseEntryArt } from './gameAssets'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
 const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-energy', 'no-seed', 'can-empty', 'wild-in-the-way'])
@@ -210,6 +211,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   create(): void {
+    releaseEntryArt(this)
     this.feedback = new GameFeedback()
     this.doubleTap = new DoubleTap(DOUBLE_TAP_MS)
     this.lastTapped = undefined

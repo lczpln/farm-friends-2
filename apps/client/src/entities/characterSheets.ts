@@ -1,12 +1,20 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import type { SheetUrls } from './characterPack'
 
+/** Phaser.Loader.Events.COMPLETE string value (kept local so unit tests run without a browser DOM). */
+const LOADER_COMPLETE = 'complete'
+
 /**
- * The character sheets the game can load, by key, and the loading of a look's sheets on demand. One registry for the
- * game (kept on the game's registry), filled when the atelier pack is read.
+ * Registry of character layer sheets (by key) loaded on demand.
+ *
+ * Uses reference counting (`inUse`) and in-flight deduplication (`inFlight`) so concurrent loads of overlapping
+ * layers (e.g. player + remote visitors sharing `corpo` or `botas`) neither double-queue files nor drop a shared
+ * texture while another bake is still waiting on it.
  */
 export class CharacterSheets {
   private static readonly REGISTRY_KEY = 'character-sheets'
+  private readonly inUse = new Map<string, number>()
+  private readonly inFlight = new Map<string, Promise<void>>()
 
   constructor(
     private readonly sheets: ReadonlyMap<string, SheetUrls>,
@@ -23,28 +31,83 @@ export class CharacterSheets {
     return sheets
   }
 
-  /** Loads the sheets among `keys` the scene's textures do not hold; resolves when all are in. */
-  load(scene: Phaser.Scene, keys: readonly string[]): Promise<void> {
-    const missing = keys.filter((key) => !scene.textures.exists(key))
-    if (missing.length === 0) return Promise.resolve()
+  /**
+   * Acquires all `keys`, loading any that are not yet in `scene.textures`. Returns an idempotent `release` callback
+   * that decrements ref counts and removes each texture + atlas JSON once no caller holds it.
+   */
+  async acquire(scene: Phaser.Scene, keys: readonly string[]): Promise<() => void> {
+    const unique = [...new Set(keys)]
+    for (const key of unique) this.inUse.set(key, (this.inUse.get(key) ?? 0) + 1)
+
+    let released = false
+    const release = () => {
+      if (released) return
+      released = true
+      this.releaseKeys(scene, unique)
+    }
+
+    try {
+      const waitFor: Promise<void>[] = []
+      const toQueue: string[] = []
+      for (const key of unique) {
+        if (scene.textures.exists(key)) continue
+        const pending = this.inFlight.get(key)
+        if (pending) waitFor.push(pending)
+        else toQueue.push(key)
+      }
+
+      if (toQueue.length > 0) {
+        const batch = this.loadBatch(scene, toQueue)
+        for (const key of toQueue) this.inFlight.set(key, batch)
+        waitFor.push(
+          batch.finally(() => {
+            for (const key of toQueue) {
+              if (this.inFlight.get(key) === batch) this.inFlight.delete(key)
+            }
+          }),
+        )
+      }
+
+      if (waitFor.length > 0) await Promise.all(waitFor)
+      return release
+    } catch (error) {
+      release()
+      throw error
+    }
+  }
+
+  private loadBatch(scene: Phaser.Scene, keys: readonly string[]): Promise<void> {
+    for (const key of keys) {
+      if (!this.sheets.has(key)) return Promise.reject(new Error(`no character sheet "${key}": run pnpm art:export`))
+    }
     return new Promise((resolve, reject) => {
       const loader = scene.load
-      const path = loader.path
+      const previousPath = loader.path
       loader.setPath(this.basePath)
-      for (const key of missing) {
-        const urls = this.sheets.get(key)
-        if (!urls) {
-          reject(new Error(`no character sheet "${key}": run pnpm art:export`))
-          return
-        }
+      for (const key of keys) {
+        const urls = this.sheets.get(key)!
         loader.aseprite(key, urls.textureURL, urls.atlasURL)
       }
-      loader.setPath(path)
-      loader.once(Phaser.Loader.Events.COMPLETE, () => {
-        if (missing.every((key) => scene.textures.exists(key))) resolve()
-        else reject(new Error(`could not load ${missing.join(', ')}`))
-      })
+      loader.setPath(previousPath)
+      const onComplete = () => {
+        if (keys.every((key) => scene.textures.exists(key))) resolve()
+        else reject(new Error(`could not load ${keys.filter((key) => !scene.textures.exists(key)).join(', ')}`))
+      }
+      loader.once(LOADER_COMPLETE, onComplete)
       if (!loader.isLoading()) loader.start()
     })
+  }
+
+  private releaseKeys(scene: Phaser.Scene, keys: readonly string[]): void {
+    for (const key of keys) {
+      const next = (this.inUse.get(key) ?? 0) - 1
+      if (next > 0) {
+        this.inUse.set(key, next)
+        continue
+      }
+      this.inUse.delete(key)
+      if (scene.textures.exists(key)) scene.textures.remove(key)
+      if (scene.cache.json.exists(key)) scene.cache.json.remove(key)
+    }
   }
 }

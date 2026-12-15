@@ -1,6 +1,6 @@
 import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
-import { CHARACTER_KEY_PREFIX } from '../constants/character'
 import type Phaser from 'phaser'
+import { BAKED_CHARACTER_PREFIX, CHARACTER_KEY_PREFIX } from '../constants/character'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
@@ -95,8 +95,8 @@ export interface DebugApi {
     msToTarget: number | null
     catchText: string | null
   }
-  /** Video memory of every loaded texture (RGBA, MB) and how many textures are character sheets. */
-  textureMemory(): { mb: number; characterSheets: number }
+  /** Video memory of every loaded texture (RGBA, MB) and character sheet / baked paperdoll counts. */
+  textureMemory(): { mb: number; characterSheets: number; bakedPaperdolls: number }
 }
 
 declare global {
@@ -108,15 +108,17 @@ declare global {
 let probe: PerfProbe | undefined
 
 const BYTES_PER_PIXEL = 4
-function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number } {
+function textureMemory(game: Phaser.Game): { mb: number; characterSheets: number; bakedPaperdolls: number } {
   let bytes = 0
   let characterSheets = 0
+  let bakedPaperdolls = 0
   for (const key of game.textures.getTextureKeys()) {
     const texture = game.textures.get(key)
     for (const source of texture.source) bytes += source.width * source.height * BYTES_PER_PIXEL
     if (key.startsWith(CHARACTER_KEY_PREFIX)) characterSheets++
+    if (key.startsWith(BAKED_CHARACTER_PREFIX)) bakedPaperdolls++
   }
-  return { mb: bytes / BYTES_PER_MB, characterSheets }
+  return { mb: bytes / BYTES_PER_MB, characterSheets, bakedPaperdolls }
 }
 
 export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Player, bubbles: ActionBubbles): void {

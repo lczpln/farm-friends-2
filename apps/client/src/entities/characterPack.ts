@@ -1,7 +1,7 @@
 import { CHARACTER_KEY_PREFIX } from '../constants/character'
 
 /** One file entry of a Phaser asset pack (the fields the game reads). */
-interface PackFile {
+export interface PackFile {
   type: string
   key: string
   textureURL?: string
@@ -24,8 +24,8 @@ const isCharacterSheet = (file: PackFile) => file.type === SHEET_TYPE && file.ke
 
 /**
  * Splits atelier's pack: every character sheet (one per body, skin and worn item: over a hundred, each a few MB of
- * video memory with the work cycles) is left out of the pack and kept by key, so only the sheets a look wears are
- * loaded (CharacterSheets.load). Everything else, the layer tables included, loads as before.
+ * video memory with the work cycles) is left out of the eager boot pack and kept by key, so only the sheets a look
+ * wears are loaded on demand (CharacterSheets.acquire). Everything else, the layer tables included, loads as before.
  */
 export function splitCharacterSheets(pack: AssetPack): { pack: AssetPack; sheets: Map<string, SheetUrls> } {
   const sheets = new Map<string, SheetUrls>()

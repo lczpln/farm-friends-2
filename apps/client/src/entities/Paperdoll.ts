@@ -27,30 +27,44 @@ export interface DollPoint {
   front: boolean
 }
 
-/** A look baked into one texture, with the sheet its frames and tags come from. */
-interface BakedLook {
+/** A baked look texture shared by any dolls wearing it, freed when its last wearer switches looks or is destroyed. */
+interface BakedLookEntry {
   textureKey: string
   sheet: AsepriteSheet
   info: CharacterLayersInfo
   /** The sheet's points by frame name, then by point name. */
   points: Map<string, Map<string, SheetPoint>>
+  refs: number
 }
-/** Looks baked so far, by baked texture key (their layer sheets are dropped once baked). */
-const baked = new Map<string, BakedLook>()
+
+interface BakedLookCache {
+  entries: Map<string, BakedLookEntry>
+  inFlight: Map<string, Promise<BakedLookEntry>>
+}
+
+const caches = new WeakMap<Phaser.Game, BakedLookCache>()
+
+function cacheOf(game: Phaser.Game): BakedLookCache {
+  let cache = caches.get(game)
+  if (!cache) {
+    cache = { entries: new Map(), inFlight: new Map() }
+    caches.set(game, cache)
+  }
+  return cache
+}
 
 /**
  * A character drawn as atelier's paperdoll: the bare body and the clothes worn, by their layer. Every layer sheet
  * has the same frames at the same places, so the look is baked once into one texture (each sheet stamped over the
- * one below): one sprite and one texture per character, whatever it wears. A look's sheets are loaded when it is
- * first worn and dropped once baked (the sheets hold every cycle in eight directions: a few MB of video memory each);
- * until then the sprite shows nothing.
+ * one below): one sprite and one texture per character, whatever it wears. Layer sheets are loaded on demand and
+ * dropped after baking; baked textures are reference-counted per game and freed when no doll wears them.
  */
 export class Paperdoll {
   readonly sprite: Phaser.GameObjects.Sprite
   private playing = ''
   /** The cycle last asked for (its tag may wait for the look to load). */
   private cycle: CharacterCycle | undefined
-  private look: BakedLook | undefined
+  private held: BakedLookEntry | undefined
   private wanted: SheetLook | undefined
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
@@ -67,6 +81,7 @@ export class Paperdoll {
     private readonly bodySheetSuffix = '',
   ) {
     this.sprite = scene.add.sprite(0, 0, EMPTY_TEXTURE).setVisible(false)
+    this.sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.releaseHeld())
     this.setLook(look)
   }
 
@@ -74,14 +89,23 @@ export class Paperdoll {
   setLook(worn: CharacterLook): void {
     const look: SheetLook = { ...worn, body: `${worn.body}${this.bodySheetSuffix}` }
     this.wanted = look
-    const now = bakedLook(this.scene, look, this.cycles)
-    if (now) {
-      this.apply(now)
+    const { textureKey } = lookInfo(this.scene, look, this.cycles)
+    if (this.held?.textureKey === textureKey) {
       this.ready = Promise.resolve()
       return
     }
-    this.ready = loadLook(this.scene, look, this.cycles).then((loaded) => {
-      if (this.wanted === look && this.sprite.active) this.apply(loaded)
+    const existing = retainBaked(this.scene, textureKey)
+    if (existing) {
+      this.apply(existing)
+      this.ready = Promise.resolve()
+      return
+    }
+    this.ready = acquireBakedLook(this.scene, look, this.cycles).then((loaded) => {
+      if (this.wanted === look && this.sprite.active) {
+        this.apply(loaded)
+      } else {
+        releaseBaked(this.scene, loaded)
+      }
     })
   }
 
@@ -145,9 +169,9 @@ export class Paperdoll {
    */
   pointOf(name: string): DollPoint | undefined {
     const frame = this.sprite.frame.name
-    const point = this.look?.points.get(frame)?.get(name)
-    if (!point || !this.look) return undefined
-    const [footX, footY] = this.look.info.pivot
+    const point = this.held?.points.get(frame)?.get(name)
+    if (!point || !this.held) return undefined
+    const [footX, footY] = this.held.info.pivot
     return {
       x: this.sprite.x + (point.x - footX) * this.sprite.scaleX,
       y: this.sprite.y + (point.y - footY) * this.sprite.scaleY,
@@ -155,9 +179,10 @@ export class Paperdoll {
     }
   }
 
-  private apply(look: BakedLook): void {
-    const { textureKey, sheet, info } = look
-    this.look = look
+  private apply(entry: BakedLookEntry): void {
+    const previous = this.held
+    this.held = entry
+    const { textureKey, sheet, info } = entry
     const [frameWidth, frameHeight] = info.frameArt
     const [footX, footY] = info.pivot
     this.sprite
@@ -168,6 +193,14 @@ export class Paperdoll {
     const playing = this.playing
     this.playing = ''
     if (playing) this.playTag(playing)
+    if (previous && previous !== entry) releaseBaked(this.scene, previous)
+  }
+
+  private releaseHeld(): void {
+    if (!this.held) return
+    const previous = this.held
+    this.held = undefined
+    releaseBaked(this.scene, previous)
   }
 
   private playTag(tag: string): void {
@@ -190,35 +223,84 @@ function lookInfo(
   return { info, keys, textureKey: `${BAKED_CHARACTER_PREFIX}${keys.join('+')}${scope}` }
 }
 
-/** The look already baked, or undefined. */
-function bakedLook(
-  scene: Phaser.Scene,
-  look: SheetLook,
-  cycles: readonly CharacterCycle[] | undefined,
-): BakedLook | undefined {
-  const { textureKey } = lookInfo(scene, look, cycles)
-  return scene.textures.exists(textureKey) ? baked.get(textureKey) : undefined
+/** Retains an already-baked look if its texture still exists. */
+function retainBaked(scene: Phaser.Scene, textureKey: string): BakedLookEntry | undefined {
+  const cache = cacheOf(scene.game)
+  const entry = cache.entries.get(textureKey)
+  if (!entry) return undefined
+  if (!scene.textures.exists(textureKey)) {
+    cache.entries.delete(textureKey)
+    return undefined
+  }
+  entry.refs++
+  return entry
 }
 
-/** Loads the look's sheets, bakes the part its cycles take into one texture and drops them. */
-async function loadLook(
+/** Releases one reference to a baked look, freeing its DynamicTexture when no doll wears it. */
+function releaseBaked(scene: Phaser.Scene, entry: BakedLookEntry): void {
+  entry.refs--
+  if (entry.refs > 0) return
+  const cache = cacheOf(scene.game)
+  if (cache.entries.get(entry.textureKey) === entry) cache.entries.delete(entry.textureKey)
+  if (scene.textures.exists(entry.textureKey)) scene.textures.remove(entry.textureKey)
+}
+
+/**
+ * Loads a look's layer sheets, bakes the part its cycles take into one DynamicTexture (deduplicating concurrent bakes
+ * of the same look), drops the layer sheets after the frame that renders the bake, and returns a retained entry.
+ */
+async function acquireBakedLook(
   scene: Phaser.Scene,
   look: SheetLook,
   cycles: readonly CharacterCycle[] | undefined,
-): Promise<BakedLook> {
+): Promise<BakedLookEntry> {
   const { info, keys, textureKey } = lookInfo(scene, look, cycles)
-  await CharacterSheets.of(scene).load(scene, keys)
-  const already = bakedLook(scene, look, cycles)
-  if (already) return already
-  const whole = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
-  if (!whole) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
-  const { sheet, area } = sheetForCycles(whole, cycles)
-  bake(scene, textureKey, keys, sheet, area)
-  const result = { textureKey, sheet, info, points: pointsByFrame(sheet) }
-  baked.set(textureKey, result)
-  // The layers are in the baked texture now; drop them after the frame that drew it.
-  scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => dropSheets(scene, keys))
-  return result
+  const cache = cacheOf(scene.game)
+
+  const existing = retainBaked(scene, textureKey)
+  if (existing) return existing
+
+  let pending = cache.inFlight.get(textureKey)
+  if (!pending) {
+    pending = bakeLookOnce(scene, look, cycles, info, keys, textureKey, cache).finally(() => {
+      if (cache.inFlight.get(textureKey) === pending) cache.inFlight.delete(textureKey)
+    })
+    cache.inFlight.set(textureKey, pending)
+  }
+
+  const entry = await pending
+  if (!scene.textures.exists(textureKey)) return acquireBakedLook(scene, look, cycles)
+  entry.refs++
+  return entry
+}
+
+async function bakeLookOnce(
+  scene: Phaser.Scene,
+  look: SheetLook,
+  cycles: readonly CharacterCycle[] | undefined,
+  info: CharacterLayersInfo,
+  keys: readonly string[],
+  textureKey: string,
+  cache: BakedLookCache,
+): Promise<BakedLookEntry> {
+  const releaseSheets = await CharacterSheets.of(scene).acquire(scene, keys)
+  let deferredRelease = false
+  try {
+    const existing = cache.entries.get(textureKey)
+    if (existing && scene.textures.exists(textureKey)) return existing
+    const whole = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
+    if (!whole) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
+    const { sheet, area } = sheetForCycles(whole, cycles)
+    bake(scene, textureKey, keys, sheet, area)
+    const entry: BakedLookEntry = { textureKey, sheet, info, points: pointsByFrame(sheet), refs: 0 }
+    cache.entries.set(textureKey, entry)
+    // The layers are stamped into the baked texture; release them after the frame that draws it.
+    deferredRelease = true
+    scene.game.events.once(Phaser.Core.Events.POST_RENDER, releaseSheets)
+    return entry
+  } finally {
+    if (!deferredRelease) releaseSheets()
+  }
 }
 
 /** The sheet's points keyed by frame name (the sheet counts frames in its own order) and point name. */
@@ -263,12 +345,4 @@ function sourceFrame(scene: Phaser.Scene, key: string, area: { x: number; w: num
   const name = `${BAKE_SOURCE_FRAME}:${area.x}:${area.w}`
   if (!source.has(name)) source.add(name, whole.sourceIndex, area.x, 0, area.w, whole.height)
   return name
-}
-
-/** Frees a look's layer sheets (texture and atlas JSON, so a later look loads them again cleanly). */
-function dropSheets(scene: Phaser.Scene, keys: readonly string[]): void {
-  for (const key of keys) {
-    if (scene.textures.exists(key)) scene.textures.remove(key)
-    if (scene.cache.json.exists(key)) scene.cache.json.remove(key)
-  }
 }

@@ -13,6 +13,8 @@ import {
 } from '../constants/assets'
 import { AUDIO_MANIFEST_KEY, AUDIO_MANIFEST_URL, AUDIO_PATH } from '../constants/audio'
 import {
+  BIOME_SCENE,
+  ENTRY_SCENE,
   LIVE_BACKDROP_SCENES,
   PIECES_FILE_PREFIX,
   liveSceneInfoFile,
@@ -24,6 +26,28 @@ import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { useLitPieces } from '../world/litPiecesPack'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
+
+/**
+ * Entry-screen textures that are never drawn once the player enters the farm (backdrops, biome cards, entry-only
+ * panels/buttons). Keeps `button`, `dialogBox`, `loadingBarFrame` and `loadingBarStraw`, which are reused in-game.
+ */
+const ENTRY_ONLY_SCENE_IDS: readonly string[] = [
+  ENTRY_SCENE.logo,
+  ENTRY_SCENE.titleBackdrop,
+  ENTRY_SCENE.abandonedFarm,
+  ENTRY_SCENE.wideButton,
+  ENTRY_SCENE.paperButton,
+  ENTRY_SCENE.smallButton,
+  ENTRY_SCENE.roundButton,
+  ENTRY_SCENE.banner,
+  ENTRY_SCENE.optionsPanel,
+  ENTRY_SCENE.shortPanel,
+  ENTRY_SCENE.deed,
+  ENTRY_SCENE.textField,
+  ENTRY_SCENE.biomeCardFrame,
+  ENTRY_SCENE.biomeNote,
+  ...Object.values(BIOME_SCENE),
+]
 
 /**
  * Queues what the game needs (the atelier pack and the maps); the title screen shows its progress. `onPackQueued`
@@ -75,4 +99,29 @@ export function prepareGameAssets(scene: Phaser.Scene): void {
   if (scene.textures.exists(FOOT_SHADOW_KEY)) return
   createPlaceholderTextures(scene)
   createPaperBubbleTextures(scene)
+}
+
+/**
+ * Releases the entry-screen textures (title backdrop, abandoned farm, biome cards, entry-only widgets and live
+ * backdrop layers) once the player enters the farm, where none of them are drawn.
+ */
+export function releaseEntryArt(scene: Phaser.Scene): void {
+  for (const sceneId of ENTRY_ONLY_SCENE_IDS) {
+    if (scene.textures.exists(sceneId)) scene.textures.remove(sceneId)
+  }
+  for (const sceneId of LIVE_BACKDROP_SCENES) {
+    const infoKey = liveSceneInfoKey(sceneId)
+    const info = scene.cache.json.get(infoKey) as LiveSceneInfo | undefined
+    if (!info) continue
+    for (const layer of info.backgroundLayers) {
+      if (scene.textures.exists(layer.file)) scene.textures.remove(layer.file)
+    }
+    for (const sprite of info.sprites) {
+      if (!sprite.file.startsWith(PIECES_FILE_PREFIX) && scene.textures.exists(sprite.file)) {
+        scene.textures.remove(sprite.file)
+      }
+      if (sprite.shadow && scene.textures.exists(sprite.shadow)) scene.textures.remove(sprite.shadow)
+    }
+    scene.cache.json.remove(infoKey)
+  }
 }
