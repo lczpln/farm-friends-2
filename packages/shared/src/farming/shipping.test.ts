@@ -38,11 +38,11 @@ describe('shipping box', () => {
     expect(shippingValue(d)).toBe(4 * 300 + 750)
     expect(isShippingDue(d, EVENING + HOUR)).toBe(false)
     expect(collectShipping(d, EVENING + HOUR)).toBe(0)
-    expect(d.wallet.reis).toBe(0)
+    expect(d.wallet.reis).toBe(50)
     // 00:30 the next day.
     expect(isShippingDue(d, EVENING + 2.5 * HOUR)).toBe(true)
     expect(collectShipping(d, EVENING + 2.5 * HOUR)).toBe(1950)
-    expect(d.wallet.reis).toBe(1950)
+    expect(d.wallet.reis).toBe(2000)
     expect(d.shipping.items).toEqual([])
     expect(isShippingDue(d, EVENING + 2.5 * HOUR)).toBe(false)
     // Danilo's note keeps what he took until the player has been told.
@@ -64,7 +64,7 @@ describe('shipping box', () => {
     const d = doc()
     shipItem(d, 'milho', 1, 0, EVENING)
     shipItem(d, 'milho', 1, 0, EVENING + 3 * HOUR)
-    expect(d.wallet.reis).toBe(300)
+    expect(d.wallet.reis).toBe(350)
     expect(d.shipping.items).toEqual([{ itemId: 'milho', quality: 0, qty: 1 }])
   })
 

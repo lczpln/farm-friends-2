@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
-import { CRAFT_IDS, NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX } from '../constants/player'
+import { CRAFT_IDS, NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX, STARTING_REIS } from '../constants/player'
 import { DAY_MS } from '../constants/time'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
@@ -25,6 +25,8 @@ describe('createPlayerDoc', () => {
     expect(doc.energy).toEqual({ current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: NOW, sleep: null })
     expect(doc.progress.level).toBe(1)
     expect(Object.keys(doc.crafts).sort()).toEqual([...CRAFT_IDS].sort())
+    expect(doc.wallet.reis).toBe(STARTING_REIS)
+    expect(doc.wallet.reis).toBe(50)
     expect(doc.reputation).toBe(0)
   })
 

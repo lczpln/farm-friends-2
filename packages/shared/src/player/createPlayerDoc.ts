@@ -6,7 +6,7 @@ import {
   START_ENERGY_MAX,
   START_LEVEL,
   START_MAP_ID,
-  START_REIS,
+  STARTING_REIS,
   START_REPUTATION,
   START_STORY_CHAPTER,
 } from '../constants/player'
@@ -44,7 +44,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     location: { ...spawn, mapId: spawn.mapId || START_MAP_ID },
     progress: { level: START_LEVEL, xp: 0, restedXp: 0 },
     crafts: startCrafts(),
-    wallet: { reis: START_REIS },
+    wallet: { reis: STARTING_REIS },
     energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
