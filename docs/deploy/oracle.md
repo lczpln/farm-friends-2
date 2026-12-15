@@ -1,7 +1,10 @@
-# Hosting on an Oracle Always Free VM
+# Hosting on an Ubuntu VPS (fallback)
 
-The game runs free, always on, on one Oracle Cloud Always Free VM (Lucas, 2026-12-11), following the dev.to guide
-"Deploy any Node.js app 24/7 for free on Oracle Cloud" (A1.Flex ARM VM, Ubuntu, NodeSource Node, a systemd service with
+> Oracle Always Free was dropped on 2026-12-11. The primary deploy is the homelab with Dokploy and Cloudflare Tunnel
+> (`deploy/README.md`). These scripts from PR #100 remain the fallback for a bare Ubuntu 24.04 VPS.
+
+The game runs always on, on one Ubuntu 24.04 VM, following the dev.to guide
+"Deploy any Node.js app 24/7 for free on Oracle Cloud" (Ubuntu, NodeSource Node, a systemd service with
 `Restart=always`). The guide stops there; `deploy/oracle/` adds what this game also needs:
 
 | File                       | Job                                                                                       |
