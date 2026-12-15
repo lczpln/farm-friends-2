@@ -75,6 +75,29 @@ describe('Ground', () => {
     expect(ground.tileAt(0, 0)).toBe(new Ground(tileset, 5, 5).tileAt(0, 0))
   })
 
+  it('keeps neighbouring dry plots dry when an adjacent or diagonal plot is watered, while keeping grass fringes wet', () => {
+    const ground = new Ground(tileset, 6, 6)
+    ground.setCell(2, 2, GROUND_TERRAIN.tilled)
+    ground.setCell(3, 2, GROUND_TERRAIN.tilled)
+    ground.setCell(3, 3, GROUND_TERRAIN.tilled)
+
+    const dryWatered = ground.tileAt(2, 2)
+    const drySidePlot = ground.tileAt(3, 2)
+    const dryDiagonalPlot = ground.tileAt(3, 3)
+    const dryGrassSide = ground.tileAt(1, 2)
+    const dryGrassCorner = ground.tileAt(1, 1)
+    const dryFarBorder = ground.tileAt(4, 2)
+
+    expect(ground.setWet(2, 2, true)).toBe(true)
+
+    expect(ground.tileAt(2, 2)).not.toBe(dryWatered)
+    expect(ground.tileAt(3, 2)).toBe(drySidePlot)
+    expect(ground.tileAt(3, 3)).toBe(dryDiagonalPlot)
+    expect(ground.tileAt(1, 2)).not.toBe(dryGrassSide)
+    expect(ground.tileAt(1, 1)).not.toBe(dryGrassCorner)
+    expect(ground.tileAt(4, 2)).toBe(dryFarBorder)
+  })
+
   it('reads corners back from laid tiles and reports cells that disagree', () => {
     const source = new Ground(tileset, 4, 3)
     source.setCell(1, 1, GROUND_TERRAIN.tilled)
