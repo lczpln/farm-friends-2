@@ -106,3 +106,35 @@ Texture memory optimization (2026-12-13, merged onto main 2026-12-15):
   `4096x3136` (49.00 MB) -> `2048x1440` (11.25 MB; −37.75 MB).
 - Entry-only textures (entry backdrops, live backdrop layers, biome cards, entry-only widgets) released when
   entering `FarmScene` (`releaseEntryArt`).
+
+## First load on Fast 4G (cold cache)
+
+Measured on 2026-12-15 (`VITE_DEV_LOGIN=1` production build served via `vite preview` in front of `pnpm e2e:server`,
+Pixel 7 profile, `/?debug`, cache disabled, Chrome DevTools **Fast 4G** CDP throttling: 9 Mbps down × 0.9 =
+1,012.5 KB/s, 1.5 Mbps up × 0.9 = 168.75 KB/s, 165 ms latency; median of 3 runs; wire bytes with gzip on JS/JSON):
+
+| stage | time (s) | cumulative MB | requests |
+|---|---|---|---|
+| Title visible (`BootScene` done, loading bar on screen) | 3.58 | 1.01 | 134 |
+| Title ready (`TitleScene` finished `queueGameAssets`) | 8.83 | 4.69 | 296 |
+| Farm playable (`FarmScene` built, farmer dressed, loading veil lifted) | 23.51 | 9.62 | 384 |
+
+Top 5 biggest files of the first load (up to farm playable, wire size):
+
+| # | file | size | phase |
+|---|---|---|---|
+| 1 | `/assets/atelier/tiles/chao.png` | 1.63 MB (1,667.5 KB) | `TitleScene` (`gameAssets.ts`) |
+| 2 | `/assets/audio/music/fazenda_dia.ogg` | 1.47 MB (1,501.4 KB) | `FarmScene` (`FarmSoundscape`) |
+| 3 | `/assets/atelier/phaser/pecas_cor.png` | 1.19 MB (1,215.7 KB) | `TitleScene` (`gameAssets.ts`) |
+| 4 | `/assets/audio/music/fazenda_noite.ogg` | 1.04 MB (1,068.7 KB) | `FarmScene` (`FarmSoundscape`) |
+| 5 | `/assets/atelier/phaser/pecas_n.png` | 0.63 MB (640.8 KB) | `TitleScene` (`gameAssets.ts`) |
+
+Notes:
+- Next biggest files: `/_build/index-*.js` (0.51 MB gzipped / 1.82 MB raw, `BootScene`), `/assets/atelier/personagens/homem.png`
+  (0.40 MB, `FarmScene`), `/assets/audio/sfx/amb_noite.ogg` (0.36 MB), and biome ambience `amb_<biome>.ogg` (~0.35–0.37 MB).
+- `FarmScene.build()` queues all farm music, ambience and SFX (~4.3 MB, ~75 requests) on the scene loader alongside the
+  farmer's character sheets, so `await this.player.ready` (and lifting `MapLoading`) waits behind the audio downloads,
+  accounting for most of the 8.83 s -> 23.51 s gap.
+- 384 individual HTTP/1.1 requests at 165 ms per-request latency also add significant round-trip overhead on top of the
+  9.62 MB transfer.
+
