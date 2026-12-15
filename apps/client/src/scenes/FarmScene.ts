@@ -309,7 +309,7 @@ export class FarmScene extends Phaser.Scene {
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
-    if (session.canWork) this.plots = new FarmPlots(session, this.groundLayer, crops)
+    if (session.canWork) this.plots = new FarmPlots(session, this.groundLayer, crops, () => this.clearing?.sync())
     else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
@@ -338,6 +338,7 @@ export class FarmScene extends Phaser.Scene {
     session.on('cellsChanged', (cells) => {
       for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
       this.plots?.refresh()
+      this.clearing?.sync()
     })
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.onAnswered(command, outcome))

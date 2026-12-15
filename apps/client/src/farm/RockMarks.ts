@@ -22,9 +22,12 @@ export class RockMarks {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** Brings one rock's marks up to what stands now: the rock with `hits` blows struck on it, or null once broken. */
-  update(spot: WildSpot, stage: string | null, hits: number, rock: Phaser.GameObjects.Image): void {
-    this.showRubble(spot, stage === null)
+  /**
+   * Brings one rock's marks up to what stands now: the rock with `hits` blows struck on it, or null once broken.
+   * Gravel shows only while broken on an untilled cell so it never hides tilled soil or watering.
+   */
+  update(spot: WildSpot, stage: string | null, hits: number, rock: Phaser.GameObjects.Image, tilled = false): void {
+    this.showRubble(spot, stage === null && !tilled)
     this.showCrack(spot, stage, hits, rock)
   }
 
@@ -48,9 +51,9 @@ export class RockMarks {
       .setVisible(true)
   }
 
-  private showRubble(spot: WildSpot, broken: boolean): void {
+  private showRubble(spot: WildSpot, show: boolean): void {
     const gravel = this.rubble.get(spot.id)
-    if (!broken) {
+    if (!show) {
       gravel?.setVisible(false)
       return
     }

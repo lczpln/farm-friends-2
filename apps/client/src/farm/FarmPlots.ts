@@ -50,6 +50,7 @@ export class FarmPlots {
     private readonly session: FarmSession,
     private readonly groundLayer: GroundLayer,
     private readonly crops: CropLayer,
+    private readonly onTill?: () => void,
   ) {
     this.refresh()
   }
@@ -100,6 +101,7 @@ export class FarmPlots {
     if (!outcome.refusal) {
       this.groundLayer.refresh(job.u, job.v)
       this.refresh()
+      if (job.action === ACTION.till) this.onTill?.()
     }
     return { action: job.action, refusal: outcome.refusal, harvest: outcome.harvest }
   }
