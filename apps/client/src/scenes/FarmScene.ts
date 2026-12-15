@@ -873,7 +873,7 @@ export class FarmScene extends Phaser.Scene {
   /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
   private markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false): boolean {
     if (!this.plots || !this.isFieldCell(cell)) return false
-    const job: WorkJob = { u: cell.u, v: cell.v, action, seedId }
+    const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag }
     const refusal = this.plots.check(job, this.work.pending)
     if (refusal) {
       this.onRefused(refusal, cell, fromDrag)
@@ -910,7 +910,7 @@ export class FarmScene extends Phaser.Scene {
 
   private afterWork(outcome: PlotOutcome, job: WorkJob): void {
     if (outcome.refusal) {
-      this.onRefused(outcome.refusal, job)
+      this.onRefused(outcome.refusal, job, job.fromDrag)
       return
     }
     const sound = WORK_SOUND[outcome.action]

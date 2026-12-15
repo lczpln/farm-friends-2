@@ -19,6 +19,8 @@ export interface WorkJob extends Job {
   action: ActionId
   /** The seed to plant, for planting jobs. */
   seedId?: string
+  /** True when queued by a drag gesture rather than a single tap. */
+  fromDrag?: boolean
 }
 
 type State = 'idle' | 'walking' | 'working'
