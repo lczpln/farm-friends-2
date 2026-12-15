@@ -5,6 +5,7 @@ import { BAKED_CHARACTER_PREFIX, CHARACTER_CYCLE, WALK_CYCLE_TIME_SCALE } from '
 import { bodyKey, cycleTag, layerKeys, layersInfoKey, type CharacterLayersInfo, type SheetLook } from './characterLook'
 import { addSheetAnimations, type AsepriteSheet, type SheetPoint } from './asepriteSheet'
 import { sheetForCycles, type SheetArea } from './sheetCycles'
+import { frameHasPixels, isTrimmedSheet, planPackedBake } from './packedBake'
 import { CharacterSheets } from './characterSheets'
 
 const PLAY_ONCE = 0
@@ -313,7 +314,13 @@ async function bakeLookOnce(
     const whole = scene.cache.json.get(bodyKey(look)) as AsepriteSheet | undefined
     if (!whole) throw new Error(`no sheet "${bodyKey(look)}": run pnpm art:export`)
     const { sheet, area } = sheetForCycles(whole, cycles)
-    bake(scene, textureKey, keys, sheet, area)
+    const layerSheets = keys.map((key) => {
+      const layer = scene.cache.json.get(key) as AsepriteSheet | undefined
+      if (!layer) throw new Error(`no sheet "${key}": run pnpm art:export`)
+      return layer
+    })
+    if (layerSheets.some(isTrimmedSheet)) bakeTrimmed(scene, textureKey, keys, layerSheets, sheet, info.frameArt)
+    else bake(scene, textureKey, keys, sheet, area)
     const entry: BakedLookEntry = { textureKey, sheet, info, points: pointsByFrame(sheet), refs: 0 }
     cache.entries.set(textureKey, entry)
     // The layers are stamped into the baked texture; release them after the frame that draws it, before the next look loads.
@@ -362,6 +369,36 @@ function bake(
   }
   texture.render()
   for (const [name, { frame }] of Object.entries(sheet.frames)) texture.add(name, 0, frame.x, frame.y, frame.w, frame.h)
+}
+
+/**
+ * Composes trimmed, packed layer sheets frame by frame into one compact DynamicTexture: each frame gets the union
+ * bounding box of its worn layers and calls `setTrim` so the sprite draws at the exact same pivot as an untrimmed sheet.
+ */
+function bakeTrimmed(
+  scene: Phaser.Scene,
+  textureKey: string,
+  layerKeys: readonly string[],
+  layerSheets: readonly AsepriteSheet[],
+  sheet: AsepriteSheet,
+  frameArt: readonly [number, number],
+): void {
+  const plan = planPackedBake(sheet, layerSheets, frameArt)
+  const texture = scene.textures.addDynamicTexture(textureKey, plan.width, plan.height)
+  if (!texture) throw new Error(`cannot make texture "${textureKey}"`)
+  for (let i = 0; i < layerKeys.length; i++) {
+    const key = layerKeys[i]!
+    const layer = layerSheets[i]!
+    for (const slot of plan.slots) {
+      if (!frameHasPixels(layer.frames[slot.name])) continue
+      texture.stamp(key, slot.name, slot.x - slot.trimX, slot.y - slot.trimY, { originX: 0, originY: 0 })
+    }
+  }
+  texture.render()
+  for (const slot of plan.slots) {
+    const added = texture.add(slot.name, 0, slot.x, slot.y, slot.w, slot.h)
+    added?.setTrim(slot.sourceW, slot.sourceH, slot.trimX, slot.trimY, slot.w, slot.h)
+  }
 }
 
 /** The frame of a layer sheet that covers `area`: the whole sheet, or a frame cut to that rectangle. */

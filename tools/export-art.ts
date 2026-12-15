@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { packCharacterSheets } from './pack-character-sheets'
 import { packGroundTileset } from './pack-ground-tileset'
 import {
   ATELIER_FONT,
@@ -165,6 +166,10 @@ const packed = packGroundTileset({
 })
 console.log(
   `copied the Tiled pieces and ground tilesets to ${MAPS_TILESET_DIR} (packed chao.png ${packed.before.width}x${packed.before.height} -> ${packed.after.width}x${packed.after.height})`,
+)
+const packedChars = packCharacterSheets(CLIENT_ASSETS_DIR)
+console.log(
+  `packed ${packedChars.pngs} character PNGs across ${packedChars.atlases} atlases (${packedChars.totalBeforeMb.toFixed(1)} MB -> ${packedChars.totalAfterMb.toFixed(1)} MB decoded, largest ${packedChars.largestSheet} at ${packedChars.maxAfterMb.toFixed(2)} MB)`,
 )
 
 copyInto(SITE_ART_DIR, [
