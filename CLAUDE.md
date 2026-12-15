@@ -44,7 +44,7 @@ it was drawn by the same artist as that house.
 - Sounds and music are code: chirp `.cx.js` files in `audio/` (entry `audio/jogo.cx.js`, shared timbres in
   `audio/kit.cx.js`), made with the `game-audio` skill (chirp, `~/.claude/skills/game-audio`, never vendored here).
   The sound map and mix targets are in `docs/audio/sound-map.md`; keep it in step when adding a sound.
-- `pnpm audio:export` builds everything (needs ffmpeg) and writes `.ogg` + `.m4a` and `manifest.json` to
+- `pnpm audio:export` builds everything (needs ffmpeg) and writes `.ogg` + `.m4a` (sfx), `.m4a` only (music) and `manifest.json` to
   `apps/client/public/assets/audio/`; never hand-edit those files. Set levels with `norm` (target peak dBFS) per
   sound, music with `vol` + a limiter. To listen: `node ~/.claude/skills/game-audio/bin/chirp.js serve audio/jogo.cx.js`.
 - Engine changes (new waves, flags) go to the chirp checkout on a branch with a test in its `test/`.

@@ -12,7 +12,7 @@ export interface AudioEntry {
   kind: AudioKind
   loop: boolean
   bus: AudioBus
-  /** Paths under the client's assets/, first the preferred format (Ogg Vorbis), then AAC for Safari/iOS. */
+  /** Paths under the client's assets/, in load-preference order (sfx: Ogg then AAC; music: AAC only). */
   urls: string[]
 }
 
@@ -21,8 +21,11 @@ export interface AudioManifest {
   variants: Record<string, string[]>
 }
 
-/** File formats exported for the client, in load-preference order. */
-export const AUDIO_FORMATS = ['ogg', 'm4a'] as const
+/** File formats exported per kind, in load-preference order. Music ships as AAC (.m4a) only (Android Chrome + iOS Safari). */
+export const AUDIO_FORMATS: Record<AudioKind, readonly string[]> = {
+  sfx: ['ogg', 'm4a'],
+  music: ['m4a'],
+}
 export const AUDIO_ASSET_DIR = 'audio'
 
 const UI_IDS = new Set([
@@ -61,7 +64,7 @@ export function buildManifest(sounds: { id: string; kind: AudioKind }[]): AudioM
       kind,
       loop: loops(id, kind),
       bus: busOf(id, kind),
-      urls: AUDIO_FORMATS.map((ext) => `${AUDIO_ASSET_DIR}/${kind}/${id}.${ext}`),
+      urls: AUDIO_FORMATS[kind].map((ext) => `${AUDIO_ASSET_DIR}/${kind}/${id}.${ext}`),
     }
     const variant = VARIANT_SUFFIX.exec(id)
     if (variant) (manifest.variants[variant[1]!] ??= []).push(id)

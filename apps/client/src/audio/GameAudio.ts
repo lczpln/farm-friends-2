@@ -3,7 +3,7 @@ import { AUDIO_BUS_VOLUME, AUDIO_DETUNE_CENTS, AUDIO_FADE_MS, AUDIO_MANIFEST_KEY
 import { SoundPrefs } from '../state/SoundPrefs'
 import { busGain } from './soundSettings'
 import { SoundStreak } from './soundStreak'
-import { pickSound, soundsFor, type SoundManifest } from './soundManifest'
+import { audioSource, pickSound, soundsFor, type SoundManifest } from './soundManifest'
 
 const CENTS_PER_SEMITONE = 100
 
@@ -42,7 +42,9 @@ export class GameAudio {
     let queued = 0
     for (const key of soundsFor(this.manifest, ids)) {
       if (this.scene.cache.audio.exists(key)) continue
-      load.audio(key, this.manifest.sounds[key]!.urls)
+      const source = audioSource(this.manifest, key)
+      if (!source) continue
+      load.audio(key, source)
       queued++
     }
     if (queued === 0) {
@@ -92,7 +94,7 @@ export class GameAudio {
    */
   playAcrossScenes(id: string): void {
     this.load([id], () => {
-      if (!this.scene.sys.isActive()) return
+      if (!this.scene.sys.isActive() || !this.scene.cache.audio.exists(id)) return
       let music = this.scene.sound.get(id)
       if (!music) {
         music = this.scene.sound.add(id, { loop: true, volume: 0 })

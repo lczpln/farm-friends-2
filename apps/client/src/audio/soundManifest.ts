@@ -16,3 +16,13 @@ export function pickSound(manifest: SoundManifest, id: string, random: () => num
 export function soundsFor(manifest: SoundManifest, ids: readonly string[]): string[] {
   return [...new Set(ids.flatMap((id) => manifest.variants[id] ?? (manifest.sounds[id] ? [id] : [])))]
 }
+
+/**
+ * The URL(s) to pass to the loader: the single file directly when only one format is published (music ships as .m4a
+ * only), or the format list when several exist (sfx).
+ */
+export function audioSource(manifest: SoundManifest, key: string): string | string[] | undefined {
+  const urls = manifest.sounds[key]?.urls
+  if (!urls || urls.length === 0) return undefined
+  return urls.length === 1 ? urls[0] : urls
+}

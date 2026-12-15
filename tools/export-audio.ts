@@ -1,6 +1,7 @@
 /**
- * Builds every sound in audio/jogo.cx.js with chirp (the game-audio skill) and copies the Ogg + AAC files the
- * client loads to apps/client/public/assets/audio/, with manifest.json (see tools/audio-manifest.ts).
+ * Builds every sound in audio/jogo.cx.js with chirp (the game-audio skill) and copies the files the
+ * client loads (sfx: Ogg + AAC, music: AAC only) to apps/client/public/assets/audio/, with manifest.json
+ * (see tools/audio-manifest.ts).
  * usage: pnpm audio:export [--chirp path/to/chirp/bin/chirp.js]   (or set CHIRP)
  * Needs ffmpeg on PATH. The engine is never vendored here.
  */
@@ -34,9 +35,11 @@ for (const kind of KINDS) {
   mkdirSync(to, { recursive: true })
   for (const file of readdirSync(from).filter((f) => f.endsWith('.wav'))) {
     const id = file.slice(0, -'.wav'.length)
-    for (const ext of AUDIO_FORMATS) copyFileSync(join(from, `${id}.${ext}`), join(to, `${id}.${ext}`))
+    for (const ext of AUDIO_FORMATS[kind]) copyFileSync(join(from, `${id}.${ext}`), join(to, `${id}.${ext}`))
     sounds.push({ id, kind })
   }
 }
 writeFileSync(join(CLIENT_AUDIO_DIR, 'manifest.json'), JSON.stringify(buildManifest(sounds), null, 2) + '\n')
-console.log(`copied ${sounds.length} sounds (${AUDIO_FORMATS.join(' + ')}) to ${CLIENT_AUDIO_DIR}`)
+console.log(
+  `copied ${sounds.length} sounds (sfx: ${AUDIO_FORMATS.sfx.join(' + ')}, music: ${AUDIO_FORMATS.music.join(' + ')}) to ${CLIENT_AUDIO_DIR}`,
+)
