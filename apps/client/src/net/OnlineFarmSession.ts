@@ -18,7 +18,9 @@ import { SessionEvents, type FarmSession, type FarmSessionEvents } from '../farm
 import type { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { ClockSync } from './ClockSync'
+import { onRoomMessage } from './onRoomMessage'
 import { PositionReporter } from './PositionReporter'
+import { sendIfOpen } from './sendIfOpen'
 
 /** A visitor never works the farm: every intent is refused on the spot (the server would refuse it too). */
 const VISITOR_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
@@ -55,22 +57,22 @@ export class OwnerFarmSession implements FarmSession {
     this.store = new PlayerStore(this.predicted.state.doc, clock)
     this.biome = first.doc.farm.biome
     this.reporter = new PositionReporter(room)
-    room.onMessage(FARM_MSG.doc, (message: DocMessage) => this.onDoc(message))
-    room.onMessage(FARM_MSG.applied, (message: AppliedMessage) => this.onApplied(message))
-    room.onMessage(FARM_MSG.refused, (message: RefusedMessage) => this.onRefused(message))
-    room.onMessage(FARM_MSG.correct, (message: CorrectMessage) => this.onCorrect(message))
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
+    onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
+    onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))
+    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => this.onCorrect(message))
   }
 
   /** Waits for the owner's doc (sent on joining), then plays on it. `mapGround` becomes the farm's ground. */
   static start(room: Room, clock: GameClock, mapGround: Ground, wilds: WildSpots): Promise<OwnerFarmSession> {
     const sync = new ClockSync(room, clock)
     return new Promise((resolve) => {
-      const stop = room.onMessage(FARM_MSG.doc, (first: DocMessage) => {
+      const stop = onRoomMessage<DocMessage>(room, FARM_MSG.doc, (first) => {
         stop()
         resolve(new OwnerFarmSession(room, clock, sync, first, mapGround, wilds))
       })
       // Answers sent before the doc are already in it.
-      room.onMessage(FARM_MSG.applied, () => undefined)
+      onRoomMessage(room, FARM_MSG.applied, () => undefined)
     })
   }
 
@@ -82,7 +84,7 @@ export class OwnerFarmSession implements FarmSession {
     this.reporter.flush()
     const { outcome, seq } = this.predicted.run(command, this.clock.now())
     if (seq === null) return outcome
-    this.room.send(FARM_MSG.command, { seq, command })
+    sendIfOpen(this.room, FARM_MSG.command, { seq, command })
     this.store.changed()
     return outcome
   }
@@ -110,7 +112,7 @@ export class OwnerFarmSession implements FarmSession {
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.answeredSeq)
     this.reporter.forget()
     this.reporter.flush()
-    for (const { seq, command } of this.predicted.unanswered) this.room.send(FARM_MSG.command, { seq, command })
+    for (const { seq, command } of this.predicted.unanswered) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
     this.store.changed()
     if (cells.length > 0) this.events.emit('cellsChanged', cells)
   }
@@ -159,7 +161,7 @@ export class VisitorFarmSession implements FarmSession {
     sync.seed(own.serverTime)
     this.store = new PlayerStore(own.doc, clock)
     this.reporter = new PositionReporter(room)
-    room.onMessage(FARM_MSG.correct, (message: CorrectMessage) => {
+    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => {
       this.reporter.corrected(message)
       this.events.emit('corrected', message)
     })
@@ -169,7 +171,7 @@ export class VisitorFarmSession implements FarmSession {
   static start(room: Room, clock: GameClock, ground: Ground, wilds: WildSpots): Promise<VisitorFarmSession> {
     const sync = new ClockSync(room, clock)
     return new Promise((resolve) => {
-      const stop = room.onMessage(FARM_MSG.doc, (own: DocMessage) => {
+      const stop = onRoomMessage<DocMessage>(room, FARM_MSG.doc, (own) => {
         stop()
         resolve(new VisitorFarmSession(room, sync, clock, ground, wilds, own))
       })

@@ -53,3 +53,12 @@ export class ErrorReporter {
     })
   }
 }
+
+/** The page's shared reporter, installed in main.ts. */
+export const errorReporter = new ErrorReporter()
+
+/** Sends a caught error to ErrorReporter without rethrowing, so the game loop keeps running. */
+export function reportClientError(thrown: unknown, reporter: ErrorReporter = errorReporter): void {
+  console.error('[client]', thrown)
+  reporter.report(CLIENT_ERROR_KIND.error, thrown)
+}

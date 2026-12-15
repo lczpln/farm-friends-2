@@ -33,6 +33,7 @@ import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
 import { NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
+import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
@@ -44,6 +45,7 @@ import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
+import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
 import { parseLook } from '../net/parseLook'
@@ -164,7 +166,7 @@ export class VillageScene extends Phaser.Scene {
       room = joined.room
       clock = new GameClock()
       sync = new ClockSync(room, clock)
-      const doc = new Promise<DocMessage>((resolve) => room.onMessage(FARM_MSG.doc, resolve))
+      const doc = new Promise<DocMessage>((resolve) => onRoomMessage<DocMessage>(room, FARM_MSG.doc, resolve))
       const [me, first] = await Promise.all([ownFarmer(room), doc])
       arrival = { doc: first, x: me.x, y: me.y, look: parseLook(me.look) }
     } catch (error) {
@@ -226,7 +228,7 @@ export class VillageScene extends Phaser.Scene {
     this.closedHomes = new ClosedHomes(this, this.map)
     this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)
-    room.onMessage(FARM_MSG.correct, (at: CorrectMessage) => {
+    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
       this.player.placeAt(at.x, at.y)
     })
@@ -312,7 +314,15 @@ export class VillageScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (!this.room || !this.walker) return
-    this.walker.update(deltaMs)
+    try {
+      this.step(deltaMs)
+    } catch (error) {
+      reportClientError(error)
+    }
+  }
+
+  private step(deltaMs: number): void {
+    this.walker!.update(deltaMs)
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
