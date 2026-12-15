@@ -70,4 +70,26 @@ describe('SoilPainter (way 3)', () => {
     expect(tool.tap({ u: 4, v: 4 })).toBe('none')
     expect(marks).toEqual(['water@2,2'])
   })
+
+  it('tells drag painting apart from single taps so tilled cells can be skipped silently on drag', () => {
+    const calls: { u: number; v: number; fromDrag: boolean | undefined }[] = []
+    const tool = new SoilPainter(
+      (cell, _action, _seedId, fromDrag) => {
+        calls.push({ u: cell.u, v: cell.v, fromDrag })
+        return cell.u !== 3
+      },
+      (cell) => cell.u < FIELD_EDGE,
+    )
+    tool.press(ACTION.till, { u: 2, v: 2 })
+    tool.release()
+    tool.tap({ u: 3, v: 2 })
+    tool.dragOver({ u: 3, v: 2 })
+    tool.dragOver({ u: 4, v: 2 })
+    expect(calls).toEqual([
+      { u: 2, v: 2, fromDrag: false },
+      { u: 3, v: 2, fromDrag: false },
+      { u: 3, v: 2, fromDrag: true },
+      { u: 4, v: 2, fromDrag: true },
+    ])
+  })
 })

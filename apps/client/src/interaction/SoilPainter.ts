@@ -6,8 +6,8 @@ export interface Cell {
   v: number
 }
 
-/** Marks a cell with an action (and the seed, for planting); returns false where it cannot be done there. */
-export type MarkCell = (cell: Cell, action: ActionId, seedId?: string) => boolean
+/** Marks a cell with an action (and the seed, for planting); `fromDrag` is true while painting across cells. */
+export type MarkCell = (cell: Cell, action: ActionId, seedId?: string, fromDrag?: boolean) => boolean
 
 /** Whether the tool in hand could ever work this cell (in the field, nothing built on it), now or later. */
 export type WorksCell = (cell: Cell) => boolean
@@ -71,14 +71,14 @@ export class SoilPainter {
     if (cell.u === this.lastU && cell.v === this.lastV) return
     this.lastU = cell.u
     this.lastV = cell.v
-    this.mark(cell, this.pressedAction, this.pressedSeed)
+    this.mark(cell, this.pressedAction, this.pressedSeed, true)
   }
 
   /** The finger lifted. A press that never travelled was a tap on the bubble: hold the tool. */
   release(): void {
     if (this.mode === 'pressed' && this.pressedAction && this.origin) {
       this.mode = 'holding'
-      this.mark(this.origin, this.pressedAction, this.pressedSeed)
+      this.mark(this.origin, this.pressedAction, this.pressedSeed, false)
     } else if (this.mode === 'dragging') {
       this.mode = 'idle'
     }
@@ -95,7 +95,7 @@ export class SoilPainter {
       this.done()
       return 'putDown'
     }
-    this.mark(cell, this.pressedAction, this.pressedSeed)
+    this.mark(cell, this.pressedAction, this.pressedSeed, false)
     return 'marked'
   }
 
