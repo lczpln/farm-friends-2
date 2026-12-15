@@ -8,7 +8,9 @@ import {
   WORK_MARK_DONE_POOL,
   WORK_MARK_KEY,
   WORK_MARK_PULSE,
+  WORK_MARK_REFUSED,
 } from '../constants/interaction'
+import { shakeFeel } from '../ui/kit/feel'
 import type { Job } from './nearestJob'
 
 const CELL_CENTRE = 0.5
@@ -23,6 +25,8 @@ export class WorkMarks {
   /** Pulse phase of each mark, by its cell (set when the marks are laid). */
   private readonly phases: number[] = []
   private readonly done: Phaser.GameObjects.Image[] = []
+  private readonly refused: Phaser.GameObjects.Image
+  private refusedTween: Phaser.Tweens.Tween | undefined
   private nextDone = 0
   private clockMs = 0
   private readonly scratch = vec2()
@@ -33,6 +37,7 @@ export class WorkMarks {
       this.phases.push(0)
     }
     for (let i = 0; i < WORK_MARK_DONE_POOL; i++) this.done.push(this.addMark(WORK_MARK_CURRENT_KEY))
+    this.refused = this.addMark(WORK_MARK_CURRENT_KEY)
   }
 
   /** Lays the marks on the waiting cells; `current` (one of them) is the cell being worked. */
@@ -61,6 +66,17 @@ export class WorkMarks {
       duration: WORK_MARK_DONE.durationMs,
       ease: 'Quad.easeOut',
       onComplete: () => mark.setVisible(false),
+    })
+  }
+
+  /** A cell's work was refused: its mark shakes sideways and disappears. */
+  refuse(job: Job): void {
+    this.refusedTween?.stop()
+    this.place(this.refused, job)
+    this.refused.setVisible(true).setAlpha(1).setScale(1)
+    this.refusedTween = shakeFeel(this.scene, [this.refused], WORK_MARK_REFUSED, () => {
+      this.refused.setVisible(false)
+      this.refusedTween = undefined
     })
   }
 

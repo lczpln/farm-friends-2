@@ -372,7 +372,7 @@ export class FarmScene extends Phaser.Scene {
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.performWork(job))
     this.painter = new SoilPainter(
-      (cell, action, seedId) => this.markCell(cell, action, seedId),
+      (cell, action, seedId, fromDrag) => this.markCell(cell, action, seedId, fromDrag),
       (cell) => this.isFieldCell(cell),
     )
     this.chip = new ToolChip(this, () => this.putToolAway())
@@ -712,14 +712,16 @@ export class FarmScene extends Phaser.Scene {
       return
     }
     const target = this.interactions.at(tile, over)
-    const shown = !this.plots
-      ? { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
-      : target.target === `zone:${ZONE_KIND.plot}`
-        ? this.plotTarget(target, cell.u, cell.v)
-        : target
+    const shown = this.shownTarget(target, cell)
     this.lastTapped = shown
     this.bubbles.show(shown)
     this.audio.play(SOUND.bubbles)
+  }
+
+  /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
+  private shownTarget(target: Interactable, cell: Cell): Interactable {
+    if (!this.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
@@ -742,8 +744,9 @@ export class FarmScene extends Phaser.Scene {
     if (this.playBlocked) return
     const target = this.interactions.nearest(this.player.position)
     if (!target) return
-    this.lastTapped = target
-    this.bubbles.show(target)
+    const shown = this.shownTarget(target, cellOf(target.tile.x, target.tile.y))
+    this.lastTapped = shown
+    this.bubbles.show(shown)
     this.audio.play(SOUND.bubbles)
   }
 
@@ -809,8 +812,14 @@ export class FarmScene extends Phaser.Scene {
     return { iconId: ACTION_ICONS[choice.action] }
   }
 
-  /** A refusal worth a sound says no; an empty can also says where to fill it. */
-  private onRefused(refusal: FarmRefusal): void {
+  /** A refusal worth a sound says no; a single hoe tap on already tilled soil also shakes its mark. */
+  private onRefused(refusal: FarmRefusal, cell?: Cell, fromDrag = false): void {
+    if (refusal === FARM_REFUSAL.cannotTill) {
+      if (fromDrag) return
+      this.audio.play(SOUND.denied)
+      if (cell) this.work.refuse(cell)
+      return
+    }
     if (REFUSALS_TO_SOUND.has(refusal)) this.audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) this.feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) this.toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
@@ -862,12 +871,12 @@ export class FarmScene extends Phaser.Scene {
   }
 
   /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
-  private markCell(cell: Cell, action: ActionId, seedId?: string): boolean {
+  private markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false): boolean {
     if (!this.plots || !this.isFieldCell(cell)) return false
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId }
     const refusal = this.plots.check(job, this.work.pending)
     if (refusal) {
-      this.onRefused(refusal)
+      this.onRefused(refusal, cell, fromDrag)
       return false
     }
     return this.work.add(job)
@@ -881,9 +890,9 @@ export class FarmScene extends Phaser.Scene {
     )
   }
 
-  /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. */
-  private performWork(job: WorkJob): void {
-    if (!this.plots) return
+  /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. Returns false when refused. */
+  private performWork(job: WorkJob): boolean {
+    if (!this.plots) return false
     // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
     if (job.action === ACTION.harvest && !this.plots.check(job, [])) this.crops.popAt(job.u, job.v)
     const outcome = this.plots.perform(job)
@@ -896,11 +905,12 @@ export class FarmScene extends Phaser.Scene {
     }
     this.afterWork(outcome, job)
     if (this.work.pending.length <= 1 && !this.painter.paintsOnDrag) this.costTag.hide()
+    return !outcome.refusal
   }
 
   private afterWork(outcome: PlotOutcome, job: WorkJob): void {
     if (outcome.refusal) {
-      this.onRefused(outcome.refusal)
+      this.onRefused(outcome.refusal, job)
       return
     }
     const sound = WORK_SOUND[outcome.action]

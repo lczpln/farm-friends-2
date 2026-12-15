@@ -40,7 +40,7 @@ export class WorkQueue {
     scene: Phaser.Scene,
     private readonly player: Player,
     private readonly collision: CollisionGrid,
-    private readonly perform: (job: WorkJob) => void,
+    private readonly perform: (job: WorkJob) => boolean,
   ) {
     this.marks = new WorkMarks(scene)
   }
@@ -61,6 +61,11 @@ export class WorkQueue {
     this.jobs.push(job)
     this.syncMarkers()
     return true
+  }
+
+  /** Shakes a brief mark on a cell whose work was refused, then removes it. */
+  refuse(cell: Job): void {
+    this.marks.refuse(cell)
   }
 
   /** Drops every mark and stops the work (a walk order or the keyboard takes over). */
@@ -115,11 +120,10 @@ export class WorkQueue {
     this.syncMarkers()
   }
 
-  /** The tool lands: the rule is applied and the mark fades. */
+  /** The tool lands: the rule is applied and the mark fades (unless refused). */
   private land(job: WorkJob): void {
     this.landed = true
-    this.perform(job)
-    this.marks.finish(job)
+    if (this.perform(job)) this.marks.finish(job)
   }
 
   /** Removes the job; lands it first if the farmer worked it and it has not landed yet. */

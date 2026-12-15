@@ -144,6 +144,8 @@ export const WORK_MARK_PULSE = { low: 0.62, high: 1, periodMs: 1200, phasePerCel
 export const WORK_MARK_DONE = { scale: 1.25, durationMs: 240 } as const
 /** Done marks fading at once, at most (a small pool). */
 export const WORK_MARK_DONE_POOL = 8
+/** A refused cell's mark shakes sideways and disappears (same swing shape as LEVEL_UP.shake). */
+export const WORK_MARK_REFUSED = { px: atDensity(1), swings: 3, ms: 180 } as const
 
 /** The target of a tap inside a door's area: `door:<door name>`. */
 export const DOOR_TARGET_PREFIX = 'door:'
