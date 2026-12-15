@@ -12,6 +12,7 @@ import type Phaser from 'phaser'
 import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
 import { DEPTH } from '../constants/depth'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
+import { onRoomMessage } from '../net/onRoomMessage'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
 import { formatReis } from '../ui/formatReis'
@@ -74,7 +75,7 @@ export class DaniloOnFarm {
     private readonly parts: DaniloParts,
   ) {
     this.note = new DaniloNote(scene)
-    room.onMessage(FARM_MSG.danilo, (said: DaniloSaidMessage) => this.onSaid(said))
+    onRoomMessage<DaniloSaidMessage>(room, FARM_MSG.danilo, (said) => this.onSaid(said))
   }
 
   /** The farm is on screen: a waiting note may open now. */

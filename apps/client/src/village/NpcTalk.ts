@@ -13,6 +13,8 @@ import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { NEPHEW_WORD } from '../constants/entry'
 import { NPC_CLOSED_NOTE } from '../constants/village'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
 import { openSpeechBox } from '../ui/speechBox'
 import type { Toast } from '../ui/kit/Toast'
@@ -37,7 +39,7 @@ export class NpcTalk {
     /** The player's body: Tio Cedinho calls them sobrinho or sobrinha. */
     private readonly body: () => CharacterBody,
   ) {
-    room.onMessage(VILLAGE_MSG.said, (reply: NpcSaidReply) => this.onSaid(reply))
+    onRoomMessage<NpcSaidReply>(room, VILLAGE_MSG.said, (reply) => this.onSaid(reply))
   }
 
   /** Who is talking now, if anyone. */
@@ -57,7 +59,7 @@ export class NpcTalk {
   /** Asks the room to talk to an NPC (the farmer is beside them). */
   ask(npc: VillageNpcId): void {
     if (this.box) return
-    this.room.send(VILLAGE_MSG.talk, { npc } satisfies NpcTalkRequest)
+    sendIfOpen(this.room, VILLAGE_MSG.talk, { npc } satisfies NpcTalkRequest)
   }
 
   /** A closed door or a sleeping NPC answers, never nothing (docs/design/village.md section 3): when they open. */

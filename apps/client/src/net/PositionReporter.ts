@@ -1,6 +1,7 @@
 import { FARM_MSG, MOVE_SEND_INTERVAL_MS, type Facing, type MoveMessage, type Vec2 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { POSITION_EPSILON_TILES } from '../constants/net'
+import { sendIfOpen } from './sendIfOpen'
 
 /**
  * Sends the farmer's position to the room a few times a second while it changes (the client walks at once; the
@@ -37,7 +38,7 @@ export class PositionReporter {
       c.facing === this.last.facing &&
       c.moving === this.last.moving
     if (same) return
-    this.room.send(FARM_MSG.move, c)
+    if (!sendIfOpen(this.room, FARM_MSG.move, c)) return
     Object.assign(this.last, c)
     this.sentAt = now
   }

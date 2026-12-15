@@ -2,6 +2,8 @@ import { FARM_MSG, type TimeReply } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { CLOCK_SYNC } from '../constants/net'
 import type { GameClock } from '../state/GameClock'
+import { onRoomMessage } from './onRoomMessage'
+import { sendIfOpen } from './sendIfOpen'
 
 /**
  * Keeps the game clock on the server's: asks the time a few times and trusts the reply with the shortest round trip
@@ -19,7 +21,7 @@ export class ClockSync {
     private readonly room: Room,
     private readonly clock: GameClock,
   ) {
-    room.onMessage(FARM_MSG.time, (reply: TimeReply) => this.onReply(reply))
+    onRoomMessage<TimeReply>(room, FARM_MSG.time, (reply) => this.onReply(reply))
     // Requests sent while the connection was down were lost.
     room.onReconnect(() => this.burst())
     this.burst()
@@ -40,7 +42,10 @@ export class ClockSync {
   private burst(): void {
     this.best = null
     for (let i = 0; i < CLOCK_SYNC.samples; i++) {
-      window.setTimeout(() => this.room.send(FARM_MSG.time, { clientTime: Date.now() }), i * CLOCK_SYNC.spacingMs)
+      window.setTimeout(
+        () => sendIfOpen(this.room, FARM_MSG.time, { clientTime: Date.now() }),
+        i * CLOCK_SYNC.spacingMs,
+      )
     }
   }
 

@@ -1,6 +1,8 @@
 import { TRAVEL_MSG, type MapId, type TravelReply, type TravelRequest } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { TRAVEL_ANSWER_TIMEOUT_MS } from '../constants/net'
+import { onRoomMessage } from './onRoomMessage'
+import { sendIfOpen } from './sendIfOpen'
 
 /**
  * Asks the room to let the player through a door (the server checks they stand at it and moves them in their doc).
@@ -9,7 +11,7 @@ import { TRAVEL_ANSWER_TIMEOUT_MS } from '../constants/net'
 export function requestTravel(room: Room, door: string): Promise<MapId | null> {
   return new Promise((resolve) => {
     const timer = window.setTimeout(() => finish(null), TRAVEL_ANSWER_TIMEOUT_MS)
-    const stop = room.onMessage(TRAVEL_MSG.traveled, (reply: TravelReply) => {
+    const stop = onRoomMessage<TravelReply>(room, TRAVEL_MSG.traveled, (reply) => {
       if (reply.door === door) finish(reply.mapId)
     })
     function finish(mapId: MapId | null): void {
@@ -17,6 +19,6 @@ export function requestTravel(room: Room, door: string): Promise<MapId | null> {
       stop()
       resolve(mapId)
     }
-    room.send(TRAVEL_MSG.travel, { door } satisfies TravelRequest)
+    if (!sendIfOpen(room, TRAVEL_MSG.travel, { door } satisfies TravelRequest)) finish(null)
   })
 }

@@ -64,6 +64,7 @@ import { SCENE_KEY } from '../constants/scenes'
 import { TOUCH_FEEDBACK, LOW_ENERGY, PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
+import { reportClientError } from '../debug/errorReporter'
 import { Player } from '../entities/Player'
 import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots, type PlotOutcome } from '../farm/FarmPlots'
@@ -637,12 +638,20 @@ export class FarmScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (!this.session) return
+    try {
+      this.step(deltaMs)
+    } catch (error) {
+      reportClientError(error)
+    }
+  }
+
+  private step(deltaMs: number): void {
     this.work.update(deltaMs)
     this.clearing.update(deltaMs)
     this.fishing?.update(deltaMs)
     this.walker.update(deltaMs, this.playBlocked)
     this.farmerPin.update(this.time.now)
-    this.session.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
+    this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.danilo?.update()
     if (this.player.stepLanded) {
