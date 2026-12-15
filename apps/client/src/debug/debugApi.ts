@@ -97,6 +97,8 @@ export interface DebugApi {
   }
   /** Video memory of every loaded texture (RGBA, MB) and character sheet / baked paperdoll counts. */
   textureMemory(): { mb: number; characterSheets: number; bakedPaperdolls: number }
+  /** Holds the farm's simulation step still (no walking or work) while pointer and socket events keep running. */
+  setFrozen(frozen: boolean): void
 }
 
 declare global {
@@ -200,5 +202,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     perfReset: () => probe?.reset(),
     perfStats: () => probe?.stats() ?? null,
+    setFrozen: (frozen) => {
+      scene.frozen = frozen
+    },
   }
 }

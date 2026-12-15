@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultStarterLook, GAME_PATH, HASHED_ASSETS_DIR, isBiome, STARTER_SEEDS } from '@ff2/shared'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
 import { DEV_SIGN_IN_PATH } from '../auth/devLogin/devLoginPlugin'
@@ -26,13 +26,24 @@ interface Running {
   stop: () => Promise<void>
 }
 
+let testDb: Awaited<ReturnType<typeof createTestDatabase>>
 const running: Running[] = []
+
+beforeAll(async () => {
+  testDb = await createTestDatabase()
+}, 30_000)
+
 afterEach(async () => {
   await Promise.all(running.splice(0).map((server) => server.stop()))
+  await testDb.reset()
+})
+
+afterAll(async () => {
+  await testDb.close()
 })
 
 async function startServer(env: Record<string, string>, frontEnds?: FrontEndDirs): Promise<Running> {
-  const { db, close } = await createTestDatabase()
+  const { db } = testDb
   const config = loadServerConfig({ [ENV.databaseUrl]: 'pglite://memory', [ENV.clientOrigin]: CLIENT_ORIGIN, ...env })
   const store = new GameStore(createPostgresPersistence(db))
   await store.hydrate()
@@ -54,7 +65,6 @@ async function startServer(env: Record<string, string>, frontEnds?: FrontEndDirs
     store,
     stop: async () => {
       await app.close()
-      await close()
     },
   }
   running.push(instance)
@@ -166,7 +176,7 @@ describe('HTTP server', () => {
     expect(server.store.playerCount).toBe(1)
     const seeds = server.store.getPlayer(session.user.id)?.inventory.map((stack) => [stack.itemId, stack.qty])
     expect(Object.fromEntries(seeds ?? [])).toEqual(STARTER_SEEDS)
-  }, 30_000)
+  })
   it('keeps character and farm names unique, ignoring case and accents', async () => {
     const server = await startServer({ [ENV.devLogin]: '1' })
     const look = defaultStarterLook('homem')
@@ -187,7 +197,7 @@ describe('HTTP server', () => {
     const farmTaken = await farm(second, 'sitio bom')
     expect([farmTaken.status, await farmTaken.json()]).toEqual([409, { error: 'nome-em-uso' }])
     expect((await farm(second, 'Sítio Bonito')).status).toBe(201)
-  }, 30_000)
+  })
   it('serves the site at / and the game at /jogar/, caching only hashed build files for long', async () => {
     const root = await mkdtemp(join(tmpdir(), 'ff2-front-'))
     const site = join(root, 'site')

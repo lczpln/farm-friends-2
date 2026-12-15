@@ -201,6 +201,8 @@ export class FarmScene extends Phaser.Scene {
   private readonly scratch = vec2()
   /** The last action chosen in the bubbles (scripted checks). */
   lastAction: ChosenAction | undefined
+  /** Holds the simulation step still while scripted checks drag or cut the socket; pointer events still reach the scene. */
+  frozen = false
   private entry: FarmSceneData = {}
 
   constructor() {
@@ -217,6 +219,7 @@ export class FarmScene extends Phaser.Scene {
     this.doubleTap = new DoubleTap(DOUBLE_TAP_MS)
     this.lastTapped = undefined
     this.lowEnergyWarned = false
+    this.frozen = false
     this.loading = new MapLoading(this)
     void this.connect()
   }
@@ -637,7 +640,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.session) return
+    if (!this.session || this.frozen) return
     try {
       this.step(deltaMs)
     } catch (error) {
