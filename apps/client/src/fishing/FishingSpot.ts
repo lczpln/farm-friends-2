@@ -155,8 +155,12 @@ export class FishingSpot {
     this.stop()
   }
 
-  update(deltaMs: number): void {
+  update(deltaMs: number, paused = false): void {
     if (!this.active) return
+    if (paused) {
+      if (this.state === FISHING_STATE.fighting) this.hookedAt += deltaMs
+      return
+    }
     const now = this.scene.time.now
     const line = this.line
     if (line && (this.state === FISHING_STATE.waiting || this.state === FISHING_STATE.bite)) {

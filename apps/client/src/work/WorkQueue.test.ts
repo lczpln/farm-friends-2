@@ -47,15 +47,20 @@ function fakeScene() {
 }
 
 function fakePlayer(u: number, v: number): Player {
-  return {
+  const player = {
     position: vec2(u, v),
     isWalkingPath: false,
-    stopPath: vi.fn(),
+    stopPath: vi.fn(() => {
+      player.isWalkingPath = false
+    }),
     face: vi.fn(),
     startWork: vi.fn(),
     endWork: vi.fn(),
-    walkPath: vi.fn(),
-  } as unknown as Player
+    walkPath: vi.fn(() => {
+      player.isWalkingPath = true
+    }),
+  }
+  return player as unknown as Player
 }
 
 describe('WorkQueue', () => {
@@ -72,5 +77,50 @@ describe('WorkQueue', () => {
 
     expect(landed).toEqual([{ u: 2, v: 2, action: ACTION.till, fromDrag: true }])
     expect(tweenAdd).not.toHaveBeenCalled()
+  })
+
+  it('pauses work while disconnected, keeps marks pulsing, and resumes nearest cell first', () => {
+    const { scene } = fakeScene()
+    const player = fakePlayer(2.5, 2.5)
+    const landed: WorkJob[] = []
+    const queue = new WorkQueue(scene, player, new CollisionGrid(10, 10), (job) => {
+      landed.push(job)
+      return true
+    })
+
+    queue.add({ u: 2, v: 2, action: ACTION.till })
+    queue.add({ u: 5, v: 5, action: ACTION.till })
+
+    // Start working the nearest cell, then pause before impact.
+    queue.update(WORK_IMPACT_MS.till! - 10, false)
+    expect(landed).toEqual([])
+    expect(player.startWork).toHaveBeenCalledTimes(1)
+
+    // Pausing ends the work pose and prevents the blow from landing even after more time passes.
+    queue.update(WORK_IMPACT_MS.till! * 2, true)
+    expect(player.endWork).toHaveBeenCalledTimes(1)
+    expect(landed).toEqual([])
+    expect(queue.pending).toHaveLength(2)
+
+    // Resuming continues with the nearest marked cell first.
+    queue.update(WORK_IMPACT_MS.till!, false)
+    expect(landed).toEqual([{ u: 2, v: 2, action: ACTION.till }])
+  })
+
+  it('pauses walking to a queued cell without dropping it and resumes when unpaused', () => {
+    const { scene } = fakeScene()
+    const player = fakePlayer(0.5, 0.5)
+    const queue = new WorkQueue(scene, player, new CollisionGrid(10, 10), () => true)
+
+    queue.add({ u: 4, v: 4, action: ACTION.till })
+    queue.update(16, false)
+    expect(player.walkPath).toHaveBeenCalledTimes(1)
+
+    queue.update(16, true)
+    expect(player.stopPath).toHaveBeenCalledTimes(1)
+    expect(queue.pending).toHaveLength(1)
+
+    queue.update(16, false)
+    expect(player.walkPath).toHaveBeenCalledTimes(2)
   })
 })
