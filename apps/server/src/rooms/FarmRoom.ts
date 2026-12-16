@@ -13,6 +13,7 @@ import {
   brazilDay,
   isShippingDue,
   MAP_ID,
+  markPlayerLeft,
   TRAVEL_MSG,
   checkPlace,
   executeFarmCommand,
@@ -195,6 +196,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.deps.store.markPlayerDirty(this.ownerId)
     }
     this.state.farmers.delete(client.sessionId)
+    if (farmer?.owner && !this.hasOwnerSeat()) {
+      markPlayerLeft(this.farm.doc.progress, this.deps.now())
+      this.deps.store.markPlayerDirty(this.ownerId)
+    }
   }
 
   // --- Messages -----------------------------------------------------------------------------------------------------
@@ -365,6 +370,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private ownerClient(): FarmClient | undefined {
     for (const client of this.clients) if (client.userData?.auth.playerId === this.ownerId) return client
     return undefined
+  }
+
+  private hasOwnerSeat(): boolean {
+    for (const farmer of this.state.farmers.values()) if (farmer.owner) return true
+    return false
   }
 
   /** One owner connection at a time: a new tab takes over; the old one is told so and does not come back. */

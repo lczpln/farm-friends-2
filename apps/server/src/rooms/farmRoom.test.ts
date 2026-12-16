@@ -16,8 +16,11 @@ import {
   FARM_CLOSE,
   FARM_PIECE,
   fishOf,
+  HOUR_MS,
   isFarmSeatReply,
   isNearWater,
+  levelSpan,
+  MINUTE_MS,
   perfectTaps,
   replayFight,
   plotViewOf,
@@ -635,6 +638,34 @@ describe('village rooms', () => {
       // Leaving the village without the gate keeps where the player stood there.
       await biaVillage.leave()
       expect(store.getPlayer(bia.id)!.location.mapId).toBe(MAP_ID.village)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'fills rested XP from when the owner leaves the farm room until they rejoin',
+    async () => {
+      const lu = await newFarmer('LuRest', 'Sítio Descanso')
+      const first = await joinRoom(lu.cookie)
+      await inbox<DocMessage>(first, FARM_MSG.doc).next()
+      // Stay in the room 9 minutes without leaving, then leave.
+      clockShiftMs += 9 * MINUTE_MS
+      await first.leave()
+      await until(() => store.getPlayer(lu.id)!.progress.seenAt !== undefined)
+
+      // Rejoin after only 5 minutes away (under 10 min): no rested XP.
+      clockShiftMs += 5 * MINUTE_MS
+      const second = await joinRoom(lu.cookie)
+      const docShort = await inbox<DocMessage>(second, FARM_MSG.doc).next()
+      expect(docShort.doc.progress.restedXp).toBe(0)
+      await second.leave()
+
+      // Rejoin after 5 hours away: 20 % of the level span as rested XP.
+      clockShiftMs += 5 * HOUR_MS
+      const third = await joinRoom(lu.cookie)
+      const docLong = await inbox<DocMessage>(third, FARM_MSG.doc).next()
+      expect(docLong.doc.progress.restedXp).toBe(Math.floor(0.2 * levelSpan(docLong.doc.progress.level)))
+      await third.leave()
     },
     TIMEOUT_MS,
   )

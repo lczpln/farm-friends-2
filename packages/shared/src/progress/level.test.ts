@@ -7,6 +7,7 @@ import {
   LEVEL_XP_SCALE,
   levelShare,
   levelSpan,
+  markPlayerLeft,
   seePlayer,
   totalXpToReach,
 } from './level'
@@ -45,22 +46,34 @@ describe('farm level', () => {
 describe('rested XP', () => {
   const HOUR = 3_600_000
 
-  it('fills 4 % of the level span per hour away, up to one span, and ignores short gaps', () => {
+  it('gives 20 % of the level for 5 h away and ignores absences under 10 minutes', () => {
     const progress = { level: 5, xp: 0, restedXp: 0 }
-    seePlayer(progress, 0)
+    markPlayerLeft(progress, 0)
     seePlayer(progress, AWAY_AFTER_MS - 1)
     expect(progress.restedXp).toBe(0)
-    seePlayer(progress, AWAY_AFTER_MS - 1 + 10 * HOUR)
-    expect(progress.restedXp).toBe(Math.floor(0.4 * levelSpan(5)))
+    markPlayerLeft(progress, AWAY_AFTER_MS - 1)
+    seePlayer(progress, AWAY_AFTER_MS - 1 + 5 * HOUR)
+    expect(progress.restedXp).toBe(Math.floor(0.2 * levelSpan(5)))
+  })
+
+  it('never exceeds one full level (25 h cap)', () => {
+    const progress = { level: 5, xp: 0, restedXp: 0 }
+    markPlayerLeft(progress, 0)
+    seePlayer(progress, 25 * HOUR)
+    expect(progress.restedXp).toBe(levelSpan(5))
     seePlayer(progress, 100 * HOUR)
     expect(progress.restedXp).toBe(levelSpan(5))
   })
 
-  it('doubles harvest XP while the pool lasts', () => {
+  it('doubles harvest XP until the pool runs out, then counts the remainder single', () => {
     const progress = { level: 1, xp: 0, restedXp: 15 }
     addHarvestXp(progress, 10)
     expect(progress).toMatchObject({ xp: 20, restedXp: 5 })
+    // 5 XP doubled (+10) + remaining 5 XP single (+5) = +15 total (xp 20 -> 35).
     addHarvestXp(progress, 10)
     expect(progress).toMatchObject({ xp: 35, restedXp: 0 })
+    // With pool empty, harvest XP is single.
+    addHarvestXp(progress, 10)
+    expect(progress).toMatchObject({ xp: 45, restedXp: 0 })
   })
 })
