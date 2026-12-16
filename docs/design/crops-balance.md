@@ -7,7 +7,9 @@ Game numbers for every crop: `crops-game-table.md`. More crops to pick from: `cr
 Design context: `docs/design/game-design.md` sections 6b (soil), 6c (trees), 6d (crops and pests).
 
 Goal (Lucas): players start with the fastest crops and move to slower, more profitable ones. So the ladder follows
-the **real** order from fastest to slowest, and profit per hour rises as crops get slower.
+the **real** order from fastest to slowest. Profit per hour rises as crops get slower up to the tomato; after it (#145,
+owner 2026-12-12) each new crop gives about 15 % more profit and about 5 % more XP **per planting** than the one before,
+so a slower crop pays more per harvest and for time away, and less per hour.
 
 ## 1. Real crops, fastest to slowest
 
@@ -71,7 +73,7 @@ the table):
 - **Time:** real order kept; game times on a ladder of about ×1.5 per step, from 2 min (rabanete) to **18 h**
   (café; Lucas 2026-12-05: cap around 18 h). The real cycles (25 days to 2 years) only set the **order**; the game
   times are a design choice so the slowest crop covers a night plus a working day.
-- **Profit per plot-hour** grows ×1.12 per step (about 110 → 610 réis/h). Slower = more profit per hour.
+- **Profit per plot-hour** grows ×1.12 per step up to the tomato (about 110 → 342 réis/h). After it, seed, price and XP are set by hand (the late-crop rows below): slower = more profit per harvest, less per hour (262 → 150 réis/h at the coffee). Study 2026-12-16: a player who logs in 3 times a day earns about 27 % more réis per plot per day with the slow crops; heavy players earn more XP with the fast ones.
 - **Seed cost** ≈ 60 % of the harvest's profit, so a failed or stolen harvest hurts, but not too much.
 - **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 30 per hour): fast crops level you up,
   slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 8, with rested XP (sections 4 and 6).
@@ -94,11 +96,11 @@ Prices are base price at quality ★ (stars multiply later). Currency "réis" (p
 | Abóbora | 2 h | 15 | 330 | 880 | 1 | 550 | 275 | 92 | 46 | 1 |
 | Batata | 3 h | 18 | 560 | 370 | 4 | 920 | 307 | 127 | 42 | 1 |
 | Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 342 | 160 | 40 | 1 |
-| Morango | 6 h | 24 | 1400 | 620 | 6 | 2320 | 387 | 222 | 37 | 1–2 |
-| Batata-doce | 8 h | 27 | 2100 | 1400 | 4 | 3500 | 438 | 279 | 35 | 1–2 |
-| Mandioca | 10 h | 30 | 2950 | 1550 | 5 | 4800 | 480 | 334 | 33 | 1–2 |
-| Cana | 12 h | 33 | 3950 | 2650 | 4 | 6650 | 554 | 386 | 32 | 1–2 |
-| Café | 18 h | 36 | 6600 | 2200 | 8 | 11000 | 611 | 534 | 30 | 1–3 |
+| Morango | 6 h | 24 | 950 | 420 | 6 | 1570 | 262 | 170 | 28 | 1–2 |
+| Batata-doce | 8 h | 27 | 1100 | 730 | 4 | 1820 | 228 | 175 | 22 | 1–2 |
+| Mandioca | 10 h | 30 | 1300 | 670 | 5 | 2050 | 205 | 185 | 18 | 1–2 |
+| Cana | 12 h | 33 | 1400 | 960 | 4 | 2440 | 203 | 195 | 16 | 1–2 |
+| Café | 18 h | 36 | 1700 | 550 | 8 | 2700 | 150 | 205 | 11 | 1–3 |
 
 **Trees** are not on this ladder: they come from the nursery (viveiro repair), take days of real time to the first
 fruit (proposed: uva 3 days, jabuticaba 5, laranja 6, manga 7), then give a harvest every 1–2 days in their season,
