@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { NOTICE_SCENE } from '../../constants/entryArt'
-import { FEEL, PAPER_LABEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { FEEL, PAPER_LABEL, LABEL_FONT_KEY, TOAST_LAYER, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { addScreenText } from '../paperSlice'
 import { CutPaper } from './CutPaper'
@@ -21,7 +21,7 @@ export class Toast {
     /** The paper's top on the screen (art px); notices sit under the top bar. */
     private top: number = FEEL.toastTop,
     /** Draw order: over the HUD by default; a sheet's own notices go over the sheet. */
-    depth: number = UI_DEPTH + 6,
+    depth: number = UI_DEPTH + TOAST_LAYER.paper,
   ) {
     this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, depth)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)

@@ -58,7 +58,7 @@ export function isWorkableCell(map: GameMap, u: number, v: number): boolean {
 
 /**
  * Where a command may happen (the server's check; the farm rules check the rest): plot work inside the field and
- * within the farmer's reach, the well and the shipping box only standing by them. `slack` widens every reach (the
+ * within the farmer's reach, the well, the shipping box and the seed crate only standing by them. `slack` widens every reach (the
  * server passes POSITION_SLACK_TILES for a position that arrives a little late).
  */
 /** Where a wild thing's foot stands now (tiles), by its doc key; undefined when nothing does. */
@@ -110,8 +110,8 @@ export function checkPlace(
     case FARM_COMMAND.readNote:
       return null
     case FARM_COMMAND.buySeed:
-      // Provisional seed tab in the bag (Lucas, 2026-12-06): buys anywhere until the village shop exists.
-      return null
+      // Seeds on the farm come from Tia Lurdinha's crate at the gate (#135): only standing by it.
+      return isNearPiece(map, farmer, FARM_PIECE.seedCrate, slack) ? null : PLACE_REFUSAL.tooFar
   }
 }
 

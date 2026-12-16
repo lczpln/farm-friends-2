@@ -3,6 +3,7 @@ import { ENERGY_COST } from '@ff2/shared'
 import {
   api,
   bubbleOf,
+  cameraSettled,
   openGame,
   startingAt,
   plantByDrag,
@@ -11,6 +12,7 @@ import {
   settled,
   tapTile,
   waitForWorkDone,
+  walkTo,
 } from './game'
 
 // Growth, harvest, the shipping box at midnight and energy refusals need the server's clock to move: they are
@@ -63,7 +65,9 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
-test('the shipping box opens its panel; the farm Bolsa has no provisional seed tab', async ({ page }) => {
+test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, the seed crate sells a seed', async ({
+  page,
+}) => {
   await openGame(page, startingAt(10.5, 32.5))
   // A point on the box's sprite (out by the gate), a little above its foot.
   await tapTile(page, 9.7, 31.0)
@@ -78,4 +82,24 @@ test('the shipping box opens its panel; the farm Bolsa has no provisional seed t
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
   await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 0)
   expect(await api(page, () => window.__ff2!.bagTabOnPage(1))).toBeNull()
+  await page.mouse.click(bagButton.x, bagButton.y)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === -1)
+
+  // Tia Lurdinha's seed crate across the path (#135): Comprar opens its tab; a tap selects the radish, a second buys
+  // one on the server.
+  const start = await api(page, () => window.__ff2!.player())
+  const seedsBefore = start.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
+  await walkTo(page, 12.5, 32.5)
+  await cameraSettled(page)
+  await tapTile(page, 14.1, 33.2)
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'crate-buy'))
+  const buy = await bubbleOf(page, 'crate-buy')
+  await page.mouse.click(buy.x, buy.y)
+  const radish = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
+  await page.mouse.click(radish.x, radish.y)
+  await page.mouse.click(radish.x, radish.y)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  const after = await api(page, () => window.__ff2!.player())
+  expect(after.reis).toBe(start.reis - 2)
+  expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(seedsBefore + 1)
 })

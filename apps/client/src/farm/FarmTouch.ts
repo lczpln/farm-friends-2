@@ -203,7 +203,9 @@ export class FarmTouch {
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
     } else if (choice.action === ACTION.ship) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openShippingBox())
-    else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
+    else if (choice.action === ACTION.crateBuy) {
+      p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openSeedCrate())
+    } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
   }

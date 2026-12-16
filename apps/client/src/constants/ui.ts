@@ -60,10 +60,23 @@ export const BAG = {
   maxStars: 3,
   /** The selected slot: a lit rim and a small swell (its name is in the footer). */
   selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
+  /**
+   * A sold-out slot (the seed crate, #135, critic r1): slot and icon at this alpha and the icon without colour
+   * (ColorMatrix saturate), so it reads "sold out", not an empty slot; its "0" stays at full strength.
+   */
+  dimmedAlpha: 0.6,
+  dimmedSaturate: -1,
 } as const
 
 /** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
-export const BAG_TAB_ICON = { bag: 'bolsa', seeds: 'semente', toShip: 'moeda', inBox: 'caixote' } as const
+export const BAG_TAB_ICON = {
+  bag: 'bolsa',
+  seeds: 'semente',
+  toShip: 'moeda',
+  inBox: 'caixote',
+  /** Tia Lurdinha's seed crate at the gate (#135, art #136). */
+  seedCrate: 'caixote-sementes',
+} as const
 
 /** The Bolsa button: a hop when something lands in it, a squash when pressed, a green pip while something is new. */
 export const BAG_BUTTON = {
@@ -253,6 +266,11 @@ export const TAKE_OVER = {
   hintAlpha: 0.7,
 } as const
 /** Draw order of the other-tab sheet (added to UI_DEPTH): over everything, the Nível menu included. */
+/**
+ * The toast over the open sheets (bag, menu): a notice that answers a tap in a sheet must read at full strength, never
+ * under the sheet's dim (critic, #135 r2); under the taken-over panel and the level-up show.
+ */
+export const TOAST_LAYER = { paper: 54, content: 55 } as const
 export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, close: 64, closeIcon: 65 } as const
 
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */

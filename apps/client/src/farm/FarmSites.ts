@@ -11,6 +11,7 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import { squashFeel } from '../ui/kit/feel'
 import type { FarmSession } from './FarmSession'
+import type { SeedCrate } from './SeedCrate'
 import type { FarmBagViews } from './bagViews'
 import type { ScreenSpace } from './ScreenSpace'
 import type { WorkEffects } from './WorkEffects'
@@ -28,13 +29,15 @@ export interface FarmSiteParts {
   bagViews: FarmBagViews
   /** The well's picture on the map, which squashes when the can is filled. */
   well: Phaser.GameObjects.Image | undefined
+  /** Tia Lurdinha's seed crate by the gate; only on one's own farm. */
+  seedCrate: SeedCrate | undefined
   /** The pond's fishing; only on one's own farm. */
   fishing: FishingSpot | undefined
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
 }
 
-/** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can) and the shipping box. */
+/** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can), the shipping box and the seed crate. */
 export class FarmSites {
   constructor(private readonly parts: FarmSiteParts) {}
 
@@ -68,6 +71,12 @@ export class FarmSites {
   openShippingBox(): void {
     if (!this.isNear(FARM_PIECE.shippingBox)) return
     this.parts.bag.open(this.parts.bagViews.shipping)
+  }
+
+  /** At the seed crate: its sheet opens on the seeds it sells (#135). */
+  openSeedCrate(): void {
+    if (!this.isNear(FARM_PIECE.seedCrate)) return
+    this.parts.seedCrate?.open()
   }
 
   private wellPiece(): MapPiece | undefined {
