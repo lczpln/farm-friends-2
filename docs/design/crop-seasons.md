@@ -76,9 +76,9 @@ Average speed per season (1 = full speed):
 | Tomate | 17–24 | yes | 0.75 | 1 | 0.75 | 0.96 | 0.75 | 0.90 | 0.67 | 0.98 |
 | Morango | 13–20 | yes | 0.50 | 0.88 | 0.54 | 0.94 | 0.70 | 1 | 0.50 | 0.69 |
 | Batata-doce | 21–32 | no | 1 | 0.90 | 1 | 0.73 | 0.92 | 0.56 | 1 | 1 |
-| Mandioca | 15–32 | no | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Cana | 21–34 | no | 1 | 0.90 | 1 | 0.73 | 0.92 | 0.56 | 1 | 1 |
-| Café | 15–22 | yes | 0.59 | 0.98 | 0.69 | 0.96 | 0.75 | 1 | 0.50 | 0.88 |
+| Milho-pipoca | 18–30 | no | 1 | 1 | 1 | 0.98 | 1 | 0.81 | 1 | 1 |
+| Cebola | 13–24 | yes | 0.75 | 1 | 0.75 | 0.96 | 0.75 | 1 | 0.67 | 0.98 |
+| Algodão | 20–30 | yes | 0.75 | 0.96 | 0.75 | 0.79 | 0.73 | 0.63 | 0.79 | 1 |
 
 Each biome gets a character from the same rule: **rio** is gentle (no crop below 0.85 in the dry season);
 **campo** is hot, so cool crops suffer in summer, and its dry winter is the vegetable season; **serra** has a mild
@@ -111,13 +111,12 @@ Fruit-tree months follow the sources in `crops-balance.md` and `crops-catalogue.
 four start months (players join at any time), against a world without seasons. Crops, XP curve (×8) and rested XP are
 the game's own (@ff2/shared).
 
-| Player | Days later to the last crop (café) | Money after 120 days | Plantings below full speed |
+| Player | Days later to the last crop (algodão) | Money after 120 days | Plantings below full speed |
 |---|---|---|---|
-| Casual (4 looks a day) | −0.5 to +12.8 | −5 to −23 % | 3–43 % |
-| Mínimo (2 looks a day) | −0.5 to +1.5 | 0 to −6 % | 17–61 % |
+| Casual (4 looks a day) | 0 to +4 | −1 to −10 % | 5–36 % |
+| Mínimo (2 looks a day) | 0 to +2 | 0 to −2 % | 8–87 % |
 
-The casual player's +12.8 days are the months-1 and 10 starts: with levels now taking about 3 days each past Nível 30
-(#144), one slow month moves the level-36 day by several days. Owner 2026-12-16: start hard and loosen later.
+The limits below are kept at the values of #145 (start hard, loosen later: owner 2026-12-16); the beta list of #326 (shorter crops, no 12 h or 18 h crop) sits well inside them.
 
 - Seasons change **what** players plant (up to 3 in 4 plantings in some biome-months are not at full speed), but
   barely change **how fast** they progress.
@@ -125,9 +124,10 @@ The casual player's +12.8 days are the months-1 and 10 starts: with levels now t
   7–12 days and 40–55 % of their money, because the slow crop that covers their night disappears half the year. A
   "dies when the season turns" rule with 7-day seasons cost a casual player about 100 crops in 60 days.
 - **Finding:** in the first pass, mandioca needed 19 °C, so in a serra winter no long crop grew at full speed, and
-  the 2-looks player who joined in April or July lost 30 % of their money. Mandioca now grows from 15 °C (it is the
-  hardy crop in real life too). **Rule for every new crop:** every biome, every month, at least one crop of 8 h or
-  more grows at full speed.
+  the 2-looks player who joined in April or July lost 30 % of their money. Mandioca then grew from 15 °C; with the beta list (#326)
+  the longest crops are 4 to 5.5 h, so **popcorn corn grows from 18 °C** (common corn stays at 20) to keep the serra in October covered.
+  **Rule for every new crop:** every biome, every month, at least one crop of 4 h or more (Nível 21 on) grows at full speed
+  (it was 8 h until #326: with cassava, sugarcane and coffee out, no beta crop is that long).
 
 `pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +13 days (casual) and +6 days (mínimo) to the
 last crop (it was +4 and +6; a last crop never reached in the run fails), and at most 23 % less money (it was 15 %; the slower XP curve from Nível 20, #144, and the late crops, #145, moved it), for every biome and start month. Run it after any crop or climate change.
@@ -138,6 +138,6 @@ of monthly means.
 ## 6. Open
 
 - The numbers above (ranges, monthly table, 0.125/°C, floor 0.5, ★★ cap) are proposals until playtests.
-- New crops from `crops-catalogue.md` declare a range and a rain flag; cool long crops (mandioquinha, alho, cebola)
-  would give the serra winter more than mandioca and café.
+- New crops from `crops-catalogue.md` declare a range and a rain flag; cool long crops (mandioquinha, alho)
+  would give the serra winter more than the long crops of the beta.
 - When M6 lands, the year-sim of the weather should reproduce the monthly table within about 1 °C per biome.

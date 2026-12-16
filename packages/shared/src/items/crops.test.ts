@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOUR_MS } from '../constants/time'
+import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { cropById, cropOfSeed, itemInfo, seedsUnlockedAt } from './catalogue'
 import { CROPS } from './crops'
 import { ITEM_KIND } from './types'
@@ -31,22 +31,33 @@ describe('crop ladder (crops-balance.md rules)', () => {
     }
   })
 
-  it('gives the late crops the owner’s numbers (#145: seed, sell per unit, XP)', () => {
+  it('gives the late crops the owner’s table (#326: level, minutes, seed, sell per unit, units, XP)', () => {
     const late = CROPS.slice(CROPS.findIndex((crop) => crop.id === 'tomate')).map((crop) => [
       crop.id,
       crop.unlockLevel,
+      crop.growMs / MINUTE_MS,
       crop.seedPrice,
       crop.sellPrice,
+      crop.units,
       crop.xp,
     ])
     expect(late).toEqual([
-      ['tomate', 21, 830, 440, 160],
-      ['morango', 24, 950, 420, 170],
-      ['batata-doce', 27, 1100, 730, 175],
-      ['mandioca', 30, 1300, 670, 185],
-      ['cana', 33, 1400, 960, 195],
-      ['cafe', 36, 1700, 550, 205],
+      ['tomate', 21, 240, 830, 440, 5, 160],
+      ['morango', 24, 255, 1000, 440, 6, 160],
+      ['batata-doce', 27, 270, 1060, 690, 4, 160],
+      ['milho-pipoca', 30, 300, 1080, 570, 5, 160],
+      ['cebola', 33, 315, 1100, 490, 6, 160],
+      ['algodao', 36, 330, 1170, 770, 4, 160],
     ])
+  })
+
+  it('keeps cassava, sugarcane and coffee out of the beta', () => {
+    for (const id of ['mandioca', 'cana', 'cafe']) expect(cropById(id)).toBeUndefined()
+  })
+
+  it('grows popcorn corn at full speed from 18 °C, where common corn (20 °C) is still slowed', () => {
+    expect(cropById('milho-pipoca')!.climate).toMatchObject({ minC: 18, hatesRain: false })
+    expect(cropById('milho')!.climate.minC).toBe(20)
   })
 
   it('never sells a harvest for less than its seed', () => {

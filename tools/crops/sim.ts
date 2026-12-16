@@ -178,11 +178,8 @@ export function report(days: number): string[] {
   return lines
 }
 
-/**
- * Crops no player type picks yet, known and waiting for their own fix (#145, 2026-12-16): the 18 h coffee does not fit a
- * night for anyone who plays twice a day or more, and barely beats the cane for who plays once.
- */
-export const UNPLAYED_FOR_NOW: ReadonlySet<string> = new Set(['Café'])
+/** Crops no player type picks yet, known and waiting for their own fix. Empty since the beta list (#326). */
+export const UNPLAYED_FOR_NOW: ReadonlySet<string> = new Set()
 
 /** The balance rules (the default 90-day run at the proposed curve). Returns the broken ones. */
 export function check(): string[] {

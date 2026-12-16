@@ -1,6 +1,6 @@
 # Crops: real cycles and first balance pass
 
-Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: 18 h cap, XP curve ×8 with rested XP.
+Status: research + **first-pass proposal** for balance (2026-12-05). Decided so far: XP curve ×8 with rested XP; the beta ladder of 17 crops ends at 5 h 30 (#326; the 18 h cap of the first pass left with the coffee).
 Decided: energy costs in section 5 (plant 2, water 1, till 2; Lucas 2026-12-06).
 Proposed: daily progression in section 6 (rested XP + curve ×8, gathering, plots and repairs as sinks).
 Game numbers for every crop: `crops-game-table.md`. More crops to pick from: `crops-catalogue.md` (107 crops: vegetables, field crops, fruit trees).
@@ -70,10 +70,10 @@ growth up or slow it down (e.g. ±15–25 %), they never lock a crop.
 
 **How the numbers were made** (`tools/crops/ladder.ts` holds the constants; `pnpm exec tsx tools/crops/table.ts` prints
 the table):
-- **Time:** real order kept; game times on a ladder of about ×1.5 per step, from 2 min (rabanete) to **18 h**
-  (café; Lucas 2026-12-05: cap around 18 h). The real cycles (25 days to 2 years) only set the **order**; the game
+- **Time:** real order kept; game times on a ladder of about ×1.5 per step, from 2 min (rabanete) to **5 h 30**
+  (algodão; the first pass capped at 18 h with the coffee, which left the beta in #326 and returns at Nível 100). The real cycles (25 days to 2 years) only set the **order**; the game
   times are a design choice so the slowest crop covers a night plus a working day.
-- **Profit per plot-hour** grows ×1.12 per step up to the tomato (about 110 → 342 réis/h). After it, seed, price and XP are set by hand (the late-crop rows below): slower = more profit per harvest, less per hour (262 → 150 réis/h at the coffee). Study 2026-12-16: a player who logs in 3 times a day earns about 27 % more réis per plot per day with the slow crops; heavy players earn more XP with the fast ones.
+- **Profit per plot-hour** grows ×1.12 per step up to the tomato (about 110 → 342 réis/h). After it, seed, price and XP are set by hand (the late-crop rows below): slower = more profit per harvest, less XP per hour. The beta list of #326 (owner 2026-12-16) sets profit per harvest 1,370 (tomato), 1,640, 1,700, 1,770, 1,840, 1,910 (about +4 % a crop after the strawberry), XP per harvest 160 from tomato to cotton (XP per hour falls 40 → 29), and the seed at about 38 % of the harvest's gross value. Cassava (Nível 60), sugarcane (84) and coffee (100) came out of the beta with their workshops: `crops-future.md`. Study 2026-12-16: a player who logs in 3 times a day earns about 27 % more réis per plot per day with the slow crops; heavy players earn more XP with the fast ones.
 - **Seed cost** ≈ 60 % of the harvest's profit, so a failed or stolen harvest hurts, but not too much.
 - **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 30 per hour): fast crops level you up,
   slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 8, with rested XP (sections 4 and 6).
@@ -95,12 +95,12 @@ Prices are base price at quality ★ (stars multiply later). Currency "réis" (p
 | Milho | 1.5 h | 13 | 220 | 300 | 2 | 380 | 253 | 73 | 49 | 1 |
 | Abóbora | 2 h | 15 | 330 | 880 | 1 | 550 | 275 | 92 | 46 | 1 |
 | Batata | 3 h | 18 | 560 | 370 | 4 | 920 | 307 | 127 | 42 | 1 |
-| Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 342 | 160 | 40 | 1 |
-| Morango | 6 h | 24 | 950 | 420 | 6 | 1570 | 262 | 170 | 28 | 1–2 |
-| Batata-doce | 8 h | 27 | 1100 | 730 | 4 | 1820 | 228 | 175 | 22 | 1–2 |
-| Mandioca | 10 h | 30 | 1300 | 670 | 5 | 2050 | 205 | 185 | 18 | 1–2 |
-| Cana | 12 h | 33 | 1400 | 960 | 4 | 2440 | 203 | 195 | 16 | 1–2 |
-| Café | 18 h | 36 | 1700 | 550 | 8 | 2700 | 150 | 205 | 11 | 1–3 |
+| Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 343 | 160 | 40 | 1 |
+| Morango | 4.25 h | 24 | 1000 | 440 | 6 | 1640 | 386 | 160 | 38 | 1–2 |
+| Batata-doce | 4.5 h | 27 | 1060 | 690 | 4 | 1700 | 378 | 160 | 36 | 1 |
+| Milho-pipoca | 5 h | 30 | 1080 | 570 | 5 | 1770 | 354 | 160 | 32 | 1 |
+| Cebola | 5.25 h | 33 | 1100 | 490 | 6 | 1840 | 350 | 160 | 30 | 1 |
+| Algodão | 5.5 h | 36 | 1170 | 770 | 4 | 1910 | 347 | 160 | 29 | 1 |
 
 **Trees** are not on this ladder: they come from the nursery (viveiro repair), take days of real time to the first
 fruit (proposed: uva 3 days, jabuticaba 5, laranja 6, manga 7), then give a harvest every 1–2 days in their season,
@@ -118,7 +118,7 @@ every plot and replants each empty plot with the crop that pays most per hour un
 harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (6–36 h × the crop's
 water factor), so plots dry and pause between visits. Plots: 4 at start, +1 every 2 levels, up to 20.
 
-| Player | Check-ins | Café unlocked (level 36) after |
+| Player | Check-ins | Last crop unlocked (level 36) after |
 |---|---|---|
 | Ativo | 3 sessions (7:30, 12:30, 19:30–21:30), every 2 min inside | 24 days |
 | Casual | 7:30, 12:30, 19:00, 22:30 | 29–30 days |
@@ -127,9 +127,9 @@ water factor), so plots dry and pause between visits. Plots: 4 at start, +1 ever
 What it shows (stable across 5 weather seeds, ±0.5 day):
 - **Progression works for all three.** The crops planted move up the ladder level band by band, e.g. casual:
   amendoim/cenoura/melancia (levels 1–10) → abóbora/batata/girassol (11–20) → tomate/batata-doce/morango (21–30)
-  → café/cana/mandioca (31–40).
+  → milho-pipoca/cebola/algodão (31–40).
 - **Every crop is worth planting for someone.** The schedule picks the crop: the active player uses rabanete and
-  couve in short sessions and cana overnight; the 2x-a-day player lives on the slow crops. No crop is dead.
+  couve in short sessions and the 5 h crops overnight; the 2x-a-day player lives on the slow crops. No crop is dead.
   (In the 72 h version with a 5-minute active check, rabanete was dead: a crop shorter than the gap between looks
   is never worth it. The sim caught that.)
 - **Leveling speed needed tuning.** With the old game's curve as is, the casual player unlocked everything in

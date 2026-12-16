@@ -19,11 +19,11 @@ export const CROPS: readonly LadderCrop[] = [
   ['Abóbora', 120, 1, 'M', 15],
   ['Batata', 180, 4, 'M', 18],
   ['Tomate', 240, 5, 'H', 21],
-  ['Morango', 360, 6, 'H', 24],
-  ['Batata-doce', 480, 4, 'L', 27],
-  ['Mandioca', 600, 5, 'L', 30],
-  ['Cana', 720, 4, 'M', 33],
-  ['Café', 1080, 8, 'M', 36],
+  ['Morango', 255, 6, 'H', 24],
+  ['Batata-doce', 270, 4, 'L', 27],
+  ['Milho-pipoca', 300, 5, 'M', 30],
+  ['Cebola', 315, 6, 'M', 33],
+  ['Algodão', 330, 4, 'L', 36],
 ]
 export const PROFIT_PER_HOUR_START = 100 // réis per plot-hour at step 0
 export const PROFIT_GROWTH = 1.12 // per ladder step
@@ -40,11 +40,11 @@ export const WET_HOURS = [36, 6] as const
  * less per hour (the formula's rising profit/h ends at tomato).
  */
 export const OVERRIDES: Readonly<Record<string, readonly [seed: number, price: number, xp: number]>> = {
-  Morango: [950, 420, 170],
-  'Batata-doce': [1100, 730, 175],
-  Mandioca: [1300, 670, 185],
-  Cana: [1400, 960, 195],
-  Café: [1700, 550, 205],
+  Morango: [1000, 440, 160],
+  'Batata-doce': [1060, 690, 160],
+  'Milho-pipoca': [1080, 570, 160],
+  Cebola: [1100, 490, 160],
+  Algodão: [1170, 770, 160],
 }
 
 /** Friendly price steps: below each limit, round to its step. */

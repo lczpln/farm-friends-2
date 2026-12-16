@@ -10,7 +10,7 @@ import { SEASON_SLOWEST, seasonSpeed } from './climate'
 import { seasonGrowth } from './seasonGrowth'
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-const NIGHT_CROP_MS = 8 * HOUR_MS
+const NIGHT_CROP_MS = 4 * HOUR_MS // #326: the longest beta crop is 5 h 30
 const crop = (id: string) => cropById(id)!
 
 describe('season speed (crop-seasons.md section 3)', () => {
@@ -77,8 +77,8 @@ describe('growth with seasons', () => {
       speedAt: (_sheet, at) => (at < turn ? 0.5 : 1),
       nextChangeAfter: (at) => (at < turn ? turn : Number.POSITIVE_INFINITY),
     }
-    const tile = wetTile('cafe', turn - 2 * HOUR_MS)
-    settleGrowth(tile, crop('cafe'), turn + HOUR_MS, halfBefore)
+    const tile = wetTile('algodao', turn - 2 * HOUR_MS)
+    settleGrowth(tile, crop('algodao'), turn + HOUR_MS, halfBefore)
     expect(tile.crop!.grownMs).toBe(2 * HOUR_MS)
     expect(tile.crop!.slowMs).toBe(HOUR_MS)
     expect(tile.crop!.wetMs).toBe(3 * HOUR_MS)
