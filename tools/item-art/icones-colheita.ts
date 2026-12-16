@@ -543,7 +543,7 @@ function milhoPipoca(): Canvas {
   // the husk, peeled down and spread behind the ear
   leaf(c, [16, 28], [4, 18], 7, 'palha', { base: -1, rib: 'palha' })
   leaf(c, [17, 28], [28, 19], 7, 'palha', { base: 0, rib: 'palha' })
-  tube(c, [15, 9], [17, 22], 5.8, 5, 'fruta', { base: 0, range: 1, round: true }, (x, y, _t, s) => {
+  tube(c, [15, 10], [17, 21], 6, 6, 'fruta', { base: 0, range: 1, round: true }, (x, y, _t, s) => {
     if (y % 2 === 0)
       nudge(c, x, y, -1) // the line between two rows of kernels
     else if (s < PIPOCA_LIT_SIDE) repaint(c, x, y, (p) => ['laranja', p[1] - 1])
