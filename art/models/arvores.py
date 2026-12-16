@@ -208,19 +208,24 @@ def pine(bark, leaves_rng):
         mesh_object(f"copa-{k + 1}", bm, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
 
 
-if __name__ == "__main__":  # frutiferas.py imports the helpers above
+def tree(name, bark):
+    """Builds one of TREES (its trunk, limbs, roots and leaf clumps) at the origin."""
+    spec = TREES[name]
+    rng = random.Random(spec["seed"])
+    if spec["trunk"]:
+        trunk_and_limbs(spec, bark, rng)
+        roots(spec["roots"], spec["trunk"][0], bark, rng)
+    for k, (centre, radii) in enumerate(spec["clumps"]):
+        slot = spec.get("clump_slot", f"copa-{k + 1}")
+        clump(f"copa-{k + 1}", centre, radii, rng, material(slot, (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+
+
+if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers above
     reset()
     name = model_name()
     bark = material("casca", (0.3, 0.17, 0.12))
     if name == "pinheiro":
         pine(bark, random.Random(9))
     else:
-        spec = TREES[name]
-        rng = random.Random(spec["seed"])
-        if spec["trunk"]:
-            trunk_and_limbs(spec, bark, rng)
-            roots(spec["roots"], spec["trunk"][0], bark, rng)
-        for k, (centre, radii) in enumerate(spec["clumps"]):
-            slot = spec.get("clump_slot", f"copa-{k + 1}")
-            clump(f"copa-{k + 1}", centre, radii, rng, material(slot, (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+        tree(name, bark)
     export(f"{name}.glb")

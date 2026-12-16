@@ -1,7 +1,13 @@
 {
  "id": "toco",
  "label": "Toco (limpar com machado)",
- "note": "Clearable: a cut stump, outlined volume with roots; its cut top in the firewood logs' palha and rings (models/toras.py).",
+ "note": "Clearable: a cut stump, outlined volume with roots; its cut top in the firewood logs' palha and rings (models/toras.py). Preset Muda: the stump coming back, the planted tree's sapling (arvore Muda, same model and leaves) growing from its cut (models/madeira.py toco-muda).",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "a muda no toco é a mesma da árvore plantada: tufos em escamas de folha de 3 tons, aprovadas pelo crítico"
+  }
+ ],
  "glb": {
   "file": "models/toco.glb",
   "unit": 2,
@@ -45,7 +51,55 @@
     "color": "@palha",
     "amplitude": 0.05
    }
+  },
+  "tufo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     7,
+     8
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 1,
+    "dome": 2,
+    "jitter": 0.5
+   }
   }
  },
- "density": 2
+ "density": 2,
+ "presets": {
+  "Muda": {
+   "glb": {
+    "file": "models/toco-muda.glb"
+   }
+  }
+ }
 }

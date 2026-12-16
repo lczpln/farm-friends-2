@@ -1,7 +1,7 @@
 {
  "id": "arvore-cova",
  "label": "Cova de árvore",
- "note": "A tree seed just planted on grass: a mound of dug soil with the winged seed's wing out of it. Then arvore \"Muda\", then the grown arvore.",
+ "note": "A tree seed just planted on grass: a mound of dug soil with the seed's round top showing. Then arvore-broto, arvore \"Muda\", the grown arvore.",
  "footprint": false,
  "outline": {
   "place": "outside"
@@ -18,32 +18,25 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@folha+3",
-     "B": "@folha-1",
-     "C": "@folha+2",
-     "D": "@grama-2",
-     "E": "@grama-1",
-     "F": "@terra-1",
-     "G": "@terra",
-     "H": "@terra-2",
-     "I": "@terra-3",
-     "J": "@terra-4"
+     "A": "@madeira-escura+1",
+     "B": "@madeira-escura",
+     "C": "@madeira-escura-1",
+     "D": "@madeira-escura-2",
+     "E": "@terra-1",
+     "F": "@terra",
+     "G": "@terra-2",
+     "H": "@terra-3",
+     "I": "@terra-4"
     },
     "rows": [
-     "...........AAAB.",
-     "....AAAA.AAABB..",
-     "....BBCCAAABB...",
-     ".....BBBBBB.....",
-     ".........D......",
-     ".........E......",
-     ".........E......",
-     "........E.......",
-     "........E.......",
-     "...FGFFFEFHHI...",
-     "..FFFFFFFFHHII..",
-     ".FFFFFFFFHHHIIF.",
-     "GFFFFFFFHHHIIIJJ",
-     "FIFFFHHHHHHIIJJJ"
+     "......AAAB......",
+     "......AACBD.....",
+     ".....BBBBD......",
+     "...EFEEEEEGGH...",
+     "..EEEEEEEEGGHH..",
+     ".EEEEEEEEGGGHHE.",
+     "FEEEEEEEGGGHHHII",
+     "EHEEEGGGGGGHHIII"
     ]
    }
   }

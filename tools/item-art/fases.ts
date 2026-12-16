@@ -4,7 +4,7 @@
  * Usage: pnpm exec tsx tools/item-art/build.ts fases
  */
 import type { Accept, CropPiece, DrawnPiece } from './crop-piece'
-import { stage, treeSeedMound } from './fases-kit'
+import { stage, treeSeedMound, treeSprout } from './fases-kit'
 import { cafe, cana, girassol, mandioca, milho, milhoPipoca, tomate } from './fases-altas'
 import { abobora, batataDoce, melancia } from './fases-ramas'
 import { alface, algodao, amendoim, batata, cebola, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
@@ -156,12 +156,21 @@ export const CROPS: readonly CropPiece[] = [
   ],
 ]
 
-/** The planted tree's first stage (#151): the sapling and the grown tree are presets of the `arvore` piece. */
+/**
+ * The planted tree's first stages (#151): the hole (8 days left) and the sprout (5 days left). The sapling (2 days
+ * left) and the grown tree are presets of the `arvore` piece; a stump coming back is `toco` preset Muda.
+ */
 export const DRAWN: readonly DrawnPiece[] = [
   [
     'arvore-cova',
     'Cova de árvore',
-    'A tree seed just planted on grass: a mound of dug soil with the winged seed\'s wing out of it. Then arvore "Muda", then the grown arvore.',
+    'A tree seed just planted on grass: a mound of dug soil with the seed\'s round top showing. Then arvore-broto, arvore "Muda", the grown arvore.',
     stage('cova', 'Cova', treeSeedMound()),
+  ],
+  [
+    'arvore-broto',
+    'Broto de árvore',
+    'A planted tree sprouting: the dug mound with two small seed leaves out of it, much smaller than the sapling (arvore "Muda") it becomes.',
+    stage('broto', 'Broto', treeSprout()),
   ],
 ]
