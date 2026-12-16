@@ -5,9 +5,18 @@ const MS_PER_SECOND = 1000
 export const LOOP_FOREVER = -1
 export const PLAY_ONCE = 0
 
+/** One frame of an Aseprite sheet (hash format), trimmed or untrimmed. */
+export interface AsepriteFrame {
+  frame: { x: number; y: number; w: number; h: number }
+  trimmed?: boolean
+  spriteSourceSize?: { x: number; y: number; w: number; h: number }
+  sourceSize?: { w: number; h: number }
+  duration: number
+}
+
 /** The part of an Aseprite sheet (hash format) the game needs. */
 export interface AsepriteSheet {
-  frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; duration: number }>
+  frames: Record<string, AsepriteFrame>
   meta: {
     size: { w: number; h: number }
     /** The foot in every frame (art px from the frame's top left). */
