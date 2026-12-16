@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { COUNT_FONT_KEY } from '../../constants/entry'
 import { addScreenText } from '../paperSlice'
+import { centreInkOn } from '../textInk'
 
 /** How a pip looks and moves: a small disc with a dark rim and a light dot at its upper left. */
 export interface PipLook {
@@ -8,6 +9,8 @@ export interface PipLook {
   key: string
   /** Diameter in screen px. */
   size: number
+  /** The dark rim's width in screen px (1 when absent). */
+  rimWidth?: number
   colours: { fill: number; light: number; rim: number }
   /** It bounces once when it appears. */
   bounce: { scale: number; ms: number }
@@ -43,7 +46,10 @@ export class Pip {
   /** Shows the pip (bouncing in when it was hidden), with `count` when it carries one; 0 hides it. */
   show(count = 1): void {
     if (count <= 0) return this.hide()
-    this.count?.setText(String(count))
+    if (this.count) {
+      this.count.setText(String(count))
+      centreInkOn(this.count, this.disc.x, this.disc.y)
+    }
     const appearing = !this.shown
     this.shown = true
     this.setPartsVisible(true)
@@ -66,7 +72,7 @@ export class Pip {
     const px = Math.round(x)
     const py = Math.round(y)
     this.disc.setPosition(px, py).setAlpha(alpha)
-    this.count?.setPosition(px, py).setAlpha(alpha)
+    if (this.count) centreInkOn(this.count.setAlpha(alpha), px, py)
     this.setPartsVisible(this.shown && ownerVisible)
   }
 
@@ -109,7 +115,7 @@ export class Pip {
 }
 
 /** The pip's disc, drawn once pixel by pixel. */
-function ensurePipTexture(scene: Phaser.Scene, { key, size, colours }: PipLook): void {
+function ensurePipTexture(scene: Phaser.Scene, { key, size, colours, rimWidth = 1 }: PipLook): void {
   if (scene.textures.exists(key)) return
   const g = scene.make.graphics({}, false)
   const r = size / 2
@@ -117,12 +123,12 @@ function ensurePipTexture(scene: Phaser.Scene, { key, size, colours }: PipLook):
     for (let x = 0; x < size; x++) {
       const d = Math.hypot(x + 0.5 - r, y + 0.5 - r)
       if (d > r) continue
-      g.fillStyle(d > r - 1 ? colours.rim : colours.fill).fillRect(x, y, 1, 1)
+      g.fillStyle(d > r - rimWidth ? colours.rim : colours.fill).fillRect(x, y, 1, 1)
     }
   }
-  // The light at the upper left, two pixels of the disc's own size.
+  // The light at the upper left, two rim widths across.
   const light = Math.round(r * 0.6)
-  g.fillStyle(colours.light).fillRect(light, light, 2, 1)
+  g.fillStyle(colours.light).fillRect(light, light, 2 * rimWidth, rimWidth)
   g.generateTexture(key, size, size)
   g.destroy()
 }

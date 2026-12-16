@@ -70,11 +70,17 @@ export class FriendLineView {
   }
 
   get height(): number {
-    return this.line.kind === 'heading' ? FRIENDS_SHEET.heading : FRIENDS_SHEET.line
+    if (this.line.kind === 'heading') return FRIENDS_SHEET.heading
+    return this.line.kind === 'empty' ? FRIENDS_SHEET.empty.height : FRIENDS_SHEET.line
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return this.accept.owns(gameObject) || this.refuse.owns(gameObject)
+  }
+
+  /** The middle of the line's icon on the screen (an accepted friend's hearts rise from it). */
+  iconCentre(): { x: number; y: number } {
+    return { x: this.icon.x, y: this.icon.y }
   }
 
   /** The accept button's middle on the screen while it shows (scripted checks tap it). */
@@ -89,7 +95,8 @@ export class FriendLineView {
   /** Shows what the line says now (a request that became a friendship changes its right side). */
   setLine(line: FriendLine): void {
     this.line = line
-    this.icon.setFrame(iconFrame(this.scene, line.kind === 'friend' ? FRIENDS_ICON.friend : FRIENDS_ICON.request))
+    const heart = line.kind === 'friend' || line.kind === 'empty'
+    this.icon.setFrame(iconFrame(this.scene, heart ? FRIENDS_ICON.friend : FRIENDS_ICON.request))
     this.text.setText('name' in line ? line.name : line.text)
     this.side.setText(
       line.kind === 'friend' ? FRIENDS_TEXT.level(line.level) : line.kind === 'sent' ? FRIENDS_TEXT.waiting : '',
@@ -170,16 +177,29 @@ export class FriendLineView {
       .setPosition(left, Math.round(top))
       .setSize(width, FRIENDS_SHEET.line)
       .setVisible(shown && person)
-    this.icon.setVisible(shown && person).setScale(this.squash, 1)
-    this.icon.setPosition(left + this.icon.width / 2, middle).setAlpha(a * quiet)
-    const textLeft = person ? left + this.icon.width + FRIENDS_SHEET.gap : left
-    this.text
-      .setVisible(shown)
-      .setPosition(
-        line.kind === 'empty' ? Math.round(left + (width - this.text.width) / 2) : textLeft,
-        Math.round(middle - this.text.height / 2),
-      )
-      .setAlpha(a * quiet)
+    if (line.kind === 'empty') {
+      // An empty list says "no friends yet": a faded heart over the hint, both in the middle.
+      const { gap, heartAlpha } = FRIENDS_SHEET.empty
+      const centre = Math.round(left + width / 2)
+      const heartY = Math.round(middle - (this.text.height + gap) / 2)
+      this.icon
+        .setVisible(shown)
+        .setScale(this.squash, 1)
+        .setPosition(centre, heartY)
+        .setAlpha(a * heartAlpha)
+      this.text
+        .setVisible(shown)
+        .setPosition(Math.round(centre - this.text.width / 2), Math.round(heartY + this.icon.height / 2 + gap))
+        .setAlpha(a * quiet)
+    } else {
+      this.icon.setVisible(shown && person).setScale(this.squash, 1)
+      this.icon.setPosition(left + this.icon.width / 2, middle).setAlpha(a * quiet)
+      const textLeft = person ? left + this.icon.width + FRIENDS_SHEET.gap : left
+      this.text
+        .setVisible(shown)
+        .setPosition(textLeft, Math.round(middle - this.text.height / 2))
+        .setAlpha(a * quiet)
+    }
     this.side
       .setVisible(shown && this.side.text !== '')
       .setPosition(Math.round(left + width - this.side.width), Math.round(middle - this.side.height / 2))

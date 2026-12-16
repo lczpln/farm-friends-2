@@ -6,6 +6,7 @@ import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING } from '../../consta
 import { UI_DEPTH } from '../../constants/ui'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { Pip } from '../kit/Pip'
+import { centreInkOn } from '../textInk'
 import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
@@ -55,7 +56,7 @@ export class LevelMedal {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.medal)
     this.shadow = new DropShadow(scene, this.ring, HUD_LAYER.medalShadow)
-    // The number pops from its middle, so it is placed by its centre on whole pixels (even sizes: see placeNumber).
+    // The number pops from the middle of its ink, centred on the disc (placeNumber).
     this.numberShadow = addScreenText(scene, BUTTON_FONT_KEY, String(level))
       .setOrigin(0.5, 0.5)
       .setTint(MEDAL_NUMBER.shadowColour)
@@ -223,10 +224,9 @@ export class LevelMedal {
    * middle moves by half a pixel when its size is odd.
    */
   private placeNumber(): void {
-    const x = Math.round(this.disc.x - this.number.width / 2) + this.number.width / 2
-    const y = Math.round(this.disc.y - this.number.height / 2) + this.number.height / 2
-    this.number.setPosition(x, y)
-    this.numberShadow.setPosition(x + MEDAL_NUMBER.shadowOffset, y + MEDAL_NUMBER.shadowOffset)
+    centreInkOn(this.number, this.disc.x, this.disc.y)
+    const offset = MEDAL_NUMBER.shadowOffset
+    centreInkOn(this.numberShadow, this.disc.x + offset, this.disc.y + offset)
   }
 
   private placePip(): void {

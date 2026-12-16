@@ -106,7 +106,7 @@ export class FriendsSheet {
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => void this.ask())
     const over = UI_DEPTH + MENU_LAYER.closeIcon + 1
     this.notice = new Toast(scene, 0, over)
-    this.hearts = new Sparks(scene, FRIENDS_MOTION.hearts.count, over, FRIENDS_ICON.friend)
+    this.hearts = new Sparks(scene, FRIENDS_MOTION.hearts.count, over, FRIENDS_ICON.friend, FRIENDS_MOTION.hearts.scale)
     this.letters = new FlyingIcons(scene, over)
     this.sheet.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) =>
       this.startDrag(pointer),
@@ -263,22 +263,14 @@ export class FriendsSheet {
     )
   }
 
-  /** Hearts burst off a new friend's line once it has ridden to its place. */
+  /** Hearts sprout from a new friend's own heart icon once their line has ridden to its place, and rise out of it. */
   private heartsOver(name: string): void {
     this.scene.time.delayedCall(FRIENDS_MOTION.moveMs, () => {
-      const middle = this.lineMiddle(name)
-      if (!middle || !this.sheet.isOpen) return
-      const { reach, ms } = FRIENDS_MOTION.hearts
-      this.hearts.burst({
-        x: middle.x,
-        y: middle.y,
-        halfWidth: this.window.width / 4,
-        halfHeight: FRIENDS_SHEET.line / 4,
-        reach,
-        ms,
-        fromAngle: Math.PI,
-        toAngle: Math.PI * 2,
-      })
+      const line = this.lines.get(personKey(name))
+      if (!line || !this.sheet.isOpen) return
+      const { reach, spread, ms, fromAngle, toAngle } = FRIENDS_MOTION.hearts
+      const { x, y } = line.iconCentre()
+      this.hearts.burst({ x, y, halfWidth: spread, halfHeight: spread, reach, ms, fromAngle, toAngle })
     })
   }
 

@@ -12,13 +12,15 @@ const REQUEST_RED = { fill: 0xd8453a, light: 0xff9a7c, rim: 0x5a1410 } as const
 /** The dot on the Nível medal's rim while a request waits (upper right, like the Bolsa's green pip). */
 export const FRIEND_PIP = {
   key: 'amigos-pip',
-  size: atDensity(5),
+  /** Big enough to read at a glance and lap over the medal's rim (critic: 4 px read as a speck). */
+  size: atDensity(9),
+  rimWidth: atDensity(1),
   colours: REQUEST_RED,
   bounce: { scale: 1.5, ms: 160 },
   /** It breathes gently while it waits (Lucas: "o pontinho pulsando de leve"). */
   breathe: { scale: 1.2, ms: 650 },
-  offsetX: atDensity(9),
-  offsetY: -atDensity(9),
+  offsetX: atDensity(10),
+  offsetY: -atDensity(10),
 } as const
 
 /** The count on the menu's Amigos row: a red disc wide enough for the counting font's digit. */
@@ -42,6 +44,8 @@ export const FRIENDS_SHEET = {
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
   heading: atDensity(12),
+  /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
+  empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
   window: atDensity(FRIENDS_SHEET_ART.line * FRIENDS_SHEET_ART.lines),
   /** Between the title and the back button, an icon and its name, a name and its buttons. */
   gap: atDensity(3),
@@ -63,8 +67,19 @@ export const FRIENDS_MOTION = {
   /** An accepted friend's line glows this colour for a moment as it moves. */
   acceptedFlash: 0x4a3a10,
   flashMs: 360,
-  /** Hearts burst off an accepted friend's line. */
-  hearts: { count: 6, reach: atDensity(18), ms: 520 },
+  /**
+   * Hearts sprout from an accepted friend's own heart and rise out of the line (critic: small, so the name stays
+   * readable): half-size icons, spread over the upper angles.
+   */
+  hearts: {
+    count: 5,
+    scale: 0.5,
+    reach: atDensity(12),
+    spread: atDensity(3),
+    ms: 500,
+    fromAngle: 1.35 * Math.PI,
+    toAngle: 1.9 * Math.PI,
+  },
   /** A drag must move this far before it scrolls the list (shorter is a tap). */
   dragSlop: atDensity(3),
 } as const
@@ -92,7 +107,7 @@ export const FRIENDS_TEXT = {
   empty: 'Peça pelo nome',
   level: (level: number) => `Nível ${level}`,
   sentTo: (name: string) => `Pedido enviado a ${name}`,
-  nowFriends: (name: string) => `Você e ${name} agora são amigos`,
+  nowFriends: (name: string) => `${name} agora é seu amigo`,
   alreadyFriends: (name: string) => `Você e ${name} já são amigos`,
   refused: (name: string) => `Pedido de ${name} recusado`,
   /** Notices from the room. */
