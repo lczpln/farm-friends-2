@@ -48,5 +48,5 @@ export const SEED_CRATE_TEXT = {
   tab: 'Caixote',
   empty: 'Sem sementes',
   soldOut: 'Esgotado por hoje',
-  restocked: 'Sementes novas no caixote',
+  restocked: 'Chegaram sementes novas',
 } as const

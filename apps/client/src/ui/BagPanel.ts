@@ -18,7 +18,7 @@ export interface BagEntry {
   quality: number
   qty: number
   label: string
-  /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon at BAG.dimmedAlpha, the count stays readable. */
+  /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon paler (BAG.dimmedAlpha) and its icon grey, the count stays readable. */
   dimmed?: boolean
 }
 
@@ -60,6 +60,8 @@ interface Cell {
   count: CountBadge
   /** The cell's pop-in (0 to 1) while the sheet opens. */
   pop: { value: number }
+  /** The icon is drawn without colour (a sold-out seed). */
+  greyed: boolean
 }
 
 /**
@@ -251,6 +253,7 @@ export class BagPanel {
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
+      this.setGreyed(c, entry.dimmed === true)
       c.count.setText(entry.label)
     })
     const tabs = this.views.map((v, i) => ({
@@ -398,6 +401,16 @@ export class BagPanel {
     this.sheet.setFooter(name, view?.priceOf?.(entry), view?.priceTextOf?.(entry))
   }
 
+  /** A sold-out item keeps its shape but loses its colour, so it reads "there, but gone" (critic, #135). */
+  private setGreyed(c: Cell, greyed: boolean): void {
+    if (greyed === c.greyed) return
+    c.greyed = greyed
+    if (greyed) {
+      if (!c.icon.filters) c.icon.enableFilters()
+      c.icon.filters!.internal.addColorMatrix().colorMatrix.saturate(BAG.dimmedSaturate)
+    } else c.icon.filters?.internal.clear()
+  }
+
   private setCellShown(c: Cell, shown: boolean): void {
     c.slot.setVisible(shown)
     if (shown) return
@@ -423,6 +436,6 @@ export class BagPanel {
         .setDepth(UI_DEPTH + BAG_LAYER.badge),
     )
     const count = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge, BAG_COUNT_LOOK)
-    return { slot, icon, stars, count, pop: { value: 1 } }
+    return { slot, icon, stars, count, pop: { value: 1 }, greyed: false }
   }
 }

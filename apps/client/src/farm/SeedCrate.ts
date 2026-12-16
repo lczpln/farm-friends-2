@@ -104,7 +104,7 @@ export class SeedCrate {
     if (!crop) return
     if (qty <= 0 || this.left(entry) < qty) {
       audio.play(SOUND.denied)
-      toast.show(SEED_CRATE_TEXT.soldOut)
+      toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
       return
     }
     const cost = crop.seedPrice * qty
@@ -154,7 +154,7 @@ export class SeedCrate {
     if (!this.parts.bag.isShowing(this.view)) return
     this.parts.bag.refresh()
     if (refusal === FARM_REFUSAL.soldOut || refusal === FARM_REFUSAL.notInCrate) {
-      this.parts.toast.show(SEED_CRATE_TEXT.soldOut)
+      this.parts.toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
     } else if (refusal === FARM_REFUSAL.notEnoughMoney) {
       this.notEnoughMoney(1)
     }

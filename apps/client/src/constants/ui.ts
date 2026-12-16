@@ -60,8 +60,12 @@ export const BAG = {
   maxStars: 3,
   /** The selected slot: a lit rim and a small swell (its name is in the footer). */
   selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
-  /** A sold-out slot (the seed crate, #135): its slot and icon fade to this (its "0" stays readable). */
-  dimmedAlpha: 0.4,
+  /**
+   * A sold-out slot (the seed crate, #135, critic r1): slot and icon at this alpha and the icon without colour
+   * (ColorMatrix saturate), so it reads "sold out", not an empty slot; its "0" stays at full strength.
+   */
+  dimmedAlpha: 0.6,
+  dimmedSaturate: -1,
 } as const
 
 /** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
