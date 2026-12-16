@@ -31,6 +31,9 @@ const CROPS: readonly (readonly [string, string])[] = [
   ['milho', 'Maduro'],
   ['tomate', 'Maduro'],
   ['girassol', 'Botão'],
+  ['milho-pipoca', 'Maduro'],
+  ['cebola', 'Maduro'],
+  ['algodao', 'Maduro'],
 ]
 
 function main(): void {
