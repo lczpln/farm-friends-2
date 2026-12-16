@@ -12,7 +12,7 @@ import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
@@ -86,14 +86,14 @@ describe('cutting weeds with the foice', () => {
     expect(cut.drops[1]).toEqual({ itemId: 'semente-rabanete', qty: 1 })
   })
 
-  it('grows the weeds back in place after a while, unless the cell was tilled', () => {
+  it('never grows cut weeds back in place, even with a regrowth time older rules set (#148)', () => {
     const ctx = farm()
     cutWild(ctx, WEEDS)
     const spot = wilds.get(WEEDS)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS - 1).stage).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBe(WILD_FRAME.weeds)
-    expect(tillPlot(at(ctx, 1), 2, 2)).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBeNull()
+    expect(ctx.doc.wilds[WEEDS]?.regrowAt).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 365 * DAY_MS).stage).toBeNull()
+    ctx.doc.wilds[WEEDS]!.regrowAt = T0 + DAY_MS
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 2 * DAY_MS).stage).toBeNull()
   })
 
   it('refuses tilling or planting a cell with weeds in it (Lucas: clear it first)', () => {

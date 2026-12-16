@@ -59,8 +59,6 @@ export interface WildSheet {
   after: WildAfter
 }
 
-/** Weeds grow back where they were cut (Lucas 2026-12-10: "voltam devagar"). */
-export const WEEDS_REGROW_MS = 2 * DAY_MS
 /** A cut tree's stump resprouts into the tree unless pulled (design 6c; economy sim REGROW_DAYS_SMALL / _BIG). */
 export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
 export const BIG_TREE_REGROW_MS = 7 * DAY_MS
@@ -75,7 +73,8 @@ const WEEDS: WildSheet = {
   hits: 1,
   energyPerHit: 1,
   drops: { itemId: MATERIAL_ID.capim, min: 1, max: 1, seedOdds: WEEDS_SEED_ODDS },
-  after: { stage: null, regrowMs: WEEDS_REGROW_MS },
+  // Cut weeds do not come back in place: new ones grow on free grass (#148, wildGrowth.ts).
+  after: { stage: null, regrowMs: null },
 }
 
 const SMALL_TREE: WildSheet = {

@@ -41,8 +41,19 @@ export const ROCK_GROWTH: WildGrowthRule = {
   spacing: 3,
 }
 
+/** Weeds: about 3 a day, at most 30 standing, 2 cells apart (#148). */
+export const WEEDS_GROWTH: WildGrowthRule = {
+  frame: WILD_FRAME.weeds,
+  bigFrame: null,
+  bigOdds: 0,
+  bigCap: 0,
+  perHour: 3 / 24,
+  cap: 30,
+  spacing: 2,
+}
+
 /** What grows by itself, drawn in this order every hour. */
-export const WILD_GROWTH_RULES: readonly WildGrowthRule[] = [ROCK_GROWTH]
+export const WILD_GROWTH_RULES: readonly WildGrowthRule[] = [ROCK_GROWTH, WEEDS_GROWTH]
 
 /** Free cells drawn for each new thing; it takes the one farthest from its kin (#147, from the sim). */
 export const GROWTH_CANDIDATES = 8
