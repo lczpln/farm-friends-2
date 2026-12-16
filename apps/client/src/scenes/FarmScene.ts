@@ -19,33 +19,30 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
+import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
+import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
-import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
+import { RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
-import { Veil } from '../ui/kit/Veil'
-import { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
-import { ownFarmerName } from '../net/ownFarmerName'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { MapLoading } from '../ui/MapLoading'
-import { GameAudio } from '../audio/GameAudio'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
 import { ENTRY_MUSIC, SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { FARM_REFRESH_MS } from '../constants/farm'
-import { ACTION_KEYS } from '../constants/input'
-import {} from '../constants/interaction'
+import {} from '../constants/input'
 import { SCENE_KEY } from '../constants/scenes'
-import { PAPER_PANEL_KEY, VISIT_LABEL } from '../constants/ui'
+import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { reportClientError } from '../debug/errorReporter'
@@ -53,57 +50,29 @@ import { Player } from '../entities/Player'
 import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots } from '../farm/FarmPlots'
 import { FarmSoundscape } from '../farm/FarmSoundscape'
-import { CameraPan } from '../input/CameraPan'
-import { KeyboardDirection } from '../input/KeyboardDirection'
-import { listenForTaps } from '../input/TapToWalk'
+import type { CameraPan } from '../input/CameraPan'
+import {} from '../input/KeyboardDirection'
+import {} from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import {} from '../interaction/DoubleTap'
-import type {} from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { SoilPainter } from '../interaction/SoilPainter'
 import { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
-import { BagPanel } from '../ui/BagPanel'
-import { FlyingIcons } from '../ui/kit/FlyingIcons'
-import { FloatingLabels } from '../ui/kit/FloatingLabels'
-import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
-import { StarReveal } from '../ui/StarReveal'
-import { Toast } from '../ui/kit/Toast'
 import { GameFeedback } from '../state/GameFeedback'
-import { FarmFeel } from '../farm/FarmFeel'
-import { createFarmBagViews, type FarmBagViews } from '../farm/bagViews'
-import { EnergyCostTag } from '../ui/EnergyCostTag'
-import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { createWorkMarkTextures } from '../work/workMarkTextures'
-import { ToolChip } from '../ui/hud/ToolChip'
 import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FishingSpot } from '../fishing/FishingSpot'
-import {} from '../fishing/fishingStand'
 import { StepDust } from '../farm/StepDust'
-import {} from '../world/FarmerGhost'
-import {} from '../world/OcclusionCutout'
-import {} from '../world/OcclusionFade'
-import {} from '../world/WorldLighting'
-import {} from '../debug/debugFlags'
-import {} from '../world/pieceOpacity'
 import { EFFECT } from '../constants/effects'
-import {} from '../ui/kit/feel'
-import {} from '../constants/character'
 import { GroundLayer } from '../world/GroundLayer'
-import {} from '../world/GrassBends'
-import {} from '../world/WaterLife'
-import {} from '../world/AmbientLife'
 import { createPieceLayer } from '../world/PieceLayer'
 import { FarmClearing } from '../farm/FarmClearing'
-import {} from '../constants/wilds'
-import type {} from '../world/GroundShadows'
-import {} from '../net/requestTravel'
 import { sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
-import { WorldWalker } from '../world/WorldWalker'
+import type { WorldWalker } from '../world/WorldWalker'
 import { showNameCard } from '../ui/NameCard'
 import { worldBoundsOf, type WorldBounds } from '../world/worldBounds'
 import type { FarmSceneData } from './entry/entryScreen'
@@ -141,22 +110,12 @@ export class FarmScene extends Phaser.Scene {
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
-  private chip!: ToolChip
   private work!: WorkQueue
-  private hud!: FarmHud
   private farmerPin!: FarmerPin
-  private bag!: BagPanel
-  private toast!: Toast
-  private veil!: Veil
   private loading!: MapLoading
-  private takenOver!: TakenOverPanel
-  private levelUp!: LevelUpCelebration
   /** New on every load: Phaser restarts a scene on the same object, and a bus kept from the load before would still
    * drive that load's destroyed views (the game froze on the next blow after a reload, Lucas 2026-12-12). */
   private feedback!: GameFeedback
-  private bagViews!: FarmBagViews
-  private costTag!: EnergyCostTag
-  private audio!: GameAudio
   private soundscape!: FarmSoundscape
   private stepDust!: StepDust
   private look!: FarmWorldLook
@@ -164,6 +123,8 @@ export class FarmScene extends Phaser.Scene {
   private fishing: FishingSpot | undefined
   /** The well's piece, which squashes when the can is filled. */
   private well: Phaser.GameObjects.Image | undefined
+  private ui!: FarmUi
+  private farmInput!: FarmInput
   private touch!: FarmTouch
   private sites!: FarmSites
   private workFlow!: FarmWorkFlow
@@ -245,7 +206,7 @@ export class FarmScene extends Phaser.Scene {
     this.connection = new ConnectionWatch(
       this,
       room,
-      { toast: this.toast, veil: this.veil, takenOver: this.takenOver },
+      { toast: this.ui.toast, veil: this.ui.veil, takenOver: this.ui.takenOver },
       () => this.onConnectionLost(),
     )
     loading.built()
@@ -256,7 +217,7 @@ export class FarmScene extends Phaser.Scene {
         if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
         this.danilo?.allowNotes()
       },
-      () => this.audio.play(SOUND.mapReady),
+      () => this.ui.audio.play(SOUND.mapReady),
     )
   }
 
@@ -286,7 +247,7 @@ export class FarmScene extends Phaser.Scene {
     if (this.room) {
       this.remoteFarmers = new RemoteFarmers(this, this.room)
       this.danilo = new DaniloOnFarm(this, this.room, {
-        play: (id, semitones) => this.audio.play(id, semitones),
+        play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
@@ -338,21 +299,17 @@ export class FarmScene extends Phaser.Scene {
       (cell, action, seedId, fromDrag) => this.workFlow.markCell(cell, action, seedId, fromDrag),
       (cell) => this.workFlow.isFieldCell(cell),
     )
-    this.chip = new ToolChip(this, () => this.touch.putToolAway())
-    this.hud = new FarmHud(this, this.store, {
-      playerName: () => ownFarmerName(this.room),
-      play: (id, semitones) => this.audio.play(id, semitones),
-      onMenuOpen: () => {
-        this.bag.close()
-        this.bubbles.close()
-      },
+    this.ui = new FarmUi(this, {
+      session,
+      store: this.store,
+      room: this.room,
+      feedback: this.feedback,
+      space: this.space,
+      player: this.player,
+      bubbles: this.bubbles,
+      putToolAway: () => this.touch.putToolAway(),
+      restart: () => this.scene.restart(this.entry),
     })
-    this.costTag = new EnergyCostTag(this)
-    this.audio = new GameAudio(this)
-    this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
-    this.bag = new BagPanel(this, this.bagViews.bag, (id) => this.audio.play(id))
-    this.toast = new Toast(this)
-    this.veil = new Veil(this)
     this.clearing = new FarmClearing({
       scene: this,
       session,
@@ -361,64 +318,54 @@ export class FarmScene extends Phaser.Scene {
       shadows,
       player: this.player,
       effects: this.workEffects,
-      audio: this.audio,
+      audio: this.ui.audio,
       feedback: this.feedback,
-      toast: this.toast,
+      toast: this.ui.toast,
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
       shakeLeavesLoose: (tree) => this.look.shakeLoose(tree),
       toScreen: (world) => this.space.toScreen(world),
       placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       refused: (refusal) => this.workFlow.refused(refusal),
     })
-    // Playing here again takes a new seat, which ends the other tab's.
-    this.takenOver = new TakenOverPanel(this, () => this.scene.restart(this.entry))
-    if (session.visitedFarm !== null) {
-      new Toast(this, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
-    }
-    this.levelUp = new LevelUpCelebration(this, {
-      hud: this.hud,
-      bag: this.bag,
-      audio: this.audio,
-      farmerFeet: () => this.space.toScreen(this.player.sprite),
-      hopFarmer: (look) => this.player.hop(look),
-      raiseFarmer: (depth) => this.player.setRaised(depth),
-    })
-    new FarmFeel(this.feedback, {
-      flying: new FlyingIcons(this),
-      labels: new FloatingLabels(this),
-      stars: new StarReveal(this),
-      levelUp: this.levelUp,
-      toast: this.toast,
-      hud: this.hud,
-      bag: this.bag,
-      audio: this.audio,
-      screen: () => ({ width: this.scale.width, height: this.scale.height }),
-      farmer: () => this.space.farmerOnScreen(),
-      payoutFrom: () => this.space.payoutFrom(),
-    })
     if (session.canWork) {
-      this.fishing = new FishingSpot(this, session, this.toast, {
+      this.fishing = new FishingSpot(this, session, this.ui.toast, {
         landed: (result, from) => {
           this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
         },
-        play: (id) => this.audio.play(id),
+        play: (id) => this.ui.audio.play(id),
         toScreen: (world) => this.space.toScreen(world),
         noEnergy: () => this.feedback.emit('noEnergy', {}),
       })
     }
-    this.soundscape = new FarmSoundscape(this, this.audio, this.ground, session.biome)
-    this.audio.load(FarmSoundscape.soundIds(session.biome))
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
-    playButtonSounds(this, this.audio)
-    this.audio.stopAcrossScenes(ENTRY_MUSIC)
+    this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
+    this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
+    playButtonSounds(this, this.ui.audio)
+    this.ui.audio.stopAcrossScenes(ENTRY_MUSIC)
 
-    this.setUpInput()
+    this.farmInput = new FarmInput({
+      scene: this,
+      map: this.map,
+      player: this.player,
+      bubbles: this.bubbles,
+      painter: this.painter,
+      touch: () => this.touch,
+      fishing: () => this.fishing,
+      blocked: () => this.playBlocked,
+      onWalkStart: () => {
+        this.work.clear()
+        this.clearing.stop()
+        this.fishing?.cancel()
+      },
+    })
+    this.walker = this.farmInput.walker
+    this.pan = this.farmInput.pan
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: Math.min(this.bag.buttonTop, this.chip.top ?? Infinity) }),
+      () => ({ top: this.ui.hud.bottom, bottom: Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity) }),
       () => {
-        this.audio.play(SOUND.tap)
+        this.ui.audio.play(SOUND.tap)
         this.walker.recentre()
       },
     )
@@ -444,12 +391,12 @@ export class FarmScene extends Phaser.Scene {
       map: this.map,
       session,
       player: this.player,
-      audio: this.audio,
+      audio: this.ui.audio,
       feedback: this.feedback,
       effects: this.workEffects,
       space: this.space,
-      bag: this.bag,
-      bagViews: this.bagViews,
+      bag: this.ui.bag,
+      bagViews: this.ui.bagViews,
       well: this.well,
       fishing: this.fishing,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
@@ -465,11 +412,11 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       store: this.store,
       map: this.map,
-      audio: this.audio,
+      audio: this.ui.audio,
       feedback: this.feedback,
-      toast: this.toast,
+      toast: this.ui.toast,
       space: this.space,
-      costTag: this.costTag,
+      costTag: this.ui.costTag,
     })
     this.touch = new FarmTouch({
       scene: this,
@@ -478,7 +425,7 @@ export class FarmScene extends Phaser.Scene {
       room: this.room,
       store: this.store,
       player: this.player,
-      audio: this.audio,
+      audio: this.ui.audio,
       feedback: this.feedback,
       plots: this.plots,
       crops: this.crops,
@@ -492,63 +439,25 @@ export class FarmScene extends Phaser.Scene {
       fishing: this.fishing,
       sites: this.sites,
       workFlow: this.workFlow,
-      chip: this.chip,
-      costTag: this.costTag,
-      hud: this.hud,
-      bag: this.bag,
+      chip: this.ui.chip,
+      costTag: this.ui.costTag,
+      hud: this.ui.hud,
+      bag: this.ui.bag,
       farmerPin: this.farmerPin,
-      levelUp: this.levelUp,
-      takenOver: this.takenOver,
+      levelUp: this.ui.levelUp,
+      takenOver: this.ui.takenOver,
       danilo: () => this.danilo,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
   }
 
-  private setUpInput(): void {
-    const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
-    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => {
-      this.work.clear()
-      this.clearing.stop()
-      this.fishing?.cancel()
-    })
-    // No camera bounds: the player can walk to the map's edge and see the black world beyond it.
-    this.walker.snapCamera()
-    // A one-finger drag from a bubble, or with a tool in hand, paints tiles instead of panning (way 3).
-    this.pan = new CameraPan(
-      this,
-      (over) => !this.touch.startsOnUi(over) && !this.painter.paintsOnDrag,
-      () => {
-        this.walker.stopFollowing()
-        this.bubbles.close()
-      },
-      (dx, dy) => this.walker.panBy(dx, dy),
-    )
-    const onResize = (size: Phaser.Structs.Size) => {
-      this.cameras.main.setSize(size.width, size.height)
-    }
-    this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize))
-    if (this.input.keyboard) {
-      for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.touch.onActionKey())
-    }
-    // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      if (!this.playBlocked && this.fishing?.active) this.fishing.tap()
-    })
-    listenForTaps(this, (worldX, worldY, over) => this.touch.onTap(worldX, worldY, over))
-    this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) =>
-      this.touch.onPointerMove(pointer),
-    )
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => this.touch.onPointerUp())
-  }
-
   private setUpTimers(): void {
     this.time.addEvent({ delay: FARM_REFRESH_MS, loop: true, callback: () => this.refresh() })
     this.store.onChange(() => {
       this.clearing.sync()
-      this.hud.updateEnergy(this.store.now())
-      this.bag.refresh()
+      this.ui.hud.updateEnergy(this.store.now())
+      this.ui.bag.refresh()
       // The can's water and the seeds left change as the farmer works.
       this.touch.refreshToolChip()
     })
@@ -561,7 +470,7 @@ export class FarmScene extends Phaser.Scene {
     this.visitorPlots?.refresh()
     this.plots?.refresh()
     this.clearing.sync()
-    this.hud.updateEnergy(now)
+    this.ui.hud.updateEnergy(now)
   }
 
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
@@ -586,11 +495,11 @@ export class FarmScene extends Phaser.Scene {
     touch: this.touch,
     painter: this.painter,
     farmerPin: this.farmerPin,
-    chip: this.chip,
-    takenOver: this.takenOver,
-    toast: this.toast,
-    bag: this.bag,
-    costTag: this.costTag,
+    chip: this.ui.chip,
+    takenOver: this.ui.takenOver,
+    toast: this.ui.toast,
+    bag: this.ui.bag,
+    costTag: this.ui.costTag,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
@@ -628,7 +537,7 @@ export class FarmScene extends Phaser.Scene {
     const feet = [...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()]
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.updateHour(this.look.lighting.hour.minute)
-    this.hud.updateClock(this.look.lighting.hour.minute)
+    this.ui.hud.updateClock(this.look.lighting.hour.minute)
   }
   private daniloFeet(): { x: number; y: number }[] {
     const foot = this.danilo?.foot()
