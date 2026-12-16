@@ -86,6 +86,8 @@ it was drawn by the same artist as that house.
   main, no LFS. `pnpm art:export` restores it first (shallow fetch), so a fresh container draws only what changed. After an
   export of art that is on main, `pnpm art:export --publish-cache` prunes and force-pushes it as one commit (tools/lib/artCache.ts).
   Skip the restore with `--no-cache-restore`. Add to `.gitignore` nothing: `art/.cache/` stays ignored.
+  One art export at a time (the coordinator hands out the slot). The publish is a force-with-lease on the head the restore
+  fetched: if another agent published meanwhile it restores their cache and exports again, never overwriting it.
 - Pieces are tile objects of atelier's Tiled pieces tileset (`maps/tilesets/atelier/pecas.tsj`, copied by
   `pnpm art:export`), embedded in each map: the tile names the atlas `frame` and carries the footprint that blocks
   the ground around the foot. The `collision` layer holds only extra blockers.

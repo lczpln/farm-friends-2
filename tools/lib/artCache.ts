@@ -24,27 +24,45 @@ function git(root: string, args: string[], env: NodeJS.ProcessEnv = {}): string 
   }).trim()
 }
 
+function remoteHeadChanged(root: string, restoredHead: string | null): boolean {
+  const line = git(root, ['ls-remote', '--heads', REMOTE, ART_CACHE_BRANCH])
+  return (line.split('\t')[0] || null) !== restoredHead
+}
+
 function remoteHasBranch(root: string): boolean {
   return git(root, ['ls-remote', '--heads', REMOTE, ART_CACHE_BRANCH]) !== ''
 }
 
-/** Fills `<cacheDir>` from the branch (shallow, one commit). Returns false when no cache was published yet. */
-export function restoreArtCache(root: string, cacheDir: string): boolean {
-  if (!remoteHasBranch(root)) return false
+/** Another agent published between this export's restore and its publish: the cache must be restored and exported again. */
+export class StaleArtCacheError extends Error {
+  constructor() {
+    super(`${ART_CACHE_BRANCH} changed since it was restored`)
+  }
+}
+
+/**
+ * Fills `<cacheDir>` from the branch (shallow, one commit). Returns the head it restored, to hand to
+ * `publishArtCache`, or null when no cache was published yet.
+ */
+export function restoreArtCache(root: string, cacheDir: string): string | null {
+  if (!remoteHasBranch(root)) return null
   git(root, ['fetch', '--depth', '1', REMOTE, ART_CACHE_BRANCH])
+  const head = git(root, ['rev-parse', 'FETCH_HEAD'])
   mkdirSync(cacheDir, { recursive: true })
   const archive = join(mkdtempSync(join(tmpdir(), 'art-cache-')), 'cache.tar')
   git(root, ['archive', '--format=tar', `--output=${archive}`, 'FETCH_HEAD'])
   execFileSync('tar', ['-xf', archive, '-C', cacheDir])
   rmSync(archive, { force: true })
-  return true
+  return head
 }
 
 /**
  * Pushes the carried folders of `<cacheDir>` as a parentless commit over the branch. Built with a throwaway index and
- * work tree, so the checkout's own branch, index and files are never touched.
+ * work tree, so the checkout's own branch, index and files are never touched. The push is a force that holds only
+ * while the branch is still at `restoredHead` (null: still absent), so one agent never overwrites another's cache;
+ * otherwise it throws `StaleArtCacheError`.
  */
-export function publishArtCache(root: string, cacheDir: string): string {
+export function publishArtCache(root: string, cacheDir: string, restoredHead: string | null): string {
   const folders = CARRIED_FOLDERS.filter((folder) => existsSync(join(cacheDir, folder)))
   if (folders.length === 0) throw new Error(`nothing to publish: ${cacheDir} has no ${CARRIED_FOLDERS.join(' or ')}`)
   const scratch = mkdtempSync(join(tmpdir(), 'art-cache-index-'))
@@ -53,7 +71,13 @@ export function publishArtCache(root: string, cacheDir: string): string {
     git(root, ['add', '--force', '--all', '--', ...folders], env)
     const tree = git(root, ['write-tree'], env)
     const commit = git(root, ['commit-tree', tree, '-m', COMMIT_MESSAGE])
-    git(root, ['push', '--force', REMOTE, `${commit}:refs/heads/${ART_CACHE_BRANCH}`])
+    const lease = `--force-with-lease=refs/heads/${ART_CACHE_BRANCH}:${restoredHead ?? ''}`
+    try {
+      git(root, ['push', lease, REMOTE, `${commit}:refs/heads/${ART_CACHE_BRANCH}`])
+    } catch (error) {
+      if (remoteHeadChanged(root, restoredHead)) throw new StaleArtCacheError()
+      throw error
+    }
     return commit
   } finally {
     rmSync(scratch, { recursive: true, force: true })
