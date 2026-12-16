@@ -25,7 +25,7 @@ export const CHECK_DAYS = 60
 export const POCKET_DAYS = [7, 14, 30] as const
 /** Days of own income the player may keep in the pocket on those days (finite sinks only). */
 export const POCKET_LIMIT: Readonly<Record<(typeof POCKET_DAYS)[number], number>> = { 7: 3, 14: 4, 30: 8 }
-export const MAX_DAYS_WITHOUT_PURCHASE = 3 // casual, until day 30
+export const MAX_DAYS_WITHOUT_PURCHASE = 4 // (3 before the #145 late crops; Lucas 2026-12-16: start hard, loosen later) casual, until day 30
 const GAP_UNTIL_DAY = 30
 const DEFAULT_DAYS = 30
 const REPORT_DAYS = [1, 3, 7, 14, 30, 60]

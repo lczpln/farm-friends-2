@@ -8,6 +8,7 @@ const profitPerHour = (i: number) => {
   const crop = CROPS[i]!
   return (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS)
 }
+const profitPerHarvest = (i: number) => CROPS[i]!.sellPrice * CROPS[i]!.units - CROPS[i]!.seedPrice
 const xpPerHour = (i: number) => CROPS[i]!.xp / (CROPS[i]!.growMs / HOUR_MS)
 
 describe('crop ladder (crops-balance.md rules)', () => {
@@ -19,12 +20,33 @@ describe('crop ladder (crops-balance.md rules)', () => {
     }
   })
 
-  it('pays more per hour and gives less XP per hour as crops get slower', () => {
+  it('pays more per hour up to the tomato, then more per harvest, and gives less XP per hour all the way', () => {
     // Rabanete and alface sit at the ladder's foot (rounded prices), the rule holds from feijão on.
+    const lastPerHourRise = CROPS.findIndex((crop) => crop.id === 'tomate')
     for (let i = 3; i < CROPS.length; i++) {
-      expect(profitPerHour(i)).toBeGreaterThanOrEqual(profitPerHour(i - 1))
       expect(xpPerHour(i)).toBeLessThan(xpPerHour(i - 1))
+      if (i <= lastPerHourRise) expect(profitPerHour(i)).toBeGreaterThanOrEqual(profitPerHour(i - 1))
+      // After the tomato (#145): a slower crop pays more per harvest and for time away, not per hour.
+      else expect(profitPerHarvest(i)).toBeGreaterThan(profitPerHarvest(i - 1))
     }
+  })
+
+  it('gives the late crops the owner’s numbers (#145: seed, sell per unit, XP)', () => {
+    const late = CROPS.slice(CROPS.findIndex((crop) => crop.id === 'tomate')).map((crop) => [
+      crop.id,
+      crop.unlockLevel,
+      crop.seedPrice,
+      crop.sellPrice,
+      crop.xp,
+    ])
+    expect(late).toEqual([
+      ['tomate', 21, 830, 440, 160],
+      ['morango', 24, 950, 420, 170],
+      ['batata-doce', 27, 1100, 730, 175],
+      ['mandioca', 30, 1300, 670, 185],
+      ['cana', 33, 1400, 960, 195],
+      ['cafe', 36, 1700, 550, 205],
+    ])
   })
 
   it('never sells a harvest for less than its seed', () => {

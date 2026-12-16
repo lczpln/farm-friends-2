@@ -9,6 +9,7 @@ import { LoginScene } from './scenes/entry/LoginScene'
 import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
 import { errorReporter } from './debug/errorReporter'
+import { guardContextLoss } from './view/contextLostGuard'
 import { computeViewport } from './view/viewport'
 
 // First, so an error while the game starts is reported too.
@@ -28,6 +29,7 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene, VillageScene],
 })
 
+guardContextLoss(game.canvas)
 exposeEntryDebugApi(game)
 
 /**

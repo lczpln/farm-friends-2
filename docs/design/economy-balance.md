@@ -334,7 +334,7 @@ What it shows:
 - **The finite catalogue lasts about four weeks for the non-stop player** (pocket passes 3 days of income on day
   28–33 across the four biomes) **and five to six weeks for the casual** (day 36–45). After that the village
   donations and decoration take the surplus; their geometric tiers keep the two players close (14 vs 13 on day 60).
-- **Always something new to buy:** the casual player never goes more than 3 days without a new purchase in the first
+- **Always something new to buy:** the casual player never goes more than 4 days (3 before the #145 late crops; start hard, loosen later, Lucas 2026-12-16) without a new purchase in the first
   30 days (all biomes).
 - **Levels are untouched:** the non-stop player stays at most 2× the casual's level from day 3 (same as before;
   serra is 2.2× on day 3, the known biome issue of section 6). Animals, trees and processing together add

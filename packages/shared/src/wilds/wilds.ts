@@ -5,7 +5,7 @@ import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/crafts'
 import { addFarmXp } from '../progress/level'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
-import { wildNow, type WildSpot } from './wildSpots'
+import { placeOfWild, placedSpot, wildNow, type WildSpot } from './wildSpots'
 
 /** Units of one item a cut put in the bag. */
 export interface WildDrop {
@@ -31,7 +31,8 @@ export interface CutResult {
 }
 
 function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
-  return ctx.wilds?.get(pieceId)
+  const spot = ctx.wilds?.get(pieceId)
+  return spot && placedSpot(ctx.doc, spot)
 }
 
 /** The tier the player's tool has for this wild thing's tool. */
@@ -70,7 +71,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
 
   const hits = before.hits + 1
   if (hits < sheet.hits) {
-    ctx.doc.wilds[spot.id] = { stage, hits, regrowAt: null }
+    ctx.doc.wilds[spot.id] = { stage, hits, regrowAt: null, at: placeOfWild(ctx.doc, spot.id) }
     return { pieceId, stage, felled: false, hitsLeft: sheet.hits - hits, standing: stage, drops: [], xp, levelsGained }
   }
 
@@ -81,6 +82,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
     stage: after.stage,
     hits: 0,
     regrowAt: after.regrowMs === null ? null : ctx.now + after.regrowMs,
+    at: placeOfWild(ctx.doc, spot.id),
   }
   return { pieceId, stage, felled: true, hitsLeft: 0, standing: after.stage, drops, xp, levelsGained }
 }

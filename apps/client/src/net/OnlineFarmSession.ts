@@ -43,6 +43,8 @@ export class OwnerFarmSession implements FarmSession {
   private readonly pristine: Ground
   private readonly events = new SessionEvents()
   private readonly reporter: PositionReporter
+  /** The seat dropped: commands wait (kept as pending) until the server's doc says where to resume from. */
+  private awaitingDoc = false
 
   private constructor(
     private readonly room: Room,
@@ -60,6 +62,9 @@ export class OwnerFarmSession implements FarmSession {
     this.store = new PlayerStore(this.predicted.state.doc, clock)
     this.biome = first.doc.farm.biome
     this.reporter = new PositionReporter(room)
+    room.onDrop(() => {
+      this.awaitingDoc = true
+    })
     onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
     onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))
@@ -97,7 +102,9 @@ export class OwnerFarmSession implements FarmSession {
     this.reporter.flush()
     const { outcome, seq } = this.predicted.run(command, this.clock.now())
     if (seq === null) return outcome
-    sendIfOpen(this.room, FARM_MSG.command, { seq, command })
+    // While the seat is down the command only waits: the server takes them in order, so a later one must not
+    // arrive before the ones lost with the connection (onDoc sends them all again, in order).
+    if (!this.awaitingDoc) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
     this.store.changed()
     return outcome
   }
@@ -121,6 +128,7 @@ export class OwnerFarmSession implements FarmSession {
    * arrive before the next frame reports it.
    */
   private onDoc(message: DocMessage): void {
+    this.awaitingDoc = false
     this.sync.seed(message.serverTime)
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.answeredSeq)
     this.reporter.forget()

@@ -26,3 +26,29 @@ body {
   display: block;
   image-rendering: pixelated;
 }
+
+/* Over everything when WebGL is lost (view/contextLostGuard.ts); Phaser cannot draw it. */
+#context-lost-notice {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+#context-lost-notice.visible {
+  display: flex;
+}
+
+.context-lost-paper {
+  padding: 16px 24px;
+  background: var(--notice-paper);
+  border: 4px solid var(--notice-ink);
+  border-radius: 12px;
+  color: var(--notice-ink);
+  font: bold 20px/1.4 sans-serif;
+  text-align: center;
+}
