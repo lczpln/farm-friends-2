@@ -23,8 +23,8 @@ const FULL_TURN = Math.PI * 2
 
 /** The garden gate's sign, as the "Horta maior" tag sees it (#140). */
 export interface LevelUpGarden {
-  /** The sign's bubble on the screen, or undefined when it is out of view. */
-  bubbleOnScreen: () => ScreenPoint | undefined
+  /** The sign's bubble on the screen (maybe past its edge) and whether it is in view, or undefined when hidden. */
+  bubbleOnScreen: () => (ScreenPoint & { inView: boolean }) | undefined
   /** The tag arrived (or shrank away): the sign shows the step's price. */
   levelOpened: () => void
 }
@@ -317,13 +317,15 @@ export class LevelUpCelebration {
       this.shrinkAway(badge, i)
       return
     }
+    const homeGoing = badge.home === 'garden' && !this.stage.garden()?.bubbleOnScreen()?.inView
     const from = { x: badge.container.x, y: badge.container.y }
     const flight = { t: 0 }
     badge.dropName(LEVEL_UP.titlePopMs)
     this.scene.tweens.add({
       targets: flight,
       t: 1,
-      delay: i * LEVEL_UP.homeEveryMs,
+      // The garden lands last, so the eye ends on the sign (critic #140).
+      delay: i * LEVEL_UP.homeEveryMs + (badge.home === 'garden' ? LEVEL_UP.gardenHomeLagMs : 0),
       duration: LEVEL_UP.homeMs,
       ease: 'Sine.easeIn',
       onUpdate: () => {
@@ -334,13 +336,13 @@ export class LevelUpCelebration {
             Math.round(Phaser.Math.Linear(from.x, end.x, flight.t)),
             Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift),
           )
-          .setScale(Phaser.Math.Linear(1, LEVEL_UP.homeEndScale, flight.t))
+          .setScale(Phaser.Math.Linear(1, homeGoing ? 0 : LEVEL_UP.homeEndScale, flight.t))
       },
       onComplete: () => this.landed(badge),
     })
   }
 
-  /** The sign is out of view: the garden's tag shrinks away where it rests (#140). */
+  /** The sign is hidden (the garden at its largest): the garden's tag shrinks away where it rests (#140). */
   private shrinkAway(badge: UnlockBadge, i: number): void {
     badge.dropName(LEVEL_UP.titlePopMs)
     this.scene.tweens.add({
@@ -377,7 +379,25 @@ export class LevelUpCelebration {
   private homeOf(badge: UnlockBadge): ScreenPoint {
     if (badge.home === 'bag') return this.stage.bag.buttonMouth()
     if (badge.home === 'energy') return this.stage.hud.energyCentre()
-    return this.stage.garden()?.bubbleOnScreen() ?? { x: badge.container.x, y: badge.container.y }
+    const sign = this.stage.garden()?.bubbleOnScreen()
+    if (!sign) return { x: badge.container.x, y: badge.container.y }
+    return sign.inView ? sign : this.towardsEdge(sign)
+  }
+
+  /**
+   * The sign is off screen: the garden's tag heads for it and shrinks away where its line leaves the screen (like the
+   * farmer pin), so it reads as going somewhere.
+   */
+  private towardsEdge(sign: ScreenPoint): ScreenPoint {
+    const { width, height } = this.scene.scale
+    const centre = this.stageCentre()
+    const dx = sign.x - centre.x
+    const dy = sign.y - centre.y
+    const margin = LEVEL_UP.unlockIconHalf
+    const reachX = dx === 0 ? Infinity : ((dx > 0 ? width - margin : margin) - centre.x) / dx
+    const reachY = dy === 0 ? Infinity : ((dy > 0 ? height - margin : margin) - centre.y) / dy
+    const t = Math.min(1, reachX, reachY)
+    return { x: centre.x + dx * t, y: centre.y + dy * t }
   }
 
   /** The medal's place on the stage: the screen's middle, in its upper part (the farmer stays in view below). */

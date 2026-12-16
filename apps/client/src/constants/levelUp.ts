@@ -65,6 +65,8 @@ export const LEVEL_UP = {
   homeMs: 520,
   homeArc: atDensity(20),
   homeEveryMs: 120,
+  /** The garden's tag leaves this much later, so it is the last to land (on the gate sign, #140). */
+  gardenHomeLagMs: 120,
   homeEndScale: 0.5,
   medalHomeDelayMs: 160,
   medalHomeMs: 460,

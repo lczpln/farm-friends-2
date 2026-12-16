@@ -101,6 +101,8 @@ export class GardenGate {
    * reaches the sign (levelOpened), so the price never shows before the show says the garden can grow.
    */
   private faceLevel: number
+  /** A level-up opened the next step; the price pops once the sign is in view (#140). */
+  private popPending = false
 
   constructor(private readonly parts: GardenGateParts) {
     const { scene, origin, shadows, source } = parts
@@ -152,9 +154,10 @@ export class GardenGate {
     return this.fence.footprints() as GroundPolygon[]
   }
 
-  /** Each frame on a visitor's screen: the owner's garden may have grown. */
+  /** Each frame: on a visitor's screen the owner's garden may have grown; on the owner's a price may wait to pop. */
   update(): void {
     if (!this.parts.owner) this.follow()
+    else this.popWhenSeen()
   }
 
   /** Where the sign's bubble stands in the world, or undefined while it is hidden (scripted checks). */
@@ -163,24 +166,31 @@ export class GardenGate {
   }
 
   /**
-   * The sign's bubble on the screen while it is in view, else undefined: a level-up's "Horta maior" tag flies there
-   * (#140).
+   * The sign's bubble on the screen (it may lie beyond the screen's edge), and whether it is in view; undefined while it
+   * is hidden. A level-up's "Horta maior" tag flies there (#140).
    */
-  bubbleOnScreen(): { x: number; y: number } | undefined {
+  bubbleOnScreen(): { x: number; y: number; inView: boolean } | undefined {
     if (!this.bubble.visible) return undefined
     const at = this.parts.space.toScreen(this.bubble)
     const { width, height } = this.parts.scene.scale
-    return at.x >= 0 && at.y >= 0 && at.x <= width && at.y <= height ? at : undefined
+    return { ...at, inView: at.x >= 0 && at.y >= 0 && at.x <= width && at.y <= height }
   }
 
   /**
-   * A new Nível opened the fence's next step (#140): the grey bubble turns into the price with a pop and a sway. The
-   * level-up's tag has just reached the sign (or shrunk away); until then the bubble kept its old face.
+   * A new Nível opened the fence's next step (#140): the grey bubble turns into the price with a pop and a sway once
+   * the level-up's tag has reached the sign. Off screen the pop waits until the sign comes into view (update), so it is
+   * always seen; until then the bubble keeps its old face.
    */
   levelOpened(): void {
     if (!this.parts.owner) return
+    this.popPending = true
+    this.popWhenSeen()
+  }
+
+  private popWhenSeen(): void {
+    if (!this.popPending || !this.parts.owner || this.showing || !this.bubbleOnScreen()?.inView) return
+    this.popPending = false
     this.faceLevel = this.parts.owner.store.doc.progress.level
-    if (this.showing) return
     this.refreshBubble()
     if (!this.bubble.visible) return
     const { scene, audio } = this.parts
