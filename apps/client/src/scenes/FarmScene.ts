@@ -287,11 +287,11 @@ export class FarmScene extends Phaser.Scene {
       this.connection = undefined
     })
     this.interactions = new Interactions(this.map, pieceImages)
-    this.bubbles = new ActionBubbles(
-      this,
-      (choice) => this.touch.onAction(choice),
-      (choice) => this.touch.onBubblePress(choice),
-    )
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.touch.onAction(choice),
+      onPress: (choice) => this.touch.onBubblePress(choice),
+      onRefuse: () => this.touch.onBubbleRefused(),
+    })
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
     this.look.addFarmer(this, this.player.sprite)

@@ -220,6 +220,24 @@ export const BUBBLE_FEEL = {
 } as const
 
 /**
+ * A bubble that cannot be chosen now (Plantar with no seed in the bag, #312) opens greyed out in its usual place:
+ * darker paper, its icon without colour and faint, its count faint. A tap squashes it, springs it back and shakes it
+ * sideways (the "Sem energia" bar's swing, #293): no specks, which stay the sign that a tap worked.
+ */
+export const BUBBLE_EMPTY = {
+  paperTint: 0xb4a090,
+  iconSaturate: -1,
+  iconAlpha: 0.45,
+  countAlpha: 0.6,
+  squash: { scaleX: 1.12, scaleY: 0.85, ms: 80 },
+  /** Back to its size with a small overshoot, done about 200 ms after the press. */
+  settleMs: 120,
+  settleEase: 'Back.easeOut',
+  shakeDelayMs: 60,
+  shake: { px: atDensity(4), swings: 3, ms: 300 },
+} as const
+
+/**
  * What a tap opened bubbles on lights up while they are open (Lucas, 2026-12-10): a piece or a crop gets a light
  * rim around its sprite, a cell of ground a light diamond with a dark contour. Both settle in with a small shrink.
  */
