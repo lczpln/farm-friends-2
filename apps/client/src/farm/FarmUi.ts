@@ -7,6 +7,7 @@ import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { listenForFriends } from '../net/FriendNotices'
 import { ownFarmerName } from '../net/ownFarmerName'
+import { listenForVisits } from '../net/VisitNotices'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
@@ -74,6 +75,11 @@ export class FarmUi {
     this.toast = new Toast(scene)
     listenForFriends(
       scene,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
+    listenForVisits(
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),

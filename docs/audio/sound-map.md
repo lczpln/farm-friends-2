@@ -117,7 +117,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `roubo_loop` | The ~3 s steal bar (tense, quiet) | v1 |
 | `roubo_ok` | Item stolen | v1 |
 | `roubo_pego` | Caught red-handed: thief drops loot | v1 |
-| `visita_chega` | A friend enters your farm | v1 |
+| `visita_chega` | A friend enters your farm (the owner's notice, #169; leaving is silent) | v1 |
 | `emote` | Emote/sticker pop | v1 |
 | `mutirao` | A hand given on a mutirão | v1 |
 

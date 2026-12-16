@@ -113,6 +113,9 @@ export const FRIENDS_TEXT = {
   /** Notices from the room. */
   wantsFriend: (name: string) => `${name} quer ser seu amigo`,
   acceptedYou: (name: string) => `${name} aceitou seu pedido`,
+  /** A friend on the owner's farm (#169). */
+  visitorArrived: (name: string) => `${name} está na sua fazenda`,
+  visitorLeft: (name: string) => `${name} foi embora`,
   typeName: 'Escreva o nome do personagem',
   refusal: {
     'ninguem-com-esse-nome': 'Ninguém com esse nome',

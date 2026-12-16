@@ -26,6 +26,9 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   mandioca: ['Mandioca', 'madeira'],
   cana: ['Cana', 'palha'],
   cafe: ['Café', 'fruta'],
+  'milho-pipoca': ['Milho-pipoca', 'fruta'],
+  cebola: ['Cebola', 'madeira'],
+  algodao: ['Algodão', 'flor'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
@@ -37,6 +40,11 @@ const KIND: Readonly<Record<string, string>> = {
 }
 /** Potato is planted from seed potatoes, which have their own name. */
 const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
+
+/** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
+const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao'])
+/** The line round a pale picture on the label. */
+const LABEL_LINE = ['madeira-escura', -1] as const
 
 /** The packet's box and its label window, in art px. */
 const PACKET = { left: 6, right: 25, top: 4, bottom: 29 } as const
@@ -81,7 +89,18 @@ function seedPacket(crop: string, band: string): Canvas {
       if (p && x > WINDOW.left && x < WINDOW.right && y > WINDOW.top && y < WINDOW.bottom) put(c, x, y, p[0], p[1])
     }),
   )
+  if (PALE_HARVEST.has(crop)) outlinePicture(c, inner)
   return c
+}
+
+/** A dark line on the label round the picture, so a pale harvest (white cotton) stands off the cream paper. */
+function outlinePicture(c: Canvas, picture: Canvas): void {
+  const inside = (x: number, y: number) => x > WINDOW.left && x < WINDOW.right && y > WINDOW.top && y < WINDOW.bottom
+  const drawn = (x: number, y: number) => inside(x, y) && !!picture.px[y]?.[x]
+  for (let y = WINDOW.top + 1; y < WINDOW.bottom; y++)
+    for (let x = WINDOW.left + 1; x < WINDOW.right; x++)
+      if (!drawn(x, y) && (drawn(x - 1, y) || drawn(x + 1, y) || drawn(x, y - 1) || drawn(x, y + 1)))
+        put(c, x, y, LABEL_LINE[0], LABEL_LINE[1])
 }
 
 export const ICONS: readonly Icon[] = Object.entries(CROPS).map(([crop, [label, band]]) => [
