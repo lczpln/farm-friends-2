@@ -533,17 +533,27 @@ function tomate(): Canvas {
   return c
 }
 
-/** A popcorn ear: short and plump, deep orange-red kernels in rows, its straw husk peeled back from the foot. */
+/** Where a popcorn ear's lit side turns orange: across the ear, -1 the lit edge .. 1 the shaded one. */
+const PIPOCA_LIT_SIDE = -0.25
+
+/** A popcorn ear: short, plump and round-tipped, deep orange-red kernels in rows (a dark line between them, the lit
+ *  side orange, a shine), its straw husk peeled back from the foot. */
 function milhoPipoca(): Canvas {
   const c = canvas()
   // the husk, peeled down and spread behind the ear
-  leaf(c, [16, 28], [4, 17], 7, 'palha', { base: -1, rib: 'palha' })
-  leaf(c, [17, 28], [28, 18], 7, 'palha', { base: 0, rib: 'palha' })
-  tube(c, [14, 6], [17, 24], 5.2, 4.4, 'fruta', { base: 0, range: 2, round: true }, (x, y) => {
-    // each kernel: a lit orange top-left px in a grid of red ones
-    if (x % 2 === 1 && y % 2 === 1) repaint(c, x, y, (p) => ['laranja', p[1]])
-    else if (y % 2 === 0) nudge(c, x, y, -1)
+  leaf(c, [16, 28], [4, 18], 7, 'palha', { base: -1, rib: 'palha' })
+  leaf(c, [17, 28], [28, 19], 7, 'palha', { base: 0, rib: 'palha' })
+  tube(c, [15, 9], [17, 22], 5.8, 5, 'fruta', { base: 0, range: 1, round: true }, (x, y, _t, s) => {
+    if (y % 2 === 0)
+      nudge(c, x, y, -1) // the line between two rows of kernels
+    else if (s < PIPOCA_LIT_SIDE) repaint(c, x, y, (p) => ['laranja', p[1] - 1])
   })
+  for (const [x, y, t] of [
+    [12, 7, 2],
+    [12, 9, 1],
+    [11, 11, 1],
+  ] as const)
+    put(c, x, y, 'laranja', t) // the shine
   leaf(c, [17, 28], [10, 21], 5, 'palha', { base: 1, rib: 'palha' }) // a husk leaf in front
   line([17, 27], [18, 30], (x, y) => put(c, x, y, 'palha', -2)) // the stalk
   return c
@@ -581,9 +591,25 @@ const BOLL_LOCKS: readonly (readonly [number, number, number, number])[] = [
   [16, 20, 6.5, 5.5],
 ]
 
-/** Cotton: an open boll, four white locks of fibre puffed out of the brown bracts. */
+/** Cotton: an open boll, four white locks of fibre puffed out of the brown bracts, a lobed leaf behind. */
 function algodao(): Canvas {
   const c = canvas()
+  for (const [deg, tone] of [
+    [-25, -1],
+    [5, 0],
+    [35, -1],
+  ] as const)
+    leaf(
+      c,
+      [22, 24],
+      [22 + Math.cos((deg * Math.PI) / 180) * 9, 24 + Math.sin((deg * Math.PI) / 180) * 9 - 3],
+      5,
+      'folha',
+      {
+        base: tone,
+        rib: 'grama',
+      },
+    )
   for (const deg of BOLL_BRACTS) {
     const a = (deg * Math.PI) / 180
     leaf(c, [16, 15], [16 + Math.cos(a) * 14, 15 + Math.sin(a) * 13], 5, 'madeira-escura', { base: 0 })
