@@ -22,6 +22,12 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const lastPayout = shipping.lastPayout && { ...shipping.lastPayout, items: [], seen: true }
     return { ...doc, shipping: { ...shipping, lastPayout } }
   },
+  /** 4 -> 5: every wild thing stands at the map's own spot (#146), so nothing moves for current players. */
+  4: (doc) => {
+    const wilds = doc.wilds as Record<string, Record<string, unknown>>
+    const upgraded = Object.fromEntries(Object.entries(wilds).map(([id, state]) => [id, { ...state, at: null }]))
+    return { ...doc, wilds: upgraded }
+  },
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

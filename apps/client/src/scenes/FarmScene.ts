@@ -412,6 +412,7 @@ export class FarmScene extends Phaser.Scene {
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
       shakeLeavesLoose: (tree) => this.ambient.shakeLoose(tree),
       toScreen: (world) => this.toScreen(world),
+      placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
       refused: (refusal) => this.onRefused(refusal),
     })
     // Playing here again takes a new seat, which ends the other tab's.
