@@ -19,8 +19,19 @@ export const GARDEN_GATE = {
   /** Before the Nível: the disc is faded paper (not tinted brown, which lost the fence on the dirt path, critic). */
   lockedPaperAlpha: 0.6,
   lockedIconAlpha: 0.6,
-  /** The bubble sways now and then while a step can be paid, to be seen. */
-  sway: { degrees: 4, swings: 2, ms: 400, everyMs: 4000 },
+  /**
+   * The bubble shows only when the sign is tapped (Lucas 2026-12-16: not all the time). It springs up like the action
+   * bubbles and folds away by itself after a while; a tap on the sign again folds it at once.
+   */
+  openStayMs: 4000,
+  /** Locked, there is nothing to tap on it: the "Nível N" stays a shorter while. */
+  lockedStayMs: 2500,
+  /** Opened by a level-up's tag or a refused tilling outside the fence, it stays longer, so it is read. */
+  shownStayMs: 6000,
+  /** While a step can be paid and the bubble is folded, the sign nods now and then, so it reads as something to tap. */
+  beckon: { scaleX: 1.06, scaleY: 0.9, ms: 90, everyMs: 5000 },
+  /** While open and payable, the bubble sways now and then, to be seen. */
+  sway: { degrees: 4, swings: 2, ms: 400 },
   /** 0 to 400 ms: the bubble sways, the press squashes it, it bursts into paper specks. */
   burstAtMs: 400,
   /** 520 to 1400 ms: coins arc from the Bolsa to the sign, one every 90 ms; the sign squashes on each. */
@@ -66,11 +77,12 @@ export const GARDEN_GATE = {
   titleGap: atDensity(4),
   outlineBlinks: 3,
   outlineBlinkMs: 180,
-  /** 3550 ms: the next step's grey bubble comes up, with a low bubble sound. */
-  nextBubbleAtMs: 3550,
-  nextBubbleSemitones: -4,
+  /** 3550 ms: the show ends; the next step's bubble stays folded until the sign is tapped. */
+  endAtMs: 3550,
   /** A new Nível opened the next step (#140): the bubble pops from small to its price, a little higher note. */
   opened: { fromScale: 0.4, ms: 320, semitones: 3 },
+  /** A tap on the sign: the bubble springs up like the action bubbles (BUBBLE_FEEL from 0.3 in 260 ms). */
+  unfold: { fromScale: 0.3, ms: 260, semitones: 0 },
   /** A tap during the show hurries it: everything reaches its end in this long. */
   hurryMs: 150,
   /** Too few réis: the bubble shakes, the réis pill blinks red. */

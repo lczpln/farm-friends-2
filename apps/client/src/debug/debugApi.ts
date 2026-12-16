@@ -28,6 +28,10 @@ export interface DebugApi {
   bubblesOnPage(): ScreenPoint[]
   /** Where the garden sign's price bubble is on the page (#139), or null while it is hidden. */
   gardenGateOnPage(): ScreenPoint | null
+  /** Where the garden sign is on the page: a tap there brings its bubble up (#139). */
+  gardenSignOnPage(): ScreenPoint | null
+  /** Whether the garden's paid show is playing (#139). */
+  gardenBusy(): boolean
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   soil(u: number, v: number): { terrain: string | null; wet: boolean }
@@ -141,6 +145,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     gardenGateOnPage: () => {
       const centre = scene.debugView.gardenGateCentre()
+      return centre ? worldToPage(centre.x, centre.y) : null
+    },
+    gardenBusy: () => scene.debugView.gardenBusy,
+    gardenSignOnPage: () => {
+      const centre = scene.debugView.gardenSignCentre()
       return centre ? worldToPage(centre.x, centre.y) : null
     },
     lastAction: () =>

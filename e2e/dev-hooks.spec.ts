@@ -1,5 +1,5 @@
 import { brazilClock, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour } from '@ff2/shared'
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { api, openGame } from './game'
 import { test } from './online'
 
@@ -13,6 +13,13 @@ const NO_OFFSET = 0
 /** Réis to pay the first garden step (3,200) with some left. */
 const GATE_REIS = 4_000
 const unique = () => Math.random().toString(36).slice(2, 6)
+
+/** Taps the garden sign by the gate (#139). */
+async function tapGardenSign(page: Page): Promise<void> {
+  const sign = await api(page, () => window.__ff2!.gardenSignOnPage())
+  expect(sign).not.toBeNull()
+  await page.mouse.click(sign!.x, sign!.y)
+}
 
 /** How far the server's clock must move for it to be `hour` o'clock in Brasília now. */
 function offsetToBrazilHour(hour: number): number {
@@ -38,9 +45,11 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
     reis: GATE_REIS,
     garden: { cols: 4, rows: 4 },
   })
-  // A tap on the sign's price walks the farmer there and pays; the server grows the fence a column.
-  const bubble = await api(owner, () => window.__ff2!.gardenGateOnPage())
-  expect(bubble).not.toBeNull()
+  // The sign shows nothing until it is tapped (Lucas 2026-12-16); a tap brings its bubble up.
+  expect(await api(owner, () => window.__ff2!.gardenGateOnPage())).toBeNull()
+  await tapGardenSign(owner)
+  // A tap on the price walks the farmer to the sign and pays; the server grows the fence a column.
+  const bubble = await (await owner.waitForFunction(() => window.__ff2!.gardenGateOnPage())).jsonValue()
   await owner.mouse.click(bubble!.x, bubble!.y)
   await owner.waitForFunction(() => window.__ff2!.player().garden.cols === 5)
   await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
@@ -48,7 +57,9 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
     reis: GATE_REIS - GARDEN_STEPS[0]!.price,
     garden: { cols: 5, rows: 4 },
   })
-  // The next step waits for Nível 10: the bubble stays, greyed.
+  // The next step waits for Nível 10: the sign shows it again only on a tap.
+  await owner.waitForFunction(() => !window.__ff2!.gardenBusy())
+  await tapGardenSign(owner)
   await owner.waitForFunction(() => window.__ff2!.gardenGateOnPage() !== null)
   expect(errors).toEqual([])
 })

@@ -101,6 +101,9 @@ export class GardenGate {
   /** The farmer's landing while they hop out with the fence. */
   private landing: Vec2 | null = null
   private swayTimer: Phaser.Time.TimerEvent | undefined
+  /** Whether the bubble is up: only after a tap on the sign (or a level-up, a refused tilling), for a while. */
+  private open = false
+  private foldTimer: Phaser.Time.TimerEvent | undefined
   /**
    * The Nível the bubble's face shows (#140): it catches up with the doc only when the level-up's "Horta maior" tag
    * reaches the sign (levelOpened), so the price never shows before the show says the garden can grow.
@@ -140,9 +143,15 @@ export class GardenGate {
     this.catcher.disableInteractive()
     this.refreshBubble()
     if (parts.owner) {
+      // The sign itself is what one taps: it brings the bubble up.
+      this.fence.sign.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.signTapped())
       parts.owner.session.on('answered', (command, outcome) => this.answered(command, outcome))
       parts.owner.store.onChange(() => this.follow())
-      this.swayTimer = scene.time.addEvent({ delay: GARDEN_GATE.sway.everyMs, loop: true, callback: () => this.sway() })
+      this.swayTimer = scene.time.addEvent({
+        delay: GARDEN_GATE.beckon.everyMs,
+        loop: true,
+        callback: () => this.beckon(),
+      })
     }
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy())
   }
@@ -153,7 +162,7 @@ export class GardenGate {
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.paper || gameObject === this.catcher
+    return gameObject === this.paper || gameObject === this.catcher || gameObject === this.fence.sign
   }
 
   /** The fence's footprints, for the ground's blockers. */
@@ -167,26 +176,31 @@ export class GardenGate {
     else this.popWhenSeen()
   }
 
-  /** Where the sign's bubble stands in the world, or undefined while it is hidden (scripted checks). */
+  /** Where the sign's bubble stands in the world, or undefined while it is folded (scripted checks). */
   bubbleCentre(): { x: number; y: number } | undefined {
     return this.bubble.visible ? { x: this.bubble.x, y: this.bubble.y } : undefined
   }
 
+  /** The middle of the sign in the world (it is what one taps; scripted checks). */
+  signCentre(): { x: number; y: number } {
+    return this.fence.sign.getCenter(vec2())
+  }
+
   /**
-   * The sign's bubble on the screen (it may lie beyond the screen's edge), and whether it is in view; undefined while it
-   * is hidden. A level-up's "Horta maior" tag flies there (#140).
+   * Where the sign's bubble comes up, on the screen (it may lie beyond the screen's edge), and whether it is in view,
+   * folded or not; undefined when there is no step left. A level-up's "Horta maior" tag flies there (#140).
    */
   bubbleOnScreen(): { x: number; y: number; inView: boolean } | undefined {
-    if (!this.bubble.visible) return undefined
+    if (!this.parts.owner || !nextGardenStep(this.fence.garden)) return undefined
     const at = this.parts.space.toScreen(this.bubble)
     const { width, height } = this.parts.scene.scale
     return { ...at, inView: at.x >= 0 && at.y >= 0 && at.x <= width && at.y <= height }
   }
 
   /**
-   * A new Nível opened the fence's next step (#140): the grey bubble turns into the price with a pop and a sway once
-   * the level-up's tag has reached the sign. Off screen the pop waits until the sign comes into view (update), so it is
-   * always seen; until then the bubble keeps its old face.
+   * A new Nível opened the fence's next step (#140): once the level-up's tag has reached the sign, the bubble pops up
+   * with the price and a sway, and folds away a while later. Off screen the pop waits until the sign comes into view
+   * (update), so it is always seen.
    */
   levelOpened(): void {
     if (!this.parts.owner) return
@@ -198,25 +212,13 @@ export class GardenGate {
     if (!this.popPending || !this.parts.owner || this.showing || !this.bubbleOnScreen()?.inView) return
     this.popPending = false
     this.faceLevel = this.parts.owner.store.doc.progress.level
-    this.refreshBubble()
-    if (!this.bubble.visible) return
-    const { scene, audio } = this.parts
-    const { fromScale, ms } = GARDEN_GATE.opened
-    scene.tweens.killTweensOf(this.bubble)
-    this.bubble.setScale(fromScale)
-    scene.tweens.add({
-      targets: this.bubble,
-      scale: 1,
-      duration: ms,
-      ease: 'Back.easeOut',
-      onComplete: () => this.sway(),
-    })
-    audio.play(SOUND.bubbles, GARDEN_GATE.opened.semitones)
+    this.unfold(GARDEN_GATE.shownStayMs, GARDEN_GATE.opened)
   }
 
-  /** Tilling outside the fence was refused: the sign's bubble pulses, saying where the fence grows. */
+  /** Tilling outside the fence was refused: the sign's bubble comes up, saying where and when the fence grows. */
   pulse(): void {
-    if (this.bubble.visible) pressFeel(this.parts.scene, [this.bubble])
+    if (this.open) pressFeel(this.parts.scene, [this.bubble])
+    else this.unfold(GARDEN_GATE.shownStayMs)
   }
 
   // --- The size shown follows the doc (or the room) ------------------------------------------------------------------
@@ -239,10 +241,73 @@ export class GardenGate {
 
   // --- The bubble on the sign ----------------------------------------------------------------------------------------
 
+  /** A tap on the sign brings the bubble up; a second tap while it is up folds it. */
+  private signTapped(): void {
+    if (this.showing || !nextGardenStep(this.fence.garden)) return
+    if (this.open) {
+      this.fold()
+      return
+    }
+    this.parts.audio.play(SOUND.tap)
+    squashFeel(this.parts.scene, this.fence.sign, GARDEN_GATE.beckon)
+    this.unfold(this.payable() ? GARDEN_GATE.openStayMs : GARDEN_GATE.lockedStayMs)
+  }
+
+  /** The bubble springs up over the sign (like the action bubbles) and folds away by itself after `stayMs`. */
+  private unfold(
+    stayMs: number,
+    look: { fromScale: number; ms: number; semitones: number } = GARDEN_GATE.unfold,
+  ): void {
+    if (!this.parts.owner || this.showing || !nextGardenStep(this.fence.garden)) return
+    const { scene, audio } = this.parts
+    this.open = true
+    this.refreshBubble()
+    scene.tweens.killTweensOf(this.bubble)
+    this.bubble.setScale(look.fromScale)
+    scene.tweens.add({
+      targets: this.bubble,
+      scale: 1,
+      duration: look.ms,
+      ease: BUBBLE_FEEL.inEase,
+      onComplete: () => this.sway(),
+    })
+    audio.play(SOUND.bubbles, look.semitones)
+    this.foldTimer?.remove(false)
+    this.foldTimer = scene.time.delayedCall(stayMs, () => this.fold())
+  }
+
+  /** The bubble shrinks away. */
+  private fold(): void {
+    this.foldTimer?.remove(false)
+    this.foldTimer = undefined
+    if (!this.open) return
+    this.open = false
+    const { scene } = this.parts
+    scene.tweens.killTweensOf(this.bubble)
+    if (!this.bubble.visible) return
+    scene.tweens.add({
+      targets: this.bubble,
+      scale: BUBBLE_FEEL.outScale,
+      alpha: 0,
+      duration: BUBBLE_FEEL.outMs,
+      onComplete: () => {
+        if (!this.open) this.bubble.setVisible(false)
+      },
+    })
+  }
+
+  /** Whether the next step can be paid now (its Nível reached, as the bubble's face shows it). */
+  private payable(): boolean {
+    const next = nextGardenStep(this.fence.garden)
+    return next !== undefined && this.faceLevel >= next.level
+  }
+
+  /** Lays the bubble out for the next step; it shows only while open. */
   private refreshBubble(): void {
     const owner = this.parts.owner
     const next = nextGardenStep(this.fence.garden)
     if (!owner || !next || this.showing) {
+      this.open = false
       this.bubble.setVisible(false)
       return
     }
@@ -264,7 +329,7 @@ export class GardenGate {
     this.coin.setPosition(tagLeft + tagPadX, middle)
     this.label.setPosition(tagLeft + tagPadX + coinWidth, middle - Math.round(this.label.height / 2))
     this.placeBubble()
-    this.bubble.setVisible(true).setScale(1).setAngle(0).setAlpha(1)
+    this.bubble.setVisible(this.open).setScale(1).setAngle(0).setAlpha(1)
   }
 
   private placeBubble(): void {
@@ -272,11 +337,15 @@ export class GardenGate {
     this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift - this.tagFoot))
   }
 
-  /** Now and then the price sways, to be seen. */
+  /** While a step can be paid and the bubble is folded, the sign nods now and then: something to tap. */
+  private beckon(): void {
+    if (this.open || this.showing || !this.payable()) return
+    squashFeel(this.parts.scene, this.fence.sign, GARDEN_GATE.beckon)
+  }
+
+  /** The open price sways once, to be seen. */
   private sway(): void {
-    const owner = this.parts.owner
-    const next = nextGardenStep(this.fence.garden)
-    if (!owner || !next || !this.bubble.visible || this.faceLevel < next.level) return
+    if (!this.parts.owner || !this.open || !this.payable()) return
     const { degrees, swings, ms } = GARDEN_GATE.sway
     const swing = { t: 0 }
     this.parts.scene.tweens.add({
@@ -302,6 +371,8 @@ export class GardenGate {
       owner.toast.show(GARDEN_GATE_TEXT.locked(next.level), GARDEN_GATE.icon)
       return
     }
+    // Paying: the bubble stays up while the farmer walks to the sign.
+    this.foldTimer?.remove(false)
     const sign = gardenSign(this.parts.origin, this.fence.garden)
     const near = Math.hypot(player.position.x - sign.u, player.position.y - sign.v) <= PIECE_REACH_TILES
     if (near) this.pay(next)
@@ -317,6 +388,7 @@ export class GardenGate {
       owner.hud.blinkCoinShort(GARDEN_GATE.pillBlinks)
       audio.play(SOUND.denied)
       owner.toast.show(GARDEN_GATE_TEXT.missing(formatReis(step.price - have)), COIN_ICON)
+      this.foldTimer = scene.time.delayedCall(GARDEN_GATE.lockedStayMs, () => this.fold())
       return
     }
     const from = this.fence.garden
@@ -374,7 +446,7 @@ export class GardenGate {
     this.playFence(from, to, GARDEN_GATE.boardsAtMs, step)
   }
 
-  /** From the boards to the next bubble: the fence moves, the farmers hop, the strip lights up, the title shows. */
+  /** From the boards to the end: the fence moves, the farmers hop, the strip lights up, the title shows. */
   private playFence(from: GardenSize, to: GardenSize, boardsAtMs: number, step?: GardenStep): void {
     if (!this.showing) this.startShow(to)
     this.fence.grow(to, boardsAtMs)
@@ -384,21 +456,21 @@ export class GardenGate {
     this.at(flashAt, () => this.lightStrip(from, to))
     if (step) {
       this.at(boardsAtMs + GARDEN_GATE.titleAtMs - GARDEN_GATE.boardsAtMs, () => this.title(step, from, to))
-      this.at(boardsAtMs + GARDEN_GATE.nextBubbleAtMs - GARDEN_GATE.boardsAtMs, () => {
-        this.finish()
-        if (nextGardenStep(to)) this.parts.audio.play(SOUND.bubbles, GARDEN_GATE.nextBubbleSemitones)
-      })
+      this.at(boardsAtMs + GARDEN_GATE.endAtMs - GARDEN_GATE.boardsAtMs, () => this.finish())
     } else {
       this.at(flashAt + GARDEN_GATE.flashMs, () => this.finish())
     }
   }
 
   private startShow(to: GardenSize): void {
+    this.foldTimer?.remove(false)
+    // The bubble bursts in the show; when the show ends it stays folded.
+    this.open = false
     this.showing = to
     this.catcher.setInteractive()
   }
 
-  /** The show is over (or hurried): the fence and the farmer stand where they go, the next bubble comes up. */
+  /** The show is over (or hurried): the fence and the farmer stand where they go; the bubble stays folded. */
   private finish(): void {
     for (const timer of this.timers) timer.remove(false)
     this.timers.length = 0
