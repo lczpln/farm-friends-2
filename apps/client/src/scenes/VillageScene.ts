@@ -255,13 +255,11 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
-    this.bubbles = new ActionBubbles(
-      this,
-      (choice) => this.onAction(choice),
-      () => undefined,
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.onAction(choice),
       // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
-      () => this.hud.bottom,
-    )
+      topInset: () => this.hud.bottom,
+    })
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
     const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]

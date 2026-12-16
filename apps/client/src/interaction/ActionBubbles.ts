@@ -2,17 +2,20 @@ import { vec2, type Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import {
   ACTION_ICONS,
   BUBBLE_COUNT_OFFSET_PX,
+  BUBBLE_EMPTY,
   BUBBLE_FEEL,
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   MAX_SEED_BUBBLES,
 } from '../constants/interaction'
+import { shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { layoutBubbles } from './bubbleLayout'
+import type { ActionId } from '../constants/interaction'
 import type { BubbleOption, ChosenAction, Interactable } from './Interactable'
 import { TapOutline } from './TapOutline'
 
@@ -22,7 +25,30 @@ interface Bubble {
   paper: Phaser.GameObjects.Image
   icon: Phaser.GameObjects.Image
   count: Phaser.GameObjects.BitmapText
+  /** Shown greyed out (BubbleOption.empty). */
+  empty: boolean
+  /** The running refusal (squash, then shake), stopped when a new tap restarts it. */
+  refusal: Phaser.Tweens.Tween[]
+  shakeStart: Phaser.Time.TimerEvent | undefined
+  /** Where the paper and icon stand at rest, and the count beside them (x, world px). */
+  homeX: number
+  countX: number
 }
+
+/** What the bubbles call back. */
+export interface BubbleHandlers {
+  /** A bubble tapped (finger lifted on it). */
+  onChoose: (choice: ChosenAction) => void
+  /** A finger put down on a bubble, so a drag from a paint bubble can start painting before it lifts. */
+  onPress?: (choice: ChosenAction) => void
+  /** A greyed-out bubble tapped: it shakes and stays open (#312). */
+  onRefuse?: (choice: ChosenAction) => void
+  /** Screen px kept free at the top (the HUD's bottom); none by default. */
+  topInset?: () => number
+}
+
+/** Counts shown on an arc's action bubbles; a count of 0 greys its bubble out (Plantar with no seeds, #312). */
+export type ActionCounts = Partial<Record<ActionId, number>>
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
 interface Burst {
@@ -45,17 +71,14 @@ export class ActionBubbles {
   private readonly outline: TapOutline
   private readonly burst: Burst
 
-  /**
-   * `onChoose` gets a bubble tapped (finger lifted on it); `onPress` gets a finger put down on one, so a drag from a
-   * paint bubble can start painting before it lifts.
-   */
+  private readonly topInset: () => number
+
   constructor(
     private readonly scene: Phaser.Scene,
-    onChoose: (choice: ChosenAction) => void,
-    onPress: (choice: ChosenAction) => void,
-    /** Screen px kept free at the top (the HUD's bottom); none by default. */
-    private readonly topInset: () => number = () => 0,
+    handlers: BubbleHandlers,
   ) {
+    const { onChoose, onPress, onRefuse } = handlers
+    this.topInset = handlers.topInset ?? (() => 0)
     this.outline = new TapOutline(scene)
     this.burst = {
       paper: scene.add.image(0, 0, BUBBLE_PAPER_KEY).setDepth(DEPTH.bubbles).setVisible(false),
@@ -83,18 +106,24 @@ export class ActionBubbles {
         )
         .setVisible(false)
       const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false)
-      const count = scene.add.bitmapText(0, 0, HUD_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
+      const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         const choice = this.choiceAt(i)
-        if (choice) onPress(choice)
+        if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
       })
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         const choice = this.choiceAt(i)
-        if (choice) this.burstFrom(this.bubbles[i]!)
+        const bubble = this.bubbles[i]!
+        if (choice && bubble.empty) {
+          this.refuse(i)
+          onRefuse?.(choice)
+          return
+        }
+        if (choice) this.burstFrom(bubble)
         this.close(i)
         if (choice) onChoose(choice)
       })
-      this.bubbles.push({ paper, icon, count })
+      this.bubbles.push({ paper, icon, count, empty: false, refusal: [], shakeStart: undefined, homeX: 0, countX: 0 })
     }
   }
 
@@ -117,11 +146,14 @@ export class ActionBubbles {
     return this.options
   }
 
-  /** The actions of a tapped thing. */
-  show(interactable: Interactable): void {
+  /** The actions of a tapped thing, some with a count (`counts`; 0 shows the bubble greyed out). */
+  show(interactable: Interactable, counts: ActionCounts = {}): void {
     this.showOptions(
       interactable,
-      interactable.actions.map((action) => ({ action, iconId: ACTION_ICONS[action] })),
+      interactable.actions.map((action) => {
+        const count = counts[action]
+        return { action, iconId: ACTION_ICONS[action], count, empty: count === 0 }
+      }),
     )
   }
 
@@ -137,6 +169,7 @@ export class ActionBubbles {
     this.outline.hide()
     this.bubbles.forEach((bubble, i) => {
       const { paper, icon, count } = bubble
+      this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, count])
       count.setVisible(false)
       // A shrinking bubble takes no more taps.
@@ -166,8 +199,10 @@ export class ActionBubbles {
     layoutBubbles(interactable.anchor, this.options.length, this.centres)
     this.keepOnScreen(this.options.length)
     this.outline.show(interactable.outline)
-    this.bubbles.forEach(({ paper, icon, count }, i) => {
+    this.bubbles.forEach((bubble, i) => {
+      const { paper, icon, count } = bubble
       const option = this.options[i]
+      this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, count])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
@@ -177,7 +212,10 @@ export class ActionBubbles {
       const centre = this.centres[i]!
       paper.setPosition(centre.x, centre.y).setInteractive()
       icon.setPosition(centre.x, centre.y).setFrame(iconFrame(this.scene, option.iconId))
+      bubble.homeX = centre.x
+      this.setEmpty(bubble, option.empty === true)
       this.springIn([paper, icon], i)
+      if (bubble.empty) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.count !== undefined) {
         // Whole pixels from the top left: a half-pixel origin drops glyph columns.
         count
@@ -188,9 +226,76 @@ export class ActionBubbles {
             Math.round(centre.y + BUBBLE_COUNT_OFFSET_PX - count.height / 2),
           )
           .setAlpha(0)
-        this.scene.tweens.add({ targets: count, alpha: 1, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
+        bubble.countX = count.x
+        const alpha = option.empty ? BUBBLE_EMPTY.countAlpha : 1
+        this.scene.tweens.add({ targets: count, alpha, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
       }
     })
+  }
+
+  /** Greys a bubble out or gives it back its colour (a pooled bubble serves both). */
+  private setEmpty(bubble: Bubble, empty: boolean): void {
+    const { paper, icon } = bubble
+    bubble.empty = empty
+    if (empty) {
+      paper.setTint(BUBBLE_EMPTY.paperTint)
+      if (!icon.filters) icon.enableFilters()
+      icon.filters!.internal.clear()
+      icon.filters!.internal.addColorMatrix().colorMatrix.saturate(BUBBLE_EMPTY.iconSaturate)
+    } else {
+      paper.clearTint()
+      icon.filters?.internal.clear()
+    }
+  }
+
+  /**
+   * A greyed-out bubble was tapped: it squashes, springs back past its size and shakes sideways, then stands where
+   * it was. A new tap restarts it from rest, so offsets never stack.
+   */
+  private refuse(i: number): void {
+    const bubble = this.bubbles[i]!
+    const { paper, icon, count } = bubble
+    this.stopRefusal(bubble)
+    const parts = [paper, icon]
+    // A tap during the spring-in: the bubble stands at its size before it squashes.
+    this.scene.tweens.killTweensOf(parts)
+    for (const part of parts) part.setScale(1)
+    const { squash } = BUBBLE_EMPTY
+    const squashIn = this.scene.tweens.add({
+      targets: parts,
+      scaleX: squash.scaleX,
+      scaleY: squash.scaleY,
+      duration: squash.ms,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        const settle = this.scene.tweens.add({
+          targets: parts,
+          scaleX: 1,
+          scaleY: 1,
+          duration: BUBBLE_EMPTY.settleMs,
+          ease: BUBBLE_EMPTY.settleEase,
+        })
+        bubble.refusal.push(settle)
+      },
+    })
+    const shakeStart = this.scene.time.delayedCall(BUBBLE_EMPTY.shakeDelayMs, () => {
+      bubble.refusal.push(shakeFeel(this.scene, [paper, icon, count], BUBBLE_EMPTY.shake))
+    })
+    bubble.refusal.push(squashIn)
+    bubble.shakeStart = shakeStart
+  }
+
+  /** Stops a running refusal and puts the bubble back at rest: its size, its centre, its count beside it. */
+  private stopRefusal(bubble: Bubble): void {
+    bubble.shakeStart?.remove()
+    bubble.shakeStart = undefined
+    if (bubble.refusal.length === 0) return
+    for (const tween of bubble.refusal) tween.stop()
+    bubble.refusal.length = 0
+    const { paper, icon, count } = bubble
+    paper.setScale(1).setX(bubble.homeX)
+    icon.setScale(1).setX(bubble.homeX)
+    count.setX(bubble.countX)
   }
 
   private inDelay(i: number): number {

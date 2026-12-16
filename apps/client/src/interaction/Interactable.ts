@@ -31,6 +31,8 @@ export interface BubbleOption {
   iconId: string
   seedId?: string
   count?: number
+  /** Shown greyed out: a tap shakes it and chooses nothing (Plantar with no seed in the bag, #312). */
+  empty?: boolean
 }
 
 /** The choice made in the bubbles. */
