@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { BUBBLE_PAPER_COLOURS } from './interaction'
 /** Rendering and screen fitting. The game is played upright (portrait) on phones. */
 
 /** Target art pixels across the portrait width; the zoom is the whole number of device pixels closest to it. */
@@ -66,12 +67,23 @@ export const OCCLUSION_CUTOUT = {
   texture: 'recorte-oclusao',
 } as const
 
+/** A 0xRRGGBB number as a CSS colour. */
+function cssColour(rgb: number): string {
+  return `#${rgb.toString(16).padStart(6, '0')}`
+}
+
 /**
  * Shown when the browser takes the WebGL context away (an iPhone does it under memory pressure). Phaser cannot draw
  * without its context, so this one notice is a plain page element; a tap reloads, and nothing is lost because the
  * server holds the farm.
  */
 export const CONTEXT_LOST_NOTICE = {
+  title: 'A tela travou',
   text: 'Toque para recarregar',
   elementId: 'context-lost-notice',
+  /** The parchment ramp as CSS colours, handed to style.css as custom properties (the page cannot read TS numbers). */
+  cssColours: {
+    '--notice-paper': cssColour(BUBBLE_PAPER_COLOURS.paper),
+    '--notice-ink': cssColour(BUBBLE_PAPER_COLOURS.outline),
+  },
 } as const

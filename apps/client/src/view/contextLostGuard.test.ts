@@ -18,6 +18,7 @@ function fakeDom() {
       id: '',
       className: '',
       textContent: '',
+      style: { setProperty: vi.fn() },
       classList: { add: (name: string) => classes.add(name) },
       append: vi.fn(),
       addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
@@ -42,7 +43,7 @@ describe('guardContextLoss', () => {
     canvasListeners.get('webglcontextlost')?.({ preventDefault })
     expect(preventDefault).toHaveBeenCalled()
     expect(classes.has('visible')).toBe(true)
-    expect(created[1]?.textContent).toBe(CONTEXT_LOST_NOTICE.text)
+    expect(created[3]?.textContent).toBe(CONTEXT_LOST_NOTICE.text)
 
     listeners.get('pointerup')?.({ preventDefault })
     expect(reload).toHaveBeenCalledOnce()

@@ -7,9 +7,14 @@ import { CONTEXT_LOST_NOTICE } from '../constants/render'
 function createNotice(doc: Document, onTap: () => void): HTMLElement {
   const overlay = doc.createElement('div')
   overlay.id = CONTEXT_LOST_NOTICE.elementId
+  for (const [name, colour] of Object.entries(CONTEXT_LOST_NOTICE.cssColours)) overlay.style.setProperty(name, colour)
   const paper = doc.createElement('div')
   paper.className = 'context-lost-paper'
-  paper.textContent = CONTEXT_LOST_NOTICE.text
+  const title = doc.createElement('div')
+  title.textContent = CONTEXT_LOST_NOTICE.title
+  const hint = doc.createElement('div')
+  hint.textContent = CONTEXT_LOST_NOTICE.text
+  paper.append(title, hint)
   overlay.append(paper)
   overlay.addEventListener('pointerup', onTap)
   doc.body.append(overlay)

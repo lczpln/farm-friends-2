@@ -44,11 +44,11 @@ body {
 }
 
 .context-lost-paper {
-  padding: 20px 28px;
-  background: #f1e3bd;
-  border: 4px solid #6b4a2b;
-  border-radius: 6px;
-  color: #3b2a18;
-  font: bold 20px/1.2 sans-serif;
+  padding: 16px 24px;
+  background: var(--notice-paper);
+  border: 4px solid var(--notice-ink);
+  border-radius: 12px;
+  color: var(--notice-ink);
+  font: bold 20px/1.4 sans-serif;
   text-align: center;
 }
