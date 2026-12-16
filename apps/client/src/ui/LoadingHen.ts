@@ -54,13 +54,14 @@ export class LoadingHen {
     this.sheet = scene.cache.json.get(LOADING_HEN.textureKey) as AsepriteSheet
     this.frameNames = Object.keys(this.sheet.frames)
     this.findPecks()
-    const first = this.sheet.frames[this.frameNames[0]!]!.frame
-    const pivot = this.sheet.meta.pivot ?? { x: first.w / 2, y: first.h }
+    const firstFrame = this.sheet.frames[this.frameNames[0]!]!
+    const size = firstFrame.sourceSize ?? firstFrame.frame
+    const pivot = this.sheet.meta.pivot ?? { x: size.w / 2, y: size.h }
     this.sprite = scene.add
       .sprite(0, 0, LOADING_HEN.textureKey)
       .setDepth(depth)
       .setScrollFactor(0)
-      .setOrigin(pivot.x / first.w, pivot.y / first.h)
+      .setOrigin(pivot.x / size.w, pivot.y / size.h)
     addSheetAnimations(this.sprite, LOADING_HEN.textureKey, this.sheet)
     this.sprite.play(LOADING_HEN.peckTag)
     this.sprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, this.onFrame, this)
