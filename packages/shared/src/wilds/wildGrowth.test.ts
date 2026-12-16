@@ -14,7 +14,7 @@ import { cloneDoc, type WildPlace } from '../player/PlayerDoc'
 import { GATE_CLEAR_TILES } from './growthGround'
 import { coverOf, GROWING_BOXES, isHiddenBehind } from './pieceBoxes'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
-import { epochHourOf, growWilds, MAX_DRAWN_HOURS, poissonCount, ROCK_GROWTH } from './wildGrowth'
+import { epochHourOf, growWilds, MAX_DRAWN_HOURS, poissonCount, ROCK_GROWTH, WEEDS_GROWTH } from './wildGrowth'
 import { WILD_FRAME } from './wildSheets'
 import { grownSpots, isWildStandingIn, wildSpotOf, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
@@ -49,6 +49,7 @@ const TREE: MapPiece = {
   footprint: square(10.3, 16.3, 10.7, 16.7),
 }
 const TUFT: MapPiece = { id: 4, piece: 'tufo_p', position: { x: 3.5, y: 3.5 }, footprint: [] }
+const MAP_WEEDS: MapPiece = { id: 5, piece: WILD_FRAME.weeds, position: { x: 18.5, y: 18.5 }, footprint: [] }
 const DOOR = square(11, 23, 13, 24)
 const FIELD = square(2, 13, 7, 18)
 const PATH_ROW = 10
@@ -58,7 +59,7 @@ const map: GameMap = {
   heightTiles: SIZE,
   collision: new CollisionGrid(SIZE, SIZE),
   blockers: [],
-  pieces: [HOUSE, MAP_ROCK, MAP_BIG_ROCK, TUFT, TREE],
+  pieces: [HOUSE, MAP_ROCK, MAP_BIG_ROCK, TUFT, TREE, MAP_WEEDS],
   spawns: new Map(),
   zones: [{ name: 'field', kind: 'plot', area: FIELD }],
   doors: [{ name: 'porteira', targetMap: 'vila', targetSpawn: 'da-fazenda', area: DOOR }],
@@ -101,6 +102,7 @@ const away = (ctx: FarmContext, hours: number, farmers: WildPlace[] = []): numbe
 }
 const rocksOf = (ctx: FarmContext) =>
   grownSpots(ctx.doc).filter((spot) => spot.frame === WILD_FRAME.smallRock || spot.frame === WILD_FRAME.bigRock)
+const weedsOf = (ctx: FarmContext) => grownSpots(ctx.doc).filter((spot) => spot.frame === WILD_FRAME.weeds)
 const chebyshev = (a: { u: number; v: number }, b: { u: number; v: number }) =>
   Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v))
 
@@ -131,16 +133,20 @@ describe('rocks growing on free grass (#147)', () => {
   it('draws about 5 rocks for a week away, all at once', () => {
     let total = 0
     const farms = 300
-    for (let seed = 1; seed <= farms; seed++) total += away(farm(seeded(seed)), WEEK_HOURS).length
+    for (let seed = 1; seed <= farms; seed++) {
+      const ctx = farm(seeded(seed))
+      away(ctx, WEEK_HOURS)
+      total += rocksOf(ctx).length
+    }
     expect(total / farms).toBeGreaterThan(4.5)
     expect(total / farms).toBeLessThan(5.5)
   })
 
-  it('grows them on free grass only: never on the path, by the gate, in the field or touching a piece', () => {
+  it('grows rocks and weeds on free grass only: never on the path, by the gate, in the field or touching a piece', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const ctx = farm(seeded(seed))
       away(ctx, MAX_DRAWN_HOURS)
-      for (const rock of rocksOf(ctx)) {
+      for (const rock of grownSpots(ctx.doc)) {
         expect(Math.abs(rock.v - PATH_ROW)).toBeGreaterThan(1)
         // The gate's clear area: the door's cells and GATE_CLEAR_TILES round them.
         const nearGate = rock.u >= 11 - GATE_CLEAR_TILES && rock.u <= 12 + GATE_CLEAR_TILES && rock.v >= 23 - 2
@@ -148,7 +154,7 @@ describe('rocks growing on free grass (#147)', () => {
         expect(rock.u >= 2 && rock.u < 7 && rock.v >= 13 && rock.v < 18).toBe(false)
         // Not on nor beside the house (cells 5-7 x 5-6) or the map's rocks.
         expect(rock.u >= 4 && rock.u <= 8 && rock.v >= 4 && rock.v <= 7).toBe(false)
-        expect(chebyshev(rock, { u: 15, v: 15 })).toBeGreaterThanOrEqual(ROCK_GROWTH.spacing)
+        expect(chebyshev(rock, { u: 15, v: 15 })).toBeGreaterThan(1)
         // Inside the map with a cell of grass all round.
         expect(Math.min(rock.u, rock.v)).toBeGreaterThan(0)
         expect(Math.max(rock.u, rock.v)).toBeLessThan(SIZE - 1)
@@ -213,8 +219,9 @@ describe('rocks growing on free grass (#147)', () => {
 
   it('a grown rock stands in its cell, is broken like any rock and is gone for good', () => {
     const ctx = farm(seeded(9))
-    const [id] = away(ctx, MAX_DRAWN_HOURS)
-    expect(id).toBe(GROWN_WILD_FIRST_ID)
+    const grown = away(ctx, MAX_DRAWN_HOURS)
+    expect(grown[0]).toBe(GROWN_WILD_FIRST_ID)
+    const id = grown.find((key) => wildSpotOf(ctx.doc, wilds, key)?.frame !== WILD_FRAME.weeds)
     const spot = wildSpotOf(ctx.doc, wilds, id!)!
     expect(isWildStandingIn(ctx.doc, ctx.ground, wilds, spot.u, spot.v, ctx.now)).toBe(true)
     ctx.doc.tools.tiers.picareta = 1
@@ -255,5 +262,51 @@ describe('isHiddenBehind', () => {
   it('never hides what stands in front, or behind but clear of its picture', () => {
     expect(isHiddenBehind(tree, 11.5, 11.5, rock)).toBe(false)
     expect(isHiddenBehind(tree, 14.5, 4.5, rock)).toBe(false)
+  })
+})
+
+describe('weeds growing on free grass (#148)', () => {
+  it('draws about 3 weeds for a day away', () => {
+    let total = 0
+    const farms = 400
+    for (let seed = 1; seed <= farms; seed++) {
+      const ctx = farm(seeded(seed))
+      away(ctx, 24)
+      total += weedsOf(ctx).length
+    }
+    expect(total / farms).toBeGreaterThan(2.7)
+    expect(total / farms).toBeLessThan(3.3)
+  })
+
+  it('keeps 2 cells between weeds and never stands more than 30, the map weeds included', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const ctx = farm(seeded(seed))
+      away(ctx, MAX_DRAWN_HOURS)
+      const weeds = [...weedsOf(ctx), { u: 18, v: 18 }]
+      expect(weeds.length).toBeLessThanOrEqual(WEEDS_GROWTH.cap)
+      for (const a of weeds) {
+        for (const b of weeds) if (a !== b) expect(chebyshev(a, b)).toBeGreaterThanOrEqual(WEEDS_GROWTH.spacing)
+      }
+    }
+  })
+
+  it('stops at 30 weeds: one below the cap grows one more, then none', () => {
+    const ctx = farm(seeded(2))
+    // 28 grown weeds in the top rows plus the map weed: one short of the cap, with room left below.
+    for (let i = 0; i < WEEDS_GROWTH.cap - 2; i++) {
+      const id = ctx.doc.wildGrowth.nextId++
+      const at = { u: 1.5 + 2 * (i % 10), v: 1.5 + 2 * Math.floor(i / 10) }
+      ctx.doc.wilds[id] = { stage: WILD_FRAME.weeds, hits: 0, regrowAt: null, at }
+    }
+    away(ctx, MAX_DRAWN_HOURS)
+    expect(weedsOf(ctx).length + 1).toBe(WEEDS_GROWTH.cap)
+  })
+
+  it('a grown weed is cut in one blow and is gone for good', () => {
+    const ctx = farm(seeded(4))
+    away(ctx, 48)
+    const weed = weedsOf(ctx)[0]!
+    expect(typeof cutWild({ ...ctx, random: () => 0.99 }, weed.id)).toBe('object')
+    expect(ctx.doc.wilds[weed.id]).toBeUndefined()
   })
 })

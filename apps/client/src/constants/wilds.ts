@@ -1,6 +1,7 @@
-import { atDensity, type Facing, type WildTool } from '@ff2/shared'
+import { atDensity, WILD_FRAME, type Facing, type WildTool } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+import { EFFECT, type EffectArt } from './effects'
 
 /**
  * The clearing actions (Lucas 2026-12-10): the foice on weeds, the machado on trees and stumps, twigs by hand; the
@@ -285,11 +286,23 @@ export const WILD_TEXT = {
  * frame (critic: a fade showed the grass through it, green), and puffs of the dust the hoe raises spread round its foot,
  * more, wider and bigger for a big rock (critic r1). No sound. What grew while away simply stands there.
  */
+/** What a wild thing throws up round its foot as it grows on screen. */
+export interface AppearPuffs {
+  effect: EffectArt
+  count: number
+  spreadTiles: number
+  scale: number
+}
+
 export const WILD_APPEAR_FEEL = {
   fromScale: 0.6,
   ms: 280,
   ease: 'Back.Out',
-  /** Dust round the foot: this many puffs, this far out (tiles), at this scale. */
-  dust: { count: 3, spreadTiles: 0.3, scale: 1 },
-  bigDust: { count: 4, spreadTiles: 0.6, scale: 1.5 },
+  /** Puffs round the foot: this effect, this many, this far out (tiles), at this scale; sized to what grew. */
+  puffs: { effect: EFFECT.dust, count: 3, spreadTiles: 0.3, scale: 1 } as AppearPuffs,
+  puffsByFrame: {
+    [WILD_FRAME.bigRock]: { effect: EFFECT.dust, count: 4, spreadTiles: 0.6, scale: 1.5 },
+    // Weeds only pop (#148, critic): earth dust read as pebbles round them, and they do not come out of the soil.
+    [WILD_FRAME.weeds]: null,
+  } as Readonly<Record<string, AppearPuffs | null>>,
 } as const
