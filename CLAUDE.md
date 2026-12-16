@@ -104,7 +104,7 @@ it was drawn by the same artist as that house.
 - Wild regrowth (#147, Lucas 2026-12-15): broken rocks never come back in place; new ones grow on free grass
   (`wilds/wildGrowth.ts`: every Brasília hour the farm's `tick` draws a Poisson count with the server's dice, hours away
   at once; free grass = `FreeGrass` over `growthGround`). A grown thing has no map piece: its `wilds` key is
-  `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
+  `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v7), stage = frame, footprint from a map piece of that frame
   (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
   (`WILD_APPEAR_FEEL`).
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,

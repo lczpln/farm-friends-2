@@ -30,7 +30,7 @@ const LAST_CROP_LEVEL = CROPS[CROPS.length - 1]!.level
 /** Days more to the last crop than without seasons, at most. */
 export const MAX_EXTRA_DAYS: Readonly<Record<Profile, number>> = { [CASUAL]: 13, [MINIMAL]: 6 }
 export const MAX_MONEY_LOSS = 0.23 // share of the no-season money after the run (0.15, then 0.16, before the #144 curve and #145 crops; Lucas 2026-12-16: start hard, loosen later)
-export const NIGHT_CROP_MINUTES = 8 * 60 // a crop this long covers a night or a working day
+export const NIGHT_CROP_MINUTES = 4 * 60 // a crop this long covers a night or a working day
 const NO_SEASON_BIOME: Biome = 'rio'
 const NO_SEASON_MONTH = 1
 
@@ -149,7 +149,7 @@ export function table(days: number): SeasonRow[] {
 
 export function report(days: number): string[] {
   const lines = [
-    `| Jogador | Bioma | Começa no mês | Dias a mais até o café | Dinheiro em ${days} d | Plantios abaixo da velocidade cheia |`,
+    `| Jogador | Bioma | Começa no mês | Dias a mais até a última cultura | Dinheiro em ${days} d | Plantios abaixo da velocidade cheia |`,
     '|---|---|---|---|---|---|',
   ]
   for (const r of table(days)) {

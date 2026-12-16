@@ -75,10 +75,40 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v4)).toEqual(doc)
   })
 
-  it('upgrades a version 5 doc: rocks start growing from the next time the farm is seen', () => {
-    const v5: Record<string, unknown> = { ...newDoc(), v: 5 }
-    delete v5.wildGrowth
-    expect(upgradePlayerDoc(v5)).toEqual(newDoc())
+  it('upgrades a version 5 doc: cassava, sugarcane and coffee are paid into the purse once, with a letter', () => {
+    const doc = newDoc()
+    const grown = { tilled: true, wetUntil: 0, crop: { cropId: 'cana', plantedAt: 1, grownMs: 0, checkedAt: 1 } }
+    const radish = { tilled: true, wetUntil: 0, crop: { cropId: 'rabanete', plantedAt: 1, grownMs: 0, checkedAt: 1 } }
+    const v5: Record<string, unknown> = {
+      ...doc,
+      v: 5,
+      inventory: [
+        { itemId: 'semente-mandioca', quality: 0, qty: 2 },
+        { itemId: 'cafe', quality: 0, qty: 3 },
+        { itemId: 'milho', quality: 0, qty: 4 },
+      ],
+      shipping: { ...doc.shipping, items: [{ itemId: 'cana', quality: 1, qty: 1 }] },
+      tiles: { '1,1': grown, '2,2': radish },
+    }
+    const upgraded = upgradePlayerDoc(v5)
+    // 2 x 1,300 (seeds) + 3 x 550 (coffee) + 960 (sugarcane in the box) + 1,400 (the sugarcane seed in the ground)
+    expect(upgraded.wallet.reis).toBe(doc.wallet.reis + 2600 + 1650 + 960 + 1400)
+    expect(upgraded.inventory).toEqual([{ itemId: 'milho', quality: 0, qty: 4 }])
+    expect(upgraded.shipping.items).toEqual([])
+    expect(upgraded.tiles['1,1']).toEqual({ ...grown, crop: null })
+    expect(upgraded.tiles['2,2']).toEqual(radish)
+    expect(upgraded.mailbox.map((letter) => letter.id)).toEqual(['crops-after-beta'])
+  })
+
+  it('upgrades a version 5 doc with none of those crops without touching it', () => {
+    const doc = newDoc()
+    expect(upgradePlayerDoc({ ...doc, v: 5 })).toEqual(doc)
+  })
+
+  it('upgrades a version 6 doc: rocks start growing from the next time the farm is seen', () => {
+    const v6: Record<string, unknown> = { ...newDoc(), v: 6 }
+    delete v6.wildGrowth
+    expect(upgradePlayerDoc(v6)).toEqual(newDoc())
     expect(newDoc().wildGrowth).toEqual({ drawnHour: null, nextId: GROWN_WILD_FIRST_ID })
   })
 })
