@@ -1,7 +1,7 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-alta, arvore-pequena, pinheiro, arbusto).
+(arvore, arvore-larga, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto).
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
 """
@@ -69,6 +69,15 @@ TREES = {
                              (-14, -2, 30, "S"), (14, -3, 31, "S"), (2, 5, 49, "S")]),
         "limbs": [(15, 1), (16, 2), (13, 3), (14, 4)],
         "roots": 3,
+    },
+    # the sapling planted from a tree seed: a thin stem forking low into two twigs under a few small tufts, the grown
+    # arvore's shape in small
+    "arvore-muda": {
+        "seed": 7,
+        "trunk": (1.4, 0.8, 9.0, (0.0, 0.0)),
+        "clumps": tufts(5, [(0, 2, 21, "L"), (-7, 0, 14, "M"), (7, -1, 16, "M")]),
+        "limbs": [(5, 1), (6.5, 2), (8, 0)],
+        "roots": 0,
     },
     "arbusto": {
         "seed": 4,

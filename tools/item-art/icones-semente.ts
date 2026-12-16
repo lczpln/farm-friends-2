@@ -3,7 +3,7 @@
  * icon shrunk onto its label, so a packet always matches its crop.
  */
 import type { Icon } from './icons-build'
-import { canvas, half, paste, put } from './icon-kit'
+import { canvas, half, paste, put, samara } from './icon-kit'
 import type { Canvas } from './painter'
 import { ICONS as HARVEST } from './icones-colheita'
 
@@ -79,17 +79,21 @@ export function packet(band: string): Canvas {
 function seedPacket(crop: string, band: string): Canvas {
   const draw = HARVEST.find(([id]) => id === crop || id === `fruta-${crop}`)?.[2]
   if (!draw) throw new Error(`no harvest icon for ${crop}`)
+  return labelledPacket(band, draw(), PALE_HARVEST.has(crop))
+}
+
+/** A packet with a picture shrunk onto its label (drawn on a full icon cell), or laid there as it is (`atLabel`). */
+function labelledPacket(band: string, picture: Canvas, pale = false, atLabel = false): Canvas {
   const c = packet(band)
-  const mini = half(draw())
   // the picture sits inside the window's frame, clipped to it
-  const inner = canvas()
-  paste(inner, mini, WINDOW.left, WINDOW.top)
+  const inner = atLabel ? picture : canvas()
+  if (!atLabel) paste(inner, half(picture), WINDOW.left, WINDOW.top)
   inner.px.forEach((row, y) =>
     row.forEach((p, x) => {
       if (p && x > WINDOW.left && x < WINDOW.right && y > WINDOW.top && y < WINDOW.bottom) put(c, x, y, p[0], p[1])
     }),
   )
-  if (PALE_HARVEST.has(crop)) outlinePicture(c, inner)
+  if (pale) outlinePicture(c, inner)
   return c
 }
 
@@ -103,8 +107,23 @@ function outlinePicture(c: Canvas, picture: Canvas): void {
         put(c, x, y, LABEL_LINE[0], LABEL_LINE[1])
 }
 
-export const ICONS: readonly Icon[] = Object.entries(CROPS).map(([crop, [label, band]]) => [
-  `semente-${crop}`,
-  OWN_LABEL[crop] ?? `${KIND[crop] ?? 'Semente de'} ${label.toLowerCase()}`,
-  () => seedPacket(crop, band),
-])
+/**
+ * The tree seed (#149): a winged seed across the label, nut low on the left, wing up to the right. Drawn at the
+ * label's size (in icon cell px): shrunk from a full cell, the thin wing breaks up.
+ */
+const TREE_SEED = { nut: [12, 20], tip: [22, 10], width: 7, band: 'folha' } as const
+
+function treeSeedPacket(): Canvas {
+  const picture = canvas()
+  samara(picture, TREE_SEED.nut, TREE_SEED.tip, TREE_SEED.width)
+  return labelledPacket(TREE_SEED.band, picture, false, true)
+}
+
+export const ICONS: readonly Icon[] = [
+  ...Object.entries(CROPS).map(([crop, [label, band]]): Icon => [
+    `semente-${crop}`,
+    OWN_LABEL[crop] ?? `${KIND[crop] ?? 'Semente de'} ${label.toLowerCase()}`,
+    () => seedPacket(crop, band),
+  ]),
+  ['semente-arvore', 'Semente de árvore', treeSeedPacket],
+]

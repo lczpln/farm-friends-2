@@ -4,7 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
-import { type Pt, ball, canvas, leaf, line, nudge, put } from './icon-kit'
+import { type Pt, ball, canvas, leaf, line, nudge, put, samara } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** The soil mound: half its width and its height, in art px. */
@@ -59,6 +59,29 @@ export function seedStage(key = 'semente', label = 'Semente'): Stage {
     put(c, x + 1, y, 'palha', -1)
   }
   return stage(key, label, c)
+}
+
+/** The planted tree seed's mound (#151): its canvas, the mound's half width and height, and the seed in it, in art px. */
+const TREE_MOUND = { size: [20, 14] as Pt, half: 8, height: 5 } as const
+const TREE_MOUND_SEED = { nut: [10, 11] as Pt, tip: [14, 2] as Pt, width: 5 } as const
+
+/**
+ * A tree seed just planted on grass: a mound of dug soil (terra, not the plot's tilled soil) with the winged seed's
+ * wing standing out of it, its nut buried. The first stage of a planted tree, before the sapling.
+ */
+export function treeSeedMound(): Canvas {
+  const [w, h] = TREE_MOUND.size
+  const c = canvas(w, h)
+  samara(c, TREE_MOUND_SEED.nut, TREE_MOUND_SEED.tip, TREE_MOUND_SEED.width)
+  const base = h - 1
+  ball(c, w / 2, base + 0.5, TREE_MOUND.half, TREE_MOUND.height, 'terra', {
+    base: -1,
+    range: 2,
+    shadow: 0,
+    cut: (_x, y) => y > base,
+  })
+  for (let x = w / 2 - TREE_MOUND.half + 2; x <= w / 2 + TREE_MOUND.half - 2; x += 3) nudge(c, x, base - 1, 1)
+  return c
 }
 
 /** A stalk from `from` to `to`, two px thick, lit on its left. */

@@ -2,6 +2,16 @@
  "id": "arvore",
  "label": "arvore",
  "note": "Broadleaf tree from art/models/arvores.py (Blender): a bark trunk forking into limbs under a crown of leaf clumps, each clump its own slot copa-N (the wind moves them). Presets swap the model.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "copas em escamas de folha de 3 tons, aprovadas pelo crítico (árvores em Blender, r5); a muda usa as mesmas"
+  },
+  {
+   "axis": "detail",
+   "why": "a muda tem só três tufos pequenos e um caule fino: pouca textura de propósito, lê como muda no tamanho do jogo"
+  }
+ ],
  "glb": {
   "file": "models/arvore.glb",
   "unit": 2,
@@ -97,6 +107,11 @@
    "glb": {
     "file": "models/arvore-pequena.glb",
     "unit": 1.5
+   }
+  },
+  "Muda": {
+   "glb": {
+    "file": "models/arvore-muda.glb"
    }
   }
  }
