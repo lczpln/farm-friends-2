@@ -43,6 +43,9 @@ import {
   type PlayerCommand,
   type PlotView,
   type RefusedMessage,
+  epochHourOf,
+  grownSpots,
+  GROWN_WILD_FIRST_ID,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -80,6 +83,8 @@ let maps: WorldMaps
 let stop: () => Promise<void>
 /** How far the server clock runs ahead of the real one: a test moves it to see crops grow and midnight pass. */
 let clockShiftMs = 0
+/** The server's dice: 0 unless a test needs another roll (most rules give the least on 0). */
+let diceRoll = 0
 
 beforeAll(async () => {
   const { db, close } = await createTestDatabase()
@@ -106,7 +111,7 @@ beforeAll(async () => {
     worlds,
     maps,
     now: () => Date.now() + clockShiftMs,
-    random: () => 0,
+    random: () => diceRoll,
   })
   registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
@@ -654,6 +659,48 @@ describe('farm room', () => {
 
       await watcher.leave()
       await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'grows rocks on free grass for the hours the owner was away: visitors see them, the owner breaks them',
+    async () => {
+      const owner = await newFarmer('Pedreira', 'Sítio da Pedreira')
+      const visitor = await newFarmer('Mirante', 'Sítio do Mirante')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      doc.wildGrowth.drawnHour = epochHourOf(Date.now()) - 14 * 24
+      diceRoll = 0.999
+      try {
+        const room = await joinRoom(owner.cookie)
+        const first = await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        const grown = grownSpots(first.doc)
+        expect(grown.length).toBeGreaterThan(0)
+        expect(grown.every((spot) => spot.id >= GROWN_WILD_FIRST_ID)).toBe(true)
+        const watcher = await joinRoom(visitor.cookie, 'sitio da pedreira')
+        const rock = grown.find((spot) => spot.frame === WILD_FRAME.smallRock)!
+        await until(() => stateOf(watcher).wilds?.get(String(rock.id))?.stage === WILD_FRAME.smallRock)
+        expect(stateOf(watcher).wilds.get(String(rock.id))).toMatchObject({ moved: true, u: rock.position.x })
+        await room.leave()
+
+        // Back beside the grown rock: two blows break it, and it is gone for good.
+        diceRoll = 0
+        doc.location = { mapId: 'farm', ...standBeside(farm.map, rock.position) }
+        const again = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(again, FARM_MSG.applied)
+        await applied.next() // the joining tick
+        again.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: rock.id } })
+        again.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: rock.id } })
+        expect((await applied.next()).seq).toBe(1)
+        expect((await applied.next()).seq).toBe(2)
+        expect(doc.wilds[rock.id]).toBeUndefined()
+        await until(() => stateOf(watcher).wilds?.has(String(rock.id)) === false)
+        await watcher.leave()
+        await again.leave()
+      } finally {
+        diceRoll = 0
+      }
     },
     TIMEOUT_MS,
   )

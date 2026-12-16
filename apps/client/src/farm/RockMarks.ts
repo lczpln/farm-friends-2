@@ -31,6 +31,14 @@ export class RockMarks {
     this.showCrack(spot, stage, hits, rock)
   }
 
+  /** A rock that grew by itself is gone (#147): its marks go with it. */
+  clear(id: number): void {
+    this.cracks.get(id)?.destroy()
+    this.cracks.delete(id)
+    this.rubble.get(id)?.destroy()
+    this.rubble.delete(id)
+  }
+
   private showCrack(spot: WildSpot, stage: string | null, hits: number, rock: Phaser.GameObjects.Image): void {
     const sheet = stage === null ? undefined : wildSheetOf(stage)
     const crack = this.cracks.get(spot.id)

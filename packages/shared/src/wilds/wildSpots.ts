@@ -1,9 +1,12 @@
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
-import type { GameMap } from '../maps/GameMap'
-import { tileKey, type EpochMs, type PlayerDoc, type WildPlace } from '../player/PlayerDoc'
-import { isWildFrame } from './wildSheets'
+import type { GameMap, MapPiece } from '../maps/GameMap'
+import { tileKey, type EpochMs, type PlayerDoc, type WildPlace, type WildState } from '../player/PlayerDoc'
+import { pieceAt } from './wildCollision'
+import { growthGroundOf, type GrowthGround } from './growthGround'
+import { isGrownWildId } from './wildIds'
+import { isWildFrame, wildSheetOf } from './wildSheets'
 
 /** A wild piece as the map places it: what stands there before the player touches it. */
 export interface WildSpot {
@@ -18,12 +21,21 @@ export interface WildSpot {
   v: number
 }
 
-/** The farm map's wild pieces, by piece id and by the cell their foot stands in. Built once per map. */
+/**
+ * The farm map's wild pieces, by piece id and by the cell their foot stands in, with what things growing by themselves
+ * need from the map (#147): one piece of each wild frame as the shape of its footprint, and the ground that stays put.
+ * Built once per map.
+ */
 export class WildSpots {
   private readonly byId = new Map<number, WildSpot>()
   private readonly byCell = new Map<string, WildSpot[]>()
 
-  constructor(spots: readonly WildSpot[]) {
+  constructor(
+    spots: readonly WildSpot[],
+    private readonly templates: ReadonlyMap<string, MapPiece> = new Map(),
+    /** The map's ground for growing (pieces, the gate, the field); none: nothing grows here. */
+    readonly growth?: GrowthGround,
+  ) {
     for (const spot of spots) {
       this.byId.set(spot.id, spot)
       const key = tileKey(spot.u, spot.v)
@@ -44,19 +56,70 @@ export class WildSpots {
   all(): IterableIterator<WildSpot> {
     return this.byId.values()
   }
+
+  /** A map piece of this frame (its footprint around its foot), the shape a thing growing as this frame takes. */
+  templateOf(frame: string): MapPiece | undefined {
+    return this.templates.get(frame)
+  }
 }
 
 const NONE: readonly WildSpot[] = []
 
 export function wildSpotsOf(map: GameMap): WildSpots {
   const spots: WildSpot[] = []
+  const templates = new Map<string, MapPiece>()
   for (const piece of map.pieces) {
     if (!isWildFrame(piece.piece)) continue
     const u = Math.floor(piece.position.x)
     const v = Math.floor(piece.position.y)
     spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })
+    if (!templates.has(piece.piece)) templates.set(piece.piece, piece)
   }
-  return new WildSpots(spots)
+  return new WildSpots(spots, templates, growthGroundOf(map))
+}
+
+/** A thing that grew by itself, as its doc entry has it (its frame is what stands); null once nothing stands. */
+export function grownSpot(id: number, state: WildState): WildSpot | null {
+  if (!state.at || state.stage === null) return null
+  const { u, v } = state.at
+  return { id, frame: state.stage, position: { x: u, y: v }, u: Math.floor(u), v: Math.floor(v) }
+}
+
+/** The things standing that grew by themselves (#147), in the doc's order. */
+export function grownSpots(doc: PlayerDoc): WildSpot[] {
+  const grown: WildSpot[] = []
+  for (const [key, state] of Object.entries(doc.wilds)) {
+    const id = Number(key)
+    if (!isGrownWildId(id)) continue
+    const spot = grownSpot(id, state)
+    if (spot) grown.push(spot)
+  }
+  return grown
+}
+
+/** Any wild thing by its `wilds` key, where the doc has it standing: a map piece's spot or a thing that grew. */
+export function wildSpotOf(doc: PlayerDoc, spots: WildSpots, id: number): WildSpot | undefined {
+  const mapSpot = spots.get(id)
+  if (mapSpot) return placedSpot(doc, mapSpot)
+  const state = doc.wilds[id]
+  return (isGrownWildId(id) && state && grownSpot(id, state)) || undefined
+}
+
+/** A grown thing as a piece on the map: its frame's footprint around its foot (for collision and room to grow). */
+export function grownPiece(spots: WildSpots, spot: WildSpot): MapPiece | undefined {
+  const template = spots.templateOf(spot.frame)
+  if (!template) return undefined
+  return pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
+}
+
+/** The grown things standing, as map pieces (collision blocks their footprints as it does the map's). */
+export function grownPieces(doc: PlayerDoc, spots: WildSpots): MapPiece[] {
+  const pieces: MapPiece[] = []
+  for (const spot of grownSpots(doc)) {
+    const piece = grownPiece(spots, spot)
+    if (piece) pieces.push(piece)
+  }
+  return pieces
 }
 
 /** Where a wild thing stands in the doc (null: the map's own spot). */
@@ -86,15 +149,26 @@ export interface WildNow {
 
 /**
  * The spot as the doc and the time make it: the map's piece until the player cuts it, then what was left, until it
- * grows back. Nothing grows back on a tilled cell (the player chose to farm it).
+ * grows back. Nothing grows back on a tilled cell (the player chose to farm it), nor what no longer grows back in its
+ * place (rocks, #147: a time set by older rules is ignored).
  */
 export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: EpochMs): WildNow {
   const state = doc.wilds[spot.id]
   if (!state) return { stage: spot.frame, hits: 0 }
-  if (state.regrowAt !== null && now >= state.regrowAt && !isCellTilled(doc, ground, placedSpot(doc, spot))) {
+  if (
+    state.regrowAt !== null &&
+    now >= state.regrowAt &&
+    growsBackInPlace(spot.frame) &&
+    !isCellTilled(doc, ground, placedSpot(doc, spot))
+  ) {
     return { stage: spot.frame, hits: 0 }
   }
   return { stage: state.stage, hits: state.hits }
+}
+
+function growsBackInPlace(frame: string): boolean {
+  const regrowMs = wildSheetOf(frame)?.after.regrowMs
+  return regrowMs !== undefined && regrowMs !== null
 }
 
 function isCellTilled(doc: PlayerDoc, ground: Ground, spot: WildSpot): boolean {
@@ -114,14 +188,19 @@ export function isWildStandingIn(
   return wildSpotsInCell(doc, spots, u, v).some((spot) => wildNow(doc, ground, spot, now).stage !== null)
 }
 
-/** The wild things standing in a farm cell now: the map's that stayed, and the ones the doc has moved there. */
+/**
+ * The wild things standing in a farm cell now: the map's that stayed, the ones the doc has moved there and the ones
+ * that grew there.
+ */
 export function wildSpotsInCell(doc: PlayerDoc, spots: WildSpots, u: number, v: number): WildSpot[] {
   const here: WildSpot[] = []
   for (const spot of spots.inCell(u, v)) if (!doc.wilds[spot.id]?.at) here.push(spot)
-  for (const [id, state] of Object.entries(doc.wilds)) {
+  for (const [key, state] of Object.entries(doc.wilds)) {
     if (!state.at || Math.floor(state.at.u) !== u || Math.floor(state.at.v) !== v) continue
-    const spot = spots.get(Number(id))
-    if (spot) here.push(placeSpot(spot, state.at))
+    const id = Number(key)
+    const spot = spots.get(id)
+    const found = spot ? placeSpot(spot, state.at) : isGrownWildId(id) ? grownSpot(id, state) : null
+    if (found) here.push(found)
   }
   return here
 }

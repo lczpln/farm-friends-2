@@ -33,7 +33,7 @@ export class WorkEffects {
   }
 
   /** Plays the effect on a ground point (tiles), such as the farmer's foot. A no-op if its art is not exported. */
-  playAtPoint(effect: EffectArt, u: number, v: number): void {
+  playAtPoint(effect: EffectArt, u: number, v: number, scale = 1): void {
     const pool = this.poolOf(effect)
     if (!pool) return
     const index = this.next.get(effect.key) ?? 0
@@ -42,6 +42,7 @@ export class WorkEffects {
     tileToWorld(u, v, this.foot)
     sprite
       .setPosition(this.foot.x, this.foot.y)
+      .setScale(scale)
       .setDepth(depthOfFoot(this.foot.y) + ABOVE_FOOT)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })

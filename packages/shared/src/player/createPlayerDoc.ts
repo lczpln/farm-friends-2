@@ -1,3 +1,4 @@
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
 import {
   CRAFT_IDS,
@@ -55,6 +56,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     shipping: { items: [], day: 0, lastPayout: null },
     tiles: {},
     wilds: {},
+    wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID },
     repairs: {},
     steal: {
       protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,

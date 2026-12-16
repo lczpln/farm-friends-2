@@ -61,7 +61,26 @@ export function isWorkableCell(map: GameMap, u: number, v: number): boolean {
  * within the farmer's reach, the well and the shipping box only standing by them. `slack` widens every reach (the
  * server passes POSITION_SLACK_TILES for a position that arrives a little late).
  */
-export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, slack = 0): PlaceRefusal | null {
+/** Where a wild thing's foot stands now (tiles), by its doc key; undefined when nothing does. */
+export type WildFootOf = (pieceId: number) => Vec2 | undefined
+
+/** By default a wild thing stands where the map put it. */
+const mapFootOf =
+  (map: GameMap): WildFootOf =>
+  (pieceId) =>
+    map.pieces.find((p) => p.id === pieceId)?.position
+
+/**
+ * Whether the farmer stands where a command can be done. `wildFootOf` says where a wild thing stands now (moved, or
+ * grown by itself with no map piece, #147); the map's spot when missing.
+ */
+export function checkPlace(
+  map: GameMap,
+  farmer: Vec2,
+  command: PlayerCommand,
+  slack = 0,
+  wildFootOf: WildFootOf = mapFootOf(map),
+): PlaceRefusal | null {
   switch (command.type) {
     case FARM_COMMAND.till:
     case FARM_COMMAND.plant:
@@ -83,9 +102,9 @@ export function checkPlace(map: GameMap, farmer: Vec2, command: PlayerCommand, s
       // The fight already started where the line was cast; the client keeps the farmer still until it ends.
       return null
     case FARM_COMMAND.cut: {
-      const piece = map.pieces.find((p) => p.id === command.pieceId)
-      if (!piece) return PLACE_REFUSAL.tooFar
-      const far = Math.hypot(piece.position.x - farmer.x, piece.position.y - farmer.y) > WILD_REACH_TILES + slack
+      const foot = wildFootOf(command.pieceId)
+      if (!foot) return PLACE_REFUSAL.tooFar
+      const far = Math.hypot(foot.x - farmer.x, foot.y - farmer.y) > WILD_REACH_TILES + slack
       return far ? PLACE_REFUSAL.tooFar : null
     }
     case FARM_COMMAND.readNote:

@@ -5,7 +5,8 @@ import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/crafts'
 import { addFarmXp } from '../progress/level'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
-import { placeOfWild, placedSpot, wildNow, type WildSpot } from './wildSpots'
+import { isGrownWildId } from './wildIds'
+import { placeOfWild, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
 /** Units of one item a cut put in the bag. */
 export interface WildDrop {
@@ -31,8 +32,7 @@ export interface CutResult {
 }
 
 function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
-  const spot = ctx.wilds?.get(pieceId)
-  return spot && placedSpot(ctx.doc, spot)
+  return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId)
 }
 
 /** The tier the player's tool has for this wild thing's tool. */
@@ -78,6 +78,11 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   const drops = rollDrops(ctx, sheet.drops)
   for (const drop of drops) addItem(ctx.doc.inventory, drop.itemId, drop.qty)
   const { after } = sheet
+  // A thing that grew by itself and leaves clear ground is gone for good: its entry goes (#147).
+  if (after.stage === null && isGrownWildId(spot.id)) {
+    delete ctx.doc.wilds[spot.id]
+    return { pieceId, stage, felled: true, hitsLeft: 0, standing: null, drops, xp, levelsGained }
+  }
   ctx.doc.wilds[spot.id] = {
     stage: after.stage,
     hits: 0,
