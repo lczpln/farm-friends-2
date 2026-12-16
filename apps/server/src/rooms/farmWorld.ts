@@ -3,11 +3,13 @@ import {
   FARM_MAP_FILE,
   FARM_MAP_FILES,
   farmMapFileOf,
+  fieldZoneOrigin,
   GroundTileset,
   loadTiledMap,
   readGround,
   type Biome,
   type FarmMapFile,
+  type FieldOrigin,
   type GameMap,
   type Ground,
   type GroundTilesetData,
@@ -26,6 +28,8 @@ export interface FarmWorld {
   map: GameMap
   /** The map's wild pieces (weeds, trees, stumps) a farm's owner can cut. */
   wilds: WildSpots
+  /** Back-left corner of the field zone, for fenced garden bounds. */
+  fieldOrigin: FieldOrigin | undefined
   /** A fresh copy of the map's ground, for one farm. */
   newGround: () => Ground
 }
@@ -54,5 +58,5 @@ async function loadFarmWorld(file: FarmMapFile, tileset: GroundTileset): Promise
   const ground = readGround(tiled, tileset, problems)
   if (problems.length > 0) throw new Error(`farm ground (${file}):\n- ${problems.join('\n- ')}`)
   const map = loadTiledMap(tiled)
-  return { file, map, wilds: wildSpotsOf(map), newGround: () => ground.clone() }
+  return { file, map, wilds: wildSpotsOf(map), fieldOrigin: fieldZoneOrigin(map), newGround: () => ground.clone() }
 }

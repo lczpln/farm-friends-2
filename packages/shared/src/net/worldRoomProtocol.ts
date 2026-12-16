@@ -1,4 +1,6 @@
+import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
+import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -42,12 +44,18 @@ export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
   return typeof value === 'object' && value !== null && 'onMap' in value && typeof value.onMap === 'string'
 }
 
-/** The village's people (stage 4): talking to one. */
+/** The village's people (stage 4): talking to one and trading at Tia Lurdinha's stall. */
 export const VILLAGE_MSG = {
   /** client -> server: talk to this NPC (the player walked up to them). */
   talk: 'npc-talk',
   /** server -> client: what they said, or why not. */
   said: 'npc-said',
+  /** client -> server: sell stacks on the spot at Tia Lurdinha's stall (50% of Danilo's price). */
+  stallSell: 'stall-sell',
+  /** client -> server: buy seeds at Tia Lurdinha's stall by day. */
+  stallBuy: 'stall-buy',
+  /** server -> client: updated doc after a stall sale or purchase, plus any refusal. */
+  stallResult: 'stall-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -58,6 +66,25 @@ export interface NpcSaidReply {
   npc: string
   /** Index into the NPC's NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
   line: number | 'asleep' | 'far'
+}
+
+export interface StallSellRequest {
+  items: ItemStack[]
+}
+
+export interface StallBuyRequest {
+  seedId: string
+  qty: number
+}
+
+export interface StallResultReply {
+  action: 'sell' | 'buy'
+  doc: PlayerDoc
+  serverTime: number
+  reis?: number
+  itemId?: string
+  qty?: number
+  refusal?: FarmRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

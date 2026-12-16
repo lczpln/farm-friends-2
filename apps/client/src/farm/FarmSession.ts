@@ -2,6 +2,7 @@ import {
   type CommandOutcome,
   type FarmCommand,
   type Facing,
+  type FieldOrigin,
   type Ground,
   type GroundCell,
   type PlayerCommand,
@@ -35,6 +36,8 @@ export interface FarmSession {
   readonly ground: Ground
   /** The farm map's wild pieces (weeds, trees, stumps): what the rules know of them. */
   readonly wilds: WildSpots
+  /** Back-left corner of the map's field zone, for fenced garden checks. */
+  readonly fieldOrigin?: FieldOrigin
   /** The farm's biome (its ambience). */
   readonly biome: string
   /** The visited farm's name, or null on one's own farm. */

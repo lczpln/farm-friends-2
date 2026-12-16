@@ -44,6 +44,8 @@ export interface PlayerDoc {
   shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
   tools: ToolsState
+  /** The fenced garden's current size inside the field (starts 4x4, grows via paid steps every 5 levels). */
+  garden: GardenSize
   /** Farm tiles the player changed, keyed by tileKey(x, y); untouched tiles come from the map. */
   tiles: Record<string, FarmTile>
   /**
@@ -67,6 +69,12 @@ export interface FarmInfo {
   biome: Biome
   /** Fixed in-game world coordinate, inside the biome's region (never the player's real location). */
   world: WorldPoint
+}
+
+/** The fenced garden's current size inside the field (columns along u+, rows along v+). */
+export interface GardenSize {
+  cols: number
+  rows: number
 }
 
 /** A point on the simulated world map, in world kilometres (provisional unit until the world map exists). */

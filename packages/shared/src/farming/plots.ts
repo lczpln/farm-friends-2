@@ -20,6 +20,7 @@ import {
   wetMsOf,
   type GrowthSpeed,
 } from './growth'
+import { GARDEN_START, isCellInGarden, type FieldOrigin } from './garden'
 import { canTill, till } from './soil'
 import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
 
@@ -39,11 +40,14 @@ export interface FarmContext {
   random?: () => number
   /** The farm map's wild pieces (weeds, trees, stumps); a farm without them has nothing to cut. */
   wilds?: WildSpots
+  /** Back-left corner of the map's field zone: when set, tilling outside the fenced garden is refused. */
+  fieldOrigin?: FieldOrigin
 }
 
 export const FARM_REFUSAL = {
   noEnergy: 'no-energy',
   cannotTill: 'cannot-till',
+  outsideGarden: 'outside-garden',
   notTilled: 'not-tilled',
   occupied: 'occupied',
   noSeed: 'no-seed',
@@ -65,6 +69,7 @@ export const FARM_REFUSAL = {
   notWild: 'not-wild',
   nothingToCut: 'nothing-to-cut',
   toolTooWeak: 'tool-too-weak',
+  stallClosed: 'stall-closed',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
@@ -95,6 +100,9 @@ function isWildInTheWay(ctx: FarmContext, u: number, v: number): boolean {
 // --- Till ---------------------------------------------------------------------------------------------------------
 
 export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  if (ctx.fieldOrigin && !isCellInGarden(u, v, ctx.fieldOrigin, ctx.doc.garden ?? GARDEN_START)) {
+    return FARM_REFUSAL.outsideGarden
+  }
   if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill
   if (isWildInTheWay(ctx, u, v)) return FARM_REFUSAL.wildInTheWay
   if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy

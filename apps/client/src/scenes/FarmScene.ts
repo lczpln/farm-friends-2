@@ -9,6 +9,7 @@ import {
   doorCentre,
   energyAt,
   FARM_MAP_FILE,
+  fieldZoneOrigin,
   isNearWater,
   GroundTileset,
   loadTiledMap,
@@ -201,6 +202,8 @@ export class FarmScene extends Phaser.Scene {
   private readonly scratch = vec2()
   /** The last action chosen in the bubbles (scripted checks). */
   lastAction: ChosenAction | undefined
+  /** Holds the simulation step still while scripted checks drag or cut the socket; pointer events still reach the scene. */
+  frozen = false
   private entry: FarmSceneData = {}
 
   constructor() {
@@ -217,6 +220,7 @@ export class FarmScene extends Phaser.Scene {
     this.doubleTap = new DoubleTap(DOUBLE_TAP_MS)
     this.lastTapped = undefined
     this.lowEnergyWarned = false
+    this.frozen = false
     this.loading = new MapLoading(this)
     void this.connect()
   }
@@ -256,7 +260,7 @@ export class FarmScene extends Phaser.Scene {
       const wilds = wildSpotsOf(this.map)
       session = visit
         ? await VisitorFarmSession.start(room, clock, this.ground, wilds)
-        : await OwnerFarmSession.start(room, clock, this.ground, wilds)
+        : await OwnerFarmSession.start(room, clock, this.ground, wilds, fieldZoneOrigin(this.map))
     } catch (error) {
       console.error('[farm] could not join the farm room', error)
       loading.offline()
@@ -501,7 +505,7 @@ export class FarmScene extends Phaser.Scene {
     }
     // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
     this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      if (this.fishing?.active) this.fishing.tap()
+      if (!this.playBlocked && this.fishing?.active) this.fishing.tap()
     })
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer))
@@ -637,7 +641,7 @@ export class FarmScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.session) return
+    if (!this.session || this.frozen) return
     try {
       this.step(deltaMs)
     } catch (error) {
@@ -646,10 +650,11 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.work.update(deltaMs)
-    this.clearing.update(deltaMs)
-    this.fishing?.update(deltaMs)
-    this.walker.update(deltaMs, this.playBlocked)
+    const paused = this.playBlocked
+    this.work.update(deltaMs, paused)
+    this.clearing.update(deltaMs, paused)
+    this.fishing?.update(deltaMs, paused)
+    this.walker.update(deltaMs, paused)
     this.farmerPin.update(this.time.now)
     this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
@@ -747,6 +752,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
   private onActionKey(): void {
+    if (this.playBlocked) return
     if (this.fishing?.active) this.fishing.tap()
     else this.openNearest()
   }

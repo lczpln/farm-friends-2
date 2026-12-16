@@ -14,7 +14,7 @@ export interface WildJob {
 /** What landing a blow left: keep swinging (a tree still standing), or stop (felled, refused). */
 export type BlowResult = 'again' | 'done'
 
-type State = 'idle' | 'walking' | 'swinging'
+type State = 'idle' | 'walking' | 'swinging' | 'paused'
 
 /**
  * Sends the farmer to clear one wild piece: walk to a free place beside it, face it and swing the tool, landing each
@@ -67,7 +67,19 @@ export class WildWork {
     this.state = 'idle'
   }
 
-  update(deltaMs: number): void {
+  update(deltaMs: number, paused = false): void {
+    if (paused) {
+      if (this.state === 'swinging') {
+        this.player.endWork()
+        this.state = this.job ? 'paused' : 'idle'
+      }
+      return
+    }
+    if (this.state === 'paused') {
+      if (this.job) this.beginSwing()
+      else this.state = 'idle'
+      return
+    }
     if (this.state === 'idle') return
     if (this.state === 'walking') {
       if (!this.player.isWalkingPath) this.beginSwing()

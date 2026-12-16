@@ -20,6 +20,10 @@ export interface SheetContent {
   layout(left: number, top: number, alpha: number): void
   /** A tap on the paper, in coordinates from the grid's top left. */
   onTap(x: number, y: number): void
+  /** Pointer down on the paper (for long-press gestures). */
+  onPointerDown?(x: number, y: number): void
+  /** Pointer left the paper or was cancelled. */
+  onPointerCancel?(): void
 }
 
 interface TabParts {
@@ -85,6 +89,13 @@ export class BagSheet {
     })
     this.frame = this.sheet.frame
     this.paper = this.sheet.paper
+    this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+      const grid = this.gridOrigin()
+      this.content?.onPointerDown?.(pointer.x - grid.x, pointer.y - grid.y)
+    })
+    this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
+      this.content?.onPointerCancel?.()
+    })
     this.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       const grid = this.gridOrigin()
       this.content?.onTap(pointer.x - grid.x, pointer.y - grid.y)
@@ -156,12 +167,26 @@ export class BagSheet {
     this.showEmpty()
   }
 
-  /** Names the item last tapped at the paper's foot, with its price when it has one. */
-  setFooter(name: string, price?: number): void {
+  /** Names the item last tapped at the paper's foot, with its price or custom right-side text when it has one. */
+  setFooter(name: string, price?: number, priceText?: string): void {
     this.footerName.setText(name)
-    this.footerPrice.setText(price === undefined ? '' : formatReis(price))
-    this.footerCoin.setVisible(this.isOpen && price !== undefined)
+    this.footerPrice.clearTint()
+    if (priceText !== undefined) {
+      this.footerPrice.setText(priceText)
+      this.footerCoin.setVisible(false)
+    } else {
+      this.footerPrice.setText(price === undefined ? '' : formatReis(price))
+      this.footerCoin.setVisible(this.isOpen && price !== undefined)
+    }
     if (this.isOpen) this.sheet.layout()
+  }
+
+  /** Blinks the footer price red `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for insufficient réis). */
+  blinkFooterPrice(colour: number, count: number, phaseMs: number): void {
+    for (let i = 0; i < count; i++) {
+      this.scene.time.delayedCall(i * phaseMs * 2, () => this.footerPrice.setTint(colour))
+      this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => this.footerPrice.clearTint())
+    }
   }
 
   /** Drops out and hides; the owner hears it at once (its sound, its cells). */
@@ -207,11 +232,9 @@ export class BagSheet {
       .setAlpha(a)
     const right = this.paper.x + this.paper.width - footerInset
     this.footerCoin.setPosition(right - ICON_SIZE, textMiddle - ICON_SIZE / 2).setAlpha(a)
+    const priceRight = this.footerCoin.visible ? right - ICON_SIZE - PAPER_LABEL.iconGap : right
     this.footerPrice
-      .setPosition(
-        right - ICON_SIZE - PAPER_LABEL.iconGap - this.footerPrice.width,
-        textMiddle - Math.round(this.footerPrice.height / 2),
-      )
+      .setPosition(priceRight - this.footerPrice.width, textMiddle - Math.round(this.footerPrice.height / 2))
       .setAlpha(a)
     if (this.empty) {
       const { gap, iconAlpha, iconScale } = BAG_SHEET.empty

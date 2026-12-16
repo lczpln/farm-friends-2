@@ -120,4 +120,14 @@ describe('village NPCs', () => {
     expect(village(brasilia(22)).talk('mane', beside, brasilia(22))).toBe('asleep')
     expect(NPC_TALK_HOLD_MS).toBeGreaterThan(0)
   })
+
+  it('reports Tia Lurdinha at her post only by day, at her post, and within reach', () => {
+    const day = brasilia(10)
+    const npcs = village(day)
+    const lurdinha = npcs.stateOf('lurdinha')
+    const beside = { x: lurdinha.x - 1, y: lurdinha.y }
+    expect(npcs.isAtPost('lurdinha', beside, day)).toBe(true)
+    expect(npcs.isAtPost('lurdinha', { x: lurdinha.x + 6, y: lurdinha.y }, day)).toBe(false)
+    expect(village(brasilia(22)).isAtPost('lurdinha', beside, brasilia(22))).toBe(false)
+  })
 })

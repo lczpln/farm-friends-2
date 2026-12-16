@@ -6,6 +6,7 @@ import {
   freezeGame,
   openGame,
   tapTile,
+  unfreezeGame,
   waitForWorkDone,
   walkTo,
   plantByDrag,
@@ -104,14 +105,13 @@ test('online: a dropped connection comes back on the same seat, without loading 
   const tag = unique()
   const owner = await newFarmer(`Volta${tag}`, `Sitio Volta ${tag}`)
   const network = await cuttableRooms(owner)
-  await owner.clock.install()
   const errors = await openGame(owner, startingAt(21.5, 21.5))
   // A mark on this scene's debug API: loading the farm again would make a new one.
   await owner.evaluate(() => Object.assign(window.__ff2!, { sameScene: true }))
   await owner.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
 
   // A cell is marked for planting with the game held still, and the connection drops before the farmer gets
-  // there. The farm stays, says so and holds taps; the work under way finishes and waits for the server.
+  // there. The farm stays, says so, holds taps and pauses queued work until the connection returns.
   await tapTile(owner, 19.5, 18.5)
   const plant = await bubbleOf(owner, 'plant')
   await owner.mouse.click(plant.x, plant.y)
@@ -119,17 +119,21 @@ test('online: a dropped connection comes back on the same seat, without loading 
   await freezeGame(owner)
   await owner.mouse.click(seed.x, seed.y)
   await network.drop()
-  await owner.clock.resume()
+  await unfreezeGame(owner)
   await stateIs(owner, 'reconnecting')
   expect(await api(owner, () => window.__ff2!.noticeText())).toMatch(/^Reconectando/)
-  await waitForWorkDone(owner)
-  expect(await api(owner, () => window.__ff2!.pendingCommands())).toBeGreaterThan(0)
+  const posWhileDown = await api(owner, () => window.__ff2!.position())
+  await owner.waitForTimeout(300)
+  expect(await api(owner, () => window.__ff2!.position())).toEqual(posWhileDown)
+  expect(await api(owner, () => window.__ff2!.pendingWork())).toBeGreaterThan(0)
+  expect(await api(owner, () => window.__ff2!.pendingCommands())).toBe(0)
   await tapTile(owner, 21.5, 21.5)
   expect(await api(owner, () => window.__ff2!.bubbleOptions())).toEqual([])
 
-  // Back on the same seat: the server takes the planting and the farm plays again.
+  // Back on the same seat: the queued planting resumes, the server takes it and the farm plays again.
   network.restore()
   await stateIs(owner, 'up')
+  await waitForWorkDone(owner)
   await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })

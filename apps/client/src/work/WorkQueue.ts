@@ -78,8 +78,26 @@ export class WorkQueue {
     this.syncMarkers()
   }
 
-  update(deltaMs: number): void {
+  update(deltaMs: number, paused = false): void {
     this.marks.update(deltaMs)
+    if (paused) {
+      if (this.state === 'working') {
+        if (this.landed && this.current) {
+          const index = this.jobs.indexOf(this.current)
+          if (index >= 0) this.jobs.splice(index, 1)
+        }
+        this.player.endWork()
+        this.current = undefined
+        this.state = 'idle'
+        this.syncMarkers()
+      } else if (this.state === 'walking') {
+        this.player.stopPath()
+        this.current = undefined
+        this.state = 'idle'
+        this.syncMarkers()
+      }
+      return
+    }
     if (this.state === 'idle') this.startNext()
     const job = this.current
     if (!job) return
