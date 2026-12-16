@@ -42,3 +42,6 @@ export const CONNECTION_TEXT = {
 
 /** How long the client waits for the room to answer a trip through a door before giving up (ms). */
 export const TRAVEL_ANSWER_TIMEOUT_MS = 5 * SECOND_MS
+
+/** How long the client waits for a newly joined room to send its initial doc/state before retrying (ms). */
+export const JOIN_DOC_TIMEOUT_MS = 12 * SECOND_MS

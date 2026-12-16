@@ -119,8 +119,8 @@ export class FarmClearing {
     this.work.clear()
   }
 
-  update(deltaMs: number): void {
-    this.work.update(deltaMs)
+  update(deltaMs: number, paused = false): void {
+    this.work.update(deltaMs, paused)
   }
 
   /** The doc or the room changed (an answer, time passing): pieces show what stands now. */

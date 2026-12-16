@@ -1,3 +1,4 @@
+import type { FieldOrigin } from '../farming/garden'
 import type { FarmContext } from '../farming/plots'
 import { applyTilesToGround } from '../farming/plots'
 import type { Ground } from '../ground/Ground'
@@ -15,6 +16,8 @@ export interface FarmState {
   ground: Ground
   /** The map's wild pieces (what the player can cut); none on a farm without them. */
   wilds?: WildSpots
+  /** Back-left corner of the map's field zone, for fenced garden checks. */
+  fieldOrigin?: FieldOrigin
 }
 
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
@@ -26,6 +29,7 @@ export function farmContext(state: FarmState, now: EpochMs, random?: () => numbe
     growth: seasonGrowth(state.doc.farm.biome),
     random,
     wilds: state.wilds,
+    fieldOrigin: state.fieldOrigin,
   }
 }
 

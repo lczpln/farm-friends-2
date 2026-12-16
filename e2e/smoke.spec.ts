@@ -27,7 +27,7 @@ test('the keyboard walks and turns the farmer, and the action key opens the bubb
   expect(end.v).toBeLessThan(start.v)
   expect(await page.evaluate(() => window.__ff2!.facing())).toBe('right')
 
-  await walkTo(page, 20, 22)
+  await walkTo(page, 20, 20)
   await page.keyboard.press('e')
   expect(await bubbleActions(page)).toContain('walk')
   expect((await bubbleActions(page)).length).toBeGreaterThan(1)
@@ -57,7 +57,8 @@ test('a tap on a thing opens "walk" and the actions that fit it: grass, tilled p
   await openGame(page)
   const grass = await page.evaluate(() => window.__ff2!.tileToPage(18.5, 21.5))
   await page.mouse.click(grass.x, grass.y)
-  expect(await bubbleActions(page)).toEqual(['walk', 'till'])
+  // (18, 21) is outside the starting 4x4 garden (u 18..21, v 17..20), so only 'walk' is offered.
+  expect(await bubbleActions(page)).toEqual(['walk'])
   // A tap beside open bubbles only closes them; the next tap opens new ones.
   const beside = await page.evaluate(() => window.__ff2!.tileToPage(20.5, 21.5))
   await page.mouse.click(beside.x, beside.y)

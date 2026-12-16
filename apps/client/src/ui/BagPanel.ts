@@ -254,7 +254,10 @@ export class BagPanel {
       },
       onTap: (x, y) => this.onGridTap(x, y),
       onPointerDown: (x, y) => this.onGridPointerDown(x, y),
-      onPointerCancel: () => this.cancelLongPress(),
+      onPointerCancel: () => {
+        this.cancelLongPress()
+        this.longPressFired = false
+      },
     })
   }
 

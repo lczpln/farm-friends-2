@@ -164,24 +164,34 @@ export class LurdinhaStall {
       return
     }
 
-    // Buy: coins fly from the réis pill to Tia Lurdinha's head, and the seed flies into the Bolsa button.
+    // Buy: coins fly from the réis pill to Tia Lurdinha's head; when the last lands, the seed flies into the Bolsa button.
     store.changed()
     bag.refresh()
     const coins = Math.min(Math.max(1, reply.qty ?? 1), FEEL.maxCoinsFlying)
-    flying.fly(COIN_ICON, hud.coinCentre(), () => this.parts.lurdinhaHead() ?? head, coins)
-    if (reply.itemId) {
-      flying.fly(
-        reply.itemId,
-        head,
-        () => bag.buttonMouth(),
-        1,
-        () => {
-          bag.pulseButton()
+    let landed = 0
+    flying.fly(
+      COIN_ICON,
+      hud.coinCentre(),
+      () => this.parts.lurdinhaHead() ?? head,
+      coins,
+      () => {
+        landed++
+        if (landed !== coins) return
+        if (reply.itemId) {
+          flying.fly(
+            reply.itemId,
+            this.parts.lurdinhaHead() ?? head,
+            () => bag.buttonMouth(),
+            1,
+            () => {
+              bag.pulseButton()
+              audio.play(SOUND.buy)
+            },
+          )
+        } else {
           audio.play(SOUND.buy)
-        },
-      )
-    } else {
-      audio.play(SOUND.buy)
-    }
+        }
+      },
+    )
   }
 }

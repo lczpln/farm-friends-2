@@ -13,11 +13,6 @@ import {
   waitForWorkDone,
 } from './game'
 
-test.beforeEach(async ({ page }) => {
-  // A controllable clock (it runs at real speed until paused) lets plantByDrag freeze frames during a drag.
-  await page.clock.install()
-})
-
 // Growth, harvest, the shipping box at midnight and energy refusals need the server's clock to move: they are
 // checked on the server (apps/server farmRoom.test.ts, shared farming tests). No client can move that clock.
 /** A ground point beside the field (maps/farm.tmj zone "field": cells u 17-24, v 16-23). */

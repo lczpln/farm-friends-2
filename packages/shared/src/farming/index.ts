@@ -1,4 +1,5 @@
 export * from './soil'
+export * from './garden'
 export * from './growth'
 export * from './plots'
 export * from './shipping'
