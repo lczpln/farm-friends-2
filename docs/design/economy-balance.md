@@ -203,6 +203,26 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 |---|---|---|---|---|---|---|
 | Cost (réis) | 5.000 | 20.500 | 84.000 | 343.500 | 1.407.500 | 5.764.500 |
 
+### Fence steps (the fenced garden grows; each step is paid once)
+
+Owner's choice (Lucas, 2026-12-16): the "2 days" band of the economy chat's simulation. The simulation ran on main's
+rules (the decided XP curve and late crops, rested XP) with Ana's rods (bronze 4.000, prata 30.000) and without Dona
+Cida's tools (#170); every profile (casual: four 10-minute visits; engaged: 75 minutes a day; night only: two visits at
+night) saves about 1,5 to 3 days per step, the night player at most 4. The 3-day band (4.800 up to 200.000) was
+rejected: the night player waits over 4 days at almost every step and nearly 7 at the longest. Level pace and the
+silver rod stay as before. Code: `GARDEN_STEPS` in `packages/shared/src/farming/garden.ts` (the only place the
+prices live).
+
+| Step | Nível | Garden | Price (réis) |
+|---|---|---|---|
+| 1 | 5 | 20 plots | 3.200 |
+| 2 | 10 | 25 plots | 13.000 |
+| 3 | 15 | 30 plots | 40.000 |
+| 4 | 20 | 36 plots | 130.000 |
+
+Days saved before paying, from that simulation: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
+Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
+
 ## 2. Notes on the tables
 
 **Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools
