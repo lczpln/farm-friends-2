@@ -103,7 +103,7 @@ export class FarmClearing {
       placed: parts.placed,
       added: (piece, image, fresh) => {
         parts.added(piece, image)
-        if (fresh) this.look.appear(image, piece.position, piece.piece === WILD_FRAME.bigRock)
+        if (fresh) this.look.appear(image, piece.position, piece.piece)
       },
       removed: (pieceId) => parts.removed(pieceId),
     })
