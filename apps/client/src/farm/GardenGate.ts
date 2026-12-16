@@ -196,7 +196,7 @@ export class GardenGate {
       return
     }
     const unlocked = owner.store.doc.progress.level >= next.level
-    this.paper.setTint(unlocked ? 0xffffff : GARDEN_GATE.lockedTint)
+    this.paper.setAlpha(unlocked ? 1 : GARDEN_GATE.lockedPaperAlpha)
     this.icon.setAlpha(unlocked ? 1 : GARDEN_GATE.lockedIconAlpha)
     this.coin.setVisible(unlocked)
     this.label.setText(unlocked ? formatReis(next.price) : GARDEN_GATE_TEXT.level(next.level))

@@ -7,18 +7,18 @@ import { atDensity } from '@ff2/shared'
 export const GARDEN_GATE = {
   /**
    * The bubble over the sign: a paper disc with the fence icon, the price or the Nível on a tag under it. The tag's foot
-   * stands this far over the sign's foot, so the whole sign (22 art px tall) shows under it.
+   * stands this far over the sign's foot, so the whole sign (22 art px tall) and a farmer standing at it show under it (critic).
    */
-  bubbleLift: atDensity(25),
+  bubbleLift: atDensity(44),
   labelGap: atDensity(2),
   /** The price or Nível sits on a parchment tag (critic: bare ink was lost over the post and the crops). */
   tagPadX: atDensity(3),
   tagPadY: atDensity(2),
   /** The icon drawn on the disc. */
   icon: 'cerca',
-  /** Before the Nível: the bubble is grey and says when the fence grows. */
-  lockedTint: 0xb4a090,
-  lockedIconAlpha: 0.45,
+  /** Before the Nível: the disc is faded paper (not tinted brown, which lost the fence on the dirt path, critic). */
+  lockedPaperAlpha: 0.6,
+  lockedIconAlpha: 0.6,
   /** The bubble sways now and then while a step can be paid, to be seen. */
   sway: { degrees: 4, swings: 2, ms: 400, everyMs: 4000 },
   /** 0 to 400 ms: the bubble sways, the press squashes it, it bursts into paper specks. */
