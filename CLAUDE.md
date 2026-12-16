@@ -101,6 +101,12 @@ it was drawn by the same artist as that house.
   per terrain x face x place, period 12, plus a front corner); `world/GroundBanks` hangs one under every cell of the two
   front edges (`groundBankCells`, depth `groundBanks`), its terrain from `Ground.sideTerrain`.
 - Wild things (weeds, trees, rocks) stand at the map's own spot unless the doc says otherwise: `WildState.at` (PlayerDoc v5, `null` = the map's spot, else the foot in tiles). Everything that reads where one stands goes through `placedSpot`/`placeOfWild` and `blockFarmGround` (shifts the footprint); the room state's `wilds` carries `stage`, `moved`, `u`, `v` to visitors.
+- Wild regrowth (#147, Lucas 2026-12-15): broken rocks never come back in place; new ones grow on free grass
+  (`wilds/wildGrowth.ts`: every Brasília hour the farm's `tick` draws a Poisson count with the server's dice, hours away
+  at once; free grass = `FreeGrass` over `growthGround`). A grown thing has no map piece: its `wilds` key is
+  `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
+  (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
+  (`WILD_APPEAR_FEEL`).
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).

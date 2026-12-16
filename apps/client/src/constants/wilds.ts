@@ -278,3 +278,15 @@ export const WILD_TEXT = {
   /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
   clearFirst: 'Roce o mato antes',
 } as const
+
+/**
+ * A rock or weeds growing by themselves while the farm is on screen (#147, #209; the atelier recipe `aparecer` as the
+ * issue sets it): it pops from its foot, from this scale to full with an overshoot (Back.Out), fading in over the first
+ * beat, and a puff of the dust the hoe raises comes off the ground. No sound. What grew while away simply stands there.
+ */
+export const WILD_APPEAR_FEEL = {
+  fromScale: 0.6,
+  ms: 280,
+  ease: 'Back.Out',
+  fadeInMs: 70,
+} as const

@@ -1,0 +1,232 @@
+import { HOUR_MS } from '../constants/time'
+import type { FarmContext } from '../farming/plots'
+import { GROUND_TERRAIN } from '../ground/constants'
+import type { Ground } from '../ground/Ground'
+import type { MapPiece } from '../maps/GameMap'
+import type { PlayerDoc, WildPlace } from '../player/PlayerDoc'
+import { pieceAt } from './wildCollision'
+import { cellOf, cellsOfPiece, type Cell, type GrowthGround } from './growthGround'
+import { WILD_FRAME } from './wildSheets'
+import { grownPiece, grownSpots, placedSpot, wildNow, type WildSpot, type WildSpots } from './wildSpots'
+
+/**
+ * Wild things grow by themselves on free grass (Lucas 2026-12-15, #209 "Wild regrowth" and "O 3", #147): every
+ * Brasília hour the server's dice draw how many grow (Poisson), each on a free grass cell picked at random, up to a cap.
+ * Hours the owner was away are drawn at once when the farm is next seen. Numbers from the sim on farm.tmj.
+ */
+export interface WildGrowthRule {
+  /** The frame that grows. */
+  frame: string
+  /** The big frame that grows instead now and then, with `bigOdds`, while fewer than `bigCap` stand. */
+  bigFrame: string | null
+  bigOdds: number
+  bigCap: number
+  /** How many grow in an hour on average. */
+  perHour: number
+  /** No more grow while this many stand (the map's own included). */
+  cap: number
+  /** Cells (Chebyshev) kept between two of them. */
+  spacing: number
+}
+
+/** Rocks: about 5 a week, at most 25 standing, of them 5 big (one in five grows big), 3 cells apart (#147). */
+export const ROCK_GROWTH: WildGrowthRule = {
+  frame: WILD_FRAME.smallRock,
+  bigFrame: WILD_FRAME.bigRock,
+  bigOdds: 1 / 5,
+  bigCap: 5,
+  perHour: 5 / 168,
+  cap: 25,
+  spacing: 3,
+}
+
+/** What grows by itself, drawn in this order every hour. */
+export const WILD_GROWTH_RULES: readonly WildGrowthRule[] = [ROCK_GROWTH]
+
+/** Free cells drawn for each new thing; it takes the one farthest from its kin (#147, from the sim). */
+export const GROWTH_CANDIDATES = 8
+/**
+ * The most hours drawn at once. Two months away already fill every cap many times over; the bound keeps the Poisson
+ * draw's sums in range.
+ */
+export const MAX_DRAWN_HOURS = 60 * 24
+
+/** The whole epoch hour a time falls in (Brasília is a whole number of hours from UTC, so its hours start together). */
+export function epochHourOf(now: number): number {
+  return Math.floor(now / HOUR_MS)
+}
+
+/** A Poisson count with this mean from one roll in [0, 1) (inverse of its distribution). */
+export function poissonCount(mean: number, roll: number): number {
+  let count = 0
+  let chance = Math.exp(-mean)
+  let below = chance
+  while (roll >= below && chance > 0) {
+    count += 1
+    chance *= mean / count
+    below += chance
+  }
+  return count
+}
+
+/** A wild thing standing now, as the draw sees it: where it stands, what it is and the cells it takes. */
+interface Standing {
+  frame: string
+  foot: Cell
+  cells: Cell[]
+}
+
+/**
+ * Grows what the hours since the last draw bring (the farm's tick). Returns the doc keys of the things that grew, in
+ * order. The first time a farm is seen only starts the count. `farmers` are where farmers stand now (nothing grows
+ * on them).
+ */
+export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): number[] {
+  const { doc, wilds } = ctx
+  const hour = epochHourOf(ctx.now)
+  const drawn = doc.wildGrowth.drawnHour
+  doc.wildGrowth.drawnHour = Math.max(hour, drawn ?? hour)
+  if (drawn === null || hour <= drawn || !wilds?.growth) return []
+  const hours = Math.min(MAX_DRAWN_HOURS, hour - drawn)
+  const random = ctx.random ?? Math.random
+  const grass = new FreeGrass(wilds.growth, ctx.ground, farmers)
+  const standing = standingWilds(ctx, wilds)
+  for (const thing of standing) grass.takeAll(thing.cells)
+  const grown: number[] = []
+  for (const rule of WILD_GROWTH_RULES) {
+    const count = poissonCount(rule.perHour * hours, random())
+    for (let i = 0; i < count; i++) {
+      const thing = growOne(doc, wilds, grass, standing, rule, random)
+      if (thing === null) continue
+      grown.push(thing)
+    }
+  }
+  return grown
+}
+
+/** Grows one thing of a rule, or nothing (the cap is full, no free grass is left). Returns its doc key. */
+function growOne(
+  doc: PlayerDoc,
+  wilds: WildSpots,
+  grass: FreeGrass,
+  standing: Standing[],
+  rule: WildGrowthRule,
+  random: () => number,
+): number | null {
+  const kin = standing.filter((thing) => thing.frame === rule.frame || thing.frame === rule.bigFrame)
+  if (kin.length >= rule.cap) return null
+  const bigCount = kin.filter((thing) => thing.frame === rule.bigFrame).length
+  const big = rule.bigFrame !== null && bigCount < rule.bigCap && random() < rule.bigOdds
+  const frame = big ? rule.bigFrame! : rule.frame
+  const template = wilds.templateOf(frame)
+  if (!template) return null
+  const spots = grass.spotsFor(template, (cell) => distanceToKin(cell, kin) >= rule.spacing)
+  if (spots.length === 0) return null
+  let best = spots[0]!
+  let bestDistance = -1
+  for (let i = 0; i < GROWTH_CANDIDATES; i++) {
+    const spot = spots[Math.min(spots.length - 1, Math.floor(random() * spots.length))]!
+    const distance = distanceToKin(spot.foot, kin)
+    if (distance > bestDistance) {
+      best = spot
+      bestDistance = distance
+    }
+  }
+  const id = doc.wildGrowth.nextId++
+  const at = { u: best.foot.u + CELL_MIDDLE, v: best.foot.v + CELL_MIDDLE }
+  doc.wilds[id] = { stage: frame, hits: 0, regrowAt: null, at }
+  grass.takeAll(best.cells)
+  standing.push({ frame, foot: best.foot, cells: best.cells })
+  return id
+}
+
+/** A thing grows with its foot in the middle of its cell. */
+const CELL_MIDDLE = 0.5
+
+/** Cells (Chebyshev) from a cell to the nearest of its kin; infinite with none standing. */
+function distanceToKin(cell: Cell, kin: readonly Standing[]): number {
+  let nearest = Infinity
+  for (const thing of kin) {
+    nearest = Math.min(nearest, Math.max(Math.abs(thing.foot.u - cell.u), Math.abs(thing.foot.v - cell.v)))
+  }
+  return nearest
+}
+
+/** Every wild thing standing now (the map's that stayed and the ones that grew), with the cells it takes. */
+function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
+  const { doc, ground, now } = ctx
+  const standing: Standing[] = []
+  for (const mapSpot of wilds.all()) {
+    const spot = placedSpot(doc, mapSpot)
+    if (wildNow(doc, ground, spot, now).stage === null) continue
+    const template = wilds.templateOf(mapSpot.frame)
+    const piece = template && pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
+    standing.push(standingOf(spot, piece))
+  }
+  for (const spot of grownSpots(doc)) standing.push(standingOf(spot, grownPiece(wilds, spot)))
+  return standing
+}
+
+function standingOf(spot: WildSpot, piece: MapPiece | undefined): Standing {
+  const foot = cellOf(spot.position.x, spot.position.y)
+  return { frame: spot.frame, foot, cells: piece ? cellsOfPiece(piece) : [foot] }
+}
+
+/** A spot where a thing may grow: its foot's cell and every cell it would take. */
+export interface GrowthSpot {
+  foot: Cell
+  cells: Cell[]
+}
+
+/**
+ * Free grass (#147, #209): a cell whose ground and 8 neighbours are all grass (no path, tilled soil or water), with
+ * nothing standing on it or beside it (a piece's footprint, a wild thing, a farmer), outside the gate's clear area and
+ * the field the fenced garden grows in.
+ */
+export class FreeGrass {
+  private readonly taken: Uint8Array
+
+  constructor(
+    private readonly map: GrowthGround,
+    private readonly ground: Ground,
+    farmers: readonly WildPlace[],
+  ) {
+    this.taken = new Uint8Array(map.width * map.height)
+    for (const farmer of farmers) this.takeAll([cellOf(farmer.u, farmer.v)])
+  }
+
+  takeAll(cells: readonly Cell[]): void {
+    for (const { u, v } of cells) if (this.map.contains(u, v)) this.taken[v * this.map.width + u] = 1
+  }
+
+  /** Whether a cell is free grass. */
+  isFree(u: number, v: number): boolean {
+    if (this.map.isClosed(u, v)) return false
+    for (let dv = -1; dv <= 1; dv++) {
+      for (let du = -1; du <= 1; du++) {
+        const nu = u + du
+        const nv = v + dv
+        if (this.ground.terrainOf(nu, nv) !== GROUND_TERRAIN.grass) return false
+        if (this.map.isTaken(nu, nv) || this.taken[nv * this.map.width + nu] === 1) return false
+      }
+    }
+    return true
+  }
+
+  /**
+   * Every spot a piece shaped like `template` may grow on, its foot in the middle of the cell, scanning the map row by
+   * row: all the cells it would take are free grass, and its foot passes `keep`.
+   */
+  spotsFor(template: MapPiece, keep: (foot: Cell) => boolean): GrowthSpot[] {
+    const spots: GrowthSpot[] = []
+    for (let v = 0; v < this.map.height; v++) {
+      for (let u = 0; u < this.map.width; u++) {
+        const foot = { u, v }
+        if (!this.isFree(u, v) || !keep(foot)) continue
+        const cells = cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE }))
+        if (cells.every((cell) => this.isFree(cell.u, cell.v))) spots.push({ foot, cells })
+      }
+    }
+    return spots
+  }
+}

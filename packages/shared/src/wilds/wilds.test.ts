@@ -12,7 +12,7 @@ import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { ROCK_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
@@ -218,15 +218,21 @@ describe('a wild thing the doc has moved (#146)', () => {
 })
 
 describe('breaking rocks with the picareta', () => {
-  it('breaks a small rock in two blows of 2 energy into 1-3 pedra, and it comes back in place', () => {
+  it('breaks a small rock in two blows of 2 energy into 1-3 pedra, and it never comes back in place', () => {
     const ctx = farm()
     expect(result(cutWild(ctx, ROCK))).toMatchObject({ felled: false, hitsLeft: 1, drops: [] })
     const broken = result(cutWild(ctx, ROCK))
     expect(broken).toMatchObject({ felled: true, standing: null, drops: [{ itemId: MATERIAL_ID.pedra, qty: 3 }] })
     expect(ctx.doc.energy.current).toBe(96)
     const spot = wilds.get(ROCK)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS - 1).stage).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS).stage).toBe(WILD_FRAME.smallRock)
+    expect(ctx.doc.wilds[ROCK]?.regrowAt).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 365 * DAY_MS).stage).toBeNull()
+  })
+
+  it('ignores a regrowth time older rules set on a broken rock (#147)', () => {
+    const ctx = farm()
+    ctx.doc.wilds[ROCK] = { stage: null, hits: 0, regrowAt: T0 + DAY_MS, at: null }
+    expect(wildNow(ctx.doc, ctx.ground, wilds.get(ROCK)!, T0 + 2 * DAY_MS).stage).toBeNull()
   })
 
   it('refuses big rocks until the bronze picareta (Lucas 2026-12-11: like the axe)', () => {

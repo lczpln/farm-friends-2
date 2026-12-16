@@ -1,4 +1,5 @@
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { PLAYER_DOC_VERSION, type PlayerDoc } from './PlayerDoc'
 
 /**
@@ -28,6 +29,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const upgraded = Object.fromEntries(Object.entries(wilds).map(([id, state]) => [id, { ...state, at: null }]))
     return { ...doc, wilds: upgraded }
   },
+  /** 5 -> 6: rocks grow by themselves on free grass (#147); the hours count from the next time the farm is seen. */
+  5: (doc) => ({ ...doc, wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

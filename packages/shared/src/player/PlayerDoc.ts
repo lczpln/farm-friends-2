@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 5
+export const PLAYER_DOC_VERSION = 6
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -53,6 +53,8 @@ export interface PlayerDoc {
    * stands as the map has it (version 3, wilds/wilds.ts).
    */
   wilds: Record<string, WildState>
+  /** Rocks and weeds that grow by themselves on free grass (version 6, #147): the hours drawn so far. */
+  wildGrowth: WildGrowth
   /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
   repairs: Record<string, RepairState>
   steal: StealLedger
@@ -175,6 +177,17 @@ export interface WildState {
   regrowAt: EpochMs | null
   /** Where this thing stands now, the foot in tiles; null means the map's own spot (version 5, #146). */
   at: WildPlace | null
+}
+
+/**
+ * The draw of wild things growing by themselves (#147): every Brasília hour the server rolls what grows. A thing that
+ * grew has no map piece: its entry in `wilds` (key `nextId` when it grew) carries its frame as the stage and its place.
+ */
+export interface WildGrowth {
+  /** The last whole hour (epoch hours) already drawn; null until the farm is first seen (nothing is owed before). */
+  drawnHour: number | null
+  /** The key the next thing that grows takes in `wilds` (above every map piece id). */
+  nextId: number
 }
 
 /** A place on the farm map, in tiles (a wild thing's foot). */
