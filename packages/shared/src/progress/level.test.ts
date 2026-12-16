@@ -7,6 +7,9 @@ import {
   LEVEL_XP_SCALE,
   levelShare,
   levelSpan,
+  LEVEL_SPAN_POINTS,
+  MAX_SPAN_STEP_SHARE,
+  SPAN_STEP_AFTER_TABLE,
   markPlayerLeft,
   seePlayer,
   totalXpToReach,
@@ -20,6 +23,24 @@ describe('farm level', () => {
     expect(totalXpToReach(2)).toBe(LEVEL_XP_SCALE * 16)
     expect(totalXpToReach(10)).toBe(LEVEL_XP_SCALE * 1040)
     expect(levelSpan(1)).toBe(totalXpToReach(2))
+  })
+
+  it('keeps levels 1 to 19 on the old curve and totals the spans', () => {
+    expect(levelSpan(19)).toBe(9_160)
+    expect(totalXpToReach(20)).toBe(LEVEL_XP_SCALE * (20 ** 3 + 80))
+    expect(totalXpToReach(22)).toBe(totalXpToReach(20) + levelSpan(20) + levelSpan(21))
+  })
+
+  it("matches the table's points exactly and adds a fixed step past the last one", () => {
+    for (const [level, span] of LEVEL_SPAN_POINTS) expect(levelSpan(level)).toBe(span)
+    const [lastLevel, lastSpan] = LEVEL_SPAN_POINTS[LEVEL_SPAN_POINTS.length - 1]!
+    expect(levelSpan(lastLevel + 10)).toBe(lastSpan + 10 * SPAN_STEP_AFTER_TABLE)
+  })
+
+  it('never asks more than 20 % over the level before, from 19 to 80', () => {
+    for (let level = 20; level <= 80; level++) {
+      expect(levelSpan(level) / levelSpan(level - 1)).toBeLessThanOrEqual(1 + MAX_SPAN_STEP_SHARE + 1e-9)
+    }
   })
 
   it('carries leftover XP into the next level and can cross several', () => {

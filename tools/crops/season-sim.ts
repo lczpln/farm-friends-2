@@ -28,7 +28,7 @@ type Profile = (typeof PROFILES)[number]
 const LAST_CROP_LEVEL = CROPS[CROPS.length - 1]!.level
 /** Days more to the last crop than without seasons, at most. */
 export const MAX_EXTRA_DAYS: Readonly<Record<Profile, number>> = { [CASUAL]: 4, [MINIMAL]: 6 }
-export const MAX_MONEY_LOSS = 0.15 // share of the no-season money after the run
+export const MAX_MONEY_LOSS = 0.16 // (was 0.15 before the slower XP curve from Nível 20, #144; Lucas 2026-12-16) share of the no-season money after the run
 export const NIGHT_CROP_MINUTES = 8 * 60 // a crop this long covers a night or a working day
 const NO_SEASON_BIOME: Biome = 'rio'
 const NO_SEASON_MONTH = 1
