@@ -319,6 +319,7 @@ export class FarmScene extends Phaser.Scene {
       bubbles: this.bubbles,
       putToolAway: () => this.touch.putToolAway(),
       restart: () => this.scene.restart(this.entry),
+      garden: () => this.gardenGate,
     })
     this.clearing = new FarmClearing({
       fence: () => this.gardenGate?.footprints() ?? [],

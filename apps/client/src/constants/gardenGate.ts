@@ -63,6 +63,8 @@ export const GARDEN_GATE = {
   /** 3550 ms: the next step's grey bubble comes up, with a low bubble sound. */
   nextBubbleAtMs: 3550,
   nextBubbleSemitones: -4,
+  /** A new Nível opened the next step (#140): the bubble pops from small to its price, a little higher note. */
+  opened: { fromScale: 0.4, ms: 320, semitones: 3 },
   /** A tap during the show hurries it: everything reaches its end in this long. */
   hurryMs: 150,
   /** Too few réis: the bubble shakes, the réis pill blinks red. */

@@ -17,7 +17,7 @@ import { FloatingLabels } from '../ui/kit/FloatingLabels'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { Toast } from '../ui/kit/Toast'
 import { Veil } from '../ui/kit/Veil'
-import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
+import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
 import { createFarmBagViews, type FarmBagViews } from './bagViews'
@@ -37,6 +37,8 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
+  /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
+  garden: () => LevelUpGarden | undefined
 }
 
 /** The farm's screen-fixed interface: the HUD, the tool chip, the bag, notices, the level-up show and their feedback. */
@@ -93,6 +95,7 @@ export class FarmUi {
       farmerFeet: () => space.toScreen(player.sprite),
       hopFarmer: (look) => player.hop(look),
       raiseFarmer: (depth) => player.setRaised(depth),
+      garden: parts.garden,
     })
     new FarmFeel(feedback, {
       flying: this.flying,
