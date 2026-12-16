@@ -3,6 +3,8 @@ import {
   FARM_ROOM_JOIN_PATH,
   isFarmSeatReply,
   isOnOtherMapReply,
+  PROTOCOL_HEADER,
+  PROTOCOL_VERSION,
   ROOMS_WS_PATH,
   VILLAGE_ROOM_JOIN_PATH,
   type FarmMapFile,
@@ -30,7 +32,7 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
   const response = await fetch(path, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', [PROTOCOL_HEADER]: String(PROTOCOL_VERSION) },
     body: JSON.stringify(request),
   })
   if (!response.ok) throw new JoinRoomError(response.status)

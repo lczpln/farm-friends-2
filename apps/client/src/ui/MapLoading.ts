@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { ENTRY_TEXT, LAYOUT, TIMING } from '../constants/entry'
-import { CONNECTION_TEXT } from '../constants/net'
+import { CONNECTION_TEXT, UPDATING } from '../constants/net'
 import { HANGING_SIGN, MAP_LOADING } from '../constants/ui'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { brazilMinuteOfDay, daylightAt } from '../world/daylight'
@@ -60,6 +60,11 @@ export class MapLoading {
   /** The room could not be reached. */
   offline(): void {
     this.sign.say(CONNECTION_TEXT.failedOnPaper)
+  }
+
+  /** The server runs another protocol version: this page is old and about to reload. */
+  updating(): void {
+    this.sign.say(UPDATING.text)
   }
 
   /** A new try is under way. */
