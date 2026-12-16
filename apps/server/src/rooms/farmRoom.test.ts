@@ -569,6 +569,20 @@ describe('farm room', () => {
     expect({ x: farmer!.x, y: farmer!.y }).toEqual(free)
     await room.leave()
   })
+
+  it('starts the owner at a Nível and with réis when a dev check asks, whole numbers only', async () => {
+    const owner = await newFarmer('Ana', 'Sítio da Ana')
+    for (const startAs of [{ level: 0 }, { level: 2.5 }, { reis: -1 }, { reis: 1.5 }]) {
+      expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
+    }
+    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs: { level: 5, reis: 500 } })
+    expect(response.status).toBe(200)
+    const doc = store.getPlayer(owner.id)!
+    expect([doc.progress.level, doc.progress.xp, doc.wallet.reis]).toEqual([5, 0, 500])
+    const reply = (await response.json()) as FarmSeatReply
+    const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+    await room.leave()
+  })
 })
 
 describe('village rooms', () => {

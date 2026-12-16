@@ -66,6 +66,12 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
         return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
       }
     }
+    const startAs = request.body?.startAs
+    if (!visit && startAs && deps.allowDevStart) {
+      if (!startAsPlayer(doc, startAs)) {
+        return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
+      }
+    }
     let owner = doc
     let ownerId: PlayerId = playerId
     if (visit && deps.allowVisits) {
@@ -90,6 +96,16 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
   if (!Number.isFinite(x) || !Number.isFinite(y)) return false
   if (worlds.of(doc.farm.biome).map.collision.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)) return false
   doc.location = { mapId: MAP_ID.farm, x, y }
+  return true
+}
+
+/** Sets the dev player's Nível (no XP into it) and réis; false when a number is not a whole, non-negative one. */
+function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
+  const { level, reis } = as
+  if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
+  if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
+  if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
+  if (reis !== undefined) doc.wallet.reis = reis
   return true
 }
 

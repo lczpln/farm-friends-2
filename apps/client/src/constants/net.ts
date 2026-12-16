@@ -23,6 +23,9 @@ export const QUEUED_WHILE_DROPPED = 0
 export const VISIT_PARAM = 'visitar'
 /** A dev build starts the owner on a ground point with `?inicio=<u>,<v>` (scripted checks, Lucas 2026-12-11). */
 export const DEV_START_PARAM = 'inicio'
+/** A dev build starts the owner at a Nível and with some réis: `?nivel=5&reis=500` (Lucas, 2026-12-15). */
+export const DEV_LEVEL_PARAM = 'nivel'
+export const DEV_REIS_PARAM = 'reis'
 
 /** What the farm says about its connection to the game server (pt-BR, in-game text). */
 export const CONNECTION_TEXT = {

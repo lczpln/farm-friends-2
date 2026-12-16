@@ -1,3 +1,5 @@
+import { registerDevClockRoute } from './clock/devClockRoute'
+import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
 import { createAuth } from './auth/createAuth'
 import { loadAuthPlugins } from './auth/loadAuthPlugins'
@@ -20,6 +22,8 @@ const LISTEN_HOST = '0.0.0.0'
 
 export interface GameServer {
   store: GameStore
+  /** The port it listens on (the configured one, or the one the system gave for port 0). */
+  port: number
   /** Stops taking requests, closes the rooms and writes every dirty doc (the caller closes the database). */
   close: () => Promise<void>
 }
@@ -41,13 +45,14 @@ export async function startGameServer(
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
   const http = createHttpApp({ auth, accounts, onError })
+  const clock = new ServerClock()
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
   const rooms = await attachGameRooms(http.server, {
     store,
     worlds,
     maps: await loadWorldMaps(worlds.plain.map),
-    now: Date.now,
+    now: clock.now,
     random: Math.random,
   })
   registerFarmRoomRoute(http, {
@@ -60,6 +65,8 @@ export async function startGameServer(
     allowVisits: !config.production,
     allowDevStart: config.devLogin,
   })
+  // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
+  if (config.devLogin) registerDevClockRoute(http, clock)
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
@@ -67,8 +74,10 @@ export async function startGameServer(
   console.info(`[server] listening on :${config.port}, ${store.playerCount} players loaded`)
   if (config.devLogin) console.warn('[server] DEV LOGIN ENABLED (FF2_DEV_LOGIN=1)')
 
+  const address = http.server.address()
   return {
     store,
+    port: typeof address === 'object' && address ? address.port : config.port,
     close: async () => {
       await rooms.close()
       await http.close()

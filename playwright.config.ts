@@ -10,6 +10,7 @@ export const SITE_PREVIEW_PORT = 4180
 const E2E_GAME_SERVER_PORT = 2610
 /** Far past the slowest check on CI's 2 cores (the village trip has its own, longer). */
 const TEST_HANG_GUARD_MS = 120_000
+const DEV_HOOKS_SPEC = /dev-hooks\.spec\.ts$/
 const GAME_ORIGIN = `http://localhost:${PREVIEW_PORT}`
 
 export default defineConfig({
@@ -22,10 +23,21 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: GAME_ORIGIN, trace: 'off' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
+      testIgnore: DEV_HOOKS_SPEC,
+    },
     // page.mouse sends the same events on a phone, so most checks would only repeat themselves on a smaller screen:
     // the phone runs the tests tagged @phone (PHONE_TAG in e2e/game.ts), the ones about touch and the upright layout.
     { name: 'phone', use: { ...devices['Pixel 7'] }, grep: /@phone/ },
+    // The dev hooks move the whole server's clock, so they run alone, once the others are done.
+    {
+      name: 'dev-hooks',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
+      testMatch: DEV_HOOKS_SPEC,
+      dependencies: ['desktop', 'phone'],
+    },
   ],
   webServer: [
     {

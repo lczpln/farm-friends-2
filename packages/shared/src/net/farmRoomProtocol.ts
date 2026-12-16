@@ -13,6 +13,9 @@ import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 export const FARM_ROOM_NAME = 'farm'
 /** HTTP route that hands out a seat in a farm room (the session cookie says who). */
 export const FARM_ROOM_JOIN_PATH = '/api/rooms/farm'
+
+/** Dev-login servers only (Lucas, 2026-12-15): `POST { offsetMs }` moves the server's game clock; 404 elsewhere. */
+export const DEV_CLOCK_PATH = '/api/dev/clock'
 /** Path prefix of the rooms' WebSocket connections on the game server. */
 export const ROOMS_WS_PATH = '/rooms'
 
@@ -55,6 +58,11 @@ export interface JoinFarmRequest {
    * farm (tiles), instead of walking there from the spawn first.
    */
   startAt?: { x: number; y: number }
+  /**
+   * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
+   * réis, to test what a Nível or a purse unlocks without playing for days.
+   */
+  startAs?: { level?: number; reis?: number }
 }
 
 /**
