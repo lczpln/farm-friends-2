@@ -58,15 +58,15 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
-  // The visitor's own steps reach the owner's screen through the room. A short walk to just outside the field's
-  // fence, in view of the plot: on the CI runner a starved page runs game time slower than the clock (frames past
-  // Phaser's 200 ms cap), and the old walk round the fence into the field took past the 20 s walk limit.
-  await walkTo(visitor, 15.5, 18.5)
+  // The visitor's own steps reach the owner's screen through the room. A short walk from the farm's entrance, where
+  // visitors come in, up the path to the side path under the field's fence, in view of the plot: on the CI runner a
+  // starved page runs game time slower than the clock (frames past Phaser's 200 ms cap), so the walk stays short.
+  await walkTo(visitor, 16.5, 25.5)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
   // A visitor only walks: a plot offers nothing but walking.
   await cameraSettled(visitor)
-  await tapTile(visitor, 19.5, 19.5)
+  await tapTile(visitor, 19.5, 22.5)
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
   expect(options.map((option) => option.action)).toEqual(['walk'])
   await expect(bubbleOf(visitor, 'till')).rejects.toThrow()
