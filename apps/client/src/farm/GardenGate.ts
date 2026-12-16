@@ -101,6 +101,8 @@ export class GardenGate {
   /** The farmer's landing while they hop out with the fence. */
   private landing: Vec2 | null = null
   private swayTimer: Phaser.Time.TimerEvent | undefined
+  /** The sign beckons until it is first tapped (or a step is paid) in this visit. */
+  private beckoning = true
   /** Whether the bubble is up: only after a tap on the sign (or a level-up, a refused tilling), for a while. */
   private open = false
   private foldTimer: Phaser.Time.TimerEvent | undefined
@@ -248,6 +250,7 @@ export class GardenGate {
       this.fold()
       return
     }
+    this.beckoning = false
     this.parts.audio.play(SOUND.tap)
     squashFeel(this.parts.scene, this.fence.sign, GARDEN_GATE.beckon)
     this.unfold(this.payable() ? GARDEN_GATE.openStayMs : GARDEN_GATE.lockedStayMs)
@@ -337,10 +340,26 @@ export class GardenGate {
     this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift - this.tagFoot))
   }
 
-  /** While a step can be paid and the bubble is folded, the sign nods now and then: something to tap. */
+  /** Until the sign is first tapped, while a step can be paid and afforded, it nods with a glint: something to tap. */
   private beckon(): void {
-    if (this.open || this.showing || !this.payable()) return
+    const owner = this.parts.owner
+    const next = nextGardenStep(this.fence.garden)
+    if (!owner || !next || !this.beckoning || this.open || this.showing || !this.payable()) return
+    // Only someone who can pay is beckoned: no glint over an empty purse.
+    if (owner.store.doc.wallet.reis < next.price) return
     squashFeel(this.parts.scene, this.fence.sign, GARDEN_GATE.beckon)
+    this.parts.scene.time.delayedCall(GARDEN_GATE.beckon.ms, () => this.glint())
+  }
+
+  /** A coin glint at the top of the sign's board, in two frames: a spark, then a dot. */
+  private glint(): void {
+    const { colour, size, smallSize, frameMs, below } = GARDEN_GATE.glint
+    const top = this.fence.sign.getTopCenter(vec2())
+    const spark = this.parts.scene.add
+      .rectangle(Math.round(top.x), Math.round(top.y + below), size, size, colour)
+      .setDepth(this.fence.sign.depth + 1)
+    this.parts.scene.time.delayedCall(frameMs, () => spark.setScale(smallSize / size))
+    this.parts.scene.time.delayedCall(frameMs * 2, () => spark.destroy())
   }
 
   /** The open price sways once, to be seen. */
@@ -466,6 +485,7 @@ export class GardenGate {
     this.foldTimer?.remove(false)
     // The bubble bursts in the show; when the show ends it stays folded.
     this.open = false
+    this.beckoning = false
     this.showing = to
     this.catcher.setInteractive()
   }

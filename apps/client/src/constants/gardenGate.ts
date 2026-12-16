@@ -28,8 +28,12 @@ export const GARDEN_GATE = {
   lockedStayMs: 2500,
   /** Opened by a level-up's tag or a refused tilling outside the fence, it stays longer, so it is read. */
   shownStayMs: 6000,
-  /** While a step can be paid and the bubble is folded, the sign nods now and then, so it reads as something to tap. */
-  beckon: { scaleX: 1.06, scaleY: 0.9, ms: 90, everyMs: 5000 },
+  /**
+   * While a step can be paid (and afforded) and the sign was not tapped yet, it nods now and then with a coin glint at
+   * the top of its board, so it reads as something to tap (critic); after the first tap or a payment it stops for good.
+   */
+  beckon: { scaleX: 1.06, scaleY: 0.9, ms: 90, everyMs: 8000 },
+  glint: { colour: 0xfff2b0, size: atDensity(2), smallSize: atDensity(1), frameMs: 80, below: atDensity(3) },
   /** While open and payable, the bubble sways now and then, to be seen. */
   sway: { degrees: 4, swings: 2, ms: 400 },
   /** 0 to 400 ms: the bubble sways, the press squashes it, it bursts into paper specks. */
