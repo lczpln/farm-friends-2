@@ -70,6 +70,10 @@ export const FARM_REFUSAL = {
   nothingToCut: 'nothing-to-cut',
   toolTooWeak: 'tool-too-weak',
   stallClosed: 'stall-closed',
+  /** The seed crate does not sell this seed today (#135). */
+  notInCrate: 'not-in-crate',
+  /** The crate has fewer of this seed of the day left than asked (#135). */
+  soldOut: 'sold-out',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

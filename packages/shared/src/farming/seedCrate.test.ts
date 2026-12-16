@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { countOf } from '../inventory/inventory'
+import { CROPS } from '../items/crops'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { FARM_REFUSAL } from './plots'
+import {
+  basicCrateSeeds,
+  buyFromCrate,
+  dailyCrateStock,
+  drawDailyCrateSeeds,
+  SEED_CRATE,
+  settleSeedCrate,
+} from './seedCrate'
+
+/** 2026-12-06 22:00 in Brasília (01:00 UTC on the 7th). */
+const EVENING = Date.UTC(2026, 11, 7, 1)
+const HOUR = 3_600_000
+/** 00:30 Brasília, the next day. */
+const AFTER_MIDNIGHT = EVENING + 2.5 * HOUR
+
+const seed = (crop: string) => `semente-${crop}`
+/** Dice that always pick the first of what is left. */
+const first = () => 0
+
+function doc(level: number, reis = 100_000) {
+  const d = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('homem'),
+    farm: { name: 'S', biome: 'rio', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 0, y: 0 },
+    now: EVENING,
+  })
+  d.progress.level = level
+  d.wallet.reis = reis
+  return d
+}
+
+describe('seed crate: the selection by Nível', () => {
+  it('always has the basic seeds the Nível unlocked, up to Nível 5', () => {
+    expect(basicCrateSeeds(1).map((c) => c.id)).toEqual(['rabanete', 'alface'])
+    expect(basicCrateSeeds(5).map((c) => c.id)).toEqual(['rabanete', 'alface', 'feijao', 'couve', 'melancia'])
+    expect(basicCrateSeeds(40)).toEqual(basicCrateSeeds(5))
+  })
+
+  it('follows the table: none up to Nível 6, carrot at 7-8, carrot and peanut at 9-10, three from 11', () => {
+    const never = () => {
+      throw new Error('no dice without a choice')
+    }
+    expect(drawDailyCrateSeeds(6, never)).toEqual([])
+    expect(drawDailyCrateSeeds(7, never)).toEqual([seed('cenoura')])
+    expect(drawDailyCrateSeeds(8, never)).toEqual([seed('cenoura')])
+    expect(drawDailyCrateSeeds(9, never)).toEqual([seed('cenoura'), seed('amendoim')])
+    expect(drawDailyCrateSeeds(10, never)).toEqual([seed('cenoura'), seed('amendoim')])
+    expect(drawDailyCrateSeeds(11, never)).toEqual([seed('cenoura'), seed('amendoim'), seed('girassol')])
+  })
+
+  it('draws three different unlocked seeds above Nível 5 with the dice, in ladder order', () => {
+    const rolls = [0.99, 0.99, 0.99]
+    const drawn = drawDailyCrateSeeds(40, () => rolls.shift()!)
+    expect(drawn).toEqual([seed('milho-pipoca'), seed('cebola'), seed('algodao')])
+    for (let i = 0; i < 200; i++) {
+      const pick = drawDailyCrateSeeds(15, Math.random)
+      expect(new Set(pick).size).toBe(SEED_CRATE.dailyKinds)
+      for (const id of pick) {
+        const crop = CROPS.find((c) => c.seedId === id)!
+        expect(crop.unlockLevel).toBeGreaterThan(SEED_CRATE.basicUpToLevel)
+        expect(crop.unlockLevel).toBeLessThanOrEqual(15)
+      }
+    }
+  })
+
+  it('draws once per Brasília day, with the Nível of the draw, and changes only at midnight', () => {
+    const d = doc(7)
+    expect(settleSeedCrate(d, EVENING, first)).toBe(true)
+    expect(d.seedCrate.stock).toEqual({ [seed('cenoura')]: SEED_CRATE.dailyStock })
+    // Levelling up during the day changes nothing until midnight.
+    d.progress.level = 9
+    expect(settleSeedCrate(d, EVENING + HOUR, first)).toBe(false)
+    expect(Object.keys(d.seedCrate.stock)).toEqual([seed('cenoura')])
+    expect(settleSeedCrate(d, AFTER_MIDNIGHT, first)).toBe(true)
+    expect(d.seedCrate.stock).toEqual({ [seed('cenoura')]: 20, [seed('amendoim')]: 20 })
+  })
+
+  it('shows no seeds of the day while the midnight draw is due', () => {
+    const d = doc(9)
+    settleSeedCrate(d, EVENING, first)
+    expect(Object.keys(dailyCrateStock(d, EVENING))).toHaveLength(2)
+    expect(dailyCrateStock(d, AFTER_MIDNIGHT)).toEqual({})
+  })
+})
+
+describe('seed crate: buying and stock', () => {
+  it('sells the basic seeds at the village price, by day and by night, without limit', () => {
+    const d = doc(5, 1_000)
+    expect(buyFromCrate(d, seed('rabanete'), 100, EVENING, first)).toBeNull()
+    expect(buyFromCrate(d, seed('rabanete'), 100, AFTER_MIDNIGHT + 12 * HOUR, first)).toBeNull()
+    expect(countOf(d.inventory, seed('rabanete'))).toBeGreaterThanOrEqual(200)
+    expect(d.wallet.reis).toBe(1_000 - 200 * 2)
+  })
+
+  it('keeps 20 of each seed of the day per day, refusing past what is left', () => {
+    const d = doc(7)
+    const price = CROPS.find((c) => c.id === 'cenoura')!.seedPrice
+    expect(buyFromCrate(d, seed('cenoura'), 10, EVENING, first)).toBeNull()
+    expect(buyFromCrate(d, seed('cenoura'), 8, EVENING, first)).toBeNull()
+    expect(d.seedCrate.stock[seed('cenoura')]).toBe(2)
+    expect(buyFromCrate(d, seed('cenoura'), 10, EVENING, first)).toBe(FARM_REFUSAL.soldOut)
+    expect(buyFromCrate(d, seed('cenoura'), 2, EVENING, first)).toBeNull()
+    expect(d.seedCrate.stock[seed('cenoura')]).toBe(0)
+    expect(buyFromCrate(d, seed('cenoura'), 1, EVENING, first)).toBe(FARM_REFUSAL.soldOut)
+    expect(d.wallet.reis).toBe(100_000 - 20 * price)
+    // A new day, a full crate.
+    expect(buyFromCrate(d, seed('cenoura'), 1, AFTER_MIDNIGHT, first)).toBeNull()
+    expect(d.seedCrate.stock[seed('cenoura')]).toBe(19)
+  })
+
+  it('refuses seeds that are not in the crate today, and takes nothing when the purse is short', () => {
+    const d = doc(9, 10)
+    expect(buyFromCrate(d, seed('girassol'), 1, EVENING, first)).toBe(FARM_REFUSAL.notInCrate)
+    expect(buyFromCrate(d, seed('cenoura'), 1, EVENING, first)).toBe(FARM_REFUSAL.notEnoughMoney)
+    expect(d.seedCrate.stock[seed('cenoura')]).toBe(20)
+    expect(buyFromCrate(d, seed('feijao'), 1, EVENING, first)).toBeNull()
+    expect(buyFromCrate(doc(1), seed('feijao'), 1, EVENING, first)).toBe(FARM_REFUSAL.locked)
+  })
+})

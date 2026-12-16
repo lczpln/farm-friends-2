@@ -18,6 +18,8 @@ export interface BagEntry {
   quality: number
   qty: number
   label: string
+  /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon paler (BAG.dimmedAlpha) and its icon grey, the count stays readable. */
+  dimmed?: boolean
 }
 
 /** A page of the panel (a folder tab): its icon and title, what it lists and what a tap on a cell does. */
@@ -58,6 +60,8 @@ interface Cell {
   count: CountBadge
   /** The cell's pop-in (0 to 1) while the sheet opens. */
   pop: { value: number }
+  /** The icon is drawn without colour (a sold-out seed). */
+  greyed: boolean
 }
 
 /**
@@ -132,6 +136,11 @@ export class BagPanel {
     return this.isOpen ? this.entries.slice(0, this.shown) : []
   }
 
+  /** Whether this view is the one open now. */
+  isShowing(view: BagView): boolean {
+    return this.isOpen && this.views[this.viewIndex] === view
+  }
+
   /** The open view's index among its tabs, or -1 when closed (for scripted checks). */
   get shownTab(): number {
     return this.isOpen ? this.viewIndex : -1
@@ -189,7 +198,7 @@ export class BagPanel {
   open(views: readonly BagView[], index = 0): void {
     this.views = views
     this.viewIndex = index
-    this.selected = 0
+    this.selected = this.firstSelection()
     if (views === this.bagViews) this.button.seen()
     if (this.draw()) {
       this.play(SOUND.open)
@@ -211,9 +220,15 @@ export class BagPanel {
     this.cancelLongPress()
     this.play(SOUND.tap)
     this.viewIndex = index
-    this.selected = 0
+    this.selected = this.firstSelection()
     this.draw()
     this.popCells()
+  }
+
+  /** The cell selected when a view opens: the first, unless a tap acts on a selected cell (then none, so the first tap
+   * only selects, never buys or sells at once). */
+  private firstSelection(): number {
+    return this.views[this.viewIndex]?.selectToAct ? -1 : 0
   }
 
   /** Draws the open view; true when the sheet was closed and now rises. */
@@ -238,6 +253,7 @@ export class BagPanel {
       c.stars.forEach((star, s) => star.setVisible(entry !== undefined && s < entry.quality))
       if (!entry) return
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
+      this.setGreyed(c, entry.dimmed === true)
       c.count.setText(entry.label)
     })
     const tabs = this.views.map((v, i) => ({
@@ -303,8 +319,9 @@ export class BagPanel {
     const scale =
       (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
     const middle = { x: x + cell / 2, y: y + cell / 2 }
-    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
-    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
+    const entryAlpha = i < this.shown && this.entries[i]?.dimmed ? a * BAG.dimmedAlpha : a
+    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
+    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
     if (selected) {
       const side = c.slot.width * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
@@ -384,6 +401,16 @@ export class BagPanel {
     this.sheet.setFooter(name, view?.priceOf?.(entry), view?.priceTextOf?.(entry))
   }
 
+  /** A sold-out item keeps its shape but loses its colour, so it reads "there, but gone" (critic, #135). */
+  private setGreyed(c: Cell, greyed: boolean): void {
+    if (greyed === c.greyed) return
+    c.greyed = greyed
+    if (greyed) {
+      if (!c.icon.filters) c.icon.enableFilters()
+      c.icon.filters!.internal.addColorMatrix().colorMatrix.saturate(BAG.dimmedSaturate)
+    } else c.icon.filters?.internal.clear()
+  }
+
   private setCellShown(c: Cell, shown: boolean): void {
     c.slot.setVisible(shown)
     if (shown) return
@@ -409,6 +436,6 @@ export class BagPanel {
         .setDepth(UI_DEPTH + BAG_LAYER.badge),
     )
     const count = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge, BAG_COUNT_LOOK)
-    return { slot, icon, stars, count, pop: { value: 1 } }
+    return { slot, icon, stars, count, pop: { value: 1 }, greyed: false }
   }
 }

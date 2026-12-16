@@ -389,6 +389,57 @@ describe('farm room', () => {
   )
 
   it(
+    'sells seeds only by the seed crate, by day and by night, with the seeds of the day drawn at midnight',
+    async () => {
+      const owner = await newFarmer('Caixote', 'Sítio do Caixote')
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = 7
+      doc.wallet.reis = 10_000
+      const crate = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.seedCrate)!
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next() // the joining tick draws today's seeds
+        return { room, applied, refused }
+      }
+      const buy = (seq: number, seedId: string, qty: number) => ({ seq, command: { type: 'buySeed', seedId, qty } })
+      try {
+        let { room, applied, refused } = await join()
+        expect(doc.seedCrate.stock).toEqual({ 'semente-cenoura': 20 })
+        // Away from the crate (the farmer starts in the yard): nothing is sold.
+        room.send(FARM_MSG.command, buy(1, 'semente-rabanete', 1))
+        expect((await refused.next()).refusal).toBe('too-far')
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // By the crate, at 02:00 Brasília: the basic seeds and the seed of the day, the latter only while it lasts.
+        clockShiftMs = untilBrazilHour(2)
+        doc.location = { mapId: 'farm', x: crate.position.x - 1, y: crate.position.y }
+        ;({ room, applied, refused } = await join())
+        room.send(FARM_MSG.command, buy(1, 'semente-rabanete', 30))
+        room.send(FARM_MSG.command, buy(2, 'semente-cenoura', 15))
+        await applied.next()
+        await applied.next()
+        room.send(FARM_MSG.command, buy(3, 'semente-cenoura', 10))
+        expect((await refused.next()).refusal).toBe('sold-out')
+        expect(doc.seedCrate.stock['semente-cenoura']).toBe(5)
+        await room.leave()
+
+        // The next day, a full crate.
+        clockShiftMs += DAY_MS
+        ;({ room } = await join())
+        expect(doc.seedCrate.stock['semente-cenoura']).toBe(20)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'keeps a dropped seat: the owner reconnects on it, gets the doc again and sends only what the server missed',
     async () => {
       const owner = await newFarmer('Volta', 'Sítio da Volta')
@@ -994,3 +1045,12 @@ describe('mine rooms', () => {
     await mine.leave()
   })
 })
+
+/** The clock shift that brings the server's clock to the next `hour`:00 Brasília (UTC-3). */
+function untilBrazilHour(hour: number): number {
+  const now = Date.now()
+  const target = new Date(now)
+  target.setUTCHours(hour + 3, 0, 0, 0)
+  while (target.getTime() <= now) target.setTime(target.getTime() + DAY_MS)
+  return target.getTime() - now
+}
