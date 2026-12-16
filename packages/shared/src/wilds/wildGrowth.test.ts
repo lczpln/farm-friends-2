@@ -21,6 +21,8 @@ import { cutWild } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 16, 12)
 const WEEK_HOURS = 7 * 24
+/** The 300-farm week runs 3 to 6 s on CI's 2-core runner, past Vitest's 5 s default. */
+const FARM_SIM_TIMEOUT_MS = 30_000
 const SIZE = 24
 const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
 const square = (u0: number, v0: number, u1: number, v1: number) => [
@@ -130,17 +132,21 @@ describe('rocks growing on free grass (#147)', () => {
     expect(growWilds(ctx, [])).toEqual([])
   })
 
-  it('draws about 5 rocks for a week away, all at once', () => {
-    let total = 0
-    const farms = 300
-    for (let seed = 1; seed <= farms; seed++) {
-      const ctx = farm(seeded(seed))
-      away(ctx, WEEK_HOURS)
-      total += rocksOf(ctx).length
-    }
-    expect(total / farms).toBeGreaterThan(4.5)
-    expect(total / farms).toBeLessThan(5.5)
-  })
+  it(
+    'draws about 5 rocks for a week away, all at once',
+    () => {
+      let total = 0
+      const farms = 300
+      for (let seed = 1; seed <= farms; seed++) {
+        const ctx = farm(seeded(seed))
+        away(ctx, WEEK_HOURS)
+        total += rocksOf(ctx).length
+      }
+      expect(total / farms).toBeGreaterThan(4.5)
+      expect(total / farms).toBeLessThan(5.5)
+    },
+    FARM_SIM_TIMEOUT_MS,
+  )
 
   it('grows rocks and weeds on free grass only: never on the path, by the gate, in the field or touching a piece', () => {
     for (let seed = 1; seed <= 40; seed++) {
