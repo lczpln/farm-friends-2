@@ -42,13 +42,18 @@ export class WildEffects {
     private readonly shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void,
   ) {}
 
-  /** A wild thing grows while the farm is on screen (#147): it pops up from its foot in a puff of dust. */
-  appear(image: Phaser.GameObjects.Image, foot: Vec2): void {
-    const { fromScale, ms, ease, fadeInMs } = WILD_APPEAR_FEEL
-    image.setScale(fromScale).setAlpha(0)
+  /** A wild thing grows while the farm is on screen (#147): it pops up from its foot in puffs of dust round it. */
+  appear(image: Phaser.GameObjects.Image, foot: Vec2, big: boolean): void {
+    const { fromScale, ms, ease } = WILD_APPEAR_FEEL
+    image.setScale(fromScale)
     this.scene.tweens.add({ targets: image, scale: 1, duration: ms, ease })
-    this.scene.tweens.add({ targets: image, alpha: 1, duration: fadeInMs })
-    this.effects.playAtPoint(EFFECT.dust, foot.x, foot.y)
+    const { count, spreadTiles, scale } = big ? WILD_APPEAR_FEEL.bigDust : WILD_APPEAR_FEEL.dust
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2
+      const u = foot.x + Math.cos(angle) * spreadTiles
+      const v = foot.y + Math.sin(angle) * spreadTiles
+      this.effects.playAtPoint(EFFECT.dust, u, v, scale)
+    }
   }
 
   /** A blow on a trunk that still stands: it shivers away from the farmer, chips fly and leaves shake loose. */

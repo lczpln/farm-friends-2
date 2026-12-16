@@ -1,6 +1,7 @@
 import { doesPolygonOverlapRect, type GroundPolygon } from '../collision/polygon'
 import { ZONE_KIND } from '../constants/reach'
 import type { GameMap, MapPiece } from '../maps/GameMap'
+import { coverOf, type Cover } from './pieceBoxes'
 import { isWildFrame } from './wildSheets'
 
 /** Nothing grows within this many tiles of a door (the gate): a visitor waits there, the dog runs up (#209). */
@@ -66,6 +67,8 @@ export class GrowthGround {
   private readonly taken: Uint8Array
   /** Cells where nothing grows, though something may grow beside them. */
   private readonly closed: Uint8Array
+  /** Tall pieces that stay put, whose pictures hide what grows behind them. */
+  readonly covers: Cover[] = []
 
   constructor(
     readonly width: number,
@@ -103,6 +106,8 @@ export function growthGroundOf(map: GameMap): GrowthGround {
     // footprint and is grass to grow on.
     if (isWildFrame(piece.piece) || piece.footprint.length === 0) continue
     for (const cell of cellsOfPiece(piece)) ground.take(cell.u, cell.v)
+    const cover = coverOf(piece.piece, piece.position.x, piece.position.y)
+    if (cover) ground.covers.push(cover)
   }
   for (const blocker of map.blockers) for (const cell of cellsUnder(blocker)) ground.take(cell.u, cell.v)
   for (const door of map.doors) {

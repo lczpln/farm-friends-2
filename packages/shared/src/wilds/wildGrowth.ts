@@ -6,6 +6,7 @@ import type { MapPiece } from '../maps/GameMap'
 import type { PlayerDoc, WildPlace } from '../player/PlayerDoc'
 import { pieceAt } from './wildCollision'
 import { cellOf, cellsOfPiece, type Cell, type GrowthGround } from './growthGround'
+import { coverOf, GROWING_BOXES, isHiddenBehind, type Cover } from './pieceBoxes'
 import { WILD_FRAME } from './wildSheets'
 import { grownPiece, grownSpots, placedSpot, wildNow, type WildSpot, type WildSpots } from './wildSpots'
 
@@ -74,6 +75,8 @@ interface Standing {
   frame: string
   foot: Cell
   cells: Cell[]
+  /** Its picture, when it is tall enough to hide what grows behind it (a tree's crown). */
+  cover: Cover | null
 }
 
 /**
@@ -120,7 +123,16 @@ function growOne(
   const frame = big ? rule.bigFrame! : rule.frame
   const template = wilds.templateOf(frame)
   if (!template) return null
-  const spots = grass.spotsFor(template, (cell) => distanceToKin(cell, kin) >= rule.spacing)
+  const covers = [...grass.covers, ...standing.flatMap((thing) => (thing.cover ? [thing.cover] : []))]
+  const box = GROWING_BOXES[frame]
+  const spots = grass.spotsFor(
+    template,
+    (spot) =>
+      distanceToKin(spot.foot, kin) >= rule.spacing &&
+      // Never where a tall piece in front hides it (critic 2026-12-16): it could be neither seen nor tapped.
+      (!box ||
+        !covers.some((cover) => isHiddenBehind(cover, spot.foot.u + CELL_MIDDLE, spot.foot.v + CELL_MIDDLE, box))),
+  )
   if (spots.length === 0) return null
   let best = spots[0]!
   let bestDistance = -1
@@ -136,14 +148,14 @@ function growOne(
   const at = { u: best.foot.u + CELL_MIDDLE, v: best.foot.v + CELL_MIDDLE }
   doc.wilds[id] = { stage: frame, hits: 0, regrowAt: null, at }
   grass.takeAll(best.cells)
-  standing.push({ frame, foot: best.foot, cells: best.cells })
+  standing.push({ frame, foot: best.foot, cells: best.cells, cover: null })
   return id
 }
 
 /** A thing grows with its foot in the middle of its cell. */
 const CELL_MIDDLE = 0.5
 
-/** Cells (Chebyshev) from a cell to the nearest of its kin; infinite with none standing. */
+/** Cells (Chebyshev) from a cell to the foot of the nearest of these; infinite with none. */
 function distanceToKin(cell: Cell, kin: readonly Standing[]): number {
   let nearest = Infinity
   for (const thing of kin) {
@@ -161,15 +173,17 @@ function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
     if (wildNow(doc, ground, spot, now).stage === null) continue
     const template = wilds.templateOf(mapSpot.frame)
     const piece = template && pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
-    standing.push(standingOf(spot, piece))
+    standing.push(standingOf(spot, piece, wildNow(doc, ground, spot, now).stage))
   }
-  for (const spot of grownSpots(doc)) standing.push(standingOf(spot, grownPiece(wilds, spot)))
+  for (const spot of grownSpots(doc)) standing.push(standingOf(spot, grownPiece(wilds, spot), spot.frame))
   return standing
 }
 
-function standingOf(spot: WildSpot, piece: MapPiece | undefined): Standing {
+/** A wild thing standing with `stage` showing (a felled tree's stump hides nothing). */
+function standingOf(spot: WildSpot, piece: MapPiece | undefined, stage: string | null): Standing {
   const foot = cellOf(spot.position.x, spot.position.y)
-  return { frame: spot.frame, foot, cells: piece ? cellsOfPiece(piece) : [foot] }
+  const cover = stage === null ? null : coverOf(stage, spot.position.x, spot.position.y)
+  return { frame: spot.frame, foot, cells: piece ? cellsOfPiece(piece) : [foot], cover }
 }
 
 /** A spot where a thing may grow: its foot's cell and every cell it would take. */
@@ -186,12 +200,16 @@ export interface GrowthSpot {
 export class FreeGrass {
   private readonly taken: Uint8Array
 
+  /** The map's tall pieces that stay put (house, well), which hide what grows behind them. */
+  readonly covers: readonly Cover[]
+
   constructor(
     private readonly map: GrowthGround,
     private readonly ground: Ground,
     farmers: readonly WildPlace[],
   ) {
     this.taken = new Uint8Array(map.width * map.height)
+    this.covers = map.covers
     for (const farmer of farmers) this.takeAll([cellOf(farmer.u, farmer.v)])
   }
 
@@ -215,16 +233,18 @@ export class FreeGrass {
 
   /**
    * Every spot a piece shaped like `template` may grow on, its foot in the middle of the cell, scanning the map row by
-   * row: all the cells it would take are free grass, and its foot passes `keep`.
+   * row: all the cells it would take are free grass, and the spot passes `keep`.
    */
-  spotsFor(template: MapPiece, keep: (foot: Cell) => boolean): GrowthSpot[] {
+  spotsFor(template: MapPiece, keep: (spot: GrowthSpot) => boolean): GrowthSpot[] {
     const spots: GrowthSpot[] = []
     for (let v = 0; v < this.map.height; v++) {
       for (let u = 0; u < this.map.width; u++) {
-        const foot = { u, v }
-        if (!this.isFree(u, v) || !keep(foot)) continue
-        const cells = cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE }))
-        if (cells.every((cell) => this.isFree(cell.u, cell.v))) spots.push({ foot, cells })
+        if (!this.isFree(u, v)) continue
+        const spot = {
+          foot: { u, v },
+          cells: cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE })),
+        }
+        if (spot.cells.every((cell) => this.isFree(cell.u, cell.v)) && keep(spot)) spots.push(spot)
       }
     }
     return spots

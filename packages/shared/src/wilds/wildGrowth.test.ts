@@ -12,6 +12,7 @@ import type { GameMap, MapPiece } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc, type WildPlace } from '../player/PlayerDoc'
 import { GATE_CLEAR_TILES } from './growthGround'
+import { coverOf, GROWING_BOXES, isHiddenBehind } from './pieceBoxes'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
 import { epochHourOf, growWilds, MAX_DRAWN_HOURS, poissonCount, ROCK_GROWTH } from './wildGrowth'
 import { WILD_FRAME } from './wildSheets'
@@ -41,6 +42,12 @@ const MAP_BIG_ROCK: MapPiece = {
   position: { x: 20.5, y: 4.5 },
   footprint: square(19.8, 3.98, 21.18, 5.02),
 }
+const TREE: MapPiece = {
+  id: 6,
+  piece: 'arvore',
+  position: { x: 10.5, y: 16.5 },
+  footprint: square(10.3, 16.3, 10.7, 16.7),
+}
 const TUFT: MapPiece = { id: 4, piece: 'tufo_p', position: { x: 3.5, y: 3.5 }, footprint: [] }
 const DOOR = square(11, 23, 13, 24)
 const FIELD = square(2, 13, 7, 18)
@@ -51,7 +58,7 @@ const map: GameMap = {
   heightTiles: SIZE,
   collision: new CollisionGrid(SIZE, SIZE),
   blockers: [],
-  pieces: [HOUSE, MAP_ROCK, MAP_BIG_ROCK, TUFT],
+  pieces: [HOUSE, MAP_ROCK, MAP_BIG_ROCK, TUFT, TREE],
   spawns: new Map(),
   zones: [{ name: 'field', kind: 'plot', area: FIELD }],
   doors: [{ name: 'porteira', targetMap: 'vila', targetSpawn: 'da-fazenda', area: DOOR }],
@@ -166,6 +173,18 @@ describe('rocks growing on free grass (#147)', () => {
     }
   })
 
+  it('never grows a rock where a tree or the house in front hides it (critic)', () => {
+    const covers = [coverOf(TREE.piece, 10.5, 16.5)!, coverOf(HOUSE.piece, 6, 7)!]
+    for (let seed = 1; seed <= 60; seed++) {
+      const ctx = farm(seeded(seed))
+      away(ctx, MAX_DRAWN_HOURS)
+      for (const rock of rocksOf(ctx)) {
+        const box = GROWING_BOXES[rock.frame]!
+        for (const cover of covers) expect(isHiddenBehind(cover, rock.position.x, rock.position.y, box)).toBe(false)
+      }
+    }
+  })
+
   it('fills the cap over two months away', () => {
     const ctx = farm(seeded(3))
     away(ctx, MAX_DRAWN_HOURS)
@@ -224,5 +243,17 @@ describe('rocks growing on free grass (#147)', () => {
     const replayed = replayFarmCommand(client, JSON.parse(JSON.stringify(applied)))
     expect(replayed.grown).toEqual(outcome.grown)
     expect(client.doc).toEqual(server.doc)
+  })
+})
+
+describe('isHiddenBehind', () => {
+  const tree = coverOf('arvore', 10.5, 10.5)!
+  const rock = GROWING_BOXES.rocha_grande!
+  it('hides what stands behind a tall piece, under its picture', () => {
+    expect(isHiddenBehind(tree, 8.5, 8.5, rock)).toBe(true)
+  })
+  it('never hides what stands in front, or behind but clear of its picture', () => {
+    expect(isHiddenBehind(tree, 11.5, 11.5, rock)).toBe(false)
+    expect(isHiddenBehind(tree, 14.5, 4.5, rock)).toBe(false)
   })
 })
