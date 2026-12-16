@@ -20,7 +20,7 @@ import {
   wetMsOf,
   type GrowthSpeed,
 } from './growth'
-import { isCellInGarden, type FieldOrigin } from './garden'
+import { GARDEN_START, isCellInGarden, type FieldOrigin } from './garden'
 import { canTill, till } from './soil'
 import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
 
@@ -99,7 +99,9 @@ function isWildInTheWay(ctx: FarmContext, u: number, v: number): boolean {
 // --- Till ---------------------------------------------------------------------------------------------------------
 
 export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
-  if (ctx.fieldOrigin && !isCellInGarden(u, v, ctx.fieldOrigin, ctx.doc.garden)) return FARM_REFUSAL.outsideGarden
+  if (ctx.fieldOrigin && !isCellInGarden(u, v, ctx.fieldOrigin, ctx.doc.garden ?? GARDEN_START)) {
+    return FARM_REFUSAL.outsideGarden
+  }
   if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill
   if (isWildInTheWay(ctx, u, v)) return FARM_REFUSAL.wildInTheWay
   if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy

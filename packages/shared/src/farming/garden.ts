@@ -56,32 +56,34 @@ export function fieldZoneOrigin(map: GameMap): FieldOrigin | undefined {
  * Cell bounds of the fenced garden: anchored at the field zone's back-left corner with a 1-cell grass margin
  * all round; columns grow to the right (u+), rows to the front (v+).
  */
-export function gardenBounds(fieldOrigin: FieldOrigin, garden: GardenSize): GardenBounds {
+export function gardenBounds(fieldOrigin: FieldOrigin, garden?: GardenSize): GardenBounds {
+  const { cols, rows } = garden ?? GARDEN_START
   const u0 = fieldOrigin.u + GARDEN_MARGIN_CELLS
   const v0 = fieldOrigin.v + GARDEN_MARGIN_CELLS
-  return { u0, v0, u1: u0 + garden.cols, v1: v0 + garden.rows }
+  return { u0, v0, u1: u0 + cols, v1: v0 + rows }
 }
 
 /** Whether cell `(u, v)` lies inside the player's current fenced garden (excludes the 1-cell margin). */
-export function isCellInGarden(u: number, v: number, fieldOrigin: FieldOrigin, garden: GardenSize): boolean {
-  const { u0, v0, u1, v1 } = gardenBounds(fieldOrigin, garden)
+export function isCellInGarden(u: number, v: number, fieldOrigin: FieldOrigin, garden?: GardenSize): boolean {
+  const { u0, v0, u1, v1 } = gardenBounds(fieldOrigin, garden ?? GARDEN_START)
   return u >= u0 && u < u1 && v >= v0 && v < v1
 }
 
 /** The next expansion step beyond `garden`, or undefined once the garden is at its maximum size (6x6). */
-export function nextGardenStep(garden: GardenSize): GardenExpansionStep | undefined {
-  return GARDEN_EXPANSION_STEPS.find((step) => step.cols > garden.cols || step.rows > garden.rows)
+export function nextGardenStep(garden?: GardenSize): GardenExpansionStep | undefined {
+  const { cols, rows } = garden ?? GARDEN_START
+  return GARDEN_EXPANSION_STEPS.find((step) => step.cols > cols || step.rows > rows)
 }
 
 /** The next expansion step if the player's Nível has unlocked it (still requires payment to apply), else undefined. */
-export function unlockedGardenStep(level: number, garden: GardenSize): GardenExpansionStep | undefined {
-  const next = nextGardenStep(garden)
+export function unlockedGardenStep(level: number, garden?: GardenSize): GardenExpansionStep | undefined {
+  const next = nextGardenStep(garden ?? GARDEN_START)
   return next && level >= next.level ? next : undefined
 }
 
 /** Applies the next unlocked garden expansion (called only after payment). Returns the applied step or null. */
 export function expandGarden(doc: PlayerDoc): GardenExpansionStep | null {
-  const step = unlockedGardenStep(doc.progress.level, doc.garden)
+  const step = unlockedGardenStep(doc.progress.level, doc.garden ?? GARDEN_START)
   if (!step) return null
   doc.garden = { cols: step.cols, rows: step.rows }
   return step

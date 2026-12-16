@@ -96,4 +96,16 @@ describe('fenced garden rules', () => {
     expect(isCellInGarden(23, 23, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
     expect(GARDEN_EXPANSION_STEPS).toHaveLength(4)
   })
+
+  it('falls back to GARDEN_START when an older saved PlayerDoc has no garden field', () => {
+    const ctx = makeCtx(5)
+    delete (ctx.doc as { garden?: unknown }).garden
+
+    expect(checkTill(ctx, 18, 17)).toBeNull()
+    expect(checkTill(ctx, 22, 17)).toBe(FARM_REFUSAL.outsideGarden)
+    expect(tillPlot(ctx, 18, 17)).toBeNull()
+    expect(unlockedGardenStep(ctx.doc.progress.level, ctx.doc.garden)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(expandGarden(ctx.doc)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(ctx.doc.garden).toEqual({ cols: 5, rows: 4 })
+  })
 })
