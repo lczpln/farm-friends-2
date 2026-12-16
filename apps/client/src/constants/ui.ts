@@ -146,6 +146,9 @@ export const WOOD_SHEET = {
     openMs: 180,
     closeMs: 120,
     dropTo: atDensity(14),
+    /** One sheet taking another's place (the menu and the friends sheet) slides sideways this far. */
+    slide: atDensity(40),
+    slideMs: 200,
   },
 } as const
 

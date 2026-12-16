@@ -27,10 +27,17 @@ export class Sparks {
     count: number,
     depth: number,
     iconId: string,
+    /** Smaller sparks for a small place (the friends list's hearts). */
+    scale = 1,
   ) {
     for (let i = 0; i < count; i++) {
       this.sparks.push(
-        scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId)).setScrollFactor(0).setDepth(depth).setVisible(false),
+        scene.add
+          .image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
+          .setScrollFactor(0)
+          .setDepth(depth)
+          .setScale(scale)
+          .setVisible(false),
       )
     }
   }

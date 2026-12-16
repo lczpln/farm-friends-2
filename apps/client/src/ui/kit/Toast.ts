@@ -19,15 +19,17 @@ export class Toast {
   constructor(
     private readonly scene: Phaser.Scene,
     /** The paper's top on the screen (art px); notices sit under the top bar. */
-    private readonly top: number = FEEL.toastTop,
+    private top: number = FEEL.toastTop,
+    /** Draw order: over the HUD by default; a sheet's own notices go over the sheet. */
+    depth: number = UI_DEPTH + TOAST_LAYER.paper,
   ) {
-    this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, UI_DEPTH + TOAST_LAYER.paper)
-    this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + TOAST_LAYER.content)
+    this.panel = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, depth)
+    this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY)
       .setOrigin(0, 0)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + TOAST_LAYER.content)
+      .setDepth(depth + 1)
     this.setVisible(false)
   }
 
@@ -40,6 +42,11 @@ export class Toast {
     if (!this.panel.visible) return null
     const { x, y, width, height } = this.panel
     return { left: x, right: x + width, top: y, bottom: y + height }
+  }
+
+  /** Moves where the next notices hang (a sheet's notices hang under the sheet). */
+  setTop(top: number): void {
+    this.top = Math.round(top)
   }
 
   /** Shows a notice that fades by itself after `durationMs`. */
