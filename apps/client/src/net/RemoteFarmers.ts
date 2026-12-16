@@ -1,4 +1,4 @@
-import { isFacing, tileToWorld, vec2, type FarmerView, type Facing } from '@ff2/shared'
+import { isFacing, tileToWorld, vec2, type FarmerView, type Facing, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE } from '../constants/character'
@@ -11,6 +11,7 @@ import { FigureShadow } from '../entities/FigureShadow'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { placeWhole } from '../ui/entryText'
 import { depthOfFoot } from '../world/depth'
+import type { FigureComings } from './FigureComings'
 import { parseLook } from './parseLook'
 
 /**
@@ -42,7 +43,10 @@ export class RemoteFigure {
   readonly name: Phaser.GameObjects.BitmapText
   private readonly chip: Phaser.GameObjects.Rectangle
   private readonly world = vec2()
+  /** Where the figure is drawn standing (tiles). */
+  private readonly tile = vec2()
   private facing: Facing = 'down'
+  private destroyed = false
 
   constructor(scene: Phaser.Scene, view: FigureView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look), REMOTE_FIGURE_CYCLES)
@@ -84,6 +88,8 @@ export class RemoteFigure {
       x = samples[0]!.x
       y = samples[0]!.y
     }
+    this.tile.x = x
+    this.tile.y = y
     tileToWorld(x, y, this.world)
     this.doll.play(moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     const sprite = this.doll.sprite
@@ -94,10 +100,27 @@ export class RemoteFigure {
   }
 
   destroy(): void {
+    this.destroyed = true
     this.doll.sprite.destroy()
     this.shadow.destroy()
     this.name.destroy()
     this.chip.destroy()
+  }
+
+  /** Freed (a tween still running on it must leave it alone). */
+  get gone(): boolean {
+    return this.destroyed
+  }
+
+  /** Where the figure was last drawn standing (tiles). */
+  get ground(): Readonly<Vec2> {
+    return this.tile
+  }
+
+  /** Grows or shrinks the figure from its feet (arriving, leaving); its shadow follows. */
+  scaleTo(scale: number): void {
+    this.doll.sprite.setScale(scale)
+    this.shadow.follow()
   }
 
   /** Where the farmer stands (world px). */
@@ -112,8 +135,13 @@ export class RemoteFigure {
 
   /** Leaves the name chip off (a village NPC wears its own paper tag). */
   hideName(): void {
-    this.name.setVisible(false)
-    this.chip.setVisible(false)
+    this.showName(false)
+  }
+
+  /** Shows or hides the name chip (an arriving player's shows once they stand there). */
+  showName(visible = true): void {
+    this.name.setVisible(visible)
+    this.chip.setVisible(visible)
   }
 
   /** Settles once the look is baked onto the sprite (its frame size is then real). */
@@ -139,10 +167,14 @@ export class RemoteFigure {
 export class RemoteFarmers {
   private readonly farmers = new Map<string, RemoteFigure>()
   private readonly present = new Set<string>()
+  /** Set once the room's first state is drawn: who stood there then just stands, later ones come and go with a feel. */
+  private seeded = false
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
+    /** How players come and go while the map is on screen; without it they appear and vanish at once. */
+    private readonly comings?: FigureComings,
   ) {}
 
   update(now = performance.now()): void {
@@ -156,14 +188,17 @@ export class RemoteFarmers {
       if (!farmer) {
         farmer = new RemoteFigure(this.scene, view, now)
         this.farmers.set(sessionId, farmer)
+        if (this.seeded) this.comings?.arrive(farmer)
       } else farmer.take(view, now)
       farmer.draw(now, view.moving)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue
-      farmer.destroy()
       this.farmers.delete(sessionId)
+      if (this.comings) this.comings.leave(farmer, () => farmer.destroy())
+      else farmer.destroy()
     }
+    this.seeded = true
   }
 
   get count(): number {

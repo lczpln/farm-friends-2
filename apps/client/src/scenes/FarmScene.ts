@@ -65,6 +65,7 @@ import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
+import { FigureComings } from '../net/FigureComings'
 import { FishingSpot } from '../fishing/FishingSpot'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
@@ -249,7 +250,8 @@ export class FarmScene extends Phaser.Scene {
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows)
     if (this.room) {
-      this.remoteFarmers = new RemoteFarmers(this, this.room)
+      const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
+      this.remoteFarmers = new RemoteFarmers(this, this.room, comings)
       this.danilo = new DaniloOnFarm(this, this.room, {
         play: (id, semitones) => this.ui.audio.play(id, semitones),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),

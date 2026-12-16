@@ -43,7 +43,8 @@ export class FigureShadow {
   /** Call after the figure moved or changed frame; `groundY` is where its foot touches the ground (below it in a hop). */
   follow(groundY: number = this.figure.y): void {
     const { figure, cast } = this
-    this.foot.setPosition(figure.x, groundY)
+    // A figure not drawn yet (its look still baking) casts nothing, its round shadow included.
+    this.foot.setPosition(figure.x, groundY).setVisible(figure.visible)
     const sun = this.scene.registry.get(SUN_SHADOW_REGISTRY_KEY) as SunShadowKey | undefined
     cast.setVisible(sun !== undefined && figure.visible)
     if (!sun) return
