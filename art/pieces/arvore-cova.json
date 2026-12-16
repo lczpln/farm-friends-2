@@ -18,29 +18,32 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@palha+2",
-     "B": "@madeira-1",
-     "C": "@palha+1",
-     "D": "@palha-1",
-     "E": "@terra",
-     "F": "@terra+1",
-     "G": "@terra-1",
+     "A": "@folha+3",
+     "B": "@folha-1",
+     "C": "@folha+2",
+     "D": "@grama-2",
+     "E": "@grama-1",
+     "F": "@terra-1",
+     "G": "@terra",
      "H": "@terra-2",
-     "I": "@terra-3"
+     "I": "@terra-3",
+     "J": "@terra-4"
     },
     "rows": [
-     "...........AB...",
-     "..........AAB...",
-     ".........AAB....",
-     ".......AACDB....",
-     "......AAACDB....",
-     "......ACCCB.....",
-     "......ACCCB.....",
-     "...EFEEEEEGGH...",
-     "..EEEEEEEEGGHH..",
-     ".EEEEEEEEGGGHHH.",
-     "EEEEEEEEEGGGHHHI",
-     "EEEEEGGGGGHHHIII"
+     "...........AAAB.",
+     "....AAAA.AAABB..",
+     "....BBCCAAABB...",
+     ".....BBBBBB.....",
+     ".........D......",
+     ".........E......",
+     ".........E......",
+     "........E.......",
+     "........E.......",
+     "...FGFFFEFHHI...",
+     "..FFFFFFFFHHII..",
+     ".FFFFFFFFHHHIIF.",
+     "GFFFFFFFHHHIIIJJ",
+     "FIFFFHHHHHHIIJJJ"
     ]
    }
   }

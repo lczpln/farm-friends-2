@@ -70,14 +70,15 @@ TREES = {
         "limbs": [(15, 1), (16, 2), (13, 3), (14, 4)],
         "roots": 3,
     },
-    # the sapling planted from a tree seed: a thin stem forking low into two twigs under a few small tufts, the grown
-    # arvore's shape in small
+    # the sapling planted from a tree seed: a thin stem forking low into two twigs under three small tufts of
+    # different sizes, the grown arvore's shape in small. Its tufts are one slot "tufo" (finer leaves than a crown's).
     "arvore-muda": {
         "seed": 7,
-        "trunk": (1.4, 0.8, 9.0, (0.0, 0.0)),
-        "clumps": tufts(5, [(0, 2, 21, "L"), (-7, 0, 14, "M"), (7, -1, 16, "M")]),
+        "trunk": (2.0, 1.6, 9.0, (0.0, 0.0)),
+        "clumps": tufts(5, [(0, 2, 23, "L"), (-7, 0, 14, "M"), (6, -1, 15, "S")]),
         "limbs": [(5, 1), (6.5, 2), (8, 0)],
         "roots": 0,
+        "clump_slot": "tufo",
     },
     "arbusto": {
         "seed": 4,
@@ -220,5 +221,6 @@ if __name__ == "__main__":  # frutiferas.py imports the helpers above
             trunk_and_limbs(spec, bark, rng)
             roots(spec["roots"], spec["trunk"][0], bark, rng)
         for k, (centre, radii) in enumerate(spec["clumps"]):
-            clump(f"copa-{k + 1}", centre, radii, rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+            slot = spec.get("clump_slot", f"copa-{k + 1}")
+            clump(f"copa-{k + 1}", centre, radii, rng, material(slot, (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
     export(f"{name}.glb")

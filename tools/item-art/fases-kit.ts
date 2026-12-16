@@ -4,7 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
-import { type Pt, ball, canvas, leaf, line, nudge, put, samara } from './icon-kit'
+import { type Pt, ball, canvas, leaf, line, nudge, put } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** The soil mound: half its width and its height, in art px. */
@@ -61,26 +61,44 @@ export function seedStage(key = 'semente', label = 'Semente'): Stage {
   return stage(key, label, c)
 }
 
-/** The planted tree seed's mound (#151): its canvas, the mound's half width and height, and the seed in it, in art px. */
-const TREE_MOUND = { size: [20, 14] as Pt, half: 8, height: 5 } as const
-const TREE_MOUND_SEED = { nut: [10, 11] as Pt, tip: [14, 2] as Pt, width: 5 } as const
+/** The planted tree seed's mound (#151): its canvas, the mound's half width and height, in art px. */
+const TREE_MOUND = { size: [20, 16] as Pt, half: 8, height: 5 } as const
+/** Clods of dug soil round the mound: where they lie (x, y from the bottom) and their radius. */
+const TREE_MOUND_CLODS: readonly (readonly [x: number, up: number, r: number])[] = [
+  [3, 0, 1.6],
+  [16, 1, 1.4],
+  [13, 0, 1.2],
+]
+/** The seedling out of the mound: its stem from the mound's top up, and its two seed leaves (stalk end to tip). */
+const TREE_SPROUT = {
+  stem: [
+    [10, 11],
+    [11, 5],
+  ] as const,
+  leaves: [
+    [[11, 5], [5, 4], 3],
+    [[11, 5], [17, 2], 3],
+  ] as const,
+} as const
 
 /**
- * A tree seed just planted on grass: a mound of dug soil (terra, not the plot's tilled soil) with the winged seed's
- * wing standing out of it, its nut buried. The first stage of a planted tree, before the sapling.
+ * A tree seed just planted on grass: a mound of dug soil (terra, darker than the path, not the plot's tilled soil)
+ * with clods round it and the seedling's first two green leaves out of it. The first stage of a planted tree: green
+ * like the sapling it becomes.
  */
 export function treeSeedMound(): Canvas {
   const [w, h] = TREE_MOUND.size
   const c = canvas(w, h)
-  samara(c, TREE_MOUND_SEED.nut, TREE_MOUND_SEED.tip, TREE_MOUND_SEED.width)
   const base = h - 1
   ball(c, w / 2, base + 0.5, TREE_MOUND.half, TREE_MOUND.height, 'terra', {
-    base: -1,
+    base: -2,
     range: 2,
-    shadow: 0,
     cut: (_x, y) => y > base,
   })
-  for (let x = w / 2 - TREE_MOUND.half + 2; x <= w / 2 + TREE_MOUND.half - 2; x += 3) nudge(c, x, base - 1, 1)
+  for (const [x, up, r] of TREE_MOUND_CLODS) ball(c, x, base - up, r, r * 0.8, 'terra', { base: -1, range: 2 })
+  const [from, to] = TREE_SPROUT.stem
+  stem(c, from, to, 'grama', -1)
+  for (const [a, b, width] of TREE_SPROUT.leaves) leaf(c, a, b, width, 'folha', { base: 1, shadow: 1 })
   return c
 }
 
