@@ -111,3 +111,18 @@ Decided (Lucas, 2026-12-06):
    - between updates, levels past the newest content still give max energy every 5 levels, titles and cosmetic
      rewards in the uncle's letters, so the number never feels empty;
    - crafts keep their 1–10 range for now; raising their cap is an update like any other.
+
+## 6. The XP curve from Nível 20 (#144)
+
+Decided 2026-12-12; the numbers settled by Lucas 2026-12-16 (option B). Levels 1 to 19 stay on the old curve
+(L³ + 4L, ×8; level 19 asks 9,160). From 20 up the XP to pass a level follows these points, with levels between them
+interpolated geometrically and rounded to 100, and **+3k per level past 60**. Target: days per level rise from 1.2
+to 4, and **no level asks more than 20 % over the one before** (tested from 19 to 80).
+
+| Nível | 20 | 22 | 24 | 26 | 28 | 30 | 33 | 36 | 40 | 45 | 50 | 60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| XP to pass | 9.9k | 11k | 13k | 18.7k | 26.8k | 38.5k | 66.4k | 74k | 80k | 92k | 100k | 130k |
+
+The first proposal had 19k, 28k, 40k and 68k at 26, 28, 30 and 33. From 24 (13k) to 30 (40k) that cannot keep the
+20 % rule, so those four points were lowered by 1.6 %, 4.3 %, 3.8 % and 2.4 %; 20 to 24 are untouched. Code:
+`LEVEL_SPAN_POINTS` in `packages/shared/src/progress/level.ts`; the sims in `tools/crops/` read it from there.

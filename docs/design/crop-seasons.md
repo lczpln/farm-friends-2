@@ -127,7 +127,7 @@ the game's own (@ff2/shared).
   more grows at full speed.
 
 `pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +4 days (casual) and +6 days (mínimo) to the
-last crop, and at most 15 % less money, for every biome and start month. Run it after any crop or climate change.
+last crop, and at most 16 % less money (15 % before the slower XP curve from Nível 20, #144), for every biome and start month. Run it after any crop or climate change.
 
 **Not simulated yet:** stars (the ★★ cap), pests, the greenhouse and the off-season bonus; the real weather instead
 of monthly means.
