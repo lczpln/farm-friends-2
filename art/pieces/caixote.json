@@ -1,6 +1,7 @@
 {
  "id": "caixote",
  "label": "caixote",
+ "note": "Farm crate (art/models/caixote_base.py, Blender). The base is Danilo's shipping box; preset Sementes is Tia Lurdinha's seed crate by the gate (caixote-sementes.py): two open sacks of seeds standing in it and a paper tag on the front bar, so it reads apart from the shipping box (#136).",
  "glb": {
   "file": "models/caixote.glb",
   "unit": 2,
@@ -101,6 +102,55 @@
     },
     "replace": "neighbor",
     "minPx": 1
+   },
+   "etiqueta-marca": {
+    "rows": [
+     ".g.",
+     "gGg",
+     ".d."
+    ],
+    "legend": {
+     "g": "@hera",
+     "G": "@grama",
+     "d": "@madeira-escura"
+    },
+    "replace": "neighbor",
+    "minPx": 1
+   },
+   "semente-a": {
+    "rows": [
+     "d...d.",
+     "..d...",
+     "d...d.",
+     ".l.."
+    ],
+    "legend": {
+     "d": "@laranja",
+     "l": "@palha"
+    },
+    "replace": "none",
+    "minPx": 4,
+    "on": "semente-a"
+   },
+   "semente-b": {
+    "rows": [
+     ".l...l",
+     "...l..",
+     ".l...l"
+    ],
+    "legend": {
+     "l": "@flor"
+    },
+    "replace": "none",
+    "minPx": 4,
+    "on": "semente-b"
+   }
+  }
+ },
+ "presets": {
+  "Sementes": {
+   "glb": {
+    "file": "models/caixote-sementes.glb"
    }
   }
  },
@@ -114,11 +164,33 @@
   "prego-5": "@madeira-escura",
   "prego-6": "@madeira-escura",
   "prego-7": "@madeira-escura",
-  "prego-8": "@madeira-escura"
+  "prego-8": "@madeira-escura",
+  "saco": "@capacho",
+  "semente-a": {
+   "material": "@milho",
+   "values": {
+    "brightness": -0.18
+   }
+  },
+  "semente-b": {
+   "material": "@uva",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "etiqueta": "@algodao",
+  "cordao": "@palha",
+  "etiqueta-marca": "@algodao"
  },
  "polish": {
   "tones": 3,
   "drawn": true
  },
- "density": 2
+ "density": 2,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "caixote em 3 tons por material (polish tones 3), plano de propósito como os outros adereços pequenos; os sacos e a etiqueta seguem o mesmo acabamento"
+  }
+ ]
 }
