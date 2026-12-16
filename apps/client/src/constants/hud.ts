@@ -233,6 +233,8 @@ export const MENU = {
     xpInset: 2,
   },
   divider: { gap: atDensity(MENU_SHEET_ART.dividerGap), colour: 0xc9b088, width: atDensity(0.5) },
+  /** The Amigos row under the card (#165). */
+  friendsRow: atDensity(MENU_SHEET_ART.friendsRow),
   sound: { row: atDensity(MENU_SHEET_ART.soundRow), iconGap: atDensity(MENU_SHEET_ART.gap) },
   sectionGap: atDensity(MENU_SHEET_ART.sectionGap),
   volume: {

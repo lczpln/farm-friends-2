@@ -22,6 +22,7 @@ import {
   type TimeReply,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
+import type { PlayerNotices } from '../social/PlayerNotices'
 import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
@@ -35,6 +36,8 @@ export interface MineRoomDeps {
   maps: WorldMaps
   now: () => number
   random: () => number
+  /** Where the server tells a player something wherever they play (a friend request). */
+  notices: PlayerNotices
 }
 
 /** What the room is created for: one floor of the mine (1 to 15). */
@@ -48,6 +51,8 @@ interface MinerSession {
   traveled: boolean
   /** The last blow sequence number taken: a blow at or below it was already run and is ignored. */
   lastSeq: number
+  /** Stops this seat hearing the player's notices (on leaving). */
+  stopNotices: () => void
 }
 
 type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
@@ -85,7 +90,13 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     const doc = this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
     const spawn = this.arrivalOf(doc.location)
-    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false, lastSeq: 0 }
+    client.userData = {
+      auth,
+      steps: new StepBudget(this.deps.now()),
+      traveled: false,
+      lastSeq: 0,
+      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+    }
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
@@ -118,6 +129,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   }
 
   override onLeave(client: MineClient): void {
+    client.userData?.stopNotices()
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (farmer && session && !session.traveled) {

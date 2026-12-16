@@ -28,7 +28,11 @@ export const DEFAULT_FLIGHT: FlightLook = { ms: FEEL.flyMs, arc: FEEL.flyArc, en
 export class FlyingIcons {
   private readonly pool: Phaser.GameObjects.Image[] = []
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** Over the bag by default; a sheet's own flights go over the sheet. */
+    private readonly depth: number = UI_DEPTH + BAG_LAYER.flyingIcon,
+  ) {}
 
   /** When the first of `count` icons lands and how long until the last one does (ms). */
   static landings(count: number, look: FlightLook = DEFAULT_FLIGHT): { firstMs: number; spreadMs: number } {
@@ -79,12 +83,6 @@ export class FlyingIcons {
   }
 
   private take(): Phaser.GameObjects.Image {
-    return (
-      this.pool.pop() ??
-      this.scene.add
-        .image(0, 0, ICONS_KEY)
-        .setScrollFactor(0)
-        .setDepth(UI_DEPTH + BAG_LAYER.flyingIcon)
-    )
+    return this.pool.pop() ?? this.scene.add.image(0, 0, ICONS_KEY).setScrollFactor(0).setDepth(this.depth)
   }
 }

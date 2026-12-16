@@ -14,6 +14,7 @@ import { shakeFeel } from '../kit/feel'
 import type { ScreenPoint } from '../kit/FlyingIcons'
 import { Sparks } from '../kit/Sparks'
 import { SunRays } from './SunRays'
+import { centreInkOn } from '../textInk'
 import { UnlockBadge } from './UnlockBadge'
 
 const FULL_RING_KEY = 'nivel-anel-cheio'
@@ -366,6 +367,9 @@ export class LevelUpCelebration {
   private setNumber(text: string): void {
     this.number.setText(text)
     this.numberShadow.setText(text)
+    // Inside the medal's container: the ink's middle on the disc's middle (0, 0), like the HUD medal.
+    centreInkOn(this.number, 0, 0)
+    centreInkOn(this.numberShadow, MEDAL_NUMBER.shadowOffset, MEDAL_NUMBER.shadowOffset)
   }
 
   private fadeVeil(alpha: number, onDone?: () => void): void {

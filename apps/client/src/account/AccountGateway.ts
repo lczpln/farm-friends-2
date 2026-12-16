@@ -1,4 +1,4 @@
-import type { Biome, CharacterLook } from '@ff2/shared'
+import type { Biome, CharacterLook, FriendEntry, FriendList, FriendRefusal, FriendRequestReply } from '@ff2/shared'
 
 export interface Session {
   userId: string
@@ -26,6 +26,7 @@ export type AccountErrorCode =
   | 'personagem-invalido'
   | 'sem-personagem'
   | 'fazenda-existe'
+  | FriendRefusal
   | 'rede'
 
 export class AccountError extends Error {
@@ -53,4 +54,10 @@ export interface AccountGateway {
   saveCharacter(name: string, look: CharacterLook): Promise<void>
   /** Names the farm; the biome is drawn by the backend, never by the client. Once per player. */
   createFarm(name: string): Promise<FarmSummary>
+  /** The player's friends, the requests waiting for their answer and the ones they sent (#165). */
+  getFriends(): Promise<FriendList>
+  /** Asks the player with that character name to be friends (the server finds them; case and accents do not count). */
+  requestFriend(name: string): Promise<FriendRequestReply>
+  acceptFriend(name: string): Promise<FriendEntry>
+  refuseFriend(name: string): Promise<FriendEntry>
 }

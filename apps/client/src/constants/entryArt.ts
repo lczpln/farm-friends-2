@@ -92,6 +92,8 @@ export const MENU_SHEET_ART = {
   padding: 5,
   /** The card: the name, the farm and the XP bar. */
   card: 42,
+  /** The Amigos row under the card (#165): a wood disc with the friends icon, the word and the requests' count. */
+  friendsRow: 22,
   xpBar: { h: 9 },
   /** Between the card and the sound, with a hairline in its middle. */
   dividerGap: 8,
@@ -117,7 +119,7 @@ export function menuPaperSize(): { w: number; h: number } {
   const volumes = a.volumeRows * a.volumeRow + (a.volumeRows - 1) * a.volumeGap
   return {
     w: a.padding * 2 + a.icon + a.gap + a.word + a.gap + a.track.w,
-    h: a.padding * 2 + a.card + a.dividerGap + a.soundRow + a.sectionGap + volumes,
+    h: a.padding * 2 + a.card + a.sectionGap + a.friendsRow + a.dividerGap + a.soundRow + a.sectionGap + volumes,
   }
 }
 
@@ -135,6 +137,52 @@ export const MENU_SCENE = {
   /** The card's XP slot (dark wood, the gold painted in it like the medal's ring). */
   xpTrack: 'hud-menu-xp',
   strap: 'hud-menu-alca',
+} as const
+
+/**
+ * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row. As wide as the menu; a
+ * top row with the back arrow and the title, the name field and its Pedir plank, then a list window of lines
+ * (section headings and people) that scrolls by drag. Sizes in density-1 art px.
+ */
+export const FRIENDS_SHEET_ART = {
+  border: 3,
+  padding: 5,
+  /** The back arrow (a round wood button) and the title. */
+  top: 16,
+  topGap: 4,
+  /** The name field: a dark slot as wide as the paper (a 16-letter name in the HUD face), the Pedir plank under it. */
+  field: { h: 18 },
+  askButton: { w: 52, h: 20 },
+  askGap: 3,
+  listGap: 6,
+  /** The list window: this many people's lines tall. */
+  line: 18,
+  lines: 6,
+} as const
+
+/** The friends sheet's paper, its name slot and its Pedir button, in density-1 art px. */
+export function friendsSheetSizes(): {
+  paper: { w: number; h: number }
+  field: { w: number; h: number }
+  askButton: { w: number; h: number }
+} {
+  const a = FRIENDS_SHEET_ART
+  const w = menuPaperSize().w
+  return {
+    paper: {
+      w,
+      h: a.padding * 2 + a.top + a.topGap + a.field.h + a.askGap + a.askButton.h + a.listGap + a.line * a.lines,
+    },
+    field: { w: w - a.padding * 2, h: a.field.h },
+    askButton: a.askButton,
+  }
+}
+
+export const FRIENDS_SCENE = {
+  frame: 'hud-amigos',
+  paper: 'hud-amigos-papel',
+  field: 'hud-amigos-campo',
+  askButton: 'hud-amigos-pedir',
 } as const
 
 /**
@@ -187,6 +235,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),
   ...Object.values(MENU_SCENE),
+  ...Object.values(FRIENDS_SCENE),
   ...Object.values(NOTICE_SCENE),
   DANILO_NOTE_SCENE,
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),

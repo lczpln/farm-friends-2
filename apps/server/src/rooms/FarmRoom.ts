@@ -43,6 +43,7 @@ import {
   type RefusedMessage,
   type TimeReply,
 } from '@ff2/shared'
+import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import { FarmerState, FarmRoomState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
@@ -72,6 +73,8 @@ export interface FarmRoomDeps {
   now: () => number
   /** Dice for the rules (tests pass fixed ones). */
   random: () => number
+  /** Where the server tells a player something wherever they play (a friend request). */
+  notices: PlayerNotices
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -94,6 +97,8 @@ interface FarmerSession {
   lastSeq: number
   /** Another seat took the owner's place: this one ends without waiting for a reconnect. */
   replaced: boolean
+  /** Stops this seat hearing the player's notices (on leaving). */
+  stopNotices: () => void
 }
 
 type FarmClient = Client<{ userData: FarmerSession; auth: SeatAuth }>
@@ -151,7 +156,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.dropOtherOwnerSeats(client)
 
     const spawn = owner ? doc.location : this.visitorSpawn()
-    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false, lastSeq: 0, replaced: false }
+    client.userData = {
+      auth,
+      steps: new StepBudget(this.deps.now()),
+      traveled: false,
+      lastSeq: 0,
+      replaced: false,
+      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+    }
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
@@ -193,6 +205,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   override onLeave(client: FarmClient): void {
+    client.userData?.stopNotices()
     const farmer = this.state.farmers.get(client.sessionId)
     // Gone through the gate: the doc already says where they arrived. A connection left behind (a reload, a dropped
     // socket) may close after the owner went to the village: keep that too.

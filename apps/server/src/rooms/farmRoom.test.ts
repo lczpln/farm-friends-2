@@ -54,6 +54,10 @@ import {
   epochHourOf,
   grownSpots,
   GROWN_WILD_FIRST_ID,
+  FRIEND_ROUTES,
+  SOCIAL_MSG,
+  type FriendList,
+  type FriendNotice,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -61,6 +65,8 @@ import { createAuth } from '../auth/createAuth'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
 import { ENV, loadServerConfig } from '../config/env'
 import { createHttpApp } from '../http/createHttpApp'
+import { FriendService } from '../social/FriendService'
+import { PlayerNotices } from '../social/PlayerNotices'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
@@ -113,7 +119,9 @@ beforeAll(async () => {
   )
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
-  const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
+  const notices = new PlayerNotices()
+  const friends = new FriendService(db, notices)
+  const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
     store,
@@ -121,6 +129,7 @@ beforeAll(async () => {
     maps,
     now: () => Date.now() + clockShiftMs,
     random: () => diceRoll,
+    notices,
   })
   registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
@@ -920,6 +929,69 @@ describe('village rooms', () => {
     },
     TIMEOUT_MS,
   )
+})
+
+describe('friends', () => {
+  const ask = async (cookie: string, path: string, name: unknown) => {
+    const response = await post(path, cookie, { name })
+    return [response.status, await response.json()] as const
+  }
+  const listOf = async (cookie: string) =>
+    (await (await post(FRIEND_ROUTES.list, cookie, undefined, 'GET')).json()) as FriendList
+
+  it('makes two players friends by character name only once the other accepts, never twice', async () => {
+    const rosa = await newFarmer('Rosa', 'Sítio da Rosa')
+    const tiao = await newFarmer('Tião', 'Sítio do Tião')
+    const dora = await newFarmer('Dora', 'Sítio da Dora')
+
+    expect((await post(FRIEND_ROUTES.list, undefined, undefined, 'GET')).status).toBe(401)
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Ninguém Aqui')).toEqual([
+      404,
+      { error: 'ninguem-com-esse-nome' },
+    ])
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'ROSA')).toEqual([400, { error: 'voce-mesmo' }])
+
+    // Case and accents do not count; the answer names the player as they wrote it. Asking again stores nothing new.
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, ' tiao ')).toEqual([200, { outcome: 'enviado', name: 'Tião' }])
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Tião')).toEqual([200, { outcome: 'enviado', name: 'Tião' }])
+    expect(await listOf(rosa.cookie)).toEqual({ friends: [], received: [], sent: [{ name: 'Tião' }] })
+    expect(await listOf(tiao.cookie)).toEqual({ friends: [], received: [{ name: 'Rosa' }], sent: [] })
+    // Only the one asked can answer.
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.accept, 'Tião')).toEqual([404, { error: 'sem-pedido' }])
+
+    expect(await ask(tiao.cookie, FRIEND_ROUTES.accept, 'rosa')).toEqual([200, { name: 'Rosa' }])
+    expect(await listOf(rosa.cookie)).toEqual({ friends: [{ name: 'Tião', level: 1 }], received: [], sent: [] })
+    expect(await listOf(tiao.cookie)).toEqual({ friends: [{ name: 'Rosa', level: 1 }], received: [], sent: [] })
+    expect(await ask(tiao.cookie, FRIEND_ROUTES.request, 'Rosa')).toEqual([200, { outcome: 'amigos', name: 'Rosa' }])
+
+    // A refused request is gone, quietly, so they may ask again.
+    await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.refuse, 'Dora')).toEqual([200, { name: 'Dora' }])
+    expect(await listOf(dora.cookie)).toEqual({ friends: [], received: [], sent: [] })
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.refuse, 'Dora')).toEqual([404, { error: 'sem-pedido' }])
+
+    // Asking someone who already asked you accepts their request.
+    await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Dora')).toEqual([200, { outcome: 'aceito', name: 'Dora' }])
+    expect((await listOf(rosa.cookie)).friends.map((friend) => friend.name)).toEqual(['Dora', 'Tião'])
+  })
+
+  it('tells a player at once, in the room where they play, of a request and of its acceptance', async () => {
+    const nina = await newFarmer('Nina', 'Sítio da Nina')
+    const caio = await newFarmer('Caio', 'Sítio do Caio')
+    const ninaFarm = await joinRoom(nina.cookie)
+    const caioFarm = await joinRoom(caio.cookie)
+    const requests = inbox<FriendNotice>(ninaFarm, SOCIAL_MSG.friendRequest)
+    const accepted = inbox<FriendNotice>(caioFarm, SOCIAL_MSG.friendAccepted)
+
+    await ask(caio.cookie, FRIEND_ROUTES.request, 'Nina')
+    expect(await requests.next()).toEqual({ name: 'Caio' })
+    await ask(nina.cookie, FRIEND_ROUTES.accept, 'Caio')
+    expect(await accepted.next()).toEqual({ name: 'Nina' })
+
+    await ninaFarm.leave()
+    await caioFarm.leave()
+  })
 })
 
 describe('mine rooms', () => {

@@ -1,0 +1,17 @@
+{
+ "id": "hud-amigos-pedir",
+ "label": "HUD: botão de tábua Pedir",
+ "mode": "screen",
+ "size": [
+  208,
+  80
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

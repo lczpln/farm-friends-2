@@ -175,7 +175,6 @@ export class CharacterScene extends Phaser.Scene {
     if (this.nameField) {
       this.name = this.nameField.value
       this.nameField.destroy()
-      for (const part of this.nameField.parts()) part.destroy()
       this.nameField = undefined
     }
     this.selectors.clear()

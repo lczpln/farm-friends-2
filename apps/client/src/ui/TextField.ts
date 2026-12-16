@@ -17,6 +17,14 @@ const ICON_INSET = atDensity(10)
 /** Phones zoom into inputs whose text is under 16 CSS px; the input is invisible, so size it up. */
 const INPUT_FONT_CSS_PX = 16
 
+/** A field drawn somewhere other than an entry screen. */
+export interface TextFieldOptions {
+  /** The slot picture (default: the entry screens' field). */
+  slotKey?: string
+  /** Over a scrolling world (the farm, the village): fixed to the screen, and the world's keys sleep while typing. */
+  fixed?: boolean
+}
+
 const fieldsOnScreen = new Set<TextField>()
 /** The text field on screen, if any (scripted checks type into it). */
 export const currentTextField = (): TextField | undefined => [...fieldsOnScreen].at(-1)
@@ -35,6 +43,8 @@ export class TextField {
   private readonly listeners: ((value: string) => void)[] = []
   /** The text the listeners last heard of; checked every frame, so every way the text changes is caught. */
   private heard = ''
+  /** Destroyed during a frame: the frame's last update call must not touch the destroyed parts. */
+  private destroyed = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -43,8 +53,9 @@ export class TextField {
     placeholder: string,
     maxLength: number,
     onSubmit: () => void,
+    options: TextFieldOptions = {},
   ) {
-    this.slot = scene.add.image(Math.round(centreX), Math.round(centreY), ENTRY_SCENE.textField)
+    this.slot = scene.add.image(Math.round(centreX), Math.round(centreY), options.slotKey ?? ENTRY_SCENE.textField)
     const left = this.slot.x - Math.floor(this.slot.width / 2) + TEXT_INSET
     this.shown = addText(scene, left, centreY, HUD_FONT_KEY, '', 0, 0.5)
     this.placeholder = addText(scene, left, centreY, HUD_FONT_KEY, placeholder, 0, 0.5).setAlpha(PLACEHOLDER_ALPHA)
@@ -63,6 +74,7 @@ export class TextField {
     this.input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') onSubmit()
     })
+    if (options.fixed) this.fixToScreen()
     document.getElementById(GAME_PARENT_ELEMENT_ID)?.appendChild(this.input)
     this.place()
 
@@ -102,6 +114,23 @@ export class TextField {
     this.listeners.push(listener)
   }
 
+  /** Moves the field to a new middle (a sheet springing in), at that fade. */
+  moveTo(centreX: number, centreY: number, alpha = 1): void {
+    const dx = Math.round(centreX) - this.slot.x
+    const dy = Math.round(centreY) - this.slot.y
+    for (const part of this.parts()) part.setPosition(part.x + dx, part.y + dy)
+    this.slot.setAlpha(alpha)
+    this.shown.setAlpha(alpha)
+    this.icon?.setAlpha(alpha)
+    this.placeholder.setAlpha(alpha * PLACEHOLDER_ALPHA)
+    if (dx !== 0 || dy !== 0) this.place()
+  }
+
+  /** The slot's middle and width on the screen. */
+  get centre(): { x: number; y: number } {
+    return { x: this.slot.x, y: this.slot.y }
+  }
+
   /** Shakes the slot: it has to be filled first. */
   shake(): void {
     shakeFeel(this.scene, this.parts(), FIELD_SHAKE)
@@ -112,10 +141,34 @@ export class TextField {
   }
 
   destroy(): void {
+    if (this.destroyed) return
+    this.destroyed = true
     fieldsOnScreen.delete(this)
+    this.input.blur()
     this.input.remove()
+    for (const part of this.parts()) part.destroy()
     this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.place, this)
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
+  }
+
+  /**
+   * Over a scrolling world: drawn where the camera does not move it, and while the player types the scene's keys
+   * (WASD walks, E opens) sleep and let every key reach the field.
+   */
+  private fixToScreen(): void {
+    for (const part of this.parts()) part.setScrollFactor(0)
+    const keyboard = this.scene.input.keyboard
+    if (!keyboard) return
+    this.input.addEventListener('focus', () => {
+      keyboard.enabled = false
+      keyboard.disableGlobalCapture()
+    })
+    const wake = () => {
+      keyboard.enabled = true
+      keyboard.enableGlobalCapture()
+    }
+    this.input.addEventListener('blur', wake)
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, wake)
   }
 
   /** The field's drawn parts (slot, text, placeholder, icon). */
@@ -139,6 +192,7 @@ export class TextField {
   }
 
   private update(): void {
+    if (this.destroyed) return
     if (this.input.value !== this.heard) {
       this.heard = this.input.value
       for (const listener of this.listeners) listener(this.heard)

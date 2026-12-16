@@ -20,6 +20,9 @@ import {
   bagFrameScene,
   bagPaperScene,
   bagPaperSize,
+  FRIENDS_SCENE,
+  FRIENDS_SHEET_ART,
+  friendsSheetSizes,
   MENU_SCENE,
   MENU_SHEET_ART,
   menuPaperSize,
@@ -97,6 +100,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
+  ...friendsSheetWidgets(),
   ...noticeWidgets(),
   // The village (critic 2026-12-11): a plank hung on a villager's door at night, "Fechado" painted on it.
   'vila-fechado': { label: 'plaquinha "Fechado" na porta', material: WOOD, preset: 'HUD', w: 33, h: 8 },
@@ -142,6 +146,24 @@ function menuSheetWidgets(): Record<string, Widget> {
     [MENU_SCENE.volumeTrack]: { label: 'trilho do volume', material: SLOT, preset: null, ...MENU_SHEET_ART.track },
     [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
     [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
+  }
+}
+
+/** The friends sheet (#165): its wood frame and paper, the name slot and the Pedir button. */
+function friendsSheetWidgets(): Record<string, Widget> {
+  const { paper, field, askButton } = friendsSheetSizes()
+  const border = FRIENDS_SHEET_ART.border * 2
+  return {
+    [FRIENDS_SCENE.frame]: {
+      label: 'moldura de tábua da folha de amigos',
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    },
+    [FRIENDS_SCENE.paper]: { label: 'papel da folha de amigos', material: PAPER, preset: 'Etiqueta', ...paper },
+    [FRIENDS_SCENE.field]: { label: 'campo do nome do amigo', material: SLOT, preset: null, ...field },
+    [FRIENDS_SCENE.askButton]: { label: 'botão de tábua Pedir', material: WOOD, preset: 'HUD', ...askButton },
   }
 }
 

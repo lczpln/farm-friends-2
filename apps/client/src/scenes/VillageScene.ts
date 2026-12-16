@@ -46,6 +46,7 @@ import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
+import { listenForFriends } from '../net/FriendNotices'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
@@ -94,6 +95,10 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.coin,
   SOUND.sell,
   SOUND.buy,
+  // Friends (#165): the sheet's answers and the notices from the room.
+  SOUND.confirm,
+  SOUND.itemIn,
+  SOUND.notification,
 ]
 
 /** What the room said on joining: the player's own doc and where they stand. */
@@ -271,6 +276,12 @@ export class VillageScene extends Phaser.Scene {
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
+    listenForFriends(
+      this,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
     this.talk = new NpcTalk(
       this,
       room,

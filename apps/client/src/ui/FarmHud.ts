@@ -2,11 +2,14 @@ import { energyAt, levelShare, levelSpan, unreadPayoutReis, type PlayerDoc } fro
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
 import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, XP_RING } from '../constants/hud'
+import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
+import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
 import { EnergyBar } from './hud/EnergyBar'
 import { LevelMedal } from './hud/LevelMedal'
+import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 
 /** What the HUD's menu needs from its scene. */
@@ -37,6 +40,7 @@ export class FarmHud {
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
   private readonly menu: GameMenu
+  private readonly friends: FriendsSheet
   private catchUp?: Phaser.Time.TimerEvent
 
   constructor(
@@ -55,7 +59,23 @@ export class FarmHud {
       },
       (id, semitones) => options.play(id, semitones),
       (open) => this.medal.setRaised(open),
+      () => this.openFriends(),
     )
+    const book = FriendBook.of(scene.game)
+    this.friends = new FriendsSheet(
+      scene,
+      book,
+      (id) => options.play(id),
+      () => this.menu.slideBack(),
+      () => this.medal.setRaised(false),
+    )
+    const showRequests = () => {
+      this.medal.setRequests(book.waiting)
+      this.menu.setFriendRequests(book.waiting)
+    }
+    showRequests()
+    const stopWatching = book.watch(showRequests)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopWatching)
     this.energy = new EnergyBar(scene)
     // Réis Danilo paid count in only once he (or his note) tells the player: the coins fly in then.
     const shownReis = (doc: PlayerDoc) => doc.wallet.reis - unreadPayoutReis(doc)
@@ -82,15 +102,38 @@ export class FarmHud {
 
   /** Whether a game object is part of the HUD (taps on it are not taps on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.medal.owns(gameObject) || this.energy.owns(gameObject) || this.menu.owns(gameObject)
+    return (
+      this.medal.owns(gameObject) ||
+      this.energy.owns(gameObject) ||
+      this.menu.owns(gameObject) ||
+      this.friends.owns(gameObject)
+    )
   }
 
+  /** The menu or the friends sheet in its place is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen
+    return this.menu.isOpen || this.friends.isOpen
   }
 
   closeMenu(): void {
     this.menu.close()
+    this.friends.close()
+  }
+
+  /** The friends sheet (scripted checks and previews read it). */
+  get friendsSheet(): FriendsSheet {
+    return this.friends
+  }
+
+  /** Shows a notice over the friends sheet while it is open (the dim would hide the toast), else on `toast`. */
+  notify(toast: Toast, text: string, iconId: string): void {
+    if (this.friends.isOpen) this.friends.notify(text, iconId)
+    else toast.show(text, iconId)
+  }
+
+  /** The menu's Amigos row, once the menu is still (scripted checks tap there). */
+  menuFriendsRow(): { x: number; y: number } | null {
+    return this.menu.friendsRowCentre()
   }
 
   /** The menu's speaker, once the menu is still (scripted checks). */
@@ -124,8 +167,15 @@ export class FarmHud {
   }
 
   private toggleMenu(options: FarmHudOptions): void {
+    if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
     this.menu.toggle()
+  }
+
+  /** The Amigos row: the menu slides away to the left and the friends sheet slides in from the right. */
+  private openFriends(): void {
+    this.menu.slideAway()
+    this.friends.open(this.menu.placeNow())
   }
 
   /** XP landed in the ring: the medal swells and the ring fills to the XP the farmer has now. */
