@@ -82,7 +82,9 @@ const TREE_SPROUT = {
 } as const
 
 /** The seed's top out of the hole: its middle (on the mound's crown, its lower half under the soil) and radii. */
-const TREE_SEED_TIP = { at: [10, 10] as Pt, r: [2.6, 2.2] as Pt, tilt: -0.3 } as const
+const TREE_SEED_TIP = { at: [10, 10] as Pt, r: [3.2, 2.6] as Pt, tilt: -0.3 } as const
+/** The darker soil ring round the seed's top: how much wider than the seed, and its tone. */
+const TREE_SEED_RING = { grow: 1.2, tone: -4 } as const
 
 /** The dug mound of a planted tree (terra, darker than the path, not the plot's tilled soil) with clods round it. */
 function treeMound(c: Canvas): void {
@@ -105,10 +107,17 @@ export function treeSeedMound(): Canvas {
   const { at, r, tilt } = TREE_SEED_TIP
   treeMound(c)
   // the seed's top half stays above the soil: the mound is laid over its lower half only
-  // darker than the soil round it (madeira-escura), with the packet's glint, so it reads as a seed
-  tiltedBall(c, at[0], at[1], r[0], r[1], tilt, 'madeira-escura', {
-    base: 0,
-    glint: ['palha', 1],
+  // the hole's rim: a ring of darker soil round the seed, so its round top stands off the mound
+  ball(c, at[0], at[1] + 1, r[0] + TREE_SEED_RING.grow, r[1] + TREE_SEED_RING.grow, 'terra', {
+    base: TREE_SEED_RING.tone,
+    range: 1,
+    cut: (_x, y) => y < at[1] - 1 || y > at[1] + 2,
+  })
+  // the seed's top: two tones of brown and the packet's glint
+  tiltedBall(c, at[0], at[1], r[0], r[1], tilt, 'madeira', {
+    base: -1,
+    range: 1,
+    glint: ['palha', 2],
     cut: (_x, y) => y > at[1],
   })
   return c

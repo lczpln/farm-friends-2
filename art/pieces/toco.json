@@ -98,7 +98,13 @@
  "presets": {
   "Muda": {
    "glb": {
-    "file": "models/toco-muda.glb"
+    "file": "models/toco-muda.glb",
+    "shadowOval": {
+     "rx": 0.8,
+     "ry": 0.9,
+     "offsetX": 2,
+     "offsetY": -2
+    }
    }
   }
  }
