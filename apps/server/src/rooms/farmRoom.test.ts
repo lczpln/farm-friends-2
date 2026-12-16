@@ -14,6 +14,7 @@ import {
   DAY_MS,
   FARM_MAP_FILE,
   FARM_CLOSE,
+  MALFORMED_COMMAND_REFUSAL,
   FARM_PIECE,
   fishOf,
   HOUR_MS,
@@ -65,7 +66,7 @@ interface RoomState {
   farmName: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
-  wilds: Map<string, string>
+  wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
 }
 
 let url = ''
@@ -238,16 +239,17 @@ describe('farm room', () => {
       await until(() => stateOf(room).plots.get(tileKey(cell.u, cell.v))?.cropId === 'rabanete')
 
       // Too far from where the server knows the farmer stands: refused with the doc to start again from.
-      room.send(FARM_MSG.command, { seq: 99, command: { type: 'till', u: cell.u + 6, v: cell.v + 6 } })
+      room.send(FARM_MSG.command, { seq: 3, command: { type: 'till', u: cell.u + 6, v: cell.v + 6 } })
       const refusal = await refused.next()
-      expect(refusal.seq).toBe(99)
+      expect(refusal.seq).toBe(3)
       expect(['too-far', 'not-in-field']).toContain(refusal.refusal)
       expect(refusal.doc).toEqual(store.getPlayer(owner.id))
 
-      // A malformed command is ignored; a farm rule refusal also comes back with the doc.
-      room.send(FARM_MSG.command, { seq: 100, command: { type: 'till', u: 'x' } })
-      room.send(FARM_MSG.command, { seq: 101, command: { type: 'till', u: cell.u, v: cell.v } })
-      expect((await refused.next()).seq).toBe(101)
+      // A malformed command is refused and keeps its seq free; a farm rule refusal also comes back with the doc.
+      room.send(FARM_MSG.command, { seq: 4, command: { type: 'till', u: 'x' } })
+      expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+      room.send(FARM_MSG.command, { seq: 4, command: { type: 'till', u: cell.u, v: cell.v } })
+      expect((await refused.next()).seq).toBe(4)
       expect(store.dirtyCount).toBeGreaterThan(0)
       await room.leave()
     },
@@ -344,7 +346,7 @@ describe('farm room', () => {
         doc.location = { mapId: 'farm', x: box.position.x, y: box.position.y }
         ;({ room, applied, refused } = await join())
         room.send(FARM_MSG.command, {
-          seq: 6,
+          seq: 1,
           command: { type: 'ship', itemId: 'rabanete', qty: crop.qty, quality: crop.quality },
         })
         await applied.next()
@@ -358,7 +360,7 @@ describe('farm room', () => {
         expect(doc.shipping.items).toEqual([])
         expect(doc.wallet.reis).toBeGreaterThan(reis)
         expect(doc.shipping.lastPayout).toMatchObject({ reis: doc.wallet.reis - reis, seen: false })
-        room.send(FARM_MSG.command, { seq: 7, command: { type: 'readNote' } })
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
         await applied.next()
         expect(doc.shipping.lastPayout?.seen).toBe(true)
         await room.leave()
@@ -489,6 +491,85 @@ describe('farm room', () => {
   )
 
   it(
+    'answers only the seat that sent a command, and nothing to a replaced seat',
+    async () => {
+      const owner = await newFarmer('Aparelho', 'Sítio do Aparelho')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
+
+      const older = await joinRoom(owner.cookie)
+      older.reconnection.minUptime = 0
+      const closed = new Promise<number>((resolve) => older.onLeave.once(resolve))
+      const newer = await joinRoom(owner.cookie)
+      expect(await closed).toBe(FARM_CLOSE.replaced)
+      const toOlder = inbox<AppliedCommand>(older, FARM_MSG.applied)
+      const toNewer = inbox<AppliedCommand>(newer, FARM_MSG.applied)
+
+      newer.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      const answer = await toNewer.next()
+      expect(answer.seq).toBe(1)
+      // A seat that was replaced is not run and not answered, even if it still sends.
+      older.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      await newer.leave()
+      expect(toOlder.count).toBe(0)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'takes only a gapless seq: after a gap it sends the doc again and runs nothing, then resumes in order',
+    async () => {
+      const owner = await newFarmer('Buraco', 'Sítio do Buraco')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
+
+      const room = await joinRoom(owner.cookie)
+      const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      await docs.next() // the joining doc
+      await applied.next() // the joining tick
+
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: weeds.id } })
+      const again = await docs.next()
+      expect(again.answeredSeq).toBe(0)
+      expect((await applied.next()).seq).toBeUndefined() // the tick that settles the resent doc, not the cut
+
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      expect((await applied.next()).seq).toBe(1)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'answers a command it cannot read with a refusal and keeps the seq free',
+    async () => {
+      const owner = await newFarmer('Torto', 'Sítio do Torto')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
+
+      const room = await joinRoom(owner.cookie)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      await applied.next() // the joining tick
+
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'not-a-command' } })
+      expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      expect((await applied.next()).seq).toBe(1)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'cuts weeds only from beside them: the server rolls what falls, and visitors see them gone',
     async () => {
       const owner = await newFarmer('Roça', 'Sítio da Roça')
@@ -514,7 +595,7 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
-      await until(() => stateOf(watcher).wilds?.get(String(weeds.id)) === '')
+      await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.
       const far = [...farm.wilds.all()].find(
@@ -522,6 +603,29 @@ describe('farm room', () => {
       )!
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: far.id } })
       expect((await refused.next()).refusal).toBe('too-far')
+
+      await watcher.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'shows a visitor a wild piece where the owner has it standing',
+    async () => {
+      const owner = await newFarmer('Lugar', 'Sítio do Lugar')
+      const visitor = await newFarmer('Curiosa', 'Sítio da Curiosa')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      const place = { u: weeds.position.x + 0.5, v: weeds.position.y + 0.5 }
+      doc.wilds[weeds.id] = { stage: weeds.frame, hits: 0, regrowAt: null, at: place }
+
+      const room = await joinRoom(owner.cookie)
+      const watcher = await joinRoom(visitor.cookie, 'sitio do lugar')
+      await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.moved === true)
+      const seen = stateOf(watcher).wilds.get(String(weeds.id))!
+      expect({ stage: seen.stage, u: seen.u, v: seen.v }).toEqual({ stage: weeds.frame, u: place.u, v: place.v })
 
       await watcher.leave()
       await room.leave()
@@ -567,6 +671,20 @@ describe('farm room', () => {
     await until(() => stateOf(room).farmers?.size === 1)
     const [farmer] = [...stateOf(room).farmers.values()]
     expect({ x: farmer!.x, y: farmer!.y }).toEqual(free)
+    await room.leave()
+  })
+
+  it('starts the owner at a Nível and with réis when a dev check asks, whole numbers only', async () => {
+    const owner = await newFarmer('Ana', 'Sítio da Ana')
+    for (const startAs of [{ level: 0 }, { level: 2.5 }, { reis: -1 }, { reis: 1.5 }]) {
+      expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
+    }
+    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs: { level: 5, reis: 500 } })
+    expect(response.status).toBe(200)
+    const doc = store.getPlayer(owner.id)!
+    expect([doc.progress.level, doc.progress.xp, doc.wallet.reis]).toEqual([5, 0, 500])
+    const reply = (await response.json()) as FarmSeatReply
+    const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
   })
 })

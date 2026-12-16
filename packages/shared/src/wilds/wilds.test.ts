@@ -13,7 +13,7 @@ import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
 import { ROCK_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
-import { wildNow, wildSpotsOf } from './wildSpots'
+import { placedSpot, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 10, 12)
@@ -169,7 +169,8 @@ describe('chopping with the machado', () => {
     const blocked = () => {
       blockFarmGround(grid, map, (piece) => {
         const spot = wilds.get(piece.id)
-        return spot !== undefined && wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage === null
+        const cleared = spot !== undefined && wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage === null
+        return cleared ? { cleared: true } : { cleared: false, at: null }
       })
       return grid.isBlockedAt(6, 6)
     }
@@ -179,6 +180,40 @@ describe('chopping with the machado', () => {
     cutWild(ctx, TREE)
     cutWild(ctx, TREE)
     expect(blocked()).toBe(false)
+  })
+})
+
+describe('a wild thing the doc has moved (#146)', () => {
+  const MOVED = { u: 4.5, v: 7.5 }
+  const movedFarm = (): FarmContext => {
+    const ctx = farm()
+    ctx.doc.wilds[TREE] = { stage: WILD_FRAME.smallTree, hits: 0, regrowAt: null, at: MOVED }
+    return ctx
+  }
+
+  it('stands, works and keeps its place at the new spot, and leaves the map spot', () => {
+    const ctx = movedFarm()
+    const spot = wilds.get(TREE)!
+    expect(placedSpot(ctx.doc, spot)).toMatchObject({ position: { x: 4.5, y: 7.5 }, u: 4, v: 7 })
+    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7).map((s) => s.id)).toEqual([TREE])
+    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6)).toEqual([])
+    result(cutWild(ctx, TREE))
+    expect(ctx.doc.wilds[TREE]).toMatchObject({ hits: 1, at: MOVED })
+  })
+
+  it('refuses tilling the cell it stands in, not the cell the map has it in', () => {
+    const ctx = movedFarm()
+    expect(tillPlot(ctx, 4, 7)).toBe(FARM_REFUSAL.wildInTheWay)
+    expect(tillPlot(ctx, 6, 6)).toBeNull()
+  })
+
+  it('blocks the ground where it stands now, with its footprint moved by the same step', () => {
+    const ctx = movedFarm()
+    const grid = new CollisionGrid(10, 10)
+    blockFarmGround(grid, map, (piece) => ({ cleared: false, at: piece.id === TREE ? MOVED : null }))
+    expect(grid.isBlockedAt(6, 6)).toBe(false)
+    expect(grid.isBlockedAt(MOVED.u, MOVED.v)).toBe(true)
+    expect(ctx.doc.wilds[TREE]?.at).toEqual(MOVED)
   })
 })
 

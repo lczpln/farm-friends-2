@@ -66,4 +66,11 @@ describe('upgradePlayerDoc', () => {
     }
     expect(upgradePlayerDoc(v3)).toEqual(doc)
   })
+
+  it('upgrades a version 4 doc: every wild thing stands at the map spot (at: null)', () => {
+    const doc = newDoc()
+    doc.wilds[7] = { stage: null, hits: 0, regrowAt: 99, at: null }
+    const v4: Record<string, unknown> = { ...doc, v: 4, wilds: { 7: { stage: null, hits: 0, regrowAt: 99 } } }
+    expect(upgradePlayerDoc(v4)).toEqual(doc)
+  })
 })

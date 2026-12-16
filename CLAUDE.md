@@ -100,6 +100,7 @@ it was drawn by the same artist as that house.
   The map is a block (Lucas 2026-12-11, "Barranco"): atelier `chao` "sides" exports `tiles/chao_lados` (an earth bank
   per terrain x face x place, period 12, plus a front corner); `world/GroundBanks` hangs one under every cell of the two
   front edges (`groundBankCells`, depth `groundBanks`), its terrain from `Ground.sideTerrain`.
+- Wild things (weeds, trees, rocks) stand at the map's own spot unless the doc says otherwise: `WildState.at` (PlayerDoc v5, `null` = the map's spot, else the foot in tiles). Everything that reads where one stands goes through `placedSpot`/`placeOfWild` and `blockFarmGround` (shifts the footprint); the room state's `wilds` carries `stage`, `moved`, `u`, `v` to visitors.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
@@ -161,6 +162,10 @@ it was drawn by the same artist as that house.
   (`collectShipping` in the `tick` command, run by the room); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
   shop; the box's Vender + Na caixa). No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
   items from a client; checks that need time to pass run on the server (`apps/server` farmRoom.test.ts fakes its clock).
+  One exception (Lucas 2026-12-15), dev-login servers only (`FF2_DEV_LOGIN=1`, which production refuses to start with):
+  `POST /api/dev/clock {offsetMs}` shifts the server's game clock (`DEV_CLOCK_PATH`, `ServerClock`; 404 elsewhere) and the
+  seat option `startAs` (`?nivel=5&reis=500`) starts the dev player at that Nível and purse. The clock is the whole
+  server's, so `e2e/dev-hooks.spec.ts` runs in its own Playwright project after the others and puts it back.
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
   (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,
