@@ -48,9 +48,10 @@ describe('GameStore', () => {
     const flushing = store.flush()
     const doc = store.getPlayer('a')
     if (!doc) throw new Error('missing doc')
+    const before = doc.wallet.reis
     doc.wallet.reis = 99
     await flushing
-    expect(saved[0]?.players[0]?.wallet.reis).toBe(0)
+    expect(saved[0]?.players[0]?.wallet.reis).toBe(before)
     expect(store.dirtyCount).toBe(0)
   })
 

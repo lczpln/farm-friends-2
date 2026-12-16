@@ -63,7 +63,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
-test('the shipping box opens its panel; the seed tab refuses a farmer without money', async ({ page }) => {
+test('the shipping box opens its panel; a new farmer starts with 50 réis and can buy a seed', async ({ page }) => {
   await openGame(page, startingAt(10.5, 32.5))
   // A point on the box's sprite (out by the gate), a little above its foot.
   await tapTile(page, 9.7, 31.0)
@@ -80,13 +80,13 @@ test('the shipping box opens its panel; the seed tab refuses a farmer without mo
   await page.mouse.click(tabs.x, tabs.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
   const seedCell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
-  // A new farmer has no money yet (START_REIS): the tap is refused and nothing changes, here or on the server.
-  expect(start.reis).toBe(0)
+  // A new farmer starts with 50 réis (STARTING_REIS): tapping buys a radish seed, here and on the server.
+  expect(start.reis).toBe(50)
   const before = start.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
   // A tap sends its command at once (Phaser takes pointer events as they come), so this waits for its answer.
   await page.mouse.click(seedCell.x, seedCell.y)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   const after = await api(page, () => window.__ff2!.player())
-  expect(after.reis).toBe(0)
-  expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(before)
+  expect(after.reis).toBeLessThan(start.reis)
+  expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(before + 1)
 })
