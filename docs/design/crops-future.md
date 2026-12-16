@@ -24,8 +24,8 @@ time, each batch balanced when it comes in. Each batch becomes its own issue, sp
 ## Coming back with their crops
 
 - **Cassava (Nível 60), sugarcane (84) and coffee (100)** return with their old art (`art/pieces/mandioca.json`,
-  `cana`, `cafe` and their icons stay in the repo). Saved farms that held them were paid out by the player doc's
-  5 -> 6 step (#326), at the old shop prices.
+  `cana`, `cafe` and their icons stay in the repo). No save conversion (owner 2026-12-16: nobody is playing yet,
+  so no notice or fallback).
 - With them, the workshops and goods that left the beta (the `AFTER_BETA_*` lists in `tools/crops/items-catalogue.ts`:
   bring them back by moving the lines into `WORKSHOP_OUTPUTS`, `PROCESSING`, `WORKSHOPS` and `RECIPES`): coffee roasting
   at the forno (Café torrado), the engenho's Rapadura, the casa de farinha's Farinha, and the Doce de leite that takes

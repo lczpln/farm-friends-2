@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 6
+export const PLAYER_DOC_VERSION = 5
 
 /** Epoch milliseconds. */
 export type EpochMs = number
