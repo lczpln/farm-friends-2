@@ -22,6 +22,7 @@ import {
   replayFight,
   plotViewOf,
   seasonGrowth,
+  isCellInGarden,
   isWorkableCell,
   PredictedFarm,
   ROOMS_WS_PATH,
@@ -181,12 +182,14 @@ function standBeside(map: GameMap, foot: { x: number; y: number }): { x: number;
   throw new Error('nowhere to stand beside the piece')
 }
 
-/** A field cell the farmer can till, and where to stand beside it. */
+/** A grass cell inside an expanded 5x4 garden that the farmer can till, and where to stand beside it. */
 function fieldCell(): { u: number; v: number; stand: { x: number; y: number } } {
   const ground = world.newGround()
+  const expanded = { cols: 5, rows: 4 }
   for (let v = 0; v < world.map.heightTiles; v++) {
     for (let u = 0; u < world.map.widthTiles; u++) {
       if (!isWorkableCell(world.map, u, v)) continue
+      if (world.fieldOrigin && !isCellInGarden(u, v, world.fieldOrigin, expanded)) continue
       if (!canTill(ground, u, v) || world.wilds.inCell(u, v).length > 0) continue
       const stand = { x: u + 0.5, y: v + 0.5 }
       if (!world.map.collision.isSquareBlocked(stand.x, stand.y, 0.18)) return { u, v, stand }
@@ -206,6 +209,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Dona', 'Sítio da Dona')
       const cell = fieldCell()
       const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.garden = { cols: 5, rows: 4 }
       ownerDoc.location = { mapId: 'farm', ...cell.stand }
       addItem(ownerDoc.inventory, 'semente-rabanete', 2)
 
@@ -217,7 +221,7 @@ describe('farm room', () => {
       expect(doc.id).toBe(owner.id)
       await applied.next() // the joining tick
 
-      const predicted = new PredictedFarm(doc, world.newGround(), Date.now())
+      const predicted = new PredictedFarm(doc, world.newGround(), Date.now(), undefined, world.fieldOrigin)
       const send = (command: PlayerCommand) => {
         const { seq, outcome } = predicted.run(command, Date.now())
         expect(outcome.refusal).toBeNull()
@@ -294,6 +298,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Colhe', 'Sítio da Colheita')
       const cell = fieldCell()
       const doc = store.getPlayer(owner.id)!
+      doc.garden = { cols: 5, rows: 4 }
       doc.location = { mapId: 'farm', ...cell.stand }
       const join = async () => {
         const room = await joinRoom(owner.cookie)
@@ -367,6 +372,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Volta', 'Sítio da Volta')
       const cell = fieldCell()
       const doc = store.getPlayer(owner.id)!
+      doc.garden = { cols: 5, rows: 4 }
       doc.location = { mapId: 'farm', ...cell.stand }
       const visitor = await newFarmer('Olha', 'Sítio da Olha')
 
@@ -382,7 +388,7 @@ describe('farm room', () => {
       const watcher = await joinRoom(visitor.cookie, 'sitio da volta')
       await until(() => stateOf(watcher).farmers?.has(room.sessionId) === true)
 
-      const predicted = new PredictedFarm(first.doc, world.newGround(), Date.now())
+      const predicted = new PredictedFarm(first.doc, world.newGround(), Date.now(), undefined, world.fieldOrigin)
       const send = (command: PlayerCommand) => {
         const { seq } = predicted.run(command, Date.now())
         room.send(FARM_MSG.command, { seq, command })

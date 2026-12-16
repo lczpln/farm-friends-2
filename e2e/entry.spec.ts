@@ -45,14 +45,14 @@ async function tapRect(page: Page, rect: ScreenRect): Promise<void> {
  */
 async function checkRevealLayout(page: Page): Promise<void> {
   await expect.poll(() => page.evaluate(() => window.__ff2entry!.layout().dialogs.length)).toBe(1)
-  let dialog: ScreenRect | undefined
   let covered = false
   await expect
     .poll(async () => {
       const layout = await page.evaluate(() => window.__ff2entry!.layout())
       for (const button of layout.buttons) for (const box of layout.dialogs) covered ||= overlaps(button.rect, box)
-      dialog = layout.dialogs[0] ?? dialog
-      if (dialog) await tapRect(page, dialog)
+      // Only tap while the dialog box is actually on screen: once it closes, "Começar" pops into the freed space
+      // (after startGuardMs), so tapping a stale dialog rect on a short screen could click "Começar" and leave the scene.
+      if (layout.dialogs[0]) await tapRect(page, layout.dialogs[0])
       return layout.buttons.map((button) => button.label)
     })
     .toContain('Começar')

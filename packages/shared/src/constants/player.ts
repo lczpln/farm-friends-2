@@ -25,8 +25,8 @@ export const NEWBIE_STEAL_PROTECTION_DAYS = 3
 /** Harvest quality tiers, as in the old game (x1, x1.25, x1.75, x2.5 price). */
 export const QUALITY_TIERS = 4
 
-/** Money at the start, in réis. Proposed: the economy docs start everyone with nothing but seeds. */
-export const START_REIS = 0
+/** Money at the start, in réis (decided 2026-12-12): a reserve so the player can replant before going to the village. */
+export const STARTING_REIS = 50
 
 /** Story chapters run 1-5 (design 7, decided); a new farm starts in the first. */
 export const START_STORY_CHAPTER = 1

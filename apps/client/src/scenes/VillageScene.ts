@@ -52,6 +52,7 @@ import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
+import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
@@ -151,8 +152,8 @@ export class VillageScene extends Phaser.Scene {
   /** Joins the village room, then builds the village on what it says, behind the loading hen; without the server it tries again. */
   private async connect(ground: Ground): Promise<void> {
     const loading = this.loading
-    let room: Room
-    let sync: ClockSync
+    let room: Room | undefined
+    let sync: ClockSync | undefined
     let arrival: Arrival
     let clock: GameClock
     try {
@@ -166,10 +167,11 @@ export class VillageScene extends Phaser.Scene {
       room = joined.room
       clock = new GameClock()
       sync = new ClockSync(room, clock)
-      const doc = new Promise<DocMessage>((resolve) => onRoomMessage<DocMessage>(room, FARM_MSG.doc, resolve))
-      const [me, first] = await Promise.all([ownFarmer(room), doc])
+      const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
       arrival = { doc: first, x: me.x, y: me.y, look: parseLook(me.look) }
     } catch (error) {
+      sync?.stop()
+      void room?.leave()
       console.error('[village] could not join the village room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {

@@ -97,8 +97,6 @@ export const cameraSettled = (page: Page) =>
   )
 
 const DRAG_STEPS = 8
-/** pauseAt takes a time ahead of the page clock; this margin covers the round trip that read it. */
-const PAUSE_AHEAD_MS = 500
 
 export const api = <T>(page: Page, call: () => T) => page.evaluate(call)
 /** Where a bag cell or tab is once the panel stopped rising. */
@@ -133,26 +131,27 @@ export async function plantByDrag(
   const plant = await bubbleOf(page, 'plant')
   await page.mouse.click(plant.x, plant.y)
   const seed = await bubbleOf(page, 'plant', seedId)
-  // Frozen, no frame runs during the drag, so the farmer cannot work (and unmark) a cell before the last one is
-  // marked: the tag then shows the whole stroke however slow the machine. Pointer events still reach the game.
+  // Frozen, FarmScene skips its simulation step during the drag, so the farmer cannot work (and unmark) a cell before
+  // the last one is marked: the tag then shows the whole stroke however slow the machine. Pointer events still land.
   if (frozen) await freezeGame(page)
-  await page.mouse.move(seed.x, seed.y)
-  await page.mouse.down()
-  for (const [u, v] of cells) {
-    const point = await tileOnPage(page, u, v)
-    await page.mouse.move(point.x, point.y, { steps: DRAG_STEPS })
+  try {
+    await page.mouse.move(seed.x, seed.y)
+    await page.mouse.down()
+    for (const [u, v] of cells) {
+      const point = await tileOnPage(page, u, v)
+      await page.mouse.move(point.x, point.y, { steps: DRAG_STEPS })
+    }
+    const cost = await api(page, () => window.__ff2!.energyTagCost())
+    await page.mouse.up()
+    return cost
+  } finally {
+    if (frozen) await unfreezeGame(page)
   }
-  const cost = await api(page, () => window.__ff2!.energyTagCost())
-  await page.mouse.up()
-  if (frozen) await page.clock.resume()
-  return cost
 }
 
-/** Stops the page clock (frames, timers); needs page.clock.install() before openGame. page.clock.resume() goes on. */
-export async function freezeGame(page: Page): Promise<void> {
-  const now = await page.evaluate(() => Date.now())
-  await page.clock.pauseAt(now + PAUSE_AHEAD_MS)
-}
+/** Holds FarmScene's simulation step still (no walking or work) while pointer and socket events keep running. */
+export const freezeGame = (page: Page): Promise<void> => page.evaluate(() => window.__ff2!.setFrozen(true))
+export const unfreezeGame = (page: Page): Promise<void> => page.evaluate(() => window.__ff2!.setFrozen(false))
 
 /** Tests that also run on the phone project (playwright.config.ts): only touch and the upright layout need it. */
 export const PHONE_TAG = '@phone'

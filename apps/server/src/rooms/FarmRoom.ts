@@ -119,7 +119,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
-    this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds }
+    this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds, fieldOrigin: this.world.fieldOrigin }
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
