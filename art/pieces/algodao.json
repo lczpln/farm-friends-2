@@ -1,0 +1,356 @@
+{
+ "id": "algodao",
+ "label": "Algodão",
+ "note": "Crop: cotton by stage (seed mound, sprout, shrub of broad lobed leaves, shrub in cream and pink flowers, reddening shrub with open white bolls). One plant per plot tile.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata"
+  },
+  {
+   "axis": "spread",
+   "why": "folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno"
+  },
+  {
+   "axis": "flat",
+   "why": "lâminas de folha e caule em tom chapado de propósito, igual ao milho"
+  }
+ ],
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "algodao-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
+    },
+    "rows": [
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
+    ]
+   }
+  },
+  {
+   "id": "algodao-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-1",
+     "B": "@folha+3",
+     "C": "@folha+2",
+     "D": "@folha-2",
+     "E": "@folha+1",
+     "F": "@folha",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada+1",
+     "J": "@terra-arada",
+     "K": "@terra-arada-1"
+    },
+    "rows": [
+     ".ABBB.CCD.",
+     "..AAC.EDD.",
+     "...AAFDD..",
+     ".....FD...",
+     ".....FD...",
+     ".GHGGGIIJ.",
+     "GGHGGGIIIK",
+     "GGGIIIJJKK"
+    ]
+   }
+  },
+  {
+   "id": "algodao-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-2",
+     "B": "@folha+2",
+     "C": "@grama+1",
+     "D": "@folha+1",
+     "E": "@folha-1",
+     "F": "@folha-4",
+     "G": "@grama",
+     "H": "@folha-3",
+     "I": "@folha",
+     "J": "@grama+2",
+     "K": "@folha+3",
+     "L": "@grama-3",
+     "M": "@grama-1",
+     "N": "@grama-2",
+     "O": "@terra-arada+3",
+     "P": "@terra-arada+2",
+     "Q": "@terra-arada+1",
+     "R": "@terra-arada",
+     "S": "@terra-arada-1"
+    },
+    "rows": [
+     ".....A..........",
+     "....BCAA..CA....",
+     "....BCCBBBCA....",
+     "..DBDCCBBDCEA...",
+     "...BDDDBDDCEAF..",
+     "...FBDDBDCEEAF..",
+     "....BBCCDCEAA...",
+     ".GAHFFCCCCEEEAG.",
+     ".IGAAFCJJCAEEGA.",
+     "DIGGAKBJJAEEGGAH",
+     "DIIGAKBJJIEHHAAH",
+     "FIIIAKBJJIEHHAAF",
+     ".FKJAKBJJIEEHAF.",
+     "..KJAKAJJEEEEA..",
+     ".BBBJIIJJIDCEEI.",
+     ".EKBJIIJJDICEAH.",
+     ".AKBBJELMBCEEAF.",
+     "..HKKJE.MBCAAF..",
+     "......NNMNN.....",
+     ".......MMM......",
+     "...OPOPPPPQQR...",
+     ".PPOPPPPPPQRRSS.",
+     ".PPPPPQQQQRRSSS."
+    ]
+   }
+  },
+  {
+   "id": "algodao-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-2",
+     "B": "@folha+2",
+     "C": "@grama+1",
+     "D": "@algodao+2",
+     "E": "@folha-4",
+     "F": "@folha+1",
+     "G": "@folha-1",
+     "H": "@algodao",
+     "I": "@rabanete+2",
+     "J": "@milho",
+     "K": "@rabanete",
+     "L": "@rabanete+1",
+     "M": "@rabanete-1",
+     "N": "@algodao+1",
+     "O": "@algodao-1",
+     "P": "@grama-2",
+     "Q": "@folha-3",
+     "R": "@folha",
+     "S": "@grama-1",
+     "T": "@grama",
+     "U": "@grama+2",
+     "V": "@folha+3",
+     "W": "@grama-3",
+     "X": "@terra-arada+2",
+     "Y": "@terra-arada+3",
+     "Z": "@terra-arada+1",
+     "a": "@terra-arada",
+     "b": "@terra-arada-1"
+    },
+    "rows": [
+     ".......A..............",
+     "......BCAA....B.......",
+     "......BCCDDE.BCA......",
+     "....FFFFCGDEBFCGA.....",
+     ".....BFFCDAHFFCGAI....",
+     ".....EBFCCABFCCGAJK...",
+     "....D.BBCC.BFCGGL.M...",
+     "...DJH..BC..BCGAE.....",
+     "...N.O...P...CP.......",
+     ".FQ..R...S...P..E..FQ.",
+     ".FTAQQE..S...S.RFFRTQ.",
+     ".FTTAAQ..SUU.S.FRRTTQ.",
+     ".FTTTAQ..VUUGW.FRTTTD.",
+     "RFRTTAQAVBUURGQRRTAADH",
+     ".IIRTTQAVBUURGQRTAAEEO",
+     ".LEMFT..VBUURG..TQQE..",
+     "......P..VUURW..P.....",
+     "...VUGGF..UUP.QBBCA...",
+     "...VUURRQ.PPPFFFCCA...",
+     "...VBURRG.SSSBFFCGA...",
+     "..FVBUURG.SSSBFCCGAG..",
+     "..AVBBURW.SSS.FCGGAE..",
+     "...QVVUU.SSSSSCCAAE...",
+     "........PSSSSSP.......",
+     ".........SSSSS........",
+     "..........SSS.........",
+     "......XYXXXXZZZa......",
+     "....XXXXXXXZZZZZab....",
+     "....XXXXZZZZZaaabb...."
+    ]
+   }
+  },
+  {
+   "id": "algodao-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@rabanete-4",
+     "B": "@rabanete",
+     "C": "@grama-1",
+     "D": "@algodao+2",
+     "E": "@folha-2",
+     "F": "@rabanete-1",
+     "G": "@algodao+1",
+     "H": "@algodao",
+     "I": "@folha+2",
+     "J": "@grama+1",
+     "K": "@algodao-1",
+     "L": "@folha-1",
+     "M": "@folha",
+     "N": "@folha-3",
+     "O": "@algodao+3",
+     "P": "@madeira-escura",
+     "Q": "@madeira-escura-1",
+     "R": "@folha-4",
+     "S": "@grama-2",
+     "T": "@grama",
+     "U": "@folha+1",
+     "V": "@grama+2",
+     "W": "@folha+3",
+     "X": "@grama-3",
+     "Y": "@rabanete-3",
+     "Z": "@terra-arada+3",
+     "a": "@terra-arada+2",
+     "b": "@terra-arada+1",
+     "c": "@terra-arada",
+     "d": "@terra-arada-1"
+    },
+    "rows": [
+     "........A...............",
+     ".......BCA.DD...E.......",
+     ".......FCDDDDGHIJ.......",
+     ".....FBFCDDDDHKJJE......",
+     ".....ABFFGGGHHKJLEM.....",
+     "..DG..BFFHHHHKKJLEN.DG..",
+     ".ODDG..BFCHKKIJJLENODDG.",
+     "DDDDKK...CP.QIJELRDDDDKK",
+     "GGGDKK...S....JSS.GGGDKK",
+     ".HHHK.....C....S...HHHK.",
+     "..KK.M....C....C..R.KK..",
+     ".PKTEMRDD.C....C.MMPKKNQ",
+     ".UMTEDDDDGCVV..CDMMMTEN.",
+     ".UMTTDDDDHKVVL.DDDMTTEN.",
+     "RUMMTGGGHHKVVMDDDDHKEENR",
+     ".RMMMHHHHKKVVMGGGHHKEER.",
+     "..R.UU.KKWKVVMGHHHHN.R..",
+     "......P.Q.QVVLX.KKS.....",
+     "....L.C....VV.SP.QCQ....",
+     "....VVLLN..SS.CBBBCC....",
+     "...WIVMML..CC.CBFFCYA...",
+     "...WIVVMLN.CCCFBFCCYA...",
+     "..EWIIVML..CCC.BFCYYAA..",
+     "...NIIVVLX.CCC.BCCYAA...",
+     "....NWWVSS.CCC.SCAAA....",
+     ".........CC.CCCC........",
+     ".........CC.CCCC........",
+     "..........CCCCC.........",
+     ".......ZaZaaaabbc.......",
+     ".....aaZaaaaaabccdd.....",
+     ".....aaaaabbbbccddd....."
+    ]
+   }
+  }
+ ]
+}

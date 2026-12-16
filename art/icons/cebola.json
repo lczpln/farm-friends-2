@@ -1,0 +1,61 @@
+{
+ "id": "cebola",
+ "label": "Cebola",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+1",
+   "B": "@palha-1",
+   "C": "@palha-2",
+   "D": "@palha",
+   "E": "@madeira+1",
+   "F": "@madeira",
+   "G": "@madeira-1",
+   "H": "@madeira+2",
+   "I": "@madeira-2",
+   "J": "@palha+2",
+   "K": "@madeira-3",
+   "L": "@madeira-4",
+   "M": "@algodao",
+   "N": "@algodao-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".................ABBC...........",
+   ".................DB.............",
+   "................DDB.............",
+   "................ADB.............",
+   "...............ADDB.............",
+   "...............DDDB.............",
+   "..............DADDB.............",
+   "..............ADDBB.............",
+   ".............DDDDBB.............",
+   "..........EEEDADDBBFFG..........",
+   ".........HEHFEDDDBFFGFG.........",
+   "........HEHEFEEDDEEFFGGG........",
+   ".......EEHEGEEEEGEFFFIGGI.......",
+   "......EEEEEFJAEEFFFFFGIGGI......",
+   "......EEEEEFEEEEGFFFFGIGII......",
+   "......EEEEGEEEEFFIFFGGKIII......",
+   "......EEEEFEEEFFFGFGGGIIII......",
+   "......EEEEGFFFFFFIGGGGKIII......",
+   "......FFFFGFFFFFGIGGGGKIII......",
+   "......FFFFGFFFFGGIGGGIKIII......",
+   "......GFFFGGGGGGIIGIIILIII......",
+   ".......GGGGIGGGGIIIIIIKII.......",
+   "........GGGKGGGGLIIIILII........",
+   ".........IGIKIIIKIIIIKI.........",
+   "..........IIKIIIKIIIKI..........",
+   ".............IIIIII.............",
+   "..............M...N.............",
+   "...............MNN..............",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -26,6 +26,9 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   mandioca: ['Mandioca', 'madeira'],
   cana: ['Cana', 'palha'],
   cafe: ['Café', 'fruta'],
+  'milho-pipoca': ['Milho-pipoca', 'fruta'],
+  cebola: ['Cebola', 'madeira'],
+  algodao: ['Algodão', 'flor'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {

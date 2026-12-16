@@ -533,6 +533,69 @@ function tomate(): Canvas {
   return c
 }
 
+/** A popcorn ear: short and plump, deep orange-red kernels in rows, its straw husk peeled back from the foot. */
+function milhoPipoca(): Canvas {
+  const c = canvas()
+  // the husk, peeled down and spread behind the ear
+  leaf(c, [16, 28], [4, 17], 7, 'palha', { base: -1, rib: 'palha' })
+  leaf(c, [17, 28], [28, 18], 7, 'palha', { base: 0, rib: 'palha' })
+  tube(c, [14, 6], [17, 24], 5.2, 4.4, 'fruta', { base: 0, range: 2, round: true }, (x, y) => {
+    // each kernel: a lit orange top-left px in a grid of red ones
+    if (x % 2 === 1 && y % 2 === 1) repaint(c, x, y, (p) => ['laranja', p[1]])
+    else if (y % 2 === 0) nudge(c, x, y, -1)
+  })
+  leaf(c, [17, 28], [10, 21], 5, 'palha', { base: 1, rib: 'palha' }) // a husk leaf in front
+  line([17, 27], [18, 30], (x, y) => put(c, x, y, 'palha', -2)) // the stalk
+  return c
+}
+
+/** Where the onion's skin lines run (shares of its half width), from the neck down round the bulb. */
+const ONION_LINES = [-0.55, 0.05, 0.6] as const
+
+/** An onion: a round copper bulb with fine skin lines, its dry neck and the stub of its roots. */
+function cebola(): Canvas {
+  const c = canvas()
+  const [cx, cy, rx, ry] = [16, 19, 10.5, 9] as const
+  ball(c, cx, cy, rx, ry, 'madeira', { base: 0, range: 2, glint: ['palha', 2] })
+  for (const k of ONION_LINES)
+    for (let v = -0.75; v <= 0.8; v += 0.08) {
+      const y = cy + v * ry
+      nudge(c, Math.round(cx + k * rx * Math.sqrt(1 - v * v)), Math.round(y), -1)
+    }
+  // the neck narrowing to the dry, twisted top
+  tube(c, [16, 11], [18, 3], 2.6, 1, 'palha', { base: 0, range: 1, round: true })
+  put(c, 19, 2, 'palha', -1)
+  put(c, 20, 2, 'palha', -2)
+  // the root stub under the bulb
+  for (const dx of [-2, -1, 0, 1, 2]) put(c, cx + dx, 28 + (Math.abs(dx) === 2 ? 0 : 1), 'algodao', dx < 0 ? 0 : -1)
+  return c
+}
+
+/** The open boll's dry bracts: degrees from its heart, pointing out between the locks. */
+const BOLL_BRACTS = [-140, -40, 140, 40] as const
+/** The boll's locks of fibre, back first: x, y, rx, ry. */
+const BOLL_LOCKS: readonly (readonly [number, number, number, number])[] = [
+  [16, 9, 5.5, 4.5],
+  [9, 15, 6, 5.5],
+  [23, 15, 6, 5.5],
+  [16, 20, 6.5, 5.5],
+]
+
+/** Cotton: an open boll, four white locks of fibre puffed out of the brown bracts. */
+function algodao(): Canvas {
+  const c = canvas()
+  for (const deg of BOLL_BRACTS) {
+    const a = (deg * Math.PI) / 180
+    leaf(c, [16, 15], [16 + Math.cos(a) * 14, 15 + Math.sin(a) * 13], 5, 'madeira-escura', { base: 0 })
+  }
+  line([16, 24], [17, 30], (x, y) => {
+    put(c, x, y, 'madeira-escura', 0)
+    put(c, x + 1, y, 'madeira-escura', -2)
+  })
+  for (const [x, y, rx, ry] of BOLL_LOCKS) ball(c, x, y, rx, ry, 'algodao', { base: 1, range: 2, shadow: 1 })
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['rabanete', 'Rabanete', rabanete],
   ['alface', 'Alface', alface],
@@ -551,6 +614,9 @@ export const ICONS: readonly Icon[] = [
   ['mandioca', 'Mandioca', mandioca],
   ['cana', 'Cana', cana],
   ['cafe', 'Café', cafe],
+  ['milho-pipoca', 'Milho-pipoca', milhoPipoca],
+  ['cebola', 'Cebola', cebola],
+  ['algodao', 'Algodão', algodao],
   ['fruta-uva', 'Uva', uva],
   ['fruta-jabuticaba', 'Jabuticaba', jabuticaba],
   ['fruta-laranja', 'Laranja', laranja],

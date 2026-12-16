@@ -69,6 +69,35 @@ export function stalk(c: Canvas, from: Pt, to: Pt, family = 'grama', tone = 0): 
   })
 }
 
+/**
+ * A long arching blade (corn, cane): from `at` toward `deg`, bending down by `droop` over its length, `width` px at
+ * its base narrowing to a point, the upper edge lit.
+ */
+export function blade(
+  c: Canvas,
+  at: Pt,
+  deg: number,
+  len: number,
+  droop: number,
+  width: number,
+  family: string,
+  tone: number,
+) {
+  const a = (deg * Math.PI) / 180
+  const steps = Math.ceil(len * 2)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    const x = at[0] + Math.cos(a) * len * t
+    const y = at[1] + Math.sin(a) * len * t + droop * t * t
+    const w = Math.max(1, Math.round(width * (1 - t * 0.8)))
+    const rib = Math.floor(w / 2)
+    for (let k = 0; k < w; k++) {
+      const edge = k === 0 ? 1 : k === w - 1 && w > 2 ? -1 : 0 // the top edge catches the light, the underside is shaded
+      put(c, x, y + k - rib, family, tone + edge + (k === rib && w > 2 && t < 0.85 ? 1 : 0))
+    }
+  }
+}
+
 /** A one px stem (a petiole, a runner, a branch). */
 export function stem(c: Canvas, from: Pt, to: Pt, family = 'grama', tone = -1): void {
   line(from, to, (x, y) => put(c, x, y, family, tone))

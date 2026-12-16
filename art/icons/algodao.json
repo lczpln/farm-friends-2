@@ -1,0 +1,59 @@
+{
+ "id": "algodao",
+ "label": "Algodão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@algodao+1",
+   "C": "@algodao+3",
+   "D": "@algodao",
+   "E": "@algodao-1",
+   "F": "@madeira-escura+2",
+   "G": "@madeira-escura-2",
+   "H": "@madeira-escura-1",
+   "I": "@madeira-escura+1",
+   "J": "@madeira-escura",
+   "K": "@algodao-2",
+   "L": "@madeira-escura-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".............AAAABB.............",
+   "...........AACAAABBDE...........",
+   "......FF...AAAAAABBDE...FF......",
+   "......GHFFFAAAABBBDDEIFFHG......",
+   ".......GHIIBABBBBDDEEJIHG.......",
+   "......AAAABBDBBDDDEEAAAABB......",
+   "....AACAAAABBDEDEEAACAAAABBD....",
+   "....ACAAAABBDDKEEEACAAAABBDD....",
+   "...AAAAAABBBDDEJIAAAAAABBBDDE...",
+   "...AAAAABBBDDEEIFAAAAABBBDDEE...",
+   "...BABBBBBDDAAAAABBDDBBBDDDEE...",
+   "...BBBBBDDDCACAAAABBDDDDDDEEE...",
+   "....BDBDDDAAAAAAABBDDEEDEEEE....",
+   "....DDDDEEAAAAAABBBDDEKEEEEE....",
+   "......EEEEAAAAABBBDDDEKEEE......",
+   ".......IJGBABBBBBDDDEELJI.......",
+   "......FIGGBBBBBDDDDEEELGIF......",
+   "......GG..DBDDDDDEEEEE..GG......",
+   "...........DDDDEEEEEE...........",
+   "............EEEEEEEE............",
+   "................HL..............",
+   "................JG..............",
+   ".................JG.............",
+   ".................JG.............",
+   ".................JG.............",
+   ".................JG.............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

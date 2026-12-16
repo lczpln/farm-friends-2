@@ -1,6 +1,7 @@
 /** Low leafy crops by stage, drawn at density 2: morango, cenoura, rabanete, alface, couve, feijão, amendoim, batata. */
 import type { Stage } from './crop-piece'
 import {
+  blade,
   blossom,
   bud,
   bush,
@@ -16,7 +17,7 @@ import {
   trifoliate,
   yellowing,
 } from './fases-kit'
-import { type Pt, ball, canvas, leaf, line, put, tiltedBall, toneOf, tube } from './icon-kit'
+import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall, toneOf, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 // ---------- Morango: a rosette of three-part leaves, white flowers, berries hanging over the edge ----------
@@ -519,6 +520,158 @@ export function batata(): Stage[] {
     [25, 24, 2.5],
   ] as const)
     ball(m, x, y, rx, rx * 0.75, 'pele-morena', { base: 0, range: 2, glint: ['pele', 0] })
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('flor', 'Flor', f),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Cebola: a tuft of hollow blue-green tubes, the bulb's shoulder, tops bent over a round copper bulb ----------
+
+/** The onion's skin: a copper brown, lit gold at the top left. */
+const ONION_SKIN = 'madeira'
+/** An onion leaf: degrees it rises (from -90 upright), length, droop and tone. */
+type OnionLeaf = readonly [deg: number, len: number, droop: number, tone: number]
+/** The tuft, back leaves first: upright tubes fanning a little. */
+const ONION_TUFT: readonly OnionLeaf[] = [
+  [-112, 1, 0.12, -1],
+  [-70, 1, 0.15, -1],
+  [-98, 0.9, 0.08, 0],
+  [-84, 0.95, 0.1, 0],
+  [-122, 0.75, 0.2, 1],
+  [-58, 0.7, 0.22, 0],
+  [-92, 0.65, 0.05, 1],
+]
+/** The ripe tops, fallen over to both sides, back ones first: they lie low and wide. */
+const ONION_FALLEN: readonly OnionLeaf[] = [
+  [-135, 0.95, 0.75, -1],
+  [-45, 1, 0.8, -1],
+  [-160, 1, 0.45, 0],
+  [-20, 0.95, 0.5, 0],
+  [-175, 0.8, 0.2, 1],
+  [-5, 0.8, 0.25, 0],
+]
+/** The onion leaves' width: thin tubes, 2 px (lit side, shaded side). */
+const ONION_LEAF_WIDTH = 2
+
+/** Onion leaves from (x, y), each `size` px long at length 1; `family(i)` colours leaf i. */
+function onionLeaves(
+  c: Canvas,
+  at: Pt,
+  leaves: readonly OnionLeaf[],
+  size: number,
+  family: (i: number) => string = () => 'couve',
+): void {
+  leaves.forEach(([deg, len, droop, tone], i) =>
+    blade(c, at, deg, size * len, size * len * droop, ONION_LEAF_WIDTH + 1, family(i), tone + 1),
+  )
+}
+
+/** The bulb's dome out of the soil: lit copper skin with the fine dry lines of its layers. */
+function onionBulb(c: Canvas, cx: number, cy: number, rx: number, ry: number): void {
+  ball(c, cx, cy, rx, ry, ONION_SKIN, {
+    base: 0,
+    range: 2,
+    cut: (_x, y) => y > c.H - 2,
+    glint: ['palha', 2],
+  })
+  // the skin's lines run from the neck down round the dome
+  for (const dx of [-Math.round(rx * 0.5), Math.round(rx * 0.5)])
+    for (let y = Math.round(cy - ry * 0.4); y <= cy + ry * 0.5; y++)
+      nudge(c, cx + dx + (y > cy ? Math.sign(dx) : 0), y, -1)
+}
+
+export function cebola(): Stage[] {
+  const b = plant(14, 14, (c, cx, foot) => onionLeaves(c, [cx, foot - 1], ONION_TUFT.slice(0, 3), 9), 5)
+  const j = plant(20, 22, (c, cx, foot) => onionLeaves(c, [cx, foot - 1], ONION_TUFT, 17), 6)
+  const u = plant(22, 26, (c, cx, foot) => onionLeaves(c, [cx, foot - 4], ONION_TUFT, 20), 8)
+  onionBulb(u, 11, 22, 5, 3.5)
+  const m = plant(
+    40,
+    22,
+    (c, cx, foot) => onionLeaves(c, [cx, foot - 11], ONION_FALLEN, 18, (i) => (i % 2 ? 'palha' : 'grama')),
+    9,
+  )
+  onionBulb(m, 20, 16, 6.5, 5.5)
+  // the neck tapering up into the broken tops, dry straw
+  for (const [x, y, t] of [
+    [19, 10, 1],
+    [20, 10, 0],
+    [21, 10, -1],
+    [19, 9, 1],
+    [20, 9, -1],
+    [20, 8, 0],
+  ] as const)
+    put(m, x, y, 'palha', t)
+  return [
+    seedStage(),
+    stage('broto', 'Broto', b),
+    stage('jovem', 'Jovem', j),
+    stage('bulbo', 'Bulbo', u),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Algodão: a shrub of broad lobed leaves, cream flowers turning pink, open white bolls on a reddening bush ----------
+
+/** A cotton leaf: a broad blade with two lobes spread from its middle (a maple-like hand). */
+function cottonLeaf(c: Canvas, from: Pt, to: Pt, tone: number, family = 'folha'): void {
+  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
+  const at = toward(from, deg, Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.35)
+  for (const side of [-1, 1])
+    leaf(c, at, toward(at, deg + side * 55, 4.5), 4.5, family, { base: tone - 1, fullness: 0.9, shadow: 1 })
+  leaf(c, from, to, 6, family, { base: tone, rib: 'grama', fullness: 0.9, shadow: 1 })
+}
+
+/** A leaf's family and how many tone steps it shifts (a reddening leaf is a darker red). */
+type LeafLook = readonly [family: string, shift: number]
+const GREEN_LEAF: LeafLook = ['folha', 0]
+/** The ripe shrub's turned leaves: a deep wine red, darker than any fruit, so they never read as fruit. */
+const RED_LEAF: LeafLook = ['rabanete', -2]
+
+function cottonShrub(w: number, h: number, look: (i: number) => LeafLook): Canvas {
+  return leafSpray(w, h, 7, (c, _from, tip, tone, u, i) => {
+    const deg = -90 + u * 45
+    const [family, shift] = look(i)
+    cottonLeaf(c, toward(tip, deg + 180, 4), toward(tip, deg, 4), tone + shift, family)
+  })
+}
+
+/** A cotton flower's petals: cream on a young flower, pink on one a day older. */
+const COTTON_FLOWERS: readonly (readonly [x: number, y: number, petal: string])[] = [
+  [9, 8, 'algodao'],
+  [22, 6, 'rabanete'],
+  [15, 4, 'algodao'],
+  [25, 14, 'algodao'],
+  [7, 15, 'rabanete'],
+]
+/** The open bolls on the ripe shrub, top first: x, y and radius. */
+const COTTON_BOLLS: readonly (readonly [x: number, y: number, r: number])[] = [
+  [17, 5, 3.2],
+  [8, 9, 3],
+  [26, 9, 3],
+  [13, 15, 3.2],
+  [22, 16, 3],
+]
+
+/** An open boll: a white puff of fibre in three locks, the dry brown bracts showing under it. */
+function boll(c: Canvas, x: number, y: number, r: number): void {
+  for (const dx of [-2, 0, 2]) put(c, x + dx, y + r - 0.5, 'madeira-escura', dx < 0 ? 0 : -1)
+  ball(c, x, y, r, r * 0.85, 'algodao', { base: 1, range: 2, glint: ['algodao', 3] })
+  nudge(c, x, y + 1, -2) // the seam between the locks
+  nudge(c, x - 1, y - 1, -1)
+}
+
+export function algodao(): Stage[] {
+  const j = cottonShrub(26, 24, () => GREEN_LEAF)
+  const f = cottonShrub(32, 30, () => GREEN_LEAF)
+  for (const [x, y, petal] of COTTON_FLOWERS) blossom(f, x, y, petal, ['milho', 0])
+  // the ripe shrub reddens as it dries: one leaf in three turns
+  const m = cottonShrub(34, 32, (i) => (yellowing(i) ? RED_LEAF : GREEN_LEAF))
+  for (const [x, y, r] of COTTON_BOLLS) boll(m, x, y, r)
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),

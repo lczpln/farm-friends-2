@@ -35,8 +35,19 @@ export type Stage = readonly [
   legend: Legend,
   options?: StageOptions,
 ]
-/** id, label, note, stages */
-export type CropPiece = readonly [id: string, label: string, note: string, stages: readonly Stage[]]
+/** A style measure the crop strays from on purpose, with the reason the checks print (atelier's `accept`). */
+export interface Accept {
+  axis: string
+  why: string
+}
+/** id, label, note, stages, accepted measures */
+export type CropPiece = readonly [
+  id: string,
+  label: string,
+  note: string,
+  stages: readonly Stage[],
+  accept?: readonly Accept[],
+]
 
 const entriesOf = (legend: Legend): [string, string][] =>
   legend instanceof Map ? [...legend.entries()] : Object.entries(legend as Record<string, string>)
@@ -49,7 +60,14 @@ function checkRows(cid: string, sid: string, rows: readonly string[]): void {
 }
 
 /** The piece's JSON: one drawn part per stage, picked by the "fase" select. */
-export function piece(cid: string, label: string, note: string, stages: readonly Stage[], shade = DEFAULT_SHADE) {
+export function piece(
+  cid: string,
+  label: string,
+  note: string,
+  stages: readonly Stage[],
+  accept: readonly Accept[] = [],
+  shade = DEFAULT_SHADE,
+) {
   const options: JsonValue[] = []
   const presets = new Map<string, JsonValue>()
   const parts: JsonValue[] = []
@@ -80,6 +98,7 @@ export function piece(cid: string, label: string, note: string, stages: readonly
     id: cid,
     label,
     note,
+    ...(accept.length ? { accept: accept.map((a) => ({ axis: a.axis, why: a.why })) } : {}),
     footprint: false,
     outline: { place: 'outside' },
     groups: [

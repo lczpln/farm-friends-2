@@ -1,0 +1,296 @@
+{
+ "id": "cebola",
+ "label": "Cebola",
+ "note": "Crop: onion by stage (seed mound, thin blue-green tubes, a tuft of hollow leaves, the bulb shoulder at the soil, tops bent over and yellowing on a round copper bulb half out of the soil). One plant per plot tile.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata"
+  },
+  {
+   "axis": "spread",
+   "why": "folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno"
+  },
+  {
+   "axis": "flat",
+   "why": "lâminas de folha e caule em tom chapado de propósito, igual ao milho"
+  },
+  {
+   "axis": "detail",
+   "why": "folhas finas (tubos da cebola) são a cara da planta, como as da cenoura"
+  }
+ ],
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Bulbo"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Bulbo": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "cebola-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
+    },
+    "rows": [
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
+    ]
+   }
+  },
+  {
+   "id": "cebola-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@couve+1",
+     "B": "@couve+2",
+     "C": "@couve",
+     "D": "@terra-arada+2",
+     "E": "@terra-arada+3",
+     "F": "@terra-arada+1",
+     "G": "@terra-arada",
+     "H": "@terra-arada-1"
+    },
+    "rows": [
+     "..A.B...A.",
+     "..AAB..AA.",
+     "...AB..A..",
+     "...CBBAC..",
+     "....CAC...",
+     "....CAC...",
+     "....AAA...",
+     ".DEDDDFFG.",
+     "DDEDDDFFFH",
+     "DDDFFFGGHH"
+    ]
+   }
+  },
+  {
+   "id": "cebola-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@couve+1",
+     "B": "@couve+2",
+     "C": "@couve+3",
+     "D": "@couve",
+     "E": "@terra-arada+3",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada+1",
+     "H": "@terra-arada",
+     "I": "@terra-arada-1"
+    },
+    "rows": [
+     ".A...B...B....",
+     ".A...B..BB..AA",
+     ".AA..B..B...A.",
+     "..A..B..B..AA.",
+     "..AA.BBCB.AA..",
+     "...AA.BCA.DA..",
+     "CC.DD.ACA.D...",
+     ".CCCDAACAAD.BB",
+     "..CCCDABADBBB.",
+     "...BBDABADAA..",
+     "....BBABBDA...",
+     ".....BCBBA....",
+     ".....BCBBA....",
+     "......AAD.....",
+     "...EFFFFGGH...",
+     ".FFEFFFGGGHHI.",
+     ".FFFFGGGHHHII."
+    ]
+   }
+  },
+  {
+   "id": "cebola-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@couve+2",
+     "B": "@couve+1",
+     "C": "@couve+3",
+     "D": "@couve",
+     "E": "@madeira+2",
+     "F": "@madeira+1",
+     "G": "@madeira",
+     "H": "@madeira-1",
+     "I": "@madeira-2",
+     "J": "@terra-arada+2",
+     "K": "@terra-arada",
+     "L": "@terra-arada-1",
+     "M": "@terra-arada+1"
+    },
+    "rows": [
+     "..........A.....",
+     ".B...AA...A....B",
+     ".B....A...A...BB",
+     ".BB...A...A...B.",
+     "..B...A..AA..BB.",
+     "...B..A.CA..BB..",
+     "...BB.AACA..BB..",
+     "C...D.BBCB.BD...",
+     "CC..DB.BCB.DD..A",
+     "..CCDD.BCB.D..AA",
+     "..CCCDBBABBDAAA.",
+     "...AADBBABDDBA..",
+     "....AAABABDBB...",
+     ".....AABABBB....",
+     "......ACAAB.....",
+     "......CCCAB.....",
+     ".....EFFFGG.....",
+     "...FFFFFFGGHI...",
+     "...FFFGGGGHII...",
+     "...GFGGGGHHII...",
+     "..JHHHHHHIIIIK..",
+     "JJJJJIIIIIIIKKKL",
+     "MJJJJJMMMMKKKLLL"
+    ]
+   }
+  },
+  {
+   "id": "cebola-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@palha+1",
+     "C": "@grama",
+     "D": "@palha",
+     "E": "@grama+2",
+     "F": "@palha+2",
+     "G": "@grama+3",
+     "H": "@palha-1",
+     "I": "@madeira+1",
+     "J": "@madeira",
+     "K": "@madeira-1",
+     "L": "@madeira+2",
+     "M": "@madeira-2",
+     "N": "@madeira-3",
+     "O": "@terra-arada+2",
+     "P": "@terra-arada",
+     "Q": "@terra-arada-1",
+     "R": "@terra-arada+1"
+    },
+    "rows": [
+     "..........AAAA.......BBBB.........",
+     ".........ACCCCAA...BBDDDDB........",
+     ".......EEEEEEEEEA.BFFFFFFFF.......",
+     "......EAGGGGGGGGGDFFFFFFFFFFB.....",
+     "...EEEA.GEEEEEEGBDFFBBBBBFFFFF....",
+     ".EEGGGGG......AABHDDD....BFFFFFF..",
+     "EE.G.........IIIIIJJK........FFFFF",
+     "............LIIIIIIJJK...........F",
+     "...........IIIIIIIJJKKM...........",
+     "...........IIIBBIJJJMKM...........",
+     "...........IIIIJJJJKMKM...........",
+     "...........JIIJJJJKKMMM...........",
+     "...........JJJJJKKKKMNM...........",
+     "...........KJKKKKKMMMNM...........",
+     "..........OKKKKKMMMMMMPP..........",
+     ".........OOOOMMMMMMMMPPPQ.........",
+     "........ROOOOORRRRRRPPPQQQ........"
+    ]
+   }
+  }
+ ]
+}
