@@ -302,7 +302,7 @@ export const WILD_APPEAR_FEEL = {
   puffs: { effect: EFFECT.dust, count: 3, spreadTiles: 0.3, scale: 1 } as AppearPuffs,
   puffsByFrame: {
     [WILD_FRAME.bigRock]: { effect: EFFECT.dust, count: 4, spreadTiles: 0.6, scale: 1.5 },
-    // Earth dust read as pebbles round a clump of weeds (#148 proofs): weeds spring up in a flick of blades.
-    [WILD_FRAME.weeds]: { effect: EFFECT.stepGrass, count: 4, spreadTiles: 0.35, scale: 1.5 },
-  } as Readonly<Record<string, AppearPuffs>>,
+    // Weeds only pop (#148, critic): earth dust read as pebbles round them, and they do not come out of the soil.
+    [WILD_FRAME.weeds]: null,
+  } as Readonly<Record<string, AppearPuffs | null>>,
 } as const

@@ -42,12 +42,14 @@ export class WildEffects {
     private readonly shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void,
   ) {}
 
-  /** A wild thing grows while the farm is on screen (#147): it pops up from its foot in puffs round it (dust, or blades for weeds). */
+  /** A wild thing grows while the farm is on screen (#147): it pops up from its foot, rocks in puffs of dust. */
   appear(image: Phaser.GameObjects.Image, foot: Vec2, frame: string): void {
     const { fromScale, ms, ease } = WILD_APPEAR_FEEL
     image.setScale(fromScale)
     this.scene.tweens.add({ targets: image, scale: 1, duration: ms, ease })
-    const { effect, count, spreadTiles, scale } = WILD_APPEAR_FEEL.puffsByFrame[frame] ?? WILD_APPEAR_FEEL.puffs
+    const puffs = WILD_APPEAR_FEEL.puffsByFrame[frame]
+    if (puffs === null) return
+    const { effect, count, spreadTiles, scale } = puffs ?? WILD_APPEAR_FEEL.puffs
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2
       const u = foot.x + Math.cos(angle) * spreadTiles
