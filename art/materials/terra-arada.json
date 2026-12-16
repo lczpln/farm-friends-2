@@ -13,8 +13,8 @@
   "stains"
  ],
  "defaults": {
-  "color": "@terra-arada",
-  "amplitude": 0.22,
+  "color": "@pele-morena-1",
+  "amplitude": 0.2,
   "grainAmount": 0.04,
   "noiseAmount": 0.04
  },
@@ -22,16 +22,22 @@
   {
    "op": "ridges",
    "spacing": 5,
-   "amount": 0.38,
+   "amount": 0.22,
    "angle": 45,
    "wobble": 0.2,
-   "valley": 0.4
+   "valley": 0.3
+  },
+  {
+   "op": "cracks",
+   "count": 8,
+   "length": 22,
+   "amount": 0.8
   },
   {
    "op": "speckles",
-   "density": 10,
-   "amount": 0.2,
-   "light": 0.45
+   "density": 12,
+   "amount": 0.25,
+   "light": 0.7
   },
   {
    "op": "bits",
@@ -46,5 +52,6 @@
  ],
  "presets": {
   "Normal": {}
- }
+ },
+ "note": "Dry tilled soil (#152): light dusty ochre with fine cracks, far lighter than drying and wet so the three read apart on a phone."
 }

@@ -53,7 +53,14 @@
     "molhada": {
      "material": "terra-arada-molhada",
      "bed": {
-      "glint": 0.75,
+      "glint": 1,
+      "glintColor": "@agua-brilho"
+     }
+    },
+    "secando": {
+     "material": "terra-arada-secando",
+     "bed": {
+      "glint": 0.2,
       "glintColor": "@agua-brilho"
      }
     }

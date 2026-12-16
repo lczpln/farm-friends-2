@@ -1,0 +1,51 @@
+{
+ "id": "terra-arada-secando",
+ "label": "Terra arada secando",
+ "note": "Tilled soil drying (#152): past half its water; light dry patches breaking through the wet colour.",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@terra-arada",
+  "amplitude": 0.2,
+  "grainAmount": 0.03,
+  "noiseAmount": 0.03
+ },
+ "ops": [
+  {
+   "op": "ridges",
+   "spacing": 5,
+   "amount": 0.38,
+   "angle": 45,
+   "wobble": 0.2,
+   "valley": 0.4
+  },
+  {
+   "op": "speckles",
+   "density": 6,
+   "amount": 0.2,
+   "light": 0.35
+  },
+  {
+   "op": "patches",
+   "colors": [
+    "@pele-morena"
+   ],
+   "share": 0.3,
+   "scale": 14,
+   "ragged": 0.5,
+   "lift": 0
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}
