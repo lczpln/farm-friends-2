@@ -222,6 +222,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onCommand(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
+    // A seat another tab replaced gets nothing more: its commands are not run and nothing is sent back to it.
+    if (client.userData?.replaced) return
     // Sent again after a reconnect, or twice: run once.
     const seat = client.userData!
     if (message.seq <= seat.lastSeq) return
@@ -233,7 +235,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.refuse(client, message.seq, placeRefusal)
       return
     }
-    const outcome = this.run(command, message.seq)
+    const outcome = this.run(command, message.seq, client)
     if (outcome) this.refuse(client, message.seq, outcome)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
@@ -247,15 +249,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Rules --------------------------------------------------------------------------------------------------------
 
   /**
-   * Runs a command on the owner's doc. Applied: marked for the next flush and streamed to the owner. Returns the
-   * refusal, if any (nothing changed then).
+   * Runs a command on the owner's doc. Applied: marked for the next flush and sent to the seat that sent it (the
+   * owner's current seat for a command the server runs itself, never a replaced one). Returns the refusal, if any
+   * (nothing changed then).
    */
-  private run(command: FarmCommand, seq?: number): string | null {
+  private run(command: FarmCommand, seq?: number, sender?: FarmClient): string | null {
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
     if (outcome.refusal) return outcome.refusal
     this.deps.store.markPlayerDirty(this.ownerId)
-    const owner = this.ownerClient()
-    if (owner) owner.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+    const answered = sender ?? this.ownerClient()
+    if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     return null
   }
 
@@ -384,7 +387,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Seats --------------------------------------------------------------------------------------------------------
 
   private ownerClient(): FarmClient | undefined {
-    for (const client of this.clients) if (client.userData?.auth.playerId === this.ownerId) return client
+    for (const client of this.clients) {
+      if (client.userData?.auth.playerId === this.ownerId && !client.userData.replaced) return client
+    }
     return undefined
   }
 

@@ -489,6 +489,34 @@ describe('farm room', () => {
   )
 
   it(
+    'answers only the seat that sent a command, and nothing to a replaced seat',
+    async () => {
+      const owner = await newFarmer('Aparelho', 'Sítio do Aparelho')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      doc.location = { mapId: 'farm', ...standBeside(farm.map, weeds.position) }
+
+      const older = await joinRoom(owner.cookie)
+      older.reconnection.minUptime = 0
+      const closed = new Promise<number>((resolve) => older.onLeave.once(resolve))
+      const newer = await joinRoom(owner.cookie)
+      expect(await closed).toBe(FARM_CLOSE.replaced)
+      const toOlder = inbox<AppliedCommand>(older, FARM_MSG.applied)
+      const toNewer = inbox<AppliedCommand>(newer, FARM_MSG.applied)
+
+      newer.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      const answer = await toNewer.next()
+      expect(answer.seq).toBe(1)
+      // A seat that was replaced is not run and not answered, even if it still sends.
+      older.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+      await newer.leave()
+      expect(toOlder.count).toBe(0)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'cuts weeds only from beside them: the server rolls what falls, and visitors see them gone',
     async () => {
       const owner = await newFarmer('Roça', 'Sítio da Roça')
