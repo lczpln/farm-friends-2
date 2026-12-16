@@ -263,6 +263,11 @@ export const TAKE_OVER = {
   hintAlpha: 0.7,
 } as const
 /** Draw order of the other-tab sheet (added to UI_DEPTH): over everything, the Nível menu included. */
+/**
+ * The toast over the open sheets (bag, menu): a notice that answers a tap in a sheet must read at full strength, never
+ * under the sheet's dim (critic, #135 r2); under the taken-over panel and the level-up show.
+ */
+export const TOAST_LAYER = { paper: 54, content: 55 } as const
 export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, close: 64, closeIcon: 65 } as const
 
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
