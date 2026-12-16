@@ -23,11 +23,11 @@ const LADDER: readonly LadderRow[] = [
   ['abobora', 'Abóbora', 120, 15, 330, 880, 1, 92, medium],
   ['batata', 'Batata', 180, 18, 560, 370, 4, 127, medium],
   ['tomate', 'Tomate', 240, 21, 830, 440, 5, 160, high],
-  ['morango', 'Morango', 360, 24, 950, 420, 6, 170, high],
-  ['batata-doce', 'Batata-doce', 480, 27, 1100, 730, 4, 175, low],
-  ['mandioca', 'Mandioca', 600, 30, 1300, 670, 5, 185, low],
-  ['cana', 'Cana', 720, 33, 1400, 960, 4, 195, medium],
-  ['cafe', 'Café', 1080, 36, 1700, 550, 8, 205, medium],
+  ['morango', 'Morango', 255, 24, 1000, 440, 6, 160, high],
+  ['batata-doce', 'Batata-doce', 270, 27, 1060, 690, 4, 160, low],
+  ['milho-pipoca', 'Milho-pipoca', 300, 30, 1080, 570, 5, 160, medium],
+  ['cebola', 'Cebola', 315, 33, 1100, 490, 6, 160, medium],
+  ['algodao', 'Algodão', 330, 36, 1170, 770, 4, 160, low],
 ]
 
 /**
@@ -49,14 +49,14 @@ const STAGES: Readonly<Record<string, readonly string[]>> = {
   tomate: ['semente', 'broto', 'jovem', 'flor', 'verde', 'maduro'],
   morango: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
   'batata-doce': ['semente', 'broto', 'jovem', 'rama', 'maduro'],
-  mandioca: ['maniva', 'broto', 'jovem', 'crescida', 'madura'],
-  cana: ['tolete', 'broto', 'jovem', 'crescida', 'madura'],
-  cafe: ['semente', 'muda', 'jovem', 'flor', 'maduro'],
+  'milho-pipoca': ['semente', 'broto', 'jovem', 'pendao', 'maduro'],
+  cebola: ['semente', 'broto', 'jovem', 'bulbo', 'maduro'],
+  algodao: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
 }
 
 /**
  * Temperature range (°C) of full-speed growth and whether rain hurts, per crop (docs/design/crop-seasons.md
- * section 3). Rule for new crops: in every biome and month at least one crop of 8 h or more grows at full speed
+ * section 3). Rule for new crops: in every biome and month at least one crop of 4 h or more (Nível 21 on) grows at full speed
  * (`pnpm exec tsx tools/crops/season-sim.ts --check`).
  */
 const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hatesRain: boolean]>> = {
@@ -74,9 +74,9 @@ const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hat
   tomate: [17, 24, true],
   morango: [13, 20, true],
   'batata-doce': [21, 32, false],
-  mandioca: [15, 32, false],
-  cana: [21, 34, false],
-  cafe: [15, 22, true],
+  'milho-pipoca': [18, 30, false],
+  cebola: [13, 24, true],
+  algodao: [20, 30, true],
 }
 
 function climateOf(id: string): CropClimate {

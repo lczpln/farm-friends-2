@@ -173,20 +173,13 @@ export const WORKSHOP_OUTPUTS: readonly WorkshopOutput[] = [
   ['Cal', 'Forno', '3 calcário + 1 madeira', 6, 2],
   ['Vidro', 'Forno', '2 quartzo + 1 areia + 2 carvão', 4, 1],
   ['Fubá', 'Monjolo', '1 milho', 1, 2],
-  ['Café torrado', 'Forno', '1 café', 2, 1],
-  ['Rapadura', 'Engenho', '1 cana', 6, 2],
-  ['Farinha', 'Casa de farinha', '1 mandioca', 4, 3],
   ['Queijo minas', 'Cozinha', '4 leite', 24, 1],
-  ['Doce de leite', 'Cozinha', '3 leite + 1 rapadura', 6, 2],
 ]
 export const MATERIAL_MARKUP = 1.3 // processed building material sells for inputs x this (still low: it is for building)
 export const FOOD_MARKUP = 1.4 // processed food sells for inputs x this (design 6f: processed is worth more)
 /** Crops that a food workshop takes, the workshop, and the repair that opens it (REPAIRS or WORKSHOPS). */
 export const PROCESSING: Readonly<Record<string, string>> = {
   Milho: 'monjolo',
-  Café: 'forno',
-  Cana: 'engenho',
-  Mandioca: 'casa de farinha',
 }
 type Workshop = readonly [name: string, level: number, days: number, wood: number, stone: number]
 /** Workshops that are not in the repair list. */
@@ -195,7 +188,6 @@ export const WORKSHOPS: readonly Workshop[] = [
   ['carvoaria', 8, 0.8, 20, 30],
   ['olaria', 12, 1.0, 30, 40],
   ['forja', 15, 1.2, 30, 60],
-  ['casa de farinha', 30, 1.0, 80, 40],
   ['cozinha', 17, 0.8, 40, 40],
 ]
 export const WORKSHOP_SLOT_DAY = 0.4 // each extra slot: this x 2^k DAY at the workshop's level (first comes with it)
@@ -225,9 +217,31 @@ export const RECIPES: readonly Recipe[] = [
   ['Ovo cozido', 1, '1 ovo', 10, '—', '—', 0],
   ['Pamonha', 1, '2 milho', 30, 'lavoura', 'plantar e regar −20 % energia', 1],
   ['Cuscuz', 2, '2 fubá + 1 ovo', 30, 'corte', 'cortar árvore −20 % energia', 1],
-  ['Caldo de mandioca', 2, '2 mandioca + 1 couve', 35, 'mineração', 'quebrar pedra −20 % energia', 1],
   ['Peixe frito', 3, '2 peixe + 1 fubá', 35, 'pesca', 'janela da fisgada +20 %', 1],
   ['Bolo de fubá', 3, '2 fubá + 2 ovo + 1 leite', 45, 'xp', '+10 % XP de colheita', 2],
+  ['Galinhada', 6, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
+  ['Moqueca de peixe', 7, '3 peixe + 1 tomate + 1 abóbora', 60, 'pesca', 'fisgada +40 %, peixe grande +15 %', 3],
+]
+
+// --- Left out of the beta (#326, owner 2026-12-16) ---
+// Cassava, sugarcane and coffee come back after the beta at Nível 60, 84 and 100 (docs/design/crops-future.md), with the
+// workshops below and the dishes that use them. Bring them back by moving these lines into the lists above; the sims
+// read only the lists above. Nothing replaces them in the beta (the owner: "vamos deixar sem nada").
+export const AFTER_BETA_WORKSHOP_OUTPUTS: readonly WorkshopOutput[] = [
+  ['Café torrado', 'Forno', '1 café', 2, 1],
+  ['Rapadura', 'Engenho', '1 cana', 6, 2],
+  ['Farinha', 'Casa de farinha', '1 mandioca', 4, 3],
+  ['Doce de leite', 'Cozinha', '3 leite + 1 rapadura', 6, 2],
+]
+/** Crops of the after-the-beta workshops: crop -> workshop (PROCESSING's shape). */
+export const AFTER_BETA_PROCESSING: Readonly<Record<string, string>> = {
+  Café: 'forno',
+  Cana: 'engenho',
+  Mandioca: 'casa de farinha',
+}
+export const AFTER_BETA_WORKSHOPS: readonly Workshop[] = [['casa de farinha', 30, 1.0, 80, 40]]
+export const AFTER_BETA_RECIPES: readonly Recipe[] = [
+  ['Caldo de mandioca', 2, '2 mandioca + 1 couve', 35, 'mineração', 'quebrar pedra −20 % energia', 1],
   ['Tutu de feijão', 4, '3 feijão + 1 farinha', 50, 'corte', '−30 % energia; 1 em 4 árvores dá +1 madeira', 2],
   ['Canjica', 4, '2 milho + 1 leite + 1 rapadura', 40, 'sono', 'cama +0,3× no próximo sono', 8],
   ['Pão de queijo', 5, '1 farinha + 1 queijo + 1 ovo', 50, 'pesca', 'fisgada +30 %, anel +10 %', 2],
@@ -240,8 +254,6 @@ export const RECIPES: readonly Recipe[] = [
     '−30 % energia; 1 em 5 pedras dá minério',
     2,
   ],
-  ['Galinhada', 6, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
-  ['Moqueca de peixe', 7, '3 peixe + 1 tomate + 1 abóbora', 60, 'pesca', 'fisgada +40 %, peixe grande +15 %', 3],
   ['Café com rapadura', 7, '1 café torrado + 1 rapadura', 25, 'andar', 'anda 1,3× mais rápido', 2],
   ['Doce de leite', 8, '1 doce de leite', 35, 'visita', 'visitas à mesa ganham reputação', 3],
   ['Queijo com doce de laranja', 9, '1 queijo + 2 laranja + 1 rapadura', 45, 'sorte', '+1 chance de colheita ★★', 2],
