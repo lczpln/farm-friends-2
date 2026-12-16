@@ -12,8 +12,8 @@ import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { ROCK_REGROW_MS, SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WEEDS_REGROW_MS, WILD_FRAME } from './wildSheets'
-import { wildNow, wildSpotsOf } from './wildSpots'
+import { SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { placedSpot, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 10, 12)
@@ -86,14 +86,14 @@ describe('cutting weeds with the foice', () => {
     expect(cut.drops[1]).toEqual({ itemId: 'semente-rabanete', qty: 1 })
   })
 
-  it('grows the weeds back in place after a while, unless the cell was tilled', () => {
+  it('never grows cut weeds back in place, even with a regrowth time older rules set (#148)', () => {
     const ctx = farm()
     cutWild(ctx, WEEDS)
     const spot = wilds.get(WEEDS)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS - 1).stage).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBe(WILD_FRAME.weeds)
-    expect(tillPlot(at(ctx, 1), 2, 2)).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + WEEDS_REGROW_MS).stage).toBeNull()
+    expect(ctx.doc.wilds[WEEDS]?.regrowAt).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 365 * DAY_MS).stage).toBeNull()
+    ctx.doc.wilds[WEEDS]!.regrowAt = T0 + DAY_MS
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 2 * DAY_MS).stage).toBeNull()
   })
 
   it('refuses tilling or planting a cell with weeds in it (Lucas: clear it first)', () => {
@@ -169,7 +169,8 @@ describe('chopping with the machado', () => {
     const blocked = () => {
       blockFarmGround(grid, map, (piece) => {
         const spot = wilds.get(piece.id)
-        return spot !== undefined && wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage === null
+        const cleared = spot !== undefined && wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage === null
+        return cleared ? { cleared: true } : { cleared: false, at: null }
       })
       return grid.isBlockedAt(6, 6)
     }
@@ -182,16 +183,56 @@ describe('chopping with the machado', () => {
   })
 })
 
+describe('a wild thing the doc has moved (#146)', () => {
+  const MOVED = { u: 4.5, v: 7.5 }
+  const movedFarm = (): FarmContext => {
+    const ctx = farm()
+    ctx.doc.wilds[TREE] = { stage: WILD_FRAME.smallTree, hits: 0, regrowAt: null, at: MOVED }
+    return ctx
+  }
+
+  it('stands, works and keeps its place at the new spot, and leaves the map spot', () => {
+    const ctx = movedFarm()
+    const spot = wilds.get(TREE)!
+    expect(placedSpot(ctx.doc, spot)).toMatchObject({ position: { x: 4.5, y: 7.5 }, u: 4, v: 7 })
+    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7).map((s) => s.id)).toEqual([TREE])
+    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6)).toEqual([])
+    result(cutWild(ctx, TREE))
+    expect(ctx.doc.wilds[TREE]).toMatchObject({ hits: 1, at: MOVED })
+  })
+
+  it('refuses tilling the cell it stands in, not the cell the map has it in', () => {
+    const ctx = movedFarm()
+    expect(tillPlot(ctx, 4, 7)).toBe(FARM_REFUSAL.wildInTheWay)
+    expect(tillPlot(ctx, 6, 6)).toBeNull()
+  })
+
+  it('blocks the ground where it stands now, with its footprint moved by the same step', () => {
+    const ctx = movedFarm()
+    const grid = new CollisionGrid(10, 10)
+    blockFarmGround(grid, map, (piece) => ({ cleared: false, at: piece.id === TREE ? MOVED : null }))
+    expect(grid.isBlockedAt(6, 6)).toBe(false)
+    expect(grid.isBlockedAt(MOVED.u, MOVED.v)).toBe(true)
+    expect(ctx.doc.wilds[TREE]?.at).toEqual(MOVED)
+  })
+})
+
 describe('breaking rocks with the picareta', () => {
-  it('breaks a small rock in two blows of 2 energy into 1-3 pedra, and it comes back in place', () => {
+  it('breaks a small rock in two blows of 2 energy into 1-3 pedra, and it never comes back in place', () => {
     const ctx = farm()
     expect(result(cutWild(ctx, ROCK))).toMatchObject({ felled: false, hitsLeft: 1, drops: [] })
     const broken = result(cutWild(ctx, ROCK))
     expect(broken).toMatchObject({ felled: true, standing: null, drops: [{ itemId: MATERIAL_ID.pedra, qty: 3 }] })
     expect(ctx.doc.energy.current).toBe(96)
     const spot = wilds.get(ROCK)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS - 1).stage).toBeNull()
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + ROCK_REGROW_MS).stage).toBe(WILD_FRAME.smallRock)
+    expect(ctx.doc.wilds[ROCK]?.regrowAt).toBeNull()
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 365 * DAY_MS).stage).toBeNull()
+  })
+
+  it('ignores a regrowth time older rules set on a broken rock (#147)', () => {
+    const ctx = farm()
+    ctx.doc.wilds[ROCK] = { stage: null, hits: 0, regrowAt: T0 + DAY_MS, at: null }
+    expect(wildNow(ctx.doc, ctx.ground, wilds.get(ROCK)!, T0 + 2 * DAY_MS).stage).toBeNull()
   })
 
   it('refuses big rocks until the bronze picareta (Lucas 2026-12-11: like the axe)', () => {

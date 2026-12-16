@@ -41,6 +41,7 @@ import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
+import { reloadIfOutdated } from '../net/outdatedClient'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
@@ -265,6 +266,7 @@ export class FarmScene extends Phaser.Scene {
         ? await VisitorFarmSession.start(room, clock, this.ground, wilds)
         : await OwnerFarmSession.start(room, clock, this.ground, wilds, fieldZoneOrigin(this.map))
     } catch (error) {
+      if (reloadIfOutdated(error, this, loading)) return
       console.error('[farm] could not join the farm room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
@@ -412,6 +414,9 @@ export class FarmScene extends Phaser.Scene {
       roomView: session.canWork ? undefined : (this.room?.state as WildStagesView | undefined),
       shakeLeavesLoose: (tree) => this.ambient.shakeLoose(tree),
       toScreen: (world) => this.toScreen(world),
+      placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
+      added: (piece, image) => this.interactions.addPiece(piece, image),
+      removed: (pieceId) => this.interactions.removePiece(pieceId),
       refused: (refusal) => this.onRefused(refusal),
     })
     // Playing here again takes a new seat, which ends the other tab's.

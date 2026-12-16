@@ -31,6 +31,22 @@ export const PlotState = schema(
 )
 export type PlotState = SchemaType<typeof PlotState>
 
+/**
+ * A wild piece the owner has worked: what stands there and where (tiles; `moved` false means the map's own spot). A
+ * thing that grew by itself (#147, key from GROWN_WILD_FIRST_ID up) has no map piece: its stage is its frame.
+ */
+export const WildViewState = schema(
+  {
+    /** The frame standing there, '' for clear ground. */
+    stage: t.string(),
+    moved: t.boolean(),
+    u: t.float32(),
+    v: t.float32(),
+  },
+  'WildView',
+)
+export type WildViewState = SchemaType<typeof WildViewState>
+
 export const FarmRoomState = schema(
   {
     /** The farm's biome (visitors pick its ambience by it). */
@@ -41,8 +57,8 @@ export const FarmRoomState = schema(
     farmers: t.map(FarmerState),
     /** By tileKey; only plots the owner worked. */
     plots: t.map(PlotState),
-    /** By map piece id; only wild pieces the owner cut: the frame standing there, '' for clear ground. */
-    wilds: t.map('string'),
+    /** By map piece id (only wild pieces the owner worked), and every thing that grew by itself. */
+    wilds: t.map(WildViewState),
     /** Danilo, out on the farm while he collects the shipping box at midnight (`outside` false otherwise). */
     danilo: NpcState,
   },

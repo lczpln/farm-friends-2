@@ -35,6 +35,8 @@ interface PieceTarget {
   target: string
   actions: readonly ActionId[]
   image: Phaser.GameObjects.Image
+  /** The piece's foot now, in tiles (a wild piece the doc moved stands off the map's spot). */
+  foot: Vec2
 }
 
 /**
@@ -72,16 +74,35 @@ export class Interactions {
         this.addGate(door, gate)
         return
       }
-      const target = `${PIECE_PREFIX}${piece.piece}`
-      const actions = ACTIONS_BY_TARGET[target]
       const image = pieceImages[index]
-      if (!actions || !image) return
-      // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
-      image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })
-      const pieceTarget = { piece, target, actions: withWalk(actions), image }
-      this.byImage.set(image, pieceTarget)
-      this.pieces.push(pieceTarget)
+      if (image) this.addPiece(piece, image)
     })
+  }
+
+  /** A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). */
+  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image): void {
+    const target = `${PIECE_PREFIX}${piece.piece}`
+    const actions = ACTIONS_BY_TARGET[target]
+    if (!actions) return
+    // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
+    image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })
+    const pieceTarget = {
+      piece,
+      target,
+      actions: withWalk(actions),
+      image,
+      foot: vec2(piece.position.x, piece.position.y),
+    }
+    this.byImage.set(image, pieceTarget)
+    this.pieces.push(pieceTarget)
+  }
+
+  /** A piece that is gone (a grown rock broken) takes no more taps. */
+  removePiece(pieceId: number): void {
+    const index = this.pieces.findIndex((candidate) => candidate.piece.id === pieceId)
+    if (index < 0) return
+    this.byImage.delete(this.pieces[index]!.image)
+    this.pieces.splice(index, 1)
   }
 
   /** What a tap at a ground point (tiles), over these interactive objects, offers. Never undefined: walk at least. */
@@ -114,7 +135,7 @@ export class Interactions {
     for (const pieceTarget of this.pieces) {
       // A piece cleared away (cut weeds) is not there to act on.
       if (!pieceTarget.image.visible) continue
-      const { x, y } = pieceTarget.piece.position
+      const { x, y } = pieceTarget.foot
       const distance = Math.hypot(x - position.x, y - position.y)
       if (distance <= bestDistance) {
         best = pieceTarget
@@ -122,6 +143,12 @@ export class Interactions {
       }
     }
     return best && this.pieceTarget(best, vec2(position.x, position.y))
+  }
+
+  /** A piece stands at a new foot (tiles): the keyboard reaches it there. */
+  moveFoot(pieceId: number, foot: Vec2): void {
+    const target = this.pieces.find((candidate) => candidate.piece.id === pieceId)
+    if (target) target.foot = vec2(foot.x, foot.y)
   }
 
   /** Whether a cell (whole tiles) lies in a zone of this kind (its centre is inside the zone's area). */

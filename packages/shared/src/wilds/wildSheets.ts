@@ -59,15 +59,11 @@ export interface WildSheet {
   after: WildAfter
 }
 
-/** Weeds grow back where they were cut (Lucas 2026-12-10: "voltam devagar"). */
-export const WEEDS_REGROW_MS = 2 * DAY_MS
 /** A cut tree's stump resprouts into the tree unless pulled (design 6c; economy sim REGROW_DAYS_SMALL / _BIG). */
 export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
 export const BIG_TREE_REGROW_MS = 7 * DAY_MS
 /** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
 export const TWIGS_REGROW_MS = 2 * DAY_MS
-/** The ground pushes stones up again where rocks were broken (Lucas 2026-12-11: "voltam"; design 6b erosion). */
-export const ROCK_REGROW_MS = 3 * DAY_MS
 /** Weeds may hide a seed (Lucas 2026-12-10). */
 export const WEEDS_SEED_ODDS = 0.15
 
@@ -77,7 +73,8 @@ const WEEDS: WildSheet = {
   hits: 1,
   energyPerHit: 1,
   drops: { itemId: MATERIAL_ID.capim, min: 1, max: 1, seedOdds: WEEDS_SEED_ODDS },
-  after: { stage: null, regrowMs: WEEDS_REGROW_MS },
+  // Cut weeds do not come back in place: new ones grow on free grass (#148, wildGrowth.ts).
+  after: { stage: null, regrowMs: null },
 }
 
 const SMALL_TREE: WildSheet = {
@@ -118,14 +115,17 @@ const TWIGS: WildSheet = {
   after: { stage: null, regrowMs: TWIGS_REGROW_MS },
 }
 
-/** A small rock breaks in two blows of the starting picareta into a few stones (Lucas 2026-12-11). */
+/**
+ * A small rock breaks in two blows of the starting picareta into a few stones (Lucas 2026-12-11). A broken rock does
+ * not come back in its place: new ones grow on free grass (#147, wildGrowth.ts).
+ */
 const SMALL_ROCK: WildSheet = {
   tool: WILD_TOOL.picareta,
   minTier: 0,
   hits: 2,
   energyPerHit: 2,
   drops: { itemId: MATERIAL_ID.pedra, min: 1, max: 3, seedOdds: 0 },
-  after: { stage: null, regrowMs: ROCK_REGROW_MS },
+  after: { stage: null, regrowMs: null },
 }
 
 const BIG_ROCK: WildSheet = {
@@ -134,7 +134,7 @@ const BIG_ROCK: WildSheet = {
   hits: 4,
   energyPerHit: 2,
   drops: { itemId: MATERIAL_ID.pedra, min: 4, max: 6, seedOdds: 0 },
-  after: { stage: null, regrowMs: ROCK_REGROW_MS },
+  after: { stage: null, regrowMs: null },
 }
 
 /** Big tree frames on the farm maps (atelier `arvore` variants and the pine). */

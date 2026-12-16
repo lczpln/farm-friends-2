@@ -1,4 +1,5 @@
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { PLAYER_DOC_VERSION, type PlayerDoc } from './PlayerDoc'
 
 /**
@@ -22,6 +23,14 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const lastPayout = shipping.lastPayout && { ...shipping.lastPayout, items: [], seen: true }
     return { ...doc, shipping: { ...shipping, lastPayout } }
   },
+  /** 4 -> 5: every wild thing stands at the map's own spot (#146), so nothing moves for current players. */
+  4: (doc) => {
+    const wilds = doc.wilds as Record<string, Record<string, unknown>>
+    const upgraded = Object.fromEntries(Object.entries(wilds).map(([id, state]) => [id, { ...state, at: null }]))
+    return { ...doc, wilds: upgraded }
+  },
+  /** 5 -> 6: wild things grow on free grass (#147); the count of hours starts the next time the farm is seen. */
+  5: (doc) => ({ ...doc, wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

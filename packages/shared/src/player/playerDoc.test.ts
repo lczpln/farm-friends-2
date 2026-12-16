@@ -5,6 +5,7 @@ import { DAY_MS } from '../constants/time'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { upgradePlayerDoc } from './upgradePlayerDoc'
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 
 const NOW = Date.UTC(2026, 11, 6, 12)
 
@@ -65,5 +66,19 @@ describe('upgradePlayerDoc', () => {
       shipping: { ...doc.shipping, lastPayout: { day: 20431, reis: 300 } },
     }
     expect(upgradePlayerDoc(v3)).toEqual(doc)
+  })
+
+  it('upgrades a version 4 doc: every wild thing stands at the map spot (at: null)', () => {
+    const doc = newDoc()
+    doc.wilds[7] = { stage: null, hits: 0, regrowAt: 99, at: null }
+    const v4: Record<string, unknown> = { ...doc, v: 4, wilds: { 7: { stage: null, hits: 0, regrowAt: 99 } } }
+    expect(upgradePlayerDoc(v4)).toEqual(doc)
+  })
+
+  it('upgrades a version 5 doc: rocks start growing from the next time the farm is seen', () => {
+    const v5: Record<string, unknown> = { ...newDoc(), v: 5 }
+    delete v5.wildGrowth
+    expect(upgradePlayerDoc(v5)).toEqual(newDoc())
+    expect(newDoc().wildGrowth).toEqual({ drawnHour: null, nextId: GROWN_WILD_FIRST_ID })
   })
 })

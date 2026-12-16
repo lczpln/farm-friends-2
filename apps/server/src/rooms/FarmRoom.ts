@@ -6,6 +6,7 @@ import {
   FARM_COMMAND,
   FACINGS,
   FARM_CLOSE,
+  MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
   FARM_PIECE,
   DANILO_LINES,
@@ -25,7 +26,12 @@ import {
   StepBudget,
   tileKey,
   applyTilesToGround,
+  placeOfWild,
   wildNow,
+  grownPieces,
+  isGrownWildId,
+  wildSpotOf,
+  type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
   type DaniloSaidMessage,
@@ -38,7 +44,7 @@ import {
   type TimeReply,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
-import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
+import { FarmerState, FarmRoomState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { DaniloVisit, standBeside } from './daniloVisit'
 import { answerTravel } from './travel'
@@ -221,18 +227,36 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private onCommand(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
-    // Sent again after a reconnect, or twice: run once.
+    // A seat another tab replaced gets nothing more: its commands are not run and nothing is sent back to it.
+    if (client.userData?.replaced) return
     const seat = client.userData!
+    // Sent again after a reconnect, or twice: run once.
     if (message.seq <= seat.lastSeq) return
-    seat.lastSeq = message.seq
+    // Commands come in order, one after another: a gap means some were lost, so none after it is taken and the client
+    // starts again from the doc and sends what the server never took.
+    if (message.seq !== seat.lastSeq + 1) {
+      this.sendDoc(client, this.farm.doc)
+      return
+    }
     const command = parsePlayerCommand(message.command)
-    if (!command) return
-    const placeRefusal = checkPlace(this.world.map, farmer, command, POSITION_SLACK_TILES)
+    if (!command) {
+      // Not taken, so the seq stays free; the client starts again from the doc.
+      this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
+      return
+    }
+    seat.lastSeq = message.seq
+    const placeRefusal = checkPlace(
+      this.world.map,
+      farmer,
+      command,
+      POSITION_SLACK_TILES,
+      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId)?.position,
+    )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
       return
     }
-    const outcome = this.run(command, message.seq)
+    const outcome = this.run(command, message.seq, client)
     if (outcome) this.refuse(client, message.seq, outcome)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
@@ -246,22 +270,24 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Rules --------------------------------------------------------------------------------------------------------
 
   /**
-   * Runs a command on the owner's doc. Applied: marked for the next flush and streamed to the owner. Returns the
-   * refusal, if any (nothing changed then).
+   * Runs a command on the owner's doc. Applied: marked for the next flush and sent to the seat that sent it (the
+   * owner's current seat for a command the server runs itself, never a replaced one). Returns the refusal, if any
+   * (nothing changed then).
    */
-  private run(command: FarmCommand, seq?: number): string | null {
+  private run(command: FarmCommand, seq?: number, sender?: FarmClient): string | null {
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
     if (outcome.refusal) return outcome.refusal
     this.deps.store.markPlayerDirty(this.ownerId)
-    const owner = this.ownerClient()
-    if (owner) owner.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+    if (outcome.grown) this.grew(outcome.grown)
+    const answered = sender ?? this.ownerClient()
+    if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     return null
   }
 
   /** The player's own doc; for the owner, settled to now first (rested XP, the box at midnight). */
   private sendDoc(client: FarmClient, doc: PlayerDoc): void {
     const owner = doc === this.farm.doc
-    if (owner) this.run({ type: 'tick' })
+    if (owner) this.run(this.tick())
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
   }
@@ -283,7 +309,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.broadcast(FARM_MSG.danilo, { line: 'greet', index, reis: 0 } satisfies DaniloSaidMessage)
       return
     }
-    this.run({ type: 'tick' })
+    this.run(this.tick())
   }
 
   // --- Danilo -------------------------------------------------------------------------------------------------------
@@ -303,7 +329,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (this.danilo?.update(deltaMs, now) !== 'atBox') return
     // The owner left meanwhile: nothing is paid in an empty farm; their note waits for the next entry.
     if (!this.ownerClient()) return
-    this.run({ type: 'tick' })
+    this.run(this.tick())
     const payout = this.farm.doc.shipping.lastPayout
     const fresh = payout && !payout.seen && payout.day === brazilDay(now)
     const said: DaniloSaidMessage = fresh
@@ -311,6 +337,19 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       : { line: 'empty', index: 0, reis: 0 }
     this.broadcast(FARM_MSG.danilo, said)
     if (fresh) this.run({ type: 'readNote' })
+  }
+
+  /** The server's tick: where every farmer stands goes with it, so nothing grows under anyone (#147). */
+  private tick(): TickCommand {
+    const farmers = [...this.state.farmers.values()].map((farmer) => ({ u: farmer.x, v: farmer.y }))
+    return { type: FARM_COMMAND.tick, farmers }
+  }
+
+  /** Rocks grew by themselves: visitors see them and everyone walks round them. */
+  private grew(ids: readonly number[]): void {
+    const now = this.deps.now()
+    for (const id of ids) this.setWild(id, now)
+    this.refreshCollision()
   }
 
   // --- Views --------------------------------------------------------------------------------------------------------
@@ -330,19 +369,44 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   private setWild(pieceId: number, now: number): void {
-    const spot = this.world.wilds.get(pieceId)
+    // A thing that grew by itself and was cleared away is gone from the doc: gone from the view too.
+    if (isGrownWildId(pieceId) && !this.farm.doc.wilds[pieceId]) {
+      this.state.wilds.delete(String(pieceId))
+      return
+    }
+    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId)
     if (!spot) return
     const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
-    if (this.state.wilds.get(String(pieceId)) !== stage) this.state.wilds.set(String(pieceId), stage)
+    const at = placeOfWild(this.farm.doc, pieceId)
+    const view = this.state.wilds.get(String(pieceId))
+    if (!view) {
+      this.state.wilds.set(
+        String(pieceId),
+        new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
+      )
+      return
+    }
+    // Assigning equal values sends nothing: the schema only encodes real changes.
+    view.stage = stage
+    view.moved = at !== null
+    view.u = at?.u ?? 0
+    view.v = at?.v ?? 0
   }
 
   private refreshCollision(): void {
     const { map, wilds } = this.world
     const now = this.deps.now()
-    blockFarmGround(this.collision, map, (piece) => {
-      const spot = wilds.get(piece.id)
-      return spot !== undefined && wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null
-    })
+    blockFarmGround(
+      this.collision,
+      map,
+      (piece) => {
+        const spot = wilds.get(piece.id)
+        if (!spot) return { cleared: false, at: null }
+        if (wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null) return { cleared: true }
+        return { cleared: false, at: placeOfWild(this.farm.doc, piece.id) }
+      },
+      grownPieces(this.farm.doc, wilds),
+    )
   }
 
   private refreshPlot(u: number, v: number): void {
@@ -368,7 +432,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Seats --------------------------------------------------------------------------------------------------------
 
   private ownerClient(): FarmClient | undefined {
-    for (const client of this.clients) if (client.userData?.auth.playerId === this.ownerId) return client
+    for (const client of this.clients) {
+      if (client.userData?.auth.playerId === this.ownerId && !client.userData.replaced) return client
+    }
     return undefined
   }
 

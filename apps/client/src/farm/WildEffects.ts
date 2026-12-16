@@ -13,6 +13,7 @@ import {
   TREE_FALL_FEEL,
   TWIGS_PICK_FEEL,
   WEEDS_CUT_FEEL,
+  WILD_APPEAR_FEEL,
   WILD_HIT_FEEL,
 } from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
@@ -40,6 +41,22 @@ export class WildEffects {
     /** Shakes a few leaves loose from a struck tree's crown (FallingLeaves.shakeLoose). */
     private readonly shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void,
   ) {}
+
+  /** A wild thing grows while the farm is on screen (#147): it pops up from its foot, rocks in puffs of dust. */
+  appear(image: Phaser.GameObjects.Image, foot: Vec2, frame: string): void {
+    const { fromScale, ms, ease } = WILD_APPEAR_FEEL
+    image.setScale(fromScale)
+    this.scene.tweens.add({ targets: image, scale: 1, duration: ms, ease })
+    const puffs = WILD_APPEAR_FEEL.puffsByFrame[frame]
+    if (puffs === null) return
+    const { effect, count, spreadTiles, scale } = puffs ?? WILD_APPEAR_FEEL.puffs
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2
+      const u = foot.x + Math.cos(angle) * spreadTiles
+      const v = foot.y + Math.sin(angle) * spreadTiles
+      this.effects.playAtPoint(effect, u, v, scale)
+    }
+  }
 
   /** A blow on a trunk that still stands: it shivers away from the farmer, chips fly and leaves shake loose. */
   trunkHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {

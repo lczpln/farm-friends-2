@@ -16,7 +16,8 @@ import { Progress } from './progress'
 import { type Biome, BIOMES, speed } from './seasons'
 import { CROPS, MINUTES_PER_DAY, type Plot, START_MONEY, addPlots, checkIns, markLevels, weather } from './sim'
 
-export const DEFAULT_DAYS = 60
+/** Long enough for the 2-looks player to reach the last crop's level (about day 70 on the #144 curve), with seasons. */
+export const DEFAULT_DAYS = 120
 const DAYS_PER_MONTH = 365 / 12
 const MONTHS = 12
 const MINUTES_PER_HOUR = 60
@@ -27,9 +28,9 @@ export const PROFILES = [CASUAL, MINIMAL] as const
 type Profile = (typeof PROFILES)[number]
 const LAST_CROP_LEVEL = CROPS[CROPS.length - 1]!.level
 /** Days more to the last crop than without seasons, at most. */
-export const MAX_EXTRA_DAYS: Readonly<Record<Profile, number>> = { [CASUAL]: 4, [MINIMAL]: 6 }
-export const MAX_MONEY_LOSS = 0.15 // share of the no-season money after the run
-export const NIGHT_CROP_MINUTES = 8 * 60 // a crop this long covers a night or a working day
+export const MAX_EXTRA_DAYS: Readonly<Record<Profile, number>> = { [CASUAL]: 13, [MINIMAL]: 6 }
+export const MAX_MONEY_LOSS = 0.23 // share of the no-season money after the run (0.15, then 0.16, before the #144 curve and #145 crops; Lucas 2026-12-16: start hard, loosen later)
+export const NIGHT_CROP_MINUTES = 4 * 60 // a crop this long covers a night or a working day
 const NO_SEASON_BIOME: Biome = 'rio'
 const NO_SEASON_MONTH = 1
 
@@ -148,7 +149,7 @@ export function table(days: number): SeasonRow[] {
 
 export function report(days: number): string[] {
   const lines = [
-    `| Jogador | Bioma | Começa no mês | Dias a mais até o café | Dinheiro em ${days} d | Plantios abaixo da velocidade cheia |`,
+    `| Jogador | Bioma | Começa no mês | Dias a mais até a última cultura | Dinheiro em ${days} d | Plantios abaixo da velocidade cheia |`,
     '|---|---|---|---|---|---|',
   ]
   for (const r of table(days)) {
@@ -173,7 +174,9 @@ export function check(): string[] {
   }
   for (const r of table(DEFAULT_DAYS)) {
     const tag = `${r.profile} ${r.biome} month ${r.start}`
-    if (r.extra > MAX_EXTRA_DAYS[r.profile]) failures.push(`${tag}: last crop ${fixed(r.extra, 1)} days later`)
+    // A last crop that is never reached cannot be compared: it is a failure, not a pass.
+    if (!Number.isFinite(r.extra)) failures.push(`${tag}: never reaches the last crop in ${DEFAULT_DAYS} days`)
+    else if (r.extra > MAX_EXTRA_DAYS[r.profile]) failures.push(`${tag}: last crop ${fixed(r.extra, 1)} days later`)
     if (r.loss > MAX_MONEY_LOSS) failures.push(`${tag}: money -${fixed(r.loss * 100, 0)} %`)
   }
   return failures

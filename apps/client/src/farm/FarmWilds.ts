@@ -1,9 +1,28 @@
-import { blockFarmGround, GROUND_TERRAIN, tileToWorld, vec2, wildNow, type GameMap, type WildSpot } from '@ff2/shared'
+import {
+  blockFarmGround,
+  GROUND_TERRAIN,
+  grownPiece,
+  grownSpot,
+  grownSpots,
+  isGrownWildId,
+  pieceAt,
+  placeOfWild,
+  placeSpot,
+  tileToWorld,
+  vec2,
+  wildNow,
+  type GameMap,
+  type MapPiece,
+  type Vec2,
+  type WildPlace,
+  type WildSpot,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { PIECE_LOOPS } from '../constants/motion'
 import type { GroundShadows } from '../world/GroundShadows'
-import { shadowStampOf } from '../world/PieceLayer'
+import { depthOfPiece } from '../world/depth'
+import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks } from './RockMarks'
 
@@ -12,9 +31,45 @@ type StageOf = (spot: WildSpot) => string | null
 /** The blows already struck on what stands on a wild spot (0 when unknown, as for a visitor). */
 type HitsOf = (spot: WildSpot) => number
 
-/** A visitor reads cut pieces from the room (by piece id; '' is clear ground, no entry the map's own piece). */
+/** Where a wild spot stands now (null: the map's own spot). */
+type PlaceOf = (spot: WildSpot) => WildPlace | null
+
+/** One wild piece as the room shows it. */
+interface WildView {
+  stage: string
+  moved: boolean
+  u: number
+  v: number
+}
+
+/**
+ * A visitor reads worked pieces from the room (by piece id; stage '' is clear ground, no entry the map's own piece),
+ * and every thing that grew by itself (#147).
+ */
 export interface WildStagesView {
-  wilds?: { get(key: string): string | undefined }
+  wilds?: {
+    get(key: string): WildView | undefined
+    forEach(each: (view: WildView, key: string) => void): void
+  }
+}
+
+/** How FarmWilds learns what stands where; the owner's from the doc, a visitor's from the room. */
+export interface WildSource {
+  stageOf: StageOf
+  hitsOf?: HitsOf
+  placeOf: PlaceOf
+  /** The things standing that grew by themselves (#147): no map piece, their stage is their frame. */
+  grown: () => readonly WildSpot[]
+}
+
+/** What else on the farm follows the wild things that come and go (#147). */
+export interface WildHooks {
+  /** A piece stands at a new foot (tiles): whatever else tracks its place follows. */
+  placed?: (pieceId: number, foot: Vec2) => void
+  /** A thing grew by itself: its image is new (tap targets). `fresh` when it grew while the farm is on screen. */
+  added?: (piece: MapPiece, image: Phaser.GameObjects.Image, fresh: boolean) => void
+  /** A thing that grew is gone (broken, cut): its image is about to go. */
+  removed?: (pieceId: number, image: Phaser.GameObjects.Image) => void
 }
 
 /**
@@ -27,41 +82,63 @@ export class FarmWilds {
   private readonly shown = new Map<number, string | null>()
   private readonly shownHits = new Map<number, number>()
   private readonly shownTilled = new Map<number, boolean>()
-  private readonly rockMarks: RockMarks | undefined
+  private readonly shownAt = new Map<number, string>()
+  private readonly rockMarks: RockMarks
+  /** Things that grew by themselves on screen, by doc key, with the frame each shows. */
+  private readonly grownShown = new Map<number, WildSpot>()
+  /** Things that grow before the first sync were there when the farm opened: no pop for them. */
+  private synced = false
 
   constructor(
     private readonly map: GameMap,
     private readonly session: FarmSession,
     pieceImages: readonly Phaser.GameObjects.Image[],
     private readonly shadows: GroundShadows,
-    private readonly stageOf: StageOf,
-    private readonly hitsOf: HitsOf = () => 0,
+    private readonly source: WildSource,
+    private readonly scene: Phaser.Scene,
+    private readonly hooks: WildHooks = {},
   ) {
     for (const spot of session.wilds.all()) {
       const index = map.pieces.findIndex((piece) => piece.id === spot.id)
       const image = pieceImages[index]
       if (image) this.images.set(spot.id, image)
     }
-    const anyImage = this.images.values().next().value
-    this.rockMarks = anyImage ? new RockMarks(anyImage.scene) : undefined
+    this.rockMarks = new RockMarks(scene)
     this.sync()
   }
 
   /** On the owner's farm: what the predicted doc says, at the game's time. */
-  static fromDoc(session: FarmSession): StageOf {
-    return (spot) => wildNow(session.store.doc, session.ground, spot, session.store.now()).stage
-  }
-
-  /** On the owner's farm: the blows already struck, from the predicted doc. */
-  static hitsFromDoc(session: FarmSession): HitsOf {
-    return (spot) => wildNow(session.store.doc, session.ground, spot, session.store.now()).hits
+  static fromDoc(session: FarmSession): WildSource {
+    const { store, ground } = session
+    return {
+      stageOf: (spot) => wildNow(store.doc, ground, spot, store.now()).stage,
+      hitsOf: (spot) => wildNow(store.doc, ground, spot, store.now()).hits,
+      placeOf: (spot) => placeOfWild(store.doc, spot.id),
+      grown: () => grownSpots(store.doc),
+    }
   }
 
   /** As a visitor: what the room shows. */
-  static fromRoom(view: WildStagesView): StageOf {
-    return (spot) => {
-      const stage = view.wilds?.get(String(spot.id))
-      return stage === undefined ? spot.frame : stage === '' ? null : stage
+  static fromRoom(view: WildStagesView): WildSource {
+    return {
+      stageOf: (spot) => {
+        const stage = view.wilds?.get(String(spot.id))?.stage
+        return stage === undefined ? spot.frame : stage === '' ? null : stage
+      },
+      placeOf: (spot) => {
+        const entry = view.wilds?.get(String(spot.id))
+        return entry?.moved ? { u: entry.u, v: entry.v } : null
+      },
+      grown: () => {
+        const grown: WildSpot[] = []
+        view.wilds?.forEach((entry, key) => {
+          const id = Number(key)
+          if (!isGrownWildId(id) || entry.stage === '') return
+          const spot = grownSpot(id, { stage: entry.stage, hits: 0, regrowAt: null, at: { u: entry.u, v: entry.v } })
+          if (spot) grown.push(spot)
+        })
+        return grown
+      },
     }
   }
 
@@ -73,17 +150,31 @@ export class FarmWilds {
   /** The frame standing on a wild piece now, or null. */
   stageNow(pieceId: number): string | null {
     const spot = this.session.wilds.get(pieceId)
-    return spot ? this.stageOf(spot) : null
+    if (spot) return this.source.stageOf(spot)
+    return this.source.grown().find((grown) => grown.id === pieceId)?.frame ?? null
   }
 
-  /** Brings every wild piece's image up to what stands there now. Cheap: compares one string per piece. */
+  /** Whether a wild piece blocks the ground (a footprint the farmer works from beside, not from on top). */
+  isSolid(pieceId: number): boolean {
+    const mapPiece = this.map.pieces.find((piece) => piece.id === pieceId)
+    if (mapPiece) return mapPiece.footprint.length > 0
+    const frame = this.grownShown.get(pieceId)?.frame
+    return frame !== undefined && (this.session.wilds.templateOf(frame)?.footprint.length ?? 0) > 0
+  }
+
+  /** Brings every wild piece's image up to what stands now. Cheap: compares one string per piece. */
   sync(): void {
-    let cleared = false
-    for (const spot of this.session.wilds.all()) {
-      const stage = this.stageOf(spot)
-      const hits = this.hitsOf(spot)
+    let cleared = this.syncGrown()
+    for (const mapSpot of this.session.wilds.all()) {
+      const at = this.source.placeOf(mapSpot)
+      const spot = placeSpot(mapSpot, at)
+      const stage = this.source.stageOf(spot)
+      const hits = this.source.hitsOf?.(spot) ?? 0
       const tilled = this.session.ground.terrainOf(spot.u, spot.v) === GROUND_TERRAIN.tilled
+      const placeKey = at ? `${at.u},${at.v}` : ''
+      const moved = this.shownAt.get(spot.id) !== placeKey && (at !== null || this.shownAt.has(spot.id))
       if (
+        !moved &&
         this.shown.has(spot.id) &&
         this.shown.get(spot.id) === stage &&
         this.shownHits.get(spot.id) === hits &&
@@ -91,10 +182,17 @@ export class FarmWilds {
       ) {
         continue
       }
+      if (moved) {
+        this.shownAt.set(spot.id, placeKey)
+        this.moveImage(spot, at)
+        cleared = true
+        // Show it again where it stands now.
+        this.shown.delete(spot.id)
+      }
       this.shownHits.set(spot.id, hits)
       this.shownTilled.set(spot.id, tilled)
       const image = this.images.get(spot.id)
-      if (image && isRockSpot(spot)) this.rockMarks?.update(spot, stage, hits, image, tilled)
+      if (image && isRockSpot(spot)) this.rockMarks.update(spot, stage, hits, image, tilled)
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
@@ -102,6 +200,82 @@ export class FarmWilds {
       this.show(spot, stage)
     }
     if (cleared) this.reblock()
+    this.synced = true
+  }
+
+  /**
+   * Things that grew by themselves come and go (#147): a new one gets its image (popping up with dust when it grew
+   * while the farm is on screen), a broken or cut one loses it. Returns whether any footprint came or went.
+   */
+  private syncGrown(): boolean {
+    let changed = false
+    const now = new Set<number>()
+    for (const spot of this.source.grown()) {
+      now.add(spot.id)
+      const shown = this.grownShown.get(spot.id)
+      if (shown?.frame === spot.frame) {
+        this.showGrownHits(spot)
+        continue
+      }
+      if (shown) this.dropGrown(spot.id)
+      this.addGrown(spot)
+      changed = true
+    }
+    for (const id of [...this.grownShown.keys()]) {
+      if (now.has(id)) continue
+      this.dropGrown(id)
+      changed = true
+    }
+    return changed
+  }
+
+  private addGrown(spot: WildSpot): void {
+    const piece = grownPiece(this.session.wilds, spot) ?? {
+      id: spot.id,
+      piece: spot.frame,
+      position: spot.position,
+      footprint: [],
+    }
+    const image = addPieceImage(this.scene, piece)
+    this.images.set(spot.id, image)
+    this.grownShown.set(spot.id, spot)
+    const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
+    this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.hooks.added?.(piece, image, this.synced)
+    this.showGrownHits(spot)
+  }
+
+  private showGrownHits(spot: WildSpot): void {
+    const image = this.images.get(spot.id)
+    if (!image || !isRockSpot(spot)) return
+    const hits = this.source.hitsOf?.(spot) ?? 0
+    if (this.shownHits.get(spot.id) === hits) return
+    this.shownHits.set(spot.id, hits)
+    this.rockMarks.update(spot, spot.frame, hits, image)
+  }
+
+  private dropGrown(id: number): void {
+    const spot = this.grownShown.get(id)
+    const image = this.images.get(id)
+    this.grownShown.delete(id)
+    this.images.delete(id)
+    this.shownHits.delete(id)
+    this.shadows.replace(id, null)
+    if (spot && isRockSpot(spot)) this.rockMarks.clear(id)
+    if (!image) return
+    this.hooks.removed?.(id, image)
+    image.destroy()
+  }
+
+  /** Puts a piece's image on its new foot, drawn in front of or behind what it now stands beside. */
+  private moveImage(spot: WildSpot, at: WildPlace | null): void {
+    const image = this.images.get(spot.id)
+    const piece = this.map.pieces.find((p) => p.id === spot.id)
+    if (!image || !piece) return
+    const foot = tileToWorld(spot.position.x, spot.position.y, vec2())
+    image.setPosition(foot.x, foot.y)
+    image.setDepth(depthOfPiece(pieceAt(piece, at)))
+    this.hooks.placed?.(spot.id, vec2(spot.position.x, spot.position.y))
   }
 
   private show(spot: WildSpot, stage: string | null): void {
@@ -119,13 +293,28 @@ export class FarmWilds {
       else image.stop()
     }
     if (!loop) image.setFrame(stage)
-    const piece = this.map.pieces.find((p) => p.id === spot.id)
+    const found = this.map.pieces.find((p) => p.id === spot.id)
+    const piece = found && pieceAt(found, this.source.placeOf(spot))
     const atlas = image.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, stage, piece, foot.x, foot.y) : null)
   }
 
-  /** The farm's ground blockers again: the map's, minus the footprints of pieces cleared away. */
+  /** The farm's ground blockers again: the map's, minus the footprints of pieces cleared away, plus what grew. */
   private reblock(): void {
-    blockFarmGround(this.map.collision, this.map, (piece) => this.shown.get(piece.id) === null)
+    const grown: MapPiece[] = []
+    for (const spot of this.grownShown.values()) {
+      const piece = grownPiece(this.session.wilds, spot)
+      if (piece) grown.push(piece)
+    }
+    blockFarmGround(
+      this.map.collision,
+      this.map,
+      (piece) => {
+        if (this.shown.get(piece.id) === null) return { cleared: true }
+        const mapSpot = this.session.wilds.get(piece.id)
+        return { cleared: false, at: mapSpot ? this.source.placeOf(mapSpot) : null }
+      },
+      grown,
+    )
   }
 }

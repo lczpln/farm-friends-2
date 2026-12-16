@@ -1,17 +1,49 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
 import type { GameMap, MapPiece } from '../maps/GameMap'
+import type { WildPlace } from '../player/PlayerDoc'
+
+/** Where a wild piece stands now: gone (cleared away), or at the map's own spot (`at` null) or a place the doc chose. */
+export type WildStanding = { cleared: true } | { cleared: false; at: WildPlace | null }
 
 /**
- * A farm's own collision is the map's minus the footprints of wild pieces the player cleared away (a pulled stump).
- * A cut tree's stump keeps the tree's footprint and weeds block nothing, so only clearing changes it.
+ * A farm's own collision is the map's minus the footprints of wild pieces the player cleared away (a pulled stump),
+ * with a piece the doc moved blocking where it stands now (its footprint shifted by the move). A cut tree's stump
+ * keeps the tree's footprint and weeds block nothing, so only clearing and moving change it.
  *
- * Blocks `grid` again from the map, leaving out the pieces `isCleared` names: call on loading a farm and after a cut
- * leaves clear ground (the server from the doc, a visitor's screen from the room).
+ * Things that grew by themselves (#147) block their footprints too (`grown`, from grownPieces).
+ *
+ * Blocks `grid` again from the map: call on loading a farm and after a cut leaves clear ground, a piece moves or
+ * something grows (the server from the doc, a visitor's screen from the room).
  */
-export function blockFarmGround(grid: CollisionGrid, map: GameMap, isCleared: (piece: MapPiece) => boolean): void {
+export function blockFarmGround(
+  grid: CollisionGrid,
+  map: GameMap,
+  standing: (piece: MapPiece) => WildStanding,
+  grown: readonly MapPiece[] = [],
+): void {
   grid.clear()
   for (const area of map.blockers) grid.blockPolygon(area)
   for (const piece of map.pieces) {
-    if (piece.footprint.length > 0 && !isCleared(piece)) grid.blockPolygon(piece.footprint)
+    if (piece.footprint.length === 0) continue
+    const state = standing(piece)
+    if (state.cleared) continue
+    if (!state.at) {
+      grid.blockPolygon(piece.footprint)
+      continue
+    }
+    grid.blockPolygon(pieceAt(piece, state.at).footprint)
+  }
+  for (const piece of grown) if (piece.footprint.length > 0) grid.blockPolygon(piece.footprint)
+}
+
+/** The map piece standing at `at` (its foot and footprint moved by the same step); the piece itself when `at` is null. */
+export function pieceAt(piece: MapPiece, at: WildPlace | null): MapPiece {
+  if (!at) return piece
+  const du = at.u - piece.position.x
+  const dv = at.v - piece.position.y
+  return {
+    ...piece,
+    position: { x: at.u, y: at.v },
+    footprint: piece.footprint.map((corner) => ({ x: corner.x + du, y: corner.y + dv })),
   }
 }

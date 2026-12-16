@@ -1,4 +1,5 @@
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
+import type { WildPlace } from '../player/PlayerDoc'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -82,6 +83,8 @@ export interface ReadNoteCommand {
 
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
+  /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
+  farmers?: WildPlace[]
 }
 
 /** What a player may send. */

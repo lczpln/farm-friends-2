@@ -178,6 +178,9 @@ export function report(days: number): string[] {
   return lines
 }
 
+/** Crops no player type picks yet, known and waiting for their own fix. Empty since the beta list (#326). */
+export const UNPLAYED_FOR_NOW: ReadonlySet<string> = new Set()
+
 /** The balance rules (the default 90-day run at the proposed curve). Returns the broken ones. */
 export function check(): string[] {
   const failures: string[] = []
@@ -199,7 +202,8 @@ export function check(): string[] {
       failures.push(`${profile}: planting goes back down the ladder ${avg.join(', ')}`)
     if (!r.levelDay.has(last)) failures.push(`${profile}: never unlocks the last crop in ${DEFAULT_DAYS} days`)
   }
-  if (!CROPS.every((c) => used.has(c.name))) failures.push('some crop is never worth planting')
+  if (!CROPS.every((c) => used.has(c.name) || UNPLAYED_FOR_NOW.has(c.name)))
+    failures.push('some crop is never worth planting')
   return failures
 }
 

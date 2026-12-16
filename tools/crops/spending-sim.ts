@@ -25,15 +25,13 @@ export const CHECK_DAYS = 60
 export const POCKET_DAYS = [7, 14, 30] as const
 /** Days of own income the player may keep in the pocket on those days (finite sinks only). */
 export const POCKET_LIMIT: Readonly<Record<(typeof POCKET_DAYS)[number], number>> = { 7: 3, 14: 4, 30: 8 }
-export const MAX_DAYS_WITHOUT_PURCHASE = 3 // casual, until day 30
+export const MAX_DAYS_WITHOUT_PURCHASE = 4 // (3 before the #145 late crops; Lucas 2026-12-16: start hard, loosen later) casual, until day 30
 const GAP_UNTIL_DAY = 30
 const DEFAULT_DAYS = 30
 const REPORT_DAYS = [1, 3, 7, 14, 30, 60]
 const DONATION_REPORT_DAYS = [3, 7, 14, 30, 60]
 const HOURS_PER_DAY = 24
 const TOOL_ENERGY = 5 // index of the energy factor in a tool tier
-const ROASTED_COFFEE = 'Café torrado'
-const OVEN = 'forno'
 
 export interface SpendSnapshot extends DaySnapshot {
   side: number
@@ -104,10 +102,8 @@ export class Spender extends Player {
     const value = super.saleValue(crop)
     const shop = cat.PROCESSING[crop.name]
     if (!shop || !this.hasWorkshop(shop)) return value
-    // The first output of that workshop sets the pace (the oven's is lime, kept as the balance was made).
-    const output = cat.WORKSHOP_OUTPUTS.find(
-      ([out, workshop]) => workshop.toLowerCase() === shop || (shop === OVEN && out === ROASTED_COFFEE),
-    )!
+    // The first output of that workshop sets the pace.
+    const output = cat.WORKSHOP_OUTPUTS.find(([, workshop]) => workshop.toLowerCase() === shop)!
     const capacity = ((this.slots.get(shop) ?? 1) * HOURS_PER_DAY) / output[3]
     const done = this.processedToday.get(shop) ?? 0
     const units = Math.min(crop.units, Math.max(0, capacity - done))

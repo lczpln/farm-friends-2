@@ -19,11 +19,11 @@ export const CROPS: readonly LadderCrop[] = [
   ['Abóbora', 120, 1, 'M', 15],
   ['Batata', 180, 4, 'M', 18],
   ['Tomate', 240, 5, 'H', 21],
-  ['Morango', 360, 6, 'H', 24],
-  ['Batata-doce', 480, 4, 'L', 27],
-  ['Mandioca', 600, 5, 'L', 30],
-  ['Cana', 720, 4, 'M', 33],
-  ['Café', 1080, 8, 'M', 36],
+  ['Morango', 255, 6, 'H', 24],
+  ['Batata-doce', 270, 4, 'L', 27],
+  ['Milho-pipoca', 300, 5, 'M', 30],
+  ['Cebola', 315, 6, 'M', 33],
+  ['Algodão', 330, 4, 'L', 36],
 ]
 export const PROFIT_PER_HOUR_START = 100 // réis per plot-hour at step 0
 export const PROFIT_GROWTH = 1.12 // per ladder step
@@ -34,8 +34,18 @@ export const XP_POWER = 0.8
 export const WATER_FACTOR: Readonly<Record<WaterNeed, number>> = { L: 1.3, M: 1.0, H: 0.7 }
 /** One full watering lasts this long (hours), best and worst case. */
 export const WET_HOURS = [36, 6] as const
-/** name -> [seed, price] hand fixes, if rounding breaks the rising profit/h. */
-export const OVERRIDES: Readonly<Record<string, readonly [number, number]>> = {}
+/**
+ * name -> [seed, price, xp] set by hand (#145, owner 2026-12-12): after tomato each crop gives about 15 % more profit
+ * and 5 % more XP per planting than the one before, so a slower crop pays more per harvest and for time away, and
+ * less per hour (the formula's rising profit/h ends at tomato).
+ */
+export const OVERRIDES: Readonly<Record<string, readonly [seed: number, price: number, xp: number]>> = {
+  Morango: [1000, 440, 160],
+  'Batata-doce': [1060, 690, 160],
+  'Milho-pipoca': [1080, 570, 160],
+  Cebola: [1100, 490, 160],
+  Algodão: [1170, 770, 160],
+}
 
 /** Friendly price steps: below each limit, round to its step. */
 const NICE_STEPS = [
@@ -78,8 +88,9 @@ export function build(): CropRow[] {
     const target = PROFIT_PER_HOUR_START * PROFIT_GROWTH ** i * hours
     let seed = nice(SEED_SHARE * target)
     let price = nice((target + seed) / units)
-    ;[seed, price] = OVERRIDES[name] ?? [seed, price]
-    return { name, minutes, units, water, level, seed, price, profit: price * units - seed, xp: cropXp(minutes) }
+    let xp = cropXp(minutes)
+    ;[seed, price, xp] = OVERRIDES[name] ?? [seed, price, xp]
+    return { name, minutes, units, water, level, seed, price, profit: price * units - seed, xp }
   })
 }
 

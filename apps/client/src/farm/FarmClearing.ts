@@ -11,9 +11,11 @@ import {
   type FarmCommand,
   type FarmRefusal,
   type GameMap,
+  type MapPiece,
   type Vec2,
   type WildDrop,
   type WildSheet,
+  wildSpotOf,
   type WildSpot,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -62,6 +64,12 @@ export interface ClearingParts {
   toScreen: (world: Vec2) => Vec2
   /** Shakes a few leaves loose from a struck tree's crown. */
   shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void
+  /** A wild piece stands at a new foot (tiles), for the tap targets that follow it. */
+  placed: (pieceId: number, foot: Vec2) => void
+  /** A wild thing grew by itself (#147): its new image takes taps. */
+  added: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
+  /** A thing that grew is gone: its image takes no more taps. */
+  removed: (pieceId: number) => void
   /** A refusal the plot work also answers (no energy). */
   refused: (refusal: FarmRefusal) => void
 }
@@ -84,12 +92,21 @@ export class FarmClearing {
   private readonly burstingRocks = new Map<number, number>()
   /** Trees falling on screen: when their trunk hits the ground (scene ms) and the side they fall to. */
   private readonly fallingTrees = new Map<number, { landsAt: number; away: number }>()
+  /** Where each struck piece stood, until the server answers: a grown rock is gone from the doc once broken. */
+  private readonly struck = new Map<number, WildSpot>()
 
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
-    const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
-    const hitsOf = roomView ? undefined : FarmWilds.hitsFromDoc(session)
-    this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf, hitsOf)
+    const source = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
+    this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose)
+    this.wilds = new FarmWilds(map, session, pieceImages, shadows, source, scene, {
+      placed: parts.placed,
+      added: (piece, image, fresh) => {
+        parts.added(piece, image)
+        if (fresh) this.look.appear(image, piece.position, piece.piece)
+      },
+      removed: (pieceId) => parts.removed(pieceId),
+    })
     this.work = new WildWork(
       player,
       map.collision,
@@ -98,7 +115,6 @@ export class FarmClearing {
         if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
       },
     )
-    this.look = new WildEffects(scene, effects, parts.shakeLeavesLoose)
   }
 
   get isBusy(): boolean {
@@ -107,12 +123,17 @@ export class FarmClearing {
 
   /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. */
   order(pieceId: number, action: WildAction): void {
-    const spot = this.parts.session.wilds.get(pieceId)
+    const spot = this.placedSpot(pieceId)
     if (!spot) return
-    const piece = this.parts.map.pieces.find((p) => p.id === pieceId)
-    if (!this.work.start({ spot, action, solid: (piece?.footprint.length ?? 0) > 0 })) {
+    if (!this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })) {
       this.parts.audio.play(SOUND.denied)
     }
+  }
+
+  /** The wild spot where the doc has it standing now. */
+  private placedSpot(pieceId: number): WildSpot | undefined {
+    const { session } = this.parts
+    return wildSpotOf(session.store.doc, session.wilds, pieceId)
   }
 
   stop(): void {
@@ -135,7 +156,8 @@ export class FarmClearing {
   answered(command: FarmCommand, outcome: CommandOutcome): void {
     const cut = outcome.cut
     if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
-    const spot = this.parts.session.wilds.get(cut.pieceId)
+    const spot = this.struck.get(cut.pieceId) ?? this.placedSpot(cut.pieceId)
+    this.struck.delete(cut.pieceId)
     if (!spot) return
     if (wildSheetOf(cut.stage)?.tool === WILD_TOOL.picareta) {
       this.rockBreaks(spot, cut.drops)
@@ -225,6 +247,7 @@ export class FarmClearing {
       return 'done'
     }
     const cut = outcome.cut
+    if (cut.felled) this.struck.set(job.spot.id, job.spot)
     this.wilds.sync()
     const sheet = wildSheetOf(before)
     const at = this.onScreen(job.spot.position)
