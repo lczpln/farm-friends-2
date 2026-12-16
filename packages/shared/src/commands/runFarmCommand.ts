@@ -13,6 +13,7 @@ import {
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
 import { seePlayer } from '../progress/level'
+import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
@@ -28,6 +29,8 @@ export interface CommandOutcome {
   catch?: CatchResult
   /** What a blow on a wild piece did (felled, drops, XP). */
   cut?: CutResult
+  /** The doc keys of wild things that grew by themselves on the tick (#147). */
+  grown?: number[]
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -75,7 +78,9 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     case FARM_COMMAND.tick: {
       seePlayer(ctx.doc.progress, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
-      return paid > 0 ? { refusal: null, paid } : ALLOWED
+      const grown = growWilds(ctx, command.farmers ?? [])
+      if (paid === 0 && grown.length === 0) return ALLOWED
+      return { refusal: null, ...(paid > 0 && { paid }), ...(grown.length > 0 && { grown }) }
     }
   }
 }

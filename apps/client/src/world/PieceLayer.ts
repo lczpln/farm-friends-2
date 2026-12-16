@@ -27,16 +27,24 @@ export function createPieceLayer(
     tileToWorld(piece.position.x, piece.position.y, foot)
     const stamp = shadowStampOf(atlas, piece.piece, piece, foot.x, foot.y)
     if (stamp) shadows.add({ ...stamp, pieceId: piece.id })
-    // The atlas frame's pivot (the foot) becomes the image's origin.
-    return (
-      loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
-    )
-      .setName(piece.piece)
-      .setDepth(depthOfPiece(piece))
+    return addPieceImage(scene, piece)
   })
 
   addPieceEffects(scene, images)
   return { images, shadows }
+}
+
+/**
+ * One piece's image on its foot (a sprite playing its loop when it has one), named by its frame and drawn by its foot.
+ * The atlas frame's pivot (the foot) becomes the image's origin.
+ */
+export function addPieceImage(scene: Phaser.Scene, piece: MapPiece): Phaser.GameObjects.Image {
+  const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
+  return (
+    loopingPiece(scene, piece.piece, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, piece.piece)
+  )
+    .setName(piece.piece)
+    .setDepth(depthOfPiece(piece))
 }
 
 /** The ground shadow a piece frame casts with its foot at (x, y), if its atlas has one. */

@@ -325,6 +325,8 @@ export class FarmScene extends Phaser.Scene {
       shakeLeavesLoose: (tree) => this.look.shakeLoose(tree),
       toScreen: (world) => this.space.toScreen(world),
       placed: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
+      added: (piece, image) => this.interactions.addPiece(piece, image),
+      removed: (pieceId) => this.interactions.removePiece(pieceId),
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     if (session.canWork) {
