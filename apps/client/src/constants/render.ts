@@ -65,3 +65,13 @@ export const OCCLUSION_CUTOUT = {
   minHeight: atDensity(52),
   texture: 'recorte-oclusao',
 } as const
+
+/**
+ * Shown when the browser takes the WebGL context away (an iPhone does it under memory pressure). Phaser cannot draw
+ * without its context, so this one notice is a plain page element; a tap reloads, and nothing is lost because the
+ * server holds the farm.
+ */
+export const CONTEXT_LOST_NOTICE = {
+  text: 'Toque para recarregar',
+  elementId: 'context-lost-notice',
+} as const
