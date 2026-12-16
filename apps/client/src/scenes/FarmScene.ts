@@ -571,6 +571,7 @@ export class FarmScene extends Phaser.Scene {
     toast: this.ui.toast,
     bag: this.ui.bag,
     costTag: this.ui.costTag,
+    gardenGate: this.gardenGate,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */

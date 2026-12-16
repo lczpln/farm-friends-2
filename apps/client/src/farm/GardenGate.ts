@@ -151,6 +151,11 @@ export class GardenGate {
     if (!this.parts.owner) this.follow()
   }
 
+  /** Where the sign's bubble stands in the world, or undefined while it is hidden (scripted checks). */
+  bubbleCentre(): { x: number; y: number } | undefined {
+    return this.bubble.visible ? { x: this.bubble.x, y: this.bubble.y } : undefined
+  }
+
   /** Tilling outside the fence was refused: the sign's bubble pulses, saying where the fence grows. */
   pulse(): void {
     if (this.bubble.visible) pressFeel(this.parts.scene, [this.bubble])
