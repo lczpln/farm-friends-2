@@ -1,0 +1,324 @@
+import { CROPS, doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import type { Room } from '@colyseus/sdk'
+import type Phaser from 'phaser'
+import type { GameAudio } from '../audio/GameAudio'
+import { SOUND } from '../constants/audio'
+import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
+import {
+  ACTION,
+  ACTION_ICONS,
+  DOUBLE_TAP_MS,
+  MAX_SEED_BUBBLES,
+  PAINT_ACTIONS,
+  ZONE_KIND,
+} from '../constants/interaction'
+import { isWildAction, type WildAction } from '../constants/wilds'
+import type { Player } from '../entities/Player'
+import type { FishingSpot } from '../fishing/FishingSpot'
+import type { CameraPan } from '../input/CameraPan'
+import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { DoubleTap } from '../interaction/DoubleTap'
+import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
+import type { Interactions } from '../interaction/Interactions'
+import type { Cell, SoilPainter } from '../interaction/SoilPainter'
+import { requestTravel } from '../net/requestTravel'
+import type { GameFeedback } from '../state/GameFeedback'
+import type { PlayerStore } from '../state/PlayerStore'
+import type { BagPanel } from '../ui/BagPanel'
+import type { EnergyCostTag } from '../ui/EnergyCostTag'
+import type { FarmerPin } from '../ui/FarmerPin'
+import type { FarmHud } from '../ui/FarmHud'
+import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
+import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
+import type { TakenOverPanel } from '../ui/TakenOverPanel'
+import { doorOfTarget, fadeToMap } from '../world/travel'
+import type { WorldWalker } from '../world/WorldWalker'
+import type { WorkQueue } from '../work/WorkQueue'
+import type { CropLayer } from './CropLayer'
+import type { DaniloOnFarm } from './DaniloOnFarm'
+import type { FarmClearing } from './FarmClearing'
+import type { FarmPlots } from './FarmPlots'
+import type { FarmSession } from './FarmSession'
+import type { FarmSites } from './FarmSites'
+import type { FarmWorkFlow } from './FarmWorkFlow'
+
+/** The cell a tile point falls in. */
+export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
+
+export interface FarmTouchParts {
+  scene: Phaser.Scene
+  map: GameMap
+  session: FarmSession
+  room: Room | undefined
+  store: PlayerStore
+  player: Player
+  audio: GameAudio
+  feedback: GameFeedback
+  /** The owner's plots; a visitor only walks. */
+  plots: FarmPlots | undefined
+  crops: CropLayer
+  interactions: Interactions
+  bubbles: ActionBubbles
+  painter: SoilPainter
+  work: WorkQueue
+  walker: WorldWalker
+  pan: CameraPan
+  clearing: FarmClearing
+  fishing: FishingSpot | undefined
+  sites: FarmSites
+  workFlow: FarmWorkFlow
+  chip: ToolChip
+  costTag: EnergyCostTag
+  hud: FarmHud
+  bag: BagPanel
+  farmerPin: FarmerPin
+  levelUp: LevelUpCelebration
+  takenOver: TakenOverPanel
+  danilo: () => DaniloOnFarm | undefined
+  /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
+  playBlocked: () => boolean
+  /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
+  walkTo: (u: number, v: number, onArrival?: () => void) => boolean
+}
+
+/**
+ * What a touch (or E/Space) does on the farm: taps open bubbles, a chosen bubble walks, clears, fishes, draws water,
+ * opens the box or holds a tool that paints cells as the finger drags.
+ */
+export class FarmTouch {
+  /** The last action chosen in the bubbles (scripted checks). */
+  lastAction: ChosenAction | undefined
+  private lastTapped: Interactable | undefined
+  private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
+  private readonly scratch = vec2()
+
+  constructor(private readonly parts: FarmTouchParts) {}
+
+  /** The pan starts on empty ground only: not on a bubble, the HUD, a panel or Danilo's note. */
+  startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    const p = this.parts
+    return over.some(
+      (o) =>
+        p.bubbles.owns(o) ||
+        p.chip.owns(o) ||
+        p.hud.owns(o) ||
+        p.bag.owns(o) ||
+        p.farmerPin.owns(o) ||
+        p.levelUp.owns(o) ||
+        p.takenOver.owns(o) ||
+        (p.danilo()?.owns(o) ?? false),
+    )
+  }
+
+  /**
+   * A tap never walks by itself: it opens bubbles where it landed, "walk" first (Lucas, 2026-12-05). A tap on a
+   * bubble or the HUD is theirs; a drag that panned is not a tap. Two taps on a ripe plot harvest it.
+   */
+  onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+    const p = this.parts
+    if (p.fishing?.ownsTap(p.scene.time.now)) return
+    if (p.pan.consumedGesture || this.startsOnUi(over)) return
+    if (p.playBlocked()) return
+    if (p.bag.isOpen) {
+      p.bag.close()
+      return
+    }
+    if (p.hud.isMenuOpen) {
+      p.hud.closeMenu()
+      return
+    }
+    const tile = worldToTile(worldX, worldY, this.scratch)
+    const cell = cellOf(tile.x, tile.y)
+    const painted = p.painter.tap(cell)
+    if (painted === 'putDown') this.putToolAway()
+    if (painted !== 'none') return
+    if (this.doubleTap.tap(cell, p.scene.time.now) && p.plots?.isRipe(cell.u, cell.v)) {
+      p.bubbles.close()
+      p.workFlow.markCell(cell, ACTION.harvest)
+      return
+    }
+    // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
+    if (p.bubbles.isOpen) {
+      p.bubbles.close()
+      return
+    }
+    this.openBubbles(p.interactions.at(tile, over), cell)
+  }
+
+  /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
+  onActionKey(): void {
+    const p = this.parts
+    if (p.playBlocked()) return
+    if (p.fishing?.active) p.fishing.tap()
+    else this.openNearest()
+  }
+
+  /** One finger down and travelling while painting: mark the cell under it. Two fingers pan instead. */
+  onPointerMove(pointer: Phaser.Input.Pointer): void {
+    const p = this.parts
+    if (!pointer.isDown || !p.painter.paintsOnDrag || p.pan.consumedGesture) return
+    if (Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY) <= TAP_MAX_TRAVEL_ART_PX) return
+    p.bubbles.close()
+    const world = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
+    const tile = worldToTile(world.x, world.y, this.scratch)
+    p.painter.dragOver(cellOf(tile.x, tile.y))
+    p.costTag.show(p.workFlow.markedEnergy(), pointer.x, pointer.y)
+  }
+
+  /** The finger lifted: a paint gesture ends. */
+  onPointerUp(): void {
+    const p = this.parts
+    p.workFlow.startGesture()
+    p.painter.release()
+    if (!p.painter.isHolding) p.costTag.hide()
+  }
+
+  /** The finger went down on a paint bubble. */
+  onBubblePress(choice: ChosenAction): void {
+    const p = this.parts
+    if (!this.isPaint(choice)) return
+    p.workFlow.startGesture()
+    this.putToolDown()
+    // The camera holds still while painting: the farmer starts working at once, and a camera that followed them
+    // would slide the ground under the finger.
+    p.walker.stopFollowing()
+    p.painter.press(choice.action, cellOf(choice.tile.x, choice.tile.y), choice.seedId)
+  }
+
+  /** A bubble was chosen. */
+  onAction(choice: ChosenAction): void {
+    const p = this.parts
+    this.lastAction = choice
+    if (this.isPaint(choice)) {
+      // A tap on a paint bubble: its cell is marked and the tool comes out of the Bolsa into the hand until put away.
+      p.painter.release()
+      p.audio.play(p.painter.isHolding ? SOUND.toolTaken : SOUND.tap)
+      if (p.painter.isHolding) p.chip.show(this.toolLook(choice))
+      return
+    }
+    p.audio.play(SOUND.tap)
+    this.putToolDown()
+    if (choice.action === ACTION.plant) this.openSeedArc()
+    else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
+    else if (choice.action === ACTION.drawWater) {
+      p.sites.goToWell()
+    } else if (choice.action === ACTION.ship) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openShippingBox())
+    else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
+    else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
+    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
+  }
+
+  /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
+  refreshToolChip(): void {
+    const p = this.parts
+    if (p.chip.isShown && this.lastAction) p.chip.show(this.toolLook(this.lastAction))
+  }
+
+  /** The player put the tool away (its check, or a tap where it can never work): the chip slides down with a sound. */
+  putToolAway(): void {
+    const p = this.parts
+    p.painter.done()
+    const tool = p.chip.putAway()
+    p.costTag.hide()
+    if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
+  }
+
+  private putToolDown(): void {
+    const p = this.parts
+    p.painter.done()
+    p.chip.hide()
+    p.costTag.hide()
+  }
+
+  private openNearest(): void {
+    const p = this.parts
+    const target = p.interactions.nearest(p.player.position)
+    if (target) this.openBubbles(target, cellOf(target.tile.x, target.tile.y))
+  }
+
+  private openBubbles(target: Interactable, cell: Cell): void {
+    const shown = this.shownTarget(target, cell)
+    this.lastTapped = shown
+    this.parts.bubbles.show(shown)
+    this.parts.audio.play(SOUND.bubbles)
+  }
+
+  /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
+  private shownTarget(target: Interactable, cell: Cell): Interactable {
+    if (!this.parts.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
+  private plotTarget(target: Interactable, u: number, v: number): Interactable {
+    const crop = this.parts.crops.imageOn(u, v)
+    return {
+      ...target,
+      actions: this.parts.plots!.actionsAt(u, v, target.actions),
+      outline: { ...target.outline, images: crop ? [crop] : [] },
+    }
+  }
+
+  /** Painting actions, and planting once a seed is picked. "Plantar" itself opens the seed arc. */
+  private isPaint(choice: ChosenAction): boolean {
+    return PAINT_ACTIONS.has(choice.action) && (choice.action !== ACTION.plant || choice.seedId !== undefined)
+  }
+
+  /** "Roçar" or "Cortar": the farmer walks to the piece and clears it (marked plot work waits). */
+  private goClear(pieceId: number, action: WildAction): void {
+    const p = this.parts
+    p.work.clear()
+    p.walker.stopFollowing()
+    p.clearing.order(pieceId, action)
+  }
+
+  /** The gate: the farmer walks into it, the room lets them through (server's call) and the village opens. */
+  private goThrough(door: MapDoor | undefined): void {
+    const p = this.parts
+    const room = p.room
+    if (!door || !room) return
+    const centre = doorCentre(door)
+    p.walkTo(centre.x, centre.y, () => {
+      // The room judges where the farmer stands: report the stop before asking.
+      p.session.reportPosition(p.player.position, p.player.facing, false)
+      void requestTravel(room, door.name).then((mapId) => {
+        if (!p.scene.scene.isActive()) return
+        if (mapId) fadeToMap(p.scene, mapId)
+        else p.audio.play(SOUND.denied)
+      })
+    })
+  }
+
+  /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */
+  private toolLook(choice: ChosenAction): ToolLook {
+    const doc = this.parts.store.doc
+    if (choice.action === ACTION.water) {
+      const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
+      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max } }
+    }
+    if (choice.seedId) {
+      const count = doc.inventory.find((s) => s.itemId === choice.seedId && s.quality === 0)?.qty ?? 0
+      return { iconId: choice.seedId, count }
+    }
+    return { iconId: ACTION_ICONS[choice.action] }
+  }
+
+  /** The planting arc: the newest seeds the bag holds, with their counts. */
+  private openSeedArc(): void {
+    const p = this.parts
+    const target = this.lastTapped
+    if (!target) return
+    const seeds: BubbleOption[] = []
+    for (let i = CROPS.length - 1; i >= 0 && seeds.length < MAX_SEED_BUBBLES; i--) {
+      const crop = CROPS[i]!
+      const count = p.store.doc.inventory.find((s) => s.itemId === crop.seedId && s.quality === 0)?.qty ?? 0
+      if (count > 0) seeds.push({ action: ACTION.plant, iconId: crop.seedId, seedId: crop.seedId, count })
+    }
+    if (seeds.length === 0) {
+      p.audio.play(SOUND.denied)
+      return
+    }
+    p.bubbles.showSeeds(target, seeds)
+    p.audio.play(SOUND.bubbles)
+  }
+}
