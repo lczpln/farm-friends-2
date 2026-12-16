@@ -25,7 +25,7 @@ CLUMP_LUMP_SCALE = 0.11  # the size of those bulges (noise frequency per art uni
 CLUMP_FLAT = 0.82        # a clump is this much lower than wide: leaves hang, they don't stand up
 LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its edge reads as leaves, not a bubble
 LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
-TUFT = {"L": 1.0, "M": 0.7, "S": 0.45}  # the three tuft sizes, part of a tree's big tuft: big in the core, small at the rim
+TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
 
 
 def tufts(big, rows):
@@ -75,7 +75,7 @@ TREES = {
     "arvore-muda": {
         "seed": 7,
         "trunk": (2.0, 1.6, 9.0, (0.0, 0.0)),
-        "clumps": tufts(5, [(0, 2, 23, "L"), (-7, 0, 14, "M"), (6, -1, 15, "S")]),
+        "clumps": tufts(5, [(0, 2, 23, "L"), (-7, 0, 14, "M"), (7, -3, 14, "m")]),
         "limbs": [(5, 1), (6.5, 2), (8, 0)],
         "roots": 0,
         "clump_slot": "tufo",
