@@ -98,6 +98,8 @@ let maps: WorldMaps
 let stop: () => Promise<void>
 /** How far the server clock runs ahead of the real one: a test moves it to see crops grow and midnight pass. */
 let clockShiftMs = 0
+/** What the farm seat route allows: dev builds visit any farm; a test turns that off to play as production does. */
+const routeFlags = { allowVisits: true }
 /** The server's dice: 0 unless a test needs another roll (most rules give the least on 0). */
 let diceRoll = 0
 
@@ -131,7 +133,20 @@ beforeAll(async () => {
     random: () => diceRoll,
     notices,
   })
-  registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
+  registerFarmRoomRoute(app, {
+    auth,
+    accounts,
+    db,
+    store,
+    rooms,
+    worlds,
+    friends,
+    // Read on every request: a test turns visits off to play as production does.
+    get allowVisits() {
+      return routeFlags.allowVisits
+    },
+    allowDevStart: true,
+  })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   registerMineRoomRoute(app, { auth, accounts, store, rooms })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
@@ -932,12 +947,40 @@ describe('village rooms', () => {
 })
 
 describe('friends', () => {
+  const visitStatus = async (cookie: string, farm: string) =>
+    (await post(FARM_ROOM_JOIN_PATH, cookie, { visit: farm })).status
+
   const ask = async (cookie: string, path: string, name: unknown) => {
     const response = await post(path, cookie, { name })
     return [response.status, await response.json()] as const
   }
   const listOf = async (cookie: string) =>
     (await (await post(FRIEND_ROUTES.list, cookie, undefined, 'GET')).json()) as FriendList
+
+  it('lets a player visit only the farm of an accepted friend (production rule), a dev build any farm', async () => {
+    const owner = await newFarmer('Anita', 'Sítio da Anita')
+    const guest = await newFarmer('Beto', 'Sítio do Beto')
+    routeFlags.allowVisits = false
+    try {
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
+      expect(await post(FARM_ROOM_JOIN_PATH, guest.cookie, { visit: 'sitio da anita' }).then((r) => r.json())).toEqual({
+        error: 'nao-e-amigo',
+      })
+      // A pending request is not a friendship.
+      await ask(guest.cookie, FRIEND_ROUTES.request, 'Anita')
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
+      await ask(owner.cookie, FRIEND_ROUTES.accept, 'Beto')
+      // Friends visit each other's farm, and a name that is no farm is not found.
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(200)
+      expect(await visitStatus(owner.cookie, 'sitio do beto')).toBe(200)
+      expect(await visitStatus(guest.cookie, 'sitio que nao existe')).toBe(404)
+    } finally {
+      routeFlags.allowVisits = true
+    }
+    // Dev builds still visit anyone (?debug&visitar=).
+    const stranger = await newFarmer('Caco', 'Sítio do Caco')
+    expect(await visitStatus(stranger.cookie, 'sitio da anita')).toBe(200)
+  })
 
   it('makes two players friends by character name only once the other accepts, never twice', async () => {
     const rosa = await newFarmer('Rosa', 'Sítio da Rosa')
