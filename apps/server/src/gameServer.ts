@@ -16,6 +16,8 @@ import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
+import { FriendService } from './social/FriendService'
+import { PlayerNotices } from './social/PlayerNotices'
 
 /** Listen on every interface (inside a container the proxy reaches the server from outside). */
 const LISTEN_HOST = '0.0.0.0'
@@ -44,7 +46,9 @@ export async function startGameServer(
 
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
-  const http = createHttpApp({ auth, accounts, onError })
+  const notices = new PlayerNotices()
+  const friends = new FriendService(db, notices)
+  const http = createHttpApp({ auth, accounts, friends, onError })
   const clock = new ServerClock()
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
@@ -54,6 +58,7 @@ export async function startGameServer(
     maps: await loadWorldMaps(worlds.plain.map),
     now: clock.now,
     random: Math.random,
+    notices,
   })
   registerFarmRoomRoute(http, {
     auth,

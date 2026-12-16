@@ -20,6 +20,7 @@ import {
   type TimeReply,
   type Location,
 } from '@ff2/shared'
+import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
@@ -34,12 +35,16 @@ export interface VillageRoomDeps {
   store: GameStore
   maps: WorldMaps
   now: () => number
+  /** Where the server tells a player something wherever they play (a friend request). */
+  notices: PlayerNotices
 }
 
 interface VillagerSession {
   auth: SeatAuth
   steps: StepBudget
   traveled: boolean
+  /** Stops this seat hearing the player's notices (on leaving). */
+  stopNotices: () => void
 }
 
 type VillageClient = Client<{ userData: VillagerSession; auth: SeatAuth }>
@@ -87,7 +92,12 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const doc = this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
     const spawn = this.arrivalOf(doc.location)
-    client.userData = { auth, steps: new StepBudget(this.deps.now()), traveled: false }
+    client.userData = {
+      auth,
+      steps: new StepBudget(this.deps.now()),
+      traveled: false,
+      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+    }
     this.state.farmers.set(
       client.sessionId,
       new FarmerState({
@@ -107,6 +117,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   override onLeave(client: VillageClient): void {
+    client.userData?.stopNotices()
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (farmer && session && !session.traveled) {

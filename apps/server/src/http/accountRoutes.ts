@@ -1,8 +1,8 @@
-import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AccountRefusal, AccountService } from '../account/AccountService'
 import type { Auth } from '../auth/createAuth'
-import { HTTP_ERROR_CODE, HTTP_STATUS } from './httpErrors'
+import { HTTP_STATUS } from './httpErrors'
+import { registerWithSession } from './sessionScope'
 
 export const ACCOUNT_ROUTES = {
   profile: '/api/profile',
@@ -27,24 +27,9 @@ interface CharacterBody {
   look?: unknown
 }
 
-declare module 'fastify' {
-  interface FastifyRequest {
-    /** The signed-in user, set by the session hook of the account routes. */
-    userId: string
-  }
-}
-
 /** Onboarding routes. All need a Better Auth session; without one they answer 401. */
 export function registerAccountRoutes(app: FastifyInstance, auth: Auth, accounts: AccountService): void {
-  app.decorateRequest('userId', '')
-
-  void app.register(async (scope) => {
-    scope.addHook('preHandler', async (request, reply) => {
-      const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
-      if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
-      request.userId = session.user.id
-    })
-
+  registerWithSession(app, auth, (scope) => {
     scope.get(ACCOUNT_ROUTES.profile, async (request) => accounts.getProfile(request.userId))
 
     scope.put<{ Body: CharacterBody | undefined }>(ACCOUNT_ROUTES.character, async (request, reply) => {

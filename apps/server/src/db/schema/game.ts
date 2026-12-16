@@ -21,6 +21,9 @@ import {
 } from 'drizzle-orm/pg-core'
 import { user } from './auth'
 
+/** A request waits for the other's answer until it is accepted (a refused one is deleted). */
+export type FriendshipStatus = 'pending' | 'accepted'
+
 const createdAt = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 
 /** A user who started playing (saved a character). One per auth user; the id is the user id. */
@@ -70,8 +73,9 @@ export const farms = pgTable(
 )
 
 /**
- * Friendship is mutual (an invite link makes both friends at once), so a pair is stored once with the smaller
- * id first. Look up a player's friends on both columns.
+ * Friendship (F3, Lucas 2026-12-09): one player asks another by name and it holds only once the other accepts. A pair
+ * is stored once with the smaller id first, whoever asked (`requester_id`); a refused request is deleted, so they can
+ * ask again. Look up a player's friends on both columns.
  */
 export const friendships = pgTable(
   'friendships',
@@ -82,12 +86,18 @@ export const friendships = pgTable(
     playerB: text('player_b')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
+    /** Who asked: player_a or player_b. */
+    requesterId: text('requester_id').notNull(),
+    status: text('status').$type<FriendshipStatus>().notNull(),
     createdAt: createdAt(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
   },
   (table) => [
     primaryKey({ columns: [table.playerA, table.playerB] }),
     index('friendships_player_b_idx').on(table.playerB),
     check('friendships_ordered_pair', sql`${table.playerA} < ${table.playerB}`),
+    check('friendships_requester_in_pair', sql`${table.requesterId} IN (${table.playerA}, ${table.playerB})`),
+    check('friendships_status', sql`${table.status} IN ('pending', 'accepted')`),
   ],
 )
 

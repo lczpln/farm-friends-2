@@ -1,0 +1,70 @@
+/**
+ * Friends (F3, Lucas 2026-12-09): a player asks another by the character's exact name (case and accents do not
+ * count, like `nameKey`); the friendship exists only once the other accepts. The server decides everything; these are
+ * the routes, answers and room notices both sides read.
+ */
+
+/** HTTP routes of friendship, all behind the session cookie. */
+export const FRIEND_ROUTES = {
+  /** GET: the player's friends, the requests they received and the ones they sent (`FriendList`). */
+  list: '/api/friends',
+  /** POST `{ name }`: ask that player to be friends (`FriendRequestReply`). */
+  request: '/api/friends/requests',
+  /** POST `{ name }`: accept the request that player sent. */
+  accept: '/api/friends/accept',
+  /** POST `{ name }`: refuse the request that player sent (they may ask again later). */
+  refuse: '/api/friends/refuse',
+} as const
+
+/** A player as the friends list shows them: only the character's name (other players' ids never leave the server). */
+export interface FriendEntry {
+  name: string
+}
+
+export interface FriendList {
+  friends: FriendEntry[]
+  /** Requests waiting for this player's answer, oldest first. */
+  received: FriendEntry[]
+  /** Requests this player sent that the other has not answered yet. */
+  sent: FriendEntry[]
+}
+
+/**
+ * What a request did: `enviado` waits for the other's answer (also when it was already sent: a request is never
+ * stored twice); `aceito` made them friends at once (the other had already asked); `amigos` they already were.
+ */
+export type FriendRequestOutcome = 'enviado' | 'aceito' | 'amigos'
+
+export interface FriendRequestReply {
+  outcome: FriendRequestOutcome
+  /** The other player's name as they wrote it (the player may have typed it in another case or without accents). */
+  name: string
+}
+
+/** Why a friendship route said no (the `error` of the answer). */
+export const FRIEND_REFUSAL = {
+  /** No player has that name. */
+  unknownName: 'ninguem-com-esse-nome',
+  /** The name is the player's own. */
+  self: 'voce-mesmo',
+  /** Accept or refuse: that player has no request waiting for this one. */
+  noRequest: 'sem-pedido',
+  /** The player has no character yet (cannot have friends before having a name). */
+  noCharacter: 'sem-personagem',
+} as const
+export type FriendRefusal = (typeof FRIEND_REFUSAL)[keyof typeof FRIEND_REFUSAL]
+
+/**
+ * Notices the server pushes to a player wherever they are playing (farm or village room), so a request or an answer
+ * shows at once.
+ */
+export const SOCIAL_MSG = {
+  /** server -> player: someone asked to be your friend (`FriendNotice`). */
+  friendRequest: 'friendRequest',
+  /** server -> player: someone accepted your request (`FriendNotice`). */
+  friendAccepted: 'friendAccepted',
+} as const
+
+export interface FriendNotice {
+  name: string
+}
