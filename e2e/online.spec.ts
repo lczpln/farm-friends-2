@@ -50,7 +50,11 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
 
   // A visitor (dev builds only) joins the same farm room by its name.
   const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
+  // The owner is told who came and who left (#169); watched from before, as the notice fades by itself.
+  const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
+  const arrived = noticeOnOwner(`Visita${tag} está na sua fazenda`)
   const visitorErrors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
+  await arrived
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
   await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
@@ -67,8 +71,10 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   expect(options.map((option) => option.action)).toEqual(['walk'])
   await expect(bubbleOf(visitor, 'till')).rejects.toThrow()
 
+  const left = noticeOnOwner(`Visita${tag} foi embora`)
   await visitor.close()
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0, null, { timeout: CLOSED_TAB_GONE_MS })
+  await left
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])
 })

@@ -39,7 +39,19 @@ export const FARM_MSG = {
   correct: 'correct',
   /** server -> everyone on the farm: Danilo says something on his midnight round. */
   danilo: 'danilo',
+  /** server -> owner: a visitor came onto the farm or left it (`VisitorNotice`, #169). */
+  visitor: 'visitor',
 } as const
+
+/** What a visitor did, told to the owner while they are on the farm (#169). */
+export const VISITOR_EVENT = { arrived: 'arrived', left: 'left' } as const
+export type VisitorEvent = (typeof VISITOR_EVENT)[keyof typeof VISITOR_EVENT]
+
+export interface VisitorNotice {
+  event: VisitorEvent
+  /** The visitor's character name. */
+  name: string
+}
 
 /** The refusal for a command the server could not read (no seq is used up by it). */
 export const MALFORMED_COMMAND_REFUSAL = 'malformed-command'

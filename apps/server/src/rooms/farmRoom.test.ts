@@ -58,6 +58,8 @@ import {
   SOCIAL_MSG,
   type FriendList,
   type FriendNotice,
+  VISITOR_EVENT,
+  type VisitorNotice,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -303,9 +305,13 @@ describe('farm room', () => {
       const owner = await newFarmer('Zeca', 'Sítio do Zeca')
       const visitor = await newFarmer('Mané', 'Sítio do Mané')
       const ownerRoom = await joinRoom(owner.cookie)
+      const visits = inbox<VisitorNotice>(ownerRoom, FARM_MSG.visitor)
       const visitorRoom = await joinRoom(visitor.cookie, 'sitio do zeca')
+      const visitorHears = inbox<VisitorNotice>(visitorRoom, FARM_MSG.visitor)
       expect(visitorRoom.roomId).toBe(ownerRoom.roomId)
       await until(() => stateOf(ownerRoom).farmers.size === 2 && stateOf(visitorRoom).farmers.size === 2)
+      // The owner on the farm is told who came (#169).
+      expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
@@ -333,7 +339,20 @@ describe('farm room', () => {
 
       await visitorRoom.leave()
       await until(() => stateOf(ownerRoom).farmers.size === 1)
+      expect(await visits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
+      expect(visitorHears.count).toBe(0)
       await ownerRoom.leave()
+
+      // With the owner away nobody is told; coming back, the owner hears only of who arrives from then on.
+      const lateVisitor = await joinRoom(visitor.cookie, 'sitio do zeca')
+      const back = await joinRoom(owner.cookie)
+      const backVisits = inbox<VisitorNotice>(back, FARM_MSG.visitor)
+      const onFarm = () => [...(stateOf(back).farmers?.values() ?? [])].map((f) => f.name).sort()
+      await until(() => onFarm().join() === 'Mané,Zeca')
+      await lateVisitor.leave()
+      expect(await backVisits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
+      expect(backVisits.count).toBe(0)
+      await back.leave()
     },
     TIMEOUT_MS,
   )

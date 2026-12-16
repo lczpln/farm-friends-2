@@ -34,6 +34,9 @@ import {
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
+  VISITOR_EVENT,
+  type VisitorEvent,
+  type VisitorNotice,
   type DaniloSaidMessage,
   type DocMessage,
   type FarmCommand,
@@ -178,6 +181,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }),
     )
     this.sendDoc(client, doc)
+    if (!owner) this.tellOwner(VISITOR_EVENT.arrived, auth.name)
   }
 
   /**
@@ -215,6 +219,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.deps.store.markPlayerDirty(this.ownerId)
     }
     this.state.farmers.delete(client.sessionId)
+    if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
     if (farmer?.owner && !this.hasOwnerSeat()) {
       markPlayerLeft(this.farm.doc.progress, this.deps.now())
       this.deps.store.markPlayerDirty(this.ownerId)
@@ -449,6 +454,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       if (client.userData?.auth.playerId === this.ownerId && !client.userData.replaced) return client
     }
     return undefined
+  }
+
+  /** The owner, while on the farm, hears who came and went (#169); away, nobody is told. */
+  private tellOwner(event: VisitorEvent, name: string): void {
+    this.ownerClient()?.send(FARM_MSG.visitor, { event, name } satisfies VisitorNotice)
   }
 
   private hasOwnerSeat(): boolean {
