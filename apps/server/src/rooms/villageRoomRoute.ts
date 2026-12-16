@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify'
 import type { AccountService } from '../account/AccountService'
 import type { Auth } from '../auth/createAuth'
 import { HTTP_ERROR_CODE, HTTP_STATUS } from '../http/httpErrors'
+import { refuseStaleClient } from '../http/protocolVersion'
 import type { GameStore } from '../store/GameStore'
 import type { GameRooms } from './attachGameRooms'
 import { FARM_ROOM_ERROR } from './farmRoomRoute'
@@ -21,6 +22,7 @@ export interface VillageRoomRouteDeps {
  */
 export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoomRouteDeps): void {
   app.post(VILLAGE_ROOM_JOIN_PATH, async (request, reply) => {
+    if (refuseStaleClient(request, reply)) return reply
     const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
     const playerId = session.user.id

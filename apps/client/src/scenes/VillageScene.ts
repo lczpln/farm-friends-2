@@ -45,6 +45,7 @@ import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
+import { reloadIfOutdated } from '../net/outdatedClient'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
@@ -185,6 +186,7 @@ export class VillageScene extends Phaser.Scene {
     } catch (error) {
       sync?.stop()
       void room?.leave()
+      if (reloadIfOutdated(error, this, loading)) return
       console.error('[village] could not join the village room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
