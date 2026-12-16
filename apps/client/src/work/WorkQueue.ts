@@ -10,7 +10,7 @@ import {
 } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { nearestJob, type Job } from './nearestJob'
-import { WorkMarks } from './WorkMarks'
+import { WorkMarks, type WorkMarkRefuseLook } from './WorkMarks'
 
 const CELL_CENTRE = 0.5
 
@@ -66,8 +66,8 @@ export class WorkQueue {
   }
 
   /** Shakes a brief mark on a cell whose work was refused, then removes it. */
-  refuse(cell: Job): void {
-    this.marks.refuse(cell)
+  refuse(cell: Job, look?: WorkMarkRefuseLook): void {
+    this.marks.refuse(cell, look)
   }
 
   /** Drops every mark and stops the work (a walk order or the keyboard takes over). */

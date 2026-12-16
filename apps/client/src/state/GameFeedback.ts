@@ -20,6 +20,8 @@ export interface FeedbackEvents {
   canRefused: Record<string, never>
   /** The can was filled at the well (over the farmer). */
   canFilled: { screenX: number; screenY: number }
+  /** An action was refused for lack of energy (optionally on a plot cell). */
+  noEnergy: { cell?: { u: number; v: number } }
   /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */
   paid: { reis: number; from?: { x: number; y: number }; afterMs?: number }
 }

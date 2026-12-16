@@ -47,6 +47,8 @@ export interface FishingHooks {
   play: (soundId: string) => void
   /** A world point on the screen. */
   toScreen: ToScreen
+  /** A cast was refused for lack of energy (#293). */
+  noEnergy: () => void
 }
 
 /**
@@ -110,7 +112,8 @@ export class FishingSpot {
     this.lastReel = undefined
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
-      this.toast.show(FISHING_TEXT.refused[outcome.refusal] ?? FISHING_TEXT.escaped.gone)
+      if (outcome.refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
+      else this.toast.show(FISHING_TEXT.refused[outcome.refusal] ?? FISHING_TEXT.escaped.gone)
       return false
     }
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
@@ -266,7 +269,8 @@ export class FishingSpot {
       return
     }
     if (this.state !== FISHING_STATE.casting) return
-    this.toast.show(FISHING_TEXT.refused[refusal] ?? FISHING_TEXT.escaped.gone)
+    if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
+    else this.toast.show(FISHING_TEXT.refused[refusal] ?? FISHING_TEXT.escaped.gone)
     this.stop()
   }
 
