@@ -161,6 +161,10 @@ it was drawn by the same artist as that house.
   (`collectShipping` in the `tick` command, run by the room); the bag panel shows views as tabs (`farm/bagViews.ts`: Bolsa + a provisional seed
   shop; the box's Vender + Na caixa). No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
   items from a client; checks that need time to pass run on the server (`apps/server` farmRoom.test.ts fakes its clock).
+  One exception (Lucas 2026-12-15), dev-login servers only (`FF2_DEV_LOGIN=1`, which production refuses to start with):
+  `POST /api/dev/clock {offsetMs}` shifts the server's game clock (`DEV_CLOCK_PATH`, `ServerClock`; 404 elsewhere) and the
+  seat option `startAs` (`?nivel=5&reis=500`) starts the dev player at that Nível and purse. The clock is the whole
+  server's, so `e2e/dev-hooks.spec.ts` runs in its own Playwright project after the others and puts it back.
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
   (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,
