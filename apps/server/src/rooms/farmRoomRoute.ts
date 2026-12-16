@@ -19,6 +19,7 @@ import type { Auth } from '../auth/createAuth'
 import type { Database } from '../db/database'
 import { farms } from '../db/schema'
 import { HTTP_ERROR_CODE, HTTP_STATUS } from '../http/httpErrors'
+import { refuseStaleClient } from '../http/protocolVersion'
 import type { GameStore } from '../store/GameStore'
 import type { GameRooms } from './attachGameRooms'
 import type { FarmWorlds } from './farmWorld'
@@ -48,6 +49,7 @@ export const FARM_ROOM_ERROR = {
  */
 export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteDeps): void {
   app.post<{ Body: JoinFarmRequest | undefined }>(FARM_ROOM_JOIN_PATH, async (request, reply) => {
+    if (refuseStaleClient(request, reply)) return reply
     const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
     const playerId = session.user.id

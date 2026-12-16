@@ -27,6 +27,9 @@ export const DEV_START_PARAM = 'inicio'
 export const DEV_LEVEL_PARAM = 'nivel'
 export const DEV_REIS_PARAM = 'reis'
 
+/** A page built for another protocol version says so on the loading sign for this long, then reloads (#164). */
+export const UPDATING = { text: 'Atualizando...', reloadAfterMs: 800 } as const
+
 /** What the farm says about its connection to the game server (pt-BR, in-game text). */
 export const CONNECTION_TEXT = {
   connecting: 'Conectando...',
