@@ -21,8 +21,14 @@ export interface FriendEntry {
   name: string
 }
 
+/** A friend also shows their Nível (the player row's mirror, refreshed by the flush every few seconds). */
+export interface Friend extends FriendEntry {
+  level: number
+}
+
 export interface FriendList {
-  friends: FriendEntry[]
+  /** By name. */
+  friends: Friend[]
   /** Requests waiting for this player's answer, oldest first. */
   received: FriendEntry[]
   /** Requests this player sent that the other has not answered yet. */

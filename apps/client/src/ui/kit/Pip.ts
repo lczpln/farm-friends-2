@@ -1,0 +1,128 @@
+import type Phaser from 'phaser'
+import { COUNT_FONT_KEY } from '../../constants/entry'
+import { addScreenText } from '../paperSlice'
+
+/** How a pip looks and moves: a small disc with a dark rim and a light dot at its upper left. */
+export interface PipLook {
+  /** Texture key, one per look. */
+  key: string
+  /** Diameter in screen px. */
+  size: number
+  colours: { fill: number; light: number; rim: number }
+  /** It bounces once when it appears. */
+  bounce: { scale: number; ms: number }
+  /** While shown it breathes this much, this slowly (none when absent). */
+  breathe?: { scale: number; ms: number }
+}
+
+/**
+ * A pip on a button's rim saying something waits there (the Bolsa's green "new", the Nível's red "friend request").
+ * With `showCount` it carries a number in the counting font (the menu's Amigos row).
+ */
+export class Pip {
+  private readonly disc: Phaser.GameObjects.Image
+  private readonly count: Phaser.GameObjects.BitmapText | undefined
+  private shown = false
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly look: PipLook,
+    depth: number,
+    showCount = false,
+  ) {
+    ensurePipTexture(scene, look)
+    this.disc = scene.add.image(0, 0, look.key).setScrollFactor(0).setDepth(depth).setVisible(false)
+    this.count = showCount ? addScreenText(scene, COUNT_FONT_KEY).setOrigin(0.5, 0.5).setDepth(depth) : undefined
+    this.count?.setVisible(false)
+  }
+
+  get visible(): boolean {
+    return this.shown
+  }
+
+  /** Shows the pip (bouncing in when it was hidden), with `count` when it carries one; 0 hides it. */
+  show(count = 1): void {
+    if (count <= 0) return this.hide()
+    this.count?.setText(String(count))
+    const appearing = !this.shown
+    this.shown = true
+    this.setPartsVisible(true)
+    if (appearing) this.bounce()
+  }
+
+  hide(): void {
+    this.shown = false
+    this.scene.tweens.killTweensOf(this.parts())
+    this.setPartsVisible(false)
+  }
+
+  setDepth(depth: number): void {
+    this.disc.setDepth(depth)
+    this.count?.setDepth(depth)
+  }
+
+  /** Follows its owner (hidden owners hide it too, without forgetting it is due). */
+  setPosition(x: number, y: number, alpha = 1, ownerVisible = true): void {
+    const px = Math.round(x)
+    const py = Math.round(y)
+    this.disc.setPosition(px, py).setAlpha(alpha)
+    this.count?.setPosition(px, py).setAlpha(alpha)
+    this.setPartsVisible(this.shown && ownerVisible)
+  }
+
+  private parts(): Phaser.GameObjects.Components.Transform[] {
+    return this.count ? [this.disc, this.count] : [this.disc]
+  }
+
+  private setPartsVisible(visible: boolean): void {
+    this.disc.setVisible(visible)
+    this.count?.setVisible(visible)
+  }
+
+  private bounce(): void {
+    const { scale, ms } = this.look.bounce
+    const parts = this.parts()
+    this.scene.tweens.killTweensOf(parts)
+    for (const part of parts) part.setScale(0)
+    this.scene.tweens.add({
+      targets: parts,
+      scale: { from: 0, to: 1 },
+      duration: ms,
+      ease: 'Back.easeOut',
+      easeParams: [scale],
+      onComplete: () => this.breathe(),
+    })
+  }
+
+  private breathe(): void {
+    const breathe = this.look.breathe
+    if (!breathe || !this.shown) return
+    this.scene.tweens.add({
+      targets: this.parts(),
+      scale: breathe.scale,
+      duration: breathe.ms,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1,
+    })
+  }
+}
+
+/** The pip's disc, drawn once pixel by pixel. */
+function ensurePipTexture(scene: Phaser.Scene, { key, size, colours }: PipLook): void {
+  if (scene.textures.exists(key)) return
+  const g = scene.make.graphics({}, false)
+  const r = size / 2
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x + 0.5 - r, y + 0.5 - r)
+      if (d > r) continue
+      g.fillStyle(d > r - 1 ? colours.rim : colours.fill).fillRect(x, y, 1, 1)
+    }
+  }
+  // The light at the upper left, two pixels of the disc's own size.
+  const light = Math.round(r * 0.6)
+  g.fillStyle(colours.light).fillRect(light, light, 2, 1)
+  g.generateTexture(key, size, size)
+  g.destroy()
+}

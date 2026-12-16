@@ -1,4 +1,10 @@
-import type { CharacterLook } from '@ff2/shared'
+import {
+  FRIEND_ROUTES,
+  type CharacterLook,
+  type FriendEntry,
+  type FriendList,
+  type FriendRequestReply,
+} from '@ff2/shared'
 import { API, GOOGLE_PROVIDER } from '../constants/account'
 import {
   AccountError,
@@ -59,6 +65,22 @@ export class HttpAccountGateway implements AccountGateway {
 
   createFarm(name: string): Promise<FarmSummary> {
     return this.call<FarmSummary>('POST', API.farm, { name })
+  }
+
+  getFriends(): Promise<FriendList> {
+    return this.call<FriendList>('GET', FRIEND_ROUTES.list)
+  }
+
+  requestFriend(name: string): Promise<FriendRequestReply> {
+    return this.call<FriendRequestReply>('POST', FRIEND_ROUTES.request, { name })
+  }
+
+  acceptFriend(name: string): Promise<FriendEntry> {
+    return this.call<FriendEntry>('POST', FRIEND_ROUTES.accept, { name })
+  }
+
+  refuseFriend(name: string): Promise<FriendEntry> {
+    return this.call<FriendEntry>('POST', FRIEND_ROUTES.refuse, { name })
   }
 
   private async call<T>(method: string, url: string, body?: unknown): Promise<T> {

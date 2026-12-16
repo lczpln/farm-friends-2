@@ -43,11 +43,12 @@ export class FriendService {
       .where(or(eq(friendships.playerA, playerId), eq(friendships.playerB, playerId)))
       .orderBy(asc(friendships.createdAt))
     const others = rows.map((row) => (row.playerA === playerId ? row.playerB : row.playerA))
-    const names = await this.namesOf(others)
+    const named = await this.namesOf(others)
     const list: FriendList = { friends: [], received: [], sent: [] }
     rows.forEach((row, i) => {
-      const entry: FriendEntry = { name: names.get(others[i]!) ?? '' }
-      if (row.status === 'accepted') list.friends.push(entry)
+      const other = named.get(others[i]!) ?? { name: '', level: 1 }
+      const entry: FriendEntry = { name: other.name }
+      if (row.status === 'accepted') list.friends.push({ name: other.name, level: other.level })
       else if (row.requesterId === playerId) list.sent.push(entry)
       else list.received.push(entry)
     })
@@ -147,13 +148,13 @@ export class FriendService {
     return row ?? null
   }
 
-  private async namesOf(ids: readonly string[]): Promise<Map<string, string>> {
+  private async namesOf(ids: readonly string[]): Promise<Map<string, { name: string; level: number }>> {
     if (ids.length === 0) return new Map()
     const rows = await this.db
-      .select({ id: players.id, name: players.name })
+      .select({ id: players.id, name: players.name, level: players.level })
       .from(players)
       .where(inArray(players.id, [...ids]))
-    return new Map(rows.map((row) => [row.id, row.name]))
+    return new Map(rows.map((row) => [row.id, { name: row.name, level: row.level }]))
   }
 
   private tell(playerId: string, type: string, name: string): void {

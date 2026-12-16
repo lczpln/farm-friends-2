@@ -5,6 +5,7 @@ import { CONNECTION_TEXT } from '../constants/net'
 import { VISIT_LABEL } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { listenForFriends } from '../net/FriendNotices'
 import { ownFarmerName } from '../net/ownFarmerName'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -67,6 +68,7 @@ export class FarmUi {
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
+    listenForFriends(scene, room, this.toast, (id) => this.audio.play(id))
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)

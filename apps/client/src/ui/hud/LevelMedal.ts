@@ -1,9 +1,11 @@
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
+import { FRIEND_PIP } from '../../constants/friends'
 import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { pressFeel, pulseFeel } from '../kit/feel'
+import { Pip } from '../kit/Pip'
 import { Sparks } from '../kit/Sparks'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
@@ -22,6 +24,8 @@ export class LevelMedal {
   private readonly numberShadow: Phaser.GameObjects.BitmapText
   private readonly shadow: DropShadow
   private readonly sparks: Sparks
+  /** Red while a friend request waits for an answer (#165). */
+  private readonly pip: Pip
   private readonly canvas: Phaser.Textures.CanvasTexture
   private readonly pixels: ImageData
   private shown = 0
@@ -67,6 +71,7 @@ export class LevelMedal {
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(this.scene, this.parts()))
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress)
     this.sparks = new Sparks(scene, XP_RING.sparks, UI_DEPTH + HUD_LAYER.medalNumber, XP_RING.sparkIcon)
+    this.pip = new Pip(scene, FRIEND_PIP, UI_DEPTH + HUD_LAYER.medalNumber)
     this.paint(share)
   }
 
@@ -81,6 +86,14 @@ export class LevelMedal {
     this.disc.setPosition(x, y)
     this.shadow.follow()
     this.placeNumber()
+    this.placePip()
+  }
+
+  /** Friend requests waiting: the red dot shows (bouncing in, then breathing) while there is one. */
+  setRequests(waiting: number): void {
+    if (waiting > 0) this.pip.show()
+    else this.pip.hide()
+    this.placePip()
   }
 
   centre(): { x: number; y: number } {
@@ -154,6 +167,7 @@ export class LevelMedal {
     this.number.setDepth(UI_DEPTH + number)
     this.numberShadow.setDepth(UI_DEPTH + number)
     this.shadow.setLayer(raised ? MENU_LAYER.medalShadow : HUD_LAYER.medalShadow)
+    this.pip.setDepth(UI_DEPTH + number)
     if (raised) this.ring.setTintMode(Phaser.TintModes.ADD).setTint(MENU.litRing)
     else this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
   }
@@ -163,6 +177,7 @@ export class LevelMedal {
     this.away = away
     for (const part of this.parts()) part.setVisible(!away)
     this.shadow.setVisible(!away)
+    this.placePip()
     if (away || !land) return
     const parts = this.parts()
     this.scene.tweens.killTweensOf(parts)
@@ -212,6 +227,10 @@ export class LevelMedal {
     const y = Math.round(this.disc.y - this.number.height / 2) + this.number.height / 2
     this.number.setPosition(x, y)
     this.numberShadow.setPosition(x + MEDAL_NUMBER.shadowOffset, y + MEDAL_NUMBER.shadowOffset)
+  }
+
+  private placePip(): void {
+    this.pip.setPosition(this.disc.x + FRIEND_PIP.offsetX, this.disc.y + FRIEND_PIP.offsetY, 1, !this.away)
   }
 
   private paint(share: number): void {

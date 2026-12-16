@@ -111,12 +111,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -204,12 +200,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -219,9 +211,7 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -285,9 +275,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -452,12 +440,8 @@
           "name": "farms_owner_id_players_id_fk",
           "tableFrom": "farms",
           "tableTo": "players",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -467,9 +451,7 @@
         "farms_name_key_unique": {
           "name": "farms_name_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "name_key"
-          ]
+          "columns": ["name_key"]
         }
       },
       "policies": {},
@@ -528,12 +510,8 @@
           "name": "friend_invites_inviter_id_players_id_fk",
           "tableFrom": "friend_invites",
           "tableTo": "players",
-          "columnsFrom": [
-            "inviter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["inviter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -608,12 +586,8 @@
           "name": "friendships_player_a_players_id_fk",
           "tableFrom": "friendships",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_a"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_a"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -621,12 +595,8 @@
           "name": "friendships_player_b_players_id_fk",
           "tableFrom": "friendships",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_b"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_b"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -634,10 +604,7 @@
       "compositePrimaryKeys": {
         "friendships_player_a_player_b_pk": {
           "name": "friendships_player_a_player_b_pk",
-          "columns": [
-            "player_a",
-            "player_b"
-          ]
+          "columns": ["player_a", "player_b"]
         }
       },
       "uniqueConstraints": {},
@@ -694,12 +661,8 @@
           "name": "player_docs_player_id_players_id_fk",
           "tableFrom": "player_docs",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -773,12 +736,8 @@
           "name": "players_id_user_id_fk",
           "tableFrom": "players",
           "tableTo": "user",
-          "columnsFrom": [
-            "id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -788,9 +747,7 @@
         "players_name_key_unique": {
           "name": "players_name_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "name_key"
-          ]
+          "columns": ["name_key"]
         }
       },
       "policies": {},

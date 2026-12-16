@@ -1,0 +1,16 @@
+{
+ "id": "hud-amigos-campo",
+ "label": "HUD: campo do nome do amigo",
+ "mode": "screen",
+ "size": [
+  356,
+  72
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "encaixe"
+ },
+ "items": []
+}

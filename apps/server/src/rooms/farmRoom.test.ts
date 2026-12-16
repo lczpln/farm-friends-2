@@ -899,8 +899,8 @@ describe('friends', () => {
     expect(await ask(rosa.cookie, FRIEND_ROUTES.accept, 'Tião')).toEqual([404, { error: 'sem-pedido' }])
 
     expect(await ask(tiao.cookie, FRIEND_ROUTES.accept, 'rosa')).toEqual([200, { name: 'Rosa' }])
-    expect(await listOf(rosa.cookie)).toEqual({ friends: [{ name: 'Tião' }], received: [], sent: [] })
-    expect(await listOf(tiao.cookie)).toEqual({ friends: [{ name: 'Rosa' }], received: [], sent: [] })
+    expect(await listOf(rosa.cookie)).toEqual({ friends: [{ name: 'Tião', level: 1 }], received: [], sent: [] })
+    expect(await listOf(tiao.cookie)).toEqual({ friends: [{ name: 'Rosa', level: 1 }], received: [], sent: [] })
     expect(await ask(tiao.cookie, FRIEND_ROUTES.request, 'Rosa')).toEqual([200, { outcome: 'amigos', name: 'Rosa' }])
 
     // A refused request is gone, quietly, so they may ask again.
@@ -912,7 +912,7 @@ describe('friends', () => {
     // Asking someone who already asked you accepts their request.
     await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
     expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Dora')).toEqual([200, { outcome: 'aceito', name: 'Dora' }])
-    expect((await listOf(rosa.cookie)).friends).toEqual([{ name: 'Dora' }, { name: 'Tião' }])
+    expect((await listOf(rosa.cookie)).friends.map((friend) => friend.name)).toEqual(['Dora', 'Tião'])
   })
 
   it('tells a player at once, in the room where they play, of a request and of its acceptance', async () => {

@@ -52,6 +52,8 @@ export class WoodSheet {
   private open = false
   /** The motion: how far from its place the sheet is (towards the button it came from), and its fade. */
   private offset = 0
+  /** Sideways, while one sheet slides in or out in another's place. */
+  private offsetX = 0
   private alpha = 1
   /** The sheet's resting place: the frame's top left. */
   private place = { x: 0, y: 0 }
@@ -94,7 +96,7 @@ export class WoodSheet {
 
   /** Open and done moving (scripted checks aim only at a still sheet). */
   get isSettled(): boolean {
-    return this.open && this.offset === 0
+    return this.open && this.offset === 0 && this.offsetX === 0
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
@@ -123,6 +125,55 @@ export class WoodSheet {
     return opening
   }
 
+  /**
+   * Shows the sheet sliding in sideways from `side` (-1 from the left, 1 from the right) as another sheet slides out:
+   * the menu and the friends sheet trade places.
+   */
+  slideIn(place: { x: number; y: number }, side: -1 | 1): void {
+    this.open = true
+    this.place = { x: Math.round(place.x), y: Math.round(place.y) }
+    const { width, height } = this.scene.scale
+    this.dim.setSize(width, height)
+    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
+    this.setShown(true)
+    const { slide, slideMs } = WOOD_SHEET.motion
+    this.offset = 0
+    this.offsetX = slide * side
+    this.alpha = FEEL.popStartAlpha
+    this.layout()
+    this.scene.tweens.killTweensOf(this)
+    this.scene.tweens.add({
+      targets: this,
+      offsetX: 0,
+      alpha: 1,
+      duration: slideMs,
+      ease: 'Back.easeOut',
+      onUpdate: () => this.layout(),
+      onComplete: () => this.layout(),
+    })
+  }
+
+  /** Slides out sideways towards `side` and hides, quietly: another sheet is taking its place (no close sound). */
+  slideOut(side: -1 | 1): void {
+    if (!this.open) return
+    this.open = false
+    this.scene.tweens.killTweensOf(this)
+    const { slide, slideMs } = WOOD_SHEET.motion
+    this.scene.tweens.add({
+      targets: this,
+      offsetX: slide * side,
+      alpha: 0,
+      duration: slideMs,
+      ease: 'Quad.easeIn',
+      onUpdate: () => this.layout(),
+      onComplete: () => {
+        this.offsetX = 0
+        this.setShown(false)
+        this.options.onHidden()
+      },
+    })
+  }
+
   /** Drops out and hides; the owner hears it at once (its sound) and again once it is gone. */
   hide(): void {
     if (!this.open) return
@@ -146,7 +197,7 @@ export class WoodSheet {
 
   /** Lays the sheet and the owner's content out again (after the owner changed what it shows). */
   layout(): void {
-    const x = this.place.x
+    const x = Math.round(this.place.x + this.offsetX)
     const y = Math.round(this.place.y + this.offset)
     const a = this.alpha
     const border = this.options.border
@@ -165,6 +216,7 @@ export class WoodSheet {
 
   private springIn(): void {
     const { springFrom, openMs } = WOOD_SHEET.motion
+    this.offsetX = 0
     this.offset = springFrom * this.towardsButton
     this.alpha = FEEL.popStartAlpha
     this.layout()

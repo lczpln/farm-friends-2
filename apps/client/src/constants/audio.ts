@@ -28,6 +28,8 @@ export const SOUND = {
   dice: 'ui_dado',
   denied: 'ui_negado',
   confirm: 'ui_confirmar',
+  /** A notice that something came for the player (a friend request, a friend's answer). */
+  notification: 'notificacao',
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',
