@@ -31,6 +31,10 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   },
   /** 5 -> 6: wild things grow on free grass (#147); the count of hours starts the next time the farm is seen. */
   5: (doc) => ({ ...doc, wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID } }),
+  /** 6 -> 7: the mine (#179): no rock hit yet. */
+  6: (doc) => ({ ...doc, mine: { day: 0, hits: {} } }),
+  /** 7 -> 8: Tia Lurdinha's seed crate (#135): nothing drawn yet, the first settle draws today's seeds. */
+  7: (doc) => ({ ...doc, seedCrate: { day: 0, stock: {} } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

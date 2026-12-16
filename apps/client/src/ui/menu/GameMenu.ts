@@ -7,6 +7,7 @@ import { withLevel } from '../../audio/soundSettings'
 import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
+import { FriendsRow } from './FriendsRow'
 import { PlayerCard, type PlayerCardInfo } from './PlayerCard'
 import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
@@ -38,6 +39,7 @@ export class GameMenu {
   private readonly strap: Phaser.GameObjects.Image
   private anchor: MenuAnchor = { medalX: 0, left: 0, top: 0 }
   private readonly card: PlayerCard
+  private readonly friends: FriendsRow
   private readonly divider: Phaser.GameObjects.Rectangle
   private readonly soundButton: SoundButton
   private readonly soundWord: Phaser.GameObjects.BitmapText
@@ -51,6 +53,8 @@ export class GameMenu {
     private readonly play: PlaySound,
     /** The menu opens or starts to close (the HUD raises and lights its medal while it is open). */
     private readonly onOpenChange: (open: boolean) => void,
+    /** The Amigos row: the HUD slides the friends sheet in, in the menu's place. */
+    onFriends: () => void,
   ) {
     this.prefs = SoundPrefs.of(scene.game)
     this.sheet = new WoodSheet(scene, {
@@ -73,6 +77,10 @@ export class GameMenu {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.strap)
     this.card = new PlayerCard(scene)
+    this.friends = new FriendsRow(scene, () => {
+      this.play(SOUND.tap)
+      onFriends()
+    })
     this.divider = scene.add
       .rectangle(0, 0, 1, MENU.divider.width, MENU.divider.colour)
       .setOrigin(0, 0)
@@ -99,6 +107,7 @@ export class GameMenu {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
       this.sheet.owns(gameObject) ||
+      this.friends.owns(gameObject) ||
       this.soundButton.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
@@ -107,6 +116,35 @@ export class GameMenu {
   /** The speaker's middle on the screen, once the menu is still (scripted checks tap there). */
   soundButtonCentre(): { x: number; y: number } | null {
     return this.isSettled ? this.soundButton.centre() : null
+  }
+
+  /** The Amigos row's middle on the screen, once the menu is still (scripted checks tap there). */
+  friendsRowCentre(): { x: number; y: number } | null {
+    return this.isSettled ? this.friends.centre() : null
+  }
+
+  /** Friend requests waiting for an answer: the Amigos row's red count. */
+  setFriendRequests(waiting: number): void {
+    this.friends.setCount(waiting)
+  }
+
+  /** The friends sheet takes the menu's place: the menu slides out to the left, quietly. */
+  slideAway(): void {
+    this.sheet.slideOut(-1)
+  }
+
+  /** Back from the friends sheet: the menu slides in again from the left. */
+  slideBack(): void {
+    this.card.show(this.info())
+    this.showSettings()
+    this.setContentVisible(true)
+    this.anchor = this.place()
+    this.sheet.slideIn({ x: this.anchor.left, y: this.anchor.top }, -1)
+  }
+
+  /** Where the menu hangs now (the friends sheet hangs in the same place). */
+  placeNow(): MenuAnchor {
+    return this.place()
   }
 
   toggle(): void {
@@ -151,6 +189,7 @@ export class GameMenu {
 
   private setContentVisible(visible: boolean): void {
     this.card.setVisible(visible)
+    this.friends.setVisible(visible)
     this.strap.setVisible(visible)
     this.divider.setVisible(visible)
     this.soundButton.setVisible(visible)
@@ -166,7 +205,9 @@ export class GameMenu {
     this.strap.setPosition(this.anchor.medalX, y + MENU.border).setAlpha(alpha)
     let top = y + MENU.border + MENU.padding
     this.card.layout(left, top, alpha)
-    top += MENU.card.height
+    top += MENU.card.height + MENU.sectionGap
+    this.friends.setTopLeft(left, top, right, alpha)
+    top += MENU.friendsRow
 
     const dividerY = top + Math.round(MENU.divider.gap / 2)
     this.divider

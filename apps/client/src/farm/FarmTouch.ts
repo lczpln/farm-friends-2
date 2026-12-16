@@ -1,4 +1,4 @@
-import { CROPS, doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import { doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -16,7 +16,7 @@ import { isWildAction, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
-import type { ActionBubbles } from '../interaction/ActionBubbles'
+import type { ActionBubbles, ActionCounts } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
@@ -41,6 +41,7 @@ import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
 import type { FarmWorkFlow } from './FarmWorkFlow'
+import { bagSeeds } from './seedBag'
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -185,6 +186,11 @@ export class FarmTouch {
     p.painter.press(choice.action, cellOf(choice.tile.x, choice.tile.y), choice.seedId)
   }
 
+  /** A greyed-out bubble was tapped (Plantar with no seeds): it shook; the refusal's sound. */
+  onBubbleRefused(): void {
+    this.parts.audio.play(SOUND.denied)
+  }
+
   /** A bubble was chosen. */
   onAction(choice: ChosenAction): void {
     const p = this.parts
@@ -203,7 +209,9 @@ export class FarmTouch {
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
     } else if (choice.action === ACTION.ship) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openShippingBox())
-    else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
+    else if (choice.action === ACTION.crateBuy) {
+      p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openSeedCrate())
+    } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
   }
@@ -239,7 +247,7 @@ export class FarmTouch {
   private openBubbles(target: Interactable, cell: Cell): void {
     const shown = this.shownTarget(target, cell)
     this.lastTapped = shown
-    this.parts.bubbles.show(shown)
+    this.parts.bubbles.show(shown, this.actionCounts(shown))
     this.parts.audio.play(SOUND.bubbles)
   }
 
@@ -257,6 +265,12 @@ export class FarmTouch {
       actions: this.parts.plots!.actionsAt(u, v, target.actions),
       outline: { ...target.outline, images: crop ? [crop] : [] },
     }
+  }
+
+  /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */
+  private actionCounts(target: Interactable): ActionCounts {
+    if (!target.actions.includes(ACTION.plant)) return {}
+    return { [ACTION.plant]: bagSeeds(this.parts.store.doc.inventory).length }
   }
 
   /** Painting actions, and planting once a seed is picked. "Plantar" itself opens the seed arc. */
@@ -308,12 +322,10 @@ export class FarmTouch {
     const p = this.parts
     const target = this.lastTapped
     if (!target) return
-    const seeds: BubbleOption[] = []
-    for (let i = CROPS.length - 1; i >= 0 && seeds.length < MAX_SEED_BUBBLES; i--) {
-      const crop = CROPS[i]!
-      const count = p.store.doc.inventory.find((s) => s.itemId === crop.seedId && s.quality === 0)?.qty ?? 0
-      if (count > 0) seeds.push({ action: ACTION.plant, iconId: crop.seedId, seedId: crop.seedId, count })
-    }
+    const seeds: BubbleOption[] = bagSeeds(p.store.doc.inventory)
+      .slice(0, MAX_SEED_BUBBLES)
+      .map(({ seedId, count }) => ({ action: ACTION.plant, iconId: seedId, seedId, count }))
+    // The Plantar bubble is greyed out when the bag has none; this only catches the bag emptied while it was open.
     if (seeds.length === 0) {
       p.audio.play(SOUND.denied)
       return

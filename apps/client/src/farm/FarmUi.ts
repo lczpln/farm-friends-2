@@ -5,7 +5,9 @@ import { CONNECTION_TEXT } from '../constants/net'
 import { VISIT_LABEL } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { listenForFriends } from '../net/FriendNotices'
 import { ownFarmerName } from '../net/ownFarmerName'
+import { listenForVisits } from '../net/VisitNotices'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { BagPanel } from '../ui/BagPanel'
@@ -50,6 +52,8 @@ export class FarmUi {
   readonly veil: Veil
   readonly takenOver: TakenOverPanel
   readonly levelUp: LevelUpCelebration
+  /** Icons flying across the screen (harvests into the bag, coins into the réis). */
+  readonly flying: FlyingIcons
 
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
@@ -67,6 +71,18 @@ export class FarmUi {
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
+    listenForFriends(
+      scene,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
+    listenForVisits(
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
+    this.flying = new FlyingIcons(scene)
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
@@ -82,7 +98,7 @@ export class FarmUi {
       raiseFarmer: (depth) => player.setRaised(depth),
     })
     new FarmFeel(feedback, {
-      flying: new FlyingIcons(scene),
+      flying: this.flying,
       labels: new FloatingLabels(scene),
       stars: new StarReveal(scene),
       levelUp: this.levelUp,

@@ -11,11 +11,14 @@ import { createHttpApp } from './http/createHttpApp'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
+import { registerMineRoomRoute } from './rooms/mineRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
+import { FriendService } from './social/FriendService'
+import { PlayerNotices } from './social/PlayerNotices'
 
 /** Listen on every interface (inside a container the proxy reaches the server from outside). */
 const LISTEN_HOST = '0.0.0.0'
@@ -44,7 +47,9 @@ export async function startGameServer(
 
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
-  const http = createHttpApp({ auth, accounts, onError })
+  const notices = new PlayerNotices()
+  const friends = new FriendService(db, notices)
+  const http = createHttpApp({ auth, accounts, friends, onError })
   const clock = new ServerClock()
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
@@ -54,6 +59,7 @@ export async function startGameServer(
     maps: await loadWorldMaps(worlds.plain.map),
     now: clock.now,
     random: Math.random,
+    notices,
   })
   registerFarmRoomRoute(http, {
     auth,
@@ -62,12 +68,14 @@ export async function startGameServer(
     store,
     rooms,
     worlds,
+    friends,
     allowVisits: !config.production,
     allowDevStart: config.devLogin,
   })
   // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
   if (config.devLogin) registerDevClockRoute(http, clock)
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
+  registerMineRoomRoute(http, { auth, accounts, store, rooms })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })

@@ -8,6 +8,8 @@ export const ITEM_KIND = {
   fish: 'fish',
   /** What clearing the farm gives (lenha, capim): sold cheap, kept for repairs and crafts later. */
   material: 'material',
+  /** What the mine gives (copper, silver, gold): smelted into bars, never sold to Danilo in the beta (mine.md). */
+  ore: 'ore',
 } as const
 /** Kinds the shipping box takes. */
 export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]

@@ -21,6 +21,7 @@ import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
+import { SeedCrate } from '../farm/SeedCrate'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
@@ -93,6 +94,8 @@ export class FarmScene extends Phaser.Scene {
   private player!: Player
   private store!: PlayerStore
   private session: FarmSession | undefined
+  /** Tia Lurdinha's seed crate by the gate (#135). */
+  private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
   private remoteFarmers: RemoteFarmers | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
@@ -236,6 +239,7 @@ export class FarmScene extends Phaser.Scene {
     this.groundLayer = new GroundLayer(this, this.mapKey, this.ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, bounds)
     this.well = pieceImages.find((image) => image.name === FARM_PIECE.well)
+    this.seedCrateImage = pieceImages.find((image) => image.name === FARM_PIECE.seedCrate)
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
@@ -283,11 +287,11 @@ export class FarmScene extends Phaser.Scene {
       this.connection = undefined
     })
     this.interactions = new Interactions(this.map, pieceImages)
-    this.bubbles = new ActionBubbles(
-      this,
-      (choice) => this.touch.onAction(choice),
-      (choice) => this.touch.onBubblePress(choice),
-    )
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.touch.onAction(choice),
+      onPress: (choice) => this.touch.onBubblePress(choice),
+      onRefuse: () => this.touch.onBubbleRefused(),
+    })
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
     this.look.addFarmer(this, this.player.sprite)
@@ -401,6 +405,7 @@ export class FarmScene extends Phaser.Scene {
       bagViews: this.ui.bagViews,
       well: this.well,
       fishing: this.fishing,
+      seedCrate: session.canWork ? this.makeSeedCrate(session) : undefined,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
     this.workFlow = new FarmWorkFlow({
@@ -451,6 +456,22 @@ export class FarmScene extends Phaser.Scene {
       danilo: () => this.danilo,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+    })
+  }
+
+  /** The seed crate's sheet and its feel (#135). */
+  private makeSeedCrate(session: FarmSession): SeedCrate {
+    const image = this.seedCrateImage
+    return new SeedCrate({
+      scene: this,
+      session,
+      bag: this.ui.bag,
+      hud: this.ui.hud,
+      toast: this.ui.toast,
+      audio: this.ui.audio,
+      flying: this.ui.flying,
+      image,
+      onScreen: () => (image ? this.space.toScreen(image.getCenter()) : this.space.payoutFrom()),
     })
   }
 

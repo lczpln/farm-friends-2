@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 6
+export const PLAYER_DOC_VERSION = 8
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -63,6 +63,32 @@ export interface PlayerDoc {
   mailbox: Letter[]
   /** The line in the water and the fisher's album (version 2). */
   fishing: FishingState
+  /** The mine rocks this player hit today (version 7, #179): each player breaks each rock once a day. */
+  mine: MineDayState
+  /** Tia Lurdinha's seed crate at the gate (version 8, #135): the seeds of the day and what is left of each. */
+  seedCrate: SeedCrateState
+}
+
+/**
+ * The seeds of the day in the crate (#135): drawn at the first settle of each Brasília day (farming/seedCrate.ts); the
+ * basic seeds are always there and not kept here.
+ */
+export interface SeedCrateState {
+  /** The Brasília day (`brazilDay`) of the draw; 0 before the first. */
+  day: number
+  /** Units left of each seed of the day, by seed id. */
+  stock: Record<string, number>
+}
+
+/**
+ * A Lavra's rocks are the same for everyone on a floor; the blows and the ore are each player's own (docs/design/mine.md,
+ * decided 2026-12-15): a rock this player broke stays broken for them only, until the rocks are drawn again at 05:00.
+ */
+export interface MineDayState {
+  /** The mine day (`mineDay`) these hits belong to; hits of an older day are gone. */
+  day: number
+  /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; at its hits to break it is broken. */
+  hits: Record<string, number>
 }
 
 export interface FarmInfo {

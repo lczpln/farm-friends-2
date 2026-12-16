@@ -107,6 +107,15 @@ it was drawn by the same artist as that house.
   `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
   (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
   (`WILD_APPEAR_FEEL`).
+- Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
+  hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
+  (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the
+  server's dice when the day is first settled (the farm `tick` or a buy), 20 each per day. The client's `farm/SeedCrate`
+  is the Bolsa tab 'Caixote'; a new day's draw closes an open sheet with a toast.
+- Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
+  is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
+  the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
+  (05:00 Brasília) and their hits per rock, so never keep breakable state in the room. Ores: items `minerio-*`, kind `ore`.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
@@ -186,8 +195,8 @@ it was drawn by the same artist as that house.
   with `answeredSeq` and the owner sends again only the commands after it (the server ignores a seq it already took;
   the client queues nothing while down). The scene stays; `net/ConnectionWatch` shows "Reconectando...". Only a
   lost seat reloads the farm. A second owner seat ends the first with `FARM_CLOSE.replaced` (no reconnect).
-  `pnpm perf` walks alone and with 4 visitor bots (`apps/server/src/testing/visitorBots.ts`). Visiting another farm is
-  dev builds only in M3 (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
+  `pnpm perf` walks alone and with 4 visitor bots (`apps/server/src/testing/visitorBots.ts`). A visit needs an accepted friendship with the
+  owner (the seat route answers 403 `nao-e-amigo` otherwise, #167); dev builds may visit any farm (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
   Lucas 2026-12-07) + a dev-login preview of the client (`playwright.config.ts`).
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in

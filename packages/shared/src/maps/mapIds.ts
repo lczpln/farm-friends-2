@@ -1,7 +1,7 @@
 import type { Biome } from '../account/biomes'
 
 /** The game's maps (file names in maps/ without .tmj) and the spawns their doors lead to. */
-export const MAP_ID = { farm: 'farm', village: 'vila' } as const
+export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina' } as const
 export type MapId = (typeof MAP_ID)[keyof typeof MAP_ID]
 
 /**
@@ -33,6 +33,10 @@ export const MAP_SPAWN = {
   farmFromVillage: 'da-vila',
   /** In the village: inside its gate, coming from a farm. */
   villageFromFarm: 'da-fazenda',
+  /** In the village: at the mine's mouth, coming up from the mine. */
+  villageFromMine: 'da-mina',
+  /** In the mine: at the foot of the way down, coming from the village. */
+  mineFromVillage: 'da-vila',
 } as const
 
 const MAP_IDS: ReadonlySet<string> = new Set(Object.values(MAP_ID))

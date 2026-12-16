@@ -46,6 +46,7 @@ import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
+import { listenForFriends } from '../net/FriendNotices'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { ownFarmer } from '../net/ownFarmer'
@@ -94,6 +95,10 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.coin,
   SOUND.sell,
   SOUND.buy,
+  // Friends (#165): the sheet's answers and the notices from the room.
+  SOUND.confirm,
+  SOUND.itemIn,
+  SOUND.notification,
 ]
 
 /** What the room said on joining: the player's own doc and where they stand. */
@@ -250,13 +255,11 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
-    this.bubbles = new ActionBubbles(
-      this,
-      (choice) => this.onAction(choice),
-      () => undefined,
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.onAction(choice),
       // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
-      () => this.hud.bottom,
-    )
+      topInset: () => this.hud.bottom,
+    })
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
     const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
@@ -273,6 +276,12 @@ export class VillageScene extends Phaser.Scene {
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
+    listenForFriends(
+      this,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
     this.talk = new NpcTalk(
       this,
       room,

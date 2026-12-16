@@ -10,6 +10,14 @@ import {
   MAP_SPAWN,
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
+  MINE_ROOM_JOIN_PATH,
+  MINE_MSG,
+  MINE_OPEN_LEVEL,
+  MINE_ENERGY_PER_HIT,
+  MINE_TEST_ROCKS,
+  MATERIAL_ID,
+  energyAt,
+  type MineHitAppliedReply,
   type TravelReply,
   canTill,
   cropById,
@@ -46,6 +54,12 @@ import {
   epochHourOf,
   grownSpots,
   GROWN_WILD_FIRST_ID,
+  FRIEND_ROUTES,
+  SOCIAL_MSG,
+  type FriendList,
+  type FriendNotice,
+  VISITOR_EVENT,
+  type VisitorNotice,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -53,6 +67,8 @@ import { createAuth } from '../auth/createAuth'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
 import { ENV, loadServerConfig } from '../config/env'
 import { createHttpApp } from '../http/createHttpApp'
+import { FriendService } from '../social/FriendService'
+import { PlayerNotices } from '../social/PlayerNotices'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
@@ -60,6 +76,7 @@ import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
+import { registerMineRoomRoute } from './mineRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
@@ -83,6 +100,8 @@ let maps: WorldMaps
 let stop: () => Promise<void>
 /** How far the server clock runs ahead of the real one: a test moves it to see crops grow and midnight pass. */
 let clockShiftMs = 0
+/** What the farm seat route allows: dev builds visit any farm; a test turns that off to play as production does. */
+const routeFlags = { allowVisits: true }
 /** The server's dice: 0 unless a test needs another roll (most rules give the least on 0). */
 let diceRoll = 0
 
@@ -104,7 +123,9 @@ beforeAll(async () => {
   )
   const spawn = { mapId: 'farm', ...world.map.spawns.values().next().value! }
   const accounts = new AccountService({ db, store, spawn })
-  const app = createHttpApp({ auth, accounts, onError: (error) => console.error(error) })
+  const notices = new PlayerNotices()
+  const friends = new FriendService(db, notices)
+  const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
     store,
@@ -112,9 +133,24 @@ beforeAll(async () => {
     maps,
     now: () => Date.now() + clockShiftMs,
     random: () => diceRoll,
+    notices,
   })
-  registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
+  registerFarmRoomRoute(app, {
+    auth,
+    accounts,
+    db,
+    store,
+    rooms,
+    worlds,
+    friends,
+    // Read on every request: a test turns visits off to play as production does.
+    get allowVisits() {
+      return routeFlags.allowVisits
+    },
+    allowDevStart: true,
+  })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
+  registerMineRoomRoute(app, { auth, accounts, store, rooms })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
     await rooms.close()
@@ -269,9 +305,13 @@ describe('farm room', () => {
       const owner = await newFarmer('Zeca', 'Sítio do Zeca')
       const visitor = await newFarmer('Mané', 'Sítio do Mané')
       const ownerRoom = await joinRoom(owner.cookie)
+      const visits = inbox<VisitorNotice>(ownerRoom, FARM_MSG.visitor)
       const visitorRoom = await joinRoom(visitor.cookie, 'sitio do zeca')
+      const visitorHears = inbox<VisitorNotice>(visitorRoom, FARM_MSG.visitor)
       expect(visitorRoom.roomId).toBe(ownerRoom.roomId)
       await until(() => stateOf(ownerRoom).farmers.size === 2 && stateOf(visitorRoom).farmers.size === 2)
+      // The owner on the farm is told who came (#169).
+      expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
@@ -299,7 +339,20 @@ describe('farm room', () => {
 
       await visitorRoom.leave()
       await until(() => stateOf(ownerRoom).farmers.size === 1)
+      expect(await visits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
+      expect(visitorHears.count).toBe(0)
       await ownerRoom.leave()
+
+      // With the owner away nobody is told; coming back, the owner hears only of who arrives from then on.
+      const lateVisitor = await joinRoom(visitor.cookie, 'sitio do zeca')
+      const back = await joinRoom(owner.cookie)
+      const backVisits = inbox<VisitorNotice>(back, FARM_MSG.visitor)
+      const onFarm = () => [...(stateOf(back).farmers?.values() ?? [])].map((f) => f.name).sort()
+      await until(() => onFarm().join() === 'Mané,Zeca')
+      await lateVisitor.leave()
+      expect(await backVisits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
+      expect(backVisits.count).toBe(0)
+      await back.leave()
     },
     TIMEOUT_MS,
   )
@@ -370,6 +423,57 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
         await applied.next()
         expect(doc.shipping.lastPayout?.seen).toBe(true)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'sells seeds only by the seed crate, by day and by night, with the seeds of the day drawn at midnight',
+    async () => {
+      const owner = await newFarmer('Caixote', 'Sítio do Caixote')
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = 7
+      doc.wallet.reis = 10_000
+      const crate = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.seedCrate)!
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next() // the joining tick draws today's seeds
+        return { room, applied, refused }
+      }
+      const buy = (seq: number, seedId: string, qty: number) => ({ seq, command: { type: 'buySeed', seedId, qty } })
+      try {
+        let { room, applied, refused } = await join()
+        expect(doc.seedCrate.stock).toEqual({ 'semente-cenoura': 20 })
+        // Away from the crate (the farmer starts in the yard): nothing is sold.
+        room.send(FARM_MSG.command, buy(1, 'semente-rabanete', 1))
+        expect((await refused.next()).refusal).toBe('too-far')
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // By the crate, at 02:00 Brasília: the basic seeds and the seed of the day, the latter only while it lasts.
+        clockShiftMs = untilBrazilHour(2)
+        doc.location = { mapId: 'farm', x: crate.position.x - 1, y: crate.position.y }
+        ;({ room, applied, refused } = await join())
+        room.send(FARM_MSG.command, buy(1, 'semente-rabanete', 30))
+        room.send(FARM_MSG.command, buy(2, 'semente-cenoura', 15))
+        await applied.next()
+        await applied.next()
+        room.send(FARM_MSG.command, buy(3, 'semente-cenoura', 10))
+        expect((await refused.next()).refusal).toBe('sold-out')
+        expect(doc.seedCrate.stock['semente-cenoura']).toBe(5)
+        await room.leave()
+
+        // The next day, a full crate.
+        clockShiftMs += DAY_MS
+        ;({ room } = await join())
+        expect(doc.seedCrate.stock['semente-cenoura']).toBe(20)
         await room.leave()
       } finally {
         clockShiftMs = 0
@@ -860,3 +964,227 @@ describe('village rooms', () => {
     TIMEOUT_MS,
   )
 })
+
+describe('friends', () => {
+  const visitStatus = async (cookie: string, farm: string) =>
+    (await post(FARM_ROOM_JOIN_PATH, cookie, { visit: farm })).status
+
+  const ask = async (cookie: string, path: string, name: unknown) => {
+    const response = await post(path, cookie, { name })
+    return [response.status, await response.json()] as const
+  }
+  const listOf = async (cookie: string) =>
+    (await (await post(FRIEND_ROUTES.list, cookie, undefined, 'GET')).json()) as FriendList
+
+  it('lets a player visit only the farm of an accepted friend (production rule), a dev build any farm', async () => {
+    const owner = await newFarmer('Anita', 'Sítio da Anita')
+    const guest = await newFarmer('Beto', 'Sítio do Beto')
+    routeFlags.allowVisits = false
+    try {
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
+      expect(await post(FARM_ROOM_JOIN_PATH, guest.cookie, { visit: 'sitio da anita' }).then((r) => r.json())).toEqual({
+        error: 'nao-e-amigo',
+      })
+      // A pending request is not a friendship.
+      await ask(guest.cookie, FRIEND_ROUTES.request, 'Anita')
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(403)
+      await ask(owner.cookie, FRIEND_ROUTES.accept, 'Beto')
+      // Friends visit each other's farm, and a name that is no farm is not found.
+      expect(await visitStatus(guest.cookie, 'sitio da anita')).toBe(200)
+      expect(await visitStatus(owner.cookie, 'sitio do beto')).toBe(200)
+      expect(await visitStatus(guest.cookie, 'sitio que nao existe')).toBe(404)
+    } finally {
+      routeFlags.allowVisits = true
+    }
+    // Dev builds still visit anyone (?debug&visitar=).
+    const stranger = await newFarmer('Caco', 'Sítio do Caco')
+    expect(await visitStatus(stranger.cookie, 'sitio da anita')).toBe(200)
+  })
+
+  it('makes two players friends by character name only once the other accepts, never twice', async () => {
+    const rosa = await newFarmer('Rosa', 'Sítio da Rosa')
+    const tiao = await newFarmer('Tião', 'Sítio do Tião')
+    const dora = await newFarmer('Dora', 'Sítio da Dora')
+
+    expect((await post(FRIEND_ROUTES.list, undefined, undefined, 'GET')).status).toBe(401)
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Ninguém Aqui')).toEqual([
+      404,
+      { error: 'ninguem-com-esse-nome' },
+    ])
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'ROSA')).toEqual([400, { error: 'voce-mesmo' }])
+
+    // Case and accents do not count; the answer names the player as they wrote it. Asking again stores nothing new.
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, ' tiao ')).toEqual([200, { outcome: 'enviado', name: 'Tião' }])
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Tião')).toEqual([200, { outcome: 'enviado', name: 'Tião' }])
+    expect(await listOf(rosa.cookie)).toEqual({ friends: [], received: [], sent: [{ name: 'Tião' }] })
+    expect(await listOf(tiao.cookie)).toEqual({ friends: [], received: [{ name: 'Rosa' }], sent: [] })
+    // Only the one asked can answer.
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.accept, 'Tião')).toEqual([404, { error: 'sem-pedido' }])
+
+    expect(await ask(tiao.cookie, FRIEND_ROUTES.accept, 'rosa')).toEqual([200, { name: 'Rosa' }])
+    expect(await listOf(rosa.cookie)).toEqual({ friends: [{ name: 'Tião', level: 1 }], received: [], sent: [] })
+    expect(await listOf(tiao.cookie)).toEqual({ friends: [{ name: 'Rosa', level: 1 }], received: [], sent: [] })
+    expect(await ask(tiao.cookie, FRIEND_ROUTES.request, 'Rosa')).toEqual([200, { outcome: 'amigos', name: 'Rosa' }])
+
+    // A refused request is gone, quietly, so they may ask again.
+    await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.refuse, 'Dora')).toEqual([200, { name: 'Dora' }])
+    expect(await listOf(dora.cookie)).toEqual({ friends: [], received: [], sent: [] })
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.refuse, 'Dora')).toEqual([404, { error: 'sem-pedido' }])
+
+    // Asking someone who already asked you accepts their request.
+    await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
+    expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Dora')).toEqual([200, { outcome: 'aceito', name: 'Dora' }])
+    expect((await listOf(rosa.cookie)).friends.map((friend) => friend.name)).toEqual(['Dora', 'Tião'])
+  })
+
+  it('tells a player at once, in the room where they play, of a request and of its acceptance', async () => {
+    const nina = await newFarmer('Nina', 'Sítio da Nina')
+    const caio = await newFarmer('Caio', 'Sítio do Caio')
+    const ninaFarm = await joinRoom(nina.cookie)
+    const caioFarm = await joinRoom(caio.cookie)
+    const requests = inbox<FriendNotice>(ninaFarm, SOCIAL_MSG.friendRequest)
+    const accepted = inbox<FriendNotice>(caioFarm, SOCIAL_MSG.friendAccepted)
+
+    await ask(caio.cookie, FRIEND_ROUTES.request, 'Nina')
+    expect(await requests.next()).toEqual({ name: 'Caio' })
+    await ask(nina.cookie, FRIEND_ROUTES.accept, 'Caio')
+    expect(await accepted.next()).toEqual({ name: 'Nina' })
+
+    await ninaFarm.leave()
+    await caioFarm.leave()
+  })
+})
+
+describe('mine rooms', () => {
+  const STONE = MINE_TEST_ROCKS[0]!
+  const SILVER = MINE_TEST_ROCKS[2]!
+  /** Puts a player in the mine, at the foot of the way in or beside a rock, with the Nível that opens it. */
+  const enterMine = (id: string, at: { x: number; y: number } = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!) => {
+    const doc = store.getPlayer(id)!
+    doc.location = { mapId: MAP_ID.mine, ...at }
+    doc.progress.level = MINE_OPEN_LEVEL
+    return doc
+  }
+  const besideStone = { x: STONE.x, y: STONE.y + 1 }
+
+  it(
+    'seats miners on one floor, sees them walk, and lets them back up to the village through the way up',
+    async () => {
+      const lu = await newFarmer('LuMina', 'Sítio da Lu mina')
+      const bia = await newFarmer('BiaMina', 'Sítio da Bia mina')
+      // On the farm the mine hands out no seat.
+      expect(await (await post(MINE_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
+      const arrival = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
+      enterMine(lu.id)
+      enterMine(bia.id)
+      const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      expect(biaMine.roomId).toBe(luMine.roomId)
+      await until(() => stateOf(biaMine).farmers?.size === 2 && stateOf(luMine).farmers?.size === 2)
+      // Steps are checked against the mine's map.
+      const corrections = inbox<{ x: number; y: number }>(luMine, FARM_MSG.correct)
+      luMine.send(FARM_MSG.move, { x: arrival.x - 15, y: arrival.y, facing: 'left', moving: true })
+      expect(await corrections.next()).toEqual(arrival)
+      // The way up: refused from afar, through when at the door.
+      const trip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
+      luMine.send(TRAVEL_MSG.travel, { door: 'para-vila' })
+      expect((await trip.next()).mapId).toBeNull()
+      await luMine.leave()
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, ...doorCentre(maps.mine.doors[0]!) }
+      const luAtDoor = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const up = inbox<TravelReply>(luAtDoor, TRAVEL_MSG.traveled)
+      luAtDoor.send(TRAVEL_MSG.travel, { door: 'para-vila' })
+      expect(await up.next()).toEqual({ door: 'para-vila', mapId: MAP_ID.village })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.village,
+        ...maps.village.spawns.get(MAP_SPAWN.villageFromMine)!,
+      })
+      await luAtDoor.leave()
+      await biaMine.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'validates a blow on the server: it spends the hitter energy, the ore is theirs, and a refused one sends the doc back',
+    async () => {
+      const lu = await newFarmer('LuPica', 'Sítio da Lu pica')
+      const bia = await newFarmer('BiaPica', 'Sítio da Bia pica')
+      const luDoc = enterMine(lu.id, besideStone)
+      enterMine(bia.id, besideStone)
+      const energyBefore = energyAt(luDoc.energy, Date.now() + clockShiftMs)
+      const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const applied = inbox<MineHitAppliedReply>(luMine, MINE_MSG.hitApplied)
+      const refused = inbox<RefusedMessage>(luMine, FARM_MSG.refused)
+      const biaApplied = inbox<MineHitAppliedReply>(biaMine, MINE_MSG.hitApplied)
+      await until(() => stateOf(luMine).farmers?.size === 2)
+
+      luMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      const first = await applied.next()
+      expect(first.result).toMatchObject({ broken: false, hitsLeft: 1 })
+      expect(energyBefore - energyAt(first.doc.energy, Date.now() + clockShiftMs)).toBeCloseTo(MINE_ENERGY_PER_HIT, 0)
+      luMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
+      expect((await applied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: MATERIAL_ID.pedra }] })
+      const luStone = totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)
+      expect(luStone).toBeGreaterThan(0)
+
+      // The rock is Lu's to break once a day: Bia breaks the same rock for herself, with her own blows and stone.
+      biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      expect((await biaApplied.next()).result).toMatchObject({ broken: false, hitsLeft: 1 })
+      biaMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
+      expect((await biaApplied.next()).result).toMatchObject({ broken: true })
+      expect(totalOf(store.getPlayer(bia.id)!.inventory, MATERIAL_ID.pedra)).toBeGreaterThan(0)
+      expect(totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)).toBe(luStone)
+
+      // A rock Lu broke today, a rock that is not on the floor and a rock out of reach are refused with the doc.
+      luMine.send(MINE_MSG.hit, { seq: 3, rockId: STONE.id })
+      expect(await refused.next()).toMatchObject({ seq: 3, refusal: 'rock-broken' })
+      luMine.send(MINE_MSG.hit, { seq: 4, rockId: 999 })
+      expect(await refused.next()).toMatchObject({ seq: 4, refusal: 'no-rock' })
+      luMine.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
+      expect(await refused.next()).toMatchObject({ seq: 5, refusal: 'too-far' })
+      await luMine.leave()
+      await biaMine.leave()
+
+      // The floor's room closes when everyone leaves; coming back gives no fresh rock (the day is in the doc).
+      const back = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const backRefused = inbox<RefusedMessage>(back, FARM_MSG.refused)
+      back.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      expect(await backRefused.next()).toMatchObject({ seq: 1, refusal: 'rock-broken' })
+      await back.leave()
+
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, x: SILVER.x, y: SILVER.y + 1 }
+      const again = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const againRefused = inbox<RefusedMessage>(again, FARM_MSG.refused)
+      again.send(MINE_MSG.hit, { seq: 1, rockId: SILVER.id })
+      expect(await againRefused.next()).toMatchObject({ seq: 1, refusal: 'tool-too-weak' })
+      // A blow out of order sends the doc and runs nothing.
+      const docs = inbox<DocMessage>(again, FARM_MSG.doc)
+      again.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
+      expect((await docs.next()).answeredSeq).toBe(1)
+      await again.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it('keeps a player below the opening Nível from mining', async () => {
+    const lu = await newFarmer('LuCedo', 'Sítio da Lu cedo')
+    enterMine(lu.id, besideStone).progress.level = MINE_OPEN_LEVEL - 1
+    const mine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+    const refused = inbox<RefusedMessage>(mine, FARM_MSG.refused)
+    mine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+    expect(await refused.next()).toMatchObject({ seq: 1, refusal: 'mine-locked' })
+    await mine.leave()
+  })
+})
+
+/** The clock shift that brings the server's clock to the next `hour`:00 Brasília (UTC-3). */
+function untilBrazilHour(hour: number): number {
+  const now = Date.now()
+  const target = new Date(now)
+  target.setUTCHours(hour + 3, 0, 0, 0)
+  while (target.getTime() <= now) target.setTime(target.getTime() + DAY_MS)
+  return target.getTime() - now
+}

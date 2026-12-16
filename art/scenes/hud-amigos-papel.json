@@ -1,0 +1,17 @@
+{
+ "id": "hud-amigos-papel",
+ "label": "HUD: papel da folha de amigos",
+ "mode": "screen",
+ "size": [
+  544,
+  740
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

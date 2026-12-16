@@ -52,6 +52,7 @@ export interface StackCommand {
   quality: number
 }
 
+/** Buys seeds from Tia Lurdinha's crate at the farm gate (#135): the basic ones, or a seed of the day while it lasts. */
 export interface BuySeedCommand {
   type: typeof FARM_COMMAND.buySeed
   seedId: string

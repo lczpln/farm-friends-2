@@ -20,6 +20,7 @@ import type { Database } from '../db/database'
 import { farms } from '../db/schema'
 import { HTTP_ERROR_CODE, HTTP_STATUS } from '../http/httpErrors'
 import { refuseStaleClient } from '../http/protocolVersion'
+import type { FriendService } from '../social/FriendService'
 import type { GameStore } from '../store/GameStore'
 import type { GameRooms } from './attachGameRooms'
 import type { FarmWorlds } from './farmWorld'
@@ -30,7 +31,8 @@ export interface FarmRoomRouteDeps {
   db: Database
   store: GameStore
   rooms: GameRooms
-  /** Visiting another farm is for dev builds only in M3 (Lucas, 2026-12-07); friends and invites come in M5. */
+  friends: FriendService
+  /** Dev builds only: visit any farm by its name, friends or not (`?debug&visitar=`). */
   allowVisits: boolean
   /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
   allowDevStart: boolean
@@ -41,11 +43,13 @@ export const FARM_ROOM_ERROR = {
   noFarm: 'sem-fazenda',
   farmNotFound: 'fazenda-nao-encontrada',
   startBlocked: 'inicio-bloqueado',
+  /** Visiting needs an accepted friendship with the farm's owner (#167). */
+  notFriends: 'nao-e-amigo',
 } as const
 
 /**
  * Hands out a seat in a farm room. The session says who the player is and the server says which farm: one's own,
- * or (dev only) a farm by its name. The client then connects to the room with the seat.
+ * or a friend's by its name (any farm in dev builds). The client then connects to the room with the seat.
  */
 export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteDeps): void {
   app.post<{ Body: JoinFarmRequest | undefined }>(FARM_ROOM_JOIN_PATH, async (request, reply) => {
@@ -76,12 +80,15 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     }
     let owner = doc
     let ownerId: PlayerId = playerId
-    if (visit && deps.allowVisits) {
+    if (visit) {
       const found = await farmOwnerByName(deps.db, visit)
       const foundDoc = found ? deps.store.getPlayer(found) : undefined
       if (!found || !foundDoc) {
         return reply.status(HTTP_STATUS.notFound).send({ error: FARM_ROOM_ERROR.farmNotFound })
       }
+      // A visit is for friends (#167); dev builds may visit anyone, and one's own farm is always theirs.
+      const allowed = deps.allowVisits || found === playerId || (await deps.friends.areFriends(playerId, found))
+      if (!allowed) return reply.status(HTTP_STATUS.forbidden).send({ error: FARM_ROOM_ERROR.notFriends })
       ownerId = found
       owner = foundDoc
     }
