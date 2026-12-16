@@ -37,4 +37,26 @@ describe('WildWork', () => {
     expect(log).toEqual(['start cortar', 'start cortar', 'end'])
     expect(work.isBusy).toBe(false)
   })
+
+  it('pauses mid-swing into idle and resumes swinging once unpaused', () => {
+    const { player, log } = fakePlayer()
+    let landed = 0
+    const work = new WildWork(player, new CollisionGrid(10, 10), () => {
+      landed++
+      return 'done'
+    })
+    work.start({ spot, action: ACTION.chop, solid: false })
+    work.update(swing.impactMs - 10, false)
+    work.update(swing.durationMs, true)
+    expect(landed).toBe(0)
+    expect(work.isBusy).toBe(true)
+    expect(log).toEqual(['start cortar', 'end'])
+
+    work.update(16, false)
+    work.update(swing.impactMs, false)
+    work.update(swing.durationMs - swing.impactMs, false)
+    expect(landed).toBe(1)
+    expect(work.isBusy).toBe(false)
+    expect(log).toEqual(['start cortar', 'end', 'start cortar', 'end'])
+  })
 })

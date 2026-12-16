@@ -505,7 +505,7 @@ export class FarmScene extends Phaser.Scene {
     }
     // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
     this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      if (this.fishing?.active) this.fishing.tap()
+      if (!this.playBlocked && this.fishing?.active) this.fishing.tap()
     })
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer))
@@ -650,10 +650,11 @@ export class FarmScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.work.update(deltaMs)
-    this.clearing.update(deltaMs)
-    this.fishing?.update(deltaMs)
-    this.walker.update(deltaMs, this.playBlocked)
+    const paused = this.playBlocked
+    this.work.update(deltaMs, paused)
+    this.clearing.update(deltaMs, paused)
+    this.fishing?.update(deltaMs, paused)
+    this.walker.update(deltaMs, paused)
     this.farmerPin.update(this.time.now)
     this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
@@ -751,6 +752,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
   private onActionKey(): void {
+    if (this.playBlocked) return
     if (this.fishing?.active) this.fishing.tap()
     else this.openNearest()
   }

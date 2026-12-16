@@ -93,7 +93,13 @@ export class Player {
   }
 
   /** Advances the character by one frame; `screenX/Y` is the keyboard direction on screen (-1..1 each). */
-  update(deltaMs: number, screenX: number, screenY: number): void {
+  update(deltaMs: number, screenX: number, screenY: number, paused = false): void {
+    if (paused) {
+      this.moving = false
+      this.landed = false
+      this.syncSprites(false)
+      return
+    }
     const distance = (WALK_SPEED_TILES_PER_SECOND * deltaMs) / MS_PER_SECOND
     const startU = this.position.x
     const startV = this.position.y

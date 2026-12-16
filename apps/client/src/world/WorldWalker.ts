@@ -53,12 +53,16 @@ export class WorldWalker {
   }
 
   /**
-   * One frame: keyboard or path walking, the arrival action once the path is done, then the camera. `keysHeld`
-   * ignores the keyboard (the world cannot be played now, e.g. the connection is down).
+   * One frame: keyboard or path walking, the arrival action once the path is done, then the camera. `paused`
+   * freezes both keyboard and path walking (the world cannot be played now, e.g. the connection is down).
    */
-  update(deltaMs: number, keysHeld = false): void {
+  update(deltaMs: number, paused = false): void {
+    if (paused) {
+      this.player.update(deltaMs, 0, 0, true)
+      this.view.update(deltaMs)
+      return
+    }
     if (this.keyboard) this.keyboard.read(this.keyDirection)
-    if (keysHeld) this.keyDirection.x = this.keyDirection.y = 0
     if (this.keyDirection.x !== 0 || this.keyDirection.y !== 0) {
       this.follow()
       this.onArrival = undefined
