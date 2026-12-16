@@ -6,7 +6,10 @@ import { check as simCheck } from './sim'
 import { check as spendingCheck } from './spending-sim'
 
 // The balance rules of docs/design (each tool's --check). A failure lists the broken rules.
-describe('crop and economy balance', () => {
+/** The sims run months of play; a slow CI runner needs more than vitest's 5 s (season-sim takes 5.4 s there). */
+const SIM_TIMEOUT_MS = 30_000
+
+describe('crop and economy balance', { timeout: SIM_TIMEOUT_MS }, () => {
   it('climbs the crop ladder for every player type (sim)', () => expect(simCheck()).toEqual([]))
   it('keeps seasons within the allowed delay and loss (season-sim)', () => expect(seasonCheck()).toEqual([]))
   it('paces energy without starving the casual player (energy-sim)', () => expect(energyCheck()).toEqual([]))

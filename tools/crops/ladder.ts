@@ -34,8 +34,18 @@ export const XP_POWER = 0.8
 export const WATER_FACTOR: Readonly<Record<WaterNeed, number>> = { L: 1.3, M: 1.0, H: 0.7 }
 /** One full watering lasts this long (hours), best and worst case. */
 export const WET_HOURS = [36, 6] as const
-/** name -> [seed, price] hand fixes, if rounding breaks the rising profit/h. */
-export const OVERRIDES: Readonly<Record<string, readonly [number, number]>> = {}
+/**
+ * name -> [seed, price, xp] set by hand (#145, owner 2026-12-12): after tomato each crop gives about 15 % more profit
+ * and 5 % more XP per planting than the one before, so a slower crop pays more per harvest and for time away, and
+ * less per hour (the formula's rising profit/h ends at tomato).
+ */
+export const OVERRIDES: Readonly<Record<string, readonly [seed: number, price: number, xp: number]>> = {
+  Morango: [950, 420, 170],
+  'Batata-doce': [1100, 730, 175],
+  Mandioca: [1300, 670, 185],
+  Cana: [1400, 960, 195],
+  Café: [1700, 550, 205],
+}
 
 /** Friendly price steps: below each limit, round to its step. */
 const NICE_STEPS = [
@@ -78,8 +88,9 @@ export function build(): CropRow[] {
     const target = PROFIT_PER_HOUR_START * PROFIT_GROWTH ** i * hours
     let seed = nice(SEED_SHARE * target)
     let price = nice((target + seed) / units)
-    ;[seed, price] = OVERRIDES[name] ?? [seed, price]
-    return { name, minutes, units, water, level, seed, price, profit: price * units - seed, xp: cropXp(minutes) }
+    let xp = cropXp(minutes)
+    ;[seed, price, xp] = OVERRIDES[name] ?? [seed, price, xp]
+    return { name, minutes, units, water, level, seed, price, profit: price * units - seed, xp }
   })
 }
 

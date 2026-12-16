@@ -107,14 +107,17 @@ Fruit-tree months follow the sources in `crops-balance.md` and `crops-catalogue.
 
 ## 5. Does it break the pace? Simulation
 
-`pnpm exec tsx tools/crops/season-sim.ts` runs the `sim.ts` model for 60 days with the speed above, for every biome and
+`pnpm exec tsx tools/crops/season-sim.ts` runs the `sim.ts` model for 120 days (so the 2-looks player reaches the last crop's level) with the speed above, for every biome and
 four start months (players join at any time), against a world without seasons. Crops, XP curve (×8) and rested XP are
 the game's own (@ff2/shared).
 
-| Player | Days later to the last crop (café) | Money after 60 days | Plantings below full speed |
+| Player | Days later to the last crop (café) | Money after 120 days | Plantings below full speed |
 |---|---|---|---|
-| Casual (4 looks a day) | −0.6 to +2.4 | −1 to −6 % | 9–65 % |
-| Mínimo (2 looks a day) | 0 to +1.5 | 0 to −7 % | 19–75 % |
+| Casual (4 looks a day) | −0.5 to +12.8 | −5 to −23 % | 3–43 % |
+| Mínimo (2 looks a day) | −0.5 to +1.5 | 0 to −6 % | 17–61 % |
+
+The casual player's +12.8 days are the months-1 and 10 starts: with levels now taking about 3 days each past Nível 30
+(#144), one slow month moves the level-36 day by several days. Owner 2026-12-16: start hard and loosen later.
 
 - Seasons change **what** players plant (up to 3 in 4 plantings in some biome-months are not at full speed), but
   barely change **how fast** they progress.
@@ -126,8 +129,8 @@ the game's own (@ff2/shared).
   hardy crop in real life too). **Rule for every new crop:** every biome, every month, at least one crop of 8 h or
   more grows at full speed.
 
-`pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +4 days (casual) and +6 days (mínimo) to the
-last crop, and at most 16 % less money (15 % before the slower XP curve from Nível 20, #144), for every biome and start month. Run it after any crop or climate change.
+`pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +13 days (casual) and +6 days (mínimo) to the
+last crop (it was +4 and +6; a last crop never reached in the run fails), and at most 23 % less money (it was 15 %; the slower XP curve from Nível 20, #144, and the late crops, #145, moved it), for every biome and start month. Run it after any crop or climate change.
 
 **Not simulated yet:** stars (the ★★ cap), pests, the greenhouse and the off-season bonus; the real weather instead
 of monthly means.

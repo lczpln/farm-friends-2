@@ -23,11 +23,11 @@ const LADDER: readonly LadderRow[] = [
   ['abobora', 'Abóbora', 120, 15, 330, 880, 1, 92, medium],
   ['batata', 'Batata', 180, 18, 560, 370, 4, 127, medium],
   ['tomate', 'Tomate', 240, 21, 830, 440, 5, 160, high],
-  ['morango', 'Morango', 360, 24, 1400, 620, 6, 222, high],
-  ['batata-doce', 'Batata-doce', 480, 27, 2100, 1400, 4, 279, low],
-  ['mandioca', 'Mandioca', 600, 30, 2950, 1550, 5, 334, low],
-  ['cana', 'Cana', 720, 33, 3950, 2650, 4, 386, medium],
-  ['cafe', 'Café', 1080, 36, 6600, 2200, 8, 534, medium],
+  ['morango', 'Morango', 360, 24, 950, 420, 6, 170, high],
+  ['batata-doce', 'Batata-doce', 480, 27, 1100, 730, 4, 175, low],
+  ['mandioca', 'Mandioca', 600, 30, 1300, 670, 5, 185, low],
+  ['cana', 'Cana', 720, 33, 1400, 960, 4, 195, medium],
+  ['cafe', 'Café', 1080, 36, 1700, 550, 8, 205, medium],
 ]
 
 /**
