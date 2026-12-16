@@ -1,0 +1,27 @@
+import { schema, t, type SchemaType } from '@colyseus/schema'
+import { FarmerState } from './FarmRoomState'
+
+/** A rock on a mine floor: what it holds, where it stands and the blows it took from everyone (render data). */
+export const MineRockState = schema(
+  {
+    ore: t.string(),
+    x: t.float32(),
+    y: t.float32(),
+    hits: t.uint8(),
+    broken: t.boolean(),
+  },
+  'MineRock',
+)
+export type MineRockState = SchemaType<typeof MineRockState>
+
+/** A mine floor copy's render state: the players on it (same fields as on a farm) and its rocks. */
+export const MineRoomState = schema(
+  {
+    /** By session id. */
+    farmers: t.map(FarmerState),
+    /** By rock id. */
+    rocks: t.map(MineRockState),
+  },
+  'MineRoom',
+)
+export type MineRoomState = SchemaType<typeof MineRoomState>

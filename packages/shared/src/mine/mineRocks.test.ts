@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { energyAt } from '../energy/energy'
+import { countOf } from '../inventory/inventory'
+import { isSellableItem, itemInfo } from '../items/catalogue'
+import { MATERIAL_ID } from '../items/materials'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import type { PlayerDoc } from '../player/PlayerDoc'
+import {
+  MINE_ENERGY_PER_HIT,
+  MINE_HITS,
+  MINE_OPEN_LEVEL,
+  MINE_ORE,
+  MINE_ROCK_SIZE,
+  MINE_YIELD,
+  type MineOre,
+} from './constants'
+import {
+  MINE_REACH_TILES,
+  MINE_REFUSAL,
+  hitMineRock,
+  hitsToBreak,
+  type MineHitResult,
+  type MineRock,
+} from './mineRocks'
+import { ORE_ITEM_ID, itemOfOre } from './ores'
+
+const T0 = Date.UTC(2026, 11, 16, 12)
+const HERE = { x: 5, y: 5 }
+const LEAST = () => 0.99
+const MOST = () => 0
+
+function miner(level = MINE_OPEN_LEVEL, pickaxeTier = 0): PlayerDoc {
+  const doc = createPlayerDoc({
+    id: 'miner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'mina', x: 5, y: 5 },
+    now: T0,
+  })
+  doc.progress.level = level
+  doc.tools.tiers.picareta = pickaxeTier
+  doc.energy.current = doc.energy.max
+  doc.energy.updatedAt = T0
+  return doc
+}
+
+const rockOf = (ore: MineOre, x = 5, y = 6): MineRock => ({ id: 1, ore, x, y })
+
+/** Hits a rock until it breaks; returns the last result. */
+function breakRock(doc: PlayerDoc, rock: MineRock, random = LEAST): MineHitResult {
+  let result: MineHitResult | undefined
+  for (let hits = 0; hits < hitsToBreak(rock.ore); hits++) {
+    const outcome = hitMineRock(doc, rock, hits, HERE, T0, random)
+    if (typeof outcome === 'string') throw new Error(`refused: ${outcome}`)
+    result = outcome
+  }
+  return result!
+}
+
+describe('hitting a mine rock', () => {
+  it('breaks a small rock in 2 blows and a big one in 4, spending 2 energy each', () => {
+    for (const ore of Object.values(MINE_ORE)) {
+      const doc = miner(15, 2)
+      const before = energyAt(doc.energy, T0)
+      const last = breakRock(doc, rockOf(ore))
+      expect(last.broken).toBe(true)
+      expect(hitsToBreak(ore)).toBe(MINE_HITS[MINE_ROCK_SIZE[ore]])
+      expect(before - energyAt(doc.energy, T0)).toBe(hitsToBreak(ore) * MINE_ENERGY_PER_HIT)
+    }
+  })
+
+  it('says how many blows are left and gives nothing until the last one', () => {
+    const doc = miner()
+    const first = hitMineRock(doc, rockOf(MINE_ORE.stone), 0, HERE, T0, LEAST) as MineHitResult
+    expect(first).toMatchObject({ broken: false, hitsLeft: 1, drops: [] })
+    expect(countOf(doc.inventory, MATERIAL_ID.pedra)).toBe(0)
+  })
+
+  it('puts the ore in the bag within its yield range, a higher roll giving less', () => {
+    for (const ore of Object.values(MINE_ORE)) {
+      const { min, max } = MINE_YIELD[ore]
+      const most = miner(15, 2)
+      breakRock(most, rockOf(ore), MOST)
+      const least = miner(15, 2)
+      breakRock(least, rockOf(ore), LEAST)
+      expect(countOf(most.inventory, itemOfOre(ore))).toBe(max)
+      expect(countOf(least.inventory, itemOfOre(ore))).toBe(min)
+    }
+    expect(itemOfOre(MINE_ORE.stone)).toBe(MATERIAL_ID.pedra)
+    expect(itemOfOre(MINE_ORE.copper)).toBe(ORE_ITEM_ID.copper)
+  })
+
+  it('keeps the ores out of the shipping box in the beta (they are only smelted)', () => {
+    for (const id of [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver, ORE_ITEM_ID.gold]) {
+      expect(itemInfo(id)).toBeDefined()
+      expect(isSellableItem(id)).toBe(false)
+    }
+  })
+
+  it('gives side-work XP for each blow', () => {
+    const doc = miner()
+    const before = doc.progress.xp
+    hitMineRock(doc, rockOf(MINE_ORE.stone), 0, HERE, T0, LEAST)
+    expect(doc.progress.xp).toBeGreaterThan(before)
+  })
+
+  it('refuses without changing the doc: locked Nível, too far, a pickaxe too weak, no energy', () => {
+    const cases: [PlayerDoc, MineRock, string][] = [
+      [miner(MINE_OPEN_LEVEL - 1), rockOf(MINE_ORE.stone), MINE_REFUSAL.locked],
+      [miner(), rockOf(MINE_ORE.stone, 5 + MINE_REACH_TILES + 0.5, 5), MINE_REFUSAL.tooFar],
+      [miner(15, 0), rockOf(MINE_ORE.silver), MINE_REFUSAL.toolTooWeak],
+      [miner(15, 1), rockOf(MINE_ORE.gold), MINE_REFUSAL.toolTooWeak],
+    ]
+    const tired = miner()
+    tired.energy.current = MINE_ENERGY_PER_HIT - 1
+    cases.push([tired, rockOf(MINE_ORE.stone), MINE_REFUSAL.noEnergy])
+    for (const [doc, rock, refusal] of cases) {
+      const before = JSON.stringify(doc)
+      expect(hitMineRock(doc, rock, 0, HERE, T0, LEAST)).toBe(refusal)
+      expect(JSON.stringify(doc)).toBe(before)
+    }
+  })
+
+  it('lets the bronze pickaxe break silver and the silver one gold', () => {
+    expect(typeof hitMineRock(miner(15, 1), rockOf(MINE_ORE.silver), 0, HERE, T0, LEAST)).toBe('object')
+    expect(typeof hitMineRock(miner(15, 2), rockOf(MINE_ORE.gold), 0, HERE, T0, LEAST)).toBe('object')
+  })
+})

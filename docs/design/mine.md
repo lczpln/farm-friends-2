@@ -38,3 +38,15 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 | Copper | 20 | 27.5 | 30 | 35 | 33 | 31 | 27 |
 | Silver | 0 | 3 | 6 | 9.8 | 13.6 | 17.4 | 25 |
 | Gold | 0 | 0 | 0 | 0 | 2 | 5.34 | 12.02 |
+
+## In the code (issue #179)
+
+- Map id `mina` (`maps/mina.tmj`, a small test floor: the real floors come with #180). Its door `para-vila` leads to the
+  village spawn `da-mina`. No door of the farm or village leads to the mine yet, and the client has no mine scene, so
+  nobody arrives there until #180 and #184.
+- `MineRoom` (server): one room per floor copy, 30 players, rocks from `MINE_TEST_ROCKS` until #181. The blow is
+  `mine-hit { seq, rockId }`: the server checks Nível, reach, pickaxe tier and energy (`hitMineRock`, shared), spends
+  the hitter's energy, gives XP and puts the ore in the hitter's own doc, then answers `mine-hit-applied` or the farm's
+  `refused` with the whole doc.
+- Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
+- Not in #179: the daily draw of rocks (05:00), the passage rock, floors and the cart.

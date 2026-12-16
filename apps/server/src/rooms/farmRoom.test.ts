@@ -10,6 +10,14 @@ import {
   MAP_SPAWN,
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
+  MINE_ROOM_JOIN_PATH,
+  MINE_MSG,
+  MINE_OPEN_LEVEL,
+  MINE_ENERGY_PER_HIT,
+  MINE_TEST_ROCKS,
+  MATERIAL_ID,
+  energyAt,
+  type MineHitAppliedReply,
   type TravelReply,
   canTill,
   cropById,
@@ -60,6 +68,7 @@ import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
+import { registerMineRoomRoute } from './mineRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
@@ -115,6 +124,7 @@ beforeAll(async () => {
   })
   registerFarmRoomRoute(app, { auth, accounts, db, store, rooms, worlds, allowVisits: true, allowDevStart: true })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
+  registerMineRoomRoute(app, { auth, accounts, store, rooms })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
     await rooms.close()
@@ -860,3 +870,118 @@ describe('village rooms', () => {
     TIMEOUT_MS,
   )
 })
+
+describe('mine rooms', () => {
+  const STONE = MINE_TEST_ROCKS[0]!
+  const SILVER = MINE_TEST_ROCKS[2]!
+  /** Puts a player in the mine, at the foot of the way in or beside a rock, with the Nível that opens it. */
+  const enterMine = (id: string, at: { x: number; y: number } = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!) => {
+    const doc = store.getPlayer(id)!
+    doc.location = { mapId: MAP_ID.mine, ...at }
+    doc.progress.level = MINE_OPEN_LEVEL
+    return doc
+  }
+  const besideStone = { x: STONE.x, y: STONE.y + 1 }
+
+  it(
+    'seats miners on one floor, sees them walk, and lets them back up to the village through the way up',
+    async () => {
+      const lu = await newFarmer('LuMina', 'Sítio da Lu mina')
+      const bia = await newFarmer('BiaMina', 'Sítio da Bia mina')
+      // On the farm the mine hands out no seat.
+      expect(await (await post(MINE_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
+      const arrival = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
+      enterMine(lu.id)
+      enterMine(bia.id)
+      const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      expect(biaMine.roomId).toBe(luMine.roomId)
+      await until(() => stateOf(biaMine).farmers?.size === 2 && stateOf(luMine).farmers?.size === 2)
+      // Steps are checked against the mine's map.
+      const corrections = inbox<{ x: number; y: number }>(luMine, FARM_MSG.correct)
+      luMine.send(FARM_MSG.move, { x: arrival.x - 15, y: arrival.y, facing: 'left', moving: true })
+      expect(await corrections.next()).toEqual(arrival)
+      // The way up: refused from afar, through when at the door.
+      const trip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
+      luMine.send(TRAVEL_MSG.travel, { door: 'para-vila' })
+      expect((await trip.next()).mapId).toBeNull()
+      await luMine.leave()
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, ...doorCentre(maps.mine.doors[0]!) }
+      const luAtDoor = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const up = inbox<TravelReply>(luAtDoor, TRAVEL_MSG.traveled)
+      luAtDoor.send(TRAVEL_MSG.travel, { door: 'para-vila' })
+      expect(await up.next()).toEqual({ door: 'para-vila', mapId: MAP_ID.village })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.village,
+        ...maps.village.spawns.get(MAP_SPAWN.villageFromMine)!,
+      })
+      await luAtDoor.leave()
+      await biaMine.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'validates a blow on the server: it spends the hitter energy and gives stone, and a refused one sends the doc back',
+    async () => {
+      const lu = await newFarmer('LuPica', 'Sítio da Lu pica')
+      const bia = await newFarmer('BiaPica', 'Sítio da Bia pica')
+      const luDoc = enterMine(lu.id, besideStone)
+      enterMine(bia.id, besideStone)
+      const energyBefore = energyAt(luDoc.energy, Date.now() + clockShiftMs)
+      const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const applied = inbox<MineHitAppliedReply>(luMine, MINE_MSG.hitApplied)
+      const refused = inbox<RefusedMessage>(luMine, FARM_MSG.refused)
+      const biaApplied = inbox<MineHitAppliedReply>(biaMine, MINE_MSG.hitApplied)
+      await until(() => stateOf(luMine).farmers?.size === 2)
+
+      luMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      const first = await applied.next()
+      expect(first.result).toMatchObject({ broken: false, hitsLeft: 1 })
+      expect(energyBefore - energyAt(first.doc.energy, Date.now() + clockShiftMs)).toBeCloseTo(MINE_ENERGY_PER_HIT, 0)
+      // The blow is seen by the other miner on the same rock.
+      await until(() => (stateOf(biaMine) as unknown as MineView).rocks.get(String(STONE.id))?.hits === 1)
+
+      // The other miner's blow breaks it: the rock is gone for both, the stone goes to the one who broke it.
+      biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      expect((await biaApplied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: MATERIAL_ID.pedra }] })
+      expect(totalOf(store.getPlayer(bia.id)!.inventory, MATERIAL_ID.pedra)).toBeGreaterThan(0)
+      expect(totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)).toBe(0)
+      await until(() => (stateOf(luMine) as unknown as MineView).rocks.get(String(STONE.id))?.broken === true)
+
+      // A broken rock, a rock too hard for the iron pickaxe and a rock out of reach are refused with the doc.
+      luMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
+      expect(await refused.next()).toMatchObject({ seq: 2, refusal: 'no-rock' })
+      luMine.send(MINE_MSG.hit, { seq: 3, rockId: SILVER.id })
+      expect(await refused.next()).toMatchObject({ seq: 3, refusal: 'too-far' })
+      await luMine.leave()
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, x: SILVER.x, y: SILVER.y + 1 }
+      const again = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const againRefused = inbox<RefusedMessage>(again, FARM_MSG.refused)
+      again.send(MINE_MSG.hit, { seq: 1, rockId: SILVER.id })
+      expect(await againRefused.next()).toMatchObject({ seq: 1, refusal: 'tool-too-weak' })
+      // A blow out of order sends the doc and runs nothing.
+      const docs = inbox<DocMessage>(again, FARM_MSG.doc)
+      again.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
+      expect((await docs.next()).answeredSeq).toBe(1)
+      await again.leave()
+      await biaMine.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it('keeps a player below the opening Nível from mining', async () => {
+    const lu = await newFarmer('LuCedo', 'Sítio da Lu cedo')
+    enterMine(lu.id, besideStone).progress.level = MINE_OPEN_LEVEL - 1
+    const mine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+    const refused = inbox<RefusedMessage>(mine, FARM_MSG.refused)
+    mine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+    expect(await refused.next()).toMatchObject({ seq: 1, refusal: 'mine-locked' })
+    await mine.leave()
+  })
+})
+
+interface MineView {
+  rocks: Map<string, { hits: number; broken: boolean }>
+}

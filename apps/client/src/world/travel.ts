@@ -10,8 +10,15 @@ export interface TravelSceneData {
   arrived: true
 }
 
-/** The scene that plays each map. */
-const SCENE_OF_MAP: Readonly<Record<MapId, string>> = { farm: SCENE_KEY.farm, vila: SCENE_KEY.village }
+/**
+ * The scene that plays each map. The mine has no client scene yet (#180) and no door of the farm or village leads to
+ * it, so nobody arrives there; the village stands in until its scene lands.
+ */
+const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
+  farm: SCENE_KEY.farm,
+  vila: SCENE_KEY.village,
+  mina: SCENE_KEY.village,
+}
 
 /** The door a `door:<name>` bubble target points at. */
 export function doorOfTarget(map: GameMap, target: string): MapDoor | undefined {
