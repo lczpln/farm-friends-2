@@ -1,5 +1,7 @@
 import Phaser from 'phaser'
 import { BACKGROUND_COLOUR, GAME_PARENT_ELEMENT_ID } from './constants/render'
+import { ASSET_VERSION_PLUGIN_KEY } from './constants/assetVersions'
+import { AssetVersionPlugin } from './scenes/AssetVersionPlugin'
 import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
 import { VillageScene } from './scenes/VillageScene'
@@ -26,6 +28,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height, zoom: viewport.cssZoom },
   input: { activePointers: 2 },
+  plugins: { scene: [{ key: ASSET_VERSION_PLUGIN_KEY, plugin: AssetVersionPlugin }] },
   scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene, VillageScene],
 })
 
