@@ -23,6 +23,10 @@ export const ACTION = {
   /** Pick up dry twigs by hand. */
   gather: 'gather',
   talk: 'talk',
+  /** Sell harvests on the spot at Tia Lurdinha's stall. */
+  stallSell: 'stall-sell',
+  /** Buy seeds at Tia Lurdinha's stall by day. */
+  stallSeeds: 'stall-seeds',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
 } as const
@@ -73,6 +77,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   mine: 'Quebrar',
   gather: 'Catar',
   talk: 'Conversar',
+  'stall-sell': 'Vender',
+  'stall-seeds': 'Sementes',
   travel: 'Ir',
 }
 
@@ -97,6 +103,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   mine: 'ferramenta-picareta',
   gather: 'lenha',
   talk: 'conversar',
+  'stall-sell': 'moeda',
+  'stall-seeds': 'semente',
   travel: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

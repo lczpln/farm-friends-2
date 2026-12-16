@@ -74,13 +74,25 @@ import { WorldWalker } from '../world/WorldWalker'
 import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
+import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { LurdinhaStall } from '../village/LurdinhaStall'
 import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
-const VILLAGE_UI_SOUNDS = [SOUND.bubbles, SOUND.tap, SOUND.denied, SOUND.open, SOUND.close, SOUND.mapReady]
+const VILLAGE_UI_SOUNDS = [
+  SOUND.bubbles,
+  SOUND.tap,
+  SOUND.denied,
+  SOUND.open,
+  SOUND.close,
+  SOUND.mapReady,
+  SOUND.coin,
+  SOUND.sell,
+  SOUND.buy,
+]
 
 /** What the room said on joining: the player's own doc and where they stand. */
 interface Arrival {
@@ -124,6 +136,7 @@ export class VillageScene extends Phaser.Scene {
   private npcs!: VillageNpcFigures
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
+  private stall!: LurdinhaStall
   private toast!: Toast
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
@@ -263,6 +276,17 @@ export class VillageScene extends Phaser.Scene {
       (id, semitones) => this.audio.play(id, semitones),
       () => this.store.doc.look.body,
     )
+    this.stall = new LurdinhaStall({
+      scene: this,
+      room,
+      store: this.store,
+      bag: this.bag,
+      hud: this.hud,
+      toast: this.toast,
+      audio: this.audio,
+      flying: new FlyingIcons(this),
+      lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
+    })
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
@@ -378,16 +402,27 @@ export class VillageScene extends Phaser.Scene {
     this.audio.play(SOUND.bubbles)
   }
 
-  /** An NPC's bubbles: walk there or talk, over their head. */
+  /** An NPC's bubbles: walk there, talk, and (for Tia Lurdinha by day) Vender and Sementes, over their head. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
+    const actions =
+      npc === 'lurdinha' ? [ACTION.walk, ACTION.talk, ACTION.stallSell, ACTION.stallSeeds] : [ACTION.walk, ACTION.talk]
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
       tile: vec2(tile.x, tile.y),
-      actions: [ACTION.walk, ACTION.talk],
+      actions,
       outline: { images: [this.npcs.figureOf(npc)!.sprite] },
     }
+  }
+
+  /** Screen coordinates of an NPC's head (for flying trade icons and coins). */
+  private npcHeadOnScreen(npc: VillageNpcId): { x: number; y: number } | undefined {
+    const figure = this.npcs.figureOf(npc)
+    if (!figure) return undefined
+    const top = figure.sprite.getTopCenter()
+    const cam = this.cameras.main
+    return { x: (top.x - cam.scrollX) * cam.zoom, y: (top.y - cam.scrollY) * cam.zoom }
   }
 
   /** The NPCs' buildings take taps, so a closed door at night answers. */
@@ -419,13 +454,13 @@ export class VillageScene extends Phaser.Scene {
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
     const npc = choice.target.startsWith(NPC_TARGET_PREFIX) ? choice.target.slice(NPC_TARGET_PREFIX.length) : ''
-    if (npc in VILLAGE_NPCS) this.goTalkTo(npc as VillageNpcId, choice.action === ACTION.talk)
+    if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
 
-  /** Walks up beside an NPC (on the farmer's side of them), then, for a talk, asks the room what they say. */
-  private goTalkTo(npc: VillageNpcId, talk: boolean): void {
+  /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action (talk, sell, or seeds). */
+  private goToNpc(npc: VillageNpcId, action: ChosenAction['action']): void {
     const at = this.npcs.positionOf(npc)
     if (!at || !this.walker) return
     const from = this.player.position
@@ -433,13 +468,15 @@ export class VillageScene extends Phaser.Scene {
     const stand = away <= NPC_TALK_STAND_TILES ? 0 : NPC_TALK_STAND_TILES / away
     const u = away === 0 ? at.x : at.x + (from.x - at.x) * stand
     const v = away === 0 ? at.y : at.y + (from.y - at.y) * stand
-    const ask = () => {
-      if (!talk) return
+    const arrive = () => {
+      if (action === ACTION.walk) return
       // The room judges the reach from where the player stands: report the stop before asking.
       this.reporter.report(this.player.position, this.player.facing, false)
-      this.talk.ask(npc)
+      if (action === ACTION.talk) this.talk.ask(npc)
+      else if (action === ACTION.stallSell) this.stall.openSell()
+      else if (action === ACTION.stallSeeds) this.stall.openSeeds()
     }
-    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(u, v, ask)) ask()
+    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(u, v, arrive)) arrive()
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */

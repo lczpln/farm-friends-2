@@ -65,6 +65,7 @@ export const FARM_REFUSAL = {
   notWild: 'not-wild',
   nothingToCut: 'nothing-to-cut',
   toolTooWeak: 'tool-too-weak',
+  stallClosed: 'stall-closed',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
