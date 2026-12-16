@@ -1,14 +1,15 @@
 import Phaser from 'phaser'
 import { HUD_FONT_KEY, ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { ENERGY_BAR, ENERGY_COLOURS, HUD_ICON, HUD_LAYER, LOW_ENERGY_SHARE } from '../../constants/hud'
+import { ENERGY_BAR, ENERGY_COLOURS, ENERGY_REFUSED, HUD_ICON, HUD_LAYER, LOW_ENERGY_SHARE } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
-import { pulseFeel } from '../kit/feel'
+import { pulseFeel, shakeFeel } from '../kit/feel'
 import { fillSegment } from '../kit/segments'
 import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
 import { energySegments, segmentSpans } from './hudMath'
+import { NoEnergyNote } from './NoEnergyNote'
 import { SOUND } from '../../constants/audio'
 import { askButtonSound } from '../kit/buttonSounds'
 
@@ -23,8 +24,10 @@ export class EnergyBar {
   private readonly track: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private readonly fill: Phaser.GameObjects.Graphics
+  private readonly flash: Phaser.GameObjects.Rectangle
   private readonly icon: Phaser.GameObjects.Image
   private readonly number: Phaser.GameObjects.BitmapText
+  private readonly note: NoEnergyNote
   private energy = 0
   private max = 1
   private left = 0
@@ -32,6 +35,9 @@ export class EnergyBar {
   private blinkOn = false
   private numberUntil = 0
   private readonly blink: Phaser.Time.TimerEvent
+  private shakeTween?: Phaser.Tweens.Tween
+  private greyTimer?: Phaser.Time.TimerEvent
+  private greyTween?: Phaser.Tweens.Tween
 
   constructor(private readonly scene: Phaser.Scene) {
     this.track = scene.add
@@ -44,11 +50,17 @@ export class EnergyBar {
       .graphics()
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.base)
+    this.flash = scene.add
+      .rectangle(0, 0, 1, 1, ENERGY_REFUSED.flashColour, 0)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + HUD_LAYER.base)
     this.icon = scene.add
       .image(0, 0, ICONS_KEY, iconFrame(scene, HUD_ICON.energy))
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + HUD_LAYER.icon)
     this.number = addScreenText(scene, HUD_FONT_KEY).setDepth(UI_DEPTH + HUD_LAYER.number)
+    this.note = new NoEnergyNote(scene)
     this.track.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       askButtonSound(scene, SOUND.tap)
       this.showNumber()
@@ -62,7 +74,10 @@ export class EnergyBar {
         else if (this.numberUntil > 0 && this.scene.time.now >= this.numberUntil) this.hideNumber()
       },
     })
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.blink.remove())
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.blink.remove()
+      this.greyTimer?.remove()
+    })
   }
 
   get width(): number {
@@ -81,9 +96,7 @@ export class EnergyBar {
   setTopLeft(left: number, top: number): void {
     this.left = Math.round(left)
     this.top = Math.round(top)
-    this.track.setPosition(this.left, this.top)
-    this.shadow.follow()
-    this.icon.setPosition(this.left + ENERGY_BAR.iconX, this.top + Math.round(this.track.height / 2))
+    this.placeAtRest()
     this.draw()
   }
 
@@ -100,9 +113,79 @@ export class EnergyBar {
     pulseFeel(this.scene, [this.icon])
   }
 
+  /** An action was refused for lack of energy: shake the bar, flash red, pop/grey the lightning, show the note (#293). */
+  refused(): void {
+    this.shakeTween?.stop()
+    this.placeAtRest()
+    const targets = [this.track, this.fill, this.flash, this.icon, this.number]
+    this.shakeTween = shakeFeel(this.scene, targets, ENERGY_REFUSED.shake, () => {
+      this.placeAtRest()
+      this.shakeTween = undefined
+    })
+    this.shakeTween.on(Phaser.Tweens.Events.TWEEN_UPDATE, () => this.shadow.follow())
+
+    // Slot red flash fading back out.
+    this.scene.tweens.killTweensOf(this.flash)
+    this.flash.setAlpha(ENERGY_REFUSED.flashAlpha)
+    this.scene.tweens.add({
+      targets: this.flash,
+      alpha: 0,
+      duration: ENERGY_REFUSED.flashMs,
+      ease: 'Quad.easeOut',
+    })
+
+    // Lightning scale pop and temporary grey tint.
+    this.scene.tweens.killTweensOf(this.icon)
+    this.icon.setScale(1)
+    this.scene.tweens.add({
+      targets: this.icon,
+      scale: ENERGY_REFUSED.iconPopScale,
+      duration: ENERGY_REFUSED.iconPopMs / 2,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    })
+    this.greyTimer?.remove()
+    this.greyTween?.stop()
+    this.icon.setTint(ENERGY_REFUSED.iconGreyColour)
+    const fromColour = Phaser.Display.Color.IntegerToColor(ENERGY_REFUSED.iconGreyColour)
+    const toColour = Phaser.Display.Color.IntegerToColor(0xffffff)
+    this.greyTimer = this.scene.time.delayedCall(ENERGY_REFUSED.iconGreyHoldMs, () => {
+      this.greyTimer = undefined
+      const blend = { t: 0 }
+      this.greyTween = this.scene.tweens.add({
+        targets: blend,
+        t: 100,
+        duration: ENERGY_REFUSED.iconGreyFadeMs,
+        ease: 'Quad.easeOut',
+        onUpdate: () => {
+          const c = Phaser.Display.Color.Interpolate.ColorWithColor(fromColour, toColour, 100, blend.t)
+          this.icon.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b))
+        },
+        onComplete: () => {
+          this.icon.clearTint()
+          this.greyTween = undefined
+        },
+      })
+    })
+
+    this.note.show(this.left + ENERGY_BAR.iconX, this.top + this.track.height + ENERGY_REFUSED.note.gapBelowBar)
+  }
+
   /** The lightning's middle on the screen. */
   iconCentre(): { x: number; y: number } {
     return { x: this.icon.x, y: this.icon.y }
+  }
+
+  private placeAtRest(): void {
+    this.track.setPosition(this.left, this.top)
+    this.shadow.follow()
+    this.fill.setPosition(0, 0)
+    const innerWidth = this.track.width - ENERGY_BAR.insetLeft - ENERGY_BAR.insetRight
+    const innerHeight = this.track.height - ENERGY_BAR.insetY * 2
+    this.flash
+      .setPosition(this.left + ENERGY_BAR.insetLeft, this.top + ENERGY_BAR.insetY)
+      .setSize(innerWidth, innerHeight)
+    this.icon.setPosition(this.left + ENERGY_BAR.iconX, this.top + Math.round(this.track.height / 2))
   }
 
   private get isLow(): boolean {

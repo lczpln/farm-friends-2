@@ -149,6 +149,11 @@ export class FarmHud {
     this.energy.pulse()
   }
 
+  /** An action was refused for no energy: the bar jolts and shows the "Sem energia" note. */
+  refuseEnergy(): void {
+    this.energy.refused()
+  }
+
   /** Coins landed: the coin swells. */
   pulseCoin(): void {
     this.coins.pulse()
