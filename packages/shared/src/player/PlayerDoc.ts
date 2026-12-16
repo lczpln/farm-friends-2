@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 4
+export const PLAYER_DOC_VERSION = 5
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -173,6 +173,14 @@ export interface WildState {
   hits: number
   /** When the map's piece grows back (cut weeds, a stump resprouting), or null when it never does. */
   regrowAt: EpochMs | null
+  /** Where this thing stands now, the foot in tiles; null means the map's own spot (version 5, #146). */
+  at: WildPlace | null
+}
+
+/** A place on the farm map, in tiles (a wild thing's foot). */
+export interface WildPlace {
+  u: number
+  v: number
 }
 
 export interface FarmTile {

@@ -100,6 +100,7 @@ it was drawn by the same artist as that house.
   The map is a block (Lucas 2026-12-11, "Barranco"): atelier `chao` "sides" exports `tiles/chao_lados` (an earth bank
   per terrain x face x place, period 12, plus a front corner); `world/GroundBanks` hangs one under every cell of the two
   front edges (`groundBankCells`, depth `groundBanks`), its terrain from `Ground.sideTerrain`.
+- Wild things (weeds, trees, rocks) stand at the map's own spot unless the doc says otherwise: `WildState.at` (PlayerDoc v5, `null` = the map's spot, else the foot in tiles). Everything that reads where one stands goes through `placedSpot`/`placeOfWild` and `blockFarmGround` (shifts the footprint); the room state's `wilds` carries `stage`, `moved`, `u`, `v` to visitors.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).

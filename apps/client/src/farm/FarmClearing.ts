@@ -14,6 +14,7 @@ import {
   type Vec2,
   type WildDrop,
   type WildSheet,
+  placedSpot,
   type WildSpot,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -62,6 +63,8 @@ export interface ClearingParts {
   toScreen: (world: Vec2) => Vec2
   /** Shakes a few leaves loose from a struck tree's crown. */
   shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void
+  /** A wild piece stands at a new foot (tiles), for the tap targets that follow it. */
+  placed: (pieceId: number, foot: Vec2) => void
   /** A refusal the plot work also answers (no energy). */
   refused: (refusal: FarmRefusal) => void
 }
@@ -87,9 +90,8 @@ export class FarmClearing {
 
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
-    const stageOf = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
-    const hitsOf = roomView ? undefined : FarmWilds.hitsFromDoc(session)
-    this.wilds = new FarmWilds(map, session, pieceImages, shadows, stageOf, hitsOf)
+    const source = roomView ? FarmWilds.fromRoom(roomView) : FarmWilds.fromDoc(session)
+    this.wilds = new FarmWilds(map, session, pieceImages, shadows, source, parts.placed)
     this.work = new WildWork(
       player,
       map.collision,
@@ -107,12 +109,18 @@ export class FarmClearing {
 
   /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. */
   order(pieceId: number, action: WildAction): void {
-    const spot = this.parts.session.wilds.get(pieceId)
+    const spot = this.placedSpot(pieceId)
     if (!spot) return
     const piece = this.parts.map.pieces.find((p) => p.id === pieceId)
     if (!this.work.start({ spot, action, solid: (piece?.footprint.length ?? 0) > 0 })) {
       this.parts.audio.play(SOUND.denied)
     }
+  }
+
+  /** The wild spot where the doc has it standing now. */
+  private placedSpot(pieceId: number): WildSpot | undefined {
+    const spot = this.parts.session.wilds.get(pieceId)
+    return spot && placedSpot(this.parts.session.store.doc, spot)
   }
 
   stop(): void {
@@ -135,7 +143,7 @@ export class FarmClearing {
   answered(command: FarmCommand, outcome: CommandOutcome): void {
     const cut = outcome.cut
     if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
-    const spot = this.parts.session.wilds.get(cut.pieceId)
+    const spot = this.placedSpot(cut.pieceId)
     if (!spot) return
     if (wildSheetOf(cut.stage)?.tool === WILD_TOOL.picareta) {
       this.rockBreaks(spot, cut.drops)

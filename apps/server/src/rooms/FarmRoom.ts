@@ -25,6 +25,7 @@ import {
   StepBudget,
   tileKey,
   applyTilesToGround,
+  placeOfWild,
   wildNow,
   type AppliedCommand,
   type CorrectMessage,
@@ -38,7 +39,7 @@ import {
   type TimeReply,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
-import { FarmerState, FarmRoomState, PlotState } from './FarmRoomState'
+import { FarmerState, FarmRoomState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { DaniloVisit, standBeside } from './daniloVisit'
 import { answerTravel } from './travel'
@@ -333,7 +334,20 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const spot = this.world.wilds.get(pieceId)
     if (!spot) return
     const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
-    if (this.state.wilds.get(String(pieceId)) !== stage) this.state.wilds.set(String(pieceId), stage)
+    const at = placeOfWild(this.farm.doc, pieceId)
+    const view = this.state.wilds.get(String(pieceId))
+    if (!view) {
+      this.state.wilds.set(
+        String(pieceId),
+        new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
+      )
+      return
+    }
+    // Assigning equal values sends nothing: the schema only encodes real changes.
+    view.stage = stage
+    view.moved = at !== null
+    view.u = at?.u ?? 0
+    view.v = at?.v ?? 0
   }
 
   private refreshCollision(): void {
@@ -341,7 +355,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     blockFarmGround(this.collision, map, (piece) => {
       const spot = wilds.get(piece.id)
-      return spot !== undefined && wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null
+      if (!spot) return { cleared: false, at: null }
+      if (wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null) return { cleared: true }
+      return { cleared: false, at: placeOfWild(this.farm.doc, piece.id) }
     })
   }
 

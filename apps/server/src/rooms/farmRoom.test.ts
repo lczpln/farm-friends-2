@@ -65,7 +65,7 @@ interface RoomState {
   farmName: string
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
-  wilds: Map<string, string>
+  wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
 }
 
 let url = ''
@@ -514,7 +514,7 @@ describe('farm room', () => {
       expect(predicted.confirm(answer).outcome.cut).toMatchObject({ felled: true, standing: null })
       expect(predicted.state.doc).toEqual(store.getPlayer(owner.id))
       expect(totalOf(doc.inventory, 'capim')).toBe(1)
-      await until(() => stateOf(watcher).wilds?.get(String(weeds.id)) === '')
+      await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.stage === '')
 
       // Another wild piece far away: refused where the farmer stands.
       const far = [...farm.wilds.all()].find(
@@ -522,6 +522,29 @@ describe('farm room', () => {
       )!
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'cut', pieceId: far.id } })
       expect((await refused.next()).refusal).toBe('too-far')
+
+      await watcher.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'shows a visitor a wild piece where the owner has it standing',
+    async () => {
+      const owner = await newFarmer('Lugar', 'Sítio do Lugar')
+      const visitor = await newFarmer('Curiosa', 'Sítio da Curiosa')
+      const doc = store.getPlayer(owner.id)!
+      const farm = worlds.of(doc.farm.biome)
+      const weeds = [...farm.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+      const place = { u: weeds.position.x + 0.5, v: weeds.position.y + 0.5 }
+      doc.wilds[weeds.id] = { stage: weeds.frame, hits: 0, regrowAt: null, at: place }
+
+      const room = await joinRoom(owner.cookie)
+      const watcher = await joinRoom(visitor.cookie, 'sitio do lugar')
+      await until(() => stateOf(watcher).wilds?.get(String(weeds.id))?.moved === true)
+      const seen = stateOf(watcher).wilds.get(String(weeds.id))!
+      expect({ stage: seen.stage, u: seen.u, v: seen.v }).toEqual({ stage: weeds.frame, u: place.u, v: place.v })
 
       await watcher.leave()
       await room.leave()
