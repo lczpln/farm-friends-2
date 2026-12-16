@@ -24,7 +24,7 @@ PostgreSQL (Drizzle), Better Auth and Socket.IO for realtime.
 | XP / level | Per-crop XP, levels unlock seeds, forest (lv 20), fishing (lv 30). |
 | Social | Follow friends, visit their farm, **steal** ripe crops (thief 60 %, owner 40 %), dog guard (50 % block chance while fed), reputation titles from steal stats, notifications and web push. |
 | Shop | Buy seeds/fertilizers/treats/upgrades, sell crops and fish (batch). |
-| NPCs | Seu Zeca (fishing: boats, group expeditions up to 4 players, 5 locations), Mané (axe, forest), Tio Cedinho (delivery missions), Tia Lurdinha. Regional dialogue lines (`shared/constants/scenes.ts`). |
+| NPCs | Seu Zeca (fishing: boats, group expeditions up to 4 players, 5 locations), Tio Cedinho (delivery missions, axe, carpentry), Tia Lurdinha. Regional dialogue lines (`shared/constants/scenes.ts`). |
 | Forest | 6 trees per player, respawn 30 min, 1-4 wood. |
 | Fishing | Expeditions with a join window (5 min), group bonus +25 % per player, fishing XP and titles, fishing leaderboard. |
 | Meta | Daily check-in, achievements (bronze/silver/gold), weekly leaderboard seasons, global chat, changelog, seasonal themes (Christmas, Carnival). |
@@ -153,7 +153,7 @@ differ (for example: no night energy bonus, steal loot all to the thief with lim
 | **M1** | **Walk the farm.** pnpm monorepo, Phaser 4 + Vite + TS; iso math, collision, A*, Tiled loader in `packages/shared`; portrait on phones (~180 art px across, whole scale); tap opens action bubbles ("Andar" first), drag pans; farm map in Tiled with atelier pieces; farmer walking with y-sort; HUD direction A (Tábua rústica); Playwright smoke + perf baseline in CI. | **Done (merged 2026-12-06).** Foundation PR 2, HUD art PR 3, character and map art PR 6; then atelier's iso ground (corner model in shared), the paperdoll farmer baked into one texture, the basic farm map (`pnpm map:farm`) and way 3 soil work (drag from Arar/Regar, tool in hand until Pronto). Still provisional: bubble paper and icons, foot shadow. |
 | M2 | **Farm loop offline.** `packages/shared` rules (items, quality, energy, time, soil per tile); till/plant/water/harvest by dragging from a bubble over tiles; dry plot pauses growth; 3 crop stages; inventory; local save as the `PlayerState` doc. **Entry flow:** title/homepage with the logo, character creation (base body + outfits) and farm creation (name, biome draw), saved locally. **Sound:** sound map (which action, place and UI event makes which sound), first SFX, farm music and ambience. | Next. Balance merged (crops PR 5, prices PR 7, levels PR 8). Pulled ahead and running now: item art, entry screens, sound map + audio. |
 | M3 | **Server + accounts + presence.** `GameStore` in memory flushed to Postgres JSONB every ~5 s (never write-through), Better Auth with Google only (dev bypass by env var, absent from prod), login screen wired to it, Colyseus farm room: shared actions on the server, prediction on the client, visitors and owner see each other walk. | Planned. DB modeling and Google login are worked on early on a branch while other work is blocked; they still merge in M3. |
-| M4 | **Village.** Walkable town, NPCs with dialogue, shop, daily fair stall with new items, unlock letters in the farm mailbox, Mané's timed repairs. | Planned. |
+| M4 | **Village.** Walkable town, NPCs with dialogue, shop, daily fair stall with new items, unlock letters in the farm mailbox, Tio Cedinho's timed repairs. | Planned. |
 | M5 | **Social.** Friends by invite link, lat/long world (friends as neighbours, travel by distance), steal live in the owner's room (limits, 3 s bar, caught red-handed, 3-day newbie protection), dog, reputation bar. | Planned. |
 | M6 | **Living world.** Forest (trees regrow, axe tiers), fishing (rhythm minigame, one hook bar, Normal only, harder fish = less predictable beat; design done in PR 9 and PR 30; group boat), weather sim on the world grid, minerals. | Planned. |
 | M7 | **Meta + launch.** Workshops, animals and player trade if not earlier; check-in, achievements, chat, push, seasonal themes; PWA. No data migration: a new game, everyone starts fresh. | Planned. M6-M7 likely split again once M2 sets the pace. Fishing balance (PR 9) merged; minigame changed to rhythm with one hook bar (PR 30, 2026-12-07). |
@@ -181,7 +181,7 @@ Materials first: reuse the project's (tabuas, telha, pedra-base, aduelas, *-kit)
 10. Sound: SFX for walk, tools, harvest, UI bubbles and coins; farm music loop; ambience (birds, wind, rain).
 
 **M4-M6**
-11. Town: shop building, market stall, sign, bench, lamp post; NPCs Seu Zeca, Mané, Tio Cedinho, Tia Lurdinha as
+11. Town: shop building, market stall, sign, bench, lamp post; NPCs Seu Zeca, Tio Cedinho, Tia Lurdinha as
    variants of one rig.
 12. Forest: tree cuttable (full, stump, regrowing), log pile, axe.
 13. River: water tiles (animated), dock, 3 boats, 7 fish icons.
@@ -212,7 +212,7 @@ Every asset: `MLAB check art`, render beside the house with `tools/bench-casa.ts
 ## 9. Design decisions (2026-12-05, from the design thread)
 
 - Tio Cedinho is the uncle who hands the player the farm (story premise).
-- Repairs: small restorations are done by the player, instant (seconds); big ones (a house) are paid to Mané, who
+- Repairs: small restorations are done by the player, instant (seconds); big ones (a house) are paid to Tio Cedinho, who
   walks to the farm and works for a real-time duration.
 - Stealing stays on, including within a family.
 - Solo players: a daily fair in the town centre, with an NPC selling new items every day.

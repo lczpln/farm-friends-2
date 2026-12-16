@@ -177,10 +177,10 @@ export function itemTables(): string[] {
     ),
   )
 
-  heading("### Mané's repairs")
+  heading("### Tio Cedinho's repairs")
   out.push(
     ...table(
-      ['Repair', 'Level', 'Réis', 'Wood', 'Stone', "Mané's time"],
+      ['Repair', 'Level', 'Réis', 'Wood', 'Stone', "Tio Cedinho's time"],
       REPAIRS.map(([n, lv, w, s]) => {
         const hours = cat.REPAIR_HOURS[n] ?? 0
         return [n, lv, reis(repairCoins(lv)), w, s, hours ? `${hours} h` : 'instant']

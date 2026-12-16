@@ -1,4 +1,4 @@
-"""Mané's carpentry (Vila do Sino): a dark plank workshop, its gable front open by a wide double door, a loft door
+"""Tio Cedinho's carpentry (Vila do Sino): a dark plank workshop, its gable front open by a wide double door, a loft door
 under the ridge, planks and logs stacked under a lean-to on the right, a sawhorse with a plank out front.
 
 Units: art px at density 1 (pieces/carpintaria.json "unit": 2), atelier axes through common (y up, z toward the eye).

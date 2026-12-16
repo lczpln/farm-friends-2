@@ -125,7 +125,7 @@ Kept for after the beta. Each epic is broken into issues before work starts.
 - #202 Home forge
 - #203 Alchemy
 - #204 Enclosures after the garden: chicken coop, silo, barn and animals
-- #205 Mané's repairs and decoration
+- #205 Tio Cedinho's repairs and decoration
 - #206 Full rested XP: the firefly jar
 - #208 Trade between players and family professions
 - #209 Edit mode: move things around on your own farm

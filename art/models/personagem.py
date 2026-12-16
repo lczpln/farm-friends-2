@@ -454,7 +454,7 @@ def villager_wear(arm, b):
     crown = ellipsoid("pescador.copa", (HEAD_R * 0.8, HEAD_R * 0.8, HEAD_R * 0.62), (0, 0.06, pz), "pescador", 18, 12)
     on_head(tip_back(keep_above(crown, pz - 0.02)), arm)
     on_head(tip_back(capsule("pescador.aba", (0, 0.06, pz), (0, 0.06, pz - 0.13), HEAD_R * 0.8, HEAD_R * 1.18, "pescador-aba", 20, caps=False)), arm)
-    # boina: a flat cap (Mane), a full soft top leaning forward over a short stiff peak above the brow
+    # boina: a flat cap, a full soft top leaning forward over a short stiff peak above the brow
     cap_z = HEAD_Z + HEAD_R * 0.45
     top = ellipsoid("boina", (HEAD_R * 1.08, HEAD_R * 1.12, HEAD_R * 0.5), (0, -HEAD_R * 0.06, cap_z), "boina", 20, 12)
     on_head(keep_above(top, cap_z - HEAD_R * 0.22), arm)

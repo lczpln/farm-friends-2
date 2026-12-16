@@ -85,7 +85,6 @@ export const NPC_VOICE = {
 export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number }>> = {
   lurdinha: { id: 'fala_tia', semitones: 0 },
   cida: { id: 'fala_tia', semitones: -2 },
-  mane: { id: 'fala_mane', semitones: 0 },
   zeca: { id: 'fala_zeca', semitones: 0 },
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
 }

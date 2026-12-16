@@ -15,7 +15,7 @@ portrait screen, so the camera mostly moves up and down, never sideways.
 The sketches show positions only, not art. The real map is a Tiled `.tmj` with atelier pieces.
 
 - **Size:** about 33x33 tiles, about 2 phone screens tall. Smaller than the farm (36x36).
-- **Bottom (arrival):** the road from the farms enters at the bottom. Mané's carpentry on the left and Dona Cida's
+- **Bottom (arrival):** the road from the farms enters at the bottom. Tio Cedinho's carpentry on the left and Dona Cida's
   forge on the right, both inside the portrait column.
 - **Middle: the fair square (largo)**, visible on the arrival screen. Tia Lurdinha's venda with the fair stall at
   its door, the mural, a bench and a fountain, about 1 tile apart, off the walking line, room for about 10 players.
@@ -66,9 +66,8 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door | Sells fixed basics and the daily fair; "Procura-se" requests |
 | Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
-| Mané | Carpentry (bottom left) | Big repairs with a real-time timer; walks to your farm |
 | Seu Zeca | His house (climbing) | Talks only, hints about the river; fishing comes in M6 |
-| Tio Cedinho | His house (top) | Story, daily coffee, orders |
+| Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Story, daily coffee, orders, and big repairs with a real-time timer |
 | Danilo | Not in the village | Collects the shipping box at midnight and delivers letters on the same round |
 
 ## 5. Buying and selling

@@ -52,7 +52,7 @@ crops, fish) and coins.
 
 - **Simple restorations are instant** (seconds): clearing scrub, rocks and stumps, fixing a fence segment, a
   bench. Clearing opens land for more plots (replaces the old bought "Expandir Fazenda") and gives wood and stone.
-- **Big repairs go to Mané**: you pay him, he walks to your farm and works there for a real-time duration (house,
+- **Big repairs go to Tio Cedinho**: you pay him, he walks to your farm and works there for a real-time duration (house,
   well, bridge, mill). *Proposed:* friends' mutirão help shortens the timer.
 
 *Proposed* repair list and what each unlocks:
@@ -290,7 +290,7 @@ Details below are *proposed:*
   - Later, with animals: milk to queijo minas.
 - **Repairs need parts that cross biomes:** well = stone + mortar + iron bucket; roof = tiles (clay) + planks;
   bridge = planks + nails (iron + charcoal) + stone; greenhouse = glass (quartz) + planks. Small repairs are instant,
-  big ones are Mané's with a timer (section 4).
+  big ones are Tio Cedinho's with a timer (section 4).
 - **Optional care action** at each workshop (strike the iron on time, keep the kiln's fire, pound with the monjolo's
   rhythm) raises quality; never required, so nobody is excluded.
 - **Tools have no durability (decided); they improve by tiers** (iron at the start, then bronze, prata, ouro; Lucas 2026-12-11). Tiers gate content: better
@@ -315,7 +315,7 @@ Prices of everything beyond crops (proposal): `economy-balance.md`.
 - **Demand only adds bonuses, never losses:** Tia Lurdinha's "Procura-se" missions (`village.md` section 6), Tio Cedinho's orders and the village project pay above shop price, festivals (corn and peanuts at
   Festa Junina), off-season goods (greenhouse) and processed goods are worth more than raw.
 - **Money in:** the shipping box, orders, Procura-se missions, village project rewards.
-- **Money out (sinks):** seeds and saplings, Mané's labour, the blacksmith, NPC fair items, market fee, repairs
+- **Money out (sinks):** seeds and saplings, Tio Cedinho's labour, the blacksmith, NPC fair items, market fee, repairs
   (parts + coins), later decoration (the biggest sink).
 - **Between players:**
   - **Direct trade, face to face (decided):** both in the same farm room, each puts items in, both confirm. No fee.
@@ -385,7 +385,7 @@ quem cuida dela"**. The mechanics tell the story: replanting really brings the r
 
 **Chapters (the acts, with the story on top):**
 1. **Chegada:** clear the land, fix the well. First notebook page: "the well dried the year we cut the hill".
-2. **Pôr de pé:** fence, barn, the dog (a pup of Mané's dog); pages about the old village and the festival.
+2. **Pôr de pé:** fence, barn, the dog (a pup of Tio Cedinho's dog); pages about the old village and the festival.
 3. **O rio:** the bridge; grumpy Seu Zeca tells his side: the silted river.
 4. **Engenho e mina:** workshops and the collapsed mine; the notebook reveals the uncle's guilt. The player's
    choice: charcoal the old way (fast, deforests) or managed (slower, replants). Both work, with real
@@ -404,8 +404,8 @@ send a letter (farm mailbox) or walk to your farm for a short dialogue, and in i
 (a genre mechanic; our own NPCs, letters and lines). The level opens the door; the physical step still happens in
 the world: e.g. at level N Seu Zeca visits about the broken bridge, and repairing it opens fishing. Levels also
 unlock seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
-**Each NPC delivers its own system (decided; no mayor, Tio Cedinho is the informal one):** (Mané: workshops and big repairs; Seu Zeca: river and fishing; Tia
-Lurdinha: shop, fair, recipes; the blacksmith: tools; Tio Cedinho: story and general unlocks).
+**Each NPC delivers its own system (decided; no mayor, Tio Cedinho is the informal one):** (Tio Cedinho: story, general unlocks, workshops and big repairs; Seu Zeca: river and fishing; Tia
+Lurdinha: shop, fair, recipes; the blacksmith: tools).
 
 **Open ends for future seasons (decided: the story must leave room to continue).** The story is built in
 seasons; chapter 5 closes the first one and leaves hooks, for example:
@@ -443,7 +443,7 @@ predictably; see `fishing-balance.md` section "Minigame: rhythm". The Aim descri
 
 Our own mechanic, not a copy: a horizontal track with direct finger control, no vertical bar with gravity.
 
-*Proposed,* to keep it fair for 40+ players: losing a fish costs no bait or energy; rod upgrades (from Mané) widen
+*Proposed,* to keep it fair for 40+ players: losing a fish costs no bait or energy; rod upgrades (from Tio Cedinho) widen
 the ring; bait comes from the farm (worms when tilling, corn, fubá from the monjolo); the river biome fishes in its
 own yard; the group boat with Seu Zeca puts several players fishing side by side, and the biggest fish need two at
 once.
@@ -452,9 +452,8 @@ once.
 
 | NPC | Role |
 |---|---|
-| Tio Cedinho | The uncle: story, notebook, daily orders |
+| Tio Cedinho | The uncle and carpenter: story, notebook, daily orders, axe, big repairs, rod upgrades |
 | Tia Lurdinha | The village shop (venda) and the daily fair stall at its door; "Procura-se" requests |
-| Mané | Woodsman and carpenter: axe, big repairs, rod upgrades |
 | Seu Zeca | River and boats: fishing, group boat |
 | Dona Cida | The blacksmith: took over her father's forge; crafts tools to order (village.md section 7) |
 | Danilo | Collects the shipping box at midnight and delivers letters |

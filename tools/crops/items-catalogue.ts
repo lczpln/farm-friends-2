@@ -131,7 +131,7 @@ export const OFFSPRING_EVERY_DAYS = 7 // with good care, one young per species p
 type UtilityAnimal = readonly [name: string, level: number, shelter: string, days: number, upkeep: number, what: string]
 /** [name, level, shelter, DAY all-in, upkeep DAY per day, what it does] */
 export const UTILITY_ANIMALS: readonly UtilityAnimal[] = [
-  ['Cachorro', 4, 'Casinha (com a cerca)', 0.0, 0.01, 'filhote do cachorro do Mané; guarda contra ladrão'],
+  ['Cachorro', 4, 'Casinha (com a cerca)', 0.0, 0.01, 'filhote do cachorro do Tio Cedinho; guarda contra ladrão'],
   ['Gato', 8, 'Celeiro', 0.2, 0.005, 'afasta ratos do celeiro'],
   ['Cavalo', 15, 'Estábulo', 2.0, 0.02, 'anda 1,6× mais rápido; viagens a amigos longe'],
 ]
@@ -267,7 +267,7 @@ export function cookingXpPerDish(dishLevel: number): number {
 
 export const FOOD_SELL_MARKUP = 1.3 // a dish sells for its ingredients x this; cooking pays for buffs, not for money
 
-// --- Mané's big repairs: timers (design 4; coins and materials in economy-rules REPAIRS) ---
+// --- Tio Cedinho's big repairs: timers (design 4; coins and materials in economy-rules REPAIRS) ---
 export const REPAIR_HOURS: Readonly<Record<string, number>> = {
   poço: 1,
   cerca: 0,
