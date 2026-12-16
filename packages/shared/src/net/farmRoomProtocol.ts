@@ -41,6 +41,9 @@ export const FARM_MSG = {
   danilo: 'danilo',
 } as const
 
+/** The refusal for a command the server could not read (no seq is used up by it). */
+export const MALFORMED_COMMAND_REFUSAL = 'malformed-command'
+
 /**
  * Close codes the farm room ends a seat with (WebSocket application range 4000-4999). Codes Colyseus treats as a
  * dropped connection make the client reconnect on its own; these end the seat for good.
