@@ -15,8 +15,8 @@ test('the keyboard walks and turns the farmer, and the action key opens the bubb
   isMobile,
 }) => {
   test.skip(isMobile, 'keyboard is desktop only')
-  // Beside the field, where the action key finds a zone after a short walk back.
-  await openGame(page, startingAt(20, 22))
+  // In front of the garden fence (#139), where the action key finds a zone after a walk in through the gate.
+  await openGame(page, startingAt(20, 24.4))
   const start = await position(page)
   await page.keyboard.down('d')
   await page.waitForTimeout(400)

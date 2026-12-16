@@ -343,6 +343,8 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
+    this.clearing.reblockGround()
     if (session.canWork) {
       this.fishing = new FishingSpot(this, session, this.ui.toast, {
         landed: (result, from) => {

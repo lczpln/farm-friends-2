@@ -91,6 +91,8 @@ export class GardenGate {
   private readonly label: Phaser.GameObjects.BitmapText
   private readonly coin: Phaser.GameObjects.Image
   private readonly tag: CutPaper
+  /** How far under the bubble's centre the tag ends. */
+  private tagFoot = 0
   private readonly catcher: Phaser.GameObjects.Zone
   private readonly showObjects: Phaser.GameObjects.GameObject[] = []
   private readonly timers: Phaser.Time.TimerEvent[] = []
@@ -128,7 +130,6 @@ export class GardenGate {
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hurry())
     this.catcher.disableInteractive()
-    parts.reblock()
     this.refreshBubble()
     if (parts.owner) {
       parts.owner.session.on('answered', (command, outcome) => this.answered(command, outcome))
@@ -207,6 +208,7 @@ export class GardenGate {
     const tagLeft = -Math.round(width / 2)
     const tagTop = Math.round(this.paper.height / 2) + labelGap
     this.tag.place(tagLeft, tagTop, width, height)
+    this.tagFoot = tagTop + height
     const middle = tagTop + tagPadY + Math.round(lineHeight / 2)
     this.coin.setPosition(tagLeft + tagPadX, middle)
     this.label.setPosition(tagLeft + tagPadX + coinWidth, middle - Math.round(this.label.height / 2))
@@ -216,7 +218,7 @@ export class GardenGate {
 
   private placeBubble(): void {
     const foot = tileToWorld(this.fence.signFoot.u, this.fence.signFoot.v, vec2())
-    this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift))
+    this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift - this.tagFoot))
   }
 
   /** Now and then the price sways, to be seen. */

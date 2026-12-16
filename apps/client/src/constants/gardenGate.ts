@@ -5,8 +5,11 @@ import { atDensity } from '@ff2/shared'
  * hop when the fence moves over them (#314). Times are ms from the tap that pays.
  */
 export const GARDEN_GATE = {
-  /** The bubble over the sign: a paper disc with the fence icon, the price or the Nível under it. */
-  bubbleLift: atDensity(30),
+  /**
+   * The bubble over the sign: a paper disc with the fence icon, the price or the Nível on a tag under it. The tag's foot
+   * stands this far over the sign's foot, so the whole sign (22 art px tall) shows under it.
+   */
+  bubbleLift: atDensity(25),
   labelGap: atDensity(2),
   /** The price or Nível sits on a parchment tag (critic: bare ink was lost over the post and the crops). */
   tagPadX: atDensity(3),
