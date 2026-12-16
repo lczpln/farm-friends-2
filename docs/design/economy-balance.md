@@ -203,6 +203,27 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 |---|---|---|---|---|---|---|
 | Cost (réis) | 5.000 | 20.500 | 84.000 | 343.500 | 1.407.500 | 5.764.500 |
 
+### Fence steps (the fenced garden grows; each step is paid once)
+
+Owner's choice (Lucas, 2026-12-15), after a scratch simulation of the decided economy (farming only, mata,
+December to January, 16 runs): 3 DAY for the two last steps. Code: `GARDEN_STEPS` in
+`packages/shared/src/farming/garden.ts` (the only place the prices live).
+
+| Step | Nível | Garden | Price (réis) | Why |
+|---|---|---|---|---|
+| 1 | 5 | 20 plots | 213 | the old plot ladder's sum: the first plots drive everyone's income |
+| 2 | 10 | 25 plots | 1.380 | the old plot ladder's sum |
+| 3 | 15 | 30 plots | 51.000 | 3 DAY (16.869 a day at Nível 15) |
+| 4 | 20 | 36 plots | 129.000 | 3 DAY (43.000 a day at Nível 20) |
+
+Days saved before paying, in that scratch simulation (casual: four 10-minute visits; engaged: 75 minutes a day; night
+only: two visits at night):
+
+| Step | Casual | Engaged | Night only |
+|---|---|---|---|
+| Nível 15 | 1.9 | 2.1 | 3.9 |
+| Nível 20 | 2.9 | 2.2 | 3.7 |
+
 ## 2. Notes on the tables
 
 **Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools

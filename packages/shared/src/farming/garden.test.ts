@@ -6,7 +6,7 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import {
-  GARDEN_EXPANSION_STEPS,
+  GARDEN_STEPS,
   GARDEN_START,
   expandGarden,
   gardenBounds,
@@ -64,11 +64,11 @@ describe('fenced garden rules', () => {
 
     // Reaching Nível 5 unlocks 5x4, but does not grow the garden until paid (expandGarden).
     ctx.doc.progress.level = 5
-    expect(unlockedGardenStep(5, ctx.doc.garden)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(unlockedGardenStep(5, ctx.doc.garden)).toMatchObject({ level: 5, cols: 5, rows: 4 })
     expect(checkTill(ctx, 22, 17)).toBe(FARM_REFUSAL.outsideGarden)
 
     // Step 1: Nível 5 -> 5x4 (20), columns grow right (u+).
-    expect(expandGarden(ctx.doc)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(expandGarden(ctx.doc)).toMatchObject({ level: 5, cols: 5, rows: 4 })
     expect(ctx.doc.garden).toEqual({ cols: 5, rows: 4 })
     expect(isCellInGarden(22, 17, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
     expect(isCellInGarden(18, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
@@ -76,25 +76,30 @@ describe('fenced garden rules', () => {
 
     // Step 2: Nível 10 -> 5x5 (25), rows grow front (v+).
     ctx.doc.progress.level = 10
-    expect(expandGarden(ctx.doc)).toEqual({ level: 10, cols: 5, rows: 5 })
+    expect(expandGarden(ctx.doc)).toMatchObject({ level: 10, cols: 5, rows: 5 })
     expect(isCellInGarden(22, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
     expect(isCellInGarden(23, 17, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
 
     // Step 3: Nível 15 -> 6x5 (30).
     ctx.doc.progress.level = 15
-    expect(expandGarden(ctx.doc)).toEqual({ level: 15, cols: 6, rows: 5 })
+    expect(expandGarden(ctx.doc)).toMatchObject({ level: 15, cols: 6, rows: 5 })
     expect(isCellInGarden(23, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
     expect(isCellInGarden(18, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
 
     // Step 4: Nível 20 -> 6x6 (36), leaving 1-cell margin at u=24 and v=23.
     ctx.doc.progress.level = 20
-    expect(expandGarden(ctx.doc)).toEqual({ level: 20, cols: 6, rows: 6 })
+    expect(expandGarden(ctx.doc)).toMatchObject({ level: 20, cols: 6, rows: 6 })
     expect(nextGardenStep(ctx.doc.garden)).toBeUndefined()
     expect(expandGarden(ctx.doc)).toBeNull()
     expect(isCellInGarden(23, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
     expect(isCellInGarden(24, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
     expect(isCellInGarden(23, 23, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
-    expect(GARDEN_EXPANSION_STEPS).toHaveLength(4)
+    expect(GARDEN_STEPS).toHaveLength(4)
+  })
+
+  it('prices the four steps as the owner chose and keeps plots equal to the garden area', () => {
+    expect(GARDEN_STEPS.map((s) => s.price)).toEqual([213, 1380, 51000, 129000])
+    for (const step of GARDEN_STEPS) expect(step.plots).toBe(step.cols * step.rows)
   })
 
   it('falls back to GARDEN_START when an older saved PlayerDoc has no garden field', () => {
@@ -104,8 +109,8 @@ describe('fenced garden rules', () => {
     expect(checkTill(ctx, 18, 17)).toBeNull()
     expect(checkTill(ctx, 22, 17)).toBe(FARM_REFUSAL.outsideGarden)
     expect(tillPlot(ctx, 18, 17)).toBeNull()
-    expect(unlockedGardenStep(ctx.doc.progress.level, ctx.doc.garden)).toEqual({ level: 5, cols: 5, rows: 4 })
-    expect(expandGarden(ctx.doc)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(unlockedGardenStep(ctx.doc.progress.level, ctx.doc.garden)).toMatchObject({ level: 5, cols: 5, rows: 4 })
+    expect(expandGarden(ctx.doc)).toMatchObject({ level: 5, cols: 5, rows: 4 })
     expect(ctx.doc.garden).toEqual({ cols: 5, rows: 4 })
   })
 })
