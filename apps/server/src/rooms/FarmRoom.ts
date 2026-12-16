@@ -2,7 +2,6 @@ import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
   blockFarmGround,
   CollisionGrid,
-  DEFAULT_SPAWN,
   FARM_COMMAND,
   FACINGS,
   FARM_CLOSE,
@@ -477,9 +476,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
   }
 
-  /** Visitors arrive where the owner's farm starts (the owner's saved spot is private). */
+  /**
+   * Visitors come in at the farm's entrance, where a farmer back from the village appears (Lucas 2026-12-16); the
+   * owner's saved spot is private.
+   */
   private visitorSpawn(): { x: number; y: number } {
-    return this.world.map.spawns.get(DEFAULT_SPAWN) ?? this.farm.doc.location
+    return this.world.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
   }
 }
 

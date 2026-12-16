@@ -313,6 +313,11 @@ describe('farm room', () => {
       // The owner on the farm is told who came (#169).
       expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
+      // The visitor comes in at the farm's entrance, like a farmer back from the village.
+      const gate = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      const arrived = stateOf(ownerRoom).farmers.get(visitorRoom.sessionId)!
+      expect({ x: arrived.x, y: arrived.y }).toEqual({ x: gate.x, y: gate.y })
+
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
       expect(names).toContainEqual(['Mané', false])
