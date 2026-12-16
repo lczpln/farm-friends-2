@@ -69,7 +69,10 @@ export const SOUND = {
   logsLand: 'toras_caem',
   /** The garden gate's sign is paid (#139): the gate's creak and latch. */
   gate: 'porteira',
-  /** A garden fence board lands one cell out (#139): a hammer knock on wood (variants martelo_1..2). */
+  /**
+   * A garden fence board lands one cell out (#139). `cerca_toc` (audio/acoes.cx.js) waits for an export on the Mac (chirp
+   * cannot run in the cloud); until then the hammer's knock on wood (variants martelo_1..2).
+   */
   fenceKnock: 'martelo',
   stepGrass: 'passo_grama',
   stepEarth: 'passo_terra',

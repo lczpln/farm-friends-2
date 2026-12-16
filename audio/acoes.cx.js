@@ -30,6 +30,10 @@ sfx("porta_fechar", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] }, rang
   at(0.2, baque(110, { body: 0.03, decay: 0.12, crack: 0.02, cutoff: 1200, vol: 0.9 })), at(0.23, toc(600, { vol: 0.5 })))
 sfx("porteira", { norm: -10, fx: [reverb({ size: 0.4, mix: 0.18 })] }, rangido(110, 170, 0.5, { cutoff: 700, vol: 0.3 }),
   at(0.55, baque(130, { body: 0.02, decay: 0.1, crack: 0.02, cutoff: 1500, vol: 0.7 })), at(0.58, toc(420, { vol: 0.5 })))
+// A garden fence board landing a cell out (#139): a light wooden knock on a soft earth thud, a little grit.
+sfx("cerca_toc", { norm: -11, fx: [reverb({ size: 0.3, mix: 0.12 })] }, toc(380, { vol: 0.55 }),
+  baque(115, { body: 0.02, decay: 0.07, crack: 0.03, cutoff: 1200, vol: 0.6 }),
+  at(0.02, noise({ color: "pink", dur: 0.06, env: [0.002, 0.03, 0.05, 0.03], filter: { type: "lp", cutoff: 2200 }, vol: 0.15 })))
 // Lying down: cloth/straw rustle + a contented low sigh.
 sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.35, env: [0.05, 0.2, 0.3, 0.15], filter: { type: "bp", from: 1400, to: 700, q: 0.7 }, vol: 0.4 }),
