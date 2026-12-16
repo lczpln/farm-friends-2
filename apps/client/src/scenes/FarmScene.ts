@@ -58,6 +58,7 @@ import {
   DOUBLE_TAP_MS,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
+  WORK_MARK_NO_ENERGY,
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
@@ -128,7 +129,7 @@ import type { WildStagesView } from '../farm/FarmWilds'
 import { releaseEntryArt } from './gameAssets'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
-const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-energy', 'no-seed', 'can-empty', 'wild-in-the-way'])
+const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-seed', 'can-empty', 'wild-in-the-way'])
 /** Sound of each piece of plot work. */
 const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.till]: SOUND.till,
@@ -197,6 +198,8 @@ export class FarmScene extends Phaser.Scene {
   private doubleTap!: DoubleTap
   private lastTapped: Interactable | undefined
   private lowEnergyWarned = false
+  /** One bar jolt, note and sound per zero-energy drag gesture (each refused cell still shakes its own mark). */
+  private dragNoEnergyShown = false
   /** The well's piece, which squashes when the can is filled. */
   private well: Phaser.GameObjects.Image | undefined
   private readonly scratch = vec2()
@@ -444,6 +447,7 @@ export class FarmScene extends Phaser.Scene {
         },
         play: (id) => this.audio.play(id),
         toScreen: (world) => this.toScreen(world),
+        noEnergy: () => this.feedback.emit('noEnergy', {}),
       })
     }
     this.soundscape = new FarmSoundscape(this, this.audio, this.ground, session.biome)
@@ -510,6 +514,7 @@ export class FarmScene extends Phaser.Scene {
     listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer))
     this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+      this.dragNoEnergyShown = false
       this.painter.release()
       if (!this.painter.isHolding) this.costTag.hide()
     })
@@ -837,6 +842,13 @@ export class FarmScene extends Phaser.Scene {
       if (cell) this.work.refuse(cell)
       return
     }
+    if (refusal === FARM_REFUSAL.noEnergy) {
+      if (cell) this.work.refuse(cell, WORK_MARK_NO_ENERGY)
+      if (fromDrag && this.dragNoEnergyShown) return
+      if (fromDrag) this.dragNoEnergyShown = true
+      this.feedback.emit('noEnergy', cell ? { cell } : {})
+      return
+    }
     if (REFUSALS_TO_SOUND.has(refusal)) this.audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) this.feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) this.toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
@@ -862,6 +874,7 @@ export class FarmScene extends Phaser.Scene {
 
   private onBubblePress(choice: ChosenAction): void {
     if (!this.isPaint(choice)) return
+    this.dragNoEnergyShown = false
     this.putToolDown()
     // The camera holds still while painting: the farmer starts working at once, and a camera that followed them
     // would slide the ground under the finger.

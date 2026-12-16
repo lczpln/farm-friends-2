@@ -52,6 +52,10 @@ export class FarmFeel {
     feedback.on('canEmptied', (event) => this.canEmptied(event))
     feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, CAN_FEEL.icon))
     feedback.on('canFilled', (event) => this.canFilled(event))
+    feedback.on('noEnergy', () => {
+      this.parts.audio.play(SOUND.denied)
+      this.parts.hud.refuseEnergy()
+    })
     feedback.on('paid', (event) => this.paid(event))
   }
 

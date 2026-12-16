@@ -16,6 +16,13 @@ import type { Job } from './nearestJob'
 const CELL_CENTRE = 0.5
 const FULL_TURN = Math.PI * 2
 
+export interface WorkMarkRefuseLook {
+  px: number
+  swings: number
+  ms: number
+  fadeMs?: number
+}
+
 /**
  * What the player sees of the work queue: one mark per waiting cell (a fixed pool), pulsing softly with a ripple
  * along the field, the cell being worked drawn stronger, and a mark that swells and fades where a cell was done.
@@ -25,9 +32,10 @@ export class WorkMarks {
   /** Pulse phase of each mark, by its cell (set when the marks are laid). */
   private readonly phases: number[] = []
   private readonly done: Phaser.GameObjects.Image[] = []
-  private readonly refused: Phaser.GameObjects.Image
-  private refusedTween: Phaser.Tweens.Tween | undefined
+  private readonly refused: Phaser.GameObjects.Image[] = []
+  private readonly refusedTweens: (Phaser.Tweens.Tween | undefined)[] = []
   private nextDone = 0
+  private nextRefused = 0
   private clockMs = 0
   private readonly scratch = vec2()
 
@@ -36,8 +44,11 @@ export class WorkMarks {
       this.marks.push(this.addMark(WORK_MARK_KEY))
       this.phases.push(0)
     }
-    for (let i = 0; i < WORK_MARK_DONE_POOL; i++) this.done.push(this.addMark(WORK_MARK_CURRENT_KEY))
-    this.refused = this.addMark(WORK_MARK_CURRENT_KEY)
+    for (let i = 0; i < WORK_MARK_DONE_POOL; i++) {
+      this.done.push(this.addMark(WORK_MARK_CURRENT_KEY))
+      this.refused.push(this.addMark(WORK_MARK_CURRENT_KEY))
+      this.refusedTweens.push(undefined)
+    }
   }
 
   /** Lays the marks on the waiting cells; `current` (one of them) is the cell being worked. */
@@ -70,13 +81,26 @@ export class WorkMarks {
   }
 
   /** A cell's work was refused: its mark shakes sideways and disappears. */
-  refuse(job: Job): void {
-    this.refusedTween?.stop()
-    this.place(this.refused, job)
-    this.refused.setVisible(true).setAlpha(1).setScale(1)
-    this.refusedTween = shakeFeel(this.scene, [this.refused], WORK_MARK_REFUSED, () => {
-      this.refused.setVisible(false)
-      this.refusedTween = undefined
+  refuse(job: Job, look: WorkMarkRefuseLook = WORK_MARK_REFUSED): void {
+    const slot = this.nextRefused
+    this.nextRefused = (this.nextRefused + 1) % this.refused.length
+    const mark = this.refused[slot]!
+    this.refusedTweens[slot]?.stop()
+    this.scene.tweens.killTweensOf(mark)
+    this.place(mark, job)
+    mark.setVisible(true).setAlpha(1).setScale(1)
+    if (look.fadeMs && look.fadeMs > 0) {
+      this.scene.tweens.add({
+        targets: mark,
+        alpha: 0,
+        delay: Math.max(0, look.ms - look.fadeMs),
+        duration: look.fadeMs,
+        ease: 'Quad.easeIn',
+      })
+    }
+    this.refusedTweens[slot] = shakeFeel(this.scene, [mark], look, () => {
+      mark.setVisible(false)
+      this.refusedTweens[slot] = undefined
     })
   }
 

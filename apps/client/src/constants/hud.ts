@@ -107,6 +107,36 @@ export const ENERGY_COLOURS = {
   low: { light: 0xf0a860, body: 0xd97a2e, shade: 0xa85a1c },
 } as const
 
+/** Refusal feedback on the energy bar when an action fails for lack of energy (#293). */
+export const ENERGY_REFUSED = {
+  shake: { px: atDensity(4), swings: 3, ms: 300 },
+  flashColour: 0xc93b2b,
+  flashAlpha: 0.55,
+  flashMs: 360,
+  iconPopScale: 1.5,
+  iconPopMs: 260,
+  iconGreyColour: 0x8e867c,
+  iconGreyHoldMs: 600,
+  iconGreyFadeMs: 300,
+  note: {
+    text: 'Sem energia',
+    gapBelowBar: atDensity(5),
+    padX: atDensity(6),
+    padY: atDensity(4),
+    tailWidth: atDensity(6),
+    tailHeight: atDensity(4),
+    tailFill: 0xf9d2ab,
+    tailOutline: 0x30140f,
+    delayMs: 60,
+    popMs: 200,
+    popFromScale: 0.6,
+    holdMs: 1700,
+    fadeRisePx: atDensity(4),
+    fadeMs: 300,
+    wobble: { px: atDensity(2), swings: 2, ms: 180 },
+  },
+} as const
+
 /** The coins' paper pill at the top right: the coin icon rides its left end, the number follows it. */
 export const COIN_PILL = {
   /** The coin's middle, from the pill's left edge (half of it hangs outside). */

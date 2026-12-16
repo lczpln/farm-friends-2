@@ -154,6 +154,8 @@ export const WORK_MARK_DONE = { scale: 1.25, durationMs: 240 } as const
 export const WORK_MARK_DONE_POOL = 8
 /** A refused cell's mark shakes sideways and disappears (same swing shape as LEVEL_UP.shake). */
 export const WORK_MARK_REFUSED = { px: atDensity(1), swings: 3, ms: 180 } as const
+/** A cell refused for no energy shakes wider and fades out over its last 100 ms (#293). */
+export const WORK_MARK_NO_ENERGY = { px: atDensity(3), swings: 3, ms: 220, fadeMs: 100 } as const
 
 /** The target of a tap inside a door's area: `door:<door name>`. */
 export const DOOR_TARGET_PREFIX = 'door:'

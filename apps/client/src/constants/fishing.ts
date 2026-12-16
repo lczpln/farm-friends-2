@@ -104,7 +104,6 @@ export const FISHING_TEXT = {
   refused: {
     [FARM_REFUSAL.noWater]: 'Sua fazenda não tem água para pescar.',
     [FARM_REFUSAL.pescaTooLow]: 'Precisa de mais prática de pesca para este lugar.',
-    [FARM_REFUSAL.noEnergy]: 'Sem energia para pescar.',
   } as Readonly<Record<string, string>>,
 } as const
 
