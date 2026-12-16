@@ -98,7 +98,7 @@ describe('fenced garden rules', () => {
   })
 
   it('prices the four steps as the owner chose and keeps plots equal to the garden area', () => {
-    expect(GARDEN_STEPS.map((s) => s.price)).toEqual([213, 1380, 51000, 129000])
+    expect(GARDEN_STEPS.map((s) => s.price)).toEqual([3200, 13000, 40000, 130000])
     for (const step of GARDEN_STEPS) expect(step.plots).toBe(step.cols * step.rows)
   })
 

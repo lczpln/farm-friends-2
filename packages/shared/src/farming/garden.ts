@@ -19,15 +19,15 @@ export interface GardenStep {
 }
 
 /**
- * The fence steps (decided 2026-12-15, owner's choice after the economy sim): each unlocks at its Nível and
- * opens only once paid (#139). Steps 1 and 2 cost the old plot ladder's sum; steps 3 and 4 cost 3 DAY
- * (one casual day's income at that Nível, docs/design/economy-balance.md).
+ * The fence steps (owner's choice, 2026-12-16, after the economy sim): each unlocks at its Nível and
+ * opens only once paid (#139). Prices are set so every profile saves up for about 2 days per step
+ * (docs/design/economy-balance.md).
  */
 export const GARDEN_STEPS: readonly GardenStep[] = [
-  { level: 5, cols: 5, rows: 4, plots: 20, price: 213 },
-  { level: 10, cols: 5, rows: 5, plots: 25, price: 1380 },
-  { level: 15, cols: 6, rows: 5, plots: 30, price: 51000 },
-  { level: 20, cols: 6, rows: 6, plots: 36, price: 129000 },
+  { level: 5, cols: 5, rows: 4, plots: 20, price: 3200 },
+  { level: 10, cols: 5, rows: 5, plots: 25, price: 13000 },
+  { level: 15, cols: 6, rows: 5, plots: 30, price: 40000 },
+  { level: 20, cols: 6, rows: 6, plots: 36, price: 130000 },
 ]
 
 /** Back-left corner cell of the field zone on a farm map. */
