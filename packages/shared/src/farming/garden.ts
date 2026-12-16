@@ -8,21 +8,26 @@ export const GARDEN_START: Readonly<GardenSize> = { cols: 4, rows: 4 }
 /** One grass cell of margin all round inside the 8x8 field zone (6x6 + margin fills 8x8). */
 export const GARDEN_MARGIN_CELLS = 1
 
-export interface GardenExpansionStep {
+export interface GardenStep {
   level: number
   cols: number
   rows: number
+  /** Total plots of the garden once this step is paid. */
+  plots: number
+  /** Price in réis, paid once. */
+  price: number
 }
 
 /**
- * Steps the fenced garden grows by (decided 2026-12-15), in step with the energy cap (+5 every 5 levels):
- * each step unlocks at its Nível and opens only once paid (#139).
+ * The fence steps (owner's choice, 2026-12-16, after the economy sim): each unlocks at its Nível and
+ * opens only once paid (#139). Prices are set so every profile saves up for about 2 days per step
+ * (docs/design/economy-balance.md).
  */
-export const GARDEN_EXPANSION_STEPS: readonly GardenExpansionStep[] = [
-  { level: 5, cols: 5, rows: 4 },
-  { level: 10, cols: 5, rows: 5 },
-  { level: 15, cols: 6, rows: 5 },
-  { level: 20, cols: 6, rows: 6 },
+export const GARDEN_STEPS: readonly GardenStep[] = [
+  { level: 5, cols: 5, rows: 4, plots: 20, price: 3200 },
+  { level: 10, cols: 5, rows: 5, plots: 25, price: 13000 },
+  { level: 15, cols: 6, rows: 5, plots: 30, price: 40000 },
+  { level: 20, cols: 6, rows: 6, plots: 36, price: 130000 },
 ]
 
 /** Back-left corner cell of the field zone on a farm map. */
@@ -70,19 +75,19 @@ export function isCellInGarden(u: number, v: number, fieldOrigin: FieldOrigin, g
 }
 
 /** The next expansion step beyond `garden`, or undefined once the garden is at its maximum size (6x6). */
-export function nextGardenStep(garden?: GardenSize): GardenExpansionStep | undefined {
+export function nextGardenStep(garden?: GardenSize): GardenStep | undefined {
   const { cols, rows } = garden ?? GARDEN_START
-  return GARDEN_EXPANSION_STEPS.find((step) => step.cols > cols || step.rows > rows)
+  return GARDEN_STEPS.find((step) => step.cols > cols || step.rows > rows)
 }
 
 /** The next expansion step if the player's Nível has unlocked it (still requires payment to apply), else undefined. */
-export function unlockedGardenStep(level: number, garden?: GardenSize): GardenExpansionStep | undefined {
+export function unlockedGardenStep(level: number, garden?: GardenSize): GardenStep | undefined {
   const next = nextGardenStep(garden ?? GARDEN_START)
   return next && level >= next.level ? next : undefined
 }
 
 /** Applies the next unlocked garden expansion (called only after payment). Returns the applied step or null. */
-export function expandGarden(doc: PlayerDoc): GardenExpansionStep | null {
+export function expandGarden(doc: PlayerDoc): GardenStep | null {
   const step = unlockedGardenStep(doc.progress.level, doc.garden ?? GARDEN_START)
   if (!step) return null
   doc.garden = { cols: step.cols, rows: step.rows }
