@@ -125,30 +125,33 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     facing: () => player.facing,
     isWalking: () => player.isWalkingPath,
     textureMemory: () => textureMemory(game),
-    workEffects: () => scene.workEffectsShown,
+    workEffects: () => scene.debugView.workEffectsShown,
     animation: () => player.sprite.anims.currentAnim?.key ?? null,
     steps: () => player.stepsTaken,
     walkTo: (u, v) => scene.walkTo(u, v),
-    fishing: () => scene.fishingDebug,
+    fishing: () => scene.debugView.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
       return worldToPage(world.x, world.y)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
-    lastAction: () => (scene.lastAction ? { target: scene.lastAction.target, action: scene.lastAction.action } : null),
+    lastAction: () =>
+      scene.debugView.lastAction
+        ? { target: scene.debugView.lastAction.target, action: scene.debugView.lastAction.action }
+        : null,
     soil: (u, v) => {
-      const soil = scene.soilAt(u, v)
+      const soil = scene.debugView.soilAt(u, v)
       return { terrain: soil.terrain ?? null, wet: soil.wet }
     },
-    pendingWork: () => scene.pendingWork,
-    toolInHand: () => scene.toolInHand ?? null,
+    pendingWork: () => scene.debugView.pendingWork,
+    toolInHand: () => scene.debugView.toolInHand ?? null,
     doneButtonOnPage: () => {
-      const button = scene.doneButtonCentre()
+      const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
     },
     bubbleOptions: () => bubbles.shownOptions().map(({ action, seedId, count }) => ({ action, seedId, count })),
     player: () => {
-      const store = scene.playerStore
+      const store = scene.debugView.playerStore
       const doc = store.doc
       return {
         energy: energyAt(doc.energy, store.now()),
@@ -162,42 +165,42 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       }
     },
     tile: (u, v) => {
-      const store = scene.playerStore
+      const store = scene.debugView.playerStore
       const tile = store.doc.tiles[tileKey(u, v)]
       if (!tile) return null
       return {
         tilled: tile.tilled,
         wet: tile.wetUntil > store.now(),
         crop: tile.crop?.cropId ?? null,
-        ripe: scene.isRipe(u, v),
-        thirsty: scene.showsThirst(u, v),
+        ripe: scene.debugView.isRipe(u, v),
+        thirsty: scene.debugView.showsThirst(u, v),
       }
     },
-    otherFarmers: () => scene.otherFarmerCount,
-    connectionState: () => scene.connectionState,
+    otherFarmers: () => scene.debugView.otherFarmerCount,
+    connectionState: () => scene.debugView.connectionState,
     takeOverButtonOnPage: () => {
-      const button = scene.takeOverButtonCentre()
+      const button = scene.debugView.takeOverButtonCentre()
       return button ? screenToPage(button) : null
     },
-    pendingCommands: () => scene.pendingCommandCount,
-    bagButtonOnPage: () => screenToPage(scene.bagPanel.buttonCentre()),
-    bagStacks: () => scene.bagPanel.shownEntries().map((entry) => ({ ...entry })),
-    bagTab: () => scene.bagPanel.shownTab,
-    noticeText: () => scene.notice.shownText,
-    noticeBounds: () => scene.notice.shownBounds,
+    pendingCommands: () => scene.debugView.pendingCommandCount,
+    bagButtonOnPage: () => screenToPage(scene.debugView.bagPanel.buttonCentre()),
+    bagStacks: () => scene.debugView.bagPanel.shownEntries().map((entry) => ({ ...entry })),
+    bagTab: () => scene.debugView.bagPanel.shownTab,
+    noticeText: () => scene.debugView.notice.shownText,
+    noticeBounds: () => scene.debugView.notice.shownBounds,
     screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
     bagCellOnPage: (index) => {
-      const centre = scene.bagPanel.cellCentre(index)
+      const centre = scene.debugView.bagPanel.cellCentre(index)
       return centre && screenToPage(centre)
     },
     bagTabOnPage: (index) => {
-      const centre = scene.bagPanel.tabCentre(index)
+      const centre = scene.debugView.bagPanel.tabCentre(index)
       return centre && screenToPage(centre)
     },
-    energyTagCost: () => scene.energyTag.shownCost,
+    energyTagCost: () => scene.debugView.energyTag.shownCost,
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
     farmerPinOnPage: () => {
-      const pin = scene.farmerPinCentre()
+      const pin = scene.debugView.farmerPinCentre()
       return pin ? screenToPage(pin) : null
     },
     perfReset: () => probe?.reset(),

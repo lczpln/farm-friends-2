@@ -1,0 +1,148 @@
+import type { Ground, GameMap } from '@ff2/shared'
+import type { RemoteFarmers } from '../net/RemoteFarmers'
+import type { ConnectionWatch } from '../net/ConnectionWatch'
+import type { Player } from '../entities/Player'
+import type { FishingSpot } from '../fishing/FishingSpot'
+import { bobberSpot, fishingStand } from '../fishing/fishingStand'
+import type { ActionId } from '../constants/interaction'
+import type { SoilPainter } from '../interaction/SoilPainter'
+import type { PlayerStore } from '../state/PlayerStore'
+import type { BagPanel } from '../ui/BagPanel'
+import type { EnergyCostTag } from '../ui/EnergyCostTag'
+import type { FarmerPin } from '../ui/FarmerPin'
+import type { ToolChip } from '../ui/hud/ToolChip'
+import type { Toast } from '../ui/kit/Toast'
+import type { TakenOverPanel } from '../ui/TakenOverPanel'
+import type { WorkQueue } from '../work/WorkQueue'
+import type { CropLayer } from './CropLayer'
+import type { FarmPlots } from './FarmPlots'
+import type { FarmSession } from './FarmSession'
+import type { FarmTouch } from './FarmTouch'
+import type { WorkEffects } from './WorkEffects'
+
+/** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
+export interface FarmDebugParts {
+  map: GameMap
+  ground: Ground
+  store: PlayerStore
+  session: FarmSession | undefined
+  connection: ConnectionWatch | undefined
+  remoteFarmers: RemoteFarmers | undefined
+  plots: FarmPlots | undefined
+  crops: CropLayer
+  player: Player
+  fishing: FishingSpot | undefined
+  effects: WorkEffects
+  work: WorkQueue
+  touch: FarmTouch
+  painter: SoilPainter
+  farmerPin: FarmerPin
+  chip: ToolChip
+  takenOver: TakenOverPanel
+  toast: Toast
+  bag: BagPanel
+  costTag: EnergyCostTag
+}
+
+/** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
+export class FarmDebugView {
+  constructor(private readonly parts: () => FarmDebugParts) {}
+
+  get playerStore(): PlayerStore {
+    return this.parts().store
+  }
+
+  get otherFarmerCount(): number {
+    return this.parts().remoteFarmers?.count ?? 0
+  }
+
+  /** 'up', 'reconnecting' or 'replaced'. */
+  get connectionState(): string {
+    return this.parts().connection?.state ?? 'up'
+  }
+
+  get pendingCommandCount(): number {
+    return this.parts().session?.pendingCommands ?? 0
+  }
+
+  get notice(): Toast {
+    return this.parts().toast
+  }
+
+  get bagPanel(): BagPanel {
+    return this.parts().bag
+  }
+
+  get energyTag(): EnergyCostTag {
+    return this.parts().costTag
+  }
+
+  /** The work effects on show. */
+  get workEffectsShown(): string[] {
+    return this.parts().effects.shown()
+  }
+
+  get pendingWork(): number {
+    return this.parts().work.pending.length
+  }
+
+  /** The last action chosen in the bubbles. */
+  get lastAction(): { target: string; action: string } | undefined {
+    return this.parts().touch.lastAction
+  }
+
+  get toolInHand(): ActionId | undefined {
+    const { painter } = this.parts()
+    return painter.isHolding ? painter.action : undefined
+  }
+
+  takeOverButtonCentre(): { x: number; y: number } | null {
+    return this.parts().takenOver.buttonCentre()
+  }
+
+  /** The farmer's pin's middle on the screen while the farmer is off it. */
+  farmerPinCentre(): { x: number; y: number } | undefined {
+    return this.parts().farmerPin.centre()
+  }
+
+  doneButtonCentre(): { x: number; y: number } | undefined {
+    return this.parts().chip.doneButtonCentre()
+  }
+
+  /** Whether the crop on a cell shows its thirst. */
+  showsThirst(u: number, v: number): boolean {
+    return this.parts().crops.thirstyCells.includes(`${u},${v}`)
+  }
+
+  isRipe(u: number, v: number): boolean {
+    return this.parts().plots?.isRipe(u, v) ?? false
+  }
+
+  /** The ground at a cell. */
+  soilAt(u: number, v: number): { terrain: string | undefined; wet: boolean } {
+    const { ground } = this.parts()
+    return { terrain: ground.terrainOf(u, v), wet: ground.isWet(u, v) }
+  }
+
+  get fishingDebug(): {
+    state: string
+    biome: string
+    water: { u: number; v: number } | null
+    bank: { u: number; v: number } | null
+    msToTarget: number | null
+    catchText: string | null
+  } {
+    const { map, player, fishing, store } = this.parts()
+    // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
+    const into = bobberSpot(map, player.position)
+    const bank = into ? fishingStand(map, into, player.position) : undefined
+    return {
+      state: fishing?.state ?? 'idle',
+      biome: store.doc.farm.biome,
+      water: into ? { u: into.x, v: into.y } : null,
+      bank: bank ? { u: bank.x, v: bank.y } : null,
+      msToTarget: fishing?.msToTarget() ?? null,
+      catchText: fishing?.catchText ?? null,
+    }
+  }
+}

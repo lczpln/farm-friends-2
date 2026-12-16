@@ -1,0 +1,98 @@
+import type { Room } from '@colyseus/sdk'
+import type Phaser from 'phaser'
+import { GameAudio } from '../audio/GameAudio'
+import { CONNECTION_TEXT } from '../constants/net'
+import { VISIT_LABEL } from '../constants/ui'
+import type { Player } from '../entities/Player'
+import type { ActionBubbles } from '../interaction/ActionBubbles'
+import { ownFarmerName } from '../net/ownFarmerName'
+import type { GameFeedback } from '../state/GameFeedback'
+import type { PlayerStore } from '../state/PlayerStore'
+import { BagPanel } from '../ui/BagPanel'
+import { EnergyCostTag } from '../ui/EnergyCostTag'
+import { FarmHud } from '../ui/FarmHud'
+import { ToolChip } from '../ui/hud/ToolChip'
+import { FloatingLabels } from '../ui/kit/FloatingLabels'
+import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { Toast } from '../ui/kit/Toast'
+import { Veil } from '../ui/kit/Veil'
+import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
+import { StarReveal } from '../ui/StarReveal'
+import { TakenOverPanel } from '../ui/TakenOverPanel'
+import { createFarmBagViews, type FarmBagViews } from './bagViews'
+import { FarmFeel } from './FarmFeel'
+import type { FarmSession } from './FarmSession'
+import type { ScreenSpace } from './ScreenSpace'
+
+export interface FarmUiParts {
+  session: FarmSession
+  store: PlayerStore
+  room: Room | undefined
+  feedback: GameFeedback
+  space: ScreenSpace
+  player: Player
+  bubbles: ActionBubbles
+  /** The tool chip's check (or a tap where the tool can never work) puts the tool away. */
+  putToolAway: () => void
+  /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
+  restart: () => void
+}
+
+/** The farm's screen-fixed interface: the HUD, the tool chip, the bag, notices, the level-up show and their feedback. */
+export class FarmUi {
+  readonly audio: GameAudio
+  readonly hud: FarmHud
+  readonly chip: ToolChip
+  readonly costTag: EnergyCostTag
+  readonly bagViews: FarmBagViews
+  readonly bag: BagPanel
+  readonly toast: Toast
+  readonly veil: Veil
+  readonly takenOver: TakenOverPanel
+  readonly levelUp: LevelUpCelebration
+
+  constructor(scene: Phaser.Scene, parts: FarmUiParts) {
+    const { session, store, room, feedback, space, player, bubbles } = parts
+    this.chip = new ToolChip(scene, parts.putToolAway)
+    this.hud = new FarmHud(scene, store, {
+      playerName: () => ownFarmerName(room),
+      play: (id, semitones) => this.audio.play(id, semitones),
+      onMenuOpen: () => {
+        this.bag.close()
+        bubbles.close()
+      },
+    })
+    this.costTag = new EnergyCostTag(scene)
+    this.audio = new GameAudio(scene)
+    this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
+    this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
+    this.toast = new Toast(scene)
+    this.veil = new Veil(scene)
+    // Playing here again takes a new seat, which ends the other tab's.
+    this.takenOver = new TakenOverPanel(scene, parts.restart)
+    if (session.visitedFarm !== null) {
+      new Toast(scene, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
+    }
+    this.levelUp = new LevelUpCelebration(scene, {
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      farmerFeet: () => space.toScreen(player.sprite),
+      hopFarmer: (look) => player.hop(look),
+      raiseFarmer: (depth) => player.setRaised(depth),
+    })
+    new FarmFeel(feedback, {
+      flying: new FlyingIcons(scene),
+      labels: new FloatingLabels(scene),
+      stars: new StarReveal(scene),
+      levelUp: this.levelUp,
+      toast: this.toast,
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
+      farmer: () => space.farmerOnScreen(),
+      payoutFrom: () => space.payoutFrom(),
+    })
+  }
+}
