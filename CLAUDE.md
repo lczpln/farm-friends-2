@@ -81,7 +81,9 @@ it was drawn by the same artist as that house.
   `pnpm test` (Vitest), `pnpm e2e` (Playwright smoke, desktop + phone), `pnpm perf` (scripted
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
-  `apps/client/public/assets/atelier/`). Never hand-edit those files.
+  `apps/client/public/assets/atelier/`). Never hand-edit those files. Exported files keep fixed names, so every file a
+  loader queues gets its content hash in the url (`?v=<hash>`: `apps/client/vite/assetVersions.ts` hashes `public/` and
+  `maps/` at build, `scenes/AssetVersionPlugin` rewrites each url): a cache can never mix an old atlas png with a new json.
 - Pieces are tile objects of atelier's Tiled pieces tileset (`maps/tilesets/atelier/pecas.tsj`, copied by
   `pnpm art:export`), embedded in each map: the tile names the atlas `frame` and carries the footprint that blocks
   the ground around the foot. The `collision` layer holds only extra blockers.
