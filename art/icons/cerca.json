@@ -1,0 +1,14 @@
+{
+ "id": "cerca",
+ "label": "Cerca",
+ "note": "The garden fence (#139): one run of the garden's fence, the cerca-horta piece (models/cerca-horta.py), on the gate sign's bubble and wherever the garden's growth is shown (#140); drawn again to fill its cell (from.fit).",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "cerca-horta",
+  "preset": "desce-direita",
+  "fit": true
+ }
+}

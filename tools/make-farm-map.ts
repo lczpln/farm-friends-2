@@ -17,9 +17,8 @@ import {
   GROUND_TERRAIN,
   MAP_ID,
   MAP_SPAWN,
-  TILE_HALF_WIDTH,
   ZONE_KIND,
-  atDensity,
+  fenceCellsOfEveryStep,
   type FarmMapFile,
   type Ground,
 } from '@ff2/shared'
@@ -43,24 +42,10 @@ const PATH: readonly CellRect[] = [
   { u0: 11, v0: 14, u1: 12, v1: MAP_SIZE_TILES - 1 },
   { u0: 13, v0: 25, u1: 22, v1: 26 },
 ]
-/** The plot zone (cells): the field inside the fence, where the player tills, plants and waters. */
+/** The plot zone (cells): the field the fenced garden grows in (6x6 and its margin at most), where the player tills. */
 const FIELD: CellRect = { u0: 17, v0: 16, u1: 24, v1: 23 }
 /** Already tilled when the farm is handed over. */
 const TILLED: CellRect = { u0: 18, v0: 17, u1: 21, v1: 20 }
-
-/**
- * A straight fence piece (atelier's fence kit: 3 posts, gap 13 at density 1) is 26 density-1 art units long, centred
- * on its middle post; a corner piece is two such runs from its corner post. A tile's side is half its width times
- * sqrt(2) art units on the ground (the 2:1 diamond seen by the iso camera), so a run covers about 1.15 tiles.
- */
-const FENCE_RUN_ART_UNITS = atDensity(26)
-const FENCE_RUN_TILES = FENCE_RUN_ART_UNITS / (TILE_HALF_WIDTH * Math.SQRT2)
-/** Straight runs between the two corner arms of each side; the field's fence side is (n + 2) runs long. */
-const FENCE_RUNS_PER_SIDE = 5
-const FENCE_SIDE_TILES = (FENCE_RUNS_PER_SIDE + 2) * FENCE_RUN_TILES
-/** The front side's middle run is left open: the way into the field. Its broken run waits to be fixed (M2). */
-const FENCE_OPENING_RUN = 3
-const FENCE_BROKEN_RUN = 1
 
 const SPAWN_TILE = [12.5, 16.5] as const
 /**
@@ -229,12 +214,9 @@ const GRASS_CLUMP_MIN_MORE = 2
  * in front of the piece's foot (tiles), and on lawn beside the paths, one path-edge cell in this many.
  */
 const FOOT_CLUMP_OFFSET: readonly [number, number] = [0.55, 0.45]
-/** Tufts around the first one: a big clump hugs a tree root or a bush base, a small one sits by a fence post. */
+/** Tufts around the first one: a big clump hugs a tree root or a bush base, a small one sits by a path edge. */
 const FOOT_CLUMP_MORE = { big: 3, small: 1 } as const
 const BIG_CLUMP_PIECES = ['arvore', 'pinheiro', 'arbusto']
-const SMALL_CLUMP_PIECES = ['cerca-canto', 'cerca-curta', 'cerca-lado']
-/** One fence run in this many gets a clump at its post. */
-const FENCE_CLUMP_ONE_IN = 3
 const PATH_EDGE_CLUMP_ONE_IN = 5
 /** A clump at a thing's foot keeps this far (tiles) from every other piece's foot. */
 const FOOT_CLUMP_CLEARANCE_TILES = 0.6
@@ -242,31 +224,14 @@ const FOOT_CLUMP_CLEARANCE_TILES = 0.6
 const DECOR_ONE_IN = 13
 /** Decor keeps this far (tiles) from any other piece's foot, so it never sits under a prop or a tree. */
 const DECOR_CLEARANCE_TILES = 2.5
+/**
+ * The garden's fence is drawn by the game from the player's doc (#139): no piece of it is in the map, and decor keeps off
+ * every cell it stands on at any step, as well as off the field.
+ */
+const GARDEN_FENCE_CELLS = new Set(fenceCellsOfEveryStep({ u: FIELD.u0, v: FIELD.v0 }).map(({ u, v }) => `${u},${v}`))
+const isGardenGround = (u: number, v: number) => inRect(FIELD, u, v) || GARDEN_FENCE_CELLS.has(`${u},${v}`)
 /** Decor stays out of the house's ground (its footprint is large and the porch reaches out). */
 const HOUSE_AREA: CellRect = { u0: 6, v0: 5, u1: 17, v1: 15 }
-
-/** The fence round the field: corner pieces at the four corners, straight runs between them. */
-function fencePieces(): Placed[] {
-  const u0 = FIELD.u0
-  const v0 = FIELD.v0
-  const u1 = u0 + FENCE_SIDE_TILES
-  const v1 = v0 + FENCE_SIDE_TILES
-  const runCentre = (run: number) => FENCE_RUN_TILES * (1.5 + run)
-  const pieces: Placed[] = [
-    ['cerca-canto_fundo', u0, v0],
-    ['cerca-canto_direita', u1, v0],
-    ['cerca-canto_frente', u1, v1],
-    ['cerca-canto_esquerda', u0, v1],
-  ]
-  for (let run = 0; run < FENCE_RUNS_PER_SIDE; run++) {
-    const along = runCentre(run)
-    pieces.push([run === FENCE_BROKEN_RUN ? 'cerca-quebrada' : 'cerca-curta', u0 + along, v0])
-    if (run !== FENCE_OPENING_RUN) pieces.push(['cerca-curta', u0 + along, v1])
-    pieces.push(['cerca-lado_desce-esquerda', u0, v0 + along])
-    pieces.push(['cerca-lado_desce-esquerda', u1, v0 + along])
-  }
-  return pieces
-}
 
 function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
   const decor: Placed[] = []
@@ -274,7 +239,7 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
     u >= HOUSE_AREA.u0 && u <= HOUSE_AREA.u1 && v >= HOUSE_AREA.v0 && v <= HOUSE_AREA.v1
   const onLawn = (u: number, v: number) =>
     ground.terrainOf(Math.floor(u), Math.floor(v)) === GROUND_TERRAIN.grass &&
-    !inRect(FIELD, Math.floor(u), Math.floor(v)) &&
+    !isGardenGround(Math.floor(u), Math.floor(v)) &&
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES)
   const free = (u: number, v: number) =>
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > DECOR_CLEARANCE_TILES) &&
@@ -283,7 +248,7 @@ function decorPieces(ground: Ground, others: readonly Placed[]): Placed[] {
     for (let u = 1; u < MAP_SIZE_TILES - 1; u++) {
       const noise = cellNoise(u, v)
       if (noise % DECOR_ONE_IN !== 0 || inHouse(u, v)) continue
-      if (ground.terrainOf(u, v) !== GROUND_TERRAIN.grass || inRect(FIELD, u, v)) continue
+      if (ground.terrainOf(u, v) !== GROUND_TERRAIN.grass || isGardenGround(u, v)) continue
       // A spot inside the cell from the same hash, so decor does not line up on the grid.
       const at: [number, number] = [
         u + 0.2 + (Math.floor(noise / 7) % 7) / 10,
@@ -303,7 +268,7 @@ function footClumps(ground: Ground, others: readonly Placed[], decor: readonly P
   const clumps: Placed[] = []
   const lawn = (u: number, v: number) =>
     ground.terrainOf(Math.floor(u), Math.floor(v)) === GROUND_TERRAIN.grass &&
-    !inRect(FIELD, Math.floor(u), Math.floor(v))
+    !isGardenGround(Math.floor(u), Math.floor(v))
   const clear = (u: number, v: number) =>
     lawn(u, v) &&
     others.every(([, pu, pv]) => Math.hypot(pu - u, pv - v) > FOOT_CLUMP_CLEARANCE_TILES) &&
@@ -318,10 +283,8 @@ function footClumps(ground: Ground, others: readonly Placed[], decor: readonly P
     clumps.push(...clumpAround([u, v], noise, roomy, more))
   }
   const at = (u: number, v: number): [number, number] => [u + FOOT_CLUMP_OFFSET[0], v + FOOT_CLUMP_OFFSET[1]]
-  others.forEach(([piece, u, v], n) => {
+  others.forEach(([piece, u, v]) => {
     if (BIG_CLUMP_PIECES.some((name) => piece.startsWith(name))) grow(...at(u, v), FOOT_CLUMP_MORE.big)
-    else if (SMALL_CLUMP_PIECES.some((name) => piece.startsWith(name)) && n % FENCE_CLUMP_ONE_IN === 0)
-      grow(...at(u, v), FOOT_CLUMP_MORE.small)
   })
   for (let v = 1; v < MAP_SIZE_TILES - 1; v++)
     for (let u = 1; u < MAP_SIZE_TILES - 1; u++) {
@@ -463,7 +426,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const ground = layGround(water)
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
   const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
-  const standing = [...YARD, ...fencePieces(), ...greenery, ...CLEARABLES].filter(clearOfWater(water))
+  const standing = [...YARD, ...greenery, ...CLEARABLES].filter(clearOfWater(water))
   const bank = bankDecor(water, standing)
   map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
   for (const run of rowRuns(water)) {

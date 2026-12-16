@@ -26,6 +26,8 @@ export interface DebugApi {
   tileToPage(u: number, v: number): ScreenPoint
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
+  /** Where the garden sign's price bubble is on the page (#139), or null while it is hidden. */
+  gardenGateOnPage(): ScreenPoint | null
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   soil(u: number, v: number): { terrain: string | null; wet: boolean }
@@ -48,6 +50,8 @@ export interface DebugApi {
     inventory: { itemId: string; quality: number; qty: number }[]
     /** What waits in the shipping box for the midnight collection. */
     shipping: { itemId: string; quality: number; qty: number }[]
+    /** The garden inside the fence, in plots. */
+    garden: { cols: number; rows: number }
   }
   /** The doc's record of a cell (null when untouched). */
   /** A plot as the doc has it, and whether its crop shows thirst (a drop over it). */
@@ -135,6 +139,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return worldToPage(world.x, world.y)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
+    gardenGateOnPage: () => {
+      const centre = scene.debugView.gardenGateCentre()
+      return centre ? worldToPage(centre.x, centre.y) : null
+    },
     lastAction: () =>
       scene.debugView.lastAction
         ? { target: scene.debugView.lastAction.target, action: scene.debugView.lastAction.action }
@@ -162,6 +170,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         canCharges: doc.tools.canCharges,
         inventory: doc.inventory.map((stack) => ({ ...stack })),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
+        garden: { ...doc.garden },
       }
     },
     tile: (u, v) => {

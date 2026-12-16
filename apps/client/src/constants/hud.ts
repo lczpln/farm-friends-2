@@ -149,6 +149,8 @@ export const COIN_PILL = {
   capWidth: atDensity(8),
   /** Paper kept right of the number's last digit when the pill grows. */
   textEndPad: atDensity(7),
+  /** Too few réis for something (the garden gate, #139): the sum blinks this red, each blink this long. */
+  short: { colour: 0xc0503a, ms: 120 },
 } as const
 
 /** The sun/moon clock under the coins (Brasília hour; later it shows rain): day from 6h to 18h. */

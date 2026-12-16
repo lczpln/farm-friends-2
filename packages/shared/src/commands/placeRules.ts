@@ -64,6 +64,9 @@ export function isWorkableCell(map: GameMap, u: number, v: number): boolean {
 /** Where a wild thing's foot stands now (tiles), by its doc key; undefined when nothing does. */
 export type WildFootOf = (pieceId: number) => Vec2 | undefined
 
+/** Where the garden gate's sign stands now (tiles), or undefined on a map without a field (#139). */
+export type SignFoot = Vec2 | undefined
+
 /** By default a wild thing stands where the map put it. */
 const mapFootOf =
   (map: GameMap): WildFootOf =>
@@ -80,6 +83,7 @@ export function checkPlace(
   command: PlayerCommand,
   slack = 0,
   wildFootOf: WildFootOf = mapFootOf(map),
+  signFoot?: SignFoot,
 ): PlaceRefusal | null {
   switch (command.type) {
     case FARM_COMMAND.till:
@@ -109,6 +113,12 @@ export function checkPlace(
     }
     case FARM_COMMAND.readNote:
       return null
+    case FARM_COMMAND.growGarden: {
+      // The fence is paid at the sign by the garden gate, which moves out with the front side (#139).
+      if (!signFoot) return PLACE_REFUSAL.tooFar
+      const far = Math.hypot(signFoot.x - farmer.x, signFoot.y - farmer.y) > PIECE_REACH_TILES + slack
+      return far ? PLACE_REFUSAL.tooFar : null
+    }
     case FARM_COMMAND.buySeed:
       // Seeds on the farm come from Tia Lurdinha's crate at the gate (#135): only standing by it.
       return isNearPiece(map, farmer, FARM_PIECE.seedCrate, slack) ? null : PLACE_REFUSAL.tooFar

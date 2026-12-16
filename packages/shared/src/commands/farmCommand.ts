@@ -21,6 +21,8 @@ export const FARM_COMMAND = {
   reel: 'reel',
   /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
   cut: 'cut',
+  /** Pays the garden gate's sign for the next fence step (#139): the fence grows one row or column. */
+  growGarden: 'growGarden',
   /** The player read Danilo's note about the last midnight's payout. */
   readNote: 'readNote',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
@@ -77,6 +79,11 @@ export interface CutCommand {
   pieceId: number
 }
 
+/** Pays the next fence step at the garden gate's sign (#139); the server knows the price and the Nível it needs. */
+export interface GrowGardenCommand {
+  type: typeof FARM_COMMAND.growGarden
+}
+
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
   type: typeof FARM_COMMAND.readNote
@@ -98,6 +105,7 @@ export type PlayerCommand =
   | CastCommand
   | ReelCommand
   | CutCommand
+  | GrowGardenCommand
   | ReadNoteCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
@@ -152,6 +160,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.growGarden:
       return { type: raw.type }
     default:
       return null

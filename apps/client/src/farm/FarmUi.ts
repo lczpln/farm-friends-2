@@ -54,6 +54,8 @@ export class FarmUi {
   readonly levelUp: LevelUpCelebration
   /** Icons flying across the screen (harvests into the bag, coins into the réis). */
   readonly flying: FlyingIcons
+  /** Words rising from where something happened ("+12 XP", "-2", a price paid). */
+  readonly labels: FloatingLabels
 
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
@@ -83,6 +85,7 @@ export class FarmUi {
       (id) => this.audio.play(id),
     )
     this.flying = new FlyingIcons(scene)
+    this.labels = new FloatingLabels(scene)
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
@@ -99,7 +102,7 @@ export class FarmUi {
     })
     new FarmFeel(feedback, {
       flying: this.flying,
-      labels: new FloatingLabels(scene),
+      labels: this.labels,
       stars: new StarReveal(scene),
       levelUp: this.levelUp,
       toast: this.toast,

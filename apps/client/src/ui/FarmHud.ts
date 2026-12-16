@@ -204,6 +204,11 @@ export class FarmHud {
     this.energy.refused()
   }
 
+  /** Too few réis: the sum blinks red. */
+  blinkCoinShort(times: number): void {
+    this.coins.blinkShort(times)
+  }
+
   /** Coins landed: the coin swells. */
   pulseCoin(): void {
     this.coins.pulse()

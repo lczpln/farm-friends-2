@@ -74,6 +74,12 @@ export const FARM_REFUSAL = {
   notInCrate: 'not-in-crate',
   /** The crate has fewer of this seed of the day left than asked (#135). */
   soldOut: 'sold-out',
+  /** The garden's next fence step needs a higher Nível (#139). */
+  gardenLocked: 'garden-locked',
+  /** The garden is already at its largest (#139). */
+  gardenFull: 'garden-full',
+  /** Something stands where the garden's fence would go (#314). */
+  fenceBlocked: 'fence-blocked',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

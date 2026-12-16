@@ -1,0 +1,59 @@
+{
+ "id": "cerca-horta",
+ "label": "cerca da horta",
+ "note": "One tile-long run of the garden fence (#139): the fenced garden grows a cell at a time, so its sides are whole runs. Preset desce-direita runs down to the right (front and back sides), desce-esquerda down to the left (left and right sides).",
+ "groups": [
+  {
+   "id": "lado",
+   "label": "Lado",
+   "params": [
+    {
+     "id": "giro",
+     "label": "Giro (graus)",
+     "type": "range",
+     "min": 0,
+     "max": 90,
+     "step": 90,
+     "default": 90
+    }
+   ]
+  }
+ ],
+ "glb": {
+  "file": "models/cerca-horta.glb",
+  "unit": 2,
+  "rot": [
+   0,
+   "$giro",
+   0
+  ],
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-1"
+   }
+  }
+ },
+ "presets": {
+  "desce-direita": {
+   "giro": 0
+  },
+  "desce-esquerda": {
+   "giro": 90
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

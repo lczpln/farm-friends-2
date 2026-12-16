@@ -12,6 +12,7 @@ import {
   vec2,
   wildNow,
   type GameMap,
+  type GroundPolygon,
   type MapPiece,
   type Vec2,
   type WildPlace,
@@ -70,6 +71,8 @@ export interface WildHooks {
   added?: (piece: MapPiece, image: Phaser.GameObjects.Image, fresh: boolean) => void
   /** A thing that grew is gone (broken, cut): its image is about to go. */
   removed?: (pieceId: number, image: Phaser.GameObjects.Image) => void
+  /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
+  fence?: () => readonly GroundPolygon[]
 }
 
 /**
@@ -299,6 +302,11 @@ export class FarmWilds {
     this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, stage, piece, foot.x, foot.y) : null)
   }
 
+  /** The ground blocks again from scratch (the garden fence moved). */
+  reblockGround(): void {
+    this.reblock()
+  }
+
   /** The farm's ground blockers again: the map's, minus the footprints of pieces cleared away, plus what grew. */
   private reblock(): void {
     const grown: MapPiece[] = []
@@ -315,6 +323,7 @@ export class FarmWilds {
         return { cleared: false, at: mapSpot ? this.source.placeOf(mapSpot) : null }
       },
       grown,
+      this.hooks.fence?.() ?? [],
     )
   }
 }

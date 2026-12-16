@@ -18,6 +18,7 @@ import type { CropLayer } from './CropLayer'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
+import type { GardenGate } from './GardenGate'
 import type { WorkEffects } from './WorkEffects'
 
 /** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
@@ -42,6 +43,7 @@ export interface FarmDebugParts {
   toast: Toast
   bag: BagPanel
   costTag: EnergyCostTag
+  gardenGate: GardenGate | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -103,6 +105,11 @@ export class FarmDebugView {
   /** The farmer's pin's middle on the screen while the farmer is off it. */
   farmerPinCentre(): { x: number; y: number } | undefined {
     return this.parts().farmerPin.centre()
+  }
+
+  /** The garden sign's price bubble (#139), or undefined while hidden. */
+  gardenGateCentre(): { x: number; y: number } | undefined {
+    return this.parts().gardenGate?.bubbleCentre()
   }
 
   doneButtonCentre(): { x: number; y: number } | undefined {

@@ -37,6 +37,14 @@ import {
   plotViewOf,
   seasonGrowth,
   isCellInGarden,
+  gardenSign,
+  fenceHop,
+  gardenFencePieces,
+  wildSpotsOf,
+  overlapsFence,
+  isNearFence,
+  gardenSizes,
+  WILD_FENCE_CLEARANCE_TILES,
   isWorkableCell,
   PredictedFarm,
   ROOMS_WS_PATH,
@@ -89,6 +97,8 @@ interface RoomState {
   farmers: Map<string, FarmerView>
   plots: Map<string, PlotView>
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
+  gardenCols: number
+  gardenRows: number
 }
 
 let url = ''
@@ -830,6 +840,76 @@ describe('farm room', () => {
     const someone = await newFarmer('Tia', 'Sítio da Tia')
     const response = await post(FARM_ROOM_JOIN_PATH, someone.cookie, { visit: 'Nenhum Lugar' })
     expect(response.status).toBe(404)
+  })
+
+  it(
+    'grows the garden fence when its sign is paid, only standing by it, and hops the owner out with the front side',
+    async () => {
+      const owner = await newFarmer('Cercado', 'Sítio do Cercado')
+      const doc = store.getPlayer(owner.id)!
+      const origin = world.fieldOrigin!
+      doc.progress.level = 10
+      doc.wallet.reis = 20_000
+      doc.garden = { cols: 5, rows: 4 }
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        await applied.next() // the joining tick
+        return { room, applied, refused }
+      }
+      const grow = (seq: number) => ({ seq, command: { type: 'growGarden' } })
+      // From the yard, far from the sign: nothing is paid.
+      const far = await join()
+      expect(stateOf(far.room).gardenCols).toBe(5)
+      far.room.send(FARM_MSG.command, grow(1))
+      expect((await far.refused.next()).refusal).toBe('too-far')
+      expect(doc.wallet.reis).toBe(20_000)
+      await far.room.leave()
+      await new Promise((r) => setTimeout(r, 200))
+
+      // In front of the sign: the front side moves out a row and the farmer hops out with it.
+      const sign = gardenSign(origin, doc.garden)
+      const standing = { x: sign.u, y: sign.v + 0.4 }
+      const landing = fenceHop(origin, doc.garden, { cols: 5, rows: 5 }, standing)!
+      expect(landing.y).toBeGreaterThan(standing.y + 1)
+      doc.location = { mapId: 'farm', ...standing }
+      const { room, applied, refused } = await join()
+      room.send(FARM_MSG.command, grow(1))
+      await applied.next()
+      expect(doc.garden).toEqual({ cols: 5, rows: 5 })
+      expect(doc.wallet.reis).toBe(20_000 - 13_000)
+      await until(() => stateOf(room).gardenRows === 5)
+      const [farmer] = [...stateOf(room).farmers.values()]
+      expect(farmer!.y).toBeCloseTo(landing.y, 3)
+      // The next step needs Nível 15.
+      room.send(FARM_MSG.command, grow(2))
+      expect((await refused.next()).refusal).toBe('garden-locked')
+      await room.leave()
+      await new Promise((r) => setTimeout(r, 200))
+      // A reload finds the farmer where they landed.
+      expect(doc.location.y).toBeCloseTo(landing.y, 3)
+    },
+    TIMEOUT_MS,
+  )
+
+  it('keeps every wild thing of the farm maps off the garden fence at every step (#314)', () => {
+    for (const farmWorld of [worlds.plain, worlds.byFile(FARM_MAP_FILE.river)]) {
+      const origin = farmWorld.fieldOrigin!
+      const wild = new Set([...wildSpotsOf(farmWorld.map).all()].map((spot) => spot.id))
+      for (const piece of farmWorld.map.pieces.filter((p) => wild.has(p.id))) {
+        for (const size of gardenSizes()) {
+          const onFence =
+            (piece.footprint.length > 0 && overlapsFence(origin, size, piece.footprint)) ||
+            isNearFence(origin, size, piece.position, WILD_FENCE_CLEARANCE_TILES)
+          expect(onFence, `${piece.piece} at ${piece.position.x},${piece.position.y}, ${size.cols}x${size.rows}`).toBe(
+            false,
+          )
+        }
+      }
+      expect(gardenFencePieces(origin).length).toBeGreaterThan(0)
+    }
   })
 
   it('starts the owner where a dev check asks, on free ground only', async () => {

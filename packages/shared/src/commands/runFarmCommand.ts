@@ -1,3 +1,5 @@
+import type { GardenStep } from '../farming/garden'
+import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
 import {
@@ -29,6 +31,8 @@ export interface CommandOutcome {
   catch?: CatchResult
   /** What a blow on a wild piece did (felled, drops, XP). */
   cut?: CutResult
+  /** The fence step the garden grew by (#139). */
+  gardenStep?: GardenStep
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
 }
@@ -71,6 +75,10 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     case FARM_COMMAND.cut: {
       const result = cutWild(ctx, command.pieceId)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
+    }
+    case FARM_COMMAND.growGarden: {
+      const result = buyGardenStep(ctx)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
     }
     case FARM_COMMAND.readNote:
       markPayoutSeen(ctx.doc)

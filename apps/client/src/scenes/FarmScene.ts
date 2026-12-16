@@ -3,6 +3,8 @@ import {
   DEFAULT_SPAWN,
   FARM_MAP_FILE,
   fieldZoneOrigin,
+  GARDEN_START,
+  type FarmRoomView,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -22,6 +24,7 @@ import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
+import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
@@ -71,6 +74,7 @@ import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
+import type { GroundShadows } from '../world/GroundShadows'
 import { FarmClearing } from '../farm/FarmClearing'
 import { sceneOfMap } from '../world/travel'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -95,6 +99,8 @@ export class FarmScene extends Phaser.Scene {
   private player!: Player
   private store!: PlayerStore
   private session: FarmSession | undefined
+  /** The garden's fence and the sign by its gate, where the fence's steps are paid (#139). */
+  private gardenGate: GardenGate | undefined
   /** Tia Lurdinha's seed crate by the gate (#135). */
   private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
@@ -317,6 +323,7 @@ export class FarmScene extends Phaser.Scene {
       restart: () => this.scene.restart(this.entry),
     })
     this.clearing = new FarmClearing({
+      fence: () => this.gardenGate?.footprints() ?? [],
       scene: this,
       session,
       map: this.map,
@@ -335,6 +342,9 @@ export class FarmScene extends Phaser.Scene {
       removed: (pieceId) => this.interactions.removePiece(pieceId),
       refused: (refusal) => this.workFlow.refused(refusal),
     })
+    this.gardenGate = this.makeGardenGate(session, shadows)
+    // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
+    this.clearing.reblockGround()
     if (session.canWork) {
       this.fishing = new FishingSpot(this, session, this.ui.toast, {
         landed: (result, from) => {
@@ -426,6 +436,7 @@ export class FarmScene extends Phaser.Scene {
       toast: this.ui.toast,
       space: this.space,
       costTag: this.ui.costTag,
+      pulseGardenSign: () => this.gardenGate?.pulse(),
     })
     this.touch = new FarmTouch({
       scene: this,
@@ -444,6 +455,7 @@ export class FarmScene extends Phaser.Scene {
       work: this.work,
       walker: this.walker,
       pan: this.pan,
+      gardenGate: () => this.gardenGate,
       clearing: this.clearing,
       fishing: this.fishing,
       sites: this.sites,
@@ -458,6 +470,44 @@ export class FarmScene extends Phaser.Scene {
       danilo: () => this.danilo,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+    })
+  }
+
+  /** The garden's fence and its gate's sign (#139): the owner's from the doc, a visitor's from the room. */
+  private makeGardenGate(session: FarmSession, shadows: GroundShadows): GardenGate | undefined {
+    const origin = fieldZoneOrigin(this.map)
+    if (!origin) return undefined
+    const roomView = this.room?.state as Partial<FarmRoomView> | undefined
+    const source: GardenSource = session.canWork
+      ? { size: () => this.store.doc.garden ?? GARDEN_START }
+      : {
+          size: () => ({
+            cols: roomView?.gardenCols || GARDEN_START.cols,
+            rows: roomView?.gardenRows || GARDEN_START.rows,
+          }),
+        }
+    return new GardenGate({
+      scene: this,
+      origin,
+      shadows,
+      player: this.player,
+      audio: this.ui.audio,
+      effects: this.workEffects,
+      space: this.space,
+      source,
+      reblock: () => this.clearing.reblockGround(),
+      owner: session.canWork
+        ? {
+            session,
+            store: this.store,
+            hud: this.ui.hud,
+            bag: this.ui.bag,
+            flying: this.ui.flying,
+            labels: this.ui.labels,
+            toast: this.ui.toast,
+            walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+          }
+        : undefined,
     })
   }
 
@@ -500,7 +550,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   private get playBlocked(): boolean {
-    return this.connection?.blocksPlay ?? false
+    return (this.connection?.blocksPlay ?? false) || (this.gardenGate?.busy ?? false)
   }
 
   /** What scripted checks read of the farm (`window.__ff2`). */
@@ -525,6 +575,7 @@ export class FarmScene extends Phaser.Scene {
     toast: this.ui.toast,
     bag: this.ui.bag,
     costTag: this.ui.costTag,
+    gardenGate: this.gardenGate,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
@@ -553,6 +604,7 @@ export class FarmScene extends Phaser.Scene {
     this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
     this.danilo?.update()
+    this.gardenGate?.update()
     if (this.player.stepLanded) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)

@@ -1,4 +1,4 @@
-import { brazilClock, DEV_CLOCK_PATH, isNightHour } from '@ff2/shared'
+import { brazilClock, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour } from '@ff2/shared'
 import { expect } from '@playwright/test'
 import { api, openGame } from './game'
 import { test } from './online'
@@ -10,6 +10,8 @@ const NIGHT_HOUR = 22
 const MIDDAY_HOUR = 12
 const NIGHT_AMBIENT = '#3e4f8e'
 const NO_OFFSET = 0
+/** Réis to pay the first garden step (3,200) with some left. */
+const GATE_REIS = 4_000
 const unique = () => Math.random().toString(36).slice(2, 6)
 
 /** How far the server's clock must move for it to be `hour` o'clock in Brasília now. */
@@ -24,11 +26,30 @@ function offsetToBrazilHour(hour: number): number {
  * The dev hooks (Lucas 2026-12-15) change what the whole server sees, so this file runs in its own project, after the
  * others (playwright.config.ts), and puts the clock back when it is done.
  */
-test('dev: a player starts at the Nível and with the réis the query asks', async ({ newFarmer }) => {
+test('dev: a player starts at the Nível and with the réis the query asks, and pays the garden sign (#139)', async ({
+  newFarmer,
+}) => {
   const tag = unique()
   const owner = await newFarmer(`Nivel${tag}`, `Sitio Nivel ${tag}`)
-  const errors = await openGame(owner, 'debug&nivel=5&reis=500')
-  expect(await api(owner, () => window.__ff2!.player())).toMatchObject({ level: 5, xp: 0, reis: 500 })
+  const errors = await openGame(owner, `debug&nivel=5&reis=${GATE_REIS}`)
+  expect(await api(owner, () => window.__ff2!.player())).toMatchObject({
+    level: 5,
+    xp: 0,
+    reis: GATE_REIS,
+    garden: { cols: 4, rows: 4 },
+  })
+  // A tap on the sign's price walks the farmer there and pays; the server grows the fence a column.
+  const bubble = await api(owner, () => window.__ff2!.gardenGateOnPage())
+  expect(bubble).not.toBeNull()
+  await owner.mouse.click(bubble!.x, bubble!.y)
+  await owner.waitForFunction(() => window.__ff2!.player().garden.cols === 5)
+  await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  expect(await api(owner, () => window.__ff2!.player())).toMatchObject({
+    reis: GATE_REIS - GARDEN_STEPS[0]!.price,
+    garden: { cols: 5, rows: 4 },
+  })
+  // The next step waits for Nível 10: the bubble stays, greyed.
+  await owner.waitForFunction(() => window.__ff2!.gardenGateOnPage() !== null)
   expect(errors).toEqual([])
 })
 

@@ -30,6 +30,16 @@ import {
   grownPieces,
   isGrownWildId,
   wildSpotOf,
+  fenceHop,
+  checkBuyGardenStep,
+  farmContext,
+  gardenFencePieces,
+  gardenSign,
+  GARDEN_START,
+  nextGardenStep,
+  FARM_REFUSAL,
+  FOOTPRINT_HALF_SIZE_TILES,
+  type GardenSize,
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
@@ -136,6 +146,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds, fieldOrigin: this.world.fieldOrigin }
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
+    this.setGardenView()
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.refreshCollision()
@@ -268,15 +279,90 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       command,
       POSITION_SLACK_TILES,
       (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId)?.position,
+      this.signFoot(),
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
+      return
+    }
+    if (command.type === FARM_COMMAND.growGarden) {
+      this.growGarden(client, message.seq)
       return
     }
     const outcome = this.run(command, message.seq, client)
     if (outcome) this.refuse(client, message.seq, outcome)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
+  }
+
+  // --- The garden fence (#139, #314) --------------------------------------------------------------------------------
+
+  /** Where the garden gate's sign stands now; none on a map without a field. */
+  private signFoot(): { x: number; y: number } | undefined {
+    const origin = this.world.fieldOrigin
+    if (!origin) return undefined
+    const sign = gardenSign(origin, this.garden())
+    return { x: sign.u, y: sign.v }
+  }
+
+  private garden(): GardenSize {
+    return this.farm.doc.garden ?? GARDEN_START
+  }
+
+  /**
+   * The sign was paid: the rules take the réis and grow the garden, and everyone standing where the moving side lands
+   * hops out with it (#314), moved here at once so a reload agrees (their screens play the hop). Refused, changing
+   * nothing, when one of them could not land clear.
+   */
+  private growGarden(client: FarmClient, seq: number): void {
+    const origin = this.world.fieldOrigin
+    const next = nextGardenStep(this.garden())
+    const ruled = checkBuyGardenStep(farmContext(this.farm, this.deps.now()))
+    if (ruled) {
+      this.refuse(client, seq, ruled)
+      return
+    }
+    const hops = origin && next ? this.fenceHops(origin, this.garden(), next) : []
+    if (!hops) {
+      this.refuse(client, seq, FARM_REFUSAL.fenceBlocked)
+      return
+    }
+    const outcome = this.run({ type: FARM_COMMAND.growGarden }, seq, client)
+    if (outcome) {
+      this.refuse(client, seq, outcome)
+      return
+    }
+    for (const { farmer, x, y } of hops) {
+      farmer.x = x
+      farmer.y = y
+      farmer.moving = false
+    }
+    this.setGardenView()
+    this.refreshCollision()
+  }
+
+  /** Where each farmer the fence moves over lands, or null when one of them would land on something solid. */
+  private fenceHops(
+    origin: NonNullable<FarmWorld['fieldOrigin']>,
+    from: GardenSize,
+    to: GardenSize,
+  ): { farmer: FarmerState; x: number; y: number }[] | null {
+    const grown = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
+    this.blockGround(grown, to)
+    const hops: { farmer: FarmerState; x: number; y: number }[] = []
+    for (const farmer of this.state.farmers.values()) {
+      const landing = fenceHop(origin, from, to, farmer)
+      if (!landing) continue
+      if (grown.isSquareBlocked(landing.x, landing.y, FOOTPRINT_HALF_SIZE_TILES)) return null
+      hops.push({ farmer, x: landing.x, y: landing.y })
+    }
+    return hops
+  }
+
+  private setGardenView(): void {
+    const { cols, rows } = this.garden()
+    this.state.gardenCols = cols
+    this.state.gardenRows = rows
   }
 
   private onTime(client: FarmClient, message: unknown): void {
@@ -411,10 +497,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   private refreshCollision(): void {
-    const { map, wilds } = this.world
+    this.blockGround(this.collision, this.garden())
+  }
+
+  /** The farm's ground blockers with the garden fence at `garden`'s size. */
+  private blockGround(grid: CollisionGrid, garden: GardenSize): void {
+    const { map, wilds, fieldOrigin } = this.world
     const now = this.deps.now()
+    const fence = fieldOrigin ? gardenFencePieces(fieldOrigin, garden).map((piece) => piece.footprint) : []
     blockFarmGround(
-      this.collision,
+      grid,
       map,
       (piece) => {
         const spot = wilds.get(piece.id)
@@ -423,6 +515,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         return { cleared: false, at: placeOfWild(this.farm.doc, piece.id) }
       },
       grownPieces(this.farm.doc, wilds),
+      fence,
     )
   }
 

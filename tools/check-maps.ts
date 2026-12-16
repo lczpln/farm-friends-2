@@ -8,7 +8,14 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  blockFarmGround,
+  CollisionGrid,
+  fieldZoneOrigin,
   findPath,
+  gardenFencePieces,
+  gardenGate,
+  gardenSign,
+  gardenSizes,
   FOOTPRINT_HALF_SIZE_TILES,
   GROUND_TERRAIN,
   DEFAULT_SPAWN,
@@ -140,6 +147,34 @@ for (const [id, map] of maps) {
       const [column, row] = [grid.cellOf(u + 0.5), grid.cellOf(v + 0.5)]
       if (grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)) continue
       if (!reached[row * grid.columns + column]) problems.push(`${id}: path cell ${u},${v} cannot be walked to`)
+    }
+  }
+}
+
+/** How far inside the gate a farmer walks to enter the garden, and how far in front of the sign one stands (tiles). */
+const GARDEN_ENTRY_TILES = 0.5
+const SIGN_STAND_TILES = 0.6
+
+// The garden fence comes from the doc (#139): at every step the farmer can walk in at its gate and up to its sign.
+for (const [id, map] of maps) {
+  const origin = fieldZoneOrigin(map)
+  const spawn = map.spawns.get(DEFAULT_SPAWN)
+  if (!origin || !spawn) continue
+  for (const size of gardenSizes()) {
+    const grid = new CollisionGrid(map.widthTiles, map.heightTiles)
+    const fence = gardenFencePieces(origin, size).map((piece) => piece.footprint)
+    blockFarmGround(grid, map, () => ({ cleared: false, at: null }), [], fence)
+    const gate = gardenGate(origin, size)
+    const sign = gardenSign(origin, size)
+    const goals = [
+      { name: 'gate', at: vec2(gate.x, gate.y - GARDEN_ENTRY_TILES) },
+      { name: 'sign', at: vec2(sign.u, sign.v + SIGN_STAND_TILES) },
+    ]
+    for (const goal of goals) {
+      const end = findPath(grid, vec2(spawn.x, spawn.y), goal.at).at(-1)
+      if (!end || Math.hypot(end.x - goal.at.x, end.y - goal.at.y) > DOOR_REACH_TILES) {
+        problems.push(`${id}: the garden's ${goal.name} cannot be walked to at ${size.cols}x${size.rows}`)
+      }
     }
   }
 }
