@@ -63,7 +63,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
 })
 
-test('the shipping box opens its panel; a new farmer starts with 50 réis and can buy a seed', async ({ page }) => {
+test('the shipping box opens its panel; the farm Bolsa has no provisional seed tab', async ({ page }) => {
   await openGame(page, startingAt(10.5, 32.5))
   // A point on the box's sprite (out by the gate), a little above its foot.
   await tapTile(page, 9.7, 31.0)
@@ -71,22 +71,11 @@ test('the shipping box opens its panel; a new farmer starts with 50 réis and ca
   await page.mouse.click(ship.x, ship.y)
   await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
 
-  // The Bolsa button closes the box's panel, then opens the bag's.
-  const start = await api(page, () => window.__ff2!.player())
+  // The Bolsa button closes the box's panel, then opens the bag's (only the Bolsa tab, no provisional seed tab).
   const bagButton = await api(page, () => window.__ff2!.bagButtonOnPage())
   await page.mouse.click(bagButton.x, bagButton.y)
   await page.mouse.click(bagButton.x, bagButton.y)
-  const tabs = await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 1)
-  await page.mouse.click(tabs.x, tabs.y)
-  await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
-  const seedCell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
-  // A new farmer starts with 50 réis (STARTING_REIS): tapping buys a radish seed, here and on the server.
-  expect(start.reis).toBe(50)
-  const before = start.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0
-  // A tap sends its command at once (Phaser takes pointer events as they come), so this waits for its answer.
-  await page.mouse.click(seedCell.x, seedCell.y)
-  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
-  const after = await api(page, () => window.__ff2!.player())
-  expect(after.reis).toBeLessThan(start.reis)
-  expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(before + 1)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === 0)
+  await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 0)
+  expect(await api(page, () => window.__ff2!.bagTabOnPage(1))).toBeNull()
 })

@@ -74,3 +74,24 @@ export const CLOSED_PLAQUE = {
 /** Where a home's door is off its villager's `casa` spot (world px, x only): the spot sits on the free lane beside it. */
 export const CLOSED_PLAQUE_DOOR_X: Readonly<Partial<Record<VillageNpcId, number>>> = { lurdinha: 64 }
 export const CLOSED_PLAQUE_TEXT = 'Fechado'
+
+/** Tia Lurdinha's stall timings and look (#134). */
+export const STALL_FEEL = {
+  /** Hold a seed slot this long to buy a batch of 10 (ms). */
+  longPressMs: 400,
+  bulkBuyQty: 10,
+  /** Footer price blinks red twice on insufficient réis. */
+  priceBlinkCount: 2,
+  priceBlinkMs: 120,
+  priceBlinkColour: 0xc93b2b,
+} as const
+
+export const STALL_TEXT = {
+  sellTab: 'Banca',
+  seedsTab: 'Sementes',
+  emptySell: 'Nada para vender',
+  emptySeeds: 'Sem sementes',
+  worthHere: (reis: number) => `vale ${reis} réis aqui`,
+  missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
+  closed: 'Banca fechada',
+} as const

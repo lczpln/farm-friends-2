@@ -9,8 +9,12 @@ import {
   VILLAGE_MSG,
   VILLAGE_NPCS,
   VILLAGE_ROOM_MAX_PLAYERS,
+  buySeedAtStall,
   isVillageNpcId,
+  sellAtStall,
+  type ItemStack,
   type NpcSaidReply,
+  type StallResultReply,
   type CorrectMessage,
   type DocMessage,
   type TimeReply,
@@ -72,6 +76,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     })
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
+    this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
+    this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -134,6 +140,50 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     client.send(VILLAGE_MSG.said, { npc: message.npc, line } satisfies NpcSaidReply)
   }
 
+  private onStallSell(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !Array.isArray(message.items)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const items = parseStacks(message.items)
+    if (!items) return
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('lurdinha', { x: farmer.x, y: farmer.y }, now)
+    const outcome = sellAtStall(doc, items, now, atPost)
+    if (!outcome.refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.stallResult, {
+      action: 'sell',
+      doc,
+      serverTime: now,
+      reis: outcome.reis,
+      itemId: items[0]?.itemId,
+      qty: items[0]?.qty,
+      refusal: outcome.refusal ?? undefined,
+    } satisfies StallResultReply)
+  }
+
+  private onStallBuy(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message)) return
+    if (typeof message.seedId !== 'string' || typeof message.qty !== 'number' || !Number.isInteger(message.qty)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('lurdinha', { x: farmer.x, y: farmer.y }, now)
+    const refusal = buySeedAtStall(doc, message.seedId, message.qty, now, atPost)
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.stallResult, {
+      action: 'buy',
+      doc,
+      serverTime: now,
+      itemId: message.seedId,
+      qty: message.qty,
+      refusal: refusal ?? undefined,
+    } satisfies StallResultReply)
+  }
+
   private onTravel(client: VillageClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(
@@ -164,4 +214,22 @@ export function villageRoomWith(deps: VillageRoomDeps): new () => VillageRoom {
   return class BoundVillageRoom extends VillageRoom {
     protected readonly deps = deps
   }
+}
+
+function parseStacks(raw: readonly unknown[]): ItemStack[] | null {
+  const stacks: ItemStack[] = []
+  for (const item of raw) {
+    if (!isRecord(item)) return null
+    if (
+      typeof item.itemId !== 'string' ||
+      typeof item.qty !== 'number' ||
+      typeof item.quality !== 'number' ||
+      !Number.isInteger(item.qty) ||
+      !Number.isInteger(item.quality)
+    ) {
+      return null
+    }
+    stacks.push({ itemId: item.itemId, qty: item.qty, quality: item.quality })
+  }
+  return stacks
 }

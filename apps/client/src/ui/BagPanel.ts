@@ -4,6 +4,7 @@ import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
 import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import { STALL_FEEL } from '../constants/village'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
 import { iconFrame } from './icons'
@@ -34,8 +35,14 @@ export interface BagView {
   nameOf?(entry: BagEntry): string | undefined
   /** The price the footer shows beside a tapped item's name (what it sells or costs for), if any. */
   priceOf?(entry: BagEntry): number | undefined
+  /** Custom footer text shown on the right instead of a numeric price + coin (e.g. 'vale N réis aqui'). */
+  priceTextOf?(entry: BagEntry): string | undefined
+  /** When true, the first tap on a slot selects it and a second tap on the selected slot invokes `onTap`. */
+  selectToAct?: boolean
   /** A tap on a cell; `centre` is the cell's centre on the screen (where a flying icon starts). */
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
+  /** A long press (400 ms) on a cell. */
+  onLongPress?(entry: BagEntry, centre: { x: number; y: number }): void
 }
 
 /** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
@@ -75,6 +82,8 @@ export class BagPanel {
   private slots = 0
   /** The grid's top left as last laid out, and the sheet's fade. */
   private grid = { left: 0, top: 0, alpha: 1 }
+  private longPressTimer: Phaser.Time.TimerEvent | undefined
+  private longPressFired = false
 
   /** `bagViews` are the tabs the Bolsa button opens. */
   constructor(
@@ -89,6 +98,7 @@ export class BagPanel {
       (index) => this.showTab(index),
       () => this.play(SOUND.close),
       () => {
+        this.cancelLongPress()
         for (const c of this.cells) this.setCellShown(c, false)
         this.selectionRim.setVisible(false)
       },
@@ -188,10 +198,17 @@ export class BagPanel {
   }
 
   close(): void {
+    this.cancelLongPress()
     this.sheet.hide()
   }
 
+  /** Blinks the footer price red twice (e.g. insufficient réis at Tia Lurdinha's stall). */
+  blinkFooterPrice(): void {
+    this.sheet.blinkFooterPrice(STALL_FEEL.priceBlinkColour, STALL_FEEL.priceBlinkCount, STALL_FEEL.priceBlinkMs)
+  }
+
   private showTab(index: number): void {
+    this.cancelLongPress()
     this.play(SOUND.tap)
     this.viewIndex = index
     this.selected = 0
@@ -236,6 +253,11 @@ export class BagPanel {
         for (let i = 0; i < this.slots; i++) this.placeCell(i)
       },
       onTap: (x, y) => this.onGridTap(x, y),
+      onPointerDown: (x, y) => this.onGridPointerDown(x, y),
+      onPointerCancel: () => {
+        this.cancelLongPress()
+        this.longPressFired = false
+      },
     })
   }
 
@@ -291,14 +313,49 @@ export class BagPanel {
     c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
   }
 
-  private onGridTap(x: number, y: number): void {
+  private hitCell(x: number, y: number): { index: number; entry: BagEntry; cell: Cell } | undefined {
     const column = Math.floor(x / BAG.cell)
     const row = Math.floor(y / BAG.cell)
-    if (column < 0 || column >= BAG.columns || row < 0) return
+    if (column < 0 || column >= BAG.columns || row < 0) return undefined
     const index = row * BAG.columns + column
     const entry = index < this.shown ? this.entries[index] : undefined
     const cell = this.cells[index]
-    if (!entry || !cell) return
+    return entry && cell ? { index, entry, cell } : undefined
+  }
+
+  private onGridPointerDown(x: number, y: number): void {
+    this.cancelLongPress()
+    const view = this.views[this.viewIndex]
+    if (!view?.onLongPress) return
+    const hit = this.hitCell(x, y)
+    if (!hit) return
+    this.longPressTimer = this.scene.time.delayedCall(STALL_FEEL.longPressMs, () => {
+      this.longPressTimer = undefined
+      this.longPressFired = true
+      const before = this.selected
+      this.selected = hit.index
+      this.nameSelected()
+      if (before >= 0) this.placeCell(before)
+      this.placeCell(hit.index)
+      pressFeel(this.scene, [hit.cell.icon])
+      view.onLongPress?.(hit.entry, { x: hit.cell.icon.x, y: hit.cell.icon.y })
+    })
+  }
+
+  private cancelLongPress(): void {
+    this.longPressTimer?.remove()
+    this.longPressTimer = undefined
+  }
+
+  private onGridTap(x: number, y: number): void {
+    this.cancelLongPress()
+    if (this.longPressFired) {
+      this.longPressFired = false
+      return
+    }
+    const hit = this.hitCell(x, y)
+    if (!hit) return
+    const { index, entry, cell } = hit
     pressFeel(this.scene, [cell.icon])
     const view = this.views[this.viewIndex]
     const before = this.selected
@@ -306,6 +363,10 @@ export class BagPanel {
     this.nameSelected()
     if (before >= 0) this.placeCell(before)
     this.placeCell(index)
+    if (view?.selectToAct && before !== index) {
+      this.play(SOUND.tap)
+      return
+    }
     if (view?.onTap) view.onTap(entry, { x: cell.icon.x, y: cell.icon.y })
     else this.play(SOUND.tap)
   }
@@ -320,7 +381,7 @@ export class BagPanel {
     }
     const view = this.views[this.viewIndex]
     const name = view?.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
-    this.sheet.setFooter(name, view?.priceOf?.(entry))
+    this.sheet.setFooter(name, view?.priceOf?.(entry), view?.priceTextOf?.(entry))
   }
 
   private setCellShown(c: Cell, shown: boolean): void {

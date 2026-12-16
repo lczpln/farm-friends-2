@@ -119,6 +119,18 @@ class NpcActor {
     return Math.floor(random() * NPC_LINES[this.id].length)
   }
 
+  /** Whether the NPC is outside, standing at their post during open hours, and within reach of `player`. */
+  isAtPost(player: Vec2, now: number): boolean {
+    if (!this.state.outside || !isVillageOpen(brazilMinuteOfDay(now))) return false
+    if (Math.hypot(this.state.x - this.spots.post.x, this.state.y - this.spots.post.y) > NPC_POST_SLACK_TILES) {
+      return false
+    }
+    if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return false
+    this.heldUntil = now + NPC_TALK_HOLD_MS
+    this.state.facing = this.facingTo(player)
+    return true
+  }
+
   private followTheClock(now: number): void {
     const minute = brazilMinuteOfDay(now)
     const plan = npcPlanAt(this.id, minute)
@@ -198,7 +210,14 @@ export class VillageNpcs {
     return this.actors.get(npc)!.talk(player, now, random)
   }
 
+  isAtPost(npc: VillageNpcId, player: Vec2, now: number): boolean {
+    return this.actors.get(npc)!.isAtPost(player, now)
+  }
+
   stateOf(npc: VillageNpcId): NpcFields {
     return this.actors.get(npc)!.state
   }
 }
+
+/** How far from their post spot an NPC still counts as standing at their post (tiles). */
+const NPC_POST_SLACK_TILES = 0.5
