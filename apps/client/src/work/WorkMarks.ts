@@ -21,6 +21,8 @@ export interface WorkMarkRefuseLook {
   swings: number
   ms: number
   fadeMs?: number
+  /** The mark takes this colour while it shakes (tilling outside the garden fence, #139). */
+  tint?: number
 }
 
 /**
@@ -89,6 +91,8 @@ export class WorkMarks {
     this.scene.tweens.killTweensOf(mark)
     this.place(mark, job)
     mark.setVisible(true).setAlpha(1).setScale(1)
+    if (look.tint !== undefined) mark.setTint(look.tint)
+    else mark.clearTint()
     if (look.fadeMs && look.fadeMs > 0) {
       this.scene.tweens.add({
         targets: mark,

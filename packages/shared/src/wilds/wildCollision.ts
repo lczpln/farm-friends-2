@@ -1,4 +1,5 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
+import type { GroundPolygon } from '../collision/polygon'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import type { WildPlace } from '../player/PlayerDoc'
 
@@ -10,7 +11,8 @@ export type WildStanding = { cleared: true } | { cleared: false; at: WildPlace |
  * with a piece the doc moved blocking where it stands now (its footprint shifted by the move). A cut tree's stump
  * keeps the tree's footprint and weeds block nothing, so only clearing and moving change it.
  *
- * Things that grew by themselves (#147) block their footprints too (`grown`, from grownPieces).
+ * Things that grew by themselves (#147) block their footprints too (`grown`, from grownPieces), and so does the garden
+ * fence at the doc's size (`fence`, from gardenFencePieces, #139).
  *
  * Blocks `grid` again from the map: call on loading a farm and after a cut leaves clear ground, a piece moves or
  * something grows (the server from the doc, a visitor's screen from the room).
@@ -20,6 +22,7 @@ export function blockFarmGround(
   map: GameMap,
   standing: (piece: MapPiece) => WildStanding,
   grown: readonly MapPiece[] = [],
+  fence: readonly GroundPolygon[] = [],
 ): void {
   grid.clear()
   for (const area of map.blockers) grid.blockPolygon(area)
@@ -34,6 +37,7 @@ export function blockFarmGround(
     grid.blockPolygon(pieceAt(piece, state.at).footprint)
   }
   for (const piece of grown) if (piece.footprint.length > 0) grid.blockPolygon(piece.footprint)
+  for (const footprint of fence) grid.blockPolygon(footprint)
 }
 
 /** The map piece standing at `at` (its foot and footprint moved by the same step); the piece itself when `at` is null. */

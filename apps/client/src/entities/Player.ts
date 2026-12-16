@@ -9,7 +9,7 @@ import {
   type Facing,
   type Vec2,
 } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
@@ -45,6 +45,9 @@ export class Player {
   private readonly direction = vec2()
   /** How high a hop has lifted the farmer off the ground (world px); his shadows stay on the ground. */
   private lift = 0
+  /** Leaping out with the garden fence (#314): no walking until they land. */
+  private leaping = false
+  private leap: Phaser.Tweens.TweenChain | undefined
   /** A depth over the world (a level-up stands the farmer over its veil), or undefined: his foot's depth. */
   private raisedDepth: number | undefined
 
@@ -94,6 +97,11 @@ export class Player {
 
   /** Advances the character by one frame; `screenX/Y` is the keyboard direction on screen (-1..1 each). */
   update(deltaMs: number, screenX: number, screenY: number, paused = false): void {
+    if (this.leaping) {
+      this.moving = false
+      this.landed = false
+      return
+    }
     if (paused) {
       this.moving = false
       this.landed = false
@@ -165,6 +173,59 @@ export class Player {
         { lift: 0, duration: look.downMs, ease: 'Quad.easeIn', onUpdate: lift, onComplete: lift },
       ],
     })
+  }
+
+  /**
+   * The farmer leaps to a ground point like a fence board (#314): crouches, flies in an arc stretched tall and lands
+   * with a bounce. Walking and the keys do nothing until they land; then `onLand` runs.
+   */
+  leapTo(
+    x: number,
+    y: number,
+    look: { crouchScaleY: number; crouchMs: number; flyMs: number; lift: number; landScaleY: number; landMs: number },
+    onLand: () => void,
+  ): void {
+    this.walker.stop()
+    this.leaping = true
+    const from = { x: this.position.x, y: this.position.y }
+    const flight = { t: 0 }
+    const sprite = this.sprite
+    this.leap = this.scene.tweens.chain({
+      targets: sprite,
+      tweens: [
+        { scaleY: look.crouchScaleY, duration: look.crouchMs, ease: 'Quad.easeOut' },
+        {
+          targets: flight,
+          t: 1,
+          duration: look.flyMs,
+          ease: 'Sine.easeInOut',
+          onStart: () => sprite.setScale(1),
+          onUpdate: () => {
+            this.position.x = Phaser.Math.Linear(from.x, x, flight.t)
+            this.position.y = Phaser.Math.Linear(from.y, y, flight.t)
+            this.lift = Math.sin(flight.t * Math.PI) * look.lift
+            this.syncSprites(false)
+          },
+        },
+        { scaleY: look.landScaleY, duration: look.landMs / 2, ease: 'Quad.easeOut' },
+        { scaleY: 1, duration: look.landMs / 2, ease: 'Quad.easeIn' },
+      ],
+      onComplete: () => {
+        this.endLeap(x, y)
+        onLand()
+      },
+    })
+  }
+
+  /** The leap ends at once where it lands (a show hurried). */
+  endLeap(x: number, y: number): void {
+    if (!this.leaping) return
+    this.leap?.stop()
+    this.leap = undefined
+    this.leaping = false
+    this.lift = 0
+    this.sprite.setScale(1)
+    this.placeAt(x, y)
   }
 
   /** Stands the farmer over everything under `depth` (a level-up's veil), or back in the world with undefined. */

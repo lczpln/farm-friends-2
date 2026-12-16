@@ -11,6 +11,7 @@ import {
   type FarmCommand,
   type FarmRefusal,
   type GameMap,
+  type GroundPolygon,
   type MapPiece,
   type Vec2,
   type WildDrop,
@@ -48,6 +49,8 @@ import type { WorkEffects } from './WorkEffects'
 
 /** What the clearing work needs from the farm scene. */
 export interface ClearingParts {
+  /** The garden fence's footprints now (#139), which block the ground with the wild things. */
+  fence: () => readonly GroundPolygon[]
   scene: Phaser.Scene
   session: FarmSession
   map: GameMap
@@ -106,6 +109,7 @@ export class FarmClearing {
         if (fresh) this.look.appear(image, piece.position, piece.piece)
       },
       removed: (pieceId) => parts.removed(pieceId),
+      fence: parts.fence,
     })
     this.work = new WildWork(
       player,
@@ -147,6 +151,11 @@ export class FarmClearing {
   /** The doc or the room changed (an answer, time passing): pieces show what stands now. */
   sync(): void {
     this.wilds.sync()
+  }
+
+  /** The garden fence moved: the ground blocks again. */
+  reblockGround(): void {
+    this.wilds.reblockGround()
   }
 
   /**

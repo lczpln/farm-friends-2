@@ -145,6 +145,9 @@ export interface FarmRoomView {
   biome: string
   /** The farm's name (a visitor's "Visitando" line). */
   farmName: string
+  /** The fenced garden's size (#139): visitors draw the owner's fence from it. */
+  gardenCols: number
+  gardenRows: number
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */

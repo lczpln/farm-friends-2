@@ -74,6 +74,24 @@ export class CoinPill {
     pulseFeel(this.scene, [this.coin])
   }
 
+  /** Too few réis for something: the number blinks red `times` times. */
+  blinkShort(times: number): void {
+    const { colour, ms } = COIN_PILL.short
+    const blink = { on: 0 }
+    this.scene.tweens.add({
+      targets: blink,
+      on: 1,
+      duration: ms,
+      yoyo: true,
+      repeat: times - 1,
+      onUpdate: () => {
+        if (blink.on > 0.5) this.number.setTintMode(Phaser.TintModes.FILL).setTint(colour)
+        else this.number.clearTint()
+      },
+      onComplete: () => this.number.clearTint(),
+    })
+  }
+
   /** Shows a new sum; a rise rolls up (over `timing`, e.g. while paid coins fly in). */
   show(reis: number, before: number, timing?: CountTiming): void {
     this.count?.stop()
