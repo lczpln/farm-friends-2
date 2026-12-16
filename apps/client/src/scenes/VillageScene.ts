@@ -278,7 +278,12 @@ export class VillageScene extends Phaser.Scene {
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
-    listenForFriends(this, room, this.toast, (id) => this.audio.play(id))
+    listenForFriends(
+      this,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
     this.talk = new NpcTalk(
       this,
       room,

@@ -9,6 +9,7 @@ import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
 import { EnergyBar } from './hud/EnergyBar'
 import { LevelMedal } from './hud/LevelMedal'
+import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 
 /** What the HUD's menu needs from its scene. */
@@ -122,6 +123,12 @@ export class FarmHud {
   /** The friends sheet (scripted checks and previews read it). */
   get friendsSheet(): FriendsSheet {
     return this.friends
+  }
+
+  /** Shows a notice over the friends sheet while it is open (the dim would hide the toast), else on `toast`. */
+  notify(toast: Toast, text: string, iconId: string): void {
+    if (this.friends.isOpen) this.friends.notify(text, iconId)
+    else toast.show(text, iconId)
   }
 
   /** The menu's Amigos row, once the menu is still (scripted checks tap there). */

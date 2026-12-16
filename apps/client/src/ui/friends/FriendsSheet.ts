@@ -162,6 +162,11 @@ export class FriendsSheet {
     this.sheet.hide()
   }
 
+  /** A notice from elsewhere (the room) while the sheet is open: it hangs under the sheet, over the dim. */
+  notify(text: string, iconId: string): void {
+    this.say(text, iconId)
+  }
+
   /** Scripted checks: the field, and the middle of a person's accept or refuse button. */
   get nameField(): TextField | undefined {
     return this.field

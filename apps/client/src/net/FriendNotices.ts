@@ -3,7 +3,6 @@ import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { FriendBook } from '../state/FriendBook'
-import type { Toast } from '../ui/kit/Toast'
 import { onRoomMessage, type ListenableRoom } from './onRoomMessage'
 
 /**
@@ -14,14 +13,15 @@ import { onRoomMessage, type ListenableRoom } from './onRoomMessage'
 export function listenForFriends(
   scene: Phaser.Scene,
   room: ListenableRoom | undefined,
-  toast: Toast,
+  /** Shows a notice where the player looks (over the friends sheet while it is open). */
+  notify: (text: string, iconId: string) => void,
   play: (id: string) => void,
 ): void {
   const book = FriendBook.of(scene.game)
   void book.refresh()
   if (!room) return
   const tell = (text: string) => {
-    toast.show(text, FRIENDS_ICON.friends)
+    notify(text, FRIENDS_ICON.friends)
     play(SOUND.notification)
     void book.refresh()
   }

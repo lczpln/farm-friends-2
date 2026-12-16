@@ -68,7 +68,12 @@ export class FarmUi {
     this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
-    listenForFriends(scene, room, this.toast, (id) => this.audio.play(id))
+    listenForFriends(
+      scene,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+    )
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
