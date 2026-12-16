@@ -2,7 +2,7 @@ import { vec2, type Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import {
   ACTION_ICONS,
   BUBBLE_COUNT_OFFSET_PX,
@@ -106,7 +106,7 @@ export class ActionBubbles {
         )
         .setVisible(false)
       const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false)
-      const count = scene.add.bitmapText(0, 0, HUD_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
+      const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         const choice = this.choiceAt(i)
         if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
