@@ -14,7 +14,7 @@
   "stains"
  ],
  "defaults": {
-  "color": "@terra-molhada-1",
+  "color": "@terra-molhada",
   "amplitude": 0.2,
   "grainAmount": 0.03,
   "noiseAmount": 0.03
