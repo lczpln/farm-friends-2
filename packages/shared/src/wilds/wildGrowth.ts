@@ -138,11 +138,10 @@ function growOne(
   const box = GROWING_BOXES[frame]
   const spots = grass.spotsFor(
     template,
-    (spot) =>
-      distanceToKin(spot.foot, kin) >= rule.spacing &&
+    (foot) =>
+      distanceToKin(foot, kin) >= rule.spacing &&
       // Never where a tall piece in front hides it (critic 2026-12-16): it could be neither seen nor tapped.
-      (!box ||
-        !covers.some((cover) => isHiddenBehind(cover, spot.foot.u + CELL_MIDDLE, spot.foot.v + CELL_MIDDLE, box))),
+      (!box || !covers.some((cover) => isHiddenBehind(cover, foot.u + CELL_MIDDLE, foot.v + CELL_MIDDLE, box))),
   )
   if (spots.length === 0) return null
   let best = spots[0]!
@@ -210,6 +209,11 @@ export interface GrowthSpot {
  */
 export class FreeGrass {
   private readonly taken: Uint8Array
+  /**
+   * Which cells are free grass, worked out once: a draw scans the map for every thing that grows, and the ground does
+   * not change during it. Taking a cell only ever takes it and its neighbours out.
+   */
+  private readonly free: Uint8Array
 
   /** The map's tall pieces that stay put (house, well), which hide what grows behind them. */
   readonly covers: readonly Cover[]
@@ -222,14 +226,32 @@ export class FreeGrass {
     this.taken = new Uint8Array(map.width * map.height)
     this.covers = map.covers
     for (const farmer of farmers) this.takeAll([cellOf(farmer.u, farmer.v)])
+    this.free = new Uint8Array(map.width * map.height)
+    for (let v = 0; v < map.height; v++) {
+      for (let u = 0; u < map.width; u++) this.free[v * map.width + u] = this.worksOutFree(u, v) ? 1 : 0
+    }
   }
 
   takeAll(cells: readonly Cell[]): void {
-    for (const { u, v } of cells) if (this.map.contains(u, v)) this.taken[v * this.map.width + u] = 1
+    for (const { u, v } of cells) {
+      if (!this.map.contains(u, v)) continue
+      this.taken[v * this.map.width + u] = 1
+      // A cell beside something taken is not free either (see isFree); `free` is unset until the constructor fills it.
+      if (!this.free) continue
+      for (let dv = -1; dv <= 1; dv++) {
+        for (let du = -1; du <= 1; du++)
+          if (this.map.contains(u + du, v + dv)) this.free[(v + dv) * this.map.width + u + du] = 0
+      }
+    }
   }
 
   /** Whether a cell is free grass. */
   isFree(u: number, v: number): boolean {
+    return this.map.contains(u, v) && this.free[v * this.map.width + u] === 1
+  }
+
+  /** Whether a cell is free grass, from the ground and what stands: closed cells, non-grass and taken cells nearby. */
+  private worksOutFree(u: number, v: number): boolean {
     if (this.map.isClosed(u, v)) return false
     for (let dv = -1; dv <= 1; dv++) {
       for (let du = -1; du <= 1; du++) {
@@ -244,18 +266,17 @@ export class FreeGrass {
 
   /**
    * Every spot a piece shaped like `template` may grow on, its foot in the middle of the cell, scanning the map row by
-   * row: all the cells it would take are free grass, and the spot passes `keep`.
+   * row: the foot passes `keep` and all the cells it would take are free grass. `keep` runs first, as it is cheaper
+   * than laying the footprint (a draw for a week away scans the map once per thing that grows).
    */
-  spotsFor(template: MapPiece, keep: (spot: GrowthSpot) => boolean): GrowthSpot[] {
+  spotsFor(template: MapPiece, keep: (foot: Cell) => boolean): GrowthSpot[] {
     const spots: GrowthSpot[] = []
     for (let v = 0; v < this.map.height; v++) {
       for (let u = 0; u < this.map.width; u++) {
-        if (!this.isFree(u, v)) continue
-        const spot = {
-          foot: { u, v },
-          cells: cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE })),
-        }
-        if (spot.cells.every((cell) => this.isFree(cell.u, cell.v)) && keep(spot)) spots.push(spot)
+        const foot = { u, v }
+        if (!this.isFree(u, v) || !keep(foot)) continue
+        const cells = cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE }))
+        if (cells.every((cell) => this.isFree(cell.u, cell.v))) spots.push({ foot, cells })
       }
     }
     return spots
