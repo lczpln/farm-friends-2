@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { Ground } from '../ground/Ground'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import {
+  GARDEN_EXPANSION_STEPS,
+  GARDEN_START,
+  expandGarden,
+  gardenBounds,
+  isCellInGarden,
+  nextGardenStep,
+  unlockedGardenStep,
+} from './garden'
+import { FARM_REFUSAL, checkTill, tillPlot, type FarmContext } from './plots'
+
+const NOW = Date.UTC(2026, 11, 15, 12)
+/** Matches maps/farm.tmj's 8x8 field zone (u: 17..24, v: 16..23). */
+const FIELD_ORIGIN = { u: 17, v: 16 }
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
+
+function makeCtx(level = 1): FarmContext {
+  const doc = createPlayerDoc({
+    id: 'p1',
+    look: defaultStarterLook('homem'),
+    farm: { name: 'Sítio', biome: 'mata', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 18, y: 18 },
+    now: NOW,
+  })
+  doc.progress.level = level
+  const ground = new Ground(tileset, 32, 32)
+  return { doc, ground, now: NOW, fieldOrigin: FIELD_ORIGIN }
+}
+
+describe('fenced garden rules', () => {
+  it('starts at 4x4 inside the 1-cell margin and allows tilling every cell inside with no count limit', () => {
+    const ctx = makeCtx()
+    expect(ctx.doc.garden).toEqual(GARDEN_START)
+    expect(gardenBounds(FIELD_ORIGIN, ctx.doc.garden)).toEqual({ u0: 18, v0: 17, u1: 22, v1: 21 })
+
+    // Margin cells all round the 4x4 garden are refused with outside-garden.
+    expect(checkTill(ctx, 17, 17)).toBe(FARM_REFUSAL.outsideGarden)
+    expect(checkTill(ctx, 18, 16)).toBe(FARM_REFUSAL.outsideGarden)
+    expect(checkTill(ctx, 22, 17)).toBe(FARM_REFUSAL.outsideGarden)
+    expect(checkTill(ctx, 18, 21)).toBe(FARM_REFUSAL.outsideGarden)
+
+    // Every one of the 16 cells inside 4x4 can be tilled.
+    let tilled = 0
+    for (let u = 18; u < 22; u++) {
+      for (let v = 17; v < 21; v++) {
+        expect(tillPlot(ctx, u, v)).toBeNull()
+        tilled++
+      }
+    }
+    expect(tilled).toBe(16)
+  })
+
+  it('grows only after payment at each Nível step (5, 10, 15, 20) up to 6x6 inside the 8x8 field', () => {
+    const ctx = makeCtx(1)
+    expect(unlockedGardenStep(4, ctx.doc.garden)).toBeUndefined()
+    expect(expandGarden(ctx.doc)).toBeNull()
+
+    // Reaching Nível 5 unlocks 5x4, but does not grow the garden until paid (expandGarden).
+    ctx.doc.progress.level = 5
+    expect(unlockedGardenStep(5, ctx.doc.garden)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(checkTill(ctx, 22, 17)).toBe(FARM_REFUSAL.outsideGarden)
+
+    // Step 1: Nível 5 -> 5x4 (20), columns grow right (u+).
+    expect(expandGarden(ctx.doc)).toEqual({ level: 5, cols: 5, rows: 4 })
+    expect(ctx.doc.garden).toEqual({ cols: 5, rows: 4 })
+    expect(isCellInGarden(22, 17, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
+    expect(isCellInGarden(18, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
+    expect(checkTill(ctx, 22, 17)).toBeNull()
+
+    // Step 2: Nível 10 -> 5x5 (25), rows grow front (v+).
+    ctx.doc.progress.level = 10
+    expect(expandGarden(ctx.doc)).toEqual({ level: 10, cols: 5, rows: 5 })
+    expect(isCellInGarden(22, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
+    expect(isCellInGarden(23, 17, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
+
+    // Step 3: Nível 15 -> 6x5 (30).
+    ctx.doc.progress.level = 15
+    expect(expandGarden(ctx.doc)).toEqual({ level: 15, cols: 6, rows: 5 })
+    expect(isCellInGarden(23, 21, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
+    expect(isCellInGarden(18, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
+
+    // Step 4: Nível 20 -> 6x6 (36), leaving 1-cell margin at u=24 and v=23.
+    ctx.doc.progress.level = 20
+    expect(expandGarden(ctx.doc)).toEqual({ level: 20, cols: 6, rows: 6 })
+    expect(nextGardenStep(ctx.doc.garden)).toBeUndefined()
+    expect(expandGarden(ctx.doc)).toBeNull()
+    expect(isCellInGarden(23, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(true)
+    expect(isCellInGarden(24, 22, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
+    expect(isCellInGarden(23, 23, FIELD_ORIGIN, ctx.doc.garden)).toBe(false)
+    expect(GARDEN_EXPANSION_STEPS).toHaveLength(4)
+  })
+})

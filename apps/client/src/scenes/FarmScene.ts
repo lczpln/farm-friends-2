@@ -9,6 +9,7 @@ import {
   doorCentre,
   energyAt,
   FARM_MAP_FILE,
+  fieldZoneOrigin,
   isNearWater,
   GroundTileset,
   loadTiledMap,
@@ -259,7 +260,7 @@ export class FarmScene extends Phaser.Scene {
       const wilds = wildSpotsOf(this.map)
       session = visit
         ? await VisitorFarmSession.start(room, clock, this.ground, wilds)
-        : await OwnerFarmSession.start(room, clock, this.ground, wilds)
+        : await OwnerFarmSession.start(room, clock, this.ground, wilds, fieldZoneOrigin(this.map))
     } catch (error) {
       console.error('[farm] could not join the farm room', error)
       loading.offline()

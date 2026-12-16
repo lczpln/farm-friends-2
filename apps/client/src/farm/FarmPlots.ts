@@ -60,8 +60,8 @@ export class FarmPlots {
   }
 
   private context(): FarmContext {
-    const { ground, wilds } = this.session
-    return farmContext({ doc: this.store.doc, ground, wilds }, this.store.now())
+    const { ground, wilds, fieldOrigin } = this.session
+    return farmContext({ doc: this.store.doc, ground, wilds, fieldOrigin }, this.store.now())
   }
 
   /** The farm's seasons: growth speed by its biome and the Brazil calendar month. */
