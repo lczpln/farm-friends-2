@@ -3,10 +3,31 @@
  * plants in the field match their inventory icons. Stage keys, labels and counts are the game's (one frame per stage).
  * Usage: pnpm exec tsx tools/item-art/build.ts fases
  */
-import type { CropPiece } from './crop-piece'
-import { cafe, cana, girassol, mandioca, milho, tomate } from './fases-altas'
+import type { Accept, CropPiece } from './crop-piece'
+import { cafe, cana, girassol, mandioca, milho, milhoPipoca, tomate } from './fases-altas'
 import { abobora, batataDoce, melancia } from './fases-ramas'
-import { alface, amendoim, batata, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
+import { alface, algodao, amendoim, batata, cebola, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
+
+/**
+ * What the crops drawn as flat pixels stray from on purpose: the house's measures (13-17 tones a colour, soft
+ * lightness steps) are those of a big lit volume; a plant of one tile reads from a few flat tones a leaf, like every
+ * crop of the set (milho, tomate, batata show the same lines). Given to the crops drawn since the checks named them.
+ */
+const FLAT_CROP: readonly Accept[] = [
+  { axis: 'tones', why: 'planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata' },
+  { axis: 'spread', why: 'folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno' },
+  { axis: 'flat', why: 'lâminas de folha e caule em tom chapado de propósito, igual ao milho' },
+]
+/** The ripe fruit of a crop is the harvest signal: saturated on purpose, like the ripe tomato and coffee. */
+const RIPE_COLOUR: Accept = {
+  axis: 'chroma',
+  why: 'o fruto maduro é o sinal de colheita: saturado de propósito, como o tomate e o café maduros',
+}
+/** Thin leaves (tubes, fronds) read as single pixels: the plant's look, like the carrot's and the bean's. */
+const FINE_LEAVES: Accept = {
+  axis: 'detail',
+  why: 'folhas finas (tubos da cebola) são a cara da planta, como as da cenoura',
+}
 
 export const CROPS: readonly CropPiece[] = [
   [
@@ -110,5 +131,26 @@ export const CROPS: readonly CropPiece[] = [
     'Café',
     'Crop: coffee by stage (seed mound, seedling, young shrub, shrub in white flower, shrub with red cherries along the branches). One plant per plot tile.',
     cafe(),
+  ],
+  [
+    'milho-pipoca',
+    'Milho-pipoca',
+    'Crop: popcorn corn by stage (seed mound, sprout, young blades, shorter stalk than milho with its tassel, the whole plant dried to straw with short deep orange-red ears in peeled husks). One plant per plot tile.',
+    milhoPipoca(),
+    [...FLAT_CROP, RIPE_COLOUR],
+  ],
+  [
+    'cebola',
+    'Cebola',
+    'Crop: onion by stage (seed mound, thin blue-green tubes, a tuft of hollow leaves, the bulb shoulder at the soil, tops bent over and yellowing on a round copper bulb half out of the soil). One plant per plot tile.',
+    cebola(),
+    [...FLAT_CROP, FINE_LEAVES],
+  ],
+  [
+    'algodao',
+    'Algodão',
+    'Crop: cotton by stage (seed mound, sprout, shrub of broad lobed leaves, shrub in cream and pink flowers, reddening shrub with open white bolls). One plant per plot tile.',
+    algodao(),
+    FLAT_CROP,
   ],
 ]

@@ -68,6 +68,7 @@ export async function startGameServer(
     store,
     rooms,
     worlds,
+    friends,
     allowVisits: !config.production,
     allowDevStart: config.devLogin,
   })

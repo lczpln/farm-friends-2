@@ -25,6 +25,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check:maps
+      # The runner image's packages.microsoft.com apt source is currently unsigned (403) and makes
+      # `apt-get update` exit 100 inside playwright's --with-deps; nothing here needs it.
+      - run: (grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d || true) | xargs -r sudo rm -f
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       # Informational (no budget fails it): software WebGL on CI runners, compare runs with each other, not with a

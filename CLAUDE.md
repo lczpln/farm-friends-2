@@ -195,8 +195,8 @@ it was drawn by the same artist as that house.
   with `answeredSeq` and the owner sends again only the commands after it (the server ignores a seq it already took;
   the client queues nothing while down). The scene stays; `net/ConnectionWatch` shows "Reconectando...". Only a
   lost seat reloads the farm. A second owner seat ends the first with `FARM_CLOSE.replaced` (no reconnect).
-  `pnpm perf` walks alone and with 4 visitor bots (`apps/server/src/testing/visitorBots.ts`). Visiting another farm is
-  dev builds only in M3 (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
+  `pnpm perf` walks alone and with 4 visitor bots (`apps/server/src/testing/visitorBots.ts`). A visit needs an accepted friendship with the
+  owner (the seat route answers 403 `nao-e-amigo` otherwise, #167) and comes in at the farm's entrance, the `da-vila` spawn (Lucas 2026-12-16); dev builds may visit any farm (`?debug&visitar=<farm name>`). Every e2e plays online: `pnpm e2e:server` (real server on PGlite,
   Lucas 2026-12-07) + a dev-login preview of the client (`playwright.config.ts`).
 - UI (Lucas, 2026-12-06): Phaser only, no web framework. Follow `docs/ui/ui-architecture.md`: one store watched by
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in

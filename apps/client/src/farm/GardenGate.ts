@@ -25,6 +25,7 @@ import { EFFECT } from '../constants/effects'
 import { HUD_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { FENCE_HOP, GARDEN_GATE, GARDEN_GATE_TEXT } from '../constants/gardenGate'
 import { BUBBLE_FEEL, TAP_OUTLINE } from '../constants/interaction'
+import { NOTICE_SCENE } from '../constants/entryArt'
 import { COIN_ICON, FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -33,6 +34,7 @@ import type { FarmHud } from '../ui/FarmHud'
 import { formatReis } from '../ui/formatReis'
 import { iconFrame } from '../ui/icons'
 import type { FloatingLabels } from '../ui/kit/FloatingLabels'
+import { CutPaper } from '../ui/kit/CutPaper'
 import type { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { pressFeel, shakeFeel, squashFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
@@ -88,6 +90,9 @@ export class GardenGate {
   private readonly icon: Phaser.GameObjects.Image
   private readonly label: Phaser.GameObjects.BitmapText
   private readonly coin: Phaser.GameObjects.Image
+  private readonly tag: CutPaper
+  /** How far under the bubble's centre the tag ends. */
+  private tagFoot = 0
   private readonly catcher: Phaser.GameObjects.Zone
   private readonly showObjects: Phaser.GameObjects.GameObject[] = []
   private readonly timers: Phaser.Time.TimerEvent[] = []
@@ -116,8 +121,11 @@ export class GardenGate {
     this.icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, GARDEN_GATE.icon))
     this.label = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0)
     this.coin = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)).setOrigin(0, 0.5)
+    // The kit's paper is a screen piece; here it rides the world bubble.
+    this.tag = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, 0)
+    for (const part of this.tag.parts) part.setScrollFactor(1)
     this.bubble = scene.add
-      .container(0, 0, [this.paper, this.icon, this.coin, this.label])
+      .container(0, 0, [this.paper, this.icon, ...this.tag.parts, this.coin, this.label])
       .setDepth(DEPTH.bubbles)
       .setVisible(false)
     this.paper.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.tapped())
@@ -130,7 +138,6 @@ export class GardenGate {
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hurry())
     this.catcher.disableInteractive()
-    parts.reblock()
     this.refreshBubble()
     if (parts.owner) {
       parts.owner.session.on('answered', (command, outcome) => this.answered(command, outcome))
@@ -244,18 +251,25 @@ export class GardenGate {
     this.icon.setAlpha(unlocked ? 1 : GARDEN_GATE.lockedIconAlpha)
     this.coin.setVisible(unlocked)
     this.label.setText(unlocked ? formatReis(next.price) : GARDEN_GATE_TEXT.level(next.level))
-    const top = Math.round(this.paper.height / 2) + GARDEN_GATE.labelGap
-    const coinWidth = unlocked ? this.coin.width + GARDEN_GATE.labelGap : 0
-    const left = -Math.round((coinWidth + this.label.width) / 2)
-    this.coin.setPosition(left, top + Math.round(this.label.height / 2))
-    this.label.setPosition(left + coinWidth, top)
+    const { labelGap, tagPadX, tagPadY } = GARDEN_GATE
+    const coinWidth = unlocked ? this.coin.width + labelGap : 0
+    const lineHeight = Math.max(this.label.height, unlocked ? this.coin.height : 0)
+    const width = coinWidth + this.label.width + tagPadX * 2
+    const height = lineHeight + tagPadY * 2
+    const tagLeft = -Math.round(width / 2)
+    const tagTop = Math.round(this.paper.height / 2) + labelGap
+    this.tag.place(tagLeft, tagTop, width, height)
+    this.tagFoot = tagTop + height
+    const middle = tagTop + tagPadY + Math.round(lineHeight / 2)
+    this.coin.setPosition(tagLeft + tagPadX, middle)
+    this.label.setPosition(tagLeft + tagPadX + coinWidth, middle - Math.round(this.label.height / 2))
     this.placeBubble()
     this.bubble.setVisible(true).setScale(1).setAngle(0).setAlpha(1)
   }
 
   private placeBubble(): void {
     const foot = tileToWorld(this.fence.signFoot.u, this.fence.signFoot.v, vec2())
-    this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift))
+    this.bubble.setPosition(Math.round(foot.x), Math.round(foot.y - GARDEN_GATE.bubbleLift - this.tagFoot))
   }
 
   /** Now and then the price sways, to be seen. */

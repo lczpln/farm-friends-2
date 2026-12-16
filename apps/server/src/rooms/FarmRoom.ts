@@ -2,7 +2,6 @@ import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
   blockFarmGround,
   CollisionGrid,
-  DEFAULT_SPAWN,
   FARM_COMMAND,
   FACINGS,
   FARM_CLOSE,
@@ -44,6 +43,9 @@ import {
   type TickCommand,
   type AppliedCommand,
   type CorrectMessage,
+  VISITOR_EVENT,
+  type VisitorEvent,
+  type VisitorNotice,
   type DaniloSaidMessage,
   type DocMessage,
   type FarmCommand,
@@ -189,6 +191,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       }),
     )
     this.sendDoc(client, doc)
+    if (!owner) this.tellOwner(VISITOR_EVENT.arrived, auth.name)
   }
 
   /**
@@ -226,6 +229,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.deps.store.markPlayerDirty(this.ownerId)
     }
     this.state.farmers.delete(client.sessionId)
+    if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
     if (farmer?.owner && !this.hasOwnerSeat()) {
       markPlayerLeft(this.farm.doc.progress, this.deps.now())
       this.deps.store.markPlayerDirty(this.ownerId)
@@ -544,6 +548,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return undefined
   }
 
+  /** The owner, while on the farm, hears who came and went (#169); away, nobody is told. */
+  private tellOwner(event: VisitorEvent, name: string): void {
+    this.ownerClient()?.send(FARM_MSG.visitor, { event, name } satisfies VisitorNotice)
+  }
+
   private hasOwnerSeat(): boolean {
     for (const farmer of this.state.farmers.values()) if (farmer.owner) return true
     return false
@@ -560,9 +569,12 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
   }
 
-  /** Visitors arrive where the owner's farm starts (the owner's saved spot is private). */
+  /**
+   * Visitors come in at the farm's entrance, where a farmer back from the village appears (Lucas 2026-12-16); the
+   * owner's saved spot is private.
+   */
   private visitorSpawn(): { x: number; y: number } {
-    return this.world.map.spawns.get(DEFAULT_SPAWN) ?? this.farm.doc.location
+    return this.world.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
   }
 }
 

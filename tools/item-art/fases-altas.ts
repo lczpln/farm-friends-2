@@ -2,6 +2,7 @@
 import type { Stage } from './crop-piece'
 import {
   type Stamp,
+  blade,
   blossom,
   bud,
   fan,
@@ -18,35 +19,6 @@ import {
 } from './fases-kit'
 import { type LeafOptions, type Pt, ball, leaf, line, put, tube } from './icon-kit'
 import type { Canvas } from './painter'
-
-/**
- * A long arching blade (corn, cane): from `at` toward `deg`, bending down by `droop` over its length, `width` px at
- * its base narrowing to a point, the upper edge lit.
- */
-function blade(
-  c: Canvas,
-  at: Pt,
-  deg: number,
-  len: number,
-  droop: number,
-  width: number,
-  family: string,
-  tone: number,
-) {
-  const a = (deg * Math.PI) / 180
-  const steps = Math.ceil(len * 2)
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps
-    const x = at[0] + Math.cos(a) * len * t
-    const y = at[1] + Math.sin(a) * len * t + droop * t * t
-    const w = Math.max(1, Math.round(width * (1 - t * 0.8)))
-    const rib = Math.floor(w / 2)
-    for (let k = 0; k < w; k++) {
-      const edge = k === 0 ? 1 : k === w - 1 && w > 2 ? -1 : 0 // the top edge catches the light, the underside is shaded
-      put(c, x, y + k - rib, family, tone + edge + (k === rib && w > 2 && t < 0.85 ? 1 : 0))
-    }
-  }
-}
 
 /** The ripe sunflower's height: the most a drawn piece may be (one ground tile, 64 art px). */
 const GIRASSOL_HEIGHT = 64
@@ -219,29 +191,49 @@ const CORN_NODE = 7
 /** The ripe plant's one drying blade: the lowest, shorter, a pale tan green. */
 const DRY_BLADE = { len: 0.7, family: 'grama', tone: 2 } as const
 
-/** The corn stalk and its first `count` blades, spread up the stalk, `reach` times their length (a young plant is all
- *  blade); `dry` turns the lowest. Returns the top. */
-function cornPlant(c: Canvas, cx: number, foot: number, height: number, count: number, dry = false, reach = 1): number {
+/** How a corn plant has dried: not at all, its lowest blade (ripe milho), or every blade and the stalk (ripe popcorn
+ *  corn, left standing to dry). */
+type CornDry = false | 'lowest' | 'all'
+/** The fully dried plant: straw blades, a step apart so the leaves still read one by one. */
+const STRAW_BLADE = { family: 'palha', lit: 0, shade: -2 } as const
+
+interface CornLook {
+  /** how the plant has dried */
+  dry?: CornDry
+  /** blades this many times their length (a young plant is all blade) */
+  reach?: number
+  /** a stocky plant (popcorn corn): a 4 px stalk and broader blades */
+  stout?: boolean
+}
+/** Blade width at the sheath (art px): milho's, and a stout plant's. */
+const CORN_BLADE_WIDTH = { plain: 5, stout: 6 } as const
+
+/** The corn stalk and its first `count` blades, spread up the stalk. Returns the top. */
+function cornPlant(c: Canvas, cx: number, foot: number, height: number, count: number, look: CornLook = {}): number {
+  const { dry = false, reach = 1, stout = false } = look
   const top = foot - height
-  thickStalk(c, cx, foot, top)
+  const straw = dry === 'all'
+  const family = straw ? STRAW_BLADE.family : 'grama'
+  thickStalk(c, cx, foot, top, 0, family)
+  if (stout) for (let y = foot; y >= top + 3; y--) put(c, cx + 2, y, family, -3) // a fourth, shaded column
   for (let y = foot - 6; y > top + 2; y -= CORN_NODE)
-    for (const dx of [-1, 0, 1]) put(c, cx + dx, y, 'grama', dx < 1 ? -1 : -3) // nodes
+    for (const dx of [-1, 0, 1]) put(c, cx + dx, y, straw ? 'palha' : 'grama', (dx < 1 ? -1 : -3) - (straw ? 1 : 0)) // nodes
   const blades = CORN_BLADES.slice(0, count).map((b, i) => ({ ...b, i }))
   // blades that cross the stalk go last, over it
   for (const b of [...blades.filter((b) => !b.cross), ...blades.filter((b) => b.cross)]) {
     const y = Math.round(foot - 5 - (b.i * (height - 10)) / count - (b.i % 3))
-    const dried = dry && b.i === 0
+    const dried = dry === 'lowest' && b.i === 0
     const len = Math.max(7, height * b.len * reach * (dried ? DRY_BLADE.len : 1))
     const toward = b.cross ? -b.side : b.side
     blade(
       c,
-      [cx + b.side, y],
+      [cx + (b.side > 0 && stout ? 2 : b.side), y],
       toward < 0 ? -180 + b.rise : -b.rise,
       len,
       len * b.droop,
-      5,
-      dried ? DRY_BLADE.family : 'grama',
-      dried ? DRY_BLADE.tone : b.side < 0 ? 0 : -1,
+      stout ? CORN_BLADE_WIDTH.stout : CORN_BLADE_WIDTH.plain,
+      straw ? STRAW_BLADE.family : dried ? DRY_BLADE.family : 'grama',
+      straw ? (b.side < 0 ? STRAW_BLADE.lit : STRAW_BLADE.shade) : dried ? DRY_BLADE.tone : b.side < 0 ? 0 : -1,
     )
   }
   return top
@@ -331,13 +323,72 @@ function ear(c: Canvas, x: number, y: number, side: number, s = EAR): void {
 
 export function milho(): Stage[] {
   const j = plant(34, 26, (c, cx, foot) => {
-    cornPlant(c, cx, foot, 20, 3, false, 1.5)
+    cornPlant(c, cx, foot, 20, 3, { reach: 1.5 })
   })
   const p = plant(40, 64, (c, cx, foot) => tassel(c, cx, cornPlant(c, cx, foot, 52, 8)))
   const m = plant(40, 64, (c, cx, foot) => {
-    tassel(c, cx, cornPlant(c, cx, foot, 52, 8, true), TASSEL_RIPE)
+    tassel(c, cx, cornPlant(c, cx, foot, 52, 8, { dry: 'lowest' }), TASSEL_RIPE)
     ear(c, cx - 1, foot - 12, -1)
     ear(c, cx + 1, foot - 24, 1, EAR_BIG)
+  })
+  return [
+    seedStage(),
+    stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
+    stage('jovem', 'Jovem', j),
+    stage('pendao', 'Pendao', p),
+    stage('maduro', 'Maduro', m),
+  ]
+}
+
+// ---------- Milho-pipoca: a shorter corn, left standing until it dries to straw, short deep orange-red ears ----------
+
+/** The popcorn plant's heights (art px): shorter than milho's 52, so the two read apart in a field. */
+const PIPOCA_HEIGHT = { jovem: 14, pendao: 40 } as const
+/** Blades shorter than milho's, so the stocky plant keeps a tidy silhouette. */
+const PIPOCA_REACH = { jovem: 1.25, grown: 0.85 } as const
+/** Blades on the grown plant: one fewer than milho. */
+const PIPOCA_BLADES = 7
+
+/** A ripe popcorn ear: short and plump, its straw husk peeled down, the deep orange-red kernels in a checker (its foot
+ *  at the bottom middle). */
+const EAR_PIPOCA: Stamp = {
+  rows: ['..kk..', '.gKKr.', 'kKKKKr', 'jjjjrr', 'kKKKKr', 'jjjjrr', 'kKKKKr', 'jjjjrr', '.kKKr.', 'hhhHHG', '.hH.G.'],
+  legend: {
+    g: ['laranja', 2],
+    k: ['laranja', 0],
+    K: ['fruta', 0],
+    j: ['fruta', -1],
+    r: ['fruta', -2],
+    h: ['palha', 1],
+    H: ['palha', -1],
+    G: ['palha', -2],
+  },
+}
+
+export function milhoPipoca(): Stage[] {
+  const j = plant(30, 22, (c, cx, foot) => {
+    cornPlant(c, cx, foot, PIPOCA_HEIGHT.jovem, 3, { reach: PIPOCA_REACH.jovem, stout: true })
+  })
+  const p = plant(36, 54, (c, cx, foot) =>
+    tassel(
+      c,
+      cx,
+      cornPlant(c, cx, foot, PIPOCA_HEIGHT.pendao, PIPOCA_BLADES, { reach: PIPOCA_REACH.grown, stout: true }),
+    ),
+  )
+  const m = plant(36, 54, (c, cx, foot) => {
+    tassel(
+      c,
+      cx,
+      cornPlant(c, cx, foot, PIPOCA_HEIGHT.pendao, PIPOCA_BLADES, {
+        dry: 'all',
+        reach: PIPOCA_REACH.grown,
+        stout: true,
+      }),
+      TASSEL_RIPE,
+    )
+    ear(c, cx - 1, foot - 10, -1, EAR_PIPOCA)
+    ear(c, cx + 1, foot - 19, 1, EAR_PIPOCA)
   })
   return [
     seedStage(),

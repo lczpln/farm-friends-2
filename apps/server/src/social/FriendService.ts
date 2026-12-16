@@ -106,6 +106,12 @@ export class FriendService {
     return { ok: true, value: { name: found.value.name } }
   }
 
+  /** Whether the two players are friends: a request the other accepted (a pending one does not count). */
+  async areFriends(one: string, other: string): Promise<boolean> {
+    if (one === other) return false
+    return (await this.link(orderedPair(one, other)))?.status === 'accepted'
+  }
+
   /** The named player, when they have a request waiting for this one's answer. */
   private async requestFrom(playerId: string, rawName: unknown): Promise<FriendResult<Named>> {
     const other = await this.playerNamed(rawName)
