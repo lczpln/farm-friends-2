@@ -1,5 +1,6 @@
 import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
+import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
 import { MATERIALS } from './materials'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
@@ -29,6 +30,10 @@ for (const material of MATERIALS) {
     name: material.name,
     sellPrice: material.sellPrice,
   })
+}
+
+for (const id of ORE_ITEM_IDS) {
+  items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })
 }
 
 export function cropById(id: string): CropSheet | undefined {

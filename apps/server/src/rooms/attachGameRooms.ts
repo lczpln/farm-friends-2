@@ -1,8 +1,9 @@
 import type { Server as HttpServer } from 'node:http'
 import { matchMaker } from '@colyseus/core'
 import { WebSocketTransport } from '@colyseus/ws-transport'
-import { FARM_ROOM_NAME, ROOMS_WS_PATH, VILLAGE_ROOM_NAME, type PlayerId } from '@ff2/shared'
+import { FARM_ROOM_NAME, MINE_ROOM_NAME, ROOMS_WS_PATH, VILLAGE_ROOM_NAME, type PlayerId } from '@ff2/shared'
 import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions, type SeatAuth } from './FarmRoom'
+import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import { villageRoomWith } from './VillageRoom'
 
 /** A seat in a room, handed to the client to connect with (Colyseus' seat reservation). */
@@ -14,6 +15,8 @@ export interface GameRooms {
   seatIn: (ownerId: PlayerId, auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat in a copy of the village with room, opening a new copy when all are full. */
   seatInVillage: (auth: SeatAuth) => Promise<SeatReservation>
+  /** Reserves a seat on a floor of the mine (a copy with room, a new one when all are full). */
+  seatInMine: (auth: SeatAuth, floor: number) => Promise<SeatReservation>
   /** Closes every room and connection (the store is flushed by the caller afterwards). */
   close: () => Promise<void>
 }
@@ -27,6 +30,7 @@ export async function attachGameRooms(server: HttpServer, deps: FarmRoomDeps): P
   await matchMaker.setup()
   matchMaker.defineRoomType(FARM_ROOM_NAME, farmRoomWith(deps)).filterBy(['ownerId'])
   matchMaker.defineRoomType(VILLAGE_ROOM_NAME, villageRoomWith(deps))
+  matchMaker.defineRoomType(MINE_ROOM_NAME, mineRoomWith(deps)).filterBy(['floor'])
   await matchMaker.accept()
   const transport = new WebSocketTransport().attachToServer(server, {
     filter: (request) => request.url?.startsWith(`${ROOMS_WS_PATH}/`) ?? false,
@@ -52,6 +56,10 @@ export async function attachGameRooms(server: HttpServer, deps: FarmRoomDeps): P
     },
     seatInVillage: async (auth) =>
       matchMaker.reserveSeatFor(await openOrCreate(VILLAGE_ROOM_NAME, VILLAGE_ROOM_NAME, {}), {}, auth),
+    seatInMine: async (auth, floor) => {
+      const options: MineRoomOptions = { floor }
+      return matchMaker.reserveSeatFor(await openOrCreate(MINE_ROOM_NAME, `mine:${floor}`, options), {}, auth)
+    },
     close: async () => {
       await matchMaker.gracefullyShutdown()
       transport.shutdown()

@@ -1,0 +1,231 @@
+import { CloseCode, Room, type Client } from '@colyseus/core'
+import {
+  FACINGS,
+  FARM_MSG,
+  MALFORMED_COMMAND_REFUSAL,
+  MAP_ID,
+  MAP_SPAWN,
+  MINE_FLOOR_PLAYERS,
+  MINE_MSG,
+  MINE_REFUSAL,
+  MINE_TEST_ROCKS,
+  StepBudget,
+  TRAVEL_MSG,
+  hitMineRock,
+  type CorrectMessage,
+  type DocMessage,
+  type Location,
+  type MineHitAppliedReply,
+  type MineRock,
+  type PlayerDoc,
+  type RefusedMessage,
+  type TimeReply,
+} from '@ff2/shared'
+import type { GameStore } from '../store/GameStore'
+import type { PlayerNotices } from '../social/PlayerNotices'
+import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
+import type { SeatAuth } from './FarmRoom'
+import { FarmerState } from './FarmRoomState'
+import { MineRockState, MineRoomState } from './MineRoomState'
+import { answerTravel } from './travel'
+import { applyMove, isRecord } from './walking'
+import type { WorldMaps } from './worldMaps'
+
+export interface MineRoomDeps {
+  store: GameStore
+  maps: WorldMaps
+  now: () => number
+  random: () => number
+  /** Where the server tells a player something wherever they play (a friend request). */
+  notices: PlayerNotices
+}
+
+/** What the room is created for: one floor of the mine (1 to 15). */
+export interface MineRoomOptions {
+  floor: number
+}
+
+interface MinerSession {
+  auth: SeatAuth
+  steps: StepBudget
+  traveled: boolean
+  /** The last blow sequence number taken: a blow at or below it was already run and is ignored. */
+  lastSeq: number
+  /** Stops this seat hearing the player's notices (on leaving). */
+  stopNotices: () => void
+}
+
+type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
+
+/**
+ * One copy of one floor of A Lavra (#179, docs/design/mine.md). Everyone on the floor sees each other and the same
+ * rocks; the blows and the ore are each player's own (each breaks each rock once a day, kept in their doc's `mine`
+ * day, so leaving and coming back or another copy of the floor gives no fresh rocks). The server decides: it checks
+ * every step against the floor's map and every blow against where the miner stands, their pickaxe, Nível and energy;
+ * the energy, XP and ore go to the miner's own doc through the GameStore, and the answer is `mine-hit-applied` or the
+ * farm's `refused` with the whole doc. Floors share the test map and test rocks until the real ones land (#180, #181).
+ */
+export abstract class MineRoom extends Room<{ state: MineRoomState; client: MineClient }> {
+  protected abstract readonly deps: MineRoomDeps
+  override maxClients = MINE_FLOOR_PLAYERS
+  override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
+  override seatReservationTimeout = SEAT_RESERVATION_SECONDS
+  override state = new MineRoomState()
+  private floor = 0
+  private rocks = new Map<number, MineRock>()
+
+  override onCreate(options: MineRoomOptions): void {
+    this.floor = options.floor
+    for (const rock of MINE_TEST_ROCKS) {
+      this.rocks.set(rock.id, rock)
+      this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
+    }
+    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
+    this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
+    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
+    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+  }
+
+  override onJoin(client: MineClient, _options: unknown, auth: SeatAuth): void {
+    const doc = this.deps.store.getPlayer(auth.playerId)
+    if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
+    const spawn = this.arrivalOf(doc.location)
+    client.userData = {
+      auth,
+      steps: new StepBudget(this.deps.now()),
+      traveled: false,
+      lastSeq: 0,
+      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+    }
+    this.state.farmers.set(
+      client.sessionId,
+      new FarmerState({
+        playerId: auth.playerId,
+        name: auth.name,
+        look: JSON.stringify(doc.look),
+        owner: false,
+        x: spawn.x,
+        y: spawn.y,
+        facing: FACINGS[0],
+        moving: false,
+      }),
+    )
+    this.sendDoc(client, doc)
+  }
+
+  /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
+  override onDrop(client: MineClient, code?: number): void {
+    if (client.userData?.traveled) return
+    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the miner now.
+    if (code === CloseCode.GOING_AWAY) return
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer) farmer.moving = false
+    void this.allowReconnection(client, RECONNECT_WINDOW_SECONDS).catch(() => undefined)
+  }
+
+  override onReconnect(client: MineClient): void {
+    const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
+    if (doc) this.sendDoc(client, doc)
+  }
+
+  override onLeave(client: MineClient): void {
+    client.userData?.stopNotices()
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (farmer && session && !session.traveled) {
+      const doc = this.deps.store.getPlayer(session.auth.playerId)
+      // A connection left behind (a reload) may close after the player went up to the village: keep that.
+      if (doc?.location.mapId === MAP_ID.mine) {
+        doc.location = { mapId: MAP_ID.mine, x: farmer.x, y: farmer.y }
+        this.deps.store.markPlayerDirty(session.auth.playerId)
+      }
+    }
+    this.state.farmers.delete(client.sessionId)
+  }
+
+  private onMove(client: MineClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer) return
+    const result = applyMove(farmer, message, this.deps.maps.mine.collision, client.userData!.steps, this.deps.now())
+    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+  }
+
+  private onHit(client: MineClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isSeq(message.seq)) return
+    // Sent again after a reconnect, or twice: run once.
+    if (message.seq <= session.lastSeq) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    // Blows come in order: a gap means some were lost, so the client starts again from the doc.
+    if (message.seq !== session.lastSeq + 1) {
+      this.sendDoc(client, doc)
+      return
+    }
+    if (typeof message.rockId !== 'number' || !Number.isInteger(message.rockId)) {
+      this.refuse(client, doc, session.lastSeq, MALFORMED_COMMAND_REFUSAL)
+      return
+    }
+    session.lastSeq = message.seq
+    const rock = this.rocks.get(message.rockId)
+    if (!rock) {
+      this.refuse(client, doc, message.seq, MINE_REFUSAL.noRock)
+      return
+    }
+    const at = { x: farmer.x, y: farmer.y }
+    const result = hitMineRock(doc, this.floor, rock, at, this.deps.now(), this.deps.random)
+    if (typeof result === 'string') {
+      this.refuse(client, doc, message.seq, result)
+      return
+    }
+    this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(MINE_MSG.hitApplied, {
+      seq: message.seq,
+      result,
+      doc,
+      serverTime: this.deps.now(),
+    } satisfies MineHitAppliedReply)
+  }
+
+  private onTravel(client: MineClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.deps.maps.mine, client.userData, farmer, message)
+    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+  }
+
+  private onTime(client: MineClient, message: unknown): void {
+    if (!isRecord(message) || typeof message.clientTime !== 'number') return
+    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
+  }
+
+  private sendDoc(client: MineClient, doc: PlayerDoc): void {
+    const message: DocMessage = {
+      doc,
+      serverTime: this.deps.now(),
+      answeredSeq: client.userData!.lastSeq,
+    }
+    client.send(FARM_MSG.doc, message)
+  }
+
+  private refuse(client: MineClient, doc: PlayerDoc, seq: number, refusal: string): void {
+    client.send(FARM_MSG.refused, { seq, refusal, doc, serverTime: this.deps.now() } satisfies RefusedMessage)
+  }
+
+  /** Where the doc left them in the mine, else at the foot of the way in. */
+  private arrivalOf(location: Location): { x: number; y: number } {
+    if (location.mapId === MAP_ID.mine) return location
+    return this.deps.maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
+  }
+}
+
+/** Binds the room to the server's store, maps and clock (Colyseus builds rooms with no arguments). */
+export function mineRoomWith(deps: MineRoomDeps): new () => MineRoom {
+  return class BoundMineRoom extends MineRoom {
+    protected readonly deps = deps
+  }
+}
+
+function isSeq(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}

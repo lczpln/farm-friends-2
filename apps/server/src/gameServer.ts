@@ -11,6 +11,7 @@ import { createHttpApp } from './http/createHttpApp'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
+import { registerMineRoomRoute } from './rooms/mineRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
@@ -73,6 +74,7 @@ export async function startGameServer(
   // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
   if (config.devLogin) registerDevClockRoute(http, clock)
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
+  registerMineRoomRoute(http, { auth, accounts, store, rooms })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })
