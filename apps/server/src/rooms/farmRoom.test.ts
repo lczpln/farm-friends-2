@@ -922,7 +922,7 @@ describe('mine rooms', () => {
   )
 
   it(
-    'validates a blow on the server: it spends the hitter energy and gives stone, and a refused one sends the doc back',
+    'validates a blow on the server: it spends the hitter energy, the ore is theirs, and a refused one sends the doc back',
     async () => {
       const lu = await newFarmer('LuPica', 'Sítio da Lu pica')
       const bia = await newFarmer('BiaPica', 'Sítio da Bia pica')
@@ -940,22 +940,36 @@ describe('mine rooms', () => {
       const first = await applied.next()
       expect(first.result).toMatchObject({ broken: false, hitsLeft: 1 })
       expect(energyBefore - energyAt(first.doc.energy, Date.now() + clockShiftMs)).toBeCloseTo(MINE_ENERGY_PER_HIT, 0)
-      // The blow is seen by the other miner on the same rock.
-      await until(() => (stateOf(biaMine) as unknown as MineView).rocks.get(String(STONE.id))?.hits === 1)
-
-      // The other miner's blow breaks it: the rock is gone for both, the stone goes to the one who broke it.
-      biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
-      expect((await biaApplied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: MATERIAL_ID.pedra }] })
-      expect(totalOf(store.getPlayer(bia.id)!.inventory, MATERIAL_ID.pedra)).toBeGreaterThan(0)
-      expect(totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)).toBe(0)
-      await until(() => (stateOf(luMine) as unknown as MineView).rocks.get(String(STONE.id))?.broken === true)
-
-      // A broken rock, a rock too hard for the iron pickaxe and a rock out of reach are refused with the doc.
       luMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
-      expect(await refused.next()).toMatchObject({ seq: 2, refusal: 'no-rock' })
-      luMine.send(MINE_MSG.hit, { seq: 3, rockId: SILVER.id })
-      expect(await refused.next()).toMatchObject({ seq: 3, refusal: 'too-far' })
+      expect((await applied.next()).result).toMatchObject({ broken: true, drops: [{ itemId: MATERIAL_ID.pedra }] })
+      const luStone = totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)
+      expect(luStone).toBeGreaterThan(0)
+
+      // The rock is Lu's to break once a day: Bia breaks the same rock for herself, with her own blows and stone.
+      biaMine.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      expect((await biaApplied.next()).result).toMatchObject({ broken: false, hitsLeft: 1 })
+      biaMine.send(MINE_MSG.hit, { seq: 2, rockId: STONE.id })
+      expect((await biaApplied.next()).result).toMatchObject({ broken: true })
+      expect(totalOf(store.getPlayer(bia.id)!.inventory, MATERIAL_ID.pedra)).toBeGreaterThan(0)
+      expect(totalOf(store.getPlayer(lu.id)!.inventory, MATERIAL_ID.pedra)).toBe(luStone)
+
+      // A rock Lu broke today, a rock that is not on the floor and a rock out of reach are refused with the doc.
+      luMine.send(MINE_MSG.hit, { seq: 3, rockId: STONE.id })
+      expect(await refused.next()).toMatchObject({ seq: 3, refusal: 'rock-broken' })
+      luMine.send(MINE_MSG.hit, { seq: 4, rockId: 999 })
+      expect(await refused.next()).toMatchObject({ seq: 4, refusal: 'no-rock' })
+      luMine.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
+      expect(await refused.next()).toMatchObject({ seq: 5, refusal: 'too-far' })
       await luMine.leave()
+      await biaMine.leave()
+
+      // The floor's room closes when everyone leaves; coming back gives no fresh rock (the day is in the doc).
+      const back = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const backRefused = inbox<RefusedMessage>(back, FARM_MSG.refused)
+      back.send(MINE_MSG.hit, { seq: 1, rockId: STONE.id })
+      expect(await backRefused.next()).toMatchObject({ seq: 1, refusal: 'rock-broken' })
+      await back.leave()
+
       store.getPlayer(lu.id)!.location = { mapId: MAP_ID.mine, x: SILVER.x, y: SILVER.y + 1 }
       const again = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
       const againRefused = inbox<RefusedMessage>(again, FARM_MSG.refused)
@@ -966,7 +980,6 @@ describe('mine rooms', () => {
       again.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
       expect((await docs.next()).answeredSeq).toBe(1)
       await again.leave()
-      await biaMine.leave()
     },
     TIMEOUT_MS,
   )
@@ -981,7 +994,3 @@ describe('mine rooms', () => {
     await mine.leave()
   })
 })
-
-interface MineView {
-  rocks: Map<string, { hits: number; broken: boolean }>
-}

@@ -32,11 +32,9 @@ export interface MineHitAppliedReply {
   serverTime: EpochMs
 }
 
-/** A rock in the room's state: what it holds, where it stands and the blows it took from everyone. */
+/** A rock in the room's state: what it holds and where it stands (the player's own blows are in their doc). */
 export interface MineRockView {
   ore: MineOre
   x: number
   y: number
-  hits: number
-  broken: boolean
 }

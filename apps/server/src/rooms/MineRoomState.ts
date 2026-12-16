@@ -1,14 +1,15 @@
 import { schema, t, type SchemaType } from '@colyseus/schema'
 import { FarmerState } from './FarmRoomState'
 
-/** A rock on a mine floor: what it holds, where it stands and the blows it took from everyone (render data). */
+/**
+ * A rock on a mine floor: what it holds and where it stands, the same for everyone (render data). Whether it is broken
+ * is each player's own: their doc's `mine` day says which rocks they broke.
+ */
 export const MineRockState = schema(
   {
     ore: t.string(),
     x: t.float32(),
     y: t.float32(),
-    hits: t.uint8(),
-    broken: t.boolean(),
   },
   'MineRock',
 )

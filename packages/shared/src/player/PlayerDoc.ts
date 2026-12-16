@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 6
+export const PLAYER_DOC_VERSION = 7
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -63,6 +63,19 @@ export interface PlayerDoc {
   mailbox: Letter[]
   /** The line in the water and the fisher's album (version 2). */
   fishing: FishingState
+  /** The mine rocks this player hit today (version 7, #179): each player breaks each rock once a day. */
+  mine: MineDayState
+}
+
+/**
+ * A Lavra's rocks are the same for everyone on a floor; the blows and the ore are each player's own (docs/design/mine.md,
+ * decided 2026-12-15): a rock this player broke stays broken for them only, until the rocks are drawn again at 05:00.
+ */
+export interface MineDayState {
+  /** The mine day (`mineDay`) these hits belong to; hits of an older day are gone. */
+  day: number
+  /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; at its hits to break it is broken. */
+  hits: Record<string, number>
 }
 
 export interface FarmInfo {

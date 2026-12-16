@@ -81,4 +81,10 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v5)).toEqual(newDoc())
     expect(newDoc().wildGrowth).toEqual({ drawnHour: null, nextId: GROWN_WILD_FIRST_ID })
   })
+
+  it('upgrades a version 6 doc: no mine rock hit yet', () => {
+    const v6: Record<string, unknown> = { ...newDoc(), v: 6 }
+    delete v6.mine
+    expect(upgradePlayerDoc(v6)).toEqual(newDoc())
+  })
 })

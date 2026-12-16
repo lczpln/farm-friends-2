@@ -44,9 +44,14 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 - Map id `mina` (`maps/mina.tmj`, a small test floor: the real floors come with #180). Its door `para-vila` leads to the
   village spawn `da-mina`. No door of the farm or village leads to the mine yet, and the client has no mine scene, so
   nobody arrives there until #180 and #184.
-- `MineRoom` (server): one room per floor copy, 30 players, rocks from `MINE_TEST_ROCKS` until #181. The blow is
-  `mine-hit { seq, rockId }`: the server checks Nível, reach, pickaxe tier and energy (`hitMineRock`, shared), spends
-  the hitter's energy, gives XP and puts the ore in the hitter's own doc, then answers `mine-hit-applied` or the farm's
-  `refused` with the whole doc.
+- `MineRoom` (server): one room per floor copy, 30 players, rocks from `MINE_TEST_ROCKS` until #181. The room state
+  holds only what is the same for everyone (players, each rock's ore and place). The blow is `mine-hit { seq, rockId }`
+  (seq as on the farm: a repeat is ignored, a gap sends the doc): the server checks Nível, whether this player already
+  broke the rock today, reach, pickaxe tier and energy (`hitMineRock`, shared), spends the hitter's energy, gives XP
+  and puts the ore in the hitter's own doc, then answers `mine-hit-applied` or the farm's `refused` with the whole doc.
+- Each player's day is in their doc (`PlayerDoc.mine`, version 7): the mine day (`mineDay`, a Brasília day turning at
+  05:00) and their blows per rock (`mineRockKey(floor, rockId)`). A rock at its hits to break is gravel for that
+  player only; leaving, coming back or another copy of the floor gives no fresh rocks.
 - Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
-- Not in #179: the daily draw of rocks (05:00), the passage rock, floors and the cart.
+- Not in #179: the daily draw of rock places and ores (#181), the passage rock (#183), the real floors (#180), the
+  client scene and the mine mouth in the village (#180, #184), the cart.

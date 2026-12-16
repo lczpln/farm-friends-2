@@ -1,4 +1,4 @@
-import { Room, type Client } from '@colyseus/core'
+import { CloseCode, Room, type Client } from '@colyseus/core'
 import {
   FACINGS,
   FARM_MSG,
@@ -7,6 +7,7 @@ import {
   MAP_SPAWN,
   MINE_FLOOR_PLAYERS,
   MINE_MSG,
+  MINE_REFUSAL,
   MINE_TEST_ROCKS,
   StepBudget,
   TRAVEL_MSG,
@@ -53,10 +54,11 @@ type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
 
 /**
  * One copy of one floor of A Lavra (#179, docs/design/mine.md). Everyone on the floor sees each other and the same
- * rocks. The server decides: it checks every step against the floor's map and every blow against where the miner
- * stands, their pickaxe, Nível and energy; the energy, XP and ore go to the miner's own doc through the GameStore, and
- * the answer is `mine-hit-applied` or the farm's `refused` with the whole doc. Floors share the test map and test
- * rocks until the real ones land (#180, #181).
+ * rocks; the blows and the ore are each player's own (each breaks each rock once a day, kept in their doc's `mine`
+ * day, so leaving and coming back or another copy of the floor gives no fresh rocks). The server decides: it checks
+ * every step against the floor's map and every blow against where the miner stands, their pickaxe, Nível and energy;
+ * the energy, XP and ore go to the miner's own doc through the GameStore, and the answer is `mine-hit-applied` or the
+ * farm's `refused` with the whole doc. Floors share the test map and test rocks until the real ones land (#180, #181).
  */
 export abstract class MineRoom extends Room<{ state: MineRoomState; client: MineClient }> {
   protected abstract readonly deps: MineRoomDeps
@@ -64,15 +66,14 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new MineRoomState()
+  private floor = 0
   private rocks = new Map<number, MineRock>()
 
-  override onCreate(_options: MineRoomOptions): void {
+  override onCreate(options: MineRoomOptions): void {
+    this.floor = options.floor
     for (const rock of MINE_TEST_ROCKS) {
       this.rocks.set(rock.id, rock)
-      this.state.rocks.set(
-        String(rock.id),
-        new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y, hits: 0, broken: false }),
-      )
+      this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
     }
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
@@ -102,8 +103,10 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   }
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */
-  override onDrop(client: MineClient): void {
+  override onDrop(client: MineClient, code?: number): void {
     if (client.userData?.traveled) return
+    // The browser closed or left the page: nobody comes back on this seat, so others stop seeing the miner now.
+    if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
     void this.allowReconnection(client, RECONNECT_WINDOW_SECONDS).catch(() => undefined)
@@ -154,19 +157,17 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     }
     session.lastSeq = message.seq
     const rock = this.rocks.get(message.rockId)
-    const shown = this.state.rocks.get(String(message.rockId))
-    if (!rock || !shown || shown.broken) {
-      this.refuse(client, doc, message.seq, 'no-rock')
+    if (!rock) {
+      this.refuse(client, doc, message.seq, MINE_REFUSAL.noRock)
       return
     }
-    const result = hitMineRock(doc, rock, shown.hits, { x: farmer.x, y: farmer.y }, this.deps.now(), this.deps.random)
+    const at = { x: farmer.x, y: farmer.y }
+    const result = hitMineRock(doc, this.floor, rock, at, this.deps.now(), this.deps.random)
     if (typeof result === 'string') {
       this.refuse(client, doc, message.seq, result)
       return
     }
     this.deps.store.markPlayerDirty(session.auth.playerId)
-    if (result.broken) shown.broken = true
-    else shown.hits += 1
     client.send(MINE_MSG.hitApplied, {
       seq: message.seq,
       result,
