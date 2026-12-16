@@ -120,6 +120,7 @@ export class RemoteFigure {
   /** Grows or shrinks the figure from its feet (arriving, leaving); its shadow follows. */
   scaleTo(scale: number): void {
     this.doll.sprite.setScale(scale)
+    this.shadow.scaleFoot(scale)
     this.shadow.follow()
   }
 

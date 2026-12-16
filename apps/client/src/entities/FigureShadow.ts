@@ -60,6 +60,11 @@ export class FigureShadow {
       .setAlpha(SHADOW_ALPHA * sun.strength)
   }
 
+  /** Sizes the round shadow with a figure that grows or shrinks from its feet (a visitor arriving or leaving). */
+  scaleFoot(scale: number): void {
+    this.foot.setScale(scale)
+  }
+
   destroy(): void {
     this.foot.destroy()
     this.cast.destroy()
