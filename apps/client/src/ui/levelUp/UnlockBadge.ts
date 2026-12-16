@@ -7,14 +7,18 @@ import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { CutPaper } from '../kit/CutPaper'
 
-/** Where an unlock goes when the show ends: into the Bolsa (a seed) or the energy bar (more room in it). */
-export type UnlockHome = 'bag' | 'energy'
+/**
+ * Where an unlock goes when the show ends: into the Bolsa (a seed), the energy bar (more room in it) or the garden
+ * gate's sign (a bigger garden, #140).
+ */
+export type UnlockHome = 'bag' | 'energy' | 'garden'
 
 /** What one unlock shows: its icon, its short name, and where it goes. */
 export function unlockLook(unlock: LevelUnlock): { iconId: string; name: string; home: UnlockHome } {
   if (unlock.kind === 'energy') {
     return { iconId: LEVEL_UP.energyIcon, name: LEVEL_UP.energyLabel(unlock.amount), home: 'energy' }
   }
+  if (unlock.kind === 'plot') return { iconId: LEVEL_UP.plotIcon, name: LEVEL_UP.plotLabel, home: 'garden' }
   return { iconId: unlock.seedId, name: cropOfSeed(unlock.seedId)?.name ?? unlock.seedId, home: 'bag' }
 }
 
@@ -54,6 +58,11 @@ export class UnlockBadge {
     this.tag.place(left, top, width, height).setAlpha(1)
     this.name.setPosition(left + padX, top + padY).setAlpha(1)
     this.container.setScale(1).setAlpha(1).setVisible(true)
+  }
+
+  /** Across the badge as shown: the wider of the icon and its name's tag (the row lays badges out by it). */
+  get width(): number {
+    return Math.max(this.icon.displayWidth, this.name.width + LEVEL_UP.tagPaddingX * 2)
   }
 
   /** The name and its tag go first when the badge flies home: only the icon lands. */

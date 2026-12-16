@@ -16,9 +16,18 @@ import { Sparks } from '../kit/Sparks'
 import { SunRays } from './SunRays'
 import { centreInkOn } from '../textInk'
 import { UnlockBadge } from './UnlockBadge'
+import { unlockRows } from './unlockRows'
 
 const FULL_RING_KEY = 'nivel-anel-cheio'
 const FULL_TURN = Math.PI * 2
+
+/** The garden gate's sign, as the "Horta maior" tag sees it (#140). */
+export interface LevelUpGarden {
+  /** The sign's bubble on the screen (maybe past its edge) and whether it is in view, or undefined when hidden. */
+  bubbleOnScreen: () => (ScreenPoint & { inView: boolean }) | undefined
+  /** The tag arrived (or shrank away): the sign shows the step's price. */
+  levelOpened: () => void
+}
 
 /** What the level-up show reaches outside itself. */
 export interface LevelUpStage {
@@ -30,6 +39,8 @@ export interface LevelUpStage {
   hopFarmer: (look: typeof LEVEL_UP.hop) => void
   /** Stands the farmer over the veil (a depth) or back in the world (undefined). */
   raiseFarmer: (depth: number | undefined) => void
+  /** The garden gate, on a map that has one (made after the show, so asked for when needed). */
+  garden: () => LevelUpGarden | undefined
 }
 
 type Phase = 'idle' | 'showing' | 'leaving'
@@ -143,7 +154,8 @@ export class LevelUpCelebration {
   private start(from: number, to: number): void {
     const unlocks = levelUnlocks(from, to)
     const centre = this.stageCentre()
-    this.shown = { to, unlocks, slots: this.unlockSlots(unlocks.length, centre, to) }
+    unlocks.forEach((unlock, i) => (this.badges[i] ??= new UnlockBadge(this.scene)).show(unlock))
+    this.shown = { to, unlocks, slots: this.unlockSlots(this.badges.slice(0, unlocks.length), centre, to) }
     this.phase = 'showing'
     this.catcher.setInteractive()
     this.stage.audio.play(SOUND.levelUp)
@@ -244,8 +256,7 @@ export class LevelUpCelebration {
 
   /** Each unlock pops out of the medal's middle to its place in the row, on a rising note. */
   private popUnlock(unlock: LevelUnlock, i: number, centre: ScreenPoint): void {
-    const badge = (this.badges[i] ??= new UnlockBadge(this.scene))
-    badge.show(unlock)
+    const badge = this.badges[i]!
     const slot = this.shown!.slots[i]!
     badge.container.setPosition(centre.x, centre.y).setScale(0)
     this.scene.tweens.add({
@@ -302,13 +313,19 @@ export class LevelUpCelebration {
   }
 
   private sendHome(badge: UnlockBadge, i: number): void {
+    if (badge.home === 'garden' && !this.stage.garden()?.bubbleOnScreen()) {
+      this.shrinkAway(badge, i)
+      return
+    }
+    const homeGoing = badge.home === 'garden' && !this.stage.garden()?.bubbleOnScreen()?.inView
     const from = { x: badge.container.x, y: badge.container.y }
     const flight = { t: 0 }
     badge.dropName(LEVEL_UP.titlePopMs)
     this.scene.tweens.add({
       targets: flight,
       t: 1,
-      delay: i * LEVEL_UP.homeEveryMs,
+      // The garden lands last, so the eye ends on the sign (critic #140).
+      delay: i * LEVEL_UP.homeEveryMs + (badge.home === 'garden' ? LEVEL_UP.gardenHomeLagMs : 0),
       duration: LEVEL_UP.homeMs,
       ease: 'Sine.easeIn',
       onUpdate: () => {
@@ -319,15 +336,33 @@ export class LevelUpCelebration {
             Math.round(Phaser.Math.Linear(from.x, end.x, flight.t)),
             Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift),
           )
-          .setScale(Phaser.Math.Linear(1, LEVEL_UP.homeEndScale, flight.t))
+          .setScale(Phaser.Math.Linear(1, homeGoing ? 0 : LEVEL_UP.homeEndScale, flight.t))
       },
-      onComplete: () => {
-        badge.hide()
-        if (badge.home === 'bag') this.stage.bag.pulseButton()
-        else this.stage.hud.pulseEnergy()
-        this.stage.audio.play(SOUND.xpIn)
-      },
+      onComplete: () => this.landed(badge),
     })
+  }
+
+  /** The sign is hidden (the garden at its largest): the garden's tag shrinks away where it rests (#140). */
+  private shrinkAway(badge: UnlockBadge, i: number): void {
+    badge.dropName(LEVEL_UP.titlePopMs)
+    this.scene.tweens.add({
+      targets: badge.container,
+      scale: 0,
+      alpha: 0,
+      delay: i * LEVEL_UP.homeEveryMs,
+      duration: LEVEL_UP.homeMs,
+      ease: 'Back.easeIn',
+      onComplete: () => this.landed(badge),
+    })
+  }
+
+  /** An unlock reached its home: the home answers. */
+  private landed(badge: UnlockBadge): void {
+    badge.hide()
+    if (badge.home === 'bag') this.stage.bag.pulseButton()
+    else if (badge.home === 'energy') this.stage.hud.pulseEnergy()
+    else this.stage.garden()?.levelOpened()
+    this.stage.audio.play(SOUND.xpIn)
   }
 
   private medalHome(): void {
@@ -342,7 +377,27 @@ export class LevelUpCelebration {
   }
 
   private homeOf(badge: UnlockBadge): ScreenPoint {
-    return badge.home === 'bag' ? this.stage.bag.buttonMouth() : this.stage.hud.energyCentre()
+    if (badge.home === 'bag') return this.stage.bag.buttonMouth()
+    if (badge.home === 'energy') return this.stage.hud.energyCentre()
+    const sign = this.stage.garden()?.bubbleOnScreen()
+    if (!sign) return { x: badge.container.x, y: badge.container.y }
+    return sign.inView ? sign : this.towardsEdge(sign)
+  }
+
+  /**
+   * The sign is off screen: the garden's tag heads for it and shrinks away where its line leaves the screen (like the
+   * farmer pin), so it reads as going somewhere.
+   */
+  private towardsEdge(sign: ScreenPoint): ScreenPoint {
+    const { width, height } = this.scene.scale
+    const centre = this.stageCentre()
+    const dx = sign.x - centre.x
+    const dy = sign.y - centre.y
+    const margin = LEVEL_UP.unlockIconHalf
+    const reachX = dx === 0 ? Infinity : ((dx > 0 ? width - margin : margin) - centre.x) / dx
+    const reachY = dy === 0 ? Infinity : ((dy > 0 ? height - margin : margin) - centre.y) / dy
+    const t = Math.min(1, reachX, reachY)
+    return { x: centre.x + dx * t, y: centre.y + dy * t }
   }
 
   /** The medal's place on the stage: the screen's middle, in its upper part (the farmer stays in view below). */
@@ -353,15 +408,20 @@ export class LevelUpCelebration {
     }
   }
 
-  /** Where each unlock rests: a row under the title, spread evenly, narrower when many share the width. */
-  private unlockSlots(count: number, centre: ScreenPoint, to: number): ScreenPoint[] {
+  /** Where each unlock rests: rows under the title, a new row when the next tag would not fit the width (#140). */
+  private unlockSlots(badges: readonly UnlockBadge[], centre: ScreenPoint, to: number): ScreenPoint[] {
     const medalHalf = (XP_RING.size * LEVEL_UP.medalScale) / 2
     this.title.setText(LEVEL_UP.title(to)).setScale(LEVEL_UP.titleScale)
     const titleBottom = centre.y + medalHalf + LEVEL_UP.titleGap + this.title.height
-    const room = (this.scene.scale.width - LEVEL_UP.unlockMargin * 2) / Math.max(1, count)
-    const gap = Math.min(LEVEL_UP.unlockGap, room)
+    const room = this.scene.scale.width - LEVEL_UP.unlockMargin * 2
     const y = Math.round(titleBottom + LEVEL_UP.unlockRowGap + LEVEL_UP.unlockIconHalf)
-    return Array.from({ length: count }, (_, i) => ({ x: Math.round(centre.x + (i - (count - 1) / 2) * gap), y }))
+    const places = unlockRows(
+      badges.map((badge) => badge.width),
+      room,
+      LEVEL_UP.unlockGap,
+      LEVEL_UP.unlockSpacing,
+    )
+    return places.map(({ x, row }) => ({ x: centre.x + x, y: y + row * LEVEL_UP.unlockRowStep }))
   }
 
   private setNumber(text: string): void {
