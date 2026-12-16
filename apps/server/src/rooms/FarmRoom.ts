@@ -6,6 +6,7 @@ import {
   FARM_COMMAND,
   FACINGS,
   FARM_CLOSE,
+  MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
   FARM_PIECE,
   DANILO_LINES,
@@ -224,12 +225,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
     // A seat another tab replaced gets nothing more: its commands are not run and nothing is sent back to it.
     if (client.userData?.replaced) return
-    // Sent again after a reconnect, or twice: run once.
     const seat = client.userData!
+    // Sent again after a reconnect, or twice: run once.
     if (message.seq <= seat.lastSeq) return
-    seat.lastSeq = message.seq
+    // Commands come in order, one after another: a gap means some were lost, so none after it is taken and the client
+    // starts again from the doc and sends what the server never took.
+    if (message.seq !== seat.lastSeq + 1) {
+      this.sendDoc(client, this.farm.doc)
+      return
+    }
     const command = parsePlayerCommand(message.command)
-    if (!command) return
+    if (!command) {
+      // Not taken, so the seq stays free; the client starts again from the doc.
+      this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
+      return
+    }
+    seat.lastSeq = message.seq
     const placeRefusal = checkPlace(this.world.map, farmer, command, POSITION_SLACK_TILES)
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
