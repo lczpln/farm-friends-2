@@ -1,0 +1,187 @@
+import {
+  energyAt,
+  FARM_COMMAND,
+  FARM_REFUSAL,
+  type CommandOutcome,
+  type FarmCommand,
+  type FarmRefusal,
+  type GameMap,
+} from '@ff2/shared'
+import type { GameAudio } from '../audio/GameAudio'
+import { SOUND } from '../constants/audio'
+import { WORK_LOOK } from '../constants/effects'
+import { ACTION, ACTION_ICONS, WORK_MARK_NO_ENERGY, ZONE_KIND, type ActionId } from '../constants/interaction'
+import { LOW_ENERGY } from '../constants/ui'
+import { WILD_TEXT } from '../constants/wilds'
+import type { Player } from '../entities/Player'
+import type { Interactions } from '../interaction/Interactions'
+import type { Cell, SoilPainter } from '../interaction/SoilPainter'
+import type { GameFeedback } from '../state/GameFeedback'
+import type { PlayerStore } from '../state/PlayerStore'
+import type { EnergyCostTag } from '../ui/EnergyCostTag'
+import type { Toast } from '../ui/kit/Toast'
+import type { WorkJob, WorkQueue } from '../work/WorkQueue'
+import type { CropLayer } from './CropLayer'
+import type { FarmClearing } from './FarmClearing'
+import type { FarmPlots, PlotOutcome } from './FarmPlots'
+import type { ScreenSpace } from './ScreenSpace'
+import type { WorkEffects } from './WorkEffects'
+
+/** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
+const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-seed', 'can-empty', 'wild-in-the-way'])
+/** Sound of each piece of plot work. */
+const WORK_SOUND: Partial<Record<ActionId, string>> = {
+  [ACTION.till]: SOUND.till,
+  [ACTION.plant]: SOUND.plant,
+  [ACTION.water]: SOUND.water,
+  [ACTION.harvest]: SOUND.harvest,
+}
+/** A cell's middle, as a share of the cell. */
+const CELL_CENTRE = 0.5
+
+export interface FarmWorkParts {
+  /** The owner's plots; a visitor has none and works nothing. */
+  plots: FarmPlots | undefined
+  work: WorkQueue
+  painter: SoilPainter
+  crops: CropLayer
+  clearing: FarmClearing
+  interactions: Interactions
+  effects: WorkEffects
+  player: Player
+  store: PlayerStore
+  map: GameMap
+  audio: GameAudio
+  feedback: GameFeedback
+  toast: Toast
+  space: ScreenSpace
+  costTag: EnergyCostTag
+}
+
+/**
+ * The plot work of the owner's farm: a marked cell is checked by the farm rules, done when the farmer reaches it
+ * (rule, effect, sound, HUD feedback), and answered by the server (a harvest's stars and a new Nível are its call).
+ */
+export class FarmWorkFlow {
+  private lowEnergyWarned = false
+  /** One bar jolt, note and sound per zero-energy drag gesture (each refused cell still shakes its own mark). */
+  private dragNoEnergyShown = false
+
+  constructor(private readonly parts: FarmWorkParts) {}
+
+  /** A new paint gesture begins: its first zero-energy refusal may speak again. */
+  startGesture(): void {
+    this.dragNoEnergyShown = false
+  }
+
+  /** Energy of the marked cells not yet worked. */
+  markedEnergy(): number {
+    const { plots, work } = this.parts
+    return plots ? work.pending.reduce((sum, job) => sum + plots.energyOf(job.action), 0) : 0
+  }
+
+  /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
+  markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false): boolean {
+    const { plots, work } = this.parts
+    if (!plots || !this.isFieldCell(cell)) return false
+    const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag }
+    const refusal = plots.check(job, work.pending)
+    if (refusal) {
+      this.refused(refusal, cell, fromDrag)
+      return false
+    }
+    return work.add(job)
+  }
+
+  /** A cell the plot tools can ever work: in the field, with nothing built on it. */
+  isFieldCell(cell: Cell): boolean {
+    const { interactions, map } = this.parts
+    return (
+      interactions.cellInZone(cell.u, cell.v, ZONE_KIND.plot) &&
+      !map.collision.isBlockedAt(cell.u + CELL_CENTRE, cell.v + CELL_CENTRE)
+    )
+  }
+
+  /** The farmer reached a marked cell: apply the farm rule, then sound and HUD. Returns false when refused. */
+  perform(job: WorkJob): boolean {
+    const { plots, crops, effects, player, painter, work, costTag } = this.parts
+    if (!plots) return false
+    // A ripe crop about to be pulled jumps from where it stood (its cell's image goes with the rule).
+    if (job.action === ACTION.harvest && !plots.check(job, [])) crops.popAt(job.u, job.v)
+    const outcome = plots.perform(job)
+    const look = WORK_LOOK[job.action]
+    if (look && !outcome.refusal) {
+      if (look.arc) {
+        const from = player.pointOf(look.arc.from)
+        effects.throwOnto(look.arc, look.effect, from, player.sprite.depth, job.u, job.v)
+      } else effects.playAt(look.effect, job.u, job.v)
+    }
+    this.afterWork(outcome, job)
+    if (work.pending.length <= 1 && !painter.paintsOnDrag) costTag.hide()
+    return !outcome.refusal
+  }
+
+  /** A refusal worth a sound says no; a single hoe tap on already tilled soil also shakes its mark. */
+  refused(refusal: FarmRefusal, cell?: Cell, fromDrag = false): void {
+    const { audio, work, feedback, toast } = this.parts
+    if (refusal === FARM_REFUSAL.cannotTill) {
+      if (fromDrag) return
+      audio.play(SOUND.denied)
+      if (cell) work.refuse(cell)
+      return
+    }
+    if (refusal === FARM_REFUSAL.noEnergy) {
+      if (cell) work.refuse(cell, WORK_MARK_NO_ENERGY)
+      if (fromDrag && this.dragNoEnergyShown) return
+      if (fromDrag) this.dragNoEnergyShown = true
+      feedback.emit('noEnergy', cell ? { cell } : {})
+      return
+    }
+    if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
+    if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
+    if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
+  }
+
+  /**
+   * The server applied one of this player's commands. A harvest's stars and a new Nível are its call (the prediction
+   * rolls no dice), so they show now, over the plot, not when the farmer pulled the crop.
+   */
+  answered(command: FarmCommand, outcome: CommandOutcome): void {
+    const { clearing, feedback, space } = this.parts
+    clearing.answered(command, outcome)
+    const harvest = outcome.harvest
+    if (command.type !== FARM_COMMAND.harvest || !harvest) return
+    const at = space.cellOnScreen(command.u, command.v)
+    feedback.emit('harvestJudged', { stars: harvest.quality, xp: harvest.xp, screenX: at.x, screenY: at.y })
+    if (harvest.levelsGained > 0) {
+      feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
+    }
+  }
+
+  private afterWork(outcome: PlotOutcome, job: WorkJob): void {
+    const { plots, audio, feedback, store, space } = this.parts
+    if (outcome.refusal) {
+      this.refused(outcome.refusal, job, job.fromDrag)
+      return
+    }
+    const sound = WORK_SOUND[outcome.action]
+    if (sound) audio.playInRow(sound)
+    const at = space.cellOnScreen(job.u, job.v)
+    feedback.emit('worked', { energy: plots?.energyOf(outcome.action) ?? 0, screenX: at.x, screenY: at.y })
+    if (outcome.action === ACTION.water && store.doc.tools.canCharges === 0) {
+      const farmer = space.farmerOnScreen()
+      feedback.emit('canEmptied', { screenX: farmer.x, screenY: farmer.headTop })
+    }
+    if (outcome.harvest) {
+      feedback.emit('harvested', {
+        itemId: outcome.harvest.itemId,
+        qty: outcome.harvest.qty,
+        screenX: at.x,
+        screenY: at.y,
+      })
+    }
+    const energy = energyAt(store.doc.energy, store.now())
+    if (energy < LOW_ENERGY && !this.lowEnergyWarned) audio.play(SOUND.lowEnergy)
+    this.lowEnergyWarned = energy < LOW_ENERGY
+  }
+}
