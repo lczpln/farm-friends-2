@@ -66,6 +66,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     mailbox: [],
+    mine: { day: 0, hits: {} },
     fishing: { cast: null, album: {} },
   }
 }
