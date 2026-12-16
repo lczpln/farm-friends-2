@@ -1,6 +1,6 @@
+import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
 import {
-  buySeed,
   harvestPlot,
   plantSeed,
   refillCan,
@@ -59,7 +59,7 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     case FARM_COMMAND.unship:
       return outcome(unshipItem(ctx.doc, command.itemId, command.qty, command.quality, ctx.now))
     case FARM_COMMAND.buySeed:
-      return outcome(buySeed(ctx.doc, command.seedId, command.qty))
+      return outcome(buyFromCrate(ctx.doc, command.seedId, command.qty, ctx.now, ctx.random ?? Math.random))
     case FARM_COMMAND.cast: {
       const result = castLine(ctx)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cast: result }
@@ -78,6 +78,7 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     case FARM_COMMAND.tick: {
       seePlayer(ctx.doc.progress, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
+      settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
       if (paid === 0 && grown.length === 0) return ALLOWED
       return { refusal: null, ...(paid > 0 && { paid }), ...(grown.length > 0 && { grown }) }

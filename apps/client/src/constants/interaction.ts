@@ -27,6 +27,8 @@ export const ACTION = {
   stallSell: 'stall-sell',
   /** Buy seeds at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
+  /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
+  crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
 } as const
@@ -57,6 +59,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:poco': [ACTION.drawWater],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
+  /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
+  'piece:caixote_sementes': [ACTION.crateBuy],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
@@ -79,6 +83,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   talk: 'Conversar',
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
+  'crate-buy': 'Comprar',
   travel: 'Ir',
 }
 
@@ -105,6 +110,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   talk: 'conversar',
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
+  'crate-buy': 'semente',
   travel: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

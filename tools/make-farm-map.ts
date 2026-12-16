@@ -137,6 +137,8 @@ const YARD: readonly Placed[] = [
   ['lenha', 9.2, 12.6],
   ['balde', 17.6, 10.8],
   ['caixote', 9.9, 31.4],
+  // Tia Lurdinha's seed crate (#135): by the gate across the path from the shipping box, for night players.
+  ['caixote_sementes', 14.4, 33.8],
   // The signpost by the path reads the way to the village (painted on the piece).
   ['placa-vila', 9.8, 29.5],
 ]

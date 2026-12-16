@@ -87,4 +87,10 @@ describe('upgradePlayerDoc', () => {
     delete v6.mine
     expect(upgradePlayerDoc(v6)).toEqual(newDoc())
   })
+
+  it('upgrades a version 7 doc: the seed crate has drawn nothing yet', () => {
+    const v7: Record<string, unknown> = { ...newDoc(), v: 7 }
+    delete v7.seedCrate
+    expect(upgradePlayerDoc(v7)).toEqual(newDoc())
+  })
 })

@@ -60,10 +60,19 @@ export const BAG = {
   maxStars: 3,
   /** The selected slot: a lit rim and a small swell (its name is in the footer). */
   selection: { colour: 0xf2c84b, width: atDensity(1), scale: 1.06 },
+  /** A sold-out slot (the seed crate, #135): its slot and icon fade to this (its "0" stays readable). */
+  dimmedAlpha: 0.4,
 } as const
 
 /** Each folder tab's icon (critique 04): the bag, the seed shop, what can be sold, what is in the box. */
-export const BAG_TAB_ICON = { bag: 'bolsa', seeds: 'semente', toShip: 'moeda', inBox: 'caixote' } as const
+export const BAG_TAB_ICON = {
+  bag: 'bolsa',
+  seeds: 'semente',
+  toShip: 'moeda',
+  inBox: 'caixote',
+  /** Tia Lurdinha's seed crate at the gate (#135, art #136). */
+  seedCrate: 'caixote-sementes',
+} as const
 
 /** The Bolsa button: a hop when something lands in it, a squash when pressed, a green pip while something is new. */
 export const BAG_BUTTON = {

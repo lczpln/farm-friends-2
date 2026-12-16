@@ -18,6 +18,8 @@ export interface BagEntry {
   quality: number
   qty: number
   label: string
+  /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon at BAG.dimmedAlpha, the count stays readable. */
+  dimmed?: boolean
 }
 
 /** A page of the panel (a folder tab): its icon and title, what it lists and what a tap on a cell does. */
@@ -132,6 +134,11 @@ export class BagPanel {
     return this.isOpen ? this.entries.slice(0, this.shown) : []
   }
 
+  /** Whether this view is the one open now. */
+  isShowing(view: BagView): boolean {
+    return this.isOpen && this.views[this.viewIndex] === view
+  }
+
   /** The open view's index among its tabs, or -1 when closed (for scripted checks). */
   get shownTab(): number {
     return this.isOpen ? this.viewIndex : -1
@@ -189,7 +196,7 @@ export class BagPanel {
   open(views: readonly BagView[], index = 0): void {
     this.views = views
     this.viewIndex = index
-    this.selected = 0
+    this.selected = this.firstSelection()
     if (views === this.bagViews) this.button.seen()
     if (this.draw()) {
       this.play(SOUND.open)
@@ -211,9 +218,15 @@ export class BagPanel {
     this.cancelLongPress()
     this.play(SOUND.tap)
     this.viewIndex = index
-    this.selected = 0
+    this.selected = this.firstSelection()
     this.draw()
     this.popCells()
+  }
+
+  /** The cell selected when a view opens: the first, unless a tap acts on a selected cell (then none, so the first tap
+   * only selects, never buys or sells at once). */
+  private firstSelection(): number {
+    return this.views[this.viewIndex]?.selectToAct ? -1 : 0
   }
 
   /** Draws the open view; true when the sheet was closed and now rises. */
@@ -303,8 +316,9 @@ export class BagPanel {
     const scale =
       (BAG_SHEET.motion.cellPopFrom + (1 - BAG_SHEET.motion.cellPopFrom) * pop) * (selected ? BAG.selection.scale : 1)
     const middle = { x: x + cell / 2, y: y + cell / 2 }
-    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
-    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(a)
+    const entryAlpha = i < this.shown && this.entries[i]?.dimmed ? a * BAG.dimmedAlpha : a
+    c.slot.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
+    c.icon.setPosition(middle.x, middle.y).setScale(scale).setAlpha(entryAlpha)
     if (selected) {
       const side = c.slot.width * scale + BAG.selection.width * 2
       this.selectionRim.setPosition(middle.x, middle.y).setSize(side, side).setAlpha(a).setVisible(true)
