@@ -82,6 +82,10 @@ it was drawn by the same artist as that house.
   perf walk), `pnpm lint` / `pnpm lint:fix`, `pnpm typecheck`, `pnpm check:maps`. CI runs all of them.
 - Art reaches the game only through `pnpm art:export` (runs atelier's export, copies `export/phaser/` to
   `apps/client/public/assets/atelier/`). Never hand-edit those files.
+- Export cache (Lucas 2026-12-16): atelier's `art/.cache/export` + `blobs` live on the orphan branch `art-cache`, never on
+  main, no LFS. `pnpm art:export` restores it first (shallow fetch), so a fresh container draws only what changed. After an
+  export of art that is on main, `pnpm art:export --publish-cache` prunes and force-pushes it as one commit (tools/lib/artCache.ts).
+  Skip the restore with `--no-cache-restore`. Add to `.gitignore` nothing: `art/.cache/` stays ignored.
 - Pieces are tile objects of atelier's Tiled pieces tileset (`maps/tilesets/atelier/pecas.tsj`, copied by
   `pnpm art:export`), embedded in each map: the tile names the atlas `frame` and carries the footprint that blocks
   the ground around the foot. The `collision` layer holds only extra blockers.
