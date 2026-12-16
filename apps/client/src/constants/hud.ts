@@ -296,6 +296,6 @@ export const MENU_ICON = {
 /** The menu's words (pt-BR). */
 export const MENU_TEXT = {
   sound: 'Som',
-  xp: (xp: number, span: number) => `${xp}/${span}`,
+  xp: (xp: number, span: number) => `${Math.floor(xp)}/${span}`,
   groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
 } as const
