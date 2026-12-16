@@ -55,7 +55,8 @@
      "bed": {
       "glint": 0.45,
       "glintColor": "@agua-brilho",
-      "light": 0.38
+      "light": 0.38,
+      "lip": 0.5
      }
     },
     "secando": {
@@ -63,7 +64,8 @@
      "bed": {
       "glint": 0.15,
       "glintColor": "@agua-brilho",
-      "light": 0.3
+      "light": 0.3,
+      "lip": 0.5
      }
     }
    },
@@ -73,7 +75,7 @@
     "light": 0.06,
     "shade": 0.36,
     "furrow": 0.45,
-    "lip": 0.5
+    "lip": 0.1
    }
   },
   {

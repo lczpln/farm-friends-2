@@ -13,7 +13,7 @@
   "stains"
  ],
  "defaults": {
-  "color": "@capacho",
+  "color": "@capacho-1",
   "amplitude": 0.2,
   "grainAmount": 0.04,
   "noiseAmount": 0.04
@@ -32,7 +32,7 @@
    "colors": [
     "@terra"
    ],
-   "share": 0.22,
+   "share": 0.3,
    "scale": 9,
    "ragged": 0.6,
    "lift": 0
