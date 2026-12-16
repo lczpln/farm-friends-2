@@ -6,7 +6,7 @@ import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
 import { MENU, MENU_LAYER } from '../../constants/hud'
-import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { UI_DEPTH } from '../../constants/ui'
 import type { FriendBook } from '../../state/FriendBook'
 import { pressFeel } from '../kit/feel'
 import { FlyingIcons } from '../kit/FlyingIcons'
@@ -52,6 +52,8 @@ export class FriendsSheet {
   private scroll = 0
   private drag: { startY: number; startScroll: number; moved: boolean } | undefined
   private busy = false
+  /** A line moved, sprang or folded this frame: the sheet lays its lines out again before drawing. */
+  private dirty = false
   private stopWatching: (() => void) | undefined
   /** Where the list's window is on the screen, from the last layout. */
   private window = { left: 0, top: 0, width: 0, height: 0 }
@@ -94,7 +96,8 @@ export class FriendsSheet {
       .image(0, 0, FRIENDS_SCENE.askButton)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.slot)
-    this.askWord = addScreenText(scene, LABEL_FONT_KEY, FRIENDS_TEXT.ask)
+    // The medal's number face: cream with its dark outline, read on wood.
+    this.askWord = addScreenText(scene, BUTTON_FONT_KEY, FRIENDS_TEXT.ask)
       .setOrigin(0.5, 0.5)
       .setDepth(UI_DEPTH + MENU_LAYER.content)
     this.askButton
@@ -108,10 +111,12 @@ export class FriendsSheet {
     this.sheet.paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) =>
       this.startDrag(pointer),
     )
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this.relayoutIfMoved, this)
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
     scene.input.on(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.stopWatching?.()
+      scene.events.off(Phaser.Scenes.Events.UPDATE, this.relayoutIfMoved, this)
       scene.input.off(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     })
@@ -293,12 +298,16 @@ export class FriendsSheet {
   private showList(list: FriendList, animate: boolean): void {
     const next = friendLines(list)
     const keep = new Set(next.map((line) => line.key))
+    let folding = false
     for (const [key, view] of this.lines) {
       if (keep.has(key)) continue
       this.lines.delete(key)
-      if (animate) view.foldAway(() => this.sheet.layout())
+      folding = true
+      if (animate) view.foldAway(() => (this.dirty = true))
       else view.destroy()
     }
+    // The others close the gap once a line has folded out of their way.
+    const waitMs = animate && folding ? FRIENDS_MOTION.foldMs : 0
     let y = 0
     for (const line of next) {
       let view = this.lines.get(line.key)
@@ -306,14 +315,15 @@ export class FriendsSheet {
         view = new FriendLineView(this.scene, line, {
           accept: (name) => void this.answer(name, true),
           refuse: (name) => void this.answer(name, false),
+          moved: () => (this.dirty = true),
         })
         view.target = view.shownY = y
         this.lines.set(line.key, view)
-        if (animate) view.popIn()
+        if (animate) view.popIn(waitMs)
       } else {
         const madeFriend = view.line.kind === 'received' && line.kind === 'friend'
         view.setLine(line)
-        if (animate) view.moveTo(y, madeFriend)
+        if (animate) view.moveTo(y, madeFriend, waitMs)
         else view.target = view.shownY = y
       }
       y += view.height
@@ -332,6 +342,7 @@ export class FriendsSheet {
     this.field?.destroy()
     this.field = undefined
     this.setContentVisible(false)
+    this.notice.hide()
     for (const view of this.lines.values()) view.hide()
   }
 
@@ -341,6 +352,12 @@ export class FriendsSheet {
     this.title.setVisible(visible)
     this.askButton.setVisible(visible)
     this.askWord.setVisible(visible)
+  }
+
+  private relayoutIfMoved(): void {
+    if (!this.dirty) return
+    this.dirty = false
+    if (this.sheet.isOpen) this.sheet.layout()
   }
 
   private startDrag(pointer: Phaser.Input.Pointer): void {
@@ -380,14 +397,12 @@ export class FriendsSheet {
       .setAlpha(alpha)
     top += FRIENDS_SHEET.top + FRIENDS_SHEET.topGap
 
-    const fieldMiddle = top + Math.round(FRIENDS_SHEET.fieldHeight / 2)
-    if (this.field) {
-      const fieldWidth = width - FRIENDS_SHEET.askGap - this.askButton.width
-      this.field.moveTo(left + fieldWidth / 2, fieldMiddle, alpha)
-    }
-    this.askButton.setPosition(Math.round(right - this.askButton.width / 2), fieldMiddle).setAlpha(alpha)
+    this.field?.moveTo(left + width / 2, top + Math.round(FRIENDS_SHEET.fieldHeight / 2), alpha)
+    top += FRIENDS_SHEET.fieldHeight + FRIENDS_SHEET.askGap
+    const askMiddle = top + Math.round(FRIENDS_SHEET.askHeight / 2)
+    this.askButton.setPosition(Math.round(right - this.askButton.width / 2), askMiddle).setAlpha(alpha)
     this.askWord.setPosition(this.askButton.x, this.askButton.y).setAlpha(alpha)
-    top += FRIENDS_SHEET.fieldHeight + FRIENDS_SHEET.listGap
+    top += FRIENDS_SHEET.askHeight + FRIENDS_SHEET.listGap
 
     this.window = { left, top, width, height: FRIENDS_SHEET.window }
     const shown = this.sheet.isOpen || alpha > 0

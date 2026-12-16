@@ -12,6 +12,8 @@ import type { FriendLine } from './friendLines'
 export interface FriendLineActions {
   accept(name: string): void
   refuse(name: string): void
+  /** The line moved, sprang or folded a step: the sheet lays it out again. */
+  moved(): void
 }
 
 /**
@@ -39,7 +41,7 @@ export class FriendLineView {
   constructor(
     private readonly scene: Phaser.Scene,
     line: FriendLine,
-    actions: FriendLineActions,
+    private readonly actions: FriendLineActions,
   ) {
     const depth = UI_DEPTH + MENU_LAYER.content
     this.line = line
@@ -94,10 +96,17 @@ export class FriendLineView {
     )
   }
 
-  /** A new line springs open from nothing. */
-  popIn(): void {
+  /** A new line springs open from nothing (after `delayMs`: a line folding away first). */
+  popIn(delayMs = 0): void {
     this.squash = 0
-    this.scene.tweens.add({ targets: this, squash: 1, duration: FRIENDS_MOTION.popMs, ease: 'Back.easeOut' })
+    this.scene.tweens.add({
+      targets: this,
+      squash: 1,
+      delay: delayMs,
+      duration: FRIENDS_MOTION.popMs,
+      ease: 'Back.easeOut',
+      onUpdate: () => this.actions.moved(),
+    })
   }
 
   /** A line going (a request refused, a person who moved away) folds flat, then is gone. */
@@ -108,6 +117,7 @@ export class FriendLineView {
       squash: 0,
       duration: FRIENDS_MOTION.foldMs,
       ease: 'Quad.easeIn',
+      onUpdate: () => this.actions.moved(),
       onComplete: () => {
         this.destroy()
         onDone()
@@ -115,15 +125,31 @@ export class FriendLineView {
     })
   }
 
-  /** Rides to its new place in the list; `glow` lights it on the way (a friend just made). */
-  moveTo(target: number, glow = false): void {
+  /**
+   * Rides to its new place in the list; `glow` lights it on the way (a friend just made). It waits `delayMs` while a
+   * line folds out of its way.
+   */
+  moveTo(target: number, glow = false, delayMs = 0): void {
     this.target = target
     if (glow) {
       this.glow.setAlpha(1)
-      this.scene.tweens.add({ targets: this.glow, alpha: 0, duration: FRIENDS_MOTION.flashMs, ease: 'Quad.easeIn' })
+      this.scene.tweens.add({
+        targets: this.glow,
+        alpha: 0,
+        duration: FRIENDS_MOTION.flashMs,
+        ease: 'Quad.easeIn',
+        onUpdate: () => this.actions.moved(),
+      })
     }
     if (this.shownY === target) return
-    this.scene.tweens.add({ targets: this, shownY: target, duration: FRIENDS_MOTION.moveMs, ease: 'Back.easeOut' })
+    this.scene.tweens.add({
+      targets: this,
+      shownY: target,
+      delay: delayMs,
+      duration: FRIENDS_MOTION.moveMs,
+      ease: 'Back.easeOut',
+      onUpdate: () => this.actions.moved(),
+    })
   }
 
   /**

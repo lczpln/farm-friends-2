@@ -3,8 +3,8 @@
  "label": "HUD: botão de tábua Pedir",
  "mode": "screen",
  "size": [
-  136,
-  72
+  208,
+  80
  ],
  "layers": [
   "fundo"

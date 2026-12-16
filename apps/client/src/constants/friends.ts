@@ -37,6 +37,7 @@ export const FRIENDS_SHEET = {
   topGap: atDensity(FRIENDS_SHEET_ART.topGap),
   fieldHeight: atDensity(FRIENDS_SHEET_ART.field.h),
   askGap: atDensity(FRIENDS_SHEET_ART.askGap),
+  askHeight: atDensity(FRIENDS_SHEET_ART.askButton.h),
   listGap: atDensity(FRIENDS_SHEET_ART.listGap),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),

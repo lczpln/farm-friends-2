@@ -43,6 +43,8 @@ export class TextField {
   private readonly listeners: ((value: string) => void)[] = []
   /** The text the listeners last heard of; checked every frame, so every way the text changes is caught. */
   private heard = ''
+  /** Destroyed during a frame: the frame's last update call must not touch the destroyed parts. */
+  private destroyed = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -139,6 +141,8 @@ export class TextField {
   }
 
   destroy(): void {
+    if (this.destroyed) return
+    this.destroyed = true
     fieldsOnScreen.delete(this)
     this.input.blur()
     this.input.remove()
@@ -188,6 +192,7 @@ export class TextField {
   }
 
   private update(): void {
+    if (this.destroyed) return
     if (this.input.value !== this.heard) {
       this.heard = this.input.value
       for (const listener of this.listeners) listener(this.heard)

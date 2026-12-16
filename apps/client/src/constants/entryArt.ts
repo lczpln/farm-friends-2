@@ -141,7 +141,7 @@ export const MENU_SCENE = {
 
 /**
  * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row. As wide as the menu; a
- * top row with the back arrow and the title, the name field with its Pedir button, then a list window of lines
+ * top row with the back arrow and the title, the name field and its Pedir plank, then a list window of lines
  * (section headings and people) that scrolls by drag. Sizes in density-1 art px.
  */
 export const FRIENDS_SHEET_ART = {
@@ -150,9 +150,9 @@ export const FRIENDS_SHEET_ART = {
   /** The back arrow (a round wood button) and the title. */
   top: 16,
   topGap: 4,
-  /** The name field: a dark slot beside the Pedir button. */
+  /** The name field: a dark slot as wide as the paper (a 16-letter name in the HUD face), the Pedir plank under it. */
   field: { h: 18 },
-  askButton: { w: 34, h: 18 },
+  askButton: { w: 52, h: 20 },
   askGap: 3,
   listGap: 6,
   /** The list window: this many people's lines tall. */
@@ -169,8 +169,11 @@ export function friendsSheetSizes(): {
   const a = FRIENDS_SHEET_ART
   const w = menuPaperSize().w
   return {
-    paper: { w, h: a.padding * 2 + a.top + a.topGap + a.field.h + a.listGap + a.line * a.lines },
-    field: { w: w - a.padding * 2 - a.askGap - a.askButton.w, h: a.field.h },
+    paper: {
+      w,
+      h: a.padding * 2 + a.top + a.topGap + a.field.h + a.askGap + a.askButton.h + a.listGap + a.line * a.lines,
+    },
+    field: { w: w - a.padding * 2, h: a.field.h },
     askButton: a.askButton,
   }
 }
