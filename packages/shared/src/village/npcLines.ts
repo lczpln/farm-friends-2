@@ -17,12 +17,6 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Cuidado com as faíscas, viu?',
     'Bronze, prata, ouro... um dia eu forjo tudo isso pra você.',
   ],
-  mane: [
-    'E aí! Telhado, cerca, poço... é comigo mesmo.',
-    'Madeira boa tem cheiro, sabia?',
-    'Quando quiser consertar alguma coisa na roça, me chama.',
-    'Tô sempre com um prego atrás da orelha.',
-  ],
   zeca: [
     'Hum. O rio já foi cheio de peixe, sabe...',
     'Na minha época a gente pescava traíra do tamanho de um braço.',
@@ -34,5 +28,8 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Essa vila já foi animada demais da conta. Um dia volta a ser.',
     'Passa aqui pra um cafezinho qualquer hora, uai.',
     'O sino da capela tá quietinho faz tempo...',
+    'Telhado, cerca, galinheiro... ainda dou conta de tudo, sô.',
+    'Madeira boa tem cheiro, uai. Cheira só.',
+    'Precisando de obra na roça, é só me chamar.',
   ],
 }

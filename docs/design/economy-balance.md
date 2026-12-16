@@ -72,7 +72,7 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 | Utility animal | Level | Where | Réis | Upkeep / day | What for |
 |---|---|---|---|---|---|
-| Cachorro | 4 | Casinha (com a cerca) | 0 | 7 | filhote do cachorro do Mané; guarda contra ladrão |
+| Cachorro | 4 | Casinha (com a cerca) | 0 | 7 | filhote do cachorro do Tio Cedinho; guarda contra ladrão |
 | Gato | 8 | Celeiro | 450 | 11 | afasta ratos do celeiro |
 | Cavalo | 15 | Estábulo | 33.500 | 337 | anda 1,6× mais rápido; viagens a amigos longe |
 
@@ -133,9 +133,9 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 | Quartzo | 30 | 90 |
 | Capim (feno) | 3 | 10 |
 
-### Mané's repairs
+### Tio Cedinho's repairs
 
-| Repair | Level | Réis | Wood | Stone | Mané's time |
+| Repair | Level | Réis | Wood | Stone | Tio Cedinho's time |
 |---|---|---|---|---|---|
 | poço | 2 | 300 | 10 | 20 | 1 h |
 | cerca | 4 | 1.050 | 30 | 0 | instant |
@@ -225,7 +225,7 @@ waiting awake. Energy costs stay as decided (2/1/2). See section 3 for what it c
 With good care one young per species per week fills the shelter for free, so buying animals is the start, not a
 treadmill. Bought feed takes 30 % of the produce; pasture and home-made hay cost only work (design 6h). Bees need no
 feed and boost nearby fruit trees and sunflowers. Neglect only stops production (decided). Payback 6–17 days.
-The dog is a free pup from Mané (cerca repair); its training (alert 1–5, petiscos) is a sink that also protects
+The dog is a free pup from Tio Cedinho (cerca repair); its training (alert 1–5, petiscos) is a sink that also protects
 against theft. The horse is the dearest utility (2 DAY with stable), worth it for players with far friends.
 
 **Fruit trees.** A sapling pays back in 3–5 weeks (fruit only in season, about half the year) and then produces for
@@ -248,7 +248,7 @@ late and cross biomes (fish from rio, cassava from campo). A dish sells for ×1.
 through the buff, not the shop. "Satisfied" cap: at most 100 energy from food every 3 h (decided cap, number
 proposed); buffs are not capped by it. The sim does not model buffs yet.
 
-**Mané's repairs.** Coins and materials as in crops-balance.md section 6 (1.5 DAY each); proposed timers from instant
+**Tio Cedinho's repairs.** Coins and materials as in crops-balance.md section 6 (1.5 DAY each); proposed timers from instant
 (fence) to 24 h (house). Mutirão: each friend's hand takes 10 % off, one hand per friend per day, at most half.
 
 **Fair.** Six new items a day. It sells what a player lacks at a premium (×2.5–3 the sale value, 40 of each material

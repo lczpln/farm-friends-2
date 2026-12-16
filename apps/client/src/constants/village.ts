@@ -8,7 +8,7 @@ export const NPC_TALK_STAND_TILES = 1
 export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',
   forja: 'cida',
-  carpintaria: 'mane',
+  carpintaria: 'cedinho',
   'casa-zeca': 'zeca',
   'casa-cedinho': 'cedinho',
 }

@@ -656,87 +656,6 @@
         "audio/sfx/fala_ferreiro_9.m4a"
       ]
     },
-    "fala_mane_1": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_1.ogg",
-        "audio/sfx/fala_mane_1.m4a"
-      ]
-    },
-    "fala_mane_2": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_2.ogg",
-        "audio/sfx/fala_mane_2.m4a"
-      ]
-    },
-    "fala_mane_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_3.ogg",
-        "audio/sfx/fala_mane_3.m4a"
-      ]
-    },
-    "fala_mane_4": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_4.ogg",
-        "audio/sfx/fala_mane_4.m4a"
-      ]
-    },
-    "fala_mane_5": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_5.ogg",
-        "audio/sfx/fala_mane_5.m4a"
-      ]
-    },
-    "fala_mane_6": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_6.ogg",
-        "audio/sfx/fala_mane_6.m4a"
-      ]
-    },
-    "fala_mane_7": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_7.ogg",
-        "audio/sfx/fala_mane_7.m4a"
-      ]
-    },
-    "fala_mane_8": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_8.ogg",
-        "audio/sfx/fala_mane_8.m4a"
-      ]
-    },
-    "fala_mane_9": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_mane_9.ogg",
-        "audio/sfx/fala_mane_9.m4a"
-      ]
-    },
     "fala_tia_1": {
       "kind": "sfx",
       "loop": false,
@@ -1950,17 +1869,6 @@
       "fala_ferreiro_7",
       "fala_ferreiro_8",
       "fala_ferreiro_9"
-    ],
-    "fala_mane": [
-      "fala_mane_1",
-      "fala_mane_2",
-      "fala_mane_3",
-      "fala_mane_4",
-      "fala_mane_5",
-      "fala_mane_6",
-      "fala_mane_7",
-      "fala_mane_8",
-      "fala_mane_9"
     ],
     "fala_tia": [
       "fala_tia_1",

@@ -1,4 +1,4 @@
-"""The farm's footbridge over the water (pieces/ponte.json), Mane's fishing repair: a gently arched plank deck on
+"""The farm's footbridge over the water (pieces/ponte.json), Tio Cedinho's fishing repair: a gently arched plank deck on
 two pairs of posts, with a rail on each side, spanning along x.
 
 One model, two states: `mlab blender ponte.py restaurada --out ponte.glb` or `... ruina --out ponte-ruina.glb`.

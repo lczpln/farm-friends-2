@@ -5,7 +5,7 @@ include("ui.cx.js")
 include("acoes.cx.js")
 include("social.cx.js")
 include("ambiente.cx.js")
-const FALAS = { tio: "Bom dia, sô! O poço secou de novo, uai.", tia: "Tomate bão hoje, pago o dobro!", mane: "Deixa comigo, amanhã tá pronto.",
+const FALAS = { tio: "Deixa comigo, amanhã tá pronto.", tia: "Tomate bão hoje, pago o dobro!",
   zeca: "Esse rio já foi cheio de peixe...", ferreiro: "Ferro bom custa caro.", feirante: "Semente rara, só hoje!" }
 for (const [npc, linha] of Object.entries(FALAS)) {
   const r = rng(npc.length * 7), letras = [...linha].filter((c) => c !== " ")
@@ -38,7 +38,7 @@ const CONVERSA = [
   ["tia", "Bom dia, Cedinho! Veio buscar o café?"],
   ["tio", "Vim sim. E o sobrinho, já passou aqui hoje?"],
   ["tia", "Passou cedinho, levou semente de milho e foi embora correndo, uai!"],
-  ["mane", "Tô indo lá consertar o poço dele amanhã."],
+  ["tio", "Tô indo lá consertar o poço dele amanhã."],
   ["zeca", "Hum. Aquele rio ainda não tem peixe que preste..."],
   ["tio", "Calma, Zeca. A terra cuida de quem cuida dela."],
 ]

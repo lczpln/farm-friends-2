@@ -1,7 +1,7 @@
 {
  "id": "celeiro",
  "label": "Celeiro",
- "note": "The farm's barn, one of Mane's repairs (Blender, art/models/celeiro.py): plank walls, gambrel tile roof, double doors and a hayloft hatch toward the eye. Ruina (the start) and Restaurado (after Mane's repair).",
+ "note": "The farm's barn, one of Tio Cedinho's repairs (Blender, art/models/celeiro.py): plank walls, gambrel tile roof, double doors and a hayloft hatch toward the eye. Ruina (the start) and Restaurado (after Tio Cedinho's repair).",
  "glb": {
   "file": "models/celeiro.glb",
   "unit": 2,

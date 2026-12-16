@@ -139,9 +139,8 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
   {
     lurdinha: { casa: [20.6, 16.7], posto: [20.3, 17.7] },
     cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
-    mane: { casa: [22.6, 31.2], posto: [21.4, 31.8] },
     zeca: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
-    cedinho: { casa: [3.3, 10.3], posto: [4.2, 11.2] },
+    cedinho: { casa: [3.3, 10.3], posto: [21.4, 31.8] },
   }
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [

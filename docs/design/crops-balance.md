@@ -246,7 +246,7 @@ What it shows:
   cover. In serra the day-3 level ratio is 2.3×, a little above target: tune when biomes get their real numbers.
 - **Money still piles up from about day 7** (pocket 4–10 days of income): eleven repairs and plots are not enough
   sink. The missing sinks are systems not designed in numbers yet: tool tiers, beds, animals, recipes, seedlings,
-  decoration, Mané's fees, and an open-ended one (village restoration donations, design 4). **Priced in
+  decoration, Tio Cedinho's fees, and an open-ended one (village restoration donations, design 4). **Priced in
   `economy-balance.md`** (tools, beds, animals, trees, workshops, food, fair, decoration, donations; `spending-sim.ts`). Tried and dropped: a daily
   full-price sales quota per crop barely changed the gap and adds a rule players must learn.
 

@@ -112,12 +112,12 @@ describe('village NPCs', () => {
   it('answer a talk in reach, hold still after it, and sleep at night', () => {
     const now = brasilia(10)
     const npcs = village(now)
-    const mane = npcs.stateOf('mane')
-    const beside = { x: mane.x - 1, y: mane.y }
-    expect(npcs.talk('mane', beside, now, () => 0.99)).toBe(3)
-    expect(mane.facing).not.toBe(VILLAGE_NPCS.mane.postFacing)
-    expect(npcs.talk('mane', { x: mane.x + 5, y: mane.y }, now)).toBe('far')
-    expect(village(brasilia(22)).talk('mane', beside, brasilia(22))).toBe('asleep')
+    const cedinho = npcs.stateOf('cedinho')
+    const beside = { x: cedinho.x - 1, y: cedinho.y }
+    expect(npcs.talk('cedinho', beside, now, () => 0.99)).toBe(6)
+    expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
+    expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now)).toBe('far')
+    expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22))).toBe('asleep')
     expect(NPC_TALK_HOLD_MS).toBeGreaterThan(0)
   })
 

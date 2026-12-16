@@ -1,4 +1,4 @@
-"""The farm's barn (pieces/celeiro.json), one of Mane's repairs: plank walls on a stone plinth, a gambrel roof with
+"""The farm's barn (pieces/celeiro.json), one of Tio Cedinho's repairs: plank walls on a stone plinth, a gambrel roof with
 its ridge along z, big double doors and a hayloft hatch on the gable toward the eye.
 
 One model, two states: `mlab blender celeiro.py restaurado --out celeiro.glb` or `... ruina --out celeiro-ruina.glb`.

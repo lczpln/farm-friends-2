@@ -98,7 +98,6 @@ const silaba = (g, o, k) => {
 const VOZES = {
   tio: { f: 80, dur: 0.085 },         // Tio Cedinho: lower, unhurried
   tia: { f: 128, dur: 0.07 },         // Tia Lurdinha: higher, quick
-  mane: { f: 92, dur: 0.075 },        // Mané: Lucas's own voice
   zeca: { f: 72, dur: 0.09 },         // Seu Zeca: low, slow
   ferreiro: { f: 67, dur: 0.085 },    // blacksmith: deepest
   feirante: { f: 112, dur: 0.065 },   // fair vendor: fast
