@@ -12,7 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 
-export const PLAYER_DOC_VERSION = 7
+export const PLAYER_DOC_VERSION = 6
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -53,7 +53,7 @@ export interface PlayerDoc {
    * stands as the map has it (version 3, wilds/wilds.ts).
    */
   wilds: Record<string, WildState>
-  /** Rocks and weeds that grow by themselves on free grass (version 7, #147): the hours drawn so far. */
+  /** Rocks and weeds that grow by themselves on free grass (version 6, #147): the hours drawn so far. */
   wildGrowth: WildGrowth
   /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
   repairs: Record<string, RepairState>

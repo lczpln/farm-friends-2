@@ -10,6 +10,8 @@ export const HTTP_STATUS = {
   notFound: 404,
   conflict: 409,
   payloadTooLarge: 413,
+  /** The client was built for another protocol version (shared PROTOCOL_VERSION): it reloads. */
+  upgradeRequired: 426,
   internalError: 500,
 } as const
 
@@ -21,6 +23,7 @@ export const HTTP_ERROR_CODE = {
   bodyTooLarge: 'corpo-grande-demais',
   invalidClock: 'relogio-invalido',
   invalidReport: 'relatorio-invalido',
+  protocolOutdated: 'versao-antiga',
   internal: 'erro-interno',
 } as const
 

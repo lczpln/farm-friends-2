@@ -3,35 +3,6 @@ import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { PLAYER_DOC_VERSION, type PlayerDoc } from './PlayerDoc'
 
 /**
- * Crops that left the beta (#326) with their shop prices as they stood: the seed's price and the harvest's sale price per
- * unit. Frozen here, since a migration must not follow later changes of the crop list.
- */
-const REMOVED_CROPS: Readonly<Record<string, { seedPrice: number; sellPrice: number }>> = {
-  mandioca: { seedPrice: 1300, sellPrice: 670 },
-  cana: { seedPrice: 1400, sellPrice: 960 },
-  cafe: { seedPrice: 1700, sellPrice: 550 },
-}
-const SEED_PREFIX = 'semente-'
-/** The letter that tells a player their removed crops were paid into the purse (id of a mailbox letter). */
-export const REMOVED_CROPS_LETTER_ID = 'crops-after-beta'
-const REMOVED_CROPS_LETTER_FROM = 'Tio Cedinho'
-
-type RawStack = { itemId: string; quality: number; qty: number }
-
-/** Réis for the stacks of removed crops (seeds at the seed price, harvest at the sale price); the rest stays. */
-function sellRemovedStacks(stacks: readonly RawStack[]): { kept: RawStack[]; reis: number } {
-  let reis = 0
-  const kept: RawStack[] = []
-  for (const stack of stacks) {
-    const seedOf = Object.entries(REMOVED_CROPS).find(([id]) => stack.itemId === SEED_PREFIX + id)
-    const sold = seedOf ? seedOf[1].seedPrice : REMOVED_CROPS[stack.itemId]?.sellPrice
-    if (sold === undefined) kept.push(stack)
-    else reis += sold * stack.qty
-  }
-  return { kept, reis }
-}
-
-/**
  * One step per old version: PLAYER_DOC_MIGRATIONS[n] turns a version-n doc into version n + 1.
  * To change the doc: bump PLAYER_DOC_VERSION, add the step here, add a case to upgradePlayerDoc.test.ts.
  * Never edit a step that has shipped; stored docs depend on it.
@@ -58,45 +29,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const upgraded = Object.fromEntries(Object.entries(wilds).map(([id, state]) => [id, { ...state, at: null }]))
     return { ...doc, wilds: upgraded }
   },
-  /**
-   * 5 -> 6: cassava, sugarcane and coffee leave the beta (#326). Their seeds and harvest (bag and shipping box) are paid
-   * into the purse, a plot growing one goes back to tilled soil with its seed refunded, and a letter says so.
-   */
-  5: (doc) => {
-    const bag = sellRemovedStacks(doc.inventory as RawStack[])
-    const box = doc.shipping as { items: RawStack[] }
-    const boxSold = sellRemovedStacks(box.items)
-    let reis = bag.reis + boxSold.reis
-    let changed = reis > 0
-    const tiles = Object.fromEntries(
-      Object.entries(doc.tiles as Record<string, { crop: { cropId: string } | null }>).map(([key, tile]) => {
-        const removed = tile.crop && REMOVED_CROPS[tile.crop.cropId]
-        if (!removed) return [key, tile]
-        reis += removed.seedPrice
-        changed = true
-        return [key, { ...tile, crop: null }]
-      }),
-    )
-    if (!changed) return doc
-    const wallet = doc.wallet as { reis: number }
-    const progress = doc.progress as { seenAt?: number }
-    const letter = {
-      id: REMOVED_CROPS_LETTER_ID,
-      from: REMOVED_CROPS_LETTER_FROM,
-      receivedAt: progress.seenAt ?? (doc.createdAt as number),
-      readAt: null,
-    }
-    return {
-      ...doc,
-      inventory: bag.kept,
-      shipping: { ...box, items: boxSold.kept },
-      tiles,
-      wallet: { ...wallet, reis: wallet.reis + reis },
-      mailbox: [...(doc.mailbox as unknown[]), letter],
-    }
-  },
-  /** 6 -> 7: rocks grow by themselves on free grass (#147); the hours count from the next time the farm is seen. */
-  6: (doc) => ({ ...doc, wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID } }),
+  /** 5 -> 6: wild things grow on free grass (#147); the count of hours starts the next time the farm is seen. */
+  5: (doc) => ({ ...doc, wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

@@ -3,6 +3,8 @@ import {
   addItem,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
+  PROTOCOL_HEADER,
+  PROTOCOL_VERSION,
   doorCentre,
   MAP_ID,
   MAP_SPAWN,
@@ -522,6 +524,29 @@ describe('farm room', () => {
     },
     TIMEOUT_MS,
   )
+
+  it('answers 426 to a client built for another protocol version, on both rooms, and seats the right one', async () => {
+    const farmer = await newFarmer('Antiga', 'Sítio Antigo')
+    const withVersion = (path: string, version: string) =>
+      fetch(`${url}${path}`, {
+        method: 'POST',
+        headers: {
+          origin: CLIENT_ORIGIN,
+          'content-type': 'application/json',
+          cookie: farmer.cookie,
+          [PROTOCOL_HEADER]: version,
+        },
+        body: '{}',
+      })
+    for (const path of [FARM_ROOM_JOIN_PATH, VILLAGE_ROOM_JOIN_PATH]) {
+      const old = await withVersion(path, String(PROTOCOL_VERSION - 1))
+      expect(old.status).toBe(426)
+      expect(await old.json()).toEqual({ error: 'versao-antiga' })
+    }
+    const current = await withVersion(FARM_ROOM_JOIN_PATH, String(PROTOCOL_VERSION))
+    expect(current.status).toBe(200)
+    expect(await current.json()).toHaveProperty('seat')
+  })
 
   it(
     'takes only a gapless seq: after a gap it sends the doc again and runs nothing, then resumes in order',
