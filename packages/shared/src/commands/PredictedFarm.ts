@@ -4,6 +4,7 @@ import type { AppliedCommand } from './applied'
 import type { PlayerCommand } from './farmCommand'
 import { farmContext, replayFarmCommand, type FarmState } from './farmState'
 import { runFarmCommand, type CommandOutcome } from './runFarmCommand'
+import type { FieldOrigin } from '../farming/garden'
 import { applyTilesToGround } from '../farming/plots'
 import type { WildSpots } from '../wilds/wildSpots'
 
@@ -43,11 +44,11 @@ export class PredictedFarm {
   private pending: PendingCommand[] = []
   private nextSeq = 1
 
-  constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, wilds?: WildSpots) {
+  constructor(serverDoc: PlayerDoc, mapGround: Ground, now: EpochMs, wilds?: WildSpots, fieldOrigin?: FieldOrigin) {
     const confirmedGround = mapGround.clone()
-    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds }
+    this.confirmed = { doc: cloneDoc(serverDoc), ground: confirmedGround, wilds, fieldOrigin }
     applyTilesToGround(confirmedGround, this.confirmed.doc, now)
-    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds }
+    this.state = { doc: cloneDoc(this.confirmed.doc), ground: mapGround, wilds, fieldOrigin }
     mapGround.copyFrom(confirmedGround)
     this.previousGround = mapGround.clone()
   }

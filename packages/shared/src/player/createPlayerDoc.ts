@@ -23,6 +23,7 @@ import {
   type ToolsState,
 } from './PlayerDoc'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
+import { GARDEN_START } from '../farming/garden'
 
 export interface NewPlayer {
   id: PlayerId
@@ -50,6 +51,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     reputation: START_REPUTATION,
     inventory: [],
     tools: startTools(),
+    garden: { ...GARDEN_START },
     shipping: { items: [], day: 0, lastPayout: null },
     tiles: {},
     wilds: {},
