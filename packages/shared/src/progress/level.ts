@@ -56,6 +56,11 @@ export function seePlayer(progress: LevelProgress, now: EpochMs): void {
   progress.seenAt = Math.max(now, progress.seenAt ?? now)
 }
 
+/** Records when the owner's last seat left the farm room so away time starts from departure (#142). */
+export function markPlayerLeft(progress: LevelProgress, now: EpochMs): void {
+  progress.seenAt = Math.max(now, progress.seenAt ?? now)
+}
+
 /** Adds a harvest's XP, doubled while the rested pool lasts. Returns how many levels were gained. */
 export function addHarvestXp(progress: LevelProgress, amount: number): number {
   const bonus = Math.min(progress.restedXp, Math.max(0, amount))
