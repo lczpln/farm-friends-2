@@ -8,6 +8,9 @@ export const GARDEN_GATE = {
   /** The bubble over the sign: a paper disc with the fence icon, the price or the Nível under it. */
   bubbleLift: atDensity(30),
   labelGap: atDensity(2),
+  /** The price or Nível sits on a parchment tag (critic: bare ink was lost over the post and the crops). */
+  tagPadX: atDensity(3),
+  tagPadY: atDensity(2),
   /** The icon drawn on the disc. */
   icon: 'cerca',
   /** Before the Nível: the bubble is grey and says when the fence grows. */
