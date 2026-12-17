@@ -1,4 +1,5 @@
 import { emptyCoop } from '../coop/coop'
+import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
@@ -41,6 +42,15 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   8: (doc) => ({ ...doc, tour: { step: TOUR_STEP.done } }),
   /** 9 -> 10: the chicken coop (#228): not built yet. */
   9: (doc) => ({ ...doc, coop: emptyCoop() }),
+  /** 10 -> 11: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  10: (doc) => {
+    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
+      ...letter,
+      kind: LETTER_KIND.unlock,
+      unlocks: [],
+    }))
+    return { ...doc, mailbox, pendingLetters: [] }
+  },
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

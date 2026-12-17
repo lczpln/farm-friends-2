@@ -33,6 +33,8 @@ export const FARM_COMMAND = {
   pegarOvo: 'pegarOvo',
   /** Stores racao from the bag in the silo (#228). */
   guardarNoSilo: 'guardarNoSilo',
+  /** Opens a letter from the mailbox (#289): it counts as read. */
+  readLetter: 'readLetter',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -114,10 +116,21 @@ export interface StoreInSiloCommand {
   portions: number
 }
 
+/** Opens a kept letter by its id (#289). */
+export interface ReadLetterCommand {
+  type: typeof FARM_COMMAND.readLetter
+  id: string
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
   farmers?: WildPlace[]
+  /**
+   * Letters due stay in the bag of Danilo, who is on the farm: he puts them in the mailbox himself after the box
+   * (#289). Absent = delivered with the round, as for a player away.
+   */
+  holdLetters?: boolean
 }
 
 /** What a player may send. */
@@ -135,6 +148,7 @@ export type PlayerCommand =
   | SkipTourCommand
   | HenCommand
   | StoreInSiloCommand
+  | ReadLetterCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -196,6 +210,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isHenId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
+    case FARM_COMMAND.readLetter:
+      return isId(raw.id) ? { type: raw.type, id: raw.id } : null
     default:
       return null
   }

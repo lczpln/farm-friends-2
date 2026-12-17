@@ -8,10 +8,12 @@ import {
   refillCan,
   tillPlot,
   waterPlot,
+  FARM_REFUSAL,
   type FarmContext,
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+import { deliverLetters, readLetter } from '../mail/letters'
 import { feedHen, settleCoop, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
@@ -27,6 +29,8 @@ export interface CommandOutcome {
   harvest?: HarvestYield
   /** Réis the shipping box paid while settling. */
   paid?: number
+  /** Letters Danilo's round put in the mailbox while settling (#289). */
+  letters?: number
   /** The line just cast (its bite, as the server rolled it). */
   cast?: CastLine
   /** What reeling in caught, or how the fish got away. */
@@ -100,14 +104,22 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(takeEgg(ctx.doc, command.hen))
     case FARM_COMMAND.guardarNoSilo:
       return outcome(storeInSilo(ctx.doc, command.portions))
+    case FARM_COMMAND.readLetter:
+      return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleCoop(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
+      const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
-      if (paid === 0 && grown.length === 0) return ALLOWED
-      return { refusal: null, ...(paid > 0 && { paid }), ...(grown.length > 0 && { grown }) }
+      if (paid === 0 && grown.length === 0 && letters === 0) return ALLOWED
+      return {
+        refusal: null,
+        ...(paid > 0 && { paid }),
+        ...(grown.length > 0 && { grown }),
+        ...(letters > 0 && { letters }),
+      }
     }
   }
 }

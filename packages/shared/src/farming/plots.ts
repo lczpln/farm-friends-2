@@ -94,6 +94,8 @@ export const FARM_REFUSAL = {
   siloFull: 'silo-full',
   /** Only milho and capim go in the grinder (#228). */
   notGrindable: 'not-grindable',
+  /** The mailbox keeps no letter by that id (#289). */
+  noLetter: 'no-letter',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

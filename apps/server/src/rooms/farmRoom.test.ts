@@ -3,6 +3,8 @@ import {
   addItem,
   countOf,
   newHen,
+  queueLetter,
+  UNLOCK,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   PROTOCOL_HEADER,
@@ -490,6 +492,58 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
         await until(() => doc.coop.hens[0]!.nest === null)
         expect(countOf(doc.inventory, 'ovo', 3)).toBe(1)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'brings a letter queued at 23:00 to the mailbox on the midnight round, read only standing by it (#289)',
+    async () => {
+      const owner = await newFarmer('Carteiro', 'Sítio da Carta')
+      const doc = store.getPlayer(owner.id)!
+      const mailbox = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        return { room, applied, refused }
+      }
+      try {
+        clockShiftMs = untilBrazilHour(23)
+        queueLetter(doc, 'cedinho', UNLOCK.galinheiro, Date.now() + clockShiftMs)
+        let { room } = await join()
+        expect(doc.mailbox).toEqual([])
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // Away at midnight: the round still came by, so the letter waits in the mailbox on the next entry.
+        clockShiftMs += 2 * HOUR_MS
+        doc.location = { mapId: 'farm', x: mailbox.position.x + 1, y: mailbox.position.y + 1 }
+        const second = await join()
+        room = second.room
+        const applied = second.applied
+        expect(doc.mailbox).toEqual([
+          expect.objectContaining({ from: 'cedinho', unlocks: ['galinheiro'], readAt: null }),
+        ])
+        expect(doc.pendingLetters).toEqual([])
+        const id = doc.mailbox[0]!.id
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readLetter', id } })
+        while (doc.mailbox[0]!.readAt === null) await applied.next()
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // Far from the mailbox, a letter is not opened.
+        doc.mailbox[0]!.readAt = null
+        doc.location = { mapId: 'farm', x: mailbox.position.x + 8, y: mailbox.position.y + 8 }
+        const third = await join()
+        room = third.room
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readLetter', id } })
+        expect((await third.refused.next()).refusal).toBe('too-far')
         await room.leave()
       } finally {
         clockShiftMs = 0

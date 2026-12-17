@@ -141,10 +141,11 @@ export interface RefusedMessage {
 
 /**
  * Danilo speaks (DANILO_LINES): `greet` when he comes in (`index` picks the line), `paid` at the box with what he paid
- * (the owner's coins fly then), `empty` when the box had already been settled.
+ * (the owner's coins fly then), `empty` when the box had already been settled, `letters` once he put letters in the
+ * mailbox (#289; the owner's doc already has them).
  */
 export interface DaniloSaidMessage {
-  line: 'greet' | 'paid' | 'empty'
+  line: 'greet' | 'paid' | 'empty' | 'letters'
   index: number
   reis: number
 }
