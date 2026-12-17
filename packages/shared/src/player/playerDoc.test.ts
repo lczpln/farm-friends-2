@@ -172,15 +172,6 @@ describe('upgradePlayerDoc', () => {
     expect(doc.forge.smelts).toEqual([])
   })
 
-<<<<<<< HEAD
-  it('upgrades a version 18 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
-    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
-    const v18: Record<string, unknown> = { ...playedDoc(), v: 18, mailbox: [old] }
-    delete v18.pendingLetters
-    const doc = upgradePlayerDoc(v18)
-    expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
-    expect(doc.pendingLetters).toEqual([])
-=======
   it('upgrades a version 18 doc: the crafts go and pesca XP becomes Nível XP (#404)', () => {
     const v18 = { ...playedDoc(), v: 18, crafts: { pesca: { level: 4, xp: 350 }, cozinha: { level: 1, xp: 0 } } }
     const doc = upgradePlayerDoc(v18)
@@ -196,6 +187,14 @@ describe('upgradePlayerDoc', () => {
   it('upgrades a version 18 doc with no pesca XP: nothing gained', () => {
     const v18 = { ...playedDoc(), v: 18, crafts: { pesca: { level: 1, xp: 0 }, cozinha: { level: 1, xp: 0 } } }
     expect(upgradePlayerDoc(v18)).toEqual(playedDoc())
->>>>>>> origin/main
+  })
+
+  it('upgrades a version 19 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
+    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
+    const v19: Record<string, unknown> = { ...playedDoc(), v: 19, mailbox: [old] }
+    delete v19.pendingLetters
+    const doc = upgradePlayerDoc(v19)
+    expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
+    expect(doc.pendingLetters).toEqual([])
   })
 })

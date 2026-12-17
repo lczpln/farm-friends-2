@@ -18,7 +18,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 19
+export const PLAYER_DOC_VERSION = 20
 
 /** Epoch milliseconds. */
 export type EpochMs = number

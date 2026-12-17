@@ -66,17 +66,6 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   16: (doc) => ({ ...doc, orders: { day: 0, list: [] } }),
   /** 17 -> 18: smelting at the forge (#173): no ore left with Dona Cida. */
   17: (doc) => ({ ...doc, forge: { ...(doc.forge as object), smelts: [], smelted: [] } }),
-<<<<<<< HEAD
-  /** 18 -> 19: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
-  18: (doc) => {
-    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
-      ...letter,
-      kind: LETTER_KIND.unlock,
-      unlocks: [],
-    }))
-    return { ...doc, mailbox, pendingLetters: [] }
-  },
-=======
   /** 18 -> 19: one Nível, no crafts (#404): the pesca craft's XP turns into farm XP, cozinha (never built) goes. */
   18: (doc) => {
     const { crafts, ...upgraded } = doc as { crafts?: { pesca?: { xp: number } } } & Record<string, unknown>
@@ -86,6 +75,15 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     // Pure: the bar is fitted at the doc's own last energy time, so nothing regenerates in the step.
     fitEnergyBar(energy, progress.level, energy.updatedAt)
     return { ...upgraded, progress, energy }
+  },
+  /** 19 -> 20: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  19: (doc) => {
+    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
+      ...letter,
+      kind: LETTER_KIND.unlock,
+      unlocks: [],
+    }))
+    return { ...doc, mailbox, pendingLetters: [] }
   },
 }
 
@@ -101,7 +99,6 @@ const PRE_404_PESCA_XP_PER_ENERGY = 0.35
 export function pescaConversionXp(pescaXp: number, level: number): number {
   const energy = pescaXp / PRE_404_PESCA_XP_PER_ENERGY
   return (SIDE_XP_SHARE - PRE_404_SIDE_XP_SHARE) * energy * newestSeedXpPerEnergy(level)
->>>>>>> origin/main
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */
