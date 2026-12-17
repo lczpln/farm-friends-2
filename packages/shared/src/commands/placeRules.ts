@@ -112,6 +112,7 @@ export function checkPlace(
       return far ? PLACE_REFUSAL.tooFar : null
     }
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.skipTour:
       return null
     case FARM_COMMAND.growGarden: {
       // The fence is paid at the sign by the garden gate, which moves out with the front side (#139).

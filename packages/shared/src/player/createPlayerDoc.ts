@@ -25,6 +25,7 @@ import {
 } from './PlayerDoc'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { GARDEN_START } from '../farming/garden'
+import { TOUR_FIRST_STEP } from '../tour/firstDayTour'
 
 export interface NewPlayer {
   id: PlayerId
@@ -69,6 +70,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     mine: { day: 0, hits: {} },
     seedCrate: { day: 0, stock: {} },
     fishing: { cast: null, album: {} },
+    tour: { step: TOUR_FIRST_STEP },
   }
 }
 

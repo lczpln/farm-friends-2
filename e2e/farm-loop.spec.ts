@@ -103,3 +103,17 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   expect(after.reis).toBe(start.reis - 2)
   expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(seedsBefore + 1)
 })
+
+test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
+  const errors = await openGame(page, 'debug&tour')
+  await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)
+  const skip = await api(page, () => window.__ff2!.tour().skipOnPage)
+  await page.mouse.click(skip!.x, skip!.y)
+  await page.waitForFunction(() => window.__ff2!.tour().step === null && !window.__ff2!.tour().hand)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  // The server keeps it: the game opened again shows no tour.
+  errors.push(...(await openGame(page, 'debug&tour')))
+  expect(await api(page, () => window.__ff2!.player().tourStep)).toBe('fim')
+  expect(await api(page, () => window.__ff2!.tour().step)).toBeNull()
+  expect(errors).toEqual([])
+})

@@ -1,0 +1,55 @@
+{
+ "id": "mao-apontar",
+ "label": "Aqui",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "K": "@pele+1",
+   "L": "@pele",
+   "M": "@pele-1",
+   "N": "@pele-2",
+   "P": "@pele+2",
+   "B": "@algodao+1",
+   "C": "@algodao",
+   "D": "@algodao-2"
+  },
+  "rows": [
+   "................................",
+   "..........BBBBBBBBBBBB..........",
+   "..........BCCCCCCCCCCD..........",
+   "..........BCCCCCCCCCCD..........",
+   "..........BCCCCCCCCCCD..........",
+   "..........BDDDDDDDDDDD..........",
+   "..........KMMMMMMMMMMMM.........",
+   ".........KKLLLLLLLLLLMN.........",
+   ".........KKLLLLLLLLLLMN.........",
+   ".......KLLKLLLLLLLLLLMN.........",
+   "......KKLMKLLLLLLLLLLMN.........",
+   "......KKLMKLLLLLLLLLLMN.........",
+   "......KKLMKLLLLLLLLLLMN.........",
+   "......KKLMKLLLLLLLLLLMN.........",
+   "......KKLMLLKLLLMLLLLMN.........",
+   ".......KLMMMKLLLMNMLMLM.........",
+   ".......MM.MMKLLLMNMLMLM.........",
+   "............KLLLMNMLMLM.........",
+   "............KLMMMNMLMM..........",
+   "............KLLLMM.M............",
+   "............KLLLM...............",
+   "............KLLLM...............",
+   "............KLMMM...............",
+   "............KLLLM...............",
+   "............KLLLM...............",
+   "............KPPKM...............",
+   "............KKKKM...............",
+   "............KKKMM...............",
+   "............KLLLN...............",
+   ".............LLM................",
+   "................................",
+   "................................"
+  ]
+ }
+}
