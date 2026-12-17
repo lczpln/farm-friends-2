@@ -15,6 +15,7 @@ import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, COIN_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
 import type { BagEntry, BagView } from '../ui/BagPanel'
+import { stackDeal, type Deal } from '../ui/bag/footerDeal'
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
@@ -43,6 +44,8 @@ const sellPrice = (stack: ItemStack): number | undefined => {
   const info = itemInfo(stack.itemId)
   return info && isSellableItem(stack.itemId) ? priceAtQuality(info.sellPrice, stack.quality) : undefined
 }
+/** The footer's deal for a stack: all of it at Danilo's price, or "not for sale" (seeds, tools). */
+export const shippingDeal = (entry: BagEntry): Deal => stackDeal(entry.qty, sellPrice(entry))
 
 /** Every view of the bag panel on the farm: the Bolsa's tab and the shipping box's. */
 export interface FarmBagViews {
@@ -59,7 +62,7 @@ export function createBagView(doc: PlayerDoc): BagView {
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => stackEntries(doc.inventory),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
   }
 }
 
@@ -79,7 +82,7 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
     emptyTitle: HUD_TEXT.shippingEmpty,
     emptyIcon: BAG_TAB_ICON.inBox,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
     onTap: (entry) => send({ type: FARM_COMMAND.ship, ...stack(entry) }, SOUND.itemIn),
   }
   const inBox: BagView = {
@@ -91,7 +94,7 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
     titleIcon: COIN_ICON,
     emptyTitle: HUD_TEXT.emptyBox,
     entries: () => stackEntries(doc.shipping.items),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
     onTap: (entry) => send({ type: FARM_COMMAND.unship, ...stack(entry) }, SOUND.itemIn),
   }
   return { bag: [bag], shipping: [toShip, inBox] }

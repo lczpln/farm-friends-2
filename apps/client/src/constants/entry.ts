@@ -20,6 +20,9 @@ export const COUNT_FONT_INFO_KEY = 'fonte_contagem_info'
 /** Small dark capitals for paper tags in the world: the village people's names (3x5 dots, critic 2026-12-11). */
 export const NAME_FONT_KEY = 'fonte_nome'
 export const NAME_FONT_INFO_KEY = 'fonte_nome_info'
+/** Small dark digits with a thousands dot for a bag footer's receipt ("120 X 1.725", #350; critic r1). */
+export const RECEIPT_FONT_KEY = 'fonte_recibo'
+export const RECEIPT_FONT_INFO_KEY = 'fonte_recibo_info'
 /** The same capitals in cream, painted on wood: the "Fechado" plank on a villager's door. */
 export const PLAQUE_FONT_KEY = 'fonte_placa'
 export const PLAQUE_FONT_INFO_KEY = 'fonte_placa_info'

@@ -1,0 +1,59 @@
+import { FOOTER_TEXT } from '../../constants/ui'
+import { formatReis } from '../formatReis'
+
+/**
+ * What a bag view says about a selected entry (#350), so the footer can show what the next tap moves and how that
+ * amount is made:
+ * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds);
+ * - `locked`: not yet for this Nível, at the price it will cost;
+ * - `note`: no amount, only words (not for sale, sold out, already owned).
+ */
+export type Deal =
+  | { kind: 'price'; qty: number; unit: number }
+  | { kind: 'locked'; level: number; amount: number }
+  | { kind: 'note'; words: string }
+
+/** One piece of the receipt: digits are drawn in the `recibo` font, words in `nome`'s capitals. */
+export interface ReceiptPart {
+  kind: 'digits' | 'word'
+  text: string
+}
+
+/** The footer's content: the name alone on line 1; the receipt on the left of line 2 and the amount on its right. */
+export interface FooterContent {
+  name: string
+  receipt: readonly ReceiptPart[]
+  /** Réis the next tap moves; none hides the amount and its coin. */
+  amount?: number
+}
+
+/** Digits grouped by thousands with a dot, like every amount in réis ("1.725"). */
+export function receiptDigits(value: number): ReceiptPart {
+  return { kind: 'digits', text: formatReis(value) }
+}
+
+const word = (text: string): ReceiptPart => ({ kind: 'word', text })
+
+/** The footer for an entry named `name` with this deal. The receipt is never empty ("esquerda nunca vazia", Lucas). */
+export function footerContent(name: string, deal: Deal): FooterContent {
+  switch (deal.kind) {
+    case 'price':
+      return {
+        name,
+        receipt:
+          deal.qty === 1
+            ? [receiptDigits(1), word(FOOTER_TEXT.unit)]
+            : [receiptDigits(deal.qty), word(FOOTER_TEXT.times), receiptDigits(deal.unit)],
+        amount: deal.qty * deal.unit,
+      }
+    case 'locked':
+      return { name, receipt: [word(FOOTER_TEXT.level), receiptDigits(deal.level)], amount: deal.amount }
+    case 'note':
+      return { name, receipt: [word(deal.words)] }
+  }
+}
+
+/** A stack's deal: what all of it moves at `unit` each, or "not for sale" when nothing buys it. */
+export function stackDeal(qty: number, unit: number | undefined): Deal {
+  return unit === undefined ? { kind: 'note', words: FOOTER_TEXT.notForSale } : { kind: 'price', qty, unit }
+}
