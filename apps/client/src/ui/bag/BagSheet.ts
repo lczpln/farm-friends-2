@@ -1,11 +1,29 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
+import {
+  ICONS_KEY,
+  NAME_FONT_INFO_KEY,
+  NAME_FONT_KEY,
+  RECEIPT_FONT_INFO_KEY,
+  RECEIPT_FONT_KEY,
+} from '../../constants/entry'
 import { bagFrameScene, bagPaperScene, HUD_SCENE } from '../../constants/entryArt'
-import { BAG_LAYER, BAG_SHEET, COIN_ICON, LABEL_FONT_KEY, PAPER_LABEL, UI_DEPTH } from '../../constants/ui'
+import {
+  BAG_LAYER,
+  BAG_SHEET,
+  COIN_ICON,
+  FOOTER_FEEL,
+  LABEL_FONT_INFO_KEY,
+  LABEL_FONT_KEY,
+  PAPER_LABEL,
+  UI_DEPTH,
+} from '../../constants/ui'
+import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
+import { countUp } from '../kit/feel'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
 import { addScreenText } from '../paperSlice'
+import type { FooterContent, ReceiptPart } from './footerDeal'
 
 /** A folder tab: its icon always, its title (and an icon after it, a coin after a sum) only while open. */
 export interface SheetTab {
@@ -37,6 +55,17 @@ interface TabParts {
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
+/** The receipt's fonts: small dark digits and small dark capitals, in the name's ink. */
+const RECEIPT_FONT: Record<ReceiptPart['kind'], { key: string; info: string }> = {
+  digits: { key: RECEIPT_FONT_KEY, info: RECEIPT_FONT_INFO_KEY },
+  word: { key: NAME_FONT_KEY, info: NAME_FONT_INFO_KEY },
+}
+
+/** One drawn piece of the receipt. */
+interface ReceiptText {
+  kind: ReceiptPart['kind']
+  text: Phaser.GameObjects.BitmapText
+}
 /** The open tab's frame of the tab picture: all but its rounded foot. */
 const OPEN_TAB_FRAME = 'aberta'
 /** Phaser's name for a texture's whole picture. */
@@ -45,8 +74,9 @@ const WHOLE_FRAME = '__BASE'
 /**
  * The bag sheet (critique 04, Bolsa): a wood sheet (kit/WoodSheet) that rises out of the Bolsa's corner over a dimmed
  * world, its frame and paper drawn for its row count; paper folder tabs on top (the open one in front of the frame, the others lower
- * and darker behind the frame); a round wood X on the frame's corner; a strip at the paper's foot that names what was
- * tapped. A tap on the dim, the X or the Bolsa button closes it.
+ * and darker behind the frame); a round wood X on the frame's corner; a two-line strip at the paper's foot (#350): the
+ * name of what was tapped, then the receipt on the left and the amount with its coin on the right, always in the same
+ * spot, its number rolling in place. A tap on the dim, the X or the Bolsa button closes it.
  */
 export class BagSheet {
   private readonly sheet: WoodSheet
@@ -54,8 +84,18 @@ export class BagSheet {
   private readonly paper: Phaser.GameObjects.Image
   private readonly footerLine: Phaser.GameObjects.Rectangle
   private readonly footerName: Phaser.GameObjects.BitmapText
-  private readonly footerPrice: Phaser.GameObjects.BitmapText
+  private readonly footerAmount: Phaser.GameObjects.BitmapText
   private readonly footerCoin: Phaser.GameObjects.Image
+  /** The receipt's pieces in use, then spare ones kept for the next receipt. */
+  private receipt: ReceiptText[] = []
+  private readonly spareReceipt: ReceiptText[] = []
+  /** What the footer was last given. */
+  private footerContent: FooterContent | undefined
+  /** The amount shown now (it rolls to a new one), or none. */
+  private amountShown: number | undefined
+  private amountRoll?: Phaser.Tweens.Tween
+  /** The motion's fade as last laid out (the rolling amount is placed again at it). */
+  private footerAlpha = 1
   private readonly emptyIcon: Phaser.GameObjects.Image
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private empty?: { iconId: string; text: string }
@@ -104,7 +144,7 @@ export class BagSheet {
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + BAG_LAYER.slot)
     this.footerName = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + BAG_LAYER.icon)
-    this.footerPrice = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + BAG_LAYER.icon)
+    this.footerAmount = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + BAG_LAYER.icon)
     this.footerCoin = fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + BAG_LAYER.icon)
@@ -177,26 +217,56 @@ export class BagSheet {
     this.showEmpty()
   }
 
-  /** Names the item last tapped at the paper's foot, with its price or custom right-side text when it has one. */
-  setFooter(name: string, price?: number, priceText?: string): void {
-    this.footerName.setText(name)
-    this.footerPrice.clearTint()
-    if (priceText !== undefined) {
-      this.footerPrice.setText(priceText)
-      this.footerCoin.setVisible(false)
-    } else {
-      this.footerPrice.setText(price === undefined ? '' : formatReis(price))
-      this.footerCoin.setVisible(this.isOpen && price !== undefined)
+  /**
+   * Names the selected item at the paper's foot, with its receipt and amount (undefined: an empty footer). A new
+   * amount rolls from the one shown over `rollMs`; it shows at once when the footer had none, the sheet is closed, or
+   * `rollMs` is 0.
+   */
+  setFooter(content: FooterContent | undefined, rollMs: number = FOOTER_FEEL.rollMs): void {
+    this.footerContent = content
+    this.footerName.setText(content?.name ?? '')
+    this.writeReceipt(content?.receipt ?? [])
+    this.clearAmountTint()
+    this.amountRoll?.stop()
+    this.amountRoll = undefined
+    const to = content?.amount
+    if (to === undefined || this.amountShown === undefined || !this.isOpen || rollMs <= 0) {
+      this.showAmount(to)
+    } else if (to !== this.amountShown) {
+      this.amountRoll = countUp(this.scene, this.amountShown, to, (value) => this.showAmount(value), {
+        delayMs: 0,
+        durationMs: rollMs,
+      })
     }
-    if (this.isOpen) this.sheet.layout()
+    if (this.isOpen) this.layoutFooter()
   }
 
-  /** Blinks the footer price red `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for insufficient réis). */
-  blinkFooterPrice(colour: number, count: number, phaseMs: number): void {
+  /** What the footer shows (its amount may still be rolling to it). */
+  get footer(): FooterContent | undefined {
+    return this.footerContent
+  }
+
+  /** The footer coin's centre on the screen, while an amount shows (where a sale's coins leave from). */
+  amountCentre(): { x: number; y: number } | null {
+    if (!this.isOpen || !this.footerCoin.visible) return null
+    return { x: this.footerCoin.x + ICON_SIZE / 2, y: this.footerCoin.y + ICON_SIZE / 2 }
+  }
+
+  /** Blinks the amount red and its coin reddish `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for missing réis). */
+  blinkFooterPrice(colour: number, coinTint: number, count: number, phaseMs: number): void {
     for (let i = 0; i < count; i++) {
-      this.scene.time.delayedCall(i * phaseMs * 2, () => this.footerPrice.setTint(colour))
-      this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => this.footerPrice.clearTint())
+      this.scene.time.delayedCall(i * phaseMs * 2, () => {
+        // The dark number is filled red (a multiplied tint leaves it dark); the coin is only tinted, so it stays a coin.
+        this.footerAmount.setTintMode(Phaser.TintModes.FILL).setTint(colour)
+        this.footerCoin.setTint(coinTint)
+      })
+      this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => this.clearAmountTint())
     }
+  }
+
+  private clearAmountTint(): void {
+    this.footerAmount.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+    this.footerCoin.clearTint()
   }
 
   /** Drops out and hides; the owner hears it at once (its sound, its cells). */
@@ -210,7 +280,7 @@ export class BagSheet {
 
   /** Lays the tabs, the footer and the owner's grid out with the sheet's frame at (x, y), at the motion's fade. */
   private layout(x: number, y: number, a: number): void {
-    const { footer, footerInset, tab } = BAG_SHEET
+    const { tab } = BAG_SHEET
     // The open tab's foot covers the paper's top line, so tab and sheet are one piece of paper.
     const openTop = this.paper.y + 1 - this.openTabHeight()
 
@@ -231,21 +301,8 @@ export class BagSheet {
       tabX += shown.width + tab.gap
     })
 
-    const footTop = this.paper.y + this.paper.height - BAG_SHEET.padding - footer
-    this.footerLine
-      .setPosition(this.paper.x + footerInset, footTop)
-      .setSize(this.paper.width - footerInset * 2, BAG_SHEET.footerLine.width)
-      .setAlpha(a)
-    const textMiddle = footTop + Math.round(footer / 2) + BAG_SHEET.footerLine.width
-    this.footerName
-      .setPosition(this.paper.x + footerInset, textMiddle - Math.round(this.footerName.height / 2))
-      .setAlpha(a)
-    const right = this.paper.x + this.paper.width - footerInset
-    this.footerCoin.setPosition(right - ICON_SIZE, textMiddle - ICON_SIZE / 2).setAlpha(a)
-    const priceRight = this.footerCoin.visible ? right - ICON_SIZE - PAPER_LABEL.iconGap : right
-    this.footerPrice
-      .setPosition(priceRight - this.footerPrice.width, textMiddle - Math.round(this.footerPrice.height / 2))
-      .setAlpha(a)
+    this.footerAlpha = a
+    this.layoutFooter()
     if (this.empty) {
       const { gap, iconAlpha, iconScale } = BAG_SHEET.empty
       const iconHeight = ICON_SIZE * iconScale
@@ -260,6 +317,64 @@ export class BagSheet {
     }
     const grid = this.gridOrigin()
     this.content?.layout(grid.x, grid.y, a)
+  }
+
+  /** The strip's top: under the grid, the paper's bottom margin below it. */
+  private footerTop(): number {
+    return this.paper.y + this.paper.height - BAG_SHEET.padding - BAG_SHEET.footer
+  }
+
+  /** The hairline, the name on line 1, and line 2: the receipt from the left, the amount and its coin at the right. */
+  private layoutFooter(): void {
+    const { footerInset, footerNameBaseline, footerDealBaseline, receiptGap, receiptAlpha } = BAG_SHEET
+    const a = this.footerAlpha
+    const footTop = this.footerTop()
+    const left = this.paper.x + footerInset
+    const right = this.paper.x + this.paper.width - footerInset
+    this.footerLine
+      .setPosition(left, footTop)
+      .setSize(right - left, BAG_SHEET.footerLine.width)
+      .setAlpha(a)
+    const label = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
+    this.footerName.setPosition(left, footTop + footerNameBaseline - label.base).setAlpha(a)
+
+    const dealBaseline = footTop + footerDealBaseline
+    let cursor = left
+    for (const part of this.receipt) {
+      const { base } = fontMetrics(this.scene, RECEIPT_FONT[part.kind].info)
+      part.text.setPosition(cursor, dealBaseline - base).setAlpha(a * receiptAlpha)
+      cursor += part.text.width + receiptGap
+    }
+    const coinMiddle = dealBaseline - Math.round(label.capHeight / 2)
+    this.footerCoin.setPosition(right - ICON_SIZE, coinMiddle - ICON_SIZE / 2).setAlpha(a)
+    const amountRight = right - ICON_SIZE - PAPER_LABEL.iconGap
+    this.footerAmount.setPosition(amountRight - this.footerAmount.width, dealBaseline - label.base).setAlpha(a)
+  }
+
+  /** Shows this amount (none: no number, no coin) and keeps it at the right edge as its width changes. */
+  private showAmount(amount: number | undefined): void {
+    this.amountShown = amount
+    this.footerAmount.setText(amount === undefined ? '' : formatReis(amount))
+    this.footerCoin.setVisible(this.isOpen && amount !== undefined)
+    if (this.isOpen) this.layoutFooter()
+  }
+
+  /** Sets the receipt's pieces, taking texts from the spares of their font and giving back the rest. */
+  private writeReceipt(parts: readonly ReceiptPart[]): void {
+    for (const part of this.receipt) part.text.setVisible(false)
+    this.spareReceipt.push(...this.receipt)
+    this.receipt = parts.map((part) => {
+      const spare = this.spareReceipt.findIndex((r) => r.kind === part.kind)
+      const piece =
+        spare >= 0
+          ? this.spareReceipt.splice(spare, 1)[0]!
+          : {
+              kind: part.kind,
+              text: addScreenText(this.scene, RECEIPT_FONT[part.kind].key).setDepth(UI_DEPTH + BAG_LAYER.icon),
+            }
+      piece.text.setText(part.text).setVisible(this.isOpen)
+      return piece
+    })
   }
 
   /** The empty view's icon and line, or the footer, as the view has items or not. */
@@ -358,9 +473,10 @@ export class BagSheet {
   private setShown(shown: boolean): void {
     this.footerLine.setVisible(shown)
     this.footerName.setVisible(shown)
-    this.footerPrice.setVisible(shown)
+    this.footerAmount.setVisible(shown)
+    for (const part of this.receipt) part.text.setVisible(shown)
     this.showEmpty()
-    this.footerCoin.setVisible(shown && this.footerPrice.text !== '')
+    this.footerCoin.setVisible(shown && this.amountShown !== undefined)
     this.tabs.forEach((parts, i) => {
       const tab = shown ? this.shownTabs[i] : undefined
       parts.paper.setVisible(tab !== undefined && i !== this.active)
