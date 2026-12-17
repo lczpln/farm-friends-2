@@ -146,7 +146,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
   forge: 'barra-cobre',
-  'forge-order': 'carta',
+  // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
+  'forge-order': 'barra-cobre',
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
