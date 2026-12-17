@@ -20,7 +20,7 @@ export class BagFullNote {
   }
 
   show(at: ScreenPoint): void {
-    this.label.showAt(BAG_FULL_NOTE.text, at.x, at.y)
+    this.label.showAt(BAG_FULL_NOTE.text, at.x, at.y, BAG_FULL_NOTE.icon)
     this.timer?.remove()
     this.timer = this.scene.time.delayedCall(BAG_FULL_NOTE.holdMs, () => this.label.hide())
   }

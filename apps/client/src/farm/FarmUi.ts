@@ -1,6 +1,5 @@
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
-import { isBagFull } from '@ff2/shared'
 import { GameAudio } from '../audio/GameAudio'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -97,8 +96,6 @@ export class FarmUi {
       () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
-    this.bag.setFull(isBagFull(store.doc))
-    store.watch(isBagFull, (full) => this.bag.setFull(full))
     this.toast = new Toast(scene)
     listenForFriends(
       scene,
