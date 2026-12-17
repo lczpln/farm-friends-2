@@ -1,7 +1,15 @@
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { defaultStarterLook, GAME_PATH, HASHED_ASSETS_DIR, isBiome, STARTER_SEEDS } from '@ff2/shared'
+import {
+  defaultStarterLook,
+  GAME_PATH,
+  HASHED_ASSETS_DIR,
+  isBiome,
+  isInBlock,
+  STARTER_SEEDS,
+  WORLD_VERSION,
+} from '@ff2/shared'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
@@ -176,6 +184,9 @@ describe('HTTP server', () => {
     expect(server.store.playerCount).toBe(1)
     const seeds = server.store.getPlayer(session.user.id)?.inventory.map((stack) => [stack.itemId, stack.qty])
     expect(Object.fromEntries(seeds ?? [])).toEqual(STARTER_SEEDS)
+    const placed = server.store.getPlayer(session.user.id)?.farm
+    expect(placed && isInBlock(placed.world, placed.biome)).toBe(true)
+    expect(placed?.worldVersion).toBe(WORLD_VERSION)
   })
   it('keeps character and farm names unique, ignoring case and accents', async () => {
     const server = await startServer({ [ENV.devLogin]: '1' })

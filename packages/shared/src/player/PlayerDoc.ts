@@ -103,8 +103,13 @@ export interface FarmInfo {
   name: string
   /** Drawn at random once, never changes. */
   biome: Biome
-  /** Fixed in-game world coordinate, inside the biome's region (never the player's real location). */
+  /** Fixed in-game world coordinate, inside the biome's block of the world map (never the player's real location). */
   world: WorldPoint
+  /**
+   * The world layout (`WORLD_VERSION`) the point was placed under; absent = before the drawn world map. A farm of an
+   * older layout outside its biome's block is placed again once at boot (#299).
+   */
+  worldVersion?: number
 }
 
 /** The fenced garden's current size inside the field (columns along u+, rows along v+). */
@@ -113,7 +118,7 @@ export interface GardenSize {
   rows: number
 }
 
-/** A point on the simulated world map, in world kilometres (provisional unit until the world map exists). */
+/** A point on the world map (shared `world/`), in km from the grid's north-west corner (x east, y south). */
 export interface WorldPoint {
   x: number
   y: number

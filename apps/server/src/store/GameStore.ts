@@ -46,6 +46,11 @@ export class GameStore {
     return this.players.get(id)
   }
 
+  /** Every player's doc in memory (boot-time passes such as the world move of #299). */
+  allPlayers(): IterableIterator<PlayerDoc> {
+    return this.players.values()
+  }
+
   /** Adds a new player's doc and schedules it for the next flush. */
   addPlayer(doc: PlayerDoc): void {
     this.players.set(doc.id, doc)
