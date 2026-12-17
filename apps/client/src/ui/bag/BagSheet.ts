@@ -216,8 +216,7 @@ export class BagSheet {
     this.footerContent = content
     this.footerName.setText(content?.name ?? '')
     this.writeReceipt(content?.receipt ?? [])
-    this.footerAmount.clearTint()
-    this.footerCoin.clearTint()
+    this.clearAmountTint()
     this.amountRoll?.stop()
     this.amountRoll = undefined
     const to = content?.amount
@@ -245,11 +244,19 @@ export class BagSheet {
 
   /** Blinks the amount and its coin red `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for missing réis). */
   blinkFooterPrice(colour: number, count: number, phaseMs: number): void {
-    const parts = [this.footerAmount, this.footerCoin]
     for (let i = 0; i < count; i++) {
-      this.scene.time.delayedCall(i * phaseMs * 2, () => parts.forEach((part) => part.setTint(colour)))
-      this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => parts.forEach((part) => part.clearTint()))
+      this.scene.time.delayedCall(i * phaseMs * 2, () => {
+        // The dark number is filled red (a multiplied tint leaves it dark); the coin is tinted, so it stays a coin.
+        this.footerAmount.setTintMode(Phaser.TintModes.FILL).setTint(colour)
+        this.footerCoin.setTint(colour)
+      })
+      this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => this.clearAmountTint())
     }
+  }
+
+  private clearAmountTint(): void {
+    this.footerAmount.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
+    this.footerCoin.clearTint()
   }
 
   /** Drops out and hides; the owner hears it at once (its sound, its cells). */
