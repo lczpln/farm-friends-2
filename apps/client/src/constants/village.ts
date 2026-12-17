@@ -1,4 +1,5 @@
 import { atDensity, type VillageNpcId } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
 export const NPC_TARGET_PREFIX = 'npc:'
@@ -22,6 +23,9 @@ export const NPC_TALK_DEPTH_OVER_UI = 40
 
 /** The village speech box stands this far over the Bolsa's button, leaving it free (critic, #194). */
 export const NPC_TALK_OVER_BAG = atDensity(4)
+
+/** The speech box's heading for a note an NPC left while asleep (the order board at night, #194). */
+export const NPC_NOTE_FROM = (name: string): string => `Bilhete de ${name}`
 
 /**
  * The paper tag over a villager's head (critic 2026-12-11: a chip of big text read as a debug label): small capitals
@@ -92,6 +96,8 @@ export const STALL_FEEL = {
   priceBlinkCount: 2,
   priceBlinkMs: 120,
   priceBlinkColour: 0xc93b2b,
+  /** The coin beside it takes a light red tint, so it keeps its shine and still reads as a coin (critic, #350). */
+  coinBlinkTint: 0xff9480,
 } as const
 
 export const STALL_TEXT = {
@@ -99,7 +105,12 @@ export const STALL_TEXT = {
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
-  worthHere: (reis: number) => `vale ${reis} réis aqui`,
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const
+
+/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170). */
+export const NPC_TRADES: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
+  lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
+  cida: [ACTION.forge],
+}

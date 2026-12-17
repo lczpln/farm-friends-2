@@ -70,6 +70,18 @@ export class GameAudio {
     this.scene.sound.play(key, { volume: this.busVolume(key), detune })
   }
 
+  /**
+   * A sound looped for as long as something lasts (a theft's bar, #191), at its bus volume. Returns how to stop it; a
+   * sound whose file has not arrived plays nothing.
+   */
+  loop(id: string): () => void {
+    const key = this.manifest && pickSound(this.manifest, id)
+    if (!key || !this.scene.cache.audio.exists(key)) return () => undefined
+    const sound = this.scene.sound.add(key, { loop: true, volume: this.busVolume(key) })
+    sound.play()
+    return () => sound.destroy()
+  }
+
   /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */
   playInRow(id: string): void {
     this.play(id, this.streak.next(id, this.scene.time.now))

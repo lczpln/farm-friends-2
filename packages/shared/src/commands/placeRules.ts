@@ -112,6 +112,8 @@ export function checkPlace(
       return far ? PLACE_REFUSAL.tooFar : null
     }
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.readThefts:
+    case FARM_COMMAND.readForge:
     case FARM_COMMAND.skipTour:
       return null
     case FARM_COMMAND.alimentar:

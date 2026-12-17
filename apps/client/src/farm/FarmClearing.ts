@@ -6,6 +6,7 @@ import {
   WILD_TOOL,
   tileToWorld,
   vec2,
+  isTreeFrame,
   wildSheetOf,
   type CommandOutcome,
   type FarmCommand,
@@ -109,6 +110,10 @@ export class FarmClearing {
         if (fresh) this.look.appear(image, piece.position, piece.piece)
       },
       removed: (pieceId) => parts.removed(pieceId),
+      grew: (spot, image, frame) => {
+        if (isTreeFrame(frame)) this.look.treeGrew(image, spot.position)
+        else this.look.appear(image, spot.position, frame)
+      },
       fence: parts.fence,
     })
     this.work = new WildWork(

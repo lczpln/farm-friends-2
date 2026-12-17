@@ -254,7 +254,7 @@ export class OrderPaper {
         .setScrollFactor(0)
         .setDepth(depth + 1),
       glint: this.makeGlint(depth + 2),
-      deliver: new PlankButton(scene, { label: ORDERS_TEXT.deliver }, plank, depth + 2, onDeliver),
+      deliver: new PlankButton(scene, { text: ORDERS_TEXT.deliver }, plank, depth + 2, onDeliver),
       stamp: scene.add
         .image(0, 0, stampTexture(scene))
         .setAngle(stamp.angle)

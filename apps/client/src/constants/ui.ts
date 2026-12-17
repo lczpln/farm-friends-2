@@ -1,5 +1,5 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -49,6 +49,8 @@ export const BAG = {
   cell: atDensity(BAG_SHEET_ART.cell),
   /** The count's corner from the cell's corner: 3 px clear of the slot's edge (critique 04 r4). */
   countInset: atDensity(2.5),
+  /** A forge tier's Nível medal sits this far in from the slot's top left (#170). */
+  levelInset: atDensity(1.5),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -123,8 +125,18 @@ export const BAG_SHEET = {
     closedTint: 0xd8c8a8,
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
-  footerInset: atDensity(6),
+  footerInset: atDensity(2),
   footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
+  /**
+   * The footer's two lines (#350), baselines from the strip's top: the name alone, then the receipt on the left (small,
+   * quiet) and the amount with its coin on the right.
+   */
+  footerNameBaseline: atDensity(10),
+  footerDealBaseline: atDensity(21),
+  /** Between a receipt's parts ("120", "X", "1 725"). */
+  receiptGap: atDensity(3),
+  /** A touch lighter than the name above it; size makes the hierarchy, not a faded ink (critic r1). */
+  receiptAlpha: 0.85,
   /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
   empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
   /** The cells pop in one after another while the sheet rises. */
@@ -209,6 +221,27 @@ export const HUD_TEXT = {
   inBox: 'Na caixa',
 } as const
 
+/**
+ * The words of a bag sheet's receipt (#350), in the capitals of the `nome` font: the left of the footer's second line,
+ * under the item's name, says how the amount on its right is made, and is never empty.
+ */
+export const FOOTER_TEXT = {
+  /** One unit: "1 UN". */
+  unit: 'UN',
+  /** A stack or a pack: "120 X 1 725". */
+  times: 'X',
+  /** Locked by Nível: "NÍVEL 18". */
+  level: 'NÍVEL',
+  notForSale: 'NÃO SE VENDE',
+  soldOut: 'ESGOTADO',
+  owned: 'JÁ É SUA',
+} as const
+
+/** The footer's amount (#350): it rolls in place to a newly selected item's (ms). */
+export const FOOTER_FEEL = {
+  rollMs: 220,
+} as const
+
 /** Game feel: short motions that answer every action (art px designed at density 1, and ms). */
 export const FEEL = {
   /** A panel opens by rising this far while fading in. */
@@ -257,8 +290,6 @@ export const VEIL = {
 /** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
 /** Dark text on the parchment (its outline tone): titles drawn in a face filled with it. */
 export const PAPER_INK = BUBBLE_PAPER_COLOURS.outline
-/** A word painted on a wood plank (a plank button's label): light, like the wood's worn paint. */
-export const WOOD_INK = 0xf3e2b8
 
 export const TAKE_OVER = {
   border: atDensity(NOTICE_ART.border),
@@ -453,4 +484,22 @@ export const HANGING_SIGN = {
   swingStepMs: 110,
   leaveRisePx: atDensity(8),
   leaveMs: 200,
+} as const
+
+/** Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172). */
+export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
+  [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
+  [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
+}
+
+/**
+ * A Nível as a small wood medal with its gold ring, the number in the count font: a friend's on their head (#195), a
+ * forge tier's Nível on its Bolsa slot (#170).
+ */
+export const LEVEL_PIP = {
+  key: 'nivel-pip',
+  size: atDensity(11),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
+  bounce: { scale: 1.2, ms: 160 },
 } as const

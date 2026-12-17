@@ -12,7 +12,7 @@ import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { NEPHEW_WORD } from '../constants/entry'
-import { NPC_CLOSED_NOTE } from '../constants/village'
+import { NPC_CLOSED_NOTE, NPC_NOTE_FROM } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
@@ -91,9 +91,17 @@ export class NpcTalk {
     this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
   }
 
-  private show(npc: VillageNpcId, line: string): void {
+  /** A note an NPC left (they sleep): the same box, headed as their note, typed out without a voice. */
+  note(npc: VillageNpcId, line: string): void {
+    if (this.box) return
+    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), true)
+  }
+
+  private show(npc: VillageNpcId, line: string, written = false): void {
     const { name } = VILLAGE_NPCS[npc]
-    const box = openSpeechBox(this.scene, name, VILLAGE_NPC_VOICE[npc], this.play, this.boxBottom(), true)
+    const speaker = written ? NPC_NOTE_FROM(name) : name
+    const voice = written ? null : VILLAGE_NPC_VOICE[npc]
+    const box = openSpeechBox(this.scene, speaker, voice, this.play, this.boxBottom(), true)
     this.box = box
     this.lastBox = box
     this.speaker = npc

@@ -6,7 +6,7 @@
  *   columns are mirrors of the doc, refreshed by the same flush, never read back into the game.
  * - friendships, friend_invites: social graph, written when it changes (not game state).
  */
-import type { CharacterLook, PlayerDoc, VersionedDoc } from '@ff2/shared'
+import type { CharacterLook, PlayerDoc, VersionedDoc, WeatherHour } from '@ff2/shared'
 import { sql } from 'drizzle-orm'
 import {
   check,
@@ -121,4 +121,13 @@ export const worldDocs = pgTable('world_docs', {
   version: integer('version').notNull(),
   doc: jsonb('doc').$type<VersionedDoc>().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+/**
+ * The sky's history (#300): one row per game hour holding every cell's readings as flat arrays (not 640 rows an hour),
+ * kept 60 days. Written when an hour is stepped; read by the soil and the crops to settle farms nobody opened.
+ */
+export const weatherHours = pgTable('weather_hours', {
+  hour: integer('hour').primaryKey(),
+  data: jsonb('data').$type<WeatherHour>().notNull(),
 })

@@ -39,6 +39,16 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
  * for the owner's review; `{item}` becomes the delivered item's name in lower case, `{sobrinho}` as above. Item names
  * are of both genders (a pedra, o tomate), so a line never puts an article or an adjective on `{item}`.
  */
+/**
+ * The note an NPC leaves on the mural for a delivery while the village sleeps (19h-5h, Lucas 2026-12-17): the pay is
+ * already there, they fetch the goods early. `{sobrinho}` as above.
+ */
+export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
+  lurdinha: ['Passo cedinho pra buscar. O pagamento já tá aí, meu bem.'],
+  cida: ['Passo cedo pra buscar. O pagamento já tá aí.'],
+  cedinho: ['Passo cedo pra buscar, {sobrinho}. O pagamento já tá aí.'],
+}
+
 export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
   lurdinha: [
     'Ai, que beleza! Isso aqui vai voar da banca amanhã cedo.',

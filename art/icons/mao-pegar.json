@@ -1,0 +1,61 @@
+{
+ "id": "mao-pegar",
+ "label": "Pegar",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "K": "@pele+1",
+   "L": "@pele",
+   "M": "@pele-1",
+   "N": "@pele-2",
+   "P": "@pele+2",
+   "B": "@algodao+1",
+   "C": "@algodao",
+   "D": "@algodao-2",
+   "A": "@grama+2",
+   "E": "@grama+3",
+   "F": "@grama",
+   "G": "@grama+1",
+   "H": "@grama-1",
+   "I": "@grama-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   ".......HAEEE......AAGI..........",
+   ".......AAAAAEE..AAGGGGG.........",
+   "........HFAAAAEAGGGGGHI.........",
+   ".........HFFAAAGGGHHHI..........",
+   "..........HHFFAGGHHII...........",
+   "............HHGHII..............",
+   "..............GH................",
+   "..............GH................",
+   ".......NKKNNKKNNKKNNKN..........",
+   ".......KLLNKLLNKLLNKLMN.........",
+   ".......KLLNLLLNLLLNLLMN.........",
+   ".......KLLNLLLNLLLNLLMN.........",
+   ".......KMMNLMMNLMMNLMMN.........",
+   ".......KLLNLLLNLLLNLLMN.........",
+   "......KPPPNLPPNLLLNLLMN.........",
+   "......KLLLLLLLLLLLNLLMN.........",
+   ".......KLLLLLLLLLLNLLMN.........",
+   "........KLLLLLLLLLLLMMN.........",
+   ".........KMMMMMMMMMMMMN.........",
+   ".........KLLLLLLLLLMMM..........",
+   ".........BBBBBBBBBBBD...........",
+   ".........BCCCCCCCCCCD...........",
+   ".........BCCCCCCCCCCD...........",
+   ".........BDDDDDDDDDDD...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

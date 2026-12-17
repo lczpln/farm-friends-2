@@ -1,24 +1,36 @@
 /** Sends one notice to one connection (a room client's `send`). */
 export type NoticeSender = (type: string, message: unknown) => void
 
+/** Sends the player's doc again on one connection, after the server changed it outside that room (a gift, #195). */
+export type DocResender = () => void
+
+interface Connection {
+  send: NoticeSender
+  resendDoc?: DocResender
+}
+
 /**
  * Where each player is connected right now (a farm or village room seat), so the server can tell them something at
  * once wherever they are playing: a friend request, an answer. A player with no seat hears nothing; what matters is
  * kept elsewhere (the friend list shows waiting requests on their next visit).
  */
 export class PlayerNotices {
-  private readonly senders = new Map<string, Set<NoticeSender>>()
+  private readonly senders = new Map<string, Set<Connection>>()
 
-  /** Adds a connection; the returned function removes it (on leaving or dropping). */
-  connect(playerId: string, send: NoticeSender): () => void {
+  /**
+   * Adds a connection; the returned function removes it (on leaving or dropping). A room that shows the player their
+   * doc gives `resendDoc`, so a change made elsewhere reaches that screen.
+   */
+  connect(playerId: string, send: NoticeSender, resendDoc?: DocResender): () => void {
     let set = this.senders.get(playerId)
     if (!set) {
       set = new Set()
       this.senders.set(playerId, set)
     }
-    set.add(send)
+    const connection: Connection = { send, resendDoc }
+    set.add(connection)
     return () => {
-      set.delete(send)
+      set.delete(connection)
       if (set.size === 0 && this.senders.get(playerId) === set) this.senders.delete(playerId)
     }
   }
@@ -30,6 +42,11 @@ export class PlayerNotices {
 
   /** Tells every connection of the player (a tab in the farm and one in the village both hear it). */
   notify(playerId: string, type: string, message: unknown): void {
-    for (const send of this.senders.get(playerId) ?? []) send(type, message)
+    for (const connection of this.senders.get(playerId) ?? []) connection.send(type, message)
+  }
+
+  /** The server changed the player's doc outside their rooms' commands: every room showing it sends it again. */
+  docChanged(playerId: string): void {
+    for (const connection of this.senders.get(playerId) ?? []) connection.resendDoc?.()
   }
 }

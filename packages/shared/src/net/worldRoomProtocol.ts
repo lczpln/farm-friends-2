@@ -1,9 +1,11 @@
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
+import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
+import type { ForgeRefusal } from '../village/forge'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -73,6 +75,12 @@ export const VILLAGE_MSG = {
   deliverOrder: 'deliver-order',
   /** server -> client: the doc with today's orders, after a read or a delivery (`OrdersReply`). */
   orders: 'orders',
+  /** client -> server: take a tool up one tier at Dona Cida's forge by day (#170). */
+  forgeUpgrade: 'forge-upgrade',
+  /** client -> server: order a tool's next tier on the board at the forge door, any hour (#171); Danilo brings it. */
+  forgeOrder: 'forge-order',
+  /** server -> client: the doc after the upgrade or the order, or why not. */
+  forgeResult: 'forge-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -129,8 +137,11 @@ export interface OrdersReply {
   /** The player's doc, its `orders` settled to today. */
   doc: PlayerDoc
   serverTime: number
-  /** A delivery: which order, what it paid and the NPC's line (an index into ORDER_LINES), or why not. */
-  delivered?: { index: number; reis: number; line: number }
+  /**
+   * A delivery: which order, what it paid and the NPC's line (an index into ORDER_LINES), or why not. While the
+   * village is closed the NPC sleeps: `note` is true and the line is a note left on the mural (ORDER_NOTES).
+   */
+  delivered?: { index: number; reis: number; line: number; note: boolean }
   refusal?: OrderRefusal | PlaceRefusal
 }
 
@@ -147,6 +158,24 @@ export interface GoldenBookReply {
   own: { place: number; tier: number } | null
   /** Lines in the whole book. */
   total: number
+}
+
+/** Sent as both `forgeUpgrade` and `forgeOrder`. */
+export interface ForgeUpgradeRequest {
+  tool: ForgeTool
+}
+
+export type ForgeRequestKind = 'upgrade' | 'order'
+
+export interface ForgeResultReply {
+  tool: ForgeTool
+  /** What was asked: forged at her anvil, or ordered on the board for midnight (#171). */
+  kind: ForgeRequestKind
+  /** The tool's tier after the answer. */
+  tier: number
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: ForgeRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

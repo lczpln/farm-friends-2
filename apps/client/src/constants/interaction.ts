@@ -27,6 +27,10 @@ export const ACTION = {
   stallSell: 'stall-sell',
   /** Buy seeds at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
+  /** Take a tool up a tier at Dona Cida's forge by day (#170). */
+  forge: 'forge',
+  /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
+  forgeOrder: 'forge-order',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
@@ -39,6 +43,8 @@ export const ACTION = {
   donate: 'donate',
   /** Read the order board on the village mural (#194). */
   orders: 'orders',
+  /** A visiting friend takes a unit from a ripe plot (#191). */
+  steal: 'steal',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -64,6 +70,10 @@ export { ZONE_KIND }
  */
 /** The garden sign's target: not `piece:placa`, which other maps may stand anywhere (#139). */
 export const GARDEN_SIGN_TARGET = 'garden-sign'
+/** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
+export const FORGE_BOARD_TARGET = 'forge-board'
+/** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
+export const ORDER_BOARD_TARGET = 'order-board'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -80,12 +90,14 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote_sementes': [ACTION.crateBuy],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
+  /** The board at the forge door (#171): orders at any hour. */
+  [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
+  [ORDER_BOARD_TARGET]: [ACTION.orders],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
   [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
   /** The order board on the village mural (#194): any hour. */
-  [`piece:${VILLAGE_PIECE.orderBoard}`]: [ACTION.orders],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
@@ -106,12 +118,15 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   talk: 'Conversar',
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
+  forge: 'Ferramentas',
+  'forge-order': 'Encomendar',
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   donate: 'Doar',
   orders: 'Encomendas',
+  steal: 'Pegar',
 }
 
 /**
@@ -137,12 +152,16 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   talk: 'conversar',
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
+  forge: 'barra-cobre',
+  // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
+  'forge-order': 'barra-cobre',
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
   orders: 'carta',
+  steal: 'mao-pegar',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -260,6 +279,10 @@ export const BUBBLE_FEEL = {
  * darker paper, its icon without colour and faint, its count faint. A tap squashes it, springs it back and shakes it
  * sideways (the "Sem energia" bar's swing, #293): no specks, which stay the sign that a tap worked.
  */
+/** A risky action's bubble (Pegar, #191): its paper blushes brick red so it reads apart from Andar (critic). */
+export const BUBBLE_RISKY = { paperTint: 0xf0a088 } as const
+export const RISKY_ACTIONS: ReadonlySet<string> = new Set(['steal'])
+
 export const BUBBLE_EMPTY = {
   paperTint: 0xb4a090,
   iconSaturate: -1,

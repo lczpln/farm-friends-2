@@ -1,15 +1,17 @@
-import { upgradeVillageDoc, VILLAGE_DOC_KEY } from '@ff2/shared'
+import { upgradeVillageDoc, upgradeWeatherDoc, VILLAGE_DOC_KEY, WEATHER_DOC_KEY } from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
 import { relocateFarmsAtBoot } from './account/worldPlacement'
 import { createAuth } from './auth/createAuth'
 import { loadAuthPlugins } from './auth/loadAuthPlugins'
+import { WEATHER_TICK_MS } from './config/constants'
 import type { ServerConfig } from './config/env'
 import type { Database } from './db/database'
 import { loadFarmSpawn } from './farmSpawn'
 import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
+import { registerGiftRoute } from './http/friendRoutes'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
@@ -20,7 +22,10 @@ import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
 import { FriendService } from './social/FriendService'
+import { GiftService } from './social/GiftService'
 import { PlayerNotices } from './social/PlayerNotices'
+import { WeatherService } from './weather/WeatherService'
+import { createPostgresWeatherHistory } from './weather/weatherHistoryStore'
 
 /** Listen on every interface (inside a container the proxy reaches the server from outside). */
 const LISTEN_HOST = '0.0.0.0'
@@ -43,17 +48,24 @@ export async function startGameServer(
   config: ServerConfig,
   onError: (error: unknown) => void,
 ): Promise<GameServer> {
-  const store = new GameStore(createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc }))
+  const store = new GameStore(
+    createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc, [WEATHER_DOC_KEY]: upgradeWeatherDoc }),
+  )
   await store.hydrate()
   await relocateFarmsAtBoot(db, store)
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
+  const clock = new ServerClock()
+  const weather = new WeatherService({ store, history: createPostgresWeatherHistory(db), now: clock.now, onError })
+  await weather.start()
+  const weatherTimer = setInterval(() => weather.tick(), WEATHER_TICK_MS)
+  weatherTimer.unref()
 
   const auth = createAuth(db, config, await loadAuthPlugins(config))
   const accounts = new AccountService({ db, store, spawn: await loadFarmSpawn() })
   const notices = new PlayerNotices()
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
-  const clock = new ServerClock()
+  registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
   const rooms = await attachGameRooms(http.server, {
@@ -63,6 +75,7 @@ export async function startGameServer(
     now: clock.now,
     random: Math.random,
     notices,
+    weather,
   })
   registerFarmRoomRoute(http, {
     auth,
@@ -90,6 +103,7 @@ export async function startGameServer(
     store,
     port: typeof address === 'object' && address ? address.port : config.port,
     close: async () => {
+      clearInterval(weatherTimer)
       await rooms.close()
       await http.close()
       await flushLoop.stop()

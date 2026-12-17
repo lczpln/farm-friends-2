@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
 import { ICONS_INFO_KEY, ICONS_KEY } from '../constants/entry'
+import { ICON_OF_ITEM } from '../constants/ui'
 
 interface IconSheetInfo {
   icons: readonly { id: string; index: number }[]
@@ -7,8 +8,12 @@ interface IconSheetInfo {
 
 const framesBySheet = new WeakMap<object, Map<string, number>>()
 
-/** The frame of an atelier icon (export icones/icones.json) in the icon sheet, by its id (looked up once). */
-export function iconFrame(scene: Phaser.Scene, iconId: string): number {
+/**
+ * The frame of an atelier icon (export icones/icones.json) in the icon sheet, by its id (looked up once). Item ids are
+ * icon ids, except the few in ICON_OF_ITEM.
+ */
+export function iconFrame(scene: Phaser.Scene, id: string): number {
+  const iconId = ICON_OF_ITEM[id] ?? id
   const info = scene.cache.json.get(ICONS_INFO_KEY) as IconSheetInfo | undefined
   if (!info) throw new Error('icon sheet info not loaded: run pnpm art:export')
   let frames = framesBySheet.get(info)
