@@ -15,6 +15,13 @@
       "when": 1797442840711,
       "tag": "0001_friend_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797485658781,
+      "tag": "0002_rainy_zodiak",
+      "breakpoints": true
     }
   ]
 }

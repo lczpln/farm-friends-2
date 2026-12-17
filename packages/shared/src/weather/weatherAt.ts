@@ -59,3 +59,9 @@ export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
   }
   return reading
 }
+
+/** What a room tells its players about the sky (#300): the reading at the room's point and the game hour it is from. */
+export interface SkyMessage {
+  hour: number
+  sky: SkyReading
+}

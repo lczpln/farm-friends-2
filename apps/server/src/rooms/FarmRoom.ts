@@ -59,6 +59,7 @@ import type { GameStore } from '../store/GameStore'
 import { FarmerState, FarmRoomState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { DaniloVisit, standBeside } from './daniloVisit'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
@@ -87,6 +88,8 @@ export interface FarmRoomDeps {
   random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300); rooms tell their players the sky at their point. */
+  weather?: SkySource
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -137,6 +140,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private ownerReconnection: Deferred | undefined
   /** Danilo's midnight round; none on a map without a gate or a box. */
   private danilo: DaniloVisit | undefined
+  /** The sky at this farm's point, told to everyone on it. */
+  private sky!: SkyFeed
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -156,6 +161,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
+    this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
     this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
     this.danilo = this.makeDanilo()
@@ -391,6 +398,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.run(this.tick())
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
+    this.sky.join(client)
   }
 
   private refuse(client: FarmClient, seq: number, refusal: string): void {

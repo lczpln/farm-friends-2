@@ -19,12 +19,14 @@ import {
   type DocMessage,
   type TimeReply,
   type Location,
+  VILLAGE_POINT,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
@@ -38,6 +40,8 @@ export interface VillageRoomDeps {
   now: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300). */
+  weather?: SkySource
 }
 
 interface VillagerSession {
@@ -62,6 +66,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
+  /** The sky at the village's point, told to everyone in it. */
+  private sky!: SkyFeed
 
   override onCreate(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
@@ -80,6 +86,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       this.state.npcs.set(npc, state)
       return state
     })
+    this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
@@ -116,6 +124,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
     // The village takes no commands, so none was answered.
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
+    this.sky.join(client)
   }
 
   override onLeave(client: VillageClient): void {

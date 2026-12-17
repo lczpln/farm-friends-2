@@ -42,6 +42,8 @@ export const FARM_MSG = {
   danilo: 'danilo',
   /** server -> owner: a visitor came onto the farm or left it (`VisitorNotice`, #169). */
   visitor: 'visitor',
+  /** server -> everyone in a room: the sky at the room's point (`SkyMessage`, #300), on joining and when it changes. */
+  sky: 'sky',
 } as const
 
 /** What a visitor did, told to the owner while they are on the farm (#169). */
