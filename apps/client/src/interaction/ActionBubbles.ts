@@ -16,7 +16,8 @@ import { shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { layoutBubbles } from './bubbleLayout'
 import type { ActionId } from '../constants/interaction'
-import type { BubbleOption, ChosenAction, Interactable } from './Interactable'
+import { BubbleCaptionTag } from './BubbleCaptionTag'
+import type { BubbleCaption, BubbleOption, ChosenAction, Interactable } from './Interactable'
 import { TapOutline } from './TapOutline'
 
 const MAX_BUBBLES = Math.max(5, MAX_SEED_BUBBLES)
@@ -25,6 +26,8 @@ interface Bubble {
   paper: Phaser.GameObjects.Image
   icon: Phaser.GameObjects.Image
   count: Phaser.GameObjects.BitmapText
+  /** The line under it (a price, the Nível it waits for, #139). */
+  caption: BubbleCaptionTag
   /** Shown greyed out (BubbleOption.empty). */
   empty: boolean
   /** The running refusal (squash, then shake), stopped when a new tap restarts it. */
@@ -49,6 +52,9 @@ export interface BubbleHandlers {
 
 /** Counts shown on an arc's action bubbles; a count of 0 greys its bubble out (Plantar with no seeds, #312). */
 export type ActionCounts = Partial<Record<ActionId, number>>
+
+/** What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139). */
+export type ActionExtras = Partial<Record<ActionId, { caption?: BubbleCaption; empty?: boolean }>>
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
 interface Burst {
@@ -123,7 +129,18 @@ export class ActionBubbles {
         this.close(i)
         if (choice) onChoose(choice)
       })
-      this.bubbles.push({ paper, icon, count, empty: false, refusal: [], shakeStart: undefined, homeX: 0, countX: 0 })
+      const caption = new BubbleCaptionTag(scene)
+      this.bubbles.push({
+        paper,
+        icon,
+        count,
+        caption,
+        empty: false,
+        refusal: [],
+        shakeStart: undefined,
+        homeX: 0,
+        countX: 0,
+      })
     }
   }
 
@@ -146,13 +163,18 @@ export class ActionBubbles {
     return this.options
   }
 
-  /** The actions of a tapped thing, some with a count (`counts`; 0 shows the bubble greyed out). */
-  show(interactable: Interactable, counts: ActionCounts = {}): void {
+  /**
+   * The actions of a tapped thing, some with a count (`counts`; 0 shows the bubble greyed out) or a line under them
+   * (`extras`, which may grey them out too).
+   */
+  show(interactable: Interactable, counts: ActionCounts = {}, extras: ActionExtras = {}): void {
     this.showOptions(
       interactable,
       interactable.actions.map((action) => {
         const count = counts[action]
-        return { action, iconId: ACTION_ICONS[action], count, empty: count === 0 }
+        const extra = extras[action]
+        const empty = count === 0 || extra?.empty === true
+        return { action, iconId: ACTION_ICONS[action], count, empty, caption: extra?.caption }
       }),
     )
   }
@@ -168,19 +190,20 @@ export class ActionBubbles {
     this.options = []
     this.outline.hide()
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count } = bubble
+      const { paper, icon, count, caption } = bubble
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count])
+      this.scene.tweens.killTweensOf([paper, icon, count, caption.container])
       count.setVisible(false)
       // A shrinking bubble takes no more taps.
       paper.disableInteractive()
       if (!paper.visible || i === burst) {
         paper.setVisible(false)
         icon.setVisible(false)
+        caption.hide()
         return
       }
       this.scene.tweens.add({
-        targets: [paper, icon],
+        targets: [paper, icon, caption.container],
         scale: BUBBLE_FEEL.outScale,
         alpha: 0,
         duration: BUBBLE_FEEL.outMs,
@@ -188,6 +211,7 @@ export class ActionBubbles {
         onComplete: () => {
           paper.setVisible(false)
           icon.setVisible(false)
+          caption.hide()
         },
       })
     })
@@ -200,14 +224,15 @@ export class ActionBubbles {
     this.keepOnScreen(this.options.length)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count } = bubble
+      const { paper, icon, count, caption } = bubble
       const option = this.options[i]
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count])
+      this.scene.tweens.killTweensOf([paper, icon, count, caption.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
       icon.setVisible(option !== undefined)
       count.setVisible(option?.count !== undefined)
+      caption.hide()
       if (!option) return
       const centre = this.centres[i]!
       paper.setPosition(centre.x, centre.y).setInteractive()
@@ -216,6 +241,11 @@ export class ActionBubbles {
       this.setEmpty(bubble, option.empty === true)
       this.springIn([paper, icon], i)
       if (bubble.empty) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
+      if (option.caption) {
+        // The line springs up with its bubble, always in full ink: it says why a greyed bubble cannot be chosen (critic).
+        caption.show(option.caption, centre.x, centre.y)
+        this.springIn([caption.container], i)
+      }
       if (option.count !== undefined) {
         // Whole pixels from the top left: a half-pixel origin drops glyph columns.
         count
@@ -254,7 +284,7 @@ export class ActionBubbles {
    */
   private refuse(i: number): void {
     const bubble = this.bubbles[i]!
-    const { paper, icon, count } = bubble
+    const { paper, icon, count, caption } = bubble
     this.stopRefusal(bubble)
     const parts = [paper, icon]
     // A tap during the spring-in: the bubble stands at its size before it squashes.
@@ -279,7 +309,7 @@ export class ActionBubbles {
       },
     })
     const shakeStart = this.scene.time.delayedCall(BUBBLE_EMPTY.shakeDelayMs, () => {
-      bubble.refusal.push(shakeFeel(this.scene, [paper, icon, count], BUBBLE_EMPTY.shake))
+      bubble.refusal.push(shakeFeel(this.scene, [paper, icon, count, caption.container], BUBBLE_EMPTY.shake))
     })
     bubble.refusal.push(squashIn)
     bubble.shakeStart = shakeStart
@@ -292,10 +322,11 @@ export class ActionBubbles {
     if (bubble.refusal.length === 0) return
     for (const tween of bubble.refusal) tween.stop()
     bubble.refusal.length = 0
-    const { paper, icon, count } = bubble
+    const { paper, icon, count, caption } = bubble
     paper.setScale(1).setX(bubble.homeX)
     icon.setScale(1).setX(bubble.homeX)
     count.setX(bubble.countX)
+    caption.container.setX(bubble.homeX)
   }
 
   private inDelay(i: number): number {
@@ -306,7 +337,7 @@ export class ActionBubbles {
    * A bubble springs up where it stands: it grows past its size and settles. Only its scale moves, never its
    * centre, so a finger (or a script) on the centre hits it from the first frame.
    */
-  private springIn(parts: Phaser.GameObjects.Image[], i: number): void {
+  private springIn(parts: (Phaser.GameObjects.Image | Phaser.GameObjects.Container)[], i: number): void {
     for (const part of parts) part.setScale(BUBBLE_FEEL.fromScale).setAlpha(1)
     this.scene.tweens.add({
       targets: parts,

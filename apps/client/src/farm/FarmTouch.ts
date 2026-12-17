@@ -8,6 +8,7 @@ import {
   ACTION,
   ACTION_ICONS,
   DOUBLE_TAP_MS,
+  GARDEN_SIGN_TARGET,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
   ZONE_KIND,
@@ -16,7 +17,7 @@ import { isWildAction, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
-import type { ActionBubbles, ActionCounts } from '../interaction/ActionBubbles'
+import type { ActionBubbles, ActionCounts, ActionExtras } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
@@ -190,9 +191,10 @@ export class FarmTouch {
     p.painter.press(choice.action, cellOf(choice.tile.x, choice.tile.y), choice.seedId)
   }
 
-  /** A greyed-out bubble was tapped (Plantar with no seeds): it shook; the refusal's sound. */
-  onBubbleRefused(): void {
-    this.parts.audio.play(SOUND.denied)
+  /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
+  onBubbleRefused(choice: ChosenAction): void {
+    if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
+    else this.parts.audio.play(SOUND.denied)
   }
 
   /** A bubble was chosen. */
@@ -218,6 +220,7 @@ export class FarmTouch {
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
+    else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -251,13 +254,18 @@ export class FarmTouch {
   private openBubbles(target: Interactable, cell: Cell): void {
     const shown = this.shownTarget(target, cell)
     this.lastTapped = shown
-    this.parts.bubbles.show(shown, this.actionCounts(shown))
+    this.parts.bubbles.show(shown, this.actionCounts(shown), this.actionExtras(shown))
     this.parts.audio.play(SOUND.bubbles)
+    if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
   }
 
   /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
     if (!this.parts.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
+      // The garden is as big as it gets: the sign only offers the walk.
+      return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
+    }
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
   }
 
@@ -269,6 +277,13 @@ export class FarmTouch {
       actions: this.parts.plots!.actionsAt(u, v, target.actions),
       outline: { ...target.outline, images: crop ? [crop] : [] },
     }
+  }
+
+  /** Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach. */
+  private actionExtras(target: Interactable): ActionExtras {
+    if (!target.actions.includes(ACTION.growGarden)) return {}
+    const grow = this.parts.gardenGate()?.growBubble()
+    return grow ? { [ACTION.growGarden]: grow } : {}
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */

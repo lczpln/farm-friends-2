@@ -5,24 +5,14 @@ import { atDensity } from '@ff2/shared'
  * hop when the fence moves over them (#314). Times are ms from the tap that pays.
  */
 export const GARDEN_GATE = {
-  /**
-   * The bubble over the sign: a paper disc with the fence icon, the price or the Nível on a tag under it. The tag's foot
-   * stands this far over the sign's foot, so the whole sign (22 art px tall) and a farmer standing at it show under it (critic).
-   */
-  bubbleLift: atDensity(44),
-  labelGap: atDensity(2),
-  /** The price or Nível sits on a parchment tag (critic: bare ink was lost over the post and the crops). */
-  tagPadX: atDensity(3),
-  tagPadY: atDensity(2),
-  /** The icon drawn on the disc. */
+  /** The icon of the garden's growing (the action bubble, the toasts, the level-up's tag). */
   icon: 'cerca',
-  /** Before the Nível: the disc is faded paper (not tinted brown, which lost the fence on the dirt path, critic). */
-  lockedPaperAlpha: 0.6,
-  lockedIconAlpha: 0.6,
-  /** The bubble sways now and then while a step can be paid, to be seen. */
-  sway: { degrees: 4, swings: 2, ms: 400, everyMs: 4000 },
-  /** 0 to 400 ms: the bubble sways, the press squashes it, it bursts into paper specks. */
-  burstAtMs: 400,
+  /**
+   * While a step can be paid (and afforded) and the sign was not tapped yet, it nods now and then with a coin glint at
+   * the top of its board, so it reads as something to tap (critic); after the first tap or a payment it stops for good.
+   */
+  beckon: { scaleX: 1.06, scaleY: 0.9, ms: 90, everyMs: 8000 },
+  glint: { colour: 0xfff2b0, size: atDensity(2), smallSize: atDensity(1), frameMs: 80, below: atDensity(3) },
   /** 520 to 1400 ms: coins arc from the Bolsa to the sign, one every 90 ms; the sign squashes on each. */
   coinsAtMs: 520,
   coins: 5,
@@ -66,15 +56,13 @@ export const GARDEN_GATE = {
   titleGap: atDensity(4),
   outlineBlinks: 3,
   outlineBlinkMs: 180,
-  /** 3550 ms: the next step's grey bubble comes up, with a low bubble sound. */
-  nextBubbleAtMs: 3550,
-  nextBubbleSemitones: -4,
-  /** A new Nível opened the next step (#140): the bubble pops from small to its price, a little higher note. */
-  opened: { fromScale: 0.4, ms: 320, semitones: 3 },
+  /** 3550 ms: the show ends; the next step shows when the sign is tapped. */
+  endAtMs: 3550,
+  /** A new Nível opened the next step (#140): the sign nods with the bubbles' sound, a little higher. */
+  opened: { semitones: 3 },
   /** A tap during the show hurries it: everything reaches its end in this long. */
   hurryMs: 150,
-  /** Too few réis: the bubble shakes, the réis pill blinks red. */
-  shake: { px: atDensity(1), swings: 3, ms: 180 },
+  /** Too few réis: the action bubble shakes (as any greyed bubble), the réis pill blinks red. */
   pillBlinks: 2,
   /** Tilling outside the fence: the mark goes reddish for a moment. */
   outsideMarkTint: 0xc0503a,
