@@ -20,6 +20,15 @@ export interface DaniloNoteLines {
   lines: readonly TheftNote[]
 }
 
+/** Or what he brought from Dona Cida's forge (#171): a heading in faded ink, then each tool's icon and name. */
+export interface DaniloNoteTools {
+  heading: string
+  tools: readonly { icon: string; name: string }[]
+}
+
+/** A part of one of the note's rows: a word or an icon. */
+type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
+
 /** The pressed slot's picture under each item (the Bolsa's look, at the note's slot size). */
 const SLOT_KEY = 'danilo-note-slot'
 
@@ -104,10 +113,14 @@ export class DaniloNote {
     return gameObject === this.dim || gameObject === this.paper
   }
 
-  show(content: DaniloNoteContent | DaniloNoteLines, onClosed: (coinAt: { x: number; y: number }) => void): void {
+  show(
+    content: DaniloNoteContent | DaniloNoteLines | DaniloNoteTools,
+    onClosed: (coinAt: { x: number; y: number }) => void,
+  ): void {
     this.onClosed = onClosed
     this.open = true
     if ('lines' in content) this.fillLines(content.lines)
+    else if ('tools' in content) this.fillTools(content)
     else this.fill(content)
     const { width, height } = this.scene.scale
     const { motion, tiltDegrees } = DANILO_NOTE_LOOK
@@ -136,42 +149,58 @@ export class DaniloNote {
    * icon and "x1" (critic r1). More than `maxLines` thefts end in "+N"; the row and the paid line stay hidden.
    */
   private fillLines(lines: readonly TheftNote[]): void {
+    const { maxLines, ink } = DANILO_NOTE_LOOK
+    const shown = lines.length > maxLines ? lines.slice(0, maxLines - 1) : lines
+    const rows = shown.map((note) => this.theftRow(note))
+    if (lines.length > shown.length) rows.push([this.inkText(`+${lines.length - shown.length}`, ink)])
+    this.fillRows(rows)
+  }
+
+  /** The tools Danilo brought from the forge (#171): the heading, then one row per tool (icon and name). */
+  private fillTools(content: DaniloNoteTools): void {
+    const { maxLines, ink, fadedInk, theftIcon } = DANILO_NOTE_LOOK
+    const shown = content.tools.slice(0, maxLines - 1)
+    const rows: RowPart[][] = [[this.inkText(content.heading, fadedInk)]]
+    for (const tool of shown) {
+      const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, tool.icon))
+      icon.setScale(theftIcon / icon.width)
+      rows.push([icon, this.inkText(tool.name, ink)])
+    }
+    const more = content.tools.length - shown.length
+    if (more > 0) rows[rows.length - 1]!.push(this.inkText(`+${more}`, fadedInk))
+    this.fillRows(rows)
+  }
+
+  /** Rows of parts centred one under another in the note's middle; the payout's row and paid line stay hidden. */
+  private fillRows(rows: readonly (readonly RowPart[])[]): void {
     const look = DANILO_NOTE_LOOK
     this.setPaidShown(false)
     this.lines.removeAll(true)
-    const shown = lines.length > look.maxLines ? lines.slice(0, look.maxLines - 1) : lines
     const rowHeight = look.theftIcon + look.lineGap
-    const rows = shown.length + (lines.length > shown.length ? 1 : 0)
-    let y = look.linesDrop - Math.round(((rows - 1) * rowHeight) / 2)
-    for (const note of shown) {
-      this.lines.add(this.theftRow(note, y))
+    let y = look.linesDrop - Math.round(((rows.length - 1) * rowHeight) / 2)
+    for (const parts of rows) {
+      const gap = look.coinGap
+      const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
+      let x = -Math.round(width / 2)
+      for (const part of parts) {
+        part.setOrigin(0, 0.5).setPosition(x, y)
+        x += Math.round(part.displayWidth) + gap
+        this.lines.add(part)
+      }
       y += rowHeight
-    }
-    if (lines.length > shown.length) {
-      const more = this.inkText(`+${lines.length - shown.length}`, look.ink)
-        .setPosition(0, y)
-        .setOrigin(0.5, 0.5)
-      this.lines.add(more)
     }
     this.lines.setVisible(true)
   }
 
-  private theftRow(note: TheftNote, y: number): Phaser.GameObjects.GameObject[] {
+  /** A theft's row: the thief's name in full ink, "levou" in faded ink, the crop's icon and "x1" (critic r1). */
+  private theftRow(note: TheftNote): RowPart[] {
     const look = DANILO_NOTE_LOOK
     const name = this.inkText(note.name, look.ink)
     const verb = this.inkText(THEFT_TEXT.noteVerb, look.fadedInk)
     const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
     icon.setScale(look.theftIcon / icon.width)
     const count = this.inkText(`x${note.qty}`, look.ink)
-    const parts = [name, verb, icon, count]
-    const gap = look.coinGap
-    const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
-    let x = -Math.round(width / 2)
-    for (const part of parts) {
-      part.setOrigin(0, 0.5).setPosition(x, y)
-      x += Math.round(part.displayWidth) + gap
-    }
-    return parts
+    return [name, verb, icon, count]
   }
 
   private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {
