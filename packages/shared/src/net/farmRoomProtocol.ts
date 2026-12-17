@@ -44,7 +44,50 @@ export const FARM_MSG = {
   visitor: 'visitor',
   /** server -> everyone in a room: the sky at the room's point (`SkyMessage`, #300), on joining and when it changes. */
   sky: 'sky',
+  /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
+  steal: 'steal',
+  /** client -> server: the owner tapped a thief in the act (`CatchThiefRequest`, #191). */
+  catchThief: 'catch-thief',
+  /** server -> everyone on the farm: how a theft goes (`TheftNotice`, #191). */
+  theft: 'theft',
 } as const
+
+/**
+ * How a theft goes (#191): `started` (the bar starts filling), `done` (the unit is taken), `stopped` (the thief moved,
+ * left or the plot changed), `caught` (the owner tapped them); `refused` goes to the thief alone, with why.
+ */
+export const THEFT_EVENT = {
+  started: 'started',
+  done: 'done',
+  stopped: 'stopped',
+  caught: 'caught',
+  refused: 'refused',
+} as const
+export type TheftEvent = (typeof THEFT_EVENT)[keyof typeof THEFT_EVENT]
+
+export interface StealRequest {
+  u: number
+  v: number
+}
+
+export interface CatchThiefRequest {
+  /** The thief's seat (their key in the room's `farmers`). */
+  sessionId: string
+}
+
+export interface TheftNotice {
+  event: TheftEvent
+  /** The thief's seat and character name. */
+  sessionId: string
+  name: string
+  u: number
+  v: number
+  /** `done`: what was taken and its stars. */
+  itemId?: string
+  quality?: number
+  /** `refused`: why not. */
+  refusal?: string
+}
 
 /** What a visitor did, told to the owner while they are on the farm (#169). */
 export const VISITOR_EVENT = { arrived: 'arrived', left: 'left' } as const
@@ -69,7 +112,7 @@ export const FARM_CLOSE = {
 } as const
 
 export interface JoinFarmRequest {
-  /** Dev builds only (Lucas, 2026-12-07): visit the farm with this name instead of one's own. */
+  /** Visit the farm with this name instead of one's own: a friend's (#167); dev builds may visit any farm. */
   visit?: string
   /**
    * Dev-login builds only (Lucas, 2026-12-11): scripted checks start the owner on this free ground point of their own
@@ -165,6 +208,10 @@ export interface FarmRoomView {
   /** The fenced garden's size (#139): visitors draw the owner's fence from it. */
   gardenCols: number
   gardenRows: number
+  /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
+  layout: string
+  /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
+  robbable: boolean
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */
@@ -188,4 +235,6 @@ export interface PlotView {
   cropId: string
   /** The crop's stage name (its atelier frame suffix), '' when empty. */
   stage: string
+  /** The crop can spare a unit to a friend (#191): not robbed this ripening, and more than one unit. */
+  spare: boolean
 }

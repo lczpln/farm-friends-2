@@ -26,6 +26,8 @@ export const PlotState = schema(
     water: t.uint8(),
     cropId: t.string(),
     stage: t.string(),
+    /** The crop can spare a unit to a visiting friend (#191). */
+    spare: t.boolean(),
   },
   'Plot',
 )
@@ -58,6 +60,20 @@ export const HenViewState = schema(
 )
 export type HenViewState = SchemaType<typeof HenViewState>
 
+/** One cow or goat of the barn (#241): visitors see her stall, whether her trough is full and the milk she has. */
+export const BarnAnimalViewState = schema(
+  {
+    /** `vaca` or `cabra`. */
+    kind: t.string(),
+    stall: t.uint8(),
+    fed: t.boolean(),
+    /** The waiting milk's quality tier, or -1 for none. */
+    milk: t.int8(),
+  },
+  'BarnAnimalView',
+)
+export type BarnAnimalViewState = SchemaType<typeof BarnAnimalViewState>
+
 export const FarmRoomState = schema(
   {
     /** The farm's biome (visitors pick its ambience by it). */
@@ -67,10 +83,16 @@ export const FarmRoomState = schema(
     /** The fenced garden's size (#139): visitors draw the owner's fence from it. */
     gardenCols: t.uint8(),
     gardenRows: t.uint8(),
+    /** The owner's FarmLayout as JSON (#257): visitors lay the farm's pieces out from it. */
+    layout: t.string(),
+    /** Friends may take from the owner's ripe plots now (#191). */
+    robbable: t.boolean(),
     /** By session id. */
     farmers: t.map(FarmerState),
     /** The coop's hens in order (empty until the coop is built, #228). */
     hens: t.array(HenViewState),
+    /** The barn's cows and goats in order (empty until the barn is built, #241). */
+    barnAnimals: t.array(BarnAnimalViewState),
     /** By tileKey; only plots the owner worked. */
     plots: t.map(PlotState),
     /** By map piece id (only wild pieces the owner worked), and every thing that grew by itself. */

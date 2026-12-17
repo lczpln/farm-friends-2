@@ -1,5 +1,4 @@
 import type Phaser from 'phaser'
-import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
 import { FARMER_PIN } from '../constants/ui'
 
@@ -40,43 +39,4 @@ export function ensurePinTailTexture(scene: Phaser.Scene): void {
     }
   }
   canvas.refresh()
-}
-
-/**
- * What lies outside the portrait's circle, row by row: erased from the portrait it leaves a round cut. A graphics
- * object, not a canvas texture, because a canvas made in the same frame is not yet on the GPU when the portrait erases.
- */
-function outsideCircle(scene: Phaser.Scene, radius: number): Phaser.GameObjects.Graphics {
-  const size = radius * 2
-  const g = scene.make.graphics({}, false)
-  g.fillStyle(0x000000)
-  for (let y = 0; y < size; y++) {
-    const dy = y + PIXEL_CENTRE - radius
-    const half = Math.sqrt(Math.max(0, radius * radius - dy * dy))
-    const from = Math.round(radius - half)
-    const to = Math.round(radius + half)
-    if (from > 0) g.fillRect(0, y, from, 1)
-    if (to < size) g.fillRect(to, y, size - to, 1)
-  }
-  return g
-}
-
-/**
- * Paints the farmer's head, cut round, from their baked look (a GPU texture, so it is stamped, not copied by the
- * CPU). `footX/footY` is where the foot is inside the frame. Painted again when the look changes.
- */
-export function paintFarmerPortrait(scene: Phaser.Scene, lookKey: string, footX: number, footY: number): void {
-  const radius = FARMER_PIN.portraitRadius
-  if (scene.textures.exists(FARMER_PIN.portraitKey)) scene.textures.remove(FARMER_PIN.portraitKey)
-  const texture = scene.textures.addDynamicTexture(FARMER_PIN.portraitKey, radius * 2, radius * 2)
-  if (!texture) throw new Error(`cannot make texture "${FARMER_PIN.portraitKey}"`)
-  const focusY = footY - FARMER_HEAD_ABOVE_FOOT + FARMER_PIN.portraitFocusBelowHead
-  texture.stamp(lookKey, FARMER_PIN.portraitFrame, Math.round(radius - footX), Math.round(radius - focusY), {
-    originX: 0,
-    originY: 0,
-  })
-  const cut = outsideCircle(scene, radius)
-  texture.erase(cut, 0, 0)
-  texture.render()
-  cut.destroy()
 }

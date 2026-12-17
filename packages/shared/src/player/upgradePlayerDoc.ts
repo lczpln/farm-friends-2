@@ -1,3 +1,5 @@
+import { emptyBarn } from '../barn/barn'
+import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
@@ -40,7 +42,20 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   /** 8 -> 9: Tio Cedinho's first-day tour (#137): whoever already played never sees it. */
   8: (doc) => ({ ...doc, tour: { step: TOUR_STEP.done } }),
   /** 9 -> 10: the chicken coop (#228): not built yet. */
-  9: (doc) => ({ ...doc, coop: emptyCoop() }),
+  9: (doc) => ({ ...doc, coop: { ...emptyCoop(), mealDay: 0 } }),
+  /** 10 -> 11: the barn (#241), not built yet; the coop's night-meal day becomes the whole farm's. */
+  10: (doc) => {
+    const { mealDay, ...coop } = doc.coop as { mealDay: number }
+    return { ...doc, coop, barn: emptyBarn(), mealDay }
+  },
+  /** 11 -> 12: the farm's layout (#257): nothing moved, nothing placed. */
+  11: (doc) => ({ ...doc, layout: emptyLayout() }),
+  /** 12 -> 13: the chapel's donation box (#174): nothing given yet. */
+  12: (doc) => ({ ...doc, donated: 0 }),
+  /** 13 -> 14: crop theft (#191): nobody took anything while the player was away. */
+  13: (doc) => ({ ...doc, steal: { ...(doc.steal as object), robbed: [] } }),
+  /** 14 -> 15: gifts between friends (#195): nothing sent yet. */
+  14: (doc) => ({ ...doc, gifts: { sentToday: { day: 0, count: 0 } } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

@@ -14,16 +14,21 @@ export function isStallOpenAt(now: EpochMs): boolean {
 }
 
 /**
- * What Tia Lurdinha pays for a list of stacks: 50% of Danilo's price, summed over the whole sale and rounded half up
- * once on the total (never per unit).
+ * What Tia Lurdinha pays for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit (#350),
+ * so the footer's receipt (qty X unit) always adds up to what she pays.
  */
+export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
+  return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * STALL_PRICE_RATIO + 0.5)
+}
+
+/** What Tia Lurdinha pays for a list of stacks: each stack's unit price times its quantity, summed. */
 export function stallQuote(items: readonly ItemStack[]): number {
-  let daniloTotal = 0
+  let total = 0
   for (const stack of items) {
     if (stack.qty <= 0) continue
-    daniloTotal += priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * stack.qty
+    total += stallUnitPrice(stack) * stack.qty
   }
-  return Math.floor(daniloTotal * STALL_PRICE_RATIO + 0.5)
+  return total
 }
 
 export interface StallSaleOutcome {
@@ -33,7 +38,7 @@ export interface StallSaleOutcome {
 
 /**
  * Sells `items` on the spot at Tia Lurdinha's stall. Refuses `stall-closed` outside 05:00-19:00 Brasília or when
- * she is not at her post. Pays 50% of Danilo's total rounded half up once on the whole sale.
+ * she is not at her post. Pays `stallQuote`: half Danilo's price per unit, rounded half up per unit.
  */
 export function sellAtStall(
   doc: PlayerDoc,

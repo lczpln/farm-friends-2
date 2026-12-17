@@ -1,3 +1,5 @@
+import { emptyBarn } from '../barn/barn'
+import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
@@ -65,6 +67,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
       lastStoleFrom: {},
       takenToday: { day: 0, count: 0 },
       lostToday: { day: 0, count: 0 },
+      robbed: [],
     },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     mailbox: [],
@@ -73,6 +76,11 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     fishing: { cast: null, album: {} },
     tour: { step: TOUR_FIRST_STEP },
     coop: emptyCoop(),
+    barn: emptyBarn(),
+    mealDay: 0,
+    layout: emptyLayout(),
+    donated: 0,
+    gifts: { sentToday: { day: 0, count: 0 } },
   }
 }
 

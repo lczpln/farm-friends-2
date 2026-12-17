@@ -1,3 +1,4 @@
+import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { Ground, GameMap, SoilWater } from '@ff2/shared'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { ConnectionWatch } from '../net/ConnectionWatch'
@@ -8,6 +9,7 @@ import type { ActionId } from '../constants/interaction'
 import type { SoilPainter } from '../interaction/SoilPainter'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
+import type { FarmHud } from '../ui/FarmHud'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
 import type { ToolChip } from '../ui/hud/ToolChip'
@@ -43,6 +45,8 @@ export interface FarmDebugParts {
   takenOver: TakenOverPanel
   toast: Toast
   bag: BagPanel
+  hud: FarmHud
+  gifts: GiftFlow
   costTag: EnergyCostTag
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
@@ -63,6 +67,11 @@ export class FarmDebugView {
   /** 'up', 'reconnecting' or 'replaced'. */
   get connectionState(): string {
     return this.parts().connection?.state ?? 'up'
+  }
+
+  /** Whether the player is a visitor on someone else's farm. */
+  get visiting(): boolean {
+    return this.parts().session?.canWork === false
   }
 
   get pendingCommandCount(): number {
@@ -107,6 +116,21 @@ export class FarmDebugView {
 
   takeOverButtonCentre(): { x: number; y: number } | null {
     return this.parts().takenOver.buttonCentre()
+  }
+
+  /** The Nível medal or the menu's Amigos row, where a tap opens the way to a friend's farm. */
+  menuPoint(which: 'medal' | 'friendsRow'): { x: number; y: number } | null {
+    return this.parts().hud.menuPoint(which)
+  }
+
+  /** A person's button on the friends sheet (accept, refuse, or a friend's Visitar), once the sheet stands still. */
+  friendButton(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): { x: number; y: number } | null {
+    return this.parts().hud.friendsSheet.buttonOf(name, which)
+  }
+
+  /** A plank of the gift paper over the Bolsa (#195), while it is open. */
+  giftButton(which: 'less' | 'more' | 'all' | 'send'): { x: number; y: number } | undefined {
+    return this.parts().gifts.giftPaper.buttonCentre(which)
   }
 
   /** The farmer's pin's middle on the screen while the farmer is off it. */

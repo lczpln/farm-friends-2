@@ -1,11 +1,20 @@
+import type { Friend } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { friendLines, personKey } from './friendLines'
+import { fitText, friendLines, personKey } from './friendLines'
+
+const friend = (name: string, level = 1): Friend => ({
+  name,
+  level,
+  farm: `Sítio de ${name}`,
+  online: false,
+  look: { body: 'homem', wearing: [] },
+})
 
 describe('friendLines', () => {
   it('puts requests to answer first, then friends, then requests sent, each under its heading', () => {
     const lines = friendLines({
       received: [{ name: 'Rosa' }],
-      friends: [{ name: 'Tião', level: 4 }],
+      friends: [friend('Tião', 4)],
       sent: [{ name: 'Dora' }],
     })
     expect(lines.map((line) => [line.kind, 'name' in line ? line.name : line.text])).toEqual([
@@ -20,12 +29,26 @@ describe('friendLines', () => {
 
   it('keeps a person on the same key when their request becomes a friendship, so the line can ride down', () => {
     const before = friendLines({ received: [{ name: 'Rosa' }], friends: [], sent: [] })
-    const after = friendLines({ received: [], friends: [{ name: 'Rosa', level: 1 }], sent: [] })
+    const after = friendLines({ received: [], friends: [friend('Rosa')], sent: [] })
     expect(before.find((line) => line.kind === 'received')?.key).toBe(personKey('Rosa'))
     expect(after.find((line) => line.kind === 'friend')?.key).toBe(personKey('Rosa'))
   })
 
   it('shows a hint when there is nobody', () => {
     expect(friendLines({ received: [], friends: [], sent: [] }).map((line) => line.kind)).toEqual(['empty'])
+  })
+})
+
+describe('fitText', () => {
+  const widthOf = (text: string) => text.length * 6
+
+  it('keeps a text that fits and cuts a longer one to fit, with dots', () => {
+    expect(fitText('Sítio do Zé', 66, widthOf)).toBe('Sítio do Zé')
+    expect(fitText('Fazenda Boa Esperança', 60, widthOf)).toBe('Fazenda...')
+    expect(widthOf(fitText('Fazenda Boa Esperança', 60, widthOf))).toBeLessThanOrEqual(60)
+  })
+
+  it('never ends the cut text on a space', () => {
+    expect(fitText('Sítio do Zé Grande', 54, widthOf)).toBe('Sítio...')
   })
 })

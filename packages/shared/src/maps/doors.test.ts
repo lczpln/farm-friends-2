@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { vec2 } from '../iso/vector'
-import { doorAt, doorCentre } from './doors'
+import { doorAt, doorCentre, GATE_ENTRY_INSET_TILES, visitorEntry } from './doors'
 import type { GameMap, MapDoor } from './GameMap'
 
 const gate: MapDoor = {
@@ -29,5 +29,20 @@ describe('doors', () => {
 
   it('puts the walking target in the middle of the door', () => {
     expect(doorCentre(gate)).toEqual(vec2(12, 35.5))
+  })
+})
+
+describe('visitorEntry', () => {
+  const entrance = vec2(12, 33)
+
+  it('puts a visitor just inside the gate, on the way to the entrance', () => {
+    const at = visitorEntry(entrance, gate, () => true)
+    expect(at.x).toBeCloseTo(12)
+    expect(at.y).toBeCloseTo(35.5 - GATE_ENTRY_INSET_TILES)
+  })
+
+  it('falls back to the entrance when the gate is missing or its ground is taken', () => {
+    expect(visitorEntry(entrance, undefined, () => true)).toEqual(entrance)
+    expect(visitorEntry(entrance, gate, () => false)).toEqual(entrance)
   })
 })
