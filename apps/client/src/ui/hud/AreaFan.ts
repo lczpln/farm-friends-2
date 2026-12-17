@@ -2,16 +2,16 @@ import Phaser from 'phaser'
 import type { WorkAreaShape } from '@ff2/shared'
 import { AREA_SLOT, AREA_TEXT } from '../../constants/workArea'
 import { HUD_LAYER } from '../../constants/hud'
-import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { AreaChoice } from '../../farm/ToolAreas'
 import { ensurePressedSlotTexture } from '../kit/pressedSlot'
-import { addScreenText } from '../paperSlice'
-import { ensureAreaGlyph } from './areaGlyphs'
+import { PaperLabel } from '../kit/PaperLabel'
+import { ensureAreaGlyph, ensureLockTexture } from './areaGlyphs'
 
 interface FanSlot {
   slot: Phaser.GameObjects.Image
   glyph: Phaser.GameObjects.Image
-  caption: Phaser.GameObjects.BitmapText
+  lock?: Phaser.GameObjects.Image
   choice: AreaChoice
 }
 
@@ -22,11 +22,15 @@ interface FanSlot {
  */
 export class AreaFan {
   private slots: FanSlot[] = []
+  /** "Nível N" on paper over the locked shape. */
+  private readonly caption: PaperLabel
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly onPick: (shape: WorkAreaShape) => void,
-  ) {}
+  ) {
+    this.caption = new PaperLabel(scene, UI_DEPTH + HUD_LAYER.icon + 3)
+  }
 
   get isOpen(): boolean {
     return this.slots.length > 0
@@ -52,28 +56,35 @@ export class AreaFan {
         .setScrollFactor(0)
         .setDepth(depth + 1)
         .setAlpha(alpha)
-      const caption = addScreenText(this.scene, LABEL_FONT_KEY)
-        .setText(choice.lockedUntil === undefined ? '' : AREA_TEXT.locked(choice.lockedUntil))
-        .setDepth(depth + 1)
-      caption.setPosition(Math.round(x - caption.width / 2), y + AREA_SLOT.size / 2 + AREA_SLOT.captionDrop)
+      let lock: Phaser.GameObjects.Image | undefined
       if (choice.lockedUntil === undefined) {
         slot.setInteractive({ useHandCursor: true })
         slot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.onPick(choice.shape))
+      } else {
+        // The padlock sits on the slot's lower right corner; the Nível that opens it on paper above, clear of the chip.
+        const half = AREA_SLOT.size / 2
+        lock = this.scene.add
+          .image(x + half, y + half, ensureLockTexture(this.scene))
+          .setScrollFactor(0)
+          .setDepth(depth + 2)
+        const top = y - half - AREA_SLOT.captionGap - FEEL.toastHeight
+        this.caption.showAt(AREA_TEXT.locked(choice.lockedUntil), x, top)
       }
-      for (const part of [slot, glyph]) {
+      for (const part of [slot, glyph, ...(lock ? [lock] : [])]) {
         part.setScale(0)
         this.scene.tweens.add({ targets: part, scale: 1, duration: AREA_SLOT.fanPopMs, ease: 'Back.easeOut' })
       }
-      return { slot, glyph, caption, choice }
+      return { slot, glyph, lock, choice }
     })
   }
 
   close(): void {
-    for (const { slot, glyph, caption } of this.slots) {
+    for (const { slot, glyph, lock } of this.slots) {
       slot.destroy()
       glyph.destroy()
-      caption.destroy()
+      lock?.destroy()
     }
+    this.caption.hide()
     this.slots = []
   }
 

@@ -10,6 +10,7 @@ import { iconFrame } from '../icons'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { CountBadge, ensurePressedSlotTexture } from '../kit/pressedSlot'
 import { DropShadow } from './DropShadow'
+import { dropCounts } from './dropCounts'
 
 /** What the chip shows for the tool in hand: its icon, and the can's water or a seed's count. */
 export interface ToolLook {
@@ -159,8 +160,10 @@ export class ToolChip {
     this.layout()
     if (arrives) this.slideIn()
     if (toolChanged) pulseFeel(this.scene, [this.tool])
-    else if (look.water && before?.water && look.water.left < before.water.left) {
-      const emptied = this.drops[look.water.left]
+    else if (look.water && before?.water) {
+      const now = dropCounts(look.water.left, look.water.max).full
+      const was = dropCounts(before.water.left, before.water.max).full
+      const emptied = now < was ? this.drops[now] : undefined
       if (emptied) pulseFeel(this.scene, [emptied])
     }
   }
@@ -257,9 +260,9 @@ export class ToolChip {
     return [this.chip, this.niche, this.tool, this.button, this.check]
   }
 
-  /** One drop per charge of the can, full or empty. */
+  /** The can's drops, full or empty: one per charge up to TOOL_CHIP.maxDrops, then each drop holds several. */
   private setDrops(water: ToolLook['water']): void {
-    const max = water?.max ?? 0
+    const { shown: max, full } = dropCounts(water?.left ?? 0, water?.max ?? 0)
     while (this.drops.length < max) {
       this.drops.push(
         this.scene.add
@@ -270,7 +273,7 @@ export class ToolChip {
     }
     this.drops.forEach((drop, i) => {
       drop.setVisible(i < max)
-      if (i < max) drop.setFrame(iconFrame(this.scene, i < water!.left ? HUD_ICON.dropFull : HUD_ICON.dropEmpty))
+      if (i < max) drop.setFrame(iconFrame(this.scene, i < full ? HUD_ICON.dropFull : HUD_ICON.dropEmpty))
     })
   }
 
