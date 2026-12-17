@@ -5,6 +5,7 @@ import { DAY_MS } from '../constants/time'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { upgradePlayerDoc } from './upgradePlayerDoc'
+import { isLayoutEmpty } from '../layout/layout'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_FIRST_STEP, TOUR_STEP } from '../tour/firstDayTour'
 
@@ -126,5 +127,13 @@ describe('upgradePlayerDoc', () => {
     const doc = upgradePlayerDoc(v10)
     expect(doc).toEqual({ ...playedDoc(), mealDay: 12 })
     expect(doc.barn.size).toBe(0)
+  })
+
+  it('upgrades a version 11 doc: nothing moved or placed on the farm', () => {
+    const v11: Record<string, unknown> = { ...playedDoc(), v: 11 }
+    delete v11.layout
+    const doc = upgradePlayerDoc(v11)
+    expect(doc).toEqual(playedDoc())
+    expect(isLayoutEmpty(doc.layout)).toBe(true)
   })
 })

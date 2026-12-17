@@ -12,9 +12,11 @@
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { CRAFT_IDS } from '../constants/player'
+import type { Vec2 } from '../iso/vector'
+import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 11
+export const PLAYER_DOC_VERSION = 12
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -80,6 +82,33 @@ export interface PlayerDoc {
    * moved from the coop); 0 until a built coop or barn is first seen.
    */
   mealDay: number
+  /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
+  layout: FarmLayout
+}
+
+/**
+ * The farm's layout (#257, edit mode #209). A map piece with no `moved` entry stands where the map puts it. Read
+ * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
+ */
+export interface FarmLayout {
+  /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */
+  moved: Record<number, Vec2>
+  /** Pieces that are not in the map: buildings Tio Cedinho builds and machines (#242, #244, #260). */
+  placed: PlacedPiece[]
+  /** The id the next placed piece takes (`PLACED_PIECE_FIRST_ID` and up, never reused). */
+  nextPlacedId: number
+}
+
+/** A piece the map does not have, standing where the owner put it. */
+export interface PlacedPiece {
+  /** `PLACED_PIECE_FIRST_ID` and up: apart from Tiled ids and from things that grew (#147). */
+  id: number
+  /** Its frame in the pieces atlas (its footprint comes from the pieces tileset). */
+  frame: string
+  /** The map it stands on (a farm, or an interior once those exist). */
+  map: MapId
+  /** Its foot, in tiles. */
+  position: Vec2
 }
 
 /** The chicken coop (#228); size 0 = not built yet. */
