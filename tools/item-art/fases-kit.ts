@@ -4,7 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
-import { type Pt, ball, canvas, leaf, line, nudge, put } from './icon-kit'
+import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** The soil mound: half its width and its height, in art px. */
@@ -59,6 +59,82 @@ export function seedStage(key = 'semente', label = 'Semente'): Stage {
     put(c, x + 1, y, 'palha', -1)
   }
   return stage(key, label, c)
+}
+
+/** The planted tree seed's mound (#151): its canvas, the mound's half width and height, in art px. */
+const TREE_MOUND = { size: [20, 16] as Pt, half: 8, height: 5 } as const
+/** Clods of dug soil round the mound: where they lie (x, y from the bottom) and their radius. */
+const TREE_MOUND_CLODS: readonly (readonly [x: number, up: number, r: number])[] = [
+  [3, 0, 1.6],
+  [16, 1, 1.4],
+  [13, 0, 1.2],
+]
+/** The seedling out of the mound: its stem from the mound's top up, and its two seed leaves (stalk end to tip). */
+const TREE_SPROUT = {
+  stem: [
+    [10, 11],
+    [11, 5],
+  ] as const,
+  leaves: [
+    [[11, 5], [5, 4], 3],
+    [[11, 5], [17, 2], 3],
+  ] as const,
+} as const
+
+/** The seed's top out of the hole: its middle (on the mound's crown, its lower half under the soil) and radii. */
+const TREE_SEED_TIP = { at: [10, 10] as Pt, r: [3.2, 2.6] as Pt, tilt: -0.3 } as const
+/** The darker soil ring round the seed's top: how much wider than the seed, and its tone. */
+const TREE_SEED_RING = { grow: 1.2, tone: -4 } as const
+
+/** The dug mound of a planted tree (terra, darker than the path, not the plot's tilled soil) with clods round it. */
+function treeMound(c: Canvas): void {
+  const base = c.H - 1
+  ball(c, c.W / 2, base + 0.5, TREE_MOUND.half, TREE_MOUND.height, 'terra', {
+    base: -2,
+    range: 2,
+    cut: (_x, y) => y > base,
+  })
+  for (const [x, up, r] of TREE_MOUND_CLODS) ball(c, x, base - up, r, r * 0.8, 'terra', { base: -1, range: 2 })
+}
+
+/**
+ * A tree seed just planted on grass (#151, the first stage, 8 days left): the dug mound with the round dark top of
+ * the seed showing in it, as on the seed packet's label.
+ */
+export function treeSeedMound(): Canvas {
+  const [w, h] = TREE_MOUND.size
+  const c = canvas(w, h)
+  const { at, r, tilt } = TREE_SEED_TIP
+  treeMound(c)
+  // the seed's top half stays above the soil: the mound is laid over its lower half only
+  // the hole's rim: a ring of darker soil round the seed, so its round top stands off the mound
+  ball(c, at[0], at[1] + 1, r[0] + TREE_SEED_RING.grow, r[1] + TREE_SEED_RING.grow, 'terra', {
+    base: TREE_SEED_RING.tone,
+    range: 1,
+    cut: (_x, y) => y < at[1] - 1 || y > at[1] + 2,
+  })
+  // the seed's top: two tones of brown and the packet's glint
+  tiltedBall(c, at[0], at[1], r[0], r[1], tilt, 'madeira', {
+    base: -2,
+    range: 1,
+    glint: ['palha', 2],
+    cut: (_x, y) => y > at[1],
+  })
+  return c
+}
+
+/**
+ * The planted tree's sprout (#151, 5 days left): the same mound with the seedling's first two green leaves out of
+ * it, much smaller than the sapling it becomes.
+ */
+export function treeSprout(): Canvas {
+  const [w, h] = TREE_MOUND.size
+  const c = canvas(w, h)
+  treeMound(c)
+  const [from, to] = TREE_SPROUT.stem
+  stem(c, from, to, 'grama', -1)
+  for (const [a, b, width] of TREE_SPROUT.leaves) leaf(c, a, b, width, 'folha', { base: 1, shadow: 1 })
+  return c
 }
 
 /** A stalk from `from` to `to`, two px thick, lit on its left. */

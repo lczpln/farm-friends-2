@@ -1,0 +1,51 @@
+{
+ "id": "arvore-broto",
+ "label": "Broto de árvore",
+ "note": "A planted tree sprouting: the dug mound with two small seed leaves out of it, much smaller than the sapling (arvore \"Muda\") it becomes.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "arvore-broto-broto",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha+3",
+     "B": "@folha-1",
+     "C": "@folha+2",
+     "D": "@grama-2",
+     "E": "@grama-1",
+     "F": "@terra-1",
+     "G": "@terra",
+     "H": "@terra-2",
+     "I": "@terra-3",
+     "J": "@terra-4"
+    },
+    "rows": [
+     "...........AAAB.",
+     "....AAAA.AAABB..",
+     "....BBCCAAABB...",
+     ".....BBBBBB.....",
+     ".........D......",
+     ".........E......",
+     ".........E......",
+     "........E.......",
+     "........E.......",
+     "...FGFFFEFHHI...",
+     "..FFFFFFFFHHII..",
+     ".FFFFFFFFHHHIIF.",
+     "GFFFFFFFHHHIIIJJ",
+     "FIFFFHHHHHHIIJJJ"
+    ]
+   }
+  }
+ ]
+}

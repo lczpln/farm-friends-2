@@ -2,6 +2,16 @@
  "id": "arvore",
  "label": "arvore",
  "note": "Broadleaf tree from art/models/arvores.py (Blender): a bark trunk forking into limbs under a crown of leaf clumps, each clump its own slot copa-N (the wind moves them). Presets swap the model.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "copas em escamas de folha de 3 tons, aprovadas pelo crítico (árvores em Blender, r5); a muda usa as mesmas"
+  },
+  {
+   "axis": "detail",
+   "why": "a muda tem só três tufos pequenos e um caule fino: pouca textura de propósito, lê como muda no tamanho do jogo"
+  }
+ ],
  "glb": {
   "file": "models/arvore.glb",
   "unit": 2,
@@ -11,6 +21,47 @@
   "casca": {
    "material": "casca",
    "uv": "cyl"
+  },
+  "tufo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     7,
+     8
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 1,
+    "dome": 2,
+    "jitter": 0.5
+   }
   },
   "*": {
    "material": "plain",
@@ -97,6 +148,17 @@
    "glb": {
     "file": "models/arvore-pequena.glb",
     "unit": 1.5
+   }
+  },
+  "Muda": {
+   "glb": {
+    "file": "models/arvore-muda.glb",
+    "shadowOval": {
+     "rx": 0.8,
+     "ry": 0.9,
+     "offsetX": 2,
+     "offsetY": -2
+    }
    }
   }
  }

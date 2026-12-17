@@ -1,0 +1,44 @@
+{
+ "id": "arvore-cova",
+ "label": "Cova de árvore",
+ "note": "A tree seed just planted on grass: a mound of dug soil with the seed's round top showing. Then arvore-broto, arvore \"Muda\", the grown arvore.",
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "arvore-cova-cova",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@madeira-2",
+     "B": "@madeira-1",
+     "C": "@madeira-3",
+     "D": "@terra-3",
+     "E": "@terra-4",
+     "F": "@terra-1",
+     "G": "@terra-2",
+     "H": "@terra"
+    },
+    "rows": [
+     ".......AA.......",
+     "......BBAAC.....",
+     "....DBBBAACE....",
+     "....EAAAACCE....",
+     "...FEEEEEEEED...",
+     "..FFEEEEEEEEDD..",
+     ".FFFFFFFFGGGDDF.",
+     "HFFFFFFFGGGDDDEE",
+     "FDFFFGGGGGGDDEEE"
+    ]
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-alta, arvore-pequena, pinheiro, arbusto).
+(arvore, arvore-larga, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto).
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
 """
@@ -25,7 +25,7 @@ CLUMP_LUMP_SCALE = 0.11  # the size of those bulges (noise frequency per art uni
 CLUMP_FLAT = 0.82        # a clump is this much lower than wide: leaves hang, they don't stand up
 LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its edge reads as leaves, not a bubble
 LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
-TUFT = {"L": 1.0, "M": 0.7, "S": 0.45}  # the three tuft sizes, part of a tree's big tuft: big in the core, small at the rim
+TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
 
 
 def tufts(big, rows):
@@ -69,6 +69,16 @@ TREES = {
                              (-14, -2, 30, "S"), (14, -3, 31, "S"), (2, 5, 49, "S")]),
         "limbs": [(15, 1), (16, 2), (13, 3), (14, 4)],
         "roots": 3,
+    },
+    # the sapling planted from a tree seed: a thin stem forking low into two twigs under three small tufts of
+    # different sizes, the grown arvore's shape in small. Its tufts are one slot "tufo" (finer leaves than a crown's).
+    "arvore-muda": {
+        "seed": 7,
+        "trunk": (2.0, 1.6, 9.0, (0.0, 0.0)),
+        "clumps": tufts(5, [(0, 2, 23, "L"), (-7, 0, 14, "M"), (7, -3, 14, "m")]),
+        "limbs": [(5, 1), (6.5, 2), (8, 0)],
+        "roots": 0,
+        "clump_slot": "tufo",
     },
     "arbusto": {
         "seed": 4,
@@ -198,18 +208,24 @@ def pine(bark, leaves_rng):
         mesh_object(f"copa-{k + 1}", bm, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)))
 
 
-if __name__ == "__main__":  # frutiferas.py imports the helpers above
+def tree(name, bark):
+    """Builds one of TREES (its trunk, limbs, roots and leaf clumps) at the origin."""
+    spec = TREES[name]
+    rng = random.Random(spec["seed"])
+    if spec["trunk"]:
+        trunk_and_limbs(spec, bark, rng)
+        roots(spec["roots"], spec["trunk"][0], bark, rng)
+    for k, (centre, radii) in enumerate(spec["clumps"]):
+        slot = spec.get("clump_slot", f"copa-{k + 1}")
+        clump(f"copa-{k + 1}", centre, radii, rng, material(slot, (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+
+
+if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers above
     reset()
     name = model_name()
     bark = material("casca", (0.3, 0.17, 0.12))
     if name == "pinheiro":
         pine(bark, random.Random(9))
     else:
-        spec = TREES[name]
-        rng = random.Random(spec["seed"])
-        if spec["trunk"]:
-            trunk_and_limbs(spec, bark, rng)
-            roots(spec["roots"], spec["trunk"][0], bark, rng)
-        for k, (centre, radii) in enumerate(spec["clumps"]):
-            clump(f"copa-{k + 1}", centre, radii, rng, material(f"copa-{k + 1}", (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
+        tree(name, bark)
     export(f"{name}.glb")
