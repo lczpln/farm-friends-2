@@ -1,6 +1,7 @@
 import { atDensity, type FriendRefusal } from '@ff2/shared'
 import { FARMER_HEAD_ABOVE_FOOT } from './character'
 import { FRIENDS_SHEET_ART } from './entryArt'
+import { LEVEL_PIP } from './ui'
 
 /**
  * Friends (#165, Lucas 2026-12-16): the menu's Amigos row with a red count of waiting requests, a red dot breathing on
@@ -101,11 +102,7 @@ export const FRIEND_ONLINE_PIP = {
  * their room for the name and the farm. Wood like the HUD medal, its gold ring as the rim, the number in the count font.
  */
 export const FRIEND_LEVEL_PIP = {
-  key: 'amigo-nivel',
-  size: atDensity(11),
-  rimWidth: atDensity(1),
-  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
-  bounce: { scale: 1.2, ms: 160 },
+  ...LEVEL_PIP,
   offsetX: -atDensity(7),
   offsetY: atDensity(7),
 } as const

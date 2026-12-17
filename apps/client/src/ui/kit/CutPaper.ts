@@ -1,4 +1,4 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 
 /**
  * A paper of any size up to its picture's, fixed to the screen: four copies of one big paper picture, each cut to a
@@ -56,6 +56,18 @@ export class CutPaper {
     return this
   }
 
+  /**
+   * The paper takes taps, so one on it never reaches what lies under it. Each part answers only over its own cut, not
+   * its whole picture (an uncut picture would swallow taps far around the paper).
+   */
+  takeTaps(): this {
+    for (const part of this.parts) {
+      part.setInteractive(new Phaser.Geom.Rectangle(0, 0, 0, 0), Phaser.Geom.Rectangle.Contains)
+    }
+    if (this.bounds.width > 0) this.place(this.bounds.x, this.bounds.y, this.bounds.width, this.bounds.height)
+    return this
+  }
+
   setVisible(visible: boolean): this {
     for (const part of this.parts) part.setVisible(visible)
     return this
@@ -77,5 +89,7 @@ export class CutPaper {
     h: number,
   ): void {
     part.setCrop(cropX, cropY, w, h).setPosition(x - cropX, y - cropY)
+    const hitArea = part.input?.hitArea as Phaser.Geom.Rectangle | undefined
+    hitArea?.setTo(cropX, cropY, w, h)
   }
 }

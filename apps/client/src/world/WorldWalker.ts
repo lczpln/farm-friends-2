@@ -95,6 +95,11 @@ export class WorldWalker {
     this.view.glideTo(this.player.sprite, CAMERA_RECENTRE_MS)
   }
 
+  /** The view glides to a world point and stays there (a trade framing its NPC) until a walk or a recentre. */
+  lookAt(x: number, y: number): void {
+    this.view.glideTo({ x, y }, CAMERA_RECENTRE_MS)
+  }
+
   stopFollowing(): void {
     this.view.stopFollow()
   }

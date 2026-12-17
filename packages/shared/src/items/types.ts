@@ -10,6 +10,8 @@ export const ITEM_KIND = {
   material: 'material',
   /** What the mine gives (copper, silver, gold): smelted into bars, never sold to Danilo in the beta (mine.md). */
   ore: 'ore',
+  /** Bars smelted from ore (#173): what the forge's tool upgrades take (#170), never sold to Danilo. */
+  bar: 'bar',
   /** Racao for the coop's hens (#228): not sold, bought from Tia Lurdinha or ground from milho and capim. */
   feed: 'feed',
   /** Eggs from the coop (#228): quality tiers like crops, sold in the shipping box. */
