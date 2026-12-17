@@ -12,7 +12,9 @@ import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
 import { errorReporter } from './debug/errorReporter'
 import { guardContextLoss } from './view/contextLostGuard'
+import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
+import { keepAudioRunning } from './audio/audioResume'
 
 // First, so an error while the game starts is reported too.
 errorReporter.install()
@@ -33,6 +35,8 @@ const game = new Phaser.Game({
 })
 
 guardContextLoss(game.canvas)
+keepLoopFocused(game)
+if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) keepAudioRunning(game.sound.context)
 exposeEntryDebugApi(game)
 
 /**
