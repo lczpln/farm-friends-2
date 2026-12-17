@@ -68,7 +68,7 @@
   "oco": {
    "material": "@madeira-escura",
    "values": {
-    "brightness": -0.35
+    "brightness": -0.25
    }
   },
   "sino": {
@@ -133,6 +133,20 @@
    "material": "@madeira-escura",
    "values": {
     "brightness": 0.15
+   }
+  },
+  "sino-luz": {
+   "material": "ferro-fino",
+   "values": {
+    "color": "@milho",
+    "brightness": 0.0
+   }
+  },
+  "sino-sombra": {
+   "material": "ferro-fino",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.0
    }
   }
  }

@@ -79,9 +79,23 @@ LIP = [(10.4, 0), (11.6, 0), (11.6, 1.6), (10.4, 1.6)]
 # The restored bell: a wide flared mouth, a waist, rounded shoulders (the classic bell outline at game size, #177)
 HUNG_BELL = [(0.5, 0), (12, 0), (11.6, 1.5), (9.2, 4), (7.6, 9), (7.2, 13.5), (6.6, 16.5), (5, 18.6), (2.5, 19.4), (0.5, 19.6)]
 HUNG_LIP = [(11, 0), (12.8, 0), (12.8, 1.8), (11, 1.8)]
-BELL_SCALE = 0.9
-BELL_SHIFT = (-12.0, 3.0)   # toward the middle of the left opening, clear of the front pier
+BELL_SCALE = 0.75
+BELL_SHIFT = (5.0, -13.0)   # toward the middle of the left opening, clear of the front pier
 BELL_DROP = 30.0           # from the belfry top to the bell mouth
+
+
+# Blender axes of the light from the upper left of the screen (art -x and +z), a little from above
+TOWARD_LIGHT = (-0.62, -0.62, 0.48)
+
+
+def tone_by_light(obj, lit, shade, lit_above=0.45, shade_below=-0.15):
+    """Three value steps on a small round thing the project light alone leaves flat at game size: the faces turned to
+    the light take `lit`, those turned away `shade`, the rest keep the object's own material (critic, #177)."""
+    obj.data.materials.append(lit)
+    obj.data.materials.append(shade)
+    for poly in obj.data.polygons:
+        facing = sum(n * l for n, l in zip(poly.normal, TOWARD_LIGHT))
+        poly.material_index = 1 if facing > lit_above else 2 if facing < shade_below else 0
 
 reset()
 walls = slot("paredes-velhas" if RUIN else "paredes")
@@ -137,7 +151,8 @@ else:
     # the eaves, a little larger than true scale, so it reads as the tower's bell at game size (#177)
     bell_x, bell_z = BELL_SHIFT
     bell_at = (bell_x, SHAFT_H + BELFRY_H - BELL_DROP, bell_z)
-    lathe_at("bell", [(r * BELL_SCALE, y * BELL_SCALE) for r, y in HUNG_BELL], bell_at, slot("sino"))
+    bell = lathe_at("bell", [(r * BELL_SCALE, y * BELL_SCALE) for r, y in HUNG_BELL], bell_at, slot("sino"))
+    tone_by_light(bell, slot("sino-luz"), slot("sino-sombra"))
     lathe_at("bell-lip", [(r * BELL_SCALE, y * BELL_SCALE) for r, y in HUNG_LIP], bell_at, slot("sino-boca"))
     art_box("bell-clapper", (3, 3, 3), (bell_x, bell_at[1] - 1, bell_z), slot("sino-boca"))
     yoke = BELL_DROP - 3 - 19.6 * BELL_SCALE
