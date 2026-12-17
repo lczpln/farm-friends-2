@@ -1,26 +1,12 @@
-import { HOUR_MS } from '../constants/time'
 import { SOIL_WATER, type SoilWater } from '../ground/constants'
-import { WATER_NEED, type CropSheet, type WaterNeed } from '../items/types'
+import type { CropSheet } from '../items/types'
 import type { CropState, EpochMs, FarmTile } from '../player/PlayerDoc'
+import { REWATER_BELOW_SHARE, WET_FLOOR_MS } from './soilConstants'
 
 /**
  * Crop growth in real time (decided 2026-12-06): a crop grows only while its plot is wet; a dry plot pauses it and
  * never kills it. Growth is derived from timestamps, never from timers.
  */
-
-/**
- * How long one full watering keeps a plot wet before weather exists: the balance's typical case (18 h). The
- * weather simulation will replace it with drying from the plot's weather cell and soil (design 6a, 6-36 h).
- */
-export const WATERING_LASTS_MS = 18 * HOUR_MS
-/** Thirsty crops dry their plot faster, hardy ones slower (crops-balance.md). */
-export const WATERING_LASTS_FACTOR: Readonly<Record<WaterNeed, number>> = {
-  [WATER_NEED.low]: 1.3,
-  [WATER_NEED.medium]: 1,
-  [WATER_NEED.high]: 0.7,
-}
-/** A plot can be watered again once less than this share of a full watering is left. */
-export const REWATER_BELOW_SHARE = 0.5
 
 /**
  * Growth speed of a farm (1 = normal): the season of the farm's biome (seasons/seasonGrowth) and, from M6, its
@@ -37,24 +23,19 @@ export const NORMAL_GROWTH: GrowthSpeed = { speedAt: () => 1, nextChangeAfter: (
 /** Growth gained below this speed counts as slow (off season); mostly slow growth caps the harvest's stars. */
 export const SLOW_GROWTH_BELOW = 0.75
 
-/** How long one watering lasts on a plot growing this crop (an empty plot counts as medium). */
-export function wateringLastsMs(crop: CropSheet | undefined): number {
-  return WATERING_LASTS_MS * WATERING_LASTS_FACTOR[crop?.water ?? WATER_NEED.medium]
-}
-
 export function isTileWet(tile: FarmTile, now: EpochMs): boolean {
   return tile.wetUntil > now
 }
 
-/** Whether a plot holds less than REWATER_BELOW_SHARE of a full watering, so it may be watered again. */
-export function canRewater(tile: FarmTile, sheet: CropSheet | undefined, now: EpochMs): boolean {
-  return tile.wetUntil - now < wateringLastsMs(sheet) * REWATER_BELOW_SHARE
+/** Whether a plot holds less than REWATER_BELOW_SHARE of the 24 h floor (12 h), so it may be watered again (#302). */
+export function canRewater(tile: FarmTile, now: EpochMs): boolean {
+  return tile.wetUntil - now < WET_FLOOR_MS * REWATER_BELOW_SHARE
 }
 
 /** How wet a plot shows: drying from the moment it may be watered again (#153), dry once its water ran out. */
-export function soilWaterOf(tile: FarmTile, sheet: CropSheet | undefined, now: EpochMs): SoilWater {
+export function soilWaterOf(tile: FarmTile, now: EpochMs): SoilWater {
   if (!tile.tilled || !isTileWet(tile, now)) return SOIL_WATER.dry
-  return canRewater(tile, sheet, now) ? SOIL_WATER.drying : SOIL_WATER.wet
+  return canRewater(tile, now) ? SOIL_WATER.drying : SOIL_WATER.wet
 }
 
 interface GrowthTally {

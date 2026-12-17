@@ -30,7 +30,7 @@ import {
 } from './day'
 import { ENERGY_COST, ENERGY_REGEN_ASLEEP_PER_MINUTE, ENERGY_REGEN_AWAKE_PER_MINUTE } from '@ff2/shared'
 import { GAME_CROPS } from './game-crops'
-import { type CropRow, WATER_FACTOR } from './ladder'
+import { type CropRow, wetHoursOf } from './ladder'
 import { Progress, plotsFor } from './progress'
 import { weather } from './sim'
 
@@ -55,7 +55,7 @@ export const COST_SETS: Readonly<Record<string, CostSet>> = {
   [PROPOSED]: { ...ENERGY_COST, regen: ENERGY_REGEN_AWAKE_PER_MINUTE }, // the game's costs
   'mínima (plantar 1, regar 1)': { plant: 1, water: 1, till: 1, regen: 0.5 },
 }
-export const TYPICAL_WET_HOURS = 18
+export const TYPICAL_WET_HOURS = 24
 /** A full bar must last between these many minutes of non-stop farming. */
 export const FULL_BAR_MINUTES = [45, 180] as const
 const REPORT_DAYS = [0, 2, 6]
@@ -146,7 +146,7 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
           }
           energy -= costs.water
           dayStats.energySpent += costs.water
-          p.wetUntil = minute + wetByDay[day]! * MINUTES_PER_HOUR * WATER_FACTOR[p.crop.water]
+          p.wetUntil = minute + wetHoursOf(wetByDay[day]!, p.crop.water) * MINUTES_PER_HOUR
           budget -= 1
           dayStats.actions += 1
         }
@@ -178,7 +178,7 @@ export function run(costs: CostSet, sessions: readonly Session[], days = DAYS, s
         dayStats.money -= best.seed
         p.crop = best
         p.grown = 0
-        p.wetUntil = minute + wetByDay[day]! * MINUTES_PER_HOUR * WATER_FACTOR[best.water]
+        p.wetUntil = minute + wetHoursOf(wetByDay[day]!, best.water) * MINUTES_PER_HOUR
         budget -= 2
         dayStats.actions += 2
       }

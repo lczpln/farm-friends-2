@@ -75,6 +75,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     coop: emptyCoop(),
     barn: emptyBarn(),
     mealDay: 0,
+    soilHour: 0,
     layout: emptyLayout(),
     donated: 0,
     orders: { day: 0, list: [] },

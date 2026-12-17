@@ -2,12 +2,14 @@ import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
+import { settleSoilWater } from '../farming/soilWater'
 import {
   harvestPlot,
   plantSeed,
   refillCan,
   tillPlot,
   waterPlot,
+  applyTilesToGround,
   FARM_REFUSAL,
   type FarmContext,
   type FarmRefusal,
@@ -170,6 +172,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
+      if (command.soil) {
+        settleSoilWater(ctx.doc, command.soil, ctx.growth)
+        applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
+      }
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)

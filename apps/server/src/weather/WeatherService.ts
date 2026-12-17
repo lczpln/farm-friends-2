@@ -117,6 +117,12 @@ export class WeatherService {
       .sort((a, b) => a.hour - b.hour)
   }
 
+  /** The rows between two game hours when all of them are still in memory (the last two days); undefined when older ones are needed. */
+  recentHours(fromHour: number, toHour: number): WeatherHour[] | undefined {
+    if (fromHour < this.hour - WEATHER_MEMORY_HOURS + 1) return undefined
+    return this.recent.filter((row) => row.hour >= fromHour && row.hour <= toHour)
+  }
+
   private requireDoc(): WeatherDoc {
     if (!this.doc) throw new Error('weather service not started')
     return this.doc

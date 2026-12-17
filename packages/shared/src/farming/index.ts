@@ -1,4 +1,6 @@
 export * from './soil'
+export * from './soilConstants'
+export * from './soilWater'
 export * from './garden'
 export * from './gardenFence'
 export * from './gardenGate'

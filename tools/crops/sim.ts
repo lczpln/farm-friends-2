@@ -4,7 +4,7 @@
  * Model: real-time growth that only runs while the plot is wet; every check-in the player harvests, sells, waters
  * every plot and replants each empty plot with the crop that pays the most money per hour *until the check-in where
  * they can harvest it* (a player who knows when they will be back). Weather sets how long a watering lasts each day
- * (6–36 h, times the crop's water factor). Crops, the Nível curve and rested XP are the
+ * (24–36 h, the stretch scaled by the crop's water need, #302). Crops, the Nível curve and rested XP are the
  * game's own (@ff2/shared, via game-crops.ts and progress.ts).
  *
  * Usage: pnpm exec tsx tools/crops/sim.ts [days]   |   pnpm exec tsx tools/crops/sim.ts --check
@@ -14,7 +14,7 @@ import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
 import { GAME_CROPS } from './game-crops'
-import { type CropRow, WATER_FACTOR } from './ladder'
+import { type CropRow, wetHoursOf } from './ladder'
 import { Progress, plotsFor } from './progress'
 
 export const CROPS = GAME_CROPS
@@ -23,7 +23,7 @@ export const START_MONEY = 50
 export const MINUTES_PER_DAY = 1440
 const MINUTES_PER_HOUR = 60
 /** Weather: one full watering lasts this many hours on a day, drawn evenly. */
-export const WET_HOURS_RANGE = [6, 36] as const
+export const WET_HOURS_RANGE = [24, 36] as const
 const LEVEL_MARKS = [5, 10, 15, 20, 25, 30, 36]
 const LEVEL_BAND = 10
 const TOP_PICKS = 3
@@ -145,7 +145,7 @@ export function run(profile: string, days: number, seed = 1): SimResult {
     // 4. water every plot
     const day = Math.floor(now / MINUTES_PER_DAY)
     for (const p of plots) {
-      if (p.crop) p.wetUntil = now + wetHoursByDay[day]! * MINUTES_PER_HOUR * WATER_FACTOR[p.crop.water]
+      if (p.crop) p.wetUntil = now + wetHoursOf(wetHoursByDay[day]!, p.crop.water) * MINUTES_PER_HOUR
     }
   })
   return { money, level, levelDay, picks, picksByBand }

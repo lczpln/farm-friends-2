@@ -18,12 +18,12 @@ import {
   NORMAL_GROWTH,
   settleGrowth,
   soilWaterOf,
-  wateringLastsMs,
   wetMsOf,
   type GrowthSpeed,
 } from './growth'
 import { GARDEN_START, isCellInGarden, type FieldOrigin } from './garden'
 import { canTill, till } from './soil'
+import { fillPlot } from './soilWater'
 import { isWildStandingIn, type WildSpots } from '../wilds/wildSpots'
 
 /**
@@ -230,7 +230,7 @@ export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal 
 export function waterRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const tile = tileOf(ctx, u, v)
   if (!tile.tilled) return FARM_REFUSAL.notTilled
-  if (!canRewater(tile, sheetOf(tile), ctx.now)) return FARM_REFUSAL.stillWet
+  if (!canRewater(tile, ctx.now)) return FARM_REFUSAL.stillWet
   return null
 }
 
@@ -240,7 +240,7 @@ export function waterRefusal(ctx: FarmContext, u: number, v: number): FarmRefusa
  */
 export function takesWater(ctx: FarmContext, u: number, v: number): boolean {
   const tile = tileOf(ctx, u, v)
-  return tile.tilled && canRewater(tile, sheetOf(tile), ctx.now)
+  return tile.tilled && canRewater(tile, ctx.now)
 }
 
 export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
@@ -258,7 +258,7 @@ export function waterCell(ctx: FarmContext, u: number, v: number): void {
   // Growth so far ran on the old water; settle it before the new watering starts counting.
   if (sheet) settleGrowth(tile, sheet, ctx.now, ctx.growth)
   ctx.doc.tools.canCharges -= 1
-  tile.wetUntil = ctx.now + wateringLastsMs(sheet)
+  fillPlot(tile, ctx.now)
   ctx.ground.setWater(u, v, SOIL_WATER.wet)
 }
 
@@ -400,7 +400,7 @@ export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs)
     let touched = false
     if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled)
       touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
-    const water = soilWaterOf(tile, sheetOf(tile), now)
+    const water = soilWaterOf(tile, now)
     if (ground.waterAt(u, v) !== water) touched = ground.setWater(u, v, water) || touched
     if (touched) changed.push({ u, v })
   }

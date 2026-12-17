@@ -30,10 +30,18 @@ export const PROFIT_GROWTH = 1.12 // per ladder step
 export const SEED_SHARE = 0.6 // seed cost as a share of the harvest's profit
 export const XP_SCALE = 2 // xp = XP_SCALE * minutes ** XP_POWER
 export const XP_POWER = 0.8
-/** How long a watering lasts, relative. */
-export const WATER_FACTOR: Readonly<Record<WaterNeed, number>> = { L: 1.3, M: 1.0, H: 0.7 }
-/** One full watering lasts this long (hours), best and worst case. */
-export const WET_HOURS = [36, 6] as const
+/** A watering lasts at least a day (#302); the weather only stretches it, up to 36 h. */
+export const WET_FLOOR_HOURS = 24
+export const WET_MAX_HOURS = 36
+/** The crop's water need scales how much of the weather's stretch it keeps (the game's STRETCH_BY_WATER_NEED). */
+export const STRETCH_FACTOR: Readonly<Record<WaterNeed, number>> = { L: 1.5, M: 1.0, H: 0.5 }
+/** One full watering lasts this long (hours), best and worst weather. */
+export const WET_HOURS = [WET_MAX_HOURS, WET_FLOOR_HOURS] as const
+
+/** Hours one watering lasts on a day whose weather would keep a medium crop wet for `dayHours` (24 to 36). */
+export function wetHoursOf(dayHours: number, water: WaterNeed): number {
+  return Math.min(WET_MAX_HOURS, WET_FLOOR_HOURS + (dayHours - WET_FLOOR_HOURS) * STRETCH_FACTOR[water])
+}
 /**
  * name -> [seed, price, xp] set by hand (#145, owner 2026-12-12): after tomato each crop gives about 15 % more profit
  * and 5 % more XP per planting than the one before, so a slower crop pays more per harvest and for time away, and
@@ -97,6 +105,6 @@ export function build(): CropRow[] {
 /** Waterings one crop needs, best and worst weather ("2" or "1–3"). */
 export function waterings(row: CropRow): string {
   const hours = row.minutes / MINUTES_PER_HOUR
-  const [lo, hi] = WET_HOURS.map((wet) => Math.max(1, Math.ceil(hours / (wet * WATER_FACTOR[row.water]))))
+  const [lo, hi] = WET_HOURS.map((wet) => Math.max(1, Math.ceil(hours / wetHoursOf(wet, row.water))))
   return lo === hi ? String(lo) : `${lo}–${hi}`
 }

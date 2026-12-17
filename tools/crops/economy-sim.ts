@@ -61,7 +61,7 @@ import {
   cropXpPerEnergy,
   repairCoins,
 } from './economy-rules'
-import { type CropRow, WATER_FACTOR } from './ladder'
+import { type CropRow, wetHoursOf } from './ladder'
 import { Progress } from './progress'
 import { weather } from './sim'
 
@@ -291,7 +291,7 @@ export class Player {
     }
     for (const p of this.plots) {
       if (p.crop && p.wetUntil <= minute && budget && this.spend(this.cost('water'))) {
-        p.wetUntil = minute + wetHours * MINUTES_PER_HOUR * WATER_FACTOR[p.crop.water]
+        p.wetUntil = minute + wetHoursOf(wetHours, p.crop.water) * MINUTES_PER_HOUR
         budget -= 1
       }
     }
@@ -316,7 +316,7 @@ export class Player {
       this.earned -= best.seed
       p.crop = best
       p.grown = 0
-      p.wetUntil = minute + wetHours * MINUTES_PER_HOUR * WATER_FACTOR[best.water]
+      p.wetUntil = minute + wetHoursOf(wetHours, best.water) * MINUTES_PER_HOUR
       budget -= 2
     }
     return budget

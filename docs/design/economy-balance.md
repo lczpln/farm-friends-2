@@ -383,6 +383,8 @@ stars, decoration and food buffs; the workshop chains for parts (bars, tiles, gl
 (repairs still use wood, stone and coins). The DAY table comes from the casual's measured income; re-measure it if the
 crop ladder changes a lot.
 
+**Wet soil rule (#302, 2026-12-17).** A watering now lasts 24 h at least and the weather stretches it up to 36 h (the crop's water need only scales the stretch), where the sims drew 6–36 h times the crop's water factor before. The crop ladder sim (`sim.ts`) gives the very same days and shares as before (the players water every visit, so the longer wet time changes nothing they do), and `economy-sim.ts` (mata) moves the pocket by at most 1.5 % on days 14 to 60 (day 30: 2.54 M to 2.55 M non-stop, 0.92 M casual unchanged; day 60: 6.47 M to 6.48 M), levels by the same 1 to 2 on a few days of the non-stop player: no crop's income moves more than 5 %. `spending-sim.ts --check` still passes.
+
 ## 4. Next
 
 Put these numbers in `packages/shared` as item data next to the crop table, with a Vitest test for the rules that
