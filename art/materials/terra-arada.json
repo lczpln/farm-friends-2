@@ -13,25 +13,33 @@
   "stains"
  ],
  "defaults": {
-  "color": "@terra-arada",
-  "amplitude": 0.22,
+  "color": "@terra",
+  "amplitude": 0.2,
   "grainAmount": 0.04,
-  "noiseAmount": 0.04
+  "noiseAmount": 0.04,
+  "brightness": 0.12,
+  "saturation": 0.85
  },
  "ops": [
   {
    "op": "ridges",
    "spacing": 5,
-   "amount": 0.38,
+   "amount": 0.16,
    "angle": 45,
-   "wobble": 0.2,
-   "valley": 0.4
+   "wobble": 0.7,
+   "valley": 0.3
+  },
+  {
+   "op": "cracks",
+   "count": 8,
+   "length": 18,
+   "amount": 0.7
   },
   {
    "op": "speckles",
-   "density": 10,
-   "amount": 0.2,
-   "light": 0.45
+   "density": 14,
+   "amount": 0.25,
+   "light": 0.7
   },
   {
    "op": "bits",
@@ -46,5 +54,6 @@
  ],
  "presets": {
   "Normal": {}
- }
+ },
+ "note": "Dry tilled soil (#152): light dusty earth (the path colour, lighter and a little greyer) with fine cracks, far lighter than drying and wet."
 }
