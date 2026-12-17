@@ -1,0 +1,61 @@
+{
+ "id": "desbloqueio-bica",
+ "label": "Bica",
+ "note": "Unlock icon on a letter seal (#291): the bica (#277), a split-bamboo spout on a forked post pouring water into a stone basin.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua",
+   "B": "@agua+1",
+   "C": "@agua+2",
+   "D": "@agua-brilho",
+   "E": "@madeira-escura",
+   "F": "@madeira-escura+1",
+   "G": "@madeira-escura-1",
+   "H": "@palha",
+   "I": "@palha+1",
+   "J": "@palha-1",
+   "K": "@palha-2",
+   "L": "@pedra",
+   "M": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...EIIIGG.......................",
+   "...EHHHIII..K...................",
+   "...EJJJHHHIIIII...K.............",
+   "....FEEJJJHHHHHIII..............",
+   "....FEEG..JJJJJHHHIIIC..........",
+   "....FEEG.......JJJHHHBA.........",
+   "....FEEG..........JJJBA.........",
+   "....FEEG.............BA.........",
+   "....FEEG.............BA.........",
+   "....FEEG..............BA........",
+   "....FEEG..............BA........",
+   "....FEEG..............BA........",
+   "....FEEG..............BA........",
+   "....FEEG..............BA........",
+   "....FEEG..............BA........",
+   "....FEEG...............BA.......",
+   "....FEEG...............BA.......",
+   "....FEEG........LLLLLLLLLLLM....",
+   "....FEEG.......LLBBBBBBBBBBLM...",
+   "....FEEG......LLBAAADAAAADABLM..",
+   "....FEEG......MLLBAAAAAAAAALLM..",
+   "....FEEG.......MLLLLLLLLLLLLM...",
+   "....FGGG........MMMMMMMMMMMM....",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

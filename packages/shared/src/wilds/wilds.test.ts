@@ -286,8 +286,8 @@ describe('a wild thing the doc has moved (#146)', () => {
     const ctx = movedFarm()
     const spot = wilds.get(TREE)!
     expect(placedSpot(ctx.doc, spot)).toMatchObject({ position: { x: 4.5, y: 7.5 }, u: 4, v: 7 })
-    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7).map((s) => s.id)).toEqual([TREE])
-    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6)).toEqual([])
+    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7, ctx.now).map((s) => s.id)).toEqual([TREE])
+    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6, ctx.now)).toEqual([])
     result(cutWild(ctx, TREE))
     expect(ctx.doc.wilds[TREE]).toMatchObject({ hits: 1, at: MOVED })
   })

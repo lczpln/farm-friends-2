@@ -36,6 +36,8 @@ export interface FarmUiParts {
   bubbles: ActionBubbles
   /** The tool chip's check (or a tap where the tool can never work) puts the tool away. */
   putToolAway: () => void
+  /** A second tap on the tree seed in the Bolsa: it comes into the hand to plant on the grass (#150). */
+  holdTreeSeed: () => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
@@ -85,7 +87,11 @@ export class FarmUi {
     })
     this.costTag = new EnergyCostTag(scene)
     this.audio = new GameAudio(scene)
-    this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
+    this.bagViews = createFarmBagViews(
+      session,
+      (id) => this.audio.play(id),
+      () => parts.holdTreeSeed(),
+    )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
     listenForFriends(

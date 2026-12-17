@@ -23,6 +23,8 @@ export const FARM_COMMAND = {
   reel: 'reel',
   /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
   cut: 'cut',
+  /** Plants a tree seed from the bag on a free grass cell (#150). */
+  plantTree: 'plantTree',
   /** Pays the garden gate's sign for the next fence step (#139): the fence grows one row or column. */
   growGarden: 'growGarden',
   /** The player read Danilo's note about the last midnight's payout. */
@@ -41,6 +43,10 @@ export const FARM_COMMAND = {
   mover: 'mover',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
   readThefts: 'readThefts',
+  /** Danilo's note about tools he brought from the forge was read (#171). */
+  readForge: 'readForge',
+  /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
+  readSmelt: 'readSmelt',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
   /** Server only: a visiting friend's bar filled over the plot (u, v) and they took a unit (#191). */
@@ -97,6 +103,13 @@ export interface CutCommand {
   pieceId: number
 }
 
+/** Plants a tree seed on the grass cell (u, v) (#150); the server checks the room around it. */
+export interface PlantTreeCommand {
+  type: typeof FARM_COMMAND.plantTree
+  u: number
+  v: number
+}
+
 /** Pays the next fence step at the garden gate's sign (#139); the server knows the price and the Nível it needs. */
 export interface GrowGardenCommand {
   type: typeof FARM_COMMAND.growGarden
@@ -109,7 +122,11 @@ export interface SkipTourCommand {
 
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
-  type: typeof FARM_COMMAND.readNote | typeof FARM_COMMAND.readThefts
+  type:
+    | typeof FARM_COMMAND.readNote
+    | typeof FARM_COMMAND.readThefts
+    | typeof FARM_COMMAND.readForge
+    | typeof FARM_COMMAND.readSmelt
 }
 
 /** Feeds a hen of the coop or a cow or goat of the barn (#228, #241). */
@@ -169,6 +186,7 @@ export type PlayerCommand =
   | CastCommand
   | ReelCommand
   | CutCommand
+  | PlantTreeCommand
   | GrowGardenCommand
   | ReadNoteCommand
   | SkipTourCommand
@@ -184,7 +202,12 @@ export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand
 export type CellTargetCommand = CellCommand | PlantCommand
 
 export function isCellCommand(command: FarmCommand): command is CellTargetCommand {
-  return 'u' in command && command.type !== FARM_COMMAND.robbed
+  return (
+    command.type === FARM_COMMAND.till ||
+    command.type === FARM_COMMAND.plant ||
+    command.type === FARM_COMMAND.water ||
+    command.type === FARM_COMMAND.harvest
+  )
 }
 
 /** The longest item id a message may carry (ids are short slugs). */
@@ -229,8 +252,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
+    case FARM_COMMAND.plantTree:
+      return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
+    case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }

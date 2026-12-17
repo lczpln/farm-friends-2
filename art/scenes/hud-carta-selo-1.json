@@ -1,0 +1,48 @@
+{
+ "id": "hud-carta-selo-1",
+ "label": "HUD: selo da carta (1 ícone)",
+ "mode": "screen",
+ "size": [
+  104,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": [
+  {
+   "material": "papel",
+   "preset": "Bolha",
+   "values": {
+    "color": "@palha+1",
+    "creaseCount": 0
+   },
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    104,
+    104
+   ]
+  },
+  {
+   "material": "papel",
+   "preset": "Bolha",
+   "values": {
+    "color": "@palha",
+    "creaseCount": 0,
+    "stainCount": 0
+   },
+   "at": [
+    12,
+    12
+   ],
+   "size": [
+    80,
+    80
+   ]
+  }
+ ],
+ "items": []
+}

@@ -11,6 +11,11 @@ export function brazilDay(epochMs: number): number {
   return Math.floor((epochMs + BRAZIL_UTC_OFFSET_MS) / DAY_MS)
 }
 
+/** A Brazil day that turns at `hour` instead of midnight (the village bell at 05:00 turns the mine and the orders). */
+export function brazilDayFrom(hour: number, epochMs: number): number {
+  return brazilDay(epochMs - hour * HOUR_MS)
+}
+
 export interface BrazilClock {
   day: number
   hour: number

@@ -38,7 +38,7 @@ function isFenceLineBlocked(ctx: FarmContext, step: GardenStep): boolean {
   if (!ctx.fieldOrigin || !ctx.wilds) return false
   const { wilds, fieldOrigin } = ctx
   return fenceCellsOf(fieldOrigin, step).some((cell) =>
-    wildSpotsInCell(ctx.doc, wilds, cell.u, cell.v).some(
+    wildSpotsInCell(ctx.doc, wilds, cell.u, cell.v, ctx.now).some(
       (spot) =>
         wildNow(ctx.doc, ctx.ground, spot, ctx.now).stage !== null &&
         isNearFence(fieldOrigin, step, spot.position, WILD_FENCE_CLEARANCE_TILES),

@@ -3,7 +3,7 @@ import { defaultStarterLook } from '../account'
 import { FORGE_UPGRADES, WATERING_CAN_CHARGES } from '../constants/tools'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { FORGE_REFUSAL, forgeShortfall, upgradeTool } from './forge'
+import { deliverForgeOrders, FORGE_REFUSAL, forgeShortfall, orderTool, readForgeNote, upgradeTool } from './forge'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3). */
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 12, hour + 3)
@@ -60,5 +60,29 @@ describe("Dona Cida's forge (#170)", () => {
     expect(upgradeTool(d, 'enxada', DAY, true)).toBe(FORGE_REFUSAL.notEnoughBars)
     expect(d.tools.tiers.enxada).toBe(0)
     expect(d.wallet.reis).toBe(1_500)
+  })
+
+  it('orders on the board at any hour, one per tool, paid now, and hands the tool over after midnight (#171)', () => {
+    const d = doc(6, 1_000)
+    addItem(d.inventory, 'barra-cobre', 3)
+    d.tools.canCharges = 1
+    const night = brazilAt(22)
+    expect(orderTool(d, 'regador', night, false)).toBe(FORGE_REFUSAL.farFromBoard)
+    expect(orderTool(d, 'regador', night, true)).toBeNull()
+    expect(d.wallet.reis).toBe(0)
+    expect(countOf(d.inventory, 'barra-cobre')).toBe(0)
+    expect(d.tools.tiers.regador).toBe(0)
+    expect(orderTool(d, 'regador', night, true)).toBe(FORGE_REFUSAL.ordered)
+    expect(upgradeTool(d, 'regador', DAY, true)).toBe(FORGE_REFUSAL.ordered)
+    // Still the same day: nothing yet.
+    expect(deliverForgeOrders(d, brazilAt(23))).toEqual([])
+    const next = brazilAt(22) + 3 * 3_600_000
+    expect(deliverForgeOrders(d, next)).toEqual([expect.objectContaining({ tool: 'regador', tier: 1 })])
+    expect(d.tools.tiers.regador).toBe(1)
+    expect(d.tools.canCharges).toBe(WATERING_CAN_CHARGES[1])
+    expect(d.forge.orders).toEqual([])
+    expect(d.forge.delivered).toHaveLength(1)
+    readForgeNote(d)
+    expect(d.forge.delivered).toEqual([])
   })
 })

@@ -32,7 +32,7 @@ export interface CutResult {
 }
 
 function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
-  return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId)
+  return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId, ctx.now)
 }
 
 /** The tier the player's tool has for this wild thing's tool. */

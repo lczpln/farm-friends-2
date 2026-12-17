@@ -49,8 +49,9 @@ describe("the chapel's donation box", () => {
     expect(villageGoalProgress(175_000)).toBeNull()
   })
 
-  it('reads a stored village doc', () => {
-    expect(upgradeVillageDoc({ v: 1, donated: 300 })).toEqual({ v: 1, donated: 300 })
-    expect(() => upgradeVillageDoc({ v: 2, donated: 0 })).toThrow()
+  it('reads a stored village doc, giving one from before the Golden Book an empty book', () => {
+    expect(upgradeVillageDoc({ v: 1, donated: 300 })).toEqual({ v: 2, donated: 300, goldenBook: [] })
+    expect(upgradeVillageDoc(emptyVillageDoc())).toEqual(emptyVillageDoc())
+    expect(() => upgradeVillageDoc({ v: 3, donated: 0, goldenBook: [] })).toThrow()
   })
 })

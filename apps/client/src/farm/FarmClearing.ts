@@ -142,7 +142,7 @@ export class FarmClearing {
   /** The wild spot where the doc has it standing now. */
   private placedSpot(pieceId: number): WildSpot | undefined {
     const { session } = this.parts
-    return wildSpotOf(session.store.doc, session.wilds, pieceId)
+    return wildSpotOf(session.store.doc, session.wilds, pieceId, session.store.now())
   }
 
   stop(): void {

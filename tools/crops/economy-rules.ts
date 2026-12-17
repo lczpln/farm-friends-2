@@ -5,6 +5,7 @@
  */
 import {
   BED_SLEEP_MULTIPLIERS,
+  CASUAL_INCOME_PER_DAY,
   type CraftId,
   ENERGY_COST,
   ENERGY_REGEN_ASLEEP_PER_MINUTE,
@@ -83,19 +84,8 @@ export const REPAIRS: readonly Repair[] = [
   ['viveiro', 33, 80, 60],
   ['bica', 36, 60, 120],
 ]
-export const CASUAL_INCOME_PER_DAY: ReadonlyMap<number, number> = new Map([
-  [2, 200],
-  [4, 700],
-  [7, 1_600],
-  [10, 4_500],
-  [13, 12_000],
-  [16, 20_000],
-  [20, 43_000],
-  [25, 100_000],
-  [30, 120_000],
-  [33, 170_000],
-  [36, 200_000],
-])
+// The DAY table lives in the game's shared rules (the order board reads it, #194).
+export { CASUAL_INCOME_PER_DAY }
 export const REPAIR_DAYS_OF_INCOME = 1.5
 
 export function repairCoins(level: number): number {
