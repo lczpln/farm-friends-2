@@ -1,3 +1,5 @@
+import { emptyBarn } from '../barn/barn'
+import { emptyCoop } from '../coop/coop'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
@@ -38,6 +40,13 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   7: (doc) => ({ ...doc, seedCrate: { day: 0, stock: {} } }),
   /** 8 -> 9: Tio Cedinho's first-day tour (#137): whoever already played never sees it. */
   8: (doc) => ({ ...doc, tour: { step: TOUR_STEP.done } }),
+  /** 9 -> 10: the chicken coop (#228): not built yet. */
+  9: (doc) => ({ ...doc, coop: { ...emptyCoop(), mealDay: 0 } }),
+  /** 10 -> 11: the barn (#241), not built yet; the coop's night-meal day becomes the whole farm's. */
+  10: (doc) => {
+    const { mealDay, ...coop } = doc.coop as { mealDay: number }
+    return { ...doc, coop, barn: emptyBarn(), mealDay }
+  },
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

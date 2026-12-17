@@ -1,5 +1,6 @@
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { WildPlace } from '../player/PlayerDoc'
+import type { AnimalTarget } from '../animals/animals'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -27,6 +28,14 @@ export const FARM_COMMAND = {
   readNote: 'readNote',
   /** "Pular" on Tio Cedinho's first-day tour (#137): the tour ends for good. */
   skipTour: 'skipTour',
+  /** Puts a portion of racao in a hen's feeder or a barn animal's trough slot (#228, #241). */
+  alimentar: 'alimentar',
+  /** Takes the egg from a hen's nest (#228). */
+  pegarOvo: 'pegarOvo',
+  /** Stores racao from the bag in the silo (#228). */
+  guardarNoSilo: 'guardarNoSilo',
+  /** Milks a cow or goat of the barn (#241). */
+  ordenhar: 'ordenhar',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -96,6 +105,30 @@ export interface ReadNoteCommand {
   type: typeof FARM_COMMAND.readNote
 }
 
+/** Feeds a hen of the coop or a cow or goat of the barn (#228, #241). */
+export interface FeedCommand {
+  type: typeof FARM_COMMAND.alimentar
+  target: AnimalTarget
+}
+
+/** Takes the egg from a hen's nest (#228). */
+export interface EggCommand {
+  type: typeof FARM_COMMAND.pegarOvo
+  hen: number
+}
+
+/** Milks a cow or goat of the barn (#241). */
+export interface MilkCommand {
+  type: typeof FARM_COMMAND.ordenhar
+  animal: number
+}
+
+/** Moves this many portions of racao from the bag into the silo, as many as fit (#228). */
+export interface StoreInSiloCommand {
+  type: typeof FARM_COMMAND.guardarNoSilo
+  portions: number
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
@@ -115,6 +148,10 @@ export type PlayerCommand =
   | GrowGardenCommand
   | ReadNoteCommand
   | SkipTourCommand
+  | FeedCommand
+  | EggCommand
+  | MilkCommand
+  | StoreInSiloCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -171,6 +208,16 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }
+    case FARM_COMMAND.alimentar: {
+      const target = parseAnimalTarget(raw.target)
+      return target ? { type: raw.type, target } : null
+    }
+    case FARM_COMMAND.pegarOvo:
+      return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
+    case FARM_COMMAND.ordenhar:
+      return isAnimalId(raw.animal) ? { type: raw.type, animal: raw.animal } : null
+    case FARM_COMMAND.guardarNoSilo:
+      return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
     default:
       return null
   }
@@ -190,8 +237,20 @@ const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUA
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH
 
+/** An animal's id is her index in the coop or the barn (12 of each at most). */
+const MAX_ANIMAL_ID = 11
+
 /** Tiled object ids are positive whole numbers. */
 const MAX_PIECE_ID = 1_000_000
+const isAnimalId = (value: unknown): value is number => isWhole(value, 0, MAX_ANIMAL_ID)
+
+/** Exactly one of `{ coop: hen }` or `{ barn: animal }`. */
+function parseAnimalTarget(raw: unknown): AnimalTarget | null {
+  if (!isRecord(raw) || Object.keys(raw).length !== 1) return null
+  if (isAnimalId(raw.coop)) return { coop: raw.coop }
+  if (isAnimalId(raw.barn)) return { barn: raw.barn }
+  return null
+}
 const isPieceId = (value: unknown): value is number => isWhole(value, 1, MAX_PIECE_ID)
 
 const isHookMs = (value: unknown): value is number => isWhole(value, -MAX_FIGHT_MS, MAX_FIGHT_MS)

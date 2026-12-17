@@ -10,10 +10,11 @@
  * - Fields marked "provisional" follow design that is still open; their shape may change through a migration.
  */
 import type { Biome, CharacterLook } from '../account'
+import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { CRAFT_IDS } from '../constants/player'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 9
+export const PLAYER_DOC_VERSION = 11
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -70,6 +71,53 @@ export interface PlayerDoc {
   seedCrate: SeedCrateState
   /** Tio Cedinho's first-day tour (version 9, #137): the step on show, or `fim` once done or skipped. */
   tour: TourState
+  /** The chicken coop (version 10, #228): its hens, their feeders and nests, and the silo. */
+  coop: CoopState
+  /** The barn (version 11, #241): its cows and goats, their troughs and milk. */
+  barn: BarnState
+  /**
+   * The Brasília day (`brazilDay`) of the last night meal settled for every animal, coop and barn alike (version 11,
+   * moved from the coop); 0 until a built coop or barn is first seen.
+   */
+  mealDay: number
+}
+
+/** The chicken coop (#228); size 0 = not built yet. */
+export interface CoopState {
+  size: 0 | 4 | 8 | 12
+  hens: Hen[]
+  silo: { built: boolean; portions: number }
+}
+
+/** A hen owns one feeder slot and one nest. */
+export interface Hen {
+  id: number
+  /** Portions in her feeder slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the egg in her nest, or null when empty. */
+  nest: Quality | null
+}
+
+/** The barn (#241); size 0 = not built yet. The number of stalls caps the animals. */
+export interface BarnState {
+  size: BarnSize
+  animals: BarnAnimal[]
+}
+
+/** A cow or goat owns one stall and its trough slot. */
+export interface BarnAnimal {
+  id: number
+  kind: BarnAnimalKind
+  /** Her stall (0 to size - 1). */
+  stall: number
+  /** Portions in her trough slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the milk waiting to be milked, or null when none. */
+  milk: Quality | null
 }
 
 /** Where the player is in Tio Cedinho's first-day tour (tour/firstDayTour.ts). */

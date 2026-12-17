@@ -80,6 +80,24 @@ export const FARM_REFUSAL = {
   gardenFull: 'garden-full',
   /** Something stands where the garden's fence would go (#314). */
   fenceBlocked: 'fence-blocked',
+  /** No hen by that id: the coop is not built, or she is not there (#228). */
+  noHen: 'no-hen',
+  /** The hen's feeder slot already has her portion (#228). */
+  slotFull: 'slot-full',
+  /** The bag has no racao (#228). */
+  noFeed: 'no-feed',
+  /** The hen's nest has no egg (#228). */
+  nestEmpty: 'nest-empty',
+  /** The coop has no silo (#228). */
+  noSilo: 'no-silo',
+  /** The silo is full (#228). */
+  siloFull: 'silo-full',
+  /** Only milho and capim go in the grinder (#228). */
+  notGrindable: 'not-grindable',
+  /** No barn animal by that id (#241). */
+  noAnimal: 'no-animal',
+  /** The animal has no milk waiting (#241). */
+  noMilk: 'no-milk',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
