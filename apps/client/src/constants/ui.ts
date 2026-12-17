@@ -1,5 +1,5 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -452,3 +452,9 @@ export const HANGING_SIGN = {
   leaveRisePx: atDensity(8),
   leaveMs: 200,
 } as const
+
+/** Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172). */
+export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
+  [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
+  [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
+}

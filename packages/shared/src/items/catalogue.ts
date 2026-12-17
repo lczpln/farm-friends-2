@@ -2,6 +2,7 @@ import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
 import { MATERIALS } from './materials'
+import { BAR_ITEM_IDS, BAR_ITEM_NAMES } from './bars'
 import { COOP_ITEM_ID } from './coop'
 import { EGG_BASE_PRICE } from '../constants/coop'
 import { BARN_ANIMAL, MILK_BASE_PRICE, type BarnAnimalKind } from '../constants/barn'
@@ -38,6 +39,9 @@ for (const material of MATERIALS) {
 
 for (const id of ORE_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })
+}
+for (const id of BAR_ITEM_IDS) {
+  items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: 0 })
 }
 
 items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })

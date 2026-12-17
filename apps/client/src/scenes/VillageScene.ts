@@ -33,7 +33,13 @@ import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
-import { DONATION_STAND_TILES, NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
+import {
+  DONATION_STAND_TILES,
+  NPC_HOME_PIECE,
+  NPC_TALK_STAND_TILES,
+  NPC_TARGET_PREFIX,
+  NPC_TRADES,
+} from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
@@ -83,6 +89,8 @@ import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { DonationBox } from '../village/DonationBox'
+import { CidaForge } from '../village/CidaForge'
+import { FORGE_FEEL } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -155,6 +163,7 @@ export class VillageScene extends Phaser.Scene {
   private talk!: NpcTalk
   private stall!: LurdinhaStall
   private donation!: DonationBox
+  private forge!: CidaForge
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
   private donationFoot: Vec2 | undefined
   private toast!: Toast
@@ -333,6 +342,19 @@ export class VillageScene extends Phaser.Scene {
       flying: new FlyingIcons(this),
       lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
     })
+    this.forge = new CidaForge({
+      scene: this,
+      room,
+      store: this.store,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+      flying: new FlyingIcons(this),
+      cidaHead: () => this.npcHeadOnScreen('cida'),
+      cidaSprite: () => this.npcs.figureOf('cida')?.sprite,
+      frameCida: () => this.frameNpc('cida', FORGE_FEEL.cidaFromTop),
+      unframe: () => this.walker?.recentre(),
+    })
     this.donation = this.createDonationBox(pieceImages)
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
@@ -381,6 +403,8 @@ export class VillageScene extends Phaser.Scene {
       npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
       donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
+      forgeButton: () => this.forge.buttonCentre(),
+      bagCell: (index) => this.bag.cellCentre(index),
     })
   }
 
@@ -423,6 +447,7 @@ export class VillageScene extends Phaser.Scene {
         this.hud.owns(o) ||
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
+        this.forge.owns(o) ||
         this.farmerPin.owns(o) ||
         this.talk.owns(o) ||
         this.donation.owns(o),
@@ -464,8 +489,7 @@ export class VillageScene extends Phaser.Scene {
   /** An NPC's bubbles: walk there, talk, and (for Tia Lurdinha by day) Vender and Sementes, over their head. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
-    const actions =
-      npc === 'lurdinha' ? [ACTION.walk, ACTION.talk, ACTION.stallSell, ACTION.stallSeeds] : [ACTION.walk, ACTION.talk]
+    const actions = [ACTION.walk, ACTION.talk, ...(NPC_TRADES[npc] ?? [])]
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
@@ -473,6 +497,15 @@ export class VillageScene extends Phaser.Scene {
       actions,
       outline: { images: [this.npcs.figureOf(npc)!.sprite] },
     }
+  }
+
+  /** Glides the view so an NPC's head stands `fromTop` of the way down the screen (above a trade's papers). */
+  private frameNpc(npc: VillageNpcId, fromTop: number): void {
+    const sprite = this.npcs.figureOf(npc)?.sprite
+    if (!sprite || !this.walker) return
+    const camera = this.cameras.main
+    const head = sprite.getTopCenter()
+    this.walker.lookAt(head.x, head.y + (0.5 - fromTop) * (camera.height / camera.zoom))
   }
 
   /** Screen coordinates of an NPC's head (for flying trade icons and coins). */
@@ -533,6 +566,7 @@ export class VillageScene extends Phaser.Scene {
       if (action === ACTION.talk) this.talk.ask(npc)
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
+      else if (action === ACTION.forge) this.forge.open()
     }
     if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
   }

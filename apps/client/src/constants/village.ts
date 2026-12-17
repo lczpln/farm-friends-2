@@ -1,4 +1,5 @@
 import type { VillageNpcId } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
 export const NPC_TARGET_PREFIX = 'npc:'
@@ -97,3 +98,9 @@ export const STALL_TEXT = {
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const
+
+/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170). */
+export const NPC_TRADES: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
+  lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
+  cida: [ACTION.forge],
+}
