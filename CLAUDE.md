@@ -124,6 +124,14 @@ it was drawn by the same artist as that house.
   (`toco_muda`) showing from day 3 (`TREE_STUMP_*` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
   sapling). The map's own stumps (the garden corner's too, owner) count from `doc.createdAt` and grow `arvore_nova`. Felling gives no seed; pulling a stump gives `semente-arvore` (kind `treeSeed`) half
   the time. A frame change by growth pops on screen (`FarmWilds` hook `grew`).
+- Planting a tree seed (#150, `wilds/treePlanting.ts`): the Bolsa on the farm is select-to-act; a second tap on `semente-arvore`
+  puts it in the hand (`FarmTouch.holdTreeSeed`, `SoilPainter.hold`), and taps or drags mark grass cells like Plantar
+  (`ACTION.plantTree`, the plantar cycle and seed throw, sound `muda_plantar`). `FARM_COMMAND.plantTree {u, v}` needs a
+  `FreeGrass` cell (as growth reads it) with room for the grown tree's footprint and no tree, stump or planted seed within
+  `TREE_PLANT_SPACING`; else `no-room-for-tree` (reddish mark 300 ms, `ui_negado`, toast). The seed is a grown-style wild
+  thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt` = planted + 8 days; `plantedTreeNow` derives the sprout
+  (day 3), sapling (day 6) and `arvore_nova` (day 8), so every reader of a grown thing passes `now` (`grownSpot(s)`,
+  `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

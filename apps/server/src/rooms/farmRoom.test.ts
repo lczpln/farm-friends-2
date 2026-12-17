@@ -1003,7 +1003,7 @@ describe('farm room', () => {
       try {
         const room = await joinRoom(owner.cookie)
         const first = await inbox<DocMessage>(room, FARM_MSG.doc).next()
-        const grown = grownSpots(first.doc)
+        const grown = grownSpots(first.doc, Date.now())
         expect(grown.length).toBeGreaterThan(0)
         expect(grown.every((spot) => spot.id >= GROWN_WILD_FIRST_ID)).toBe(true)
         const watcher = await joinRoom(visitor.cookie, 'sitio da pedreira')

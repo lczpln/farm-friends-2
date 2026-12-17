@@ -56,6 +56,8 @@ export const SOUND = {
   mapReady: 'carregado',
   till: 'enxada',
   plant: 'plantar',
+  /** A tree seed goes into the grass (#150). */
+  treePlant: 'muda_plantar',
   water: 'regar',
   harvest: 'colher',
   drawWater: 'gotas',

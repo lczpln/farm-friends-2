@@ -373,7 +373,7 @@ export class FarmScene extends Phaser.Scene {
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.workFlow.perform(job))
     this.painter = new SoilPainter(
       (cell, action, seedId, fromDrag) => this.workFlow.markCell(cell, action, seedId, fromDrag),
-      (cell) => this.workFlow.isFieldCell(cell),
+      (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
       session,
@@ -384,6 +384,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       putToolAway: () => this.touch.putToolAway(),
+      holdTreeSeed: () => this.touch.holdTreeSeed(),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
     })

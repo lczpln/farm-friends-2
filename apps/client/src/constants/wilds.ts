@@ -278,7 +278,12 @@ export const WILD_TEXT = {
   seedFound: 'Achou uma semente!',
   /** Tilling or planting where weeds stand (Lucas 2026-12-10: clear the cell first). */
   clearFirst: 'Roce o mato antes',
+  /** A tree seed tapped where it has no room (#150): grass all round, away from other trees. */
+  treeNeedsRoom: 'Precisa de espaço em volta',
 } as const
+
+/** A cell refused for a tree seed (#150): its mark shakes reddish for 300 ms. */
+export const TREE_ROOM_REFUSED_MARK = { px: atDensity(1), swings: 3, ms: 300, tint: 0xc0503a } as const
 
 /**
  * A rock or weeds growing by themselves while the farm is on screen (#147, #209; the atelier recipe `aparecer` as the

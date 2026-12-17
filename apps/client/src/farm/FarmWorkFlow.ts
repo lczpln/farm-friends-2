@@ -20,7 +20,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
-import { WILD_TEXT } from '../constants/wilds'
+import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
@@ -43,6 +43,7 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.plant]: SOUND.plant,
   [ACTION.water]: SOUND.water,
   [ACTION.harvest]: SOUND.harvest,
+  [ACTION.plantTree]: SOUND.treePlant,
 }
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
@@ -93,7 +94,7 @@ export class FarmWorkFlow {
   /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
   markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false): boolean {
     const { plots, work } = this.parts
-    if (!plots || !this.isFieldCell(cell)) return false
+    if (!plots || !this.worksCell(cell, action)) return false
     const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag }
     const refusal = plots.check(job, work.pending)
     if (refusal) {
@@ -101,6 +102,16 @@ export class FarmWorkFlow {
       return false
     }
     return work.add(job)
+  }
+
+  /**
+   * A cell the tool in hand can ever work: the plot tools in the field with nothing built on it; a tree seed anywhere
+   * on the map (#150: where it has no room it says so, rather than going back in the Bolsa).
+   */
+  worksCell(cell: Cell, action: ActionId): boolean {
+    if (action !== ACTION.plantTree) return this.isFieldCell(cell)
+    const { map } = this.parts
+    return cell.u >= 0 && cell.v >= 0 && cell.u < map.widthTiles && cell.v < map.heightTiles
   }
 
   /** A cell the plot tools can ever work: in the field, with nothing built on it. */
@@ -145,6 +156,13 @@ export class FarmWorkFlow {
       audio.play(SOUND.denied)
       if (cell) work.refuse(cell, { ...WORK_MARK_REFUSED, tint: GARDEN_GATE.outsideMarkTint })
       this.parts.pulseGardenSign()
+      return
+    }
+    if (refusal === FARM_REFUSAL.noRoomForTree) {
+      if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
+      if (fromDrag) return
+      audio.play(SOUND.denied)
+      toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
       return
     }
     if (refusal === FARM_REFUSAL.noEnergy) {

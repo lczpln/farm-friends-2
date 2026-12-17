@@ -68,6 +68,21 @@ export interface WorkArc {
   scatter: number
 }
 
+/** Sowing: the plantar cycle throws one seed from the hand into the cell, which puffs seeds where it lands. */
+const SOWING = {
+  cycle: CHARACTER_CYCLE.plant,
+  effect: EFFECT.seeds,
+  arc: {
+    art: EFFECT.grain,
+    from: 'semente-mao',
+    count: 1,
+    everyMs: 0,
+    flightMs: 140,
+    lift: atDensity(4),
+    scatter: 0,
+  },
+} as const
+
 /** What the farmer does for each action, and what it throws up where it lands. */
 export const WORK_LOOK: Readonly<
   Partial<Record<ActionId, { cycle: CharacterCycle; effect: EffectArt; arc?: WorkArc }>>
@@ -86,19 +101,9 @@ export const WORK_LOOK: Readonly<
       scatter: atDensity(3),
     },
   },
-  [ACTION.plant]: {
-    cycle: CHARACTER_CYCLE.plant,
-    effect: EFFECT.seeds,
-    arc: {
-      art: EFFECT.grain,
-      from: 'semente-mao',
-      count: 1,
-      everyMs: 0,
-      flightMs: 140,
-      lift: atDensity(4),
-      scatter: 0,
-    },
-  },
+  [ACTION.plant]: SOWING,
+  /** A tree seed goes into its hole like a crop's seed (#150). */
+  [ACTION.plantTree]: SOWING,
   [ACTION.harvest]: { cycle: CHARACTER_CYCLE.harvest, effect: EFFECT.leaves },
 }
 

@@ -1,4 +1,4 @@
-import { atDensity, VILLAGE_PIECE, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
+import { atDensity, TREE_SEED, VILLAGE_PIECE, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -41,6 +41,8 @@ export const ACTION = {
   donate: 'donate',
   /** A visiting friend takes a unit from a ripe plot (#191). */
   steal: 'steal',
+  /** Plant a tree seed from the Bolsa on free grass (#150): it paints like Plantar. */
+  plantTree: 'plant-tree',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -113,13 +115,20 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'grow-garden': 'Aumentar',
   donate: 'Doar',
   steal: 'Pegar',
+  'plant-tree': 'Plantar',
 }
 
 /**
  * Actions that paint tiles (way 3): drag from their bubble over tiles, or tap the bubble to hold the tool until
  * "Pronto". Planting paints too, from a seed of its arc.
  */
-export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.till, ACTION.water, ACTION.harvest, ACTION.plant])
+export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
+  ACTION.till,
+  ACTION.water,
+  ACTION.harvest,
+  ACTION.plant,
+  ACTION.plantTree,
+])
 
 /** Atelier icons (icones/icones.json) drawn on each action's bubble. */
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
@@ -145,6 +154,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'grow-garden': 'cerca',
   donate: 'moeda',
   steal: 'mao-pegar',
+  'plant-tree': TREE_SEED.id,
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -170,6 +180,8 @@ export const WORK_IMPACT_MS: Readonly<Partial<Record<ActionId, number>>> = {
   water: 120,
   plant: 210,
   harvest: 190,
+  /** A tree seed goes in with the same plantar cycle as a crop's (#150). */
+  'plant-tree': 210,
 }
 /** Marked tiles waiting for the farmer, at most (a fixed pool of markers). */
 export const MAX_WORK_MARKS = 64
