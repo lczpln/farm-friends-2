@@ -42,9 +42,9 @@ function step(farm: FarmState, command: PlayerCommand, now = T0): TourStep {
 }
 
 describe("Tio Cedinho's first-day tour", () => {
-  it('walks a new farmer through till, plant, water, the wait, and the first sale, in order', () => {
+  it('walks a new farmer through sowing, watering, the wait, and the first sale, in order', () => {
     const farm = newFarm()
-    expect(farm.doc.tour.step).toBe(TOUR_STEP.till)
+    expect(farm.doc.tour.step).toBe(TOUR_STEP.plant)
     expect(step(farm, till(1, 1))).toBe(TOUR_STEP.plant)
     expect(step(farm, plant(1, 1))).toBe(TOUR_STEP.water)
     expect(step(farm, water(1, 1))).toBe(TOUR_STEP.grow)
@@ -57,7 +57,7 @@ describe("Tio Cedinho's first-day tour", () => {
 
   it('does not move on a refused command', () => {
     const farm = newFarm()
-    expect(step(farm, plant(1, 1))).toBe(TOUR_STEP.till)
+    expect(step(farm, plant(1, 1))).toBe(TOUR_STEP.plant)
   })
 
   it('keeps asking for the step on show when the player waters bare soil first', () => {
@@ -80,6 +80,7 @@ describe("Tio Cedinho's first-day tour", () => {
     const skip = parsePlayerCommand({ type: 'skipTour' })
     expect(skip).toEqual({ type: FARM_COMMAND.skipTour })
     expect(step(farm, skip!)).toBe(TOUR_STEP.done)
-    expect(step(farm, till(1, 1))).toBe(TOUR_STEP.done)
+    step(farm, till(1, 1))
+    expect(step(farm, plant(1, 1))).toBe(TOUR_STEP.done)
   })
 })

@@ -4,6 +4,7 @@ import {
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
+  GROUND_TERRAIN,
   type FarmRoomView,
   GroundTileset,
   loadTiledMap,
@@ -531,7 +532,13 @@ export class FarmScene extends Phaser.Scene {
       scene: this,
       store: this.store,
       fieldOrigin,
-      pieceImage: (piece) => pieceImages.find((image) => image.name === piece),
+      isTilled: (u, v) => this.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled,
+      piece: (name) => {
+        const foot = this.map.pieces.find((piece) => piece.piece === name)?.position
+        const image = pieceImages.find((candidate) => candidate.name === name)
+        return foot && image ? { foot, image } : undefined
+      },
+      hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => this.ui.audio.play(id, semitones),
       quiet: () =>

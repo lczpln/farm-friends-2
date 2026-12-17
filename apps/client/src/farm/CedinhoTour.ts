@@ -28,10 +28,14 @@ const SKIP_DEPTH = UI_DEPTH + NPC_TALK_DEPTH_OVER_UI + 2
 export interface CedinhoTourParts {
   scene: Phaser.Scene
   store: PlayerStore
+  /** Whether a cell's soil is tilled now (the ground: the map tills the garden). */
+  isTilled: (u: number, v: number) => boolean
   /** The back-left corner of the farm's field (the garden is measured from it). */
   fieldOrigin: FieldOrigin
-  /** The map's pieces on the farm, by name (the well, the shipping box). */
-  pieceImage: (piece: string) => Phaser.GameObjects.Image | undefined
+  /** Where a piece of the map stands, by name (the well, the shipping box): its foot (tiles) and its picture. */
+  piece: (piece: string) => { foot: { x: number; y: number }; image: Phaser.GameObjects.Image } | undefined
+  /** The top of the HUD's bottom row (the Bolsa, the tool chip): the box stays above it, so both keep working. */
+  hudBottomRowTop: () => number
   /** Sends "Pular" to the server. */
   skip: () => void
   play: (id: string, semitones?: number) => void
@@ -111,7 +115,8 @@ export class CedinhoTour {
   /** The doc changed or time passed: the hand follows its target (a new cell, the well once the can is empty). */
   refresh(now: EpochMs = this.parts.store.now()): void {
     if (!this.box || this.hidden || this.shownStep === undefined) return
-    const target = tourTarget(this.shownStep, this.parts.store.doc, this.parts.fieldOrigin, now)
+    const { store, fieldOrigin, isTilled } = this.parts
+    const target = tourTarget(this.shownStep, store.doc, fieldOrigin, now, isTilled)
     const spot = target && this.spotOf(target)
     if (spot) this.hand.pointAt(spot.x, spot.y)
     else this.hand.hide()
@@ -131,9 +136,14 @@ export class CedinhoTour {
     if (line === undefined || step === TOUR_STEP.done) return
     const { scene, play } = this.parts
     this.shownStep = step
-    const box = openSpeechBox(scene, VILLAGE_NPCS.cedinho.name, VILLAGE_NPC_VOICE.cedinho, play)
+    const bottom = this.parts.hudBottomRowTop() - TOUR_FEEL.boxOverHud
+    const box = openSpeechBox(scene, VILLAGE_NPCS.cedinho.name, VILLAGE_NPC_VOICE.cedinho, play, bottom)
     // The line stays until the step is done: the last tap only finishes the typing.
     box.say([line], () => {})
+    // A line longer than the box turns its pages by itself and rests on the last, which names the action.
+    box.whileSpeaking((speaking) => {
+      if (!speaking && box.hasNextPage) scene.time.delayedCall(TOUR_FEEL.pageHoldMs, () => this.turnPage(box))
+    })
     this.box = box
     this.skipButton = new PaperButton(scene, TOUR_SKIP_LABEL, SKIP_DEPTH, () => this.parts.skip())
     const { x, y } = this.skipPosition()
@@ -141,6 +151,10 @@ export class CedinhoTour {
     this.hidden = false
     this.update()
     this.refresh()
+  }
+
+  private turnPage(box: DialogBox): void {
+    if (this.box === box && box.hasNextPage) box.advance()
   }
 
   /** The button hangs over the box's top edge, near its right corner. */
@@ -151,13 +165,13 @@ export class CedinhoTour {
     return { x: Math.round(bounds.right - TOUR_FEEL.skipInset - halfWidth), y: Math.round(bounds.top) }
   }
 
-  /** Where the fingertip points: a cell's middle on the ground, or the top of a piece. */
+  /** Where the fingertip points: a cell's middle on the ground, or over a piece's foot at its picture's top. */
   private spotOf(target: NonNullable<ReturnType<typeof tourTarget>>): { x: number; y: number } | undefined {
     if (target.kind === 'cell') return tileToWorld(target.u + CELL_CENTRE, target.v + CELL_CENTRE, this.scratch)
-    const image = this.parts.pieceImage(target.piece)
-    if (!image) return undefined
-    const top = image.getTopCenter(this.scratch)
-    return { x: top.x ?? image.x, y: top.y ?? image.y }
+    const piece = this.parts.piece(target.piece)
+    if (!piece) return undefined
+    const foot = tileToWorld(piece.foot.x, piece.foot.y, this.scratch)
+    return { x: foot.x, y: piece.image.getTopCenter().y ?? piece.image.y }
   }
 
   private close(): void {

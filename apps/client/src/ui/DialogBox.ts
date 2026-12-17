@@ -92,6 +92,11 @@ export class DialogBox {
     this.onSpeaking = listener
   }
 
+  /** Whether a page follows the one on show (a long line runs over several). */
+  get hasNextPage(): boolean {
+    return this.lineIndex + 1 < this.lines.length
+  }
+
   /** Finishes the typing, or goes to the next line. */
   advance(): void {
     if (!this.lineFinished()) {

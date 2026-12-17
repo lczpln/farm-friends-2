@@ -123,28 +123,22 @@ test('dev: the server clock jumps to an hour of the day and the farm shows its l
   }
 })
 
-test("dev: Tio Cedinho's tour walks a new farmer from tilling to the first sale, once (#137)", async ({
-  newFarmer,
-}) => {
+test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, once (#137)", async ({ newFarmer }) => {
   const tag = unique()
   const owner = await newFarmer(`Tour${tag}`, `Sitio Tour ${tag}`)
   const query = `${startingAt(21.5, 21.5)}&tour`
   const errors = await openGame(owner, query)
   try {
-    // Step 1: till a grass cell in the garden (the hand points there).
-    await tourAt(owner, 'arar')
-    await tapTile(owner, PLOT_TAP.u, PLOT_TAP.v)
-    const till = await bubbleOf(owner, 'till')
-    await owner.mouse.click(till.x, till.y)
-    // Step 2: sow a radish in it.
+    // Step 1: sow a radish in the garden's tilled soil (the hand points there).
     await tourAt(owner, 'plantar')
     await plantByDrag(owner, 'semente-rabanete', [[PLOT_TAP.u, PLOT_TAP.v]])
-    // Step 3: water it; then nothing shows while it grows.
+    await waitForWorkDone(owner)
+    // Step 2: water it; then nothing shows while it grows.
     await tourAt(owner, 'regar')
     await tapTile(owner, PLOT_TAP.u, PLOT_TAP.v)
     const water = await bubbleOf(owner, 'water')
     await owner.mouse.click(water.x, water.y)
-    await waitForWorkDone(owner)
+    await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.wet === true, [PLOT.u, PLOT.v])
     await tapTile(owner, OFF_FIELD.u, OFF_FIELD.v)
     await tourAt(owner, null, 'crescer')
     await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
@@ -156,7 +150,7 @@ test("dev: Tio Cedinho's tour walks a new farmer from tilling to the first sale,
     await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.ripe === true, [PLOT.u, PLOT.v])
     const plot = await tileOnPage(owner, PLOT_TAP.u, PLOT_TAP.v)
     await owner.mouse.dblclick(plot.x, plot.y)
-    // Step 4: put the harvest in the shipping box; the first item in ends the tour.
+    // Step 3: put the harvest in the shipping box; the first item in ends the tour.
     await tourAt(owner, 'vender')
     errors.push(...(await openGame(owner, startingAt(BY_THE_BOX.u, BY_THE_BOX.v) + '&tour')))
     await tourAt(owner, 'vender')

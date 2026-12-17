@@ -13,16 +13,20 @@ import {
 export type TourTarget = { kind: 'cell'; u: number; v: number } | { kind: 'piece'; piece: string }
 
 /**
- * Where the hand points for a step of the tour (#137), or null when it points at nothing: a grass cell in the garden
- * to till, a tilled cell to sow, the planted cell to water (the well while the can is empty), the shipping box.
+ * Where the hand points for a step of the tour (#137), or null when it points at nothing: a tilled cell of the garden
+ * to sow (`isTilled` reads the ground, which the map tills), the planted cell to water (the well while the can is empty), the shipping box.
  * Cells are picked nearest the garden's middle, so the hand stays in the same spot while a step lasts.
  */
-export function tourTarget(step: TourStep, doc: PlayerDoc, origin: FieldOrigin, now: EpochMs): TourTarget | null {
+export function tourTarget(
+  step: TourStep,
+  doc: PlayerDoc,
+  origin: FieldOrigin,
+  now: EpochMs,
+  isTilled: (u: number, v: number) => boolean,
+): TourTarget | null {
   switch (step) {
-    case TOUR_STEP.till:
-      return gardenCell(doc, origin, (key) => !doc.tiles[key]?.tilled)
     case TOUR_STEP.plant:
-      return gardenCell(doc, origin, (key) => isTilledEmpty(doc, key))
+      return gardenCell(doc, origin, (key, u, v) => isTilled(u, v) && !hasCrop(doc, key))
     case TOUR_STEP.water: {
       if (doc.tools.canCharges < 1) return { kind: 'piece', piece: FARM_PIECE.well }
       const dry = gardenCell(doc, origin, (key) => hasCrop(doc, key) && (doc.tiles[key]?.wetUntil ?? 0) <= now)
@@ -35,17 +39,16 @@ export function tourTarget(step: TourStep, doc: PlayerDoc, origin: FieldOrigin, 
   }
 }
 
-function isTilledEmpty(doc: PlayerDoc, key: string): boolean {
-  const tile = doc.tiles[key]
-  return tile !== undefined && tile.tilled && tile.crop === null
-}
-
 function hasCrop(doc: PlayerDoc, key: string): boolean {
   return (doc.tiles[key]?.crop ?? null) !== null
 }
 
 /** The garden cell nearest its middle that passes `wanted`, or null. */
-function gardenCell(doc: PlayerDoc, origin: FieldOrigin, wanted: (key: string) => boolean): TourTarget | null {
+function gardenCell(
+  doc: PlayerDoc,
+  origin: FieldOrigin,
+  wanted: (key: string, u: number, v: number) => boolean,
+): TourTarget | null {
   const { u0, v0, u1, v1 } = gardenBounds(origin, doc.garden)
   const midU = (u0 + u1 - 1) / 2
   const midV = (v0 + v1 - 1) / 2
@@ -53,7 +56,7 @@ function gardenCell(doc: PlayerDoc, origin: FieldOrigin, wanted: (key: string) =
   let bestDistance = Number.POSITIVE_INFINITY
   for (let v = v0; v < v1; v++) {
     for (let u = u0; u < u1; u++) {
-      if (!wanted(tileKey(u, v))) continue
+      if (!wanted(tileKey(u, v), u, v)) continue
       const distance = Math.hypot(u - midU, v - midV)
       if (distance < bestDistance) {
         bestDistance = distance
