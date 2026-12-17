@@ -1,3 +1,4 @@
+import { canSpare } from '../social/theft'
 import { grownMsAt, soilWaterOf, stageIndex, type GrowthSpeed } from '../farming/growth'
 import { cropById } from '../items/catalogue'
 import type { EpochMs, FarmTile } from '../player/PlayerDoc'
@@ -8,5 +9,6 @@ export function plotViewOf(tile: FarmTile, now: EpochMs, growth?: GrowthSpeed): 
   const sheet = tile.crop ? cropById(tile.crop.cropId) : undefined
   const stage =
     tile.crop && sheet ? (sheet.stages[stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)] ?? '') : ''
-  return { tilled: tile.tilled, water: soilWaterOf(tile, sheet, now), cropId: sheet?.id ?? '', stage }
+  const spare = tile.crop ? canSpare(tile.crop) : false
+  return { tilled: tile.tilled, water: soilWaterOf(tile, sheet, now), cropId: sheet?.id ?? '', stage, spare }
 }

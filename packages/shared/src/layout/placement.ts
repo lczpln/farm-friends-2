@@ -1,0 +1,142 @@
+import { CollisionGrid } from '../collision/CollisionGrid'
+import { PIECE_REACH_TILES, ZONE_KIND } from '../constants/reach'
+import { GARDEN_START, gardenBounds } from '../farming/garden'
+import { FARM_REFUSAL } from '../farming/plots'
+import { fenceCellsOf, gardenGate, gardenSign } from '../farming/gardenFence'
+import { GROUND_TERRAIN } from '../ground/constants'
+import type { Vec2 } from '../iso/vector'
+import type { GameMap, MapPiece } from '../maps/GameMap'
+import { MAP_ID, MAP_SPAWN } from '../maps/mapIds'
+import { reachableCells, reachesNear } from '../pathfinding/reachable'
+import type { FarmLayout } from '../player/PlayerDoc'
+import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/growthGround'
+import { isWildFrame } from '../wilds/wildSheets'
+import { grownPieces, wildNow } from '../wilds/wildSpots'
+import { layoutWith, pieceOf, withLayout, type PieceRef } from './layout'
+import { blockLaidOutGround, type FarmGroundSource } from './layoutGround'
+
+/** Why a piece may not stand somewhere (#257); the client shows each as its own notice (#258). */
+export const PLACEMENT_REFUSAL = {
+  /** Something is there already: water, the bank, a wild thing, a piece, tilled soil, the garden, or off the map. */
+  occupied: FARM_REFUSAL.spotTaken,
+  /** Too near the gate (#209: a visitor waits there, the dog runs up). */
+  gate: FARM_REFUSAL.nearGate,
+  /** It cuts the walking path from the gate to a door or a thing to use ("Fecha o caminho"). */
+  path: FARM_REFUSAL.cutsPath,
+} as const
+export type PlacementRefusal = (typeof PLACEMENT_REFUSAL)[keyof typeof PLACEMENT_REFUSAL]
+
+/**
+ * Pieces the walking path from the gate must keep reaching (#257): every farm piece with an action (the client's
+ * `ACTIONS_BY_TARGET`, checked by its test; wild things excepted, they come and go) and every door. The mailbox gets
+ * its bubble with #289.
+ */
+export const PATH_TARGETS: readonly string[] = ['casa-pedra', 'poco', 'caixote', 'caixote_sementes', 'caixa-correio']
+
+/**
+ * Where one stands to use a piece, from its foot (tiles), when that is not the foot itself: the house's door step, on
+ * its front left face (read off the casa-pedra picture: the step's foot is about 3 tiles down v from the pivot).
+ */
+export const USE_POINT_OFFSET: Readonly<Partial<Record<string, Vec2>>> = {
+  'casa-pedra': { x: -0.25, y: 3.4 },
+}
+
+/** The farm a placement is checked on: its doc, ground and wild things, and the map as drawn (`wilds.map`). */
+export type PlacementFarm = FarmGroundSource
+
+/**
+ * Whether `ref` may stand at `position` (its foot, tiles) on the farm, with everything else where the doc has it.
+ * One shared check: the client runs it while dragging, the server on every move (#257). Returns null when it may.
+ */
+export function checkPlacement(farm: PlacementFarm, ref: PieceRef, position: Vec2): PlacementRefusal | null {
+  const map = farm.wilds.map
+  if (!map) return PLACEMENT_REFUSAL.occupied
+  const layout = layoutWith(farm.doc.layout, ref, position)
+  const piece = pieceOf(map, layout, ref)
+  if (!piece) return PLACEMENT_REFUSAL.occupied
+  const cells = cellsOfPiece(piece)
+  const taken = takenCells(farm, map, layout, piece)
+  if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
+  if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
+  if (!keepsEveryPath(farm, map, layout)) return PLACEMENT_REFUSAL.path
+  return null
+}
+
+function isOffMap(map: GameMap, { u, v }: Cell): boolean {
+  return u < 0 || v < 0 || u >= map.widthTiles || v >= map.heightTiles
+}
+
+const cellKey = (u: number, v: number): string => `${u},${v}`
+
+/**
+ * Cells a piece may not stand on: other pieces (wild ones while they stand), what grew, the map's blockers and its
+ * water, tilled soil, and the fenced garden with its fence.
+ */
+function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, moving: MapPiece): Set<string> {
+  const taken = new Set<string>()
+  const take = (cells: readonly Cell[]) => {
+    for (const cell of cells) taken.add(cellKey(cell.u, cell.v))
+  }
+  for (let v = 0; v < map.heightTiles; v++) {
+    for (let u = 0; u < map.widthTiles; u++) {
+      if (farm.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) taken.add(cellKey(u, v))
+    }
+  }
+  if (farm.fieldOrigin) {
+    const garden = farm.doc.garden ?? GARDEN_START
+    const { u0, v0, u1, v1 } = gardenBounds(farm.fieldOrigin, garden)
+    for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) taken.add(cellKey(u, v))
+    take(fenceCellsOf(farm.fieldOrigin, garden))
+  }
+  for (const piece of withLayout(map, layout).pieces) {
+    if (piece.id === moving.id) continue
+    if (isWildFrame(piece.piece)) {
+      const spot = farm.wilds.get(piece.id)
+      if (spot && wildNow(farm.doc, farm.ground, spot, farm.now).stage !== null) take(cellsOfPiece(piece))
+      continue
+    }
+    // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
+    if (piece.footprint.length > 0) take(cellsOfPiece(piece))
+  }
+  for (const piece of grownPieces(farm.doc, farm.wilds)) take(cellsOfPiece(piece))
+  for (const blocker of map.blockers) take(cellsUnder(blocker))
+  for (const zone of map.zones) if (zone.kind === ZONE_KIND.water) take(cellsUnder(zone.area))
+  return taken
+}
+
+/** Whether a cell lies within GATE_CLEAR_TILES (Chebyshev) of the gate to the village. */
+function isNearGate(map: GameMap, cell: Cell): boolean {
+  return map.doors.some(
+    (door) =>
+      door.targetMap === MAP_ID.village &&
+      cellsUnder(door.area).some(
+        (gate) => Math.max(Math.abs(gate.u - cell.u), Math.abs(gate.v - cell.v)) <= GATE_CLEAR_TILES,
+      ),
+  )
+}
+
+/** Whether, with the layout, a farmer walking in at the gate still reaches every door and thing to use. */
+function keepsEveryPath(farm: PlacementFarm, map: GameMap, layout: FarmLayout): boolean {
+  const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
+  if (!gate) return true
+  const laid = withLayout(map, layout, new CollisionGrid(map.widthTiles, map.heightTiles))
+  blockLaidOutGround(laid.collision, { ...farm, doc: { ...farm.doc, layout } }, laid)
+  const reached = reachableCells(laid.collision, gate)
+  return usePoints(farm, laid).every((point) => reachesNear(laid.collision, reached, point, PIECE_REACH_TILES))
+}
+
+/** Where one stands to use each thing on the farm: PATH_TARGETS pieces, the garden's gate and its sign. */
+export function usePoints(farm: Pick<PlacementFarm, 'doc' | 'fieldOrigin'>, map: GameMap): Vec2[] {
+  const points: Vec2[] = []
+  for (const piece of map.pieces) {
+    if (!PATH_TARGETS.includes(piece.piece)) continue
+    const offset = USE_POINT_OFFSET[piece.piece]
+    points.push(offset ? { x: piece.position.x + offset.x, y: piece.position.y + offset.y } : piece.position)
+  }
+  if (farm.fieldOrigin) {
+    const garden = farm.doc.garden ?? GARDEN_START
+    const sign = gardenSign(farm.fieldOrigin, garden)
+    points.push(gardenGate(farm.fieldOrigin, garden), { x: sign.u, y: sign.v })
+  }
+  return points
+}

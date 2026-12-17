@@ -13,6 +13,8 @@ export const DEPTH = {
   waterLife: 1.6,
   /** Pieces lying flat on the ground (FLAT_PIECES): under everyone standing, never y-sorted over the farmer. */
   flatPieces: 1.8,
+  /** The outlines on plots that take water while the can is in hand (#154): under the work marks. */
+  waterOutlines: 1.9,
   groundMarkers: 2,
   worldSprites: 10,
   /** Above any y-sorted sprite (world y stays far below these). */

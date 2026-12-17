@@ -22,3 +22,6 @@ export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote', seedCrate: 'ca
 
 /** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */
 export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const
+
+/** Village pieces players use (by atlas frame): the chapel's donation box (#174). */
+export const VILLAGE_PIECE = { donationBox: 'caixa-doacao' } as const

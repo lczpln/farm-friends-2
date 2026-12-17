@@ -1,9 +1,10 @@
+import type { CharacterLook } from '../account/characterLook'
+
 /**
  * Friends (F3, Lucas 2026-12-09): a player asks another by the character's exact name (case and accents do not
  * count, like `nameKey`); the friendship exists only once the other accepts. The server decides everything; these are
  * the routes, answers and room notices both sides read.
  */
-
 /** HTTP routes of friendship, all behind the session cookie. */
 export const FRIEND_ROUTES = {
   /** GET: the player's friends, the requests they received and the ones they sent (`FriendList`). */
@@ -14,6 +15,8 @@ export const FRIEND_ROUTES = {
   accept: '/api/friends/accept',
   /** POST `{ name }`: refuse the request that player sent (they may ask again later). */
   refuse: '/api/friends/refuse',
+  /** POST `GiftRequest`: send a friend units of one Bolsa stack (#195; `GiftReply`, or `error` a `GiftRefusal`). */
+  gift: '/api/friends/gift',
 } as const
 
 /** A player as the friends list shows them: only the character's name (other players' ids never leave the server). */
@@ -21,9 +24,16 @@ export interface FriendEntry {
   name: string
 }
 
-/** A friend also shows their Nível (the player row's mirror, refreshed by the flush every few seconds). */
+/**
+ * A friend as the list shows them (#166): their Nível (the player row's mirror, refreshed by the flush every few
+ * seconds), their farm's name (what a visit asks for), whether they are playing right now (a seat in any room), and
+ * their look (the list cuts their head from it).
+ */
 export interface Friend extends FriendEntry {
   level: number
+  farm: string
+  online: boolean
+  look: CharacterLook
 }
 
 export interface FriendList {
@@ -69,8 +79,32 @@ export const SOCIAL_MSG = {
   friendRequest: 'friendRequest',
   /** server -> player: someone accepted your request (`FriendNotice`). */
   friendAccepted: 'friendAccepted',
+  /** server -> player: a friend sent you a gift, already in your Bolsa (`GiftNotice`, #195). */
+  giftReceived: 'giftReceived',
 } as const
 
 export interface FriendNotice {
   name: string
+}
+
+/** The gift route's body (#195): to whom, and which units of which Bolsa stack. */
+export interface GiftRequest {
+  name: string
+  itemId: string
+  quality: number
+  qty: number
+}
+
+/** The gift route's answer: the friend's name as written, and the gifts left today. */
+export interface GiftReply {
+  name: string
+  giftsLeft: number
+}
+
+/** Told to the friend who got a gift (it is already in their Bolsa: the room sends their doc again). */
+export interface GiftNotice {
+  name: string
+  itemId: string
+  quality: number
+  qty: number
 }

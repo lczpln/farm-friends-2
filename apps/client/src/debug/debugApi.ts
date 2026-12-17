@@ -1,5 +1,5 @@
 import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
@@ -40,6 +40,8 @@ export interface DebugApi {
   pendingWork(): number
   /** The action held as a tool ("Na mão"), or null. */
   toolInHand(): string | null
+  /** Cells ("u,v") outlined as taking water while the can is in hand (#154). */
+  waterOutlined(): string[]
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
   /** What each open bubble does (action, and the seed and count on the planting arc). */
@@ -89,11 +91,21 @@ export interface DebugApi {
   takeOverButtonOnPage(): ScreenPoint | null
   /** The other players drawn in the farm room. */
   otherFarmers(): number
+  /** The loading has left and the farm is in play (a visitor's walk in through the gate has begun). */
+  mapIn(): boolean
+  /** Whether the farm on show is someone else's (a visit). */
+  visiting(): boolean
   /** Farm commands sent and not yet answered by the server. */
   pendingCommands(): number
   cameraScroll(): ScreenPoint
   /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
   farmerPinOnPage(): ScreenPoint | null
+  /** The Nível medal or the menu's Amigos row on the page (null while the menu still moves). */
+  menuPointOnPage(which: 'medal' | 'friendsRow'): ScreenPoint | null
+  /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
+  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): ScreenPoint | null
+  /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
+  giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -167,6 +179,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     pendingWork: () => scene.debugView.pendingWork,
     toolInHand: () => scene.debugView.toolInHand ?? null,
+    waterOutlined: () => scene.debugView.waterOutlined,
     doneButtonOnPage: () => {
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
@@ -232,6 +245,20 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     energyTagCost: () => scene.debugView.energyTag.shownCost,
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
+    visiting: () => scene.debugView.visiting,
+    mapIn: () => scene.mapIn,
+    menuPointOnPage: (which) => {
+      const point = scene.debugView.menuPoint(which)
+      return point && screenToPage(point)
+    },
+    friendButtonOnPage: (name, which) => {
+      const point = scene.debugView.friendButton(name, which)
+      return point && screenToPage(point)
+    },
+    giftButtonOnPage: (which) => {
+      const point = scene.debugView.giftButton(which)
+      return point ? screenToPage(point) : null
+    },
     farmerPinOnPage: () => {
       const pin = scene.debugView.farmerPinCentre()
       return pin ? screenToPage(pin) : null
@@ -242,4 +269,9 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       scene.frozen = frozen
     },
   }
+  // A farm left for another (a visit, a reload of the scene) takes its API with it: checks wait for the next one.
+  const api = window.__ff2
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    if (window.__ff2 === api) window.__ff2 = undefined
+  })
 }

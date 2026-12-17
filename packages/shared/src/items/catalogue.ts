@@ -2,6 +2,10 @@ import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
 import { MATERIALS } from './materials'
+import { COOP_ITEM_ID } from './coop'
+import { EGG_BASE_PRICE } from '../constants/coop'
+import { BARN_ANIMAL, MILK_BASE_PRICE, type BarnAnimalKind } from '../constants/barn'
+import { CHEESE_ITEM_OF, MILK_ITEM_OF, cheeseBasePrice } from './barn'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
 const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]))
@@ -34,6 +38,22 @@ for (const material of MATERIALS) {
 
 for (const id of ORE_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })
+}
+
+items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })
+items.set(COOP_ITEM_ID.ovo, { id: COOP_ITEM_ID.ovo, kind: ITEM_KIND.egg, name: 'Ovo', sellPrice: EGG_BASE_PRICE })
+
+/** Shown names of each kind's milk and cheese (#241). */
+const BARN_ITEM_NAMES: Readonly<Record<BarnAnimalKind, { milk: string; cheese: string }>> = {
+  vaca: { milk: 'Leite de vaca', cheese: 'Queijo' },
+  cabra: { milk: 'Leite de cabra', cheese: 'Queijo de cabra' },
+}
+for (const kind of Object.values(BARN_ANIMAL)) {
+  const milk = MILK_ITEM_OF[kind]
+  const cheese = CHEESE_ITEM_OF[kind]
+  const names = BARN_ITEM_NAMES[kind]
+  items.set(milk, { id: milk, kind: ITEM_KIND.milk, name: names.milk, sellPrice: MILK_BASE_PRICE[kind] })
+  items.set(cheese, { id: cheese, kind: ITEM_KIND.cheese, name: names.cheese, sellPrice: cheeseBasePrice(kind) })
 }
 
 export function cropById(id: string): CropSheet | undefined {

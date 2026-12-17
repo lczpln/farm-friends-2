@@ -1,0 +1,44 @@
+import type { CollisionGrid } from '../collision/CollisionGrid'
+import { GARDEN_START, type FieldOrigin } from '../farming/garden'
+import { gardenFencePieces } from '../farming/gardenFence'
+import type { Ground } from '../ground/Ground'
+import type { GameMap } from '../maps/GameMap'
+import type { EpochMs, GardenSize, PlayerDoc } from '../player/PlayerDoc'
+import { blockFarmGround } from '../wilds/wildCollision'
+import { grownPieces, placeOfWild, wildNow, type WildSpots } from '../wilds/wildSpots'
+
+/** What blocking a farm's ground needs from it. */
+export interface FarmGroundSource {
+  doc: PlayerDoc
+  ground: Ground
+  wilds: WildSpots
+  fieldOrigin?: FieldOrigin
+  now: EpochMs
+}
+
+/**
+ * Blocks a farm's ground again from its doc: `map` as the layout lays it out (withLayout), wild things cleared away
+ * or moved as the doc has them, what grew by itself, and the garden fence at `garden`'s size (the doc's by default).
+ * The server's room and the placement check (#257) both block the ground through this.
+ */
+export function blockLaidOutGround(
+  grid: CollisionGrid,
+  farm: FarmGroundSource,
+  map: GameMap,
+  garden: GardenSize = farm.doc.garden ?? GARDEN_START,
+): void {
+  const { doc, ground, wilds, fieldOrigin, now } = farm
+  const fence = fieldOrigin ? gardenFencePieces(fieldOrigin, garden).map((piece) => piece.footprint) : []
+  blockFarmGround(
+    grid,
+    map,
+    (piece) => {
+      const spot = wilds.get(piece.id)
+      if (!spot) return { cleared: false, at: null }
+      if (wildNow(doc, ground, spot, now).stage === null) return { cleared: true }
+      return { cleared: false, at: placeOfWild(doc, piece.id) }
+    },
+    grownPieces(doc, wilds),
+    fence,
+  )
+}

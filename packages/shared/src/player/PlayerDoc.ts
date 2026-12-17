@@ -10,10 +10,13 @@
  * - Fields marked "provisional" follow design that is still open; their shape may change through a migration.
  */
 import type { Biome, CharacterLook } from '../account'
+import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { CRAFT_IDS } from '../constants/player'
+import type { Vec2 } from '../iso/vector'
+import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 9
+export const PLAYER_DOC_VERSION = 15
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -70,6 +73,89 @@ export interface PlayerDoc {
   seedCrate: SeedCrateState
   /** Tio Cedinho's first-day tour (version 9, #137): the step on show, or `fim` once done or skipped. */
   tour: TourState
+  /** The chicken coop (version 10, #228): its hens, their feeders and nests, and the silo. */
+  coop: CoopState
+  /** The barn (version 11, #241): its cows and goats, their troughs and milk. */
+  barn: BarnState
+  /**
+   * The Brasília day (`brazilDay`) of the last night meal settled for every animal, coop and barn alike (version 11,
+   * moved from the coop); 0 until a built coop or barn is first seen.
+   */
+  mealDay: number
+  /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
+  layout: FarmLayout
+  /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
+  donated: number
+  /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
+  gifts: GiftLedger
+}
+
+/** Gifts sent (#195). */
+export interface GiftLedger {
+  sentToday: DailyCount
+}
+
+/**
+ * The farm's layout (#257, edit mode #209). A map piece with no `moved` entry stands where the map puts it. Read
+ * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
+ */
+export interface FarmLayout {
+  /** The foot (tiles) of each map piece the owner moved, by its Tiled object id. */
+  moved: Record<number, Vec2>
+  /** Pieces that are not in the map: buildings Tio Cedinho builds and machines (#242, #244, #260). */
+  placed: PlacedPiece[]
+  /** The id the next placed piece takes (`PLACED_PIECE_FIRST_ID` and up, never reused). */
+  nextPlacedId: number
+}
+
+/** A piece the map does not have, standing where the owner put it. */
+export interface PlacedPiece {
+  /** `PLACED_PIECE_FIRST_ID` and up: apart from Tiled ids and from things that grew (#147). */
+  id: number
+  /** Its frame in the pieces atlas (its footprint comes from the pieces tileset). */
+  frame: string
+  /** The map it stands on (a farm, or an interior once those exist). */
+  map: MapId
+  /** Its foot, in tiles. */
+  position: Vec2
+}
+
+/** The chicken coop (#228); size 0 = not built yet. */
+export interface CoopState {
+  size: 0 | 4 | 8 | 12
+  hens: Hen[]
+  silo: { built: boolean; portions: number }
+}
+
+/** A hen owns one feeder slot and one nest. */
+export interface Hen {
+  id: number
+  /** Portions in her feeder slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the egg in her nest, or null when empty. */
+  nest: Quality | null
+}
+
+/** The barn (#241); size 0 = not built yet. The number of stalls caps the animals. */
+export interface BarnState {
+  size: BarnSize
+  animals: BarnAnimal[]
+}
+
+/** A cow or goat owns one stall and its trough slot. */
+export interface BarnAnimal {
+  id: number
+  kind: BarnAnimalKind
+  /** Her stall (0 to size - 1). */
+  stall: number
+  /** Portions in her trough slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the milk waiting to be milked, or null when none. */
+  milk: Quality | null
 }
 
 /** Where the player is in Tio Cedinho's first-day tour (tour/firstDayTour.ts). */
@@ -103,8 +189,13 @@ export interface FarmInfo {
   name: string
   /** Drawn at random once, never changes. */
   biome: Biome
-  /** Fixed in-game world coordinate, inside the biome's region (never the player's real location). */
+  /** Fixed in-game world coordinate, inside the biome's block of the world map (never the player's real location). */
   world: WorldPoint
+  /**
+   * The world layout (`WORLD_VERSION`) the point was placed under; absent = before the drawn world map. A farm of an
+   * older layout outside its biome's block is placed again once at boot (#299).
+   */
+  worldVersion?: number
 }
 
 /** The fenced garden's current size inside the field (columns along u+, rows along v+). */
@@ -113,7 +204,7 @@ export interface GardenSize {
   rows: number
 }
 
-/** A point on the simulated world map, in world kilometres (provisional unit until the world map exists). */
+/** A point on the world map (shared `world/`), in km from the grid's north-west corner (x east, y south). */
 export interface WorldPoint {
   x: number
   y: number
@@ -251,6 +342,8 @@ export interface CropState {
   wetMs?: number
   /** Growth gained off season (speed under SLOW_GROWTH_BELOW), within `grownMs` (harvest stars). Missing = 0. */
   slowMs?: number
+  /** Units friends took from this ripening (#191): one theft per plot per ripening. Missing = 0. */
+  stolen?: number
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
@@ -270,8 +363,18 @@ export interface StealLedger {
   lastStoleFrom: Record<PlayerId, EpochMs>
   /** What this player stole today, for the daily cap per thief. */
   takenToday: DailyCount
-  /** What was stolen from this player today, for the ~25 % per-victim cap shared by all thieves. */
+  /** What was stolen from this player today, for the per-victim cap shared by all thieves. */
   lostToday: DailyCount
+  /** Thefts while the player was away, for Danilo's note on their next entry (version 14, #191); emptied once read. */
+  robbed: TheftNote[]
+}
+
+/** One line of Danilo's note about thefts: who took how many of what (#191). */
+export interface TheftNote {
+  /** The thief's character name. */
+  name: string
+  itemId: string
+  qty: number
 }
 
 export interface DailyCount {

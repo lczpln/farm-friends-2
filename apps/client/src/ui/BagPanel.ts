@@ -163,6 +163,15 @@ export class BagPanel {
     return this.sheet.isSettled ? this.sheet.tabCentre(index) : null
   }
 
+  /** The open sheet's top (tabs included) and middle on the screen: a paper over it opens above, clear of it. */
+  get sheetTop(): number {
+    return this.sheet.top
+  }
+
+  get sheetCentreX(): number {
+    return this.sheet.centreX
+  }
+
   /** The Bolsa button's top edge on the screen: what floats over the world keeps above it. */
   get buttonTop(): number {
     return this.button.corner.top

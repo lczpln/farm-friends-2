@@ -10,9 +10,24 @@ export const ITEM_KIND = {
   material: 'material',
   /** What the mine gives (copper, silver, gold): smelted into bars, never sold to Danilo in the beta (mine.md). */
   ore: 'ore',
+  /** Racao for the coop's hens (#228): not sold, bought from Tia Lurdinha or ground from milho and capim. */
+  feed: 'feed',
+  /** Eggs from the coop (#228): quality tiers like crops, sold in the shipping box. */
+  egg: 'egg',
+  /** Milk buckets from the barn (#241): quality tiers by the animal's streak, sold in the shipping box. */
+  milk: 'milk',
+  /** Cheese from the press (#241, #246): the milk's tier, sold in the shipping box. */
+  cheese: 'cheese',
 } as const
 /** Kinds the shipping box takes. */
-export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
+export const SELLABLE_KINDS: readonly ItemKind[] = [
+  ITEM_KIND.crop,
+  ITEM_KIND.fish,
+  ITEM_KIND.material,
+  ITEM_KIND.egg,
+  ITEM_KIND.milk,
+  ITEM_KIND.cheese,
+]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 
 /** How thirsty a crop is (crops-balance.md): a watering lasts longer for low-water crops. */

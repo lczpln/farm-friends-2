@@ -3,12 +3,21 @@ import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { FARMER_PIN, UI_DEPTH } from '../constants/ui'
 import { drawPaperDisc } from '../interaction/paperBubbleTexture'
 import { DropShadow } from './hud/DropShadow'
-import { ensurePinTailTexture, paintFarmerPortrait } from './farmerPinTextures'
+import { ensurePinTailTexture } from './farmerPinTextures'
+import { paintHeadPortrait, type HeadCut } from './headPortrait'
 import { isOutside, pinSpot, snapAngle, type PinSpot, type ScreenBox } from './farmerPinPlacement'
 import { pressFeel } from './kit/feel'
 
 /** The screen's free band for the pin: from under the HUD at the top to over the Bolsa at the bottom (screen px). */
 export type FreeBand = () => { top: number; bottom: number }
+
+const PIN_CUT: HeadCut = {
+  key: FARMER_PIN.portraitKey,
+  frame: FARMER_PIN.portraitFrame,
+  radius: FARMER_PIN.portraitRadius,
+  focusBelowHead: FARMER_PIN.portraitFocusBelowHead,
+  headAboveFoot: FARMER_HEAD_ABOVE_FOOT,
+}
 
 /**
  * The farmer's pin (Lucas, 2026-12-10): while a pan leaves the farmer off the screen, a paper bubble with their head
@@ -114,7 +123,13 @@ export class FarmerPin {
     this.portraitKey = key
     // A packed look's frames are trimmed: the foot sits in the untrimmed frame (`realWidth`), which the stamp keeps.
     const frame = this.scene.textures.getFrame(key, FARMER_PIN.portraitFrame)
-    paintFarmerPortrait(this.scene, key, this.farmer.originX * frame.realWidth, this.farmer.originY * frame.realHeight)
+    paintHeadPortrait(
+      this.scene,
+      PIN_CUT,
+      key,
+      this.farmer.originX * frame.realWidth,
+      this.farmer.originY * frame.realHeight,
+    )
     this.portrait.setTexture(FARMER_PIN.portraitKey).setAlpha(1)
   }
 

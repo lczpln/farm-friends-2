@@ -12,12 +12,17 @@ import {
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+import { feedAnimal, settleAnimals } from '../animals/animals'
+import { milkAnimal } from '../barn/barn'
+import { movePiece } from '../layout/moveRules'
+import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
 import { touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
+import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -36,6 +41,8 @@ export interface CommandOutcome {
   gardenStep?: GardenStep
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
+  /** What a friend took from the plot (#191). */
+  stolen?: StolenUnit
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -90,11 +97,29 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.readNote:
       markPayoutSeen(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.readThefts:
+      readTheftNote(ctx.doc)
+      return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.robbed: {
+      const result = robPlot(ctx, command.u, command.v, command.thief, command.away)
+      return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
+    }
+    case FARM_COMMAND.alimentar:
+      return outcome(feedAnimal(ctx.doc, command.target))
+    case FARM_COMMAND.pegarOvo:
+      return outcome(takeEgg(ctx.doc, command.hen))
+    case FARM_COMMAND.guardarNoSilo:
+      return outcome(storeInSilo(ctx.doc, command.portions))
+    case FARM_COMMAND.ordenhar:
+      return outcome(milkAnimal(ctx.doc, command.animal))
+    case FARM_COMMAND.mover:
+      return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)
+      settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])

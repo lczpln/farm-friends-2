@@ -170,6 +170,16 @@ export class BagSheet {
     )
   }
 
+  /** The sheet's top on the screen with its tabs (and its middle): what opens above it keeps clear of them. */
+  get top(): number {
+    const tabTops = this.tabs.flatMap((tab) => [tab.paper, tab.openPaper].filter((p) => p.visible).map((p) => p.y))
+    return Math.min(this.frame.y, ...tabTops)
+  }
+
+  get centreX(): number {
+    return this.frame.x + this.frame.width / 2
+  }
+
   tabCentre(index: number): { x: number; y: number } | null {
     const tab = this.tabs[index]
     const shown = index === this.active ? tab?.openPaper : tab?.paper
