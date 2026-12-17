@@ -16,13 +16,37 @@
  },
  "materials": {
   "fundo": "@contorno",
+  "fundo-luz": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0
+   }
+  },
+  "sombra-borda": "@terra-molhada",
   "parede": {
    "material": "plain",
    "values": {
-    "color": "@pedra-1",
+    "color": "@pedra",
     "amplitude": 0.05
    }
   },
+  "parede-funda": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0.05
+   }
+  },
+  "sombra-borda-lado": "@contorno",
+  "parede-lado": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0.05
+   }
+  },
+  "parede-funda-lado": "@terra-molhada",
   "madeira": {
    "material": "madeira-kit",
    "uvTurn": true,
@@ -30,19 +54,8 @@
     "color": "@madeira-escura"
    }
   },
-  "escada": {
-   "material": "madeira-kit",
-   "values": {
-    "color": "@madeira"
-   }
-  },
-  "parede-sombra": {
-   "material": "plain",
-   "values": {
-    "color": "@pedra-3",
-    "amplitude": 0.05
-   }
-  }
+  "trilho": "@madeira-escura",
+  "degrau": "@palha"
  },
  "presets": {
   "Buraco": {
