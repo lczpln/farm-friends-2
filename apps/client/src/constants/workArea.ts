@@ -1,4 +1,4 @@
-import { atDensity, type AreaTool } from '@ff2/shared'
+import { ART_DENSITY, atDensity, type AreaTool, type WorkAreaShape } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 
 /** The tool each area action belongs to (#401): the hoe tills, the can waters. */
@@ -25,28 +25,30 @@ export const AREA_FEEL = {
 /** The area slot on the tool chip and its fan of shapes (#401). */
 export const AREA_SLOT = {
   key: 'hud-area-slot',
-  size: atDensity(14),
-  /** The glyph: one tiny iso diamond per plot (rows of screen px, widest in the middle), stepped as on the ground. */
+  size: atDensity(16),
+  /**
+   * The glyph: one small iso diamond per plot (rows of screen px, widest in the middle), stepped as on the ground with
+   * at least one art px of air between plots, each shape at its own size so it fills about three quarters of the slot
+   * (critic r2: readable blind in a second).
+   */
   dotKey: 'hud-area-glyph',
-  diamond: { rows: [2, 6, 8, 6, 2], stepX: 5, stepY: 3 } as { rows: readonly number[]; stepX: number; stepY: number },
-  /** A padlock on a locked shape's slot (screen px rects: shackle, then body). */
-  lock: {
-    key: 'hud-area-lock',
-    width: 10,
-    height: 12,
-    rects: [
-      [2, 0, 6, 2],
-      [2, 0, 2, 6],
-      [6, 0, 2, 6],
-      [0, 5, 10, 7],
-    ] as readonly (readonly [number, number, number, number])[],
-  },
+  glyph: {
+    one: { rows: [4, 8, 12, 16, 16, 12, 8, 4], stepX: 0, stepY: 0 },
+    line: { rows: [2, 6, 10, 6, 2], stepX: 7, stepY: 4 },
+    cross: { rows: [2, 6, 10, 6, 2], stepX: 7, stepY: 4 },
+    square: { rows: [2, 6, 2], stepX: 5, stepY: 3 },
+  } as Readonly<Record<WorkAreaShape, { rows: readonly number[]; stepX: number; stepY: number }>>,
   /** The fan above the chip: one slot per shape, this far apart, this high over the chip's top. */
-  fanStep: atDensity(17),
+  fanStep: atDensity(19),
   fanLift: atDensity(12),
   fanPopMs: 140,
-  /** A locked shape in the fan is a little faint, with a padlock and "Nível N" on paper above it (critic r1). */
+  /**
+   * A locked shape in the fan: the slot a little faint, its glyph faded behind the padlock (the visitors' padlock of
+   * #405, at art scale) centred on it, and "Nível N" on paper above (critic r1, r2).
+   */
   lockedAlpha: 0.8,
+  lockedGlyphAlpha: 0.3,
+  lockScale: ART_DENSITY,
   captionGap: atDensity(2),
 } as const
 
@@ -59,7 +61,12 @@ export const AREA_PREVIEW = {
   key: 'area-preview-cell',
   skippedKey: 'area-preview-skipped',
   /** A skipped cell's line breaks every this many px. */
-  dash: atDensity(2),
+  dash: atDensity(4),
+  /**
+   * A small cream X in the middle of a skipped cell, on a dark contour (critic r2: the dashes alone vanish on wet
+   * soil): arms this long from the centre, strokes this thick.
+   */
+  skipCross: { arm: atDensity(3), stroke: atDensity(1), contour: atDensity(0.5) },
   /** A worked cell's inside, faint. */
   fillAlpha: 0.4,
   skippedAlpha: 0.55,

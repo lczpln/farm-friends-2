@@ -8,6 +8,8 @@ import { paintDiamondTexture } from '../work/workMarkTextures'
 
 const CELL_CENTRE = 0.5
 const NOTHING = 0
+const HEX = 16
+const HEX_DIGITS = 6
 
 /** A cell of the outline: worked, or skipped (outside the garden, a wild in the way, already done, past the water). */
 export interface PreviewCell extends Cell {
@@ -47,6 +49,7 @@ export class AreaPreview {
       },
       AREA_PREVIEW.dash,
     )
+    drawSkipCross(scene, AREA_PREVIEW.skippedKey)
     for (let i = 0; i < AREA_PREVIEW.pool; i++) {
       this.cells.push(scene.add.image(0, 0, AREA_PREVIEW.key).setDepth(DEPTH.groundMarkers).setVisible(false))
     }
@@ -87,4 +90,27 @@ export class AreaPreview {
     this.shownKey = ''
     for (const image of this.cells) image.setVisible(false)
   }
+}
+
+/** Puts the skipped cell's small X in the middle of its texture: the contour first, the cream strokes over it. */
+function drawSkipCross(scene: Phaser.Scene, key: string): void {
+  const texture = scene.textures.get(key) as Phaser.Textures.CanvasTexture
+  const context = texture.getContext()
+  const { arm, stroke, contour } = AREA_PREVIEW.skipCross
+  const centreX = TILE_WIDTH / 2
+  const centreY = TILE_HEIGHT / 2
+  const paint = (colour: number, alpha: number, grow: number): void => {
+    context.globalAlpha = alpha
+    context.fillStyle = `#${colour.toString(HEX).padStart(HEX_DIGITS, '0')}`
+    for (let step = -arm; step < arm; step += stroke) {
+      for (const side of [1, -1]) {
+        const x = centreX + step * side - (side < 0 ? stroke : 0)
+        context.fillRect(x - grow, centreY + step - grow, stroke + 2 * grow, stroke + 2 * grow)
+      }
+    }
+  }
+  paint(TAP_OUTLINE.colours.contour, TAP_OUTLINE.alpha.contour, contour)
+  paint(TAP_OUTLINE.colours.line, TAP_OUTLINE.alpha.line, 0)
+  context.globalAlpha = 1
+  texture.refresh()
 }

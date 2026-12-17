@@ -6,7 +6,9 @@ import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { AreaChoice } from '../../farm/ToolAreas'
 import { ensurePressedSlotTexture } from '../kit/pressedSlot'
 import { PaperLabel } from '../kit/PaperLabel'
-import { ensureAreaGlyph, ensureLockTexture } from './areaGlyphs'
+import { ensureAreaGlyph } from './areaGlyphs'
+import { LOCK_BADGE } from '../../constants/interaction'
+import { createLockBadgeTexture } from '../../interaction/lockBadgeTexture'
 
 interface FanSlot {
   slot: Phaser.GameObjects.Image
@@ -55,24 +57,30 @@ export class AreaFan {
         .image(x, y, ensureAreaGlyph(this.scene, choice.shape))
         .setScrollFactor(0)
         .setDepth(depth + 1)
-        .setAlpha(alpha)
+        .setAlpha(choice.lockedUntil === undefined ? 1 : AREA_SLOT.lockedGlyphAlpha)
       let lock: Phaser.GameObjects.Image | undefined
       if (choice.lockedUntil === undefined) {
         slot.setInteractive({ useHandCursor: true })
         slot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.onPick(choice.shape))
       } else {
-        // The padlock sits on the slot's lower right corner; the Nível that opens it on paper above, clear of the chip.
+        // The padlock in the middle of the slot over the faded glyph; the Nível that opens it on paper above the fan.
         const half = AREA_SLOT.size / 2
+        createLockBadgeTexture(this.scene)
         lock = this.scene.add
-          .image(x + half, y + half, ensureLockTexture(this.scene))
+          .image(x, y, LOCK_BADGE.key)
           .setScrollFactor(0)
           .setDepth(depth + 2)
         const top = y - half - AREA_SLOT.captionGap - FEEL.toastHeight
         this.caption.showAt(AREA_TEXT.locked(choice.lockedUntil), x, top)
       }
-      for (const part of [slot, glyph, ...(lock ? [lock] : [])]) {
+      const parts: [Phaser.GameObjects.Image, number][] = [
+        [slot, 1],
+        [glyph, 1],
+      ]
+      if (lock) parts.push([lock, AREA_SLOT.lockScale])
+      for (const [part, scale] of parts) {
         part.setScale(0)
-        this.scene.tweens.add({ targets: part, scale: 1, duration: AREA_SLOT.fanPopMs, ease: 'Back.easeOut' })
+        this.scene.tweens.add({ targets: part, scale, duration: AREA_SLOT.fanPopMs, ease: 'Back.easeOut' })
       }
       return { slot, glyph, lock, choice }
     })
