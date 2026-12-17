@@ -18,9 +18,9 @@
     ],
     "shade": 0.2,
     "legend": {
-     "A": "@madeira-1",
-     "B": "@madeira-2",
-     "C": "@madeira-3",
+     "A": "@madeira-2",
+     "B": "@madeira-3",
+     "C": "@madeira-4",
      "D": "@terra-3",
      "E": "@terra-4",
      "F": "@terra",

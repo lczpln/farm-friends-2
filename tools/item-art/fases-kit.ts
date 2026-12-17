@@ -128,7 +128,7 @@ export function treeSeedMound(): Canvas {
   })
   // the seed's top: two tones of brown and the packet's glint
   tiltedBall(c, at[0], at[1], r[0], r[1], tilt, 'madeira', {
-    base: -2,
+    base: -3,
     range: 1,
     glint: ['palha', 2],
     cut: (_x, y) => y > at[1],
