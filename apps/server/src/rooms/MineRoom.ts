@@ -14,6 +14,7 @@ import {
   hitMineRock,
   type CorrectMessage,
   type DocMessage,
+  type GameMap,
   type Location,
   type MineHitAppliedReply,
   type MineRock,
@@ -64,7 +65,7 @@ type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
  * day, so leaving and coming back or another copy of the floor gives no fresh rocks). The server decides: it checks
  * every step against the floor's map and every blow against where the miner stands, their pickaxe, Nível and energy;
  * the energy, XP and ore go to the miner's own doc through the GameStore, and the answer is `mine-hit-applied` or the
- * farm's `refused` with the whole doc. Floors share the test map and test rocks until the real ones land (#180, #181).
+ * farm's `refused` with the whole doc. Each band of five floors has its own map (#180); every floor shows the test rocks until the day's draw lands (#181).
  */
 export abstract class MineRoom extends Room<{ state: MineRoomState; client: MineClient }> {
   protected abstract readonly deps: MineRoomDeps
@@ -73,10 +74,14 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new MineRoomState()
   private floor = 0
+  /** The map of this floor's band. */
+  private map!: GameMap
   private rocks = new Map<number, MineRock>()
 
   override onCreate(options: MineRoomOptions): void {
     this.floor = options.floor
+    this.map = this.deps.maps.mineFloor(this.floor)
+    this.state.floor = this.floor
     for (const rock of MINE_TEST_ROCKS) {
       this.rocks.set(rock.id, rock)
       this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
@@ -153,7 +158,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   private onMove(client: MineClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.deps.maps.mine.collision, client.userData!.steps, this.deps.now())
+    const result = applyMove(farmer, message, this.map.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
@@ -197,7 +202,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
 
   private onTravel(client: MineClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.deps.maps.mine, client.userData, farmer, message)
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -222,7 +227,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   /** Where the doc left them in the mine, else at the foot of the way in. */
   private arrivalOf(location: Location): { x: number; y: number } {
     if (location.mapId === MAP_ID.mine) return location
-    return this.deps.maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
+    return this.map.spawns.get(MAP_SPAWN.mineFromVillage)!
   }
 }
 

@@ -28,6 +28,10 @@ SINK = 1 / (math.tan(math.radians(PITCH)) * math.sqrt(2))
 HOLE = 14.0            # the shaft's inner side
 COLLAR_W = 4.0         # timber beams round the mouth: hole + collar = one tile
 COLLAR_H = 1.6
+COLLAR_STEP = 1.2      # the shaded lip the collar steps down to at the mouth
+COLLAR_STEP_H = 0.7
+EDGE_W = 1.0           # the lit edge along the near beams' outer side
+EDGE_H = 0.2
 # The far walls, top to bottom: the collar's shadow, the lit rock, the rock going dark, then the black floor.
 WALL_BANDS = (("sombra-borda", 0.4), ("parede", 1.4), ("parede-funda", 2.6))
 LIGHT_SPOT = 3.0       # the daylight falling on the floor: its side
@@ -108,12 +112,25 @@ def shaft(ladder):
              lift + FLAT / 2, side_walls[band])
         lift += FLAT
 
-    # the timber collar round the mouth, its long beams front and back over the short ones
+    # the timber collar round the mouth, its long beams front and back over the short ones; each steps down into the
+    # mouth (a lower, shaded lip, so the collar has depth) and the near beam's outer edge catches the light (critic, #180)
     outer = HOLE + 2 * COLLAR_W
-    art_box("viga-fundo", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, -HALF - COLLAR_W / 2), beam)
-    art_box("viga-frente", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, HALF + COLLAR_W / 2), beam)
-    art_box("viga-esquerda", (COLLAR_W, COLLAR_H, HOLE), (-HALF - COLLAR_W / 2, COLLAR_H / 2, 0), beam)
-    art_box("viga-direita", (COLLAR_W, COLLAR_H, HOLE), (HALF + COLLAR_W / 2, COLLAR_H / 2, 0), beam)
+    top_w = COLLAR_W - COLLAR_STEP
+    lip = material("madeira-sombra", (0.4, 0.22, 0.12))
+    edge = material("aresta", (0.8, 0.55, 0.3))
+    art_box("viga-fundo", (outer, COLLAR_H, top_w), (0, COLLAR_H / 2, -HALF - COLLAR_STEP - top_w / 2), beam)
+    art_box("viga-frente", (outer, COLLAR_H, top_w), (0, COLLAR_H / 2, HALF + COLLAR_STEP + top_w / 2), beam)
+    art_box("viga-esquerda", (top_w, COLLAR_H, HOLE + 2 * COLLAR_STEP),
+            (-HALF - COLLAR_STEP - top_w / 2, COLLAR_H / 2, 0), beam)
+    art_box("viga-direita", (top_w, COLLAR_H, HOLE + 2 * COLLAR_STEP),
+            (HALF + COLLAR_STEP + top_w / 2, COLLAR_H / 2, 0), beam)
+    inner = HOLE + 2 * COLLAR_STEP
+    art_box("degrau-fundo", (inner, COLLAR_STEP_H, COLLAR_STEP), (0, COLLAR_STEP_H / 2, -HALF - COLLAR_STEP / 2), lip)
+    art_box("degrau-frente", (inner, COLLAR_STEP_H, COLLAR_STEP), (0, COLLAR_STEP_H / 2, HALF + COLLAR_STEP / 2), lip)
+    art_box("degrau-esquerda", (COLLAR_STEP, COLLAR_STEP_H, HOLE), (-HALF - COLLAR_STEP / 2, COLLAR_STEP_H / 2, 0), lip)
+    art_box("degrau-direita", (COLLAR_STEP, COLLAR_STEP_H, HOLE), (HALF + COLLAR_STEP / 2, COLLAR_STEP_H / 2, 0), lip)
+    art_box("aresta-frente", (outer, EDGE_H, EDGE_W), (0, COLLAR_H + EDGE_H / 2, HALF + COLLAR_W - EDGE_W / 2), edge)
+    art_box("aresta-direita", (EDGE_W, EDGE_H, outer), (HALF + COLLAR_W - EDGE_W / 2, COLLAR_H + EDGE_H / 2, 0), edge)
 
     if ladder:
         # Dark rails, light rungs (they read against the black). Above the ground only the rails' tops stand out of the

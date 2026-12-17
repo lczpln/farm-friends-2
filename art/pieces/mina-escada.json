@@ -55,7 +55,23 @@
    }
   },
   "trilho": "@madeira-escura",
-  "degrau": "@palha"
+  "degrau": "@palha",
+  "madeira-sombra": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": -0.25
+   }
+  },
+  "aresta": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.22
+   }
+  }
  },
  "presets": {
   "Buraco": {

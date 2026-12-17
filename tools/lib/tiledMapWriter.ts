@@ -1,5 +1,5 @@
 /**
- * Writes Tiled iso maps (.tmj) for the map tools (make-farm-map.ts, make-village-map.ts): the ground laid from
+ * Writes Tiled iso maps (.tmj) for the map tools (make-farm-map.ts, make-village-map.ts, make-mine-map.ts): the ground laid from
  * terrain cells through @ff2/shared's Ground, pieces as tile objects of atelier's pieces tileset (embedded, as Phaser
  * needs), and the spawns, zones and doors the game reads. Run `pnpm art:export` first so both tilesets are current.
  */
@@ -69,9 +69,9 @@ interface TilesetFile {
 const readTileset = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as TilesetFile
 
 /** Lays ground cells by terrain; three terrains never meet in a cell (atelier draws no tile there). */
-export function newGround(width: number, height: number): Ground {
+export function newGround(width: number, height: number, fill?: string): Ground {
   const info = JSON.parse(readFileSync(GROUND_INFO_FILE, 'utf8')) as GroundTilesetData
-  return new Ground(new GroundTileset(info), width, height)
+  return new Ground(new GroundTileset(info), width, height, fill)
 }
 
 export function layCells(ground: Ground, cells: readonly [number, number][], terrain: string): void {

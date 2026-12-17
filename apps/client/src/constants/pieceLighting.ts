@@ -80,6 +80,7 @@ export interface LampLight {
 export const LAMP_LIGHTS: Partial<Record<LightKind, LampLight>> = {
   lantern: { colour: 0xffb060, radius: 70, z: 20, intensity: 0.8 },
   forge: { colour: 0xff8040, radius: 120, z: 18, intensity: 1.2 },
+  torch: { colour: 0xffa050, radius: 110, z: 20, intensity: 1 },
 }
 /**
  * The night's light map multiplies a lamp's light afterwards (blue): a lamp's colour divides out this share of it, so

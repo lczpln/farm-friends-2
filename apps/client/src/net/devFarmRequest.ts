@@ -1,8 +1,9 @@
-import type { JoinFarmRequest } from '@ff2/shared'
+import type { JoinFarmRequest, JoinMineRequest } from '@ff2/shared'
 import { DEV_LOGIN_ENABLED } from '../constants/account'
 import { DEBUG_QUERY_FLAG } from '../constants/debug'
 import {
   DEV_LETTER_PARAM,
+  DEV_MINE_PARAM,
   DEV_LEVEL_PARAM,
   DEV_REIS_PARAM,
   DEV_TIERS_PARAM,
@@ -16,7 +17,7 @@ import {
  * `?inicio=<u>,<v>` starts the owner on that ground point (tiles) so a scripted check skips the walk there,
  * `?nivel=<n>` and `?reis=<n>` start the owner at that Nível and with that purse (Lucas, 2026-12-15), `?carta=<unlock>`
  * has a letter about it waiting in the mailbox (#289), `?ferramentas=enxada:1,regador:3` gives the hoe and the can
- * those tiers (#401), and `?debug`
+ * those tiers (#401), `?mina=<floor>` puts the player in the mine (#180), and `?debug`
  * starts past Tio Cedinho's tour unless `?tour` asks for it (#137): scripted checks skip it as they skip the entry.
  * Other builds always ask for their own farm, from where the farmer was.
  */
@@ -36,7 +37,15 @@ export function devFarmRequest(search: string): JoinFarmRequest {
     request.startAs = { level, reis, letter, ...(tiers && { tiers }) }
   }
   if (query.has(DEBUG_QUERY_FLAG) && !query.has(DEV_TOUR_PARAM)) request.skipTour = true
+  if (query.has(DEV_MINE_PARAM)) request.startInMine = true
   return request
+}
+
+/** The mine floor a dev-login build asks for with `?mina=<floor>` (#180); other builds start on the first. */
+export function devMineRequest(search: string): JoinMineRequest {
+  if (!DEV_LOGIN_ENABLED) return {}
+  const floor = numberParam(new URLSearchParams(search), DEV_MINE_PARAM)
+  return floor === undefined ? {} : { floor }
 }
 
 function numberParam(query: URLSearchParams, name: string): number | undefined {
