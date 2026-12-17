@@ -76,6 +76,8 @@ export const FARM_REFUSAL = {
   tooSoon: 'too-soon',
   /** Weeds (or a stump) stand in the cell: cut them first (Lucas 2026-12-10). */
   wildInTheWay: 'wild-in-the-way',
+  /** A tree seed needs free grass with room around it: nothing beside it and no tree near (#150). */
+  noRoomForTree: 'no-room-for-tree',
   notWild: 'not-wild',
   nothingToCut: 'nothing-to-cut',
   toolTooWeak: 'tool-too-weak',

@@ -1,18 +1,22 @@
 import {
+  areTreesTooClose,
   applyTilesToGround,
   checkHarvest,
   checkPlant,
+  checkPlantTree,
   checkTill,
   checkWater,
   cropOfSeed,
   ENERGY_COST,
   energyAt,
   FARM_COMMAND,
+  FARM_REFUSAL,
   farmContext,
   GROUND_TERRAIN,
   seasonGrowth,
   takesWater,
   tileKey,
+  TREE_PLANT_ENERGY,
   type FarmContext,
   type FarmRefusal,
   type Ground,
@@ -44,6 +48,7 @@ const ENERGY_BY_ACTION: Partial<Record<ActionId, number>> = {
   [ACTION.plant]: ENERGY_COST.plant,
   [ACTION.water]: ENERGY_COST.water,
   [ACTION.harvest]: ENERGY_COST.harvest,
+  [ACTION.plantTree]: TREE_PLANT_ENERGY,
 }
 
 /**
@@ -94,6 +99,13 @@ export class FarmPlots {
     const ctx = this.context()
     const refusal = this.checkOne(ctx, job)
     if (refusal) return refusal
+    // Seeds marked but not planted yet keep their room too (#150).
+    if (
+      job.action === ACTION.plantTree &&
+      waiting.some((other) => other.action === job.action && areTreesTooClose(other, job))
+    ) {
+      return FARM_REFUSAL.noRoomForTree
+    }
     const energy = waiting.reduce((sum, other) => sum + this.energyOf(other.action), this.energyOf(job.action))
     if (energy > energyAt(ctx.doc.energy, ctx.now)) return 'no-energy'
     if (canRunsDry(ctx.doc.tools.canCharges, job, waiting)) return 'can-empty'
@@ -189,6 +201,7 @@ export class FarmPlots {
     if (job.action === ACTION.water) return checkWater(ctx, job.u, job.v)
     if (job.action === ACTION.harvest) return checkHarvest(ctx, job.u, job.v)
     if (job.action === ACTION.plant) return checkPlant(ctx, job.u, job.v, job.seedId ?? '')
+    if (job.action === ACTION.plantTree) return checkPlantTree(ctx, job.u, job.v)
     return null
   }
 }
@@ -216,5 +229,6 @@ function commandOf(job: PlotJob): PlayerCommand | null {
   if (job.action === ACTION.water) return { type: FARM_COMMAND.water, u, v }
   if (job.action === ACTION.harvest) return { type: FARM_COMMAND.harvest, u, v }
   if (job.action === ACTION.plant) return { type: FARM_COMMAND.plant, u, v, seedId: job.seedId ?? '' }
+  if (job.action === ACTION.plantTree) return { type: FARM_COMMAND.plantTree, u, v }
   return null
 }
