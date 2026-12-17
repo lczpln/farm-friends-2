@@ -12,7 +12,6 @@
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { ForgeTool } from '../constants/tools'
-import type { CRAFT_IDS } from '../constants/player'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
@@ -25,7 +24,6 @@ export const PLAYER_DOC_VERSION = 19
 export type EpochMs = number
 /** A player's id is their auth user id. */
 export type PlayerId = string
-export type CraftId = (typeof CRAFT_IDS)[number]
 /** Harvest quality tier, 0 (plain) to QUALITY_TIERS - 1. */
 export type Quality = number
 
@@ -39,7 +37,6 @@ export interface PlayerDoc {
   /** Where the character was when they left; sleeping in bed is in `energy.sleep`. */
   location: Location
   progress: LevelProgress
-  crafts: Record<CraftId, CraftProgress>
   wallet: Wallet
   energy: EnergyState
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
@@ -284,11 +281,6 @@ export interface LevelProgress {
   restedXp: number
   /** When the game last saw the player playing (rested XP counts the time away from it). */
   seenAt?: EpochMs
-}
-
-export interface CraftProgress {
-  level: number
-  xp: number
 }
 
 export interface Wallet {

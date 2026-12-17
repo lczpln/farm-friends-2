@@ -4,12 +4,8 @@ import { MAP_ID } from '../maps/mapIds'
  * Values marked "proposed" are still open in design and may change in a later doc migration.
  */
 
-/** Farm level (Nível): the only number on the HUD; gates unlocks (levels PR 8, decided). */
+/** Farm level (Nível): the one level, fed by all work (no crafts since #404); gates unlocks (levels PR 8, decided). */
 export const START_LEVEL = 1
-
-/** The crafts (ofícios): only fishing and cooking (Lucas, 2026-12-06); cutting and mining feed the Nível. */
-export const CRAFT_IDS = ['pesca', 'cozinha'] as const
-export const START_CRAFT_LEVEL = 1
 
 /** Energy bar (design 6g, decided: 100 at start, grows every few levels). */
 export const START_ENERGY_MAX = 100

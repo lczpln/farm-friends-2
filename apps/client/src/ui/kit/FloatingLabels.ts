@@ -28,6 +28,11 @@ export class FloatingLabels {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
+  /** The texts on show now (scripted checks). */
+  shownTexts(): string[] {
+    return [...this.live].map((label) => label.text.text)
+  }
+
   /** A label rises from `at` (its middle) and is cut at the end; a notice may stay up longer. */
   rise(message: string, at: ScreenPoint, iconId?: string, durationMs: number = FLOAT_LABEL.riseMs): void {
     const label = this.show(message, at, iconId)
@@ -146,13 +151,13 @@ export class FloatingLabels {
   private take(): Label {
     const free = this.pool.pop()
     if (free) return free
-    const text = addScreenText(this.scene, HUD_FONT_KEY).setDepth(UI_DEPTH + 9)
+    const text = addScreenText(this.scene, HUD_FONT_KEY).setDepth(UI_DEPTH + FLOAT_LABEL.layer)
     const icon = this.scene.add
       .image(0, 0, ICONS_KEY)
       .setOrigin(0, 0)
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + 9)
-    const tag = addScreenText(this.scene, BUTTON_FONT_KEY).setDepth(UI_DEPTH + 9)
+      .setDepth(UI_DEPTH + FLOAT_LABEL.layer)
+    const tag = addScreenText(this.scene, BUTTON_FONT_KEY).setDepth(UI_DEPTH + FLOAT_LABEL.layer)
     return { text, icon, hasIcon: false, tag, hasTag: false, x: 0, y: 0 }
   }
 }

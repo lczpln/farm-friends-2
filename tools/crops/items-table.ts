@@ -23,10 +23,6 @@ function table(header: readonly Cell[], rows: readonly (readonly Cell[])[]): str
   ]
 }
 
-function range(from: number, to: number): number[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i)
-}
-
 export function itemTables(): string[] {
   const out: string[] = []
   const heading = (text: string) => out.push(`${text}\n`)
@@ -188,21 +184,20 @@ export function itemTables(): string[] {
     ),
   )
 
-  heading('### Food (all known from the start; making a dish needs its cooking level)')
+  heading('### Food (all known from the start; a dish opens at its reference Nível, #404)')
   out.push(
     ...table(
-      ['Dish', 'Cooking level', 'Ingredients', 'Energy', 'Buff kind', 'Buff', 'Lasts'],
-      cat.RECIPES.map(([d, lv, i, e, k, b, h]) => [d, lv || '—', i, e, k, b, h ? `${h} h` : '—']),
-    ),
-  )
-  const cookingLevels = range(2, cat.COOKING_MAX_LEVEL)
-  out.push(
-    ...table(
-      ['Cooking level', ...cookingLevels.map(String)],
-      [
-        ['Total cooking XP', ...cookingLevels.map(cat.cookingXpForLevel)],
-        ['XP per dish of that level', ...cookingLevels.map(cat.cookingXpPerDish)],
-      ],
+      ['Dish', 'Nível', 'Ingredients', 'Energy', 'Buff kind', 'Buff', 'Lasts', 'XP when cooked at its Nível'],
+      cat.RECIPES.map(([d, lv, i, e, k, b, h]) => [
+        d,
+        lv || '—',
+        i,
+        e,
+        k,
+        b,
+        h ? `${h} h` : '—',
+        lv ? fixed(cat.dishXp(lv, e), 1) : '—',
+      ]),
     ),
   )
 

@@ -19,8 +19,8 @@ import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
-import type { CastLine } from '../player/PlayerDoc'
-import { touchPlayer } from '../progress/level'
+import type { CastLine, LevelProgress } from '../player/PlayerDoc'
+import { totalXpToReach, touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { plantTree } from '../wilds/treePlanting'
@@ -52,6 +52,15 @@ export interface CommandOutcome {
   grown?: number[]
   /** What a friend took from the plot (#191). */
   stolen?: StolenUnit
+  /** Farm XP the command gave, whatever the work (#404: one Nível fed by all of it); absent when none. */
+  xpGain?: XpGain
+}
+
+export interface XpGain {
+  xp: number
+  levelsGained: number
+  /** The Nível after it. */
+  level: number
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -61,9 +70,19 @@ const ALLOWED: CommandOutcome = { refusal: null }
  * prediction and the server's truth; given the same doc, ground, time and dice it changes them the same way.
  */
 export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  const before = { ...ctx.doc.progress }
   const result = runRules(ctx, command)
-  if (result.refusal === null) advanceTour(ctx, command)
-  return result
+  if (result.refusal !== null) return result
+  advanceTour(ctx, command)
+  const xpGain = gainBetween(before, ctx.doc.progress)
+  return xpGain ? { ...result, xpGain } : result
+}
+
+/** The farm XP between two moments of a doc's progress, or null when none was gained. */
+function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null {
+  const xp = totalXpToReach(after.level) + after.xp - (totalXpToReach(before.level) + before.xp)
+  if (xp <= 0) return null
+  return { xp, levelsGained: after.level - before.level, level: after.level }
 }
 
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {

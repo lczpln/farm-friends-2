@@ -1118,7 +1118,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Cercado', 'Sítio do Cercado')
       const doc = store.getPlayer(owner.id)!
       const origin = world.fieldOrigin!
-      doc.progress.level = 10
+      doc.progress.level = 12
       doc.wallet.reis = 20_000
       doc.garden = { cols: 5, rows: 4 }
       const join = async () => {
@@ -1153,7 +1153,8 @@ describe('farm room', () => {
       await until(() => stateOf(room).gardenRows === 5)
       const [farmer] = [...stateOf(room).farmers.values()]
       expect(farmer!.y).toBeCloseTo(landing.y, 3)
-      // The next step needs Nível 15.
+      // The next step needs Nível 22: a farmer at Nível 15 with a 5x5 garden can't expand (#411).
+      doc.progress.level = 15
       room.send(FARM_MSG.command, grow(2))
       expect((await refused.next()).refusal).toBe('garden-locked')
       await room.leave()

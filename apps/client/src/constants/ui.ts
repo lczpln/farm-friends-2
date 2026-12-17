@@ -333,6 +333,8 @@ export const TOUCH_FEEDBACK = {
  * they rise, how long, and when they start fading (a share of the rise).
  */
 export const FLOAT_LABEL = {
+  /** Over the HUD and the notices: a "+XP" flying to the medal crosses the toast instead of hiding behind it (#404 critic). */
+  layer: TOAST_LAYER.content + 1,
   rise: atDensity(5),
   riseMs: 650,
   /** Full colour until the last moment, then cut fast (a slow fade reads muddy over the soil; critic r2). */

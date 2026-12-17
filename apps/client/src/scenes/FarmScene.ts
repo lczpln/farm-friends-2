@@ -84,6 +84,7 @@ import { createWorkMarkTextures } from '../work/workMarkTextures'
 import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
+import { XpTally } from '../farm/XpTally'
 import { FishingSpot } from '../fishing/FishingSpot'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
@@ -472,6 +473,7 @@ export class FarmScene extends Phaser.Scene {
         play: (id) => this.ui.audio.play(id),
         toScreen: (world) => this.space.toScreen(world),
         noEnergy: () => this.feedback.emit('noEnergy', {}),
+        xp: new XpTally(this.feedback),
       })
     }
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
@@ -735,6 +737,7 @@ export class FarmScene extends Phaser.Scene {
     hud: this.ui.hud,
     gifts: this.ui.gifts,
     costTag: this.ui.costTag,
+    labels: this.ui.labels,
     gardenGate: this.gardenGate,
     tour: this.tour,
     mailbox: this.mailbox,

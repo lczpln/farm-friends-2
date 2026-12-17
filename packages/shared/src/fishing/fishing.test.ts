@@ -8,15 +8,22 @@ import { countOf } from '../inventory/inventory'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { CAST_ENERGY, FIRST_CATCH_BONUS, PESCA_XP_PER_ENERGY, fishOf } from './catalogue'
+import { CAST_ENERGY, CATCH_BONUS_BY_STARS, FIRST_CATCH_ENERGY, FISH, fishOf, PUBLIC_SPOT, SPOTS } from './catalogue'
+import { bitePool } from './bitePool'
+import { sideWorkXp } from '../progress/sideWork'
+import { totalXpToReach } from '../progress/level'
+import type { PlayerDoc } from '../player/PlayerDoc'
 import {
   BITE_WAIT_MS,
+  BITE_WINDOW_MS,
+  catchXp,
   CAST_FLIGHT_MS,
   castLine,
   ESCAPE,
   LINE_LASTS_MS,
   reelIn,
   REEL_EARLY_SLACK_MS,
+  spotLockedUntil,
   type CatchResult,
 } from './fishing'
 import { perfectTaps, replayFight } from './rhythm'
@@ -44,6 +51,11 @@ function cast(ctx: FarmContext): CastLine {
   return line
 }
 
+/** All the farm XP a doc holds, across levels. */
+function farmXp(doc: PlayerDoc): number {
+  return totalXpToReach(doc.progress.level) + doc.progress.xp
+}
+
 /** Reels in after the whole fight, hooking `hookMs` after the bite. */
 function reelPerfect(ctx: FarmContext, line: CastLine, hookMs = 200): CatchResult {
   const fish = fishOf(line.fishId)!
@@ -55,25 +67,48 @@ function reelPerfect(ctx: FarmContext, line: CastLine, hookMs = 200): CatchResul
 }
 
 describe('casting', () => {
-  it('spends the cast energy, gives casting XP and rolls the bite into the doc', () => {
+  it('spends the cast energy, gives casting XP to the Nível and rolls the bite into the doc', () => {
     const ctx = farm()
     const line = cast(ctx)
     expect(ctx.doc.energy.current).toBe(100 - CAST_ENERGY)
-    expect(ctx.doc.crafts.pesca.xp).toBeCloseTo(PESCA_XP_PER_ENERGY * CAST_ENERGY)
-    expect(ctx.doc.progress.xp).toBeGreaterThan(0)
+    expect(ctx.doc.progress.xp).toBeCloseTo(sideWorkXp(1, CAST_ENERGY))
     expect(line.biteAt).toBe(T0 + CAST_FLIGHT_MS + (BITE_WAIT_MS[0] + BITE_WAIT_MS[1]) / 2)
     expect(line.fishId).toBe('lambari')
     expect(line.spot).toBe('rio')
     expect(ctx.doc.fishing.cast).toEqual(line)
   })
 
-  it('fishes the biome home spot: campo has no water, serra and mata wait for the pesca level', () => {
+  it('fishes the biome home spot: campo has no water, serra and mata wait for their Nível (#404)', () => {
     expect(castLine(farm('campo'))).toBe(FARM_REFUSAL.noWater)
-    expect(castLine(farm('serra'))).toBe(FARM_REFUSAL.pescaTooLow)
-    expect(castLine(farm('mata'))).toBe(FARM_REFUSAL.pescaTooLow)
-    const serra = farm('serra')
-    serra.doc.crafts.pesca.level = 3
-    expect(cast(serra).spot).toBe('corredeira')
+    for (const [biome, opens] of [
+      ['serra', 5],
+      ['mata', 12],
+    ] as const) {
+      const below = farm(biome)
+      below.doc.progress.level = opens - 1
+      expect(castLine(below)).toBe(FARM_REFUSAL.spotLocked)
+      const at = farm(biome)
+      at.doc.progress.level = opens
+      at.doc.tools.tiers.vara = 1
+      expect(cast(at).spot).toBe(biome === 'serra' ? 'corredeira' : 'lagoa')
+    }
+  })
+
+  it('opens every spot at its Nível: rio 1, corredeira 5, lagoa 12, estrada 18, barco 30', () => {
+    const doc = farm().doc
+    for (const [spot, opens] of Object.entries({ rio: 1, corredeira: 5, lagoa: 12, estrada: 18, barco: 30 })) {
+      expect(SPOTS.find((s) => s.id === spot)?.level).toBe(opens)
+      doc.progress.level = Math.max(1, opens - 1)
+      expect(spotLockedUntil(doc, spot as never)).toBe(opens > 1 ? opens : null)
+      doc.progress.level = opens
+      expect(spotLockedUntil(doc, spot as never)).toBeNull()
+    }
+  })
+
+  it('bites every fish of the Rio da estrada table as soon as it opens', () => {
+    const table = FISH.filter((f) => f.spots[PUBLIC_SPOT] && f.rod === 'bambu').map((f) => f.id)
+    const bites = new Set([false, true].flatMap((night) => bitePool(PUBLIC_SPOT, 'bambu', night).map(([f]) => f.id)))
+    expect([...bites].sort()).toEqual(table.sort())
   })
 
   it('refuses without energy', () => {
@@ -92,7 +127,7 @@ describe('reeling in', () => {
   it('lands a fish played well: bag, album, first-catch XP, perfect catch one quality up', () => {
     const ctx = farm()
     const line = cast(ctx)
-    const xpBefore = ctx.doc.crafts.pesca.xp
+    const xpBefore = farmXp(ctx.doc)
     const result = reelPerfect(ctx, line)
     expect(result).toMatchObject({ landed: true, perfect: true, firstCatch: true, record: true })
     // Size roll 0.5 -> Comum by size, +1 for the perfect catch.
@@ -100,7 +135,31 @@ describe('reeling in', () => {
     expect(countOf(ctx.doc.inventory, 'peixe-lambari', 1)).toBe(1)
     expect(ctx.doc.fishing.cast).toBeNull()
     expect(ctx.doc.fishing.album.lambari).toEqual({ caught: 1, bestCm: result.sizeCm, bestQuality: 1 })
-    expect(ctx.doc.crafts.pesca.xp - xpBefore).toBe(FIRST_CATCH_BONUS)
+    // Lambari is a 1-star fish: no difficulty bonus, only the first catch.
+    expect(farmXp(ctx.doc) - xpBefore).toBeCloseTo(sideWorkXp(1, FIRST_CATCH_ENERGY))
+    expect(result.xp).toBeCloseTo(sideWorkXp(1, FIRST_CATCH_ENERGY))
+  })
+
+  it('gives a landed fish its difficulty share of the cast XP, and the first catch once', () => {
+    for (const stars of [1, 2, 3, 4, 5]) {
+      expect(catchXp(12, stars, false)).toBeCloseTo(sideWorkXp(12, CAST_ENERGY) * CATCH_BONUS_BY_STARS[stars]!)
+    }
+    expect(catchXp(12, 3, true) - catchXp(12, 3, false)).toBeCloseTo(sideWorkXp(12, FIRST_CATCH_ENERGY))
+  })
+
+  it('hooks within the same bite window at every Nível', () => {
+    for (const level of [1, 30]) {
+      const ctx = farm()
+      ctx.doc.progress.level = level
+      const line = cast(ctx)
+      expect(reelPerfect(ctx, line, BITE_WINDOW_MS).landed).toBe(true)
+      const late = farm()
+      late.doc.progress.level = level
+      const lateLine = cast(late)
+      expect(
+        reelIn({ ...late, now: lateLine.biteAt + BITE_WINDOW_MS + 1 }, { hookMs: BITE_WINDOW_MS + 1, taps: [] }),
+      ).toMatchObject({ escape: ESCAPE.late })
+    }
   })
 
   it('keeps the album best and counts each catch', () => {

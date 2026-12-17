@@ -1,7 +1,7 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { addItem } from '../inventory/inventory'
 import type { MineDayState, PlayerDoc } from '../player/PlayerDoc'
-import { sideWorkXp } from '../progress/crafts'
+import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import { brazilDayFrom } from '../time/brazilTime'
 import {

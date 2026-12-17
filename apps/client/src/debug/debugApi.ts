@@ -77,6 +77,8 @@ export interface DebugApi {
   bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
+  /** The floating labels on show ("-2", "+4 XP"). */
+  floatingTexts(): string[]
   /** The notice's paper on the game's screen (game px), or null. */
   noticeBounds(): { left: number; right: number; top: number; bottom: number } | null
   /** The game's screen size (game px). */
@@ -236,6 +238,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bagTab: () => scene.debugView.bagPanel.shownTab,
     noticeText: () => scene.debugView.notice.shownText,
+    floatingTexts: () => scene.debugView.floatingTexts,
     noticeBounds: () => scene.debugView.notice.shownBounds,
     screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
     bagCellOnPage: (index) => {

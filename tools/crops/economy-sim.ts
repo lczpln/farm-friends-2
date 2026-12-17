@@ -3,7 +3,7 @@
  *
  * Compares a player who plays non-stop from 7:00 to 23:00 with a casual one (four 10-minute visits), to check that
  * progress is smooth: the non-stop player may be ahead, but within a set ratio of the casual player. The numbers
- * are in economy-rules.ts. Also tracks the farm level fed by all work and the gathering crafts (levels.md).
+ * are in economy-rules.ts. Also tracks the farm level fed by all work (levels.md: one Nível, #404).
  *
  * Usage: pnpm tsx tools/crops/economy-sim.ts [days] [biome]     biome: mata, serra, rio, campo (default mata)
  *        pnpm tsx tools/crops/economy-sim.ts --check
@@ -27,15 +27,9 @@ import {
 } from './day'
 import {
   AWAKE_REGEN,
-  BIOME_CRAFT,
   type Biome,
   CAST_MINUTES,
-  CRAFTS,
-  CRAFT_MAX_LEVEL,
-  CRAFT_OF,
-  CRAFT_XP_PER_ENERGY,
   CROPS,
-  type Craft,
   ENERGY,
   type EnergyAction,
   FAIR_DAILY_LIMIT,
@@ -64,7 +58,6 @@ import {
   STONE_PER_ROCK,
   WOOD_BIG,
   WOOD_SMALL,
-  craftLevel,
   cropXpPerEnergy,
   repairCoins,
 } from './economy-rules'
@@ -77,12 +70,11 @@ const REPORT_DAYS = [1, 3, 7, 14, 30, 60]
 /** Rules of --check. */
 export const CHECK_DAYS = 60
 export const RATIO_DAYS = [3, 7, 14, 30]
-export const MAX_LEVEL_RATIO = 2.05 // non-stop level over the casual's (target 2x)
+export const MAX_LEVEL_RATIO = 2.15 // non-stop level over the casual's (target 2x; day 3 is 15 vs 7 with side share 0.35, #404)
 export const CASUAL_LAST_CROP_DAYS = [20, 45] as const
-export const MASTER_CRAFT_MIN_DAY_NON_STOP = 10
-export const MASTER_CRAFT_DAYS_CASUAL = [14, 45] as const
+/** The garden (newest seed) gives at least this many times side work's XP per energy, at every Nível (#404). */
+export const GARDEN_XP_LEAD = 2.5
 const SIDE_SHARE_DAY = 14
-const NOT_REACHED = '—'
 
 interface Plot {
   crop: CropRow | undefined
@@ -103,7 +95,6 @@ export interface DaySnapshot {
   blocked: number
   xpCrops: number
   xpSide: number
-  crafts: Record<Craft, number>
 }
 
 /** A gathering node list: the minute each tree or rock is ready again. */
@@ -136,7 +127,6 @@ export class Player {
   napMinutes = 0
   blockedMinutes = 0 // awake, work waiting, no energy, not napping
   sideXpOn = true
-  craftXp: Record<Craft, number> = { pesca: 0 }
   xpBySource = { lavoura: 0, fora: 0 }
   protected readonly rng: PyRandom
 
@@ -196,8 +186,6 @@ export class Player {
 
   /** Called at 23:59; returns the day's snapshot. */
   endOfDay(): DaySnapshot {
-    const crafts = {} as Record<Craft, number>
-    for (const craft of CRAFTS) crafts[craft] = craftLevel(this.craftXp[craft])
     return {
       level: this.level,
       money: this.money,
@@ -211,7 +199,6 @@ export class Player {
       blocked: this.blockedMinutes,
       xpCrops: this.xpBySource.lavoura,
       xpSide: this.xpBySource.fora,
-      crafts,
     }
   }
 
@@ -224,11 +211,9 @@ export class Player {
     return this.biome === 'rio' || this.repairsDone.includes('ponte')
   }
 
-  /** Work outside farming: craft XP, and a share of farm XP (no rested bonus: rest doubles harvests only). */
+  /** Work outside farming: a share of farm XP (no rested bonus: rest doubles harvests only). */
   work(action: GatherAction): void {
     const energy = ENERGY[action]
-    const craft = CRAFT_OF[action]
-    if (craft) this.craftXp[craft] += CRAFT_XP_PER_ENERGY[craft] * energy
     if (this.sideXpOn) {
       const amount = SIDE_XP_SHARE * energy * cropXpPerEnergy(this.level)
       this.xpBySource.fora += amount
@@ -460,12 +445,6 @@ export function sideShare(day: DaySnapshot): number {
   return day.xpSide / (day.xpSide + day.xpCrops)
 }
 
-export function craftDay(daysOut: readonly DaySnapshot[], craft: Craft, level: number): number | undefined {
-  const i = daysOut.findIndex((d) => d.crafts[craft] >= level)
-  return i < 0 ? undefined : i + 1
-}
-
-const dayText = (day: number | undefined): string => (day === undefined ? NOT_REACHED : String(day))
 const pyValue = (day: number | undefined): string => (day === undefined ? 'None' : String(day))
 
 export function report(days: number, biome: Biome, rested = true): string[] {
@@ -494,13 +473,6 @@ export function report(days: number, biome: Biome, rested = true): string[] {
     `XP de fora da lavoura no dia ${SIDE_SHARE_DAY}: ${percent(sideShare(a[side]!))} (todo dia) / ` +
       `${percent(sideShare(c[side]!))} (casual)`,
   )
-  lines.push('| Ofício | Nível 5 no dia (todo dia / casual) | Nível 10 no dia (todo dia / casual) |', '|---|---|---|')
-  for (const craft of CRAFTS) {
-    lines.push(
-      `| ${craft} | ${dayText(craftDay(a, craft, 5))} / ${dayText(craftDay(c, craft, 5))} | ` +
-        `${dayText(craftDay(a, craft, 10))} / ${dayText(craftDay(c, craft, 10))} |`,
-    )
-  }
   return lines
 }
 
@@ -527,15 +499,10 @@ export function check(): string[] {
   const a = run(ALL_DAY, CHECK_DAYS)
   const c = run(CASUAL, CHECK_DAYS)
   const failures = [...checkLevelRatio(a, c), ...checkCasualLastCrop(c)]
-  for (const [biome, craft] of Object.entries(BIOME_CRAFT) as [Biome, Craft][]) {
-    const fast = craftDay(run(ALL_DAY, CHECK_DAYS, biome), craft, CRAFT_MAX_LEVEL)
-    const slow = craftDay(run(CASUAL, CHECK_DAYS, biome), craft, CRAFT_MAX_LEVEL)
-    if (fast === undefined || fast < MASTER_CRAFT_MIN_DAY_NON_STOP)
-      failures.push(`${biome}: non-stop masters ${craft} on day ${dayText(fast)} (target ≥ 10)`)
-    const [min, max] = MASTER_CRAFT_DAYS_CASUAL
-    if (slow === undefined || slow < min || slow > max)
-      failures.push(`${biome}: casual masters ${craft} on day ${dayText(slow)} (${min}–${max})`)
-  }
+  // Side work earns SIDE_XP_SHARE of the newest seed's XP per energy at every Nível, so the lead is the same at all.
+  const lead = 1 / SIDE_XP_SHARE
+  if (lead < GARDEN_XP_LEAD)
+    failures.push(`the garden gives only ${fixed(lead, 2)}x side work's XP per energy (target ≥ ${GARDEN_XP_LEAD}x)`)
   return failures
 }
 

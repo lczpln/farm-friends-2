@@ -1,11 +1,14 @@
 import { emptyBarn } from '../barn/barn'
+import { fitEnergyBar } from '../energy/energy'
+import { addFarmXp } from '../progress/level'
+import { newestSeedXpPerEnergy, SIDE_XP_SHARE } from '../progress/sideWork'
 import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
 import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
-import { PLAYER_DOC_VERSION, type PlayerDoc } from './PlayerDoc'
+import { PLAYER_DOC_VERSION, type EnergyState, type LevelProgress, type PlayerDoc } from './PlayerDoc'
 
 /**
  * One step per old version: PLAYER_DOC_MIGRATIONS[n] turns a version-n doc into version n + 1.
@@ -63,6 +66,7 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   16: (doc) => ({ ...doc, orders: { day: 0, list: [] } }),
   /** 17 -> 18: smelting at the forge (#173): no ore left with Dona Cida. */
   17: (doc) => ({ ...doc, forge: { ...(doc.forge as object), smelts: [], smelted: [] } }),
+<<<<<<< HEAD
   /** 18 -> 19: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
   18: (doc) => {
     const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
@@ -72,6 +76,32 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     }))
     return { ...doc, mailbox, pendingLetters: [] }
   },
+=======
+  /** 18 -> 19: one Nível, no crafts (#404): the pesca craft's XP turns into farm XP, cozinha (never built) goes. */
+  18: (doc) => {
+    const { crafts, ...upgraded } = doc as { crafts?: { pesca?: { xp: number } } } & Record<string, unknown>
+    const progress = { ...(upgraded.progress as LevelProgress) }
+    const energy = { ...(upgraded.energy as EnergyState) }
+    addFarmXp(progress, pescaConversionXp(crafts?.pesca?.xp ?? 0, progress.level))
+    // Pure: the bar is fitted at the doc's own last energy time, so nothing regenerates in the step.
+    fitEnergyBar(energy, progress.level, energy.updatedAt)
+    return { ...upgraded, progress, energy }
+  },
+}
+
+/** The side share before #404, when casting gave the pesca craft 0.35 XP per energy and the Nível this share. */
+const PRE_404_SIDE_XP_SHARE = 0.1
+/** Pesca craft XP per energy before #404: the craft's XP over it is about the energy spent fishing. */
+const PRE_404_PESCA_XP_PER_ENERGY = 0.35
+
+/**
+ * The farm XP a player's pesca craft XP is worth now (#404): the energy they spent fishing (a little high, since catch
+ * bonuses are in the craft XP, in the player's favour) times the side share they did not get yet, at their Nível.
+ */
+export function pescaConversionXp(pescaXp: number, level: number): number {
+  const energy = pescaXp / PRE_404_PESCA_XP_PER_ENERGY
+  return (SIDE_XP_SHARE - PRE_404_SIDE_XP_SHARE) * energy * newestSeedXpPerEnergy(level)
+>>>>>>> origin/main
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */
