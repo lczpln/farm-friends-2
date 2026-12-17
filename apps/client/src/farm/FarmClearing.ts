@@ -156,9 +156,12 @@ export class FarmClearing {
     const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, store.now())
     if (checkCut(context, pieceId) !== FARM_REFUSAL.bagFull) return false
     const image = this.wilds.imageOf(pieceId)
-    if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
     const spot = this.placedSpot(pieceId)
-    const at = spot ? this.onScreen(spot.position) : undefined
+    // Over the top of the piece, which shakes; its foot when it has no image.
+    const at = image
+      ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
+      : spot && this.onScreen(spot.position)
+    if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
     if (at) feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
     return true
   }

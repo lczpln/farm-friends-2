@@ -105,10 +105,12 @@ export const BAG_BUTTON = {
   /** Red over the green while every slot is taken (#410): it bounces again on each refusal. */
   fullPip: {
     key: 'bag-pip-cheia',
-    size: atDensity(5),
+    /** 1.5x the green one, with a cream rim so it reads on the orange wood and at night (critic r1). */
+    size: atDensity(8),
+    rimWidth: atDensity(1),
     offsetX: atDensity(8),
     offsetY: -atDensity(8),
-    colours: { fill: 0xd2483c, light: 0xf28a6e, rim: 0x5e1c16 },
+    colours: { fill: 0xd2483c, light: 0xf6c09a, rim: 0xf4e2b8 },
     bounce: { scale: 1.8, ms: 180 },
   },
 } as const

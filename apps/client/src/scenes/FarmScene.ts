@@ -545,6 +545,7 @@ export class FarmScene extends Phaser.Scene {
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
     this.workFlow = new FarmWorkFlow({
+      scene: this,
       plots: this.plots,
       work: this.work,
       painter: this.painter,
