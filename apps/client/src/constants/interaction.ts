@@ -29,6 +29,8 @@ export const ACTION = {
   stallSeeds: 'stall-seeds',
   /** Take a tool up a tier at Dona Cida's forge by day (#170). */
   forge: 'forge',
+  /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
+  forgeOrder: 'forge-order',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
@@ -68,6 +70,8 @@ export { ZONE_KIND }
  */
 /** The garden sign's target: not `piece:placa`, which other maps may stand anywhere (#139). */
 export const GARDEN_SIGN_TARGET = 'garden-sign'
+/** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
+export const FORGE_BOARD_TARGET = 'forge-board'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -84,6 +88,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote_sementes': [ACTION.crateBuy],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
+  /** The board at the forge door (#171): orders at any hour. */
+  [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
@@ -109,6 +115,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
   forge: 'Ferramentas',
+  'forge-order': 'Encomendar',
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'go-home': 'Voltar',
@@ -148,6 +155,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
   forge: 'barra-cobre',
+  // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
+  'forge-order': 'barra-cobre',
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',

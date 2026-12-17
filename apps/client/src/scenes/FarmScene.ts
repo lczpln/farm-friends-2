@@ -325,6 +325,8 @@ export class FarmScene extends Phaser.Scene {
         readNote: () => session.run({ type: 'readNote' }),
         theftLines: () => (session.canWork ? session.store.doc.steal.robbed : []),
         readThefts: () => session.run({ type: 'readThefts' }),
+        forgeDeliveries: () => (session.canWork ? session.store.doc.forge.delivered : []),
+        readForge: () => session.run({ type: 'readForge' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
         dust: (at) => {

@@ -5,6 +5,9 @@ import { TIER_NAMES } from './wilds'
 /** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
 export const FORGE_PIECE = 'forja'
 
+/** The farmer stops this far from the board at the forge door before its Forja tab opens (#171). */
+export const FORGE_BOARD_STAND_TILES = 1.2
+
 /** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
 export const FORGE_ICON = 'barra-cobre'
 
@@ -14,6 +17,18 @@ export const FORGE_TEXT = {
   /** "Regador de bronze": the tool at a tier. */
   toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
   forge: 'Forjar',
+  /** The plank on the board at her door, any hour (#171). */
+  order: 'Encomendar',
+  /** A tool already ordered, paid, waiting for midnight. */
+  ordered: 'Encomendada',
+  arrives: 'Chega à meia-noite',
+  /** The Bolsa footer's notes, in its capitals font. */
+  orderedNote: 'ENCOMENDADA',
+  maxedNote: 'NO MÁXIMO',
+  /** The toast once the order is paid. */
+  orderedToast: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)} chega à meia-noite`,
+  /** Danilo's note line heading the tools he brought. */
+  noteHeading: 'Encomenda da Dona Cida:',
   /** Instead of Forjar while the tier's Nível is not reached. */
   level: (level: number) => `Nível ${level}`,
   maxed: 'No máximo',
@@ -46,6 +61,8 @@ export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
   nivel: 'Ainda não',
   'faltam-reis': 'Faltam réis',
   'faltam-barras': 'Faltam barras',
+  encomendada: 'Já encomendada',
+  'longe-do-quadro': 'Chegue mais perto do quadro',
 }
 
 /** The paper above the Bolsa with the chosen tool's next tier (GiftPaper's look). */
@@ -59,7 +76,8 @@ export const FORGE_LOOK = {
   /** Between a cost's icon and its number, and between the réis and the bars. */
   iconGap: atDensity(2),
   costGap: atDensity(10),
-  button: { w: atDensity(52), h: atDensity(20) },
+  /** Wide enough for Encomendar (#171). */
+  button: { w: atDensity(68), h: atDensity(20) },
   /** Forjar while the tier waits for its Nível: faint, a tap says why. */
   lockedAlpha: 0.45,
   /** Above the Bolsa's tabs, never over the slots. */
