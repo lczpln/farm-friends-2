@@ -32,7 +32,7 @@ export const TOUR_FEEL = {
   handAside: atDensity(14),
   handAsideMs: 150,
   /** The pointed cell's ring breathes from this alpha to full and back, once per `ringPulseMs`. */
-  ringMinAlpha: 0.35,
+  ringMinAlpha: 0.5,
   ringPulseMs: 1000,
   /** The next step's box opens this long after the action that finished the last one. */
   nextStepMs: 400,
