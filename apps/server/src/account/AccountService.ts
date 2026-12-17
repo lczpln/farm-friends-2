@@ -6,18 +6,21 @@ import {
   rollBiome,
   validateCharacterName,
   validateFarmName,
+  placeFarm,
+  WORLD_VERSION,
   type Biome,
   type CharacterLook,
   type FarmNameProblem,
   type Location,
   type PlayerDoc,
+  type WorldPoint,
 } from '@ff2/shared'
 import { eq } from 'drizzle-orm'
 import type { Database } from '../db/database'
 import { farms, playerDocs, players } from '../db/schema'
 import { isUniqueViolation } from '../db/uniqueViolation'
 import type { GameStore } from '../store/GameStore'
-import { placeFarm } from './worldPlacement'
+import { takenFarmPoints } from './worldPlacement'
 
 export interface Profile {
   character: CharacterLook | null
@@ -52,6 +55,8 @@ export interface AccountServiceDeps {
  */
 export class AccountService {
   private readonly creating = new Set<string>()
+  /** Points of farms being created right now (not in the farms table yet), so two new farms never share one. */
+  private readonly placing: WorldPoint[] = []
   private readonly random01: () => number
   private readonly now: () => number
 
@@ -105,15 +110,20 @@ export class AccountService {
       return { ok: false, refusal: { refused: 'fazenda-existe' } }
 
     this.creating.add(userId)
+    let placed: WorldPoint | undefined
     try {
       const [row] = await this.deps.db.select({ look: players.look }).from(players).where(eq(players.id, userId))
       if (!row) return { ok: false, refusal: { refused: 'sem-personagem' } }
 
       const biome = rollBiome(this.random01())
+      const taken = [...(await takenFarmPoints(this.deps.db)), ...this.placing]
+      const world = placeFarm(biome, taken)
+      this.placing.push(world)
+      placed = world
       const doc = createPlayerDoc({
         id: userId,
         look: row.look,
-        farm: { name: check.name, biome, world: placeFarm(biome, this.random01) },
+        farm: { name: check.name, biome, world, worldVersion: WORLD_VERSION },
         spawn: this.deps.spawn,
         now: this.now(),
       })
@@ -125,6 +135,7 @@ export class AccountService {
       return { ok: true, value: { name: doc.farm.name, biome } }
     } finally {
       this.creating.delete(userId)
+      if (placed) this.placing.splice(this.placing.indexOf(placed), 1)
     }
   }
 

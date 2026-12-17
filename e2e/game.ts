@@ -73,6 +73,17 @@ export const frames = (page: Page, count: number) =>
     count,
   )
 
+/** A point on the page once it holds still for STILL_FRAMES frames (a pop or a slide is done), counted in frames. */
+export async function stillOnPage(page: Page, read: () => Promise<{ x: number; y: number }>) {
+  let last = await read()
+  for (;;) {
+    await frames(page, STILL_FRAMES)
+    const now = await read()
+    if (now.x === last.x && now.y === last.y) return now
+    last = now
+  }
+}
+
 /**
  * Waits until the camera stops moving: it glides after the farmer a share of the way each frame, so how long that
  * takes in ms depends on the frame rate. Counted in frames it is the same on any machine.

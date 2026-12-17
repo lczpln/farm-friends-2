@@ -5,7 +5,8 @@ import type { Ground } from '../ground/Ground'
 import type { MapPiece } from '../maps/GameMap'
 import type { PlayerDoc, WildPlace } from '../player/PlayerDoc'
 import { pieceAt } from './wildCollision'
-import { cellOf, cellsOfPiece, type Cell, type GrowthGround } from './growthGround'
+import { isLayoutEmpty, withLayout } from '../layout/layout'
+import { cellOf, cellsOfPiece, growthGroundOf, type Cell, type GrowthGround } from './growthGround'
 import { coverOf, GROWING_BOXES, isHiddenBehind, type Cover } from './pieceBoxes'
 import { WILD_FRAME } from './wildSheets'
 import { grownPiece, grownSpots, placedSpot, wildNow, type WildSpot, type WildSpots } from './wildSpots'
@@ -103,7 +104,7 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
   if (drawn === null || hour <= drawn || !wilds?.growth) return []
   const hours = Math.min(MAX_DRAWN_HOURS, hour - drawn)
   const random = ctx.random ?? Math.random
-  const grass = new FreeGrass(wilds.growth, ctx.ground, farmers)
+  const grass = new FreeGrass(growthGroundFor(doc, wilds) ?? wilds.growth, ctx.ground, farmers)
   const standing = standingWilds(ctx, wilds)
   for (const thing of standing) grass.takeAll(thing.cells)
   const grown: number[] = []
@@ -116,6 +117,15 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
     }
   }
   return grown
+}
+
+/**
+ * The ground for growing with the doc's layout (#257): pieces the owner moved or placed take their new cells, not the
+ * map's. The map's own (built once) while nothing moved.
+ */
+export function growthGroundFor(doc: PlayerDoc, wilds: WildSpots): GrowthGround | undefined {
+  if (isLayoutEmpty(doc.layout) || !wilds.map) return undefined
+  return growthGroundOf(withLayout(wilds.map, doc.layout))
 }
 
 /** Grows one thing of a rule, or nothing (the cap is full, no free grass is left). Returns its doc key. */

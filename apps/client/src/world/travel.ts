@@ -32,10 +32,14 @@ export function doorOfTarget(map: GameMap, target: string): MapDoor | undefined 
  * starts the scene of that map (the server already put the player there).
  */
 export function fadeToMap(scene: Phaser.Scene, mapId: MapId): void {
+  fadeToScene(scene, SCENE_OF_MAP[mapId], { arrived: true } satisfies TravelSceneData)
+}
+
+/** The same fade into the loading curtain, into any map scene with its data (a visit to a friend's farm, #168). */
+export function fadeToScene(scene: Phaser.Scene, sceneKey: string, data: object): void {
   const camera = scene.cameras.main
-  const arrived: TravelSceneData = { arrived: true }
   const { r, g, b } = Phaser.Display.Color.IntegerToRGB(mapCurtainNow().seen)
-  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(SCENE_OF_MAP[mapId], arrived))
+  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(sceneKey, data))
   camera.fadeOut(TRAVEL_FADE_MS, r, g, b)
 }
 

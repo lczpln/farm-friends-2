@@ -2,6 +2,8 @@ import {
   FRIEND_REFUSAL,
   nameKey,
   SOCIAL_MSG,
+  type CharacterLook,
+  type Friend,
   type FriendEntry,
   type FriendList,
   type FriendNotice,
@@ -10,15 +12,23 @@ import {
 } from '@ff2/shared'
 import { and, asc, eq, inArray, or } from 'drizzle-orm'
 import type { Database } from '../db/database'
-import { friendships, players } from '../db/schema'
+import { farms, friendships, players } from '../db/schema'
 import { friendRequestStep, orderedPair, type FriendLink } from './friendRules'
 import type { PlayerNotices } from './PlayerNotices'
 
 export type FriendResult<T> = { ok: true; value: T } | { ok: false; refusal: FriendRefusal }
 
-interface Named {
+export interface Named {
   id: string
   name: string
+}
+
+/** What the list shows of another player (a friend's farm and look; a request shows only the name). */
+interface Shown {
+  name: string
+  level: number
+  look: CharacterLook
+  farm: string
 }
 
 /**
@@ -43,12 +53,14 @@ export class FriendService {
       .where(or(eq(friendships.playerA, playerId), eq(friendships.playerB, playerId)))
       .orderBy(asc(friendships.createdAt))
     const others = rows.map((row) => (row.playerA === playerId ? row.playerB : row.playerA))
-    const named = await this.namesOf(others)
+    const shown = await this.shownOf(others)
     const list: FriendList = { friends: [], received: [], sent: [] }
     rows.forEach((row, i) => {
-      const other = named.get(others[i]!) ?? { name: '', level: 1 }
+      const id = others[i]!
+      const other = shown.get(id)
+      if (!other) return
       const entry: FriendEntry = { name: other.name }
-      if (row.status === 'accepted') list.friends.push({ name: other.name, level: other.level })
+      if (row.status === 'accepted') list.friends.push(this.friendOf(id, other))
       else if (row.requesterId === playerId) list.sent.push(entry)
       else list.received.push(entry)
     })
@@ -112,6 +124,18 @@ export class FriendService {
     return (await this.link(orderedPair(one, other)))?.status === 'accepted'
   }
 
+  /** The named player, when they are this player's friend (#195: gifts go only to friends). */
+  async friendNamed(playerId: string, rawName: unknown): Promise<Named | null> {
+    const other = await this.playerNamed(rawName)
+    if (!other || !(await this.areFriends(playerId, other.id))) return null
+    return other
+  }
+
+  /** The player's character name, when they have one. */
+  async nameOf(playerId: string): Promise<string | null> {
+    return (await this.player(playerId))?.name ?? null
+  }
+
   /** The named player, when they have a request waiting for this one's answer. */
   private async requestFrom(playerId: string, rawName: unknown): Promise<FriendResult<Named>> {
     const other = await this.playerNamed(rawName)
@@ -154,13 +178,22 @@ export class FriendService {
     return row ?? null
   }
 
-  private async namesOf(ids: readonly string[]): Promise<Map<string, { name: string; level: number }>> {
+  /** A friend's line: online while they hold a seat in any room (farm, village, mine, a friend's farm). */
+  private friendOf(id: string, other: Shown): Friend {
+    const online = this.notices.isConnected(id)
+    return { name: other.name, level: other.level, farm: other.farm, online, look: other.look }
+  }
+
+  private async shownOf(ids: readonly string[]): Promise<Map<string, Shown>> {
     if (ids.length === 0) return new Map()
     const rows = await this.db
-      .select({ id: players.id, name: players.name, level: players.level })
+      .select({ id: players.id, name: players.name, level: players.level, look: players.look, farm: farms.name })
       .from(players)
+      .leftJoin(farms, eq(farms.ownerId, players.id))
       .where(inArray(players.id, [...ids]))
-    return new Map(rows.map((row) => [row.id, { name: row.name, level: row.level }]))
+    return new Map(
+      rows.map((row) => [row.id, { name: row.name, level: row.level, look: row.look, farm: row.farm ?? '' }]),
+    )
   }
 
   private tell(playerId: string, type: string, name: string): void {

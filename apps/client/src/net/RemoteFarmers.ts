@@ -211,6 +211,11 @@ export class RemoteFarmers {
     return [...this.farmers.values()].map((farmer) => farmer.nameBounds())
   }
 
+  /** Where one other player stands (world px), by their seat; undefined when not drawn. */
+  footOf(sessionId: string): { x: number; y: number } | undefined {
+    return this.farmers.get(sessionId)?.foot
+  }
+
   /** Where the other players stand (world px): grass bends under their feet too. */
   feet(): { x: number; y: number }[] {
     return [...this.farmers.values()].map((farmer) => farmer.foot)

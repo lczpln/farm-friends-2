@@ -35,6 +35,8 @@ export interface BubbleOption {
   empty?: boolean
   /** A line under the bubble (the garden sign's price, or the Nível it waits for, #139). */
   caption?: BubbleCaption
+  /** A risky action (Pegar, #191): its paper blushes brick red. */
+  risky?: boolean
 }
 
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */

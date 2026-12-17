@@ -186,6 +186,11 @@ export class VisitorFarmSession implements FarmSession {
       this.reporter.corrected(message)
       this.events.emit('corrected', message)
     })
+    // The visitor's own doc again: after a reconnect, or a unit taken from a friend's plot (#191).
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
+      Object.assign(this.store.doc, message.doc)
+      this.store.changed()
+    })
   }
 
   /** Waits for the visitor's own doc (sent on joining), then walks on the farm. */

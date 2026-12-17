@@ -4,6 +4,8 @@ import type { VillageNpcId } from '@ff2/shared'
 export const NPC_TARGET_PREFIX = 'npc:'
 /** How far from an NPC (tiles) the farmer stops to talk: beside them, well inside NPC_TALK_REACH_TILES. */
 export const NPC_TALK_STAND_TILES = 1
+/** How far from the chapel's donation box (its foot, tiles) the farmer stops to give: within PIECE_REACH_TILES (#174). */
+export const DONATION_STAND_TILES = 1.2
 /** The building each NPC goes into at night (atlas frame): a tap on it then answers (ClosedHomes). */
 export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',
@@ -84,6 +86,8 @@ export const STALL_FEEL = {
   priceBlinkCount: 2,
   priceBlinkMs: 120,
   priceBlinkColour: 0xc93b2b,
+  /** The coin beside it takes a light red tint, so it keeps its shine and still reads as a coin (critic, #350). */
+  coinBlinkTint: 0xff9480,
 } as const
 
 export const STALL_TEXT = {
@@ -91,7 +95,6 @@ export const STALL_TEXT = {
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
-  worthHere: (reis: number) => `vale ${reis} réis aqui`,
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const

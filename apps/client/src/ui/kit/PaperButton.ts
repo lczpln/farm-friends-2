@@ -30,6 +30,11 @@ export class PaperButton {
     return this.paper.height
   }
 
+  /** Its middle on the screen. */
+  get centre(): { x: number; y: number } {
+    return { x: this.parts.x, y: this.parts.y }
+  }
+
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return gameObject === this.paper
   }
@@ -41,6 +46,12 @@ export class PaperButton {
 
   setVisible(visible: boolean): this {
     this.parts.setVisible(visible)
+    return this
+  }
+
+  /** Fainter while it cannot act (a tap still answers: it says why). */
+  setAlpha(alpha: number): this {
+    this.parts.setAlpha(alpha)
     return this
   }
 

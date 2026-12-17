@@ -123,8 +123,18 @@ export const BAG_SHEET = {
     closedTint: 0xd8c8a8,
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
-  footerInset: atDensity(6),
+  footerInset: atDensity(2),
   footerLine: { colour: 0xc9b088, width: atDensity(0.5) },
+  /**
+   * The footer's two lines (#350), baselines from the strip's top: the name alone, then the receipt on the left (small,
+   * quiet) and the amount with its coin on the right.
+   */
+  footerNameBaseline: atDensity(10),
+  footerDealBaseline: atDensity(21),
+  /** Between a receipt's parts ("120", "X", "1 725"). */
+  receiptGap: atDensity(3),
+  /** A touch lighter than the name above it; size makes the hierarchy, not a faded ink (critic r1). */
+  receiptAlpha: 0.85,
   /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
   empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
   /** The cells pop in one after another while the sheet rises. */
@@ -209,6 +219,27 @@ export const HUD_TEXT = {
   inBox: 'Na caixa',
 } as const
 
+/**
+ * The words of a bag sheet's receipt (#350), in the capitals of the `nome` font: the left of the footer's second line,
+ * under the item's name, says how the amount on its right is made, and is never empty.
+ */
+export const FOOTER_TEXT = {
+  /** One unit: "1 UN". */
+  unit: 'UN',
+  /** A stack or a pack: "120 X 1 725". */
+  times: 'X',
+  /** Locked by Nível: "NÍVEL 18". */
+  level: 'NÍVEL',
+  notForSale: 'NÃO SE VENDE',
+  soldOut: 'ESGOTADO',
+  owned: 'JÁ É SUA',
+} as const
+
+/** The footer's amount (#350): it rolls in place to a newly selected item's (ms). */
+export const FOOTER_FEEL = {
+  rollMs: 220,
+} as const
+
 /** Game feel: short motions that answer every action (art px designed at density 1, and ms). */
 export const FEEL = {
   /** A panel opens by rising this far while fading in. */
@@ -275,9 +306,6 @@ export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, clo
 
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
-
-/** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
-export const VISIT_LABEL = { top: atDensity(66) } as const
 
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the

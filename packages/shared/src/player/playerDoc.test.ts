@@ -5,6 +5,7 @@ import { DAY_MS } from '../constants/time'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { upgradePlayerDoc } from './upgradePlayerDoc'
+import { isLayoutEmpty } from '../layout/layout'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_FIRST_STEP, TOUR_STEP } from '../tour/firstDayTour'
 
@@ -108,5 +109,56 @@ describe('upgradePlayerDoc', () => {
     const v8: Record<string, unknown> = { ...newDoc(), v: 8 }
     delete v8.tour
     expect(upgradePlayerDoc(v8)).toEqual(playedDoc())
+  })
+
+  it('upgrades a version 9 doc: no coop built yet (size 0)', () => {
+    const v9: Record<string, unknown> = { ...playedDoc(), v: 9 }
+    delete v9.coop
+    const doc = upgradePlayerDoc(v9)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.coop.size).toBe(0)
+  })
+
+  it("upgrades a version 10 doc: no barn built yet, and the coop's meal day becomes the farm's", () => {
+    const v10: Record<string, unknown> = { ...playedDoc(), v: 10 }
+    v10.coop = { ...playedDoc().coop, mealDay: 12 }
+    delete v10.barn
+    delete v10.mealDay
+    const doc = upgradePlayerDoc(v10)
+    expect(doc).toEqual({ ...playedDoc(), mealDay: 12 })
+    expect(doc.barn.size).toBe(0)
+  })
+
+  it('upgrades a version 11 doc: nothing moved or placed on the farm', () => {
+    const v11: Record<string, unknown> = { ...playedDoc(), v: 11 }
+    delete v11.layout
+    const doc = upgradePlayerDoc(v11)
+    expect(doc).toEqual(playedDoc())
+    expect(isLayoutEmpty(doc.layout)).toBe(true)
+  })
+
+  it('upgrades a version 12 doc: nothing given at the chapel yet', () => {
+    const v12: Record<string, unknown> = { ...playedDoc(), v: 12 }
+    delete v12.donated
+    const doc = upgradePlayerDoc(v12)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.donated).toBe(0)
+  })
+
+  it('upgrades a version 13 doc: no thefts noted for Danilo yet', () => {
+    const v13 = { ...playedDoc(), v: 13 }
+    const steal: Record<string, unknown> = { ...v13.steal }
+    delete steal.robbed
+    const doc = upgradePlayerDoc({ ...v13, steal })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.steal.robbed).toEqual([])
+  })
+
+  it('upgrades a version 14 doc: no gifts sent yet', () => {
+    const v14: Record<string, unknown> = { ...playedDoc(), v: 14 }
+    delete v14.gifts
+    const doc = upgradePlayerDoc(v14)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.gifts.sentToday).toEqual({ day: 0, count: 0 })
   })
 })
