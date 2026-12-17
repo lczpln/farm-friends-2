@@ -56,8 +56,24 @@ export const XP_RING = {
 } as const
 
 /**
+ * Rested XP on the ring (#143): a lime stretch from the gold's end to where the rested pool reaches. A pool that grew by
+ * at least `growFromShare` of the level since the ring last showed it grows in once the map is in, with the XP sound
+ * pitched up; a smaller one just appears.
+ */
+export const RESTED_RING = {
+  growFromShare: 0.05,
+  growMs: 600,
+  growSemitones: 5,
+  /** The dark line between the gold's end and the lime, art px along the ring. */
+  dividerPx: 1,
+  /** The game registry's key for the pool the ring last showed (kept across scenes). */
+  shownKey: 'hud-descanso-mostrado',
+} as const
+
+/**
  * The tones of the ring, as 0xRRGGBB: the coin icon's gold for XP, and an empty groove in dark gold (critique 04 r1: a
- * dark wood groove made the medal read as a barrel lid), dimmer than any lit gold so the fill always reads.
+ * dark wood groove made the medal read as a barrel lid), dimmer than any lit gold so the fill always reads. Rested XP
+ * (#143) is lime, lit like the gold: `rested` is its body.
  */
 export const XP_RING_COLOURS = {
   line: 0x1b1100,
@@ -67,6 +83,11 @@ export const XP_RING_COLOURS = {
   goldDark: 0xc39108,
   grooveLit: 0x8a6510,
   grooveShade: 0x6b4c0a,
+  restedLight: 0xe6f7a0,
+  rested: 0xc2e04c,
+  // Even the darkest lime stays lighter than the grass (critic r1: it must never read as more grass).
+  restedShade: 0xaad23c,
+  restedDark: 0x90b830,
 } as const
 
 /** The medal's number in the button face with a 1 px dark shadow under it. */

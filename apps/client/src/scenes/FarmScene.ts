@@ -4,6 +4,7 @@ import {
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
+  GROUND_TERRAIN,
   type FarmRoomView,
   GroundTileset,
   loadTiledMap,
@@ -39,6 +40,7 @@ import { reloadIfOutdated } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
+import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
 import { ENTRY_MUSIC, SOUND } from '../constants/audio'
@@ -108,6 +110,8 @@ export class FarmScene extends Phaser.Scene {
   private remoteFarmers: RemoteFarmers | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
+  /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
+  private tour: CedinhoTour | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -227,6 +231,8 @@ export class FarmScene extends Phaser.Scene {
       () => {
         if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
         this.danilo?.allowNotes()
+        this.ui.hud.arrived()
+        this.tour?.start()
       },
       () => this.ui.audio.play(SOUND.mapReady),
     )
@@ -345,6 +351,7 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
     this.clearing.reblockGround()
     if (session.canWork) {
@@ -470,6 +477,7 @@ export class FarmScene extends Phaser.Scene {
       levelUp: this.ui.levelUp,
       takenOver: this.ui.takenOver,
       danilo: () => this.danilo,
+      tour: () => this.tour,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -517,6 +525,34 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
+  /** Tio Cedinho's first-day tour (#137): it steps aside while a sheet, a menu, a show or Danilo holds the screen. */
+  private makeTour(session: FarmSession, pieceImages: readonly Phaser.GameObjects.Image[]): CedinhoTour | undefined {
+    const fieldOrigin = fieldZoneOrigin(this.map)
+    if (!fieldOrigin) return undefined
+    return new CedinhoTour({
+      scene: this,
+      store: this.store,
+      fieldOrigin,
+      isTilled: (u, v) => this.ground.terrainOf(u, v) === GROUND_TERRAIN.tilled,
+      piece: (name) => {
+        const foot = this.map.pieces.find((piece) => piece.piece === name)?.position
+        const image = pieceImages.find((candidate) => candidate.name === name)
+        return foot && image ? { foot, image } : undefined
+      },
+      farmerFoot: () => this.player.sprite,
+      hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
+      skip: () => session.run(SKIP_TOUR_COMMAND),
+      play: (id, semitones) => this.ui.audio.play(id, semitones),
+      quiet: () =>
+        this.bubbles.isOpen ||
+        this.ui.bag.isOpen ||
+        this.ui.hud.isMenuOpen ||
+        this.ui.levelUp.shownLevel !== null ||
+        (this.gardenGate?.busy ?? false) ||
+        (this.danilo?.speaking ?? false),
+    })
+  }
+
   /** The seed crate's sheet and its feel (#135). */
   private makeSeedCrate(session: FarmSession): SeedCrate {
     const image = this.seedCrateImage
@@ -541,6 +577,7 @@ export class FarmScene extends Phaser.Scene {
       this.ui.bag.refresh()
       // The can's water and the seeds left change as the farmer works.
       this.touch.refreshToolChip()
+      this.tour?.refresh()
     })
   }
 
@@ -552,6 +589,7 @@ export class FarmScene extends Phaser.Scene {
     this.plots?.refresh()
     this.clearing.sync()
     this.ui.hud.updateEnergy(now)
+    this.tour?.refresh(now)
   }
 
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
@@ -582,6 +620,7 @@ export class FarmScene extends Phaser.Scene {
     bag: this.ui.bag,
     costTag: this.ui.costTag,
     gardenGate: this.gardenGate,
+    tour: this.tour,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */
@@ -611,6 +650,7 @@ export class FarmScene extends Phaser.Scene {
     this.remoteFarmers?.update()
     this.danilo?.update()
     this.gardenGate?.update()
+    this.tour?.update()
     if (this.player.stepLanded) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)

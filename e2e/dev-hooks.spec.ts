@@ -1,6 +1,6 @@
 import { brazilClock, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
-import { api, bubbleOf, openGame } from './game'
+import { api, bubbleOf, openGame, plantByDrag, settled, startingAt, tapTile, tileOnPage, waitForWorkDone } from './game'
 import { test } from './online'
 
 const HOUR_MS = 3_600_000
@@ -12,6 +12,17 @@ const NIGHT_AMBIENT = '#3e4f8e'
 const NO_OFFSET = 0
 /** Réis to pay the first garden step (3,200) with some left. */
 const GATE_REIS = 4_000
+/** The garden cell nearest its middle (maps/farm.tmj field u 17-24, v 16-23; the 4x4 garden is u 18-21, v 17-20). */
+const PLOT = { u: 19, v: 18 }
+/** The plot's middle, where a tap lands. */
+const PLOT_TAP = { u: PLOT.u + 0.5, v: PLOT.v + 0.5 }
+/** Beside the field, where the can in hand is put away. */
+const OFF_FIELD = { u: 15.5, v: 18.5 }
+/** A point on the shipping box's sprite by the gate, and a free spot beside it. */
+const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
+const BY_THE_BOX = { u: 10.5, v: 32.5 }
+/** Far past a radish's growth, well within one watering (the soil stays wet). */
+const RIPEN_OFFSET_MS = HOUR_MS
 const unique = () => Math.random().toString(36).slice(2, 6)
 
 /** Taps the garden sign by the gate (#139). */
@@ -27,6 +38,29 @@ function offsetToBrazilHour(hour: number): number {
   const brazilNow = now + BRAZIL_UTC_OFFSET_MS
   const target = Math.floor(brazilNow / DAY_MS) * DAY_MS + hour * HOUR_MS - BRAZIL_UTC_OFFSET_MS
   return target - now
+}
+
+async function setClockOffset(page: Page, offsetMs: number): Promise<number> {
+  return page.evaluate(
+    ([path, offset]) =>
+      fetch(path as string, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ offsetMs: offset }),
+      }).then((response) => response.status),
+    [DEV_CLOCK_PATH, offsetMs] as const,
+  )
+}
+
+/** Waits until Tio Cedinho's box shows this step (null: none) and the doc is at `docStep`. */
+async function tourAt(page: Page, step: string | null, docStep: string = step ?? 'fim'): Promise<void> {
+  await page.waitForFunction(
+    ([shown, inDoc]) => {
+      const tour = window.__ff2!.tour()
+      return tour.step === shown && tour.hand === (shown !== null) && window.__ff2!.player().tourStep === inDoc
+    },
+    [step, docStep] as const,
+  )
 }
 
 /**
@@ -69,16 +103,7 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
 test('dev: the server clock jumps to an hour of the day and the farm shows its light', async ({ newFarmer }) => {
   const tag = unique()
   const owner = await newFarmer(`Hora${tag}`, `Sitio Hora ${tag}`)
-  const setOffset = (offsetMs: number) =>
-    owner.evaluate(
-      ([path, offset]) =>
-        fetch(path as string, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ offsetMs: offset }),
-        }).then((response) => response.status),
-      [DEV_CLOCK_PATH, offsetMs],
-    )
+  const setOffset = (offsetMs: number) => setClockOffset(owner, offsetMs)
   // Jump to the hour the real clock is not at, so the jump is what the light shows.
   const nightNow = isNightHour(brazilClock(Date.now()).hour)
   try {
@@ -95,5 +120,53 @@ test('dev: the server clock jumps to an hour of the day and the farm shows its l
     expect(errors).toEqual([])
   } finally {
     await setOffset(NO_OFFSET)
+  }
+})
+
+test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, once (#137)", async ({ newFarmer }) => {
+  const tag = unique()
+  const owner = await newFarmer(`Tour${tag}`, `Sitio Tour ${tag}`)
+  const query = `${startingAt(21.5, 21.5)}&tour`
+  const errors = await openGame(owner, query)
+  try {
+    // Step 1: sow a radish in the garden's tilled soil (the hand points there).
+    await tourAt(owner, 'plantar')
+    await plantByDrag(owner, 'semente-rabanete', [[PLOT_TAP.u, PLOT_TAP.v]])
+    await waitForWorkDone(owner)
+    // Step 2: water it; then nothing shows while it grows.
+    await tourAt(owner, 'regar')
+    await tapTile(owner, PLOT_TAP.u, PLOT_TAP.v)
+    const water = await bubbleOf(owner, 'water')
+    await owner.mouse.click(water.x, water.y)
+    await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.wet === true, [PLOT.u, PLOT.v])
+    await tapTile(owner, OFF_FIELD.u, OFF_FIELD.v)
+    await tourAt(owner, null, 'crescer')
+    await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+
+    // The radish ripens on the server's clock; the game opened again resumes at the same step (nothing to show).
+    expect(await setClockOffset(owner, RIPEN_OFFSET_MS)).toBe(200)
+    errors.push(...(await openGame(owner, query)))
+    await tourAt(owner, null, 'crescer')
+    await owner.waitForFunction(([u, v]) => window.__ff2!.tile(u!, v!)?.ripe === true, [PLOT.u, PLOT.v])
+    const plot = await tileOnPage(owner, PLOT_TAP.u, PLOT_TAP.v)
+    await owner.mouse.dblclick(plot.x, plot.y)
+    // Step 3: put the harvest in the shipping box; the first item in ends the tour.
+    await tourAt(owner, 'vender')
+    errors.push(...(await openGame(owner, startingAt(BY_THE_BOX.u, BY_THE_BOX.v) + '&tour')))
+    await tourAt(owner, 'vender')
+    await tapTile(owner, SHIPPING_BOX_TAP.u, SHIPPING_BOX_TAP.v)
+    const ship = await bubbleOf(owner, 'ship')
+    await owner.mouse.click(ship.x, ship.y)
+    const radish = await settled(owner, (i) => window.__ff2!.bagCellOnPage(i), 0)
+    await owner.mouse.click(radish.x, radish.y)
+    await owner.waitForFunction(() => window.__ff2!.player().tourStep === 'fim')
+    await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+
+    // Done is done: the game opened again shows no tour.
+    errors.push(...(await openGame(owner, query)))
+    await tourAt(owner, null)
+    expect(errors).toEqual([])
+  } finally {
+    await setClockOffset(owner, NO_OFFSET)
   }
 })

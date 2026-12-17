@@ -7,6 +7,9 @@ import { splitIntoPages } from './dialogPages'
 import { DialogVoice } from '../audio/dialogVoice'
 
 const CONTINUE_MARK = '↓'
+/** A fitted box keeps the sheet's corners whole and never gets shorter than this many lines of text. */
+const DIALOG_FIT_CORNER = LAYOUT.dialogPadding
+const DIALOG_FIT_MIN_LINES = 2
 
 /** Every speech box on screen, so scripted checks can see where they are. */
 const liveBoxes = new Set<DialogBox>()
@@ -20,7 +23,10 @@ export const visibleDialogBoxes = (): DialogBox[] =>
  */
 export class DialogBox {
   readonly container: Phaser.GameObjects.Container
-  private readonly paper: Phaser.GameObjects.Image
+  private readonly paper: Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice
+  private readonly name: Phaser.GameObjects.BitmapText
+  /** Where the box's bottom edge stands on the screen. */
+  private bottom: number
   private readonly body: Phaser.GameObjects.BitmapText
   private readonly mark: Phaser.GameObjects.BitmapText
   /** The tallest text that fits under the speaker's name. */
@@ -33,6 +39,7 @@ export class DialogBox {
   private speaking = false
   private onSpeaking: (speaking: boolean) => void = () => {}
   private readonly voice: DialogVoice | undefined
+  private holdsLastPage = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -40,23 +47,35 @@ export class DialogBox {
     bottom: number,
     speaker: string,
     speak?: (semitones: number) => void,
+    /** Fit the paper's height to the tallest page (at least DIALOG_FIT_MIN_LINES lines) instead of the full sheet. */
+    private readonly fitsText = false,
   ) {
     this.voice = speak && new DialogVoice(speak)
-    const paper = scene.add.image(0, 0, ENTRY_SCENE.dialogBox)
+    this.bottom = bottom
+    const sheet = scene.textures.getFrame(ENTRY_SCENE.dialogBox)
+    const corner = DIALOG_FIT_CORNER
+    const paper = fitsText
+      ? scene.add.nineslice(
+          0,
+          0,
+          ENTRY_SCENE.dialogBox,
+          undefined,
+          sheet.width,
+          sheet.height,
+          corner,
+          corner,
+          corner,
+          corner,
+        )
+      : scene.add.image(0, 0, ENTRY_SCENE.dialogBox)
     this.paper = paper
-    const left = -Math.floor(paper.width / 2) + LAYOUT.dialogPadding
-    const top = -Math.floor(paper.height / 2) + LAYOUT.dialogPadding
-    const name = addText(scene, left, top, LABEL_FONT_KEY, `${speaker}:`, 0, 0)
-    this.body = addText(scene, left, top + name.height + LAYOUT.textLineGap, LABEL_FONT_KEY, '', 0, 0)
+    this.name = addText(scene, 0, 0, LABEL_FONT_KEY, `${speaker}:`, 0, 0)
+    this.body = addText(scene, 0, 0, LABEL_FONT_KEY, '', 0, 0)
     this.body.setMaxWidth(paper.width - LAYOUT.dialogPadding * 2)
-    this.bodyMaxHeight = paper.height - LAYOUT.dialogPadding * 2 - name.height - LAYOUT.textLineGap
-    this.mark = addText(scene, -left, -top + LAYOUT.dialogPadding / 2, LABEL_FONT_KEY, CONTINUE_MARK, 1, 1)
-    this.container = scene.add.container(Math.round(centreX), Math.round(bottom - paper.height / 2), [
-      paper,
-      name,
-      this.body,
-      this.mark,
-    ])
+    this.bodyMaxHeight = paper.height - LAYOUT.dialogPadding * 2 - this.name.height - LAYOUT.textLineGap
+    this.mark = addText(scene, 0, 0, LABEL_FONT_KEY, CONTINUE_MARK, 1, 1)
+    this.container = scene.add.container(Math.round(centreX), 0, [paper, this.name, this.body, this.mark])
+    this.layout()
     paper.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, () => this.advance())
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this)
     liveBoxes.add(this)
@@ -80,9 +99,38 @@ export class DialogBox {
     return this.paper.getBounds()
   }
 
+  /** Moves the box so its bottom edge stands at `bottom` (screen px). */
+  setBottom(bottom: number): void {
+    this.bottom = bottom
+    this.layout()
+  }
+
+  /** Places the paper's text inside it and the box on its bottom edge. */
+  private layout(): void {
+    const { paper } = this
+    const left = -Math.floor(paper.width / 2) + LAYOUT.dialogPadding
+    const top = -Math.floor(paper.height / 2) + LAYOUT.dialogPadding
+    this.name.setPosition(left, top)
+    this.body.setPosition(left, top + this.name.height + LAYOUT.textLineGap)
+    this.mark.setPosition(-left, -top + LAYOUT.dialogPadding / 2)
+    this.container.setY(Math.round(this.bottom - paper.height / 2))
+  }
+
+  /** Shrinks a fitted paper to its tallest page, keeping room for at least DIALOG_FIT_MIN_LINES lines. */
+  private fitToPages(): void {
+    if (!(this.paper instanceof Phaser.GameObjects.NineSlice)) return
+    const least = this.body.setText(Array(DIALOG_FIT_MIN_LINES).fill('A').join('\n')).height
+    const tallest = Math.max(least, ...this.lines.map((page) => this.body.setText(page).height))
+    this.body.setText('')
+    const height = LAYOUT.dialogPadding * 2 + this.name.height + LAYOUT.textLineGap + tallest
+    this.paper.setSize(this.paper.width, Math.min(this.paper.height, Math.ceil(height)))
+    this.layout()
+  }
+
   /** Plays the lines in order, a long one over several pages; `onDone` runs after the last one is tapped away. */
   say(lines: readonly string[], onDone: () => void): void {
     this.lines = lines.flatMap((line) => splitIntoPages(line, (text) => this.bodyFits(text)))
+    if (this.fitsText) this.fitToPages()
     this.onDone = onDone
     this.startLine(0)
   }
@@ -90,6 +138,16 @@ export class DialogBox {
   /** Told true when a line starts typing out and false when it is all shown (the speaker gestures meanwhile). */
   whileSpeaking(listener: (speaking: boolean) => void): void {
     this.onSpeaking = listener
+  }
+
+  /** The last page stays until the caller closes the box: it shows no mark to tap on. */
+  holdLastPage(): void {
+    this.holdsLastPage = true
+  }
+
+  /** Whether a page follows the one on show (a long line runs over several). */
+  get hasNextPage(): boolean {
+    return this.lineIndex + 1 < this.lines.length
   }
 
   /** Finishes the typing, or goes to the next line. */
@@ -138,6 +196,7 @@ export class DialogBox {
       this.onSpeaking(speaking)
     }
     const blinkOn = Math.floor(this.scene.time.now / TIMING.promptBlinkMs) % 2 === 0
-    this.mark.setVisible(shown === line.length && blinkOn)
+    const tappable = this.hasNextPage || !this.holdsLastPage
+    this.mark.setVisible(shown === line.length && blinkOn && tappable)
   }
 }

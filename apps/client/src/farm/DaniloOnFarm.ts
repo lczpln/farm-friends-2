@@ -92,6 +92,11 @@ export class DaniloOnFarm {
     return this.note.isOpen
   }
 
+  /** Whether his speech box or his note is on the screen (other talk waits). */
+  get speaking(): boolean {
+    return this.box !== undefined || this.note.isOpen
+  }
+
   /** Whether a tapped object belongs to his speech box or his note. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (this.box?.owns(gameObject) ?? false) || this.note.owns(gameObject)

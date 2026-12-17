@@ -147,6 +147,18 @@ describe('farm actions', () => {
     expect(ctx.doc.energy.max).toBe(105)
   })
 
+  it('tells how much of a harvest XP came from the rested pool (the "x2" the player sees)', () => {
+    const ctx = farm()
+    const sheet = cropById('alface')!
+    buySeed(ctx.doc, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    waterPlot(ctx, 2, 2)
+    ctx.doc.progress.restedXp = 1
+    expect(harvestPlot(at(ctx, sheet.growMs), 2, 2)).toMatchObject({ xp: sheet.xp + 1, restedXp: 1 })
+    expect(ctx.doc.progress.restedXp).toBe(0)
+  })
+
   it('harvests a ripe crop into the bag with XP, then sells it at its quality price', () => {
     const ctx = farm()
     const sheet = cropById('alface')!
@@ -157,7 +169,15 @@ describe('farm actions', () => {
     // A roll of 0.04 under a 20 % star chance lands in the two-star band (care 1, at the unlock level).
     const later = { ...at(ctx, sheet.growMs), random: () => 0.04 }
     const result = harvestPlot(later, 2, 2)
-    expect(result).toMatchObject({ itemId: 'alface', qty: 1, quality: 2, xp: sheet.xp, levelsGained: 0, level: 1 })
+    expect(result).toMatchObject({
+      itemId: 'alface',
+      qty: 1,
+      quality: 2,
+      xp: sheet.xp,
+      restedXp: 0,
+      levelsGained: 0,
+      level: 1,
+    })
     expect(ctx.doc.tiles[tileKey(2, 2)]!.crop).toBeNull()
     expect(ctx.doc.progress.xp).toBe(sheet.xp)
     const reis = ctx.doc.wallet.reis

@@ -6,6 +6,7 @@ import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
 import { upgradePlayerDoc } from './upgradePlayerDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
+import { TOUR_FIRST_STEP, TOUR_STEP } from '../tour/firstDayTour'
 
 const NOW = Date.UTC(2026, 11, 6, 12)
 
@@ -17,6 +18,11 @@ function newDoc() {
     spawn: { mapId: 'farm', x: 4, y: 6 },
     now: NOW,
   })
+}
+
+/** A doc of someone who played before the tour existed: every upgrade puts them past it. */
+function playedDoc() {
+  return { ...newDoc(), tour: { step: TOUR_STEP.done } }
 }
 
 describe('createPlayerDoc', () => {
@@ -35,6 +41,10 @@ describe('createPlayerDoc', () => {
     expect(newDoc().steal.protectedUntil).toBe(NOW + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS)
   })
 
+  it("starts Tio Cedinho's tour at its first step", () => {
+    expect(newDoc().tour).toEqual({ step: TOUR_FIRST_STEP })
+  })
+
   it('survives a JSON round trip unchanged, as JSONB storage needs', () => {
     const doc = newDoc()
     expect(JSON.parse(JSON.stringify(doc))).toEqual(doc)
@@ -43,13 +53,13 @@ describe('createPlayerDoc', () => {
 
 describe('upgradePlayerDoc', () => {
   it('upgrades a version 1 doc: no line in the water and an empty album', () => {
-    const v1: Record<string, unknown> = { ...newDoc(), v: 1 }
+    const v1: Record<string, unknown> = { ...playedDoc(), v: 1 }
     delete v1.fishing
-    expect(upgradePlayerDoc(v1)).toEqual(newDoc())
+    expect(upgradePlayerDoc(v1)).toEqual(playedDoc())
   })
 
   it('upgrades a version 2 doc: nothing cut yet and a wooden foice', () => {
-    const doc = newDoc()
+    const doc = playedDoc()
     const tiers: Partial<typeof doc.tools.tiers> = { ...doc.tools.tiers }
     delete tiers.foice
     const v2: Record<string, unknown> = { ...doc, v: 2, clearedPieces: [], tools: { ...doc.tools, tiers } }
@@ -58,7 +68,7 @@ describe('upgradePlayerDoc', () => {
   })
 
   it('upgrades a version 3 doc: an old payout counts as told, with no items', () => {
-    const doc = newDoc()
+    const doc = playedDoc()
     doc.shipping.lastPayout = { day: 20431, reis: 300, items: [], seen: true }
     const v3: Record<string, unknown> = {
       ...doc,
@@ -69,28 +79,34 @@ describe('upgradePlayerDoc', () => {
   })
 
   it('upgrades a version 4 doc: every wild thing stands at the map spot (at: null)', () => {
-    const doc = newDoc()
+    const doc = playedDoc()
     doc.wilds[7] = { stage: null, hits: 0, regrowAt: 99, at: null }
     const v4: Record<string, unknown> = { ...doc, v: 4, wilds: { 7: { stage: null, hits: 0, regrowAt: 99 } } }
     expect(upgradePlayerDoc(v4)).toEqual(doc)
   })
 
   it('upgrades a version 5 doc: rocks start growing from the next time the farm is seen', () => {
-    const v5: Record<string, unknown> = { ...newDoc(), v: 5 }
+    const v5: Record<string, unknown> = { ...playedDoc(), v: 5 }
     delete v5.wildGrowth
-    expect(upgradePlayerDoc(v5)).toEqual(newDoc())
-    expect(newDoc().wildGrowth).toEqual({ drawnHour: null, nextId: GROWN_WILD_FIRST_ID })
+    expect(upgradePlayerDoc(v5)).toEqual(playedDoc())
+    expect(playedDoc().wildGrowth).toEqual({ drawnHour: null, nextId: GROWN_WILD_FIRST_ID })
   })
 
   it('upgrades a version 6 doc: no mine rock hit yet', () => {
-    const v6: Record<string, unknown> = { ...newDoc(), v: 6 }
+    const v6: Record<string, unknown> = { ...playedDoc(), v: 6 }
     delete v6.mine
-    expect(upgradePlayerDoc(v6)).toEqual(newDoc())
+    expect(upgradePlayerDoc(v6)).toEqual(playedDoc())
   })
 
   it('upgrades a version 7 doc: the seed crate has drawn nothing yet', () => {
-    const v7: Record<string, unknown> = { ...newDoc(), v: 7 }
+    const v7: Record<string, unknown> = { ...playedDoc(), v: 7 }
     delete v7.seedCrate
-    expect(upgradePlayerDoc(v7)).toEqual(newDoc())
+    expect(upgradePlayerDoc(v7)).toEqual(playedDoc())
+  })
+
+  it('upgrades a version 8 doc: whoever already played never sees the tour', () => {
+    const v8: Record<string, unknown> = { ...newDoc(), v: 8 }
+    delete v8.tour
+    expect(upgradePlayerDoc(v8)).toEqual(playedDoc())
   })
 })

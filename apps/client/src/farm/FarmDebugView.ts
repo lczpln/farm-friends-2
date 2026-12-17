@@ -19,6 +19,7 @@ import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
 import type { GardenGate } from './GardenGate'
+import type { CedinhoTour } from './CedinhoTour'
 import type { WorkEffects } from './WorkEffects'
 
 /** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
@@ -44,6 +45,7 @@ export interface FarmDebugParts {
   bag: BagPanel
   costTag: EnergyCostTag
   gardenGate: GardenGate | undefined
+  tour: CedinhoTour | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -115,6 +117,12 @@ export class FarmDebugView {
   /** Whether the garden's paid show is playing (the sign takes no tap then). */
   get gardenBusy(): boolean {
     return this.parts().gardenGate?.busy ?? false
+  }
+
+  /** Tio Cedinho's tour (#137): the step whose box shows, whether the hand shows, and the Pular button's middle. */
+  get tour(): { step: string | undefined; hand: boolean; skip: { x: number; y: number } | undefined } {
+    const tour = this.parts().tour
+    return { step: tour?.step, hand: tour?.handVisible ?? false, skip: tour?.skipCentre() }
   }
 
   doneButtonCentre(): { x: number; y: number } | undefined {

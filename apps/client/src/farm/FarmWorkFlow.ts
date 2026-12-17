@@ -169,7 +169,13 @@ export class FarmWorkFlow {
     const harvest = outcome.harvest
     if (command.type !== FARM_COMMAND.harvest || !harvest) return
     const at = space.cellOnScreen(command.u, command.v)
-    feedback.emit('harvestJudged', { stars: harvest.quality, xp: harvest.xp, screenX: at.x, screenY: at.y })
+    feedback.emit('harvestJudged', {
+      stars: harvest.quality,
+      xp: harvest.xp,
+      restedXp: harvest.restedXp,
+      screenX: at.x,
+      screenY: at.y,
+    })
     if (harvest.levelsGained > 0) {
       feedback.emit('levelUp', { from: harvest.level - harvest.levelsGained, to: harvest.level })
     }

@@ -1,5 +1,6 @@
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
+import { TOUR_STEP } from '../tour/firstDayTour'
 import { PLAYER_DOC_VERSION, type PlayerDoc } from './PlayerDoc'
 
 /**
@@ -35,6 +36,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   6: (doc) => ({ ...doc, mine: { day: 0, hits: {} } }),
   /** 7 -> 8: Tia Lurdinha's seed crate (#135): nothing drawn yet, the first settle draws today's seeds. */
   7: (doc) => ({ ...doc, seedCrate: { day: 0, stock: {} } }),
+  /** 8 -> 9: Tio Cedinho's first-day tour (#137): whoever already played never sees it. */
+  8: (doc) => ({ ...doc, tour: { step: TOUR_STEP.done } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

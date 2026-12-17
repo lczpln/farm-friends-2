@@ -25,6 +25,8 @@ export const FARM_COMMAND = {
   growGarden: 'growGarden',
   /** The player read Danilo's note about the last midnight's payout. */
   readNote: 'readNote',
+  /** "Pular" on Tio Cedinho's first-day tour (#137): the tour ends for good. */
+  skipTour: 'skipTour',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -84,6 +86,11 @@ export interface GrowGardenCommand {
   type: typeof FARM_COMMAND.growGarden
 }
 
+/** The player skipped Tio Cedinho's tour. */
+export interface SkipTourCommand {
+  type: typeof FARM_COMMAND.skipTour
+}
+
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
   type: typeof FARM_COMMAND.readNote
@@ -107,6 +114,7 @@ export type PlayerCommand =
   | CutCommand
   | GrowGardenCommand
   | ReadNoteCommand
+  | SkipTourCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -160,6 +168,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }
     default:
