@@ -1,4 +1,5 @@
 import { emptyBarn } from '../barn/barn'
+import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
@@ -47,6 +48,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const { mealDay, ...coop } = doc.coop as { mealDay: number }
     return { ...doc, coop, barn: emptyBarn(), mealDay }
   },
+  /** 11 -> 12: the farm's layout (#257): nothing moved, nothing placed. */
+  11: (doc) => ({ ...doc, layout: emptyLayout() }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

@@ -47,6 +47,8 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
   // Pieces are tile objects from atelier's pieces tileset: the point is the foot, the tile names the atlas frame,
   // and the tile's footprint blocks the ground around the foot.
   const pieceTiles = readPieceTiles(tiled)
+  const footprints = new Map<string, GroundPolygon>()
+  for (const tile of pieceTiles.values()) if (!footprints.has(tile.frame)) footprints.set(tile.frame, tile.footprint)
   const pieces: MapPiece[] = []
   for (const object of objectsOf(tiled, MAP_LAYER.pieces)) {
     const gid = gidOf(object)
@@ -85,7 +87,17 @@ export function loadTiledMap(tiled: TiledMap): GameMap {
   }
 
   if (problems.length > 0) throw new MapFormatError(problems)
-  return { widthTiles: tiled.width, heightTiles: tiled.height, collision, blockers, pieces, spawns, zones, doors }
+  return {
+    widthTiles: tiled.width,
+    heightTiles: tiled.height,
+    collision,
+    blockers,
+    pieces,
+    footprints,
+    spawns,
+    zones,
+    doors,
+  }
 }
 
 function objectsOf(tiled: TiledMap, layerName: string): TiledObject[] {

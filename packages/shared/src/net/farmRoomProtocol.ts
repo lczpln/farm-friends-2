@@ -163,6 +163,8 @@ export interface FarmRoomView {
   /** The fenced garden's size (#139): visitors draw the owner's fence from it. */
   gardenCols: number
   gardenRows: number
+  /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
+  layout: string
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */

@@ -1,4 +1,5 @@
 import { emptyBarn } from '../barn/barn'
+import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
@@ -76,6 +77,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     coop: emptyCoop(),
     barn: emptyBarn(),
     mealDay: 0,
+    layout: emptyLayout(),
   }
 }
 
