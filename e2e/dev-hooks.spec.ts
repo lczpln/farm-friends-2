@@ -91,11 +91,12 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
     reis: GATE_REIS - GARDEN_STEPS[0]!.price,
     garden: { cols: 5, rows: 4 },
   })
-  // The next step waits for Nível 10: the bubble says so under it.
+  // The next step waits for its Nível (12, #411): the bubble says so under it.
   await owner.waitForFunction(() => !window.__ff2!.gardenBusy())
   await tapGardenSign(owner)
-  await owner.waitForFunction(() =>
-    window.__ff2!.bubbleOptions().some((o) => o.action === 'grow-garden' && o.caption === 'Nível 10'),
+  await owner.waitForFunction(
+    (caption) => window.__ff2!.bubbleOptions().some((o) => o.action === 'grow-garden' && o.caption === caption),
+    `Nível ${GARDEN_STEPS[1]!.level}`,
   )
   expect(errors).toEqual([])
 })

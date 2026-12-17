@@ -4,17 +4,17 @@ import { bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeCm, sizeQuality, sizeShare 
 
 describe('bite pool', () => {
   it('sums to 1 and only holds fish of the spot, time and rod', () => {
-    const day = bitePool('rio', 'bambu', false, 1)
+    const day = bitePool('rio', 'bambu', false)
     expect(day.reduce((s, [, share]) => s + share, 0)).toBeCloseTo(1)
     expect(day.map(([f]) => f.id)).toEqual(['lambari', 'tilapia', 'cara', 'piau'])
-    const night = bitePool('rio', 'bambu', true, 1).map(([f]) => f.id)
+    const night = bitePool('rio', 'bambu', true).map(([f]) => f.id)
     expect(night).toContain('bagre')
     expect(night).toContain('mandi')
-    expect(bitePool('rio', 'bronze', false, 1).map(([f]) => f.id)).toContain('traira')
+    expect(bitePool('rio', 'bronze', false).map(([f]) => f.id)).toContain('traira')
   })
 
   it('picks fish by their share of the pool', () => {
-    const pool = bitePool('rio', 'bambu', false, 1)
+    const pool = bitePool('rio', 'bambu', false)
     expect(pickFish(pool, 0)?.id).toBe('lambari')
     expect(pickFish(pool, 0.999)?.id).toBe('piau')
   })

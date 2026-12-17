@@ -4,6 +4,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
+import { FISHING_TEXT } from '../constants/fishing'
 import {
   ACTION,
   ACTION_ICONS,
@@ -214,7 +215,10 @@ export class FarmTouch {
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
     if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
-    else this.parts.audio.play(SOUND.denied)
+    else {
+      this.parts.audio.play(SOUND.denied)
+      if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
+    }
   }
 
   /** A bubble was chosen. */
@@ -351,11 +355,19 @@ export class FarmTouch {
     }
   }
 
-  /** Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach. */
+  /**
+   * Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach;
+   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404).
+   */
   private actionExtras(target: Interactable): ActionExtras {
-    if (!target.actions.includes(ACTION.growGarden)) return {}
-    const grow = this.parts.gardenGate()?.growBubble()
-    return grow ? { [ACTION.growGarden]: grow } : {}
+    const extras: ActionExtras = {}
+    if (target.actions.includes(ACTION.growGarden)) {
+      const grow = this.parts.gardenGate()?.growBubble()
+      if (grow) extras[ACTION.growGarden] = grow
+    }
+    const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
+    if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    return extras
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */

@@ -103,8 +103,10 @@ export const FISHING_TEXT = {
   } satisfies Record<Escape, string>,
   refused: {
     [FARM_REFUSAL.noWater]: 'Sua fazenda não tem água para pescar.',
-    [FARM_REFUSAL.pescaTooLow]: 'Precisa de mais prática de pesca para este lugar.',
   } as Readonly<Record<string, string>>,
+  /** A spot the player's Nível does not open yet (#404): the toast, and the line under the greyed Pescar bubble. */
+  locked: (level: number) => `Abre no Nível ${level}.`,
+  lockedCaption: (level: number) => `Nível ${level}`,
 } as const
 
 /** A reel the server found early (clock drift) is sent again after this long, this many times at most. */

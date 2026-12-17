@@ -212,6 +212,12 @@ it was drawn by the same artist as that house.
   `POST /api/dev/clock {offsetMs}` shifts the server's game clock (`DEV_CLOCK_PATH`, `ServerClock`; 404 elsewhere) and the
   seat option `startAs` (`?nivel=5&reis=500`) starts the dev player at that Nível and purse. The clock is the whole
   server's, so `e2e/dev-hooks.spec.ts` runs in its own Playwright project after the others and puts it back.
+- One Nível (#404, Lucas 2026-12-17, PlayerDoc v19): no crafts. Cut, break, mine and cast give `sideWorkXp` (shared
+  `progress/sideWork.ts`, `SIDE_XP_SHARE` 0.35 of the newest seed's XP per energy); a landed fish adds `catchXp`
+  (difficulty share of the cast, first catch = 10 energy's worth). Fishing spots open by `Spot.level` (`spotLockedUntil`:
+  rio 1, corredeira 5, lagoa 12, estrada 18, barco 30); a locked spot greys the Pescar bubble ("Nível N", refusal
+  `spot-locked`). Every command's outcome carries `xpGain`; the client sums side work per moment (`farm/XpTally`: a
+  tree or rock falls, a fish flies to the bag) and shows the harvest's "+N XP" (`earned` feedback event).
 - Sky (#300, Lucas 2026-12-16): the weather is one physical simulation, never scripted. `packages/shared/src/weather/` holds the pure `stepWeather` (ported from docs/design/prototypes/clima-mapa.html plus the terms of #300; constants in `weatherConstants.ts`, the approved sky of #301), `setTreeCover` (held cells for the Morro), `weatherAt` (bilinear over the 4 nearest cell centres, so close farms share rain), `forecastWeather` and the hourly `WeatherHour` history. Rain falls only when the model steps it: no rain flag, event or setter exists, and trees act only through the model's `tr`, `fl`, ground cooling and `kq` terms. `apps/server/src/weather/WeatherService` steps the one world state once per game hour (checked every minute), keeps it as the world doc `weather` (flushed with the store), writes one `weather_hours` row per hour (60 days) and a forecast each hour; rooms tell players the sky at their point (`FARM_MSG.sky`, `rooms/skyFeed.ts`).
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
