@@ -2,12 +2,14 @@ import type Phaser from 'phaser'
 import { LETTER_PIP } from '../../constants/mailbox'
 
 /**
- * A tiny envelope on the Bolsa disc's rim while a letter is unread (#289, my default), so a player far from the mailbox
- * knows one came. Drawn once pixel by pixel in the bubbles' paper tones, like the pips.
+ * A small envelope on the Bolsa disc's rim while a letter is unread (#289), so a player far from the mailbox
+ * knows one came. Drawn once art px by art px in the bubbles' paper tones, like the pips.
  */
 export class LetterPip {
   private readonly image: Phaser.GameObjects.Image
   private shown = false
+  /** The texture is in art px; on screen each is LETTER_PIP.pixel px wide. */
+  private readonly restScale: number
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -15,6 +17,7 @@ export class LetterPip {
   ) {
     ensureLetterPipTexture(scene)
     this.image = scene.add.image(0, 0, LETTER_PIP.key).setScrollFactor(0).setDepth(depth).setVisible(false)
+    this.restScale = LETTER_PIP.pixel
   }
 
   get visible(): boolean {
@@ -26,11 +29,17 @@ export class LetterPip {
     if (waiting === this.shown) return
     this.shown = waiting
     this.scene.tweens.killTweensOf(this.image)
-    this.image.setVisible(waiting).setScale(1)
+    this.image.setVisible(waiting).setScale(this.restScale)
     if (!waiting) return
     const { scale, ms } = LETTER_PIP.bounce
     this.image.setScale(0)
-    this.scene.tweens.add({ targets: this.image, scale: 1, duration: ms, ease: 'Back.easeOut', easeParams: [scale] })
+    this.scene.tweens.add({
+      targets: this.image,
+      scale: this.restScale,
+      duration: ms,
+      ease: 'Back.easeOut',
+      easeParams: [scale],
+    })
   }
 
   /** Follows the Bolsa button's middle. */

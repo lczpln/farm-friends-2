@@ -23,6 +23,13 @@ export const MAILBOX = {
     /** Read: it swells and is gone, and paper specks burst from it like a chosen bubble's. */
     popScale: 1.2,
     popMs: 180,
+    /** A dark rim one art px wide around it, so it stands off the house's stone wall (critic, #289 r1). */
+    outline: { width: atDensity(1), colour: PAPER_INK },
+    /**
+     * Drawn this far over the light map, like the action bubbles, so the night never dims it (critic, #289 r1). It is
+     * a sign for the player, not a thing in the world.
+     */
+    overLightMap: 2,
   },
   /** Every `everyMs` the mailbox gives a small hop (#289, my default): squash, stretch, rest. */
   hop: { everyMs: 4000, squashY: 0.9, stretchY: 1.08, squashMs: 90, stretchMs: 110, settleMs: 100 },
@@ -40,12 +47,17 @@ export const LETTER_LOOK = {
   ink: PAPER_INK,
   /** The paper's inner margin, and the gaps between its parts. */
   padding: atDensity(12),
-  gap: atDensity(5),
+  gap: atDensity(4),
+  /**
+   * The paper's fold (#291 art): a band this tall from the paper's middle down. Text lines keep `clear` off it, so the
+   * fold falls between lines (critic, #289 r1).
+   */
+  fold: { band: atDensity(2), clear: atDensity(2) },
   /** The head's cut inside the frame's ring, and how far below the top of the head its middle sits. */
   headRadius: atDensity(10),
   headFocusBelowHead: atDensity(6),
   /** The frame's middle from the paper's top left. */
-  headAt: { x: atDensity(26), y: atDensity(26) },
+  headAt: { x: atDensity(26), y: atDensity(22) },
   /** The seal's middle from the paper's bottom right corner; icons stand in it this far apart. */
   sealFromCorner: { x: atDensity(30), y: atDensity(24) },
   sealIconStep: atDensity(18),
@@ -60,7 +72,11 @@ export const LETTER_LOOK = {
   },
   /** "Cartas": rows of kept letters on the same paper, newest first; arrows page through the rest. */
   list: {
-    rows: 5,
+    /** Rows per page; the paper fits the rows shown, never fewer than `minRows` (critic, #289 r1). */
+    rows: 4,
+    minRows: 3,
+    /** Each row is a light ink band, a tap target, this much shorter than the row so bands never touch. */
+    rowShade: { alpha: 0.08, gap: atDensity(2) },
     rowHeight: atDensity(26),
     headRadius: atDensity(8),
     /** The list starts this far under the paper's top (under its title). */
@@ -73,14 +89,19 @@ export const LETTER_LOOK = {
   },
 } as const
 
-/** The Bolsa disc's envelope pip while a letter is unread (#289, my default): a tiny envelope beside the green pip. */
+/**
+ * The Bolsa disc's envelope pip while a letter is unread (#289): a small envelope on the disc's upper left rim, drawn in
+ * art px (each `pixel` screen px wide) so it reads as part of the disc, not a loose scrap (critic, #289 r1).
+ */
 export const LETTER_PIP = {
   key: 'letter-pip',
-  width: atDensity(7),
-  height: atDensity(5),
+  /** Its size in art px, and the screen px per art px. */
+  width: 9,
+  height: 7,
+  pixel: atDensity(1),
   /** Its middle from the Bolsa button's middle (the green pip is at the upper right; this sits at the upper left). */
-  offsetX: -atDensity(8),
-  offsetY: -atDensity(8),
+  offsetX: -atDensity(5),
+  offsetY: -atDensity(5),
   colours: { paper: BUBBLE_PAPER_COLOURS.light, rim: BUBBLE_PAPER_COLOURS.outline, seal: 0xc0473a },
   bounce: { scale: 1.5, ms: 160 },
 } as const

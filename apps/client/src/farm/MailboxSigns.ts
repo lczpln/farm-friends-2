@@ -1,5 +1,6 @@
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
+import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 import { BUBBLE_FEEL } from '../constants/interaction'
 import { MAILBOX } from '../constants/mailbox'
 import { iconFrame } from '../ui/icons'
@@ -10,7 +11,9 @@ import { iconFrame } from '../ui/icons'
  * pops the balloon (it swells, is gone, paper specks burst) and the flag drops. Only the owner sees them.
  */
 export class MailboxSigns {
-  private readonly balloon: Phaser.GameObjects.Image
+  /** The envelope balloon with its dark rim; the container's point is the tail's tip. */
+  private readonly balloon: Phaser.GameObjects.Container
+  private readonly balloonSize: { width: number; height: number }
   private readonly specks: Phaser.GameObjects.Rectangle[]
   private readonly bob: Phaser.Tweens.Tween
   private hop: Phaser.Time.TimerEvent | undefined
@@ -22,15 +25,27 @@ export class MailboxSigns {
     private readonly mailbox: Phaser.GameObjects.Image,
   ) {
     const { balloon } = MAILBOX
+    const depth = LIGHT_MAP_DEPTH + balloon.overLightMap
+    const icon = (x: number, y: number) =>
+      scene.add.image(x, y, ICONS_KEY, iconFrame(scene, balloon.icon)).setOrigin(0.5, balloon.iconBottom)
+    // The rim: the icon's shape in the outline colour, one art px out on each side, under the icon itself.
+    const rimWidth = balloon.outline.width
+    const rim = [
+      [-rimWidth, 0],
+      [rimWidth, 0],
+      [0, -rimWidth],
+      [0, rimWidth],
+    ].map(([x = 0, y = 0]) => icon(x, y).setTintMode(Phaser.TintModes.FILL).setTint(balloon.outline.colour))
+    const face = icon(0, 0)
+    this.balloonSize = { width: face.width, height: face.height }
     this.balloon = scene.add
-      .image(mailbox.x, 0, ICONS_KEY, iconFrame(scene, balloon.icon))
-      .setOrigin(0.5, balloon.iconBottom)
-      .setDepth(mailbox.depth + 1)
+      .container(mailbox.x, 0, [...rim, face])
+      .setDepth(depth)
       .setVisible(false)
     this.specks = Array.from({ length: BUBBLE_FEEL.specks }, (_, i) =>
       scene.add
         .rectangle(0, 0, BUBBLE_FEEL.speckSize, BUBBLE_FEEL.speckSize, BUBBLE_FEEL.speckColours[i % 3])
-        .setDepth(mailbox.depth + 1)
+        .setDepth(depth)
         .setVisible(false),
     )
     // One beat in whole-pixel steps, like the thirst drop: up for half of it, down for the other half.
@@ -109,10 +124,11 @@ export class MailboxSigns {
 
   /** Paper specks fly out of the balloon, like a chosen bubble's. */
   private burst(): void {
-    const middleY = this.balloon.y - this.balloon.displayOriginY + this.balloon.displayHeight / 2
+    const { width, height } = this.balloonSize
+    const middleY = this.balloon.y - height * MAILBOX.balloon.iconBottom + height / 2
     this.specks.forEach((speck, i) => {
       const angle = (i / this.specks.length) * Math.PI * 2
-      const reach = this.balloon.width / 2 + BUBBLE_FEEL.speckReach
+      const reach = width / 2 + BUBBLE_FEEL.speckReach
       this.scene.tweens.killTweensOf(speck)
       speck.setPosition(this.balloon.x, middleY).setAlpha(1).setVisible(true)
       this.scene.tweens.add({
