@@ -1,5 +1,5 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -49,6 +49,8 @@ export const BAG = {
   cell: atDensity(BAG_SHEET_ART.cell),
   /** The count's corner from the cell's corner: 3 px clear of the slot's edge (critique 04 r4). */
   countInset: atDensity(2.5),
+  /** A forge tier's Nível medal sits this far in from the slot's top left (#170). */
+  levelInset: atDensity(1.5),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -233,6 +235,8 @@ export const FOOTER_TEXT = {
   notForSale: 'NÃO SE VENDE',
   soldOut: 'ESGOTADO',
   owned: 'JÁ É SUA',
+  /** One thing turned into another: "6 DÃO 3 BARRAS" (#173). */
+  makes: 'DÃO',
 } as const
 
 /** The footer's amount (#350): it rolls in place to a newly selected item's (ms). */
@@ -326,6 +330,8 @@ export const TOUCH_FEEDBACK = {
  * they rise, how long, and when they start fading (a share of the rise).
  */
 export const FLOAT_LABEL = {
+  /** Over the HUD and the notices: a "+XP" flying to the medal crosses the toast instead of hiding behind it (#404 critic). */
+  layer: TOAST_LAYER.content + 1,
   rise: atDensity(5),
   riseMs: 650,
   /** Full colour until the last moment, then cut fast (a slow fade reads muddy over the soil; critic r2). */
@@ -482,4 +488,31 @@ export const HANGING_SIGN = {
   swingStepMs: 110,
   leaveRisePx: atDensity(8),
   leaveMs: 200,
+} as const
+
+/** Stand-in icon for the mine's ores until #188. */
+const ORE_STAND_IN_ICON = 'minerio-de-ferro'
+
+/**
+ * Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172).
+ * The mine's ores borrow the iron ore's icon until their own art lands (#188): smelting (#173) shows them in the Bolsa.
+ */
+export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
+  [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
+  [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
+  [ORE_ITEM_ID.copper]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.silver]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.gold]: ORE_STAND_IN_ICON,
+}
+
+/**
+ * A Nível as a small wood medal with its gold ring, the number in the count font: a friend's on their head (#195), a
+ * forge tier's Nível on its Bolsa slot (#170).
+ */
+export const LEVEL_PIP = {
+  key: 'nivel-pip',
+  size: atDensity(11),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
+  bounce: { scale: 1.2, ms: 160 },
 } as const

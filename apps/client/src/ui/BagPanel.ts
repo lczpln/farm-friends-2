@@ -3,7 +3,17 @@ import { itemInfo } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
-import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, FEEL, FOOTER_FEEL, QUALITY_STAR_ICON, UI_DEPTH } from '../constants/ui'
+import {
+  BAG,
+  BAG_LAYER,
+  BAG_SHEET,
+  BAG_SLOT,
+  FEEL,
+  FOOTER_FEEL,
+  LEVEL_PIP,
+  QUALITY_STAR_ICON,
+  UI_DEPTH,
+} from '../constants/ui'
 import { STALL_FEEL } from '../constants/village'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
@@ -11,6 +21,7 @@ import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
 import { pressFeel } from './kit/feel'
+import { Pip } from './kit/Pip'
 
 /** One cell of the panel: an item's icon, its quality stars and the text at its lower right (a count, a price). */
 export interface BagEntry {
@@ -19,6 +30,8 @@ export interface BagEntry {
   quality: number
   qty: number
   label: string
+  /** A Nível the entry waits for (a forge tier, #170): a small medal with the number on the slot's top left. */
+  level?: number
   /** Shown faded (a seed of the day sold out at the crate, #135): its slot and icon paler (BAG.dimmedAlpha) and its icon grey, the count stays readable. */
   dimmed?: boolean
 }
@@ -49,6 +62,8 @@ export interface BagView {
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
   /** A long press (400 ms) on a cell. */
   onLongPress?(entry: BagEntry, centre: { x: number; y: number }): void
+  /** What the footer teaches while nothing is selected (the forge's Fundir tab: "2 DÃO 1 BARRA", #173). */
+  idleFooter?(): { name: string; deal: Deal } | undefined
 }
 
 /** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
@@ -62,6 +77,8 @@ interface Cell {
   slot: Phaser.GameObjects.Image
   stars: Phaser.GameObjects.Image[]
   count: CountBadge
+  /** The Nível the entry waits for, a small medal (only forge tiers have one), made the first time one shows. */
+  level?: Pip
   /** The cell's pop-in (0 to 1) while the sheet opens. */
   pop: { value: number }
   /** The icon is drawn without colour (a sold-out seed). */
@@ -298,6 +315,8 @@ export class BagPanel {
       c.icon.setFrame(iconFrame(this.scene, entry.itemId))
       this.setGreyed(c, entry.dimmed === true)
       c.count.setText(entry.label)
+      if (entry.level !== undefined) this.levelPipOf(c).show(entry.level)
+      else c.level?.hide()
     })
     const tabs = this.views.map((v, i) => ({
       iconId: v.tabIcon,
@@ -384,6 +403,8 @@ export class BagPanel {
     }
     c.stars.forEach((star, s) => star.setPosition(x + BAG.starX + s * BAG.starStep, y + BAG.starY).setAlpha(a))
     c.count.placeBottomRight(x + cell - countInset, y + cell - countInset, a)
+    const pipMiddle = BAG.levelInset + LEVEL_PIP.size / 2
+    c.level?.setPosition(x + pipMiddle, y + pipMiddle, a, i < this.shown)
   }
 
   private hitCell(x: number, y: number): { index: number; entry: BagEntry; cell: Cell } | undefined {
@@ -456,7 +477,8 @@ export class BagPanel {
     const view = this.views[this.viewIndex]
     if (!entry || !view) {
       this.selectionRim.setVisible(false)
-      this.sheet.setFooter(undefined)
+      const idle = view?.idleFooter?.()
+      this.sheet.setFooter(idle ? footerContent(idle.name, idle.deal) : undefined)
       return
     }
     const name = view.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
@@ -475,11 +497,17 @@ export class BagPanel {
     } else c.icon.filters?.internal.clear()
   }
 
+  private levelPipOf(c: Cell): Pip {
+    c.level ??= new Pip(this.scene, LEVEL_PIP, UI_DEPTH + BAG_LAYER.badge, true)
+    return c.level
+  }
+
   private setCellShown(c: Cell, shown: boolean): void {
     c.slot.setVisible(shown)
     if (shown) return
     c.icon.setVisible(false)
     c.count.setVisible(false)
+    c.level?.hide()
     for (const star of c.stars) star.setVisible(false)
   }
 

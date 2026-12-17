@@ -16,9 +16,18 @@ import {
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
   VILLAGE_DOC_KEY,
+  goldenTierOf,
+  ORDER_REFUSAL,
+  type OrdersReply,
   VILLAGE_MSG,
   VILLAGE_PIECE,
   type DonatedReply,
+  type GoldenBookReply,
+  type ForgeResultReply,
+  type SmeltResultReply,
+  npcSpawn,
+  forgeBoardOf,
+  orderBoardOf,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
@@ -1001,7 +1010,7 @@ describe('farm room', () => {
       try {
         const room = await joinRoom(owner.cookie)
         const first = await inbox<DocMessage>(room, FARM_MSG.doc).next()
-        const grown = grownSpots(first.doc)
+        const grown = grownSpots(first.doc, Date.now())
         expect(grown.length).toBeGreaterThan(0)
         expect(grown.every((spot) => spot.id >= GROWN_WILD_FIRST_ID)).toBe(true)
         const watcher = await joinRoom(visitor.cookie, 'sitio da pedreira')
@@ -1055,7 +1064,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Cercado', 'Sítio do Cercado')
       const doc = store.getPlayer(owner.id)!
       const origin = world.fieldOrigin!
-      doc.progress.level = 10
+      doc.progress.level = 12
       doc.wallet.reis = 20_000
       doc.garden = { cols: 5, rows: 4 }
       const join = async () => {
@@ -1090,7 +1099,8 @@ describe('farm room', () => {
       await until(() => stateOf(room).gardenRows === 5)
       const [farmer] = [...stateOf(room).farmers.values()]
       expect(farmer!.y).toBeCloseTo(landing.y, 3)
-      // The next step needs Nível 15.
+      // The next step needs Nível 22: a farmer at Nível 15 with a 5x5 garden can't expand (#411).
+      doc.progress.level = 15
       room.send(FARM_MSG.command, grow(2))
       expect((await refused.next()).refusal).toBe('garden-locked')
       await room.leave()
@@ -1269,8 +1279,158 @@ describe('village rooms', () => {
       expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
       // Everyone in the village sees the village's total.
       await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      // Golden Book (#175): the first gift that takes her own total past a tier writes her name, which every reader sees.
+      expect(first.goldenTier).toBeUndefined()
+      store.getPlayer(ana.id)!.wallet.reis = 10_000
+      atBox.send(VILLAGE_MSG.donate, { amount: 10_000 })
+      expect((await gifts.next()).goldenTier).toBe(goldenTierOf(11_100))
+      const pages = inbox<GoldenBookReply>(ruiVillage, VILLAGE_MSG.goldenBook)
+      ruiVillage.send(VILLAGE_MSG.readGoldenBook)
+      const page = await pages.next()
+      expect(page.lines).toContainEqual({ name: 'AnaDoa', tier: goldenTierOf(11_100) })
+      expect(page.own).toBeNull()
       await atBox.leave()
       await ruiVillage.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "posts the day's orders on the mural and takes a delivery at night, only by the board (#194)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(2)
+      const eva = await newFarmer('EvaMural', 'Sítio da Eva')
+      const board = orderBoardOf(maps.village)!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, ...arrival }
+
+      const atGate = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const replies = inbox<OrdersReply>(atGate, VILLAGE_MSG.orders)
+      atGate.send(VILLAGE_MSG.readOrders)
+      const { list } = (await replies.next()).doc.orders
+      expect(list.length).toBeGreaterThanOrEqual(2)
+      expect(list.length).toBeLessThanOrEqual(3)
+      // Read again: the same orders until 05:00.
+      atGate.send(VILLAGE_MSG.readOrders)
+      expect((await replies.next()).doc.orders.list).toEqual(list)
+      const order = list[0]!
+      store.getPlayer(eva.id)!.inventory.push({ itemId: order.itemId, quality: 0, qty: order.qty })
+      atGate.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await replies.next()).refusal).toBe('too-far')
+      await atGate.leave()
+
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+      const atBoard = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<OrdersReply>(atBoard, VILLAGE_MSG.orders)
+      const reis = store.getPlayer(eva.id)!.wallet.reis
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      const delivered = await answers.next()
+      // At 02:00 the NPC sleeps: the line is a note left on the mural.
+      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay, note: true })
+      expect(delivered.doc.orders.list[0]!.done).toBe(true)
+      expect(store.getPlayer(eva.id)!.wallet.reis).toBe(reis + order.pay)
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await answers.next()).refusal).toBe(ORDER_REFUSAL.delivered)
+      await atBoard.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes a tool up a tier at Dona Cida's forge by day, only beside her, for réis and bars (#170)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const smith = await newFarmer('Ferreira', 'Sítio do Ferreira')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 6
+      doc.wallet.reis = 1_000
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 })
+      const post = maps.village.spawns.get(npcSpawn('cida', 'posto'))!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      doc.location = { mapId: MAP_ID.village, ...arrival }
+
+      // Far from her: refused, nothing taken.
+      const far = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<ForgeResultReply>(far, VILLAGE_MSG.forgeResult)
+      far.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await farAnswers.next()).refusal).toBe('forja-fechada')
+      await far.leave()
+
+      // Beside her: the can goes bronze; a tool she does not forge gets no answer.
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(near, VILLAGE_MSG.forgeResult)
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'vara' })
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      const done = await answers.next()
+      expect(done).toMatchObject({ tool: 'regador', tier: 1 })
+      expect(done.refusal).toBeUndefined()
+      expect(store.getPlayer(smith.id)!).toMatchObject({ wallet: { reis: 0 }, tools: { canCharges: 20 } })
+      // The next tier waits for Nível 13.
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await answers.next()).refusal).toBe('nivel')
+      await near.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'orders a tool and leaves ore at night on the board at the forge door, and finds both at home in the morning (#171, #173)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(22)
+      const smith = await newFarmer('Noturna', 'Sítio da Noturna')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 8
+      doc.wallet.reis = 1_500
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 }, { itemId: 'minerio-prata', quality: 0, qty: 5 })
+      const board = forgeBoardOf(maps.village)!
+      doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+
+      // The village is closed, the board takes the order: paid now, the hoe still iron.
+      const room = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(room, VILLAGE_MSG.forgeResult)
+      room.send(VILLAGE_MSG.forgeUpgrade, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      const ordered = await answers.next()
+      expect(ordered).toMatchObject({ tool: 'enxada', kind: 'order', tier: 0 })
+      expect(ordered.refusal).toBeUndefined()
+      expect(doc.wallet.reis).toBe(0)
+      expect(countOf(doc.inventory, 'barra-cobre')).toBe(0)
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('encomendada')
+      // Ore to smelt: her anvil is closed at night, the board takes it and the ore leaves the Bolsa now (one stays).
+      const smelts = inbox<SmeltResultReply>(room, VILLAGE_MSG.smeltResult)
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'anvil' })
+      expect((await smelts.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 3, at: 'board' })
+      expect((await smelts.next()).refusal).toBe('falta-minerio')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
+      expect((await smelts.next()).refusal).toBeUndefined()
+      expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
+      await room.leave()
+
+      // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.
+      clockShiftMs = untilBrazilHour(6)
+      doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
+      const farm = await joinRoom(smith.cookie)
+      const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      expect(doc.tools.tiers.enxada).toBe(1)
+      expect(doc.forge).toEqual({
+        orders: [],
+        delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })],
+        smelts: [],
+        smelted: [{ itemId: 'barra-prata', quality: 0, qty: 2 }],
+      })
+      expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
+      await farm.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,

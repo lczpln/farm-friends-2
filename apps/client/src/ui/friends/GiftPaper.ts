@@ -44,7 +44,7 @@ export class GiftPaper {
     const depth = UI_DEPTH + GIFT_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the Bolsa under it.
-    for (const part of this.paper.parts) part.setInteractive()
+    this.paper.takeTaps()
     this.title = addScreenText(scene, LABEL_FONT_KEY)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(GIFT_LOOK.ink)

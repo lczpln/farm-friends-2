@@ -21,7 +21,10 @@ const PLANK_CORNER = 8
  * its picture (CutPaper), so a row of small ones fits a paper. It answers on release and shrinks a little when pressed.
  */
 export class PlankButton {
-  private readonly body: Phaser.GameObjects.Container
+  /** The plank and its face, moved and shaken as one. */
+  readonly body: Phaser.GameObjects.Container
+  /** The word on the plank, when its face has one. */
+  private readonly word: Phaser.GameObjects.BitmapText | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -36,8 +39,12 @@ export class PlankButton {
       size.w,
       size.h,
     )
+    const parts = faceParts(scene, face)
+    this.word = parts.find(
+      (part): part is Phaser.GameObjects.BitmapText => part instanceof Phaser.GameObjects.BitmapText,
+    )
     this.body = scene.add
-      .container(0, 0, [...plank.parts, ...faceParts(scene, face)])
+      .container(0, 0, [...plank.parts, ...parts])
       .setScrollFactor(0)
       .setDepth(depth)
       .setSize(plank.width, plank.height)
@@ -67,13 +74,25 @@ export class PlankButton {
     this.body.setPosition(Math.round(x), Math.round(y))
   }
 
-  /** Fainter when it cannot be used now (a tap still answers why). */
-  setAlpha(alpha: number): void {
-    this.body.setAlpha(alpha)
+  get visible(): boolean {
+    return this.body.visible
   }
 
-  setVisible(visible: boolean): void {
+  /** Fainter when it cannot be used now (a tap still answers why). */
+  setAlpha(alpha: number): this {
+    this.body.setAlpha(alpha)
+    return this
+  }
+
+  setVisible(visible: boolean): this {
     this.body.setVisible(visible)
+    return this
+  }
+
+  /** Writes another word on a plank that wears only a word (kept centred). */
+  setLabel(text: string): this {
+    if (this.word) centreInkOn(this.word.setText(text), 0, 0)
+    return this
   }
 }
 

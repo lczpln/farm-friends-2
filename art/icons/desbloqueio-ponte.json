@@ -1,0 +1,59 @@
+{
+ "id": "desbloqueio-ponte",
+ "label": "Ponte",
+ "note": "Unlock icon on a letter seal (#291): the repaired bridge (#272/#275), a plank footbridge with a rail arching over the stream.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua",
+   "B": "@agua+1",
+   "C": "@agua-1",
+   "D": "@agua-brilho",
+   "E": "@madeira",
+   "F": "@madeira+1",
+   "G": "@madeira-1",
+   "H": "@madeira-2",
+   "I": "@madeira-escura",
+   "J": "@madeira-escura+1",
+   "K": "@madeira-escura-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............IIIIIIII............",
+   "..........IIJJJJJJJJII..........",
+   "........IIJJ....I...JJII........",
+   "......IIJJI.....I.....JJII......",
+   ".....IJJ..I.....I.....I.JJI.....",
+   "...IIJ....I.....I.....I...JII...",
+   "...JJ.....I.FFFFFFFF..I....JJ...",
+   "...I......FFHEEEHEEEFFI.....I...",
+   "...I....FFEEHGGGHGGGHEFF....I...",
+   "...I..FFHEGGHHHHHHHHHGEEFF..I...",
+   "...I.FEEHGHH........HHGGHEF.I...",
+   "...FFEGGHH............HHHGEFF...",
+   "..FEHGHH................HHGEHF..",
+   ".FEGHH....................HGHEF.",
+   ".EGHH......................HHGE.",
+   ".GKBBBBBBBBBBBBBBBBBBBBBBBBBBKG.",
+   ".HKAAAAAAAAAAAAAAAAAAAAAAAADAKH.",
+   ".BKDDAAAAAAAAAAAAAAAAAAAAAAAAKC.",
+   ".BKAAAAAAAAAAAAAAAAADDAAAAAAAKC.",
+   ".BAAAAAAAAAAAAAAAAAAAAAAAAAAAAC.",
+   ".BAAAAAAAAAAAAAAAAAAAAAAAAAAAAC.",
+   ".BCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.",
+   "................................",
+   "................................"
+  ]
+ }
+}

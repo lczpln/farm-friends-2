@@ -17,12 +17,15 @@ import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
-import type { CastLine } from '../player/PlayerDoc'
-import { touchPlayer } from '../progress/level'
+import type { CastLine, LevelProgress } from '../player/PlayerDoc'
+import { totalXpToReach, touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
+import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
+import { deliverForgeOrders, readForgeNote } from '../village/forge'
+import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -39,10 +42,21 @@ export interface CommandOutcome {
   cut?: CutResult
   /** The fence step the garden grew by (#139). */
   gardenStep?: GardenStep
+  /** The doc key of the tree seed just planted (#150). */
+  planted?: number
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
   /** What a friend took from the plot (#191). */
   stolen?: StolenUnit
+  /** Farm XP the command gave, whatever the work (#404: one Nível fed by all of it); absent when none. */
+  xpGain?: XpGain
+}
+
+export interface XpGain {
+  xp: number
+  levelsGained: number
+  /** The Nível after it. */
+  level: number
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -52,9 +66,19 @@ const ALLOWED: CommandOutcome = { refusal: null }
  * prediction and the server's truth; given the same doc, ground, time and dice it changes them the same way.
  */
 export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  const before = { ...ctx.doc.progress }
   const result = runRules(ctx, command)
-  if (result.refusal === null) advanceTour(ctx, command)
-  return result
+  if (result.refusal !== null) return result
+  advanceTour(ctx, command)
+  const xpGain = gainBetween(before, ctx.doc.progress)
+  return xpGain ? { ...result, xpGain } : result
+}
+
+/** The farm XP between two moments of a doc's progress, or null when none was gained. */
+function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null {
+  const xp = totalXpToReach(after.level) + after.xp - (totalXpToReach(before.level) + before.xp)
+  if (xp <= 0) return null
+  return { xp, levelsGained: after.level - before.level, level: after.level }
 }
 
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
@@ -90,6 +114,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const result = cutWild(ctx, command.pieceId)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
+    case FARM_COMMAND.plantTree: {
+      const result = plantTree(ctx, command.u, command.v)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
+    }
     case FARM_COMMAND.growGarden: {
       const result = buyGardenStep(ctx)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
@@ -99,6 +127,12 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readThefts:
       readTheftNote(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.readForge:
+      readForgeNote(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.readSmelt:
+      readSmelted(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)
@@ -121,6 +155,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
+      deliverForgeOrders(ctx.doc, ctx.now)
+      deliverSmelts(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
       if (paid === 0 && grown.length === 0) return ALLOWED

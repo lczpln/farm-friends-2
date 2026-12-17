@@ -149,27 +149,27 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 | viveiro | 33 | 255.000 | 80 | 60 | 6 h |
 | bica | 36 | 300.000 | 60 | 120 | 8 h |
 
-### Food (all known from the start; making a dish needs its cooking level)
+### Food (all known from the start; a dish opens at its reference Nível, #404)
 
-| Dish | Cooking level | Ingredients | Energy | Buff kind | Buff | Lasts |
+| Dish | Nível | Ingredients | Energy | Buff kind | Buff | Lasts |
 |---|---|---|---|---|---|---|
 | Fruta ou legume cru | — | 1 colheita | 5 | — | — | — |
-| Ovo cozido | 1 | 1 ovo | 10 | — | — | — |
-| Pamonha | 1 | 2 milho | 30 | lavoura | plantar e regar −20 % energia | 1 h |
-| Cuscuz | 2 | 2 fubá + 1 ovo | 30 | corte | cortar árvore −20 % energia | 1 h |
-| Caldo de mandioca | 2 | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
-| Peixe frito | 3 | 2 peixe + 1 fubá | 35 | pesca | janela da fisgada +20 % | 1 h |
-| Bolo de fubá | 3 | 2 fubá + 2 ovo + 1 leite | 45 | xp | +10 % XP de colheita | 2 h |
-| Tutu de feijão | 4 | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
-| Canjica | 4 | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
-| Pão de queijo | 5 | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
-| Feijão tropeiro | 5 | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
-| Galinhada | 6 | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
-| Moqueca de peixe | 7 | 3 peixe + 1 tomate + 1 abóbora | 60 | pesca | fisgada +40 %, peixe grande +15 % | 3 h |
-| Café com rapadura | 7 | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
-| Doce de leite | 8 | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
-| Queijo com doce de laranja | 9 | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
-| Mesa farta (para 4) | 10 | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
+| Ovo cozido | 3 | 1 ovo | 10 | — | — | — |
+| Pamonha | 3 | 2 milho | 30 | lavoura | plantar e regar −20 % energia | 1 h |
+| Cuscuz | 6 | 2 fubá + 1 ovo | 30 | corte | cortar árvore −20 % energia | 1 h |
+| Caldo de mandioca | 6 | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
+| Peixe frito | 9 | 2 peixe + 1 fubá | 35 | pesca | janela da fisgada +20 % | 1 h |
+| Bolo de fubá | 9 | 2 fubá + 2 ovo + 1 leite | 45 | xp | +10 % XP de colheita | 2 h |
+| Tutu de feijão | 12 | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
+| Canjica | 12 | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
+| Pão de queijo | 15 | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
+| Feijão tropeiro | 15 | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
+| Galinhada | 18 | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
+| Moqueca de peixe | 21 | 3 peixe + 1 tomate + 1 abóbora | 60 | pesca | fisgada +40 %, peixe grande +15 % | 3 h |
+| Café com rapadura | 21 | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
+| Doce de leite | 24 | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
+| Queijo com doce de laranja | 27 | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
+| Mesa farta (para 4) | 30 | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
 
 | Cooking level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -216,11 +216,15 @@ prices live).
 | Step | Nível | Garden | Price (réis) |
 |---|---|---|---|
 | 1 | 5 | 20 plots | 3.200 |
-| 2 | 10 | 25 plots | 13.000 |
-| 3 | 15 | 30 plots | 40.000 |
-| 4 | 20 | 36 plots | 130.000 |
+| 2 | 12 | 25 plots | 13.000 |
+| 3 | 22 | 30 plots | 40.000 |
+| 4 | 35 | 36 plots | 130.000 |
 
-Days saved before paying, from that simulation: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
+Níveis moved (Lucas, 2026-12-17, #411): steps every 5 Níveis were too close; they now open at 5, 12, 22 and 35 (gaps of
+7, 10, 13, as Níveis slow down, so the real time between steps stays close; the last lands where the beta's crops end).
+Prices unchanged for now. The garden stops at 6x6; more gardens come after the beta (#270).
+
+Days saved before paying, simulated on the old Níveis (5, 10, 15, 20), not rerun for the new ones: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
 Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
 
 ## 2. Notes on the tables
@@ -233,6 +237,18 @@ trade with serra and mata players) worth it. Each tier cuts the energy of that t
 opens content: the bronze axe fells big trees and the bronze pickaxe breaks big rocks, the prata pickaxe reaches
 quartz and the deep layer. The hoe and the
 watering can grow in area, which fits the drag-to-paint controls (UI doc).
+
+**Dona Cida's forge in the game (#170, levels moved 2026-12-17 in #407).** The tables above are the old sim ladder; the
+game sells each tier at her forge at these Níveis, réis and bars (code: `FORGE_UPGRADES` in
+`packages/shared/src/constants/tools.ts`, which every screen, letter and the mine's pickaxe levels read). Prata and
+ouro moved up so the forge keeps selling past Nível 28 and the gold tiers fill Níveis 35 to 43; prices did not change.
+
+| Tool | Bronze | Prata | Ouro |
+|---|---|---|---|
+| Regador | 6, 1.000, 3 cobre | 16, 10.000, 6 prata | 35, 80.000, 10 ouro |
+| Enxada | 8, 1.500, 3 cobre | 19, 14.000, 6 prata | 37, 90.000, 10 ouro |
+| Picareta | 10, 2.500, 3 cobre | 22, 17.000, 6 prata | 41, 100.000, 10 ouro |
+| Machado | 11, 3.000, 3 cobre | 25, 20.000, 6 prata | 43, 110.000, 10 ouro |
 
 **Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
 any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,
@@ -257,11 +273,11 @@ inputs): they exist for repairs, tools and trade, not for money. Food workshops 
 growing sink (0.4, 0.8, 1.6 DAY).
 
 **Food (decided, Lucas 2026-12-06: dishes give buffs for fishing, woodcutting, mining and the like; recipes exist
-from the start and need a cooking level).** From day 2 energy is not scarce, so dishes are for their **buffs**, and
-energy is a side gain. Raw produce restores a little. Every recipe shows in the kitchen from day 1 with its cooking
-level, so players see what they are working towards. **Cooking** is its own skill (1–10): each dish gives cooking XP
-(4 + 3 × its level), level L needs 20 × (L − 1)² in total, so about 80 dishes reach level 10 (four weeks at three
-dishes a day). Buff kinds: fishing, woodcutting, mining, farming, XP, sleep (adds to the bed), walking, luck (quality),
+from the start; one Nível since #404).** From day 2 energy is not scarce, so dishes are for their **buffs**, and
+energy is a side gain. Raw produce restores a little. Every recipe shows in the kitchen from day 1 with the Nível it
+opens at (its reference Nível: the old cooking level × 3, never before its ingredients can be had), so players see
+what they are working towards. Cooking a dish gives Nível XP: the side work XP of 0.2 × the energy it restores
+(`levels.md`); its stars follow the garden's rule with care 1 (defaults of #404). Buff kinds: fishing, woodcutting, mining, farming, XP, sleep (adds to the bed), walking, luck (quality),
 visit (reputation); one buff of each kind at a time, a stronger one replaces a weaker one, timers run in real time.
 Ingredients gate the dishes too: rapadura needs the engenho, queijo the cow and kitchen, so the best dishes come
 late and cross biomes (fish from rio, cassava from campo). A dish sells for ×1.3 its ingredients, so cooking pays

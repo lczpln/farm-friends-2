@@ -1,0 +1,76 @@
+{
+ "id": "mina-cacamba",
+ "label": "caçamba da mina",
+ "note": "The mine cart in A Lavra (#190, art/models/mina-cacamba.py): an iron-banded wooden tub on four wheels, empty, on a short stretch of rails over wooden sleepers. The farmer is drawn over it in the game.",
+ "glb": {
+  "file": "models/mina-cacamba.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-dentro": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "#5a3326"
+   }
+  },
+  "dormente": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "trilho": {
+   "material": "plain",
+   "values": {
+    "color": "#8a807c",
+    "amplitude": 0.03
+   }
+  },
+  "ferro": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03
+   }
+  },
+  "cinta": "ferro-fino",
+  "cubo": {
+   "material": "plain",
+   "values": {
+    "color": "#857672",
+    "amplitude": 0
+   }
+  },
+  "forro": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "rebite": {
+   "material": "plain",
+   "values": {
+    "color": "#b0a49a",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "caçamba em 3 tons por material (polish tones 3), plana de propósito como os outros adereços pequenos (caixote, barril); ferro liso para as rodas e cintas lerem no tamanho do jogo"
+  }
+ ]
+}

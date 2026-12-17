@@ -1,0 +1,57 @@
+{
+ "id": "livro-ouro",
+ "label": "Livro de Ouro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "R": "@fruta-1",
+   "S": "@fruta",
+   "T": "@fruta-2",
+   "U": "@fruta-3",
+   "V": "@fruta-2",
+   "G": "@milho",
+   "H": "@milho+1",
+   "I": "@milho-2",
+   "P": "@algodao+1",
+   "Q": "@algodao-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".......UTTRRRRRRRRRRRRRR........",
+   ".......UTTSSSSSSSSSSSSSV........",
+   ".......UTTSRRRRRRRRRRRRVPP......",
+   ".......IIISRGGGGGGGGGIRVPQT.....",
+   ".......UTTSRGRRRRRRRRIRVPPT.....",
+   ".......UTTSRGRRRHGRRRIRVPQT.....",
+   ".......UTTSRGRRRHGRRRIRVPPT.....",
+   ".......UTTSRGRRRHGRRRIRVPQT.....",
+   ".......IIISRGRHHHHHHRIRVPPT.....",
+   ".......UTTSRGRGGHGIIRIRVPQT.....",
+   ".......UTTSRGRRRHIRRRIRVPPT.....",
+   ".......UTTSRGRRRHIRRRIRVPQT.....",
+   ".......UTTSRGRRRHIRRRIRVPPT.....",
+   ".......IIISRGRRRHIRRRIRVPQT.....",
+   ".......UTTSRGRRRHIRRRIRVPPT.....",
+   ".......UTTSRGRRRHIRRRIRVPQT.....",
+   ".......UTTSRGRRRRRRRRIRVPPT.....",
+   ".......IIISRGIIIIIIIIIRVPQT.....",
+   ".......UTTSRRRRRRRRRRRRVPPT.....",
+   ".......UTTSRRRRRRRRRRRIGPQT.....",
+   ".......UTTVVVVVVVVVVVVGGPPT.....",
+   ".........PPPPPPPPPPPPPPPPQT.....",
+   ".........PQPQPQPQPQPQPQPQPT.....",
+   "..........TTTTTTTTTTTTTTTTT.....",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

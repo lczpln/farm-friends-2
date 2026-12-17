@@ -1,14 +1,15 @@
 /**
  * Numbers of the daily economy (docs/design/crops-balance.md section 6, levels.md): energy costs, gathering,
- * spending on plots and repairs, the farm level and the crafts. Pure data + formulas; economy-sim.ts plays them.
+ * spending on plots and repairs and the farm level (one Nível, #404). Pure data + formulas; economy-sim.ts plays them.
  * Energy costs are decided (section 5); the rest are proposals.
  */
 import {
   BED_SLEEP_MULTIPLIERS,
-  type CraftId,
+  CASUAL_INCOME_PER_DAY,
   ENERGY_COST,
   ENERGY_REGEN_ASLEEP_PER_MINUTE,
   ENERGY_REGEN_AWAKE_PER_MINUTE,
+  SIDE_XP_SHARE,
 } from '@ff2/shared'
 import { GAME_CROPS } from './game-crops'
 import { type CropRow } from './ladder'
@@ -83,19 +84,8 @@ export const REPAIRS: readonly Repair[] = [
   ['viveiro', 33, 80, 60],
   ['bica', 36, 60, 120],
 ]
-export const CASUAL_INCOME_PER_DAY: ReadonlyMap<number, number> = new Map([
-  [2, 200],
-  [4, 700],
-  [7, 1_600],
-  [10, 4_500],
-  [13, 12_000],
-  [16, 20_000],
-  [20, 43_000],
-  [25, 100_000],
-  [30, 120_000],
-  [33, 170_000],
-  [36, 200_000],
-])
+// The DAY table lives in the game's shared rules (the order board reads it, #194).
+export { CASUAL_INCOME_PER_DAY }
 export const REPAIR_DAYS_OF_INCOME = 1.5
 
 export function repairCoins(level: number): number {
@@ -104,24 +94,13 @@ export function repairCoins(level: number): number {
   return Math.trunc(REPAIR_DAYS_OF_INCOME * income)
 }
 
-// --- Level and crafts (proposal, docs/design/levels.md) ---
-// The farm level (Nível) is the only gate for the farm: seeds, repairs, tool tiers, energy. Every kind of work feeds
-// it: harvests give their crop XP; work outside farming gives SIDE_XP_SHARE of the XP per energy of the newest seed
-// unlocked, per energy of the action (base cost, so a better tool never lowers XP). Crafts (ofícios) measure how well
-// the player does one activity: only pesca and cozinha (Lucas 2026-12-06, @ff2/shared CRAFT_IDS); cutting wood and
-// breaking rocks are plain work that feeds the Nível. Both crafts share one curve (cooking in items-catalogue.ts);
-// pesca grows by base energy spent casting.
-export const SIDE_XP_SHARE = 0.1
+// --- Level (docs/design/levels.md, one Nível since #404) ---
+// The farm level (Nível) is the only level and the only gate for the farm: seeds, repairs, tool tiers, energy. Every
+// kind of work feeds it: harvests give their crop XP; work outside farming (cut, break, mine, cast) gives
+// SIDE_XP_SHARE (@ff2/shared) of the XP per energy of the newest seed unlocked, per energy of the action (base cost,
+// so a better tool never lowers XP). No crafts (ofícios).
+export { SIDE_XP_SHARE }
 export type GatherAction = 'cut_small' | 'cut_big' | 'rock' | 'cast'
-/** The gathering crafts: the shared crafts other than cooking. */
-export type Craft = Exclude<CraftId, 'cozinha'>
-export const CRAFT_OF: Readonly<Partial<Record<GatherAction, Craft>>> = { cast: 'pesca' }
-export const CRAFT_XP_PER_ENERGY: Readonly<Record<Craft, number>> = { pesca: 0.35 }
-export const CRAFTS = Object.keys(CRAFT_XP_PER_ENERGY) as Craft[]
-export const CRAFT_XP_BASE = 20 // total craft XP for craft level L = CRAFT_XP_BASE x (L - 1)^2
-export const CRAFT_MAX_LEVEL = 10
-/** The craft each biome's land favours. */
-export const BIOME_CRAFT: Readonly<Partial<Record<Biome, Craft>>> = { rio: 'pesca' }
 
 /** XP per energy of the newest seed unlocked: planting plus one watering. */
 export function cropXpPerEnergy(level: number): number {
@@ -129,10 +108,4 @@ export function cropXpPerEnergy(level: number): number {
   for (const c of CROPS) if (c.level <= level && (!newest || c.level > newest.level)) newest = c
   if (!newest) throw new Error(`no crop unlocked at level ${level}`)
   return newest.xp / (ENERGY.plant + ENERGY.water)
-}
-
-export function craftLevel(xp: number): number {
-  let level = 1
-  while (level < CRAFT_MAX_LEVEL && CRAFT_XP_BASE * level ** 2 <= xp) level += 1
-  return level
 }

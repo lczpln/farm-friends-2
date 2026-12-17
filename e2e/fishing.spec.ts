@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { CAST_ENERGY, HOME_SPOT_BY_BIOME, type Biome } from '@ff2/shared'
+import { CAST_ENERGY, FIRST_CATCH_ENERGY, HOME_SPOT_BY_BIOME, sideWorkXp, type Biome } from '@ff2/shared'
+import { XP_LABEL } from '../apps/client/src/constants/ui'
 import { FISHING_TEXT } from '../apps/client/src/constants/fishing'
 import { api, bubbleOf, cameraSettled, openGame, tapTile, walkTo } from './game'
 
@@ -9,7 +10,7 @@ const CATCH_SHOWN_TIMEOUT_MS = 3_000
  * Fishing at the farm's water (M6). The biome is drawn by the server: only a rio farm has water (a stream across the
  * yard, Lucas 2026-12-09), so on any other farm there is nothing to fish in. On a rio farm the farmer walks to the
  * bank, casts, hooks on the bite and plays the fight, tapped near each ring's target; landed or not, the server must
- * agree with the screen.
+ * agree with the screen. All of it feeds the one Nível (#404): a landed fish's "+N XP" rises and the medal fills.
  */
 test('casts into the stream, hooks on the bite and plays the rhythm fight to its end', async ({ page }) => {
   await openGame(page)
@@ -54,10 +55,16 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
     )
     .then((handle) => handle.jsonValue())
   if (!outcome) throw new Error('the fight ended with neither a catch nor an escape notice')
+  if (outcome.catchText) {
+    // The first lambari of the album is worth the cast and the first catch: "+4 XP" at Nível 1, on the server's answer.
+    const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + sideWorkXp(before.level, FIRST_CATCH_ENERGY))
+    await page.waitForFunction((text) => window.__ff2!.floatingTexts().includes(text), XP_LABEL.text(xp))
+  }
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
   const after = await api(page, () => window.__ff2!.player())
   expect(after.energy).toBeLessThanOrEqual(before.energy - CAST_ENERGY + 1)
+  expect(after.level * 1e6 + after.xp).toBeGreaterThan(before.level * 1e6 + before.xp)
   const fishes = after.inventory.filter((stack) => stack.itemId.startsWith('peixe-'))
   if (fishes.length > 0) expect(outcome.catchText).toMatch(/cm/)
   else expect(escapes).toContain(outcome.escape)

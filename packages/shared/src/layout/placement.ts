@@ -98,7 +98,7 @@ function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, movin
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
     if (piece.footprint.length > 0) take(cellsOfPiece(piece))
   }
-  for (const piece of grownPieces(farm.doc, farm.wilds)) take(cellsOfPiece(piece))
+  for (const piece of grownPieces(farm.doc, farm.wilds, farm.now)) take(cellsOfPiece(piece))
   for (const blocker of map.blockers) take(cellsUnder(blocker))
   for (const zone of map.zones) if (zone.kind === ZONE_KIND.water) take(cellsUnder(zone.area))
   return taken

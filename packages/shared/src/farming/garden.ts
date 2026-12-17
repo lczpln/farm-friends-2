@@ -21,13 +21,14 @@ export interface GardenStep {
 /**
  * The fence steps (owner's choice, 2026-12-16, after the economy sim): each unlocks at its Nível and
  * opens only once paid (#139). Prices are set so every profile saves up for about 2 days per step
- * (docs/design/economy-balance.md).
+ * (docs/design/economy-balance.md). Níveis moved to 5, 12, 22, 35 (owner, 2026-12-17, #411): the gaps
+ * grow as Níveis slow down, and the last step lands where the beta's crops end.
  */
 export const GARDEN_STEPS: readonly GardenStep[] = [
   { level: 5, cols: 5, rows: 4, plots: 20, price: 3200 },
-  { level: 10, cols: 5, rows: 5, plots: 25, price: 13000 },
-  { level: 15, cols: 6, rows: 5, plots: 30, price: 40000 },
-  { level: 20, cols: 6, rows: 6, plots: 36, price: 130000 },
+  { level: 12, cols: 5, rows: 5, plots: 25, price: 13000 },
+  { level: 22, cols: 6, rows: 5, plots: 30, price: 40000 },
+  { level: 35, cols: 6, rows: 6, plots: 36, price: 130000 },
 ]
 
 /** Back-left corner cell of the field zone on a farm map. */
