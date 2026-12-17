@@ -17,6 +17,7 @@ import {
   ATELIER_FONT,
   BIOME_SCENE,
   ENTRY_SCENE,
+  FONTS_DIR,
   SCREEN_SCENE_IDS,
   ICONS_IMAGE_FILE,
   ICONS_INFO_FILE,
@@ -66,6 +67,22 @@ const SITE_SCENE_IDS = [
 ]
 /** The icon sheet keeps its export name, and its json tells the site where each icon sits. */
 const SITE_ICON_FILES = [ICONS_IMAGE_FILE, ICONS_INFO_FILE]
+/**
+ * Files the title screen reuses from the game's own copy (made earlier in this run, character sheets already packed),
+ * as paths under the client assets folder: the game's title scene and its layers, the paper and chip, the hen and two
+ * bitmap fonts. They land flat in the site's art folder (fonts under `fontes/`).
+ */
+const SITE_CLIENT_FILES = [
+  'cenas/titulo-sitio.png',
+  'cenas/titulo-sitio_fundo_0_ceu.png',
+  'cenas/titulo-sitio_fundo_1_morros-longe.png',
+  'cenas/titulo-sitio_fundo_2_morros.png',
+  'cenas/hud-aviso-papel.png',
+  'cenas/hud-chip-largo.png',
+  'personagens/galinha.png',
+  'personagens/galinha.json',
+  ...[ATELIER_FONT.hud, ATELIER_FONT.label].flatMap((font) => [fontImageFile(font), fontInfoFile(font)]),
+]
 
 interface ManifestScene {
   scene: string
@@ -209,4 +226,8 @@ console.log(
 copyInto(SITE_ART_DIR, [
   ...scenePictureJobs(manifest, SITE_SCENE_IDS, SITE_ART_DIR, (id) => `${id}.png`),
   ...SITE_ICON_FILES.map((file) => ({ from: join(EXPORT_DIR, file), to: join(SITE_ART_DIR, basename(file)) })),
+  ...SITE_CLIENT_FILES.map((file) => ({
+    from: join(CLIENT_ASSETS_DIR, file),
+    to: join(SITE_ART_DIR, file.startsWith(FONTS_DIR) ? file : basename(file)),
+  })),
 ])
