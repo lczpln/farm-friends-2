@@ -56,8 +56,10 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   13: (doc) => ({ ...doc, steal: { ...(doc.steal as object), robbed: [] } }),
   /** 14 -> 15: gifts between friends (#195): nothing sent yet. */
   14: (doc) => ({ ...doc, gifts: { sentToday: { day: 0, count: 0 } } }),
-  /** 15 -> 16: the village order board (#194): nothing drawn yet. */
-  15: (doc) => ({ ...doc, orders: { day: 0, list: [] } }),
+  /** 15 -> 16: night orders at the forge (#171): nothing ordered. */
+  15: (doc) => ({ ...doc, forge: { orders: [], delivered: [] } }),
+  /** 16 -> 17: the village order board (#194): nothing drawn yet. */
+  16: (doc) => ({ ...doc, orders: { day: 0, list: [] } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

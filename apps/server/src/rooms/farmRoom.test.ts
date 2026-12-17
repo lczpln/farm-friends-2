@@ -25,6 +25,8 @@ import {
   type GoldenBookReply,
   type ForgeResultReply,
   npcSpawn,
+  forgeBoardOf,
+  orderBoardOf,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
@@ -1298,7 +1300,7 @@ describe('village rooms', () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(2)
       const eva = await newFarmer('EvaMural', 'Sítio da Eva')
-      const board = maps.village.pieces.find((piece) => piece.piece === VILLAGE_PIECE.orderBoard)!
+      const board = orderBoardOf(maps.village)!
       const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
       store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, ...arrival }
 
@@ -1370,6 +1372,48 @@ describe('village rooms', () => {
       near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
       expect((await answers.next()).refusal).toBe('nivel')
       await near.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'orders a tool at night on the board at the forge door, pays at once, and finds it at home after midnight (#171)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(22)
+      const smith = await newFarmer('Noturna', 'Sítio da Noturna')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 8
+      doc.wallet.reis = 1_500
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 })
+      const board = forgeBoardOf(maps.village)!
+      doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+
+      // The village is closed, the board takes the order: paid now, the hoe still iron.
+      const room = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(room, VILLAGE_MSG.forgeResult)
+      room.send(VILLAGE_MSG.forgeUpgrade, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      const ordered = await answers.next()
+      expect(ordered).toMatchObject({ tool: 'enxada', kind: 'order', tier: 0 })
+      expect(ordered.refusal).toBeUndefined()
+      expect(doc.wallet.reis).toBe(0)
+      expect(countOf(doc.inventory, 'barra-cobre')).toBe(0)
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('encomendada')
+      await room.leave()
+
+      // After midnight, home on the farm: the joining tick hands the hoe over and leaves Danilo's note.
+      clockShiftMs = untilBrazilHour(6)
+      doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
+      const farm = await joinRoom(smith.cookie)
+      const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      expect(doc.tools.tiers.enxada).toBe(1)
+      expect(doc.forge).toEqual({ orders: [], delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })] })
+      await farm.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,

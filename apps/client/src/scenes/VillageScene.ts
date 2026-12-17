@@ -5,6 +5,8 @@ import {
   VILLAGE_PIECE,
   GroundTileset,
   isDonationAmount,
+  forgeBoardOf,
+  orderBoardOf,
   loadTiledMap,
   readGround,
   vec2,
@@ -28,7 +30,7 @@ import { SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION } from '../constants/interaction'
+import { ACTION, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -94,7 +96,7 @@ import { DonationBox } from '../village/DonationBox'
 import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { ForgeBeat } from '../village/ForgeBeat'
-import { FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
+import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -171,6 +173,8 @@ export class VillageScene extends Phaser.Scene {
   private stall!: LurdinhaStall
   private donation!: DonationBox
   private forge!: CidaForge
+  /** The board at the forge door (#171), where night orders go. */
+  private forgeBoard: Phaser.GameObjects.Image | undefined
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
   private donationFoot: Vec2 | undefined
   /** The order board on the mural (#194). */
@@ -290,6 +294,7 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
+    this.addForgeBoard(pieceImages)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
       // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
@@ -368,6 +373,8 @@ export class VillageScene extends Phaser.Scene {
       beat: () => forgeBeat?.play(),
       frameCida: () => this.frameNpc('cida', FORGE_FEEL.cidaFromTop),
       unframe: () => this.walker?.recentre(),
+      boardOnScreen: () => this.forgeBoardOnScreen(),
+      frameBoard: () => this.frameForgeBoard(),
     })
     this.donation = this.createDonationBox(pieceImages)
     this.orderBoard = this.createOrderBoard(pieceImages)
@@ -573,6 +580,7 @@ export class VillageScene extends Phaser.Scene {
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.donate) this.goToPiece(this.donationFoot, () => this.donation.open())
     else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardFoot, () => this.orderBoard.open())
+    else if (choice.action === ACTION.forgeOrder) this.goToForgeBoard()
   }
 
   /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action (talk, sell, or seeds). */
@@ -613,8 +621,12 @@ export class VillageScene extends Phaser.Scene {
 
   /** The order board on the mural (#194): its paper over the mural, fed by the room; the NPC answers a delivery. */
   private createOrderBoard(pieceImages: readonly Phaser.GameObjects.Image[]): OrderBoard {
-    const index = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.orderBoard)
-    this.orderBoardFoot = this.map.pieces[index]?.position
+    // The village's own mural takes the orders bubble; the one at the forge door is the forge's (#171).
+    const board = orderBoardOf(this.map)
+    const index = board ? this.map.pieces.indexOf(board) : -1
+    this.orderBoardFoot = board?.position
+    const image = pieceImages[index]
+    if (board && image) this.interactions.addPiece(board, image, ORDER_BOARD_TARGET)
     return new OrderBoard({
       scene: this,
       room: this.room!,
@@ -640,6 +652,45 @@ export class VillageScene extends Phaser.Scene {
       open()
     }
     if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The board at Dona Cida's door (#171) takes taps for night orders; the village's own mural stays as it is. */
+  private addForgeBoard(pieceImages: readonly Phaser.GameObjects.Image[]): void {
+    const board = forgeBoardOf(this.map)
+    const image = board ? pieceImages[this.map.pieces.indexOf(board)] : undefined
+    if (!board || !image) return
+    this.forgeBoard = image
+    this.interactions.addPiece(board, image, FORGE_BOARD_TARGET)
+  }
+
+  /** Walks up to the board at the forge door, then opens the Forja tab to order (the room judges the reach). */
+  private goToForgeBoard(): void {
+    const foot = forgeBoardOf(this.map)?.position
+    if (!foot || !this.walker) return
+    const stand = standBeside(foot, this.player.position, FORGE_BOARD_STAND_TILES)
+    const arrive = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      this.forge.open('order')
+    }
+    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The board's middle on the screen, where an order's coins and bars go. */
+  private forgeBoardOnScreen(): { x: number; y: number } | undefined {
+    const board = this.forgeBoard
+    if (!board) return undefined
+    const cam = this.cameras.main
+    const middle = board.getCenter()
+    return { x: (middle.x - cam.scrollX) * cam.zoom, y: (middle.y - cam.scrollY) * cam.zoom }
+  }
+
+  /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */
+  private frameForgeBoard(): void {
+    const board = this.forgeBoard
+    if (!board || !this.walker) return
+    const camera = this.cameras.main
+    const top = board.getTopCenter()
+    this.walker.lookAt(top.x, top.y + (0.5 - FORGE_FEEL.cidaFromTop) * (camera.height / camera.zoom))
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */

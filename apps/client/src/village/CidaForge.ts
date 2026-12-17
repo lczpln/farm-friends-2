@@ -5,6 +5,8 @@ import {
   VILLAGE_MSG,
   forgeShortfall,
   nextForgeTier,
+  openForgeOrder,
+  type ForgeRequestKind,
   type ForgeResultReply,
   type ForgeTool,
   type ForgeUpgradeRequest,
@@ -43,6 +45,10 @@ export interface CidaForgeParts {
   frameCida: () => void
   /** ...and back to the farmer when the Forja closes. */
   unframe: () => void
+  /** The board at her door on the screen (#171): an order's coins and bars go there. */
+  boardOnScreen: () => ScreenPoint | undefined
+  /** The view glides so the board stands above the Bolsa, like her for Forjar. */
+  frameBoard: () => void
 }
 
 /**
@@ -57,6 +63,8 @@ export class CidaForge {
   private readonly toolOfIcon = new Map<string, ForgeTool>()
   private busy = false
   private framed = false
+  /** Forjar beside her by day, or Encomendar on the board at her door (#171). */
+  private kind: ForgeRequestKind = 'upgrade'
 
   constructor(private readonly parts: CidaForgeParts) {
     const { scene, room } = parts
@@ -96,10 +104,13 @@ export class CidaForge {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
   }
 
-  open(): void {
+  /** Opens the Forja tab: from her bubble to forge now, or from the board at her door to order for midnight (#171). */
+  open(kind: ForgeRequestKind = 'upgrade'): void {
+    this.kind = kind
     this.parts.bag.open([this.view])
     this.framed = true
-    this.parts.frameCida()
+    if (kind === 'order') this.parts.frameBoard()
+    else this.parts.frameCida()
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
@@ -123,7 +134,8 @@ export class CidaForge {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
     const tier = tool ? nextForgeTier(doc, tool) : undefined
-    if (!tier) return { kind: 'note', words: FORGE_TEXT.maxed }
+    if (tool && openForgeOrder(doc, tool)) return { kind: 'note', words: FORGE_TEXT.orderedNote }
+    if (!tier) return { kind: 'note', words: FORGE_TEXT.maxedNote }
     if (doc.progress.level < tier.level) return { kind: 'locked', level: tier.level, amount: tier.reis }
     return { kind: 'price', qty: 1, unit: tier.reis }
   }
@@ -140,7 +152,7 @@ export class CidaForge {
 
   private showPaper(tool: ForgeTool): void {
     const { bag, store } = this.parts
-    this.paper.show(tool, store.doc, bag.sheetCentreX, bag.sheetTop)
+    this.paper.show(tool, store.doc, bag.sheetCentreX, bag.sheetTop, this.kind)
   }
 
   /** Forjar: what is missing blinks (the server would say no anyway); else the room is asked. */
@@ -164,7 +176,8 @@ export class CidaForge {
     }
     this.busy = true
     audio.play(SOUND.tap)
-    sendIfOpen(room, VILLAGE_MSG.forgeUpgrade, { tool } satisfies ForgeUpgradeRequest)
+    const message = this.kind === 'order' ? VILLAGE_MSG.forgeOrder : VILLAGE_MSG.forgeUpgrade
+    sendIfOpen(room, message, { tool } satisfies ForgeUpgradeRequest)
   }
 
   private refuseLevel(tool: ForgeTool): void {
@@ -190,8 +203,29 @@ export class CidaForge {
       else if (this.paper.isOpen) this.showPaper(reply.tool)
       return
     }
+    if (reply.kind === 'order') {
+      this.payTheBoard(reply.tool, before, from)
+      return
+    }
     // The slot and the paper keep the old tier until the new tool lands in the Bolsa.
     this.payThenHammer(reply.tool, reply.tier, before, from)
+  }
+
+  /** An order (#171): coins and bars arc to the board at her door; the paper says when it comes. */
+  private payTheBoard(
+    tool: ForgeTool,
+    paid: ReturnType<typeof nextForgeTier>,
+    from: { reis: ScreenPoint; bars: ScreenPoint },
+  ): void {
+    const { bag, toast, audio, store } = this.parts
+    const board = () => this.parts.boardOnScreen() ?? from.reis
+    this.pay(paid, from, board, () => {
+      bag.refresh()
+      if (this.paper.isOpen) this.showPaper(tool)
+      audio.play(SOUND.buy)
+      const tier = openForgeOrder(store.doc, tool)?.tier ?? 0
+      toast.show(FORGE_TEXT.orderedToast(tool, tier), toolTierIcon(tool, tier))
+    })
   }
 
   /** Coins and bars arc to Dona Cida; when the last lands she hammers, then the new tool flies into the Bolsa. */
@@ -201,24 +235,34 @@ export class CidaForge {
     paid: ReturnType<typeof nextForgeTier>,
     from: { reis: ScreenPoint; bars: ScreenPoint },
   ): void {
-    const { flying, audio } = this.parts
     const head = () => this.parts.cidaHead() ?? from.reis
+    this.pay(paid, from, head, () => this.hammer(tool, tier))
+  }
+
+  /** The tier's coins and bars fly from the paper to `to`; `done` runs once the last of both has landed. */
+  private pay(
+    paid: ReturnType<typeof nextForgeTier>,
+    from: { reis: ScreenPoint; bars: ScreenPoint },
+    to: () => ScreenPoint,
+    done: () => void,
+  ): void {
+    const { flying, audio } = this.parts
     const coins = Math.min(FEEL.maxCoinsFlying, Math.max(1, Math.round((paid?.reis ?? 0) / 1_000)))
     const bars = Math.min(FORGE_FEEL.maxBarsFlying, paid?.bars.qty ?? 0)
     let waiting = 2
     const landed = () => {
       waiting--
-      if (waiting === 0) this.hammer(tool, tier)
+      if (waiting === 0) done()
     }
     let coinsIn = 0
-    flying.fly(COIN_ICON, from.reis, head, coins, () => {
+    flying.fly(COIN_ICON, from.reis, to, coins, () => {
       coinsIn++
       audio.playInRow(SOUND.coin)
       if (coinsIn === coins) landed()
     })
     if (!paid || bars === 0) return landed()
     let barsIn = 0
-    flying.fly(paid.bars.itemId, from.bars, head, bars, () => {
+    flying.fly(paid.bars.itemId, from.bars, to, bars, () => {
       barsIn++
       if (barsIn === bars) landed()
     })

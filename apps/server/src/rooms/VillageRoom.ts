@@ -1,6 +1,7 @@
 import { Room, type Client } from '@colyseus/core'
 import {
   FACINGS,
+  isNearOrderBoard,
   brazilMinuteOfDay,
   isVillageOpen,
   FARM_MSG,
@@ -17,7 +18,10 @@ import {
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
   isForgeTool,
+  isNearForgeBoard,
+  orderTool,
   upgradeTool,
+  type ForgeRequestKind,
   type ForgeResultReply,
   donate,
   deliverOrder,
@@ -122,7 +126,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
     this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
     this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
-    this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForgeUpgrade(client, message))
+    this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
+    this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -311,12 +316,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const now = this.deps.now()
     // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
     if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
-    const atBoard = isNearPiece(
-      this.deps.maps.village,
-      { x: farmer.x, y: farmer.y },
-      VILLAGE_PIECE.orderBoard,
-      POSITION_SLACK_TILES,
-    )
+    const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
     const result = atBoard ? deliverOrder(doc, index) : PLACE_REFUSAL.tooFar
     if (typeof result === 'string') {
       client.send(VILLAGE_MSG.orders, { doc, serverTime: now, refusal: result } satisfies OrdersReply)
@@ -342,7 +342,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   }
 
   /** Dona Cida's forge (#170): a tool one tier up, by day, only standing by her at her anvil. */
-  private onForgeUpgrade(client: VillageClient, message: unknown): void {
+  /**
+   * Dona Cida's forge: by day beside her at her anvil a tool goes up a tier at once (#170); any hour, standing by the
+   * board at her door, it is ordered and Danilo brings it at midnight (#171). Both pay now.
+   */
+  private onForge(client: VillageClient, message: unknown, kind: ForgeRequestKind): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !isForgeTool(message.tool)) return
@@ -350,11 +354,15 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!doc) return
     const tool = message.tool
     const now = this.deps.now()
-    const atPost = this.npcs.isAtPost('cida', { x: farmer.x, y: farmer.y }, now)
-    const refusal = upgradeTool(doc, tool, now, atPost)
+    const at = { x: farmer.x, y: farmer.y }
+    const refusal =
+      kind === 'upgrade'
+        ? upgradeTool(doc, tool, now, this.npcs.isAtPost('cida', at, now))
+        : orderTool(doc, tool, now, isNearForgeBoard(this.deps.maps.village, at, POSITION_SLACK_TILES))
     if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
     client.send(VILLAGE_MSG.forgeResult, {
       tool,
+      kind,
       tier: doc.tools.tiers[tool] ?? 0,
       doc,
       serverTime: now,

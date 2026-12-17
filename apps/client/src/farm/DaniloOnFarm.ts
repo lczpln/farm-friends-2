@@ -4,6 +4,7 @@ import {
   DANILO_NAME,
   FARM_MSG,
   type DaniloSaidMessage,
+  type ForgeOrder,
   type NpcView,
   type Payout,
   type TheftNote,
@@ -12,7 +13,9 @@ import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
 import { DEPTH } from '../constants/depth'
+import { FORGE_TEXT } from '../constants/forge'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
+import { toolTierIcon } from '../constants/wilds'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
@@ -39,6 +42,10 @@ interface DaniloParts {
   theftLines: () => readonly TheftNote[]
   /** Tells the server the thefts note was read. */
   readThefts: () => void
+  /** Tools he brought from Dona Cida's forge on a night order (#171); none for a visitor. */
+  forgeDeliveries: () => readonly ForgeOrder[]
+  /** Tells the server the forge note was read. */
+  readForge: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */
   box: Phaser.GameObjects.Image | undefined
   /** A world point on the screen. */
@@ -177,8 +184,22 @@ export class DaniloOnFarm {
   /** Who took what while the owner was away (#191): after the payout's note, on the same paper. */
   private openTheftsNote(): void {
     const lines = this.parts.theftLines()
-    if (lines.length === 0) return
+    if (lines.length === 0) {
+      this.openForgeNote()
+      return
+    }
     this.note.show({ lines }, () => this.parts.readThefts())
+  }
+
+  /** "Encomenda da Dona Cida:" and the tools he brought (#171): after the thefts, on the same paper. */
+  private openForgeNote(): void {
+    const delivered = this.parts.forgeDeliveries()
+    if (delivered.length === 0) return
+    const tools = delivered.map((order) => ({
+      icon: toolTierIcon(order.tool, order.tier),
+      name: FORGE_TEXT.toolAt(order.tool, order.tier),
+    }))
+    this.note.show({ heading: FORGE_TEXT.noteHeading, tools }, () => this.parts.readForge())
   }
 
   private onSaid(said: DaniloSaidMessage): void {
