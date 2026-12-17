@@ -5,6 +5,7 @@ import {
   isMapId,
   MAP_ID,
   nameKey,
+  skipTour,
   type FarmSeatReply,
   type JoinFarmRequest,
   type OnOtherMapReply,
@@ -78,6 +79,7 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
         return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
       }
     }
+    if (!visit && request.body?.skipTour === true && deps.allowDevStart) skipTour(doc)
     let owner = doc
     let ownerId: PlayerId = playerId
     if (visit) {

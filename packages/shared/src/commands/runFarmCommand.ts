@@ -17,6 +17,7 @@ import type { CastLine } from '../player/PlayerDoc'
 import { touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
+import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -44,6 +45,12 @@ const ALLOWED: CommandOutcome = { refusal: null }
  * prediction and the server's truth; given the same doc, ground, time and dice it changes them the same way.
  */
 export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  const result = runRules(ctx, command)
+  if (result.refusal === null) advanceTour(ctx, command)
+  return result
+}
+
+function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
   switch (command.type) {
     case FARM_COMMAND.till:
       return outcome(tillPlot(ctx, command.u, command.v))
@@ -82,6 +89,9 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
     }
     case FARM_COMMAND.readNote:
       markPayoutSeen(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.skipTour:
+      skipTour(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)

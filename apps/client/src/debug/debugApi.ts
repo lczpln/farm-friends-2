@@ -30,6 +30,8 @@ export interface DebugApi {
   gardenSignOnPage(): ScreenPoint | null
   /** Whether the garden's paid show is playing (#139). */
   gardenBusy(): boolean
+  /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the Pular button on the page. */
+  tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   soil(u: number, v: number): { terrain: string | null; wet: boolean }
@@ -54,6 +56,8 @@ export interface DebugApi {
     shipping: { itemId: string; quality: number; qty: number }[]
     /** The garden inside the fence, in plots. */
     garden: { cols: number; rows: number }
+    /** Tio Cedinho's tour step in the doc (#137). */
+    tourStep: string
   }
   /** The doc's record of a cell (null when untouched). */
   /** A plot as the doc has it, and whether its crop shows thirst (a drop over it). */
@@ -142,6 +146,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     gardenBusy: () => scene.debugView.gardenBusy,
+    tour: () => {
+      const tour = scene.debugView.tour
+      return { step: tour.step ?? null, hand: tour.hand, skipOnPage: tour.skip ? screenToPage(tour.skip) : null }
+    },
     gardenSignOnPage: () => {
       const centre = scene.debugView.gardenSignCentre()
       return centre ? worldToPage(centre.x, centre.y) : null
@@ -177,6 +185,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         inventory: doc.inventory.map((stack) => ({ ...stack })),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
         garden: { ...doc.garden },
+        tourStep: doc.tour.step,
       }
     },
     tile: (u, v) => {
