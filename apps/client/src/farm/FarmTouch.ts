@@ -44,6 +44,7 @@ import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import { bagSeeds } from './seedBag'
+import type { CedinhoTour } from './CedinhoTour'
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -78,6 +79,8 @@ export interface FarmTouchParts {
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
   danilo: () => DaniloOnFarm | undefined
+  /** Tio Cedinho's tour box and its Pular button (#137). */
+  tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: () => GardenGate | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
@@ -112,6 +115,7 @@ export class FarmTouch {
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
         (p.danilo()?.owns(o) ?? false) ||
+        (p.tour()?.owns(o) ?? false) ||
         (p.gardenGate()?.owns(o) ?? false),
     )
   }

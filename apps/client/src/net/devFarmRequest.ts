@@ -1,11 +1,13 @@
 import type { JoinFarmRequest } from '@ff2/shared'
 import { DEV_LOGIN_ENABLED } from '../constants/account'
-import { DEV_LEVEL_PARAM, DEV_REIS_PARAM, DEV_START_PARAM, VISIT_PARAM } from '../constants/net'
+import { DEBUG_QUERY_FLAG } from '../constants/debug'
+import { DEV_LEVEL_PARAM, DEV_REIS_PARAM, DEV_START_PARAM, DEV_TOUR_PARAM, VISIT_PARAM } from '../constants/net'
 
 /**
  * What a dev-login build asks of the farm seat from the page's query: `?visitar=<farm name>` visits a farm,
  * `?inicio=<u>,<v>` starts the owner on that ground point (tiles) so a scripted check skips the walk there,
- * `?nivel=<n>` and `?reis=<n>` start the owner at that Nível and with that purse (Lucas, 2026-12-15).
+ * `?nivel=<n>` and `?reis=<n>` start the owner at that Nível and with that purse (Lucas, 2026-12-15), and `?debug`
+ * starts past Tio Cedinho's tour unless `?tour` asks for it (#137): scripted checks skip it as they skip the entry.
  * Other builds always ask for their own farm, from where the farmer was.
  */
 export function devFarmRequest(search: string): JoinFarmRequest {
@@ -19,6 +21,7 @@ export function devFarmRequest(search: string): JoinFarmRequest {
   const level = numberParam(query, DEV_LEVEL_PARAM)
   const reis = numberParam(query, DEV_REIS_PARAM)
   if (level !== undefined || reis !== undefined) request.startAs = { level, reis }
+  if (query.has(DEBUG_QUERY_FLAG) && !query.has(DEV_TOUR_PARAM)) request.skipTour = true
   return request
 }
 

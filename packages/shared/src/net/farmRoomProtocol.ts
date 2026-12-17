@@ -79,6 +79,8 @@ export interface JoinFarmRequest {
    * réis, to test what a Nível or a purse unlocks without playing for days.
    */
   startAs?: { level?: number; reis?: number }
+  /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
+  skipTour?: boolean
 }
 
 /**

@@ -11,8 +11,9 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
+import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 8
+export const PLAYER_DOC_VERSION = 9
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -67,6 +68,13 @@ export interface PlayerDoc {
   mine: MineDayState
   /** Tia Lurdinha's seed crate at the gate (version 8, #135): the seeds of the day and what is left of each. */
   seedCrate: SeedCrateState
+  /** Tio Cedinho's first-day tour (version 9, #137): the step on show, or `fim` once done or skipped. */
+  tour: TourState
+}
+
+/** Where the player is in Tio Cedinho's first-day tour (tour/firstDayTour.ts). */
+export interface TourState {
+  step: TourStep
 }
 
 /**
