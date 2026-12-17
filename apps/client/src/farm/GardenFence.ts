@@ -64,6 +64,11 @@ export class GardenFence {
     return this.shown.get('sign')!.image
   }
 
+  /** The sign as a map piece, so it is tapped and outlined like any other piece. */
+  get signPiece(): MapPiece {
+    return this.mapPiece(this.shown.get('sign')!.piece)
+  }
+
   /** The sign's foot (tiles). */
   get signFoot(): { u: number; v: number } {
     const { piece } = this.shown.get('sign')!

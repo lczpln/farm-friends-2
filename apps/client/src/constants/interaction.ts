@@ -31,6 +31,8 @@ export const ACTION = {
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
+  /** Pay the garden sign by the gate: the fence grows a step (#139). */
+  growGarden: 'grow-garden',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -54,6 +56,15 @@ export { ZONE_KIND }
  * Actions by target: `zone:<zone kind>` or `piece:<atelier piece id>`. Every bubble list starts with "walk there"
  * (Lucas: a tap never walks by itself; on empty ground "walk" is the only bubble).
  */
+/** The garden sign's target: not `piece:placa`, which other maps may stand anywhere (#139). */
+export const GARDEN_SIGN_TARGET = 'garden-sign'
+
+/**
+ * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
+ * and the price line under it would cover its board and the selection rim (critic, #139).
+ */
+export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = { [GARDEN_SIGN_TARGET]: atDensity(32) }
+
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
   'piece:poco': [ACTION.drawWater],
@@ -61,6 +72,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
   'piece:caixote_sementes': [ACTION.crateBuy],
+  /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
+  [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
@@ -85,6 +98,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'Sementes',
   'crate-buy': 'Comprar',
   travel: 'Ir',
+  'grow-garden': 'Aumentar',
 }
 
 /**
@@ -112,6 +126,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'semente',
   'crate-buy': 'semente',
   travel: 'mapa',
+  'grow-garden': 'cerca',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -193,6 +208,11 @@ export const BUBBLE_ARC_STEP = Math.PI / 5
 export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
 /** A seed bubble's count sits at its lower right, this far from the centre. */
 export const BUBBLE_COUNT_OFFSET_PX = atDensity(5)
+/**
+ * A line under a bubble (#139, Lucas 2026-12-16: the normal bubble carries it, no other kind of bubble): the price with
+ * a coin, or the Nível still missing, on a parchment tag.
+ */
+export const BUBBLE_CAPTION = { gap: atDensity(2), padX: atDensity(3), padY: atDensity(2), coinGap: atDensity(2) }
 /** Ground and zone bubbles open this far above the tapped point, so they clear a character standing there. */
 export const GROUND_BUBBLE_LIFT_PX = atDensity(18)
 /** The keyboard action key opens the bubbles of the nearest thing within this many tiles. */
