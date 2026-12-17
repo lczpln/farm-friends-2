@@ -470,10 +470,10 @@
    <property name="piece" value="bau"/>
    <property name="frame" value="bau"/>
   </properties>
-  <image source="pecas/bau.png" width="62" height="72"/>
+  <image source="pecas/bau.png" width="64" height="72"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="31" y="36">
-    <polygon points="-5.22,-11.64 22.9,2.42 4.31,11.72 -23.81,-2.34"/>
+   <object id="1" name="pegada" x="32" y="36">
+    <polygon points="-5.08,-11.71 23.04,2.35 4.45,11.65 -23.67,-2.41"/>
    </object>
   </objectgroup>
  </tile>
