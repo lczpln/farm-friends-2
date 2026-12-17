@@ -1,5 +1,3 @@
-import { isPointInPolygon } from '../collision/polygon'
-import { ZONE_KIND } from '../constants/reach'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
@@ -28,11 +26,6 @@ export interface WildSpot {
   /** The farm cell the foot stands in. */
   u: number
   v: number
-  /**
-   * The map puts it in the field zone, where the garden grows: a stump there stays a stump until pulled, so no tree
-   * grows inside the garden fence (#149, owner).
-   */
-  inField?: boolean
 }
 
 /**
@@ -82,13 +75,11 @@ const NONE: readonly WildSpot[] = []
 export function wildSpotsOf(map: GameMap): WildSpots {
   const spots: WildSpot[] = []
   const templates = new Map<string, MapPiece>()
-  const field = map.zones.find((zone) => zone.kind === ZONE_KIND.plot)?.area
   for (const piece of map.pieces) {
     if (!isWildFrame(piece.piece)) continue
     const u = Math.floor(piece.position.x)
     const v = Math.floor(piece.position.y)
-    const inField = field !== undefined && isPointInPolygon(piece.position.x, piece.position.y, field)
-    spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v, inField })
+    spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })
     if (!templates.has(piece.piece)) templates.set(piece.piece, piece)
   }
   return new WildSpots(spots, templates, growthGroundOf(map))
@@ -169,8 +160,8 @@ export interface WildNow {
 /**
  * The spot as the doc and the time make it: the map's piece until the player cuts it, then what was left, until it
  * grows back. Nothing grows back on a tilled cell (the player chose to farm it), nor what no longer grows back in its
- * place (rocks, #147: a time set by older rules is ignored). A stump the map starts with outside the field counts from
- * the farm's first day, like one felled that day (#149).
+ * place (rocks, #147: a time set by older rules is ignored). A stump the map starts with counts from the farm's first
+ * day, like one felled that day (#149).
  */
 export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: EpochMs): WildNow {
   const state = doc.wilds[spot.id]
@@ -186,9 +177,12 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
   return { stage, hits: state?.hits ?? 0, regrowAt }
 }
 
-/** When a stump the map starts with is a tree again, or null: not a stump, or in the field (the garden's ground). */
+/**
+ * When a stump the map starts with is a tree again (null: not a stump). Every one grows back, the one in the garden's
+ * corner too (owner 2026-12-17: "Todos rebrotam").
+ */
 function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
-  if (spot.frame !== WILD_FRAME.stump || spot.inField) return null
+  if (spot.frame !== WILD_FRAME.stump) return null
   return doc.createdAt + TREE_STUMP_REGROW_MS
 }
 

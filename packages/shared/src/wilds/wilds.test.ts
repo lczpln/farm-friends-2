@@ -16,7 +16,6 @@ import { isSellableItem, itemInfo } from '../items/catalogue'
 import { TREE_SEED } from '../items/treeSeed'
 import { TREE_STUMP_REGROW_MS, TREE_STUMP_SAPLING_AT_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
-import { ZONE_KIND } from '../constants/reach'
 import { cutWild, type CutResult } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 10, 12)
@@ -211,24 +210,8 @@ describe('stumps growing back and the tree seed (#149)', () => {
     expect(stageAt(later, STUMP, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
   })
 
-  it("leaves the map's stump in the field a stump, so no tree grows inside the garden (owner)", () => {
-    const field = { x: 8, y: 8 }
-    const fieldMap: GameMap = {
-      ...map,
-      zones: [
-        {
-          name: 'field',
-          kind: ZONE_KIND.plot,
-          area: [field, { x: 10, y: 8 }, { x: 10, y: 10 }, { x: 8, y: 10 }],
-        },
-      ],
-    }
-    const fieldWilds = wildSpotsOf(fieldMap)
-    const ctx = { ...farm(), wilds: fieldWilds }
-    const stump = fieldWilds.get(STUMP)!
-    expect(wildNow(ctx.doc, ctx.ground, stump, T0 + 30 * DAY_MS).stage).toBe(WILD_FRAME.stump)
-    expect(wildIdsTimeChanges(ctx.doc, fieldWilds)).not.toContain(STUMP)
-    expect(wildIdsTimeChanges(ctx.doc, wilds)).toContain(STUMP)
+  it("lets the room follow the map's untouched stumps as they grow", () => {
+    expect(wildIdsTimeChanges(farm().doc, wilds)).toContain(STUMP)
   })
 
   it('keeps growing a stump struck once and left, and keeps its sapling in the doc as the stump', () => {
