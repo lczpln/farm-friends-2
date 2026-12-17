@@ -1,0 +1,66 @@
+{
+ "id": "barra-cobre",
+ "label": "Barra de cobre",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Smelted bar (#172); prata and ouro are linked variants (swap of the metal).",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira+3",
+   "C": "@madeira",
+   "D": "@madeira-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............AA.................",
+   "...........AAAAAA...............",
+   ".........AAAAAAAAAA.............",
+   "........BBAAAAAAABAAA...........",
+   ".......CCCBBAAAAABAAAAA.........",
+   "......CCCCCCBBAAAABAAAAAA.......",
+   ".....CCCCCCCCCBBAABAAAAAAAA.....",
+   "....CCCCCCCCCCCCBBBAAAAAAAAA....",
+   "......CCCCCCCCCCCCBBAAAAAAAD....",
+   "........CCCCCCCCCCCCBBAAADDD....",
+   "..........CCCCCCCCCCCCBBDDDD....",
+   "............CCCCCCCCCCCDDDDD....",
+   "..............CCCCCCCCCDDDDD....",
+   "................CCCCCCCDDDDD....",
+   "..................CCCCCCDDDD....",
+   "....................CCCCDDDD....",
+   "......................CCDD......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "prata": {
+   "label": "Barra de prata",
+   "swap": {
+    "madeira": "agua-brilho"
+   }
+  },
+  "ouro": {
+   "label": "Barra de ouro",
+   "swap": {
+    "madeira": "milho"
+   }
+  }
+ }
+}
