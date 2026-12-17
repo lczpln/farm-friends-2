@@ -64,6 +64,7 @@ import { BagPanel } from '../ui/BagPanel'
 import { MapLoading } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
+import { GiftFlow } from '../ui/friends/GiftFlow'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
@@ -137,6 +138,7 @@ export class VillageScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   private bag!: BagPanel
+  private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost

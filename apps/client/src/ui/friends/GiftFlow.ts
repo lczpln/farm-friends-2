@@ -51,9 +51,10 @@ export class GiftFlow {
       title: () => GIFT_TEXT.tab(this.friend),
       emptyTitle: GIFT_TEXT.emptyBag,
       entries: () => stackEntries(parts.doc().inventory),
-      onTap: (entry, centre) => {
+      onTap: (entry) => {
         play(SOUND.tap)
-        this.paper.show(this.friend, { itemId: entry.itemId, quality: entry.quality, qty: entry.qty }, centre)
+        const stack = { itemId: entry.itemId, quality: entry.quality, qty: entry.qty }
+        this.paper.show(this.friend, stack, parts.bag().sheetCentreX, parts.bag().sheetTop)
       },
     }
     // The paper belongs to the gift tab: closing the Bolsa or leaving the tab puts it away.

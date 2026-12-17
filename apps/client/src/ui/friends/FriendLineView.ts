@@ -1,7 +1,8 @@
 import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
+import { HUD_FONT_KEY as COUNT_TEXT_FONT, ICONS_KEY } from '../../constants/entry'
 import {
+  FRIEND_LEVEL_PIP,
   FRIEND_ONLINE_PIP,
   FRIEND_PORTRAIT,
   FRIENDS_ICON,
@@ -14,9 +15,11 @@ import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { ensureRingedDisc } from '../headPortrait'
 import { iconFrame } from '../icons'
 import { Pip } from '../kit/Pip'
-import { GIFT_LOOK } from '../../constants/gifts'
+import { GIFT_LOOK, GIFT_TEXT } from '../../constants/gifts'
+import { GIFT } from '@ff2/shared'
 import { WoodButton } from '../kit/WoodButton'
 import { addScreenText } from '../paperSlice'
+import { centreInkOn } from '../textInk'
 import { fitText, type FriendLine } from './friendLines'
 import type { FriendPortraits } from './FriendPortraits'
 
@@ -56,9 +59,11 @@ export class FriendLineView {
   private portraitShown = ''
   /** What the name and farm were last cut for. */
   private fitted = ''
-  /** The Nível stands beside the name when both fit; a long name pushes it down beside the farm. */
-  private levelBesideName = true
   private readonly online: Pip
+  /** The friend's Nível, a small medal on the head. */
+  private readonly level: Pip
+  /** "5/5" beside the faint Presentear once today's gifts are spent. */
+  private readonly spent: Phaser.GameObjects.BitmapText
   private readonly rule: Phaser.GameObjects.Rectangle
   private readonly accept: WoodButton
   private readonly refuse: WoodButton
@@ -96,6 +101,10 @@ export class FriendLineView {
     this.backdrop = scene.add.image(0, 0, backdropKey).setScrollFactor(0).setDepth(depth)
     this.portrait = scene.add.image(0, 0, backdropKey).setScrollFactor(0).setDepth(depth).setAlpha(0)
     this.online = new Pip(scene, FRIEND_ONLINE_PIP, depth + 1)
+    this.level = new Pip(scene, FRIEND_LEVEL_PIP, depth + 1, true)
+    this.spent = addScreenText(scene, COUNT_TEXT_FONT, GIFT_TEXT.spent(GIFT.perSenderDay))
+      .setDepth(UI_DEPTH + MENU_LAYER.close + 1)
+      .setVisible(false)
     this.rule = scene.add
       .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)
       .setOrigin(0, 0)
@@ -164,11 +173,11 @@ export class FriendLineView {
     this.text.setText('name' in line ? line.name : line.text)
     this.farm.setText(line.kind === 'friend' ? line.farm : '')
     this.fitted = ''
-    this.side.setText(
-      line.kind === 'friend' ? FRIENDS_TEXT.level(line.level) : line.kind === 'sent' ? FRIENDS_TEXT.waiting : '',
-    )
+    this.side.setText(line.kind === 'sent' ? FRIENDS_TEXT.waiting : '')
     if (line.kind === 'friend' && line.online) this.online.show()
     else this.online.hide()
+    if (line.kind === 'friend') this.level.show(line.level)
+    else this.level.hide()
     if (line.kind === 'friend') this.showHead(line.look)
   }
 
@@ -278,6 +287,8 @@ export class FriendLineView {
         .setAlpha(a * FRIENDS_SHEET.quietAlpha)
       for (const part of [this.backdrop, this.portrait, this.farm]) part.setVisible(false)
       this.online.setPosition(0, 0, 0, false)
+      this.level.setPosition(0, 0, 0, false)
+      this.spent.setVisible(false)
       this.visit.setVisible(false)
       this.gift.setVisible(false)
     }
@@ -311,6 +322,8 @@ export class FriendLineView {
     if (!shown) {
       for (const part of [this.backdrop, this.portrait, this.text, this.side, this.farm]) part.setVisible(false)
       this.online.setPosition(0, 0, 0, false)
+      this.level.setPosition(0, 0, 0, false)
+      this.spent.setVisible(false)
       this.visit.setVisible(false)
       this.gift.setVisible(false)
       return
@@ -324,25 +337,27 @@ export class FriendLineView {
       .setPosition(headX, middle)
       .setAlpha(alpha * this.portraitAlpha)
     this.online.setPosition(headX + FRIEND_ONLINE_PIP.offsetX, middle + FRIEND_ONLINE_PIP.offsetY, alpha, shown)
+    this.level.setPosition(headX + FRIEND_LEVEL_PIP.offsetX, middle + FRIEND_LEVEL_PIP.offsetY, alpha, shown)
 
     const size = this.visit.size
     this.visit.setVisible(shown)
     this.visit.setCentre(left + width - size / 2, middle, alpha)
     this.gift.setVisible(shown)
-    const giftAlpha = this.actions.canGift() ? alpha : alpha * GIFT_LOOK.noneLeftAlpha
-    this.gift.setCentre(left + width - size - FRIENDS_SHEET.gap - size / 2, middle, giftAlpha)
+    const canGift = this.actions.canGift()
+    const giftX = left + width - size - FRIENDS_SHEET.gap - size / 2
+    this.gift.setCentre(giftX, middle, canGift ? alpha : alpha * GIFT_LOOK.noneLeftAlpha)
+    // The spent count hangs on the faint button's foot, like a count on a Bolsa slot.
+    centreInkOn(this.spent, Math.round(giftX), Math.round(middle + size / 2 - GIFT_LOOK.spentInset))
+    this.spent.setVisible(!canGift).setAlpha(alpha)
     const textLeft = left + disc + FRIENDS_SHEET.headGap
-    const textRight = left + width - 2 * size - 2 * FRIENDS_SHEET.gap
-    const level = FRIENDS_TEXT.level(line.level)
-    this.side.setText(level)
+    // The "5/5" is wider than the button: the words stop short of it.
+    const spentOverhang = canGift ? 0 : Math.max(0, Math.ceil((this.spent.width - size) / 2))
+    const textRight = left + width - 2 * size - 2 * FRIENDS_SHEET.gap - spentOverhang
+    this.side.setVisible(false)
     this.fitTexts(line, textRight - textLeft)
     const textTop = Math.round(middle - (this.text.height + FRIENDS_SHEET.lineGap + this.farm.height) / 2)
     this.text.setVisible(shown).setPosition(textLeft, textTop).setAlpha(alpha)
     const secondTop = textTop + this.text.height + FRIENDS_SHEET.lineGap
-    this.side
-      .setVisible(shown)
-      .setPosition(Math.round(textRight - this.side.width), this.levelBesideName ? textTop : secondTop)
-      .setAlpha(alpha * FRIENDS_SHEET.quietAlpha)
     this.farm
       .setVisible(shown)
       .setPosition(textLeft, secondTop)
@@ -367,19 +382,16 @@ export class FriendLineView {
   }
 
   /**
-   * Cuts the words to the room the line has: the name keeps the first line (players look for it) with the Nível
-   * beside it when both fit; a longer name pushes the Nível down beside the farm, which is cut first. Measured only when the words or the room change, not on every
-   * frame of a motion.
+   * Cuts the name and the farm to the room the line has (the Nível rides the head, so both get the whole width).
+   * Measured only when the words or the room change, not on every frame of a motion.
    */
   private fitTexts(line: Extract<FriendLine, { kind: 'friend' }>, room: number): void {
-    const fitting = `${line.name}|${line.level}|${line.farm}|${room}`
+    const fitting = `${line.name}|${line.farm}|${room}`
     if (fitting === this.fitted) return
     this.fitted = fitting
-    const beside = this.side.width + FRIENDS_SHEET.gap
     const measure = (font: Phaser.GameObjects.BitmapText) => (text: string) => font.setText(text).width
-    this.levelBesideName = measure(this.text)(line.name) + beside <= room
     this.text.setText(fitText(line.name, room, measure(this.text)))
-    this.farm.setText(fitText(line.farm, this.levelBesideName ? room : room - beside, measure(this.farm)))
+    this.farm.setText(fitText(line.farm, room, measure(this.farm)))
   }
 
   /** The sheet is gone: nothing shows until it is laid out again. */
@@ -392,6 +404,8 @@ export class FriendLineView {
     for (const part of [this.icon, this.text, this.farm, this.side, this.rule, this.glow, this.backdrop, this.portrait])
       part.destroy()
     this.online.destroy()
+    this.level.destroy()
+    this.spent.destroy()
     this.accept.destroy()
     this.refuse.destroy()
     this.visit.destroy()
