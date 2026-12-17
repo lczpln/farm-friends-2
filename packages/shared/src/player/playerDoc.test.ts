@@ -109,4 +109,12 @@ describe('upgradePlayerDoc', () => {
     delete v8.tour
     expect(upgradePlayerDoc(v8)).toEqual(playedDoc())
   })
+
+  it('upgrades a version 9 doc: no coop built yet (size 0)', () => {
+    const v9: Record<string, unknown> = { ...playedDoc(), v: 9 }
+    delete v9.coop
+    const doc = upgradePlayerDoc(v9)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.coop.size).toBe(0)
+  })
 })
