@@ -161,4 +161,12 @@ describe('upgradePlayerDoc', () => {
     expect(doc).toEqual(playedDoc())
     expect(doc.gifts.sentToday).toEqual({ day: 0, count: 0 })
   })
+
+  it('upgrades a version 16 doc: no ore left with Dona Cida', () => {
+    const v16 = { ...playedDoc(), v: 16 }
+    const forge = { orders: v16.forge.orders, delivered: v16.forge.delivered }
+    const doc = upgradePlayerDoc({ ...v16, forge })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.forge.smelts).toEqual([])
+  })
 })

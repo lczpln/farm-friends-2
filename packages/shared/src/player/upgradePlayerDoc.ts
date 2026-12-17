@@ -58,6 +58,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   14: (doc) => ({ ...doc, gifts: { sentToday: { day: 0, count: 0 } } }),
   /** 15 -> 16: night orders at the forge (#171): nothing ordered. */
   15: (doc) => ({ ...doc, forge: { orders: [], delivered: [] } }),
+  /** 16 -> 17: smelting at the forge (#173): no ore left with Dona Cida. */
+  16: (doc) => ({ ...doc, forge: { ...(doc.forge as object), smelts: [], smelted: [] } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

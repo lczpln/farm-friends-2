@@ -17,7 +17,7 @@ import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 16
+export const PLAYER_DOC_VERSION = 17
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -93,12 +93,25 @@ export interface PlayerDoc {
   forge: ForgeOrders
 }
 
-/** Night orders at the forge (#171): what waits for midnight and what came that the owner has not read yet. */
+/** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
 export interface ForgeOrders {
   /** One open order per tool, paid when placed. */
   orders: ForgeOrder[]
   /** Tools Danilo brought, for his note (cleared once read). */
   delivered: ForgeOrder[]
+  /** Ore left with Dona Cida to smelt (version 17, #173): bars waiting for the next 05:00 Brasília. */
+  smelts: SmeltOrder[]
+  /** Bars that came at 05:00 and the owner has not been told of yet (cleared once read). */
+  smelted: ItemStack[]
+}
+
+/** Bars of one kind smelting at the forge (#173). */
+export interface SmeltOrder {
+  /** The bar's item id. */
+  itemId: string
+  qty: number
+  /** The mine day (`mineDay`, turns at 05:00 Brasília) the ore was left: the bars come when it turns. */
+  day: number
 }
 
 export interface ForgeOrder {
