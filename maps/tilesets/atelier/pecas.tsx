@@ -1755,6 +1755,18 @@
  </tile>
  <tile id="181">
   <properties>
+   <property name="piece" value="mina-cacamba"/>
+   <property name="frame" value="mina-cacamba"/>
+  </properties>
+  <image source="pecas/mina-cacamba.png" width="90" height="102"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="45" y="51">
+    <polygon points="-17.81,-23.87 47.18,8.63 17.68,23.38 -47.31,-9.11"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="181">
+  <properties>
    <property name="piece" value="mina-escada"/>
    <property name="frame" value="mina-escada"/>
   </properties>
