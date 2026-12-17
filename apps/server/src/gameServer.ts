@@ -1,6 +1,7 @@
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
+import { relocateFarmsAtBoot } from './account/worldPlacement'
 import { createAuth } from './auth/createAuth'
 import { loadAuthPlugins } from './auth/loadAuthPlugins'
 import type { ServerConfig } from './config/env'
@@ -43,6 +44,7 @@ export async function startGameServer(
 ): Promise<GameServer> {
   const store = new GameStore(createPostgresPersistence(db))
   await store.hydrate()
+  await relocateFarmsAtBoot(db, store)
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
 
   const auth = createAuth(db, config, await loadAuthPlugins(config))
