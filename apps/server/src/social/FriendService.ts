@@ -18,7 +18,7 @@ import type { PlayerNotices } from './PlayerNotices'
 
 export type FriendResult<T> = { ok: true; value: T } | { ok: false; refusal: FriendRefusal }
 
-interface Named {
+export interface Named {
   id: string
   name: string
 }
@@ -122,6 +122,18 @@ export class FriendService {
   async areFriends(one: string, other: string): Promise<boolean> {
     if (one === other) return false
     return (await this.link(orderedPair(one, other)))?.status === 'accepted'
+  }
+
+  /** The named player, when they are this player's friend (#195: gifts go only to friends). */
+  async friendNamed(playerId: string, rawName: unknown): Promise<Named | null> {
+    const other = await this.playerNamed(rawName)
+    if (!other || !(await this.areFriends(playerId, other.id))) return null
+    return other
+  }
+
+  /** The player's character name, when they have one. */
+  async nameOf(playerId: string): Promise<string | null> {
+    return (await this.player(playerId))?.name ?? null
   }
 
   /** The named player, when they have a request waiting for this one's answer. */

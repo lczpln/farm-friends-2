@@ -161,9 +161,12 @@ export class GoldenBookPaper {
   /** A tier's number on its star, in the light count digits with their dark outline (they read on the gold). */
   private tierOn(tier: number, star: Phaser.GameObjects.Image): Phaser.GameObjects.BitmapText {
     const digits = addScreenText(this.scene, COUNT_FONT_KEY, GOLDEN_BOOK_TEXT.tier(tier)).setDepth(this.depth(3))
+    // Centred by the glyphs' own box (the font's line box has room under them) on the star's body.
+    const glyphs = digits.getTextBounds(true).local
+    const body = star.y + GOLDEN_BOOK_LOOK.starDigitDrop
     return digits.setPosition(
-      Math.round(star.x + star.width / 2 - digits.width / 2),
-      Math.round(star.y - digits.height / 2),
+      Math.round(star.x + star.width / 2 - glyphs.x - glyphs.width / 2),
+      Math.round(body - glyphs.y - glyphs.height / 2),
     )
   }
 

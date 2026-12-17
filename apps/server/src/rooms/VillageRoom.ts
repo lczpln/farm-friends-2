@@ -16,6 +16,9 @@ import {
   VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
+  isForgeTool,
+  upgradeTool,
+  type ForgeResultReply,
   donate,
   deliverOrder,
   settleOrders,
@@ -35,14 +38,17 @@ import {
   type GoldenBookReply,
   type OrdersReply,
   type DocMessage,
+  type PlayerDoc,
   type TimeReply,
   type Location,
+  VILLAGE_POINT,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
@@ -59,6 +65,8 @@ export interface VillageRoomDeps {
   random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300). */
+  weather?: SkySource
 }
 
 interface VillagerSession {
@@ -83,6 +91,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
+  /** The sky at the village's point, told to everyone in it. */
+  private sky!: SkyFeed
 
   override onCreate(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
@@ -101,6 +111,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       this.state.npcs.set(npc, state)
       return state
     })
+    this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
     this.state.donated = villageDocOf(this.deps.store).donated
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
@@ -110,6 +122,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
     this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
     this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
+    this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForgeUpgrade(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -124,7 +137,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       auth,
       steps: new StepBudget(this.deps.now()),
       traveled: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
@@ -139,9 +156,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
         moving: false,
       }),
     )
-    // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
-    // The village takes no commands, so none was answered.
+    this.sendDoc(client, doc)
+  }
+
+  /** The player's own doc, for the HUD and the bag. The village takes no commands, so none was answered. */
+  private sendDoc(client: VillageClient, doc: PlayerDoc): void {
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
+    this.sky.join(client)
   }
 
   override onLeave(client: VillageClient): void {
@@ -318,6 +339,27 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   private ownDoc(client: VillageClient) {
     const session = client.userData
     return session ? this.deps.store.getPlayer(session.auth.playerId) : undefined
+  }
+
+  /** Dona Cida's forge (#170): a tool one tier up, by day, only standing by her at her anvil. */
+  private onForgeUpgrade(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isForgeTool(message.tool)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const tool = message.tool
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('cida', { x: farmer.x, y: farmer.y }, now)
+    const refusal = upgradeTool(doc, tool, now, atPost)
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.forgeResult, {
+      tool,
+      tier: doc.tools.tiers[tool] ?? 0,
+      doc,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies ForgeResultReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

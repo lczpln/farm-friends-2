@@ -71,6 +71,8 @@ export interface DebugApi {
   bagButtonOnPage(): ScreenPoint
   /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
+  /** The open sheet's footer (#350): the name, the receipt as one line ("10 X 2"), the amount it ends on. */
+  bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
   /** The notice's paper on the game's screen (game px), or null. */
@@ -101,7 +103,9 @@ export interface DebugApi {
   /** The Nível medal or the menu's Amigos row on the page (null while the menu still moves). */
   menuPointOnPage(which: 'medal' | 'friendsRow'): ScreenPoint | null
   /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
-  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit'): ScreenPoint | null
+  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): ScreenPoint | null
+  /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
+  giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -221,6 +225,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     pendingCommands: () => scene.debugView.pendingCommandCount,
     bagButtonOnPage: () => screenToPage(scene.debugView.bagPanel.buttonCentre()),
     bagStacks: () => scene.debugView.bagPanel.shownEntries().map((entry) => ({ ...entry })),
+    bagFooter: () => {
+      const footer = scene.debugView.bagPanel.footer()
+      if (!footer) return null
+      const receipt = footer.receipt.map((part) => part.text).join(' ')
+      return { name: footer.name, receipt, amount: footer.amount ?? null }
+    },
     bagTab: () => scene.debugView.bagPanel.shownTab,
     noticeText: () => scene.debugView.notice.shownText,
     noticeBounds: () => scene.debugView.notice.shownBounds,
@@ -244,6 +254,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     friendButtonOnPage: (name, which) => {
       const point = scene.debugView.friendButton(name, which)
       return point && screenToPage(point)
+    },
+    giftButtonOnPage: (which) => {
+      const point = scene.debugView.giftButton(which)
+      return point ? screenToPage(point) : null
     },
     farmerPinOnPage: () => {
       const pin = scene.debugView.farmerPinCentre()

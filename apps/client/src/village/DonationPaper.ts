@@ -59,7 +59,7 @@ export class DonationPaper {
     const depth = UI_DEPTH + DONATION_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the world under it.
-    for (const part of this.paper.parts) part.setInteractive()
+    this.paper.takeTaps()
     this.goal = addScreenText(scene, BUTTON_FONT_KEY)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(DONATION_LOOK.ink)

@@ -1,4 +1,5 @@
 import { atDensity, type VillageNpcId } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
 export const NPC_TARGET_PREFIX = 'npc:'
@@ -95,6 +96,8 @@ export const STALL_FEEL = {
   priceBlinkCount: 2,
   priceBlinkMs: 120,
   priceBlinkColour: 0xc93b2b,
+  /** The coin beside it takes a light red tint, so it keeps its shine and still reads as a coin (critic, #350). */
+  coinBlinkTint: 0xff9480,
 } as const
 
 export const STALL_TEXT = {
@@ -102,7 +105,12 @@ export const STALL_TEXT = {
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
-  worthHere: (reis: number) => `vale ${reis} réis aqui`,
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const
+
+/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170). */
+export const NPC_TRADES: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
+  lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
+  cida: [ACTION.forge],
+}

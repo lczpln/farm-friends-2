@@ -82,6 +82,11 @@ export const GOLDEN_BOOK_TIER_ICON = 'estrela'
 export const GOLDEN_BOOK_LOOK = {
   /** The plank under the amounts that opens it: the book on wood, as wide as an amount's. */
   openButton: { w: atDensity(36), h: atDensity(20) },
+  /**
+   * A tier's digits sit this far below the star icon's middle: a five-point star's body (where the arms meet) lies
+   * under its box's middle, and digits centred on the box poked over the top arm (Lucas 2026-12-17).
+   */
+  starDigitDrop: atDensity(1),
   /** The menu parchment warmed towards gold: a page of the book, not a notice. */
   pageTint: 0xffe6a6,
   /** A row: an icon's height (icons are 32 px), the place cell as wide as one. */

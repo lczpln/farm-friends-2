@@ -32,6 +32,12 @@ export const SOUND = {
   notification: 'notificacao',
   /** A friend comes onto the owner's farm: a knock at the gate and a small bell (#169). */
   visitArrives: 'visita_chega',
+  /** A friend's theft bar filling over a plot (#191): tense and quiet, looped while it fills. */
+  theftLoop: 'roubo_loop',
+  /** The unit is taken. */
+  theftDone: 'roubo_ok',
+  /** The owner caught the thief: the loot drops. */
+  theftCaught: 'roubo_pego',
   open: 'ui_abrir',
   close: 'ui_fechar',
   itemIn: 'item_pegar',

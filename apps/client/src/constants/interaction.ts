@@ -27,6 +27,8 @@ export const ACTION = {
   stallSell: 'stall-sell',
   /** Buy seeds at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
+  /** Take a tool up a tier at Dona Cida's forge by day (#170). */
+  forge: 'forge',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
@@ -39,6 +41,8 @@ export const ACTION = {
   donate: 'donate',
   /** Read the order board on the village mural (#194). */
   orders: 'orders',
+  /** A visiting friend takes a unit from a ripe plot (#191). */
+  steal: 'steal',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -106,12 +110,14 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   talk: 'Conversar',
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
+  forge: 'Ferramentas',
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   donate: 'Doar',
   orders: 'Encomendas',
+  steal: 'Pegar',
 }
 
 /**
@@ -137,12 +143,14 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   talk: 'conversar',
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
+  forge: 'barra-cobre',
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
   orders: 'carta',
+  steal: 'mao-pegar',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -260,6 +268,10 @@ export const BUBBLE_FEEL = {
  * darker paper, its icon without colour and faint, its count faint. A tap squashes it, springs it back and shakes it
  * sideways (the "Sem energia" bar's swing, #293): no specks, which stay the sign that a tap worked.
  */
+/** A risky action's bubble (Pegar, #191): its paper blushes brick red so it reads apart from Andar (critic). */
+export const BUBBLE_RISKY = { paperTint: 0xf0a088 } as const
+export const RISKY_ACTIONS: ReadonlySet<string> = new Set(['steal'])
+
 export const BUBBLE_EMPTY = {
   paperTint: 0xb4a090,
   iconSaturate: -1,
