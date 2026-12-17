@@ -13,10 +13,11 @@
   "stains"
  ],
  "defaults": {
-  "color": "@capacho-1",
+  "color": "@capacho",
   "amplitude": 0.2,
   "grainAmount": 0.04,
-  "noiseAmount": 0.04
+  "noiseAmount": 0.04,
+  "brightness": -0.06
  },
  "ops": [
   {
