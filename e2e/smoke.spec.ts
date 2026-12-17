@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { PNG } from 'pngjs'
 import { PHONE_TAG, bubbleOf, cameraSettled, openGame, position, startingAt, walkTo } from './game'
 
 /** The camera has arrived when the player is within this share of the canvas from its centre. */
 const CENTRED_SHARE = 0.05
 /** A drag across the whole canvas starts and ends this far inside its edges (CSS px). */
 const PIN_DRAG_INSET_PX = 4
+/** Half the side of the picture taken of the pin's middle, and the colours its head must show beyond plain paper. */
+const PIN_PORTRAIT_CLIP_PX = 8
+const PIN_PORTRAIT_MIN_COLOURS = 8
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
 
@@ -144,6 +148,26 @@ test("a one-finger drag pans the camera; the farmer's pin and a walk order each 
   // Its hit circle is centred on it, so a tap on its middle lands while it is still springing in.
   const pin = await readPin()
   expect(pin!.x).toBeGreaterThan(box.x + box.width / 2)
+  // The disc shows the farmer's head, not blank paper: the middle of the pin holds many colours (hat, face, shirt).
+  await expect
+    .poll(async () => {
+      const at = (await readPin())!
+      const shot = PNG.sync.read(
+        await page.screenshot({
+          clip: {
+            x: at.x - PIN_PORTRAIT_CLIP_PX,
+            y: at.y - PIN_PORTRAIT_CLIP_PX,
+            width: PIN_PORTRAIT_CLIP_PX * 2,
+            height: PIN_PORTRAIT_CLIP_PX * 2,
+          },
+        }),
+      )
+      const colours = new Set<number>()
+      for (let i = 0; i < shot.data.length; i += 4)
+        colours.add((shot.data[i]! << 16) | (shot.data[i + 1]! << 8) | shot.data[i + 2]!)
+      return colours.size
+    })
+    .toBeGreaterThan(PIN_PORTRAIT_MIN_COLOURS)
   await page.mouse.click(pin!.x, pin!.y)
   const here = await position(page)
   await expect.poll(() => offCentre(here.u, here.v)).toBeLessThan(CENTRED_SHARE)
