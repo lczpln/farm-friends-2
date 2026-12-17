@@ -12,6 +12,7 @@ import { pressFeel } from '../kit/feel'
 import { FlyingIcons } from '../kit/FlyingIcons'
 import { Sparks } from '../kit/Sparks'
 import { Toast } from '../kit/Toast'
+import { GIFT_TEXT } from '../../constants/gifts'
 import { WoodButton } from '../kit/WoodButton'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
@@ -75,6 +76,10 @@ export class FriendsSheet {
     private readonly onClosed: () => void,
     /** Visitar on a friend's line: the scene takes the player to that farm. */
     private readonly onVisit: (farm: string) => void,
+    /** Presentear on a friend's line (#195): the scene opens the Bolsa to pick the gift. */
+    private readonly onGift: (name: string) => void,
+    /** Whether a gift is left today: Presentear is faint when not (a tap still says why). */
+    private readonly canGift: () => boolean,
   ) {
     this.portraits = new FriendPortraits(scene)
     this.sheet = new WoodSheet(scene, {
@@ -204,10 +209,11 @@ export class FriendsSheet {
     return this.field
   }
 
-  buttonOf(name: string, which: 'accept' | 'refuse' | 'visit'): { x: number; y: number } | null {
+  buttonOf(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): { x: number; y: number } | null {
     const line = this.lines.get(personKey(name))
     if (!line || !this.isSettled) return null
     if (which === 'visit') return line.visitCentre()
+    if (which === 'gift') return line.giftCentre()
     return which === 'accept' ? line.acceptCentre() : line.refuseCentre()
   }
 
@@ -217,6 +223,16 @@ export class FriendsSheet {
     this.play(SOUND.confirm)
     this.sheet.hide()
     this.onVisit(farm)
+  }
+
+  /** Presentear: the sheet closes and the scene opens the Bolsa for the friend's gift. */
+  private gift(name: string): void {
+    if (!this.sheet.isOpen) return
+    if (!this.canGift()) return this.refused(GIFT_TEXT.noneLeft)
+    this.play(SOUND.tap)
+    this.sheet.hide()
+    this.onClosed()
+    this.onGift(name)
   }
 
   /** The back arrow: this slides out to the right as the menu slides back in from the left. */
@@ -347,6 +363,8 @@ export class FriendsSheet {
             accept: (name) => void this.answer(name, true),
             refuse: (name) => void this.answer(name, false),
             visit: (farm) => this.visit(farm),
+            gift: (name) => this.gift(name),
+            canGift: () => this.canGift(),
             moved: () => (this.dirty = true),
           },
           this.portraits,

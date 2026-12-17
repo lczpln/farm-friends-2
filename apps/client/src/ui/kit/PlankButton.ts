@@ -1,9 +1,17 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
+import { HUD_FONT_KEY, ICONS_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { iconFrame } from '../icons'
+import { addScreenText } from '../paperSlice'
+import { centreInkOn } from '../textInk'
 import { CutPaper } from './CutPaper'
 import { pressFeel } from './feel'
+
+/** What a plank wears: an icon, a short word in the HUD's outlined font, or the icon before the word. */
+export type PlankFace = string | { icon?: string; text: string }
+
+/** Between a plank's icon and its word (screen px). */
+const FACE_GAP = 4
 
 /** How much of the plank's edge each cut corner keeps (screen px): its frame and grain ends. */
 const PLANK_CORNER = 8
@@ -17,7 +25,7 @@ export class PlankButton {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    iconId: string,
+    face: PlankFace,
     size: { w: number; h: number },
     depth: number,
     onPress: () => void,
@@ -28,9 +36,8 @@ export class PlankButton {
       size.w,
       size.h,
     )
-    const icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
     this.body = scene.add
-      .container(0, 0, [...plank.parts, icon])
+      .container(0, 0, [...plank.parts, ...faceParts(scene, face)])
       .setScrollFactor(0)
       .setDepth(depth)
       .setSize(plank.width, plank.height)
@@ -68,4 +75,20 @@ export class PlankButton {
   setVisible(visible: boolean): void {
     this.body.setVisible(visible)
   }
+}
+
+/** The plank's face centred on (0, 0): the icon, the word, or both side by side. */
+function faceParts(scene: Phaser.Scene, face: PlankFace): Phaser.GameObjects.GameObject[] {
+  const { icon: iconId, text } = typeof face === 'string' ? { icon: face, text: '' } : face
+  const icon = iconId ? scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId)) : undefined
+  if (!text) return icon ? [icon] : []
+  const word = addScreenText(scene, HUD_FONT_KEY, text).setScrollFactor(1)
+  if (!icon) {
+    centreInkOn(word, 0, 0)
+    return [word]
+  }
+  const left = -Math.round((icon.width + FACE_GAP + word.width) / 2)
+  icon.setPosition(left + icon.width / 2, 0)
+  centreInkOn(word, left + icon.width + FACE_GAP + word.width / 2, 0)
+  return [icon, word]
 }

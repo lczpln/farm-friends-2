@@ -64,6 +64,7 @@ import { BagPanel } from '../ui/BagPanel'
 import { MapLoading } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
+import { GiftFlow } from '../ui/friends/GiftFlow'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
@@ -137,6 +138,7 @@ export class VillageScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   private bag!: BagPanel
+  private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
@@ -280,6 +282,14 @@ export class VillageScene extends Phaser.Scene {
     this.audio.load([...VILLAGE_UI_SOUNDS, ...voices, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    this.gifts = new GiftFlow({
+      scene: this,
+      bag: () => this.bag,
+      doc: () => this.store.doc,
+      now: () => this.store.now(),
+      toast: () => this.toast,
+      play: (id) => this.audio.play(id),
+    })
     this.hud = new FarmHud(this, this.store, {
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones) => this.audio.play(id, semitones),
@@ -288,6 +298,8 @@ export class VillageScene extends Phaser.Scene {
         this.bubbles.close()
       },
       visit: (farm) => startFarmVisit(this, farm),
+      gift: (name) => this.gifts.start(name),
+      canGift: () => this.gifts.canGift(),
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
@@ -296,7 +308,13 @@ export class VillageScene extends Phaser.Scene {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
+      () => this.bag.pulseButton(),
     )
+    // A gift (#195) changes the doc outside the village's own answers: the room sends it again.
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
+      Object.assign(this.store.doc, message.doc)
+      this.store.changed()
+    })
     this.talk = new NpcTalk(
       this,
       room,
@@ -404,6 +422,7 @@ export class VillageScene extends Phaser.Scene {
         this.bubbles.owns(o) ||
         this.hud.owns(o) ||
         this.bag.owns(o) ||
+        this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
         this.talk.owns(o) ||
         this.donation.owns(o),

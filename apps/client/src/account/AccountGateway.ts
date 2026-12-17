@@ -1,4 +1,14 @@
-import type { Biome, CharacterLook, FriendEntry, FriendList, FriendRefusal, FriendRequestReply } from '@ff2/shared'
+import type {
+  Biome,
+  CharacterLook,
+  FriendEntry,
+  FriendList,
+  FriendRefusal,
+  FriendRequestReply,
+  GiftRefusal,
+  GiftReply,
+  GiftRequest,
+} from '@ff2/shared'
 
 export interface Session {
   userId: string
@@ -27,6 +37,7 @@ export type AccountErrorCode =
   | 'sem-personagem'
   | 'fazenda-existe'
   | FriendRefusal
+  | GiftRefusal
   | 'rede'
 
 export class AccountError extends Error {
@@ -60,4 +71,6 @@ export interface AccountGateway {
   requestFriend(name: string): Promise<FriendRequestReply>
   acceptFriend(name: string): Promise<FriendEntry>
   refuseFriend(name: string): Promise<FriendEntry>
+  /** Sends a friend units of one Bolsa stack (#195); the server moves them and both rooms send the docs again. */
+  giftFriend(request: GiftRequest): Promise<GiftReply>
 }

@@ -96,6 +96,20 @@ export const FRIEND_ONLINE_PIP = {
   offsetY: atDensity(7),
 } as const
 
+/**
+ * A friend's Nível as a small wood medal on their head's rim, lower left (critic r1 on #195): the line's words keep
+ * their room for the name and the farm. Wood like the HUD medal, its gold ring as the rim, the number in the count font.
+ */
+export const FRIEND_LEVEL_PIP = {
+  key: 'amigo-nivel',
+  size: atDensity(11),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
+  bounce: { scale: 1.2, ms: 160 },
+  offsetX: -atDensity(7),
+  offsetY: atDensity(7),
+} as const
+
 /** While the sheet is open it asks for the list again this often, so who is online stays true (#166). */
 export const FRIENDS_REFRESH_MS = 15_000
 
@@ -138,6 +152,8 @@ export const FRIENDS_ICON = {
   friend: 'coracao',
   /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
   visit: 'seta-direita',
+  /** Presentear (#195): a wrapped box. */
+  gift: 'presente',
 } as const
 
 /** The friends UI's words (pt-BR). */
