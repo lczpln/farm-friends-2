@@ -309,6 +309,51 @@ export const BUBBLE_EMPTY = {
 } as const
 
 /**
+ * A bubble a visitor may not use on a friend's farm (#405, Lucas 2026-12-17: "vai parecer apagada... com um sinal de
+ * bloqueado"): greyed like an empty one, its icon a little stronger, a padlock on its lower right. A tap gets the soft
+ * no: the empty bubble's shake, the denied sound at a lower volume, and one line said once per visit.
+ */
+export const BUBBLE_LOCKED = {
+  iconAlpha: 0.55,
+  /** The padlock's centre from the bubble's centre (screen px, right and down). */
+  badgeOffsetPx: atDensity(7),
+  deniedVolume: 0.45,
+} as const
+
+/**
+ * The padlock badge, drawn in code at the game's density (2): one row per string, one art px per letter, until an
+ * atelier icon replaces it. A tone outline, the shackle in iron and the body in brass, lit from the upper left.
+ */
+export const LOCK_BADGE = {
+  key: 'bubble-lock',
+  rows: [
+    '...ooooo...',
+    '..olsssmo..',
+    '.olo...omo.',
+    '.oso...omo.',
+    '.oso...omo.',
+    'ooooooooooo',
+    'oLLbbbbbbdo',
+    'oLbbbkbbbdo',
+    'oLbbkkkbbdo',
+    'obbbbkbbbdo',
+    'obbbbkbbbdo',
+    'odddddddddo',
+    'ooooooooooo',
+  ],
+  colours: {
+    o: 0x30140f,
+    l: 0xe8e0cc,
+    s: 0xb4ab9a,
+    m: 0x6e6458,
+    L: 0xf2d27e,
+    b: 0xc99a3e,
+    d: 0x8a5f22,
+    k: 0x30140f,
+  },
+} as const
+
+/**
  * What a tap opened bubbles on lights up while they are open (Lucas, 2026-12-10): a piece or a crop gets a light
  * rim around its sprite, a cell of ground a light diamond with a dark contour. Both settle in with a small shrink.
  */

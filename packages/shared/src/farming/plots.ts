@@ -1,5 +1,6 @@
 import { ENERGY_COST, fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
+import type { Biome } from '../account/biomes'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
@@ -42,6 +43,8 @@ export interface FarmContext {
   wilds?: WildSpots
   /** Back-left corner of the map's field zone: when set, tilling outside the fenced garden is refused. */
   fieldOrigin?: FieldOrigin
+  /** The biome of the farm whose water is fished: a visited friend's (#405); the doc's own farm when missing. */
+  waterBiome?: Biome
 }
 
 export const FARM_REFUSAL = {
