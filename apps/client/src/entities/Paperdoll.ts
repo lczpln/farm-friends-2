@@ -305,7 +305,14 @@ async function bakeLookOnce(
   if (!scene.sys.isActive()) return undefined
   const already = cache.entries.get(textureKey)
   if (already && scene.textures.exists(textureKey)) return already
-  const releaseSheets = await CharacterSheets.of(scene).acquire(scene, keys)
+  let releaseSheets: () => void
+  try {
+    releaseSheets = await CharacterSheets.of(scene).acquire(scene, keys)
+  } catch (error) {
+    // The scene left while its sheets loaded: nobody waits for this look any more.
+    if (!scene.sys.isActive()) return undefined
+    throw error
+  }
   let deferredRelease = false
   try {
     if (!scene.sys.isActive()) return undefined

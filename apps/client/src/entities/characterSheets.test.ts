@@ -5,11 +5,20 @@ import { CharacterSheets } from './characterSheets'
 function makeFakeScene() {
   const textures = new Set<string>()
   const jsonCache = new Set<string>()
-  const completeListeners: (() => void)[] = []
+  let completeListeners: (() => void)[] = []
+  let shutdownListeners: (() => void)[] = []
   const queued: string[] = []
   let loading = false
 
   const scene = {
+    events: {
+      once(_event: string, fn: () => void) {
+        shutdownListeners.push(fn)
+      },
+      off(_event: string, fn: () => void) {
+        shutdownListeners = shutdownListeners.filter((listener) => listener !== fn)
+      },
+    },
     textures: {
       exists: (key: string) => textures.has(key),
       remove: (key: string) => textures.delete(key),
@@ -31,6 +40,9 @@ function makeFakeScene() {
       once(_event: string, fn: () => void) {
         completeListeners.push(fn)
       },
+      off(_event: string, fn: () => void) {
+        completeListeners = completeListeners.filter((listener) => listener !== fn)
+      },
       isLoading: () => loading,
       start() {
         loading = true
@@ -47,7 +59,22 @@ function makeFakeScene() {
     for (const fn of completeListeners.splice(0)) fn()
   }
 
-  return { scene: scene as unknown as Phaser.Scene, textures, jsonCache, finishLoad, asepriteSpy: scene.load.aseprite }
+  /** Phaser's loader drops its listeners and queue when its scene shuts down. */
+  function shutDown() {
+    queued.splice(0)
+    loading = false
+    completeListeners = []
+    for (const fn of shutdownListeners.splice(0)) fn()
+  }
+
+  return {
+    scene: scene as unknown as Phaser.Scene,
+    textures,
+    jsonCache,
+    finishLoad,
+    shutDown,
+    asepriteSpy: scene.load.aseprite,
+  }
 }
 
 describe('CharacterSheets', () => {
@@ -85,5 +112,20 @@ describe('CharacterSheets', () => {
     releaseSecond()
     expect(textures.has('personagem_homem__corpo')).toBe(false)
     expect(textures.has('personagem_homem__camisa_verde')).toBe(false)
+  })
+
+  it('gives up a load its scene left, so the next one loads the sheet again', async () => {
+    const sheets = new CharacterSheets(urls, 'assets/atelier/')
+    const { scene, textures, finishLoad, shutDown, asepriteSpy } = makeFakeScene()
+
+    const left = sheets.acquire(scene, ['personagem_homem__corpo'])
+    shutDown()
+    await expect(left).rejects.toThrow('scene left')
+
+    const again = sheets.acquire(scene, ['personagem_homem__corpo'])
+    expect(asepriteSpy).toHaveBeenCalledTimes(2)
+    finishLoad()
+    await again
+    expect(textures.has('personagem_homem__corpo')).toBe(true)
   })
 })

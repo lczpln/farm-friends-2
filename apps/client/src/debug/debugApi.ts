@@ -89,6 +89,10 @@ export interface DebugApi {
   takeOverButtonOnPage(): ScreenPoint | null
   /** The other players drawn in the farm room. */
   otherFarmers(): number
+  /** The loading has left and the farm is in play (a visitor's walk in through the gate has begun). */
+  mapIn(): boolean
+  /** Whether the farm on show is someone else's (a visit). */
+  visiting(): boolean
   /** Farm commands sent and not yet answered by the server. */
   pendingCommands(): number
   cameraScroll(): ScreenPoint
@@ -231,6 +235,8 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     energyTagCost: () => scene.debugView.energyTag.shownCost,
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
+    visiting: () => scene.debugView.visiting,
+    mapIn: () => scene.mapIn,
     menuPointOnPage: (which) => {
       const point = scene.debugView.menuPoint(which)
       return point && screenToPage(point)

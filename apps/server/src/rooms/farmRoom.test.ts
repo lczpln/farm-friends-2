@@ -77,6 +77,7 @@ import {
   type FriendNotice,
   VISITOR_EVENT,
   type VisitorNotice,
+  visitorEntry,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -335,10 +336,11 @@ describe('farm room', () => {
       // The owner on the farm is told who came (#169).
       expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
-      // The visitor comes in at the farm's entrance, like a farmer back from the village.
-      const gate = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      // The visitor comes in at the farm's entrance, seated just inside its gate (#168).
+      const gate = visitorEntry(world.map.spawns.get(MAP_SPAWN.farmFromVillage)!, world.map.doors[0], () => true)
       const arrived = stateOf(ownerRoom).farmers.get(visitorRoom.sessionId)!
-      expect({ x: arrived.x, y: arrived.y }).toEqual({ x: gate.x, y: gate.y })
+      expect(arrived.x).toBeCloseTo(gate.x)
+      expect(arrived.y).toBeCloseTo(gate.y)
 
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
@@ -1181,6 +1183,51 @@ describe('village rooms', () => {
       await atBox.leave()
       await ruiVillage.leave()
       clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes a visitor home from a friend's gate to their own farm's entrance, only when they stand at it",
+    async () => {
+      const host = await newFarmer('Iara', 'Sítio da Iara')
+      const guest = await newFarmer('Otto', 'Sítio do Otto')
+      // The guest left the game in the village; the visit and the way home do not pass through it.
+      store.getPlayer(guest.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
+      const hostRoom = await joinRoom(host.cookie)
+      const visit = await joinRoom(guest.cookie, 'sitio da iara')
+      const trips = inbox<TravelReply>(visit, TRAVEL_MSG.traveled)
+      const entrance = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      await until(() => stateOf(visit).farmers?.get(visit.sessionId) !== undefined)
+      const walkTo = async (to: number) => {
+        const from = stateOf(visit).farmers.get(visit.sessionId)!.y
+        const step = Math.sign(to - from) * 0.3
+        for (let y = from + step; Math.abs(to - y) > 0.15; y += step) {
+          await new Promise((r) => setTimeout(r, 120))
+          visit.send(FARM_MSG.move, { x: entrance.x, y, facing: step > 0 ? 'down' : 'up', moving: true })
+        }
+        await until(() => Math.abs(stateOf(visit).farmers.get(visit.sessionId)!.y - to) < 0.5)
+      }
+
+      // Walked in to the entrance, the gate is out of reach: refused, and the guest stays.
+      await walkTo(entrance.y)
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
+      // Walked back to the gate (steps at walking pace), the door takes them home, not to the village.
+      const gate = gateOf(world.map)
+      for (let y = entrance.y + 0.3; y < gate.y - 1; y += 0.3) {
+        await new Promise((r) => setTimeout(r, 120))
+        visit.send(FARM_MSG.move, { x: entrance.x, y, facing: 'down', moving: true })
+      }
+      await until(() => stateOf(visit).farmers.get(visit.sessionId)!.y > gate.y - 1.5)
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      await visit.leave()
+      expect(store.getPlayer(guest.id)!.location).toEqual({ mapId: MAP_ID.farm, ...entrance })
+      // The host's doc and the host's place are untouched.
+      expect(store.getPlayer(host.id)!.location.mapId).toBe(MAP_ID.farm)
+      expect(await (await post(FARM_ROOM_JOIN_PATH, guest.cookie, {})).json()).not.toHaveProperty('onMap')
+      await hostRoom.leave()
     },
     TIMEOUT_MS,
   )

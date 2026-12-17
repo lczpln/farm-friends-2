@@ -22,8 +22,6 @@ const MAY_TRY_RECONNECT = 4010
 const stateIs = (page: Page, state: string) =>
   page.waitForFunction((want) => window.__ff2!.connectionState() === want, state)
 const unique = () => Math.random().toString(36).slice(2, 6)
-/** A closed tab leaves at once; far under the 60 s a dropped seat waits for its farmer. */
-const CLOSED_TAB_GONE_MS = 15_000
 
 /** Makes two players friends through the server's routes: one asks by name, the other accepts. */
 async function befriend(asker: Page, asked: Page, askedName: string, askerName: string) {
@@ -55,9 +53,13 @@ async function visitFriend(page: Page, friend: string) {
   await tap(await visit.jsonValue())
 }
 
+/** The farm's gate (its door's middle, tiles), and a point on the path just inside it. */
+const FARM_GATE = [12, 35.5] as const
+const FARM_GATE_INSIDE = [12, 33.5] as const
+
 const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
-test('online: the server keeps the farm, and a friend visits from the friends list and both see each other walk', async ({
+test('online: the server keeps the farm, and a friend visits from the friends list, both see each other walk, and the friend goes home by the gate', async ({
   newFarmer,
 }) => {
   const tag = Math.random().toString(36).slice(2, 6)
@@ -89,8 +91,10 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   await visitFriend(visitor, `Dona${tag}`)
   await arrived
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
-  // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in.
+  // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in, and the
+  // visitor's few steps in through the gate are over.
   await visitor.waitForFunction(() => window.__ff2?.otherFarmers() === 1)
+  await visitor.waitForFunction(() => window.__ff2!.mapIn() && !window.__ff2!.isWalking())
 
   // The visitor's own steps reach the owner's screen through the room. A short walk from the farm's entrance, where
   // visitors come in, up the path to the side path under the field's fence, in view of the plot: on the CI runner a
@@ -104,10 +108,19 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
   expect(options.map((option) => option.action)).toEqual(['walk'])
   await expect(bubbleOf(visitor, 'till')).rejects.toThrow()
+  // Its one bubble walks there, and the bubbles close.
+  const walkHere = await bubbleOf(visitor, 'walk')
+  await visitor.mouse.click(walkHere.x, walkHere.y)
 
+  // Voltar on the friend's gate (#168): the visitor walks to it and goes home to their own farm, at its entrance.
   const left = noticeOnOwner(`Visita${tag} foi embora`)
-  await visitor.close()
-  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0, null, { timeout: CLOSED_TAB_GONE_MS })
+  await walkTo(visitor, FARM_GATE_INSIDE[0], FARM_GATE_INSIDE[1])
+  await cameraSettled(visitor)
+  await tapTile(visitor, FARM_GATE[0], FARM_GATE[1])
+  const voltar = await bubbleOf(visitor, 'go-home')
+  await visitor.mouse.click(voltar.x, voltar.y)
+  await visitor.waitForFunction(() => window.__ff2?.ready === true && !window.__ff2.visiting())
+  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
   await left
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])
