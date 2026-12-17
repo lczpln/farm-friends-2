@@ -1,0 +1,131 @@
+{
+ "font": "recibo",
+ "face": "recibo",
+ "size": 20,
+ "image": "recibo.png",
+ "pixelScale": 2,
+ "capHeight": 10,
+ "base": 10,
+ "lineHeight": 16,
+ "style": {
+  "fill": "@contorno",
+  "gradient": null,
+  "outline": false,
+  "outlineWidth": 2,
+  "shadow": false,
+  "light": true,
+  "shine": 0,
+  "spacing": 0
+ },
+ "draw": "pen on the baseline; for each character draw its rect with its top left at (pen + xoffset, baseline + yoffset), each over the one before, then move the pen by xadvance. No kerning. Art pixels",
+ "chars": {
+  "0": {
+   "x": 2,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "1": {
+   "x": 10,
+   "y": 2,
+   "w": 4,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 6
+  },
+  "2": {
+   "x": 16,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "3": {
+   "x": 24,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "4": {
+   "x": 32,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "5": {
+   "x": 40,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "6": {
+   "x": 48,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "7": {
+   "x": 56,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "8": {
+   "x": 64,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  "9": {
+   "x": 72,
+   "y": 2,
+   "w": 6,
+   "h": 10,
+   "xoffset": 0,
+   "yoffset": -10,
+   "xadvance": 8
+  },
+  ".": {
+   "x": 80,
+   "y": 2,
+   "w": 2,
+   "h": 2,
+   "xoffset": 0,
+   "yoffset": -2,
+   "xadvance": 4
+  },
+  " ": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "xoffset": 0,
+   "yoffset": 0,
+   "xadvance": 8
+  }
+ }
+}

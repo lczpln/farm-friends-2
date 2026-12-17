@@ -1,0 +1,84 @@
+{
+ "id": "pedra-passagem",
+ "label": "pedra da passagem",
+ "note": "The rock that stops the way down a mine floor (#187, art/models/pedra-passagem.py): a cracked boulder with cold light in the crack. Preset Quebrada: the open stair (mina-escada with its ladder) with rubble round it, for #183.",
+ "glb": {
+  "file": "models/pedra-passagem.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "pedra-bruta": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "fenda": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho",
+    "amplitude": 0
+   },
+   "outline": false,
+   "glow": {
+    "radius": 10,
+    "strength": 1,
+    "color": "@agua-brilho"
+   }
+  },
+  "fundo": "@contorno",
+  "fundo-luz": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0
+   }
+  },
+  "sombra-borda": "@terra-molhada",
+  "parede": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra",
+    "amplitude": 0.05
+   }
+  },
+  "parede-funda": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0.05
+   }
+  },
+  "sombra-borda-lado": "@contorno",
+  "parede-lado": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0.05
+   }
+  },
+  "parede-funda-lado": "@terra-molhada",
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "trilho": "@madeira-escura",
+  "degrau": "@palha"
+ },
+ "presets": {
+  "Quebrada": {
+   "glb": {
+    "file": "models/pedra-passagem-quebrada.glb"
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

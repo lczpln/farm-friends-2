@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
-import { BAG } from '../constants/ui'
+import { BAG, FOOTER_TEXT } from '../constants/ui'
+import type { FooterContent } from './bag/footerDeal'
 
 interface CapturedContent {
   layout: (left: number, top: number, alpha: number) => void
@@ -10,6 +11,8 @@ interface CapturedContent {
 }
 
 let capturedContent: CapturedContent | undefined
+/** The footers the panel asked for, last one last. */
+let footers: (FooterContent | undefined)[] = []
 
 vi.mock('phaser', () => ({
   default: {
@@ -30,7 +33,7 @@ vi.mock('./bag/BagSheet', () => ({
   BagSheet: class {
     isOpen = false
     setEmpty = vi.fn()
-    setFooter = vi.fn()
+    setFooter = vi.fn((content: FooterContent | undefined) => footers.push(content))
     show = vi.fn((_tabs: unknown, _active: number, _rows: number, content: CapturedContent) => {
       capturedContent = content
       const opening = !this.isOpen
@@ -121,9 +124,12 @@ function makeScene() {
   }
 }
 
+const receipt = (content: FooterContent | undefined) => content?.receipt.map((part) => part.text).join(' ')
+
 describe('BagPanel long press', () => {
-  it('handles the next tap normally after a long press fires and the pointer leaves the paper', () => {
+  it('shows the long press pack in the footer, then handles the next tap as one unit after the pointer left', () => {
     capturedContent = undefined
+    footers = []
     const { scene, fireLongPress } = makeScene()
     const onTap = vi.fn()
     const onLongPress = vi.fn()
@@ -132,6 +138,8 @@ describe('BagPanel long press', () => {
       title: () => 'Sementes',
       emptyTitle: 'Vazio',
       entries: () => [{ itemId: 'semente-rabanete', quality: 0, qty: 1, label: '10' }],
+      dealOf: () => ({ kind: 'price', qty: 1, unit: 5 }),
+      longPressQty: () => 10,
       onTap,
       onLongPress,
     }
@@ -145,6 +153,9 @@ describe('BagPanel long press', () => {
     fireLongPress()
     expect(onLongPress).toHaveBeenCalledTimes(1)
     expect(onTap).not.toHaveBeenCalled()
+    // The footer shows the pack the press buys and its total (#350).
+    expect(receipt(footers.at(-1))).toBe('10 X 5')
+    expect(footers.at(-1)?.amount).toBe(50)
 
     // Pointer leaves the paper (GAMEOBJECT_POINTER_OUT -> onPointerCancel) instead of releasing on it.
     capturedContent!.onPointerCancel?.()
@@ -152,5 +163,8 @@ describe('BagPanel long press', () => {
     // The next tap on the cell must be handled as a normal tap, not swallowed.
     capturedContent!.onTap(cellPoint, cellPoint)
     expect(onTap).toHaveBeenCalledTimes(1)
+    // A short tap goes back to one unit.
+    expect(receipt(footers.at(-1))).toBe(`1 ${FOOTER_TEXT.unit}`)
+    expect(footers.at(-1)?.amount).toBe(5)
   })
 })

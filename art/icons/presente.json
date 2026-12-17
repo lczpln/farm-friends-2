@@ -1,0 +1,56 @@
+{
+ "id": "presente",
+ "label": "Presentear",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "Q": "@fruta+2",
+   "R": "@fruta+1",
+   "S": "@fruta",
+   "T": "@fruta-1",
+   "U": "@fruta-2",
+   "Y": "@milho+2",
+   "Z": "@milho",
+   "W": "@milho-1",
+   "X": "@milho-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........XZZX......XZZX.........",
+   "........XZYYZX....XZYYZX........",
+   "........XZY..ZX..XZ..YZX........",
+   ".........XZY..ZXXZ..YZX.........",
+   "..........XZZZZWWZZZZX..........",
+   "...........XXXWYYWXXX...........",
+   ".....QQQQQQQQQYZZWQQQQQQQQQ.....",
+   ".....RRRRRRRRRYZZWRRRRRTTTT.....",
+   ".....RRRRRRRRRYZZWRRRRRTTTT.....",
+   ".....SSSSSSSSSYZZWSSSSSTTTT.....",
+   ".......UUUUUUUWWWWUUUUUUU.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......SSSSSSSYZZWSSSTTTT.......",
+   ".......UUUUUUUYZZWUUUUUUU.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

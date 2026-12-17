@@ -127,24 +127,28 @@ def mark_faces(obj, moss, cracks, slot):
     return len(marks)
 
 
-reset()
-name = rock_name()
-rock = ROCKS[name.removesuffix("-veio")]
-rng = random.Random(rock["seed"])
-stone = material("pedra-bruta", (0.55, 0.5, 0.46))
-cracks_left, moss_left, n_crack, n_moss = rock["cracks"], rock["moss"], 0, 0
-lumps = []
-for i, (size, at, turn) in enumerate(rock["lumps"]):
-    cracks = min(cracks_left, 1 if i else 2)
-    moss = min(moss_left, 1)
-    mats = [stone] + [material(f"musgo-{n_moss + k + 1}", (0.3, 0.45, 0.2)) for k in range(moss)] \
-        + [material(f"racha-{n_crack + k + 1}", (0.3, 0.28, 0.26)) for k in range(cracks)]
-    obj = lump(f"lump{i}", size, at, turn, rng, mats, rock.get("boulder", False))
-    mark_faces(obj, moss, cracks, 1)
-    lumps.append(obj)
-    n_moss, n_crack = n_moss + moss, n_crack + cracks
-    cracks_left, moss_left = cracks_left - cracks, moss_left - moss
+def build(name):
+    """One of ROCKS (a `-veio` name: the same rock with its ore vein), its cracks and moss on their own slots."""
+    rock = ROCKS[name.removesuffix("-veio")]
+    rng = random.Random(rock["seed"])
+    stone = material("pedra-bruta", (0.55, 0.5, 0.46))
+    cracks_left, moss_left, n_crack, n_moss = rock["cracks"], rock["moss"], 0, 0
+    lumps = []
+    for i, (size, at, turn) in enumerate(rock["lumps"]):
+        cracks = min(cracks_left, 1 if i else 2)
+        moss = min(moss_left, 1)
+        mats = [stone] + [material(f"musgo-{n_moss + k + 1}", (0.3, 0.45, 0.2)) for k in range(moss)] \
+            + [material(f"racha-{n_crack + k + 1}", (0.3, 0.28, 0.26)) for k in range(cracks)]
+        obj = lump(f"lump{i}", size, at, turn, rng, mats, rock.get("boulder", False))
+        mark_faces(obj, moss, cracks, 1)
+        lumps.append(obj)
+        n_moss, n_crack = n_moss + moss, n_crack + cracks
+        cracks_left, moss_left = cracks_left - cracks, moss_left - moss
+    if name in VEINS:
+        mark_vein(lumps[0], VEINS[name])
 
-if name in VEINS:
-    mark_vein(lumps[0], VEINS[name])
-export(f"rocha-{name}.glb")
+
+if __name__ == "__main__":
+    reset()
+    build(rock_name())
+    export(f"rocha-{rock_name()}.glb")

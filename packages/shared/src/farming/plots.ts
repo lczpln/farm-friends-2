@@ -8,7 +8,7 @@ import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { addHarvestXp } from '../progress/level'
 import { priceAtQuality } from '../quality/quality'
 import { careOf, rollQuality, seasonStarCap } from '../quality/harvestQuality'
-import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
+import { tileKey, type CropState, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import {
   canRewater,
   grownMsAt,
@@ -56,6 +56,16 @@ export const FARM_REFUSAL = {
   stillWet: 'still-wet',
   nothingToHarvest: 'nothing-to-harvest',
   notRipe: 'not-ripe',
+  /** Taking from this ripe plot would leave its owner nothing, or a friend already took this ripening (#191). */
+  theftNothingToSpare: 'theft-nothing-to-spare',
+  /** The owner is still in their first days: nobody may take from them (#191). */
+  theftNewcomer: 'theft-newcomer',
+  /** The owner has been robbed as often as a day allows (#191). */
+  theftVictimLimit: 'theft-victim-limit',
+  /** The thief has stolen as often as a day allows (#191). */
+  theftThiefLimit: 'theft-thief-limit',
+  /** The thief, or someone else on that plot, is already taking (#191). */
+  theftBusy: 'theft-busy',
   notSellable: 'not-sellable',
   notEnoughItems: 'not-enough-items',
   notEnoughMoney: 'not-enough-money',
@@ -257,9 +267,32 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   if (refusal) return refusal
   const tile = ownTile(ctx, u, v)
   const sheet = sheetOf(tile)!
+  const quality = rollRipeQuality(ctx, tile, sheet)
+  const qty = unitsLeft(tile.crop!, sheet)
+  tile.crop = null
+  addItem(ctx.doc.inventory, sheet.id, qty, quality)
+  const restedBefore = ctx.doc.progress.restedXp
+  const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
+  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
+  const restedXp = restedBefore - ctx.doc.progress.restedXp
+  const xp = sheet.xp + restedXp
+  return { itemId: sheet.id, qty, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }
+}
+
+/** Units a ripe crop still gives its owner: its sheet's, less what friends took (#191). */
+export function unitsLeft(crop: CropState, sheet: CropSheet): number {
+  return sheet.units - (crop.stolen ?? 0)
+}
+
+/**
+ * The stars a ripe plot's crop gets if taken now, by its owner or a friend (#191: a stolen unit keeps the stars the
+ * owner would get): care, the owner's Nível above the crop's unlock and the season cap, then the dice. Settles the
+ * crop's growth first.
+ */
+export function rollRipeQuality(ctx: FarmContext, tile: FarmTile, sheet: CropSheet): number {
   settleGrowth(tile, sheet, ctx.now, ctx.growth)
   const crop = tile.crop!
-  const quality = rollQuality(
+  return rollQuality(
     {
       care: careOf(wetMsOf(crop), crop.dryMs ?? 0),
       levelsAbove: ctx.doc.progress.level - sheet.unlockLevel,
@@ -267,14 +300,6 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
     },
     ctx.random ?? Math.random,
   )
-  tile.crop = null
-  addItem(ctx.doc.inventory, sheet.id, sheet.units, quality)
-  const restedBefore = ctx.doc.progress.restedXp
-  const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
-  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
-  const restedXp = restedBefore - ctx.doc.progress.restedXp
-  const xp = sheet.xp + restedXp
-  return { itemId: sheet.id, qty: sheet.units, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }
 }
 
 // --- Buy and sell -------------------------------------------------------------------------------------------------

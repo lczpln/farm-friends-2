@@ -103,6 +103,10 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   await page.mouse.click(buy.x, buy.y)
   const radish = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
   await page.mouse.click(radish.x, radish.y)
+  // The footer names the seed and what one costs (#350); the next tap buys it.
+  await expect
+    .poll(() => api(page, () => window.__ff2!.bagFooter()))
+    .toEqual({ name: 'Rabanete', receipt: '1 UN', amount: 2 })
   await page.mouse.click(radish.x, radish.y)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   const after = await api(page, () => window.__ff2!.player())

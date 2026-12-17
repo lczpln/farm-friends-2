@@ -55,6 +55,9 @@ handler) from `farm/bagViews.ts`. A new shop or list is a new set of views, not 
 - One widget = one class with one job; it owns its game objects, pools them, and creates nothing per frame.
 - All sizes, timings and texts are named constants (`constants/ui.ts`: `HUD_BAR`, `BAG`, `FEEL`,
   `HUD_TEXT`, `NOTICE_TEXT`). Pixel sizes are in 1x art px; the 2x move scales them in one place.
+- Every bag sheet has one footer (#350): the name alone on line 1; on line 2 the amount the next tap moves, with the
+  coin, at the right, and the receipt (`120 X 1 725`, `1 UN`, `NÍVEL 18`, `NÃO SE VENDE`) at the left, never empty. A
+  view answers `dealOf(entry)` (`ui/bag/footerDeal.ts`); the amount rolls in place, never jumps lines.
 - Screen UI uses `setScrollFactor(0)` and a depth above `UI_DEPTH`; text is placed on whole pixels.
 - One input target per panel: make the paper interactive and route taps by position (no hit zones per cell).
   A nine-slice keeps its first hit area, so resize `input.hitArea` with the paper.

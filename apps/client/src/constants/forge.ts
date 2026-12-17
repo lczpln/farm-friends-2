@@ -1,0 +1,103 @@
+import { atDensity, BAR_ITEM_ID, type ForgeRefusal, type ForgeTool } from '@ff2/shared'
+import { PAPER_INK } from './ui'
+import { TIER_NAMES } from './wilds'
+
+/** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
+export const FORGE_PIECE = 'forja'
+
+/** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
+export const FORGE_ICON = 'barra-cobre'
+
+/** Dona Cida's forge (#170): the Bolsa's 'Forja' tab, one slot per tool, and a paper above it with the next tier. */
+export const FORGE_TEXT = {
+  tab: 'Forja',
+  /** "Regador de bronze": the tool at a tier. */
+  toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
+  forge: 'Forjar',
+  /** Instead of Forjar while the tier's Nível is not reached. */
+  level: (level: number) => `Nível ${level}`,
+  maxed: 'No máximo',
+  /** The toast when the new tool lands in the Bolsa. */
+  done: (tool: ForgeTool, tier: number) => `${FORGE_TEXT.toolAt(tool, tier)}!`,
+  missingReis: (shortBy: string) => `Faltam ${shortBy} réis`,
+  missingBars: (shortBy: number, barItem: string) =>
+    `Falta${shortBy === 1 ? '' : 'm'} ${shortBy} ${shortBy === 1 ? 'barra' : 'barras'} de ${BAR_METAL_NAMES[barItem] ?? ''}`,
+  closed: 'A forja está fechada',
+} as const
+
+/** The forge's tools by name (pt-BR). */
+export const FORGE_TOOL_NAMES: Readonly<Record<ForgeTool, string>> = {
+  regador: 'Regador',
+  enxada: 'Enxada',
+  picareta: 'Picareta',
+  machado: 'Machado',
+}
+
+const BAR_METAL_NAMES: Readonly<Record<string, string>> = {
+  [BAR_ITEM_ID.copper]: 'cobre',
+  [BAR_ITEM_ID.silver]: 'prata',
+  [BAR_ITEM_ID.gold]: 'ouro',
+}
+
+/** What a refusal from the server says (the client checks first, so these are rare). */
+export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
+  'forja-fechada': FORGE_TEXT.closed,
+  'no-maximo': FORGE_TEXT.maxed,
+  nivel: 'Ainda não',
+  'faltam-reis': 'Faltam réis',
+  'faltam-barras': 'Faltam barras',
+}
+
+/** The paper above the Bolsa with the chosen tool's next tier (GiftPaper's look). */
+export const FORGE_LOOK = {
+  width: atDensity(136),
+  padding: atDensity(8),
+  lineGap: atDensity(4),
+  ink: PAPER_INK,
+  /** A cost the purse or the Bolsa cannot pay shows in this brick red. */
+  shortInk: 0xa8432c,
+  /** Between a cost's icon and its number, and between the réis and the bars. */
+  iconGap: atDensity(2),
+  costGap: atDensity(10),
+  button: { w: atDensity(52), h: atDensity(20) },
+  /** Forjar while the tier waits for its Nível: faint, a tap says why. */
+  lockedAlpha: 0.45,
+  /** Above the Bolsa's tabs, never over the slots. */
+  aboveBag: atDensity(4),
+  /** Over the Bolsa (added to UI_DEPTH), under the toast. */
+  depth: 40,
+} as const
+
+/** The upgrade's feel: coins and bars fly to Dona Cida, her hammer beats, then the new tool flies into the Bolsa. */
+export const FORGE_FEEL = {
+  /** Bars that fly (never more than FEEL.maxCoinsFlying). */
+  maxBarsFlying: 3,
+  /** Hammer beats on the anvil, this far apart (the issue's martelo x3, 250 ms). */
+  beats: 3,
+  beatMs: 250,
+  /** Dona Cida's squash on each beat. */
+  beatSquash: { x: 1.06, y: 0.94, ms: 90 },
+  /** While the Forja is open the view glides so Dona Cida's head stands this share down the screen, above the papers. */
+  cidaFromTop: 0.24,
+  /** On each beat the forge piece hops (world px), sparks fly off its anvil and its fire flares (critic r1). */
+  hop: atDensity(1),
+  hopMs: 80,
+  /** Where the anvil and the fire are, from the forja piece's pivot (world px, as PIECE_LIGHTS' forge). */
+  anvil: { x: 22, y: 22 },
+  fire: { x: 55, y: 5 },
+  sparks: 4,
+  /** Short light streaks (critic r2: 2 px orange dots vanished on the orange brick). */
+  spark: {
+    width: atDensity(1),
+    length: atDensity(2),
+    colours: [0xfff4c0, 0xffe27a, 0xfffbe8],
+    rise: atDensity(14),
+    spread: atDensity(10),
+    ms: 320,
+  },
+  /** The fire's bloom picture (BLOOM_LOOK.forge): punched to `peak` x its scale at the strike, back over `peakMs`, gone by `ms`. */
+  flare: { scale: 1.4, peak: 1.5, peakMs: 120, alpha: 1, ms: 320 },
+  /** A missing amount blinks red this many times. */
+  blinks: 2,
+  blinkMs: 120,
+} as const

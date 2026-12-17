@@ -3,7 +3,7 @@ import { defaultStarterLook } from '../account'
 import { FARM_REFUSAL } from '../farming/plots'
 import { addItem, countOf } from '../inventory/inventory'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { buySeedAtStall, isStallOpenAt, sellAtStall, stallQuote } from './stall'
+import { buySeedAtStall, isStallOpenAt, sellAtStall, stallQuote, stallUnitPrice } from './stall'
 
 /** Epoch ms for a Brasília hour/minute on 2026-12-12 (UTC-3). */
 const brazilAt = (hour: number, minute = 0) => Date.UTC(2026, 11, 12, hour + 3, minute)
@@ -21,18 +21,23 @@ function doc(reis = 100) {
 }
 
 describe("Tia Lurdinha's stall", () => {
-  it('pays half of Danilo price with half-up rounding on the total, not per unit', () => {
-    // 3 radishes worth 2 each -> Danilo total 6 -> stall pays 3 (not 0 or 6).
+  it('pays half of Danilo price per unit, rounded half up, so qty x unit always adds up', () => {
+    // A radish is worth 2 to Danilo -> 1 at the stall; 3 of them -> 3.
+    expect(stallUnitPrice({ itemId: 'rabanete', quality: 0 })).toBe(1)
     expect(stallQuote([{ itemId: 'rabanete', qty: 3, quality: 0 }])).toBe(3)
-    // Odd total: 1 radish at quality 3 (Danilo price 2 * 2.5 = 5) -> 2.5 rounds half up to 3.
-    expect(stallQuote([{ itemId: 'rabanete', qty: 1, quality: 3 }])).toBe(3)
-    // Two stacks of 1 quality-3 radish (5 each = 10 total) -> 5 (rounded once on the total, not 3 + 3 = 6).
+    // A quality-3 radish (Danilo 2 * 2.5 = 5) -> 2.5 rounds half up to 3, per unit.
+    expect(stallUnitPrice({ itemId: 'rabanete', quality: 3 })).toBe(3)
     expect(
       stallQuote([
         { itemId: 'rabanete', qty: 1, quality: 3 },
         { itemId: 'rabanete', qty: 1, quality: 3 },
       ]),
-    ).toBe(5)
+    ).toBe(6)
+    // 120 Batata-doce ★★★ (Danilo 1.725 each) -> 863 each -> 103.560, the receipt "120 X 863".
+    expect(stallUnitPrice({ itemId: 'batata-doce', quality: 3 })).toBe(863)
+    expect(stallQuote([{ itemId: 'batata-doce', qty: 120, quality: 3 }])).toBe(120 * 863)
+    // Unchanged by the per-unit rule: Lenha 4 -> 2.
+    expect(stallUnitPrice({ itemId: 'lenha', quality: 0 })).toBe(2)
   })
 
   it('is open 05:00 to 19:00 Brasília and refuses stall-closed outside those hours or away from post', () => {
