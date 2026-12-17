@@ -118,6 +118,12 @@ export const FARM_REFUSAL = {
   noMilk: 'no-milk',
   /** The mailbox keeps no letter by that id (#289). */
   noLetter: 'no-letter',
+  /** The Baú or the Bolsa has no stack at that place (#410). */
+  noStack: 'sem-pilha',
+  /** The Baú has no room for any of the stack (#410). */
+  chestFull: 'bau-cheio',
+  /** "Guardar iguais" found no Bolsa stack whose item and stars sit in the Baú (#410). */
+  nothingToStore: 'nada-a-guardar',
   /** That piece cannot be moved, or is not there (#257). */
   notMovable: 'nao-movivel',
   /** Placement (#257): something is there already, off the map included. */

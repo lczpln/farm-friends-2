@@ -15,6 +15,7 @@ import {
 } from '../farming/plots'
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { deliverLetters, readLetter } from '../mail/letters'
+import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
@@ -160,6 +161,12 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(milkAnimal(ctx.doc, command.animal))
     case FARM_COMMAND.readLetter:
       return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
+    case FARM_COMMAND.guardarNoBau:
+      return outcome(storeInChest(ctx.doc, command.index))
+    case FARM_COMMAND.pegarDoBau:
+      return outcome(takeOutOfChest(ctx.doc, command.index))
+    case FARM_COMMAND.guardarIguais:
+      return outcome(storeMatchingInChest(ctx.doc))
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {

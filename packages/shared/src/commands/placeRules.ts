@@ -137,6 +137,11 @@ export function checkPlace(
       const far = Math.hypot(signFoot.x - farmer.x, signFoot.y - farmer.y) > PIECE_REACH_TILES + slack
       return far ? PLACE_REFUSAL.tooFar : null
     }
+    case FARM_COMMAND.guardarNoBau:
+    case FARM_COMMAND.pegarDoBau:
+    case FARM_COMMAND.guardarIguais:
+      // The Baú is used standing by it, beside the house door (#410).
+      return isNearPiece(map, farmer, FARM_PIECE.chest, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.readLetter:
       // Letters are read at the mailbox by the house (#289).
       return isNearPiece(map, farmer, FARM_PIECE.mailbox, slack) ? null : PLACE_REFUSAL.tooFar

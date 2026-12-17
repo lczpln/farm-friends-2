@@ -43,6 +43,12 @@ export const FARM_COMMAND = {
   ordenhar: 'ordenhar',
   /** Opens a letter from the mailbox (#289): it counts as read. */
   readLetter: 'readLetter',
+  /** Moves the Bolsa's stack at `index` into the Baú beside the house (#410). */
+  guardarNoBau: 'guardarNoBau',
+  /** Moves the Baú's stack at `index` into the Bolsa (#410). */
+  pegarDoBau: 'pegarDoBau',
+  /** "Guardar iguais" at the Baú: Bolsa stacks whose item and stars the Baú holds go there (#410). */
+  guardarIguais: 'guardarIguais',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
@@ -166,6 +172,16 @@ export interface StoreInSiloCommand {
   portions: number
 }
 
+/** Moves one stack between the Bolsa and the Baú (#410), by its place in the side it leaves. */
+export interface ChestMoveCommand {
+  type: typeof FARM_COMMAND.guardarNoBau | typeof FARM_COMMAND.pegarDoBau
+  index: number
+}
+
+export interface StoreMatchingCommand {
+  type: typeof FARM_COMMAND.guardarIguais
+}
+
 /** Opens a kept letter by its id (#289). */
 export interface ReadLetterCommand {
   type: typeof FARM_COMMAND.readLetter
@@ -213,6 +229,8 @@ export type PlayerCommand =
   | MoveCommand
   | StoreInSiloCommand
   | ReadLetterCommand
+  | ChestMoveCommand
+  | StoreMatchingCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand
 
@@ -240,6 +258,8 @@ const MAX_ID_LENGTH = 64
 /** The most units one command may move (a bag stack never gets near it). */
 const MAX_COMMAND_QTY = 9_999
 const MAX_QUALITY = 3
+/** No Bolsa or Baú holds this many stacks, not even an old over-limit Bolsa (#410). */
+const MAX_STACK_INDEX = 999
 /** A fight never needs more taps than this (MAX_FIGHT_MS at the fastest beat). */
 const MAX_REEL_TAPS = 400
 /** Map cells are small whole numbers. */
@@ -308,6 +328,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
     case FARM_COMMAND.readLetter:
       return isId(raw.id) ? { type: raw.type, id: raw.id } : null
+    case FARM_COMMAND.guardarNoBau:
+    case FARM_COMMAND.pegarDoBau:
+      return isStackIndex(raw.index) ? { type: raw.type, index: raw.index } : null
+    case FARM_COMMAND.guardarIguais:
+      return { type: raw.type }
     default:
       return null
   }
@@ -323,6 +348,8 @@ function isWhole(value: unknown, min: number, max: number): value is number {
 
 const isCell = (value: unknown): value is number => isWhole(value, 0, MAX_CELL)
 const isQty = (value: unknown): value is number => isWhole(value, 1, MAX_COMMAND_QTY)
+/** A stack's place in the Bolsa or the Baú; an old over-limit Bolsa may hold more than its slots (#410). */
+const isStackIndex = (value: unknown): value is number => isWhole(value, 0, MAX_STACK_INDEX)
 const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUALITY)
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH

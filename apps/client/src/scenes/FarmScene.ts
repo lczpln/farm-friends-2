@@ -29,6 +29,7 @@ import Phaser from 'phaser'
 import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
+import { FarmChest } from '../farm/FarmChest'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
@@ -134,6 +135,8 @@ export class FarmScene extends Phaser.Scene {
   private tour: CedinhoTour | undefined
   /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
   private mailbox: FarmMailbox | undefined
+  /** The owner's Baú beside the house (#410). */
+  private chest: FarmChest | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -464,9 +467,18 @@ export class FarmScene extends Phaser.Scene {
         play: (id) => this.ui.audio.play(id),
       })
       this.mailbox = mailbox
+      this.chest = new FarmChest({
+        scene: this,
+        session,
+        bag: this.ui.bag,
+        toast: this.ui.toast,
+        image: pieceImages.find((image) => image.name === FARM_PIECE.chest),
+        play: (id) => this.ui.audio.play(id),
+      })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         mailbox.destroy()
         this.mailbox = undefined
+        this.chest = undefined
       })
     }
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
@@ -548,6 +560,7 @@ export class FarmScene extends Phaser.Scene {
       well: this.well,
       fishing: this.fishing,
       seedCrate: session.canWork ? this.makeSeedCrate(session) : undefined,
+      chest: () => this.chest,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
     this.workFlow = new FarmWorkFlow({
@@ -622,6 +635,7 @@ export class FarmScene extends Phaser.Scene {
       tour: () => this.tour,
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
+      chest: () => this.chest,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })

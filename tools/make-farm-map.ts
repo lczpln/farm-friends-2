@@ -119,6 +119,8 @@ const YARD: readonly Placed[] = [
   // Lucas 2026-12-11: the mailbox by the house (letters come home) and the shipping box out by the gate, where
   // Danilo comes in at midnight.
   ['caixa-correio', 14.6, 12.2],
+  // The Baú (#410): in front of the house, right of the door step, clear of the path to the door.
+  ['bau', 13.5, 14.8],
   ['lenha', 9.2, 12.6],
   ['balde', 17.6, 10.8],
   ['caixote', 9.9, 31.4],
