@@ -1,13 +1,13 @@
 import type { Room } from '@colyseus/sdk'
 import {
   ORDER_LINES,
+  ORDER_NOTES,
   VILLAGE_MSG,
   isOrderNpc,
   isVillageNpcId,
   itemInfo,
   totalOf,
   type DeliverOrderRequest,
-  type OrderNpc,
   type OrdersReply,
   type VillageOrder,
 } from '@ff2/shared'
@@ -161,7 +161,7 @@ export class OrderBoard {
     timing: DeliveryTiming,
   ): void {
     const { hud, bag, audio, talk } = this.parts
-    const { index, line } = delivered
+    const { index, line, note } = delivered
     this.paper.refresh(this.orders, this.have)
     let itemsIn = 0
     this.flying.fly(
@@ -190,8 +190,12 @@ export class OrderBoard {
         if (coinsIn < timing.coins) return
         audio.play(SOUND.mission)
         const npc = order.npc
-        const said = isVillageNpcId(npc) && isOrderNpc(npc) ? ORDER_LINES[npc][line] : undefined
-        if (said) talk.say(npc as OrderNpc, said.replace('{item}', itemName(order.itemId)))
+        if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
+        // By night the NPC sleeps and the mural holds their note; by day they say their line.
+        const said = (note ? ORDER_NOTES : ORDER_LINES)[npc][line]
+        if (!said) return
+        if (note) talk.note(npc, said)
+        else talk.say(npc, said.replace('{item}', itemName(order.itemId)))
       },
       timing.coinFlight,
     )

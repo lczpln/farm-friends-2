@@ -1,6 +1,8 @@
 import { Room, type Client } from '@colyseus/core'
 import {
   FACINGS,
+  brazilMinuteOfDay,
+  isVillageOpen,
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
@@ -18,6 +20,7 @@ import {
   deliverOrder,
   settleOrders,
   ORDER_LINES,
+  ORDER_NOTES,
   isDonationAmount,
   isNearPiece,
   isVillageNpcId,
@@ -300,11 +303,14 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     }
     this.deps.store.markPlayerDirty(doc.id)
     const npc = doc.orders.list[index]!.npc as keyof typeof ORDER_LINES
-    const line = Math.floor(this.deps.random() * ORDER_LINES[npc].length)
+    // While the village sleeps the NPC is in bed: they leave a note on the mural instead of a word.
+    const note = !isVillageOpen(brazilMinuteOfDay(now))
+    const lines = note ? ORDER_NOTES[npc] : ORDER_LINES[npc]
+    const line = Math.floor(this.deps.random() * lines.length)
     client.send(VILLAGE_MSG.orders, {
       doc,
       serverTime: now,
-      delivered: { index, reis: result, line },
+      delivered: { index, reis: result, line, note },
     } satisfies OrdersReply)
   }
 

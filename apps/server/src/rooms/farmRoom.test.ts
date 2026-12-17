@@ -1232,7 +1232,8 @@ describe('village rooms', () => {
       const reis = store.getPlayer(eva.id)!.wallet.reis
       atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
       const delivered = await answers.next()
-      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay })
+      // At 02:00 the NPC sleeps: the line is a note left on the mural.
+      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay, note: true })
       expect(delivered.doc.orders.list[0]!.done).toBe(true)
       expect(store.getPlayer(eva.id)!.wallet.reis).toBe(reis + order.pay)
       atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
