@@ -177,6 +177,15 @@ export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal 
   return null
 }
 
+/**
+ * Whether the can would water this plot now: tilled and not still wet, whatever the can or the bar hold (#154: the
+ * outline on the plots that take water while the can is in hand).
+ */
+export function takesWater(ctx: FarmContext, u: number, v: number): boolean {
+  const tile = tileOf(ctx, u, v)
+  return tile.tilled && canRewater(tile, sheetOf(tile), ctx.now)
+}
+
 export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const refusal = checkWater(ctx, u, v)
   if (refusal) return refusal

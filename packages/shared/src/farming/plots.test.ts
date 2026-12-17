@@ -24,6 +24,7 @@ import {
   harvestPlot,
   plantSeed,
   sellItem,
+  takesWater,
   tillPlot,
   waterPlot,
   type FarmContext,
@@ -132,6 +133,17 @@ describe('farm actions', () => {
     expect(checkWater(at(ctx, WATERING_LASTS_MS * 0.6), 2, 2)).toBeNull()
     ctx.doc.tools.canCharges = 0
     expect(checkWater(at(ctx, WATERING_LASTS_MS), 2, 2)).toBe(FARM_REFUSAL.canEmpty)
+  })
+
+  it('says a plot takes water once tilled and drying, even with an empty can', () => {
+    const ctx = farm()
+    expect(takesWater(ctx, 2, 2)).toBe(false)
+    tillPlot(ctx, 2, 2)
+    expect(takesWater(ctx, 2, 2)).toBe(true)
+    waterPlot(ctx, 2, 2)
+    expect(takesWater(at(ctx, HOUR_MS), 2, 2)).toBe(false)
+    ctx.doc.tools.canCharges = 0
+    expect(takesWater(at(ctx, WATERING_LASTS_MS * 0.6), 2, 2)).toBe(true)
   })
 
   it('grows the energy bar when a harvest lifts the farm to Nível 5', () => {
