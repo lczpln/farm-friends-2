@@ -2,6 +2,8 @@ import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
+import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
+import type { AreaAxis, WorkArea } from '../farming/workArea'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -60,6 +62,8 @@ export interface CellCommand {
   type: typeof FARM_COMMAND.till | typeof FARM_COMMAND.water | typeof FARM_COMMAND.harvest
   u: number
   v: number
+  /** The hoe's or the can's work area around (u, v) (#401); one plot when missing. Never on a harvest. */
+  area?: WorkArea
 }
 
 export interface PlantCommand {
@@ -249,7 +253,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
   if (!isRecord(raw)) return null
   switch (raw.type) {
     case FARM_COMMAND.till:
-    case FARM_COMMAND.water:
+    case FARM_COMMAND.water: {
+      if (!isCell(raw.u) || !isCell(raw.v)) return null
+      if (raw.area === undefined) return { type: raw.type, u: raw.u, v: raw.v }
+      const area = parseWorkArea(raw.area)
+      return area ? { type: raw.type, u: raw.u, v: raw.v, area } : null
+    }
     case FARM_COMMAND.harvest:
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.plant:
@@ -343,6 +352,14 @@ const isTileCoordinate = (value: unknown): value is number =>
 function parsePosition(raw: unknown): { x: number; y: number } | null {
   if (!isRecord(raw) || !isTileCoordinate(raw.x) || !isTileCoordinate(raw.y)) return null
   return { x: raw.x, y: raw.y }
+}
+
+/** A work area: one of the shapes and an axis (#401). */
+function parseWorkArea(raw: unknown): WorkArea | null {
+  if (!isRecord(raw)) return null
+  const shape = WORK_AREA_SHAPES.find((s) => s === raw.shape)
+  const axis = raw.axis === 'u' || raw.axis === 'v' ? (raw.axis as AreaAxis) : undefined
+  return shape && axis ? { shape: shape as WorkAreaShape, axis } : null
 }
 
 /** Exactly one of `{ coop: hen }` or `{ barn: animal }`. */

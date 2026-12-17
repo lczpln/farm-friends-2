@@ -60,6 +60,8 @@ import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
+import type { AreaControl } from './AreaControl'
+import { AREA_TOOL_OF } from '../constants/workArea'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
@@ -114,6 +116,8 @@ export interface FarmTouchParts {
   mailbox: () => FarmMailbox | undefined
   /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
   thefts: () => FarmThefts | undefined
+  /** The work area of the hoe and the can (#401): its pick and its outline. */
+  area: () => AreaControl | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -149,6 +153,7 @@ export class FarmTouch {
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
         (p.danilo()?.owns(o) ?? false) ||
+        (p.area()?.owns(o) ?? false) ||
         (p.tour()?.owns(o) ?? false) ||
         (p.gardenGate()?.owns(o) ?? false) ||
         (p.mailbox()?.owns(o) ?? false),
@@ -164,6 +169,11 @@ export class FarmTouch {
     if (p.fishing?.ownsTap(p.scene.time.now)) return
     if (p.pan.consumedGesture || this.startsOnUi(over)) return
     if (p.playBlocked()) return
+    // A tap beside the open fan of work areas only closes it (#401).
+    if (p.area()?.fanOpen) {
+      p.area()!.closeFan()
+      return
+    }
     if (p.bag.isOpen) {
       p.bag.close()
       return
@@ -203,11 +213,34 @@ export class FarmTouch {
     else this.openNearest()
   }
 
-  /** One finger down and travelling while painting: mark the cell under it. Two fingers pan instead. */
+  /**
+   * A finger (or the mouse button) went down: with the hoe or the can in hand, the area it would work shows under it
+   * with its cost before it lifts (#401).
+   */
+  onPointerDown(pointer: Phaser.Input.Pointer, over: readonly Phaser.GameObjects.GameObject[]): void {
+    const p = this.parts
+    if (p.playBlocked() || !p.painter.isHolding || this.startsOnUi(over)) return
+    p.area()?.showAt(pointer)
+  }
+
+  /** The mouse wheel over the field steps the hoe's or the can's area (#401). */
+  onWheel(deltaY: number): void {
+    if (!this.parts.playBlocked()) this.parts.area()?.wheel(deltaY)
+  }
+
+  /**
+   * One finger down and travelling while painting: mark the cell under it. Two fingers pan instead. A mouse moving
+   * with no button down carries the area's outline (#401).
+   */
   onPointerMove(pointer: Phaser.Input.Pointer): void {
     const p = this.parts
-    if (!pointer.isDown || !p.painter.paintsOnDrag || p.pan.consumedGesture) return
+    if (!pointer.isDown) {
+      if (p.painter.isHolding && !p.playBlocked()) p.area()?.showAt(pointer)
+      return
+    }
+    if (!p.painter.paintsOnDrag || p.pan.consumedGesture) return
     if (Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY) <= TAP_MAX_TRAVEL_ART_PX) return
+    p.area()?.hide()
     p.bubbles.close()
     const world = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
     const tile = worldToTile(world.x, world.y, this.scratch)
@@ -218,6 +251,7 @@ export class FarmTouch {
   /** The finger lifted: a paint gesture ends. */
   onPointerUp(): void {
     const p = this.parts
+    p.area()?.hide()
     p.workFlow.startGesture()
     p.painter.release()
     if (!p.painter.isHolding) p.costTag.hide()
@@ -310,6 +344,8 @@ export class FarmTouch {
     const p = this.parts
     p.painter.done()
     const tool = p.chip.putAway()
+    p.area()?.hide()
+    p.area()?.closeFan()
     p.costTag.hide()
     if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
@@ -317,6 +353,8 @@ export class FarmTouch {
   private putToolDown(): void {
     const p = this.parts
     p.painter.done()
+    p.area()?.hide()
+    p.area()?.closeFan()
     p.chip.hide()
     p.costTag.hide()
   }
@@ -468,13 +506,20 @@ export class FarmTouch {
     const doc = this.parts.store.doc
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
-      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max } }
+      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max }, ...this.areaLook(choice) }
     }
     if (choice.seedId) {
       const count = countOf(doc.inventory, choice.seedId)
       return { iconId: choice.seedId, count }
     }
-    return { iconId: ACTION_ICONS[choice.action] }
+    return { iconId: ACTION_ICONS[choice.action], ...this.areaLook(choice) }
+  }
+
+  /** The hoe or the can from bronze shows its work area on the chip (#401). */
+  private areaLook(choice: ChosenAction): Pick<ToolLook, 'area'> {
+    if (!AREA_TOOL_OF[choice.action]) return {}
+    const area = this.parts.area()?.slotShape(choice.action)
+    return area ? { area } : {}
   }
 
   /** The planting arc: the newest seeds the bag holds, with their counts. */

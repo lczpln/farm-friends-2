@@ -13,6 +13,7 @@ import {
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { deliverLetters, readLetter } from '../mail/letters'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
@@ -52,6 +53,8 @@ export interface CommandOutcome {
   grown?: number[]
   /** What a friend took from the plot (#191). */
   stolen?: StolenUnit
+  /** The plots a till or water with an area worked (#401), centre first. */
+  worked?: AreaCell[]
   /** Farm XP the command gave, whatever the work (#404: one Nível fed by all of it); absent when none. */
   xpGain?: XpGain
 }
@@ -88,10 +91,12 @@ function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
   switch (command.type) {
     case FARM_COMMAND.till:
+      if (command.area) return areaOutcome(tillArea(ctx, command.u, command.v, command.area))
       return outcome(tillPlot(ctx, command.u, command.v))
     case FARM_COMMAND.plant:
       return outcome(plantSeed(ctx, command.u, command.v, command.seedId))
     case FARM_COMMAND.water:
+      if (command.area) return areaOutcome(waterArea(ctx, command.u, command.v, command.area))
       return outcome(waterPlot(ctx, command.u, command.v))
     case FARM_COMMAND.harvest: {
       const result = harvestPlot(ctx, command.u, command.v)
@@ -175,6 +180,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       }
     }
   }
+}
+
+function areaOutcome(result: AreaCell[] | FarmRefusal): CommandOutcome {
+  return typeof result === 'string' ? { refusal: result } : { refusal: null, worked: result }
 }
 
 function outcome(refusal: FarmRefusal | null): CommandOutcome {

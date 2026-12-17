@@ -224,6 +224,14 @@ it was drawn by the same artist as that house.
   `POST /api/dev/clock {offsetMs}` shifts the server's game clock (`DEV_CLOCK_PATH`, `ServerClock`; 404 elsewhere) and the
   seat option `startAs` (`?nivel=5&reis=500`) starts the dev player at that Nível and purse. The clock is the whole
   server's, so `e2e/dev-hooks.spec.ts` runs in its own Playwright project after the others and puts it back.
+- Work areas (#401, owner 2026-12-17): each tier of the hoe and the can opens a bigger area (`WORK_AREA_SHAPES`: one,
+  line of 3, cross of 5, 3x3; `WORK_AREA_ENERGY` in shared `constants/tools.ts`), never an energy cut. `till`/`water`
+  commands take an optional `area {shape, axis}` (`farming/workArea.ts`: `planTill`/`planWater`, cost min(table,
+  single x plots), nothing worked when the bar can't pay it all, the can centre out); the outcome's `worked` lists the
+  plots. Client: the pick per tool lives while the page lives (`farm/ToolAreas`, `TOOL_AREAS`); `farm/AreaControl`
+  runs the chip's slot (tap cycles, 400 ms press opens `ui/hud/AreaFan`, wheel steps) and `farm/AreaPreview` (outline +
+  cost under the cursor or finger, skipped plots dashed); an area mark is one job with its `cells` (never paid twice
+  on a drag, the line follows the drag axis) landed as one swing (`AREA_FEEL`). Dev builds: `?ferramentas=enxada:1`.
 - One Nível (#404, Lucas 2026-12-17, PlayerDoc v19): no crafts. Cut, break, mine and cast give `sideWorkXp` (shared
   `progress/sideWork.ts`, `SIDE_XP_SHARE` 0.35 of the newest seed's XP per energy); a landed fish adds `catchXp`
   (difficulty share of the cast, first catch = 10 energy's worth). Fishing spots open by `Spot.level` (`spotLockedUntil`:

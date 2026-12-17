@@ -342,6 +342,39 @@ describe('farm room', () => {
   )
 
   it(
+    'tills an area only with a hoe of its tier, and shows every plot it worked (#401)',
+    async () => {
+      const owner = await newFarmer('Cleo', 'Sítio da Cleo')
+      const cell = fieldCell()
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.garden = { cols: 5, rows: 4 }
+      ownerDoc.location = { mapId: 'farm', ...cell.stand }
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      await applied.next() // the joining tick
+      // The new column of the 5x4 garden, worked down its length.
+      const line = { type: 'till', u: cell.u, v: cell.v + 1, area: { shape: 'line', axis: 'v' } }
+
+      // An iron hoe has no line.
+      room.send(FARM_MSG.command, { seq: 1, command: line })
+      expect((await refused.next()).refusal).toBe('tool-too-weak')
+
+      ownerDoc.tools.tiers.enxada = 1
+      const energy = ownerDoc.energy.current
+      room.send(FARM_MSG.command, { seq: 2, command: line })
+      await applied.next()
+      for (const v of [cell.v, cell.v + 1, cell.v + 2]) {
+        await until(() => stateOf(room).plots.has(tileKey(cell.u, v)))
+      }
+      expect(ownerDoc.energy.current).toBeCloseTo(energy - 5, 0)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'lets a visitor (dev only) and the owner see each other walk, and keeps the farm to its owner',
     async () => {
       const owner = await newFarmer('Zeca', 'Sítio do Zeca')
@@ -1257,15 +1290,24 @@ describe('farm room', () => {
     await room.leave()
   })
 
-  it('starts the owner at a Nível and with réis when a dev check asks, whole numbers only', async () => {
+  it('starts the owner at a Nível, with réis and tool tiers when a dev check asks, whole numbers only', async () => {
     const owner = await newFarmer('Ana', 'Sítio da Ana')
-    for (const startAs of [{ level: 0 }, { level: 2.5 }, { reis: -1 }, { reis: 1.5 }]) {
+    for (const startAs of [
+      { level: 0 },
+      { level: 2.5 },
+      { reis: -1 },
+      { reis: 1.5 },
+      { tiers: { enxada: 4 } },
+      { tiers: { machado: 1 } },
+    ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
-    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs: { level: 5, reis: 500 } })
+    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3 } }
+    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
     expect([doc.progress.level, doc.progress.xp, doc.wallet.reis]).toEqual([5, 0, 500])
+    expect([doc.tools.tiers.enxada, doc.tools.tiers.regador]).toEqual([1, 3])
     const reply = (await response.json()) as FarmSeatReply
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()

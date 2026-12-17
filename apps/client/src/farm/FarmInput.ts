@@ -55,10 +55,18 @@ export class FarmInput {
       for (const name of ACTION_KEYS) scene.input.keyboard.addKey(name).on('down', () => parts.touch().onActionKey())
     }
     // Fishing takes a tap the moment the finger lands: the rhythm fight is about timing.
-    scene.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      const fishing = parts.fishing()
-      if (!parts.blocked() && fishing?.active) fishing.tap()
-    })
+    scene.input.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+        const fishing = parts.fishing()
+        if (!parts.blocked() && fishing?.active) fishing.tap()
+        else parts.touch().onPointerDown(pointer, over)
+      },
+    )
+    scene.input.on(
+      Phaser.Input.Events.POINTER_WHEEL,
+      (_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => parts.touch().onWheel(dy),
+    )
     listenForTaps(scene, (worldX, worldY, over) => parts.touch().onTap(worldX, worldY, over))
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) =>
       parts.touch().onPointerMove(pointer),

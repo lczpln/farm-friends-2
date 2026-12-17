@@ -358,8 +358,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.growGarden(client, message.seq)
       return
     }
-    const outcome = this.run(command, message.seq, client)
-    if (outcome) this.refuse(client, message.seq, outcome)
+    const outcome = this.apply(command, message.seq, client)
+    if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
+    else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
   }
