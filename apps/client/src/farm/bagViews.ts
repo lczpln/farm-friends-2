@@ -1,12 +1,14 @@
 import {
   CROPS,
   FARM_COMMAND,
+  FARM_REFUSAL,
   FISH,
   fishItemId,
   isSellableItem,
   itemInfo,
   priceAtQuality,
   shippingValue,
+  TREE_SEED,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
@@ -15,6 +17,7 @@ import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, COIN_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
 import type { BagEntry, BagView } from '../ui/BagPanel'
+import { stackDeal, type Deal } from '../ui/bag/footerDeal'
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
@@ -43,6 +46,8 @@ const sellPrice = (stack: ItemStack): number | undefined => {
   const info = itemInfo(stack.itemId)
   return info && isSellableItem(stack.itemId) ? priceAtQuality(info.sellPrice, stack.quality) : undefined
 }
+/** The footer's deal for a stack: all of it at Danilo's price, or "not for sale" (seeds, tools). */
+export const shippingDeal = (entry: BagEntry): Deal => stackDeal(entry.qty, sellPrice(entry))
 
 /** Every view of the bag panel on the farm: the Bolsa's tab and the shipping box's. */
 export interface FarmBagViews {
@@ -59,27 +64,44 @@ export function createBagView(doc: PlayerDoc): BagView {
     title: () => HUD_TEXT.bag,
     emptyTitle: HUD_TEXT.emptyBag,
     entries: () => stackEntries(doc.inventory),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
   }
 }
 
-/** The views the bag panel shows on the farm, as rules on the player doc. */
-export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmBagViews {
+/**
+ * The views the bag panel shows on the farm, as rules on the player doc. On the farm the Bolsa also hands out what is
+ * used on the ground: a second tap on the tree seed takes it into the hand to plant (#150).
+ */
+export function createFarmBagViews(
+  session: FarmSession,
+  play: PlaySound,
+  holdTreeSeed: () => void,
+  /** Taking back from the box did not fit in the Bolsa (#410). */
+  bagFull: () => void,
+): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
   const send = (command: PlayerCommand, sound: string) => {
-    play(session.run(command).refusal ? SOUND.denied : sound)
+    const { refusal } = session.run(command)
+    play(refusal ? SOUND.denied : sound)
+    if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
   const stack = (entry: ItemStack) => ({ itemId: entry.itemId, qty: entry.qty, quality: entry.quality })
 
-  const bag = createBagView(doc)
+  const bag: BagView = {
+    ...createBagView(doc),
+    selectToAct: true,
+    onTap: (entry) => {
+      if (entry.itemId === TREE_SEED.id && entry.quality === 0) holdTreeSeed()
+    },
+  }
   const toShip: BagView = {
     tabIcon: BAG_TAB_ICON.toShip,
     title: () => HUD_TEXT.sell,
     emptyTitle: HUD_TEXT.shippingEmpty,
     emptyIcon: BAG_TAB_ICON.inBox,
     entries: () => stackEntries(doc.inventory.filter(isSellable)),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
     onTap: (entry) => send({ type: FARM_COMMAND.ship, ...stack(entry) }, SOUND.itemIn),
   }
   const inBox: BagView = {
@@ -91,7 +113,7 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
     titleIcon: COIN_ICON,
     emptyTitle: HUD_TEXT.emptyBox,
     entries: () => stackEntries(doc.shipping.items),
-    priceOf: sellPrice,
+    dealOf: shippingDeal,
     onTap: (entry) => send({ type: FARM_COMMAND.unship, ...stack(entry) }, SOUND.itemIn),
   }
   return { bag: [bag], shipping: [toShip, inBox] }

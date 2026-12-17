@@ -62,12 +62,25 @@ export class GameAudio {
    * Plays a one-shot: a random variant at a small random pitch, or at `semitones` exactly when given (a rising
    * row of actions, the stars' ticks).
    */
-  play(id: string, semitones?: number): void {
+  /** `gain` scales the bus volume (a softer refusal, #405). */
+  play(id: string, semitones?: number, gain = 1): void {
     const key = this.manifest && pickSound(this.manifest, id)
     if (!key || !this.scene.cache.audio.exists(key)) return
     const detune =
       semitones === undefined ? (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS : semitones * CENTS_PER_SEMITONE
-    this.scene.sound.play(key, { volume: this.busVolume(key), detune })
+    this.scene.sound.play(key, { volume: this.busVolume(key) * gain, detune })
+  }
+
+  /**
+   * A sound looped for as long as something lasts (a theft's bar, #191), at its bus volume. Returns how to stop it; a
+   * sound whose file has not arrived plays nothing.
+   */
+  loop(id: string): () => void {
+    const key = this.manifest && pickSound(this.manifest, id)
+    if (!key || !this.scene.cache.audio.exists(key)) return () => undefined
+    const sound = this.scene.sound.add(key, { loop: true, volume: this.busVolume(key) })
+    sound.play()
+    return () => sound.destroy()
   }
 
   /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */

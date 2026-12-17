@@ -31,7 +31,14 @@ export type PlacementRefusal = (typeof PLACEMENT_REFUSAL)[keyof typeof PLACEMENT
  * `ACTIONS_BY_TARGET`, checked by its test; wild things excepted, they come and go) and every door. The mailbox gets
  * its bubble with #289.
  */
-export const PATH_TARGETS: readonly string[] = ['casa-pedra', 'poco', 'caixote', 'caixote_sementes', 'caixa-correio']
+export const PATH_TARGETS: readonly string[] = [
+  'casa-pedra',
+  'poco',
+  'caixote',
+  'caixote_sementes',
+  'caixa-correio',
+  'bau',
+]
 
 /**
  * Where one stands to use a piece, from its foot (tiles), when that is not the foot itself: the house's door step, on
@@ -98,7 +105,7 @@ function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, movin
     // Ground details (tufts, pebbles, flowers) have no footprint and never block: they hide while covered.
     if (piece.footprint.length > 0) take(cellsOfPiece(piece))
   }
-  for (const piece of grownPieces(farm.doc, farm.wilds)) take(cellsOfPiece(piece))
+  for (const piece of grownPieces(farm.doc, farm.wilds, farm.now)) take(cellsOfPiece(piece))
   for (const blocker of map.blockers) take(cellsUnder(blocker))
   for (const zone of map.zones) if (zone.kind === ZONE_KIND.water) take(cellsUnder(zone.area))
   return taken

@@ -1,10 +1,10 @@
-import { HOUR_MS } from '../constants/time'
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { addItem } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import type { MineDayState, PlayerDoc } from '../player/PlayerDoc'
-import { sideWorkXp } from '../progress/crafts'
+import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
-import { brazilDay } from '../time/brazilTime'
+import { brazilDayFrom } from '../time/brazilTime'
 import {
   MINE_ENERGY_PER_HIT,
   MINE_HITS,
@@ -37,6 +37,8 @@ export const MINE_REFUSAL = {
   tooFar: 'too-far',
   toolTooWeak: 'tool-too-weak',
   noEnergy: 'no-energy',
+  /** The Bolsa has no room for the most ore this rock gives (#410): the rock is not hit. */
+  bagFull: 'bag-full',
 } as const
 export type MineRefusal = (typeof MINE_REFUSAL)[keyof typeof MINE_REFUSAL]
 
@@ -56,7 +58,7 @@ export interface MineHitResult {
 
 /** The mine's day: a Brazil day that turns at 05:00, when the rocks are drawn again (with the village bell). */
 export function mineDay(now: number): number {
-  return brazilDay(now - MINE_REROLL_HOUR * HOUR_MS)
+  return brazilDayFrom(MINE_REROLL_HOUR, now)
 }
 
 /** The key of a rock in the player's `MineDayState.hits`: rock ids are per floor. */
@@ -92,6 +94,7 @@ export function checkMineHit(
   if (isMineRockBroken(doc, floor, rock, now)) return MINE_REFUSAL.broken
   if (Math.hypot(at.x - rock.x, at.y - rock.y) > MINE_REACH_TILES) return MINE_REFUSAL.tooFar
   if ((doc.tools.tiers.picareta ?? 0) < MINE_ORE_MIN_PICKAXE_TIER[rock.ore]) return MINE_REFUSAL.toolTooWeak
+  if (!fitsInBag(doc, [{ itemId: itemOfOre(rock.ore), qty: MINE_YIELD[rock.ore].max }])) return MINE_REFUSAL.bagFull
   if (!hasEnergy(doc.energy, MINE_ENERGY_PER_HIT, now)) return MINE_REFUSAL.noEnergy
   return null
 }

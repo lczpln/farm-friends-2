@@ -64,6 +64,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 |---|---|---|
 | `passo_terra_1..3`, `passo_grama_1..3`, `passo_madeira_1..3`, `passo_pedra_1..3`, `passo_agua_1..3` | Footsteps by ground tile (from the map's ground layer) | v1 |
 | `porta_abrir` / `porta_fechar` | House, barn, shop doors | v1 |
+| `bau_abrir` / `bau_fechar` | The Baú chest by the house door: heavy lid creak; lid thud on a hollow box (#410) | v1 |
 | `porteira` | Farm gate (enter a friend's farm) | v1 |
 | `cerca_toc` | A garden fence board lands a cell out when the sign is paid (#139) | v1 |
 | `cavalo_trote_loop` | Riding (horse, decided) | later |
@@ -100,11 +101,11 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `pedra_quebra` | Rock breaks | v1 |
 | `martelo_1..2` | Repair, carpentry | v1 |
 | `serrote` | Workbench | v1 |
-| `bigorna_1..2` | Forge (care action: strike on time) | v1 |
-| `fole` | Forge bellows | v1 |
+| `bigorna_1..2` | Forge (care action: strike on time); also Dona Cida's tool upgrade beats (#170) and ore going in to smelt (#173), stand-in `picareta` until made on Lucas's Mac | v1 |
+| `fole` | Forge bellows; also ore going in to smelt at Dona Cida's (#173, stand-in `foice_zas` until made on Lucas's Mac) | v1 |
 | `fogo_loop` | Oven, kiln, forge fire | v1 |
 | `monjolo` | Monjolo pounding (care action: rhythm) | v1 |
-| `oficina_pronta` | Workshop output ready to collect | v1 |
+| `oficina_pronta` | Workshop output ready to collect; also the upgraded tool flying to the Bolsa (#170, stand-in `compra`) | v1 |
 | `comer` / `cafe` | Eat food / Tio Cedinho's coffee | v1 |
 
 ## Social and stealing (`audio/social.cx.js`)

@@ -2,6 +2,8 @@ import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
+import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
+import type { AreaAxis, WorkArea } from '../farming/workArea'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -23,6 +25,8 @@ export const FARM_COMMAND = {
   reel: 'reel',
   /** One blow of the foice or the machado on a wild map piece (weeds, a small tree, a stump). */
   cut: 'cut',
+  /** Plants a tree seed from the bag on a free grass cell (#150). */
+  plantTree: 'plantTree',
   /** Pays the garden gate's sign for the next fence step (#139): the fence grows one row or column. */
   growGarden: 'growGarden',
   /** The player read Danilo's note about the last midnight's payout. */
@@ -37,10 +41,26 @@ export const FARM_COMMAND = {
   guardarNoSilo: 'guardarNoSilo',
   /** Milks a cow or goat of the barn (#241). */
   ordenhar: 'ordenhar',
+  /** Opens a letter from the mailbox (#289): it counts as read. */
+  readLetter: 'readLetter',
+  /** Moves the Bolsa's stack at `index` into the Baú beside the house (#410). */
+  guardarNoBau: 'guardarNoBau',
+  /** Moves the Baú's stack at `index` into the Bolsa (#410). */
+  pegarDoBau: 'pegarDoBau',
+  /** "Guardar iguais" at the Baú: Bolsa stacks whose item and stars the Baú holds go there (#410). */
+  guardarIguais: 'guardarIguais',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
+  /** Danilo's note about thefts while away was read (#191): its lines are gone. */
+  readThefts: 'readThefts',
+  /** Danilo's note about tools he brought from the forge was read (#171). */
+  readForge: 'readForge',
+  /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
+  readSmelt: 'readSmelt',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
+  /** Server only: a visiting friend's bar filled over the plot (u, v) and they took a unit (#191). */
+  robbed: 'robbed',
 } as const
 export type FarmCommandType = (typeof FARM_COMMAND)[keyof typeof FARM_COMMAND]
 
@@ -48,6 +68,8 @@ export interface CellCommand {
   type: typeof FARM_COMMAND.till | typeof FARM_COMMAND.water | typeof FARM_COMMAND.harvest
   u: number
   v: number
+  /** The hoe's or the can's work area around (u, v) (#401); one plot when missing. Never on a harvest. */
+  area?: WorkArea
 }
 
 export interface PlantCommand {
@@ -93,6 +115,13 @@ export interface CutCommand {
   pieceId: number
 }
 
+/** Plants a tree seed on the grass cell (u, v) (#150); the server checks the room around it. */
+export interface PlantTreeCommand {
+  type: typeof FARM_COMMAND.plantTree
+  u: number
+  v: number
+}
+
 /** Pays the next fence step at the garden gate's sign (#139); the server knows the price and the Nível it needs. */
 export interface GrowGardenCommand {
   type: typeof FARM_COMMAND.growGarden
@@ -105,7 +134,11 @@ export interface SkipTourCommand {
 
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
-  type: typeof FARM_COMMAND.readNote
+  type:
+    | typeof FARM_COMMAND.readNote
+    | typeof FARM_COMMAND.readThefts
+    | typeof FARM_COMMAND.readForge
+    | typeof FARM_COMMAND.readSmelt
 }
 
 /** Feeds a hen of the coop or a cow or goat of the barn (#228, #241). */
@@ -139,10 +172,41 @@ export interface StoreInSiloCommand {
   portions: number
 }
 
+/** Moves one stack between the Bolsa and the Baú (#410), by its place in the side it leaves. */
+export interface ChestMoveCommand {
+  type: typeof FARM_COMMAND.guardarNoBau | typeof FARM_COMMAND.pegarDoBau
+  index: number
+}
+
+export interface StoreMatchingCommand {
+  type: typeof FARM_COMMAND.guardarIguais
+}
+
+/** Opens a kept letter by its id (#289). */
+export interface ReadLetterCommand {
+  type: typeof FARM_COMMAND.readLetter
+  id: string
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
   farmers?: WildPlace[]
+  /**
+   * Letters due stay in the bag of Danilo, who is on the farm: he puts them in the mailbox himself after the box
+   * (#289). Absent = delivered with the round, as for a player away.
+   */
+  holdLetters?: boolean
+}
+
+/** A friend took a unit from the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
+export interface RobbedCommand {
+  type: typeof FARM_COMMAND.robbed
+  u: number
+  v: number
+  /** The thief's character name. */
+  thief: string
+  away: boolean
 }
 
 /** What a player may send. */
@@ -155,6 +219,7 @@ export type PlayerCommand =
   | CastCommand
   | ReelCommand
   | CutCommand
+  | PlantTreeCommand
   | GrowGardenCommand
   | ReadNoteCommand
   | SkipTourCommand
@@ -163,14 +228,29 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | StoreInSiloCommand
+  | ReadLetterCommand
+  | ChestMoveCommand
+  | StoreMatchingCommand
 /** Everything that changes a doc, the server's own commands included. */
-export type FarmCommand = PlayerCommand | TickCommand
+export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand
 
 /** Commands aimed at a farm cell (the server checks the cell is in the field and within the farmer's reach). */
 export type CellTargetCommand = CellCommand | PlantCommand
 
 export function isCellCommand(command: FarmCommand): command is CellTargetCommand {
-  return 'u' in command
+  return (
+    command.type === FARM_COMMAND.till ||
+    command.type === FARM_COMMAND.plant ||
+    command.type === FARM_COMMAND.water ||
+    command.type === FARM_COMMAND.harvest
+  )
+}
+
+/** What a visiting friend may do on someone's farm (#405): fish its water, on their own doc. Nothing else. */
+export type VisitorCommand = CastCommand | ReelCommand
+
+export function isVisitorCommand(command: FarmCommand): command is VisitorCommand {
+  return command.type === FARM_COMMAND.cast || command.type === FARM_COMMAND.reel
 }
 
 /** The longest item id a message may carry (ids are short slugs). */
@@ -178,6 +258,8 @@ const MAX_ID_LENGTH = 64
 /** The most units one command may move (a bag stack never gets near it). */
 const MAX_COMMAND_QTY = 9_999
 const MAX_QUALITY = 3
+/** No Bolsa or Baú holds this many stacks, not even an old over-limit Bolsa (#410). */
+const MAX_STACK_INDEX = 999
 /** A fight never needs more taps than this (MAX_FIGHT_MS at the fastest beat). */
 const MAX_REEL_TAPS = 400
 /** Map cells are small whole numbers. */
@@ -191,7 +273,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
   if (!isRecord(raw)) return null
   switch (raw.type) {
     case FARM_COMMAND.till:
-    case FARM_COMMAND.water:
+    case FARM_COMMAND.water: {
+      if (!isCell(raw.u) || !isCell(raw.v)) return null
+      if (raw.area === undefined) return { type: raw.type, u: raw.u, v: raw.v }
+      const area = parseWorkArea(raw.area)
+      return area ? { type: raw.type, u: raw.u, v: raw.v, area } : null
+    }
     case FARM_COMMAND.harvest:
       return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.plant:
@@ -215,7 +302,12 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.cut:
       return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
+    case FARM_COMMAND.plantTree:
+      return isCell(raw.u) && isCell(raw.v) ? { type: raw.type, u: raw.u, v: raw.v } : null
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.readThefts:
+    case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }
@@ -234,6 +326,13 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
+    case FARM_COMMAND.readLetter:
+      return isId(raw.id) ? { type: raw.type, id: raw.id } : null
+    case FARM_COMMAND.guardarNoBau:
+    case FARM_COMMAND.pegarDoBau:
+      return isStackIndex(raw.index) ? { type: raw.type, index: raw.index } : null
+    case FARM_COMMAND.guardarIguais:
+      return { type: raw.type }
     default:
       return null
   }
@@ -249,6 +348,8 @@ function isWhole(value: unknown, min: number, max: number): value is number {
 
 const isCell = (value: unknown): value is number => isWhole(value, 0, MAX_CELL)
 const isQty = (value: unknown): value is number => isWhole(value, 1, MAX_COMMAND_QTY)
+/** A stack's place in the Bolsa or the Baú; an old over-limit Bolsa may hold more than its slots (#410). */
+const isStackIndex = (value: unknown): value is number => isWhole(value, 0, MAX_STACK_INDEX)
 const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUALITY)
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH
@@ -278,6 +379,14 @@ const isTileCoordinate = (value: unknown): value is number =>
 function parsePosition(raw: unknown): { x: number; y: number } | null {
   if (!isRecord(raw) || !isTileCoordinate(raw.x) || !isTileCoordinate(raw.y)) return null
   return { x: raw.x, y: raw.y }
+}
+
+/** A work area: one of the shapes and an axis (#401). */
+function parseWorkArea(raw: unknown): WorkArea | null {
+  if (!isRecord(raw)) return null
+  const shape = WORK_AREA_SHAPES.find((s) => s === raw.shape)
+  const axis = raw.axis === 'u' || raw.axis === 'v' ? (raw.axis as AreaAxis) : undefined
+  return shape && axis ? { shape: shape as WorkAreaShape, axis } : null
 }
 
 /** Exactly one of `{ coop: hen }` or `{ barn: animal }`. */

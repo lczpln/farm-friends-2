@@ -4,6 +4,7 @@ import { BARN_ANIMAL, CHEESE_VALUE_FACTOR, MILK_BASE_PRICE } from '../constants/
 import { FARM_REFUSAL } from '../farming/plots'
 import { shipItem, shippingValue } from '../farming/shipping'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { BARN_ITEM_ID } from '../items/barn'
 import { itemInfo } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -65,6 +66,14 @@ describe('milking', () => {
     expect(countOf(d.inventory, BARN_ITEM_ID.leiteVaca, 2)).toBe(1)
     expect(countOf(d.inventory, BARN_ITEM_ID.leiteCabra, 3)).toBe(1)
     expect(d.barn.animals[0]!.milk).toBeNull()
+  })
+
+  it('leaves the milk in the animal when the Bolsa is full (#410)', () => {
+    const d = doc()
+    d.barn.animals[0]!.milk = 2
+    fillBag(d)
+    expect(milkAnimal(d, 0)).toBe(FARM_REFUSAL.bagFull)
+    expect(d.barn.animals[0]!.milk).toBe(2)
   })
 
   it('refuses an animal with no milk or one that is not there', () => {

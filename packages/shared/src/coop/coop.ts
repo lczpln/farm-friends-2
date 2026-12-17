@@ -8,6 +8,7 @@ import {
 } from '../constants/coop'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import { COOP_ITEM_ID } from '../items/coop'
 import { MATERIAL_ID } from '../items/materials'
 import type { CoopState, Hen, PlayerDoc } from '../player/PlayerDoc'
@@ -36,6 +37,8 @@ export function takeEgg(doc: PlayerDoc, henId: number): FarmRefusal | null {
   const hen = henOf(doc, henId)
   if (!hen) return FARM_REFUSAL.noHen
   if (hen.nest === null) return FARM_REFUSAL.nestEmpty
+  if (!fitsInBag(doc, [{ itemId: COOP_ITEM_ID.ovo, qty: EGGS_PER_NEST, quality: hen.nest }]))
+    return FARM_REFUSAL.bagFull
   addItem(doc.inventory, COOP_ITEM_ID.ovo, EGGS_PER_NEST, hen.nest)
   hen.nest = null
   return null
@@ -68,7 +71,11 @@ const GRIND_YIELD: Readonly<Record<string, number>> = {
 export function grindFeed(doc: PlayerDoc, item: string): FarmRefusal | null {
   const feed = GRIND_YIELD[item]
   if (feed === undefined) return FARM_REFUSAL.notGrindable
-  if (!removeItem(doc.inventory, item, 1)) return FARM_REFUSAL.notEnoughItems
+  if (countOf(doc.inventory, item) < 1) return FARM_REFUSAL.notEnoughItems
+  if (!fitsInBag(doc, [{ itemId: COOP_ITEM_ID.racao, qty: feed }], [{ itemId: item, qty: 1 }])) {
+    return FARM_REFUSAL.bagFull
+  }
+  removeItem(doc.inventory, item, 1)
   addItem(doc.inventory, COOP_ITEM_ID.racao, feed)
   return null
 }

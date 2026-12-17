@@ -15,6 +15,8 @@ import { FARM_COMMAND, parsePlayerCommand, type PlayerCommand } from './farmComm
 import { executeFarmCommand, type FarmState } from './farmState'
 import { PredictedFarm } from './PredictedFarm'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
+import { CAST_ENERGY } from '../fishing/catalogue'
+import { sideWorkXp } from '../progress/sideWork'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
@@ -64,6 +66,14 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand({ type: 'cut', pieceId: 0 })).toBeNull()
     expect(parsePlayerCommand('till')).toBeNull()
     expect(parsePlayerCommand(null)).toBeNull()
+  })
+
+  it('reads the Baú commands by a stack index (#410)', () => {
+    expect(parsePlayerCommand({ type: 'guardarNoBau', index: 3 })).toEqual({ type: 'guardarNoBau', index: 3 })
+    expect(parsePlayerCommand({ type: 'pegarDoBau', index: 0 })).toEqual({ type: 'pegarDoBau', index: 0 })
+    expect(parsePlayerCommand({ type: 'pegarDoBau', index: -1 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'guardarNoBau', index: 1.5 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })
   })
 
   it('reads a move of one named piece to a position in tiles (#257)', () => {
@@ -198,6 +208,9 @@ describe('server truth and client prediction', () => {
     const confirmed = client.confirm(applied)
     expect(confirmed.outcome.cast).toEqual(outcome.cast)
     expect(client.state.doc).toEqual(server.doc)
+    // Every command tells the Nível XP it gave (#404), so side work can show its "+XP" on the server's answer.
+    expect(confirmed.outcome.xpGain).toEqual({ xp: sideWorkXp(1, CAST_ENERGY), levelsGained: 0, level: 1 })
+    expect(outcome.xpGain?.xp).toBeCloseTo(sideWorkXp(1, CAST_ENERGY))
   })
 
   it('does not send what its own rules refuse', () => {

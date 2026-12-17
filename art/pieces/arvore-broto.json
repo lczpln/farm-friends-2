@@ -23,27 +23,27 @@
      "C": "@folha+2",
      "D": "@grama-2",
      "E": "@grama-1",
-     "F": "@terra-1",
-     "G": "@terra",
+     "F": "@terra",
+     "G": "@terra-1",
      "H": "@terra-2",
      "I": "@terra-3",
      "J": "@terra-4"
     },
     "rows": [
-     "...........AAAB.",
-     "....AAAA.AAABB..",
-     "....BBCCAAABB...",
-     ".....BBBBBB.....",
-     ".........D......",
-     ".........E......",
-     ".........E......",
-     "........E.......",
-     "........E.......",
-     "...FGFFFEFHHI...",
-     "..FFFFFFFFHHII..",
-     ".FFFFFFFFHHHIIF.",
-     "GFFFFFFFHHHIIIJJ",
-     "FIFFFHHHHHHIIJJJ"
+     "..............AAAB.....",
+     ".......AAAA.AAABB......",
+     ".......BBCCAAABB.......",
+     "........BBBBBB.........",
+     "............D..........",
+     "............E..........",
+     "............E..........",
+     "...........E...........",
+     ".......FFFFEGGHI.......",
+     "......FFFFFEGGHHI......",
+     ".....FFFFFGGGGHHIJ.....",
+     "..JJFFFFFGGGGHHIIJJJJ..",
+     "FGJJGFFFGGGGHHIIIJJJJG.",
+     "HI.HGGJJJJJJJJJJHIJJHI."
     ]
    }
   }

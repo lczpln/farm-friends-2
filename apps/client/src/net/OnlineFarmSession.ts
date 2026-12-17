@@ -1,7 +1,7 @@
 import {
   FARM_MSG,
-  PredictedFarm,
-  type AppliedMessage,
+  isVisitorCommand,
+  type Biome,
   type CommandOutcome,
   type CorrectMessage,
   type DocMessage,
@@ -10,65 +10,57 @@ import {
   type FieldOrigin,
   type Ground,
   type PlayerCommand,
-  type RefusedMessage,
   type Vec2,
   type WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { SessionEvents, type FarmSession, type FarmSessionEvents } from '../farm/FarmSession'
 import type { GameClock } from '../state/GameClock'
-import { PlayerStore } from '../state/PlayerStore'
+import type { PlayerStore } from '../state/PlayerStore'
 import { ClockSync } from './ClockSync'
 import { onRoomMessage } from './onRoomMessage'
 import { PositionReporter } from './PositionReporter'
+import { PredictedPlay } from './PredictedPlay'
 import { waitForDoc } from './roomLoad'
-import { sendIfOpen } from './sendIfOpen'
 
-/** A visitor never works the farm: every intent is refused on the spot (the server would refuse it too). */
+/** A visitor works nothing on a friend's farm but fishing (#405): everything else is refused on the spot. */
 const VISITOR_REFUSAL: CommandOutcome = { refusal: 'cannot-till' }
 
-/**
- * On one's own farm: the server decides everything. Intents run at once on a prediction
- * (PredictedFarm) and go to the room; every answer rebuilds the prediction from what the server applied, so the
- * screen always ends on the server's truth. Nothing is saved here. After a dropped connection comes back on the same
- * seat, the server sends the doc again with the last command it took, and the commands after it are sent again.
- */
+/** On one's own farm: the owner's doc and the farm's ground, played through the room (PredictedPlay). */
 export class OwnerFarmSession implements FarmSession {
   readonly canWork = true
   readonly visitedFarm = null
   readonly biome: string
-  readonly store: PlayerStore
-  readonly ground: Ground
-  private readonly predicted: PredictedFarm
-  private readonly pristine: Ground
+  private readonly play: PredictedPlay
   private readonly events = new SessionEvents()
   private readonly reporter: PositionReporter
-  /** The seat dropped: commands wait (kept as pending) until the server's doc says where to resume from. */
-  private awaitingDoc = false
 
   private constructor(
     private readonly room: Room,
-    private readonly clock: GameClock,
+    clock: GameClock,
     private readonly sync: ClockSync,
     first: DocMessage,
     mapGround: Ground,
     readonly wilds: WildSpots,
     readonly fieldOrigin?: FieldOrigin,
   ) {
-    this.pristine = mapGround.clone()
-    sync.seed(first.serverTime)
-    this.predicted = new PredictedFarm(first.doc, mapGround, clock.now(), wilds, fieldOrigin)
-    this.ground = this.predicted.state.ground
-    this.store = new PlayerStore(this.predicted.state.doc, clock)
-    this.biome = first.doc.farm.biome
     this.reporter = new PositionReporter(room)
-    room.onDrop(() => {
-      this.awaitingDoc = true
+    this.play = new PredictedPlay(room, clock, sync, this.reporter, this.events, first, {
+      ground: mapGround,
+      drawsGround: true,
+      wilds,
+      fieldOrigin,
     })
-    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
-    onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
-    onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))
+    this.biome = first.doc.farm.biome
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => this.onCorrect(message))
+  }
+
+  get store(): PlayerStore {
+    return this.play.store
+  }
+
+  get ground(): Ground {
+    return this.play.ground
   }
 
   /** Waits for the owner's doc (sent on joining), then plays on it. `mapGround` becomes the farm's ground. */
@@ -95,18 +87,11 @@ export class OwnerFarmSession implements FarmSession {
   }
 
   get pendingCommands(): number {
-    return this.predicted.pendingCount
+    return this.play.pendingCount
   }
 
   run(command: PlayerCommand): CommandOutcome {
-    this.reporter.flush()
-    const { outcome, seq } = this.predicted.run(command, this.clock.now())
-    if (seq === null) return outcome
-    // While the seat is down the command only waits: the server takes them in order, so a later one must not
-    // arrive before the ones lost with the connection (onDoc sends them all again, in order).
-    if (!this.awaitingDoc) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
-    this.store.changed()
-    return outcome
+    return this.play.run(command)
   }
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {
@@ -122,38 +107,6 @@ export class OwnerFarmSession implements FarmSession {
     void this.room.leave()
   }
 
-  /**
-   * Back on the seat after a drop: start again from the server's doc and send what it never took. The steps walked
-   * while away were lost too, so where the farmer stands goes first: the server judges reach on it, and the doc can
-   * arrive before the next frame reports it.
-   */
-  private onDoc(message: DocMessage): void {
-    this.awaitingDoc = false
-    this.sync.seed(message.serverTime)
-    const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.answeredSeq)
-    this.reporter.forget()
-    this.reporter.flush()
-    for (const { seq, command } of this.predicted.unanswered) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
-    this.store.changed()
-    if (cells.length > 0) this.events.emit('cellsChanged', cells)
-  }
-
-  private onApplied(message: AppliedMessage): void {
-    const confirmation = this.predicted.confirm(message)
-    this.store.changed()
-    if (confirmation.changedCells.length > 0) this.events.emit('cellsChanged', confirmation.changedCells)
-    if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
-    if (confirmation.ownCommand) this.events.emit('answered', message.command, confirmation.outcome)
-  }
-
-  private onRefused(message: RefusedMessage): void {
-    this.sync.seed(message.serverTime)
-    const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.seq)
-    this.store.changed()
-    if (cells.length > 0) this.events.emit('cellsChanged', cells)
-    this.events.emit('refused', message.refusal)
-  }
-
   private onCorrect(message: CorrectMessage): void {
     this.reporter.corrected(message)
     this.events.emit('corrected', message)
@@ -161,13 +114,13 @@ export class OwnerFarmSession implements FarmSession {
 }
 
 /**
- * Online, visiting someone's farm (dev only in M3): walking only; the farm is drawn from the room's plots. The HUD
- * and the bag show the visitor's own doc, which the server sends on joining.
+ * Visiting a friend's farm: the farm is drawn from the room's plots and walked; the visitor works nothing on it but
+ * fishing its water (#405), which plays their own doc (HUD, bag) through the room, on a ground of its own so their
+ * farm never shows on the friend's.
  */
 export class VisitorFarmSession implements FarmSession {
   readonly canWork = false
-  readonly pendingCommands = 0
-  readonly store: PlayerStore
+  private readonly play: PredictedPlay
   private readonly events = new SessionEvents()
   private readonly reporter: PositionReporter
 
@@ -179,13 +132,24 @@ export class VisitorFarmSession implements FarmSession {
     readonly wilds: WildSpots,
     own: DocMessage,
   ) {
-    sync.seed(own.serverTime)
-    this.store = new PlayerStore(own.doc, clock)
     this.reporter = new PositionReporter(room)
+    this.play = new PredictedPlay(room, clock, sync, this.reporter, this.events, own, {
+      ground: ground.clone(),
+      drawsGround: false,
+      waterBiome: (this.roomView.biome || own.doc.farm.biome) as Biome,
+    })
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => {
       this.reporter.corrected(message)
       this.events.emit('corrected', message)
     })
+  }
+
+  get store(): PlayerStore {
+    return this.play.store
+  }
+
+  get pendingCommands(): number {
+    return this.play.pendingCount
   }
 
   /** Waits for the visitor's own doc (sent on joining), then walks on the farm. */
@@ -203,7 +167,7 @@ export class VisitorFarmSession implements FarmSession {
 
   /** The visited farm's biome, from the room (the visitor's own doc holds their own farm's). */
   get biome(): string {
-    return this.roomView.biome || this.store.doc.farm.biome
+    return this.roomView.biome || this.play.store.doc.farm.biome
   }
 
   get visitedFarm(): string {
@@ -214,8 +178,8 @@ export class VisitorFarmSession implements FarmSession {
     return this.room.state as Partial<FarmRoomView>
   }
 
-  run(): CommandOutcome {
-    return VISITOR_REFUSAL
+  run(command: PlayerCommand): CommandOutcome {
+    return isVisitorCommand(command) ? this.play.run(command) : VISITOR_REFUSAL
   }
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {

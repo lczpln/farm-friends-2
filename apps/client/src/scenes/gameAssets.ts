@@ -26,6 +26,7 @@ import { CharacterSheets } from '../entities/characterSheets'
 import { createPlaceholderTextures } from '../entities/placeholderTextures'
 import { useLitPieces } from '../world/litPiecesPack'
 import { createPaperBubbleTextures } from '../interaction/paperBubbleTexture'
+import { createLockBadgeTexture } from '../interaction/lockBadgeTexture'
 
 /**
  * Entry-screen textures that are never drawn once the player enters the farm (backdrops, biome cards, entry-only
@@ -99,6 +100,7 @@ export function prepareGameAssets(scene: Phaser.Scene): void {
   if (scene.textures.exists(FOOT_SHADOW_KEY)) return
   createPlaceholderTextures(scene)
   createPaperBubbleTextures(scene)
+  createLockBadgeTexture(scene)
 }
 
 /**

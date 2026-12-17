@@ -1,6 +1,6 @@
 import { DONATION_AMOUNTS, villageGoalProgress, type DonationAmount } from '@ff2/shared'
 import Phaser from 'phaser'
-import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT } from '../constants/donation'
+import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT, GOLDEN_BOOK_ICON, GOLDEN_BOOK_LOOK } from '../constants/donation'
 import { BUTTON_FONT_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
 import { COIN_ICON, FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
@@ -38,10 +38,15 @@ export class DonationPaper {
   private readonly given: Phaser.GameObjects.BitmapText
   private readonly bar: Phaser.GameObjects.Graphics
   private readonly amounts: ReadonlyMap<DonationAmount, AmountButton>
+  /** Opens the chapel's Golden Book (#175). */
+  private readonly bookButton: PlankButton
   /** The village total the bar shows now (it rolls towards a new one). */
   private shownDonated = 0
   private rolling: Phaser.Tweens.Tween[] = []
   private open = false
+  /** A short note shown in the player's total row (a name written in the Golden Book) until it runs out. */
+  private note: Phaser.Time.TimerEvent | null = null
+  private shownGiven = 0
   private goalFits = true
 
   constructor(
@@ -49,11 +54,12 @@ export class DonationPaper {
     onChoose: (amount: DonationAmount) => void,
     /** A roll crossed into the next goal (the one before is done). */
     private readonly onGoalReached: () => void,
+    onOpenBook: () => void,
   ) {
     const depth = UI_DEPTH + DONATION_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the world under it.
-    for (const part of this.paper.parts) part.setInteractive()
+    this.paper.takeTaps()
     this.goal = addScreenText(scene, BUTTON_FONT_KEY)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(DONATION_LOOK.ink)
@@ -79,6 +85,7 @@ export class DonationPaper {
         },
       ]),
     )
+    this.bookButton = new PlankButton(scene, GOLDEN_BOOK_ICON, GOLDEN_BOOK_LOOK.openButton, depth + 2, onOpenBook)
     this.setVisible(false)
   }
 
@@ -89,7 +96,8 @@ export class DonationPaper {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     if (!this.open) return false
     const onPaper = this.paper.parts.includes(gameObject as Phaser.GameObjects.Image)
-    return onPaper || [...this.amounts.values()].some(({ button }) => button.owns(gameObject))
+    const onButton = [...this.amounts.values()].some(({ button }) => button.owns(gameObject))
+    return onPaper || onButton || this.bookButton.owns(gameObject)
   }
 
   /** Opens with its bottom middle at `at` (screen px), kept inside the screen and below `top`. */
@@ -112,6 +120,9 @@ export class DonationPaper {
 
   hide(): void {
     this.open = false
+    this.note?.remove()
+    this.note = null
+    this.given.setAlpha(DONATION_LOOK.hintAlpha)
     this.stopRolling()
     this.setVisible(false)
   }
@@ -154,6 +165,11 @@ export class DonationPaper {
     ]
   }
 
+  /** Where the Golden Book's plank is on the screen (scripted checks). */
+  bookButtonCentre(): ScreenPoint | undefined {
+    return this.open ? this.bookButton.centre() : undefined
+  }
+
   /** Where a button is on the screen (scripted checks, and the shake of a refused one). */
   buttonCentre(amount: DonationAmount): ScreenPoint | undefined {
     const entry = this.amounts.get(amount)
@@ -173,7 +189,25 @@ export class DonationPaper {
     }
   }
 
+  /**
+   * Shows a note in the player's total row at full strength for `ms`, then the total again: news about this paper
+   * reads on it, never under a toast over its top (critic, #175).
+   */
+  flashNote(text: string, ms: number): void {
+    this.note?.remove()
+    this.given.setText(text).setAlpha(1)
+    this.centreText(this.given)
+    this.swellCentred([this.given], DONATION_FEEL.noteSwell, 1)
+    this.note = this.scene.time.delayedCall(ms, () => {
+      this.note = null
+      this.given.setAlpha(DONATION_LOOK.hintAlpha)
+      this.showGiven(this.shownGiven)
+    })
+  }
+
   private showGiven(given: number): void {
+    this.shownGiven = given
+    if (this.note) return
     this.given.setText(DONATION_TEXT.given(formatReis(given)))
     this.centreText(this.given)
   }
@@ -187,7 +221,8 @@ export class DonationPaper {
   private contentHeight(): number {
     const { padding, lineGap, bar, buttonGap } = DONATION_LOOK
     const rows = this.shownGoal().height + bar.height + this.count.height + this.given.height + lineGap * 3
-    return Math.ceil(padding * 2 + rows + buttonGap + this.buttonRowHeight())
+    const book = buttonGap + GOLDEN_BOOK_LOOK.openButton.h
+    return Math.ceil(padding * 2 + rows + buttonGap + this.buttonRowHeight() + book)
   }
 
   /** The goal on top, its bar and count, the player's total, and the buttons in a row at the foot. */
@@ -210,6 +245,8 @@ export class DonationPaper {
       button.setCentre(buttonX, buttonY)
       value.setPosition(Math.round(buttonX - value.width / 2), Math.round(buttonY + h / 2 + valueGap))
     })
+    const bookY = buttonY - h / 2 + this.buttonRowHeight() + buttonGap + GOLDEN_BOOK_LOOK.openButton.h / 2
+    this.bookButton.setCentre(centreX, bookY)
   }
 
   /** The goal being filled (ink, in the label face when too wide), its bar and count, or the word that all is done. */
@@ -241,11 +278,21 @@ export class DonationPaper {
 
   /** A goal reached: the new goal and its count swell twice from their middle, the name flashing gold. */
   private celebrateGoal(): void {
-    const { scale, ms, swells, flash } = DONATION_FEEL.goalReached
-    const texts = [this.shownGoal(), this.count]
-    const goal = texts[0]!
-    this.scene.tweens.killTweensOf(texts)
+    const { scale, swells, flash } = DONATION_FEEL.goalReached
+    const goal = this.shownGoal()
     goal.setTint(flash)
+    this.swellCentred([goal, this.count], scale, swells, () => goal.setTint(DONATION_LOOK.ink))
+  }
+
+  /** Texts swell from their middle (kept centred on the paper) `swells` times, then settle. */
+  private swellCentred(
+    texts: Phaser.GameObjects.BitmapText[],
+    scale: number,
+    swells: number,
+    onDone: () => void = () => {},
+  ): void {
+    const { ms } = DONATION_FEEL.goalReached
+    this.scene.tweens.killTweensOf(texts)
     this.scene.tweens.add({
       targets: texts,
       scale,
@@ -258,7 +305,7 @@ export class DonationPaper {
       },
       onComplete: () => {
         for (const text of texts) this.centreText(text.setScale(1))
-        goal.setTint(DONATION_LOOK.ink)
+        onDone()
       },
     })
   }
@@ -292,6 +339,7 @@ export class DonationPaper {
     for (const part of [this.count, this.given, this.bar]) part.setVisible(visible)
     if (visible) this.showGoalFace()
     else for (const goal of [this.goal, this.smallGoal]) goal.setVisible(false)
+    this.bookButton.setVisible(visible)
     for (const { button, value } of this.amounts.values()) {
       button.setVisible(visible)
       value.setVisible(visible)

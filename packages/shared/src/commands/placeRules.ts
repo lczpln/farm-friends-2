@@ -105,6 +105,12 @@ export function checkPlace(
     case FARM_COMMAND.reel:
       // The fight already started where the line was cast; the client keeps the farmer still until it ends.
       return null
+    case FARM_COMMAND.plantTree: {
+      // A tree seed goes on grass anywhere the rules find room (#150): only within the farmer's reach of the cell.
+      const reach = WORK_REACH_TILES + slack
+      const far = Math.hypot(command.u + CELL_CENTRE - farmer.x, command.v + CELL_CENTRE - farmer.y) > reach
+      return far ? PLACE_REFUSAL.tooFar : null
+    }
     case FARM_COMMAND.cut: {
       const foot = wildFootOf(command.pieceId)
       if (!foot) return PLACE_REFUSAL.tooFar
@@ -112,6 +118,9 @@ export function checkPlace(
       return far ? PLACE_REFUSAL.tooFar : null
     }
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.readThefts:
+    case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
       return null
     case FARM_COMMAND.alimentar:
@@ -128,6 +137,14 @@ export function checkPlace(
       const far = Math.hypot(signFoot.x - farmer.x, signFoot.y - farmer.y) > PIECE_REACH_TILES + slack
       return far ? PLACE_REFUSAL.tooFar : null
     }
+    case FARM_COMMAND.guardarNoBau:
+    case FARM_COMMAND.pegarDoBau:
+    case FARM_COMMAND.guardarIguais:
+      // The Baú is used standing by it, beside the house door (#410).
+      return isNearPiece(map, farmer, FARM_PIECE.chest, slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.readLetter:
+      // Letters are read at the mailbox by the house (#289).
+      return isNearPiece(map, farmer, FARM_PIECE.mailbox, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.buySeed:
       // Seeds on the farm come from Tia Lurdinha's crate at the gate (#135): only standing by it.
       return isNearPiece(map, farmer, FARM_PIECE.seedCrate, slack) ? null : PLACE_REFUSAL.tooFar

@@ -1,0 +1,127 @@
+import {
+  FARM_MSG,
+  PredictedFarm,
+  type AppliedMessage,
+  type Biome,
+  type CommandOutcome,
+  type DocMessage,
+  type FieldOrigin,
+  type Ground,
+  type GroundCell,
+  type PlayerCommand,
+  type RefusedMessage,
+  type WildSpots,
+} from '@ff2/shared'
+import type { Room } from '@colyseus/sdk'
+import type { SessionEvents } from '../farm/FarmSession'
+import type { GameClock } from '../state/GameClock'
+import { PlayerStore } from '../state/PlayerStore'
+import type { ClockSync } from './ClockSync'
+import { onRoomMessage } from './onRoomMessage'
+import type { PositionReporter } from './PositionReporter'
+import { sendIfOpen } from './sendIfOpen'
+
+/** Where a player's own doc is played and what it plays against. */
+export interface PredictedPlayWorld {
+  /** The ground the prediction keeps in step with the doc. */
+  ground: Ground
+  /** Whether that ground is the one on screen: only then are its changed cells told to the scene. */
+  drawsGround: boolean
+  wilds?: WildSpots
+  fieldOrigin?: FieldOrigin
+  /** A visitor's prediction (#405): their own doc fishing the visited farm's water, of this biome. */
+  waterBiome?: Biome
+}
+
+/**
+ * The player's own doc, played through the room: the server decides everything. Intents run at once on a prediction
+ * (PredictedFarm) and go to the room; every answer rebuilds the prediction from what the server applied, so the
+ * screen always ends on the server's truth. Nothing is saved here. After a dropped connection comes back on the same
+ * seat, the server sends the doc again with the last command it took, and the commands after it are sent again.
+ * The owner plays their farm with it; a visitor their fishing on a friend's farm (#405).
+ */
+export class PredictedPlay {
+  readonly store: PlayerStore
+  private readonly predicted: PredictedFarm
+  private readonly pristine: Ground
+  /** The seat dropped: commands wait (kept as pending) until the server's doc says where to resume from. */
+  private awaitingDoc = false
+
+  constructor(
+    private readonly room: Room,
+    private readonly clock: GameClock,
+    private readonly sync: ClockSync,
+    private readonly reporter: PositionReporter,
+    private readonly events: SessionEvents,
+    first: DocMessage,
+    private readonly world: PredictedPlayWorld,
+  ) {
+    const { ground, wilds, fieldOrigin, waterBiome } = world
+    this.pristine = ground.clone()
+    sync.seed(first.serverTime)
+    this.predicted = new PredictedFarm(first.doc, ground, clock.now(), wilds, fieldOrigin, waterBiome)
+    this.store = new PlayerStore(this.predicted.state.doc, clock)
+    room.onDrop(() => {
+      this.awaitingDoc = true
+    })
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
+    onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
+    onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))
+  }
+
+  /** The predicted ground (the one given, kept in step). */
+  get ground(): Ground {
+    return this.predicted.state.ground
+  }
+
+  get pendingCount(): number {
+    return this.predicted.pendingCount
+  }
+
+  run(command: PlayerCommand): CommandOutcome {
+    this.reporter.flush()
+    const { outcome, seq } = this.predicted.run(command, this.clock.now())
+    if (seq === null) return outcome
+    // While the seat is down the command only waits: the server takes them in order, so a later one must not
+    // arrive before the ones lost with the connection (onDoc sends them all again, in order).
+    if (!this.awaitingDoc) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
+    this.store.changed()
+    return outcome
+  }
+
+  /**
+   * Back on the seat after a drop (or a doc the server sent on its own, a theft's): start again from the server's doc
+   * and send what it never took. The steps walked while away were lost too, so where the farmer stands goes first: the
+   * server judges reach on it, and the doc can arrive before the next frame reports it.
+   */
+  private onDoc(message: DocMessage): void {
+    this.awaitingDoc = false
+    this.sync.seed(message.serverTime)
+    const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.answeredSeq)
+    this.reporter.forget()
+    this.reporter.flush()
+    for (const { seq, command } of this.predicted.unanswered) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
+    this.store.changed()
+    this.cellsChanged(cells)
+  }
+
+  private onApplied(message: AppliedMessage): void {
+    const confirmation = this.predicted.confirm(message)
+    this.store.changed()
+    this.cellsChanged(confirmation.changedCells)
+    if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
+    if (confirmation.ownCommand) this.events.emit('answered', message.command, confirmation.outcome)
+  }
+
+  private onRefused(message: RefusedMessage): void {
+    this.sync.seed(message.serverTime)
+    const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.seq)
+    this.store.changed()
+    this.cellsChanged(cells)
+    this.events.emit('refused', message.refusal)
+  }
+
+  private cellsChanged(cells: readonly GroundCell[]): void {
+    if (this.world.drawsGround && cells.length > 0) this.events.emit('cellsChanged', cells)
+  }
+}

@@ -1406,6 +1406,356 @@
     32,
     0
    ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 0,
+   "corner": false,
+   "x": 1152,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 1,
+   "corner": false,
+   "x": 1184,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 2,
+   "corner": false,
+   "x": 1216,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 3,
+   "corner": false,
+   "x": 1248,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 4,
+   "corner": false,
+   "x": 1280,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 5,
+   "corner": false,
+   "x": 1312,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 6,
+   "corner": false,
+   "x": 1344,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 7,
+   "corner": false,
+   "x": 1376,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 8,
+   "corner": false,
+   "x": 1408,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 9,
+   "corner": false,
+   "x": 1440,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 10,
+   "corner": false,
+   "x": 1472,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "left",
+   "place": 11,
+   "corner": false,
+   "x": 1504,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 0,
+   "corner": false,
+   "x": 1536,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 1,
+   "corner": false,
+   "x": 1568,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 2,
+   "corner": false,
+   "x": 1600,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 3,
+   "corner": false,
+   "x": 1632,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 4,
+   "corner": false,
+   "x": 1664,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 5,
+   "corner": false,
+   "x": 1696,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 6,
+   "corner": false,
+   "x": 1728,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 7,
+   "corner": false,
+   "x": 1760,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 8,
+   "corner": false,
+   "x": 1792,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 9,
+   "corner": false,
+   "x": 1824,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 10,
+   "corner": false,
+   "x": 1856,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 11,
+   "corner": false,
+   "x": 1888,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
+  },
+  {
+   "terrain": "pedra-mina",
+   "face": "right",
+   "place": 0,
+   "corner": true,
+   "x": 1920,
+   "y": 112,
+   "w": 32,
+   "h": 112,
+   "offset": [
+    32,
+    0
+   ]
   }
  ],
  "note": "the bank under a map's two front edges: for each cell on the lower-left edge (y = last row) lay the 'left' frame of its terrain, and for each cell on the lower-right edge (x = last column) the 'right' frame, at the cell's tile position plus offset, behind the ground. place = the cell's distance in cells from the map's front corner (the bottom of the diamond) mod period; the front corner cell's right face takes the 'corner' frame"

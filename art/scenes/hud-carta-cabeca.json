@@ -1,0 +1,49 @@
+{
+ "id": "hud-carta-cabeca",
+ "label": "HUD: moldura redonda da cabeça de quem manda a carta",
+ "mode": "screen",
+ "size": [
+  112,
+  112
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": [
+  {
+   "material": "papel",
+   "preset": "Bolha",
+   "values": {
+    "color": "@palha",
+    "creaseCount": 0
+   },
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    112,
+    112
+   ]
+  },
+  {
+   "material": "papel",
+   "preset": "Bolha",
+   "values": {
+    "color": "@janela-1",
+    "creaseCount": 0,
+    "stainCount": 0,
+    "borderCorner": 40
+   },
+   "at": [
+    12,
+    12
+   ],
+   "size": [
+    88,
+    88
+   ]
+  }
+ ],
+ "items": []
+}

@@ -1,3 +1,4 @@
+import type { AreaTool } from '../constants/tools'
 import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
 import type { PlayerCommand } from '../commands/farmCommand'
@@ -42,7 +43,52 @@ export const FARM_MSG = {
   danilo: 'danilo',
   /** server -> owner: a visitor came onto the farm or left it (`VisitorNotice`, #169). */
   visitor: 'visitor',
+  /** server -> everyone in a room: the sky at the room's point (`SkyMessage`, #300), on joining and when it changes. */
+  sky: 'sky',
+  /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
+  steal: 'steal',
+  /** client -> server: the owner tapped a thief in the act (`CatchThiefRequest`, #191). */
+  catchThief: 'catch-thief',
+  /** server -> everyone on the farm: how a theft goes (`TheftNotice`, #191). */
+  theft: 'theft',
 } as const
+
+/**
+ * How a theft goes (#191): `started` (the bar starts filling), `done` (the unit is taken), `stopped` (the thief moved,
+ * left or the plot changed), `caught` (the owner tapped them); `refused` goes to the thief alone, with why.
+ */
+export const THEFT_EVENT = {
+  started: 'started',
+  done: 'done',
+  stopped: 'stopped',
+  caught: 'caught',
+  refused: 'refused',
+} as const
+export type TheftEvent = (typeof THEFT_EVENT)[keyof typeof THEFT_EVENT]
+
+export interface StealRequest {
+  u: number
+  v: number
+}
+
+export interface CatchThiefRequest {
+  /** The thief's seat (their key in the room's `farmers`). */
+  sessionId: string
+}
+
+export interface TheftNotice {
+  event: TheftEvent
+  /** The thief's seat and character name. */
+  sessionId: string
+  name: string
+  u: number
+  v: number
+  /** `done`: what was taken and its stars. */
+  itemId?: string
+  quality?: number
+  /** `refused`: why not. */
+  refusal?: string
+}
 
 /** What a visitor did, told to the owner while they are on the farm (#169). */
 export const VISITOR_EVENT = { arrived: 'arrived', left: 'left' } as const
@@ -76,9 +122,11 @@ export interface JoinFarmRequest {
   startAt?: { x: number; y: number }
   /**
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
-   * réis, to test what a Nível or a purse unlocks without playing for days.
+   * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
+   * about that unlock as if before the last midnight, so the joining round puts it in the mailbox; `tiers` gives the
+   * hoe and the can that tier (#401: their work areas), as the forge would.
    */
-  startAs?: { level?: number; reis?: number }
+  startAs?: { level?: number; reis?: number; letter?: string; tiers?: Partial<Record<AreaTool, number>> }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
 }
@@ -141,10 +189,11 @@ export interface RefusedMessage {
 
 /**
  * Danilo speaks (DANILO_LINES): `greet` when he comes in (`index` picks the line), `paid` at the box with what he paid
- * (the owner's coins fly then), `empty` when the box had already been settled.
+ * (the owner's coins fly then), `empty` when the box had already been settled, `letters` once he put letters in the
+ * mailbox (#289; the owner's doc already has them).
  */
 export interface DaniloSaidMessage {
-  line: 'greet' | 'paid' | 'empty'
+  line: 'greet' | 'paid' | 'empty' | 'letters'
   index: number
   reis: number
 }
@@ -165,6 +214,8 @@ export interface FarmRoomView {
   gardenRows: number
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
+  /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
+  robbable: boolean
 }
 
 /** The room's render state as the client reads it (Colyseus schema on the server mirrors this shape). */
@@ -188,4 +239,6 @@ export interface PlotView {
   cropId: string
   /** The crop's stage name (its atelier frame suffix), '' when empty. */
   stage: string
+  /** The crop can spare a unit to a friend (#191): not robbed this ripening, and more than one unit. */
+  spare: boolean
 }

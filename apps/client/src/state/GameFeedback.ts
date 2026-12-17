@@ -10,6 +10,8 @@ export interface FeedbackEvents {
   toolStowed: { iconId: string; screenX: number; screenY: number }
   /** What the server rolled for a harvest of this player's: its stars and the XP it gave (`restedXp` of it doubled). */
   harvestJudged: { stars: number; xp: number; restedXp: number; screenX: number; screenY: number }
+  /** Nível XP from work outside the garden (cut, break, fish; #404), on the server's answer: rises and flies into the Nível. */
+  earned: { xp: number; screenX: number; screenY: number }
   /** The server raised the player's Nível. */
   levelUp: { from: number; to: number }
   /** A piece of plot work spent energy. */
@@ -22,6 +24,8 @@ export interface FeedbackEvents {
   canFilled: { screenX: number; screenY: number }
   /** An action was refused for lack of energy (optionally on a plot cell). */
   noEnergy: { cell?: { u: number; v: number } }
+  /** Something did not fit in the Bolsa (#410), touched at this screen point: nothing happened. */
+  bagFull: { screenX: number; screenY: number }
   /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */
   paid: { reis: number; from?: { x: number; y: number }; afterMs?: number }
 }

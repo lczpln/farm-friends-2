@@ -1,12 +1,13 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
-import { addItem } from '../inventory/inventory'
+import { addItem, type ItemUnits } from '../inventory/inventory'
+import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
-import { sideWorkXp } from '../progress/crafts'
+import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
 import { isGrownWildId } from './wildIds'
-import { placeOfWild, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
+import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
 /** Units of one item a cut put in the bag. */
 export interface WildDrop {
@@ -32,7 +33,7 @@ export interface CutResult {
 }
 
 function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
-  return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId)
+  return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId, ctx.now)
 }
 
 /** The tier the player's tool has for this wild thing's tool. */
@@ -48,13 +49,25 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
   const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
   if (!sheet) return FARM_REFUSAL.nothingToCut
   if (toolTier(ctx, sheet) < sheet.minTier) return FARM_REFUSAL.toolTooWeak
+  if (!fitsInBag(ctx.doc, mostDrops(sheet.drops))) return FARM_REFUSAL.bagFull
   if (!hasEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
 
 /**
+ * The most a wild thing can give when it falls (#410): every blow asks the Bolsa for room for all of it, so a tree
+ * is never struck when its wood could not be taken.
+ */
+function mostDrops(drops: WildDrops): ItemUnits[] {
+  const most: ItemUnits[] = [{ itemId: drops.itemId, qty: drops.max }]
+  if (drops.seedOdds > 0) most.push(UNPICKED_ITEM)
+  if (drops.extra) most.push({ itemId: drops.extra.itemId, qty: 1 })
+  return most
+}
+
+/**
  * One blow of the foice or the machado on a wild piece. Weeds fall at once; a tree takes a few blows and leaves its
- * stump; pulling the stump ends the tree. The last blow rolls the drops (server dice; the prediction's dice give the
+ * stump, which grows back into it unless pulled; pulling the stump ends the tree and may give a tree seed (#149). The last blow rolls the drops (server dice; the prediction's dice give the
  * least wood and no seed). Every blow gives side-work XP for its energy (levels.md).
  */
 export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefusal {
@@ -71,7 +84,13 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
 
   const hits = before.hits + 1
   if (hits < sheet.hits) {
-    ctx.doc.wilds[spot.id] = { stage, hits, regrowAt: null, at: placeOfWild(ctx.doc, spot.id) }
+    // A stump struck and left keeps growing back on its time.
+    ctx.doc.wilds[spot.id] = {
+      stage: storedStage(stage),
+      hits,
+      regrowAt: before.regrowAt,
+      at: placeOfWild(ctx.doc, spot.id),
+    }
     return { pieceId, stage, felled: false, hitsLeft: sheet.hits - hits, standing: stage, drops: [], xp, levelsGained }
   }
 
@@ -103,5 +122,6 @@ function rollDrops(ctx: FarmContext, drops: WildDrops): WildDrop[] {
     const pick = seeds[Math.min(seeds.length - 1, Math.floor(random() * seeds.length))]
     if (pick) result.push({ itemId: pick.seedId, qty: 1 })
   }
+  if (drops.extra && random() < drops.extra.odds) result.push({ itemId: drops.extra.itemId, qty: 1 })
   return result
 }

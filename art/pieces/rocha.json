@@ -1,7 +1,7 @@
 {
  "id": "rocha",
  "label": "Rocha (limpar com picareta)",
- "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one.",
+ "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one. Ore rocks (#188): presets \"<size> <metal>\" use the \"-veio\" models, whose vein facets (\"veio\" on the small; \"veios-1\" turned to the eye and \"veios-2\" on top of the big) take ore nuggets drawn in copper (@laranja lit, @tijolo shaded, @couve patina), swapped for silver and gold.",
  "glb": {
   "file": "models/rocha-pequena.glb",
   "unit": 2,
@@ -38,6 +38,71 @@
     },
     "replace": "none",
     "minPx": 4
+   },
+   "veio": {
+    "rows": [
+     ".ooo......",
+     "opplo.....",
+     "ollldo....",
+     "olldddo...",
+     ".oddo.ooo.",
+     "..oo.opplo",
+     ".....olldo",
+     ".....oddo.",
+     "......oo.."
+    ],
+    "legend": {
+     "o": "@contorno",
+     "l": "@laranja",
+     "d": "@tijolo",
+     "p": "@couve"
+    },
+    "replace": "none",
+    "minPx": 2
+   },
+   "veios-1": {
+    "rows": [
+     "...ooooo.........",
+     "..opppllo........",
+     ".olllllldo.......",
+     "ollllllddo.......",
+     "olllllddddo......",
+     ".ollldddddo......",
+     "..odddddoo...oooo",
+     "...ooooo....opplo",
+     "...........ollldo",
+     "...........olldddo",
+     "............oddoo.",
+     ".............oo..."
+    ],
+    "legend": {
+     "o": "@contorno",
+     "l": "@laranja",
+     "d": "@tijolo",
+     "p": "@couve"
+    },
+    "replace": "none",
+    "minPx": 2
+   },
+   "veios-2": {
+    "rows": [
+     ".oooo.........",
+     "opppllo.......",
+     "olllllddo.....",
+     "ollllddddo....",
+     ".olddddoo..ooo",
+     "..ooooo...oplo",
+     "..........oldo",
+     "...........oo."
+    ],
+    "legend": {
+     "o": "@contorno",
+     "l": "@laranja",
+     "d": "@tijolo",
+     "p": "@couve"
+    },
+    "replace": "none",
+    "minPx": 2
    }
   }
  },
@@ -59,6 +124,24 @@
    "values": {
     "grainAmount": 0.07
    }
+  },
+  "veio": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "veios-1": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
+  },
+  "veios-2": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.07
+   }
   }
  },
  "density": 2,
@@ -72,6 +155,59 @@
    "glb": {
     "file": "models/rocha-grande.glb",
     "unit": 3
+   }
+  },
+  "Pequena Cobre": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb"
+   }
+  },
+  "Pequena Prata": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb"
+   },
+   "swap": {
+    "laranja": "agua-brilho",
+    "tijolo": "ardosia",
+    "couve": "algodao"
+   }
+  },
+  "Pequena Ouro": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb"
+   },
+   "swap": {
+    "laranja": "milho",
+    "tijolo": "palha",
+    "couve": "janela"
+   }
+  },
+  "Grande Cobre": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3
+   }
+  },
+  "Grande Prata": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3
+   },
+   "swap": {
+    "laranja": "agua-brilho",
+    "tijolo": "ardosia",
+    "couve": "algodao"
+   }
+  },
+  "Grande Ouro": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3
+   },
+   "swap": {
+    "laranja": "milho",
+    "tijolo": "palha",
+    "couve": "janela"
    }
   }
  }

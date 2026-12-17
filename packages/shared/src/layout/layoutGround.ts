@@ -38,7 +38,7 @@ export function blockLaidOutGround(
       if (wildNow(doc, ground, spot, now).stage === null) return { cleared: true }
       return { cleared: false, at: placeOfWild(doc, piece.id) }
     },
-    grownPieces(doc, wilds),
+    grownPieces(doc, wilds, now),
     fence,
   )
 }

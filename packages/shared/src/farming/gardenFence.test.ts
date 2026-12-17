@@ -140,7 +140,7 @@ describe('paying the sign for a fence step (#139)', () => {
     expect(buyGardenStep(ctx)).toMatchObject({ level: 5, cols: 5, rows: 4, price: 3200 })
     expect(ctx.doc.wallet.reis).toBe(1800)
     expect(ctx.doc.garden).toEqual({ cols: 5, rows: 4 })
-    // The next step waits for Nível 10.
+    // The next step waits for Nível 12.
     expect(buyGardenStep(ctx)).toBe(FARM_REFUSAL.gardenLocked)
     expect(ctx.doc.wallet.reis).toBe(1800)
   })
@@ -151,7 +151,7 @@ describe('paying the sign for a fence step (#139)', () => {
     expect(poor.doc.garden).toEqual(GARDEN_START)
     expect(poor.doc.wallet.reis).toBe(3199)
     expect(buyGardenStep(makeCtx(4, 99999))).toBe(FARM_REFUSAL.gardenLocked)
-    const full = makeCtx(20, 999999)
+    const full = makeCtx(35, 999999)
     full.doc.garden = { cols: 6, rows: 6 }
     expect(buyGardenStep(full)).toBe(FARM_REFUSAL.gardenFull)
   })

@@ -1,11 +1,15 @@
-import type { VillageNpcId } from '@ff2/shared'
+import { atDensity, type VillageNpcId } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
 
 /** Bubble targets of the village's people: `npc:<VillageNpcId>`. */
 export const NPC_TARGET_PREFIX = 'npc:'
 /** How far from an NPC (tiles) the farmer stops to talk: beside them, well inside NPC_TALK_REACH_TILES. */
 export const NPC_TALK_STAND_TILES = 1
-/** How far from the chapel's donation box (its foot, tiles) the farmer stops to give: within PIECE_REACH_TILES (#174). */
-export const DONATION_STAND_TILES = 1.2
+/**
+ * How far from a village piece the farmer uses (its foot, tiles: the donation box #174, the mural #194) they stop:
+ * within PIECE_REACH_TILES.
+ */
+export const PIECE_STAND_TILES = 1.2
 /** The building each NPC goes into at night (atlas frame): a tap on it then answers (ClosedHomes). */
 export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',
@@ -16,6 +20,12 @@ export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
 }
 /** The speech box sits over the whole HUD and the Bolsa (whose layers reach UI_DEPTH + 31): a tap on it moves on. */
 export const NPC_TALK_DEPTH_OVER_UI = 40
+
+/** The village speech box stands this far over the Bolsa's button, leaving it free (critic, #194). */
+export const NPC_TALK_OVER_BAG = atDensity(4)
+
+/** The speech box's heading for a note an NPC left while asleep (the order board at night, #194). */
+export const NPC_NOTE_FROM = (name: string): string => `Bilhete de ${name}`
 
 /**
  * The paper tag over a villager's head (critic 2026-12-11: a chip of big text read as a debug label): small capitals
@@ -86,6 +96,8 @@ export const STALL_FEEL = {
   priceBlinkCount: 2,
   priceBlinkMs: 120,
   priceBlinkColour: 0xc93b2b,
+  /** The coin beside it takes a light red tint, so it keeps its shine and still reads as a coin (critic, #350). */
+  coinBlinkTint: 0xff9480,
 } as const
 
 export const STALL_TEXT = {
@@ -93,7 +105,12 @@ export const STALL_TEXT = {
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
-  worthHere: (reis: number) => `vale ${reis} réis aqui`,
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const
+
+/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170). */
+export const NPC_TRADES: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
+  lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
+  cida: [ACTION.forge],
+}

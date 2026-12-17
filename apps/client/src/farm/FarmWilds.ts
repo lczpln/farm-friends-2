@@ -11,6 +11,7 @@ import {
   tileToWorld,
   vec2,
   wildNow,
+  wildSheetOf,
   type GameMap,
   type GroundPolygon,
   type MapPiece,
@@ -26,6 +27,9 @@ import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks } from './RockMarks'
+
+/** A room view carries no planting time, so any time reads it the same. */
+const VIEW_NEEDS_NO_TIME = 0
 
 /** What stands on a wild spot as the screen should show it: a frame, or null for clear ground. */
 type StageOf = (spot: WildSpot) => string | null
@@ -71,6 +75,11 @@ export interface WildHooks {
   added?: (piece: MapPiece, image: Phaser.GameObjects.Image, fresh: boolean) => void
   /** A thing that grew is gone (broken, cut): its image is about to go. */
   removed?: (pieceId: number, image: Phaser.GameObjects.Image) => void
+  /**
+   * A piece grew on its own spot while the farm is on screen (#149): a stump shows its sapling, the sapling becomes
+   * the tree, twigs fall again. Not what a blow left (a felled tree's stump).
+   */
+  grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
 }
@@ -117,7 +126,7 @@ export class FarmWilds {
       stageOf: (spot) => wildNow(store.doc, ground, spot, store.now()).stage,
       hitsOf: (spot) => wildNow(store.doc, ground, spot, store.now()).hits,
       placeOf: (spot) => placeOfWild(store.doc, spot.id),
-      grown: () => grownSpots(store.doc),
+      grown: () => grownSpots(store.doc, store.now()),
     }
   }
 
@@ -137,7 +146,9 @@ export class FarmWilds {
         view.wilds?.forEach((entry, key) => {
           const id = Number(key)
           if (!isGrownWildId(id) || entry.stage === '') return
-          const spot = grownSpot(id, { stage: entry.stage, hits: 0, regrowAt: null, at: { u: entry.u, v: entry.v } })
+          // The room sends the stage the time makes (a planted seed's sprout, #150): no time is left to apply.
+          const state = { stage: entry.stage, hits: 0, regrowAt: null, at: { u: entry.u, v: entry.v } }
+          const spot = grownSpot(id, state, VIEW_NEEDS_NO_TIME)
           if (spot) grown.push(spot)
         })
         return grown
@@ -199,8 +210,10 @@ export class FarmWilds {
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
+      const grew = this.synced && !moved && this.shown.has(spot.id) && grewFrom(this.shown.get(spot.id)!, stage)
       this.shown.set(spot.id, stage)
       this.show(spot, stage)
+      if (grew && image && stage !== null) this.hooks.grew?.(spot, image, stage)
     }
     if (cleared) this.reblock()
     this.synced = true
@@ -220,6 +233,10 @@ export class FarmWilds {
         this.showGrownHits(spot)
         continue
       }
+      if (shown && this.changeGrownFrame(shown, spot)) {
+        changed = true
+        continue
+      }
       if (shown) this.dropGrown(spot.id)
       this.addGrown(spot)
       changed = true
@@ -233,12 +250,7 @@ export class FarmWilds {
   }
 
   private addGrown(spot: WildSpot): void {
-    const piece = grownPiece(this.session.wilds, spot) ?? {
-      id: spot.id,
-      piece: spot.frame,
-      position: spot.position,
-      footprint: [],
-    }
+    const piece = this.grownPieceOf(spot)
     const image = addPieceImage(this.scene, piece)
     this.images.set(spot.id, image)
     this.grownShown.set(spot.id, spot)
@@ -246,6 +258,34 @@ export class FarmWilds {
     this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
     this.hooks.added?.(piece, image, this.synced)
     this.showGrownHits(spot)
+  }
+
+  /**
+   * A planted seed grows a stage, or the tree it became is felled (#150): the same image takes the new frame (a felled
+   * tree falls from it), its taps follow the frame and growth pops. False when the image cannot simply take the frame
+   * (it moved, or a looping piece is involved): then it is made anew.
+   */
+  private changeGrownFrame(shown: WildSpot, spot: WildSpot): boolean {
+    const image = this.images.get(spot.id)
+    const samePlace = shown.position.x === spot.position.x && shown.position.y === spot.position.y
+    const loops = PIECE_LOOPS[shown.frame] !== undefined || PIECE_LOOPS[spot.frame] !== undefined
+    if (!image || !samePlace || loops || image instanceof Phaser.GameObjects.Sprite) return false
+    const piece = this.grownPieceOf(spot)
+    this.hooks.removed?.(spot.id, image)
+    image.setFrame(spot.frame).setName(spot.frame).setDepth(depthOfPiece(piece))
+    this.grownShown.set(spot.id, spot)
+    const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
+    this.shadows.replace(spot.id, shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
+    this.hooks.added?.(piece, image, false)
+    if (this.synced && grewFrom(shown.frame, spot.frame)) this.hooks.grew?.(spot, image, spot.frame)
+    return true
+  }
+
+  /** A grown thing as a map piece: its frame's footprint, or none for a frame no map piece has (a planted seed). */
+  private grownPieceOf(spot: WildSpot): MapPiece {
+    return (
+      grownPiece(this.session.wilds, spot) ?? { id: spot.id, piece: spot.frame, position: spot.position, footprint: [] }
+    )
   }
 
   private showGrownHits(spot: WildSpot): void {
@@ -326,4 +366,10 @@ export class FarmWilds {
       this.hooks.fence?.() ?? [],
     )
   }
+}
+
+/** Whether a piece's change of frame is growth (a stump's sapling, the tree, twigs again), not what a blow left. */
+function grewFrom(before: string | null, after: string | null): boolean {
+  if (after === null || after === before) return false
+  return before === null || wildSheetOf(before)?.after.stage !== after
 }

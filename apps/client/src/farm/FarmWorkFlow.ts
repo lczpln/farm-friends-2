@@ -1,3 +1,4 @@
+import type Phaser from 'phaser'
 import {
   energyAt,
   FARM_COMMAND,
@@ -5,8 +6,13 @@ import {
   type CommandOutcome,
   type FarmCommand,
   type FarmRefusal,
+  type AreaAxis,
   type GameMap,
+  type WorkArea,
+  WORK_AREA_SHAPES,
 } from '@ff2/shared'
+import { AREA_FEEL, AREA_TOOL_OF } from '../constants/workArea'
+import type { ToolAreas } from './ToolAreas'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { WORK_LOOK } from '../constants/effects'
@@ -14,13 +20,16 @@ import { GARDEN_GATE } from '../constants/gardenGate'
 import {
   ACTION,
   ACTION_ICONS,
+  BAG_FULL_SHAKE,
   WORK_MARK_NO_ENERGY,
   WORK_MARK_REFUSED,
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
-import { WILD_TEXT } from '../constants/wilds'
+import { shakeFeel } from '../ui/kit/feel'
+import type { TreeRoomHint } from './TreeRoomHint'
+import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
@@ -43,11 +52,13 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
   [ACTION.plant]: SOUND.plant,
   [ACTION.water]: SOUND.water,
   [ACTION.harvest]: SOUND.harvest,
+  [ACTION.plantTree]: SOUND.treePlant,
 }
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
 
 export interface FarmWorkParts {
+  scene: Phaser.Scene
   /** Tilling outside the garden fence: the gate's sign shows when the fence grows (#139). */
   pulseGardenSign: () => void
   /** The owner's plots; a visitor has none and works nothing. */
@@ -66,6 +77,10 @@ export interface FarmWorkParts {
   toast: Toast
   space: ScreenSpace
   costTag: EnergyCostTag
+  /** The clear ground a refused tree seed needs (#150). */
+  treeRoom: TreeRoomHint
+  /** The work area picked for the hoe and the can (#401). */
+  areas: ToolAreas
 }
 
 /**
@@ -76,31 +91,56 @@ export class FarmWorkFlow {
   private lowEnergyWarned = false
   /** One bar jolt, note and sound per zero-energy drag gesture (each refused cell still shakes its own mark). */
   private dragNoEnergyShown = false
+  /** "Bolsa cheia" shows once per drag (#410). */
+  private dragBagFullShown = false
 
   constructor(private readonly parts: FarmWorkParts) {}
 
   /** A new paint gesture begins: its first zero-energy refusal may speak again. */
   startGesture(): void {
     this.dragNoEnergyShown = false
+    this.dragBagFullShown = false
   }
 
   /** Energy of the marked cells not yet worked. */
   markedEnergy(): number {
     const { plots, work } = this.parts
-    return plots ? work.pending.reduce((sum, job) => sum + plots.energyOf(job.action), 0) : 0
+    return plots ? work.pending.reduce((sum, job) => sum + plots.energyOfJob(job), 0) : 0
   }
 
-  /** Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). */
-  markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false): boolean {
+  /**
+   * Marks a cell for the farmer, where the action can be done there (in the field, by the farm rules). With a bigger
+   * area picked for the hoe or the can (#401), its shape is laid around the cell along `axis`.
+   */
+  markCell(cell: Cell, action: ActionId, seedId?: string, fromDrag = false, axis: AreaAxis = 'u'): boolean {
     const { plots, work } = this.parts
-    if (!plots || !this.isFieldCell(cell)) return false
-    const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag }
+    if (!plots || !this.worksCell(cell, action)) return false
+    const area = this.areaFor(action, axis)
+    const job: WorkJob = { u: cell.u, v: cell.v, action, seedId, fromDrag, ...(area && { area }) }
     const refusal = plots.check(job, work.pending)
     if (refusal) {
       this.refused(refusal, cell, fromDrag)
       return false
     }
     return work.add(job)
+  }
+
+  /** The area picked for the tool of this action, or none (one plot, or not an area tool). */
+  areaFor(action: ActionId, axis: AreaAxis = 'u'): WorkArea | undefined {
+    const tool = AREA_TOOL_OF[action]
+    if (!tool) return undefined
+    const shape = this.parts.areas.current(tool, this.parts.store.doc.tools.tiers[tool])
+    return shape === 'one' ? undefined : { shape, axis }
+  }
+
+  /**
+   * A cell the tool in hand can ever work: the plot tools in the field with nothing built on it; a tree seed anywhere
+   * on the map (#150: where it has no room it says so, rather than going back in the Bolsa).
+   */
+  worksCell(cell: Cell, action: ActionId): boolean {
+    if (action !== ACTION.plantTree) return this.isFieldCell(cell)
+    const { map } = this.parts
+    return cell.u >= 0 && cell.v >= 0 && cell.u < map.widthTiles && cell.v < map.heightTiles
   }
 
   /** A cell the plot tools can ever work: in the field, with nothing built on it. */
@@ -120,7 +160,8 @@ export class FarmWorkFlow {
     if (job.action === ACTION.harvest && !plots.check(job, [])) crops.popAt(job.u, job.v)
     const outcome = plots.perform(job)
     const look = WORK_LOOK[job.action]
-    if (look && !outcome.refusal) {
+    if (look && !outcome.refusal && outcome.worked) this.landArea(job, outcome.worked)
+    else if (look && !outcome.refusal) {
       if (look.arc) {
         const from = player.pointOf(look.arc.from)
         effects.throwOnto(look.arc, look.effect, from, player.sprite.depth, job.u, job.v)
@@ -129,6 +170,22 @@ export class FarmWorkFlow {
     this.afterWork(outcome, job)
     if (work.pending.length <= 1 && !painter.paintsOnDrag) costTag.hide()
     return !outcome.refusal
+  }
+
+  /**
+   * One big swing over an area (#401): the can's arc of drops onto the centre, then every plot bursts from the centre
+   * out, its sound layered on the same stagger, and the view shakes by the area's size.
+   */
+  private landArea(job: WorkJob, worked: readonly Cell[]): void {
+    const { effects, player, audio } = this.parts
+    const look = WORK_LOOK[job.action]!
+    const sound = WORK_SOUND[job.action]
+    const burst = () => effects.playAcross(look.effect, worked, AREA_FEEL.staggerMs, () => sound && audio.play(sound))
+    if (look.arc)
+      effects.throwOnto(look.arc, look.effect, player.pointOf(look.arc.from), player.sprite.depth, job.u, job.v)
+    burst()
+    const size = job.area ? WORK_AREA_SHAPES.indexOf(job.area.shape) : 0
+    effects.shake(AREA_FEEL.shakePx[size] ?? 0, AREA_FEEL.shakeMs)
   }
 
   /** A refusal worth a sound says no; a single hoe tap on already tilled soil also shakes its mark. */
@@ -147,6 +204,22 @@ export class FarmWorkFlow {
       this.parts.pulseGardenSign()
       return
     }
+    if (refusal === FARM_REFUSAL.noRoomForTree) {
+      if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
+      if (fromDrag) return
+      audio.play(SOUND.denied)
+      if (cell) this.parts.treeRoom.show(cell)
+      toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
+      return
+    }
+    if (refusal === FARM_REFUSAL.bagFull) {
+      // The crop stays ripe on its plot (#410): its mark shakes, and the paper over it says why, once per drag.
+      if (cell) work.refuse(cell)
+      if (fromDrag && this.dragBagFullShown) return
+      if (fromDrag) this.dragBagFullShown = true
+      feedback.emit('bagFull', this.bagFullAt(cell))
+      return
+    }
     if (refusal === FARM_REFUSAL.noEnergy) {
       if (cell) work.refuse(cell, WORK_MARK_NO_ENERGY)
       if (fromDrag && this.dragNoEnergyShown) return
@@ -157,6 +230,23 @@ export class FarmWorkFlow {
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
+  }
+
+  /** Where "Bolsa cheia" answers (#410): over the top of the crop, which shakes; else the cell, else the farmer. */
+  private bagFullAt(cell?: Cell): { screenX: number; screenY: number } {
+    const { space, crops, scene } = this.parts
+    const crop = cell && crops.imageOn(cell.u, cell.v)
+    if (crop) {
+      shakeFeel(scene, [crop], BAG_FULL_SHAKE)
+      const top = space.topOf(crop)
+      return { screenX: top.x, screenY: top.y }
+    }
+    if (cell) {
+      const at = space.cellOnScreen(cell.u, cell.v)
+      return { screenX: at.x, screenY: at.y }
+    }
+    const farmer = space.farmerOnScreen()
+    return { screenX: farmer.x, screenY: farmer.headTop }
   }
 
   /**
@@ -188,9 +278,10 @@ export class FarmWorkFlow {
       return
     }
     const sound = WORK_SOUND[outcome.action]
-    if (sound) audio.playInRow(sound)
+    // An area's plots each played their own sound as they burst.
+    if (sound && !outcome.worked) audio.playInRow(sound)
     const at = space.cellOnScreen(job.u, job.v)
-    feedback.emit('worked', { energy: plots?.energyOf(outcome.action) ?? 0, screenX: at.x, screenY: at.y })
+    feedback.emit('worked', { energy: plots?.energyOfJob(job) ?? 0, screenX: at.x, screenY: at.y })
     if (outcome.action === ACTION.water && store.doc.tools.canCharges === 0) {
       const farmer = space.farmerOnScreen()
       feedback.emit('canEmptied', { screenX: farmer.x, screenY: farmer.headTop })

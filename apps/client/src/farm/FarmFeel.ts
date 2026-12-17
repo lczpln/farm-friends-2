@@ -4,6 +4,7 @@ import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
+import type { BagFullNote } from '../ui/BagFullNote'
 import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
@@ -35,6 +36,7 @@ export class FarmFeel {
       toast: Toast
       hud: FarmHud
       bag: BagPanel
+      bagFullNote: BagFullNote
       audio: GameAudio
       screen: () => ScreenSize
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
@@ -47,6 +49,7 @@ export class FarmFeel {
     feedback.on('collected', (event) => this.collected(event))
     feedback.on('toolStowed', (event) => this.toolStowed(event))
     feedback.on('harvestJudged', (event) => this.harvestJudged(event))
+    feedback.on('earned', (event) => this.earned(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
     feedback.on('canEmptied', (event) => this.canEmptied(event))
@@ -57,6 +60,15 @@ export class FarmFeel {
       this.parts.hud.refuseEnergy()
     })
     feedback.on('paid', (event) => this.paid(event))
+    feedback.on('bagFull', (event) => this.bagFull(event))
+  }
+
+  /** Nothing went in: the paper says why over what was touched, the Bolsa hops with its red pip. */
+  private bagFull(event: FeedbackEvents['bagFull']): void {
+    const { audio, bag, bagFullNote } = this.parts
+    audio.play(SOUND.denied)
+    bagFullNote.show(this.above(event))
+    bag.refuseFull()
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
@@ -116,7 +128,7 @@ export class FarmFeel {
    * the rested bonus doubles it).
    */
   private harvestJudged(event: FeedbackEvents['harvestJudged']): void {
-    const { labels, stars, hud, audio } = this.parts
+    const { stars, audio } = this.parts
     const at = this.above(event)
     if (event.stars > 0) {
       stars.reveal(event.stars, at, (i) => audio.play(SOUND.confirm, STAR_TICK_STEPS[i] ?? 0))
@@ -124,10 +136,26 @@ export class FarmFeel {
     if (event.xp <= 0) return
     const xpAt = { x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) }
     const holdMs = XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs
-    const rested = event.restedXp > 0
+    this.flyXp(event.xp, xpAt, holdMs, event.restedXp > 0)
+  }
+
+  /**
+   * Side work's XP (#404): the same "+N XP" as a harvest, rising from where the work happened (whole XP only), one
+   * row above the blow's "-2" so the two never overlap.
+   */
+  private earned(event: FeedbackEvents['earned']): void {
+    const xp = Math.floor(event.xp)
+    if (xp <= 0) return
+    const at = this.above(event)
+    this.flyXp(xp, { x: at.x, y: at.y - XP_LABEL.above }, XP_LABEL.holdMs, false)
+  }
+
+  /** "+N XP" rises at `at`, holds, then flies into the Nível medal ("x2" in lime while the rested bonus doubles it). */
+  private flyXp(xp: number, at: ScreenPoint, holdMs: number, rested: boolean): void {
+    const { labels, hud, audio } = this.parts
     labels.riseThenFly(
-      XP_LABEL.text(event.xp),
-      xpAt,
+      XP_LABEL.text(xp),
+      at,
       () => hud.levelCentre(),
       {
         holdMs,

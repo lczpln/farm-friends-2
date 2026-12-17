@@ -1,3 +1,4 @@
+import { matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
@@ -5,6 +6,8 @@ import {
   newBarnAnimal,
   parseFarmLayout,
   newHen,
+  queueLetter,
+  UNLOCK,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   PROTOCOL_HEADER,
@@ -15,9 +18,18 @@ import {
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
   VILLAGE_DOC_KEY,
+  goldenTierOf,
+  ORDER_REFUSAL,
+  type OrdersReply,
   VILLAGE_MSG,
   VILLAGE_PIECE,
   type DonatedReply,
+  type GoldenBookReply,
+  type ForgeResultReply,
+  type SmeltResultReply,
+  npcSpawn,
+  forgeBoardOf,
+  orderBoardOf,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
@@ -75,9 +87,12 @@ import {
   SOCIAL_MSG,
   type FriendList,
   type FriendNotice,
+  type GiftNotice,
   VISITOR_EVENT,
   type VisitorNotice,
   visitorEntry,
+  THEFT_EVENT,
+  type TheftNotice,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -85,7 +100,9 @@ import { createAuth } from '../auth/createAuth'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
 import { ENV, loadServerConfig } from '../config/env'
 import { createHttpApp } from '../http/createHttpApp'
+import { registerGiftRoute } from '../http/friendRoutes'
 import { FriendService } from '../social/FriendService'
+import { GiftService } from '../social/GiftService'
 import { PlayerNotices } from '../social/PlayerNotices'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
@@ -110,6 +127,7 @@ interface RoomState {
   gardenCols: number
   gardenRows: number
   layout: string
+  robbable: boolean
   /** Village rooms only (#174). */
   donated: number
 }
@@ -149,6 +167,7 @@ beforeAll(async () => {
   const notices = new PlayerNotices()
   const friends = new FriendService(db, notices)
   const app = createHttpApp({ auth, accounts, friends, onError: (error) => console.error(error) })
+  registerGiftRoute(app, auth, new GiftService({ friends, store, notices, now: () => Date.now() + clockShiftMs }))
   maps = await loadWorldMaps(world.map)
   const rooms: GameRooms = await attachGameRooms(app.server, {
     store,
@@ -323,6 +342,39 @@ describe('farm room', () => {
   )
 
   it(
+    'tills an area only with a hoe of its tier, and shows every plot it worked (#401)',
+    async () => {
+      const owner = await newFarmer('Cleo', 'Sítio da Cleo')
+      const cell = fieldCell()
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.garden = { cols: 5, rows: 4 }
+      ownerDoc.location = { mapId: 'farm', ...cell.stand }
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      await applied.next() // the joining tick
+      // The new column of the 5x4 garden, worked down its length.
+      const line = { type: 'till', u: cell.u, v: cell.v + 1, area: { shape: 'line', axis: 'v' } }
+
+      // An iron hoe has no line.
+      room.send(FARM_MSG.command, { seq: 1, command: line })
+      expect((await refused.next()).refusal).toBe('tool-too-weak')
+
+      ownerDoc.tools.tiers.enxada = 1
+      const energy = ownerDoc.energy.current
+      room.send(FARM_MSG.command, { seq: 2, command: line })
+      await applied.next()
+      for (const v of [cell.v, cell.v + 1, cell.v + 2]) {
+        await until(() => stateOf(room).plots.has(tileKey(cell.u, v)))
+      }
+      expect(ownerDoc.energy.current).toBeCloseTo(energy - 5, 0)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'lets a visitor (dev only) and the owner see each other walk, and keeps the farm to its owner',
     async () => {
       const owner = await newFarmer('Zeca', 'Sítio do Zeca')
@@ -382,6 +434,87 @@ describe('farm room', () => {
       expect(await backVisits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
       expect(backVisits.count).toBe(0)
       await back.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lets a visiting friend take a unit from a ripe plot as a 3 s bar fills, broken by a step or the owner (#191)',
+    async () => {
+      const owner = await newFarmer('Celeste', 'Sítio da Celeste')
+      const thief = await newFarmer('Matilde', 'Sítio da Matilde')
+      const cell = fieldCell()
+      const key = tileKey(cell.u, cell.v)
+      const doc = store.getPlayer(owner.id)!
+      doc.garden = { cols: 5, rows: 4 }
+      doc.steal.protectedUntil = 0
+      const sheet = cropById('rabanete')!
+      const now = Date.now() + clockShiftMs
+      const crop = {
+        cropId: sheet.id,
+        plantedAt: now - HOUR_MS,
+        grownMs: sheet.growMs,
+        wetMs: sheet.growMs,
+        checkedAt: now,
+      }
+      doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop }
+
+      const ownerRoom = await joinRoom(owner.cookie)
+      const heard = inbox<TheftNotice>(ownerRoom, FARM_MSG.theft)
+      const visit = await joinRoom(thief.cookie, 'sitio da celeste')
+      const thiefHears = inbox<TheftNotice>(visit, FARM_MSG.theft)
+      const thiefDocs = inbox<DocMessage>(visit, FARM_MSG.doc)
+      await thiefDocs.next()
+      await until(() => stateOf(visit).farmers?.size === 2 && stateOf(visit).plots?.get(key)?.spare === true)
+      expect(stateOf(visit).robbable).toBe(true)
+
+      // The owner never steals from themselves; the visitor is put beside the plot (walking there is another test's).
+      ownerRoom.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
+      const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+      Object.assign(seats.farmers.get(visit.sessionId)!, cell.stand)
+      const steal = () => visit.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
+
+      // Caught in the act: nothing taken.
+      steal()
+      expect(await heard.next()).toMatchObject({
+        event: THEFT_EVENT.started,
+        name: 'Matilde',
+        sessionId: visit.sessionId,
+      })
+      ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.caught, name: 'Matilde' })
+
+      // A walk that says "moving" a beat after it stopped breaks nothing; a step does.
+      steal()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      visit.send(FARM_MSG.move, { ...cell.stand, facing: 'up', moving: true })
+      await new Promise((r) => setTimeout(r, 100))
+      expect(heard.count).toBe(0)
+      visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: true })
+      expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
+      expect(doc.tiles[key]!.crop!.stolen ?? 0).toBe(0)
+
+      // Standing still for the whole bar: the unit is the thief's, the plot spares nothing more this ripening.
+      visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: false })
+      const startedAt = Date.now()
+      steal()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      // Full care and the dice's 0: the stars the owner would have harvested.
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.done, itemId: 'rabanete', quality: 3 })
+      expect(Date.now() - startedAt).toBeGreaterThanOrEqual(3_000 - 50)
+      expect(countOf(store.getPlayer(thief.id)!.inventory, 'rabanete', 3)).toBe(1)
+      expect((await thiefDocs.next()).doc.steal.takenToday.count).toBe(1)
+      expect(doc.tiles[key]!.crop!.stolen).toBe(1)
+      // The owner was here: Danilo has nothing to tell.
+      expect(doc.steal.robbed).toEqual([])
+      await until(() => stateOf(visit).plots.get(key)?.spare === false)
+      steal()
+      // The thief heard every step of it too; then, alone, why not now.
+      let told = await thiefHears.next()
+      while (told.event !== THEFT_EVENT.refused) told = await thiefHears.next()
+      expect(told.refusal).toBe('theft-nothing-to-spare')
+      await visit.leave()
+      await ownerRoom.leave()
     },
     TIMEOUT_MS,
   )
@@ -513,6 +646,58 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
         await until(() => doc.coop.hens[0]!.nest === null)
         expect(countOf(doc.inventory, 'ovo', 3)).toBe(1)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'brings a letter queued at 23:00 to the mailbox on the midnight round, read only standing by it (#289)',
+    async () => {
+      const owner = await newFarmer('Carteiro', 'Sítio da Carta')
+      const doc = store.getPlayer(owner.id)!
+      const mailbox = world.map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        return { room, applied, refused }
+      }
+      try {
+        clockShiftMs = untilBrazilHour(23)
+        queueLetter(doc, 'cedinho', UNLOCK.galinheiro, Date.now() + clockShiftMs)
+        let { room } = await join()
+        expect(doc.mailbox).toEqual([])
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // Away at midnight: the round still came by, so the letter waits in the mailbox on the next entry.
+        clockShiftMs += 2 * HOUR_MS
+        doc.location = { mapId: 'farm', x: mailbox.position.x + 1, y: mailbox.position.y + 1 }
+        const second = await join()
+        room = second.room
+        const applied = second.applied
+        expect(doc.mailbox).toEqual([
+          expect.objectContaining({ from: 'cedinho', unlocks: ['galinheiro'], readAt: null }),
+        ])
+        expect(doc.pendingLetters).toEqual([])
+        const id = doc.mailbox[0]!.id
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readLetter', id } })
+        while (doc.mailbox[0]!.readAt === null) await applied.next()
+        await room.leave()
+        await new Promise((r) => setTimeout(r, 200))
+
+        // Far from the mailbox, a letter is not opened.
+        doc.mailbox[0]!.readAt = null
+        doc.location = { mapId: 'farm', x: mailbox.position.x + 8, y: mailbox.position.y + 8 }
+        const third = await join()
+        room = third.room
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readLetter', id } })
+        expect((await third.refused.next()).refusal).toBe('too-far')
         await room.leave()
       } finally {
         clockShiftMs = 0
@@ -670,6 +855,57 @@ describe('farm room', () => {
       } finally {
         clockShiftMs = 0
         await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "lets a visitor fish a friend's water on their own doc, and nothing else (#405)",
+    async () => {
+      const owner = await newFarmer('Ribeirinha', 'Sítio da Ribeirinha')
+      const visitor = await newFarmer('Anzol', 'Sítio do Anzol')
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.farm.biome = 'rio'
+      const visitorDoc = store.getPlayer(visitor.id)!
+      // No water at home: the fish can only come from the friend's river.
+      visitorDoc.farm.biome = 'campo'
+      const river = worlds.of('rio')
+      const ownerRoom = await joinRoom(owner.cookie)
+      const visit = await joinRoom(visitor.cookie, 'sitio da ribeirinha')
+      const applied = inbox<AppliedCommand>(visit, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(visit, FARM_MSG.refused)
+      await inbox<DocMessage>(visit, FARM_MSG.doc).next()
+      const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+      await until(() => seats.farmers.size === 2)
+      const before = JSON.stringify(ownerDoc)
+      try {
+        // Clearing the friend's farm is not a visitor's: refused, nothing changes.
+        const weeds = [...river.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+        Object.assign(seats.farmers.get(visit.sessionId)!, standBeside(river.map, weeds.position))
+        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+        expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+
+        Object.assign(seats.farmers.get(visit.sessionId)!, bankOf(river.map))
+        const energy = visitorDoc.energy.current
+        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        await applied.next()
+        const line = visitorDoc.fishing.cast!
+        expect(line.spot).toBe('rio')
+        expect(visitorDoc.energy.current).toBeLessThan(energy)
+        const fish = fishOf(line.fishId)!
+        const taps = perfectTaps(fish, line.seed)
+        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps).endMs
+        visit.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
+        await applied.next()
+        expect(visitorDoc.fishing.album[fish.id]?.caught).toBe(1)
+        expect(visitorDoc.inventory.some((stack) => stack.itemId === `peixe-${fish.id}`)).toBe(true)
+        // The friend gets nothing and loses nothing.
+        expect(JSON.stringify(ownerDoc)).toBe(before)
+      } finally {
+        clockShiftMs = 0
+        await visit.leave()
+        await ownerRoom.leave()
       }
     },
     TIMEOUT_MS,
@@ -912,7 +1148,7 @@ describe('farm room', () => {
       try {
         const room = await joinRoom(owner.cookie)
         const first = await inbox<DocMessage>(room, FARM_MSG.doc).next()
-        const grown = grownSpots(first.doc)
+        const grown = grownSpots(first.doc, Date.now())
         expect(grown.length).toBeGreaterThan(0)
         expect(grown.every((spot) => spot.id >= GROWN_WILD_FIRST_ID)).toBe(true)
         const watcher = await joinRoom(visitor.cookie, 'sitio da pedreira')
@@ -966,7 +1202,7 @@ describe('farm room', () => {
       const owner = await newFarmer('Cercado', 'Sítio do Cercado')
       const doc = store.getPlayer(owner.id)!
       const origin = world.fieldOrigin!
-      doc.progress.level = 10
+      doc.progress.level = 12
       doc.wallet.reis = 20_000
       doc.garden = { cols: 5, rows: 4 }
       const join = async () => {
@@ -1001,7 +1237,8 @@ describe('farm room', () => {
       await until(() => stateOf(room).gardenRows === 5)
       const [farmer] = [...stateOf(room).farmers.values()]
       expect(farmer!.y).toBeCloseTo(landing.y, 3)
-      // The next step needs Nível 15.
+      // The next step needs Nível 22: a farmer at Nível 15 with a 5x5 garden can't expand (#411).
+      doc.progress.level = 15
       room.send(FARM_MSG.command, grow(2))
       expect((await refused.next()).refusal).toBe('garden-locked')
       await room.leave()
@@ -1053,15 +1290,24 @@ describe('farm room', () => {
     await room.leave()
   })
 
-  it('starts the owner at a Nível and with réis when a dev check asks, whole numbers only', async () => {
+  it('starts the owner at a Nível, with réis and tool tiers when a dev check asks, whole numbers only', async () => {
     const owner = await newFarmer('Ana', 'Sítio da Ana')
-    for (const startAs of [{ level: 0 }, { level: 2.5 }, { reis: -1 }, { reis: 1.5 }]) {
+    for (const startAs of [
+      { level: 0 },
+      { level: 2.5 },
+      { reis: -1 },
+      { reis: 1.5 },
+      { tiers: { enxada: 4 } },
+      { tiers: { machado: 1 } },
+    ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
-    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs: { level: 5, reis: 500 } })
+    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3 } }
+    const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
     expect([doc.progress.level, doc.progress.xp, doc.wallet.reis]).toEqual([5, 0, 500])
+    expect([doc.tools.tiers.enxada, doc.tools.tiers.regador]).toEqual([1, 3])
     const reply = (await response.json()) as FarmSeatReply
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
@@ -1180,8 +1426,158 @@ describe('village rooms', () => {
       expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
       // Everyone in the village sees the village's total.
       await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      // Golden Book (#175): the first gift that takes her own total past a tier writes her name, which every reader sees.
+      expect(first.goldenTier).toBeUndefined()
+      store.getPlayer(ana.id)!.wallet.reis = 10_000
+      atBox.send(VILLAGE_MSG.donate, { amount: 10_000 })
+      expect((await gifts.next()).goldenTier).toBe(goldenTierOf(11_100))
+      const pages = inbox<GoldenBookReply>(ruiVillage, VILLAGE_MSG.goldenBook)
+      ruiVillage.send(VILLAGE_MSG.readGoldenBook)
+      const page = await pages.next()
+      expect(page.lines).toContainEqual({ name: 'AnaDoa', tier: goldenTierOf(11_100) })
+      expect(page.own).toBeNull()
       await atBox.leave()
       await ruiVillage.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "posts the day's orders on the mural and takes a delivery at night, only by the board (#194)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(2)
+      const eva = await newFarmer('EvaMural', 'Sítio da Eva')
+      const board = orderBoardOf(maps.village)!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, ...arrival }
+
+      const atGate = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const replies = inbox<OrdersReply>(atGate, VILLAGE_MSG.orders)
+      atGate.send(VILLAGE_MSG.readOrders)
+      const { list } = (await replies.next()).doc.orders
+      expect(list.length).toBeGreaterThanOrEqual(2)
+      expect(list.length).toBeLessThanOrEqual(3)
+      // Read again: the same orders until 05:00.
+      atGate.send(VILLAGE_MSG.readOrders)
+      expect((await replies.next()).doc.orders.list).toEqual(list)
+      const order = list[0]!
+      store.getPlayer(eva.id)!.inventory.push({ itemId: order.itemId, quality: 0, qty: order.qty })
+      atGate.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await replies.next()).refusal).toBe('too-far')
+      await atGate.leave()
+
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+      const atBoard = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<OrdersReply>(atBoard, VILLAGE_MSG.orders)
+      const reis = store.getPlayer(eva.id)!.wallet.reis
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      const delivered = await answers.next()
+      // At 02:00 the NPC sleeps: the line is a note left on the mural.
+      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay, note: true })
+      expect(delivered.doc.orders.list[0]!.done).toBe(true)
+      expect(store.getPlayer(eva.id)!.wallet.reis).toBe(reis + order.pay)
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await answers.next()).refusal).toBe(ORDER_REFUSAL.delivered)
+      await atBoard.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes a tool up a tier at Dona Cida's forge by day, only beside her, for réis and bars (#170)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const smith = await newFarmer('Ferreira', 'Sítio do Ferreira')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 6
+      doc.wallet.reis = 1_000
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 })
+      const post = maps.village.spawns.get(npcSpawn('cida', 'posto'))!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      doc.location = { mapId: MAP_ID.village, ...arrival }
+
+      // Far from her: refused, nothing taken.
+      const far = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<ForgeResultReply>(far, VILLAGE_MSG.forgeResult)
+      far.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await farAnswers.next()).refusal).toBe('forja-fechada')
+      await far.leave()
+
+      // Beside her: the can goes bronze; a tool she does not forge gets no answer.
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(near, VILLAGE_MSG.forgeResult)
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'vara' })
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      const done = await answers.next()
+      expect(done).toMatchObject({ tool: 'regador', tier: 1 })
+      expect(done.refusal).toBeUndefined()
+      expect(store.getPlayer(smith.id)!).toMatchObject({ wallet: { reis: 0 }, tools: { canCharges: 20 } })
+      // The next tier waits for Nível 13.
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await answers.next()).refusal).toBe('nivel')
+      await near.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'orders a tool and leaves ore at night on the board at the forge door, and finds both at home in the morning (#171, #173)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(22)
+      const smith = await newFarmer('Noturna', 'Sítio da Noturna')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 8
+      doc.wallet.reis = 1_500
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 }, { itemId: 'minerio-prata', quality: 0, qty: 5 })
+      const board = forgeBoardOf(maps.village)!
+      doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+
+      // The village is closed, the board takes the order: paid now, the hoe still iron.
+      const room = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(room, VILLAGE_MSG.forgeResult)
+      room.send(VILLAGE_MSG.forgeUpgrade, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      const ordered = await answers.next()
+      expect(ordered).toMatchObject({ tool: 'enxada', kind: 'order', tier: 0 })
+      expect(ordered.refusal).toBeUndefined()
+      expect(doc.wallet.reis).toBe(0)
+      expect(countOf(doc.inventory, 'barra-cobre')).toBe(0)
+      room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
+      expect((await answers.next()).refusal).toBe('encomendada')
+      // Ore to smelt: her anvil is closed at night, the board takes it and the ore leaves the Bolsa now (one stays).
+      const smelts = inbox<SmeltResultReply>(room, VILLAGE_MSG.smeltResult)
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'anvil' })
+      expect((await smelts.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 3, at: 'board' })
+      expect((await smelts.next()).refusal).toBe('falta-minerio')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
+      expect((await smelts.next()).refusal).toBeUndefined()
+      expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
+      await room.leave()
+
+      // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.
+      clockShiftMs = untilBrazilHour(6)
+      doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
+      const farm = await joinRoom(smith.cookie)
+      const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      expect(doc.tools.tiers.enxada).toBe(1)
+      expect(doc.forge).toEqual({
+        orders: [],
+        delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })],
+        smelts: [],
+        smelted: [{ itemId: 'barra-prata', quality: 0, qty: 2 }],
+      })
+      expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
+      await farm.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,
@@ -1411,6 +1807,54 @@ describe('friends', () => {
 
     await ninaFarm.leave()
     await caioFarm.leave()
+  })
+
+  it('moves a gift from one Bolsa to a friend at once, both screens told, five a day, friends only (#195)', async () => {
+    const ana = await newFarmer('Graça', 'Sítio da Graça')
+    const bia = await newFarmer('Jurema', 'Sítio da Jurema')
+    const outsider = await newFarmer('Odete', 'Sítio da Odete')
+    const gift = (cookie: string, name: string, qty: number, itemId = 'tomate', quality = 2) =>
+      post(FRIEND_ROUTES.gift, cookie, { name, itemId, quality, qty }).then(async (r) => [r.status, await r.json()])
+    store.getPlayer(ana.id)!.inventory = [{ itemId: 'tomate', quality: 2, qty: 9 }]
+
+    // Only to a friend: a stranger or a pending request is not one.
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+    await ask(ana.cookie, FRIEND_ROUTES.request, 'Jurema')
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+    await ask(bia.cookie, FRIEND_ROUTES.accept, 'Graça')
+    expect(await gift(outsider.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+
+    // Jurema plays on her farm, Graça in the village: both see their Bolsa change, Jurema hears who sent what.
+    const juremaFarm = await joinRoom(bia.cookie)
+    const juremaDocs = inbox<DocMessage>(juremaFarm, FARM_MSG.doc)
+    await juremaDocs.next()
+    const notices = inbox<GiftNotice>(juremaFarm, SOCIAL_MSG.giftReceived)
+    store.getPlayer(ana.id)!.location = {
+      mapId: MAP_ID.village,
+      ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!,
+    }
+    const graçaVillage = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+    const graçaDocs = inbox<DocMessage>(graçaVillage, FARM_MSG.doc)
+    await graçaDocs.next()
+
+    expect(await gift(ana.cookie, ' jurema ', 5)).toEqual([200, { name: 'Jurema', giftsLeft: 4 }])
+    expect(await notices.next()).toEqual({ name: 'Graça', itemId: 'tomate', quality: 2, qty: 5 })
+    expect((await juremaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
+    expect((await graçaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 4 })
+
+    // More than the stack holds, another star or nothing at all takes nothing.
+    expect(await gift(ana.cookie, 'Jurema', 5)).toEqual([409, { error: 'nao-tem' }])
+    expect(await gift(ana.cookie, 'Jurema', 1, 'tomate', 0)).toEqual([409, { error: 'nao-tem' }])
+    expect(await gift(ana.cookie, 'Jurema', 0)).toEqual([400, { error: 'quantidade' }])
+    // Five a day: four more single tomatoes, then the cap.
+    for (let left = 3; left >= 0; left--)
+      expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([200, { name: 'Jurema', giftsLeft: left }])
+    store.getPlayer(ana.id)!.inventory.push({ itemId: 'tomate', quality: 2, qty: 1 })
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([409, { error: 'limite-do-dia' }])
+    expect(store.getPlayer(bia.id)!.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 9 })
+
+    await juremaFarm.leave()
+    await graçaVillage.leave()
   })
 })
 

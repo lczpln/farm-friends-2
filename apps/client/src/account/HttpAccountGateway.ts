@@ -4,6 +4,8 @@ import {
   type FriendEntry,
   type FriendList,
   type FriendRequestReply,
+  type GiftReply,
+  type GiftRequest,
 } from '@ff2/shared'
 import { API, GOOGLE_PROVIDER } from '../constants/account'
 import {
@@ -81,6 +83,10 @@ export class HttpAccountGateway implements AccountGateway {
 
   refuseFriend(name: string): Promise<FriendEntry> {
     return this.call<FriendEntry>('POST', FRIEND_ROUTES.refuse, { name })
+  }
+
+  giftFriend(request: GiftRequest): Promise<GiftReply> {
+    return this.call<GiftReply>('POST', FRIEND_ROUTES.gift, request)
   }
 
   private async call<T>(method: string, url: string, body?: unknown): Promise<T> {

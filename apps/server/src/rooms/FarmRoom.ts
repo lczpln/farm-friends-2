@@ -11,11 +11,16 @@ import {
   MAP_SPAWN,
   brazilDay,
   isShippingDue,
+  areLettersDue,
+  unreadLetters,
+  DANILO_BOX_PAUSE_MS,
+  DANILO_MAILBOX_PAUSE_MS,
   MAP_ID,
   TRAVEL_MSG,
   checkPlace,
   executeFarmCommand,
   isCellCommand,
+  isVisitorCommand,
   parsePlayerCommand,
   plotViewOf,
   POSITION_SLACK_TILES,
@@ -24,6 +29,7 @@ import {
   tileKey,
   applyTilesToGround,
   placeOfWild,
+  wildIdsTimeChanges,
   wildNow,
   isGrownWildId,
   wildSpotOf,
@@ -47,6 +53,7 @@ import {
   type FarmCommand,
   type FarmState,
   type PlayerDoc,
+  type VisitorCommand,
   type PlayerId,
   type RefusedMessage,
   type TimeReply,
@@ -54,6 +61,16 @@ import {
   withLayout,
   type GameMap,
   visitorEntry,
+  checkTheft,
+  receiveStolen,
+  thiefHasRoom,
+  theftsLeft,
+  victimRefusal,
+  THEFT_REFUSAL,
+  type CommandOutcome,
+  type StealRequest,
+  type CatchThiefRequest,
+  type StolenUnit,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
@@ -66,7 +83,9 @@ import {
   WildViewState,
 } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
-import { DaniloVisit, standBeside } from './daniloVisit'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
+import { FarmThefts } from './farmThefts'
+import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
@@ -80,7 +99,7 @@ import {
   SEAT_RESERVATION_SECONDS,
 } from './constants'
 
-/** How far from the shipping box Danilo looks for a free cell to stand on (tiles). */
+/** How far from the shipping box or the mailbox Danilo looks for a free cell to stand on (tiles). */
 const DANILO_STAND_REACH = 2
 /** How far from where a moved piece now stands a farmer on it looks for free ground (tiles, #257). */
 const MOVED_OFF_REACH_TILES = 3
@@ -97,6 +116,8 @@ export interface FarmRoomDeps {
   random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300); rooms tell their players the sky at their point. */
+  weather?: SkySource
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -147,8 +168,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private map!: GameMap
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
   private ownerReconnection: Deferred | undefined
-  /** Danilo's midnight round; none on a map without a gate or a box. */
+  /** Danilo's midnight round; none on a map without a gate. */
   private danilo: DaniloVisit | undefined
+  /** The sky at this farm's point, told to everyone on it. */
+  private sky!: SkyFeed
+  /** Visiting friends taking from ripe plots (#191). */
+  private readonly thefts = new FarmThefts({
+    later: (run, ms) => this.clock.setTimeout(run, ms),
+    refusal: (sessionId, u, v) => this.theftRefusal(sessionId, u, v),
+    take: (sessionId, u, v) => this.takeUnit(sessionId, u, v),
+    broadcast: (notice) => this.broadcast(FARM_MSG.theft, notice),
+    tell: (sessionId, notice) => this.clientOf(sessionId)?.send(FARM_MSG.theft, notice),
+  })
+  /** Where his round can stop on this map: the shipping box and the mailbox (#289), when the map has them. */
+  private daniloStops: Partial<Record<DaniloStop['kind'], DaniloStop>> = {}
+  /** He carries letters this round: they go in the mailbox when he gets there, not with the box. */
+  private daniloBringsLetters = false
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -171,6 +206,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
+    this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
+    this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
     this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
     this.danilo = this.makeDanilo()
@@ -191,7 +230,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       traveled: false,
       lastSeq: 0,
       replaced: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
@@ -220,6 +263,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
+    this.thefts.left(client.sessionId)
     const reconnection = this.allowReconnection(client, RECONNECT_WINDOW_SECONDS)
     // Refused while the room closes, or later when the window runs out: Colyseus then ends the seat (onLeave).
     void reconnection.catch(() => undefined)
@@ -244,6 +288,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
       this.deps.store.markPlayerDirty(this.ownerId)
     }
+    this.thefts.left(client.sessionId)
     this.state.farmers.delete(client.sessionId)
     if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
@@ -256,6 +301,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer) return
     const result = applyMove(farmer, message, this.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (result === 'moved') this.thefts.moved(client.sessionId, farmer)
   }
 
   /**
@@ -271,7 +317,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   private onCommand(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
+    if (!farmer || !isRecord(message) || !isSeq(message.seq)) return
     // A seat another tab replaced gets nothing more: its commands are not run and nothing is sent back to it.
     if (client.userData?.replaced) return
     const seat = client.userData!
@@ -280,11 +326,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     // Commands come in order, one after another: a gap means some were lost, so none after it is taken and the client
     // starts again from the doc and sends what the server never took.
     if (message.seq !== seat.lastSeq + 1) {
-      this.sendDoc(client, this.farm.doc)
+      const doc = this.docOf(client)
+      if (doc) this.sendDoc(client, doc)
       return
     }
     const command = parsePlayerCommand(message.command)
-    if (!command) {
+    // A visiting friend only fishes (#405): anything else is not theirs to do here, and is refused like a malformed one.
+    if (!command || (!farmer.owner && !isVisitorCommand(command))) {
       // Not taken, so the seq stays free; the client starts again from the doc.
       this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
       return
@@ -295,19 +343,24 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       farmer,
       command,
       POSITION_SLACK_TILES,
-      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId)?.position,
+      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId, this.deps.now())?.position,
       this.signFoot(),
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
       return
     }
+    if (!farmer.owner) {
+      this.runForVisitor(client, command as VisitorCommand, message.seq)
+      return
+    }
     if (command.type === FARM_COMMAND.growGarden) {
       this.growGarden(client, message.seq)
       return
     }
-    const outcome = this.run(command, message.seq, client)
-    if (outcome) this.refuse(client, message.seq, outcome)
+    const outcome = this.apply(command, message.seq, client)
+    if (outcome.refusal) this.refuse(client, message.seq, outcome.refusal)
+    else if (outcome.worked) for (const cell of outcome.worked) this.refreshPlot(cell.u, cell.v)
     else if (isCellCommand(command)) this.refreshPlot(command.u, command.v)
     else if (command.type === FARM_COMMAND.cut) this.refreshWild(command.pieceId)
   }
@@ -419,6 +472,59 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 
+  // --- Thefts between friends (#191) --------------------------------------------------------------------------------
+
+  /** A visiting friend starts taking from a ripe plot; the owner never steals from themselves. */
+  private onSteal(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || farmer.owner || !isStealRequest(message)) return
+    this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
+  }
+
+  /** The owner tapped a thief in the act: the bar breaks and nothing is taken. */
+  private onCatchThief(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer?.owner || client.userData?.replaced || !isCatchThiefRequest(message)) return
+    this.thefts.caught(message.sessionId)
+  }
+
+  /** Why this visitor may not start taking from (u, v): where they stand, then the theft rules on both docs. */
+  private theftRefusal(sessionId: string, u: number, v: number): string | null {
+    const farmer = this.state.farmers.get(sessionId)
+    const thief = this.thiefDoc(sessionId)
+    if (!farmer || !thief) return THEFT_REFUSAL.notRipe
+    const reach = checkPlace(this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES)
+    return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v)
+  }
+
+  /**
+   * The bar filled: the owner's doc gives the unit up as a server command (their screen replays it; away, Danilo's
+   * note learns who took it), and it lands in the thief's bag with the stars the owner would have harvested.
+   */
+  private takeUnit(sessionId: string, u: number, v: number): StolenUnit | string {
+    const now = this.deps.now()
+    const thief = this.thiefDoc(sessionId)
+    const name = this.state.farmers.get(sessionId)?.name
+    if (!thief || !name) return THEFT_REFUSAL.notRipe
+    if (theftsLeft(thief, now) === 0) return THEFT_REFUSAL.thiefLimit
+    // The thief's Bolsa may have filled while the bar ran (a gift came): then nothing is taken.
+    if (!thiefHasRoom(farmContext(this.farm, now), thief, u, v)) return THEFT_REFUSAL.bagFull
+    const outcome = this.apply({ type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() })
+    if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
+    receiveStolen(thief, outcome.stolen, now)
+    this.deps.store.markPlayerDirty(thief.id)
+    const client = this.clientOf(sessionId)
+    if (client) this.sendDoc(client, thief)
+    this.refreshPlot(u, v)
+    this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    return outcome.stolen
+  }
+
+  private thiefDoc(sessionId: string): PlayerDoc | undefined {
+    const playerId = this.clientOf(sessionId)?.userData?.auth.playerId
+    return playerId && playerId !== this.ownerId ? this.deps.store.getPlayer(playerId) : undefined
+  }
+
   // --- Rules --------------------------------------------------------------------------------------------------------
 
   /**
@@ -427,15 +533,21 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * (nothing changed then).
    */
   private run(command: FarmCommand, seq?: number, sender?: FarmClient): string | null {
+    return this.apply(command, seq, sender).refusal
+  }
+
+  /** `run`, with all the rules said about it (what a theft took). */
+  private apply(command: FarmCommand, seq?: number, sender?: FarmClient): CommandOutcome {
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
-    if (outcome.refusal) return outcome.refusal
+    if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
+    if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
-    return null
+    return outcome
   }
 
   /** The player's own doc; for the owner, settled to now first (rested XP, the box at midnight). */
@@ -444,21 +556,51 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.run(this.tick())
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
+    this.sky.join(client)
   }
 
+  /**
+   * A visiting friend's fishing (#405), run on their own doc: their energy, XP, album and bag; the water and its fish
+   * are this farm's. The friend's doc is not touched. The answer goes to the visitor alone, as the owner's do.
+   */
+  private runForVisitor(client: FarmClient, command: VisitorCommand, seq: number): void {
+    const doc = this.docOf(client)
+    if (!doc) return
+    const visit: FarmState = { doc, ground: this.world.newGround(), waterBiome: this.farm.doc.farm.biome }
+    const { outcome, applied } = executeFarmCommand(visit, command, this.deps.now(), seq, this.deps.random)
+    if (outcome.refusal) {
+      this.refuse(client, seq, outcome.refusal)
+      return
+    }
+    this.deps.store.markPlayerDirty(doc.id)
+    client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+  }
+
+  /** The doc a seat plays on: the farm's for its owner, a visitor's own. */
+  private docOf(client: FarmClient): PlayerDoc | undefined {
+    const playerId = client.userData?.auth.playerId
+    return playerId === this.ownerId ? this.farm.doc : playerId ? this.deps.store.getPlayer(playerId) : undefined
+  }
+
+  /** A refusal carries the seat's whole doc, to start again from. */
   private refuse(client: FarmClient, seq: number, refusal: string): void {
-    const reply: RefusedMessage = { seq, refusal, doc: this.farm.doc, serverTime: this.deps.now() }
+    const doc = this.docOf(client)
+    if (!doc) return
+    const reply: RefusedMessage = { seq, refusal, doc, serverTime: this.deps.now() }
     client.send(FARM_MSG.refused, reply)
   }
 
   /**
    * The game sees the owner while they are here: rested XP stays fair and the box pays at midnight. With something in
-   * the box at midnight, Danilo comes for it: the box is paid when he reaches it, not before.
+   * the box or letters for the mailbox at midnight, Danilo comes for them: the box is paid when he reaches it and the
+   * letters go in when he reaches the mailbox (#289), not before.
    */
   private tickOwner(): void {
     if (!this.ownerClient() || this.danilo?.active) return
-    if (this.danilo && isShippingDue(this.farm.doc, this.deps.now())) {
-      this.danilo.start()
+    const stops = this.dueStops()
+    if (this.danilo && stops.length > 0) {
+      this.daniloBringsLetters = stops.some((stop) => stop.kind === 'mailbox')
+      this.danilo.start(stops)
       const index = Math.floor(this.deps.random() * DANILO_LINES.greet.length)
       this.broadcast(FARM_MSG.danilo, { line: 'greet', index, reis: 0 } satisfies DaniloSaidMessage)
       return
@@ -466,24 +608,46 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.run(this.tick())
   }
 
+  /** Where Danilo has something to do now: the box if it is due, the mailbox if letters are. */
+  private dueStops(): DaniloStop[] {
+    const now = this.deps.now()
+    const { box, mailbox } = this.daniloStops
+    const stops: DaniloStop[] = []
+    if (box && isShippingDue(this.farm.doc, now)) stops.push(box)
+    if (mailbox && areLettersDue(this.farm.doc, now)) stops.push(mailbox)
+    return stops
+  }
+
   // --- Danilo -------------------------------------------------------------------------------------------------------
 
   private makeDanilo(): DaniloVisit | undefined {
     const { map } = this
     const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
-    const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)?.position
-    if (!gate || !box) return undefined
-    const stand = standBeside(this.collision, box, DANILO_STAND_REACH)
-    return new DaniloVisit(this.state.danilo, gate, stand, box, this.collision)
+    if (!gate) return undefined
+    const stopAt = (kind: DaniloStop['kind'], piece: string, pauseMs: number): DaniloStop | undefined => {
+      const faces = map.pieces.find((placed) => placed.piece === piece)?.position
+      if (!faces) return undefined
+      return { kind, faces, pauseMs, stand: standBeside(this.collision, faces, DANILO_STAND_REACH) }
+    }
+    this.daniloStops = {
+      box: stopAt('box', FARM_PIECE.shippingBox, DANILO_BOX_PAUSE_MS),
+      mailbox: stopAt('mailbox', FARM_PIECE.mailbox, DANILO_MAILBOX_PAUSE_MS),
+    }
+    return new DaniloVisit(this.state.danilo, gate, this.collision)
   }
 
-  /** His round: at the box he collects and pays (the owner's coins fly), and the owner has been told in person. */
   private updateDanilo(deltaMs: number): void {
-    const now = this.deps.now()
-    if (this.danilo?.update(deltaMs, now) !== 'atBox') return
-    // The owner left meanwhile: nothing is paid in an empty farm; their note waits for the next entry.
+    const event = this.danilo?.update(deltaMs, this.deps.now())
+    // The owner left meanwhile: nothing is paid in an empty farm; their note and letters wait for the next entry.
     if (!this.ownerClient()) return
-    this.run(this.tick())
+    if (event === 'box') this.daniloAtBox()
+    else if (event === 'mailbox') this.daniloAtMailbox()
+  }
+
+  /** At the box he collects and pays (the owner's coins fly), and the owner has been told in person. */
+  private daniloAtBox(): void {
+    const now = this.deps.now()
+    this.run({ ...this.tick(), holdLetters: this.daniloBringsLetters })
     const payout = this.farm.doc.shipping.lastPayout
     const fresh = payout && !payout.seen && payout.day === brazilDay(now)
     const said: DaniloSaidMessage = fresh
@@ -493,13 +657,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (fresh) this.run({ type: 'readNote' })
   }
 
+  /** At the mailbox he puts the letters in (the flag goes up for the owner) and says so (#289). */
+  private daniloAtMailbox(): void {
+    this.daniloBringsLetters = false
+    const unread = unreadLetters(this.farm.doc).length
+    this.run(this.tick())
+    if (unreadLetters(this.farm.doc).length > unread)
+      this.broadcast(FARM_MSG.danilo, { line: 'letters', index: 0, reis: 0 } satisfies DaniloSaidMessage)
+  }
+
   /** The server's tick: where every farmer stands goes with it, so nothing grows under anyone (#147). */
   private tick(): TickCommand {
     const farmers = [...this.state.farmers.values()].map((farmer) => ({ u: farmer.x, v: farmer.y }))
     return { type: FARM_COMMAND.tick, farmers }
   }
 
-  /** Rocks grew by themselves: visitors see them and everyone walks round them. */
+  /** Rocks grew by themselves or a tree seed was planted: visitors see them and everyone walks round them. */
   private grew(ids: readonly number[]): void {
     const now = this.deps.now()
     for (const id of ids) this.setWild(id, now)
@@ -512,8 +685,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
-    // Cut weeds and stumps grow back with time.
-    for (const id of Object.keys(this.farm.doc.wilds)) this.setWild(Number(id), now)
+    this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
+    let grownChanged = false
+    for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {
+      if (this.setWild(id, now) && isGrownWildId(id)) grownChanged = true
+    }
+    // A planted seed that became a tree now blocks its footprint.
+    if (grownChanged) this.refreshCollision()
   }
 
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */
@@ -522,14 +701,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
   }
 
-  private setWild(pieceId: number, now: number): void {
+  /** Shows what stands on a wild piece now; returns whether its stage changed. */
+  private setWild(pieceId: number, now: number): boolean {
     // A thing that grew by itself and was cleared away is gone from the doc: gone from the view too.
     if (isGrownWildId(pieceId) && !this.farm.doc.wilds[pieceId]) {
-      this.state.wilds.delete(String(pieceId))
-      return
+      return this.state.wilds.delete(String(pieceId))
     }
-    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId)
-    if (!spot) return
+    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId, now)
+    if (!spot) return false
     const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
     const at = placeOfWild(this.farm.doc, pieceId)
     const view = this.state.wilds.get(String(pieceId))
@@ -538,13 +717,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         String(pieceId),
         new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
       )
-      return
+      return true
     }
+    const changed = view.stage !== stage
     // Assigning equal values sends nothing: the schema only encodes real changes.
     view.stage = stage
     view.moved = at !== null
     view.u = at?.u ?? 0
     view.v = at?.v ?? 0
+    return changed
   }
 
   private refreshCollision(): void {
@@ -592,9 +773,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     plot.water = view.water
     plot.cropId = view.cropId
     plot.stage = view.stage
+    plot.spare = view.spare
   }
 
   // --- Seats --------------------------------------------------------------------------------------------------------
+
+  private clientOf(sessionId: string): FarmClient | undefined {
+    return this.clients.find((client) => client.sessionId === sessionId)
+  }
 
   private ownerClient(): FarmClient | undefined {
     for (const client of this.clients) {
@@ -642,4 +828,12 @@ export function farmRoomWith(deps: FarmRoomDeps): new () => FarmRoom {
 
 function isSeq(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+function isStealRequest(value: unknown): value is StealRequest {
+  return isRecord(value) && Number.isInteger(value.u) && Number.isInteger(value.v)
+}
+
+function isCatchThiefRequest(value: unknown): value is CatchThiefRequest {
+  return isRecord(value) && typeof value.sessionId === 'string'
 }

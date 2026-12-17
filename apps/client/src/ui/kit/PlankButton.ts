@@ -1,9 +1,17 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
+import { HUD_FONT_KEY, ICONS_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { iconFrame } from '../icons'
+import { addScreenText } from '../paperSlice'
+import { centreInkOn } from '../textInk'
 import { CutPaper } from './CutPaper'
 import { pressFeel } from './feel'
+
+/** What a plank wears: an icon, a short word in the HUD's outlined font, or the icon before the word. */
+export type PlankFace = string | { icon?: string; text: string }
+
+/** Between a plank's icon and its word (screen px). */
+const FACE_GAP = 4
 
 /** How much of the plank's edge each cut corner keeps (screen px): its frame and grain ends. */
 const PLANK_CORNER = 8
@@ -13,11 +21,14 @@ const PLANK_CORNER = 8
  * its picture (CutPaper), so a row of small ones fits a paper. It answers on release and shrinks a little when pressed.
  */
 export class PlankButton {
-  private readonly body: Phaser.GameObjects.Container
+  /** The plank and its face, moved and shaken as one. */
+  readonly body: Phaser.GameObjects.Container
+  /** The word on the plank, when its face has one. */
+  private readonly word: Phaser.GameObjects.BitmapText | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
-    iconId: string,
+    face: PlankFace,
     size: { w: number; h: number },
     depth: number,
     onPress: () => void,
@@ -28,9 +39,12 @@ export class PlankButton {
       size.w,
       size.h,
     )
-    const icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
+    const parts = faceParts(scene, face)
+    this.word = parts.find(
+      (part): part is Phaser.GameObjects.BitmapText => part instanceof Phaser.GameObjects.BitmapText,
+    )
     this.body = scene.add
-      .container(0, 0, [...plank.parts, icon])
+      .container(0, 0, [...plank.parts, ...parts])
       .setScrollFactor(0)
       .setDepth(depth)
       .setSize(plank.width, plank.height)
@@ -60,12 +74,40 @@ export class PlankButton {
     this.body.setPosition(Math.round(x), Math.round(y))
   }
 
-  /** Fainter when it cannot be used now (a tap still answers why). */
-  setAlpha(alpha: number): void {
-    this.body.setAlpha(alpha)
+  get visible(): boolean {
+    return this.body.visible
   }
 
-  setVisible(visible: boolean): void {
-    this.body.setVisible(visible)
+  /** Fainter when it cannot be used now (a tap still answers why). */
+  setAlpha(alpha: number): this {
+    this.body.setAlpha(alpha)
+    return this
   }
+
+  setVisible(visible: boolean): this {
+    this.body.setVisible(visible)
+    return this
+  }
+
+  /** Writes another word on a plank that wears only a word (kept centred). */
+  setLabel(text: string): this {
+    if (this.word) centreInkOn(this.word.setText(text), 0, 0)
+    return this
+  }
+}
+
+/** The plank's face centred on (0, 0): the icon, the word, or both side by side. */
+function faceParts(scene: Phaser.Scene, face: PlankFace): Phaser.GameObjects.GameObject[] {
+  const { icon: iconId, text } = typeof face === 'string' ? { icon: face, text: '' } : face
+  const icon = iconId ? scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId)) : undefined
+  if (!text) return icon ? [icon] : []
+  const word = addScreenText(scene, HUD_FONT_KEY, text).setScrollFactor(1)
+  if (!icon) {
+    centreInkOn(word, 0, 0)
+    return [word]
+  }
+  const left = -Math.round((icon.width + FACE_GAP + word.width) / 2)
+  icon.setPosition(left + icon.width / 2, 0)
+  centreInkOn(word, left + icon.width + FACE_GAP + word.width / 2, 0)
+  return [icon, word]
 }

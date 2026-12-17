@@ -1,0 +1,84 @@
+{
+ "id": "minerio",
+ "label": "Minério",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Mine ore (#188): frames minerio-cobre, minerio-prata, minerio-ouro are the item ids; the base is the drawing.",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pedra+3",
+   "B": "@pedra+1",
+   "C": "@pedra+2",
+   "D": "@pedra",
+   "E": "@ardosia",
+   "F": "@ardosia+2",
+   "G": "@ardosia-1",
+   "H": "@pedra-1",
+   "I": "@ardosia+1",
+   "J": "@ardosia-2",
+   "K": "@algodao+3",
+   "L": "@couve",
+   "M": "@ardosia-3",
+   "N": "@pedra-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............ABB...............",
+   "............AACDDBBB............",
+   "..........AACCCDDDDDBBB.........",
+   "........AACCEEEDDDDDDDDBB.......",
+   ".......ACCFEGGGEDDDDDDDDH.......",
+   "......ACCFIGGGGJDDDDDDDDDB......",
+   "......ACEGKKJJJJGDDDDDDDDH......",
+   "......AEGGGJJJJLDDDDFFDDDH......",
+   ".....BDEGGGJJJMHHHHFIIEEHHD.....",
+   ".....BDEGGGJJMDHHHEGGKJJGHN.....",
+   "....BDDDEJJMMDDHHEGGGGJJMHN.....",
+   "....BDDDDDDDDDDHHEGGGGJMHHHD....",
+   "....BDDDDDDDDDDHHHEGGGJMLHHN....",
+   "...BDDDDDDDDFDDHHHEGGJMMHHN.....",
+   "...BDDDDDDDFKFDHHHHEJHHHHN......",
+   "....BDDDDDEGGGGHHHHHHHHHN.......",
+   ".....BDDDDDEGJDHHHHHHHHN........",
+   "......BDDDDDEDDHHHHHHHN.........",
+   ".......BDDDDDDDHHHHHHN..........",
+   "........BHHHHHHNNNNNN...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ },
+ "variants": {
+  "cobre": {
+   "label": "Minério de cobre",
+   "swap": {
+    "ardosia": "laranja"
+   }
+  },
+  "prata": {
+   "label": "Minério de prata",
+   "swap": {
+    "ardosia": "agua-brilho",
+    "couve": "algodao"
+   }
+  },
+  "ouro": {
+   "label": "Minério de ouro",
+   "swap": {
+    "ardosia": "milho",
+    "couve": "janela"
+   }
+  }
+ }
+}

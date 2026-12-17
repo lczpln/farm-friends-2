@@ -1,19 +1,33 @@
-import { doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import {
+  countOf,
+  doorCentre,
+  FARM_PIECE,
+  TREE_SEED,
+  WATERING_CAN_CHARGES,
+  worldToTile,
+  vec2,
+  type GameMap,
+  type MapDoor,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
+import { FISHING_TEXT } from '../constants/fishing'
 import {
   ACTION,
   ACTION_ICONS,
+  BUBBLE_LOCKED,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
+  WORK_STAND_TILES,
   ZONE_KIND,
+  type ActionId,
 } from '../constants/interaction'
-import { isWildAction, type WildAction } from '../constants/wilds'
+import { isWildAction, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
@@ -25,6 +39,7 @@ import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
+import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
@@ -32,6 +47,7 @@ import type { FarmHud } from '../ui/FarmHud'
 import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import type { TakenOverPanel } from '../ui/TakenOverPanel'
+import type { Toast } from '../ui/kit/Toast'
 import { doorOfTarget, fadeToMap } from '../world/travel'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { WorkQueue } from '../work/WorkQueue'
@@ -42,9 +58,20 @@ import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
+import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
+import type { AreaControl } from './AreaControl'
+import { AREA_TOOL_OF } from '../constants/workArea'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
+import type { FarmMailbox } from './FarmMailbox'
+import type { FarmChest } from './FarmChest'
+
+/** The mailbox's bubbles target (#289). */
+const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
+
+/** What a tool taken from the Bolsa was chosen on (no bubble opened). */
+const BAG_TARGET = 'bag'
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -75,14 +102,25 @@ export interface FarmTouchParts {
   costTag: EnergyCostTag
   hud: FarmHud
   bag: BagPanel
+  /** The gift paper over the Bolsa (#195). */
+  gifts: GiftFlow
   farmerPin: FarmerPin
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
+  toast: Toast
   danilo: () => DaniloOnFarm | undefined
   /** Tio Cedinho's tour box and its Pular button (#137). */
   tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: () => GardenGate | undefined
+  /** The owner's mailbox and its letters (#289). */
+  mailbox: () => FarmMailbox | undefined
+  /** The owner's Baú beside the house (#410). */
+  chest: () => FarmChest | undefined
+  /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
+  thefts: () => FarmThefts | undefined
+  /** The work area of the hoe and the can (#401): its pick and its outline. */
+  area: () => AreaControl | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -99,6 +137,8 @@ export class FarmTouch {
   private lastTapped: Interactable | undefined
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private readonly scratch = vec2()
+  /** A visitor was told once that clearing a friend's farm is not theirs (#405). */
+  private toldLocked = false
 
   constructor(private readonly parts: FarmTouchParts) {}
 
@@ -111,12 +151,16 @@ export class FarmTouch {
         p.chip.owns(o) ||
         p.hud.owns(o) ||
         p.bag.owns(o) ||
+        p.gifts.owns(o) ||
         p.farmerPin.owns(o) ||
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
         (p.danilo()?.owns(o) ?? false) ||
+        (p.area()?.owns(o) ?? false) ||
         (p.tour()?.owns(o) ?? false) ||
-        (p.gardenGate()?.owns(o) ?? false),
+        (p.gardenGate()?.owns(o) ?? false) ||
+        (p.mailbox()?.owns(o) ?? false) ||
+        (p.chest()?.owns(o) ?? false),
     )
   }
 
@@ -129,6 +173,11 @@ export class FarmTouch {
     if (p.fishing?.ownsTap(p.scene.time.now)) return
     if (p.pan.consumedGesture || this.startsOnUi(over)) return
     if (p.playBlocked()) return
+    // A tap beside the open fan of work areas only closes it (#401).
+    if (p.area()?.fanOpen) {
+      p.area()!.closeFan()
+      return
+    }
     if (p.bag.isOpen) {
       p.bag.close()
       return
@@ -138,6 +187,11 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    // The owner's tap on a friend in the act catches them (#191), before anything else it could open.
+    if (p.thefts()?.catchAt(tile)) {
+      p.bubbles.close()
+      return
+    }
     const cell = cellOf(tile.x, tile.y)
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
@@ -163,11 +217,34 @@ export class FarmTouch {
     else this.openNearest()
   }
 
-  /** One finger down and travelling while painting: mark the cell under it. Two fingers pan instead. */
+  /**
+   * A finger (or the mouse button) went down: with the hoe or the can in hand, the area it would work shows under it
+   * with its cost before it lifts (#401).
+   */
+  onPointerDown(pointer: Phaser.Input.Pointer, over: readonly Phaser.GameObjects.GameObject[]): void {
+    const p = this.parts
+    if (p.playBlocked() || !p.painter.isHolding || this.startsOnUi(over)) return
+    p.area()?.showAt(pointer)
+  }
+
+  /** The mouse wheel over the field steps the hoe's or the can's area (#401). */
+  onWheel(deltaY: number): void {
+    if (!this.parts.playBlocked()) this.parts.area()?.wheel(deltaY)
+  }
+
+  /**
+   * One finger down and travelling while painting: mark the cell under it. Two fingers pan instead. A mouse moving
+   * with no button down carries the area's outline (#401).
+   */
   onPointerMove(pointer: Phaser.Input.Pointer): void {
     const p = this.parts
-    if (!pointer.isDown || !p.painter.paintsOnDrag || p.pan.consumedGesture) return
+    if (!pointer.isDown) {
+      if (p.painter.isHolding && !p.playBlocked()) p.area()?.showAt(pointer)
+      return
+    }
+    if (!p.painter.paintsOnDrag || p.pan.consumedGesture) return
     if (Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY) <= TAP_MAX_TRAVEL_ART_PX) return
+    p.area()?.hide()
     p.bubbles.close()
     const world = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
     const tile = worldToTile(world.x, world.y, this.scratch)
@@ -178,6 +255,7 @@ export class FarmTouch {
   /** The finger lifted: a paint gesture ends. */
   onPointerUp(): void {
     const p = this.parts
+    p.area()?.hide()
     p.workFlow.startGesture()
     p.painter.release()
     if (!p.painter.isHolding) p.costTag.hide()
@@ -197,8 +275,12 @@ export class FarmTouch {
 
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
-    if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
-    else this.parts.audio.play(SOUND.denied)
+    if (this.lockedOnVisit(choice.action)) this.refuseOnVisit()
+    else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
+    else {
+      this.parts.audio.play(SOUND.denied)
+      if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
+    }
   }
 
   /** A bubble was chosen. */
@@ -226,6 +308,34 @@ export class FarmTouch {
     else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
+    else if (choice.action === ACTION.readLetter) {
+      p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
+    } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
+    else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
+    else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
+  }
+
+  /**
+   * The tree seed came out of the Bolsa (#150): the Bolsa closes, the seed is in the hand with its count on the chip,
+   * and taps or one-finger drags on the grass mark where to plant, as a seed of the Plantar arc does on the plots.
+   */
+  holdTreeSeed(): void {
+    const p = this.parts
+    if (!p.plots || p.playBlocked()) return
+    p.bag.close()
+    p.bubbles.close()
+    p.workFlow.startGesture()
+    p.walker.stopFollowing()
+    const choice: ChosenAction = {
+      target: BAG_TARGET,
+      action: ACTION.plantTree,
+      tile: vec2(p.player.position.x, p.player.position.y),
+      seedId: TREE_SEED.id,
+    }
+    this.lastAction = choice
+    p.painter.hold(choice.action, choice.seedId)
+    p.audio.play(SOUND.toolTaken)
+    p.chip.show(this.toolLook(choice))
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -239,6 +349,8 @@ export class FarmTouch {
     const p = this.parts
     p.painter.done()
     const tool = p.chip.putAway()
+    p.area()?.hide()
+    p.area()?.closeFan()
     p.costTag.hide()
     if (tool) p.feedback.emit('toolStowed', { iconId: tool.iconId, screenX: tool.x, screenY: tool.y })
   }
@@ -246,6 +358,8 @@ export class FarmTouch {
   private putToolDown(): void {
     const p = this.parts
     p.painter.done()
+    p.area()?.hide()
+    p.area()?.closeFan()
     p.chip.hide()
     p.costTag.hide()
   }
@@ -264,14 +378,53 @@ export class FarmTouch {
     if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
   }
 
-  /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
+  /**
+   * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
+   * offer actions that fit).
+   */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
-    if (!this.parts.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign only offers the walk.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
+    if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** The mailbox offers "Ler" while a letter is unread, else "Cartas" (#289). */
+  private mailboxTarget(target: Interactable): Interactable {
+    const hidden = this.parts.mailbox()?.hasUnread ? ACTION.letters : ACTION.readLetter
+    return { ...target, actions: target.actions.filter((action) => action !== hidden) }
+  }
+
+  /**
+   * A visitor walks and fishes; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191).
+   * Clearing bubbles stay, shown locked (#405), so the rule is seen before any tap.
+   */
+  private visitorTarget(target: Interactable, cell: Cell): Interactable {
+    const p = this.parts
+    const walk = target.actions.filter(
+      (action) => action === ACTION.walk || action === ACTION.fish || isWildAction(action),
+    )
+    const plot = target.target === `zone:${ZONE_KIND.plot}`
+    if (!plot || !p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) return { ...target, actions: walk }
+    const crop = p.crops.imageOn(cell.u, cell.v)
+    return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
+  }
+
+  /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
+  private goSteal(cell: Cell): void {
+    const p = this.parts
+    const cx = cell.u + 0.5
+    const cy = cell.v + 0.5
+    const { x, y } = p.player.position
+    const away = Math.hypot(x - cx, y - cy)
+    const share = away > WORK_STAND_TILES ? WORK_STAND_TILES / away : 1
+    p.walkTo(cx + (x - cx) * share, cy + (y - cy) * share, () => {
+      p.session.reportPosition(p.player.position, p.player.facing, false)
+      p.thefts()?.request(cell.u, cell.v)
+    })
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
@@ -284,11 +437,34 @@ export class FarmTouch {
     }
   }
 
-  /** Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach. */
+  /**
+   * Aumentar carries the next step's price (or the Nível it waits for) on a line under it, greyed when out of reach;
+   * Pescar on water the Nível doesn't open yet is greyed with that Nível under it (#404).
+   */
   private actionExtras(target: Interactable): ActionExtras {
-    if (!target.actions.includes(ACTION.growGarden)) return {}
-    const grow = this.parts.gardenGate()?.growBubble()
-    return grow ? { [ACTION.growGarden]: grow } : {}
+    const extras: ActionExtras = {}
+    if (target.actions.includes(ACTION.growGarden)) {
+      const grow = this.parts.gardenGate()?.growBubble()
+      if (grow) extras[ACTION.growGarden] = grow
+    }
+    const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
+    if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    for (const action of target.actions) if (this.lockedOnVisit(action)) extras[action] = { locked: true }
+    return extras
+  }
+
+  /** On a friend's farm a visitor only fishes (#405): clearing (cut, chop, gather, mine) shows locked. */
+  private lockedOnVisit(action: ActionId): boolean {
+    return !this.parts.session.canWork && isWildAction(action)
+  }
+
+  /** The soft no to a locked bubble: it shook; a quieter denied sound, and the line once per visit. */
+  private refuseOnVisit(): void {
+    const p = this.parts
+    p.audio.play(SOUND.denied, undefined, BUBBLE_LOCKED.deniedVolume)
+    if (this.toldLocked) return
+    this.toldLocked = true
+    p.toast.show(WILD_TEXT.lockedOnVisit, ACTION_ICONS[ACTION.fish])
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */
@@ -335,13 +511,20 @@ export class FarmTouch {
     const doc = this.parts.store.doc
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
-      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max } }
+      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max }, ...this.areaLook(choice) }
     }
     if (choice.seedId) {
-      const count = doc.inventory.find((s) => s.itemId === choice.seedId && s.quality === 0)?.qty ?? 0
+      const count = countOf(doc.inventory, choice.seedId)
       return { iconId: choice.seedId, count }
     }
-    return { iconId: ACTION_ICONS[choice.action] }
+    return { iconId: ACTION_ICONS[choice.action], ...this.areaLook(choice) }
+  }
+
+  /** The hoe or the can from bronze shows its work area on the chip (#401). */
+  private areaLook(choice: ChosenAction): Pick<ToolLook, 'area'> {
+    if (!AREA_TOOL_OF[choice.action]) return {}
+    const area = this.parts.area()?.slotShape(choice.action)
+    return area ? { area } : {}
   }
 
   /** The planting arc: the newest seeds the bag holds, with their counts. */

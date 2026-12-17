@@ -30,6 +30,13 @@ sfx("porta_fechar", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] }, rang
   at(0.2, baque(110, { body: 0.03, decay: 0.12, crack: 0.02, cutoff: 1200, vol: 0.9 })), at(0.23, toc(600, { vol: 0.5 })))
 sfx("porteira", { norm: -10, fx: [reverb({ size: 0.4, mix: 0.18 })] }, rangido(110, 170, 0.5, { cutoff: 700, vol: 0.3 }),
   at(0.55, baque(130, { body: 0.02, decay: 0.1, crack: 0.02, cutoff: 1500, vol: 0.7 })), at(0.58, toc(420, { vol: 0.5 })))
+// The Baú, a wooden chest by the house door (#410): a heavier lid than a door, a hollow wooden box under it.
+const caixaOca = (freq, o = {}) => tone({ wave: "triangle", freq, to: freq * 0.9, slide: 0.1, dur: 0.03, env: [0.001, 0.16, 0, 0.1], vol: o.vol ?? 0.4 })
+sfx("bau_abrir", { norm: -10, fx: [reverb({ size: 0.3, mix: 0.14 })] }, toc(900, { vol: 0.45 }),
+  at(0.04, rangido(95, 165, 0.42, { cutoff: 650, vol: 0.32 })), at(0.04, caixaOca(150, { vol: 0.25 })))
+sfx("bau_fechar", { norm: -10, fx: [reverb({ size: 0.3, mix: 0.14 })] }, rangido(170, 120, 0.16, { cutoff: 650, vol: 0.22 }),
+  at(0.16, baque(85, { body: 0.04, decay: 0.15, crack: 0.025, cutoff: 900, vol: 1 })), at(0.16, caixaOca(140, { vol: 0.5 })),
+  at(0.19, toc(820, { vol: 0.4 })))
 // A garden fence board landing a cell out (#139): a light wooden knock on a soft earth thud, a little grit.
 sfx("cerca_toc", { norm: -11, fx: [reverb({ size: 0.3, mix: 0.12 })] }, toc(380, { vol: 0.55 }),
   baque(115, { body: 0.02, decay: 0.07, crack: 0.03, cutoff: 1200, vol: 0.6 }),

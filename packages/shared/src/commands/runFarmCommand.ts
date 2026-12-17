@@ -8,20 +8,28 @@ import {
   refillCan,
   tillPlot,
   waterPlot,
+  FARM_REFUSAL,
   type FarmContext,
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
+import { deliverLetters, readLetter } from '../mail/letters'
+import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
-import type { CastLine } from '../player/PlayerDoc'
-import { touchPlayer } from '../progress/level'
+import type { CastLine, LevelProgress } from '../player/PlayerDoc'
+import { totalXpToReach, touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
+import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
+import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
+import { deliverForgeOrders, readForgeNote } from '../village/forge'
+import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -30,6 +38,8 @@ export interface CommandOutcome {
   harvest?: HarvestYield
   /** Réis the shipping box paid while settling. */
   paid?: number
+  /** Letters Danilo's round put in the mailbox while settling (#289). */
+  letters?: number
   /** The line just cast (its bite, as the server rolled it). */
   cast?: CastLine
   /** What reeling in caught, or how the fish got away. */
@@ -38,8 +48,23 @@ export interface CommandOutcome {
   cut?: CutResult
   /** The fence step the garden grew by (#139). */
   gardenStep?: GardenStep
+  /** The doc key of the tree seed just planted (#150). */
+  planted?: number
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
+  /** What a friend took from the plot (#191). */
+  stolen?: StolenUnit
+  /** The plots a till or water with an area worked (#401), centre first. */
+  worked?: AreaCell[]
+  /** Farm XP the command gave, whatever the work (#404: one Nível fed by all of it); absent when none. */
+  xpGain?: XpGain
+}
+
+export interface XpGain {
+  xp: number
+  levelsGained: number
+  /** The Nível after it. */
+  level: number
 }
 
 const ALLOWED: CommandOutcome = { refusal: null }
@@ -49,18 +74,30 @@ const ALLOWED: CommandOutcome = { refusal: null }
  * prediction and the server's truth; given the same doc, ground, time and dice it changes them the same way.
  */
 export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandOutcome {
+  const before = { ...ctx.doc.progress }
   const result = runRules(ctx, command)
-  if (result.refusal === null) advanceTour(ctx, command)
-  return result
+  if (result.refusal !== null) return result
+  advanceTour(ctx, command)
+  const xpGain = gainBetween(before, ctx.doc.progress)
+  return xpGain ? { ...result, xpGain } : result
+}
+
+/** The farm XP between two moments of a doc's progress, or null when none was gained. */
+function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null {
+  const xp = totalXpToReach(after.level) + after.xp - (totalXpToReach(before.level) + before.xp)
+  if (xp <= 0) return null
+  return { xp, levelsGained: after.level - before.level, level: after.level }
 }
 
 function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
   switch (command.type) {
     case FARM_COMMAND.till:
+      if (command.area) return areaOutcome(tillArea(ctx, command.u, command.v, command.area))
       return outcome(tillPlot(ctx, command.u, command.v))
     case FARM_COMMAND.plant:
       return outcome(plantSeed(ctx, command.u, command.v, command.seedId))
     case FARM_COMMAND.water:
+      if (command.area) return areaOutcome(waterArea(ctx, command.u, command.v, command.area))
       return outcome(waterPlot(ctx, command.u, command.v))
     case FARM_COMMAND.harvest: {
       const result = harvestPlot(ctx, command.u, command.v)
@@ -87,6 +124,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const result = cutWild(ctx, command.pieceId)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
+    case FARM_COMMAND.plantTree: {
+      const result = plantTree(ctx, command.u, command.v)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
+    }
     case FARM_COMMAND.growGarden: {
       const result = buyGardenStep(ctx)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
@@ -94,9 +135,22 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.readNote:
       markPayoutSeen(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.readThefts:
+      readTheftNote(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.readForge:
+      readForgeNote(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.readSmelt:
+      readSmelted(ctx.doc)
+      return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.robbed: {
+      const result = robPlot(ctx, command.u, command.v, command.thief, command.away)
+      return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
+    }
     case FARM_COMMAND.alimentar:
       return outcome(feedAnimal(ctx.doc, command.target))
     case FARM_COMMAND.pegarOvo:
@@ -105,18 +159,38 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(storeInSilo(ctx.doc, command.portions))
     case FARM_COMMAND.ordenhar:
       return outcome(milkAnimal(ctx.doc, command.animal))
+    case FARM_COMMAND.readLetter:
+      return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
+    case FARM_COMMAND.guardarNoBau:
+      return outcome(storeInChest(ctx.doc, command.index))
+    case FARM_COMMAND.pegarDoBau:
+      return outcome(takeOutOfChest(ctx.doc, command.index))
+    case FARM_COMMAND.guardarIguais:
+      return outcome(storeMatchingInChest(ctx.doc))
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
+      deliverForgeOrders(ctx.doc, ctx.now)
+      deliverSmelts(ctx.doc, ctx.now)
+      const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
-      if (paid === 0 && grown.length === 0) return ALLOWED
-      return { refusal: null, ...(paid > 0 && { paid }), ...(grown.length > 0 && { grown }) }
+      if (paid === 0 && grown.length === 0 && letters === 0) return ALLOWED
+      return {
+        refusal: null,
+        ...(paid > 0 && { paid }),
+        ...(grown.length > 0 && { grown }),
+        ...(letters > 0 && { letters }),
+      }
     }
   }
+}
+
+function areaOutcome(result: AreaCell[] | FarmRefusal): CommandOutcome {
+  return typeof result === 'string' ? { refusal: result } : { refusal: null, worked: result }
 }
 
 function outcome(refusal: FarmRefusal | null): CommandOutcome {

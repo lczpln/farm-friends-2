@@ -8,12 +8,15 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
-import { SMALL_TREE_REGROW_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
-import { placedSpot, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
+import { isSellableItem, itemInfo } from '../items/catalogue'
+import { TREE_SEED } from '../items/treeSeed'
+import { TREE_STUMP_REGROW_MS, TREE_STUMP_SAPLING_AT_MS, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { cutWild, type CutResult } from './wilds'
 
 const T0 = Date.UTC(2026, 11, 10, 12)
@@ -79,6 +82,18 @@ describe('cutting weeds with the foice', () => {
     expect(cutWild(ctx, WEEDS)).toBe(FARM_REFUSAL.nothingToCut)
   })
 
+  it('strikes nothing when the Bolsa has no room for the most it could give (#410)', () => {
+    const ctx = farm()
+    fillBag(ctx.doc)
+    expect(cutWild(ctx, TREE)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.energy.current).toBe(100)
+    expect(ctx.doc.wilds[TREE]).toBeUndefined()
+    // One free slot holds the tree's wood, but not the weeds' capim and the seed they may hide.
+    ctx.doc.inventory.pop()
+    expect(cutWild(ctx, WEEDS)).toBe(FARM_REFUSAL.bagFull)
+    expect(result(cutWild(ctx, TREE)).felled).toBe(false)
+  })
+
   it('sometimes finds a seed the player has unlocked (the server rolls it)', () => {
     const ctx = at(farm(), 0, () => 0)
     // Dice: capim amount, seed odds (0 < 15 %), which seed.
@@ -141,12 +156,101 @@ describe('chopping with the machado', () => {
     const ctx = farm()
     for (let i = 0; i < 3; i++) cutWild(ctx, TREE)
     const spot = wilds.get(TREE)!
-    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + SMALL_TREE_REGROW_MS).stage).toBe(WILD_FRAME.smallTree)
+    expect(wildNow(ctx.doc, ctx.ground, spot, T0 + TREE_STUMP_REGROW_MS).stage).toBe(WILD_FRAME.smallTree)
     cutWild(ctx, TREE)
     const pulled = result(cutWild(ctx, TREE))
     expect(pulled).toMatchObject({ felled: true, stage: WILD_FRAME.stump, standing: null })
     expect(pulled.drops[0]!.itemId).toBe(MATERIAL_ID.lenha)
     expect(wildNow(ctx.doc, ctx.ground, spot, T0 + 30 * DAY_MS).stage).toBeNull()
+  })
+})
+
+describe('stumps growing back and the tree seed (#149)', () => {
+  const fell = (ctx: FarmContext, id: number) => {
+    while (!result(cutWild(ctx, id)).felled);
+  }
+  const stageAt = (ctx: FarmContext, id: number, ms: number) =>
+    wildNow(ctx.doc, ctx.ground, wilds.get(id)!, T0 + ms).stage
+
+  it('never gives a seed for felling, even on the luckiest dice', () => {
+    const ctx = at(farm(), 0, () => 0)
+    ctx.doc.tools.tiers.machado = 1
+    for (const id of [TREE, BIG_TREE]) {
+      while (true) {
+        const cut = result(cutWild(ctx, id))
+        if (!cut.felled) continue
+        expect(cut.drops.map((drop) => drop.itemId)).toEqual([MATERIAL_ID.lenha])
+        break
+      }
+    }
+  })
+
+  it('gives a tree seed for about half the stumps pulled out (the server rolls it)', () => {
+    // Dice: lenha amount, then the seed's odds.
+    const lucky = at(farm(), 0, () => 0.49)
+    fell(lucky, STUMP)
+    expect(countOf(lucky.doc.inventory, TREE_SEED.id)).toBe(1)
+    const unlucky = at(farm(), 0, () => 0.5)
+    fell(unlucky, STUMP)
+    expect(countOf(unlucky.doc.inventory, TREE_SEED.id)).toBe(0)
+  })
+
+  it('shows the stump, then its sapling from day 3, then the same tree at day 5', () => {
+    const ctx = farm()
+    ctx.doc.tools.tiers.machado = 1
+    fell(ctx, TREE)
+    fell(ctx, BIG_TREE)
+    for (const [id, tree] of [
+      [TREE, WILD_FRAME.smallTree],
+      [BIG_TREE, 'pinheiro'],
+    ] as const) {
+      expect(stageAt(ctx, id, TREE_STUMP_SAPLING_AT_MS - 1)).toBe(WILD_FRAME.stump)
+      expect(stageAt(ctx, id, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, TREE_STUMP_REGROW_MS - 1)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, TREE_STUMP_REGROW_MS)).toBe(tree)
+    }
+  })
+
+  it("grows the map's own stump back from the farm's first day, into a small tree", () => {
+    const ctx = farm()
+    expect(stageAt(ctx, STUMP, 0)).toBe(WILD_FRAME.stump)
+    expect(stageAt(ctx, STUMP, TREE_STUMP_SAPLING_AT_MS)).toBe(WILD_FRAME.stumpSapling)
+    expect(stageAt(ctx, STUMP, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    // Felled again, it leaves its stump, which grows back the same way.
+    const later = at(ctx, TREE_STUMP_REGROW_MS)
+    fell(later, STUMP)
+    expect(stageAt(later, STUMP, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.stump)
+    expect(stageAt(later, STUMP, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+  })
+
+  it("lets the room follow the map's untouched stumps as they grow", () => {
+    expect(wildIdsTimeChanges(farm().doc, wilds)).toContain(STUMP)
+  })
+
+  it('keeps growing a stump struck once and left, and keeps its sapling in the doc as the stump', () => {
+    const ctx = farm()
+    fell(ctx, TREE)
+    const sapling = at(ctx, TREE_STUMP_SAPLING_AT_MS)
+    expect(result(cutWild(sapling, TREE))).toMatchObject({ felled: false, stage: WILD_FRAME.stumpSapling })
+    expect(ctx.doc.wilds[TREE]).toMatchObject({ stage: WILD_FRAME.stump, hits: 1, regrowAt: T0 + TREE_STUMP_REGROW_MS })
+    expect(stageAt(ctx, TREE, TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+    // The tree that grew back starts with no blows, and a blow on it does not bring the stump back.
+    const grown = at(ctx, TREE_STUMP_REGROW_MS)
+    expect(result(cutWild(grown, TREE))).toMatchObject({ felled: false, hitsLeft: 2 })
+    expect(stageAt(ctx, TREE, 2 * TREE_STUMP_REGROW_MS)).toBe(WILD_FRAME.smallTree)
+  })
+
+  it('pulls a stump with its sapling like a stump, and nothing grows there again', () => {
+    const ctx = at(farm(), TREE_STUMP_SAPLING_AT_MS)
+    const first = result(cutWild(ctx, STUMP))
+    expect(first.stage).toBe(WILD_FRAME.stumpSapling)
+    expect(result(cutWild(ctx, STUMP))).toMatchObject({ felled: true, standing: null })
+    expect(stageAt(ctx, STUMP, 30 * DAY_MS)).toBeNull()
+  })
+
+  it('sells the tree seed at the box for 5 réis', () => {
+    expect(itemInfo(TREE_SEED.id)).toMatchObject({ name: 'Semente de árvore', sellPrice: 5 })
+    expect(isSellableItem(TREE_SEED.id)).toBe(true)
   })
 
   it('refuses big trees until the bronze axe', () => {
@@ -195,8 +299,8 @@ describe('a wild thing the doc has moved (#146)', () => {
     const ctx = movedFarm()
     const spot = wilds.get(TREE)!
     expect(placedSpot(ctx.doc, spot)).toMatchObject({ position: { x: 4.5, y: 7.5 }, u: 4, v: 7 })
-    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7).map((s) => s.id)).toEqual([TREE])
-    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6)).toEqual([])
+    expect(wildSpotsInCell(ctx.doc, wilds, 4, 7, ctx.now).map((s) => s.id)).toEqual([TREE])
+    expect(wildSpotsInCell(ctx.doc, wilds, 6, 6, ctx.now)).toEqual([])
     result(cutWild(ctx, TREE))
     expect(ctx.doc.wilds[TREE]).toMatchObject({ hits: 1, at: MOVED })
   })
