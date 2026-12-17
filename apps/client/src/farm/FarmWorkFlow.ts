@@ -10,7 +10,15 @@ import {
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { WORK_LOOK } from '../constants/effects'
-import { ACTION, ACTION_ICONS, WORK_MARK_NO_ENERGY, ZONE_KIND, type ActionId } from '../constants/interaction'
+import { GARDEN_GATE } from '../constants/gardenGate'
+import {
+  ACTION,
+  ACTION_ICONS,
+  WORK_MARK_NO_ENERGY,
+  WORK_MARK_REFUSED,
+  ZONE_KIND,
+  type ActionId,
+} from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
 import { WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
@@ -40,6 +48,8 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
 const CELL_CENTRE = 0.5
 
 export interface FarmWorkParts {
+  /** Tilling outside the garden fence: the gate's sign shows when the fence grows (#139). */
+  pulseGardenSign: () => void
   /** The owner's plots; a visitor has none and works nothing. */
   plots: FarmPlots | undefined
   work: WorkQueue
@@ -128,6 +138,13 @@ export class FarmWorkFlow {
       if (fromDrag) return
       audio.play(SOUND.denied)
       if (cell) work.refuse(cell)
+      return
+    }
+    if (refusal === FARM_REFUSAL.outsideGarden) {
+      if (fromDrag) return
+      audio.play(SOUND.denied)
+      if (cell) work.refuse(cell, { ...WORK_MARK_REFUSED, tint: GARDEN_GATE.outsideMarkTint })
+      this.parts.pulseGardenSign()
       return
     }
     if (refusal === FARM_REFUSAL.noEnergy) {

@@ -1,5 +1,7 @@
 import { doesPolygonOverlapRect, type GroundPolygon } from '../collision/polygon'
 import { ZONE_KIND } from '../constants/reach'
+import { fieldZoneOrigin } from '../farming/garden'
+import { fenceCellsOfEveryStep } from '../farming/gardenFence'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { coverOf, type Cover } from './pieceBoxes'
 import { isWildFrame } from './wildSheets'
@@ -59,7 +61,7 @@ export function cellsOfPiece(piece: Pick<MapPiece, 'position' | 'footprint'>): C
 
 /**
  * What of a farm map stays put while wild things grow (#147): cells under the footprint of a piece that is not wild
- * (house, well, fence), the map's extra blockers (water's edge), and cells where nothing may grow even when empty (near the
+ * (house, well), the garden fence at every step, the map's extra blockers (water's edge), and cells where nothing may grow even when empty (near the
  * gate, the field the fenced garden grows in). Built once per map.
  */
 export class GrowthGround {
@@ -118,6 +120,9 @@ export function growthGroundOf(map: GameMap): GrowthGround {
     if (zone.kind !== ZONE_KIND.plot) continue
     for (const cell of cellsUnder(zone.area)) ground.close(cell.u, cell.v)
   }
+  // The garden's fence is drawn from the doc, not the map: what its runs stand on at any step stays free (#314).
+  const origin = fieldZoneOrigin(map)
+  if (origin) for (const cell of fenceCellsOfEveryStep(origin)) ground.take(cell.u, cell.v)
   return ground
 }
 

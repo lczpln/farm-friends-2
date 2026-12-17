@@ -36,6 +36,7 @@ import type { WorldWalker } from '../world/WorldWalker'
 import type { WorkQueue } from '../work/WorkQueue'
 import type { CropLayer } from './CropLayer'
 import type { DaniloOnFarm } from './DaniloOnFarm'
+import type { GardenGate } from './GardenGate'
 import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
@@ -76,6 +77,8 @@ export interface FarmTouchParts {
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
   danilo: () => DaniloOnFarm | undefined
+  /** The garden gate's sign and its show (#139). */
+  gardenGate: () => GardenGate | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -107,7 +110,8 @@ export class FarmTouch {
         p.farmerPin.owns(o) ||
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
-        (p.danilo()?.owns(o) ?? false),
+        (p.danilo()?.owns(o) ?? false) ||
+        (p.gardenGate()?.owns(o) ?? false),
     )
   }
 

@@ -1,4 +1,5 @@
 import { atDensity } from '@ff2/shared'
+import { GARDEN_GATE } from './gardenGate'
 import { XP_RING_COLOURS } from './hud'
 
 /**
@@ -11,6 +12,9 @@ export const LEVEL_UP = {
   title: (level: number) => `Nível ${level}!`,
   energyLabel: (amount: number) => `+${amount} energia`,
   energyIcon: 'energia',
+  /** A fence step opened (#140): the gate's fence icon; the tag flies to the sign's bubble, or shrinks where it is. */
+  plotLabel: 'Horta maior',
+  plotIcon: GARDEN_GATE.icon,
   /** Over the HUD and the Bolsa (their layers stay under 40): the stand-in medal, its rays and the unlocks. */
   layer: { catcher: 60, veil: 61, farmer: 62, rays: 63, medal: 64, number: 65, unlock: 66, sparks: 67 },
   /** The world steps back so the gold stands out, but stays in view (critic r2). */
@@ -45,6 +49,9 @@ export const LEVEL_UP = {
   /** Half the icon as shown: a 32 px icon at twice its size. */
   unlockIconHalf: atDensity(16),
   unlockGap: atDensity(72),
+  /** Between two tags side by side, and from one row of unlocks to the next (icon and tag, #140). */
+  unlockSpacing: atDensity(6),
+  unlockRowStep: atDensity(50),
   unlockRowGap: atDensity(16),
   unlockMargin: atDensity(16),
   /** The tag touches the icon's foot, over its clear bottom rows (critic: a gap made it read as loose). */
@@ -58,6 +65,8 @@ export const LEVEL_UP = {
   homeMs: 520,
   homeArc: atDensity(20),
   homeEveryMs: 120,
+  /** The garden's tag leaves this much later, so it is the last to land (on the gate sign, #140). */
+  gardenHomeLagMs: 120,
   homeEndScale: 0.5,
   medalHomeDelayMs: 160,
   medalHomeMs: 460,

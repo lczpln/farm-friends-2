@@ -18,7 +18,7 @@ import { FloatingLabels } from '../ui/kit/FloatingLabels'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { Toast } from '../ui/kit/Toast'
 import { Veil } from '../ui/kit/Veil'
-import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
+import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
 import { createFarmBagViews, type FarmBagViews } from './bagViews'
@@ -38,6 +38,8 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
+  /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
+  garden: () => LevelUpGarden | undefined
 }
 
 /** The farm's screen-fixed interface: the HUD, the tool chip, the bag, notices, the level-up show and their feedback. */
@@ -54,6 +56,8 @@ export class FarmUi {
   readonly levelUp: LevelUpCelebration
   /** Icons flying across the screen (harvests into the bag, coins into the réis). */
   readonly flying: FlyingIcons
+  /** Words rising from where something happened ("+12 XP", "-2", a price paid). */
+  readonly labels: FloatingLabels
 
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
@@ -83,6 +87,7 @@ export class FarmUi {
       (id) => this.audio.play(id),
     )
     this.flying = new FlyingIcons(scene)
+    this.labels = new FloatingLabels(scene)
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
@@ -96,10 +101,11 @@ export class FarmUi {
       farmerFeet: () => space.toScreen(player.sprite),
       hopFarmer: (look) => player.hop(look),
       raiseFarmer: (depth) => player.setRaised(depth),
+      garden: parts.garden,
     })
     new FarmFeel(feedback, {
       flying: this.flying,
-      labels: new FloatingLabels(scene),
+      labels: this.labels,
       stars: new StarReveal(scene),
       levelUp: this.levelUp,
       toast: this.toast,
