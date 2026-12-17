@@ -3,11 +3,11 @@
  "variant": "escura",
  "frameArt": [
   119,
-  95
+  108
  ],
  "pivot": [
   59,
-  63
+  76
  ],
  "pixelScale": 2,
  "rows": [
@@ -296,12 +296,80 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "lancar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    160,
+    60,
+    90,
+    120
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "pescar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    260,
+    240,
+    260,
+    240
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "puxar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    90,
+    110,
+    90,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
-  "atlas": "personagens/mulher_escura.png",
+  "atlas": "personagens/mulher_escura/corpo.png",
   "atlasScreen": "personagens/mulher_escura/corpo@2x.png",
-  "sheet": "personagens/mulher_escura/corpo.json",
+  "sheet": "personagens/mulher/corpo.json",
   "shadow": "personagens/mulher/corpo_sombra.png"
  },
  "layers": [
@@ -833,6 +901,161 @@
      "atlas": "personagens/mulher_escura/lampiao.png",
      "atlasScreen": "personagens/mulher_escura/lampiao@2x.png",
      "sheet": "personagens/mulher/lampiao.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-enxada",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/mao-enxada.png",
+     "atlasScreen": "personagens/mulher_escura/mao-enxada@2x.png",
+     "sheet": "personagens/mulher/mao-enxada.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/mulher_escura/mao-enxada_bronze.png",
+     "atlasScreen": "personagens/mulher_escura/mao-enxada_bronze@2x.png",
+     "sheet": "personagens/mulher/mao-enxada_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/mulher_escura/mao-enxada_prata.png",
+     "atlasScreen": "personagens/mulher_escura/mao-enxada_prata@2x.png",
+     "sheet": "personagens/mulher/mao-enxada_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/mulher_escura/mao-enxada_ouro.png",
+     "atlasScreen": "personagens/mulher_escura/mao-enxada_ouro@2x.png",
+     "sheet": "personagens/mulher/mao-enxada_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-machado",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/mao-machado.png",
+     "atlasScreen": "personagens/mulher_escura/mao-machado@2x.png",
+     "sheet": "personagens/mulher/mao-machado.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/mulher_escura/mao-machado_bronze.png",
+     "atlasScreen": "personagens/mulher_escura/mao-machado_bronze@2x.png",
+     "sheet": "personagens/mulher/mao-machado_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/mulher_escura/mao-machado_prata.png",
+     "atlasScreen": "personagens/mulher_escura/mao-machado_prata@2x.png",
+     "sheet": "personagens/mulher/mao-machado_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/mulher_escura/mao-machado_ouro.png",
+     "atlasScreen": "personagens/mulher_escura/mao-machado_ouro@2x.png",
+     "sheet": "personagens/mulher/mao-machado_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-picareta",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/mao-picareta.png",
+     "atlasScreen": "personagens/mulher_escura/mao-picareta@2x.png",
+     "sheet": "personagens/mulher/mao-picareta.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/mulher_escura/mao-picareta_bronze.png",
+     "atlasScreen": "personagens/mulher_escura/mao-picareta_bronze@2x.png",
+     "sheet": "personagens/mulher/mao-picareta_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/mulher_escura/mao-picareta_prata.png",
+     "atlasScreen": "personagens/mulher_escura/mao-picareta_prata@2x.png",
+     "sheet": "personagens/mulher/mao-picareta_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/mulher_escura/mao-picareta_ouro.png",
+     "atlasScreen": "personagens/mulher_escura/mao-picareta_ouro@2x.png",
+     "sheet": "personagens/mulher/mao-picareta_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-regador",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/mao-regador.png",
+     "atlasScreen": "personagens/mulher_escura/mao-regador@2x.png",
+     "sheet": "personagens/mulher/mao-regador.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/mulher_escura/mao-regador_bronze.png",
+     "atlasScreen": "personagens/mulher_escura/mao-regador_bronze@2x.png",
+     "sheet": "personagens/mulher/mao-regador_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/mulher_escura/mao-regador_prata.png",
+     "atlasScreen": "personagens/mulher_escura/mao-regador_prata@2x.png",
+     "sheet": "personagens/mulher/mao-regador_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/mulher_escura/mao-regador_ouro.png",
+     "atlasScreen": "personagens/mulher_escura/mao-regador_ouro@2x.png",
+     "sheet": "personagens/mulher/mao-regador_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-vara",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher_escura/mao-vara.png",
+     "atlasScreen": "personagens/mulher_escura/mao-vara@2x.png",
+     "sheet": "personagens/mulher/mao-vara.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/mulher_escura/mao-vara_bronze.png",
+     "atlasScreen": "personagens/mulher_escura/mao-vara_bronze@2x.png",
+     "sheet": "personagens/mulher/mao-vara_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/mulher_escura/mao-vara_prata.png",
+     "atlasScreen": "personagens/mulher_escura/mao-vara_prata@2x.png",
+     "sheet": "personagens/mulher/mao-vara_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/mulher_escura/mao-vara_ouro.png",
+     "atlasScreen": "personagens/mulher_escura/mao-vara_ouro@2x.png",
+     "sheet": "personagens/mulher/mao-vara_ouro.json"
     }
    ]
   }

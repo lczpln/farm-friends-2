@@ -1,0 +1,99 @@
+{
+ "id": "mao-enxada",
+ "label": "Enxada na mão (arar)",
+ "slot": "tool",
+ "layer": 15,
+ "slots": [
+  "cabo",
+  "lamina",
+  "olho"
+ ],
+ "colors": {
+  "cabo": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.12
+   }
+  },
+  "lamina": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.22
+   }
+  },
+  "olho": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.22
+   }
+  }
+ },
+ "variants": {
+  "bronze": {
+   "colors": {
+    "lamina": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.06,
+      "brightness": 0.02
+     }
+    },
+    "olho": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.06,
+      "brightness": 0.02
+     }
+    }
+   }
+  },
+  "prata": {
+   "colors": {
+    "lamina": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.06,
+      "brightness": -0.13
+     }
+    },
+    "olho": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.06,
+      "brightness": -0.13
+     }
+    }
+   }
+  },
+  "ouro": {
+   "colors": {
+    "lamina": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.06,
+      "brightness": -0.08
+     }
+    },
+    "olho": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.06,
+      "brightness": -0.08
+     }
+    }
+   }
+  }
+ },
+ "note": "The tool held in its work cycle (characters homem/mulher \"tools\"), its own layer so the game lays the metal of the tier the player owns (#420): the base is ferro (the start), the variants bronze, prata, ouro swap the metal as the tier icons do (art/icons/ferramenta-*.json)."
+}

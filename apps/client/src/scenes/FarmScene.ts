@@ -66,6 +66,7 @@ import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { reportClientError } from '../debug/errorReporter'
 import { Player } from '../entities/Player'
+import { heldToolsKey } from '../entities/heldTools'
 import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots } from '../farm/FarmPlots'
 import { WaterOutlines } from '../farm/WaterOutlines'
@@ -88,7 +89,9 @@ import { WorkQueue } from '../work/WorkQueue'
 import { WorkEffects } from '../farm/WorkEffects'
 import { FigureComings } from '../net/FigureComings'
 import { XpTally } from '../farm/XpTally'
-import { FishingSpot } from '../fishing/FishingSpot'
+import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
+import { CHARACTER_CYCLE } from '../constants/character'
+import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
@@ -393,7 +396,11 @@ export class FarmScene extends Phaser.Scene {
       onRefuse: (choice) => this.touch.onBubbleRefused(choice),
     })
 
-    this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
+    this.player = new Player(this, spawn, this.map.collision, this.store.doc.look, this.store.doc.tools.tiers)
+    this.store.watch(
+      (doc) => heldToolsKey(doc.tools.tiers),
+      () => this.player.wearTools(this.store.doc.tools.tiers),
+    )
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
@@ -496,6 +503,10 @@ export class FarmScene extends Phaser.Scene {
         this.feedback.emit('bagFull', { screenX: farmer.x, screenY: farmer.headTop })
       },
       xp: new XpTally(this.feedback),
+      angler: {
+        pose: (state) => this.poseAngler(state),
+        rodTip: () => this.player.pointOf(ROD.tipPoint),
+      },
     })
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
     this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
@@ -800,6 +811,15 @@ export class FarmScene extends Phaser.Scene {
     } catch (error) {
       reportClientError(error)
     }
+  }
+
+  /** The farmer with the rod (#420): casts, holds it out, hauls while a fish fights, puts it away. */
+  private poseAngler(state: FishingState): void {
+    const player = this.player
+    if (state === FISHING_STATE.casting) player.startWorkThen(CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish)
+    else if (state === FISHING_STATE.fighting) player.loopWork(CHARACTER_CYCLE.reel)
+    else if (state === FISHING_STATE.reeling) player.loopWork(CHARACTER_CYCLE.fish)
+    else if (state === FISHING_STATE.idle) player.endWork()
   }
 
   private step(deltaMs: number): void {

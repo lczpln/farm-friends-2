@@ -29,6 +29,10 @@ export const BOBBER = {
   handLiftPx: atDensity(14),
   colours: { top: 0xd8402c, bottom: 0xf6ead0, line: 0xf6ead0, outline: 0x30140f },
   lineAlpha: 0.7,
+  /** A slack line from the rod's tip sags this far at its middle (critic #420); a bite pulls it taut. */
+  lineSagPx: atDensity(8),
+  /** The sagging line is drawn as this many straight pieces. */
+  lineSegments: 12,
 } as const
 
 /**
@@ -113,3 +117,12 @@ export const FISHING_TEXT = {
 /** A reel the server found early (clock drift) is sent again after this long, this many times at most. */
 export const REEL_RETRY_MS = 1000
 export const REEL_RETRIES = 3
+
+/**
+ * The rod in the farmer's hand (#420): the line leaves its tip (the character sheets' point), and shows once the cast
+ * throws it: the `cast` event of the `lancar` cycle (art/characters/*.json, checked by fishingTiming.test.ts).
+ */
+export const ROD = {
+  tipPoint: 'vara.ponta',
+  lineAfterMs: 360,
+} as const

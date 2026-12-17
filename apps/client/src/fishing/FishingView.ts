@@ -70,6 +70,17 @@ export class FishingView {
     this.bobber.y = bobberY
   }
 
+  /** The line now leaves this point (world px): the rod's tip as the farmer moves it. */
+  moveHand(x: number, y: number): void {
+    this.hand.x = x
+    this.hand.y = y
+  }
+
+  /** No line yet: the rod is still throwing it. */
+  clearLine(): void {
+    this.world.clear()
+  }
+
   /**
    * The line in the water: floating (`bite` = 0) or pulled under by a bite (0-1). `biteAgeMs` is how long the fish
    * has been biting (null while it has not): splash rings spread from the bobber meanwhile.
@@ -81,8 +92,7 @@ export class FishingView {
     const x = Math.round(this.bobber.x)
     const y = Math.round(this.bobber.y + bob + bite * BOBBER.dipPx + twitch)
     if (biteAgeMs !== null) this.drawSplash(g, biteAgeMs)
-    g.lineStyle(1, BOBBER.colours.line, BOBBER.lineAlpha)
-    g.lineBetween(this.hand.x, this.hand.y, x, y - BOBBER.radius)
+    this.drawSaggingLine(g, x, y - BOBBER.radius, BOBBER.lineSagPx * (1 - bite))
     const r = BOBBER.radius
     g.fillStyle(BOBBER.colours.outline).fillCircle(x, y, r + 1)
     g.fillStyle(BOBBER.colours.bottom).fillCircle(x, y, r)
@@ -198,6 +208,23 @@ export class FishingView {
 
   private barTop(cy: number): number {
     return cy + FIGHT_VIEW.ringRadius + FIGHT_VIEW.bar.gap
+  }
+
+  /** The line from the rod's tip to (x, y), hanging `sag` px at its middle: a quadratic curve in straight pieces. */
+  private drawSaggingLine(g: Phaser.GameObjects.Graphics, x: number, y: number, sag: number): void {
+    const { x: x0, y: y0 } = this.hand
+    // The control point of a curve whose middle hangs `sag` below the chord's middle.
+    const cx = (x0 + x) / 2
+    const cy = (y0 + y) / 2 + sag * 2
+    g.lineStyle(1, BOBBER.colours.line, BOBBER.lineAlpha)
+    g.beginPath()
+    g.moveTo(x0, y0)
+    for (let i = 1; i <= BOBBER.lineSegments; i++) {
+      const t = i / BOBBER.lineSegments
+      const u = 1 - t
+      g.lineTo(u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y)
+    }
+    g.strokePath()
   }
 
   private drawSplash(g: Phaser.GameObjects.Graphics, ageMs: number): void {
