@@ -14,6 +14,11 @@ export interface DaniloNoteContent {
   reis: number
 }
 
+/** Or what he saw while the owner was away: who took what from the plots (#191), one line each. */
+export interface DaniloNoteLines {
+  lines: readonly string[]
+}
+
 /** The pressed slot's picture under each item (the Bolsa's look, at the note's slot size). */
 const SLOT_KEY = 'danilo-note-slot'
 
@@ -38,6 +43,7 @@ export class DaniloNote {
   private readonly paid: Phaser.GameObjects.BitmapText
   private readonly more: Phaser.GameObjects.BitmapText
   private readonly row: Phaser.GameObjects.Container
+  private readonly lines: Phaser.GameObjects.BitmapText
   private open = false
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
@@ -67,6 +73,13 @@ export class DaniloNote {
     this.coin = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)).setOrigin(0, 0.5)
     this.more = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0.5)
     this.row = scene.add.container(0, 0)
+    this.lines = scene.add
+      .bitmapText(0, 0, LABEL_FONT_KEY, '')
+      .setOrigin(0.5, 0.5)
+      .setCenterAlign()
+      .setLineSpacing(DANILO_NOTE_LOOK.lineGap)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(DANILO_NOTE_LOOK.ink)
     this.note = scene.add
       .container(0, 0, [
         this.paper,
@@ -74,6 +87,7 @@ export class DaniloNote {
         this.pin(-halfH),
         title,
         this.row,
+        this.lines,
         this.coin,
         this.paid,
         this.more,
@@ -94,10 +108,11 @@ export class DaniloNote {
     return gameObject === this.dim || gameObject === this.paper
   }
 
-  show(content: DaniloNoteContent, onClosed: (coinAt: { x: number; y: number }) => void): void {
+  show(content: DaniloNoteContent | DaniloNoteLines, onClosed: (coinAt: { x: number; y: number }) => void): void {
     this.onClosed = onClosed
     this.open = true
-    this.fill(content)
+    if ('lines' in content) this.fillLines(content.lines)
+    else this.fill(content)
     const { width, height } = this.scene.scale
     const { motion, tiltDegrees } = DANILO_NOTE_LOOK
     this.dim.setSize(width, height).setVisible(true).setAlpha(0)
@@ -120,8 +135,31 @@ export class DaniloNote {
     })
   }
 
+  /** His lines in the paper's middle, under the title; the row and the paid line stay hidden. */
+  private fillLines(lines: readonly string[]): void {
+    const { maxLines } = DANILO_NOTE_LOOK
+    const shown = lines.length > maxLines ? [...lines.slice(0, maxLines - 1), `+${lines.length - maxLines + 1}`] : lines
+    this.setPaidShown(false)
+    // A long name wraps inside the paper's margins.
+    const maxWidth = this.paper.width - 2 * DANILO_NOTE_LOOK.padding
+    this.lines
+      .setMaxWidth(maxWidth)
+      .setText(shown.join('\n'))
+      .setPosition(0, DANILO_NOTE_LOOK.linesDrop)
+      .setVisible(true)
+  }
+
+  private setPaidShown(shown: boolean): void {
+    this.row.setVisible(shown)
+    this.coin.setVisible(shown)
+    this.paid.setVisible(shown)
+    this.more.setVisible(shown)
+  }
+
   /** Lays out what he took and what he paid on the paper. */
   private fill(content: DaniloNoteContent): void {
+    this.setPaidShown(true)
+    this.lines.setVisible(false)
     const look = DANILO_NOTE_LOOK
     const counts = countsByItem(content.items)
     const shown = counts.length > look.maxIcons ? counts.slice(0, look.maxIcons - 1) : counts

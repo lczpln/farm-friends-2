@@ -37,6 +37,8 @@ export const ACTION = {
   growGarden: 'grow-garden',
   /** Give réis at the chapel's donation box in the village (#174). */
   donate: 'donate',
+  /** A visiting friend takes a unit from a ripe plot (#191). */
+  steal: 'steal',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -107,6 +109,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   donate: 'Doar',
+  steal: 'Pegar',
 }
 
 /**
@@ -137,6 +140,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
+  steal: 'saco',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

@@ -11,6 +11,7 @@ import {
   GARDEN_SIGN_TARGET,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
+  WORK_STAND_TILES,
   ZONE_KIND,
 } from '../constants/interaction'
 import { isWildAction, type WildAction } from '../constants/wilds'
@@ -42,6 +43,7 @@ import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
+import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
@@ -83,6 +85,8 @@ export interface FarmTouchParts {
   tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: () => GardenGate | undefined
+  /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
+  thefts: () => FarmThefts | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -138,6 +142,11 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    // The owner's tap on a friend in the act catches them (#191), before anything else it could open.
+    if (p.thefts()?.catchAt(tile)) {
+      p.bubbles.close()
+      return
+    }
     const cell = cellOf(tile.x, tile.y)
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
@@ -226,6 +235,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
+    else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -264,14 +274,41 @@ export class FarmTouch {
     if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
   }
 
-  /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
+  /**
+   * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
+   * offer actions that fit).
+   */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
-    if (!this.parts.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign only offers the walk.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** A visitor walks; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191). */
+  private visitorTarget(target: Interactable, cell: Cell): Interactable {
+    const p = this.parts
+    const walk = target.actions.filter((action) => action === ACTION.walk)
+    const plot = target.target === `zone:${ZONE_KIND.plot}`
+    if (!plot || !p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) return { ...target, actions: walk }
+    const crop = p.crops.imageOn(cell.u, cell.v)
+    return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
+  }
+
+  /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
+  private goSteal(cell: Cell): void {
+    const p = this.parts
+    const cx = cell.u + 0.5
+    const cy = cell.v + 0.5
+    const { x, y } = p.player.position
+    const away = Math.hypot(x - cx, y - cy)
+    const share = away > WORK_STAND_TILES ? WORK_STAND_TILES / away : 1
+    p.walkTo(cx + (x - cx) * share, cy + (y - cy) * share, () => {
+      p.session.reportPosition(p.player.position, p.player.facing, false)
+      p.thefts()?.request(cell.u, cell.v)
+    })
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */

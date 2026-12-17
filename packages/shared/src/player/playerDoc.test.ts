@@ -144,4 +144,13 @@ describe('upgradePlayerDoc', () => {
     expect(doc).toEqual(playedDoc())
     expect(doc.donated).toBe(0)
   })
+
+  it('upgrades a version 13 doc: no thefts noted for Danilo yet', () => {
+    const v13 = { ...playedDoc(), v: 13 }
+    const steal: Record<string, unknown> = { ...v13.steal }
+    delete steal.robbed
+    const doc = upgradePlayerDoc({ ...v13, steal })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.steal.robbed).toEqual([])
+  })
 })

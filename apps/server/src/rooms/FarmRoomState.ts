@@ -26,6 +26,8 @@ export const PlotState = schema(
     water: t.uint8(),
     cropId: t.string(),
     stage: t.string(),
+    /** The crop can spare a unit to a visiting friend (#191). */
+    spare: t.boolean(),
   },
   'Plot',
 )
@@ -83,6 +85,8 @@ export const FarmRoomState = schema(
     gardenRows: t.uint8(),
     /** The owner's FarmLayout as JSON (#257): visitors lay the farm's pieces out from it. */
     layout: t.string(),
+    /** Friends may take from the owner's ripe plots now (#191). */
+    robbable: t.boolean(),
     /** By session id. */
     farmers: t.map(FarmerState),
     /** The coop's hens in order (empty until the coop is built, #228). */
