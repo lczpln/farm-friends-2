@@ -31,6 +31,8 @@ export const ACTION = {
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
+  /** A visitor at a friend's gate goes home to their own farm (#168). */
+  goHome: 'go-home',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
 } as const
@@ -98,6 +100,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'Sementes',
   'crate-buy': 'Comprar',
   travel: 'Ir',
+  'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
 }
 
@@ -126,6 +129,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'semente',
   'crate-buy': 'semente',
   travel: 'mapa',
+  'go-home': 'casa',
   'grow-garden': 'cerca',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

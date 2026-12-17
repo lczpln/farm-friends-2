@@ -1,8 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
-import { CONNECTION_TEXT } from '../constants/net'
-import { VISIT_LABEL } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { listenForFriends } from '../net/FriendNotices'
@@ -93,9 +91,6 @@ export class FarmUi {
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
-    if (session.visitedFarm !== null) {
-      new Toast(scene, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
-    }
     this.levelUp = new LevelUpCelebration(scene, {
       hud: this.hud,
       bag: this.bag,

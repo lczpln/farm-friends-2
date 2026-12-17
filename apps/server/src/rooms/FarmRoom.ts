@@ -53,6 +53,7 @@ import {
   blockLaidOutGround,
   withLayout,
   type GameMap,
+  visitorEntry,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
@@ -257,10 +258,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
+  /**
+   * The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. The owner
+   * goes to the village; a visitor goes home to their own farm (#168).
+   */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
+    const home = farmer !== undefined && !farmer.owner
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, home)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -615,11 +620,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /**
-   * Visitors come in at the farm's entrance, where a farmer back from the village appears (Lucas 2026-12-16); the
-   * owner's saved spot is private.
+   * Visitors come in at the farm's entrance (Lucas 2026-12-16), seated just inside its gate so they are seen walking in
+   * through it (#168); the owner's saved spot is private.
    */
   private visitorSpawn(): { x: number; y: number } {
-    return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
+    const entrance = this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
+    return visitorEntry(
+      entrance,
+      this.map.doors[0],
+      (point) => !this.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES),
+    )
   }
 }
 

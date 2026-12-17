@@ -2,6 +2,8 @@ import {
   FARM_PIECE,
   DEFAULT_SPAWN,
   MAP_SPAWN,
+  FOOTPRINT_HALF_SIZE_TILES,
+  visitorEntry,
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
@@ -34,8 +36,9 @@ import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
-import { RECONNECT_AFTER_MS } from '../constants/net'
+import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
+import { playGateArrival } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -151,6 +154,8 @@ export class FarmScene extends Phaser.Scene {
   private space!: ScreenSpace
   /** Holds the simulation step still while scripted checks drag or cut the socket; pointer events still reach the scene. */
   frozen = false
+  /** The loading has left and the farm is in play (a visitor's walk in through the gate has begun). */
+  mapIn = false
   private entry: FarmSceneData = {}
 
   constructor() {
@@ -165,6 +170,7 @@ export class FarmScene extends Phaser.Scene {
     releaseEntryArt(this)
     this.feedback = new GameFeedback()
     this.frozen = false
+    this.mapIn = false
     this.loading = new MapLoading(this)
     void this.connect()
   }
@@ -224,8 +230,8 @@ export class FarmScene extends Phaser.Scene {
     this.room = room
     // Pieces stand where the owner put them (#257): every part built below reads the laid-out map.
     this.map = withLayout(this.map, layoutOfFarm(session, room))
-    // A visitor comes in at the farm's entrance, where the server seats them.
-    const start = visit ? this.visitorSpawn() : session.store.doc.location
+    // A visitor comes in just inside the farm's gate, where the server seats them.
+    const start = visit ? this.visitorStart() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -238,7 +244,11 @@ export class FarmScene extends Phaser.Scene {
     if (!this.scene.isActive()) return
     loading.finish(
       () => {
-        if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
+        if (session.visitedFarm !== null) showNameCard(this, `${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
+        else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        if (visit) this.comeInThroughGate()
+        this.mapIn = true
         this.danilo?.allowNotes()
         this.ui.hud.arrived()
         this.tour?.start()
@@ -247,9 +257,33 @@ export class FarmScene extends Phaser.Scene {
     )
   }
 
-  /** Where a visitor comes in: the farm's entrance, as the server seats them (a map without it: its start). */
-  private visitorSpawn(): Vec2 {
+  /** A visitor walks onto a friend's farm through its gate, which opens with its sound (#168). */
+  private comeInThroughGate(): void {
+    // The farm has one door: its gate, which leads to the village.
+    const door = this.map.doors[0]
+    if (!door) return
+    playGateArrival({
+      scene: this,
+      gates: this.interactions.gatesOf(door.name),
+      door,
+      entrance: this.farmEntrance(),
+      play: (id) => this.ui.audio.play(id),
+      walkTo: (u, v) => this.walkTo(u, v),
+    })
+  }
+
+  /** The farm's entrance, where a farmer back from the village appears (a map without it: its start). */
+  private farmEntrance(): Vec2 {
     return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.map.spawns.get(DEFAULT_SPAWN)!
+  }
+
+  /** Where a visitor appears, as the server seats them: just inside the gate, on the way to the entrance (#168). */
+  private visitorStart(): Vec2 {
+    return visitorEntry(
+      this.farmEntrance(),
+      this.map.doors[0],
+      (point) => !this.map.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES),
+    )
   }
 
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
@@ -317,7 +351,8 @@ export class FarmScene extends Phaser.Scene {
       this.visitorPlots = undefined
       this.connection = undefined
     })
-    this.interactions = new Interactions(this.map, pieceImages)
+    // A visitor's gate leads home to their own farm (#168); the owner's to the village.
+    this.interactions = new Interactions(this.map, pieceImages, session.canWork ? ACTION.travel : ACTION.goHome)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),

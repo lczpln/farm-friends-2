@@ -223,7 +223,8 @@ export class FarmTouch {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
-    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
+    else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
+      this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
   }
 
@@ -309,7 +310,10 @@ export class FarmTouch {
     p.clearing.order(pieceId, action)
   }
 
-  /** The gate: the farmer walks into it, the room lets them through (server's call) and the village opens. */
+  /**
+   * The gate: the farmer walks into it, the room lets them through (server's call) and the next map opens: the village,
+   * or for a visitor their own farm (#168).
+   */
   private goThrough(door: MapDoor | undefined): void {
     const p = this.parts
     const room = p.room
