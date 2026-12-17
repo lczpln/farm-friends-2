@@ -8,7 +8,8 @@
  * Things that make money (animals, fruit trees, food workshops) are priced by their payback: what they earn per day,
  * also in DAY, against what they cost. They must pay back, but slowly, and add less than crops do.
  */
-import { CASUAL_INCOME_PER_DAY, CRAFT_MAX_LEVEL, CRAFT_XP_BASE, type EnergyAction } from './economy-rules'
+import { CASUAL_INCOME_PER_DAY, type EnergyAction } from './economy-rules'
+import { sideWorkXp } from '@ff2/shared'
 import { nice } from './ladder'
 
 export const INCOME_LEVELS = [...CASUAL_INCOME_PER_DAY.keys()].sort((a, b) => a - b)
@@ -195,17 +196,16 @@ export const WORKSHOP_MAX_SLOTS = 4
 
 // --- Food (design 6g). Energy is not scarce after day 2, so dishes give buffs, not just energy. ---
 export const FOOD_CAP = [100, 3] as const // "satisfeito": at most 100 energy from food every 3 h
-// Cooking skill (Lucas 2026-12-06): every recipe is known from the start, shown in the kitchen with its level; making
-// it needs that cooking level. Cooking a dish gives cooking XP; cooking is one of the four crafts and uses their curve
-// (economy-rules.ts, docs/design/levels.md). It spends no energy, so it gives no farm XP directly.
-export const COOKING_MAX_LEVEL = CRAFT_MAX_LEVEL
-export const COOKING_XP_BASE = CRAFT_XP_BASE // total cooking XP for cooking level L = COOKING_XP_BASE x (L - 1)^2
-export const COOKING_XP_PER_DISH = [4, 3] as const // a dish gives a + b x its cooking level
+// Cooking (one Nível, #404; defaults of the issue, not yet the owner's): every recipe is known from the start, shown in
+// the kitchen with the Nível it opens at (its reference Nível, the old cooking level x 3, never before its ingredients
+// can be had). Cooking costs no energy and is fed by harvests; a dish gives farm XP when cooked: the side work XP of
+// DISH_XP_ENERGY_SHARE of the energy it restores. Its stars follow the garden's rule with care 1.
+export const DISH_XP_ENERGY_SHARE = 0.2
 // Buffs: one per kind at a time (a stronger one replaces a weaker one); they last real minutes, also offline.
 export const BUFF_KINDS = ['pesca', 'corte', 'mineração', 'lavoura', 'xp', 'sono', 'andar', 'sorte', 'visita'] as const
 type Recipe = readonly [
   dish: string,
-  cookingLevel: number,
+  level: number, // reference Nível (#404)
   ingredients: string,
   energy: number,
   buffKind: string,
@@ -214,13 +214,13 @@ type Recipe = readonly [
 ]
 export const RECIPES: readonly Recipe[] = [
   ['Fruta ou legume cru', 0, '1 colheita', 5, '—', '—', 0],
-  ['Ovo cozido', 1, '1 ovo', 10, '—', '—', 0],
-  ['Pamonha', 1, '2 milho', 30, 'lavoura', 'plantar e regar −20 % energia', 1],
-  ['Cuscuz', 2, '2 fubá + 1 ovo', 30, 'corte', 'cortar árvore −20 % energia', 1],
-  ['Peixe frito', 3, '2 peixe + 1 fubá', 35, 'pesca', 'janela da fisgada +20 %', 1],
-  ['Bolo de fubá', 3, '2 fubá + 2 ovo + 1 leite', 45, 'xp', '+10 % XP de colheita', 2],
-  ['Galinhada', 6, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
-  ['Moqueca de peixe', 7, '3 peixe + 1 tomate + 1 abóbora', 60, 'pesca', 'fisgada +40 %, peixe grande +15 %', 3],
+  ['Ovo cozido', 3, '1 ovo', 10, '—', '—', 0],
+  ['Pamonha', 3, '2 milho', 30, 'lavoura', 'plantar e regar −20 % energia', 1],
+  ['Cuscuz', 6, '2 fubá + 1 ovo', 30, 'corte', 'cortar árvore −20 % energia', 1],
+  ['Peixe frito', 9, '2 peixe + 1 fubá', 35, 'pesca', 'janela da fisgada +20 %', 1],
+  ['Bolo de fubá', 9, '2 fubá + 2 ovo + 1 leite', 45, 'xp', '+10 % XP de colheita', 2],
+  ['Galinhada', 18, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
+  ['Moqueca de peixe', 21, '3 peixe + 1 tomate + 1 abóbora', 60, 'pesca', 'fisgada +40 %, peixe grande +15 %', 3],
 ]
 
 // --- Left out of the beta (#326, owner 2026-12-16) ---
@@ -241,25 +241,25 @@ export const AFTER_BETA_PROCESSING: Readonly<Record<string, string>> = {
 }
 export const AFTER_BETA_WORKSHOPS: readonly Workshop[] = [['casa de farinha', 30, 1.0, 80, 40]]
 export const AFTER_BETA_RECIPES: readonly Recipe[] = [
-  ['Caldo de mandioca', 2, '2 mandioca + 1 couve', 35, 'mineração', 'quebrar pedra −20 % energia', 1],
-  ['Tutu de feijão', 4, '3 feijão + 1 farinha', 50, 'corte', '−30 % energia; 1 em 4 árvores dá +1 madeira', 2],
-  ['Canjica', 4, '2 milho + 1 leite + 1 rapadura', 40, 'sono', 'cama +0,3× no próximo sono', 8],
-  ['Pão de queijo', 5, '1 farinha + 1 queijo + 1 ovo', 50, 'pesca', 'fisgada +30 %, anel +10 %', 2],
+  ['Caldo de mandioca', 6, '2 mandioca + 1 couve', 35, 'mineração', 'quebrar pedra −20 % energia', 1],
+  ['Tutu de feijão', 12, '3 feijão + 1 farinha', 50, 'corte', '−30 % energia; 1 em 4 árvores dá +1 madeira', 2],
+  ['Canjica', 12, '2 milho + 1 leite + 1 rapadura', 40, 'sono', 'cama +0,3× no próximo sono', 8],
+  ['Pão de queijo', 15, '1 farinha + 1 queijo + 1 ovo', 50, 'pesca', 'fisgada +30 %, anel +10 %', 2],
   [
     'Feijão tropeiro',
-    5,
+    15,
     '2 feijão + 1 farinha + 1 ovo + 1 couve',
     60,
     'mineração',
     '−30 % energia; 1 em 5 pedras dá minério',
     2,
   ],
-  ['Café com rapadura', 7, '1 café torrado + 1 rapadura', 25, 'andar', 'anda 1,3× mais rápido', 2],
-  ['Doce de leite', 8, '1 doce de leite', 35, 'visita', 'visitas à mesa ganham reputação', 3],
-  ['Queijo com doce de laranja', 9, '1 queijo + 2 laranja + 1 rapadura', 45, 'sorte', '+1 chance de colheita ★★', 2],
+  ['Café com rapadura', 21, '1 café torrado + 1 rapadura', 25, 'andar', 'anda 1,3× mais rápido', 2],
+  ['Doce de leite', 24, '1 doce de leite', 35, 'visita', 'visitas à mesa ganham reputação', 3],
+  ['Queijo com doce de laranja', 27, '1 queijo + 2 laranja + 1 rapadura', 45, 'sorte', '+1 chance de colheita ★★', 2],
   [
     'Mesa farta (para 4)',
-    10,
+    30,
     'feijão tropeiro + galinhada + pão de queijo + café',
     80,
     'xp',
@@ -268,13 +268,9 @@ export const AFTER_BETA_RECIPES: readonly Recipe[] = [
   ],
 ]
 
-export function cookingXpForLevel(level: number): number {
-  return COOKING_XP_BASE * (level - 1) ** 2
-}
-
-export function cookingXpPerDish(dishLevel: number): number {
-  const [a, b] = COOKING_XP_PER_DISH
-  return a + b * dishLevel
+/** Farm XP a dish gives when cooked at a Nível: the side work XP of a share of the energy it restores. */
+export function dishXp(level: number, energy: number): number {
+  return sideWorkXp(level, energy * DISH_XP_ENERGY_SHARE)
 }
 
 export const FOOD_SELL_MARKUP = 1.3 // a dish sells for its ingredients x this; cooking pays for buffs, not for money

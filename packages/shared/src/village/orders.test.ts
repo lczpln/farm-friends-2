@@ -85,6 +85,19 @@ describe('the village order board', () => {
     }
   })
 
+  it("asks for fish of the farm's own water only once the Nível opens it (#404)", () => {
+    const fishOrdered = (level: number) => {
+      const doc = player(level, 'serra')
+      doc.tools.tiers.vara = 1
+      return Array.from({ length: 80 }, (_, i) => drawOrders(doc, dice(i + 1))).some((orders) =>
+        orders.some((order) => itemInfo(order.itemId)!.kind === 'fish'),
+      )
+    }
+    // The serra farm's corredeira opens at Nível 5.
+    expect(fishOrdered(4)).toBe(false)
+    expect(fishOrdered(5)).toBe(true)
+  })
+
   it('caps the units: variety, not volume', () => {
     for (let seed = 1; seed <= 40; seed++) {
       for (const order of drawOrders(player(36), dice(seed))) {

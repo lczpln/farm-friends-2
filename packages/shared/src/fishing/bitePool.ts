@@ -5,9 +5,7 @@ import {
   FISH,
   NO_BAIT,
   PERFECT_CATCH_STEPS,
-  PUBLIC_SPOT,
   QUALITY_CUTS,
-  SIZE_BONUS_PER_PESCA,
   rodRank,
   type Bait,
   type Fish,
@@ -17,7 +15,7 @@ import {
 
 /**
  * A farm's own water fishes its biome's home spot (Lucas, 2026-12-09): rio the yard river, serra the corredeira (opens
- * at pesca 3), mata the lagoa (pesca 5). Campo farms have no water; they fish at the public river once it exists.
+ * at Nível 5), mata the lagoa (Nível 12; spots open by Nível, #404). Campo farms have no water; they fish at the public river once it exists.
  */
 export const HOME_SPOT_BY_BIOME: Readonly<Record<Biome, SpotId | null>> = {
   rio: 'rio',
@@ -27,10 +25,9 @@ export const HOME_SPOT_BY_BIOME: Readonly<Record<Biome, SpotId | null>> = {
 }
 
 /** The weight of one fish's bites at a spot (0 = never bites there then). */
-export function biteWeight(f: Fish, spot: SpotId, rod: RodId, night: boolean, pesca: number, bait: Bait): number {
+export function biteWeight(f: Fish, spot: SpotId, rod: RodId, night: boolean, bait: Bait): number {
   const w = f.spots[spot]
   if (!w || rodRank(f.rod) > rodRank(rod)) return 0
-  if (spot === PUBLIC_SPOT && pesca < f.publicPesca) return 0
   const big = f.size[1] >= BIG_FISH_CM ? BIG_FISH_FACTOR[rod] : 1
   return w[night ? 1 : 0] * (bait.attracts[f.id] ?? 1) * big
 }
@@ -40,11 +37,10 @@ export function bitePool(
   spot: SpotId,
   rod: RodId,
   night = false,
-  pesca = 10,
   bait: Bait = NO_BAIT,
   fishList: readonly Fish[] = FISH,
 ): [Fish, number][] {
-  const weighted = fishList.map((f): [Fish, number] => [f, biteWeight(f, spot, rod, night, pesca, bait)])
+  const weighted = fishList.map((f): [Fish, number] => [f, biteWeight(f, spot, rod, night, bait)])
   const total = weighted.reduce((s, [, w]) => s + w, 0)
   return total ? weighted.filter(([, w]) => w).map(([f, w]) => [f, w / total]) : []
 }
@@ -59,9 +55,9 @@ export function pickFish(pool: readonly [Fish, number][], roll: number): Fish | 
   return pool.at(-1)?.[0]
 }
 
-/** The size bonus a fisher brings: the pesca craft's +3 % per level, plus the bait's. */
-export function sizeBonus(pesca: number, bait: Bait = NO_BAIT): number {
-  return SIZE_BONUS_PER_PESCA * (pesca - 1) + bait.sizeBonus
+/** The size bonus a fisher brings: only the bait's (#404: no pesca craft). */
+export function sizeBonus(bait: Bait = NO_BAIT): number {
+  return bait.sizeBonus
 }
 
 /**
