@@ -17,7 +17,7 @@ import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 17
+export const PLAYER_DOC_VERSION = 18
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -91,6 +91,8 @@ export interface PlayerDoc {
   gifts: GiftLedger
   /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
   forge: ForgeOrders
+  /** Today's orders on the village board (version 17, #194): drawn when first read after 05:00 Brasília. */
+  orders: OrderBoard
 }
 
 /** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
@@ -99,7 +101,7 @@ export interface ForgeOrders {
   orders: ForgeOrder[]
   /** Tools Danilo brought, for his note (cleared once read). */
   delivered: ForgeOrder[]
-  /** Ore left with Dona Cida to smelt (version 17, #173): bars waiting for the next 05:00 Brasília. */
+  /** Ore left with Dona Cida to smelt (version 18, #173): bars waiting for the next 05:00 Brasília. */
   smelts: SmeltOrder[]
   /** Bars that came at 05:00 and the owner has not been told of yet (cleared once read). */
   smelted: ItemStack[]
@@ -125,6 +127,24 @@ export interface ForgeOrder {
 /** Gifts sent (#195). */
 export interface GiftLedger {
   sentToday: DailyCount
+}
+
+/** The player's orders of one board day (#194, village/orders.ts). */
+export interface OrderBoard {
+  /** The board day they were drawn on (`orderDay`); 0 before the first draw. */
+  day: number
+  list: VillageOrder[]
+}
+
+/** One NPC's order: how many of one item, what it pays, and whether it was delivered. */
+export interface VillageOrder {
+  /** The VillageNpcId asking. */
+  npc: string
+  itemId: string
+  qty: number
+  /** Réis paid on delivery. */
+  pay: number
+  done: boolean
 }
 
 /**

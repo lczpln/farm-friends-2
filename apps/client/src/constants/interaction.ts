@@ -41,6 +41,8 @@ export const ACTION = {
   growGarden: 'grow-garden',
   /** Give réis at the chapel's donation box in the village (#174). */
   donate: 'donate',
+  /** Read the order board on the village mural (#194). */
+  orders: 'orders',
   /** A visiting friend takes a unit from a ripe plot (#191). */
   steal: 'steal',
 } as const
@@ -70,6 +72,8 @@ export { ZONE_KIND }
 export const GARDEN_SIGN_TARGET = 'garden-sign'
 /** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
 export const FORGE_BOARD_TARGET = 'forge-board'
+/** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
+export const ORDER_BOARD_TARGET = 'order-board'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -88,10 +92,12 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The board at the forge door (#171): orders at any hour. */
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
+  [ORDER_BOARD_TARGET]: [ACTION.orders],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
   [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
+  /** The order board on the village mural (#194): any hour. */
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
@@ -119,6 +125,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   donate: 'Doar',
+  orders: 'Encomendas',
   steal: 'Pegar',
 }
 
@@ -153,6 +160,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
+  orders: 'carta',
   steal: 'mao-pegar',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

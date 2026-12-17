@@ -16,13 +16,18 @@ import {
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
   VILLAGE_DOC_KEY,
+  goldenTierOf,
+  ORDER_REFUSAL,
+  type OrdersReply,
   VILLAGE_MSG,
   VILLAGE_PIECE,
   type DonatedReply,
+  type GoldenBookReply,
   type ForgeResultReply,
   type SmeltResultReply,
   npcSpawn,
   forgeBoardOf,
+  orderBoardOf,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
@@ -1273,8 +1278,61 @@ describe('village rooms', () => {
       expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
       // Everyone in the village sees the village's total.
       await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      // Golden Book (#175): the first gift that takes her own total past a tier writes her name, which every reader sees.
+      expect(first.goldenTier).toBeUndefined()
+      store.getPlayer(ana.id)!.wallet.reis = 10_000
+      atBox.send(VILLAGE_MSG.donate, { amount: 10_000 })
+      expect((await gifts.next()).goldenTier).toBe(goldenTierOf(11_100))
+      const pages = inbox<GoldenBookReply>(ruiVillage, VILLAGE_MSG.goldenBook)
+      ruiVillage.send(VILLAGE_MSG.readGoldenBook)
+      const page = await pages.next()
+      expect(page.lines).toContainEqual({ name: 'AnaDoa', tier: goldenTierOf(11_100) })
+      expect(page.own).toBeNull()
       await atBox.leave()
       await ruiVillage.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "posts the day's orders on the mural and takes a delivery at night, only by the board (#194)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(2)
+      const eva = await newFarmer('EvaMural', 'Sítio da Eva')
+      const board = orderBoardOf(maps.village)!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, ...arrival }
+
+      const atGate = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const replies = inbox<OrdersReply>(atGate, VILLAGE_MSG.orders)
+      atGate.send(VILLAGE_MSG.readOrders)
+      const { list } = (await replies.next()).doc.orders
+      expect(list.length).toBeGreaterThanOrEqual(2)
+      expect(list.length).toBeLessThanOrEqual(3)
+      // Read again: the same orders until 05:00.
+      atGate.send(VILLAGE_MSG.readOrders)
+      expect((await replies.next()).doc.orders.list).toEqual(list)
+      const order = list[0]!
+      store.getPlayer(eva.id)!.inventory.push({ itemId: order.itemId, quality: 0, qty: order.qty })
+      atGate.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await replies.next()).refusal).toBe('too-far')
+      await atGate.leave()
+
+      store.getPlayer(eva.id)!.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
+      const atBoard = await joinRoom(eva.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<OrdersReply>(atBoard, VILLAGE_MSG.orders)
+      const reis = store.getPlayer(eva.id)!.wallet.reis
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      const delivered = await answers.next()
+      // At 02:00 the NPC sleeps: the line is a note left on the mural.
+      expect(delivered.delivered).toMatchObject({ index: 0, reis: order.pay, note: true })
+      expect(delivered.doc.orders.list[0]!.done).toBe(true)
+      expect(store.getPlayer(eva.id)!.wallet.reis).toBe(reis + order.pay)
+      atBoard.send(VILLAGE_MSG.deliverOrder, { index: 0 })
+      expect((await answers.next()).refusal).toBe(ORDER_REFUSAL.delivered)
+      await atBoard.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,
