@@ -188,13 +188,14 @@ export class FarmDebugView {
     msToTarget: number | null
     catchText: string | null
   } {
-    const { map, player, fishing, store } = this.parts()
+    const { map, player, fishing, store, session } = this.parts()
     // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
     const into = bobberSpot(map, player.position)
     const bank = into ? fishingStand(map, into, player.position) : undefined
     return {
       state: fishing?.state ?? 'idle',
-      biome: store.doc.farm.biome,
+      // The farm stood on: a friend's while visiting (#405).
+      biome: session?.biome ?? store.doc.farm.biome,
       water: into ? { u: into.x, v: into.y } : null,
       bank: bank ? { u: bank.x, v: bank.y } : null,
       msToTarget: fishing?.msToTarget() ?? null,

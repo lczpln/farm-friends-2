@@ -210,6 +210,13 @@ export function isCellCommand(command: FarmCommand): command is CellTargetComman
   )
 }
 
+/** What a visiting friend may do on someone's farm (#405): fish its water, on their own doc. Nothing else. */
+export type VisitorCommand = CastCommand | ReelCommand
+
+export function isVisitorCommand(command: FarmCommand): command is VisitorCommand {
+  return command.type === FARM_COMMAND.cast || command.type === FARM_COMMAND.reel
+}
+
 /** The longest item id a message may carry (ids are short slugs). */
 const MAX_ID_LENGTH = 64
 /** The most units one command may move (a bag stack never gets near it). */

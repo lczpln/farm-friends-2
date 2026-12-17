@@ -33,6 +33,8 @@ export interface BubbleOption {
   count?: number
   /** Shown greyed out: a tap shakes it and chooses nothing (Plantar with no seed in the bag, #312). */
   empty?: boolean
+  /** Greyed with a padlock: a visitor may not do this on a friend's farm (#405). Implies `empty`. */
+  locked?: boolean
   /** A line under the bubble (the garden sign's price, or the Nível it waits for, #139). */
   caption?: BubbleCaption
   /** A risky action (Pegar, #191): its paper blushes brick red. */

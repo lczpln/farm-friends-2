@@ -83,6 +83,14 @@ export function homeSpotOf(doc: PlayerDoc): SpotId | null {
   return HOME_SPOT_BY_BIOME[doc.farm.biome]
 }
 
+/**
+ * The spot the farmer fishes at: the water of the farm they stand on, which is a friend's while visiting (#405), else
+ * their own.
+ */
+export function fishingSpotOf(ctx: Pick<FarmContext, 'doc' | 'waterBiome'>): SpotId | null {
+  return ctx.waterBiome ? HOME_SPOT_BY_BIOME[ctx.waterBiome] : homeSpotOf(ctx.doc)
+}
+
 /** The Nível a fishing spot opens at, or null when the player's Nível already reaches it. */
 export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
   const level = spotOf(spot).level
@@ -92,7 +100,7 @@ export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
 // --- Cast ---------------------------------------------------------------------------------------------------------
 
 export function checkCast(ctx: FarmContext): FarmRefusal | null {
-  const spot = homeSpotOf(ctx.doc)
+  const spot = fishingSpotOf(ctx)
   if (!spot) return FARM_REFUSAL.noWater
   if (spotLockedUntil(ctx.doc, spot) !== null) return FARM_REFUSAL.spotLocked
   if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now)).length === 0) return FARM_REFUSAL.noBite
@@ -109,7 +117,7 @@ export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
   if (refusal) return refusal
   const { doc, now } = ctx
   const random = ctx.random ?? Math.random
-  const spot = homeSpotOf(doc)!
+  const spot = fishingSpotOf(ctx)!
   spendEnergy(doc.energy, CAST_ENERGY, now)
   addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
   fitEnergyBar(doc.energy, doc.progress.level, now)
