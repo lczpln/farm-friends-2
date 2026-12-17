@@ -18,6 +18,8 @@ export type MineRockState = SchemaType<typeof MineRockState>
 /** A mine floor copy's render state: the players on it (same fields as on a farm) and its rocks. */
 export const MineRoomState = schema(
   {
+    /** The floor (1 to 15): the client lays the map of its band (shared mineMapFileOfFloor). */
+    floor: t.uint8(),
     /** By session id. */
     farmers: t.map(FarmerState),
     /** By rock id. */

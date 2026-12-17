@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import {
   CARRIED_LIGHT_LIFT,
+  DAYLIGHT_KEYS,
   DAYLIGHT_NEUTRAL,
   FLICKER_STEP_MS,
   GLOW_ATLAS_KEY,
@@ -14,6 +15,7 @@ import {
   NIGHT_EFFECT_OVER_MAP,
   PIECE_NIGHT_EFFECTS,
   PIECE_LIGHTS,
+  type DaylightKey,
   type LightKind,
   type LightLook,
 } from '../constants/lighting'
@@ -126,11 +128,15 @@ export class WorldLighting {
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
   readonly hour: AmbientHour = { minute: 0, lights: 0 }
 
-  /** `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`). */
+  /**
+   * `fixedMinute`: a minute of the Brasília day to show instead of the clock's (debug `?hora=`, or a place with no
+   * sky such as the mine). `keys`: the colour ramp the minute is read on (a mine floor's single key, MINE_LIGHT).
+   */
   constructor(
     private readonly scene: Phaser.Scene,
     ground: LitGround,
     private readonly fixedMinute?: number,
+    private readonly keys: readonly DaylightKey[] = DAYLIGHT_KEYS,
   ) {
     const { width, height } = scene.scale
     this.map = scene.add
@@ -223,7 +229,7 @@ export class WorldLighting {
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
-    const { colour, lights } = daylightAt(minute, undefined, this.daylight)
+    const { colour, lights } = daylightAt(minute, this.keys, this.daylight)
     const glow = this.glowShare === 1 ? this.daylight.glow : mixColour(0, this.daylight.glow, this.glowShare)
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute

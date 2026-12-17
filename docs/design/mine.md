@@ -41,9 +41,17 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 ## In the code (issue #179)
 
-- Map id `mina` (`maps/mina.tmj`, a small test floor: the real floors come with #180). Its door `para-vila` leads to the
-  village spawn `da-mina`. No door of the farm or village leads to the mine yet, and the client has no mine scene, so
-  nobody arrives there until #180 and #184.
+- Map id `mina`, played on one Tiled map per band of five floors (#180): `maps/mina-1.tmj` (floors 1-5),
+  `mina-2.tmj` (6-10), `mina-3.tmj` (11-15), written by `pnpm map:mine` (tools/make-mine-map.ts) on the dark
+  `pedra-mina` stone. Each is a cave block: boulders along the back edges, the bank under the front edges, outcrops
+  that differ by band, zones `rochas` (where the day's rocks may stand, #181) and `escada` (where the stair may open,
+  #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
+  (`tocha`), and the hole the farmer came down by (`mina-escada_buraco`) whose door `para-vila` leads to the village
+  spawn `da-mina`. Shared `mineMapFileOfFloor` picks the file; the room state carries `floor`. No door of the
+  village leads down yet (#184); dev-login builds enter with `?debug&mina=<floor>`.
+- Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
+  `mineLightOfFloor`): always fairly dark with the torches lit, darker by band; only the first floor gets a little
+  daylight round the hole. The HUD clock still shows the Brasília hour.
 - `MineRoom` (server): one room per floor copy, 30 players, rocks from `MINE_TEST_ROCKS` until #181. The room state
   holds only what is the same for everyone (players, each rock's ore and place). The blow is `mine-hit { seq, rockId }`
   (seq as on the farm: a repeat is ignored, a gap sends the doc): the server checks Nível, whether this player already
@@ -53,5 +61,5 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
   05:00) and their blows per rock (`mineRockKey(floor, rockId)`). A rock at its hits to break is gravel for that
   player only; leaving, coming back or another copy of the floor gives no fresh rocks.
 - Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
-- Not in #179: the daily draw of rock places and ores (#181), the passage rock (#183), the real floors (#180), the
-  client scene and the mine mouth in the village (#180, #184), the cart.
+- Not in #179/#180: the daily draw of rock places and ores (#181), mining in the client (#181), the passage rock and
+  stairs (#183), the mine mouth in the village and the cart (#184).

@@ -138,6 +138,10 @@ it was drawn by the same artist as that house.
   server's dice when the day is first settled (the farm `tick` or a buy), 20 each per day. The client's `farm/SeedCrate`
   is the Bolsa tab 'Caixote'; a new day's draw closes an open sheet with a toast.
 - Bolsa limit and Baú (#410, PlayerDoc v21): the Bolsa holds `INVENTORY.bagSlots` stacks of up to `stackMax`; every source checks `fitsInBag` before its work and refuses with `bagFull` (the touched thing shakes, "Bolsa cheia" with the bag icon over it, the Bolsa button shakes; no mark stays on the button, Lucas). The Baú (piece `bau`, `FARM_PIECE.chest`, right of the house door) holds `doc.chest`: commands `guardarNoBau`/`pegarDoBau {index}` move one stack as far as it fits, `guardarIguais` stores every Bolsa stack the Baú holds (shared `inventory/chest.ts`), only standing by it. Client `farm/FarmChest`: the Bolsa sheet with two tabs "Bolsa n/20" and "Baú n/20" (Lucas: tabs, not two grids), fixed 4 rows (`BagView.minRows`), a "Guardar iguais" plank over the sheet, the lid frame `bau_aberto` while open with the sounds `bau_abrir`/`bau_fechar`.
+- Mine floors (#180): one map per band of five floors (`maps/mina-1..3.tmj`, `pnpm map:mine`, shared
+  `mineMapFileOfFloor`, zones `rochas`/`escada`), played by `scenes/MineScene`. No day and night underground
+  (Lucas 2026-12-17): a fixed light per floor (`mineLightOfFloor`), torches (`tocha`) always lit, a little daylight on
+  floor 1 only. Dev builds: `?debug&mina=<floor>`.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day

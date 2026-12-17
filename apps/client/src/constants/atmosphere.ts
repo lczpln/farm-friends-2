@@ -69,6 +69,14 @@ export const BLOOM_LOOK = {
     flicker: 0.08,
     flickerSpeed: 1,
   },
+  torch: {
+    radiusX: atDensity(12),
+    radiusY: atDensity(12),
+    colour: 0xffa050,
+    strength: 0.45,
+    flicker: 0.12,
+    flickerSpeed: 1.6,
+  },
   forge: {
     radiusX: atDensity(18),
     radiusY: atDensity(14),

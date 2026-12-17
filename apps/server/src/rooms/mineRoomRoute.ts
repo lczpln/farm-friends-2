@@ -1,4 +1,11 @@
-import { MAP_ID, MINE_ROOM_JOIN_PATH, isMapId, type OnOtherMapReply } from '@ff2/shared'
+import {
+  MAP_ID,
+  MINE_FLOORS,
+  MINE_ROOM_JOIN_PATH,
+  isMapId,
+  type JoinMineRequest,
+  type OnOtherMapReply,
+} from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
 import type { AccountService } from '../account/AccountService'
@@ -14,6 +21,8 @@ export interface MineRoomRouteDeps {
   accounts: AccountService
   store: GameStore
   rooms: GameRooms
+  /** Dev-login servers only: a seat request may name the floor (`JoinMineRequest.floor`, #180). */
+  allowDevFloor: boolean
 }
 
 /** The floor every miner is on until the stairs exist (#183): the first. */
@@ -24,7 +33,7 @@ const FIRST_FLOOR = 1
  * which map they are on.
  */
 export function registerMineRoomRoute(app: FastifyInstance, deps: MineRoomRouteDeps): void {
-  app.post(MINE_ROOM_JOIN_PATH, async (request, reply) => {
+  app.post<{ Body: JoinMineRequest | undefined }>(MINE_ROOM_JOIN_PATH, async (request, reply) => {
     if (refuseStaleClient(request, reply)) return reply
     const session = await deps.auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     if (!session) return reply.status(HTTP_STATUS.unauthorized).send({ error: HTTP_ERROR_CODE.unauthenticated })
@@ -36,6 +45,12 @@ export function registerMineRoomRoute(app: FastifyInstance, deps: MineRoomRouteD
       return { onMap } satisfies OnOtherMapReply
     }
     const profile = await deps.accounts.getProfile(playerId)
-    return deps.rooms.seatInMine({ playerId, name: profile.characterName ?? '' }, FIRST_FLOOR)
+    const asked = request.body?.floor
+    const floor = deps.allowDevFloor && isMineFloor(asked) ? asked : FIRST_FLOOR
+    return deps.rooms.seatInMine({ playerId, name: profile.characterName ?? '' }, floor)
   })
+}
+
+function isMineFloor(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MINE_FLOORS
 }

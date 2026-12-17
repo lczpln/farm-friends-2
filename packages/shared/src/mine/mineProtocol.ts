@@ -13,6 +13,14 @@ export const MINE_ROOM_NAME = 'mine'
 /** HTTP route that hands out a seat on a floor of the mine (the session cookie says who). */
 export const MINE_ROOM_JOIN_PATH = '/api/rooms/mine'
 
+/**
+ * A seat request on the mine. `floor`: dev-login servers only (#180), the floor to play on (1 to 15) until the stairs
+ * (#183) and the cart (#184) take players down; elsewhere every miner starts on the first floor.
+ */
+export interface JoinMineRequest {
+  floor?: number
+}
+
 export const MINE_MSG = {
   /** client -> server: one pickaxe blow on a rock, with the sequence number of the command. */
   hit: 'mine-hit',
