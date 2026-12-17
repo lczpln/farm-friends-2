@@ -14,7 +14,7 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { ORDERS_FEEL, ORDERS_LOOK } from '../constants/orders'
+import { ORDERS_FEEL, ORDERS_LOOK, ORDERS_TEXT } from '../constants/orders'
 import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -192,7 +192,8 @@ export class OrderBoard {
         this.giveExtra(order, index)
         const npc = order.npc
         const said = isVillageNpcId(npc) && isOrderNpc(npc) ? ORDER_LINES[npc][line] : undefined
-        if (said) talk.say(npc as OrderNpc, said.replace('{item}', itemName(order.itemId)))
+        const seed = order.extra ? ` ${ORDERS_TEXT.extraLine(itemInfo(order.extra)?.name ?? order.extra)}` : ''
+        if (said) talk.say(npc as OrderNpc, said.replace('{item}', itemName(order.itemId)) + seed)
       },
       timing.coinFlight,
     )

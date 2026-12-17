@@ -32,6 +32,8 @@ interface OrderCard {
   /** The rare seed some orders give besides the pay (#196): "+" and its icon at the right of the item's row. */
   plus: Phaser.GameObjects.BitmapText
   extra: Phaser.GameObjects.Image
+  /** Winks on the rare seed's packet; kept out of the paper's pop, which would stop its loop. */
+  glint: Phaser.GameObjects.Rectangle
   deliver: PlankButton
   stamp: Phaser.GameObjects.Image
   rule: Phaser.GameObjects.Rectangle
@@ -251,6 +253,7 @@ export class OrderPaper {
         .setOrigin(0, 0.5)
         .setScrollFactor(0)
         .setDepth(depth + 1),
+      glint: this.makeGlint(depth + 2),
       deliver: new PlankButton(scene, { label: ORDERS_TEXT.deliver }, plank, depth + 2, onDeliver),
       stamp: scene.add
         .image(0, 0, stampTexture(scene))
@@ -281,6 +284,7 @@ export class OrderPaper {
       const order = this.orders[index]
       for (const part of cardParts(card)) part.setVisible(order !== undefined)
       card.deliver.setVisible(order !== undefined)
+      card.glint.setVisible(false)
       if (order) this.layoutCard(card, order, x, top + index * ORDERS_LOOK.card, index < this.orders.length - 1)
     })
   }
@@ -330,10 +334,13 @@ export class OrderPaper {
     card.coin.setPosition(card.pay.x - card.coin.width, Math.round(rowB + capHeight / 2 - coinLift))
     card.plus.setVisible(order.extra !== null)
     card.extra.setVisible(order.extra !== null)
+    card.glint.setVisible(order.extra !== null)
     if (order.extra) {
       card.extra.setFrame(iconFrame(this.scene, order.extra))
       // On the item's row at the right, over the coin: the second row is full with what is held and the pay.
       card.extra.setPosition(right - card.extra.width, rowA)
+      const { inset } = ORDERS_LOOK.glint
+      card.glint.setPosition(right - inset, Math.round(rowA - card.extra.height / 2 + inset))
       card.plus.setPosition(
         card.extra.x - ORDERS_LOOK.extraGap - card.plus.width,
         Math.round(rowA - card.plus.height / 2),
@@ -352,6 +359,14 @@ export class OrderPaper {
 
   private itemName(order: VillageOrder): string {
     return (itemInfo(order.itemId)?.name ?? order.itemId).toLowerCase()
+  }
+
+  /** One art px of white that winks slowly forever (cheap: one tween per card, hidden with the card). */
+  private makeGlint(depth: number): Phaser.GameObjects.Rectangle {
+    const { size, colour, ms, holdMs } = ORDERS_LOOK.glint
+    const glint = this.scene.add.rectangle(0, 0, size, size, colour).setScrollFactor(0).setDepth(depth).setAlpha(0)
+    this.scene.tweens.add({ targets: glint, alpha: 1, duration: ms, yoyo: true, repeat: -1, repeatDelay: holdMs })
+    return glint
   }
 
   /** The NPC's head on its disc, once painted (the disc alone until then). */
@@ -384,6 +399,7 @@ export class OrderPaper {
     for (const card of this.cards) {
       for (const part of cardParts(card)) part.setVisible(false)
       card.deliver.setVisible(false)
+      card.glint.setVisible(false)
     }
   }
 }
