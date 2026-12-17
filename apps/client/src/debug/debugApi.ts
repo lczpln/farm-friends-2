@@ -101,7 +101,9 @@ export interface DebugApi {
   /** The Nível medal or the menu's Amigos row on the page (null while the menu still moves). */
   menuPointOnPage(which: 'medal' | 'friendsRow'): ScreenPoint | null
   /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
-  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit'): ScreenPoint | null
+  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): ScreenPoint | null
+  /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
+  giftButtonOnPage(which: 'less' | 'more' | 'all' | 'send'): ScreenPoint | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -244,6 +246,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     friendButtonOnPage: (name, which) => {
       const point = scene.debugView.friendButton(name, which)
       return point && screenToPage(point)
+    },
+    giftButtonOnPage: (which) => {
+      const point = scene.debugView.giftButton(which)
+      return point ? screenToPage(point) : null
     },
     farmerPinOnPage: () => {
       const pin = scene.debugView.farmerPinCentre()

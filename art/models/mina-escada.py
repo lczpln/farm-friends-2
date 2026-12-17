@@ -78,83 +78,89 @@ def sunk(x, depth, z):
     return inside(x + depth * SINK, z + depth * SINK)
 
 
-name = chosen()
-reset()
-dark = material("fundo", (0.12, 0.08, 0.07))
-spot = material("fundo-luz", (0.2, 0.15, 0.13))
-walls = {band: material(band, (0.36 - 0.06 * i, 0.3 - 0.05 * i, 0.29 - 0.05 * i))
-         for i, (band, _) in enumerate(WALL_BANDS)}
-side_walls = {band: material(f"{band}-lado", (0.3 - 0.06 * i, 0.25 - 0.05 * i, 0.24 - 0.05 * i))
-              for i, (band, _) in enumerate(WALL_BANDS)}
-beam = material("madeira", (0.68, 0.39, 0.19))
-rail = material("trilho", (0.5, 0.27, 0.19))
-rung = material("degrau", (0.8, 0.5, 0.25))
+def shaft(ladder):
+    """The shaft with its collar, and the ladder going down it when `ladder`; the bare one has daylight on its floor.
+    The passage rock's broken state (pedra-passagem.py) builds on it."""
+    dark = material("fundo", (0.12, 0.08, 0.07))
+    spot = material("fundo-luz", (0.2, 0.15, 0.13))
+    walls = {band: material(band, (0.36 - 0.06 * i, 0.3 - 0.05 * i, 0.29 - 0.05 * i))
+             for i, (band, _) in enumerate(WALL_BANDS)}
+    side_walls = {band: material(f"{band}-lado", (0.3 - 0.06 * i, 0.25 - 0.05 * i, 0.24 - 0.05 * i))
+                  for i, (band, _) in enumerate(WALL_BANDS)}
+    beam = material("madeira", (0.68, 0.39, 0.19))
+    rail = material("trilho", (0.5, 0.27, 0.19))
+    rung = material("degrau", (0.8, 0.5, 0.25))
 
-# the dark fills the mouth; the bare hole gets a patch of daylight on the floor far below (it shows behind the near
-# collar's top, so it sits a little back from the front corner); with the ladder it would only clutter the rungs
-flat("fundo", [(-HALF, -HALF), (HALF, -HALF), (HALF, HALF), (-HALF, HALF)], FLAT, dark, shading=AWAY_FROM_SUN)
-if name == "mina-escada-buraco":
-    s0, s1 = LIGHT_SPOT_AT - LIGHT_SPOT / 2, LIGHT_SPOT_AT + LIGHT_SPOT / 2
-    flat("fundo-luz", [(s0, s0), (s1, s0), (s1, s1), (s0, s1)], 2 * FLAT, spot)
+    # the dark fills the mouth; the bare hole gets a patch of daylight on the floor far below (it shows behind the near
+    # collar's top, so it sits a little back from the front corner); with the ladder it would only clutter the rungs
+    flat("fundo", [(-HALF, -HALF), (HALF, -HALF), (HALF, HALF), (-HALF, HALF)], FLAT, dark, shading=AWAY_FROM_SUN)
+    if not ladder:
+        s0, s1 = LIGHT_SPOT_AT - LIGHT_SPOT / 2, LIGHT_SPOT_AT + LIGHT_SPOT / 2
+        flat("fundo-luz", [(s0, s0), (s1, s0), (s1, s1), (s0, s1)], 2 * FLAT, spot)
 
-# the far walls in bands, each laid from the ground (or the band above) down to its depth, deepest first so the
-# upper bands lie over it; the left wall takes the shaded tones (light from the upper left falls on the far one)
-lift = 3 * FLAT
-for band, depth in reversed(WALL_BANDS):
-    flat(f"{band}-fundo", [(-HALF, -HALF), (HALF, -HALF), sunk(HALF, depth, -HALF), sunk(-HALF, depth, -HALF)],
-         lift, walls[band])
-    flat(f"{band}-esquerda", [(-HALF, -HALF), sunk(-HALF, depth, -HALF), sunk(-HALF, depth, HALF), (-HALF, HALF)],
-         lift + FLAT / 2, side_walls[band])
-    lift += FLAT
+    # the far walls in bands, each laid from the ground (or the band above) down to its depth, deepest first so the
+    # upper bands lie over it; the left wall takes the shaded tones (light from the upper left falls on the far one)
+    lift = 3 * FLAT
+    for band, depth in reversed(WALL_BANDS):
+        flat(f"{band}-fundo", [(-HALF, -HALF), (HALF, -HALF), sunk(HALF, depth, -HALF), sunk(-HALF, depth, -HALF)],
+             lift, walls[band])
+        flat(f"{band}-esquerda", [(-HALF, -HALF), sunk(-HALF, depth, -HALF), sunk(-HALF, depth, HALF), (-HALF, HALF)],
+             lift + FLAT / 2, side_walls[band])
+        lift += FLAT
 
-# the timber collar round the mouth, its long beams front and back over the short ones
-outer = HOLE + 2 * COLLAR_W
-art_box("viga-fundo", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, -HALF - COLLAR_W / 2), beam)
-art_box("viga-frente", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, HALF + COLLAR_W / 2), beam)
-art_box("viga-esquerda", (COLLAR_W, COLLAR_H, HOLE), (-HALF - COLLAR_W / 2, COLLAR_H / 2, 0), beam)
-art_box("viga-direita", (COLLAR_W, COLLAR_H, HOLE), (HALF + COLLAR_W / 2, COLLAR_H / 2, 0), beam)
+    # the timber collar round the mouth, its long beams front and back over the short ones
+    outer = HOLE + 2 * COLLAR_W
+    art_box("viga-fundo", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, -HALF - COLLAR_W / 2), beam)
+    art_box("viga-frente", (outer, COLLAR_H, COLLAR_W), (0, COLLAR_H / 2, HALF + COLLAR_W / 2), beam)
+    art_box("viga-esquerda", (COLLAR_W, COLLAR_H, HOLE), (-HALF - COLLAR_W / 2, COLLAR_H / 2, 0), beam)
+    art_box("viga-direita", (COLLAR_W, COLLAR_H, HOLE), (HALF + COLLAR_W / 2, COLLAR_H / 2, 0), beam)
 
-if name == "mina-escada":
-    # Dark rails, light rungs (they read against the black). Above the ground only the rails' tops stand out of the
-    # collar; below it everything is laid flat (see sunk), cut where the near rim would hide it.
-    wall_z = -HALF + 0.6
-    top_lean = LEAN * RAIL_TOP / (RAIL_TOP + RAIL_FOOT)
-    tilt = math.degrees(math.atan2(top_lean, RAIL_TOP))
-    rails = [LADDER_X - RAIL_GAP / 2, LADDER_X + RAIL_GAP / 2]
-    lift += FLAT
+    if ladder:
+        # Dark rails, light rungs (they read against the black). Above the ground only the rails' tops stand out of the
+        # collar; below it everything is laid flat (see sunk), cut where the near rim would hide it.
+        wall_z = -HALF + 0.6
+        top_lean = LEAN * RAIL_TOP / (RAIL_TOP + RAIL_FOOT)
+        tilt = math.degrees(math.atan2(top_lean, RAIL_TOP))
+        rails = [LADDER_X - RAIL_GAP / 2, LADDER_X + RAIL_GAP / 2]
+        lift += FLAT
 
-    def out_at(depth):
-        """How far from the far wall the ladder stands at `depth` (negative = above the ground)."""
-        return LEAN * (depth + RAIL_TOP) / (RAIL_TOP + RAIL_FOOT)
+        def out_at(depth):
+            """How far from the far wall the ladder stands at `depth` (negative = above the ground)."""
+            return LEAN * (depth + RAIL_TOP) / (RAIL_TOP + RAIL_FOOT)
 
-    def shown(x, depth):
-        """Whether a point of the ladder at `depth` still shows past the near rims."""
-        z = wall_z + out_at(depth)
-        return x + RAIL_W / 2 + depth * SINK <= HALF and z + depth * SINK <= HALF
+        def shown(x, depth):
+            """Whether a point of the ladder at `depth` still shows past the near rims."""
+            z = wall_z + out_at(depth)
+            return x + RAIL_W / 2 + depth * SINK <= HALF and z + depth * SINK <= HALF
 
-    def deepest(x):
-        depth = 0.0
-        while depth < RAIL_FOOT and shown(x, depth + 0.1):
-            depth += 0.1
-        return depth
+        def deepest(x):
+            depth = 0.0
+            while depth < RAIL_FOOT and shown(x, depth + 0.1):
+                depth += 0.1
+            return depth
 
-    foot = min(deepest(x) for x in rails)
-    for i, x in enumerate(rails):
-        art_box(f"trilho-{i}", (RAIL_W, math.hypot(RAIL_TOP, top_lean), RAIL_W),
-                (x, RAIL_TOP / 2, wall_z + top_lean / 2), rail, (-tilt, 0, 0))
-        z0 = wall_z + top_lean
-        a = (x, z0)
-        b = (x + foot * SINK, wall_z + out_at(foot) + foot * SINK)
-        nx = RAIL_W / 2
-        flat(f"trilho-baixo-{i}", [(a[0] - nx, a[1]), (a[0] + nx, a[1]), (b[0] + nx, b[1]), (b[0] - nx, b[1])],
-             lift, rail)
-    depth = RUNG_FIRST
-    while depth + RUNG <= foot:
-        z = wall_z + out_at(depth)
-        l = (rails[0] + depth * SINK, z + depth * SINK)
-        r = (rails[1] + depth * SINK, z + depth * SINK)
-        flat(f"degrau-{depth:.1f}", [l, r, (r[0], r[1] + RUNG), (l[0], l[1] + RUNG)], lift + FLAT, rung,
-             shading=TOWARD_SUN)
-        depth += RUNG_STEP
+        foot = min(deepest(x) for x in rails)
+        for i, x in enumerate(rails):
+            art_box(f"trilho-{i}", (RAIL_W, math.hypot(RAIL_TOP, top_lean), RAIL_W),
+                    (x, RAIL_TOP / 2, wall_z + top_lean / 2), rail, (-tilt, 0, 0))
+            z0 = wall_z + top_lean
+            a = (x, z0)
+            b = (x + foot * SINK, wall_z + out_at(foot) + foot * SINK)
+            nx = RAIL_W / 2
+            flat(f"trilho-baixo-{i}", [(a[0] - nx, a[1]), (a[0] + nx, a[1]), (b[0] + nx, b[1]), (b[0] - nx, b[1])],
+                 lift, rail)
+        depth = RUNG_FIRST
+        while depth + RUNG <= foot:
+            z = wall_z + out_at(depth)
+            l = (rails[0] + depth * SINK, z + depth * SINK)
+            r = (rails[1] + depth * SINK, z + depth * SINK)
+            flat(f"degrau-{depth:.1f}", [l, r, (r[0], r[1] + RUNG), (l[0], l[1] + RUNG)], lift + FLAT, rung,
+                 shading=TOWARD_SUN)
+            depth += RUNG_STEP
 
-export(f"{name}.glb")
+
+if __name__ == "__main__":
+    name = chosen()
+    reset()
+    shaft(name == "mina-escada")
+    export(f"{name}.glb")

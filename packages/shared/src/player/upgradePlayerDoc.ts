@@ -52,6 +52,10 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   11: (doc) => ({ ...doc, layout: emptyLayout() }),
   /** 12 -> 13: the chapel's donation box (#174): nothing given yet. */
   12: (doc) => ({ ...doc, donated: 0 }),
+  /** 13 -> 14: crop theft (#191): nobody took anything while the player was away. */
+  13: (doc) => ({ ...doc, steal: { ...(doc.steal as object), robbed: [] } }),
+  /** 14 -> 15: gifts between friends (#195): nothing sent yet. */
+  14: (doc) => ({ ...doc, gifts: { sentToday: { day: 0, count: 0 } } }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */

@@ -24,6 +24,10 @@ export interface FarmHudOptions {
   onMenuOpen(): void
   /** Visitar on the friends list: the scene takes the player to that farm. */
   visit(farm: string): void
+  /** Presentear on the friends list (#195): the scene opens the Bolsa to pick a gift for that friend. */
+  gift(name: string): void
+  /** Whether a gift is left today (the Presentear buttons are faint when not). */
+  canGift(): boolean
 }
 
 /**
@@ -87,6 +91,8 @@ export class FarmHud {
       () => this.menu.slideBack(),
       () => this.medal.setRaised(false),
       (farm) => options.visit(farm),
+      (name) => options.gift(name),
+      () => options.canGift(),
     )
     const showRequests = () => {
       this.medal.setRequests(book.waiting)

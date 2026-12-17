@@ -1,4 +1,4 @@
-import type { FriendEntry, FriendList, FriendRequestReply } from '@ff2/shared'
+import type { FriendEntry, FriendList, FriendRequestReply, GiftReply, GiftRequest } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { AccountGateway } from '../account/AccountGateway'
 import { accountGateway } from '../account/gateway'
@@ -74,6 +74,11 @@ export class FriendBook {
     const friend = await this.gateway.acceptFriend(name)
     await this.refresh()
     return friend
+  }
+
+  /** Throws the server's refusal (AccountError); the Bolsa changes when the room sends the doc again. */
+  gift(request: GiftRequest): Promise<GiftReply> {
+    return this.gateway.giftFriend(request)
   }
 
   async refuse(name: string): Promise<FriendEntry> {
