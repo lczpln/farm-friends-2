@@ -1,8 +1,9 @@
 """Rocks: chiselled stone lumps (flat facets), in art units like the old SDF pieces.
 
 Pick one with an argument after the script: `mlab blender rocha.py pequena --out rocha-pequena.glb`
-(pequena, grande, rochedo). The rochedo's biggest flat tops ("musgo-1", ...) and a few big side facets ("racha-1", ...) are their own
-slots: the piece stamps a clump of moss or a crack on each.
+(pequena, grande, rochedo, pequena-veio, grande-veio). The rochedo's biggest flat tops ("musgo-1", ...) and a few big side facets
+("racha-1", ...) are their own slots: the piece stamps a clump of moss or a crack on each. A "-veio" rock is the same rock with one
+facet of its own ("veio"; the big one two, "veios-1" and "veios-2"): the piece stamps its ore nuggets there (#188).
 """
 import math
 import os
@@ -25,6 +26,9 @@ ROCKS = {
                                      ((14, 11, 12), (-14, 5.5, 4), -15), ((10, 7, 9), (4, 3.5, 14), 35)],
                 "cracks": 3, "moss": 3, "boulder": True},
 }
+# the same rocks with a vein of ore, "<rock>-veio", and the slots of their vein: the small one's biggest facet turned to
+# the eye; the big one's too ("veios-1") and its biggest top ("veios-2"), so the ore runs over two faces
+VEINS = {"pequena-veio": ("veio",), "grande-veio": ("veios-1", "veios-2")}
 BOULDER_CUTS = 2     # a boulder has its shoulders already: only a couple of chips
 CUTS = 5             # planes shaved off each block: its chipped corners and bevels (5-7 planes seen per lump)
 CUT_DEPTH = (0.74, 0.9)  # where a cut falls, part of the way from the centre to the farthest corner
@@ -42,8 +46,8 @@ SINK = 0.12          # each lump sits this part of its height into the ground
 def rock_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for a in rest if not a.startswith("--") and (rest.index(a) == 0 or rest[rest.index(a) - 1] != "--out")]
-    if not names or names[0] not in ROCKS:
-        raise SystemExit(f"rocha.py needs a rock name: {', '.join(ROCKS)}")
+    if not names or (names[0] not in ROCKS and names[0] not in VEINS):
+        raise SystemExit(f"rocha.py needs a rock name: {', '.join([*ROCKS, *VEINS])}")
     return names[0]
 
 
@@ -99,6 +103,16 @@ def lump(name, size, at, turn, rng, mats, boulder=False):
     return obj
 
 
+def mark_vein(obj, slots):
+    """The vein (slots of its own): the main lump's biggest unmarked facet turned to the eye, then its biggest top, where
+    the piece stamps the ore."""
+    wanted = (lambda p: p.normal.y < -0.3, lambda p: p.normal.z > 0.5)
+    for slot, facing in zip(slots, wanted):
+        obj.data.materials.append(material(slot, (0.6, 0.45, 0.3)))
+        free = [p for p in obj.data.polygons if p.material_index == 0 and facing(p)]
+        max(free, key=lambda p: p.area).material_index = len(obj.data.materials) - 1
+
+
 def mark_faces(obj, moss, cracks, slot):
     """Cracks on the biggest facets facing the eye, moss on the biggest up-facing tops: each its own slot, from slot."""
     me = obj.data
@@ -114,10 +128,12 @@ def mark_faces(obj, moss, cracks, slot):
 
 
 reset()
-rock = ROCKS[rock_name()]
+name = rock_name()
+rock = ROCKS[name.removesuffix("-veio")]
 rng = random.Random(rock["seed"])
 stone = material("pedra-bruta", (0.55, 0.5, 0.46))
 cracks_left, moss_left, n_crack, n_moss = rock["cracks"], rock["moss"], 0, 0
+lumps = []
 for i, (size, at, turn) in enumerate(rock["lumps"]):
     cracks = min(cracks_left, 1 if i else 2)
     moss = min(moss_left, 1)
@@ -125,7 +141,10 @@ for i, (size, at, turn) in enumerate(rock["lumps"]):
         + [material(f"racha-{n_crack + k + 1}", (0.3, 0.28, 0.26)) for k in range(cracks)]
     obj = lump(f"lump{i}", size, at, turn, rng, mats, rock.get("boulder", False))
     mark_faces(obj, moss, cracks, 1)
+    lumps.append(obj)
     n_moss, n_crack = n_moss + moss, n_crack + cracks
     cracks_left, moss_left = cracks_left - cracks, moss_left - moss
 
-export(f"rocha-{rock_name()}.glb")
+if name in VEINS:
+    mark_vein(lumps[0], VEINS[name])
+export(f"rocha-{name}.glb")

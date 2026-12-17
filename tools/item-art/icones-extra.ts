@@ -160,6 +160,13 @@ const BAR_METALS = {
   ouro: ['Barra de ouro', { madeira: 'milho' }],
 } as const
 
+/** The mine's ores (item ids `minerio-<metal>`, shared mine/ores.ts): the same metals as the bars. */
+const ORE_METALS = {
+  cobre: ['Minério de cobre', { ardosia: 'laranja' }],
+  prata: ['Minério de prata', { ardosia: 'agua-brilho', couve: 'algodao' }],
+  ouro: ['Minério de ouro', { ardosia: 'milho', couve: 'janela' }],
+} as const
+
 function barraDeFerro(): Canvas {
   const c = canvas()
   ingot(c, 3, 18, 'ferro')
@@ -379,30 +386,75 @@ function leiteDeCabra(): Canvas {
   return c
 }
 
-function minerioDeFerro(): Canvas {
+
+/**
+ * Raw ore (#188): a stone lump with nuggets of `metal` broken through its lit top, a glint on each and two pixels of
+ * `accent` (copper's green patina, silver's white point, gold's cream top, iron's rust), as the rocks' ore stamps.
+ */
+function oreLump(metal: string, accent: string): Canvas {
   const c = canvas()
   rock(
     c,
     [
-      [4, 22],
-      [8, 10],
-      [17, 5],
-      [27, 10],
-      [29, 21],
-      [21, 28],
-      [9, 28],
+      [4, 21],
+      [8, 11],
+      [16, 7],
+      [26, 10],
+      [29, 20],
+      [22, 27],
+      [10, 27],
     ],
     'pedra',
-    -1,
-    [17, 14],
+    1,
+    [16, 15],
   )
-  for (let y = 5; y < 29; y++) {
-    for (let x = 4; x < 30; x++) {
-      if (speck(x, y, 7, 6)) repaint(c, x, y, () => ['fruta', -2])
-      if (speck(x, y, 9, 17)) repaint(c, x, y, () => ['ferro', 3])
-    }
-  }
+  const nuggets: readonly (readonly Pt[])[] = [
+    [
+      [8, 15],
+      [11, 11],
+      [16, 10],
+      [18, 14],
+      [14, 18],
+      [9, 18],
+    ],
+    [
+      [18, 18],
+      [22, 14],
+      [26, 16],
+      [25, 21],
+      [20, 22],
+    ],
+    [
+      [11, 22],
+      [14, 20],
+      [16, 23],
+      [13, 25],
+    ],
+  ]
+  for (const n of nuggets) rock(c, n, metal, 0, [n[1]![0] + 1, n[1]![1] + 2])
+  for (const [x, y] of [
+    [11, 13],
+    [12, 13],
+    [22, 16],
+    [13, 21],
+  ] as const)
+    put(c, x, y, 'algodao', 3)
+  for (const [x, y] of [
+    [16, 14],
+    [25, 19],
+  ] as const)
+    put(c, x, y, accent, 0)
   return c
+}
+
+/** The ores' base: a plain grey vein (`ardosia`) with a touch of `couve`, which the variants swap per metal. */
+function minerio(): Canvas {
+  return oreLump('ardosia', 'couve')
+}
+
+/** Iron ore, of the same family as the mine's ores: a blue-grey vein with rust. */
+function minerioDeFerro(): Canvas {
+  return oreLump('ardosia', 'madeira')
 }
 
 function ouro(): Canvas {
@@ -805,6 +857,13 @@ function vara(): Canvas {
 
 /** label suffix and swap of the head's metal, per tier */
 export const VARIANT_ICONS: readonly VariantIcon[] = [
+  [
+    'minerio',
+    'Minério',
+    minerio,
+    ORE_METALS,
+    'Mine ore (#188): frames minerio-cobre, minerio-prata, minerio-ouro are the item ids; the base is the drawing.',
+  ],
   [
     'barra-cobre',
     'Barra de cobre',
