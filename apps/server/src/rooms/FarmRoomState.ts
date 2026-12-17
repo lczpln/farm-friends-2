@@ -81,6 +81,8 @@ export const FarmRoomState = schema(
     /** The fenced garden's size (#139): visitors draw the owner's fence from it. */
     gardenCols: t.uint8(),
     gardenRows: t.uint8(),
+    /** The owner's FarmLayout as JSON (#257): visitors lay the farm's pieces out from it. */
+    layout: t.string(),
     /** By session id. */
     farmers: t.map(FarmerState),
     /** The coop's hens in order (empty until the coop is built, #228). */

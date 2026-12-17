@@ -16,6 +16,7 @@ import {
 import { deliverLetters, readLetter } from '../mail/letters'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
+import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
@@ -110,6 +111,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(milkAnimal(ctx.doc, command.animal))
     case FARM_COMMAND.readLetter:
       return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
+    case FARM_COMMAND.mover:
+      return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)

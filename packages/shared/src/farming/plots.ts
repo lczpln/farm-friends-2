@@ -100,6 +100,14 @@ export const FARM_REFUSAL = {
   noMilk: 'no-milk',
   /** The mailbox keeps no letter by that id (#289). */
   noLetter: 'no-letter',
+  /** That piece cannot be moved, or is not there (#257). */
+  notMovable: 'nao-movivel',
+  /** Placement (#257): something is there already, off the map included. */
+  spotTaken: 'ocupado',
+  /** Placement (#257): too near the gate. */
+  nearGate: 'portao',
+  /** Placement (#257): it would cut the walking path from the gate to a door or a thing to use. */
+  cutsPath: 'caminho',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

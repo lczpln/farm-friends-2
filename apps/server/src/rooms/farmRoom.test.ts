@@ -3,6 +3,7 @@ import {
   addItem,
   countOf,
   newBarnAnimal,
+  parseFarmLayout,
   newHen,
   queueLetter,
   UNLOCK,
@@ -104,6 +105,7 @@ interface RoomState {
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
   gardenCols: number
   gardenRows: number
+  layout: string
 }
 
 let url = ''
@@ -872,6 +874,49 @@ describe('farm room', () => {
       expect((await refused.next()).refusal).toBe('too-far')
 
       await watcher.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'moves the well where the owner says: the ground follows, a farmer on it steps off, visitors and a reload see it (#257)',
+    async () => {
+      const owner = await newFarmer('Mudanca', 'Sítio da Mudança')
+      const visitor = await newFarmer('Vizinha', 'Sítio da Vizinha')
+      const doc = store.getPlayer(owner.id)!
+      const well = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.well)!
+      const spot = { x: 20, y: 28.5 }
+      doc.location = { mapId: 'farm', ...spot }
+      const refusals: string[] = []
+      let room = await joinRoom(owner.cookie)
+      room.onMessage(FARM_MSG.refused, (message: RefusedMessage) => refusals.push(message.refusal))
+      room.onMessage(FARM_MSG.applied, () => undefined)
+      await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      const gate = worlds.of(doc.farm.biome).map.spawns.get('da-vila')!
+      room.send(FARM_MSG.command, {
+        seq: 1,
+        command: { type: 'mover', piece: { map: well.id }, position: { x: gate.x - 3, y: gate.y + 0.5 } },
+      })
+      await until(() => refusals.length === 1)
+      expect(refusals).toEqual(['portao'])
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'mover', piece: { map: well.id }, position: spot } })
+      await until(() => doc.layout.moved[well.id] !== undefined)
+      expect(doc.layout.moved[well.id]).toEqual(spot)
+      // The owner stood where the well now stands: they step off it.
+      const farmer = [...stateOf(room).farmers.values()].find((each) => each.owner)!
+      await until(() => farmer.x !== spot.x || farmer.y !== spot.y)
+
+      const watcher = await joinRoom(visitor.cookie, 'sitio da mudanca')
+      await until(() => parseFarmLayout(stateOf(watcher).layout).moved[well.id] !== undefined)
+      await watcher.leave()
+      await room.leave()
+      await new Promise((r) => setTimeout(r, 200))
+
+      room = await joinRoom(owner.cookie)
+      const again = await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      expect(again.doc.layout.moved[well.id]).toEqual(spot)
+      await until(() => parseFarmLayout(stateOf(room).layout).moved[well.id] !== undefined)
       await room.leave()
     },
     TIMEOUT_MS,

@@ -1,0 +1,17 @@
+import { isWildFrame, PATH_TARGETS } from '@ff2/shared'
+import { describe, expect, it } from 'vitest'
+import { ACTIONS_BY_TARGET } from './interaction'
+
+const PIECE_TARGET = 'piece:'
+
+describe('actions by target', () => {
+  it('names every farm piece with an action among the path targets a move must keep reaching (#257)', () => {
+    const pieces = Object.keys(ACTIONS_BY_TARGET)
+      .filter((target) => target.startsWith(PIECE_TARGET))
+      .map((target) => target.slice(PIECE_TARGET.length))
+      // Wild things come and go: the path need not reach them.
+      .filter((frame) => !isWildFrame(frame))
+    expect(pieces.length).toBeGreaterThan(0)
+    for (const frame of pieces) expect(PATH_TARGETS).toContain(frame)
+  })
+})

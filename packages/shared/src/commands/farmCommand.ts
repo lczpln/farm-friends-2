@@ -1,6 +1,7 @@
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
+import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -38,6 +39,8 @@ export const FARM_COMMAND = {
   ordenhar: 'ordenhar',
   /** Opens a letter from the mailbox (#289): it counts as read. */
   readLetter: 'readLetter',
+  /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
+  mover: 'mover',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -119,6 +122,13 @@ export interface EggCommand {
   hen: number
 }
 
+/** Moves a piece of the farm: its foot goes to `position` (tiles), snapped to whole tiles (#257). */
+export interface MoveCommand {
+  type: typeof FARM_COMMAND.mover
+  piece: PieceRef
+  position: { x: number; y: number }
+}
+
 /** Milks a cow or goat of the barn (#241). */
 export interface MilkCommand {
   type: typeof FARM_COMMAND.ordenhar
@@ -164,6 +174,7 @@ export type PlayerCommand =
   | FeedCommand
   | EggCommand
   | MilkCommand
+  | MoveCommand
   | StoreInSiloCommand
   | ReadLetterCommand
 /** Everything that changes a doc, the server's own commands included. */
@@ -230,6 +241,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       return isAnimalId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
     case FARM_COMMAND.ordenhar:
       return isAnimalId(raw.animal) ? { type: raw.type, animal: raw.animal } : null
+    case FARM_COMMAND.mover: {
+      const piece = parsePieceRef(raw.piece)
+      const position = parsePosition(raw.position)
+      return piece && position ? { type: raw.type, piece, position } : null
+    }
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
     case FARM_COMMAND.readLetter:
@@ -258,7 +274,27 @@ const MAX_ANIMAL_ID = 11
 
 /** Tiled object ids are positive whole numbers. */
 const MAX_PIECE_ID = 1_000_000
+/** Placed pieces count up from PLACED_PIECE_FIRST_ID. */
+const MAX_PLACED_ID = PLACED_PIECE_FIRST_ID + 1_000_000
 const isAnimalId = (value: unknown): value is number => isWhole(value, 0, MAX_ANIMAL_ID)
+
+/** Exactly one of `{ map: id }` (a Tiled piece) or `{ placed: id }`. */
+function parsePieceRef(raw: unknown): PieceRef | null {
+  if (!isRecord(raw) || Object.keys(raw).length !== 1) return null
+  if (isPieceId(raw.map)) return { map: raw.map }
+  if (isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID)) return { placed: raw.placed }
+  return null
+}
+
+/** The most tiles a position may lie off a map's corner: beyond it nothing fits anyway. */
+const MAX_POSITION_TILES = 1000
+const isTileCoordinate = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= MAX_POSITION_TILES
+
+function parsePosition(raw: unknown): { x: number; y: number } | null {
+  if (!isRecord(raw) || !isTileCoordinate(raw.x) || !isTileCoordinate(raw.y)) return null
+  return { x: raw.x, y: raw.y }
+}
 
 /** Exactly one of `{ coop: hen }` or `{ barn: animal }`. */
 function parseAnimalTarget(raw: unknown): AnimalTarget | null {

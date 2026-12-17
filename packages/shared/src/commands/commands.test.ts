@@ -66,6 +66,20 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand(null)).toBeNull()
   })
 
+  it('reads a move of one named piece to a position in tiles (#257)', () => {
+    const position = { x: 20, y: 28.5 }
+    expect(parsePlayerCommand({ type: 'mover', piece: { map: 2 }, position })).toEqual({
+      type: 'mover',
+      piece: { map: 2 },
+      position,
+    })
+    expect(parsePlayerCommand({ type: 'mover', piece: { placed: 500_001 }, position })).not.toBeNull()
+    expect(parsePlayerCommand({ type: 'mover', piece: { placed: 7 }, position })).toBeNull()
+    expect(parsePlayerCommand({ type: 'mover', piece: { map: 2, placed: 500_001 }, position })).toBeNull()
+    expect(parsePlayerCommand({ type: 'mover', piece: { map: 2 }, position: { x: Infinity, y: 1 } })).toBeNull()
+    expect(parsePlayerCommand({ type: 'mover', piece: { map: 2 } })).toBeNull()
+  })
+
   it('reads casts and reels; taps must be whole ms going forward within the longest fight', () => {
     expect(parsePlayerCommand({ type: 'cast', u: 1 })).toEqual({ type: 'cast' })
     expect(parsePlayerCommand({ type: 'reel', hookMs: -40, taps: [0, 700, 700, 1500] })).toEqual({
