@@ -79,9 +79,11 @@ export class Interactions {
     })
   }
 
-  /** A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). */
-  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image): void {
-    const target = `${PIECE_PREFIX}${piece.piece}`
+  /**
+   * A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). `target` names
+   * its actions when they belong to that one piece rather than to its kind (the garden sign, #139).
+   */
+  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image, target = `${PIECE_PREFIX}${piece.piece}`): void {
     const actions = ACTIONS_BY_TARGET[target]
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.

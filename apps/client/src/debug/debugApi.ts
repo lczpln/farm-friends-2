@@ -26,9 +26,7 @@ export interface DebugApi {
   tileToPage(u: number, v: number): ScreenPoint
   /** Where the open action bubbles are on the page, in CSS px. */
   bubblesOnPage(): ScreenPoint[]
-  /** Where the garden sign's price bubble is on the page (#139), or null while it is hidden. */
-  gardenGateOnPage(): ScreenPoint | null
-  /** Where the garden sign is on the page: a tap there brings its bubble up (#139). */
+  /** Where the garden sign is on the page: a tap there selects it and opens its bubbles (#139). */
   gardenSignOnPage(): ScreenPoint | null
   /** Whether the garden's paid show is playing (#139). */
   gardenBusy(): boolean
@@ -42,7 +40,7 @@ export interface DebugApi {
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
   /** What each open bubble does (action, and the seed and count on the planting arc). */
-  bubbleOptions(): { action: string; seedId?: string; count?: number }[]
+  bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string }[]
   /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
     energy: number
@@ -143,10 +141,6 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       return worldToPage(world.x, world.y)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
-    gardenGateOnPage: () => {
-      const centre = scene.debugView.gardenGateCentre()
-      return centre ? worldToPage(centre.x, centre.y) : null
-    },
     gardenBusy: () => scene.debugView.gardenBusy,
     gardenSignOnPage: () => {
       const centre = scene.debugView.gardenSignCentre()
@@ -166,7 +160,10 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
     },
-    bubbleOptions: () => bubbles.shownOptions().map(({ action, seedId, count }) => ({ action, seedId, count })),
+    bubbleOptions: () =>
+      bubbles
+        .shownOptions()
+        .map(({ action, seedId, count, caption }) => ({ action, seedId, count, caption: caption?.text })),
     player: () => {
       const store = scene.debugView.playerStore
       const doc = store.doc

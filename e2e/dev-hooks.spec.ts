@@ -1,6 +1,6 @@
 import { brazilClock, DEV_CLOCK_PATH, GARDEN_STEPS, isNightHour } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
-import { api, openGame } from './game'
+import { api, bubbleOf, openGame } from './game'
 import { test } from './online'
 
 const HOUR_MS = 3_600_000
@@ -45,22 +45,24 @@ test('dev: a player starts at the Nível and with the réis the query asks, and 
     reis: GATE_REIS,
     garden: { cols: 4, rows: 4 },
   })
-  // The sign shows nothing until it is tapped (Lucas 2026-12-16); a tap brings its bubble up.
-  expect(await api(owner, () => window.__ff2!.gardenGateOnPage())).toBeNull()
+  // A tap on the sign selects it like any piece: its bubbles open, "Aumentar" with the price under it (Lucas 2026-12-16).
   await tapGardenSign(owner)
-  // A tap on the price walks the farmer to the sign and pays; the server grows the fence a column.
-  const bubble = await (await owner.waitForFunction(() => window.__ff2!.gardenGateOnPage())).jsonValue()
-  await owner.mouse.click(bubble!.x, bubble!.y)
+  await owner.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'grow-garden'))
+  const grow = await bubbleOf(owner, 'grow-garden')
+  // A tap on it walks the farmer to the sign and pays; the server grows the fence a column.
+  await owner.mouse.click(grow.x, grow.y)
   await owner.waitForFunction(() => window.__ff2!.player().garden.cols === 5)
   await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   expect(await api(owner, () => window.__ff2!.player())).toMatchObject({
     reis: GATE_REIS - GARDEN_STEPS[0]!.price,
     garden: { cols: 5, rows: 4 },
   })
-  // The next step waits for Nível 10: the sign shows it again only on a tap.
+  // The next step waits for Nível 10: the bubble says so under it.
   await owner.waitForFunction(() => !window.__ff2!.gardenBusy())
   await tapGardenSign(owner)
-  await owner.waitForFunction(() => window.__ff2!.gardenGateOnPage() !== null)
+  await owner.waitForFunction(() =>
+    window.__ff2!.bubbleOptions().some((o) => o.action === 'grow-garden' && o.caption === 'Nível 10'),
+  )
   expect(errors).toEqual([])
 })
 

@@ -107,12 +107,7 @@ export class FarmDebugView {
     return this.parts().farmerPin.centre()
   }
 
-  /** The garden sign's price bubble (#139), or undefined while folded. */
-  gardenGateCentre(): { x: number; y: number } | undefined {
-    return this.parts().gardenGate?.bubbleCentre()
-  }
-
-  /** The garden sign (#139), what one taps to bring its bubble up; undefined on a farm without one. */
+  /** The garden sign (#139), what one taps to select it; undefined on a farm without one. */
   gardenSignCentre(): { x: number; y: number } | undefined {
     return this.parts().gardenGate?.signCentre()
   }
