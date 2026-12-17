@@ -81,10 +81,10 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['mina-cacamba', 11.6, 14.6],
     ],
     torches: [
-      ['tocha', 13.2, 13.3],
-      ['tocha', 8.0, 3.6],
+      ['tocha', 13.5, 12.8],
+      ['tocha', 5.6, 3.6],
       ['tocha', 3.6, 15.4],
-      ['tocha', 20.6, 12.6],
+      ['tocha', 21.4, 15.0],
       ['tocha', 12.4, 21.4],
     ],
     rocks: [

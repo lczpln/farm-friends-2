@@ -199,12 +199,12 @@ export const LIGHT_LOOK = {
     flicker: 0.1,
     flickerSpeed: 1.6,
   },
-  /** The first mine floor's daylight down the way in (#180): a pale, steady patch round the hole. */
+  /** The first mine floor's daylight down the way in (#180): a cool, pale, steady patch round the hole. */
   shaftDaylight: {
-    radiusX: atDensity(52),
-    radiusY: atDensity(26),
-    colour: 0xc8d0dc,
-    strength: 0.55,
+    radiusX: atDensity(64),
+    radiusY: atDensity(32),
+    colour: 0xb4d0ee,
+    strength: 0.9,
     flicker: 0,
     flickerSpeed: 1,
   },

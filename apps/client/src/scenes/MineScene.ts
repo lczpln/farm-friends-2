@@ -78,7 +78,6 @@ import { GroundLayer } from '../world/GroundLayer'
 import type { GroundShadows } from '../world/GroundShadows'
 import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
-import { brazilMinuteOfDay } from '../world/daylight'
 import { createPieceLayer } from '../world/PieceLayer'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
@@ -297,6 +296,7 @@ export class MineScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })
+    this.hud.hideClock()
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
     listenForFriends(
@@ -386,8 +386,6 @@ export class MineScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
-    // The clock keeps the real Brasília hour underground; only the light stays fixed.
-    this.hud.updateClock(brazilMinuteOfDay(this.store.now()))
     this.shadows.update(MINE_LIGHT_MINUTE)
   }
 

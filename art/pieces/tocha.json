@@ -11,7 +11,8 @@
   "pedra-bruta": {
    "material": "pedra-bruta",
    "values": {
-    "grainAmount": 0.06
+    "grainAmount": 0.06,
+    "color": "@rocha"
    }
   },
   "madeira": {
