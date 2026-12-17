@@ -72,6 +72,7 @@ import { FigureComings } from '../net/FigureComings'
 import { FishingSpot } from '../fishing/FishingSpot'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
+import { GARDEN_SIGN_TARGET } from '../constants/interaction'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -298,7 +299,7 @@ export class FarmScene extends Phaser.Scene {
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),
-      onRefuse: () => this.touch.onBubbleRefused(),
+      onRefuse: (choice) => this.touch.onBubbleRefused(choice),
     })
 
     this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
@@ -497,6 +498,10 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       source,
       reblock: () => this.clearing.reblockGround(),
+      tappable: {
+        add: (piece, image) => this.interactions.addPiece(piece, image, GARDEN_SIGN_TARGET),
+        moved: (pieceId, foot) => this.interactions.moveFoot(pieceId, foot),
+      },
       owner: session.canWork
         ? {
             session,

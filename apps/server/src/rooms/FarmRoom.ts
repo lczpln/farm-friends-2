@@ -13,7 +13,6 @@ import {
   brazilDay,
   isShippingDue,
   MAP_ID,
-  markPlayerLeft,
   TRAVEL_MSG,
   checkPlace,
   executeFarmCommand,
@@ -61,6 +60,7 @@ import { FarmerState, FarmRoomState, PlotState, WildViewState } from './FarmRoom
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { DaniloVisit, standBeside } from './daniloVisit'
 import { answerTravel } from './travel'
+import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 import {
@@ -169,6 +169,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.dropOtherOwnerSeats(client)
 
     const spawn = owner ? doc.location : this.visitorSpawn()
+    seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,
       steps: new StepBudget(this.deps.now()),
@@ -230,10 +231,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     this.state.farmers.delete(client.sessionId)
     if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
-    if (farmer?.owner && !this.hasOwnerSeat()) {
-      markPlayerLeft(this.farm.doc.progress, this.deps.now())
-      this.deps.store.markPlayerDirty(this.ownerId)
-    }
+    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
   }
 
   // --- Messages -----------------------------------------------------------------------------------------------------
@@ -551,11 +549,6 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The owner, while on the farm, hears who came and went (#169); away, nobody is told. */
   private tellOwner(event: VisitorEvent, name: string): void {
     this.ownerClient()?.send(FARM_MSG.visitor, { event, name } satisfies VisitorNotice)
-  }
-
-  private hasOwnerSeat(): boolean {
-    for (const farmer of this.state.farmers.values()) if (farmer.owner) return true
-    return false
   }
 
   /** One owner connection at a time: a new tab takes over; the old one is told so and does not come back. */

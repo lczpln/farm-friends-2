@@ -14,7 +14,7 @@ import {
 } from '../farming/plots'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
-import { seePlayer } from '../progress/level'
+import { touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
@@ -84,7 +84,7 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
       markPayoutSeen(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.tick: {
-      seePlayer(ctx.doc.progress, ctx.now)
+      touchPlayer(ctx.doc.progress, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])

@@ -24,7 +24,7 @@ const FULL_TURN = Math.PI * 2
 /** The garden gate's sign, as the "Horta maior" tag sees it (#140). */
 export interface LevelUpGarden {
   /** The sign's bubble on the screen (maybe past its edge) and whether it is in view, or undefined when hidden. */
-  bubbleOnScreen: () => (ScreenPoint & { inView: boolean }) | undefined
+  signOnScreen: () => (ScreenPoint & { inView: boolean }) | undefined
   /** The tag arrived (or shrank away): the sign shows the step's price. */
   levelOpened: () => void
 }
@@ -313,11 +313,11 @@ export class LevelUpCelebration {
   }
 
   private sendHome(badge: UnlockBadge, i: number): void {
-    if (badge.home === 'garden' && !this.stage.garden()?.bubbleOnScreen()) {
+    if (badge.home === 'garden' && !this.stage.garden()?.signOnScreen()) {
       this.shrinkAway(badge, i)
       return
     }
-    const homeGoing = badge.home === 'garden' && !this.stage.garden()?.bubbleOnScreen()?.inView
+    const homeGoing = badge.home === 'garden' && !this.stage.garden()?.signOnScreen()?.inView
     const from = { x: badge.container.x, y: badge.container.y }
     const flight = { t: 0 }
     badge.dropName(LEVEL_UP.titlePopMs)
@@ -379,7 +379,7 @@ export class LevelUpCelebration {
   private homeOf(badge: UnlockBadge): ScreenPoint {
     if (badge.home === 'bag') return this.stage.bag.buttonMouth()
     if (badge.home === 'energy') return this.stage.hud.energyCentre()
-    const sign = this.stage.garden()?.bubbleOnScreen()
+    const sign = this.stage.garden()?.signOnScreen()
     if (!sign) return { x: badge.container.x, y: badge.container.y }
     return sign.inView ? sign : this.towardsEdge(sign)
   }
