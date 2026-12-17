@@ -1,0 +1,141 @@
+{
+ "id": "cachorro",
+ "label": "Cachorro caramelo",
+ "note": "The farm guard dog (#193, rules #192): a caramel mutt made in Blender (art/models/cachorro.py), sitting by his doghouse casinha-cachorro.",
+ "glb": {
+  "file": "models/cachorro.glb",
+  "height": 27,
+  "materials": {
+   "pelo": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.08,
+     "brightness": -0.08
+    }
+   },
+   "peito": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.08
+    }
+   },
+   "orelha": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.08,
+     "brightness": -0.3
+    }
+   },
+   "focinho": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.08
+    }
+   },
+   "nariz": {
+    "material": "plain",
+    "values": {
+     "color": "@cabelo",
+     "amplitude": 0
+    }
+   },
+   "pata": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.08
+    }
+   },
+   "olho-e": {
+    "material": "@palha",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@palha",
+    "outline": false
+   }
+  },
+  "stamps": {
+   "olho-e": {
+    "rows": [
+     "e"
+    ],
+    "sideRows": [
+     "e"
+    ],
+    "legend": {
+     "e": "@contorno"
+    },
+    "replace": "neighbor",
+    "on": [
+     "pelo"
+    ]
+   },
+   "olho-d": {
+    "rows": [
+     "e"
+    ],
+    "sideRows": [
+     "e"
+    ],
+    "legend": {
+     "e": "@contorno"
+    },
+    "replace": "neighbor",
+    "on": [
+     "pelo"
+    ]
+   }
+  }
+ },
+ "outline": {
+  "mode": "dark",
+  "color": "@contorno",
+  "scope": "outer"
+ },
+ "directions": "diagonal",
+ "finish": {
+  "clean": true
+ },
+ "cycles": {
+  "idle": {
+   "clip": "idle",
+   "frames": 8,
+   "fps": 4
+  },
+  "walk": {
+   "clip": "walk",
+   "frames": 8,
+   "fps": 10
+  },
+  "sentar": {
+   "clip": "sentar",
+   "frames": 8,
+   "fps": 4
+  },
+  "abanar": {
+   "clip": "abanar",
+   "frames": 8,
+   "fps": 12
+  },
+  "latir": {
+   "clip": "latir",
+   "frames": 8,
+   "fps": 10,
+   "events": [
+    {
+     "frame": 2,
+     "name": "late"
+    },
+    {
+     "frame": 5,
+     "name": "late"
+    }
+   ]
+  }
+ }
+}
