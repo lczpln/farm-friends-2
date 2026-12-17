@@ -375,3 +375,6 @@ export const TAP_OUTLINE = {
   inMs: 160,
   fromScale: 1.15,
 } as const
+
+/** What a full Bolsa refused (#410) shakes like an empty bubble: the same refusal everywhere on the farm. */
+export const BAG_FULL_SHAKE = BUBBLE_EMPTY.shake

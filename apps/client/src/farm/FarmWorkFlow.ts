@@ -80,12 +80,15 @@ export class FarmWorkFlow {
   private lowEnergyWarned = false
   /** One bar jolt, note and sound per zero-energy drag gesture (each refused cell still shakes its own mark). */
   private dragNoEnergyShown = false
+  /** "Bolsa cheia" shows once per drag (#410). */
+  private dragBagFullShown = false
 
   constructor(private readonly parts: FarmWorkParts) {}
 
   /** A new paint gesture begins: its first zero-energy refusal may speak again. */
   startGesture(): void {
     this.dragNoEnergyShown = false
+    this.dragBagFullShown = false
   }
 
   /** Energy of the marked cells not yet worked. */
@@ -169,6 +172,15 @@ export class FarmWorkFlow {
       toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
       return
     }
+    if (refusal === FARM_REFUSAL.bagFull) {
+      // The crop stays ripe on its plot (#410): its mark shakes, and the paper over it says why, once per drag.
+      if (cell) work.refuse(cell)
+      if (fromDrag && this.dragBagFullShown) return
+      if (fromDrag) this.dragBagFullShown = true
+      const at = cell ? this.parts.space.cellOnScreen(cell.u, cell.v) : this.farmerTop()
+      feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+      return
+    }
     if (refusal === FARM_REFUSAL.noEnergy) {
       if (cell) work.refuse(cell, WORK_MARK_NO_ENERGY)
       if (fromDrag && this.dragNoEnergyShown) return
@@ -179,6 +191,11 @@ export class FarmWorkFlow {
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
+  }
+
+  private farmerTop(): { x: number; y: number } {
+    const farmer = this.parts.space.farmerOnScreen()
+    return { x: farmer.x, y: farmer.headTop }
   }
 
   /**

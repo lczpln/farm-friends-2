@@ -99,6 +99,21 @@ export const BAG_BUTTON = {
     /** It bounces once when it appears. */
     bounce: { scale: 1.5, ms: 160 },
   },
+  /** Red over the green while every slot is taken (#410): it bounces again on each refusal. */
+  fullPip: {
+    key: 'bag-pip-cheia',
+    size: atDensity(5),
+    offsetX: atDensity(8),
+    offsetY: -atDensity(8),
+    colours: { fill: 0xd2483c, light: 0xf28a6e, rim: 0x5e1c16 },
+    bounce: { scale: 1.8, ms: 180 },
+  },
+} as const
+
+/** A full Bolsa refused something (#410): the paper over what was touched says so, then goes. */
+export const BAG_FULL_NOTE = {
+  text: 'Bolsa cheia',
+  holdMs: 1400,
 } as const
 
 /** The bag sheet's layout, look and motion (critique 04, Bolsa). */

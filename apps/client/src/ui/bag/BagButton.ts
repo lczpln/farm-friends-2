@@ -9,13 +9,15 @@ import { Pip } from '../kit/Pip'
 /**
  * The Bolsa button (critique 04): the Nível medal's wood disc at the bottom right with the bag on it. Wood is what is
  * touched. It squashes when pressed, hops when something lands in the bag, and wears a green pip on its rim until the
- * bag is opened after something new came in.
+ * bag is opened after something new came in; a red pip covers it while every slot is taken (#410).
  */
 export class BagButton {
   private readonly disc: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
   private readonly pip: Pip
+  /** Red while the Bolsa has every slot taken (#410). */
+  private readonly fullPip: Pip
   /** The disc's resting top left (the hop moves it and comes back here). */
   private rest = { x: 0, y: 0 }
 
@@ -33,6 +35,7 @@ export class BagButton {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + BAG_LAYER.buttonIcon)
     this.pip = new Pip(scene, BAG_BUTTON.pip, UI_DEPTH + BAG_LAYER.pip)
+    this.fullPip = new Pip(scene, BAG_BUTTON.fullPip, UI_DEPTH + BAG_LAYER.pip + 1)
     this.disc
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.squash())
@@ -98,6 +101,20 @@ export class BagButton {
     return { x: this.rest.x, y: this.rest.y - BAG_BUTTON.mouthAbove }
   }
 
+  /** Shows or hides the red pip of a full Bolsa. */
+  setFull(full: boolean): void {
+    if (full === this.fullPip.visible) return
+    if (full) this.fullPip.show()
+    else this.fullPip.hide()
+  }
+
+  /** Something did not fit (#410): the button hops without news and the red pip bounces in again. */
+  refuseFull(): void {
+    this.hop(false)
+    this.fullPip.hide()
+    this.fullPip.show()
+  }
+
   /** The bag was opened: nothing is new any more. */
   seen(): void {
     this.pip.hide()
@@ -118,5 +135,6 @@ export class BagButton {
     this.shadow.follow()
     this.icon.setPosition(x, y)
     this.pip.setPosition(x + BAG_BUTTON.pip.offsetX, y + BAG_BUTTON.pip.offsetY)
+    this.fullPip.setPosition(x + BAG_BUTTON.fullPip.offsetX, y + BAG_BUTTON.fullPip.offsetY)
   }
 }

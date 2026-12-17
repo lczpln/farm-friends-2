@@ -3,6 +3,7 @@ import { defaultStarterLook } from '../account'
 import { HOUR_MS } from '../constants/time'
 import { energyAt } from '../energy/energy'
 import { countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { isSellableItem, itemInfo } from '../items/catalogue'
 import { MATERIAL_ID } from '../items/materials'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -64,6 +65,15 @@ function breakRock(doc: PlayerDoc, rock: MineRock, random = LEAST): MineHitResul
 }
 
 describe('hitting a mine rock', () => {
+  it('does not hit a rock whose most ore the Bolsa could not take (#410)', () => {
+    const doc = miner()
+    fillBag(doc)
+    const energy = doc.energy.current
+    expect(hitMineRock(doc, FLOOR, rockOf(MINE_ORE.stone), HERE, T0, LEAST)).toBe(MINE_REFUSAL.bagFull)
+    expect(doc.energy.current).toBe(energy)
+    expect(doc.mine.hits).toEqual({})
+  })
+
   it('breaks a small rock in 2 blows and a big one in 4, spending 2 energy each', () => {
     for (const ore of Object.values(MINE_ORE)) {
       const doc = miner(15, 2)

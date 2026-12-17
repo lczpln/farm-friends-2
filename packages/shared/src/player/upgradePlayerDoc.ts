@@ -7,7 +7,7 @@ import { emptyCoop } from '../coop/coop'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
-import { PLAYER_DOC_VERSION, type EnergyState, type LevelProgress, type PlayerDoc } from './PlayerDoc'
+import { PLAYER_DOC_VERSION, type EnergyState, type ItemStack, type LevelProgress, type PlayerDoc } from './PlayerDoc'
 
 /**
  * One step per old version: PLAYER_DOC_MIGRATIONS[n] turns a version-n doc into version n + 1.
@@ -75,6 +75,30 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     fitEnergyBar(energy, progress.level, energy.updatedAt)
     return { ...upgraded, progress, energy }
   },
+  /** 19 -> 20: the Bolsa's limit and the Baú (#410): see `limitOldBag`. */
+  19: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
+}
+
+/** The limits as #410 shipped them: frozen here, since a migration step never changes (later growth is #409's). */
+const V20_LIMITS = { bagSlots: 20, chestSlots: 20, stackMax: 99 } as const
+
+/**
+ * An old Bolsa under the limit of #410, losing nothing: stacks over `stackMax` split, the slots past `bagSlots` go
+ * into the new Baú while it has room, and the rest stays in the Bolsa over its limit (nothing new comes in until it is
+ * back under it).
+ */
+export function limitOldBag(old: readonly ItemStack[]): { inventory: ItemStack[]; chest: ItemStack[] } {
+  const split: ItemStack[] = []
+  for (const { itemId, quality, qty } of old) {
+    for (let left = qty; left > 0; left -= V20_LIMITS.stackMax) {
+      split.push({ itemId, quality, qty: Math.min(left, V20_LIMITS.stackMax) })
+    }
+  }
+  const inventory = split.slice(0, V20_LIMITS.bagSlots)
+  const overflow = split.slice(V20_LIMITS.bagSlots)
+  const chest = overflow.slice(0, V20_LIMITS.chestSlots)
+  inventory.push(...overflow.slice(V20_LIMITS.chestSlots))
+  return { inventory, chest }
 }
 
 /** The side share before #404, when casting gave the pesca craft 0.35 XP per energy and the Nível this share. */

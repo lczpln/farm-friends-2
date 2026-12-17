@@ -1,4 +1,5 @@
-import { addItem, removeItem } from '../inventory/inventory'
+import { addItem, countOf, removeItem } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { priceAtQuality } from '../quality/quality'
@@ -75,7 +76,9 @@ export function unshipItem(
   now: EpochMs,
 ): FarmRefusal | null {
   collectShipping(doc, now)
-  if (qty < 1 || !removeItem(doc.shipping.items, itemId, qty, quality)) return FARM_REFUSAL.notEnoughItems
+  if (qty < 1 || countOf(doc.shipping.items, itemId, quality) < qty) return FARM_REFUSAL.notEnoughItems
+  if (!fitsInBag(doc, [{ itemId, qty, quality }])) return FARM_REFUSAL.bagFull
+  removeItem(doc.shipping.items, itemId, qty, quality)
   addItem(doc.inventory, itemId, qty, quality)
   return null
 }

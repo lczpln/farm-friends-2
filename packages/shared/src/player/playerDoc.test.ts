@@ -188,4 +188,28 @@ describe('upgradePlayerDoc', () => {
     const v18 = { ...playedDoc(), v: 18, crafts: { pesca: { level: 1, xp: 0 }, cozinha: { level: 1, xp: 0 } } }
     expect(upgradePlayerDoc(v18)).toEqual(playedDoc())
   })
+
+  it('upgrades a version 19 doc: stacks over 99 split and the slots past 20 go into the new Baú (#410)', () => {
+    const v19: Record<string, unknown> = { ...playedDoc(), v: 19 }
+    delete v19.chest
+    const inventory = [
+      { itemId: 'milho', quality: 0, qty: 250 },
+      ...Array.from({ length: 19 }, (_, i) => ({ itemId: 'pedra', quality: i, qty: 1 })),
+    ]
+    const doc = upgradePlayerDoc({ ...v19, inventory })
+    expect(doc.inventory.map((stack) => stack.qty).slice(0, 3)).toEqual([99, 99, 52])
+    expect(doc.inventory).toHaveLength(20)
+    expect(doc.chest).toHaveLength(2)
+    const units = [...doc.inventory, ...doc.chest].reduce((sum, stack) => sum + stack.qty, 0)
+    expect(units).toBe(250 + 19)
+  })
+
+  it('upgrades a version 19 doc whose Bolsa overflows a full Baú: the rest stays in the Bolsa, nothing lost', () => {
+    const v19: Record<string, unknown> = { ...playedDoc(), v: 19 }
+    delete v19.chest
+    const inventory = Array.from({ length: 45 }, (_, i) => ({ itemId: 'lenha', quality: i, qty: 1 }))
+    const doc = upgradePlayerDoc({ ...v19, inventory })
+    expect(doc.chest).toHaveLength(20)
+    expect(doc.inventory).toHaveLength(25)
+  })
 })

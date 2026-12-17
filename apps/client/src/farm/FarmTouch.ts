@@ -1,4 +1,13 @@
-import { doorCentre, TREE_SEED, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import {
+  countOf,
+  doorCentre,
+  TREE_SEED,
+  WATERING_CAN_CHARGES,
+  worldToTile,
+  vec2,
+  type GameMap,
+  type MapDoor,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -444,7 +453,7 @@ export class FarmTouch {
       return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max } }
     }
     if (choice.seedId) {
-      const count = doc.inventory.find((s) => s.itemId === choice.seedId && s.quality === 0)?.qty ?? 0
+      const count = countOf(doc.inventory, choice.seedId)
       return { iconId: choice.seedId, count }
     }
     return { iconId: ACTION_ICONS[choice.action] }

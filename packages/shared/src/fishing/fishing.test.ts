@@ -5,6 +5,7 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -129,6 +130,14 @@ describe('casting', () => {
     expect(castLine(ctx)).toBe(FARM_REFUSAL.noEnergy)
   })
 
+  it('refuses to cast with no free slot in the Bolsa, spending nothing (#410)', () => {
+    const ctx = farm()
+    fillBag(ctx.doc)
+    expect(castLine(ctx)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.energy.current).toBe(100)
+    expect(ctx.doc.fishing.cast).toBeNull()
+  })
+
   it('bites night fish at night', () => {
     const night = { ...farm('rio', [0.5, 0.99, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
     expect(['bagre', 'mandi', 'piau']).toContain(cast(night).fishId)
@@ -195,6 +204,16 @@ describe('reeling in', () => {
       escape: ESCAPE.late,
     })
     expect(late.doc.fishing.cast).toBeNull()
+  })
+
+  it('lets a landed fish go when the Bolsa filled while the line was out (#410)', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    fillBag(ctx.doc)
+    const album = { ...ctx.doc.fishing.album }
+    expect(reelPerfect(ctx, line)).toMatchObject({ landed: false, escape: ESCAPE.bagFull })
+    expect(ctx.doc.fishing.album).toEqual(album)
+    expect(ctx.doc.fishing.cast).toBeNull()
   })
 
   it('loses the fish when the fight is lost', () => {

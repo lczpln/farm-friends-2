@@ -215,6 +215,16 @@ export class BagPanel {
     this.button.hop(false)
   }
 
+  /** The Bolsa has every slot taken, or not any more (#410): the button's red pip. */
+  setFull(full: boolean): void {
+    this.button.setFull(full)
+  }
+
+  /** Something did not fit in the Bolsa (#410): the button hops and its red pip bounces. */
+  refuseFull(): void {
+    this.button.refuseFull()
+  }
+
   toggle(): void {
     this.play(SOUND.tap)
     if (this.isOpen) this.close()

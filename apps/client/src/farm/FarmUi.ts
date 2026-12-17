@@ -1,5 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
+import { isBagFull } from '@ff2/shared'
 import { GameAudio } from '../audio/GameAudio'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
@@ -10,6 +11,8 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { BagPanel } from '../ui/BagPanel'
+import { BagFullNote } from '../ui/BagFullNote'
+import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
 import { ToolChip } from '../ui/hud/ToolChip'
@@ -91,8 +94,11 @@ export class FarmUi {
       session,
       (id) => this.audio.play(id),
       () => parts.holdTreeSeed(),
+      () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
+    this.bag.setFull(isBagFull(store.doc))
+    store.watch(isBagFull, (full) => this.bag.setFull(full))
     this.toast = new Toast(scene)
     listenForFriends(
       scene,
@@ -128,6 +134,7 @@ export class FarmUi {
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
+      bagFullNote: new BagFullNote(scene),
       audio: this.audio,
       screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
       farmer: () => space.farmerOnScreen(),

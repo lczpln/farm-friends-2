@@ -53,6 +53,8 @@ export interface FishingHooks {
   toScreen: ToScreen
   /** A cast was refused for lack of energy (#293). */
   noEnergy: () => void
+  /** A cast was refused: no free slot in the Bolsa for a fish (#410). */
+  bagFull: () => void
   /** Summed Nível XP of a cast and its catch (#404). */
   xp: XpTally
 }
@@ -126,8 +128,7 @@ export class FishingSpot {
     this.xpFrom = undefined
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
-      if (outcome.refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-      else this.toast.show(this.refusalText(outcome.refusal))
+      this.tellRefusal(outcome.refusal)
       return false
     }
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
@@ -294,9 +295,14 @@ export class FishingSpot {
       return
     }
     if (this.state !== FISHING_STATE.casting) return
-    if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-    else this.toast.show(this.refusalText(refusal))
+    this.tellRefusal(refusal)
     this.stop()
+  }
+
+  private tellRefusal(refusal: string): void {
+    if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
+    else if (refusal === FARM_REFUSAL.bagFull) this.hooks.bagFull()
+    else this.toast.show(this.refusalText(refusal))
   }
 
   /** The catch's show is over (the fish flew from `from` into the bag, or got away): its "+XP" may rise. */

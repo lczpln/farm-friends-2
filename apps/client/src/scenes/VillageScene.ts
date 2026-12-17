@@ -1,6 +1,7 @@
 import {
   doorCentre,
   FARM_MSG,
+  isBagFull,
   VILLAGE_NPCS,
   VILLAGE_PIECE,
   GroundTileset,
@@ -328,6 +329,8 @@ export class VillageScene extends Phaser.Scene {
       canGift: () => this.gifts.canGift(),
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag.setFull(isBagFull(this.store.doc))
+    this.store.watch(isBagFull, (full) => this.bag.setFull(full))
     this.toast = new Toast(this)
     listenForFriends(
       this,

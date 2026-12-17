@@ -2,6 +2,7 @@ import {
   areTreesTooClose,
   applyTilesToGround,
   checkHarvest,
+  checkRipe,
   checkPlant,
   checkPlantTree,
   checkTill,
@@ -23,6 +24,7 @@ import {
   type GrowthSpeed,
   type HarvestYield,
   type PlayerCommand,
+  countOf,
 } from '@ff2/shared'
 import type { Cell } from '../interaction/SoilPainter'
 import { ACTION, type ActionId } from '../constants/interaction'
@@ -111,7 +113,7 @@ export class FarmPlots {
     if (canRunsDry(ctx.doc.tools.canCharges, job, waiting)) return 'can-empty'
     if (job.seedId) {
       const seeds = 1 + waiting.filter((other) => other.seedId === job.seedId).length
-      const held = ctx.doc.inventory.find((s) => s.itemId === job.seedId && s.quality === 0)?.qty ?? 0
+      const held = countOf(ctx.doc.inventory, job.seedId)
       if (seeds > held) return 'no-seed'
     }
     return null
@@ -159,7 +161,7 @@ export class FarmPlots {
   }
 
   isRipe(u: number, v: number): boolean {
-    return checkHarvest(this.context(), u, v) === null
+    return checkRipe(this.context(), u, v) === null
   }
 
   /** Brings wetness (water runs out) and crop stages up to now. Cheap: a pass over the worked tiles. */

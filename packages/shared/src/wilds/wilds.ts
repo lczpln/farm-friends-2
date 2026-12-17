@@ -1,6 +1,7 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
-import { addItem } from '../inventory/inventory'
+import { addItem, type ItemUnits } from '../inventory/inventory'
+import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
@@ -48,8 +49,20 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
   const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
   if (!sheet) return FARM_REFUSAL.nothingToCut
   if (toolTier(ctx, sheet) < sheet.minTier) return FARM_REFUSAL.toolTooWeak
+  if (!fitsInBag(ctx.doc, mostDrops(sheet.drops))) return FARM_REFUSAL.bagFull
   if (!hasEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
+}
+
+/**
+ * The most a wild thing can give when it falls (#410): every blow asks the Bolsa for room for all of it, so a tree
+ * is never struck when its wood could not be taken.
+ */
+function mostDrops(drops: WildDrops): ItemUnits[] {
+  const most: ItemUnits[] = [{ itemId: drops.itemId, qty: drops.max }]
+  if (drops.seedOdds > 0) most.push(UNPICKED_ITEM)
+  if (drops.extra) most.push({ itemId: drops.extra.itemId, qty: 1 })
+  return most
 }
 
 /**

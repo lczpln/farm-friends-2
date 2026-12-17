@@ -1,6 +1,8 @@
 import {
+  checkCut,
   FARM_COMMAND,
   FARM_REFUSAL,
+  farmContext,
   MATERIAL_ID,
   WILD_FRAME,
   WILD_TOOL,
@@ -22,7 +24,8 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { ACTION } from '../constants/interaction'
+import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
+import { shakeFeel } from '../ui/kit/feel'
 import {
   LOGS_TUMBLE_FEEL,
   needTierText,
@@ -137,9 +140,27 @@ export class FarmClearing {
   order(pieceId: number, action: WildAction): void {
     const spot = this.placedSpot(pieceId)
     if (!spot) return
+    if (this.bagRefuses(pieceId)) return
     if (!this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })) {
       this.parts.audio.play(SOUND.denied)
     }
+  }
+
+  /**
+   * A full Bolsa refuses before the farmer walks or swings (#410): the piece shakes and the paper over it says why.
+   * Returns whether it refused.
+   */
+  private bagRefuses(pieceId: number): boolean {
+    const { session, scene, feedback } = this.parts
+    const { ground, wilds, fieldOrigin, store } = session
+    const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, store.now())
+    if (checkCut(context, pieceId) !== FARM_REFUSAL.bagFull) return false
+    const image = this.wilds.imageOf(pieceId)
+    if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
+    const spot = this.placedSpot(pieceId)
+    const at = spot ? this.onScreen(spot.position) : undefined
+    if (at) feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+    return true
   }
 
   /** The wild spot where the doc has it standing now. */
