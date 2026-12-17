@@ -263,6 +263,8 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(FRIENDS_SCENE),
   ...Object.values(NOTICE_SCENE),
   DANILO_NOTE_SCENE,
+  ...Object.values(LETTER_SCENE),
+  ...LETTER_SEAL_COUNTS.map(letterSealScene),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
 ]
 
