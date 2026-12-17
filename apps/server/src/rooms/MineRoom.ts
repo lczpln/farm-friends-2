@@ -28,6 +28,7 @@ import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
+import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
@@ -90,6 +91,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     const doc = this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
     const spawn = this.arrivalOf(doc.location)
+    seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,
       steps: new StepBudget(this.deps.now()),
@@ -130,6 +132,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
 
   override onLeave(client: MineClient): void {
     client.userData?.stopNotices()
+    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (farmer && session && !session.traveled) {

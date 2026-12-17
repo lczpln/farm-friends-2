@@ -1,13 +1,16 @@
 /**
  * Exports the art project with asset-atelier, copies the Phaser files the game loads into the client and the Tiled
  * pieces and ground tilesets into maps/ (where map makers place pieces and paint the ground).
- * usage: pnpm art:export [--mlab ../asset-atelier/mlab.mjs]
+ * usage: pnpm art:export [--mlab ../asset-atelier/mlab.mjs] [--no-cache-restore] [--publish-cache]
+ * The export cache lives on the orphan branch `art-cache` (tools/lib/artCache.ts): restored before the export, and
+ * with --publish-cache pruned and pushed back after it (do that only after an export of the art on main).
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ART_CACHE_BRANCH, StaleArtCacheError, publishArtCache, restoreArtCache } from './lib/artCache'
 import { packCharacterSheets } from './pack-character-sheets'
 import { packGroundTileset } from './pack-ground-tileset'
 import {
@@ -28,6 +31,9 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ART_DIR = join(ROOT, 'art')
+const ART_CACHE_DIR = join(ART_DIR, '.cache')
+/** Exports overtaken by another agent's publish are redone this many times before giving up. */
+const MAX_CACHE_ATTEMPTS = 3
 const EXPORT_DIR = join(ART_DIR, 'export')
 const CLIENT_ASSETS_DIR = join(ROOT, 'apps/client/public/assets/atelier')
 /** Atelier's Tiled tileset of the pieces (images + footprints), for placing pieces in Tiled. */
@@ -133,8 +139,36 @@ interface PackFile {
 const mlabFlag = process.argv.indexOf('--mlab')
 const mlab = resolve(mlabFlag >= 0 ? process.argv[mlabFlag + 1]! : join(ROOT, '../asset-atelier/mlab.mjs'))
 
-console.log(`exporting ${ART_DIR} with ${mlab}`)
-execFileSync('node', [mlab, 'export', ART_DIR], { stdio: 'inherit' })
+/** Restores the cache, exports, and publishes it; if another agent published meanwhile, starts over from theirs. */
+function exportWithCache(): void {
+  const restore = !process.argv.includes('--no-cache-restore')
+  const publish = process.argv.includes('--publish-cache')
+  for (let attempt = 1; attempt <= MAX_CACHE_ATTEMPTS; attempt++) {
+    const restoredHead = restore ? restoreArtCache(ROOT, ART_CACHE_DIR) : null
+    if (restore)
+      console.log(
+        restoredHead
+          ? `restored the export cache from ${ART_CACHE_BRANCH}`
+          : `no ${ART_CACHE_BRANCH} branch yet: full export`,
+      )
+    console.log(`exporting ${ART_DIR} with ${mlab}`)
+    execFileSync('node', [mlab, 'export', ART_DIR], { stdio: 'inherit' })
+    if (!publish) return
+    execFileSync('node', [mlab, 'cache', ART_DIR, '--prune'], { stdio: 'inherit' })
+    try {
+      console.log(
+        `published the export cache as ${publishArtCache(ROOT, ART_CACHE_DIR, restoredHead)} on ${ART_CACHE_BRANCH}`,
+      )
+      return
+    } catch (error) {
+      if (!(error instanceof StaleArtCacheError)) throw error
+      console.log(`${ART_CACHE_BRANCH} changed while exporting: restoring it and exporting again`)
+    }
+  }
+  throw new Error(`${ART_CACHE_BRANCH} kept changing: ${MAX_CACHE_ATTEMPTS} exports in a row were overtaken`)
+}
+
+exportWithCache()
 
 const pack = JSON.parse(readFileSync(join(EXPORT_DIR, PACK_FILE), 'utf8')) as Record<string, { files?: PackFile[] }>
 const urls = new Set<string>([PACK_FILE, ...EXTRA_CLIENT_FILES])
