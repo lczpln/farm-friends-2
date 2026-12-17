@@ -100,7 +100,7 @@ it was drawn by the same artist as that house.
   `maps/farm-rio.tmj` with the stream (terrain `agua`, a `zones` zone `agua` per row = fishable water, collision
   over it); the others the plain `farm.tmj`. The seat reply names the map (`farmMap`); the client loads all at boot.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
-- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; states molhada, secando). A plot shows
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama, and the mine's `pedra-mina` that meets no other terrain, #185; states molhada, secando; a tileset that grows shifts every embedded tileset after `chao`, so re-embed it in all maps and move the pieces' gids, never regenerate vila/mina). A plot shows
   `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
   wet (`soilWaterOf`; visitors get it as `PlotView.water`); with the can in hand every plot that takes water (shared
 `takesWater`: tilled, not still wet) wears a light inside-edge outline that fades in and out over 150 ms

@@ -85,6 +85,57 @@
    "ragged": 0.25,
    "rim": 0.7,
    "fringe": 2
+  },
+  {
+   "id": "pedra-mina",
+   "material": "chao-mina",
+   "wobble": 0,
+   "lip": 0.3,
+   "meets": [],
+   "sides": {
+    "dark": "@rocha",
+    "pebbles": "@rocha",
+    "roots": false,
+    "wave": 0,
+    "grain": 0.1,
+    "layers": [
+     {
+      "color": "@rocha",
+      "to": 11,
+      "tone": 3.6
+     },
+     {
+      "color": "@rocha",
+      "to": 12,
+      "tone": 0.6
+     },
+     {
+      "color": "@rocha",
+      "to": 23,
+      "tone": 3.0
+     },
+     {
+      "color": "@rocha",
+      "to": 24,
+      "tone": 0.6
+     },
+     {
+      "color": "@rocha",
+      "to": 36,
+      "tone": 2.5
+     },
+     {
+      "color": "@rocha",
+      "to": 37,
+      "tone": 0.6
+     },
+     {
+      "color": "@rocha",
+      "tone": 2.0
+     }
+    ],
+    "steps": 6
+   }
   }
  ],
  "sides": {
