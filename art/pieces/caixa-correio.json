@@ -31,7 +31,7 @@
   "porta": {
    "material": "plain",
    "values": {
-    "color": "@contorno",
+    "color": "@ferro-1",
     "amplitude": 0.03
    }
   },
