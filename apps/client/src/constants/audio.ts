@@ -42,6 +42,8 @@ export const SOUND = {
   levelUp: 'jingle_nivel',
   /** A story step: the player's name written in the chapel's Golden Book (#175). */
   chapter: 'jingle_capitulo',
+  /** An order on the village board delivered (#194). */
+  mission: 'jingle_missao',
   lowEnergy: 'energia_baixa',
   coin: 'moeda',
   sell: 'venda',

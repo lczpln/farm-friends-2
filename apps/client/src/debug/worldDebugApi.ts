@@ -42,6 +42,8 @@ export interface WorldDebugApi {
   donationButtonOnPage(amount: number): ScreenPoint | null
   /** Where the donation paper's Golden Book plank is on the page (village, #175); null when closed. */
   goldenBookButtonOnPage(): ScreenPoint | null
+  /** Where the order paper's Entregar plank for an order is on the page (village, #194); null when closed or done. */
+  orderDeliverButtonOnPage(index: number): ScreenPoint | null
 }
 
 declare global {
@@ -61,6 +63,8 @@ export interface WorldDebugSource {
   /** The open donation paper's button for an amount, in screen px (village, #174). */
   donationButton?: (amount: number) => ScreenPoint | undefined
   goldenBookButton?: () => ScreenPoint | undefined
+  /** The open order paper's Entregar plank for an order, in screen px (village, #194). */
+  orderDeliverButton?: (index: number) => ScreenPoint | undefined
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -110,6 +114,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     goldenBookButtonOnPage: () => {
       const at = source.goldenBookButton?.()
+      return at ? screenToPage(game, at) : null
+    },
+    orderDeliverButtonOnPage: (index) => {
+      const at = source.orderDeliverButton?.(index)
       return at ? screenToPage(game, at) : null
     },
   }

@@ -38,6 +38,8 @@ export class NpcTalk {
     private readonly play: Play,
     /** The player's body: Tio Cedinho calls them sobrinho or sobrinha. */
     private readonly body: () => CharacterBody,
+    /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
+    private readonly boxBottom: () => number,
   ) {
     onRoomMessage<NpcSaidReply>(room, VILLAGE_MSG.said, (reply) => this.onSaid(reply))
   }
@@ -80,11 +82,18 @@ export class NpcTalk {
     }
     const line = NPC_LINES[reply.npc][reply.line]
     if (line === undefined || this.box) return
-    this.show(reply.npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
+    this.say(reply.npc, line)
+  }
+
+  /** An NPC says a line in their speech box (`{sobrinho}` fits the player); one box at a time. */
+  say(npc: VillageNpcId, line: string): void {
+    if (this.box) return
+    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
   }
 
   private show(npc: VillageNpcId, line: string): void {
-    const box = openSpeechBox(this.scene, VILLAGE_NPCS[npc].name, VILLAGE_NPC_VOICE[npc], this.play)
+    const { name } = VILLAGE_NPCS[npc]
+    const box = openSpeechBox(this.scene, name, VILLAGE_NPC_VOICE[npc], this.play, this.boxBottom(), true)
     this.box = box
     this.lastBox = box
     this.speaker = npc

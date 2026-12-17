@@ -1,23 +1,29 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
+import { LABEL_FONT_KEY, WOOD_INK } from '../../constants/ui'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { iconFrame } from '../icons'
+import { addScreenText } from '../paperSlice'
 import { CutPaper } from './CutPaper'
 import { pressFeel } from './feel'
 
 /** How much of the plank's edge each cut corner keeps (screen px): its frame and grain ends. */
 const PLANK_CORNER = 8
 
+/** What a plank shows: an icon (an atelier icon id), or a word in the label face painted light on the wood. */
+export type PlankFace = string | { label: string }
+
 /**
- * A wood plank button with an icon on it, fixed to the screen: the friends sheet's Pedir plank cut to any size up to
+ * A wood plank button with an icon or a word on it, fixed to the screen: the friends sheet's Pedir plank cut to any size up to
  * its picture (CutPaper), so a row of small ones fits a paper. It answers on release and shrinks a little when pressed.
  */
 export class PlankButton {
-  private readonly body: Phaser.GameObjects.Container
+  /** The plank and its face, moved and shaken as one. */
+  readonly body: Phaser.GameObjects.Container
 
   constructor(
     private readonly scene: Phaser.Scene,
-    iconId: string,
+    face: PlankFace,
     size: { w: number; h: number },
     depth: number,
     onPress: () => void,
@@ -28,9 +34,8 @@ export class PlankButton {
       size.w,
       size.h,
     )
-    const icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, iconId))
     this.body = scene.add
-      .container(0, 0, [...plank.parts, icon])
+      .container(0, 0, [...plank.parts, this.faceOf(face)])
       .setScrollFactor(0)
       .setDepth(depth)
       .setSize(plank.width, plank.height)
@@ -42,6 +47,14 @@ export class PlankButton {
 
   get width(): number {
     return this.body.width
+  }
+
+  private faceOf(face: PlankFace): Phaser.GameObjects.GameObject {
+    if (typeof face === 'string') return this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, face))
+    const word = addScreenText(this.scene, LABEL_FONT_KEY, face.label)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(WOOD_INK)
+    return word.setPosition(-Math.round(word.width / 2), -Math.round(word.height / 2)).setScrollFactor(1)
   }
 
   get height(): number {

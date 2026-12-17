@@ -37,6 +37,8 @@ export const ACTION = {
   growGarden: 'grow-garden',
   /** Give réis at the chapel's donation box in the village (#174). */
   donate: 'donate',
+  /** Read the order board on the village mural (#194). */
+  orders: 'orders',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -82,6 +84,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
   [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
+  /** The order board on the village mural (#194): any hour. */
+  [`piece:${VILLAGE_PIECE.orderBoard}`]: [ACTION.orders],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
@@ -107,6 +111,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   donate: 'Doar',
+  orders: 'Encomendas',
 }
 
 /**
@@ -137,6 +142,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
+  orders: 'carta',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

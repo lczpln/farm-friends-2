@@ -3,6 +3,7 @@ import type { DonationAmount } from '../constants/donation'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
+import type { OrderRefusal } from '../village/orders'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -66,6 +67,12 @@ export const VILLAGE_MSG = {
   readGoldenBook: 'read-golden-book',
   /** server -> client: the book's first lines and the player's own place in it. */
   goldenBook: 'golden-book',
+  /** client -> server: open the order board on the mural (#194): today's orders, drawn on the first read after 05:00. */
+  readOrders: 'read-orders',
+  /** client -> server: deliver one of today's orders (`DeliverOrderRequest`), any hour, standing by the mural. */
+  deliverOrder: 'deliver-order',
+  /** server -> client: the doc with today's orders, after a read or a delivery (`OrdersReply`). */
+  orders: 'orders',
 } as const
 
 export interface NpcTalkRequest {
@@ -111,6 +118,20 @@ export interface DonatedReply {
   refusal?: FarmRefusal | PlaceRefusal
   /** The Golden Book tier this gift wrote the player's name at (#175); absent when no new tier was reached. */
   goldenTier?: number
+}
+
+export interface DeliverOrderRequest {
+  /** The order's place on today's board. */
+  index: number
+}
+
+export interface OrdersReply {
+  /** The player's doc, its `orders` settled to today. */
+  doc: PlayerDoc
+  serverTime: number
+  /** A delivery: which order, what it paid and the NPC's line (an index into ORDER_LINES), or why not. */
+  delivered?: { index: number; reis: number; line: number }
+  refusal?: OrderRefusal | PlaceRefusal
 }
 
 /** A line of the Golden Book as read: the name and the tier (#175). */

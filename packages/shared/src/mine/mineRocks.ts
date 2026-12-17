@@ -1,10 +1,9 @@
-import { HOUR_MS } from '../constants/time'
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { addItem } from '../inventory/inventory'
 import type { MineDayState, PlayerDoc } from '../player/PlayerDoc'
 import { sideWorkXp } from '../progress/crafts'
 import { addFarmXp } from '../progress/level'
-import { brazilDay } from '../time/brazilTime'
+import { brazilDayFrom } from '../time/brazilTime'
 import {
   MINE_ENERGY_PER_HIT,
   MINE_HITS,
@@ -56,7 +55,7 @@ export interface MineHitResult {
 
 /** The mine's day: a Brazil day that turns at 05:00, when the rocks are drawn again (with the village bell). */
 export function mineDay(now: number): number {
-  return brazilDay(now - MINE_REROLL_HOUR * HOUR_MS)
+  return brazilDayFrom(MINE_REROLL_HOUR, now)
 }
 
 /** The key of a rock in the player's `MineDayState.hits`: rock ids are per floor. */
