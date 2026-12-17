@@ -16,7 +16,7 @@ import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 14
+export const PLAYER_DOC_VERSION = 15
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -86,6 +86,13 @@ export interface PlayerDoc {
   layout: FarmLayout
   /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
   donated: number
+  /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
+  gifts: GiftLedger
+}
+
+/** Gifts sent (#195). */
+export interface GiftLedger {
+  sentToday: DailyCount
 }
 
 /**

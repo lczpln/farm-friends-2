@@ -211,7 +211,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       traveled: false,
       lastSeq: 0,
       replaced: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,

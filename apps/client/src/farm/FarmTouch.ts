@@ -26,6 +26,7 @@ import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
+import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
@@ -77,6 +78,8 @@ export interface FarmTouchParts {
   costTag: EnergyCostTag
   hud: FarmHud
   bag: BagPanel
+  /** The gift paper over the Bolsa (#195). */
+  gifts: GiftFlow
   farmerPin: FarmerPin
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
@@ -115,6 +118,7 @@ export class FarmTouch {
         p.chip.owns(o) ||
         p.hud.owns(o) ||
         p.bag.owns(o) ||
+        p.gifts.owns(o) ||
         p.farmerPin.owns(o) ||
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||

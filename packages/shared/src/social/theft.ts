@@ -36,7 +36,8 @@ export function countToday(count: DailyCount, now: EpochMs): number {
   return count.day === brazilDay(now) ? count.count : 0
 }
 
-function countOne(count: DailyCount, now: EpochMs): void {
+/** Counts one more for today (starting again on a new Brasília day). */
+export function countOne(count: DailyCount, now: EpochMs): void {
   const day = brazilDay(now)
   if (count.day !== day) {
     count.day = day

@@ -15,6 +15,8 @@ export const FRIEND_ROUTES = {
   accept: '/api/friends/accept',
   /** POST `{ name }`: refuse the request that player sent (they may ask again later). */
   refuse: '/api/friends/refuse',
+  /** POST `GiftRequest`: send a friend units of one Bolsa stack (#195; `GiftReply`, or `error` a `GiftRefusal`). */
+  gift: '/api/friends/gift',
 } as const
 
 /** A player as the friends list shows them: only the character's name (other players' ids never leave the server). */
@@ -77,8 +79,32 @@ export const SOCIAL_MSG = {
   friendRequest: 'friendRequest',
   /** server -> player: someone accepted your request (`FriendNotice`). */
   friendAccepted: 'friendAccepted',
+  /** server -> player: a friend sent you a gift, already in your Bolsa (`GiftNotice`, #195). */
+  giftReceived: 'giftReceived',
 } as const
 
 export interface FriendNotice {
   name: string
+}
+
+/** The gift route's body (#195): to whom, and which units of which Bolsa stack. */
+export interface GiftRequest {
+  name: string
+  itemId: string
+  quality: number
+  qty: number
+}
+
+/** The gift route's answer: the friend's name as written, and the gifts left today. */
+export interface GiftReply {
+  name: string
+  giftsLeft: number
+}
+
+/** Told to the friend who got a gift (it is already in their Bolsa: the room sends their doc again). */
+export interface GiftNotice {
+  name: string
+  itemId: string
+  quality: number
+  qty: number
 }

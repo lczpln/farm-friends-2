@@ -25,6 +25,7 @@ import {
   type CorrectMessage,
   type DonatedReply,
   type DocMessage,
+  type PlayerDoc,
   type TimeReply,
   type Location,
 } from '@ff2/shared'
@@ -109,7 +110,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       auth,
       steps: new StepBudget(this.deps.now()),
       traveled: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
@@ -124,8 +129,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
         moving: false,
       }),
     )
-    // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
-    // The village takes no commands, so none was answered.
+    this.sendDoc(client, doc)
+  }
+
+  /** The player's own doc, for the HUD and the bag. The village takes no commands, so none was answered. */
+  private sendDoc(client: VillageClient, doc: PlayerDoc): void {
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
   }
 
