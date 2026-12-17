@@ -1,3 +1,4 @@
+import type Phaser from 'phaser'
 import {
   energyAt,
   FARM_COMMAND,
@@ -19,12 +20,14 @@ import { GARDEN_GATE } from '../constants/gardenGate'
 import {
   ACTION,
   ACTION_ICONS,
+  BAG_FULL_SHAKE,
   WORK_MARK_NO_ENERGY,
   WORK_MARK_REFUSED,
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
+import { shakeFeel } from '../ui/kit/feel'
 import type { TreeRoomHint } from './TreeRoomHint'
 import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
@@ -55,6 +58,7 @@ const WORK_SOUND: Partial<Record<ActionId, string>> = {
 const CELL_CENTRE = 0.5
 
 export interface FarmWorkParts {
+  scene: Phaser.Scene
   /** Tilling outside the garden fence: the gate's sign shows when the fence grows (#139). */
   pulseGardenSign: () => void
   /** The owner's plots; a visitor has none and works nothing. */
@@ -87,12 +91,15 @@ export class FarmWorkFlow {
   private lowEnergyWarned = false
   /** One bar jolt, note and sound per zero-energy drag gesture (each refused cell still shakes its own mark). */
   private dragNoEnergyShown = false
+  /** "Bolsa cheia" shows once per drag (#410). */
+  private dragBagFullShown = false
 
   constructor(private readonly parts: FarmWorkParts) {}
 
   /** A new paint gesture begins: its first zero-energy refusal may speak again. */
   startGesture(): void {
     this.dragNoEnergyShown = false
+    this.dragBagFullShown = false
   }
 
   /** Energy of the marked cells not yet worked. */
@@ -205,6 +212,14 @@ export class FarmWorkFlow {
       toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
       return
     }
+    if (refusal === FARM_REFUSAL.bagFull) {
+      // The crop stays ripe on its plot (#410): its mark shakes, and the paper over it says why, once per drag.
+      if (cell) work.refuse(cell)
+      if (fromDrag && this.dragBagFullShown) return
+      if (fromDrag) this.dragBagFullShown = true
+      feedback.emit('bagFull', this.bagFullAt(cell))
+      return
+    }
     if (refusal === FARM_REFUSAL.noEnergy) {
       if (cell) work.refuse(cell, WORK_MARK_NO_ENERGY)
       if (fromDrag && this.dragNoEnergyShown) return
@@ -215,6 +230,23 @@ export class FarmWorkFlow {
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
     if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
+  }
+
+  /** Where "Bolsa cheia" answers (#410): over the top of the crop, which shakes; else the cell, else the farmer. */
+  private bagFullAt(cell?: Cell): { screenX: number; screenY: number } {
+    const { space, crops, scene } = this.parts
+    const crop = cell && crops.imageOn(cell.u, cell.v)
+    if (crop) {
+      shakeFeel(scene, [crop], BAG_FULL_SHAKE)
+      const top = space.topOf(crop)
+      return { screenX: top.x, screenY: top.y }
+    }
+    if (cell) {
+      const at = space.cellOnScreen(cell.u, cell.v)
+      return { screenX: at.x, screenY: at.y }
+    }
+    const farmer = space.farmerOnScreen()
+    return { screenX: farmer.x, screenY: farmer.headTop }
   }
 
   /**

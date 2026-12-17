@@ -30,6 +30,11 @@ export class ScreenSpace {
     return { x: foot.x, headTop: foot.y - FARMER_HEAD_ABOVE_FOOT * this.scene.cameras.main.zoom }
   }
 
+  /** The top middle of a sprite in the world on the screen: answers about a thing start above all of it. */
+  topOf(image: Phaser.GameObjects.Image): ScreenPoint {
+    return this.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
+  }
+
   /** A cell's middle on the screen. */
   cellOnScreen(u: number, v: number): ScreenPoint {
     return this.toScreen(tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.scratch))

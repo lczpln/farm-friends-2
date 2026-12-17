@@ -24,6 +24,8 @@ export interface FeedbackEvents {
   canFilled: { screenX: number; screenY: number }
   /** An action was refused for lack of energy (optionally on a plot cell). */
   noEnergy: { cell?: { u: number; v: number } }
+  /** Something did not fit in the Bolsa (#410), touched at this screen point: nothing happened. */
+  bagFull: { screenX: number; screenY: number }
   /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */
   paid: { reis: number; from?: { x: number; y: number }; afterMs?: number }
 }

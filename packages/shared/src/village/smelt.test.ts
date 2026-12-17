@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { FORGE_REFUSAL } from './forge'
 import { deliverSmelts, readSmelted, SMELT_REFUSAL, smeltOre, smeltsWaiting } from './smelt'
@@ -62,6 +63,17 @@ describe("smelting at Dona Cida's forge (#173)", () => {
       FORGE_REFUSAL.farFromBoard,
     )
     expect(smeltOre(d, 'minerio-cobre', 1, brazilAt(23), AT_BOARD)).toBeNull()
+  })
+
+  it('keeps the bars at the forge while the Bolsa has no room, and gives them once it has (#410)', () => {
+    const d = doc()
+    addItem(d.inventory, 'minerio-cobre', 6)
+    smeltOre(d, 'minerio-cobre', 3, DAY, AT_ANVIL)
+    fillBag(d)
+    expect(deliverSmelts(d, brazilAt(24 + 6))).toEqual([])
+    expect(smeltsWaiting(d)).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
+    d.inventory.pop()
+    expect(deliverSmelts(d, brazilAt(24 + 7))).toEqual([{ itemId: 'barra-cobre', quality: 0, qty: 3 }])
   })
 
   it('puts the bars in the Bolsa at the next 05:00 Brasília, not at midnight', () => {

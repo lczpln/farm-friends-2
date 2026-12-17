@@ -104,6 +104,13 @@ export const BAG_BUTTON = {
   },
 } as const
 
+/** A full Bolsa refused something (#410): the paper over what was touched says so, then goes. */
+export const BAG_FULL_NOTE = {
+  text: 'Bolsa cheia',
+  icon: BAG_TAB_ICON.bag,
+  holdMs: 1400,
+} as const
+
 /** The bag sheet's layout, look and motion (critique 04, Bolsa). */
 export const BAG_SHEET = {
   border: atDensity(BAG_SHEET_ART.border),

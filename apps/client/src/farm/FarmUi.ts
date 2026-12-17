@@ -10,6 +10,8 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { BagPanel } from '../ui/BagPanel'
+import { BagFullNote } from '../ui/BagFullNote'
+import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
 import { ToolChip } from '../ui/hud/ToolChip'
@@ -94,6 +96,7 @@ export class FarmUi {
       session,
       (id) => this.audio.play(id),
       () => parts.holdTreeSeed(),
+      () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
@@ -131,6 +134,7 @@ export class FarmUi {
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
+      bagFullNote: new BagFullNote(scene),
       audio: this.audio,
       screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
       farmer: () => space.farmerOnScreen(),

@@ -22,6 +22,7 @@ const GIFT_REFUSAL_STATUS: Record<GiftRefusal, number> = {
   [GIFT_REFUSAL.badQty]: HTTP_STATUS.badRequest,
   [GIFT_REFUSAL.notInBag]: HTTP_STATUS.conflict,
   [GIFT_REFUSAL.dailyLimit]: HTTP_STATUS.conflict,
+  [GIFT_REFUSAL.friendBagFull]: HTTP_STATUS.conflict,
 }
 
 interface GiftBody extends NameBody {

@@ -1,4 +1,5 @@
 import {
+  countOf,
   doorCentre,
   FARM_PIECE,
   TREE_SEED,
@@ -508,7 +509,7 @@ export class FarmTouch {
       return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max }, ...this.areaLook(choice) }
     }
     if (choice.seedId) {
-      const count = doc.inventory.find((s) => s.itemId === choice.seedId && s.quality === 0)?.qty ?? 0
+      const count = countOf(doc.inventory, choice.seedId)
       return { iconId: choice.seedId, count }
     }
     return { iconId: ACTION_ICONS[choice.action], ...this.areaLook(choice) }

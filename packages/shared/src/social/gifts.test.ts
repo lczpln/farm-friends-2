@@ -3,7 +3,8 @@ import { GIFT } from '../constants/gifts'
 import { defaultStarterLook } from '../account/characterLook'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { addItem, countOf } from '../inventory/inventory'
-import { checkGift, GIFT_REFUSAL, giftsLeft, receiveGift, sendGift } from './gifts'
+import { fillBag } from '../inventory/testBag'
+import { checkGift, checkGiftRoom, GIFT_REFUSAL, giftsLeft, receiveGift, sendGift } from './gifts'
 
 const NOW = Date.UTC(2026, 11, 17, 15)
 const DAY_MS = 86_400_000
@@ -44,6 +45,14 @@ describe('gifts between friends (#195)', () => {
     expect(sendGift(sender, { ...TOMATO, qty: 4 }, NOW)).toBe(GIFT_REFUSAL.notInBag)
     expect(countOf(sender.inventory, 'tomate', 2)).toBe(3)
     expect(giftsLeft(sender, NOW)).toBe(GIFT.perSenderDay)
+  })
+
+  it("refuses a gift the friend's full Bolsa cannot take (#410)", () => {
+    const friend = doc('b')
+    fillBag(friend)
+    expect(checkGiftRoom(friend, { ...TOMATO, qty: 1 })).toBe(GIFT_REFUSAL.friendBagFull)
+    friend.inventory[0] = { ...TOMATO, qty: 98 }
+    expect(checkGiftRoom(friend, { ...TOMATO, qty: 1 })).toBeNull()
   })
 
   it('allows five gifts a Brasília day, again the next day', () => {
