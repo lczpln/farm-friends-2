@@ -136,4 +136,12 @@ describe('upgradePlayerDoc', () => {
     expect(doc).toEqual(playedDoc())
     expect(isLayoutEmpty(doc.layout)).toBe(true)
   })
+
+  it('upgrades a version 12 doc: nothing given at the chapel yet', () => {
+    const v12: Record<string, unknown> = { ...playedDoc(), v: 12 }
+    delete v12.donated
+    const doc = upgradePlayerDoc(v12)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.donated).toBe(0)
+  })
 })

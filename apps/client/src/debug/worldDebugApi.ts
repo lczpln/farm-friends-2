@@ -38,6 +38,8 @@ export interface WorldDebugApi {
   resetTexturePeak(): void
   /** Character looks still loading or baking (0 once every figure on the map is dressed). */
   dollsDressing(): number
+  /** Where the open donation paper's button for an amount is on the page (village, #174); null when closed. */
+  donationButtonOnPage(amount: number): ScreenPoint | null
 }
 
 declare global {
@@ -54,6 +56,8 @@ export interface WorldDebugSource {
   otherPlayers?: () => string[]
   npcs?: () => { name: string; u: number; v: number }[]
   lighting?: () => LightingState
+  /** The open donation paper's button for an amount, in screen px (village, #174). */
+  donationButton?: (amount: number) => ScreenPoint | undefined
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -65,6 +69,13 @@ export function worldToPage(game: Phaser.Game, scene: Phaser.Scene, worldX: numb
     x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
     y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
   }
+}
+
+/** Screen px (the HUD's space) on the page, in CSS px. */
+function screenToPage(game: Phaser.Game, at: ScreenPoint): ScreenPoint {
+  const canvas = game.canvas.getBoundingClientRect()
+  const cssPerArtPixel = canvas.width / game.scale.width
+  return { x: canvas.left + at.x * cssPerArtPixel, y: canvas.top + at.y * cssPerArtPixel }
 }
 
 /** Sets `window.__ff2world` to the scene now playing (debug builds only). */
@@ -90,5 +101,9 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     texturePeakMb: () => peak.read(),
     resetTexturePeak: () => peak.reset(),
     dollsDressing: () => dollsDressing(game),
+    donationButtonOnPage: (amount) => {
+      const at = source.donationButton?.(amount)
+      return at ? screenToPage(game, at) : null
+    },
   }
 }
