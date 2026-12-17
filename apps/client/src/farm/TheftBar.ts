@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
+import { BUBBLE_FEEL } from '../constants/interaction'
 import { THEFT_BAR, THEFT_FEEL } from '../constants/theft'
 import { iconFrame } from '../ui/icons'
 
@@ -71,9 +72,10 @@ export class TheftBar {
     })
   }
 
-  /** Caught: the bar snaps in two at its fill, the halves tip away and drop. */
+  /** Caught: a paper flash and specks snap out of its middle, the halves tip away and drop. */
   break(): void {
     this.end()
+    this.snap()
     this.halves.forEach((half, index) => {
       const away = index === 0 ? -1 : 1
       this.scene.tweens.add({
@@ -110,6 +112,31 @@ export class TheftBar {
     this.root.destroy()
   }
 
+  /** The snap's flash (two frames of light paper over the bar) and its paper specks. */
+  private snap(): void {
+    const { width, height, colours } = THEFT_BAR
+    const flash = this.scene.add.rectangle(0, 0, width, height, colours.paperLight)
+    this.root.add(flash)
+    this.scene.tweens.add({ targets: flash, alpha: 0, duration: THEFT_FEEL.flashMs, onComplete: () => flash.destroy() })
+    for (let i = 0; i < THEFT_FEEL.specks; i++) {
+      const size = THEFT_FEEL.speckSize
+      const tone = BUBBLE_FEEL.speckColours[i % BUBBLE_FEEL.speckColours.length]
+      const speck = this.scene.add.rectangle(0, 0, size, size, tone)
+      this.root.add(speck)
+      // Spread over the upper half circle and a little below, so they burst out of the break and fall.
+      const angle = Math.PI + (Math.PI * (i + 0.5)) / THEFT_FEEL.specks
+      this.scene.tweens.add({
+        targets: speck,
+        x: Math.cos(angle) * THEFT_FEEL.speckReach,
+        y: Math.sin(angle) * THEFT_FEEL.speckReach + THEFT_FEEL.speckReach / 2,
+        alpha: 0,
+        duration: THEFT_FEEL.speckMs,
+        ease: 'Quad.easeOut',
+        onComplete: () => speck.destroy(),
+      })
+    }
+  }
+
   private end(): void {
     this.ended = true
     this.scene.tweens.killTweensOf(this.root)
@@ -129,6 +156,9 @@ export class TheftBar {
     const trackW = width - 2 * (rim + paper)
     const trackH = height - 2 * (rim + paper)
     const filled = Math.round(trackW * share)
+    const warn =
+      share >= THEFT_BAR.warnFrom && share < 1 && Math.floor(this.scene.time.now / THEFT_BAR.warnBlinkMs) % 2 === 0
+    const rimColour = warn ? colours.warn : colours.ink
     this.halves.forEach((g, index) => {
       g.clear()
       // Each half draws the whole bar clipped to its side, so the two meet without a seam.
@@ -140,8 +170,8 @@ export class TheftBar {
         if (r > l) g.fillStyle(colour).fillRect(l, top, r - l, h)
       }
       // Ink rim, its corners cut by one px.
-      rect(colours.ink, x0 + rim, y0, x0 + width - rim, height)
-      rect(colours.ink, x0, y0 + rim, x0 + width, height - 2 * rim)
+      rect(rimColour, x0 + rim, y0, x0 + width - rim, height)
+      rect(rimColour, x0, y0 + rim, x0 + width, height - 2 * rim)
       // Paper.
       rect(colours.paper, x0 + rim, y0 + rim, x0 + width - rim, height - 2 * rim)
       rect(colours.paperLight, x0 + rim, y0 + rim, x0 + width - rim, paper)

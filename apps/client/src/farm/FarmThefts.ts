@@ -47,8 +47,6 @@ export interface FarmTheftsParts {
   toScreen: (world: { x: number; y: number }) => ScreenPoint
   /** Where another player stands (world px), by seat. */
   footOf: (sessionId: string) => { x: number; y: number } | undefined
-  /** Where this screen's own farmer stands (world px). */
-  ownFoot: () => { x: number; y: number }
   /** A puff of dust on the ground at a world point. */
   dust: (world: { x: number; y: number }) => void
 }
@@ -199,12 +197,10 @@ export class FarmThefts {
   }
 
   /** Over the thief's name chip (their own screen shows no chip, the same place reads as over their head). */
+  /** Just over the plant being taken (critic r2), so it is clear which one it is. */
   private barAt(notice: TheftNotice): { x: number; y: number } {
-    const mine = notice.sessionId === this.parts.room.sessionId
-    const foot = mine ? this.parts.ownFoot() : this.parts.footOf(notice.sessionId)
-    if (foot) return { x: foot.x, y: foot.y - THEFT_BAR.aboveFoot }
     const plot = this.plotCentre(notice.u, notice.v)
-    return { x: plot.x, y: plot.y - THEFT_BAR.lift }
+    return { x: plot.x, y: plot.y - THEFT_BAR.overPlant }
   }
 
   private plotCentre(u: number, v: number): { x: number; y: number } {

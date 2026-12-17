@@ -1,7 +1,6 @@
 import { atDensity, THEFT, THEFT_REFUSAL } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { XP_RING_COLOURS } from './hud'
-import { FARMER_HEAD_ABOVE_FOOT } from './character'
 
 /**
  * Crop theft between friends (#191): a visiting friend's 'Pegar' on a ripe plot fills a paper bar over it while the
@@ -17,11 +16,10 @@ export const THEFT_BAR = {
   rim: atDensity(1),
   paper: atDensity(1),
   /**
-   * The bar floats over the thief, above their name chip (critic r1: over the plot it sat right where name chips are):
-   * this high over their foot. Without their figure (not drawn yet), this high over the plot's centre.
+   * The bar hangs just over the plant being taken (critic r2: over the thief's name chip it sat three cells from the
+   * plant, so with several plants nobody could tell which one): this high over the plot's centre, clear of a ripe crop.
    */
-  aboveFoot: FARMER_HEAD_ABOVE_FOOT + atDensity(24),
-  lift: atDensity(40),
+  overPlant: atDensity(16),
   /** The crop's icon at the bar's left end, this scale of a 32 px icon. */
   iconScale: 0.75,
   iconGap: atDensity(2),
@@ -34,7 +32,12 @@ export const THEFT_BAR = {
     fill: XP_RING_COLOURS.gold,
     fillLight: XP_RING_COLOURS.goldLight,
     fillDark: XP_RING_COLOURS.goldDark,
+    /** The rim's warning colour (the Pegar bubble's brick). */
+    warn: 0xa8452e,
   },
+  /** In the bar's last share the rim blinks brick, every `warnBlinkMs`: the owner has little time left to catch them. */
+  warnFrom: 0.8,
+  warnBlinkMs: 140,
 } as const
 
 /** How the bar comes and goes: springs up, pops when full, snaps in two when caught. */
@@ -47,6 +50,12 @@ export const THEFT_FEEL = {
   breakTurn: 0.5,
   breakDrop: atDensity(10),
   breakMs: 320,
+  /** The snap: a paper flash over the bar for two frames and paper specks thrown out of the break. */
+  flashMs: 70,
+  specks: 6,
+  speckSize: atDensity(2),
+  speckReach: atDensity(12),
+  speckMs: 260,
   /** Stopped (the thief walked off): it just fades. */
   fadeMs: 160,
   /** Caught: the crop that was coming out falls back onto the plant with a bounce. */

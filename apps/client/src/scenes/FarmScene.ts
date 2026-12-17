@@ -419,7 +419,6 @@ export class FarmScene extends Phaser.Scene {
           feedback: this.feedback,
           toScreen: (world) => this.space.toScreen(world),
           footOf: (sessionId) => this.remoteFarmers?.footOf(sessionId),
-          ownFoot: () => this.player.sprite,
           dust: (at) => {
             const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
             this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
