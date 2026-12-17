@@ -14,16 +14,21 @@ test('the landing site shows the biome cards, the icons and a way into the game'
   })
   await page.goto(SITE_URL)
 
-  await expect(page.locator('.bioma h3')).toHaveText(BIOMES.map((biome) => BIOME_TEXT[biome].name))
+  // The names are drawn with the game's bitmap font; the heading keeps the text as its label.
+  await expect(page.locator('.bioma h3 canvas')).toHaveCount(BIOMES.length)
+  const names = await page
+    .locator('.bioma h3')
+    .evaluateAll((headings) => headings.map((h) => h.getAttribute('aria-label')))
+  expect(names).toEqual(BIOMES.map((biome) => BIOME_TEXT[biome].name))
   for (const link of await page.locator('[data-jogar]').all()) {
     await expect(link).toHaveAttribute('href', DEFAULT_GAME_PATH)
   }
 
-  // Every picture loaded and is drawn at a whole number of screen px per art px.
+  // Every picture loaded and is drawn (layout width: the intro animations scale the chip) at a whole number of screen px per art px.
   const pictures = await page.locator('img[data-arte]').evaluateAll((images) =>
     (images as HTMLImageElement[]).map((image) => ({
       src: image.src,
-      scale: image.getBoundingClientRect().width / image.naturalWidth,
+      scale: image.offsetWidth / image.naturalWidth,
     })),
   )
   expect(pictures.length).toBeGreaterThan(0)

@@ -22,6 +22,8 @@ export class GameAudio {
   private readonly manifest: SoundManifest | undefined
   private music: Phaser.Sound.BaseSound | undefined
   private ambience: Phaser.Sound.BaseSound | undefined
+  /** Loops fading out: a scene that ends mid-fade drops its tween, so `stopAll` destroys these too. */
+  private readonly fadingOut = new Set<Phaser.Sound.BaseSound>()
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
   private readonly streak = new SoundStreak()
@@ -133,6 +135,8 @@ export class GameAudio {
   }
 
   stopAll(): void {
+    for (const fading of this.fadingOut) fading.destroy()
+    this.fadingOut.clear()
     this.music?.destroy()
     this.ambience?.destroy()
     this.music = this.ambience = undefined
@@ -145,7 +149,13 @@ export class GameAudio {
 
   private swapLoop(current: Phaser.Sound.BaseSound | undefined, wanted: string | undefined) {
     if (!wanted || current?.key === wanted || !this.scene.cache.audio.exists(wanted)) return current
-    if (current) this.fadeTo(current, 0, () => current.destroy())
+    if (current) {
+      this.fadingOut.add(current)
+      this.fadeTo(current, 0, () => {
+        this.fadingOut.delete(current)
+        current.destroy()
+      })
+    }
     const next = this.scene.sound.add(wanted, { loop: true, volume: 0 })
     fades.set(next, 0)
     next.play()

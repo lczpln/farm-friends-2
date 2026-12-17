@@ -54,6 +54,13 @@ export class DayClock {
     this.icon.setFrame(iconFrame(this.scene, day ? HUD_ICON.day : HUD_ICON.night))
   }
 
+  /** Hides or shows the disc with its shadow and icon (the mine has no day and night, #180). */
+  setVisible(shown: boolean): void {
+    this.disc.setVisible(shown)
+    this.shadow.setVisible(shown)
+    this.icon.setVisible(shown)
+  }
+
   /** 'sol' or 'lua' (scripted checks). */
   get shown(): string {
     return this.day ? HUD_ICON.day : HUD_ICON.night

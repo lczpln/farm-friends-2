@@ -257,6 +257,11 @@ export class FarmHud {
     this.energy.set(Math.floor(energyAt(doc.energy, now)), doc.energy.max)
   }
 
+  /** Hides the sun/moon clock where there is no day and night (the mine, #180). */
+  hideClock(): void {
+    this.clock.setVisible(false)
+  }
+
   /** The minute of the Brasília day the world's light shows (the clock's sun or moon). */
   updateClock(minuteOfDay: number): void {
     this.clock.update(minuteOfDay)

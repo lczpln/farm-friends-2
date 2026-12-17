@@ -5,6 +5,7 @@ import { AssetVersionPlugin } from './scenes/AssetVersionPlugin'
 import { BootScene } from './scenes/BootScene'
 import { FarmScene } from './scenes/FarmScene'
 import { VillageScene } from './scenes/VillageScene'
+import { MineScene } from './scenes/MineScene'
 import { CharacterScene } from './scenes/entry/CharacterScene'
 import { FarmCreationScene } from './scenes/entry/FarmCreationScene'
 import { LoginScene } from './scenes/entry/LoginScene'
@@ -12,7 +13,9 @@ import { TitleScene } from './scenes/entry/TitleScene'
 import { exposeEntryDebugApi } from './debug/entryDebugApi'
 import { errorReporter } from './debug/errorReporter'
 import { guardContextLoss } from './view/contextLostGuard'
+import { keepLoopFocused } from './view/loopFocus'
 import { computeViewport } from './view/viewport'
+import { keepAudioRunning } from './audio/audioResume'
 
 // First, so an error while the game starts is reported too.
 errorReporter.install()
@@ -29,10 +32,12 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height, zoom: viewport.cssZoom },
   input: { activePointers: 2 },
   plugins: { scene: [{ key: ASSET_VERSION_PLUGIN_KEY, plugin: AssetVersionPlugin }] },
-  scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene, VillageScene],
+  scene: [BootScene, TitleScene, LoginScene, CharacterScene, FarmCreationScene, FarmScene, VillageScene, MineScene],
 })
 
 guardContextLoss(game.canvas)
+keepLoopFocused(game)
+if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) keepAudioRunning(game.sound.context)
 exposeEntryDebugApi(game)
 
 /**

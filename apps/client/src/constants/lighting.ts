@@ -181,6 +181,42 @@ export const LIGHT_LOOK = {
     flicker: 0.15,
     flickerSpeed: 0.9,
   },
+  /** A mine torch's flame (#180): a restless orange flame, quicker than a forge. */
+  torch: {
+    radiusX: atDensity(18),
+    radiusY: atDensity(18),
+    colour: 0xffa050,
+    strength: 1,
+    flicker: 0.12,
+    flickerSpeed: 1.6,
+  },
+  /** A mine torch's circle on the stone floor: the light a miner works by, about two tiles across. */
+  torchGround: {
+    radiusX: atDensity(72),
+    radiusY: atDensity(36),
+    colour: 0xff9c50,
+    strength: 0.75,
+    flicker: 0.1,
+    flickerSpeed: 1.6,
+  },
+  /** The first mine floor's daylight down the way in (#180): a cool, pale, steady patch round the hole... */
+  shaftDaylight: {
+    radiusX: atDensity(64),
+    radiusY: atDensity(32),
+    colour: 0xc4dcff,
+    strength: 1,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
+  /** ...and its bright middle right under the mouth, so it reads as light falling from above (critic). */
+  shaftDaylightCore: {
+    radiusX: atDensity(34),
+    radiusY: atDensity(17),
+    colour: 0xe4eeff,
+    strength: 1,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** A forge's mouth: a strong, red, restless light. */
   forge: {
     radiusX: atDensity(36),
@@ -205,6 +241,10 @@ export interface PieceLight {
 const LAMP_GLASS_X = 12
 const LAMP_GLASS_Y = -33
 const LAMP_GROUND_Y = 6
+/** The torch's flame, art px from the `tocha` foot, and its circle on the floor a little in front of the cairn. */
+const TORCH_FLAME_X = 0
+const TORCH_FLAME_Y = -45
+const TORCH_GROUND_Y = 4
 
 /**
  * The lights each piece (atlas frame) carries, measured on its drawing (density 2 art px from the pivot).
@@ -261,6 +301,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'lanternGround', x: -43, y: 8 },
     { kind: 'groundPool', x: -95, y: 18 },
     { kind: 'windowGround', x: 70, y: 34 },
+  ],
+  // A mine torch (#180): its flame over the wrapped head and its circle on the floor round the cairn.
+  tocha: [
+    { kind: 'torch', x: TORCH_FLAME_X, y: TORCH_FLAME_Y },
+    { kind: 'torchGround', x: 0, y: TORCH_GROUND_Y },
   ],
   // The village's street lamp: the lit lantern on top, its pool round the foot.
   poste: [

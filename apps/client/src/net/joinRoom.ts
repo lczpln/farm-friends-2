@@ -7,8 +7,10 @@ import {
   PROTOCOL_VERSION,
   ROOMS_WS_PATH,
   VILLAGE_ROOM_JOIN_PATH,
+  MINE_ROOM_JOIN_PATH,
   type FarmMapFile,
   type JoinFarmRequest,
+  type JoinMineRequest,
   type MapId,
 } from '@ff2/shared'
 import { QUEUED_WHILE_DROPPED } from '../constants/net'
@@ -51,6 +53,11 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
 /** One's own farm room, or in dev builds a farm by name. */
 export function joinFarmRoom(request: JoinFarmRequest = {}): Promise<JoinedRoom> {
   return joinRoomAt(FARM_ROOM_JOIN_PATH, request)
+}
+
+/** A copy of a mine floor with room: the first floor, or in dev builds the one asked for (`?mina=`). */
+export function joinMineRoom(request: JoinMineRequest = {}): Promise<JoinedRoom> {
+  return joinRoomAt(MINE_ROOM_JOIN_PATH, request)
 }
 
 /** A copy of Vila do Sino with room. */

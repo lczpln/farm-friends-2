@@ -20,6 +20,9 @@ export const farmMapKey = (file: string): string => `farm-map:${file}`
 export const farmMapUrl = (file: string): string => `${file}.tmj`
 export const VILLAGE_MAP_KEY = 'vila'
 export const VILLAGE_MAP_URL = 'vila.tmj'
+/** A Lavra's floor maps, one per band (@ff2/shared MINE_MAP_FILES), all loaded at boot: the room says the floor. */
+export const mineMapKey = (file: string): string => `mine-map:${file}`
+export const mineMapUrl = (file: string): string => `${file}.tmj`
 /** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */
 export const GROUND_TILESET_TEXTURE_KEY = 'tiles_chao'
 export const GROUND_TILESET_INFO_KEY = 'tiles_chao_info'
