@@ -2,7 +2,7 @@
  * Goods, materials and tool icons redrawn by hand at density 2. Tools draw their metal in `ferro`, which each tier
  * swaps for its own metal (linked variants).
  */
-import type { Icon, ToolIcon, ToolTiers } from './icons-build'
+import type { Icon, ToolIcon, ToolTiers, VariantIcon } from './icons-build'
 import {
   type Pt,
   ball,
@@ -120,6 +120,45 @@ function ingot(c: Canvas, x: number, y: number, family: string): void {
   }
   line([x + 4, y + 1], [x + 17, y + 1], (px, py) => put(c, px, py, family, 3))
 }
+
+/** Ingot sizes in the iso view (art px): length runs down-right, width down-left, the top face is inset and raised. */
+const BAR = { length: 10, width: 4.5, height: 5, inset: 1.3 } as const
+
+/** A ground point of the bar (length, width, height) on the 2:1 iso screen, from the bar's back corner. */
+function isoAt(cx: number, cy: number, x: number, y: number, z: number): Pt {
+  return [cx + (x - y) * 2, cy + (x + y) - z]
+}
+
+/**
+ * A smelted bar seen in the iso view (#172): a trapezoid block, its top face smaller than its foot. Light from the upper
+ * left: top brightest, the down-left face lit, the down-right face in shade; a gleam along the top's near edge.
+ */
+function isoBar(family: string): Canvas {
+  const c = canvas()
+  const { length: L, width: W, height: H, inset: i } = BAR
+  const [cx, cy] = [17, 9]
+  const at = (x: number, y: number, z: number) => isoAt(cx, cy, x, y, z)
+  const top = [at(i, i * 0.6, H), at(L - i, i * 0.6, H), at(L - i, W - i * 0.6, H), at(i, W - i * 0.6, H)]
+  const faces: [Pt[], number][] = [
+    [[at(L, 0, 0), at(L, W, 0), top[2]!, top[1]!], -2],
+    [[at(0, W, 0), at(L, W, 0), top[2]!, top[3]!], 0],
+    [top, 1],
+  ]
+  for (const [poly, tone] of faces) {
+    const { rows, at: o } = polygonRows(poly)
+    rows.forEach((r, row) => [...r].forEach((ch, col) => ch === '#' && put(c, o[0] + col, o[1] + row, family, tone)))
+  }
+  // a gleam across the top, and the lit edge where the top meets the lit face
+  line(at(i + 2, i * 0.6 + 0.6, H), at(i + 4.5, W - i * 0.6 - 0.4, H), (x, y) => put(c, x, y, family, 3))
+  line(top[3]!, top[2]!, (x, y) => put(c, x, y, family, 3))
+  return c
+}
+
+/** Bars smelted from the mine's ores: copper is the base, silver and gold swap its metal (the tool tiers' colours). */
+const BAR_METALS = {
+  prata: ['Barra de prata', { madeira: 'agua-brilho' }],
+  ouro: ['Barra de ouro', { madeira: 'milho' }],
+} as const
 
 function barraDeFerro(): Canvas {
   const c = canvas()
@@ -765,6 +804,16 @@ function vara(): Canvas {
 }
 
 /** label suffix and swap of the head's metal, per tier */
+export const VARIANT_ICONS: readonly VariantIcon[] = [
+  [
+    'barra-cobre',
+    'Barra de cobre',
+    () => isoBar('madeira'),
+    BAR_METALS,
+    'Smelted bar (#172); prata and ouro are linked variants (swap of the metal).',
+  ],
+]
+
 export const TIERS: ToolTiers = {
   ferro: ['de ferro', {}],
   bronze: ['de bronze', { ferro: 'tijolo' }],

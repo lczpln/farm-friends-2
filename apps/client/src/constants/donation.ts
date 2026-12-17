@@ -59,7 +59,7 @@ export const DONATION_FEEL = {
   goalReached: { scale: 1.2, ms: 220, swells: 2, flash: DONATION_LOOK.barColours.fill },
 } as const
 
-/** The chapel's Golden Book (#175): what it says. Places and tiers are pictures (seals, a star), not words. */
+/** The chapel's Golden Book (#175): what it says. Places and tiers are pictures (medals, a star), not words. */
 export const GOLDEN_BOOK_TEXT = {
   title: 'Livro de Ouro',
   place: (place: number) => `${place}`,
@@ -74,8 +74,8 @@ export const GOLDEN_BOOK_TEXT = {
 
 export const GOLDEN_BOOK_ICON = 'livro-ouro'
 export const GOLDEN_BOOK_BACK_ICON = 'seta-esquerda'
-/** The first three places wear a seal (gold, then tinted silver and bronze); every tier shows as a star and its number. */
-export const GOLDEN_BOOK_PLACE_ICON = 'estrela-selo'
+/** The first three places wear a medal (gold, silver, bronze); every tier shows as a star with its number. */
+export const GOLDEN_BOOK_PLACE_ICONS = ['medalha-ouro', 'medalha-prata', 'medalha-bronze'] as const
 export const GOLDEN_BOOK_TIER_ICON = 'estrela'
 
 /** How the book's paper looks (screen px designed at density 1): it opens where the donation paper stood. */
@@ -90,8 +90,6 @@ export const GOLDEN_BOOK_LOOK = {
   /** Rows reach closer to the page's edges than the paper's text, so a 15-letter name fits. */
   rowPadding: atDensity(5),
   cellGap: atDensity(3),
-  /** Seal tints for places 1, 2, 3 (multiplied over the gold seal). */
-  placeTints: [0xffffff, 0xd9e2ec, 0xe7a46a],
   /** The reader's row: a light band behind it. */
   ownBand: { colour: 0xfff4cf, alpha: 0.9, inset: atDensity(2) },
   /** Between the list and the reader's own line. */

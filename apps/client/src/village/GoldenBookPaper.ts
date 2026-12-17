@@ -4,11 +4,11 @@ import {
   DONATION_LOOK,
   GOLDEN_BOOK_BACK_ICON,
   GOLDEN_BOOK_LOOK,
-  GOLDEN_BOOK_PLACE_ICON,
+  GOLDEN_BOOK_PLACE_ICONS,
   GOLDEN_BOOK_TEXT,
   GOLDEN_BOOK_TIER_ICON,
 } from '../constants/donation'
-import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { BUTTON_FONT_KEY, COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from '../ui/icons'
@@ -28,7 +28,7 @@ type Drawn = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.G
 
 /**
  * The chapel's Golden Book (#175): a gold-warmed page where the donation paper stood. The title in ink, one row per
- * name (the first three wear a gold, silver and bronze seal, the rest their place; the tier is a star and its number),
+ * name (the first three wear a gold, silver and bronze medal, the rest their place; the tier is a star and its number),
  * the reader's row on a light band, and their place under the list, or what they still need to be written. The wood
  * arrow on the page's corner goes back to the donation paper.
  */
@@ -107,17 +107,17 @@ export class GoldenBookPaper {
     this.setVisible(false)
   }
 
-  /** One name: the place (a seal for the first three), the name cut to fit, the tier's number on a star on the right. */
+  /** One name: the place (a medal for the first three), the name cut to fit, the tier's number on a star on the right. */
   private drawRow(line: GoldenBookLine, place: number, x: number, rowY: number): void {
     const { width } = DONATION_LOOK
-    const { rowHeight, cellGap, placeTints, rowPadding } = GOLDEN_BOOK_LOOK
+    const { rowHeight, cellGap, rowPadding } = GOLDEN_BOOK_LOOK
     const middle = rowY + rowHeight / 2
     const left = x + rowPadding
-    const seal = placeTints[place - 1]
-    if (seal !== undefined) this.page.push(this.icon(GOLDEN_BOOK_PLACE_ICON, left, middle).setTint(seal))
+    const medal = GOLDEN_BOOK_PLACE_ICONS[place - 1]
+    if (medal) this.page.push(this.icon(medal, left, middle))
     else this.page.push(this.textAt(GOLDEN_BOOK_TEXT.place(place), left + rowHeight / 2, middle, 0.5))
     const star = this.icon(GOLDEN_BOOK_TIER_ICON, x + width - rowPadding - rowHeight, middle)
-    const tier = this.textAt(GOLDEN_BOOK_TEXT.tier(line.tier), star.x + rowHeight / 2, middle, 0.5)
+    const tier = this.tierOn(line.tier, star)
     const name = this.textAt(line.name, left + rowHeight + cellGap, middle, 0)
     // A long name loses letters until it clears the star.
     let shown = line.name
@@ -125,7 +125,7 @@ export class GoldenBookPaper {
       shown = shown.slice(0, -1)
       name.setText(`${shown}.`)
     }
-    this.page.push(tier.setDepth(this.depth(3)), star, name)
+    this.page.push(tier, star, name)
   }
 
   private drawOwnBand(x: number, rowY: number): void {
@@ -150,13 +150,21 @@ export class GoldenBookPaper {
     }
     const middle = lineY + rowHeight / 2
     const place = this.textAt(GOLDEN_BOOK_TEXT.own(page.own.place), 0, middle, 0)
-    const tier = this.textAt(GOLDEN_BOOK_TEXT.tier(page.own.tier), 0, middle, 0)
     const rowWidth = place.width + cellGap + rowHeight
     const left = Math.round(x + width / 2 - rowWidth / 2)
     place.setX(left)
     const star = this.icon(GOLDEN_BOOK_TIER_ICON, left + place.width + cellGap, middle)
-    tier.setX(Math.round(star.x + rowHeight / 2 - tier.width / 2))
-    this.page.push(place, star, tier.setDepth(this.depth(3)))
+    const tier = this.tierOn(page.own.tier, star)
+    this.page.push(place, star, tier)
+  }
+
+  /** A tier's number on its star, in the light count digits with their dark outline (they read on the gold). */
+  private tierOn(tier: number, star: Phaser.GameObjects.Image): Phaser.GameObjects.BitmapText {
+    const digits = addScreenText(this.scene, COUNT_FONT_KEY, GOLDEN_BOOK_TEXT.tier(tier)).setDepth(this.depth(3))
+    return digits.setPosition(
+      Math.round(star.x + star.width / 2 - digits.width / 2),
+      Math.round(star.y - digits.height / 2),
+    )
   }
 
   /** An icon with its left edge at `left`, centred on `middle`. */

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { cameraSettled, frames, openGame, startingAt, walkTo } from './game'
+import { cameraSettled, openGame, startingAt, stillOnPage, walkTo } from './game'
 import { test } from './online'
 
 /** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
@@ -14,21 +14,9 @@ const VILLAGE_TRIP_PEAK_MB = 600
 /** What coming home may hold beyond leaving it: the village's NPC dolls are freed with the village. */
 const HOME_AGAIN_SLACK_MB = 10
 /** How many frames a point must stay put on the page to count as settled (the bubbles pop in frame by frame). */
-const SETTLE_FRAMES = 10
 
 const sceneIs = (page: Page, key: string) =>
   page.waitForFunction((wanted) => window.__ff2world?.scene() === wanted, key)
-
-/** A point on the page once it stops moving (the bubble's pop is done). */
-async function settled(page: Page, read: () => Promise<{ x: number; y: number }>) {
-  let last = await read()
-  for (;;) {
-    await frames(page, SETTLE_FRAMES)
-    const now = await read()
-    if (now.x === last.x && now.y === last.y) return now
-    last = now
-  }
-}
 
 /** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir". */
 async function goThroughGate(page: Page, near: readonly number[], door: readonly number[]): Promise<void> {
@@ -38,7 +26,7 @@ async function goThroughGate(page: Page, near: readonly number[], door: readonly
   await page.mouse.click(at.x, at.y)
   const actions = await page.evaluate(() => window.__ff2world!.bubbleActions())
   expect(actions).toEqual(['walk', 'travel'])
-  const bubble = await settled(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
+  const bubble = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
   await page.mouse.click(bubble.x, bubble.y)
 }
 
