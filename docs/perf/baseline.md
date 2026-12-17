@@ -138,3 +138,9 @@ Notes:
 - 384 individual HTTP/1.1 requests at 165 ms per-request latency also add significant round-trip overhead on top of the
   9.62 MB transfer.
 
+
+## Weather step (#300, 2026-12-17)
+
+`stepWeather` over the whole 32 x 20 grid (640 cells) on one core of the cloud container, mean of 500 steps in a summer
+after a spin-up: **0.83 ms a step** (acceptance: under 5 ms). The server steps once per game hour and makes a forecast
+(8 copies x 24 h = 192 steps, about 160 ms) right after, so an hour costs under 0.2 s once an hour.
