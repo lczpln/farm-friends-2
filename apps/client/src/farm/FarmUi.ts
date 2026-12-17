@@ -38,6 +38,9 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** A second tap on the tree seed in the Bolsa: it comes into the hand to plant on the grass (#150). */
   holdTreeSeed: () => void
+  /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
+  areaTap: () => void
+  areaHold: (centreX: number, chipTop: number) => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
@@ -65,7 +68,7 @@ export class FarmUi {
 
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
-    this.chip = new ToolChip(scene, parts.putToolAway)
+    this.chip = new ToolChip(scene, parts.putToolAway, { tap: parts.areaTap, hold: parts.areaHold })
     this.gifts = new GiftFlow({
       scene: scene,
       bag: () => this.bag,

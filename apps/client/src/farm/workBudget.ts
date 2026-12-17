@@ -4,6 +4,8 @@ import { ACTION, type ActionId } from '../constants/interaction'
 interface BudgetJob {
   action: ActionId
   seedId?: string
+  /** An area's plots (#401): each takes a charge of the can. */
+  cells?: readonly unknown[]
 }
 
 /**
@@ -12,6 +14,21 @@ interface BudgetJob {
  */
 export function canRunsDry(charges: number, job: BudgetJob, waiting: readonly BudgetJob[]): boolean {
   if (job.action !== ACTION.water) return false
-  const uses = 1 + waiting.filter((other) => other.action === ACTION.water).length
+  const uses = waiting.reduce((sum, other) => sum + (other.action === ACTION.water ? (other.cells?.length ?? 1) : 0), 1)
   return uses > charges
+}
+
+/** A plot of the farm. */
+interface Plot {
+  u: number
+  v: number
+}
+
+/**
+ * The plots an area mark adds (#401): those of its plan no earlier mark covers (a drag never pays a plot twice), cut to
+ * the water the can has left (`charges`, Infinity for the hoe), centre first as planned.
+ */
+export function newAreaPlots<T extends Plot>(planned: readonly T[], marked: readonly Plot[], charges: number): T[] {
+  const taken = new Set(marked.map((p) => `${p.u},${p.v}`))
+  return planned.filter((p) => !taken.has(`${p.u},${p.v}`)).slice(0, Math.max(0, charges))
 }

@@ -1,4 +1,6 @@
 import {
+  AREA_TOOLS,
+  FORGE_UPGRADES,
   farmMapFileOf,
   FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
@@ -6,6 +8,7 @@ import {
   MAP_ID,
   nameKey,
   skipTour,
+  type AreaTool,
   type FarmSeatReply,
   type JoinFarmRequest,
   type OnOtherMapReply,
@@ -110,11 +113,22 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
   return true
 }
 
-/** Sets the dev player's Nível (no XP into it) and réis; false when a number is not a whole, non-negative one. */
+/**
+ * Sets the dev player's Nível (no XP into it), réis and the hoe's and can's tiers (#401); false when a number is not a
+ * whole, non-negative one, or a tier the forge does not have.
+ */
 function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
-  const { level, reis } = as
+  const { level, reis, tiers } = as
   if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
+  const asked = Object.entries(tiers ?? {})
+  const isTier = (tool: string, tier: unknown) =>
+    (AREA_TOOLS as readonly string[]).includes(tool) &&
+    Number.isInteger(tier) &&
+    (tier as number) >= 0 &&
+    (tier as number) <= FORGE_UPGRADES[tool as AreaTool].length
+  if (!asked.every(([tool, tier]) => isTier(tool, tier))) return false
+  for (const [tool, tier] of asked) doc.tools.tiers[tool as AreaTool] = tier as number
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
   if (reis !== undefined) doc.wallet.reis = reis
   return true

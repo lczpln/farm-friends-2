@@ -1,0 +1,61 @@
+import { atDensity, type AreaTool } from '@ff2/shared'
+import { ACTION, type ActionId } from './interaction'
+
+/** The tool each area action belongs to (#401): the hoe tills, the can waters. */
+export const AREA_TOOL_OF: Partial<Record<ActionId, AreaTool>> = {
+  [ACTION.till]: 'enxada',
+  [ACTION.water]: 'regador',
+}
+
+/** How a bigger area lands (#401): one swing, the cells bursting from the centre out. */
+export const AREA_FEEL = {
+  /** Between one cell's effect and the next, from the centre out. */
+  staggerMs: 40,
+  /** Screen shake per shape index (line, cross, 3x3), in screen art px; a single plot shakes nothing. */
+  shakePx: [0, 2, 3, 4] as readonly number[],
+  shakeMs: 90,
+  /** Each step up in size plays the tap this many semitones higher (back to the base on one plot). */
+  semitonesPerSize: 2,
+  /** A new pick flashes its shape on the ground under the farmer's next work. */
+  flashMs: 400,
+  /** Holding the chip's slot this long opens the fan of shapes (the game's long press). */
+  longPressMs: 400,
+} as const
+
+/** The area slot on the tool chip and its fan of shapes (#401). */
+export const AREA_SLOT = {
+  key: 'hud-area-slot',
+  size: atDensity(14),
+  /** The glyph's dots: one art px dot each, this far apart, in the paper's ink. */
+  dotKey: 'hud-area-dot',
+  dotSize: atDensity(2),
+  dotStep: atDensity(3),
+  /** The fan above the chip: one slot per shape, this far apart, this high over the chip's top. */
+  fanStep: atDensity(17),
+  fanLift: atDensity(12),
+  fanPopMs: 140,
+  /** A locked shape in the fan is greyed, with "Nível N" under it. */
+  lockedAlpha: 0.45,
+  captionDrop: atDensity(2),
+} as const
+
+export const AREA_TEXT = {
+  locked: (level: number) => `Nível ${level}`,
+} as const
+
+/** The outline of the area under the cursor or the finger before the work lands (#401, the #154 outline style). */
+export const AREA_PREVIEW = {
+  key: 'area-preview-cell',
+  skippedKey: 'area-preview-skipped',
+  /** Rows of line inside the cell's edge. */
+  line: atDensity(0.5),
+  /** A skipped cell's line breaks every this many px. */
+  dash: atDensity(2),
+  /** How far the ink is lightened towards the cream (0 = the ink, 1 = the cream). */
+  inkLightened: 0.9,
+  /** A worked cell's inside, faint. */
+  fillAlpha: 0.18,
+  skippedAlpha: 0.55,
+  /** Cells at most (the 3x3). */
+  pool: 9,
+} as const

@@ -1,9 +1,4 @@
-import {
-  WORK_AREA_ENERGY,
-  WORK_AREA_SHAPES,
-  type AreaTool,
-  type WorkAreaShape,
-} from '../constants/tools'
+import { WORK_AREA_ENERGY, WORK_AREA_SHAPES, type AreaTool, type WorkAreaShape } from '../constants/tools'
 import { hasEnergy, spendEnergy } from '../energy/energy'
 import {
   FARM_REFUSAL,
@@ -63,9 +58,7 @@ function offsetsOf(shape: WorkAreaShape, axis: AreaAxis): readonly AreaCell[] {
     case 'one':
       return [centre]
     case 'line':
-      return axis === 'u'
-        ? [centre, { u: -1, v: 0 }, { u: 1, v: 0 }]
-        : [centre, { u: 0, v: -1 }, { u: 0, v: 1 }]
+      return axis === 'u' ? [centre, { u: -1, v: 0 }, { u: 1, v: 0 }] : [centre, { u: 0, v: -1 }, { u: 0, v: 1 }]
     case 'cross':
       return [centre, ...ORTHOGONAL]
     case 'square':

@@ -73,6 +73,8 @@ import {} from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
 import { Interactions } from '../interaction/Interactions'
 import { SoilPainter } from '../interaction/SoilPainter'
+import { TOOL_AREAS } from '../farm/ToolAreas'
+import { AreaControl } from '../farm/AreaControl'
 import { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
 import { GameFeedback } from '../state/GameFeedback'
@@ -141,6 +143,8 @@ export class FarmScene extends Phaser.Scene {
   private pan!: CameraPan
   /** The camera on whole art pixels (follow and pans), so the world never wobbles as it glides. */
   private painter!: SoilPainter
+  /** The work area of the hoe and the can on the owner's farm (#401): its pick on the chip and its outline. */
+  private areaControl: AreaControl | undefined
   private work!: WorkQueue
   private farmerPin!: FarmerPin
   private loading!: MapLoading
@@ -389,7 +393,7 @@ export class FarmScene extends Phaser.Scene {
     createWorkMarkTextures(this)
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.workFlow.perform(job))
     this.painter = new SoilPainter(
-      (cell, action, seedId, fromDrag) => this.workFlow.markCell(cell, action, seedId, fromDrag),
+      (cell, action, seedId, fromDrag, axis) => this.workFlow.markCell(cell, action, seedId, fromDrag, axis),
       (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
@@ -401,6 +405,8 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       putToolAway: () => this.touch.putToolAway(),
+      areaTap: () => this.areaControl?.cycle(),
+      areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdTreeSeed: () => this.touch.holdTreeSeed(),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
@@ -540,7 +546,23 @@ export class FarmScene extends Phaser.Scene {
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
       treeRoom: new TreeRoomHint(this),
+      areas: TOOL_AREAS,
     })
+    this.areaControl = this.plots
+      ? new AreaControl({
+          scene: this,
+          areas: TOOL_AREAS,
+          store: this.store,
+          audio: this.ui.audio,
+          painter: this.painter,
+          player: this.player,
+          plots: this.plots,
+          work: this.work,
+          workFlow: this.workFlow,
+          costTag: this.ui.costTag,
+          refreshChip: () => this.touch.refreshToolChip(),
+        })
+      : undefined
     this.touch = new FarmTouch({
       scene: this,
       map: this.map,
@@ -574,6 +596,7 @@ export class FarmScene extends Phaser.Scene {
       takenOver: this.ui.takenOver,
       danilo: () => this.danilo,
       tour: () => this.tour,
+      area: () => this.areaControl,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -720,6 +743,7 @@ export class FarmScene extends Phaser.Scene {
     labels: this.ui.labels,
     gardenGate: this.gardenGate,
     tour: this.tour,
+    area: this.areaControl,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */

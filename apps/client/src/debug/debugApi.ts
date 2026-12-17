@@ -44,6 +44,10 @@ export interface DebugApi {
   waterOutlined(): string[]
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
+  /** The tool chip's work area slot on the page and the shape it shows, or null while hidden (#401). */
+  areaSlotOnPage(): (ScreenPoint & { shape: string }) | null
+  /** The area outlined on the ground: "u,v" cells, a skipped one ending in "-" (#401). */
+  areaOutlined(): string
   /** What each open bubble does (action, and the seed and count on the planting arc). */
   bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string }[]
   /** The player doc's numbers (the prediction of the server's doc). */
@@ -186,6 +190,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
     },
+    areaSlotOnPage: () => {
+      const slot = scene.debugView.areaSlot()
+      return slot ? { ...screenToPage(slot), shape: slot.shape } : null
+    },
+    areaOutlined: () => scene.debugView.areaOutlined,
     bubbleOptions: () =>
       bubbles
         .shownOptions()

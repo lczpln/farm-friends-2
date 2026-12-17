@@ -48,7 +48,11 @@ describe('work area shapes (#401)', () => {
     expect(keys(workArea(3, 3, { shape: 'line', axis: 'v' }))).toEqual(['3,3', '3,2', '3,4'])
     expect(keys(workArea(3, 3, CROSS)).sort()).toEqual(['2,3', '3,2', '3,3', '3,4', '4,3'])
     expect(workArea(3, 3, SQUARE)).toHaveLength(9)
-    expect(keys(workArea(3, 3, SQUARE)).slice(1, 5).sort()).toEqual(['2,3', '3,2', '3,4', '4,3'])
+    expect(
+      keys(workArea(3, 3, SQUARE))
+        .slice(1, 5)
+        .sort(),
+    ).toEqual(['2,3', '3,2', '3,4', '4,3'])
   })
 
   it('costs the table per tap, never more than one by one, nothing for no plot', () => {

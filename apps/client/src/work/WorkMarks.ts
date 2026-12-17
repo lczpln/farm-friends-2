@@ -16,6 +16,11 @@ import type { Job } from './nearestJob'
 const CELL_CENTRE = 0.5
 const FULL_TURN = Math.PI * 2
 
+/** A waiting cell, and whether the farmer is working it now. */
+export interface MarkedCell extends Job {
+  current: boolean
+}
+
 export interface WorkMarkRefuseLook {
   px: number
   swings: number
@@ -53,14 +58,14 @@ export class WorkMarks {
     }
   }
 
-  /** Lays the marks on the waiting cells; `current` (one of them) is the cell being worked. */
-  show(jobs: readonly Job[], current: Job | undefined): void {
+  /** Lays the marks on the waiting cells; `current` ones are being worked. */
+  show(cells: readonly MarkedCell[]): void {
     this.marks.forEach((mark, i) => {
-      const job = jobs[i]
+      const job = cells[i]
       mark.setVisible(job !== undefined)
       if (!job) return
       this.place(mark, job)
-      mark.setTexture(job === current ? WORK_MARK_CURRENT_KEY : WORK_MARK_KEY).setAlpha(1)
+      mark.setTexture(job.current ? WORK_MARK_CURRENT_KEY : WORK_MARK_KEY).setAlpha(1)
       this.phases[i] = (job.u + job.v) * WORK_MARK_PULSE.phasePerCell
     })
   }

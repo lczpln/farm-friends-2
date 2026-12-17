@@ -89,6 +89,14 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   },
   'hud-relogio': { label: 'disco do relógio sol/lua', material: PAPER, preset: 'Bolha', w: 20, h: 20 },
   'hud-chip': { label: 'chip do regador na mão (ícone, gotas, ✓)', material: PAPER, preset: 'Etiqueta', w: 88, h: 26 },
+  // #401: the can's chip with the work area slot beside its drops (the long chip plus a slot and its gap).
+  'hud-chip-largo': {
+    label: 'chip do regador com a área (ícone, gotas, área, ✓)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    w: 106,
+    h: 26,
+  },
   'hud-chip-curto': {
     label: 'chip da ferramenta na mão (ícone, ✓)',
     material: PAPER,

@@ -128,3 +128,28 @@ test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   expect(await api(page, () => window.__ff2!.tour().step)).toBeNull()
   expect(errors).toEqual([])
 })
+
+test('a bronze can set to the line on the chip waters 3 plots in one swing for 2 energy (#401)', async ({ page }) => {
+  const errors = await openGame(page, `${startingAt(19.5, 21.5)}&ferramentas=regador:1`)
+  // Taking the can out on a plot: the chip shows the area slot, on one plot; a tap on it picks the line.
+  await tapTile(page, 18.5, 17.5)
+  const water = await bubbleOf(page, 'water')
+  await page.mouse.click(water.x, water.y)
+  await waitForWorkDone(page)
+  const slot = await stillOnPage(page, async () => (await api(page, () => window.__ff2!.areaSlotOnPage()))!)
+  expect(await api(page, () => window.__ff2!.areaSlotOnPage()?.shape)).toBe('one')
+  await page.mouse.click(slot.x, slot.y)
+  await expect.poll(() => api(page, () => window.__ff2!.areaSlotOnPage()?.shape)).toBe('line')
+
+  // The garden's front row (the map tills the 4x4 garden): the line lies along it, centred on the plot tapped.
+  const before = await api(page, () => window.__ff2!.player())
+  await tapTile(page, 19.5, 20.5)
+  await waitForWorkDone(page)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  for (const u of [18, 19, 20]) expect(await page.evaluate((cu) => window.__ff2!.soil(cu, 20).wet, u)).toBe(true)
+  expect(await page.evaluate(() => window.__ff2!.soil(21, 20).wet)).toBe(false)
+  const after = await api(page, () => window.__ff2!.player())
+  expect(before.energy - after.energy).toBeCloseTo(2, 0)
+  expect(before.canCharges - after.canCharges).toBe(3)
+  expect(errors).toEqual([])
+})

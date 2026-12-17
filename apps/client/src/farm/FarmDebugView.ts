@@ -24,6 +24,7 @@ import type { FarmTouch } from './FarmTouch'
 import type { GardenGate } from './GardenGate'
 import type { CedinhoTour } from './CedinhoTour'
 import type { WorkEffects } from './WorkEffects'
+import type { AreaControl } from './AreaControl'
 
 /** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
 export interface FarmDebugParts {
@@ -52,6 +53,8 @@ export interface FarmDebugParts {
   labels: FloatingLabels
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
+  /** The hoe's and the can's work area (#401). */
+  area: AreaControl | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -163,6 +166,19 @@ export class FarmDebugView {
 
   doneButtonCentre(): { x: number; y: number } | undefined {
     return this.parts().chip.doneButtonCentre()
+  }
+
+  /** The tool chip's work area slot (#401): its centre (screen art px) and the shape it shows, or undefined. */
+  areaSlot(): { x: number; y: number; shape: string } | undefined {
+    const { chip } = this.parts()
+    const centre = chip.areaSlotCentre()
+    const shape = chip.areaShown
+    return centre && shape ? { ...centre, shape } : undefined
+  }
+
+  /** The cells of the area outlined on the ground ("u,v", skipped ones end in "-"), empty when none (#401). */
+  get areaOutlined(): string {
+    return this.parts().area?.outlined ?? ''
   }
 
   /** Whether the crop on a cell shows its thirst. */

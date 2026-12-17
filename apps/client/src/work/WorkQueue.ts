@@ -1,4 +1,4 @@
-import { findPath, vec2, type CollisionGrid } from '@ff2/shared'
+import { findPath, vec2, type CollisionGrid, type WorkArea } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { WORK_LOOK } from '../constants/effects'
 import {
@@ -10,7 +10,7 @@ import {
 } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { nearestJob, type Job } from './nearestJob'
-import { WorkMarks, type WorkMarkRefuseLook } from './WorkMarks'
+import { WorkMarks, type MarkedCell, type WorkMarkRefuseLook } from './WorkMarks'
 
 const CELL_CENTRE = 0.5
 
@@ -21,6 +21,12 @@ export interface WorkJob extends Job {
   seedId?: string
   /** True when queued by a drag gesture rather than a single tap. */
   fromDrag?: boolean
+  /** The hoe's or the can's work area around the cell (#401). */
+  area?: WorkArea
+  /** An area's plots no earlier mark covers, centre first; marked on the ground, worked in one swing. */
+  cells?: Job[]
+  /** What the area costs at once. */
+  energy?: number
 }
 
 type State = 'idle' | 'walking' | 'working'
@@ -55,9 +61,13 @@ export class WorkQueue {
     return this.state !== 'idle' || this.jobs.length > 0
   }
 
-  /** Marks a cell; false when it is already marked or the queue is full. */
+  /** Marks a cell (or an area's plots); false when it is already marked or the marks would overflow. */
   add(job: WorkJob): boolean {
-    if (this.jobs.length >= MAX_WORK_MARKS || this.jobs.some((other) => other.u === job.u && other.v === job.v)) {
+    const marked = this.jobs.reduce((sum, other) => sum + (other.cells?.length ?? 1), 0)
+    if (
+      marked + (job.cells?.length ?? 1) > MAX_WORK_MARKS ||
+      this.jobs.some((other) => other.u === job.u && other.v === job.v)
+    ) {
       return false
     }
     this.jobs.push(job)
@@ -140,10 +150,10 @@ export class WorkQueue {
     this.syncMarkers()
   }
 
-  /** The tool lands: the rule is applied and the mark fades (unless refused). */
+  /** The tool lands: the rule is applied and the marks fade (unless refused). */
   private land(job: WorkJob): void {
     this.landed = true
-    if (this.perform(job)) this.marks.finish(job)
+    if (this.perform(job)) for (const cell of job.cells ?? [job]) this.marks.finish(cell)
   }
 
   /** Removes the job; lands it first if the farmer worked it and it has not landed yet. */
@@ -163,6 +173,11 @@ export class WorkQueue {
   }
 
   private syncMarkers(): void {
-    this.marks.show(this.jobs, this.state === 'working' ? this.current : undefined)
+    const working = this.state === 'working' ? this.current : undefined
+    const cells: MarkedCell[] = []
+    for (const job of this.jobs) {
+      for (const cell of job.cells ?? [job]) cells.push({ u: cell.u, v: cell.v, current: job === working })
+    }
+    this.marks.show(cells)
   }
 }
