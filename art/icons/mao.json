@@ -1,7 +1,7 @@
 {
  "id": "mao",
  "label": "Bater",
- "note": "Bubble icon for 'Bater' (#213, #210): a closed hand from the side, knuckles forward, two motion ticks.",
+ "note": "Bubble icon for 'Bater' (#213, #210): a closed hand from the side, knuckles forward, two motion strokes.",
  "outline": {
   "place": "outside"
  },
@@ -39,8 +39,8 @@
    "....UUUUUBBBBBDDDDDDDD..........",
    "....UUUUUBBBBBBBBBBBBBC.........",
    "....UUUUUBBBBBBBBBBBBBB.........",
-   "....UUUUUDDDDDDDDDDDDD...K......",
-   "....UUUUU.DDDDDDDDDDD.....K.....",
+   "....UUUUUDDDDDDDDDDDDD..........",
+   "....UUUUU.DDDDDDDDDDD...........",
    "................................",
    "................................",
    "................................",
