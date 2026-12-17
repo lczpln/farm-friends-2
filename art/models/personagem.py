@@ -805,11 +805,11 @@ CYCLES = {
     # bater (#214): facing a door, the right fist raised to head height and two knocks (the forearm snaps forward on
     # frames 2 and 4, events "toc"), quick and friendly, then back to rest
     # (the sheet shows frame k at t = (k - 1) / frames, frames 0 and 1 both at t = 0: keys below sit on those times)
-    "bater": (6, [(0, {"arm.r": -62, "fore.r": -118, "armz.r": 18, "spine": 2, "head": -4}),
-                  (0.167, {"arm.r": -78, "fore.r": -72, "armz.r": 18, "spine": -4}),
-                  (0.333, {"arm.r": -62, "fore.r": -118, "armz.r": 18, "spine": 2}),
-                  (0.5, {"arm.r": -78, "fore.r": -72, "armz.r": 18, "spine": -4}),
-                  (0.667, {"arm.r": -45, "fore.r": -80, "armz.r": 10}),
+    "bater": (6, [(0, {"arm.r": -82, "fore.r": -100, "armz.r": 8, "spine": 2, "head": -4}),
+                  (0.167, {"arm.r": -94, "fore.r": -42, "armz.r": 8, "spine": -4}),
+                  (0.333, {"arm.r": -82, "fore.r": -100, "armz.r": 8, "spine": 2}),
+                  (0.5, {"arm.r": -94, "fore.r": -42, "armz.r": 8, "spine": -4}),
+                  (0.667, {"arm.r": -50, "fore.r": -70, "armz.r": 6}),
                   (1, {})]),
     # deitar (#214, #210): crouches, sits on the mat's edge, leans back onto an elbow and rolls onto the side, reaches
     # down and pulls the blanket up (event "coberta" on frame 6); the last frame is the lying pose, held while asleep.
