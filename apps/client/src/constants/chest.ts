@@ -8,7 +8,7 @@ export const CHEST = {
   /** The piece's frames: lid shut, and lid swung back while the sheet is open. */
   frames: { closed: 'bau', open: 'bau_aberto' },
   tabIcon: 'bau',
-  sounds: { open: 'porta_abrir', close: 'porta_fechar' },
+  sounds: { open: 'bau_abrir', close: 'bau_fechar' },
   text: {
     bag: 'Bolsa',
     chest: 'Baú',
