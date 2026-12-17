@@ -282,7 +282,13 @@ export class VillageScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
-    this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look, this.store.doc.tools.tiers)
+    this.player = new Player(
+      this,
+      vec2(arrival.x, arrival.y),
+      this.map.collision,
+      arrival.look,
+      this.store.doc.tools.tiers,
+    )
     this.store.watch(
       (doc) => heldToolsKey(doc.tools.tiers),
       () => this.player.wearTools(this.store.doc.tools.tiers),

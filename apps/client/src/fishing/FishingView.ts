@@ -70,6 +70,17 @@ export class FishingView {
     this.bobber.y = bobberY
   }
 
+  /** The line now leaves this point (world px): the rod's tip as the farmer moves it. */
+  moveHand(x: number, y: number): void {
+    this.hand.x = x
+    this.hand.y = y
+  }
+
+  /** No line yet: the rod is still throwing it. */
+  clearLine(): void {
+    this.world.clear()
+  }
+
   /**
    * The line in the water: floating (`bite` = 0) or pulled under by a bite (0-1). `biteAgeMs` is how long the fish
    * has been biting (null while it has not): splash rings spread from the bobber meanwhile.

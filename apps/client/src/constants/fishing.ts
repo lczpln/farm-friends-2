@@ -113,3 +113,12 @@ export const FISHING_TEXT = {
 /** A reel the server found early (clock drift) is sent again after this long, this many times at most. */
 export const REEL_RETRY_MS = 1000
 export const REEL_RETRIES = 3
+
+/**
+ * The rod in the farmer's hand (#420): the line leaves its tip (the character sheets' point), and shows once the cast
+ * throws it: the `cast` event of the `lancar` cycle (art/characters/*.json, checked by fishingTiming.test.ts).
+ */
+export const ROD = {
+  tipPoint: 'vara.ponta',
+  lineAfterMs: 360,
+} as const

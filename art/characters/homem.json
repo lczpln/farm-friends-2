@@ -273,6 +273,45 @@
      "name": "hit"
     }
    ]
+  },
+  "lancar": {
+   "clip": "lancar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    160,
+    60,
+    90,
+    120
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "cast"
+    }
+   ]
+  },
+  "pescar": {
+   "clip": "pescar",
+   "frames": 4,
+   "durations": [
+    260,
+    240,
+    260,
+    240
+   ]
+  },
+  "puxar": {
+   "clip": "puxar",
+   "frames": 4,
+   "durations": [
+    90,
+    110,
+    90,
+    110
+   ]
   }
  },
  "tools": {
@@ -323,6 +362,21 @@
   ],
   "picareta-ponta": [
    "minerar"
+  ],
+  "vara-cana": [
+   "lancar",
+   "pescar",
+   "puxar"
+  ],
+  "vara-no": [
+   "lancar",
+   "pescar",
+   "puxar"
+  ],
+  "vara-cabo": [
+   "lancar",
+   "pescar",
+   "puxar"
   ]
  },
  "wardrobe": [
@@ -350,7 +404,8 @@
   "mao-regador",
   "mao-enxada",
   "mao-machado",
-  "mao-picareta"
+  "mao-picareta",
+  "mao-vara"
  ],
  "variants": {
   "morena": {
@@ -459,6 +514,18 @@
   ],
   "minerar": [
    "down-right",
+   "up-right"
+  ],
+  "lancar": [
+   "right",
+   "up-right"
+  ],
+  "pescar": [
+   "right",
+   "up-right"
+  ],
+  "puxar": [
+   "right",
    "up-right"
   ]
  },

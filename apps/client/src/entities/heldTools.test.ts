@@ -15,7 +15,10 @@ describe('withHeldTools', () => {
   })
 
   it('keeps the last metal for a tier past it', () => {
-    expect(withHeldTools(DEFAULT_LOOK, { ...IRON, enxada: 9 }).wearing).toContainEqual({ item: 'mao-enxada', variant: 'ouro' })
+    expect(withHeldTools(DEFAULT_LOOK, { ...IRON, enxada: 9 }).wearing).toContainEqual({
+      item: 'mao-enxada',
+      variant: 'ouro',
+    })
   })
 
   it('changes its key only with a held tool tier', () => {

@@ -148,6 +148,18 @@ export class Player {
     this.doll.playOnce(cycle, this.facing)
   }
 
+  /** Plays a work cycle once, then loops `then` until the work ends (the rod's cast, then the line in the water). */
+  startWorkThen(cycle: CharacterCycle, then: CharacterCycle): void {
+    this.working = then
+    this.doll.playOnceThen(cycle, then, this.facing)
+  }
+
+  /** Loops a work cycle until the work ends (the rod held while the line is out, hauled while a fish fights). */
+  loopWork(cycle: CharacterCycle): void {
+    this.working = cycle
+    this.doll.play(cycle, this.facing)
+  }
+
   /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */
   holdPose(ms: number): void {
     this.doll.hold(this.sprite.scene, ms)

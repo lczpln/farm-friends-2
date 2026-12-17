@@ -22,7 +22,7 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import type { XpTally } from '../farm/XpTally'
-import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
+import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS, ROD } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
@@ -57,6 +57,16 @@ export interface FishingHooks {
   bagFull: () => void
   /** Summed Nível XP of a cast and its catch (#404). */
   xp: XpTally
+  /** The farmer with the rod (#420): poses for each moment of fishing, and the rod's tip the line hangs from. */
+  angler: Angler
+}
+
+/** The farmer holding the rod, as fishing moves them. */
+export interface Angler {
+  /** Fishing moved on to `state`: the farmer casts, holds, hauls or puts the rod away. */
+  pose: (state: FishingState) => void
+  /** The rod's tip in world px on the frame on show, or undefined while the sheet has none (the line then leaves the hand). */
+  rodTip: () => { x: number; y: number } | undefined
 }
 
 /**
@@ -78,6 +88,8 @@ export class FishingSpot {
   /** The last reel sent, to send again if the server found it early. */
   private lastReel: { hookMs: number; taps: number[] } | undefined
   private endedAt = Number.NEGATIVE_INFINITY
+  /** Scene time of the cast: the line shows once the rod throws it (ROD.lineAfterMs). */
+  private castAt = 0
   private readonly bobberWorld = vec2()
   /** The reel's answer came (its Nível XP is in hooks.xp) and the caught fish has left the screen, for the "+XP". */
   private reelAnswered = false
@@ -135,7 +147,8 @@ export class FishingSpot {
     tileToWorld(bobber.x, bobber.y, this.bobberWorld)
     this.view.placeLine(farmerWorld.x, farmerWorld.y, this.bobberWorld.x, this.bobberWorld.y)
     this.view.showLine(true)
-    this.state = FISHING_STATE.casting
+    this.castAt = this.scene.time.now
+    this.enter(FISHING_STATE.casting)
     return true
   }
 
@@ -188,12 +201,21 @@ export class FishingSpot {
     }
     const biting = this.state === FISHING_STATE.bite
     const biteAge = biting && line ? this.serverNow() - line.biteAt : null
-    this.view.drawLine(now, biting || this.state === FISHING_STATE.fighting ? 1 : 0, biteAge)
+    const tip = this.hooks.angler.rodTip()
+    if (tip) this.view.moveHand(tip.x, tip.y)
+    if (this.state === FISHING_STATE.casting && now - this.castAt < ROD.lineAfterMs) this.view.clearLine()
+    else this.view.drawLine(now, biting || this.state === FISHING_STATE.fighting ? 1 : 0, biteAge)
     if (this.state === FISHING_STATE.fighting) {
       this.fight!.advanceTo(now - this.hookedAt)
       this.view.drawFight(this.fight!, now - this.hookedAt, deltaMs)
       this.afterFightStep()
     }
+  }
+
+  private enter(state: FishingState): void {
+    if (state === this.state) return
+    this.state = state
+    this.hooks.angler.pose(state)
   }
 
   private serverNow(): number {
@@ -205,7 +227,7 @@ export class FishingSpot {
   }
 
   private bite(): void {
-    this.state = FISHING_STATE.bite
+    this.enter(FISHING_STATE.bite)
     this.view.showBiteMark(true)
     this.hooks.play(SOUND.bubbles)
     buzz(BITE_CUE.buzzMs)
@@ -219,7 +241,7 @@ export class FishingSpot {
     this.hookedAt = now
     this.taps.length = 0
     this.fight = new RhythmFight(fish, line.seed, rodOfDoc(this.session.store.doc).ring)
-    this.state = FISHING_STATE.fighting
+    this.enter(FISHING_STATE.fighting)
     this.view.showBiteMark(false)
     this.view.showFight(true)
   }
@@ -230,7 +252,7 @@ export class FishingSpot {
 
   /** Sends how the bite was played; the session's prediction already knows the result (the server confirms it). */
   private reel(hookMs: number): void {
-    this.state = FISHING_STATE.reeling
+    this.enter(FISHING_STATE.reeling)
     this.view.showBiteMark(false)
     this.view.showFight(false)
     const taps = [...this.taps]
@@ -283,7 +305,7 @@ export class FishingSpot {
     if (this.hooks.xp.add(outcome.xpGain)) this.hooks.xp.flush(this.hooks.toScreen(this.bobberWorld))
     if (this.state !== FISHING_STATE.casting || !outcome.cast) return
     this.line = outcome.cast
-    this.state = FISHING_STATE.waiting
+    this.enter(FISHING_STATE.waiting)
   }
 
   private onRefused(refusal: string): void {
@@ -343,7 +365,7 @@ export class FishingSpot {
   }
 
   private stop(): void {
-    this.state = FISHING_STATE.idle
+    this.enter(FISHING_STATE.idle)
     this.line = undefined
     this.fight = undefined
     this.endedAt = this.scene.time.now
