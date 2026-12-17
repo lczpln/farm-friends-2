@@ -15,7 +15,11 @@
    "preset": "Etiqueta",
    "values": {
     "color": "@janela-1",
-    "stainCount": 0.4,
+    "stainCount": 2,
+    "stainSize": 14,
+    "stainStrength": 0.18,
+    "stainRim": 0.15,
+    "blotchAmount": 0.12,
     "creaseCount": 0
    },
    "at": [

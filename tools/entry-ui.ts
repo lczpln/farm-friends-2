@@ -231,7 +231,16 @@ function letterWidgets(): Record<string, Widget> {
       label: 'papel da carta (amarelado, uma dobra)',
       material: PAPER,
       preset: 'Etiqueta',
-      values: { color: '@janela-1', stainCount: 0.4, creaseCount: 0 },
+      // Yellowed by its tone and a soft blotch; only two small faint stains (critic r1: big ones read as dirt).
+      values: {
+        color: '@janela-1',
+        stainCount: 2,
+        stainSize: 14,
+        stainStrength: 0.18,
+        stainRim: 0.15,
+        blotchAmount: 0.12,
+        creaseCount: 0,
+      },
       fold: { inset: 1, shade: '@janela-2', light: '@janela' },
       ...LETTER_ART.paper,
     },

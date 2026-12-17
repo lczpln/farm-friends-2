@@ -17,8 +17,8 @@
   "ardosia": {
    "material": "plain",
    "values": {
-    "color": "@ferro",
-    "amplitude": 0.03
+    "color": "@ferro+1",
+    "amplitude": 0.09
    }
   },
   "fruta": {

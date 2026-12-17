@@ -15,8 +15,9 @@ BOX = (11.0, 4.0, 7.0)
 BOX_Y = 15.0
 LID_R = 3.5
 LID_Y = 17.0
-DOOR_T = 0.7       # the door on the box's front end (-x), a little proud of the box
-DOOR_X = -BOX[0] / 2 - DOOR_T / 2 + 0.2
+DOOR_T = 0.7       # the door on the box's end toward the eye (+x), a little proud of the box: a dark arch
+DOOR_X = BOX[0] / 2 + DOOR_T / 2 - 0.2
+DOOR_RIM = 1.0     # the slate left round the door, so it reads as an arch in the end
 SHINE_Y = -1.6
 SHINE_Z = 3.15
 SHINE_TILT = 27
@@ -25,7 +26,7 @@ ARM_T = 1.0              # the flag's arm, square in section
 ARM_LONG = 6.0           # from the pin to its tip, lying down along the box
 ARM_UP = 10.5            # standing: long enough that the flag clears the round top seen from above
 FLAG = (4.5, 3.5)        # the red flag at the arm's tip (along the arm, across it)
-FLAG_DOWN_DROP = 2.5     # down, the flag hangs only this far, so it stays on the box's side
+FLAG_DOWN_DROP = 1.2     # down, the flag lies flat along the arm, close to the side (critic r1: not a red blot)
 PIN = (-1.0, 15.5)        # where the arm turns on the side (x, y)
 SIDE_Z = BOX[2] / 2 + ARM_T / 2 + 0.1  # the arm and flag stand just off the side toward the eye
 PIN_R = 0.9
@@ -42,8 +43,8 @@ def build(flag_up):
     art_box("post", POST, (0, POST[1] / 2, 0), wood)
     art_box("box", BOX, (0, BOX_Y, 0), slate)
     cylinder("lid", LID_R, BOX[0], (0, 0, LID_Y), slate, rot=(0, 90, 0), segments=16)
-    art_box("door", (DOOR_T, BOX[1] + 0.6, BOX[2] + 0.6), (DOOR_X, BOX_Y, 0), door)
-    cylinder("door-top", LID_R + 0.3, DOOR_T, (DOOR_X, 0, LID_Y), door, rot=(0, 90, 0), segments=16)
+    art_box("door", (DOOR_T, BOX[1] + 0.2, BOX[2] - DOOR_RIM * 2), (DOOR_X, BOX_Y + 0.1, 0), door)
+    cylinder("door-top", LID_R - DOOR_RIM, DOOR_T, (DOOR_X, 0, LID_Y), door, rot=(0, 90, 0), segments=16)
     # a metal shine along the round top, on the side toward the light
     box("shine", (BOX[0] - 1.5, 0.5, 0.3), (0.5, SHINE_Y, LID_Y + SHINE_Z), shine, rot=(SHINE_TILT, 0, 0))
 
