@@ -366,6 +366,72 @@
      "name": "hit"
     }
    ]
+  },
+  "deitar": {
+   "clip": "deitar",
+   "frames": 8,
+   "durations": [
+    80,
+    90,
+    110,
+    110,
+    110,
+    100,
+    100,
+    100
+   ],
+   "events": [
+    {
+     "frame": 6,
+     "name": "coberta"
+    }
+   ]
+  },
+  "acordar": {
+   "clip": "acordar",
+   "frames": 8,
+   "durations": [
+    90,
+    110,
+    120,
+    120,
+    140,
+    120,
+    100,
+    100
+   ],
+   "events": [
+    {
+     "frame": 1,
+     "name": "descoberta"
+    },
+    {
+     "frame": 3,
+     "name": "bocejo"
+    }
+   ]
+  },
+  "bater": {
+   "clip": "bater",
+   "frames": 6,
+   "durations": [
+    80,
+    110,
+    90,
+    110,
+    90,
+    120
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "toc"
+    },
+    {
+     "frame": 4,
+     "name": "toc"
+    }
+   ]
   }
  },
  "tools": {
@@ -549,6 +615,10 @@
   "minerar": [
    "down-right",
    "up-right"
+  ],
+  "bater": [
+   "down-right",
+   "up-left"
   ]
  },
  "drawn": [
