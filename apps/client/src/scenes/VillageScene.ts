@@ -105,6 +105,8 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.confirm,
   SOUND.itemIn,
   SOUND.notification,
+  // The donation box (#174): a goal reached.
+  SOUND.levelUp,
 ]
 
 /** What the room said on joining: the player's own doc and where they stand. */
@@ -528,7 +530,6 @@ export class VillageScene extends Phaser.Scene {
       hud: this.hud,
       toast: this.toast,
       audio: this.audio,
-      flying: new FlyingIcons(this),
       image: pieceImages[index],
       villageDonated: () => (room.state as { donated?: number }).donated ?? 0,
     })

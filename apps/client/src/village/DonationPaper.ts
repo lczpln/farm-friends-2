@@ -1,13 +1,14 @@
 import { DONATION_AMOUNTS, villageGoalProgress, type DonationAmount } from '@ff2/shared'
 import Phaser from 'phaser'
-import { DONATION_LOOK, DONATION_TEXT } from '../constants/donation'
-import { NOTICE_SCENE } from '../constants/entryArt'
-import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT } from '../constants/donation'
+import { BUTTON_FONT_KEY } from '../constants/entry'
+import { MENU_SCENE } from '../constants/entryArt'
+import { COIN_ICON, FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { formatReis } from '../ui/formatReis'
 import { CutPaper } from '../ui/kit/CutPaper'
-import { countUp } from '../ui/kit/feel'
+import { countUp, type CountTiming } from '../ui/kit/feel'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
-import { PaperButton } from '../ui/kit/PaperButton'
+import { PlankButton } from '../ui/kit/PlankButton'
 import { addScreenText } from '../ui/paperSlice'
 
 /** What the paper shows: the village's total, the player's own and their purse. */
@@ -17,40 +18,65 @@ export interface DonationFigures {
   purse: number
 }
 
+/** One amount: a wood plank with a coin, its value under it. */
+interface AmountButton {
+  button: PlankButton
+  value: Phaser.GameObjects.BitmapText
+}
+
 /**
- * The chapel's donation paper (#174): a small parchment over the box with the village goal being filled
- * and its bar, what the player gave so far, and one button per amount (fainter when the purse is short). It only
+ * The chapel's donation paper (#174): a parchment over the box with the village goal in ink, its bar and count, what
+ * the player gave so far (fainter), and one wood coin button per amount (fainter when the purse is short). It only
  * draws; DonationBox decides what a press does.
  */
 export class DonationPaper {
   private readonly paper: CutPaper
   private readonly goal: Phaser.GameObjects.BitmapText
+  /** The goal in the label face (still ink), when the large face is too wide for the paper. */
+  private readonly smallGoal: Phaser.GameObjects.BitmapText
+  private readonly count: Phaser.GameObjects.BitmapText
   private readonly given: Phaser.GameObjects.BitmapText
   private readonly bar: Phaser.GameObjects.Graphics
-  private readonly buttons: ReadonlyMap<DonationAmount, PaperButton>
+  private readonly amounts: ReadonlyMap<DonationAmount, AmountButton>
   /** The village total the bar shows now (it rolls towards a new one). */
   private shownDonated = 0
   private rolling: Phaser.Tweens.Tween[] = []
   private open = false
+  private goalFits = true
 
   constructor(
     private readonly scene: Phaser.Scene,
     onChoose: (amount: DonationAmount) => void,
+    /** A roll crossed into the next goal (the one before is done). */
+    private readonly onGoalReached: () => void,
   ) {
     const depth = UI_DEPTH + DONATION_LOOK.depth
-    this.paper = new CutPaper(scene, NOTICE_SCENE.strip, FEEL.toastCorner, depth)
+    this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the world under it.
     for (const part of this.paper.parts) part.setInteractive()
-    this.goal = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
-    this.given = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+    this.goal = addScreenText(scene, BUTTON_FONT_KEY)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(DONATION_LOOK.ink)
+      .setDepth(depth + 1)
+    this.smallGoal = addScreenText(scene, LABEL_FONT_KEY)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(DONATION_LOOK.ink)
+      .setDepth(depth + 1)
+    this.count = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+    this.given = addScreenText(scene, LABEL_FONT_KEY)
+      .setAlpha(DONATION_LOOK.hintAlpha)
+      .setDepth(depth + 1)
     this.bar = scene.add
       .graphics()
       .setScrollFactor(0)
       .setDepth(depth + 1)
-    this.buttons = new Map(
+    this.amounts = new Map(
       DONATION_AMOUNTS.map((amount) => [
         amount,
-        new PaperButton(scene, formatReis(amount), depth + 2, () => onChoose(amount)),
+        {
+          button: new PlankButton(scene, COIN_ICON, DONATION_LOOK.button, depth + 2, () => onChoose(amount)),
+          value: addScreenText(scene, LABEL_FONT_KEY, formatReis(amount)).setDepth(depth + 1),
+        },
       ]),
     )
     this.setVisible(false)
@@ -63,7 +89,7 @@ export class DonationPaper {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     if (!this.open) return false
     const onPaper = this.paper.parts.includes(gameObject as Phaser.GameObjects.Image)
-    return onPaper || [...this.buttons.values()].some((button) => button.owns(gameObject))
+    return onPaper || [...this.amounts.values()].some(({ button }) => button.owns(gameObject))
   }
 
   /** Opens with its bottom middle at `at` (screen px), kept inside the screen and below `top`. */
@@ -90,35 +116,48 @@ export class DonationPaper {
     this.setVisible(false)
   }
 
-  /** Shows new figures at once (a gift from someone else; the purse changed). */
+  /** Shows new figures at once (a gift from someone else; the purse changed); a roll in progress keeps its own. */
   refresh(figures: DonationFigures): void {
-    if (this.rolling.length === 0) this.shownDonated = figures.villageDonated
+    this.dimShort(figures.purse)
+    if (this.rolling.length > 0) return
+    this.shownDonated = figures.villageDonated
     this.drawGoal(this.shownDonated)
-    this.given.setText(DONATION_TEXT.given(formatReis(figures.given)))
-    this.centreText(this.given)
-    for (const [amount, button] of this.buttons) button.setAlpha(figures.purse < amount ? DONATION_LOOK.shortAlpha : 1)
+    this.showGiven(figures.given)
   }
 
-  /** The bar and the player's total roll up to a donation's new figures (FEEL.countUpMs). */
-  rollTo(figures: DonationFigures, givenBefore: number): void {
+  /**
+   * The bar, its count and the player's total roll up to a donation's new figures over `timing` (the coins' flight).
+   * Crossing a goal's end pulses the goal and calls onGoalReached.
+   */
+  rollTo(figures: DonationFigures, givenBefore: number, timing: CountTiming): void {
     this.stopRolling()
+    this.dimShort(figures.purse)
+    this.showGiven(givenBefore)
+    let goalNow = villageGoalProgress(this.shownDonated)?.goal
     this.rolling = [
-      countUp(this.scene, this.shownDonated, figures.villageDonated, (value) => {
-        this.shownDonated = value
-        this.drawGoal(value)
-      }),
-      countUp(this.scene, givenBefore, figures.given, (value) => {
-        this.given.setText(DONATION_TEXT.given(formatReis(value)))
-        this.centreText(this.given)
-      }),
+      countUp(
+        this.scene,
+        this.shownDonated,
+        figures.villageDonated,
+        (value) => {
+          this.shownDonated = value
+          this.drawGoal(value)
+          const goal = villageGoalProgress(value)?.goal
+          if (goal === goalNow) return
+          goalNow = goal
+          this.celebrateGoal()
+          this.onGoalReached()
+        },
+        timing,
+      ),
+      countUp(this.scene, givenBefore, figures.given, (value) => this.showGiven(value), timing),
     ]
-    for (const [amount, button] of this.buttons) button.setAlpha(figures.purse < amount ? DONATION_LOOK.shortAlpha : 1)
   }
 
   /** Where a button is on the screen (scripted checks, and the shake of a refused one). */
   buttonCentre(amount: DonationAmount): ScreenPoint | undefined {
-    const button = this.buttons.get(amount)
-    return this.open && button ? button.centre : undefined
+    const entry = this.amounts.get(amount)
+    return this.open && entry ? entry.button.centre() : undefined
   }
 
   private stopRolling(): void {
@@ -126,50 +165,111 @@ export class DonationPaper {
     this.rolling = []
   }
 
-  /** How tall the paper must be for its rows: goal, bar, the player's total, then the buttons. */
-  private contentHeight(): number {
-    const { padding, lineGap, bar, buttonGap } = DONATION_LOOK
-    const rows = this.goal.height + bar.height + this.given.height + lineGap * 2
-    const buttonHeight = [...this.buttons.values()][0]!.height
-    return Math.ceil(padding * 2 + rows + buttonGap * 2 + buttonHeight)
-  }
-
-  /** The goal on top, then's name, its bar, the player's total, and the buttons in a row at the foot. */
-  private layout(x: number, y: number): void {
-    const { width, padding, lineGap, bar, buttonGap } = DONATION_LOOK
-    const centreX = x + width / 2
-    this.goal.setY(y + padding)
-    this.bar.setPosition(x + padding, this.goal.y + this.goal.height + lineGap)
-    this.given.setY(this.bar.y + bar.height + lineGap)
-    this.centreText(this.goal)
-    this.centreText(this.given)
-    const buttons = [...this.buttons.values()]
-    const rowWidth = buttons.reduce((sum, b) => sum + b.width, 0) + buttonGap * (buttons.length - 1)
-    let left = centreX - rowWidth / 2
-    const buttonY = this.given.y + this.given.height + buttonGap * 2 + buttons[0]!.height / 2
-    for (const button of buttons) {
-      button.setCentre(left + button.width / 2, buttonY)
-      left += button.width + buttonGap
+  private dimShort(purse: number): void {
+    for (const [amount, { button, value }] of this.amounts) {
+      const alpha = purse < amount ? DONATION_LOOK.shortAlpha : 1
+      button.setAlpha(alpha)
+      value.setAlpha(alpha)
     }
   }
 
-  /** The goal being filled and its bar, or the word that all is done (a full bar). */
+  private showGiven(given: number): void {
+    this.given.setText(DONATION_TEXT.given(formatReis(given)))
+    this.centreText(this.given)
+  }
+
+  private buttonRowHeight(): number {
+    const first = [...this.amounts.values()][0]!
+    return first.button.height + DONATION_LOOK.valueGap + first.value.height
+  }
+
+  /** How tall the paper must be for its rows: goal, bar, count, the player's total, then the buttons. */
+  private contentHeight(): number {
+    const { padding, lineGap, bar, buttonGap } = DONATION_LOOK
+    const rows = this.shownGoal().height + bar.height + this.count.height + this.given.height + lineGap * 3
+    return Math.ceil(padding * 2 + rows + buttonGap + this.buttonRowHeight())
+  }
+
+  /** The goal on top, its bar and count, the player's total, and the buttons in a row at the foot. */
+  private layout(x: number, y: number): void {
+    const { width, padding, lineGap, bar, buttonGap, valueGap } = DONATION_LOOK
+    const centreX = x + width / 2
+    this.goal.setY(y + padding)
+    this.smallGoal.setY(y + padding)
+    const goal = this.shownGoal()
+    this.bar.setPosition(x + padding, goal.y + goal.height + lineGap)
+    this.count.setY(this.bar.y + bar.height + lineGap)
+    this.given.setY(this.count.y + this.count.height + lineGap)
+    for (const text of [this.goal, this.smallGoal, this.count, this.given]) this.centreText(text)
+    const entries = [...this.amounts.values()]
+    const { w, h } = DONATION_LOOK.button
+    const rowWidth = w * entries.length + buttonGap * (entries.length - 1)
+    const buttonY = this.given.y + this.given.height + buttonGap + h / 2
+    entries.forEach(({ button, value }, i) => {
+      const buttonX = centreX - rowWidth / 2 + w / 2 + i * (w + buttonGap)
+      button.setCentre(buttonX, buttonY)
+      value.setPosition(Math.round(buttonX - value.width / 2), Math.round(buttonY + h / 2 + valueGap))
+    })
+  }
+
+  /** The goal being filled (ink, in the label face when too wide), its bar and count, or the word that all is done. */
   private drawGoal(donated: number): void {
     const { width, padding, bar, barColours } = DONATION_LOOK
     const progress = villageGoalProgress(donated)
-    this.goal.setText(progress ? DONATION_TEXT.goal[progress.goal] : DONATION_TEXT.allDone)
-    this.centreText(this.goal)
-    const barWidth = width - padding * 2
+    const inner = width - padding * 2
+    const goalName = progress ? DONATION_TEXT.goal[progress.goal] : DONATION_TEXT.allDone
+    this.goal.setText(goalName)
+    this.smallGoal.setText(goalName)
+    this.goalFits = this.goal.width <= inner
+    if (this.open) this.showGoalFace()
+    this.count.setText(progress ? DONATION_TEXT.count(formatReis(progress.given), formatReis(progress.needed)) : '')
+    for (const text of [this.goal, this.smallGoal, this.count]) this.centreText(text)
     const share = progress ? progress.given / progress.needed : 1
-    const fill = Math.round((barWidth - bar.border * 2) * share)
+    const slot = inner - bar.border * 2
+    const fill = Math.round(slot * share)
     this.bar
       .clear()
       .fillStyle(barColours.edge)
-      .fillRect(0, 0, barWidth, bar.height)
+      .fillRect(0, 0, inner, bar.height)
       .fillStyle(barColours.track)
-      .fillRect(bar.border, bar.border, barWidth - bar.border * 2, bar.height - bar.border * 2)
+      .fillRect(bar.border, bar.border, slot, bar.height - bar.border * 2)
       .fillStyle(barColours.fill)
       .fillRect(bar.border, bar.border, fill, bar.height - bar.border * 2)
+      .fillStyle(barColours.shine)
+      .fillRect(bar.border, bar.border, fill, bar.border)
+  }
+
+  /** A goal reached: the new goal and its count swell twice from their middle, the name flashing gold. */
+  private celebrateGoal(): void {
+    const { scale, ms, swells, flash } = DONATION_FEEL.goalReached
+    const texts = [this.shownGoal(), this.count]
+    const goal = texts[0]!
+    this.scene.tweens.killTweensOf(texts)
+    goal.setTint(flash)
+    this.scene.tweens.add({
+      targets: texts,
+      scale,
+      duration: ms,
+      yoyo: true,
+      repeat: swells - 1,
+      ease: 'Quad.easeOut',
+      onUpdate: () => {
+        for (const text of texts) this.centreText(text)
+      },
+      onComplete: () => {
+        for (const text of texts) this.centreText(text.setScale(1))
+        goal.setTint(DONATION_LOOK.ink)
+      },
+    })
+  }
+
+  private shownGoal(): Phaser.GameObjects.BitmapText {
+    return this.goalFits ? this.goal : this.smallGoal
+  }
+
+  private showGoalFace(): void {
+    this.goal.setVisible(this.goalFits)
+    this.smallGoal.setVisible(!this.goalFits)
   }
 
   private centreText(text: Phaser.GameObjects.BitmapText): void {
@@ -178,21 +278,23 @@ export class DonationPaper {
 
   /** The paper rises a little as it fades in, like the other panels (FEEL.popOffset over FEEL.popMs). */
   private pop(): void {
-    const parts = this.drawn()
-    for (const part of parts) {
+    for (const part of [...this.paper.parts, this.goal, this.smallGoal, this.count, this.given, this.bar]) {
       const home = part.y
+      const alpha = part === this.given ? DONATION_LOOK.hintAlpha : 1
+      this.scene.tweens.killTweensOf(part)
       part.setAlpha(0).setY(home + FEEL.popOffset)
-      this.scene.tweens.add({ targets: part, y: home, alpha: 1, duration: FEEL.popMs, ease: 'Quad.easeOut' })
+      this.scene.tweens.add({ targets: part, y: home, alpha, duration: FEEL.popMs, ease: 'Quad.easeOut' })
     }
-  }
-
-  private drawn(): readonly (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Graphics)[] {
-    return [...this.paper.parts, this.goal, this.given, this.bar]
   }
 
   private setVisible(visible: boolean): void {
     this.paper.setVisible(visible)
-    for (const part of [this.goal, this.given, this.bar]) part.setVisible(visible)
-    for (const button of this.buttons.values()) button.setVisible(visible)
+    for (const part of [this.count, this.given, this.bar]) part.setVisible(visible)
+    if (visible) this.showGoalFace()
+    else for (const goal of [this.goal, this.smallGoal]) goal.setVisible(false)
+    for (const { button, value } of this.amounts.values()) {
+      button.setVisible(visible)
+      value.setVisible(visible)
+    }
   }
 }

@@ -4,14 +4,14 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT } from '../constants/donation'
-import { COIN_ICON } from '../constants/ui'
+import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { FarmHud } from '../ui/FarmHud'
 import { formatReis } from '../ui/formatReis'
 import { shakeFeel } from '../ui/kit/feel'
-import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import { FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { DonationPaper, type DonationFigures } from './DonationPaper'
 
@@ -22,7 +22,6 @@ export interface DonationBoxParts {
   hud: FarmHud
   toast: Toast
   audio: GameAudio
-  flying: FlyingIcons
   /** The box's picture in the world (it rattles), if the map has one. */
   image: Phaser.GameObjects.Image | undefined
   /** The village's total in the room's state (every copy shows the same). */
@@ -36,12 +35,19 @@ export interface DonationBoxParts {
  */
 export class DonationBox {
   private readonly paper: DonationPaper
+  /** The coins fly under the paper, so they never hide its figures, and come out of it above the slot. */
+  private readonly flying: FlyingIcons
   /** The village total the paper last showed, to notice gifts from others while it is open. */
   private seenDonated = 0
   private sending = false
 
   constructor(private readonly parts: DonationBoxParts) {
-    this.paper = new DonationPaper(parts.scene, (amount) => this.choose(amount))
+    this.flying = new FlyingIcons(parts.scene, UI_DEPTH + DONATION_LOOK.depth - 1)
+    this.paper = new DonationPaper(
+      parts.scene,
+      (amount) => this.choose(amount),
+      () => parts.audio.play(SOUND.levelUp),
+    )
     onRoomMessage<DonatedReply>(parts.room, VILLAGE_MSG.donated, (reply) => this.onDonated(reply))
   }
 
@@ -102,7 +108,7 @@ export class DonationBox {
   }
 
   private onDonated(reply: DonatedReply): void {
-    const { store, hud, audio, toast, flying } = this.parts
+    const { store, hud, audio, toast } = this.parts
     this.sending = false
     const givenBefore = store.doc.donated
     Object.assign(store.doc, reply.doc)
@@ -115,8 +121,15 @@ export class DonationBox {
     }
     this.seenDonated = reply.villageDonated
     const coins = DONATION_FEEL.coins[reply.amount]
+    // The figures roll while the coins fly in, ending as the last one drops.
+    const { firstMs, spreadMs } = FlyingIcons.landings(coins, DONATION_FEEL.flight)
+    this.paper.rollTo(
+      { villageDonated: reply.villageDonated, given: store.doc.donated, purse: store.doc.wallet.reis },
+      givenBefore,
+      { delayMs: firstMs, durationMs: Math.max(FEEL.countUpMs, spreadMs) },
+    )
     let landed = 0
-    flying.fly(
+    this.flying.fly(
       COIN_ICON,
       hud.coinCentre(),
       () => this.slotOnScreen(),
@@ -127,11 +140,8 @@ export class DonationBox {
         if (landed < coins) return
         this.rattle()
         audio.play(SOUND.confirm)
-        this.paper.rollTo(
-          { villageDonated: reply.villageDonated, given: store.doc.donated, purse: store.doc.wallet.reis },
-          givenBefore,
-        )
       },
+      DONATION_FEEL.flight,
     )
   }
 
@@ -141,15 +151,16 @@ export class DonationBox {
     if (image) shakeFeel(scene, [image], DONATION_FEEL.rattle)
   }
 
-  /** The box's top on the screen: where the coins drop in; the paper stands over it. */
+  /** The box's coin slot on the screen: where the coins drop in; the paper stands over it. */
   private slotOnScreen(): ScreenPoint {
     const { image, scene } = this.parts
-    const camera = scene.cameras.main
     if (!image) return { x: scene.scale.width / 2, y: scene.scale.height / 2 }
-    const top = image.getTopCenter()
-    return {
-      x: (top.x! - camera.scrollX) * camera.zoom,
-      y: (top.y! - camera.scrollY) * camera.zoom,
-    }
+    const camera = scene.cameras.main
+    const view = camera.worldView
+    const corner = image.getTopLeft()
+    const { slotInPicture } = DONATION_LOOK
+    const worldX = corner.x! + slotInPicture.x * image.scaleX
+    const worldY = corner.y! + slotInPicture.y * image.scaleY
+    return { x: (worldX - view.x) * camera.zoom, y: (worldY - view.y) * camera.zoom }
   }
 }
