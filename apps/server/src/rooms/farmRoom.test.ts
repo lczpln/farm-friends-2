@@ -1,3 +1,4 @@
+import { matchMaker } from '@colyseus/core'
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
@@ -78,6 +79,8 @@ import {
   VISITOR_EVENT,
   type VisitorNotice,
   visitorEntry,
+  THEFT_EVENT,
+  type TheftNotice,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -110,6 +113,7 @@ interface RoomState {
   gardenCols: number
   gardenRows: number
   layout: string
+  robbable: boolean
   /** Village rooms only (#174). */
   donated: number
 }
@@ -382,6 +386,87 @@ describe('farm room', () => {
       expect(await backVisits.next()).toEqual({ event: VISITOR_EVENT.left, name: 'Mané' })
       expect(backVisits.count).toBe(0)
       await back.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lets a visiting friend take a unit from a ripe plot as a 3 s bar fills, broken by a step or the owner (#191)',
+    async () => {
+      const owner = await newFarmer('Celeste', 'Sítio da Celeste')
+      const thief = await newFarmer('Matilde', 'Sítio da Matilde')
+      const cell = fieldCell()
+      const key = tileKey(cell.u, cell.v)
+      const doc = store.getPlayer(owner.id)!
+      doc.garden = { cols: 5, rows: 4 }
+      doc.steal.protectedUntil = 0
+      const sheet = cropById('rabanete')!
+      const now = Date.now() + clockShiftMs
+      const crop = {
+        cropId: sheet.id,
+        plantedAt: now - HOUR_MS,
+        grownMs: sheet.growMs,
+        wetMs: sheet.growMs,
+        checkedAt: now,
+      }
+      doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop }
+
+      const ownerRoom = await joinRoom(owner.cookie)
+      const heard = inbox<TheftNotice>(ownerRoom, FARM_MSG.theft)
+      const visit = await joinRoom(thief.cookie, 'sitio da celeste')
+      const thiefHears = inbox<TheftNotice>(visit, FARM_MSG.theft)
+      const thiefDocs = inbox<DocMessage>(visit, FARM_MSG.doc)
+      await thiefDocs.next()
+      await until(() => stateOf(visit).farmers?.size === 2 && stateOf(visit).plots?.get(key)?.spare === true)
+      expect(stateOf(visit).robbable).toBe(true)
+
+      // The owner never steals from themselves; the visitor is put beside the plot (walking there is another test's).
+      ownerRoom.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
+      const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+      Object.assign(seats.farmers.get(visit.sessionId)!, cell.stand)
+      const steal = () => visit.send(FARM_MSG.steal, { u: cell.u, v: cell.v })
+
+      // Caught in the act: nothing taken.
+      steal()
+      expect(await heard.next()).toMatchObject({
+        event: THEFT_EVENT.started,
+        name: 'Matilde',
+        sessionId: visit.sessionId,
+      })
+      ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.caught, name: 'Matilde' })
+
+      // A walk that says "moving" a beat after it stopped breaks nothing; a step does.
+      steal()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      visit.send(FARM_MSG.move, { ...cell.stand, facing: 'up', moving: true })
+      await new Promise((r) => setTimeout(r, 100))
+      expect(heard.count).toBe(0)
+      visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: true })
+      expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
+      expect(doc.tiles[key]!.crop!.stolen ?? 0).toBe(0)
+
+      // Standing still for the whole bar: the unit is the thief's, the plot spares nothing more this ripening.
+      visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: false })
+      const startedAt = Date.now()
+      steal()
+      expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      // Full care and the dice's 0: the stars the owner would have harvested.
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.done, itemId: 'rabanete', quality: 3 })
+      expect(Date.now() - startedAt).toBeGreaterThanOrEqual(3_000 - 50)
+      expect(countOf(store.getPlayer(thief.id)!.inventory, 'rabanete', 3)).toBe(1)
+      expect((await thiefDocs.next()).doc.steal.takenToday.count).toBe(1)
+      expect(doc.tiles[key]!.crop!.stolen).toBe(1)
+      // The owner was here: Danilo has nothing to tell.
+      expect(doc.steal.robbed).toEqual([])
+      await until(() => stateOf(visit).plots.get(key)?.spare === false)
+      steal()
+      // The thief heard every step of it too; then, alone, why not now.
+      let told = await thiefHears.next()
+      while (told.event !== THEFT_EVENT.refused) told = await thiefHears.next()
+      expect(told.refusal).toBe('theft-nothing-to-spare')
+      await visit.leave()
+      await ownerRoom.leave()
     },
     TIMEOUT_MS,
   )

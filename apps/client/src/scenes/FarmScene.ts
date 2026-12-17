@@ -32,6 +32,7 @@ import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
+import { FarmThefts } from '../farm/FarmThefts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
@@ -116,6 +117,8 @@ export class FarmScene extends Phaser.Scene {
   private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
   private remoteFarmers: RemoteFarmers | undefined
+  /** Friends taking from ripe plots (#191), on the farm room only. */
+  private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
@@ -320,6 +323,8 @@ export class FarmScene extends Phaser.Scene {
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
+        theftLines: () => (session.canWork ? session.store.doc.steal.robbed : []),
+        readThefts: () => session.run({ type: 'readThefts' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
         dust: (at) => {
@@ -349,6 +354,7 @@ export class FarmScene extends Phaser.Scene {
       this.danilo?.destroy()
       this.danilo = undefined
       this.visitorPlots = undefined
+      this.thefts = undefined
       this.connection = undefined
     })
     // A visitor's gate leads home to their own farm (#168); the owner's to the village.
@@ -402,6 +408,23 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.thefts = this.room
+      ? new FarmThefts({
+          scene: this,
+          room: this.room,
+          owner: session.canWork,
+          crops,
+          audio: this.ui.audio,
+          toast: this.ui.toast,
+          feedback: this.feedback,
+          toScreen: (world) => this.space.toScreen(world),
+          footOf: (sessionId) => this.remoteFarmers?.footOf(sessionId),
+          dust: (at) => {
+            const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+            this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+          },
+        })
+      : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
     this.clearing.reblockGround()
@@ -516,6 +539,7 @@ export class FarmScene extends Phaser.Scene {
       walker: this.walker,
       pan: this.pan,
       gardenGate: () => this.gardenGate,
+      thefts: () => this.thefts,
       clearing: this.clearing,
       fishing: this.fishing,
       sites: this.sites,
@@ -700,6 +724,7 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
+    this.thefts?.update()
     this.danilo?.update()
     this.gardenGate?.update()
     this.tour?.update()
