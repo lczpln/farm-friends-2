@@ -59,6 +59,12 @@ export { ZONE_KIND }
 /** The garden sign's target: not `piece:placa`, which other maps may stand anywhere (#139). */
 export const GARDEN_SIGN_TARGET = 'garden-sign'
 
+/**
+ * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
+ * and the price line under it would cover its board and the selection rim (critic, #139).
+ */
+export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = { [GARDEN_SIGN_TARGET]: atDensity(32) }
+
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
   'piece:poco': [ACTION.drawWater],

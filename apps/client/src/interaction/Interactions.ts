@@ -15,6 +15,7 @@ import {
   ACTION,
   ACTIONS_BY_TARGET,
   BUBBLE_ARC_RADIUS,
+  BUBBLE_EXTRA_LIFT,
   DOOR_TARGET_PREFIX,
   GROUND_BUBBLE_LIFT_PX,
   GROUND_TARGET,
@@ -165,7 +166,7 @@ export class Interactions {
     const top = piece.image.getTopCenter()
     return {
       target: piece.target,
-      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
+      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS - (BUBBLE_EXTRA_LIFT[piece.target] ?? 0)),
       tile,
       actions: piece.actions,
       outline: { images: [piece.image] },

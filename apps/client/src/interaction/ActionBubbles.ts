@@ -242,10 +242,9 @@ export class ActionBubbles {
       this.springIn([paper, icon], i)
       if (bubble.empty) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.caption) {
-        // The line springs up with its bubble; greyed out with it too.
+        // The line springs up with its bubble, always in full ink: it says why a greyed bubble cannot be chosen (critic).
         caption.show(option.caption, centre.x, centre.y)
         this.springIn([caption.container], i)
-        if (bubble.empty) caption.container.setAlpha(BUBBLE_EMPTY.countAlpha)
       }
       if (option.count !== undefined) {
         // Whole pixels from the top left: a half-pixel origin drops glyph columns.
