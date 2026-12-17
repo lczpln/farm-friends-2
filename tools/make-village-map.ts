@@ -163,6 +163,8 @@ const GATE_PIECES: readonly Placed[] = [
 const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
 /** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
 const ARRIVAL_TILE = [29, 28.5] as const
+/** Where a player coming up from the mine appears (#179), three tiles up the street from the farms' arrival. */
+const MINE_ARRIVAL_TILE = [26, 28.5] as const
 /** The signpost inside the gate reads the way home (painted on the piece). */
 const HOME_SIGN: Placed = ['placa-fazenda', 31.4, 30.6]
 /**
@@ -365,6 +367,7 @@ function writeMap(): void {
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
   map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)
+  map.addSpawn(MAP_SPAWN.villageFromMine, MINE_ARRIVAL_TILE[0] + BORDER_TILES, MINE_ARRIVAL_TILE[1] + BORDER_TILES)
   for (const [npc, spots] of Object.entries(NPC_SPOTS) as [VillageNpcId, (typeof NPC_SPOTS)[VillageNpcId]][]) {
     map.addSpawn(npcSpawn(npc, 'casa'), spots.casa[0] + BORDER_TILES, spots.casa[1] + BORDER_TILES)
     map.addSpawn(npcSpawn(npc, 'posto'), spots.posto[0] + BORDER_TILES, spots.posto[1] + BORDER_TILES)

@@ -4,6 +4,7 @@ import {
   VILLAGE_NPCS,
   VILLAGE_PIECE,
   GroundTileset,
+  isDonationAmount,
   loadTiledMap,
   readGround,
   vec2,
@@ -359,6 +360,7 @@ export class VillageScene extends Phaser.Scene {
       otherPlayers: () => this.remote.names,
       npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
+      donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
     })
   }
 

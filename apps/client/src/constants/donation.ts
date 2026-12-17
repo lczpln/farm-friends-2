@@ -3,7 +3,6 @@ import { PAPER_INK } from './ui'
 
 /** The chapel's donation paper (#174): what it says. */
 export const DONATION_TEXT = {
-  title: 'Caixa da capela',
   goal: {
     capela: 'Restaurar a capela',
     torre: 'Erguer a torre do sino',
@@ -17,11 +16,10 @@ export const DONATION_TEXT = {
 
 /** How the donation paper looks, in screen px designed at density 1 (doubled by atDensity). */
 export const DONATION_LOOK = {
-  /** The paper (the notices' strip, cut to this size). */
+  /** The paper (the notices' strip, cut to this width; as tall as its rows). */
   width: atDensity(150),
-  height: atDensity(92),
   padding: atDensity(8),
-  /** Rows below the title: the goal's name, its bar, the player's total, the buttons. */
+  /** Rows: the goal's name, its bar, the player's total, the buttons. */
   lineGap: atDensity(4),
   bar: { height: atDensity(7), border: atDensity(1) },
   barColours: { track: 0x5e3f2b, fill: 0xe2b53c, edge: PAPER_INK },
