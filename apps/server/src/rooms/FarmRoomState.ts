@@ -47,6 +47,17 @@ export const WildViewState = schema(
 )
 export type WildViewState = SchemaType<typeof WildViewState>
 
+/** One hen of the coop (#228): visitors see whether her feeder has her portion and which egg waits in her nest. */
+export const HenViewState = schema(
+  {
+    fed: t.boolean(),
+    /** The egg's quality tier in her nest, or -1 for an empty nest. */
+    egg: t.int8(),
+  },
+  'HenView',
+)
+export type HenViewState = SchemaType<typeof HenViewState>
+
 export const FarmRoomState = schema(
   {
     /** The farm's biome (visitors pick its ambience by it). */
@@ -58,6 +69,8 @@ export const FarmRoomState = schema(
     gardenRows: t.uint8(),
     /** By session id. */
     farmers: t.map(FarmerState),
+    /** The coop's hens in order (empty until the coop is built, #228). */
+    hens: t.array(HenViewState),
     /** By tileKey; only plots the owner worked. */
     plots: t.map(PlotState),
     /** By map piece id (only wild pieces the owner worked), and every thing that grew by itself. */

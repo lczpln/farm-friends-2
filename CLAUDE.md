@@ -102,7 +102,9 @@ it was drawn by the same artist as that house.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
 - Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; states molhada, secando). A plot shows
   `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
-  wet (`soilWaterOf`; visitors get it as `PlotView.water`); a neighbour plot never takes another's look; drying fades
+  wet (`soilWaterOf`; visitors get it as `PlotView.water`); with the can in hand every plot that takes water (shared
+`takesWater`: tilled, not still wet) wears a light inside-edge outline that fades in and out over 150 ms
+(`farm/WaterOutlines`, `WATER_OUTLINE`, #154); a neighbour plot never takes another's look; drying fades
   in over 250 ms (`world/GroundFade`, Lucas 2026-12-17), watering cuts at once. terra-arada has
   `bed: true` (each full cell a raised bed) and wet soil its own material (`terra-arada-molhada`). The truth is the
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
@@ -127,6 +129,7 @@ it was drawn by the same artist as that house.
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
   (05:00 Brasília) and their hits per rock, so never keep breakable state in the room. Ores: items `minerio-*`, kind `ore`.
+- Chicken coop rules (#228, #204, PlayerDoc v10): `PlayerDoc.coop` (`size` 0 = not built, `hens` each with one feeder `slot`, a `streak` and a `nest` egg tier, `silo`, `mealDay`). Rules in `packages/shared/src/coop/` (numbers in `constants/coop.ts`): `alimentar`/`pegarOvo`/`guardarNoSilo` commands; the night meal runs in the farm `tick` once per Brasília midnight passed (`settleCoop`): a fed hen's streak +1 and an egg of the streak's tier if her nest is empty, an unfed hen's streak goes to 0, then the silo fills empty slots. Items `racao` (not sold) and `ovo` (quality tiers, shipped like crops). `grindFeed` is the grinder rule, not a command until the grinder exists (#244). The room state's `hens` shows each hen's feeder and egg to visitors.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).

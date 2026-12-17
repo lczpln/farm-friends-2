@@ -27,6 +27,12 @@ export const FARM_COMMAND = {
   readNote: 'readNote',
   /** "Pular" on Tio Cedinho's first-day tour (#137): the tour ends for good. */
   skipTour: 'skipTour',
+  /** Puts a portion of racao in a hen's feeder slot (#228). */
+  alimentar: 'alimentar',
+  /** Takes the egg from a hen's nest (#228). */
+  pegarOvo: 'pegarOvo',
+  /** Stores racao from the bag in the silo (#228). */
+  guardarNoSilo: 'guardarNoSilo',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
 } as const
@@ -96,6 +102,18 @@ export interface ReadNoteCommand {
   type: typeof FARM_COMMAND.readNote
 }
 
+/** Names a hen of the coop (#228). */
+export interface HenCommand {
+  type: typeof FARM_COMMAND.alimentar | typeof FARM_COMMAND.pegarOvo
+  hen: number
+}
+
+/** Moves this many portions of racao from the bag into the silo, as many as fit (#228). */
+export interface StoreInSiloCommand {
+  type: typeof FARM_COMMAND.guardarNoSilo
+  portions: number
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
@@ -115,6 +133,8 @@ export type PlayerCommand =
   | GrowGardenCommand
   | ReadNoteCommand
   | SkipTourCommand
+  | HenCommand
+  | StoreInSiloCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand
 
@@ -171,6 +191,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }
+    case FARM_COMMAND.alimentar:
+    case FARM_COMMAND.pegarOvo:
+      return isHenId(raw.hen) ? { type: raw.type, hen: raw.hen } : null
+    case FARM_COMMAND.guardarNoSilo:
+      return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
     default:
       return null
   }
@@ -190,8 +215,12 @@ const isQuality = (value: unknown): value is number => isWhole(value, 0, MAX_QUA
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH
 
+/** A hen's id is her index in the coop (12 at most). */
+const MAX_HEN_ID = 11
+
 /** Tiled object ids are positive whole numbers. */
 const MAX_PIECE_ID = 1_000_000
+const isHenId = (value: unknown): value is number => isWhole(value, 0, MAX_HEN_ID)
 const isPieceId = (value: unknown): value is number => isWhole(value, 1, MAX_PIECE_ID)
 
 const isHookMs = (value: unknown): value is number => isWhole(value, -MAX_FIGHT_MS, MAX_FIGHT_MS)

@@ -80,6 +80,20 @@ export const FARM_REFUSAL = {
   gardenFull: 'garden-full',
   /** Something stands where the garden's fence would go (#314). */
   fenceBlocked: 'fence-blocked',
+  /** No hen by that id: the coop is not built, or she is not there (#228). */
+  noHen: 'no-hen',
+  /** The hen's feeder slot already has her portion (#228). */
+  slotFull: 'slot-full',
+  /** The bag has no racao (#228). */
+  noFeed: 'no-feed',
+  /** The hen's nest has no egg (#228). */
+  nestEmpty: 'nest-empty',
+  /** The coop has no silo (#228). */
+  noSilo: 'no-silo',
+  /** The silo is full (#228). */
+  siloFull: 'silo-full',
+  /** Only milho and capim go in the grinder (#228). */
+  notGrindable: 'not-grindable',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
@@ -161,6 +175,15 @@ export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal 
   if (ctx.doc.tools.canCharges < 1) return FARM_REFUSAL.canEmpty
   if (!hasEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
+}
+
+/**
+ * Whether the can would water this plot now: tilled and not still wet, whatever the can or the bar hold (#154: the
+ * outline on the plots that take water while the can is in hand).
+ */
+export function takesWater(ctx: FarmContext, u: number, v: number): boolean {
+  const tile = tileOf(ctx, u, v)
+  return tile.tilled && canRewater(tile, sheetOf(tile), ctx.now)
 }
 
 export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {

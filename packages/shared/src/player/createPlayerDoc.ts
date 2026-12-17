@@ -1,3 +1,4 @@
+import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
 import {
@@ -71,6 +72,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     seedCrate: { day: 0, stock: {} },
     fishing: { cast: null, album: {} },
     tour: { step: TOUR_FIRST_STEP },
+    coop: emptyCoop(),
   }
 }
 
