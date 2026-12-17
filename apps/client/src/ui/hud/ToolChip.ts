@@ -1,4 +1,7 @@
 import Phaser from 'phaser'
+import type { WorkAreaShape } from '@ff2/shared'
+import { AREA_FEEL, AREA_SLOT } from '../../constants/workArea'
+import { ensureAreaGlyph } from './areaGlyphs'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_ICON, HUD_LAYER, TOOL_CHIP } from '../../constants/hud'
@@ -7,6 +10,7 @@ import { iconFrame } from '../icons'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { CountBadge, ensurePressedSlotTexture } from '../kit/pressedSlot'
 import { DropShadow } from './DropShadow'
+import { dropCounts } from './dropCounts'
 
 /** What the chip shows for the tool in hand: its icon, and the can's water or a seed's count. */
 export interface ToolLook {
@@ -15,6 +19,16 @@ export interface ToolLook {
   water?: { left: number; max: number }
   /** Seeds: how many the bag still holds. */
   count?: number
+  /** The hoe or the can from bronze (#401): the work area picked, shown in its slot by the check. */
+  area?: WorkAreaShape
+}
+
+/** What the chip's area slot does when touched (#401). */
+export interface AreaSlotInput {
+  /** A tap: the next shape. */
+  tap: () => void
+  /** A long press: the fan of shapes over the slot (its centre and the chip's top, screen art px). */
+  hold: (centreX: number, chipTop: number) => void
 }
 
 /**
@@ -31,6 +45,10 @@ export class ToolChip {
   private readonly check: Phaser.GameObjects.Image
   private readonly count: CountBadge
   private readonly drops: Phaser.GameObjects.Image[] = []
+  private readonly areaSlot: Phaser.GameObjects.Image
+  private readonly areaGlyph: Phaser.GameObjects.Image
+  private areaHeld: Phaser.Time.TimerEvent | undefined
+  private areaLongPressed = false
   private look: ToolLook | undefined
   /** How far the chip has slid down while being put away (screen art px); 0 at rest. */
   private slide = 0
@@ -40,6 +58,7 @@ export class ToolChip {
   constructor(
     private readonly scene: Phaser.Scene,
     onDone: () => void,
+    private readonly areaInput?: AreaSlotInput,
   ) {
     const image = (key: string, frame?: number, layer: number = HUD_LAYER.base) =>
       scene.add
@@ -57,6 +76,12 @@ export class ToolChip {
     this.button.setInteractive({ useHandCursor: true })
     this.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => pressFeel(scene, [this.button, this.check]))
     this.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onDone)
+    ensurePressedSlotTexture(scene, AREA_SLOT.key, AREA_SLOT.size)
+    this.areaSlot = image(AREA_SLOT.key).setInteractive({ useHandCursor: true })
+    this.areaGlyph = image(ensureAreaGlyph(scene, 'one'), undefined, HUD_LAYER.icon)
+    this.areaSlot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.pressArea())
+    this.areaSlot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.releaseArea())
+    this.areaSlot.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.cancelAreaHold())
     this.hide()
     const relayout = () => this.layout()
     scene.scale.on(Phaser.Scale.Events.RESIZE, relayout)
@@ -70,7 +95,40 @@ export class ToolChip {
 
   /** Whether a game object is part of the chip (taps on it are not taps on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.chip || gameObject === this.button
+    return gameObject === this.chip || gameObject === this.button || gameObject === this.areaSlot
+  }
+
+  /** The area slot's centre in screen art px while it shows, else undefined (scripted checks, the fan). */
+  areaSlotCentre(): { x: number; y: number } | undefined {
+    if (!this.isShown || !this.areaSlot.visible) return undefined
+    return { x: this.areaSlot.x, y: this.areaSlot.y }
+  }
+
+  /** The shape the slot shows, or undefined while it is hidden. */
+  get areaShown(): WorkAreaShape | undefined {
+    return this.isShown && this.look?.area !== undefined ? this.look.area : undefined
+  }
+
+  private pressArea(): void {
+    pressFeel(this.scene, [this.areaSlot, this.areaGlyph])
+    this.areaLongPressed = false
+    this.cancelAreaHold()
+    this.areaHeld = this.scene.time.delayedCall(AREA_FEEL.longPressMs, () => {
+      this.areaHeld = undefined
+      this.areaLongPressed = true
+      this.areaInput?.hold(this.areaSlot.x, this.chip.y)
+    })
+  }
+
+  private releaseArea(): void {
+    this.cancelAreaHold()
+    if (!this.areaLongPressed) this.areaInput?.tap()
+    this.areaLongPressed = false
+  }
+
+  private cancelAreaHold(): void {
+    this.areaHeld?.remove()
+    this.areaHeld = undefined
   }
 
   /** The chip's top edge on the screen while shown (what floats over the world keeps above it), else undefined. */
@@ -91,17 +149,21 @@ export class ToolChip {
     const before = this.look
     this.look = look
     const toolChanged = before?.iconId !== look.iconId || arrives
-    // The chip is as long as what it holds: the can's drops need the long one (critique 04 r1).
-    this.chip.setTexture(look.water ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort)
+    // The chip is as long as what it holds: the can's drops need the long one (critique 04 r1), the area slot (#401)
+    // the long one beside the hoe and the wide one beside the drops.
+    this.chip.setTexture(this.chipTexture(look))
     for (const part of this.fixedParts()) part.setVisible(true)
+    this.setArea(look.area, before?.area)
     this.tool.setFrame(iconFrame(this.scene, look.iconId))
     this.count.setVisible(look.count !== undefined).setText(look.count === undefined ? '' : String(look.count))
     this.setDrops(look.water)
     this.layout()
     if (arrives) this.slideIn()
     if (toolChanged) pulseFeel(this.scene, [this.tool])
-    else if (look.water && before?.water && look.water.left < before.water.left) {
-      const emptied = this.drops[look.water.left]
+    else if (look.water && before?.water) {
+      const now = dropCounts(look.water.left, look.water.max).full
+      const was = dropCounts(before.water.left, before.water.max).full
+      const emptied = now < was ? this.drops[now] : undefined
       if (emptied) pulseFeel(this.scene, [emptied])
     }
   }
@@ -116,6 +178,8 @@ export class ToolChip {
     const from = { iconId: look.iconId, x: this.tool.x, y: this.tool.y }
     this.tool.setVisible(false)
     this.count.setVisible(false)
+    this.areaSlot.setVisible(false)
+    this.areaGlyph.setVisible(false)
     this.leaving = this.slideTween(
       -TOOL_CHIP.putAwayJolt,
       TOOL_CHIP.putAwayDrop,
@@ -158,12 +222,31 @@ export class ToolChip {
     this.arriving = undefined
   }
 
+  /** The chip's paper for what it holds. */
+  private chipTexture(look: ToolLook): string {
+    if (look.water && look.area !== undefined && this.scene.textures.exists(HUD_SCENE.toolChipWide)) {
+      return HUD_SCENE.toolChipWide
+    }
+    return look.water || look.area !== undefined ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort
+  }
+
+  /** The area slot shows the picked shape; a new pick pops its glyph. */
+  private setArea(area: WorkAreaShape | undefined, before: WorkAreaShape | undefined): void {
+    const shown = area !== undefined
+    this.areaSlot.setVisible(shown)
+    this.areaGlyph.setVisible(shown)
+    if (!shown) return
+    this.areaGlyph.setTexture(ensureAreaGlyph(this.scene, area))
+    if (before !== undefined && before !== area) pulseFeel(this.scene, [this.areaGlyph])
+  }
+
   hide(): void {
+    this.cancelAreaHold()
     this.stopArriving()
     this.stopLeaving()
     this.slide = 0
     this.look = undefined
-    for (const part of [...this.fixedParts(), ...this.drops]) part.setVisible(false)
+    for (const part of [...this.fixedParts(), ...this.drops, this.areaSlot, this.areaGlyph]) part.setVisible(false)
     this.count.setVisible(false)
     this.chipShadow.setVisible(false)
   }
@@ -177,9 +260,9 @@ export class ToolChip {
     return [this.chip, this.niche, this.tool, this.button, this.check]
   }
 
-  /** One drop per charge of the can, full or empty. */
+  /** The can's drops, full or empty: one per charge up to TOOL_CHIP.maxDrops, then each drop holds several. */
   private setDrops(water: ToolLook['water']): void {
-    const max = water?.max ?? 0
+    const { shown: max, full } = dropCounts(water?.left ?? 0, water?.max ?? 0)
     while (this.drops.length < max) {
       this.drops.push(
         this.scene.add
@@ -190,7 +273,7 @@ export class ToolChip {
     }
     this.drops.forEach((drop, i) => {
       drop.setVisible(i < max)
-      if (i < max) drop.setFrame(iconFrame(this.scene, i < water!.left ? HUD_ICON.dropFull : HUD_ICON.dropEmpty))
+      if (i < max) drop.setFrame(iconFrame(this.scene, i < full ? HUD_ICON.dropFull : HUD_ICON.dropEmpty))
     })
   }
 
@@ -212,7 +295,12 @@ export class ToolChip {
     const nicheRight = nicheX + this.niche.width / 2
     const nicheTop = middleY - this.niche.height / 2
     this.count.placeBottomRight(nicheRight + TOOL_CHIP.countOut, nicheTop + TOOL_CHIP.countDrop)
-    const middleX = (nicheRight + buttonX - this.button.width / 2) / 2
+    // The area slot sits just left of the button; the drops fill what is left between it and the niche.
+    const slotX = buttonX - this.button.width / 2 - TOOL_CHIP.inset - AREA_SLOT.size / 2
+    this.areaSlot.setPosition(slotX, middleY)
+    this.areaGlyph.setPosition(slotX, middleY)
+    const middleEnd = this.areaSlot.visible ? slotX - AREA_SLOT.size / 2 : buttonX - this.button.width / 2
+    const middleX = (nicheRight + middleEnd) / 2
     const shown = this.drops.filter((drop) => drop.visible)
     const rows = Math.ceil(shown.length / TOOL_CHIP.dropColumns)
     const columns = Math.min(shown.length, TOOL_CHIP.dropColumns)

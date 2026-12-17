@@ -10,6 +10,8 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { BagPanel } from '../ui/BagPanel'
+import { BagFullNote } from '../ui/BagFullNote'
+import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
 import { ToolChip } from '../ui/hud/ToolChip'
@@ -38,6 +40,9 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** A second tap on the tree seed in the Bolsa: it comes into the hand to plant on the grass (#150). */
   holdTreeSeed: () => void
+  /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
+  areaTap: () => void
+  areaHold: (centreX: number, chipTop: number) => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
@@ -65,7 +70,7 @@ export class FarmUi {
 
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
-    this.chip = new ToolChip(scene, parts.putToolAway)
+    this.chip = new ToolChip(scene, parts.putToolAway, { tap: parts.areaTap, hold: parts.areaHold })
     this.gifts = new GiftFlow({
       scene: scene,
       bag: () => this.bag,
@@ -91,6 +96,7 @@ export class FarmUi {
       session,
       (id) => this.audio.play(id),
       () => parts.holdTreeSeed(),
+      () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
@@ -128,6 +134,7 @@ export class FarmUi {
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
+      bagFullNote: new BagFullNote(scene),
       audio: this.audio,
       screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
       farmer: () => space.farmerOnScreen(),

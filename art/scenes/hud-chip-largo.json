@@ -1,0 +1,17 @@
+{
+ "id": "hud-chip-largo",
+ "label": "HUD: chip do regador com a área (ícone, gotas, área, ✓)",
+ "mode": "screen",
+ "size": [
+  424,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

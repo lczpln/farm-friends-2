@@ -4,6 +4,7 @@ import { ORDERS } from '../constants/orders'
 import { HOUR_MS } from '../constants/time'
 import type { Biome } from '../account/biomes'
 import { addItem, totalOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -135,6 +136,24 @@ describe('the village order board', () => {
     expect(doc.inventory.find((stack) => stack.itemId === 'pedra')?.quality).toBe(2)
     expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.delivered)
     expect(deliverOrder(doc, 1)).toBe(ORDER_REFUSAL.noOrder)
+  })
+
+  it('keeps an order open when its seed would not fit once its items leave the Bolsa (#410)', () => {
+    const doc = player(10)
+    doc.orders = {
+      day: orderDay(BEFORE_BELL),
+      list: [{ npc: 'cida', itemId: 'pedra', qty: 5, pay: 100, done: false, extra: 'semente-cenoura' }],
+    }
+    addItem(doc.inventory, 'pedra', 6)
+    fillBag(doc)
+    const reis = doc.wallet.reis
+    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.bagFull)
+    expect(doc.wallet.reis).toBe(reis)
+    expect(totalOf(doc.inventory, 'pedra')).toBe(6)
+    // All of the stone leaving frees its slot for the seed.
+    doc.orders.list[0]!.qty = 6
+    expect(deliverOrder(doc, 0)).toBe(100)
+    expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
   })
 
   it('gives one rare seed besides the pay for wood, stone, ore and fish orders, never for crops (#196)', () => {

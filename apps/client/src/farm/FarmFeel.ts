@@ -4,6 +4,7 @@ import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
+import type { BagFullNote } from '../ui/BagFullNote'
 import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
@@ -35,6 +36,7 @@ export class FarmFeel {
       toast: Toast
       hud: FarmHud
       bag: BagPanel
+      bagFullNote: BagFullNote
       audio: GameAudio
       screen: () => ScreenSize
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
@@ -58,6 +60,15 @@ export class FarmFeel {
       this.parts.hud.refuseEnergy()
     })
     feedback.on('paid', (event) => this.paid(event))
+    feedback.on('bagFull', (event) => this.bagFull(event))
+  }
+
+  /** Nothing went in: the paper says why over what was touched, the Bolsa hops with its red pip. */
+  private bagFull(event: FeedbackEvents['bagFull']): void {
+    const { audio, bag, bagFullNote } = this.parts
+    audio.play(SOUND.denied)
+    bagFullNote.show(this.above(event))
+    bag.refuseFull()
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {

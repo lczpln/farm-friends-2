@@ -62,12 +62,13 @@ export class GameAudio {
    * Plays a one-shot: a random variant at a small random pitch, or at `semitones` exactly when given (a rising
    * row of actions, the stars' ticks).
    */
-  play(id: string, semitones?: number): void {
+  /** `gain` scales the bus volume (a softer refusal, #405). */
+  play(id: string, semitones?: number, gain = 1): void {
     const key = this.manifest && pickSound(this.manifest, id)
     if (!key || !this.scene.cache.audio.exists(key)) return
     const detune =
       semitones === undefined ? (Math.random() * 2 - 1) * AUDIO_DETUNE_CENTS : semitones * CENTS_PER_SEMITONE
-    this.scene.sound.play(key, { volume: this.busVolume(key), detune })
+    this.scene.sound.play(key, { volume: this.busVolume(key) * gain, detune })
   }
 
   /**

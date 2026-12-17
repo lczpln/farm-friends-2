@@ -100,6 +100,7 @@ export const FISHING_TEXT = {
     [ESCAPE.late]: 'Demorou! O peixe soltou a isca.',
     [ESCAPE.fought]: 'O peixe escapou.',
     [ESCAPE.gone]: 'O peixe foi embora.',
+    [ESCAPE.bagFull]: 'Bolsa cheia! O peixe voltou pra água.',
   } satisfies Record<Escape, string>,
   refused: {
     [FARM_REFUSAL.noWater]: 'Sua fazenda não tem água para pescar.',

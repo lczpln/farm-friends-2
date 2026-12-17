@@ -1,6 +1,8 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  checkDeliverOrder,
   ORDER_LINES,
+  ORDER_REFUSAL,
   ORDER_NOTES,
   VILLAGE_MSG,
   isOrderNpc,
@@ -107,6 +109,13 @@ export class OrderBoard {
     if (this.have(order) < order.qty) {
       audio.play(SOUND.denied)
       this.paper.flashShort(index)
+      return
+    }
+    if (checkDeliverOrder(this.parts.store.doc, index) === ORDER_REFUSAL.bagFull) {
+      // The order's seed would not fit (#410): the Entregar plank shakes and the Bolsa hops with its red pip.
+      audio.play(SOUND.denied)
+      this.paper.shakeDeliver(index)
+      this.parts.bag.refuseFull()
       return
     }
     audio.play(SOUND.tap)

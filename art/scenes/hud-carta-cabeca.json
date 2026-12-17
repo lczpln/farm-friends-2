@@ -32,7 +32,8 @@
    "values": {
     "color": "@janela-1",
     "creaseCount": 0,
-    "stainCount": 0
+    "stainCount": 0,
+    "borderCorner": 40
    },
    "at": [
     12,

@@ -1,14 +1,18 @@
 import type Phaser from 'phaser'
-import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { ICONS_KEY } from '../../constants/entry'
+import { FEEL, LABEL_FONT_KEY, PAPER_LABEL, UI_DEPTH } from '../../constants/ui'
+import { iconFrame } from '../icons'
 import { addPaperSlice, addScreenText } from '../paperSlice'
 
 /**
  * A word on a strip of paper fixed to the screen ("Perfeito!", "!", "Mandi, 29 cm"), placed by its top middle and
- * kept inside the screen's column. One label is reused for every word it shows.
+ * kept inside the screen's column, with an icon after the word when given (as the Toast does). One label is reused
+ * for every word it shows.
  */
 export class PaperLabel {
   private readonly paper: Phaser.GameObjects.NineSlice
   private readonly text: Phaser.GameObjects.BitmapText
+  private readonly icon: Phaser.GameObjects.Image
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -16,6 +20,11 @@ export class PaperLabel {
   ) {
     this.paper = addPaperSlice(scene, FEEL.toastHeight, FEEL.toastHeight, depth)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+    this.icon = scene.add
+      .image(0, 0, ICONS_KEY)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(depth + 1)
     this.setVisible(false)
   }
 
@@ -23,25 +32,35 @@ export class PaperLabel {
     return this.paper.visible ? this.text.text : null
   }
 
-  /** Shows `text` centred on `centreX` with its top at `top` (screen px), nudged back inside the screen. */
-  showAt(text: string, centreX: number, top: number): void {
+  /** Shows `text` (and `iconId` after it) centred on `centreX` with its top at `top` (screen px), nudged back inside the screen. */
+  showAt(text: string, centreX: number, top: number, iconId?: string): void {
     const { toastPadding: padding, toastHeight: height } = FEEL
     this.text.setText(text)
-    const width = padding * 2 + this.text.width
+    const iconWidth = iconId ? PAPER_LABEL.iconGap + PAPER_LABEL.iconSize : 0
+    const width = padding * 2 + this.text.width + iconWidth
     const maxLeft = Math.max(0, this.scene.scale.width - width - padding)
     const left = Math.round(Math.min(maxLeft, Math.max(padding, centreX - width / 2)))
     const y = Math.round(top)
     this.paper.setSize(width, height).setPosition(left, y)
     this.text.setPosition(left + padding, Math.round(y + (height - this.text.height) / 2))
-    this.setVisible(true)
+    if (iconId) {
+      this.icon
+        .setFrame(iconFrame(this.scene, iconId))
+        .setPosition(
+          left + padding + this.text.width + PAPER_LABEL.iconGap,
+          Math.round(y + (height - PAPER_LABEL.iconSize) / 2),
+        )
+    }
+    this.setVisible(true, iconId !== undefined)
   }
 
   hide(): void {
     this.setVisible(false)
   }
 
-  private setVisible(shown: boolean): void {
+  private setVisible(shown: boolean, withIcon = shown): void {
     this.paper.setVisible(shown)
     this.text.setVisible(shown)
+    this.icon.setVisible(shown && withIcon)
   }
 }

@@ -4,7 +4,7 @@ import {
   FARM_REFUSAL,
   FIGHT_STATE,
   fishOf,
-  homeSpotOf,
+  fishingSpotOf,
   rodOfDoc,
   RhythmFight,
   RING_TARGET,
@@ -12,6 +12,7 @@ import {
   TAP_RESULT,
   tileToWorld,
   vec2,
+  type Biome,
   type CastLine,
   type CatchResult,
   type CommandOutcome,
@@ -52,6 +53,8 @@ export interface FishingHooks {
   toScreen: ToScreen
   /** A cast was refused for lack of energy (#293). */
   noEnergy: () => void
+  /** A cast was refused: no free slot in the Bolsa for a fish (#410). */
+  bagFull: () => void
   /** Summed Nível XP of a cast and its catch (#404). */
   xp: XpTally
 }
@@ -125,8 +128,7 @@ export class FishingSpot {
     this.xpFrom = undefined
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
-      if (outcome.refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-      else this.toast.show(this.refusalText(outcome.refusal))
+      this.tellRefusal(outcome.refusal)
       return false
     }
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
@@ -293,9 +295,14 @@ export class FishingSpot {
       return
     }
     if (this.state !== FISHING_STATE.casting) return
-    if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-    else this.toast.show(this.refusalText(refusal))
+    this.tellRefusal(refusal)
     this.stop()
+  }
+
+  private tellRefusal(refusal: string): void {
+    if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
+    else if (refusal === FARM_REFUSAL.bagFull) this.hooks.bagFull()
+    else this.toast.show(this.refusalText(refusal))
   }
 
   /** The catch's show is over (the fish flew from `from` into the bag, or got away): its "+XP" may rise. */
@@ -313,10 +320,13 @@ export class FishingSpot {
     this.xpFrom = undefined
   }
 
-  /** The Nível the farm's own water opens at, or null when it is open (#404) or the farm has none. */
+  /**
+   * The Nível this farm's water opens at for the player (a friend's, visiting: #405), or null when it is open (#404) or
+   * the farm has none.
+   */
   lockedUntil(): number | null {
     const doc = this.session.store.doc
-    const spot = homeSpotOf(doc)
+    const spot = fishingSpotOf({ doc, waterBiome: this.session.biome as Biome })
     return spot ? spotLockedUntil(doc, spot) : null
   }
 

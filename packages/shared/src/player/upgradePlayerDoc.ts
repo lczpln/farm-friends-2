@@ -4,10 +4,11 @@ import { addFarmXp } from '../progress/level'
 import { newestSeedXpPerEnergy, SIDE_XP_SHARE } from '../progress/sideWork'
 import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
+import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
-import { PLAYER_DOC_VERSION, type EnergyState, type LevelProgress, type PlayerDoc } from './PlayerDoc'
+import { PLAYER_DOC_VERSION, type EnergyState, type ItemStack, type LevelProgress, type PlayerDoc } from './PlayerDoc'
 
 /**
  * One step per old version: PLAYER_DOC_MIGRATIONS[n] turns a version-n doc into version n + 1.
@@ -75,6 +76,39 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     fitEnergyBar(energy, progress.level, energy.updatedAt)
     return { ...upgraded, progress, energy }
   },
+  /** 19 -> 20: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  19: (doc) => {
+    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
+      ...letter,
+      kind: LETTER_KIND.unlock,
+      unlocks: [],
+    }))
+    return { ...doc, mailbox, pendingLetters: [] }
+  },
+  /** 20 -> 21: the Bolsa's limit and the Baú (#410): see `limitOldBag`. */
+  20: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
+}
+
+/** The limits as #410 shipped them: frozen here, since a migration step never changes (later growth is #409's). */
+const V21_LIMITS = { bagSlots: 20, chestSlots: 20, stackMax: 99 } as const
+
+/**
+ * An old Bolsa under the limit of #410, losing nothing: stacks over `stackMax` split, the slots past `bagSlots` go
+ * into the new Baú while it has room, and the rest stays in the Bolsa over its limit (nothing new comes in until it is
+ * back under it).
+ */
+export function limitOldBag(old: readonly ItemStack[]): { inventory: ItemStack[]; chest: ItemStack[] } {
+  const split: ItemStack[] = []
+  for (const { itemId, quality, qty } of old) {
+    for (let left = qty; left > 0; left -= V21_LIMITS.stackMax) {
+      split.push({ itemId, quality, qty: Math.min(left, V21_LIMITS.stackMax) })
+    }
+  }
+  const inventory = split.slice(0, V21_LIMITS.bagSlots)
+  const overflow = split.slice(V21_LIMITS.bagSlots)
+  const chest = overflow.slice(0, V21_LIMITS.chestSlots)
+  inventory.push(...overflow.slice(V21_LIMITS.chestSlots))
+  return { inventory, chest }
 }
 
 /** The side share before #404, when casting gave the pesca craft 0.35 XP per energy and the Nível this share. */

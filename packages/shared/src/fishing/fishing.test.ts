@@ -5,6 +5,7 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -94,6 +95,18 @@ describe('casting', () => {
     }
   })
 
+  it("fishes a visited friend's water at the visitor's own Nível (#405)", () => {
+    // A campo player has no water at home; at a serra friend's they fish the corredeira once their Nível opens it.
+    const visitor = { ...farm('campo'), waterBiome: 'serra' as Biome }
+    visitor.doc.progress.level = 4
+    expect(castLine(visitor)).toBe(FARM_REFUSAL.spotLocked)
+    visitor.doc.progress.level = 5
+    visitor.doc.tools.tiers.vara = 1
+    expect(cast(visitor).spot).toBe('corredeira')
+    // A rio player visiting a campo farm finds no water there.
+    expect(castLine({ ...farm('rio'), waterBiome: 'campo' })).toBe(FARM_REFUSAL.noWater)
+  })
+
   it('opens every spot at its Nível: rio 1, corredeira 5, lagoa 12, estrada 18, barco 30', () => {
     const doc = farm().doc
     for (const [spot, opens] of Object.entries({ rio: 1, corredeira: 5, lagoa: 12, estrada: 18, barco: 30 })) {
@@ -115,6 +128,14 @@ describe('casting', () => {
     const ctx = farm()
     ctx.doc.energy.current = 1
     expect(castLine(ctx)).toBe(FARM_REFUSAL.noEnergy)
+  })
+
+  it('refuses to cast with no free slot in the Bolsa, spending nothing (#410)', () => {
+    const ctx = farm()
+    fillBag(ctx.doc)
+    expect(castLine(ctx)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.energy.current).toBe(100)
+    expect(ctx.doc.fishing.cast).toBeNull()
   })
 
   it('bites night fish at night', () => {
@@ -183,6 +204,16 @@ describe('reeling in', () => {
       escape: ESCAPE.late,
     })
     expect(late.doc.fishing.cast).toBeNull()
+  })
+
+  it('lets a landed fish go when the Bolsa filled while the line was out (#410)', () => {
+    const ctx = farm()
+    const line = cast(ctx)
+    fillBag(ctx.doc)
+    const album = { ...ctx.doc.fishing.album }
+    expect(reelPerfect(ctx, line)).toMatchObject({ landed: false, escape: ESCAPE.bagFull })
+    expect(ctx.doc.fishing.album).toEqual(album)
+    expect(ctx.doc.fishing.cast).toBeNull()
   })
 
   it('loses the fish when the fight is lost', () => {

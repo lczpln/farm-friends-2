@@ -31,11 +31,11 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 ### Tools (price per tool at the village blacksmith)
 
-| Tier | Level | DAY | Blacksmith (réis) | At your own forge | Energy of its work |
-|---|---|---|---|---|---|
-| Bronze | 8 | 0.5 | 1.150 | 383 + 3 bars + 2 charcoal | ×0.85 |
-| Prata | 18 | 0.6 | 17.500 | 5.833 + 6 bars + 6 charcoal | ×0.7 |
-| Ouro | 30 | 0.8 | 96.000 | 32.000 + 10 bars + 12 charcoal | ×0.55 |
+| Tier | Level | DAY | Blacksmith (réis) | At your own forge |
+|---|---|---|---|---|
+| Bronze | 8 | 0.5 | 1.150 | 383 + 3 bars + 2 charcoal |
+| Prata | 18 | 0.6 | 17.500 | 5.833 + 6 bars + 6 charcoal |
+| Ouro | 30 | 0.8 | 96.000 | 32.000 + 10 bars + 12 charcoal |
 
 | Tool | Ferro (start) | Bronze | Prata | Ouro |
 |---|---|---|---|---|
@@ -233,10 +233,28 @@ Idea from it, for the gate sign (#139): show how much has been saved, so waiting
 make no sense) and climbs bronze, prata, ouro (more may follow); the tier numbers in code are 0 = ferro, 1 = bronze,
 2 = prata, 3 = ouro. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
 only; with your own forge you pay a third of the coins and bring iron bars and charcoal, which makes the forge (and
-trade with serra and mata players) worth it. Each tier cuts the energy of that tool's work (×0.85, ×0.7, ×0.55) and
-opens content: the bronze axe fells big trees and the bronze pickaxe breaks big rocks, the prata pickaxe reaches
-quartz and the deep layer. The hoe and the
-watering can grow in area, which fits the drag-to-paint controls (UI doc).
+trade with serra and mata players) worth it. A tier never cuts a work's energy (owner 2026-12-17, #401: the old
+×0.85, ×0.7, ×0.55 cut is dropped); it opens content: the bronze axe fells big trees and the bronze pickaxe breaks big
+rocks, the prata pickaxe reaches quartz and the deep layer.
+
+**Work areas of the hoe and the can (#401, owner 2026-12-17 "Gostei, pode aprovar").** Each tier of the hoe and the
+can opens a bigger work area, picked on the tool chip. A bigger area costs more energy per tap but less per plot than
+tapping them one by one, so the better tool pays off by reach (code: `WORK_AREA_ENERGY` in
+`packages/shared/src/constants/tools.ts`, rules in `farming/workArea.ts`). The area follows the tier, not the Nível.
+
+| Tool | Area | Tier | Plots | Energy per tap | Per plot | Saved vs one by one |
+|---|---|---|---|---|---|---|
+| Enxada | 1 plot | ferro | 1 | 2 | 2 | |
+| Enxada | 3 in a line | bronze | 3 | 5 | 1.67 | 17% |
+| Enxada | 5 in a cross | prata | 5 | 7 | 1.4 | 30% |
+| Enxada | 3×3 | ouro | 9 | 11 | 1.22 | 39% |
+| Regador | 1 plot | ferro | 1 | 1 | 1 | |
+| Regador | 3 in a line | bronze | 3 | 2 | 0.67 | 33% |
+| Regador | 5 in a cross | prata | 5 | 3 | 0.6 | 40% |
+| Regador | 3×3 | ouro | 9 | 5 | 0.56 | 44% |
+
+A tap costs min(table, one plot's cost × plots worked); skipped plots are not paid; an area that works no plot costs
+nothing; when the bar can't pay the whole area nothing is worked. The can spends one charge per plot, centre out.
 
 **Dona Cida's forge in the game (#170, levels moved 2026-12-17 in #407).** The tables above are the old sim ladder; the
 game sells each tier at her forge at these Níveis, réis and bars (code: `FORGE_UPGRADES` in

@@ -8,6 +8,7 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { MATERIAL_ID } from '../items/materials'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -79,6 +80,18 @@ describe('cutting weeds with the foice', () => {
     expect(ctx.doc.energy.current).toBe(99)
     expect(countOf(ctx.doc.inventory, MATERIAL_ID.capim)).toBe(1)
     expect(cutWild(ctx, WEEDS)).toBe(FARM_REFUSAL.nothingToCut)
+  })
+
+  it('strikes nothing when the Bolsa has no room for the most it could give (#410)', () => {
+    const ctx = farm()
+    fillBag(ctx.doc)
+    expect(cutWild(ctx, TREE)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.energy.current).toBe(100)
+    expect(ctx.doc.wilds[TREE]).toBeUndefined()
+    // One free slot holds the tree's wood, but not the weeds' capim and the seed they may hide.
+    ctx.doc.inventory.pop()
+    expect(cutWild(ctx, WEEDS)).toBe(FARM_REFUSAL.bagFull)
+    expect(result(cutWild(ctx, TREE)).felled).toBe(false)
   })
 
   it('sometimes finds a seed the player has unlocked (the server rolls it)', () => {

@@ -1,7 +1,8 @@
 import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
+import { fitsInBagAtAnyQuality } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
-import { checkHarvest, FARM_REFUSAL, rollRipeQuality, unitsLeft, type FarmContext } from '../farming/plots'
+import { checkRipe, FARM_REFUSAL, rollRipeQuality, unitsLeft, type FarmContext } from '../farming/plots'
 import { tileKey, type CropState, type DailyCount, type EpochMs, type PlayerDoc } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
 
@@ -21,6 +22,8 @@ export const THEFT_REFUSAL = {
   victimLimit: FARM_REFUSAL.theftVictimLimit,
   thiefLimit: FARM_REFUSAL.theftThiefLimit,
   busy: FARM_REFUSAL.theftBusy,
+  /** The thief's Bolsa has no room for the unit (#410): the owner's plot is not touched. */
+  bagFull: FARM_REFUSAL.bagFull,
 } as const
 export type TheftRefusal = (typeof THEFT_REFUSAL)[keyof typeof THEFT_REFUSAL]
 
@@ -66,10 +69,17 @@ export function canSpare(crop: CropState): boolean {
 
 /** Why `thief` may not take from the owner's plot (u, v) now, or null when they may. */
 export function checkTheft(owner: FarmContext, thief: PlayerDoc, u: number, v: number): TheftRefusal | null {
-  if (checkHarvest(owner, u, v)) return THEFT_REFUSAL.notRipe
+  if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   if (!canSpare(owner.doc.tiles[tileKey(u, v)]!.crop!)) return THEFT_REFUSAL.nothingToSpare
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
+  if (!thiefHasRoom(owner, thief, u, v)) return THEFT_REFUSAL.bagFull
   return victimRefusal(owner.doc, owner.now)
+}
+
+/** Whether the unit of the owner's ripe plot (u, v) fits the thief's Bolsa, whatever its stars. */
+export function thiefHasRoom(owner: FarmContext, thief: PlayerDoc, u: number, v: number): boolean {
+  const crop = owner.doc.tiles[tileKey(u, v)]?.crop
+  return crop !== null && crop !== undefined && fitsInBagAtAnyQuality(thief, crop.cropId, THEFT.units)
 }
 
 /**
@@ -83,7 +93,7 @@ export function robPlot(
   thiefName: string,
   ownerAway: boolean,
 ): StolenUnit | TheftRefusal {
-  if (checkHarvest(owner, u, v)) return THEFT_REFUSAL.notRipe
+  if (checkRipe(owner, u, v)) return THEFT_REFUSAL.notRipe
   const tile = owner.doc.tiles[tileKey(u, v)]!
   const crop = tile.crop!
   if (!canSpare(crop)) return THEFT_REFUSAL.nothingToSpare

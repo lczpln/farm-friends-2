@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import {
   collectShipping,
@@ -82,5 +83,13 @@ describe('shipping box', () => {
     expect(countOf(d.inventory, 'milho')).toBe(4)
     expect(d.shipping.items).toEqual([])
     expect(unshipItem(d, 'milho', 1, 0, EVENING + HOUR)).toBe(FARM_REFUSAL.notEnoughItems)
+  })
+
+  it('keeps the stack in the box when the Bolsa has no room for it (#410)', () => {
+    const d = doc()
+    shipItem(d, 'milho', 4, 0, EVENING)
+    fillBag(d)
+    expect(unshipItem(d, 'milho', 4, 0, EVENING + HOUR)).toBe(FARM_REFUSAL.bagFull)
+    expect(countOf(d.shipping.items, 'milho')).toBe(4)
   })
 })

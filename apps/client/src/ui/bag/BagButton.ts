@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
+import { BAG_FULL_SHAKE } from '../../constants/interaction'
 import { BAG, BAG_BUTTON, BAG_LAYER, BAG_TAB_ICON, UI_DEPTH } from '../../constants/ui'
 import { DropShadow } from '../hud/DropShadow'
 import { iconFrame } from '../icons'
@@ -9,7 +10,8 @@ import { Pip } from '../kit/Pip'
 /**
  * The Bolsa button (critique 04): the Nível medal's wood disc at the bottom right with the bag on it. Wood is what is
  * touched. It squashes when pressed, hops when something lands in the bag, and wears a green pip on its rim until the
- * bag is opened after something new came in.
+ * bag is opened after something new came in. When a full bag refuses something it shakes, as a refused bubble does
+ * (#410); no mark stays on it, since a pip on the button reads as news (Lucas).
  */
 export class BagButton {
   private readonly disc: Phaser.GameObjects.Image
@@ -98,6 +100,20 @@ export class BagButton {
     return { x: this.rest.x, y: this.rest.y - BAG_BUTTON.mouthAbove }
   }
 
+  /** Something did not fit (#410): the button shakes sideways like a refused bubble and settles back. */
+  refuseFull(): void {
+    const { px, swings, ms } = BAG_FULL_SHAKE
+    const swing = { t: 0 }
+    this.scene.tweens.add({
+      targets: swing,
+      t: 1,
+      duration: ms,
+      // A sine that fades out: whole px, so the pixel art stays on its grid.
+      onUpdate: () => this.place(0, Math.round(Math.sin(swing.t * Math.PI * 2 * swings) * px * (1 - swing.t))),
+      onComplete: () => this.place(0),
+    })
+  }
+
   /** The bag was opened: nothing is new any more. */
   seen(): void {
     this.pip.hide()
@@ -111,8 +127,8 @@ export class BagButton {
     this.scene.tweens.add({ targets: parts, scaleX, scaleY, duration: ms, yoyo: true, ease: 'Quad.easeOut' })
   }
 
-  private place(lift: number): void {
-    const { x } = this.rest
+  private place(lift: number, shift = 0): void {
+    const x = this.rest.x + shift
     const y = Math.round(this.rest.y - lift)
     this.disc.setPosition(x, y)
     this.shadow.follow()

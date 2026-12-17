@@ -1,8 +1,9 @@
 import { addItem, countOf, removeItem } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import { BAR_ITEM_ID } from '../items/bars'
 import { ORE_ITEM_ID } from '../mine/ores'
 import { mineDay } from '../mine/mineRocks'
-import type { EpochMs, ItemStack, PlayerDoc } from '../player/PlayerDoc'
+import type { EpochMs, ItemStack, PlayerDoc, SmeltOrder } from '../player/PlayerDoc'
 import { FORGE_REFUSAL, isForgeOpenAt, type ForgeRefusal } from './forge'
 
 /** Smelting at Dona Cida's forge (#173): no fee and no charcoal in the beta. */
@@ -85,18 +86,24 @@ export function smeltOre(
   return null
 }
 
-/** Puts in the Bolsa every bar smelted before the last 05:00 Brasília (the farm's tick); returns what came. */
+/**
+ * Puts in the Bolsa every bar smelted before the last 05:00 Brasília (the farm's tick); returns what came. Bars the
+ * Bolsa has no room for wait at the forge for a later tick (#410), each batch whole.
+ */
 export function deliverSmelts(doc: PlayerDoc, now: EpochMs): ItemStack[] {
   const today = mineDay(now)
-  const due = doc.forge.smelts.filter((smelt) => smelt.day < today)
-  if (due.length === 0) return []
-  doc.forge.smelts = doc.forge.smelts.filter((smelt) => smelt.day >= today)
   const came: ItemStack[] = []
-  for (const { itemId, qty } of due) {
-    addItem(doc.inventory, itemId, qty)
-    addItem(doc.forge.smelted, itemId, qty)
-    addItem(came, itemId, qty)
+  const waiting: SmeltOrder[] = []
+  for (const smelt of doc.forge.smelts) {
+    if (smelt.day >= today || !fitsInBag(doc, [smelt])) {
+      waiting.push(smelt)
+      continue
+    }
+    addItem(doc.inventory, smelt.itemId, smelt.qty)
+    addItem(doc.forge.smelted, smelt.itemId, smelt.qty)
+    addItem(came, smelt.itemId, smelt.qty)
   }
+  doc.forge.smelts = waiting
   return came
 }
 

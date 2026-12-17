@@ -38,6 +38,9 @@ import {
   letterSealSize,
 } from '../apps/client/src/constants/entryArt'
 
+/** The paper corner that keeps the letter head frame's inner disc a true circle, concentric with its ring. */
+const LETTER_HEAD_INNER_CORNER = 40
+
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
 const SLOT = 'encaixe'
@@ -89,6 +92,14 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   },
   'hud-relogio': { label: 'disco do relógio sol/lua', material: PAPER, preset: 'Bolha', w: 20, h: 20 },
   'hud-chip': { label: 'chip do regador na mão (ícone, gotas, ✓)', material: PAPER, preset: 'Etiqueta', w: 88, h: 26 },
+  // #401: the can's chip with the work area slot beside its drops (the long chip plus a slot and its gap).
+  'hud-chip-largo': {
+    label: 'chip do regador com a área (ícone, gotas, área, ✓)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    w: 106,
+    h: 26,
+  },
   'hud-chip-curto': {
     label: 'chip da ferramenta na mão (ícone, ✓)',
     material: PAPER,
@@ -249,8 +260,9 @@ function letterWidgets(): Record<string, Widget> {
       material: PAPER,
       preset: 'Bolha',
       values: { color: '@palha', creaseCount: 0 },
-      // The head sits on the inner disc; the ring and its line frame it like a cameo.
-      inner: { inset: 3, values: { color: '@janela-1', stainCount: 0 } },
+      // The head sits on the inner disc; the ring and its line frame it like a cameo. The Bolha corner is sized for
+      // the outer disc: on the smaller inner one it bulged into a lumpy, crooked circle (Lucas), so it gets its own.
+      inner: { inset: 3, values: { color: '@janela-1', stainCount: 0, borderCorner: LETTER_HEAD_INNER_CORNER } },
       ...LETTER_ART.headFrame,
     },
     ...seals,

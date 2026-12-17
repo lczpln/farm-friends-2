@@ -1,6 +1,7 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
+import { fitsInBag, hasFreeBagSlot } from '../inventory/bag'
 import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -51,6 +52,8 @@ export const ESCAPE = {
   fought: 'fought',
   /** The line sat too long. */
   gone: 'gone',
+  /** Landed, but the Bolsa filled while the line was out (#410): let go with a splash, nothing else happens. */
+  bagFull: 'bag-full',
 } as const
 export type Escape = (typeof ESCAPE)[keyof typeof ESCAPE]
 
@@ -83,6 +86,14 @@ export function homeSpotOf(doc: PlayerDoc): SpotId | null {
   return HOME_SPOT_BY_BIOME[doc.farm.biome]
 }
 
+/**
+ * The spot the farmer fishes at: the water of the farm they stand on, which is a friend's while visiting (#405), else
+ * their own.
+ */
+export function fishingSpotOf(ctx: Pick<FarmContext, 'doc' | 'waterBiome'>): SpotId | null {
+  return ctx.waterBiome ? HOME_SPOT_BY_BIOME[ctx.waterBiome] : homeSpotOf(ctx.doc)
+}
+
 /** The Nível a fishing spot opens at, or null when the player's Nível already reaches it. */
 export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
   const level = spotOf(spot).level
@@ -92,10 +103,12 @@ export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
 // --- Cast ---------------------------------------------------------------------------------------------------------
 
 export function checkCast(ctx: FarmContext): FarmRefusal | null {
-  const spot = homeSpotOf(ctx.doc)
+  const spot = fishingSpotOf(ctx)
   if (!spot) return FARM_REFUSAL.noWater
   if (spotLockedUntil(ctx.doc, spot) !== null) return FARM_REFUSAL.spotLocked
   if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now)).length === 0) return FARM_REFUSAL.noBite
+  // The fish and its stars are not known yet: the rod asks for a free slot (#410).
+  if (!hasFreeBagSlot(ctx.doc)) return FARM_REFUSAL.bagFull
   if (!hasEnergy(ctx.doc.energy, CAST_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
@@ -109,7 +122,7 @@ export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
   if (refusal) return refusal
   const { doc, now } = ctx
   const random = ctx.random ?? Math.random
-  const spot = homeSpotOf(doc)!
+  const spot = fishingSpotOf(ctx)!
   spendEnergy(doc.energy, CAST_ENERGY, now)
   addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
   fitEnergyBar(doc.energy, doc.progress.level, now)
@@ -170,6 +183,7 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   const cm = sizeCm(fish, share)
   const quality = sizeQuality(share, fight.perfect)
   const itemId = fishItemId(fish)
+  if (!fitsInBag(doc, [{ itemId, qty: 1, quality }])) return escaped(ESCAPE.bagFull)
   addItem(doc.inventory, itemId, 1, quality)
 
   const known = doc.fishing.album[fish.id]

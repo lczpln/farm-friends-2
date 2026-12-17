@@ -187,11 +187,17 @@ export class OrderPaper {
   flashShort(index: number): void {
     const card = this.cards[index]
     if (!card) return
-    shakeFeel(this.scene, [card.deliver.body], ORDERS_FEEL.refusedShake)
+    this.shakeDeliver(index)
     const { scale, ms } = ORDERS_LOOK.shortPulse
     this.scene.tweens.killTweensOf(card.have)
     card.have.setScale(1)
     this.scene.tweens.add({ targets: card.have, scale, duration: ms, yoyo: true, ease: 'Quad.easeOut' })
+  }
+
+  /** The card's Entregar plank shakes: the delivery was refused. */
+  shakeDeliver(index: number): void {
+    const card = this.cards[index]
+    if (card) shakeFeel(this.scene, [card.deliver.body], ORDERS_FEEL.refusedShake)
   }
 
   /** The middle of a card's item icon on the screen: where the delivered items fly to. */

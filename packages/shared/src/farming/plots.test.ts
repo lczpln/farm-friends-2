@@ -6,6 +6,7 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
 import { CROPS } from '../items/crops'
 import { WATER_NEED, type WaterNeed } from '../items/types'
@@ -214,6 +215,22 @@ describe('farm actions', () => {
     expect(tile.crop!.dryMs).toBe(sheet.growMs + WATERING_LASTS_MS)
     const ripe = { ...at(ctx, sheet.growMs * 2.5 + WATERING_LASTS_MS), random: () => 0 }
     expect(harvestPlot(ripe, 2, 2)).toMatchObject({ quality: 0 })
+  })
+
+  it('leaves a ripe crop on its plot when the Bolsa is full, and refuses seeds before paying (#410)', () => {
+    const ctx = farm()
+    const sheet = cropById('alface')!
+    buySeed(ctx.doc, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    waterPlot(ctx, 2, 2)
+    fillBag(ctx.doc)
+    const later = at(ctx, sheet.growMs)
+    expect(harvestPlot(later, 2, 2)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.tiles[tileKey(2, 2)]!.crop).not.toBeNull()
+    const reis = ctx.doc.wallet.reis
+    expect(buySeed(ctx.doc, sheet.seedId, 1)).toBe(FARM_REFUSAL.bagFull)
+    expect(ctx.doc.wallet.reis).toBe(reis)
   })
 
   it('refuses work without energy', () => {

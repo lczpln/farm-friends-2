@@ -1,3 +1,4 @@
+import type { AreaAxis } from '@ff2/shared'
 import type { ActionId } from '../constants/interaction'
 
 /** A whole map cell. */
@@ -6,8 +7,11 @@ export interface Cell {
   v: number
 }
 
-/** Marks a cell with an action (and the seed, for planting); `fromDrag` is true while painting across cells. */
-export type MarkCell = (cell: Cell, action: ActionId, seedId?: string, fromDrag?: boolean) => boolean
+/**
+ * Marks a cell with an action (and the seed, for planting); `fromDrag` is true while painting across cells, and
+ * `axis` is the grid axis the finger travels along (a work area's line follows it, #401).
+ */
+export type MarkCell = (cell: Cell, action: ActionId, seedId?: string, fromDrag?: boolean, axis?: AreaAxis) => boolean
 
 /** Whether the tool in hand (`action`) could ever work this cell (in the field, nothing built on it), now or later. */
 export type WorksCell = (cell: Cell, action: ActionId) => boolean
@@ -81,9 +85,10 @@ export class SoilPainter {
     if (this.mode === 'pressed') this.mode = 'dragging'
     if ((this.mode !== 'dragging' && this.mode !== 'holding') || !this.pressedAction) return
     if (cell.u === this.lastU && cell.v === this.lastV) return
+    const axis = axisOfStep(cell.u - this.lastU, cell.v - this.lastV)
     this.lastU = cell.u
     this.lastV = cell.v
-    this.mark(cell, this.pressedAction, this.pressedSeed, true)
+    this.mark(cell, this.pressedAction, this.pressedSeed, true, axis)
   }
 
   /** The finger lifted. A press that never travelled was a tap on the bubble: hold the tool. */
@@ -124,4 +129,10 @@ export class SoilPainter {
     this.lastU = Number.NaN
     this.lastV = Number.NaN
   }
+}
+
+/** The grid axis of a step from the last cell crossed: along u (a garden row) unless it went more along v. */
+export function axisOfStep(du: number, dv: number): AreaAxis {
+  if (Number.isNaN(du) || Number.isNaN(dv)) return 'u'
+  return Math.abs(dv) > Math.abs(du) ? 'v' : 'u'
 }

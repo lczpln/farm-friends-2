@@ -32,12 +32,16 @@ export function createWorkMarkTextures(scene: Phaser.Scene): void {
   })
 }
 
-/** A pixel-art iso diamond texture (once per key): a dark contour, a light line and an inside. */
+/**
+ * A pixel-art iso diamond texture (once per key): a dark contour, a light line and an inside. With `dash` (px), the
+ * contour and line break every `dash` columns (a cell that will be skipped, #401).
+ */
 export function paintDiamondTexture(
   scene: Phaser.Scene,
   key: string,
   shape: DiamondMarkShape,
   look: DiamondLook,
+  dash?: number,
 ): void {
   if (scene.textures.exists(key)) return
   const mask = diamondMark(shape)
@@ -46,6 +50,7 @@ export function paintDiamondTexture(
   const image = texture.getContext().createImageData(shape.width, shape.height)
   mask.forEach((kind, i) => {
     if (kind === MARK_PIXEL.none) return
+    if (dash && kind !== MARK_PIXEL.fill && Math.floor((i % shape.width) / dash) % 2 === 1) return
     const part = kind === MARK_PIXEL.contour ? 'contour' : kind === MARK_PIXEL.line ? 'line' : 'fill'
     const colour = look.colours[part]
     image.data[i * 4] = (colour >> CHANNEL_SHIFT.r) & BYTE
