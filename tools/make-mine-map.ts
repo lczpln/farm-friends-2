@@ -48,6 +48,8 @@ interface MineFloorLayout {
   outcrops: readonly Placed[]
   /** The miners' gear by the way in, the empty cart (#190) among it. */
   gear: readonly Placed[]
+  /** Torches (`tocha`), always lit: the only light underground but floor 1's bit of daylight (Lucas 2026-12-17). */
+  torches: readonly Placed[]
   /** Where the day's rocks may stand: kept clear of outcrops, gear and the way in. */
   rocks: readonly CellRect[]
   /** Where the stair down may open: apart from the rock zones, so it never opens under an ore rock. */
@@ -78,6 +80,13 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['balde', 15.9, 16.3],
       ['mina-cacamba', 11.6, 14.6],
     ],
+    torches: [
+      ['tocha', 13.2, 13.3],
+      ['tocha', 8.0, 3.6],
+      ['tocha', 3.6, 15.4],
+      ['tocha', 20.6, 12.6],
+      ['tocha', 12.4, 21.4],
+    ],
     rocks: [
       TEST_ROCK_AREA,
       { u0: 13, v0: 7, u1: 17, v1: 11 },
@@ -104,6 +113,13 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['caixote', 15.4, 16.6],
       ['lenha', 11.2, 15.6],
       ['mina-cacamba', 15.6, 20.6],
+    ],
+    torches: [
+      ['tocha', 12.2, 14.3],
+      ['tocha', 9.0, 3.6],
+      ['tocha', 3.6, 16.8],
+      ['tocha', 20.5, 13.0],
+      ['tocha', 19.0, 21.0],
     ],
     rocks: [
       TEST_ROCK_AREA,
@@ -133,6 +149,12 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     gear: [
       ['barril', 16.4, 16.8],
       ['mina-cacamba', 13.0, 18.2],
+    ],
+    torches: [
+      ['tocha', 13.2, 14.3],
+      ['tocha', 9.4, 3.6],
+      ['tocha', 20.6, 16.0],
+      ['tocha', 8.4, 21.0],
     ],
     rocks: [
       TEST_ROCK_AREA,
@@ -205,6 +227,7 @@ function writeFloor(file: MineMapFile): void {
     ...wallBoulders(),
     ...layout.outcrops,
     ...layout.gear,
+    ...layout.torches,
     ...looseStones(layout.hole),
   ])
   for (const rect of EDGE_BLOCKERS) map.addCollision(rect)

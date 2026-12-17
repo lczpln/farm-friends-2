@@ -233,8 +233,8 @@ const LAMP_GLASS_X = 12
 const LAMP_GLASS_Y = -33
 const LAMP_GROUND_Y = 6
 /** The torch's flame, art px from the `tocha` foot, and its circle on the floor a little in front of the cairn. */
-const TORCH_FLAME_X = -1
-const TORCH_FLAME_Y = -46
+const TORCH_FLAME_X = 0
+const TORCH_FLAME_Y = -45
 const TORCH_GROUND_Y = 4
 
 /**
