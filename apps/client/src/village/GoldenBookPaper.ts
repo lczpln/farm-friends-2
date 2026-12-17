@@ -1,9 +1,17 @@
-import type { GoldenBookReply } from '@ff2/shared'
+import type { GoldenBookLine, GoldenBookReply } from '@ff2/shared'
 import Phaser from 'phaser'
-import { DONATION_LOOK, GOLDEN_BOOK_BACK_ICON, GOLDEN_BOOK_LOOK, GOLDEN_BOOK_TEXT } from '../constants/donation'
-import { BUTTON_FONT_KEY } from '../constants/entry'
+import {
+  DONATION_LOOK,
+  GOLDEN_BOOK_BACK_ICON,
+  GOLDEN_BOOK_LOOK,
+  GOLDEN_BOOK_PLACE_ICON,
+  GOLDEN_BOOK_TEXT,
+  GOLDEN_BOOK_TIER_ICON,
+} from '../constants/donation'
+import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { iconFrame } from '../ui/icons'
 import { CutPaper } from '../ui/kit/CutPaper'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { WoodButton } from '../ui/kit/WoodButton'
@@ -16,37 +24,39 @@ export interface GoldenBookPage extends GoldenBookReply {
   formatReis: (reis: number) => string
 }
 
+type Drawn = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.GameObjects.Graphics
+
 /**
- * The chapel's Golden Book (#175): a parchment where the donation paper stood, the title in ink, the book's first lines
- * (highest tier first; the reader's own at full strength, the others a little fainter), and the reader's place under
- * them, or what they still need to be written. The wood arrow goes back to the donation paper.
+ * The chapel's Golden Book (#175): a gold-warmed page where the donation paper stood. The title in ink, one row per
+ * name (the first three wear a gold, silver and bronze seal, the rest their place; the tier is a star and its number),
+ * the reader's row on a light band, and their place under the list, or what they still need to be written. The wood
+ * arrow on the page's corner goes back to the donation paper.
  */
 export class GoldenBookPaper {
   private readonly paper: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly back: WoodButton
-  private readonly own: Phaser.GameObjects.BitmapText
-  private lines: Phaser.GameObjects.BitmapText[] = []
+  /** Everything drawn for the open page (rows, band, the reader's line); rebuilt on every show. */
+  private page: Drawn[] = []
   private open = false
 
   constructor(
     private readonly scene: Phaser.Scene,
     onBack: () => void,
   ) {
-    const depth = UI_DEPTH + DONATION_LOOK.depth
-    this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
-    for (const part of this.paper.parts) part.setInteractive()
-    this.back = new WoodButton(scene, GOLDEN_BOOK_BACK_ICON, depth + 2, onBack)
-    // The title in ink, in the button face when it fits beside the back arrow, else in the label face.
-    const room = DONATION_LOOK.width - DONATION_LOOK.padding * 2 - (this.back.size + GOLDEN_BOOK_LOOK.titleGap) * 2
+    const { width, padding, ink } = DONATION_LOOK
+    this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, this.depth(0))
+    for (const part of this.paper.parts) part.setInteractive().setTint(GOLDEN_BOOK_LOOK.pageTint)
+    this.back = new WoodButton(scene, GOLDEN_BOOK_BACK_ICON, this.depth(3), onBack)
+    // The title in ink, in the button face when it fits between the corner arrow's halves, else in the label face.
+    const room = width - (padding + this.back.size / 2) * 2
     const large = addScreenText(scene, BUTTON_FONT_KEY, GOLDEN_BOOK_TEXT.title)
     const fits = large.width <= room
     if (!fits) large.destroy()
     this.title = (fits ? large : addScreenText(scene, LABEL_FONT_KEY, GOLDEN_BOOK_TEXT.title))
       .setTintMode(Phaser.TintModes.FILL)
-      .setTint(DONATION_LOOK.ink)
-      .setDepth(depth + 1)
-    this.own = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
+      .setTint(ink)
+      .setDepth(this.depth(2))
     this.setVisible(false)
   }
 
@@ -61,63 +71,33 @@ export class GoldenBookPaper {
 
   /** Opens with its bottom middle at `at` (screen px), kept inside the screen and below `top`. */
   show(at: ScreenPoint, top: number, page: GoldenBookPage): void {
-    const { width, padding, lineGap: rowGap } = DONATION_LOOK
-    const { lineGap, ownGap, otherAlpha } = GOLDEN_BOOK_LOOK
-    for (const line of this.lines) line.destroy()
-    const depth = UI_DEPTH + DONATION_LOOK.depth + 1
-    const inner = width - padding * 2
-    this.lines = page.lines.map((line, i) => {
-      const mine = page.own !== null && page.own.place === i + 1
-      const text = addScreenText(this.scene, LABEL_FONT_KEY)
-        .setDepth(depth)
-        .setAlpha(mine ? 1 : otherAlpha)
-      // A long name loses letters until the line fits the paper.
-      let name = line.name
-      text.setText(GOLDEN_BOOK_TEXT.line(i + 1, name, line.tier))
-      while (text.width > inner && name.length > 1) {
-        name = name.slice(0, -1)
-        text.setText(GOLDEN_BOOK_TEXT.line(i + 1, `${name}.`, line.tier))
-      }
-      return text
-    })
-    if (this.lines.length === 0) {
-      this.lines = [
-        addScreenText(this.scene, LABEL_FONT_KEY, GOLDEN_BOOK_TEXT.empty).setDepth(depth).setAlpha(otherAlpha),
-      ]
-    }
-    this.own.setText(
-      page.own
-        ? GOLDEN_BOOK_TEXT.own(page.own.place, page.own.tier)
-        : GOLDEN_BOOK_TEXT.notYet(page.formatReis(page.missingForFirst)),
-    )
-    const lineHeight = this.lines[0]!.height
+    const { width, padding, lineGap } = DONATION_LOOK
+    const { rowHeight, rowGap, ownGap, backInset } = GOLDEN_BOOK_LOOK
+    for (const drawn of this.page) drawn.destroy()
+    this.page = []
+    const rows = Math.max(1, page.lines.length)
     const height = Math.ceil(
-      padding * 2 +
-        Math.max(this.title.height, this.back.size) +
-        rowGap +
-        this.lines.length * (lineHeight + lineGap) +
-        ownGap +
-        this.own.height,
+      padding * 2 + this.title.height + lineGap + rows * (rowHeight + rowGap) - rowGap + ownGap + rowHeight,
     )
     const screenW = this.scene.scale.width
     const x = Math.round(Phaser.Math.Clamp(at.x - width / 2, padding, Math.max(padding, screenW - width - padding)))
     const y = Math.round(Math.max(top, at.y - height))
     this.paper.place(x, y, width, height)
-    const titleRow = Math.max(this.title.height, this.back.size)
-    this.back.setCentre(x + padding + this.back.size / 2, y + padding + titleRow / 2)
-    // Centred on the paper, but never under the back arrow.
-    const titleLeft = Math.max(
-      x + width / 2 - this.title.width / 2,
-      x + padding + this.back.size + GOLDEN_BOOK_LOOK.titleGap,
-    )
-    this.title.setPosition(Math.round(titleLeft), Math.round(y + padding + (titleRow - this.title.height) / 2))
-    let lineY = y + padding + titleRow + rowGap
-    for (const line of this.lines) {
-      const left = page.lines.length ? x + padding : Math.round(x + width / 2 - line.width / 2)
-      line.setPosition(left, Math.round(lineY))
-      lineY += lineHeight + lineGap
+    this.back.setCentre(x + backInset + this.back.size / 2, y + backInset + this.back.size / 2)
+    this.title.setPosition(Math.round(x + width / 2 - this.title.width / 2), y + padding)
+
+    let rowY = this.title.y + this.title.height + lineGap
+    if (page.lines.length === 0) {
+      this.page.push(this.centredText(GOLDEN_BOOK_TEXT.empty, x, rowY))
+      rowY += rowHeight + rowGap
     }
-    this.own.setPosition(Math.round(x + width / 2 - this.own.width / 2), Math.round(lineY + ownGap - lineGap))
+    page.lines.forEach((line, i) => {
+      const place = i + 1
+      if (page.own?.place === place) this.drawOwnBand(x, rowY)
+      this.drawRow(line, place, x, rowY)
+      rowY += rowHeight + rowGap
+    })
+    this.drawOwnLine(page, x, rowY - rowGap + ownGap)
     this.open = true
     this.setVisible(true)
   }
@@ -127,9 +107,86 @@ export class GoldenBookPaper {
     this.setVisible(false)
   }
 
+  /** One name: the place (a seal for the first three), the name cut to fit, the tier's number on a star on the right. */
+  private drawRow(line: GoldenBookLine, place: number, x: number, rowY: number): void {
+    const { width } = DONATION_LOOK
+    const { rowHeight, cellGap, placeTints, rowPadding } = GOLDEN_BOOK_LOOK
+    const middle = rowY + rowHeight / 2
+    const left = x + rowPadding
+    const seal = placeTints[place - 1]
+    if (seal !== undefined) this.page.push(this.icon(GOLDEN_BOOK_PLACE_ICON, left, middle).setTint(seal))
+    else this.page.push(this.textAt(GOLDEN_BOOK_TEXT.place(place), left + rowHeight / 2, middle, 0.5))
+    const star = this.icon(GOLDEN_BOOK_TIER_ICON, x + width - rowPadding - rowHeight, middle)
+    const tier = this.textAt(GOLDEN_BOOK_TEXT.tier(line.tier), star.x + rowHeight / 2, middle, 0.5)
+    const name = this.textAt(line.name, left + rowHeight + cellGap, middle, 0)
+    // A long name loses letters until it clears the star.
+    let shown = line.name
+    while (name.x + name.width > star.x - cellGap && shown.length > 1) {
+      shown = shown.slice(0, -1)
+      name.setText(`${shown}.`)
+    }
+    this.page.push(tier.setDepth(this.depth(3)), star, name)
+  }
+
+  private drawOwnBand(x: number, rowY: number): void {
+    const { width } = DONATION_LOOK
+    const { rowHeight, ownBand, rowPadding: padding } = GOLDEN_BOOK_LOOK
+    const band = this.scene.add
+      .graphics()
+      .setScrollFactor(0)
+      .setDepth(this.depth(1))
+      .fillStyle(ownBand.colour, ownBand.alpha)
+      .fillRect(x + padding - ownBand.inset, rowY, width - (padding - ownBand.inset) * 2, rowHeight)
+    this.page.push(band)
+  }
+
+  /** Under the list: the reader's place and tier (star and number), or what they still need for the first tier. */
+  private drawOwnLine(page: GoldenBookPage, x: number, lineY: number): void {
+    const { width } = DONATION_LOOK
+    const { rowHeight, cellGap } = GOLDEN_BOOK_LOOK
+    if (!page.own) {
+      this.page.push(this.centredText(GOLDEN_BOOK_TEXT.notYet(page.formatReis(page.missingForFirst)), x, lineY))
+      return
+    }
+    const middle = lineY + rowHeight / 2
+    const place = this.textAt(GOLDEN_BOOK_TEXT.own(page.own.place), 0, middle, 0)
+    const tier = this.textAt(GOLDEN_BOOK_TEXT.tier(page.own.tier), 0, middle, 0)
+    const rowWidth = place.width + cellGap + rowHeight
+    const left = Math.round(x + width / 2 - rowWidth / 2)
+    place.setX(left)
+    const star = this.icon(GOLDEN_BOOK_TIER_ICON, left + place.width + cellGap, middle)
+    tier.setX(Math.round(star.x + rowHeight / 2 - tier.width / 2))
+    this.page.push(place, star, tier.setDepth(this.depth(3)))
+  }
+
+  /** An icon with its left edge at `left`, centred on `middle`. */
+  private icon(iconId: string, left: number, middle: number): Phaser.GameObjects.Image {
+    return this.scene.add
+      .image(Math.round(left), Math.round(middle), ICONS_KEY, iconFrame(this.scene, iconId))
+      .setOrigin(0, 0.5)
+      .setScrollFactor(0)
+      .setDepth(this.depth(2))
+  }
+
+  /** A label-face text placed by `originX` (0 left, 0.5 middle, 1 right) at `atX`, centred on `middle`. */
+  private textAt(text: string, atX: number, middle: number, originX: number): Phaser.GameObjects.BitmapText {
+    const shown = addScreenText(this.scene, LABEL_FONT_KEY, text).setDepth(this.depth(2))
+    return shown.setPosition(Math.round(atX - shown.width * originX), Math.round(middle - shown.height / 2))
+  }
+
+  private centredText(text: string, x: number, rowY: number): Phaser.GameObjects.BitmapText {
+    return this.textAt(text, x + DONATION_LOOK.width / 2, rowY + GOLDEN_BOOK_LOOK.rowHeight / 2, 0.5)
+  }
+
+  /** Draw order over the world: the page, the reader's band, its ink and icons, a tier's number on its star, the arrow. */
+  private depth(layer: number): number {
+    return UI_DEPTH + DONATION_LOOK.depth + layer
+  }
+
   private setVisible(visible: boolean): void {
     this.paper.setVisible(visible)
     this.back.setVisible(visible)
-    for (const text of [this.title, this.own, ...this.lines]) text.setVisible(visible)
+    this.title.setVisible(visible)
+    for (const drawn of this.page) drawn.setVisible(visible)
   }
 }

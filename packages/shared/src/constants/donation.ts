@@ -27,5 +27,5 @@ export const GOLDEN_BOOK = {
   growth: 1.6,
   roundTo: 500,
   /** Lines the book shows when opened (the reader's own line comes below them when it is further down). */
-  shownLines: 8,
+  shownLines: 6,
 } as const

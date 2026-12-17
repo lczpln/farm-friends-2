@@ -54,34 +54,51 @@ export const DONATION_FEEL = {
   flight: { ms: FEEL.flyMs, arc: FEEL.flyArc, endScale: 0.5 },
   rattle: { px: atDensity(1), swings: 3, ms: 240 },
   /** A goal reached: the next goal's name and count swell from their middle, the name flashing gold. */
+  /** A note in the player's total row swells this little once: it is nearly as wide as the paper. */
+  noteSwell: 1.06,
   goalReached: { scale: 1.2, ms: 220, swells: 2, flash: DONATION_LOOK.barColours.fill },
 } as const
 
-/** The chapel's Golden Book (#175): what it says. */
+/** The chapel's Golden Book (#175): what it says. Places and tiers are pictures (seals, a star), not words. */
 export const GOLDEN_BOOK_TEXT = {
   title: 'Livro de Ouro',
-  line: (place: number, name: string, tier: number) => `${place}. ${name} · faixa ${tier}`,
+  place: (place: number) => `${place}`,
+  tier: (tier: number) => `${tier}`,
   empty: 'Nenhum nome escrito ainda',
-  own: (place: number, tier: number) => `Você: lugar ${place} · faixa ${tier}`,
+  own: (place: number) => `Seu lugar: ${place}`,
   /** The reader's name is not written yet: what their own total still needs. */
-  notYet: (reis: string) => `Doe mais ${reis} réis para entrar`,
-  written: (tier: number) => `Seu nome no Livro de Ouro (faixa ${tier})`,
+  notYet: (reis: string) => `Faltam ${reis} réis`,
+  /** On the donation paper (or a toast when it is closed) when a gift writes the name. */
+  written: 'Seu nome está no Livro!',
 } as const
 
 export const GOLDEN_BOOK_ICON = 'livro-ouro'
 export const GOLDEN_BOOK_BACK_ICON = 'seta-esquerda'
+/** The first three places wear a seal (gold, then tinted silver and bronze); every tier shows as a star and its number. */
+export const GOLDEN_BOOK_PLACE_ICON = 'estrela-selo'
+export const GOLDEN_BOOK_TIER_ICON = 'estrela'
 
 /** How the book's paper looks (screen px designed at density 1): it opens where the donation paper stood. */
 export const GOLDEN_BOOK_LOOK = {
   /** The plank under the amounts that opens it: the book on wood, as wide as an amount's. */
   openButton: { w: atDensity(36), h: atDensity(20) },
-  lineGap: atDensity(2),
+  /** The menu parchment warmed towards gold: a page of the book, not a notice. */
+  pageTint: 0xffe6a6,
+  /** A row: an icon's height (icons are 32 px), the place cell as wide as one. */
+  rowHeight: atDensity(17),
+  rowGap: atDensity(1),
+  /** Rows reach closer to the page's edges than the paper's text, so a 15-letter name fits. */
+  rowPadding: atDensity(5),
+  cellGap: atDensity(3),
+  /** Seal tints for places 1, 2, 3 (multiplied over the gold seal). */
+  placeTints: [0xffffff, 0xd9e2ec, 0xe7a46a],
+  /** The reader's row: a light band behind it. */
+  ownBand: { colour: 0xfff4cf, alpha: 0.9, inset: atDensity(2) },
   /** Between the list and the reader's own line. */
-  ownGap: atDensity(6),
-  /** Between the back arrow and the title. */
+  ownGap: atDensity(5),
+  /** The back arrow sits on the paper's top left corner, this far in. */
+  backInset: atDensity(3),
   titleGap: atDensity(4),
-  /** Lines other than the reader's are this faint, so theirs stands out when it is in the list. */
-  otherAlpha: 0.75,
 } as const
 
 /** A new Golden Book tier (#175): the book pops up over the box like a level-up unlock, holds, then fades. */

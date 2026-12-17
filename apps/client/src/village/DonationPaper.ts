@@ -44,6 +44,9 @@ export class DonationPaper {
   private shownDonated = 0
   private rolling: Phaser.Tweens.Tween[] = []
   private open = false
+  /** A short note shown in the player's total row (a name written in the Golden Book) until it runs out. */
+  private note: Phaser.Time.TimerEvent | null = null
+  private shownGiven = 0
   private goalFits = true
 
   constructor(
@@ -117,6 +120,9 @@ export class DonationPaper {
 
   hide(): void {
     this.open = false
+    this.note?.remove()
+    this.note = null
+    this.given.setAlpha(DONATION_LOOK.hintAlpha)
     this.stopRolling()
     this.setVisible(false)
   }
@@ -183,7 +189,25 @@ export class DonationPaper {
     }
   }
 
+  /**
+   * Shows a note in the player's total row at full strength for `ms`, then the total again: news about this paper
+   * reads on it, never under a toast over its top (critic, #175).
+   */
+  flashNote(text: string, ms: number): void {
+    this.note?.remove()
+    this.given.setText(text).setAlpha(1)
+    this.centreText(this.given)
+    this.swellCentred([this.given], DONATION_FEEL.noteSwell, 1)
+    this.note = this.scene.time.delayedCall(ms, () => {
+      this.note = null
+      this.given.setAlpha(DONATION_LOOK.hintAlpha)
+      this.showGiven(this.shownGiven)
+    })
+  }
+
   private showGiven(given: number): void {
+    this.shownGiven = given
+    if (this.note) return
     this.given.setText(DONATION_TEXT.given(formatReis(given)))
     this.centreText(this.given)
   }
@@ -254,11 +278,21 @@ export class DonationPaper {
 
   /** A goal reached: the new goal and its count swell twice from their middle, the name flashing gold. */
   private celebrateGoal(): void {
-    const { scale, ms, swells, flash } = DONATION_FEEL.goalReached
-    const texts = [this.shownGoal(), this.count]
-    const goal = texts[0]!
-    this.scene.tweens.killTweensOf(texts)
+    const { scale, swells, flash } = DONATION_FEEL.goalReached
+    const goal = this.shownGoal()
     goal.setTint(flash)
+    this.swellCentred([goal, this.count], scale, swells, () => goal.setTint(DONATION_LOOK.ink))
+  }
+
+  /** Texts swell from their middle (kept centred on the paper) `swells` times, then settle. */
+  private swellCentred(
+    texts: Phaser.GameObjects.BitmapText[],
+    scale: number,
+    swells: number,
+    onDone: () => void = () => {},
+  ): void {
+    const { ms } = DONATION_FEEL.goalReached
+    this.scene.tweens.killTweensOf(texts)
     this.scene.tweens.add({
       targets: texts,
       scale,
@@ -271,7 +305,7 @@ export class DonationPaper {
       },
       onComplete: () => {
         for (const text of texts) this.centreText(text.setScale(1))
-        goal.setTint(DONATION_LOOK.ink)
+        onDone()
       },
     })
   }

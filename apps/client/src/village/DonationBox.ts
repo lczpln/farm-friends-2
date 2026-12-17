@@ -153,7 +153,7 @@ export class DonationBox {
   }
 
   /** A new Golden Book tier (#175): the book pops over the box with the chapter jingle and a toast. */
-  private celebrateTier(tier: number): void {
+  private celebrateTier(): void {
     const { scene, audio, toast } = this.parts
     // From the paper's book plank (the name goes into the book), else from the box.
     const at = this.paper.bookButtonCentre() ?? this.slotOnScreen()
@@ -173,7 +173,8 @@ export class DonationBox {
       onComplete: () => icon.destroy(),
     })
     audio.play(SOUND.chapter)
-    toast.show(GOLDEN_BOOK_TEXT.written(tier), GOLDEN_BOOK_ICON)
+    if (this.paper.isOpen) this.paper.flashNote(GOLDEN_BOOK_TEXT.written, FEEL.toastMs)
+    else toast.show(GOLDEN_BOOK_TEXT.written, GOLDEN_BOOK_ICON)
   }
 
   private figures(): DonationFigures {
@@ -228,7 +229,7 @@ export class DonationBox {
         if (landed < coins) return
         this.rattle()
         if (reply.goldenTier === undefined) audio.play(SOUND.confirm)
-        else this.celebrateTier(reply.goldenTier)
+        else this.celebrateTier()
       },
       DONATION_FEEL.flight,
     )

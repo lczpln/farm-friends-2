@@ -50,7 +50,7 @@ describe("the chapel's Golden Book", () => {
       tier: 20 - i,
     }))
     const read = readGoldenBook(book, 'p9')
-    expect(read.lines).toHaveLength(8)
+    expect(read.lines).toHaveLength(6)
     expect(read.lines[0]).toEqual({ name: 'N0', tier: 20 })
     expect(read.own).toEqual({ place: 10, tier: 11 })
     expect(read.total).toBe(10)
