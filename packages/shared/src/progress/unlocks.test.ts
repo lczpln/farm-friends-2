@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ENERGY_MAX_STEP } from '../energy/energy'
+import { ENERGY_MAX_STEP, ENERGY_MAX_STEP_AFTER_CAP } from '../energy/energy'
 import { GARDEN_STEPS } from '../farming/garden'
 import { levelUnlocks } from './unlocks'
 
@@ -22,6 +22,11 @@ describe('level unlocks', () => {
       expect(opens, `Nível ${level}`).toBe(GARDEN_STEPS.some((step) => step.level === level))
     }
     expect(GARDEN_STEPS.map((step) => step.level)).toEqual([5, 10, 15, 20])
+  })
+
+  it('shows the energy step shrinking past the soft cap', () => {
+    expect(levelUnlocks(49, 50)).toContainEqual({ kind: 'energy', amount: ENERGY_MAX_STEP })
+    expect(levelUnlocks(54, 55)).toContainEqual({ kind: 'energy', amount: ENERGY_MAX_STEP_AFTER_CAP })
   })
 
   it('adds up several levels at once', () => {

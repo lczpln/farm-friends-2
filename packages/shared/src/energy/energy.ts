@@ -3,13 +3,17 @@ import type { EnergyState, EpochMs } from '../player/PlayerDoc'
 
 /**
  * Energy (design 6g, crops-balance.md section 5, decided 2026-12-06): a bar of 100 that grows 5 every 5 levels (Lucas,
- * 2026-12-11: +10 gave too much, the Nível has no cap), regenerating at the same rate day and night: 0.5 per minute
- * awake, 1 per minute times the bed while asleep.
+ * 2026-12-11: +10 gave too much) until it reaches 150 at Nível 50, then only 1 every 5 levels, still with no cap
+ * (Lucas, 2026-12-17, #408: the late game must not get easier with every level), regenerating at the same rate day
+ * and night: 0.5 per minute awake, 1 per minute times the bed while asleep.
  * Only work costs energy; harvesting and walking are free.
  */
 export const ENERGY_BASE_MAX = 100
 export const ENERGY_MAX_STEP = 5
 export const ENERGY_MAX_STEP_LEVELS = 5
+/** The bar where the step shrinks to `ENERGY_MAX_STEP_AFTER_CAP` (reached at Nível 50). */
+export const ENERGY_SOFT_CAP = 150
+export const ENERGY_MAX_STEP_AFTER_CAP = 1
 export const ENERGY_REGEN_AWAKE_PER_MINUTE = 0.5
 export const ENERGY_REGEN_ASLEEP_PER_MINUTE = 1
 /** Sleep regen multiplier by bed tier: esteira, cama de madeira, cama boa, a melhor cama (economy-balance.md). */
@@ -24,8 +28,12 @@ export const ENERGY_COST = {
 } as const
 export type EnergyWork = keyof typeof ENERGY_COST
 
+/** Nível at which the bar reaches `ENERGY_SOFT_CAP`. */
+const SOFT_CAP_LEVEL = ((ENERGY_SOFT_CAP - ENERGY_BASE_MAX) / ENERGY_MAX_STEP) * ENERGY_MAX_STEP_LEVELS
+
 export function maxEnergyForLevel(level: number): number {
-  return ENERGY_BASE_MAX + ENERGY_MAX_STEP * Math.floor(level / ENERGY_MAX_STEP_LEVELS)
+  if (level < SOFT_CAP_LEVEL) return ENERGY_BASE_MAX + ENERGY_MAX_STEP * Math.floor(level / ENERGY_MAX_STEP_LEVELS)
+  return ENERGY_SOFT_CAP + ENERGY_MAX_STEP_AFTER_CAP * Math.floor((level - SOFT_CAP_LEVEL) / ENERGY_MAX_STEP_LEVELS)
 }
 
 /** Gives the bar the room of the farm's Nível; call after any farm XP, since a level gained grows it. */
@@ -34,6 +42,8 @@ export function fitEnergyBar(state: EnergyState, level: number, now: EpochMs): v
   if (max === state.max) return
   settleEnergy(state, now)
   state.max = max
+  // A smaller bar (an old save above the soft cap) clamps what it holds.
+  state.current = Math.min(state.current, max)
 }
 
 function regenPerMs(state: EnergyState): number {
