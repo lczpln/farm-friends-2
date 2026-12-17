@@ -148,12 +148,19 @@ function isWildInTheWay(ctx: FarmContext, u: number, v: number): boolean {
 // --- Till ---------------------------------------------------------------------------------------------------------
 
 export function checkTill(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const refusal = tillRefusal(ctx, u, v)
+  if (refusal) return refusal
+  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+/** Why the hoe cannot work this cell, whatever the bar holds (null = it can); an area's plots are checked by this. */
+export function tillRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   if (ctx.fieldOrigin && !isCellInGarden(u, v, ctx.fieldOrigin, ctx.doc.garden ?? GARDEN_START)) {
     return FARM_REFUSAL.outsideGarden
   }
   if (!canTill(ctx.ground, u, v)) return FARM_REFUSAL.cannotTill
   if (isWildInTheWay(ctx, u, v)) return FARM_REFUSAL.wildInTheWay
-  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
 
@@ -161,9 +168,14 @@ export function tillPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | 
   const refusal = checkTill(ctx, u, v)
   if (refusal) return refusal
   spendEnergy(ctx.doc.energy, ENERGY_COST.till, ctx.now)
+  tillCell(ctx, u, v)
+  return null
+}
+
+/** Tills a cell its checks allowed, paying nothing (the caller pays: one plot, or a whole area at once). */
+export function tillCell(ctx: FarmContext, u: number, v: number): void {
   till(ctx.ground, u, v)
   ownTile(ctx, u, v).tilled = true
-  return null
 }
 
 // --- Plant --------------------------------------------------------------------------------------------------------
@@ -193,11 +205,18 @@ export function plantSeed(ctx: FarmContext, u: number, v: number, seedId: string
 // --- Water --------------------------------------------------------------------------------------------------------
 
 export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const refusal = waterRefusal(ctx, u, v)
+  if (refusal) return refusal
+  if (ctx.doc.tools.canCharges < 1) return FARM_REFUSAL.canEmpty
+  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)) return FARM_REFUSAL.noEnergy
+  return null
+}
+
+/** Why the can cannot water this plot, whatever the can and the bar hold (null = it can). */
+export function waterRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const tile = tileOf(ctx, u, v)
   if (!tile.tilled) return FARM_REFUSAL.notTilled
   if (!canRewater(tile, sheetOf(tile), ctx.now)) return FARM_REFUSAL.stillWet
-  if (ctx.doc.tools.canCharges < 1) return FARM_REFUSAL.canEmpty
-  if (!hasEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
 
@@ -213,15 +232,20 @@ export function takesWater(ctx: FarmContext, u: number, v: number): boolean {
 export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const refusal = checkWater(ctx, u, v)
   if (refusal) return refusal
+  spendEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)
+  waterCell(ctx, u, v)
+  return null
+}
+
+/** Waters a plot its checks allowed with one charge of the can, paying no energy (the caller pays). */
+export function waterCell(ctx: FarmContext, u: number, v: number): void {
   const tile = ownTile(ctx, u, v)
   const sheet = sheetOf(tile)
   // Growth so far ran on the old water; settle it before the new watering starts counting.
   if (sheet) settleGrowth(tile, sheet, ctx.now, ctx.growth)
-  spendEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)
   ctx.doc.tools.canCharges -= 1
   tile.wetUntil = ctx.now + wateringLastsMs(sheet)
   ctx.ground.setWater(u, v, SOIL_WATER.wet)
-  return null
 }
 
 /** Fills the watering can at the well (free). */

@@ -340,6 +340,39 @@ describe('farm room', () => {
   )
 
   it(
+    'tills an area only with a hoe of its tier, and shows every plot it worked (#401)',
+    async () => {
+      const owner = await newFarmer('Cleo', 'Sítio da Cleo')
+      const cell = fieldCell()
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.garden = { cols: 5, rows: 4 }
+      ownerDoc.location = { mapId: 'farm', ...cell.stand }
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(room, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      await applied.next() // the joining tick
+      // The new column of the 5x4 garden, worked down its length.
+      const line = { type: 'till', u: cell.u, v: cell.v + 1, area: { shape: 'line', axis: 'v' } }
+
+      // An iron hoe has no line.
+      room.send(FARM_MSG.command, { seq: 1, command: line })
+      expect((await refused.next()).refusal).toBe('tool-too-weak')
+
+      ownerDoc.tools.tiers.enxada = 1
+      const energy = ownerDoc.energy.current
+      room.send(FARM_MSG.command, { seq: 2, command: line })
+      await applied.next()
+      for (const v of [cell.v, cell.v + 1, cell.v + 2]) {
+        await until(() => stateOf(room).plots.has(tileKey(cell.u, v)))
+      }
+      expect(ownerDoc.energy.current).toBeCloseTo(energy - 5, 0)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'lets a visitor (dev only) and the owner see each other walk, and keeps the farm to its owner',
     async () => {
       const owner = await newFarmer('Zeca', 'Sítio do Zeca')
