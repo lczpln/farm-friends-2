@@ -1,4 +1,5 @@
 import { HOUR_MS } from '../constants/time'
+import { SOIL_WATER, type SoilWater } from '../ground/constants'
 import { WATER_NEED, type CropSheet, type WaterNeed } from '../items/types'
 import type { CropState, EpochMs, FarmTile } from '../player/PlayerDoc'
 
@@ -43,6 +44,17 @@ export function wateringLastsMs(crop: CropSheet | undefined): number {
 
 export function isTileWet(tile: FarmTile, now: EpochMs): boolean {
   return tile.wetUntil > now
+}
+
+/** Whether a plot holds less than REWATER_BELOW_SHARE of a full watering, so it may be watered again. */
+export function canRewater(tile: FarmTile, sheet: CropSheet | undefined, now: EpochMs): boolean {
+  return tile.wetUntil - now < wateringLastsMs(sheet) * REWATER_BELOW_SHARE
+}
+
+/** How wet a plot shows: drying from the moment it may be watered again (#153), dry once its water ran out. */
+export function soilWaterOf(tile: FarmTile, sheet: CropSheet | undefined, now: EpochMs): SoilWater {
+  if (!tile.tilled || !isTileWet(tile, now)) return SOIL_WATER.dry
+  return canRewater(tile, sheet, now) ? SOIL_WATER.drying : SOIL_WATER.wet
 }
 
 interface GrowthTally {

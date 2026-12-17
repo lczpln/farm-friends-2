@@ -1,4 +1,4 @@
-import { GROUND_STATE, GROUND_TERRAIN, MAX_TERRAINS_PER_TILE } from './constants'
+import { GROUND_STATE, GROUND_TERRAIN, MAX_TERRAINS_PER_TILE, SOIL_WATER, type SoilWater } from './constants'
 import type { GroundTileset } from './GroundTileset'
 
 /** A map cell, in whole tiles. */
@@ -16,6 +16,13 @@ const CORNER_OFFSETS: readonly (readonly [number, number])[] = [
 ]
 const CORNERS_PER_CELL = CORNER_OFFSETS.length
 
+/** The state tile each water level shows (dry soil is the base tile). */
+const WATER_STATE: Readonly<Record<SoilWater, string | undefined>> = {
+  [SOIL_WATER.dry]: undefined,
+  [SOIL_WATER.drying]: GROUND_STATE.drying,
+  [SOIL_WATER.wet]: GROUND_STATE.wet,
+}
+
 /** A cell's two lower sides, the ones a map's front edges show as a bank (atelier's tileset "sides"). */
 export type GroundSide = 'left' | 'right'
 /** The corners (indices into CORNER_OFFSETS) along each lower side of a cell's diamond. */
@@ -24,11 +31,11 @@ const SIDE_CORNERS: Readonly<Record<GroundSide, readonly [number, number]>> = { 
 /**
  * The ground of a map as terrains on the corners of its cells (atelier's corner tiles): the truth for what each cell
  * shows. Changing a cell's terrain sets its four corners, so the eight cells around it change their borders too.
- * Wet is kept per tilled cell; a border cell looks wet where it touches a wet tilled cell.
+ * Water (dry, drying, wet) is kept per tilled cell; a border cell looks as wet as the wettest tilled cell it touches.
  */
 export class Ground {
   private readonly corners: Uint8Array
-  private readonly wet: Uint8Array
+  private readonly water: Uint8Array
   private readonly cornerColumns: number
   private readonly tilled: number
   private readonly scratch: number[] = [0, 0, 0, 0]
@@ -41,7 +48,7 @@ export class Ground {
   ) {
     this.cornerColumns = width + 1
     this.corners = new Uint8Array(this.cornerColumns * (height + 1)).fill(tileset.terrainNumber(fill))
-    this.wet = new Uint8Array(width * height)
+    this.water = new Uint8Array(width * height)
     this.tilled = tileset.terrainNumber(GROUND_TERRAIN.tilled)
   }
 
@@ -101,8 +108,7 @@ export class Ground {
   /** The tile index to lay at a cell (base or state tile); -1 if the tileset has none for its corners. */
   tileAt(u: number, v: number): number {
     const corners = this.cornersOfCell(u, v)
-    const state = this.looksWet(u, v, corners) ? GROUND_STATE.wet : undefined
-    return this.tileset.tileFor(corners, u, v, state)
+    return this.tileset.tileFor(corners, u, v, WATER_STATE[this.looksWater(u, v, corners)])
   }
 
   /** Whether the whole cell can become this terrain without any cell around it meeting three terrains. */
@@ -132,38 +138,45 @@ export class Ground {
     if (!this.canSetCell(u, v, terrain)) return false
     const number = this.tileset.terrainNumber(terrain)
     for (const [du, dv] of CORNER_OFFSETS) this.corners[this.cornerIndex(u + du, v + dv)] = number
-    if (number !== this.tilled) this.wet[v * this.width + u] = 0
+    if (number !== this.tilled) this.water[v * this.width + u] = SOIL_WATER.dry
     return true
   }
 
-  /** Waters or dries a tilled cell; false (no change) on a cell that is not wholly tilled. */
-  setWet(u: number, v: number, wet: boolean): boolean {
+  /** Sets how wet a tilled cell is; false (no change) on a cell that is not wholly tilled. */
+  setWater(u: number, v: number, water: SoilWater): boolean {
     if (this.terrainOf(u, v) !== this.tileset.terrains[this.tilled]) return false
-    this.wet[v * this.width + u] = wet ? 1 : 0
+    this.water[v * this.width + u] = water
     return true
+  }
+
+  /** How wet a cell is (dry outside the map and on any cell never watered). */
+  waterAt(u: number, v: number): SoilWater {
+    return this.contains(u, v) ? (this.water[v * this.width + u] as SoilWater) : SOIL_WATER.dry
   }
 
   isWet(u: number, v: number): boolean {
-    return this.contains(u, v) && this.wet[v * this.width + u] === 1
+    return this.waterAt(u, v) === SOIL_WATER.wet
   }
 
   /**
-   * A fully tilled cell looks wet only when watered itself; a border cell (with at least one non-tilled corner) looks
-   * wet when one of its tilled corners belongs to a wet tilled cell, so the wet patch keeps its soft edge without
-   * making neighbouring dry plots look watered.
+   * A fully tilled cell shows only its own water; a border cell (with at least one non-tilled corner) shows the
+   * wettest tilled cell its tilled corners belong to, so the patch keeps its soft edge without making neighbouring
+   * plots look watered or drying (#119).
    */
-  private looksWet(u: number, v: number, corners: readonly number[]): boolean {
-    if (this.isWet(u, v)) return true
-    if (corners.every((terrain) => terrain === this.tilled)) return false
+  private looksWater(u: number, v: number, corners: readonly number[]): SoilWater {
+    const own = this.waterAt(u, v)
+    if (own === SOIL_WATER.wet || corners.every((terrain) => terrain === this.tilled)) return own
+    let water: SoilWater = own
     for (let corner = 0; corner < CORNERS_PER_CELL; corner++) {
       if (corners[corner] !== this.tilled) continue
       const [du, dv] = CORNER_OFFSETS[corner]!
       // The four cells around this corner.
       for (const [cu, cv] of CORNER_OFFSETS) {
-        if (this.isWet(u + du - cu, v + dv - cv)) return true
+        const around = this.waterAt(u + du - cu, v + dv - cv)
+        if (around > water) water = around
       }
     }
-    return false
+    return water
   }
 
   private cornersOfCell(u: number, v: number): number[] {
@@ -181,16 +194,16 @@ export class Ground {
     return copy
   }
 
-  /** Takes the terrains and wetness of a ground of the same size (no allocation). */
+  /** Takes the terrains and water of a ground of the same size (no allocation). */
   copyFrom(other: Ground): void {
     if (other.width !== this.width || other.height !== this.height) throw new Error('grounds differ in size')
     this.corners.set(other.corners)
-    this.wet.set(other.wet)
+    this.water.set(other.water)
   }
 
   /**
    * Cells that may look different from another ground of the same size: each cell touching a changed corner or a
-   * changed wet flag, with its neighbours (wet borders spread one cell).
+   * changed water level, with its neighbours (wet and drying borders spread one cell).
    */
   cellsChangedFrom(other: Ground): GroundCell[] {
     const marked = new Uint8Array(this.width * this.height)
@@ -204,8 +217,8 @@ export class Ground {
         if (this.corners[at] !== other.corners[at]) mark(cu, cv)
       }
     }
-    for (let i = 0; i < this.wet.length; i++)
-      if (this.wet[i] !== other.wet[i]) mark(i % this.width, Math.floor(i / this.width))
+    for (let i = 0; i < this.water.length; i++)
+      if (this.water[i] !== other.water[i]) mark(i % this.width, Math.floor(i / this.width))
     const cells: GroundCell[] = []
     for (let i = 0; i < marked.length; i++)
       if (marked[i]) cells.push({ u: i % this.width, v: Math.floor(i / this.width) })

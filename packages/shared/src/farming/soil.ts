@@ -1,4 +1,4 @@
-import { GROUND_TERRAIN } from '../ground/constants'
+import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 
 /**
@@ -18,11 +18,11 @@ export function till(ground: Ground, u: number, v: number): boolean {
   return canTill(ground, u, v) && ground.setCell(u, v, GROUND_TERRAIN.tilled)
 }
 
-/** Watering wets a dry tilled cell. */
+/** Watering wets a tilled cell that is dry or drying. */
 export function canWater(ground: Ground, u: number, v: number): boolean {
   return ground.terrainOf(u, v) === GROUND_TERRAIN.tilled && !ground.isWet(u, v)
 }
 
 export function water(ground: Ground, u: number, v: number): boolean {
-  return canWater(ground, u, v) && ground.setWet(u, v, true)
+  return canWater(ground, u, v) && ground.setWater(u, v, SOIL_WATER.wet)
 }

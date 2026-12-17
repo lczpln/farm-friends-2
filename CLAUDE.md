@@ -100,7 +100,9 @@ it was drawn by the same artist as that house.
   `maps/farm-rio.tmj` with the stream (terrain `agua`, a `zones` zone `agua` per row = fishable water, collision
   over it); the others the plain `farm.tmj`. The seat reply names the map (`farmMap`); the client loads all at boot.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
-- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). terra-arada has
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; states molhada, secando). A plot shows
+  `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
+  wet (`soilWaterOf`; visitors get it as `PlotView.water`); a neighbour plot never takes another's look. terra-arada has
   `bed: true` (each full cell a raised bed) and wet soil its own material (`terra-arada-molhada`). The truth is the
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
