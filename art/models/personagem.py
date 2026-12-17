@@ -571,13 +571,13 @@ def tools(arm, bones, art_per_unit):
     # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the
     # side (the character's "spin"), so the spout never points at the camera
     spout_front = Matrix.Rotation(math.radians(-90), 3, "Z")
-    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
+    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 1.05, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
     # machado: held like the hoe (handle forward and out to the right), turned on its side (AXE_EDGE), gripped a third
     # up the handle (the left hand takes the knob) and a little larger than the hoe so the bit is the biggest light
     # mass in hand (critic r10: a long thin handle read as a spear)
-    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.3, hand,
+    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.45, hand,
           [("machado.fio", (8, 28.5, 0))])
     # picareta: held like the axe, its pick (+x) toward the ground at the blow and its head across the handle
     mount(arm, "picareta.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.25, hand,
@@ -585,6 +585,10 @@ def tools(arm, bones, art_per_unit):
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
           [("foice.lamina", (13, 44, 0))])
+    # vara (#420): the rod held out from the hand. Mounted pointing forward and down by ROD_TILT so that in the fishing
+    # hold (forearm raised forward, PESCAR_HOLD) it points forward and up over the water, a little out to the right
+    rod_dir = (-0.45, -math.cos(math.radians(ROD_TILT)), -math.sin(math.radians(ROD_TILT)))
+    mount(arm, "vara.glb", (0, 4, 0), basis(rod_dir, (1, 0, 0)), unit * 1.1, hand, [("vara.ponta", (0, 48, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
 
@@ -688,6 +692,11 @@ def walk(arm):
 # a tool held forward points away from the camera and climbs the screen) it never stands over the hat (critic r7)
 ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
 
+# The fishing hold (#420): the right forearm raised forward, the rod over the water; the left hand by the hip
+PESCAR_HOLD = {"arm.r": -55, "fore.r": -25, "arm.l": -15, "armz.l": -12, "fore.l": -30}
+# The rod is mounted this many degrees below the forearm's forward line, so the hold's ~80 deg raise points it up ~60 deg
+ROD_TILT = -45
+
 # The cortar rest: the axe held in both hands, the left on the knob below the right
 CORTAR_REST = {"arm.r": -20, "army.r": -29, "arm.l": 0, "army.l": 22, "armz.l": -23, "fore.l": -6}
 
@@ -757,6 +766,26 @@ CYCLES = {
                     (0.7, {"arm.r": -62, "arm.l": -62, "armz.l": -17, "fore.r": -24, "fore.l": -24, "spine": 12,
                            "drop": 0.05}),
                     (1, {"arm.r": -20, "arm.l": -20, "armz.l": -15})]),
+    # lancar (#420): the cast. The rod swung back over the shoulder with a lean back, held, then whipped forward over
+    # the head into the hold (the line flies on frame 3, t=0.5), the body following through
+    "lancar": (6, [(0, PESCAR_HOLD),
+                   (0.17, {"arm.r": -85, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -10, "twist": 12,
+                           "head": -6}),
+                   (0.33, {"arm.r": -95, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -12, "twist": 16,
+                           "head": -8}),
+                   (0.5, {"arm.r": -80, "fore.r": -10, "arm.l": -20, "armz.l": -12, "spine": 10, "twist": -6,
+                          "drop": 0.04}),
+                   (0.75, {"arm.r": -50, "fore.r": -20, "arm.l": -15, "armz.l": -12, "spine": 6, "drop": 0.02}),
+                   (1, PESCAR_HOLD)]),
+    # pescar (#420): the line in the water, the rod held still but alive: a slow breath of the arm and the spine
+    "pescar": (4, [(0, PESCAR_HOLD),
+                   (0.5, {**PESCAR_HOLD, "arm.r": -59, "fore.r": -27, "spine": 2, "drop": 0.01}),
+                   (1, PESCAR_HOLD)]),
+    # puxar (#420): the fight, the rod hauled up and back and let forward again, the weight on the back foot
+    "puxar": (4, [(0, {**PESCAR_HOLD, "spine": -4}),
+                  (0.5, {"arm.r": -72, "fore.r": -30, "arm.l": -30, "armz.l": -10, "fore.l": -40, "spine": -12,
+                         "drop": 0.05, "head": -4}),
+                  (1, {**PESCAR_HOLD, "spine": -4})]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
     # cut (critic r5: back and to the side, not raised overhead), held; one fast sweep low across the front through the

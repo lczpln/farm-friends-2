@@ -24,53 +24,6 @@
    "cabeca": "@pele",
    "roupa-cima": "@capacho",
    "roupa-baixo": "@capacho",
-   "cabo": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.12
-    }
-   },
-   "lamina": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.06,
-     "brightness": 0.22
-    }
-   },
-   "olho": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.06,
-     "brightness": 0.22
-    }
-   },
-   "corpo": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.03,
-     "brightness": 0.22
-    }
-   },
-   "alca": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.03,
-     "brightness": 0.22
-    }
-   },
-   "crivo": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.03,
-     "brightness": 0.5
-    }
-   },
    "grao": {
     "material": "plain",
     "values": {
@@ -102,29 +55,6 @@
     "material": "@pele",
     "outline": false
    },
-   "machado-cabo": {
-    "material": "plain",
-    "values": {
-     "color": "@madeira",
-     "amplitude": 0.12
-    }
-   },
-   "machado-cabeca": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.12,
-     "brightness": 0.4
-    }
-   },
-   "machado-fio": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.06,
-     "brightness": 0.65
-    }
-   },
    "foice-cabo": {
     "material": "plain",
     "values": {
@@ -146,29 +76,6 @@
      "color": "@ferro",
      "amplitude": 0.06,
      "brightness": 0.8
-    }
-   },
-   "picareta-cabo": {
-    "material": "plain",
-    "values": {
-     "color": "@madeira",
-     "amplitude": 0.12
-    }
-   },
-   "picareta-cabeca": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.12,
-     "brightness": 0.4
-    }
-   },
-   "picareta-ponta": {
-    "material": "plain",
-    "values": {
-     "color": "@ferro",
-     "amplitude": 0.06,
-     "brightness": 0.65
     }
    }
   }
@@ -367,6 +274,45 @@
     }
    ]
   },
+  "lancar": {
+   "clip": "lancar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    160,
+    60,
+    90,
+    120
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "cast"
+    }
+   ]
+  },
+  "pescar": {
+   "clip": "pescar",
+   "frames": 4,
+   "durations": [
+    260,
+    240,
+    260,
+    240
+   ]
+  },
+  "puxar": {
+   "clip": "puxar",
+   "frames": 4,
+   "durations": [
+    90,
+    110,
+    90,
+    110
+   ]
+  },
   "deitar": {
    "clip": "deitar",
    "frames": 8,
@@ -482,6 +428,21 @@
   ],
   "picareta-ponta": [
    "minerar"
+  ],
+  "vara-cana": [
+   "lancar",
+   "pescar",
+   "puxar"
+  ],
+  "vara-no": [
+   "lancar",
+   "pescar",
+   "puxar"
+  ],
+  "vara-cabo": [
+   "lancar",
+   "pescar",
+   "puxar"
   ]
  },
  "wardrobe": [
@@ -505,7 +466,12 @@
   "oculos",
   "cavanhaque",
   "lampiao",
-  "saco"
+  "saco",
+  "mao-regador",
+  "mao-enxada",
+  "mao-machado",
+  "mao-picareta",
+  "mao-vara"
  ],
  "variants": {
   "morena": {
@@ -614,6 +580,18 @@
   ],
   "minerar": [
    "down-right",
+   "up-right"
+  ],
+  "lancar": [
+   "right",
+   "up-right"
+  ],
+  "pescar": [
+   "right",
+   "up-right"
+  ],
+  "puxar": [
+   "right",
    "up-right"
   ],
   "bater": [
