@@ -14,6 +14,9 @@ import {
   VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
+  isForgeTool,
+  upgradeTool,
+  type ForgeResultReply,
   donate,
   isDonationAmount,
   isNearPiece,
@@ -96,6 +99,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
+    this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForgeUpgrade(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -249,6 +253,27 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       villageDonated: village.donated,
       refusal: refusal ?? undefined,
     } satisfies DonatedReply)
+  }
+
+  /** Dona Cida's forge (#170): a tool one tier up, by day, only standing by her at her anvil. */
+  private onForgeUpgrade(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isForgeTool(message.tool)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const tool = message.tool
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('cida', { x: farmer.x, y: farmer.y }, now)
+    const refusal = upgradeTool(doc, tool, now, atPost)
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.forgeResult, {
+      tool,
+      tier: doc.tools.tiers[tool] ?? 0,
+      doc,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies ForgeResultReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {
