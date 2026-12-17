@@ -29,6 +29,10 @@ export const BOBBER = {
   handLiftPx: atDensity(14),
   colours: { top: 0xd8402c, bottom: 0xf6ead0, line: 0xf6ead0, outline: 0x30140f },
   lineAlpha: 0.7,
+  /** A slack line from the rod's tip sags this far at its middle (critic #420); a bite pulls it taut. */
+  lineSagPx: atDensity(8),
+  /** The sagging line is drawn as this many straight pieces. */
+  lineSegments: 12,
 } as const
 
 /**
