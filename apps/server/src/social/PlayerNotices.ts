@@ -23,6 +23,11 @@ export class PlayerNotices {
     }
   }
 
+  /** Whether the player holds a seat in any room right now (farm, village, mine, a friend's farm). */
+  isConnected(playerId: string): boolean {
+    return this.senders.has(playerId)
+  }
+
   /** Tells every connection of the player (a tab in the farm and one in the village both hear it). */
   notify(playerId: string, type: string, message: unknown): void {
     for (const send of this.senders.get(playerId) ?? []) send(type, message)

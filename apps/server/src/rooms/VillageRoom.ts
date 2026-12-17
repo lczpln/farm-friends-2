@@ -28,6 +28,7 @@ import { FarmerState } from './FarmRoomState'
 import { answerTravel } from './travel'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
+import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
@@ -92,6 +93,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     const doc = this.deps.store.getPlayer(auth.playerId)
     if (!doc) throw new Error(`no doc for player ${auth.playerId}`)
     const spawn = this.arrivalOf(doc.location)
+    seatOpened(this.deps, auth.playerId)
     client.userData = {
       auth,
       steps: new StepBudget(this.deps.now()),
@@ -118,6 +120,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
 
   override onLeave(client: VillageClient): void {
     client.userData?.stopNotices()
+    if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (farmer && session && !session.traveled) {

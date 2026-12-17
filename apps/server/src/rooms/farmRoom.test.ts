@@ -1048,6 +1048,43 @@ describe('village rooms', () => {
     },
     TIMEOUT_MS,
   )
+
+  it(
+    'does not fill rested XP while the owner plays in the village or on a friend farm, only while offline',
+    async () => {
+      const lu = await newFarmer('LuVila', 'Sítio Vila')
+      await newFarmer('AmigoDaLu', 'Sítio do Amigo')
+      const home = await joinRoom(lu.cookie)
+      await inbox<DocMessage>(home, FARM_MSG.doc).next()
+
+      // The village: the farm seat is gone but the player still plays. 5 h there add nothing.
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      const village = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      await home.leave()
+      clockShiftMs += 5 * HOUR_MS
+      await village.leave()
+      expect(store.getPlayer(lu.id)!.progress.restedXp).toBe(0)
+
+      // A friend farm: 5 h as a visitor add nothing either, and coming home settles to 0.
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.farm, ...gateOf(world.map) }
+      const visit = await joinRoom(lu.cookie, 'sitio do amigo')
+      await inbox<DocMessage>(visit, FARM_MSG.doc).next()
+      clockShiftMs += 5 * HOUR_MS
+      await visit.leave()
+      const back = await joinRoom(lu.cookie)
+      expect((await inbox<DocMessage>(back, FARM_MSG.doc).next()).doc.progress.restedXp).toBe(0)
+
+      // Truly offline (no seat anywhere) still fills as before: 20 % per 5 h.
+      await back.leave()
+      clockShiftMs += 5 * HOUR_MS
+      const returned = await joinRoom(lu.cookie)
+      const doc = await inbox<DocMessage>(returned, FARM_MSG.doc).next()
+      expect(doc.doc.progress.restedXp).toBe(Math.floor(0.2 * levelSpan(doc.doc.progress.level)))
+      await returned.leave()
+    },
+    TIMEOUT_MS,
+  )
 })
 
 describe('friends', () => {
