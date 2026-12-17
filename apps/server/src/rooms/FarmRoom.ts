@@ -24,6 +24,7 @@ import {
   tileKey,
   applyTilesToGround,
   placeOfWild,
+  wildIdsTimeChanges,
   wildNow,
   isGrownWildId,
   wildSpotOf,
@@ -604,8 +605,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
-    // Cut weeds and stumps grow back with time.
-    for (const id of Object.keys(this.farm.doc.wilds)) this.setWild(Number(id), now)
+    // Twigs fall again and stumps grow back with time, the map's own stumps too (#149).
+    for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) this.setWild(id, now)
   }
 
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */

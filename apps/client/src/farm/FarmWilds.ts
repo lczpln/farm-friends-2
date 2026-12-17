@@ -11,6 +11,7 @@ import {
   tileToWorld,
   vec2,
   wildNow,
+  wildSheetOf,
   type GameMap,
   type GroundPolygon,
   type MapPiece,
@@ -71,6 +72,11 @@ export interface WildHooks {
   added?: (piece: MapPiece, image: Phaser.GameObjects.Image, fresh: boolean) => void
   /** A thing that grew is gone (broken, cut): its image is about to go. */
   removed?: (pieceId: number, image: Phaser.GameObjects.Image) => void
+  /**
+   * A piece grew on its own spot while the farm is on screen (#149): a stump shows its sapling, the sapling becomes
+   * the tree, twigs fall again. Not what a blow left (a felled tree's stump).
+   */
+  grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
 }
@@ -199,8 +205,10 @@ export class FarmWilds {
       if (this.shown.has(spot.id) && this.shown.get(spot.id) === stage) continue
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
+      const grew = this.synced && !moved && this.shown.has(spot.id) && grewFrom(this.shown.get(spot.id)!, stage)
       this.shown.set(spot.id, stage)
       this.show(spot, stage)
+      if (grew && image && stage !== null) this.hooks.grew?.(spot, image, stage)
     }
     if (cleared) this.reblock()
     this.synced = true
@@ -326,4 +334,10 @@ export class FarmWilds {
       this.hooks.fence?.() ?? [],
     )
   }
+}
+
+/** Whether a piece's change of frame is growth (a stump's sapling, the tree, twigs again), not what a blow left. */
+function grewFrom(before: string | null, after: string | null): boolean {
+  if (after === null || after === before) return false
+  return before === null || wildSheetOf(before)?.after.stage !== after
 }
