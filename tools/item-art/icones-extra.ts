@@ -386,7 +386,6 @@ function leiteDeCabra(): Canvas {
   return c
 }
 
-
 /**
  * Raw ore (#188): a stone lump with nuggets of `metal` broken through its lit top, a glint on each and two pixels of
  * `accent` (copper's green patina, silver's white point, gold's cream top, iron's rust), as the rocks' ore stamps.
