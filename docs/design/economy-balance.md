@@ -216,11 +216,15 @@ prices live).
 | Step | Nível | Garden | Price (réis) |
 |---|---|---|---|
 | 1 | 5 | 20 plots | 3.200 |
-| 2 | 10 | 25 plots | 13.000 |
-| 3 | 15 | 30 plots | 40.000 |
-| 4 | 20 | 36 plots | 130.000 |
+| 2 | 12 | 25 plots | 13.000 |
+| 3 | 22 | 30 plots | 40.000 |
+| 4 | 35 | 36 plots | 130.000 |
 
-Days saved before paying, from that simulation: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
+Níveis moved (Lucas, 2026-12-17, #411): steps every 5 Níveis were too close; they now open at 5, 12, 22 and 35 (gaps of
+7, 10, 13, as Níveis slow down, so the real time between steps stays close; the last lands where the beta's crops end).
+Prices unchanged for now. The garden stops at 6x6; more gardens come after the beta (#270).
+
+Days saved before paying, simulated on the old Níveis (5, 10, 15, 20), not rerun for the new ones: casual 1,5 to 2,6 per step, night only 2 to 3 (4 at most).
 Idea from it, for the gate sign (#139): show how much has been saved, so waiting reads as progress.
 
 ## 2. Notes on the tables
