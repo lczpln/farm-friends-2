@@ -8,6 +8,7 @@ import type { ActionId } from '../constants/interaction'
 import type { SoilPainter } from '../interaction/SoilPainter'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
+import type { FarmHud } from '../ui/FarmHud'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
 import type { ToolChip } from '../ui/hud/ToolChip'
@@ -43,6 +44,7 @@ export interface FarmDebugParts {
   takenOver: TakenOverPanel
   toast: Toast
   bag: BagPanel
+  hud: FarmHud
   costTag: EnergyCostTag
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
@@ -107,6 +109,16 @@ export class FarmDebugView {
 
   takeOverButtonCentre(): { x: number; y: number } | null {
     return this.parts().takenOver.buttonCentre()
+  }
+
+  /** The Nível medal or the menu's Amigos row, where a tap opens the way to a friend's farm. */
+  menuPoint(which: 'medal' | 'friendsRow'): { x: number; y: number } | null {
+    return this.parts().hud.menuPoint(which)
+  }
+
+  /** A person's button on the friends sheet (accept, refuse, or a friend's Visitar), once the sheet stands still. */
+  friendButton(name: string, which: 'accept' | 'refuse' | 'visit'): { x: number; y: number } | null {
+    return this.parts().hud.friendsSheet.buttonOf(name, which)
   }
 
   /** The farmer's pin's middle on the screen while the farmer is off it. */

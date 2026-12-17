@@ -22,6 +22,8 @@ export interface FarmHudOptions {
   play(id: string, semitones?: number): void
   /** The menu is about to open: the scene closes what would sit under it (the bag, bubbles). */
   onMenuOpen(): void
+  /** Visitar on the friends list: the scene takes the player to that farm. */
+  visit(farm: string): void
 }
 
 /**
@@ -84,6 +86,7 @@ export class FarmHud {
       (id) => options.play(id),
       () => this.menu.slideBack(),
       () => this.medal.setRaised(false),
+      (farm) => options.visit(farm),
     )
     const showRequests = () => {
       this.medal.setRequests(book.waiting)
@@ -138,6 +141,14 @@ export class FarmHud {
   closeMenu(): void {
     this.menu.close()
     this.friends.close()
+  }
+
+  /**
+   * Scripted checks tap the menu's way to a friend's farm: the medal, the menu's Amigos row, then a friend's Visitar.
+   * Null while the piece is not there to tap (a sheet still moving).
+   */
+  menuPoint(which: 'medal' | 'friendsRow'): { x: number; y: number } | null {
+    return which === 'medal' ? this.medal.centre() : this.menu.friendsRowCentre()
   }
 
   /** The friends sheet (scripted checks and previews read it). */

@@ -76,6 +76,12 @@ export class Pip {
     this.setPartsVisible(this.shown && ownerVisible)
   }
 
+  destroy(): void {
+    this.scene.tweens.killTweensOf(this.parts())
+    this.disc.destroy()
+    this.count?.destroy()
+  }
+
   private parts(): Phaser.GameObjects.Components.Transform[] {
     return this.count ? [this.disc, this.count] : [this.disc]
   }
