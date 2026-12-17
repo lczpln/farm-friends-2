@@ -36,6 +36,8 @@ export interface CidaForgeParts {
   cidaHead: () => ScreenPoint | undefined
   /** Dona Cida's figure: it squashes on each hammer beat. */
   cidaSprite: () => Phaser.GameObjects.Sprite | undefined
+  /** One hammer beat on the forja piece (hop, sparks, fire). */
+  beat: () => void
   /** The view glides so she stands above the Bolsa and its paper (the forge's show plays on her)... */
   frameCida: () => void
   /** ...and back to the farmer when the Forja closes. */
@@ -119,7 +121,9 @@ export class CidaForge {
     const tier = nextForgeTier(doc, tool)
     const itemId = toolTierIcon(tool, this.shownTier(tool))
     this.toolOfIcon.set(itemId, tool)
-    return { itemId, quality: 0, qty: 0, label: '', dimmed: !tier || doc.progress.level < tier.level }
+    // The next tier always in full colour; one the Nível does not reach yet wears its Nível's medal (critic r1).
+    const level = tier && doc.progress.level < tier.level ? tier.level : undefined
+    return { itemId, quality: 0, qty: 0, label: '', level }
   }
 
   private showPaper(tool: ForgeTool): void {
@@ -215,6 +219,7 @@ export class CidaForge {
     for (let beat = 0; beat < beats; beat++) {
       scene.time.delayedCall(beat * beatMs, () => {
         audio.play(SOUND.pickaxe)
+        this.parts.beat()
         const sprite = this.parts.cidaSprite()
         if (!sprite) return
         const base = { x: sprite.scaleX, y: sprite.scaleY }

@@ -49,6 +49,8 @@ export const BAG = {
   cell: atDensity(BAG_SHEET_ART.cell),
   /** The count's corner from the cell's corner: 3 px clear of the slot's edge (critique 04 r4). */
   countInset: atDensity(2.5),
+  /** A forge tier's Nível medal sits this far in from the slot's top left (#170). */
+  levelInset: atDensity(3),
   /**
    * Quality stars (atelier icon 'estrela-selo') in a small row along the cell's top edge, the same slots for every
    * item (critique 01, round 2): the first star's middle from the cell's top left, and the step between stars. The
@@ -458,3 +460,15 @@ export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
 }
+
+/**
+ * A Nível as a small wood medal with its gold ring, the number in the count font: a friend's on their head (#195), a
+ * forge tier's Nível on its Bolsa slot (#170).
+ */
+export const LEVEL_PIP = {
+  key: 'nivel-pip',
+  size: atDensity(11),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
+  bounce: { scale: 1.2, ms: 160 },
+} as const

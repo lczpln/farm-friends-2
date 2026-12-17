@@ -78,6 +78,7 @@ import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { pieceNameOf } from '../world/pieceName'
 import { GrassBends } from '../world/GrassBends'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -90,7 +91,8 @@ import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { DonationBox } from '../village/DonationBox'
 import { CidaForge } from '../village/CidaForge'
-import { FORGE_FEEL } from '../constants/forge'
+import { ForgeBeat } from '../village/ForgeBeat'
+import { FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -342,6 +344,8 @@ export class VillageScene extends Phaser.Scene {
       flying: new FlyingIcons(this),
       lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
     })
+    const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
+    const forgeBeat = forgePiece ? new ForgeBeat(this, forgePiece) : undefined
     this.forge = new CidaForge({
       scene: this,
       room,
@@ -352,6 +356,7 @@ export class VillageScene extends Phaser.Scene {
       flying: new FlyingIcons(this),
       cidaHead: () => this.npcHeadOnScreen('cida'),
       cidaSprite: () => this.npcs.figureOf('cida')?.sprite,
+      beat: () => forgeBeat?.play(),
       frameCida: () => this.frameNpc('cida', FORGE_FEEL.cidaFromTop),
       unframe: () => this.walker?.recentre(),
     })

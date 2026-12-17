@@ -2,6 +2,9 @@ import { atDensity, BAR_ITEM_ID, type ForgeRefusal, type ForgeTool } from '@ff2/
 import { PAPER_INK } from './ui'
 import { TIER_NAMES } from './wilds'
 
+/** Dona Cida's forge piece on the village map (art/pieces/forja.json). */
+export const FORGE_PIECE = 'forja'
+
 /** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
 export const FORGE_ICON = 'barra-cobre'
 
@@ -76,6 +79,22 @@ export const FORGE_FEEL = {
   beatSquash: { x: 1.06, y: 0.94, ms: 90 },
   /** While the Forja is open the view glides so Dona Cida's head stands this share down the screen, above the papers. */
   cidaFromTop: 0.24,
+  /** On each beat the forge piece hops (world px), sparks fly off its anvil and its fire flares (critic r1). */
+  hop: atDensity(1),
+  hopMs: 80,
+  /** Where the anvil and the fire are, from the forja piece's pivot (world px, as PIECE_LIGHTS' forge). */
+  anvil: { x: 22, y: 22 },
+  fire: { x: 55, y: 5 },
+  sparks: 4,
+  spark: {
+    size: atDensity(1),
+    colours: [0xffb347, 0xff7a2a, 0xffe08a],
+    rise: atDensity(14),
+    spread: atDensity(10),
+    ms: 320,
+  },
+  /** The fire's bloom picture (BLOOM_LOOK.forge) at this scale and opacity, fading out. */
+  flare: { scale: 1.4, alpha: 0.9, ms: 300 },
   /** A missing amount blinks red this many times. */
   blinks: 2,
   blinkMs: 120,

@@ -30,7 +30,8 @@ export class ForgePaper {
   private readonly bars: Phaser.GameObjects.BitmapText
   private readonly maxed: Phaser.GameObjects.BitmapText
   private readonly forgeButton: PlankButton
-  private readonly lockedButton: PlankButton
+  /** "Nível 13" in brick red over the faint Forjar while the tier waits for it. */
+  private readonly levelLine: Phaser.GameObjects.BitmapText
   private shown: ForgeTool | null = null
   private locked = false
   /** What the player lacks for the shown tier: its cost stays brick red. */
@@ -64,11 +65,11 @@ export class ForgePaper {
     this.maxed = ink().setText(FORGE_TEXT.maxed)
     const { button } = FORGE_LOOK
     this.forgeButton = new PlankButton(scene, { text: FORGE_TEXT.forge }, button, depth + 2, () => {
-      if (this.shown) onForge(this.shown, { x: this.tool.x, y: this.tool.y })
+      if (!this.shown) return
+      if (this.locked) onLocked(this.shown)
+      else onForge(this.shown, { x: this.tool.x, y: this.tool.y })
     })
-    this.lockedButton = new PlankButton(scene, { text: FORGE_TEXT.level(0) }, button, depth + 2, () => {
-      if (this.shown) onLocked(this.shown)
-    })
+    this.levelLine = ink().setTint(FORGE_LOOK.shortInk)
     this.setVisible(false)
   }
 
@@ -79,12 +80,12 @@ export class ForgePaper {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     if (!this.isOpen) return false
     const onPaper = this.paper.parts.includes(gameObject as Phaser.GameObjects.Image)
-    return onPaper || this.forgeButton.owns(gameObject) || this.lockedButton.owns(gameObject)
+    return onPaper || this.forgeButton.owns(gameObject)
   }
 
   /** The Forjar plank on the screen (scripted checks), while it can be pressed. */
   buttonCentre(): ScreenPoint | undefined {
-    return this.isOpen && !this.locked && this.forgeButton.visible ? this.forgeButton.centre() : undefined
+    return this.isOpen && this.forgeButton.visible ? this.forgeButton.centre() : undefined
   }
 
   /** Where the costs are on the screen: coins and bars fly from them to Dona Cida. */
@@ -100,9 +101,10 @@ export class ForgePaper {
     this.write(tool, doc)
     const { width, padding, lineGap, button, aboveBag } = FORGE_LOOK
     const rowHeight = this.tool.displayHeight
-    const hasButton = this.forgeButton.visible || this.lockedButton.visible
+    const hasButton = this.forgeButton.visible
+    const levelLine = this.levelLine.visible ? lineGap + this.levelLine.height : 0
     const height = Math.ceil(
-      padding * 2 + this.title.height + lineGap + rowHeight + (hasButton ? lineGap + button.h : 0),
+      padding * 2 + this.title.height + lineGap + rowHeight + levelLine + (hasButton ? lineGap + button.h : 0),
     )
     const screenW = this.scene.scale.width
     const x = Math.round(Phaser.Math.Clamp(centreX - width / 2, padding, Math.max(padding, screenW - width - padding)))
@@ -145,7 +147,7 @@ export class ForgePaper {
     if (!tier) {
       this.locked = false
       this.forgeButton.setVisible(false)
-      this.lockedButton.setVisible(false)
+      this.levelLine.setVisible(false)
       return
     }
     const short = forgeShortfall(doc, tool)
@@ -155,9 +157,8 @@ export class ForgePaper {
     const have = Math.min(countOf(doc.inventory, tier.bars.itemId), tier.bars.qty)
     this.bars.setText(`${have}/${tier.bars.qty}`).setTint(this.costInk('bars'))
     this.locked = doc.progress.level < tier.level
-    this.lockedButton.setLabel(FORGE_TEXT.level(tier.level))
-    this.forgeButton.setVisible(!this.locked)
-    this.lockedButton.setVisible(this.locked).setAlpha(FORGE_LOOK.lockedAlpha)
+    this.levelLine.setText(FORGE_TEXT.level(tier.level)).setVisible(this.locked)
+    this.forgeButton.setVisible(true).setAlpha(this.locked ? FORGE_LOOK.lockedAlpha : 1)
   }
 
   /** The title on top; the tool and its costs in a row; the plank at the foot. */
@@ -191,9 +192,12 @@ export class ForgePaper {
       part.place(left)
       left += part.width + costGap
     }
-    const buttonY = middle + this.tool.displayHeight / 2 + lineGap + button.h / 2
-    this.forgeButton.setCentre(centreX, buttonY)
-    this.lockedButton.setCentre(centreX, buttonY)
+    let below = middle + this.tool.displayHeight / 2 + lineGap
+    if (this.levelLine.visible) {
+      this.levelLine.setPosition(Math.round(centreX - this.levelLine.width / 2), Math.round(below))
+      below += this.levelLine.height + lineGap
+    }
+    this.forgeButton.setCentre(centreX, below + button.h / 2)
   }
 
   private placeIcon(icon: Phaser.GameObjects.Image, left: number, middle: number): void {
@@ -215,7 +219,7 @@ export class ForgePaper {
   }
 
   private words(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
-    return [this.title, this.tool, this.coin, this.reis, this.bar, this.bars, this.maxed]
+    return [this.title, this.tool, this.coin, this.reis, this.bar, this.bars, this.maxed, this.levelLine]
   }
 
   private setVisible(visible: boolean): void {
@@ -223,7 +227,6 @@ export class ForgePaper {
     if (!visible) {
       for (const part of this.words()) part.setVisible(false)
       this.forgeButton.setVisible(false)
-      this.lockedButton.setVisible(false)
       return
     }
     this.title.setVisible(true)
