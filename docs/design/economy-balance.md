@@ -234,6 +234,18 @@ opens content: the bronze axe fells big trees and the bronze pickaxe breaks big 
 quartz and the deep layer. The hoe and the
 watering can grow in area, which fits the drag-to-paint controls (UI doc).
 
+**Dona Cida's forge in the game (#170, levels moved 2026-12-17 in #407).** The tables above are the old sim ladder; the
+game sells each tier at her forge at these Níveis, réis and bars (code: `FORGE_UPGRADES` in
+`packages/shared/src/constants/tools.ts`, which every screen, letter and the mine's pickaxe levels read). Prata and
+ouro moved up so the forge keeps selling past Nível 28 and the gold tiers fill Níveis 35 to 43; prices did not change.
+
+| Tool | Bronze | Prata | Ouro |
+|---|---|---|---|
+| Regador | 6, 1.000, 3 cobre | 16, 10.000, 6 prata | 35, 80.000, 10 ouro |
+| Enxada | 8, 1.500, 3 cobre | 19, 14.000, 6 prata | 37, 90.000, 10 ouro |
+| Picareta | 10, 2.500, 3 cobre | 22, 17.000, 6 prata | 41, 100.000, 10 ouro |
+| Machado | 11, 3.000, 3 cobre | 25, 20.000, 6 prata | 43, 110.000, 10 ouro |
+
 **Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
 any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,
 wooden 1.3, wool 1.6, jacarandá 2.0). For a nap to be worth lying down, sleeping must be clearly faster than
