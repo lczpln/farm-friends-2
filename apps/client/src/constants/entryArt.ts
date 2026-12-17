@@ -65,8 +65,8 @@ export const BAG_SHEET_ART = {
   border: 3,
   /** Paper margin around the grid (the bottom one is under the footer strip). */
   padding: 5,
-  /** The strip at the paper's foot that names the item tapped. */
-  footer: 14,
+  /** The strip at the paper's foot: the item tapped on one line, its receipt and amount on the next (#350). */
+  footer: 22,
 } as const
 const BAG_ROW_COUNTS = Array.from(
   { length: BAG_SHEET_ART.maxRows - BAG_SHEET_ART.minRows + 1 },
