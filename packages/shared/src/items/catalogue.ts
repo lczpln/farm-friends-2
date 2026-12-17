@@ -2,6 +2,8 @@ import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
 import { MATERIALS } from './materials'
+import { COOP_ITEM_ID } from './coop'
+import { EGG_BASE_PRICE } from '../constants/coop'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
 const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]))
@@ -35,6 +37,9 @@ for (const material of MATERIALS) {
 for (const id of ORE_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })
 }
+
+items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })
+items.set(COOP_ITEM_ID.ovo, { id: COOP_ITEM_ID.ovo, kind: ITEM_KIND.egg, name: 'Ovo', sellPrice: EGG_BASE_PRICE })
 
 export function cropById(id: string): CropSheet | undefined {
   return cropsById.get(id)

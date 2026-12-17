@@ -129,6 +129,7 @@ it was drawn by the same artist as that house.
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
   (05:00 Brasília) and their hits per rock, so never keep breakable state in the room. Ores: items `minerio-*`, kind `ore`.
+- Chicken coop rules (#228, #204, PlayerDoc v10): `PlayerDoc.coop` (`size` 0 = not built, `hens` each with one feeder `slot`, a `streak` and a `nest` egg tier, `silo`, `mealDay`). Rules in `packages/shared/src/coop/` (numbers in `constants/coop.ts`): `alimentar`/`pegarOvo`/`guardarNoSilo` commands; the night meal runs in the farm `tick` once per Brasília midnight passed (`settleCoop`): a fed hen's streak +1 and an egg of the streak's tier if her nest is empty, an unfed hen's streak goes to 0, then the silo fills empty slots. Items `racao` (not sold) and `ovo` (quality tiers, shipped like crops). `grindFeed` is the grinder rule, not a command until the grinder exists (#244). The room state's `hens` shows each hen's feeder and egg to visitors.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).
