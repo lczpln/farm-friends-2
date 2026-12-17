@@ -32,8 +32,8 @@ export interface FriendLineActions {
 /**
  * One line of the friends list: a section's heading over a hairline, or a person (their icon, their name, and on the
  * right "esperando", or accept and refuse buttons). A friend's line (#166) is taller: their head cut from their look
- * with a green dot while they play, the name and Nível over their farm's name, and the Visitar button. The sheet keeps one view per key and moves it when
- * the list changes, so a request accepted rides down into the friends.
+ * with a green dot while they play, the name over their farm and Nível, and the Visitar button. The sheet keeps one
+ * view per key and moves it when the list changes, so a request accepted rides down into the friends.
  */
 export class FriendLineView {
   line: FriendLine
@@ -51,6 +51,8 @@ export class FriendLineView {
   private portraitShown = ''
   /** What the name and farm were last cut for. */
   private fitted = ''
+  /** The Nível stands beside the name when both fit; a long name pushes it down beside the farm. */
+  private levelBesideName = true
   private readonly online: Pip
   private readonly rule: Phaser.GameObjects.Rectangle
   private readonly accept: WoodButton
@@ -274,8 +276,8 @@ export class FriendLineView {
   }
 
   /**
-   * A friend's line: the head on the left (the green dot on its rim while they play), the name with its Nível over the
-   * farm's name, the Visitar button on the right. Long names and farms are cut to fit, never under the button.
+   * A friend's line: the head on the left (the green dot on its rim while they play), the name over the farm's name
+   * and the Nível, the Visitar button on the right. Long names and farms are cut to fit, never under the button.
    */
   private placeFriend(
     line: Extract<FriendLine, { kind: 'friend' }>,
@@ -305,21 +307,22 @@ export class FriendLineView {
     const size = this.visit.size
     this.visit.setVisible(shown)
     this.visit.setCentre(left + width - size / 2, middle, alpha)
-    const textLeft = left + disc + FRIENDS_SHEET.gap
+    const textLeft = left + disc + FRIENDS_SHEET.headGap
     const textRight = left + width - size - FRIENDS_SHEET.gap
     const level = FRIENDS_TEXT.level(line.level)
     this.side.setText(level)
     this.fitTexts(line, textRight - textLeft)
     const textTop = Math.round(middle - (this.text.height + FRIENDS_SHEET.lineGap + this.farm.height) / 2)
     this.text.setVisible(shown).setPosition(textLeft, textTop).setAlpha(alpha)
+    const secondTop = textTop + this.text.height + FRIENDS_SHEET.lineGap
     this.side
       .setVisible(shown)
-      .setPosition(Math.round(textRight - this.side.width), textTop)
+      .setPosition(Math.round(textRight - this.side.width), this.levelBesideName ? textTop : secondTop)
       .setAlpha(alpha * FRIENDS_SHEET.quietAlpha)
     this.farm
       .setVisible(shown)
-      .setPosition(textLeft, textTop + this.text.height + FRIENDS_SHEET.lineGap)
-      .setAlpha(alpha * FRIENDS_SHEET.quietAlpha)
+      .setPosition(textLeft, secondTop)
+      .setAlpha(alpha * FRIENDS_SHEET.farmAlpha)
   }
 
   /** The friend's head: painted once per look, faded in over the backdrop when it is ready. */
@@ -340,17 +343,19 @@ export class FriendLineView {
   }
 
   /**
-   * Cuts the name (beside its Nível) and the farm to the room the line has; measured only when the words or the room
-   * change, not on every frame of a motion.
+   * Cuts the words to the room the line has: the name keeps the first line (players look for it) with the Nível
+   * beside it when both fit; a longer name pushes the Nível down beside the farm, which is cut first. Measured only when the words or the room change, not on every
+   * frame of a motion.
    */
   private fitTexts(line: Extract<FriendLine, { kind: 'friend' }>, room: number): void {
     const fitting = `${line.name}|${line.level}|${line.farm}|${room}`
     if (fitting === this.fitted) return
     this.fitted = fitting
-    const nameRoom = room - this.side.width - FRIENDS_SHEET.gap
+    const beside = this.side.width + FRIENDS_SHEET.gap
     const measure = (font: Phaser.GameObjects.BitmapText) => (text: string) => font.setText(text).width
-    this.text.setText(fitText(line.name, nameRoom, measure(this.text)))
-    this.farm.setText(fitText(line.farm, room, measure(this.farm)))
+    this.levelBesideName = measure(this.text)(line.name) + beside <= room
+    this.text.setText(fitText(line.name, room, measure(this.text)))
+    this.farm.setText(fitText(line.farm, this.levelBesideName ? room : room - beside, measure(this.farm)))
   }
 
   /** The sheet is gone: nothing shows until it is laid out again. */

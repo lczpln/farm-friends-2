@@ -44,10 +44,15 @@ export const FRIENDS_SHEET = {
   listGap: atDensity(FRIENDS_SHEET_ART.listGap),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
-  /** A friend's line is taller (#166): their head, the name over the farm's name, and the Visitar button. */
-  friendLine: atDensity(24),
+  /** A friend's line is taller (#166): their head, the name over the farm's name, and the Visitar button; heads keep
+   * room between them (critic r1). */
+  friendLine: atDensity(27),
   /** Between the name and the farm's name under it. */
   lineGap: atDensity(1),
+  /** Between a friend's head (and its green dot) and the words. */
+  headGap: atDensity(5),
+  /** A friend's farm is lighter than the name, but still read at a glance on the phone (critic r1). */
+  farmAlpha: 0.78,
   heading: atDensity(12),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
@@ -81,7 +86,8 @@ export const FRIEND_PORTRAIT = {
 /** The green dot on a friend's head while they are playing (#166): the Bolsa pip's green, as big as the medal's dot. */
 export const FRIEND_ONLINE_PIP = {
   key: 'amigo-online',
-  size: atDensity(7),
+  /** Small enough to stay on the head's rim, clear of the words (critic r1). */
+  size: atDensity(5),
   rimWidth: atDensity(1),
   colours: { fill: 0x6cc24a, light: 0xb4ec7c, rim: 0x2f5a1a },
   bounce: { scale: 1.5, ms: 160 },
@@ -130,8 +136,8 @@ export const FRIENDS_ICON = {
   /** A request: a letter, received or sent. */
   request: 'carta',
   friend: 'coracao',
-  /** Visitar (#166): the walk bubble's footprints, "go there". */
-  visit: 'andar',
+  /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
+  visit: 'seta-direita',
 } as const
 
 /** The friends UI's words (pt-BR). */
