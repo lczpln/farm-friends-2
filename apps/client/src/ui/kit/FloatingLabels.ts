@@ -28,6 +28,11 @@ export class FloatingLabels {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
+  /** The texts on show now (scripted checks). */
+  shownTexts(): string[] {
+    return [...this.live].map((label) => label.text.text)
+  }
+
   /** A label rises from `at` (its middle) and is cut at the end; a notice may stay up longer. */
   rise(message: string, at: ScreenPoint, iconId?: string, durationMs: number = FLOAT_LABEL.riseMs): void {
     const label = this.show(message, at, iconId)

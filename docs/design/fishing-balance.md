@@ -5,23 +5,23 @@ needs no level, prices/rarity/difficulty/landing odds and XP ("Aprovado"), spots
 quality from size, and baits ("Sim"), records, the weekly contest and the piracema ("Sim"). Still open: the two new
 fight kinds.
 Builds on `game-design.md` section 8 (rhythm minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
-(the pesca craft opens spots and fish). Numbers: `tools/fish/fish-catalogue.ts` (prints these tables; `--check`
+(one Nível since #404: it opens rods and spots, and fishing feeds it). Numbers: `tools/fish/fish-catalogue.ts` (prints these tables; `--check`
 asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never hand-edit the tables: change the script and paste its output.
 
 ## Rules
 
-- **Fishing is a side income, never the core.** With a player's best rod, the best spot open at the pesca level a
-  casual player has at that rod's Nível pays 15–35 % of what farming pays per energy. At level 1 (bamboo rod) it pays
+- **Fishing is a side income, never the core.** With a player's best rod, the best spot open at that rod's Nível pays
+  15–35 % of what farming pays per energy. At level 1 (bamboo rod) it pays
   more than the first crops: the river farm's head start.
 - **Each rod tier is worth buying:** it opens fish that pay more, and the top tier draws big fish twice as often.
 - **Harder fish escape more and pay more**, so a rare catch feels like a prize. Commons stay cheap: they are for the
   kitchen (peixe frito, moqueca), repairs and the fair's requests.
-- **Quality is size.** A bigger fish of its species is a better quality; pesca level, bait and a perfect catch push
-  the size up.
+- **Quality is size.** A bigger fish of its species is a better quality; bait and a perfect catch push the size up.
 - **A home spot filters the pool.** The public river has a bit of everything; a farm's own spot has only its group,
   so its prize fish bite at least twice as often there.
 - **Bait chooses fish, it does not multiply profit.**
-- **The farm level (Nível) opens rods; the pesca craft (1–10) opens spots and fish** (`levels.md`).
+- **The Nível opens rods and spots** (`levels.md`, #404: no pesca craft). Fishing gives Nível XP as side work, and
+  the garden gives at least 2.35× its XP per energy.
 
 ## Rods
 
@@ -34,36 +34,36 @@ asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never 
 
 ## Spots
 
-| Spot | Pesca | Who fishes there |
+| Spot | Nível | Who fishes there |
 |---|---|---|
 | Rio do quintal | 1 | rio farms, in their own yard from day 1 |
-| Rio da estrada | 1 | everyone: the public river on the map outside the farm, reached after the bridge repair. Mixes the river's fish with the corredeira's (from pesca 3) and the lagoa's (from pesca 5) |
-| Corredeira | 3 | serra farms, on their own land |
-| Lagoa | 5 | mata farms, on their own land |
-| Barco do Seu Zeca | 7 | everyone, from the village dock; group boat for 2–4 players; Seu Zeca's letter at pesca 7. The pirarucu needs two at once |
+| Rio da estrada | 18 | everyone: the public river on the map outside the farm, reached after the bridge repair (Nível 18, #275). Mixes the river's fish with the corredeira's and the lagoa's, all from the day it opens |
+| Corredeira | 5 | serra farms, on their own land |
+| Lagoa | 12 | mata farms, on their own land, with the vara de bronze |
+| Barco do Seu Zeca | 30 | after the beta (#329): everyone, from the village dock; group boat for 2–4 players. The pirarucu needs two at once |
 
-A player can also fish at a friend's farm with the owner's ok: craft XP and farm XP as at home, and the fish belongs
-to whoever caught it (it is not stealing). Campo farms have no water of their own and fish at the public river.
+A player can also fish at a friend's farm with the owner's ok: Nível XP as at home, and the fish belongs
+to whoever caught it (it is not stealing). Campo farms have no water of their own and fish at the public river, from Nível 18.
 
 ## Species
 
 Weights are the odds at a spot, by day / by night (0 never bites then). At the public river, a fish of the corredeira
-or the lagoa bites only from the pesca level shown. Price is at quality Comum. Fight kinds: `calm`, `deep`, `jump`,
+or the lagoa bites there as soon as the river opens (Nível 18). Price is at quality Comum. Fight kinds: `calm`, `deep`, `jump`,
 `vanish`, `heavy` are the prototype's; `nibble` and `strike` are new. Each is a rhythm pattern (section "Minigame").
 
-| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Vara mínima | Tamanho | Preço Comum | Pesca XP extra |
+| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Vara mínima | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |
 |---|---|---|---|---|---|---|---|---|
 | Lambari | comum | rio 40/10, estrada 40/15, corredeira 30/20 | calm | ★ | bambu | 8–15 cm | 6 | +0 |
 | Tilápia | comum | rio 30/10, estrada 30/10, lagoa 30/15 | calm | ★ | bambu | 20–35 cm | 11 | +0 |
 | Cará | comum | rio 10/5, estrada 10/5, lagoa 30/20 | nibble | ★ | bambu | 10–20 cm | 10 | +0 |
 | Piau | comum | rio 20/15, estrada 20/15, corredeira 15/10, barco 25/15 | nibble | ★★ | bambu | 20–40 cm | 14 | +0.1 |
-| Cascudo | comum | estrada 10/10 (pesca 3), corredeira 35/35 | deep | ★★ | bambu | 15–30 cm | 16 | +0.1 |
+| Cascudo | comum | estrada 10/10, corredeira 35/35 | deep | ★★ | bambu | 15–30 cm | 16 | +0.1 |
 | Bagre | comum | rio 0/35, estrada 0/30, barco 0/30 | deep | ★★ | bambu | 30–60 cm | 18 | +0.1 |
 | Mandi | comum | rio 0/25, estrada 0/20 | nibble | ★★ | bambu | 15–30 cm | 17 | +0.1 |
 | Traíra | incomum | rio 2/3, estrada 2/3, lagoa 12/20 | strike | ★★★ | bronze | 30–60 cm | 65 | +0.3 |
-| Dourado | raro | rio 1/0, estrada 1/0.5 (pesca 3), corredeira 3/1, barco 4/2 | jump | ★★★★ | bronze | 50–100 cm | 175 | +0.5 |
-| Pacu | raro | estrada 3.8/3.8 (pesca 5), lagoa 5.5/5.5 | heavy | ★★★ | prata | 30–60 cm | 1200 | +0.3 |
-| Tucunaré | raro | estrada 2.2/0.8 (pesca 5), lagoa 3.5/1.5 | strike | ★★★★ | prata | 30–70 cm | 2000 | +0.5 |
+| Dourado | raro | rio 1/0, estrada 1/0.5, corredeira 3/1, barco 4/2 | jump | ★★★★ | bronze | 50–100 cm | 175 | +0.5 |
+| Pacu | raro | estrada 3.8/3.8, lagoa 5.5/5.5 | heavy | ★★★ | prata | 30–60 cm | 1200 | +0.3 |
+| Tucunaré | raro | estrada 2.2/0.8, lagoa 3.5/1.5 | strike | ★★★★ | prata | 30–70 cm | 2000 | +0.5 |
 | Pintado | raro | barco 3/4 | heavy | ★★★★ | prata | 80–150 cm | 2000 | +0.5 |
 | Arraia | muito raro | barco 0.6/1 | vanish | ★★★★★ | prata | 50–100 cm | 6200 | +0.8 |
 | Pirarucu | lendário | barco 0.08/0.08 | heavy | ★★★★★ | ouro | 150–300 cm | 88000 | +0.8 |
@@ -78,65 +78,57 @@ the escapes (ouro: a ★★★★★ fish escapes 34 % instead of 50 %).
 The old game's four qualities and price multipliers: Comum ×1, Bom ×1.25, Ótimo ×1.75, Perfeito ×2.5. Each landed fish
 draws a size in its species' range; the size sets the quality. With no help the odds are the crops' 60/25/12/3 %.
 
-- **Pesca level:** the craft's +3 % per level pushes the size up.
 - **Bait:** massa de fubá and isca de fruta a little (+10 %), isca boa more (+30 %).
 - **Perfect catch** (no miss, no tap on a feint in the rhythm fight): one quality higher. A fair player lands about 30 % this way.
 
 Odds per landed fish, perfect catches counted:
 
-| Pesca | Isca | Comum | Bom | Ótimo | Perfeito | Preço médio |
-|---|---|---|---|---|---|---|
-| 1 | Minhoca | 42% | 36% | 16% | 7% | ×1.31 |
-| 1 | Massa de fubá | 40% | 36% | 17% | 7% | ×1.33 |
-| 1 | Isca boa | 36% | 36% | 19% | 8% | ×1.36 |
-| 5 | Minhoca | 40% | 36% | 17% | 7% | ×1.33 |
-| 5 | Massa de fubá | 38% | 36% | 19% | 8% | ×1.35 |
-| 5 | Isca boa | 34% | 36% | 21% | 9% | ×1.38 |
-| 10 | Minhoca | 37% | 36% | 19% | 8% | ×1.36 |
-| 10 | Massa de fubá | 35% | 36% | 20% | 9% | ×1.37 |
-| 10 | Isca boa | 31% | 36% | 22% | 10% | ×1.41 |
+| Isca | Comum | Bom | Ótimo | Perfeito | Preço médio |
+|---|---|---|---|---|---|
+| Minhoca | 42% | 36% | 16% | 7% | ×1.31 |
+| Massa de fubá | 40% | 36% | 17% | 7% | ×1.33 |
+| Isca boa | 36% | 36% | 19% | 8% | ×1.36 |
 
 Prices were lowered 20 % from the first pass so the 15–35 % rule holds with quality counted.
 
 ## What it pays: réis per energy (day / night)
 
-A cast costs 2 energy. Pesca level in each column is a casual player's at that Nível (`economy-sim.ts`, mata casual:
-pesca 2 at Nível 8, 5 at Nível 18, 8 at Nível 30; a rio farm runs 1–2 levels ahead). Quality counted, no bait.
+A cast costs 2 energy. Quality counted, no bait; the spot's Nível in brackets.
 
-| Lugar (pesca) | Vara de bambu (Nível 1) | Vara de bronze (Nível 8) | Vara de prata (Nível 18) | Vara de ouro (Nível 30) |
+| Lugar (Nível) | Vara de bambu (Nível 1) | Vara de bronze (Nível 8) | Vara de prata (Nível 18) | Vara de ouro (Nível 30) |
 |---|---|---|---|---|
 | Rio do quintal (1) | 6 / 9 | 7 / 10 | 7 / 10 | 8 / 10 |
-| Rio da estrada (1) | 6 / 8 | 6 / 9 | 47 / 39 | 49 / 41 |
-| Corredeira (3) | 7 / 7 | 10 / 9 | 10 / 9 | 13 / 10 |
-| Lagoa (5) | 7 / 6 | 11 / 17 | 98 / 99 | 102 / 102 |
-| Barco do Seu Zeca (7) | 8 / 10 | 18 / 13 | 153 / 136 | 410 / 350 |
+| Rio da estrada (18) | 6 / 8 | 7 / 10 | 46 / 38 | 47 / 39 |
+| Corredeira (5) | 7 / 7 | 10 / 9 | 10 / 9 | 13 / 10 |
+| Lagoa (12) | 7 / 6 | 11 / 17 | 97 / 97 | 99 / 99 |
+| Barco do Seu Zeca (30) | 8 / 10 | 18 / 13 | 151 / 133 | 398 / 339 |
 | Lavoura no Nível da vara | 3 | 28 | 307 | 1370 |
 
-The rule, at the best spot open at that pesca level (a friend's or the public one counts):
+The rule, at the best spot open at the rod's Nível (a friend's or the public one counts):
 
-| Vara | Nível | Pesca | Melhor lugar aberto | Réis por energia | % da lavoura no nível | Pesca XP por energia |
-|---|---|---|---|---|---|---|
-| Vara de bambu | 1 | 1 | Rio do quintal (noite) | 8.8 | 294% | 0.38 |
-| Vara de bronze | 8 | 2 | Rio do quintal (noite) | 9.7 | 35% | 0.39 |
-| Vara de prata | 18 | 5 | Lagoa (noite) | 99.0 | 32% | 0.41 |
-| Vara de ouro | 30 | 8 | Barco do Seu Zeca | 410.2 | 30% | 0.45 |
+| Vara | Nível | Melhor lugar aberto | Réis por energia | % da lavoura no nível | XP por energia (% da horta) |
+|---|---|---|---|---|---|
+| Vara de bambu | 1 | Rio do quintal (noite) | 8.8 | 294% | 37% |
+| Vara de bronze | 8 | Corredeira | 9.8 | 35% | 37% |
+| Vara de prata | 18 | Lagoa (noite) | 97.3 | 32% | 39% |
+| Vara de ouro | 30 | Barco do Seu Zeca | 398.2 | 29% | 42% |
 
 The home river stays a small steady income (better at night: bagre, mandi). A rio casual has about 1.7× the coins on
 days 1–3 at the same level (PR 8's sim with these fish still passes its checks).
 
 ## Home spot or public river
 
-With the vara de prata and pesca 5, the public river pays 15 % of farming and the lagoa 32 %. Prize fish, one catch in
+With the vara de prata, the public river pays 14.96 % of farming (15 % before the pesca size bonus went, #404) and the lagoa 32 %. Prize fish, one catch in
 N casts:
 
 | Peixe | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |
 |---|---|---|
 | Cascudo | Corredeira: 3 | 12 |
-| Dourado | Rio do quintal: 148 | 162 |
+| Dourado | Corredeira: 40 | 162 |
 | Pacu | Lagoa: 17 | 37 |
 | Tucunaré | Lagoa: 32 | 74 |
 
-The corredeira's own fish are commons and the dourado; serra farms' edge there is early access (pesca 3) and the
+The corredeira's own fish are commons and the dourado; serra farms' edge there is early access (Nível 5) and the
 cascudo for the kitchen and repairs.
 
 ## Bait
@@ -155,10 +147,10 @@ Réis per energy at each rod's best open spot, and the change against minhoca (b
 
 | Isca | Vara de bambu: melhor lugar | Vara de bronze: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
 |---|---|---|---|---|
-| Minhoca | 9 (+0%) | 10 (+0%) | 99 (+0%) | 410 (+0%) |
-| Massa de fubá | 9 (+0%) | 10 (-1%) | 113 (+14%) | 319 (-22%) |
-| Isca de fruta | 9 (+1%) | 10 (+0%) | 130 (+31%) | 319 (-22%) |
-| Isca boa (60 réis) | -18 (-307%) | -17 (-275%) | 106 (+7%) | 509 (+24%) |
+| Minhoca | 9 (+0%) | 10 (+0%) | 97 (+0%) | 398 (+0%) |
+| Massa de fubá | 9 (+0%) | 10 (+0%) | 111 (+14%) | 311 (-22%) |
+| Isca de fruta | 9 (+1%) | 10 (+0%) | 128 (+31%) | 311 (-22%) |
+| Isca boa (60 réis) | -18 (-307%) | -16 (-264%) | 104 (+7%) | 495 (+24%) |
 
 The isca boa loses money with the bamboo and iron rods and pays with the best one: a late-game item with one price.
 A bait that draws commons can cost money at the boat (massa and fruta draw piau there).
@@ -180,12 +172,12 @@ lendário ~65 (about three quarters of a day of a casual's income, before qualit
 
 ## XP
 
-- **Farm XP (Nível):** as `levels.md`: 10 % of the newest seed's XP per energy, per energy spent casting. A rare
-  catch gives no farm-XP bonus (Lucas, 2026-12-06): it already pays in réis, and a bonus would let fishers outlevel
-  farmers.
-- **Pesca XP:** `levels.md`'s 0.35 per energy, plus a bonus per catch by difficulty (species table), plus 10 the first
-  time a species is caught (the fisher's album). On average 0.38–0.45 per energy. `levels.md`'s sim still passes
-  with 0.50.
+One Nível (#404, owner 2026-12-17): all fishing XP goes to the Nível.
+- **Each cast:** side work, 35 % of the newest seed's XP per energy, per energy spent casting (`levels.md`).
+- **Each landed fish:** its difficulty's share of the cast's XP on top (species table: +0 to +0.8).
+- **First of a species** (the fisher's album): the side XP of 10 energy, once.
+
+On average 37–42 % of the garden's XP per energy (rule table); the garden stays at least 2.35× ahead.
 
 ## Records and the weekly contest
 

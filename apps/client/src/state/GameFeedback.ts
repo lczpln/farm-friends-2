@@ -10,6 +10,8 @@ export interface FeedbackEvents {
   toolStowed: { iconId: string; screenX: number; screenY: number }
   /** What the server rolled for a harvest of this player's: its stars and the XP it gave (`restedXp` of it doubled). */
   harvestJudged: { stars: number; xp: number; restedXp: number; screenX: number; screenY: number }
+  /** Nível XP from work outside the garden (cut, break, fish; #404), on the server's answer: rises and flies into the Nível. */
+  earned: { xp: number; screenX: number; screenY: number }
   /** The server raised the player's Nível. */
   levelUp: { from: number; to: number }
   /** A piece of plot work spent energy. */

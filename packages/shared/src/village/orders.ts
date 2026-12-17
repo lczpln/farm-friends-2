@@ -1,7 +1,7 @@
 import { ORDERS } from '../constants/orders'
 import { bitePool } from '../fishing/bitePool'
-import { fishItemId, spotOf } from '../fishing/catalogue'
-import { homeSpotOf, rodOfDoc } from '../fishing/fishing'
+import { fishItemId } from '../fishing/catalogue'
+import { homeSpotOf, rodOfDoc, spotLockedUntil } from '../fishing/fishing'
 import { addItem, removeItem, totalOf } from '../inventory/inventory'
 import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
@@ -64,14 +64,13 @@ function candidatesFor(doc: PlayerDoc, want: (typeof WANTS)[OrderNpc][number]): 
   return [{ itemId: want, maxQty: ORDERS.maxMaterials }]
 }
 
-/** Fish the farm's own water gives this player's rod and pesca, by day or by night; none on a farm without water. */
+/** Fish the farm's own water gives this player's rod, by day or by night, once their Nível opens it; none without water. */
 function catchableFish(doc: PlayerDoc): string[] {
   const spot = homeSpotOf(doc)
-  const pesca = doc.crafts.pesca.level
-  if (!spot || spotOf(spot).pesca > pesca) return []
+  if (!spot || spotLockedUntil(doc, spot) !== null) return []
   const rod = rodOfDoc(doc).id
   const ids = new Set<string>()
-  for (const night of [false, true]) for (const [fish] of bitePool(spot, rod, night, pesca)) ids.add(fishItemId(fish))
+  for (const night of [false, true]) for (const [fish] of bitePool(spot, rod, night)) ids.add(fishItemId(fish))
   return [...ids]
 }
 

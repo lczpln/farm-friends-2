@@ -1,12 +1,14 @@
 import {
-  biteWindowMs,
+  BITE_WINDOW_MS,
   FARM_COMMAND,
   FARM_REFUSAL,
   FIGHT_STATE,
   fishOf,
+  homeSpotOf,
   rodOfDoc,
   RhythmFight,
   RING_TARGET,
+  spotLockedUntil,
   TAP_RESULT,
   tileToWorld,
   vec2,
@@ -18,6 +20,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import type { XpTally } from '../farm/XpTally'
 import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
@@ -49,6 +52,8 @@ export interface FishingHooks {
   toScreen: ToScreen
   /** A cast was refused for lack of energy (#293). */
   noEnergy: () => void
+  /** Summed Nível XP of a cast and its catch (#404). */
+  xp: XpTally
 }
 
 /**
@@ -71,6 +76,11 @@ export class FishingSpot {
   private lastReel: { hookMs: number; taps: number[] } | undefined
   private endedAt = Number.NEGATIVE_INFINITY
   private readonly bobberWorld = vec2()
+  /** The reel's answer came (its Nível XP is in hooks.xp) and the caught fish has left the screen, for the "+XP". */
+  private reelAnswered = false
+  private catchShown = false
+  /** Where the caught fish was before it flew into the bag (screen px), where its "+XP" rises; the bobber if none. */
+  private xpFrom: ScreenPoint | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -110,10 +120,13 @@ export class FishingSpot {
     if (this.active) return false
     this.retries = 0
     this.lastReel = undefined
+    this.reelAnswered = false
+    this.catchShown = false
+    this.xpFrom = undefined
     const outcome = this.session.run({ type: FARM_COMMAND.cast })
     if (outcome.refusal) {
       if (outcome.refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-      else this.toast.show(FISHING_TEXT.refused[outcome.refusal] ?? FISHING_TEXT.escaped.gone)
+      else this.toast.show(this.refusalText(outcome.refusal))
       return false
     }
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
@@ -186,7 +199,7 @@ export class FishingSpot {
   }
 
   private biteWindow(): number {
-    return biteWindowMs(this.session.store.doc.crafts.pesca.level)
+    return BITE_WINDOW_MS
   }
 
   private bite(): void {
@@ -243,19 +256,30 @@ export class FishingSpot {
     if (!result.landed) {
       this.toast.show(FISHING_TEXT.escaped[result.escape ?? 'gone'])
       this.hooks.play(SOUND.denied)
+      this.caughtShown(undefined)
       return
     }
     const name = fishOf(result.fishId)?.name ?? result.fishId
-    this.view.popCatch(result.itemId!, FISHING_TEXT.caught(name, result.sizeCm ?? 0), (from) =>
-      this.hooks.landed(result, from),
-    )
+    this.view.popCatch(result.itemId!, FISHING_TEXT.caught(name, result.sizeCm ?? 0), (from) => {
+      this.hooks.landed(result, from)
+      this.caughtShown(from)
+    })
     // The bonus is its own notice under the top bar; the name and size stay with the fish.
     const bonus = result.perfect ? FISHING_TEXT.perfectCatch : result.firstCatch ? FISHING_TEXT.firstCatch : null
     if (bonus) this.toast.show(bonus, result.itemId)
   }
 
   private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {
-    if (command.type !== FARM_COMMAND.cast || this.state !== FISHING_STATE.casting || !outcome.cast) return
+    if (command.type === FARM_COMMAND.reel) {
+      // The cast's and the catch's Nível XP rise together once the server answered and the fish left for the bag (#404).
+      this.hooks.xp.add(outcome.xpGain)
+      this.reelAnswered = true
+      this.showXp()
+      return
+    }
+    if (command.type !== FARM_COMMAND.cast) return
+    if (this.hooks.xp.add(outcome.xpGain)) this.hooks.xp.flush(this.hooks.toScreen(this.bobberWorld))
+    if (this.state !== FISHING_STATE.casting || !outcome.cast) return
     this.line = outcome.cast
     this.state = FISHING_STATE.waiting
   }
@@ -270,8 +294,42 @@ export class FishingSpot {
     }
     if (this.state !== FISHING_STATE.casting) return
     if (refusal === FARM_REFUSAL.noEnergy) this.hooks.noEnergy()
-    else this.toast.show(FISHING_TEXT.refused[refusal] ?? FISHING_TEXT.escaped.gone)
+    else this.toast.show(this.refusalText(refusal))
     this.stop()
+  }
+
+  /** The catch's show is over (the fish flew from `from` into the bag, or got away): its "+XP" may rise. */
+  private caughtShown(from: ScreenPoint | undefined): void {
+    this.catchShown = true
+    this.xpFrom = from
+    this.showXp()
+  }
+
+  private showXp(): void {
+    if (!this.reelAnswered || !this.catchShown) return
+    this.hooks.xp.flush(this.xpFrom ?? this.hooks.toScreen(this.bobberWorld))
+    this.reelAnswered = false
+    this.catchShown = false
+    this.xpFrom = undefined
+  }
+
+  /** The Nível the farm's own water opens at, or null when it is open (#404) or the farm has none. */
+  lockedUntil(): number | null {
+    const doc = this.session.store.doc
+    const spot = homeSpotOf(doc)
+    return spot ? spotLockedUntil(doc, spot) : null
+  }
+
+  /** A greyed Pescar bubble was tapped: it says the Nível the water opens at (the bubble shakes, the sound is the scene's). */
+  refuseLocked(): void {
+    const level = this.lockedUntil()
+    if (level !== null) this.toast.show(FISHING_TEXT.locked(level))
+  }
+
+  private refusalText(refusal: string): string {
+    const level = this.lockedUntil()
+    if (refusal === FARM_REFUSAL.spotLocked && level !== null) return FISHING_TEXT.locked(level)
+    return FISHING_TEXT.refused[refusal] ?? FISHING_TEXT.escaped.gone
   }
 
   private stop(): void {

@@ -11,6 +11,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
+import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { FarmerPin } from '../ui/FarmerPin'
 import type { ToolChip } from '../ui/hud/ToolChip'
 import type { Toast } from '../ui/kit/Toast'
@@ -48,6 +49,7 @@ export interface FarmDebugParts {
   hud: FarmHud
   gifts: GiftFlow
   costTag: EnergyCostTag
+  labels: FloatingLabels
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
 }
@@ -84,6 +86,11 @@ export class FarmDebugView {
 
   get bagPanel(): BagPanel {
     return this.parts().bag
+  }
+
+  /** The floating labels on show ("-2", "+4 XP"). */
+  get floatingTexts(): string[] {
+    return this.parts().labels.shownTexts()
   }
 
   get energyTag(): EnergyCostTag {

@@ -70,7 +70,7 @@ export const FARM_REFUSAL = {
   notEnoughItems: 'not-enough-items',
   notEnoughMoney: 'not-enough-money',
   noWater: 'no-water',
-  pescaTooLow: 'pesca-too-low',
+  spotLocked: 'spot-locked',
   noBite: 'no-bite',
   notFishing: 'not-fishing',
   tooSoon: 'too-soon',

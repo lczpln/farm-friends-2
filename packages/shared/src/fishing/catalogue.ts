@@ -27,28 +27,28 @@ export type SpotId = 'rio' | 'estrada' | 'corredeira' | 'lagoa' | 'barco'
 export interface Spot {
   id: SpotId
   name: string
-  pesca: number // pesca craft level that opens it
+  level: number // Nível that opens it (#404: no pesca craft)
   where: string
 }
 export const SPOTS: readonly Spot[] = [
-  { id: 'rio', name: 'Rio do quintal', pesca: 1, where: 'rio farms only, from day 1' },
+  { id: 'rio', name: 'Rio do quintal', level: 1, where: 'rio farms only, from day 1' },
   {
     id: 'estrada',
     name: 'Rio da estrada',
-    pesca: 1,
-    where: 'public, on the map outside the farm; everyone after the bridge repair',
+    level: 18,
+    where: 'public, on the map outside the farm; everyone after the bridge repair (Nível 18), every fish at once',
   },
-  { id: 'corredeira', name: 'Corredeira', pesca: 3, where: "serra farms' own land" },
-  { id: 'lagoa', name: 'Lagoa', pesca: 5, where: "mata farms' own land" },
+  { id: 'corredeira', name: 'Corredeira', level: 5, where: "serra farms' own land" },
+  { id: 'lagoa', name: 'Lagoa', level: 12, where: "mata farms' own land, with the vara de bronze" },
   {
     id: 'barco',
     name: 'Barco do Seu Zeca',
-    pesca: 7,
+    level: 30,
     where: "village dock, everyone; group boat 2-4 players; Seu Zeca's letter",
   },
 ]
 export const spotOf = (id: SpotId): Spot => SPOTS.find((s) => s.id === id)!
-/** Fish of a home spot's group bite at the public river from that spot's pesca level (corredeira 3, lagoa 5). */
+/** The public river (Rio da estrada): every fish of its table bites there from the day it opens. */
 export const PUBLIC_SPOT: SpotId = 'estrada'
 
 /** The fight kinds: each is a rhythm pattern (fishing-balance.md "Minigame"; nibble and strike decided 2026-12-09). */
@@ -78,7 +78,6 @@ export interface Fish {
   price: number // réis at quality Comum
   spots: SpotWeights
   rarity: string // as the player sees it
-  publicPesca: number // pesca level from which it bites at the public river
 }
 /**
  * The fish's rhythm in the fight (minigame C): seconds a ring takes to close at the base tempo, and how many perfect
@@ -101,7 +100,6 @@ export const FISH: readonly Fish[] = [
     price: 6,
     spots: { rio: [40, 10], estrada: [40, 15], corredeira: [30, 20] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'tilapia',
@@ -114,7 +112,6 @@ export const FISH: readonly Fish[] = [
     price: 11,
     spots: { rio: [30, 10], estrada: [30, 10], lagoa: [30, 15] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'cara',
@@ -127,7 +124,6 @@ export const FISH: readonly Fish[] = [
     price: 10,
     spots: { rio: [10, 5], estrada: [10, 5], lagoa: [30, 20] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'piau',
@@ -140,7 +136,6 @@ export const FISH: readonly Fish[] = [
     price: 14,
     spots: { rio: [20, 15], estrada: [20, 15], corredeira: [15, 10], barco: [25, 15] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'cascudo',
@@ -153,7 +148,6 @@ export const FISH: readonly Fish[] = [
     price: 16,
     spots: { estrada: [10, 10], corredeira: [35, 35] },
     rarity: 'comum',
-    publicPesca: 3,
   },
   {
     id: 'bagre',
@@ -166,7 +160,6 @@ export const FISH: readonly Fish[] = [
     price: 18,
     spots: { rio: [0, 35], estrada: [0, 30], barco: [0, 30] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'mandi',
@@ -179,7 +172,6 @@ export const FISH: readonly Fish[] = [
     price: 17,
     spots: { rio: [0, 25], estrada: [0, 20] },
     rarity: 'comum',
-    publicPesca: 1,
   },
   {
     id: 'traira',
@@ -192,7 +184,6 @@ export const FISH: readonly Fish[] = [
     price: 65,
     spots: { rio: [2, 3], estrada: [2, 3], lagoa: [12, 20] },
     rarity: 'incomum',
-    publicPesca: 1,
   },
   {
     id: 'dourado',
@@ -205,7 +196,6 @@ export const FISH: readonly Fish[] = [
     price: 175,
     spots: { rio: [1, 0], estrada: [1, 0.5], corredeira: [3, 1], barco: [4, 2] },
     rarity: 'raro',
-    publicPesca: 3,
   },
   {
     id: 'pacu',
@@ -218,7 +208,6 @@ export const FISH: readonly Fish[] = [
     price: 1200,
     spots: { estrada: [3.8, 3.8], lagoa: [5.5, 5.5] },
     rarity: 'raro',
-    publicPesca: 5,
   },
   {
     id: 'tucunare',
@@ -231,7 +220,6 @@ export const FISH: readonly Fish[] = [
     price: 2000,
     spots: { estrada: [2.2, 0.8], lagoa: [3.5, 1.5] },
     rarity: 'raro',
-    publicPesca: 5,
   },
   {
     id: 'pintado',
@@ -244,7 +232,6 @@ export const FISH: readonly Fish[] = [
     price: 2000,
     spots: { barco: [3, 4] },
     rarity: 'raro',
-    publicPesca: 1,
   },
   {
     id: 'arraia',
@@ -257,7 +244,6 @@ export const FISH: readonly Fish[] = [
     price: 6200,
     spots: { barco: [0.6, 1] },
     rarity: 'muito raro',
-    publicPesca: 1,
   },
   {
     id: 'pirarucu',
@@ -270,7 +256,6 @@ export const FISH: readonly Fish[] = [
     price: 88000,
     spots: { barco: [0.08, 0.08] },
     rarity: 'lendário',
-    publicPesca: 1,
   },
 ]
 /** The best rod draws big fish (80 cm or more) more often: "peixe grande" of PR 7's rod tiers. */
@@ -282,7 +267,6 @@ export const BIG_FISH_FACTOR: Readonly<Record<RodId, number>> = { bambu: 1, bron
  * cut points give the crops' base odds 60/25/12/3 %; a bonus pushes sizes up.
  */
 export const QUALITY_CUTS = [0.6, 0.85, 0.97] as const
-export const SIZE_BONUS_PER_PESCA = 0.03 // the pesca craft's +3 % per level (levels.md) goes to size
 export const PERFECT_CATCH_STEPS = 1 // a perfect catch lands one quality higher (Perfeito stays Perfeito)
 
 export interface Bait {
@@ -339,12 +323,11 @@ export const PIRACEMA_END = [2, 28] as const
 export const PIRACEMA_FISH: ReadonlySet<string> = new Set(['piau', 'dourado', 'pacu', 'pintado', 'cascudo', 'mandi'])
 export const EXOTIC_FISH: ReadonlySet<string> = new Set(['tilapia', 'tucunare'])
 
-// --- XP (levels.md) ---
-export const PESCA_XP_PER_ENERGY = 0.35
+// --- XP (#404: all of it goes to the Nível, as side work) ---
+/** A landed fish adds this share of its cast's side XP on top, by difficulty (stars). */
 export const CATCH_BONUS_BY_STARS: Readonly<Record<number, number>> = { 1: 0, 2: 0.1, 3: 0.3, 4: 0.5, 5: 0.8 }
-/** levels.md's economy sim still passes with pesca at 0.50 XP per energy, so the average must stay under it. */
-export const PESCA_XP_MAX = 0.5
-export const FIRST_CATCH_BONUS = 10 // pesca XP the first time a species is caught (fisher's album)
+/** The first of a species in the fisher's album gives the side XP of this much energy, once. */
+export const FIRST_CATCH_ENERGY = 10
 
 /** A landed fish's bag item: the species id with the icons' prefix (art/icons/peixe-<id>.json). */
 export const FISH_ITEM_PREFIX = 'peixe-'
