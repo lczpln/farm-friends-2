@@ -12,10 +12,11 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { PIECE_SQUASH } from '../constants/effects'
 import { SEED_CRATE_TEXT } from '../constants/farm'
-import { BAG_TAB_ICON, COIN_ICON, FEEL } from '../constants/ui'
+import { BAG_TAB_ICON, COIN_ICON, FEEL, FOOTER_TEXT } from '../constants/ui'
 import { STALL_FEEL, STALL_TEXT } from '../constants/village'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { Deal } from '../ui/bag/footerDeal'
 import type { FarmHud } from '../ui/FarmHud'
 import { squashFeel } from '../ui/kit/feel'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
@@ -58,10 +59,11 @@ export class SeedCrate {
       emptyTitle: SEED_CRATE_TEXT.empty,
       entries: () => this.entries(),
       nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
-      priceOf: (entry) => cropOfSeed(entry.itemId)?.seedPrice,
+      dealOf: (entry) => this.dealOf(entry),
+      longPressQty: (entry) => this.packOf(entry),
       selectToAct: true,
       onTap: (entry) => this.buy(entry, 1),
-      onLongPress: (entry) => this.buy(entry, Math.min(STALL_FEEL.bulkBuyQty, this.left(entry))),
+      onLongPress: (entry) => this.buy(entry, this.packOf(entry)),
     }
     session.on('answered', (command, outcome) => this.answered(command, outcome))
     session.on('refused', (refusal) => this.refused(refusal))
@@ -93,6 +95,17 @@ export class SeedCrate {
     return [...basics, ...daily]
   }
 
+  /** One seed at its price, or "sold out" for a seed of the day at 0. */
+  private dealOf(entry: BagEntry): Deal {
+    if (this.left(entry) <= 0) return { kind: 'note', words: FOOTER_TEXT.soldOut }
+    return { kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }
+  }
+
+  /** What a long press buys: 10, or what is left of a seed of the day. */
+  private packOf(entry: BagEntry): number {
+    return Math.min(STALL_FEEL.bulkBuyQty, this.left(entry))
+  }
+
   /** Units left of a seed of the day; the basic seeds have no limit. */
   private left(entry: BagEntry): number {
     return this.store.doc.seedCrate.stock[entry.itemId] ?? Number.POSITIVE_INFINITY
@@ -103,6 +116,7 @@ export class SeedCrate {
     const crop = cropOfSeed(entry.itemId)
     if (!crop) return
     if (qty <= 0 || this.left(entry) < qty) {
+      bag.dropPack()
       audio.play(SOUND.denied)
       toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
       return
@@ -115,11 +129,13 @@ export class SeedCrate {
     }
     if (session.run({ type: FARM_COMMAND.buySeed, seedId: crop.seedId, qty }).refusal) {
       audio.play(SOUND.denied)
+      bag.dropPack()
       bag.refresh()
     }
   }
 
   private notEnoughMoney(shortBy: number): void {
+    this.parts.bag.dropPack()
     this.parts.bag.blinkFooterPrice()
     this.parts.audio.play(SOUND.denied)
     this.parts.toast.show(STALL_TEXT.missingReis(shortBy))
@@ -152,6 +168,7 @@ export class SeedCrate {
   /** The server said no (the stock ran out meanwhile, a new day's draw): the sheet shows the truth again. */
   private refused(refusal: string): void {
     if (!this.parts.bag.isShowing(this.view)) return
+    this.parts.bag.dropPack()
     this.parts.bag.refresh()
     if (refusal === FARM_REFUSAL.soldOut || refusal === FARM_REFUSAL.notInCrate) {
       this.parts.toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)

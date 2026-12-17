@@ -13,7 +13,10 @@ import {
   TREE_FALL_FEEL,
   TWIGS_PICK_FEEL,
   WEEDS_CUT_FEEL,
+  TREE_GROW_FEEL,
   WILD_APPEAR_FEEL,
+  type AppearPuffs,
+  type GrowPop,
   WILD_HIT_FEEL,
 } from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
@@ -44,12 +47,21 @@ export class WildEffects {
 
   /** A wild thing grows while the farm is on screen (#147): it pops up from its foot, rocks in puffs of dust. */
   appear(image: Phaser.GameObjects.Image, foot: Vec2, frame: string): void {
-    const { fromScale, ms, ease } = WILD_APPEAR_FEEL
-    image.setScale(fromScale)
-    this.scene.tweens.add({ targets: image, scale: 1, duration: ms, ease })
     const puffs = WILD_APPEAR_FEEL.puffsByFrame[frame]
+    this.pop(image, foot, WILD_APPEAR_FEEL, puffs === undefined ? WILD_APPEAR_FEEL.puffs : puffs)
+  }
+
+  /** A stump's sapling became its tree on screen (#149): it swells to its new crown in bigger dust, leaves shaken loose. */
+  treeGrew(image: Phaser.GameObjects.Image, foot: Vec2): void {
+    this.pop(image, foot, TREE_GROW_FEEL.pop, TREE_GROW_FEEL.puffs)
+    for (let i = 0; i < TREE_GROW_FEEL.leafShakes; i++) this.shakeLeavesLoose(image)
+  }
+
+  private pop(image: Phaser.GameObjects.Image, foot: Vec2, feel: GrowPop, puffs: AppearPuffs | null): void {
+    image.setScale(feel.fromScale)
+    this.scene.tweens.add({ targets: image, scale: 1, duration: feel.ms, ease: feel.ease })
     if (puffs === null) return
-    const { effect, count, spreadTiles, scale } = puffs ?? WILD_APPEAR_FEEL.puffs
+    const { effect, count, spreadTiles, scale } = puffs
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2
       const u = foot.x + Math.cos(angle) * spreadTiles

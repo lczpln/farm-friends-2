@@ -1,8 +1,10 @@
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
+import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
+import type { ForgeRefusal } from '../village/forge'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -66,6 +68,10 @@ export const VILLAGE_MSG = {
   readGoldenBook: 'read-golden-book',
   /** server -> client: the book's first lines and the player's own place in it. */
   goldenBook: 'golden-book',
+  /** client -> server: take a tool up one tier at Dona Cida's forge by day (#170). */
+  forgeUpgrade: 'forge-upgrade',
+  /** server -> client: the doc after the upgrade, or why not. */
+  forgeResult: 'forge-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -126,6 +132,19 @@ export interface GoldenBookReply {
   own: { place: number; tier: number } | null
   /** Lines in the whole book. */
   total: number
+}
+
+export interface ForgeUpgradeRequest {
+  tool: ForgeTool
+}
+
+export interface ForgeResultReply {
+  tool: ForgeTool
+  /** The tool's tier after the answer. */
+  tier: number
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: ForgeRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

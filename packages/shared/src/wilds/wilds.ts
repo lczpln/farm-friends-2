@@ -6,7 +6,7 @@ import { sideWorkXp } from '../progress/crafts'
 import { addFarmXp } from '../progress/level'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
 import { isGrownWildId } from './wildIds'
-import { placeOfWild, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
+import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
 /** Units of one item a cut put in the bag. */
 export interface WildDrop {
@@ -54,7 +54,7 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
 
 /**
  * One blow of the foice or the machado on a wild piece. Weeds fall at once; a tree takes a few blows and leaves its
- * stump; pulling the stump ends the tree. The last blow rolls the drops (server dice; the prediction's dice give the
+ * stump, which grows back into it unless pulled; pulling the stump ends the tree and may give a tree seed (#149). The last blow rolls the drops (server dice; the prediction's dice give the
  * least wood and no seed). Every blow gives side-work XP for its energy (levels.md).
  */
 export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefusal {
@@ -71,7 +71,13 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
 
   const hits = before.hits + 1
   if (hits < sheet.hits) {
-    ctx.doc.wilds[spot.id] = { stage, hits, regrowAt: null, at: placeOfWild(ctx.doc, spot.id) }
+    // A stump struck and left keeps growing back on its time.
+    ctx.doc.wilds[spot.id] = {
+      stage: storedStage(stage),
+      hits,
+      regrowAt: before.regrowAt,
+      at: placeOfWild(ctx.doc, spot.id),
+    }
     return { pieceId, stage, felled: false, hitsLeft: sheet.hits - hits, standing: stage, drops: [], xp, levelsGained }
   }
 
@@ -103,5 +109,6 @@ function rollDrops(ctx: FarmContext, drops: WildDrops): WildDrop[] {
     const pick = seeds[Math.min(seeds.length - 1, Math.floor(random() * seeds.length))]
     if (pick) result.push({ itemId: pick.seedId, qty: 1 })
   }
+  if (drops.extra && random() < drops.extra.odds) result.push({ itemId: drops.extra.itemId, qty: 1 })
   return result
 }
