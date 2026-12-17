@@ -2,7 +2,6 @@ import { hasUnreadLetters, lettersNewestFirst, unreadLetters, type Letter } from
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { BagPanel } from '../ui/BagPanel'
 import { LetterSheet } from '../ui/letter/LetterSheet'
 import type { FarmSession } from './FarmSession'
 import { MailboxSigns } from './MailboxSigns'
@@ -13,7 +12,6 @@ export interface FarmMailboxParts {
   store: PlayerStore
   /** The mailbox piece on the map, when the map has one. */
   image: Phaser.GameObjects.Image | undefined
-  bag: BagPanel
   playerName: () => string | undefined
   play: (id: string) => void
 }
@@ -29,12 +27,11 @@ export class FarmMailbox {
   private readonly stopWatching: () => void
 
   constructor(private readonly parts: FarmMailboxParts) {
-    const { scene, store, image, bag } = parts
+    const { scene, store, image } = parts
     this.signs = image ? new MailboxSigns(scene, image) : undefined
     this.sheet = new LetterSheet(scene, { playerName: parts.playerName, play: parts.play, openSound: SOUND.letter })
     const show = (unread: boolean, animate: boolean) => {
       this.signs?.set(unread, animate)
-      bag.letterWaiting(unread)
     }
     show(hasUnreadLetters(store.doc), false)
     this.stopWatching = store.watch(hasUnreadLetters, (unread) => show(unread, true))

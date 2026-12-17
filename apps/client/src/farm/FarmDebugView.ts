@@ -138,12 +138,11 @@ export class FarmDebugView {
     return this.parts().gardenGate?.busy ?? false
   }
 
-  /** The mailbox (#289): whether its flag and balloon say a letter waits, the Bolsa's envelope, a letter on show. */
-  get mailbox(): { letterWaits: boolean; bagEnvelope: boolean; sheetOpen: boolean } {
-    const { mailbox, bag } = this.parts()
+  /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */
+  get mailbox(): { letterWaits: boolean; sheetOpen: boolean } {
+    const { mailbox } = this.parts()
     return {
       letterWaits: mailbox?.showsLetter ?? false,
-      bagEnvelope: bag.showsLetter,
       sheetOpen: mailbox?.isOpen ?? false,
     }
   }

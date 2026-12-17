@@ -114,7 +114,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
 }) => {
   // Tio Cedinho's letter about the coop waits: the seat's first round put it in the mailbox by the house.
   await openGame(page, `${startingAt(16.5, 13.5)}&carta=galinheiro`)
-  await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits && window.__ff2!.mailbox().bagEnvelope)
+  await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
   // A point on the mailbox's sprite, a little above its foot.
   await tapTile(page, 14.3, 11.8)
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
@@ -129,7 +129,6 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.mouse.click(middle.x, middle.y)
   await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
   await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
-  expect(await api(page, () => window.__ff2!.mailbox().bagEnvelope)).toBe(false)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   // Read for good: the mailbox now offers the kept letters.
   await tapTile(page, 14.3, 11.8)

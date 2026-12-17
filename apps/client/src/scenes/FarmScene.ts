@@ -378,7 +378,6 @@ export class FarmScene extends Phaser.Scene {
         session,
         store: this.store,
         image: pieceImages.find((image) => image.name === FARM_PIECE.mailbox),
-        bag: this.ui.bag,
         playerName: () => ownFarmerName(this.room),
         play: (id) => this.ui.audio.play(id),
       })

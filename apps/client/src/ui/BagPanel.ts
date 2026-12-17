@@ -157,15 +157,6 @@ export class BagPanel {
     return this.sheet.isSettled ? this.sheet.tabCentre(index) : null
   }
 
-  /** A letter waits in the mailbox (#289): the Bolsa disc wears a tiny envelope until it is read. */
-  letterWaiting(waiting: boolean): void {
-    this.button.letterWaiting(waiting)
-  }
-
-  get showsLetter(): boolean {
-    return this.button.showsLetter
-  }
-
   /** The Bolsa button's top edge on the screen: what floats over the world keeps above it. */
   get buttonTop(): number {
     return this.button.corner.top

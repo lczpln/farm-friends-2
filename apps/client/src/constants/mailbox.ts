@@ -1,5 +1,4 @@
 import { atDensity, UNLOCK, type UnlockId } from '@ff2/shared'
-import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { PAPER_INK } from './ui'
 
 /**
@@ -87,23 +86,6 @@ export const LETTER_LOOK = {
     /** The two lines of a row (sender and date, then the news) sit this far apart around its middle. */
     lineGap: atDensity(2),
   },
-} as const
-
-/**
- * The Bolsa disc's envelope pip while a letter is unread (#289): a small envelope on the disc's upper left rim, drawn in
- * art px (each `pixel` screen px wide) so it reads as part of the disc, not a loose scrap (critic, #289 r1).
- */
-export const LETTER_PIP = {
-  key: 'letter-pip',
-  /** Its size in art px, and the screen px per art px. */
-  width: 9,
-  height: 7,
-  pixel: atDensity(1),
-  /** Its middle from the Bolsa button's middle (the green pip is at the upper right; this sits at the upper left). */
-  offsetX: -atDensity(5),
-  offsetY: -atDensity(5),
-  colours: { paper: BUBBLE_PAPER_COLOURS.light, rim: BUBBLE_PAPER_COLOURS.outline, seal: 0xc0473a },
-  bounce: { scale: 1.5, ms: 160 },
 } as const
 
 /** The seal icon of each unlock (#291 draws `desbloqueio-<id>`; the fence uses the existing `cerca` icon). */
