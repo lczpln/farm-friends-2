@@ -16,9 +16,11 @@ import {
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
   VILLAGE_DOC_KEY,
+  goldenTierOf,
   VILLAGE_MSG,
   VILLAGE_PIECE,
   type DonatedReply,
+  type GoldenBookReply,
   type ForgeResultReply,
   npcSpawn,
   forgeBoardOf,
@@ -1272,6 +1274,16 @@ describe('village rooms', () => {
       expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
       // Everyone in the village sees the village's total.
       await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      // Golden Book (#175): the first gift that takes her own total past a tier writes her name, which every reader sees.
+      expect(first.goldenTier).toBeUndefined()
+      store.getPlayer(ana.id)!.wallet.reis = 10_000
+      atBox.send(VILLAGE_MSG.donate, { amount: 10_000 })
+      expect((await gifts.next()).goldenTier).toBe(goldenTierOf(11_100))
+      const pages = inbox<GoldenBookReply>(ruiVillage, VILLAGE_MSG.goldenBook)
+      ruiVillage.send(VILLAGE_MSG.readGoldenBook)
+      const page = await pages.next()
+      expect(page.lines).toContainEqual({ name: 'AnaDoa', tier: goldenTierOf(11_100) })
+      expect(page.own).toBeNull()
       await atBox.leave()
       await ruiVillage.leave()
       clockShiftMs = before

@@ -46,6 +46,8 @@ export const SOUND = {
   /** A tool or seed taken out of the Bolsa into the hand: a leather rustle and a light metal clink. */
   toolTaken: 'tirar_bolsa',
   levelUp: 'jingle_nivel',
+  /** A story step: the player's name written in the chapel's Golden Book (#175). */
+  chapter: 'jingle_capitulo',
   lowEnergy: 'energia_baixa',
   coin: 'moeda',
   sell: 'venda',

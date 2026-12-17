@@ -117,8 +117,9 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.confirm,
   SOUND.itemIn,
   SOUND.notification,
-  // The donation box (#174): a goal reached.
+  // The donation box (#174): a goal reached; the Golden Book (#175): a name written.
   SOUND.levelUp,
+  SOUND.chapter,
 ]
 
 /** What the room said on joining: the player's own doc and where they stand. */
@@ -414,6 +415,7 @@ export class VillageScene extends Phaser.Scene {
       npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
       donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
+      goldenBookButton: () => this.donation.bookButtonCentre(),
       forgeButton: () => this.forge.buttonCentre(),
       bagCell: (index) => this.bag.cellCentre(index),
     })
