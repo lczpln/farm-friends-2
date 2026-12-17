@@ -116,6 +116,8 @@ export const FARM_REFUSAL = {
   noAnimal: 'no-animal',
   /** The animal has no milk waiting (#241). */
   noMilk: 'no-milk',
+  /** The mailbox keeps no letter by that id (#289). */
+  noLetter: 'no-letter',
   /** That piece cannot be moved, or is not there (#257). */
   notMovable: 'nao-movivel',
   /** Placement (#257): something is there already, off the map included. */

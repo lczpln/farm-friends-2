@@ -30,6 +30,8 @@ export const SOUND = {
   confirm: 'ui_confirmar',
   /** A notice that something came for the player (a friend request, a friend's answer). */
   notification: 'notificacao',
+  /** A letter opens (#289). */
+  letter: 'carta',
   /** A friend comes onto the owner's farm: a knock at the gate and a small bell (#169). */
   visitArrives: 'visita_chega',
   /** A friend's theft bar filling over a plot (#191): tense and quiet, looped while it fills. */

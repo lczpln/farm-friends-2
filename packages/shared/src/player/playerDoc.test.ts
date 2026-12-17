@@ -189,14 +189,23 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v18)).toEqual(playedDoc())
   })
 
-  it('upgrades a version 19 doc: stacks over 99 split and the slots past 20 go into the new Baú (#410)', () => {
-    const v19: Record<string, unknown> = { ...playedDoc(), v: 19 }
-    delete v19.chest
+  it('upgrades a version 19 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
+    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
+    const v19: Record<string, unknown> = { ...playedDoc(), v: 19, mailbox: [old] }
+    delete v19.pendingLetters
+    const doc = upgradePlayerDoc(v19)
+    expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
+    expect(doc.pendingLetters).toEqual([])
+  })
+
+  it('upgrades a version 20 doc: stacks over 99 split and the slots past 20 go into the new Baú (#410)', () => {
+    const v20: Record<string, unknown> = { ...playedDoc(), v: 20 }
+    delete v20.chest
     const inventory = [
       { itemId: 'milho', quality: 0, qty: 250 },
       ...Array.from({ length: 19 }, (_, i) => ({ itemId: 'pedra', quality: i, qty: 1 })),
     ]
-    const doc = upgradePlayerDoc({ ...v19, inventory })
+    const doc = upgradePlayerDoc({ ...v20, inventory })
     expect(doc.inventory.map((stack) => stack.qty).slice(0, 3)).toEqual([99, 99, 52])
     expect(doc.inventory).toHaveLength(20)
     expect(doc.chest).toHaveLength(2)
@@ -204,11 +213,11 @@ describe('upgradePlayerDoc', () => {
     expect(units).toBe(250 + 19)
   })
 
-  it('upgrades a version 19 doc whose Bolsa overflows a full Baú: the rest stays in the Bolsa, nothing lost', () => {
-    const v19: Record<string, unknown> = { ...playedDoc(), v: 19 }
-    delete v19.chest
+  it('upgrades a version 20 doc whose Bolsa overflows a full Baú: the rest stays in the Bolsa, nothing lost', () => {
+    const v20: Record<string, unknown> = { ...playedDoc(), v: 20 }
+    delete v20.chest
     const inventory = Array.from({ length: 45 }, (_, i) => ({ itemId: 'lenha', quality: i, qty: 1 }))
-    const doc = upgradePlayerDoc({ ...v19, inventory })
+    const doc = upgradePlayerDoc({ ...v20, inventory })
     expect(doc.chest).toHaveLength(20)
     expect(doc.inventory).toHaveLength(25)
   })

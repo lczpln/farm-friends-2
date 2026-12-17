@@ -22,6 +22,7 @@ import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
 import type { GardenGate } from './GardenGate'
+import type { FarmMailbox } from './FarmMailbox'
 import type { CedinhoTour } from './CedinhoTour'
 import type { WorkEffects } from './WorkEffects'
 
@@ -52,6 +53,7 @@ export interface FarmDebugParts {
   labels: FloatingLabels
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
+  mailbox: FarmMailbox | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -153,6 +155,15 @@ export class FarmDebugView {
   /** Whether the garden's paid show is playing (the sign takes no tap then). */
   get gardenBusy(): boolean {
     return this.parts().gardenGate?.busy ?? false
+  }
+
+  /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */
+  get mailbox(): { letterWaits: boolean; sheetOpen: boolean } {
+    const { mailbox } = this.parts()
+    return {
+      letterWaits: mailbox?.showsLetter ?? false,
+      sheetOpen: mailbox?.isOpen ?? false,
+    }
   }
 
   /** Tio Cedinho's tour (#137): the step whose box shows, whether the hand shows, and the Pular button's middle. */

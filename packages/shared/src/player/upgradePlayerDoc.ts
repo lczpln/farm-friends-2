@@ -4,6 +4,7 @@ import { addFarmXp } from '../progress/level'
 import { newestSeedXpPerEnergy, SIDE_XP_SHARE } from '../progress/sideWork'
 import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
+import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
@@ -75,12 +76,21 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     fitEnergyBar(energy, progress.level, energy.updatedAt)
     return { ...upgraded, progress, energy }
   },
-  /** 19 -> 20: the Bolsa's limit and the Baú (#410): see `limitOldBag`. */
-  19: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
+  /** 19 -> 20: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  19: (doc) => {
+    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
+      ...letter,
+      kind: LETTER_KIND.unlock,
+      unlocks: [],
+    }))
+    return { ...doc, mailbox, pendingLetters: [] }
+  },
+  /** 20 -> 21: the Bolsa's limit and the Baú (#410): see `limitOldBag`. */
+  20: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
 }
 
 /** The limits as #410 shipped them: frozen here, since a migration step never changes (later growth is #409's). */
-const V20_LIMITS = { bagSlots: 20, chestSlots: 20, stackMax: 99 } as const
+const V21_LIMITS = { bagSlots: 20, chestSlots: 20, stackMax: 99 } as const
 
 /**
  * An old Bolsa under the limit of #410, losing nothing: stacks over `stackMax` split, the slots past `bagSlots` go
@@ -90,14 +100,14 @@ const V20_LIMITS = { bagSlots: 20, chestSlots: 20, stackMax: 99 } as const
 export function limitOldBag(old: readonly ItemStack[]): { inventory: ItemStack[]; chest: ItemStack[] } {
   const split: ItemStack[] = []
   for (const { itemId, quality, qty } of old) {
-    for (let left = qty; left > 0; left -= V20_LIMITS.stackMax) {
-      split.push({ itemId, quality, qty: Math.min(left, V20_LIMITS.stackMax) })
+    for (let left = qty; left > 0; left -= V21_LIMITS.stackMax) {
+      split.push({ itemId, quality, qty: Math.min(left, V21_LIMITS.stackMax) })
     }
   }
-  const inventory = split.slice(0, V20_LIMITS.bagSlots)
-  const overflow = split.slice(V20_LIMITS.bagSlots)
-  const chest = overflow.slice(0, V20_LIMITS.chestSlots)
-  inventory.push(...overflow.slice(V20_LIMITS.chestSlots))
+  const inventory = split.slice(0, V21_LIMITS.bagSlots)
+  const overflow = split.slice(V21_LIMITS.bagSlots)
+  const chest = overflow.slice(0, V21_LIMITS.chestSlots)
+  inventory.push(...overflow.slice(V21_LIMITS.chestSlots))
   return { inventory, chest }
 }
 
