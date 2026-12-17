@@ -2,6 +2,8 @@ import {
   FARM_PIECE,
   DEFAULT_SPAWN,
   MAP_SPAWN,
+  FOOTPRINT_HALF_SIZE_TILES,
+  visitorEntry,
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
@@ -32,12 +34,15 @@ import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
+import { FarmThefts } from '../farm/FarmThefts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
+import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
-import { RECONNECT_AFTER_MS } from '../constants/net'
+import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
+import { playGateArrival } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -45,6 +50,7 @@ import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
+import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
@@ -115,8 +121,12 @@ export class FarmScene extends Phaser.Scene {
   private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
   private remoteFarmers: RemoteFarmers | undefined
+  /** Friends taking from ripe plots (#191), on the farm room only. */
+  private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
+  /** Bars smelted at Dona Cida's forge, told once the farm is shown (#173). */
+  private smeltDelivery: SmeltDelivery | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
   /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
@@ -155,6 +165,8 @@ export class FarmScene extends Phaser.Scene {
   private space!: ScreenSpace
   /** Holds the simulation step still while scripted checks drag or cut the socket; pointer events still reach the scene. */
   frozen = false
+  /** The loading has left and the farm is in play (a visitor's walk in through the gate has begun). */
+  mapIn = false
   private entry: FarmSceneData = {}
 
   constructor() {
@@ -169,6 +181,7 @@ export class FarmScene extends Phaser.Scene {
     releaseEntryArt(this)
     this.feedback = new GameFeedback()
     this.frozen = false
+    this.mapIn = false
     this.loading = new MapLoading(this)
     void this.connect()
   }
@@ -228,8 +241,8 @@ export class FarmScene extends Phaser.Scene {
     this.room = room
     // Pieces stand where the owner put them (#257): every part built below reads the laid-out map.
     this.map = withLayout(this.map, layoutOfFarm(session, room))
-    // A visitor comes in at the farm's entrance, where the server seats them.
-    const start = visit ? this.visitorSpawn() : session.store.doc.location
+    // A visitor comes in just inside the farm's gate, where the server seats them.
+    const start = visit ? this.visitorStart() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -242,7 +255,11 @@ export class FarmScene extends Phaser.Scene {
     if (!this.scene.isActive()) return
     loading.finish(
       () => {
-        if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
+        if (session.visitedFarm !== null) showNameCard(this, `${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
+        else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        if (visit) this.comeInThroughGate()
+        this.mapIn = true
         this.danilo?.allowNotes()
         this.ui.hud.arrived()
         this.tour?.start()
@@ -251,9 +268,33 @@ export class FarmScene extends Phaser.Scene {
     )
   }
 
-  /** Where a visitor comes in: the farm's entrance, as the server seats them (a map without it: its start). */
-  private visitorSpawn(): Vec2 {
+  /** A visitor walks onto a friend's farm through its gate, which opens with its sound (#168). */
+  private comeInThroughGate(): void {
+    // The farm has one door: its gate, which leads to the village.
+    const door = this.map.doors[0]
+    if (!door) return
+    playGateArrival({
+      scene: this,
+      gates: this.interactions.gatesOf(door.name),
+      door,
+      entrance: this.farmEntrance(),
+      play: (id) => this.ui.audio.play(id),
+      walkTo: (u, v) => this.walkTo(u, v),
+    })
+  }
+
+  /** The farm's entrance, where a farmer back from the village appears (a map without it: its start). */
+  private farmEntrance(): Vec2 {
     return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.map.spawns.get(DEFAULT_SPAWN)!
+  }
+
+  /** Where a visitor appears, as the server seats them: just inside the gate, on the way to the entrance (#168). */
+  private visitorStart(): Vec2 {
+    return visitorEntry(
+      this.farmEntrance(),
+      this.map.doors[0],
+      (point) => !this.map.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES),
+    )
   }
 
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
@@ -290,6 +331,10 @@ export class FarmScene extends Phaser.Scene {
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
+        theftLines: () => (session.canWork ? session.store.doc.steal.robbed : []),
+        readThefts: () => session.run({ type: 'readThefts' }),
+        forgeDeliveries: () => (session.canWork ? session.store.doc.forge.delivered : []),
+        readForge: () => session.run({ type: 'readForge' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
         dust: (at) => {
@@ -304,6 +349,16 @@ export class FarmScene extends Phaser.Scene {
       this.plots?.refresh()
       this.clearing?.sync()
     })
+    if (session.canWork) {
+      this.smeltDelivery = new SmeltDelivery(this, {
+        smelted: () => session.store.doc.forge.smelted,
+        read: () => session.run({ type: 'readSmelt' }),
+        // The HUD is built after the farm's world: reach it when a delivery is told.
+        say: (text, iconId) => this.ui.toast.show(text, iconId),
+        play: (id) => this.ui.audio.play(id),
+        pulseBag: () => this.ui.bag.pulseButton(),
+      })
+    }
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
@@ -319,9 +374,11 @@ export class FarmScene extends Phaser.Scene {
       this.danilo?.destroy()
       this.danilo = undefined
       this.visitorPlots = undefined
+      this.thefts = undefined
       this.connection = undefined
     })
-    this.interactions = new Interactions(this.map, pieceImages)
+    // A visitor's gate leads home to their own farm (#168); the owner's to the village.
+    this.interactions = new Interactions(this.map, pieceImages, session.canWork ? ACTION.travel : ACTION.goHome)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),
@@ -336,7 +393,7 @@ export class FarmScene extends Phaser.Scene {
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.workFlow.perform(job))
     this.painter = new SoilPainter(
       (cell, action, seedId, fromDrag) => this.workFlow.markCell(cell, action, seedId, fromDrag),
-      (cell) => this.workFlow.isFieldCell(cell),
+      (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
       session,
@@ -347,6 +404,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       putToolAway: () => this.touch.putToolAway(),
+      holdTreeSeed: () => this.touch.holdTreeSeed(),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
     })
@@ -371,6 +429,23 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.thefts = this.room
+      ? new FarmThefts({
+          scene: this,
+          room: this.room,
+          owner: session.canWork,
+          crops,
+          audio: this.ui.audio,
+          toast: this.ui.toast,
+          feedback: this.feedback,
+          toScreen: (world) => this.space.toScreen(world),
+          footOf: (sessionId) => this.remoteFarmers?.footOf(sessionId),
+          dust: (at) => {
+            const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+            this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+          },
+        })
+      : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
     if (session.canWork) {
       const mailbox = new FarmMailbox({
@@ -481,6 +556,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
+      treeRoom: new TreeRoomHint(this),
     })
     this.touch = new FarmTouch({
       scene: this,
@@ -500,6 +576,7 @@ export class FarmScene extends Phaser.Scene {
       walker: this.walker,
       pan: this.pan,
       gardenGate: () => this.gardenGate,
+      thefts: () => this.thefts,
       clearing: this.clearing,
       fishing: this.fishing,
       sites: this.sites,
@@ -508,6 +585,7 @@ export class FarmScene extends Phaser.Scene {
       costTag: this.ui.costTag,
       hud: this.ui.hud,
       bag: this.ui.bag,
+      gifts: this.ui.gifts,
       farmerPin: this.farmerPin,
       levelUp: this.ui.levelUp,
       takenOver: this.ui.takenOver,
@@ -655,6 +733,7 @@ export class FarmScene extends Phaser.Scene {
     toast: this.ui.toast,
     bag: this.ui.bag,
     hud: this.ui.hud,
+    gifts: this.ui.gifts,
     costTag: this.ui.costTag,
     gardenGate: this.gardenGate,
     tour: this.tour,
@@ -686,7 +765,9 @@ export class FarmScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update()
+    this.thefts?.update()
     this.danilo?.update()
+    if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
     this.tour?.update()
     if (this.player.stepLanded) {

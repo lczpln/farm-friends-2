@@ -28,6 +28,7 @@ import {
   tileKey,
   applyTilesToGround,
   placeOfWild,
+  wildIdsTimeChanges,
   wildNow,
   isGrownWildId,
   wildSpotOf,
@@ -57,6 +58,16 @@ import {
   blockLaidOutGround,
   withLayout,
   type GameMap,
+  visitorEntry,
+  checkTheft,
+  receiveStolen,
+  theftsLeft,
+  victimRefusal,
+  THEFT_REFUSAL,
+  type CommandOutcome,
+  type StealRequest,
+  type CatchThiefRequest,
+  type StolenUnit,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
@@ -69,6 +80,8 @@ import {
   WildViewState,
 } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
+import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
@@ -100,6 +113,8 @@ export interface FarmRoomDeps {
   random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300); rooms tell their players the sky at their point. */
+  weather?: SkySource
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -152,6 +167,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private ownerReconnection: Deferred | undefined
   /** Danilo's midnight round; none on a map without a gate. */
   private danilo: DaniloVisit | undefined
+  /** The sky at this farm's point, told to everyone on it. */
+  private sky!: SkyFeed
+  /** Visiting friends taking from ripe plots (#191). */
+  private readonly thefts = new FarmThefts({
+    later: (run, ms) => this.clock.setTimeout(run, ms),
+    refusal: (sessionId, u, v) => this.theftRefusal(sessionId, u, v),
+    take: (sessionId, u, v) => this.takeUnit(sessionId, u, v),
+    broadcast: (notice) => this.broadcast(FARM_MSG.theft, notice),
+    tell: (sessionId, notice) => this.clientOf(sessionId)?.send(FARM_MSG.theft, notice),
+  })
   /** Where his round can stop on this map: the shipping box and the mailbox (#289), when the map has them. */
   private daniloStops: Partial<Record<DaniloStop['kind'], DaniloStop>> = {}
   /** He carries letters this round: they go in the mailbox when he gets there, not with the box. */
@@ -178,6 +203,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
+    this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
+    this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
     this.clock.setInterval(() => this.refreshPlots(), PLOT_VIEW_REFRESH_MS)
     this.danilo = this.makeDanilo()
@@ -198,7 +227,11 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       traveled: false,
       lastSeq: 0,
       replaced: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
@@ -227,6 +260,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (code === CloseCode.GOING_AWAY) return
     const farmer = this.state.farmers.get(client.sessionId)
     if (farmer) farmer.moving = false
+    this.thefts.left(client.sessionId)
     const reconnection = this.allowReconnection(client, RECONNECT_WINDOW_SECONDS)
     // Refused while the room closes, or later when the window runs out: Colyseus then ends the seat (onLeave).
     void reconnection.catch(() => undefined)
@@ -251,6 +285,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       this.farm.doc.location = { ...this.farm.doc.location, x: farmer.x, y: farmer.y }
       this.deps.store.markPlayerDirty(this.ownerId)
     }
+    this.thefts.left(client.sessionId)
     this.state.farmers.delete(client.sessionId)
     if (farmer && !farmer.owner) this.tellOwner(VISITOR_EVENT.left, farmer.name)
     if (client.userData) seatClosed(this.deps, client.userData.auth.playerId)
@@ -263,12 +298,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (!farmer) return
     const result = applyMove(farmer, message, this.collision, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (result === 'moved') this.thefts.moved(client.sessionId, farmer)
   }
 
-  /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
+  /**
+   * The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. The owner
+   * goes to the village; a visitor goes home to their own farm (#168).
+   */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
+    const home = farmer !== undefined && !farmer.owner
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, home)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -298,7 +338,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       farmer,
       command,
       POSITION_SLACK_TILES,
-      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId)?.position,
+      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId, this.deps.now())?.position,
       this.signFoot(),
     )
     if (placeRefusal) {
@@ -422,6 +462,57 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 
+  // --- Thefts between friends (#191) --------------------------------------------------------------------------------
+
+  /** A visiting friend starts taking from a ripe plot; the owner never steals from themselves. */
+  private onSteal(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer || farmer.owner || !isStealRequest(message)) return
+    this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
+  }
+
+  /** The owner tapped a thief in the act: the bar breaks and nothing is taken. */
+  private onCatchThief(client: FarmClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!farmer?.owner || client.userData?.replaced || !isCatchThiefRequest(message)) return
+    this.thefts.caught(message.sessionId)
+  }
+
+  /** Why this visitor may not start taking from (u, v): where they stand, then the theft rules on both docs. */
+  private theftRefusal(sessionId: string, u: number, v: number): string | null {
+    const farmer = this.state.farmers.get(sessionId)
+    const thief = this.thiefDoc(sessionId)
+    if (!farmer || !thief) return THEFT_REFUSAL.notRipe
+    const reach = checkPlace(this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES)
+    return reach ?? checkTheft(farmContext(this.farm, this.deps.now()), thief, u, v)
+  }
+
+  /**
+   * The bar filled: the owner's doc gives the unit up as a server command (their screen replays it; away, Danilo's
+   * note learns who took it), and it lands in the thief's bag with the stars the owner would have harvested.
+   */
+  private takeUnit(sessionId: string, u: number, v: number): StolenUnit | string {
+    const now = this.deps.now()
+    const thief = this.thiefDoc(sessionId)
+    const name = this.state.farmers.get(sessionId)?.name
+    if (!thief || !name) return THEFT_REFUSAL.notRipe
+    if (theftsLeft(thief, now) === 0) return THEFT_REFUSAL.thiefLimit
+    const outcome = this.apply({ type: FARM_COMMAND.robbed, u, v, thief: name, away: !this.ownerClient() })
+    if (outcome.refusal || !outcome.stolen) return outcome.refusal ?? THEFT_REFUSAL.notRipe
+    receiveStolen(thief, outcome.stolen, now)
+    this.deps.store.markPlayerDirty(thief.id)
+    const client = this.clientOf(sessionId)
+    if (client) this.sendDoc(client, thief)
+    this.refreshPlot(u, v)
+    this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    return outcome.stolen
+  }
+
+  private thiefDoc(sessionId: string): PlayerDoc | undefined {
+    const playerId = this.clientOf(sessionId)?.userData?.auth.playerId
+    return playerId && playerId !== this.ownerId ? this.deps.store.getPlayer(playerId) : undefined
+  }
+
   // --- Rules --------------------------------------------------------------------------------------------------------
 
   /**
@@ -430,15 +521,21 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * (nothing changed then).
    */
   private run(command: FarmCommand, seq?: number, sender?: FarmClient): string | null {
+    return this.apply(command, seq, sender).refusal
+  }
+
+  /** `run`, with all the rules said about it (what a theft took). */
+  private apply(command: FarmCommand, seq?: number, sender?: FarmClient): CommandOutcome {
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
-    if (outcome.refusal) return outcome.refusal
+    if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
+    if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
-    return null
+    return outcome
   }
 
   /** The player's own doc; for the owner, settled to now first (rested XP, the box at midnight). */
@@ -447,6 +544,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (owner) this.run(this.tick())
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
+    this.sky.join(client)
   }
 
   private refuse(client: FarmClient, seq: number, refusal: string): void {
@@ -536,7 +634,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return { type: FARM_COMMAND.tick, farmers }
   }
 
-  /** Rocks grew by themselves: visitors see them and everyone walks round them. */
+  /** Rocks grew by themselves or a tree seed was planted: visitors see them and everyone walks round them. */
   private grew(ids: readonly number[]): void {
     const now = this.deps.now()
     for (const id of ids) this.setWild(id, now)
@@ -549,8 +647,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
-    // Cut weeds and stumps grow back with time.
-    for (const id of Object.keys(this.farm.doc.wilds)) this.setWild(Number(id), now)
+    this.state.robbable = victimRefusal(this.farm.doc, now) === null
+    // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
+    let grownChanged = false
+    for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {
+      if (this.setWild(id, now) && isGrownWildId(id)) grownChanged = true
+    }
+    // A planted seed that became a tree now blocks its footprint.
+    if (grownChanged) this.refreshCollision()
   }
 
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */
@@ -559,14 +663,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
   }
 
-  private setWild(pieceId: number, now: number): void {
+  /** Shows what stands on a wild piece now; returns whether its stage changed. */
+  private setWild(pieceId: number, now: number): boolean {
     // A thing that grew by itself and was cleared away is gone from the doc: gone from the view too.
     if (isGrownWildId(pieceId) && !this.farm.doc.wilds[pieceId]) {
-      this.state.wilds.delete(String(pieceId))
-      return
+      return this.state.wilds.delete(String(pieceId))
     }
-    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId)
-    if (!spot) return
+    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId, now)
+    if (!spot) return false
     const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
     const at = placeOfWild(this.farm.doc, pieceId)
     const view = this.state.wilds.get(String(pieceId))
@@ -575,13 +679,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         String(pieceId),
         new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
       )
-      return
+      return true
     }
+    const changed = view.stage !== stage
     // Assigning equal values sends nothing: the schema only encodes real changes.
     view.stage = stage
     view.moved = at !== null
     view.u = at?.u ?? 0
     view.v = at?.v ?? 0
+    return changed
   }
 
   private refreshCollision(): void {
@@ -629,9 +735,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     plot.water = view.water
     plot.cropId = view.cropId
     plot.stage = view.stage
+    plot.spare = view.spare
   }
 
   // --- Seats --------------------------------------------------------------------------------------------------------
+
+  private clientOf(sessionId: string): FarmClient | undefined {
+    return this.clients.find((client) => client.sessionId === sessionId)
+  }
 
   private ownerClient(): FarmClient | undefined {
     for (const client of this.clients) {
@@ -657,11 +768,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /**
-   * Visitors come in at the farm's entrance, where a farmer back from the village appears (Lucas 2026-12-16); the
-   * owner's saved spot is private.
+   * Visitors come in at the farm's entrance (Lucas 2026-12-16), seated just inside its gate so they are seen walking in
+   * through it (#168); the owner's saved spot is private.
    */
   private visitorSpawn(): { x: number; y: number } {
-    return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
+    const entrance = this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
+    return visitorEntry(
+      entrance,
+      this.map.doors[0],
+      (point) => !this.collision.isSquareBlocked(point.x, point.y, FOOTPRINT_HALF_SIZE_TILES),
+    )
   }
 }
 
@@ -674,4 +790,12 @@ export function farmRoomWith(deps: FarmRoomDeps): new () => FarmRoom {
 
 function isSeq(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+function isStealRequest(value: unknown): value is StealRequest {
+  return isRecord(value) && Number.isInteger(value.u) && Number.isInteger(value.v)
+}
+
+function isCatchThiefRequest(value: unknown): value is CatchThiefRequest {
+  return isRecord(value) && typeof value.sessionId === 'string'
 }

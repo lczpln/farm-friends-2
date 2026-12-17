@@ -1,4 +1,4 @@
-import { atDensity, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
+import { atDensity, TREE_SEED, VILLAGE_PIECE, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -27,16 +27,30 @@ export const ACTION = {
   stallSell: 'stall-sell',
   /** Buy seeds at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
+  /** Take a tool up a tier at Dona Cida's forge by day (#170). */
+  forge: 'forge',
+  /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
+  forgeOrder: 'forge-order',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate leads to the village and back). */
   travel: 'travel',
+  /** A visitor at a friend's gate goes home to their own farm (#168). */
+  goHome: 'go-home',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
   /** Open the newest unread letter in the mailbox (#289). */
   readLetter: 'read-letter',
   /** The kept letters, when every one is read (#289). */
   letters: 'letters',
+  /** Give réis at the chapel's donation box in the village (#174). */
+  donate: 'donate',
+  /** Read the order board on the village mural (#194). */
+  orders: 'orders',
+  /** A visiting friend takes a unit from a ripe plot (#191). */
+  steal: 'steal',
+  /** Plant a tree seed from the Bolsa on free grass (#150): it paints like Plantar. */
+  plantTree: 'plant-tree',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -62,6 +76,10 @@ export { ZONE_KIND }
  */
 /** The garden sign's target: not `piece:placa`, which other maps may stand anywhere (#139). */
 export const GARDEN_SIGN_TARGET = 'garden-sign'
+/** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
+export const FORGE_BOARD_TARGET = 'forge-board'
+/** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
+export const ORDER_BOARD_TARGET = 'order-board'
 
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
@@ -80,8 +98,14 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixa-correio': [ACTION.readLetter, ACTION.letters],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
+  /** The board at the forge door (#171): orders at any hour. */
+  [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
+  [ORDER_BOARD_TARGET]: [ACTION.orders],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
+  /** The chapel's donation box in the village (#174): any hour. */
+  [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
+  /** The order board on the village mural (#194): any hour. */
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
@@ -102,18 +126,31 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   talk: 'Conversar',
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
+  forge: 'Ferramentas',
+  'forge-order': 'Encomendar',
   'crate-buy': 'Comprar',
   travel: 'Ir',
+  'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
   'read-letter': 'Ler',
   letters: 'Cartas',
+  donate: 'Doar',
+  orders: 'Encomendas',
+  steal: 'Pegar',
+  'plant-tree': 'Plantar',
 }
 
 /**
  * Actions that paint tiles (way 3): drag from their bubble over tiles, or tap the bubble to hold the tool until
  * "Pronto". Planting paints too, from a seed of its arc.
  */
-export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.till, ACTION.water, ACTION.harvest, ACTION.plant])
+export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
+  ACTION.till,
+  ACTION.water,
+  ACTION.harvest,
+  ACTION.plant,
+  ACTION.plantTree,
+])
 
 /** Atelier icons (icones/icones.json) drawn on each action's bubble. */
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
@@ -132,11 +169,19 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   talk: 'conversar',
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
+  forge: 'barra-cobre',
+  // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
+  'forge-order': 'barra-cobre',
   'crate-buy': 'semente',
   travel: 'mapa',
+  'go-home': 'casa',
   'grow-garden': 'cerca',
   'read-letter': 'carta',
   letters: 'carta',
+  donate: 'moeda',
+  orders: 'carta',
+  steal: 'mao-pegar',
+  'plant-tree': TREE_SEED.id,
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -162,6 +207,8 @@ export const WORK_IMPACT_MS: Readonly<Partial<Record<ActionId, number>>> = {
   water: 120,
   plant: 210,
   harvest: 190,
+  /** A tree seed goes in with the same plantar cycle as a crop's (#150). */
+  'plant-tree': 210,
 }
 /** Marked tiles waiting for the farmer, at most (a fixed pool of markers). */
 export const MAX_WORK_MARKS = 64
@@ -254,6 +301,10 @@ export const BUBBLE_FEEL = {
  * darker paper, its icon without colour and faint, its count faint. A tap squashes it, springs it back and shakes it
  * sideways (the "Sem energia" bar's swing, #293): no specks, which stay the sign that a tap worked.
  */
+/** A risky action's bubble (Pegar, #191): its paper blushes brick red so it reads apart from Andar (critic). */
+export const BUBBLE_RISKY = { paperTint: 0xf0a088 } as const
+export const RISKY_ACTIONS: ReadonlySet<string> = new Set(['steal'])
+
 export const BUBBLE_EMPTY = {
   paperTint: 0xb4a090,
   iconSaturate: -1,

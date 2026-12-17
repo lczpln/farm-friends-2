@@ -2,7 +2,12 @@ import {
   doorCentre,
   FARM_MSG,
   VILLAGE_NPCS,
+  VILLAGE_PIECE,
   GroundTileset,
+  isDonationAmount,
+  forgeBoardOf,
+  smeltsWaiting,
+  orderBoardOf,
   loadTiledMap,
   readGround,
   vec2,
@@ -15,6 +20,7 @@ import {
   type GroundTilesetData,
   type MapDoor,
   type TiledMap,
+  type Vec2,
   type VillageNpcId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -25,12 +31,19 @@ import { SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION } from '../constants/interaction'
+import { ACTION, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
-import { NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
+import {
+  PIECE_STAND_TILES,
+  NPC_HOME_PIECE,
+  NPC_TALK_OVER_BAG,
+  NPC_TALK_STAND_TILES,
+  NPC_TARGET_PREFIX,
+  NPC_TRADES,
+} from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
@@ -61,6 +74,7 @@ import { BagPanel } from '../ui/BagPanel'
 import { MapLoading } from '../ui/MapLoading'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
+import { GiftFlow } from '../ui/friends/GiftFlow'
 import { showNameCard } from '../ui/NameCard'
 import { createPaperPanelTexture } from '../ui/paperPanelTexture'
 import { GroundLayer } from '../world/GroundLayer'
@@ -68,6 +82,7 @@ import { FarmerGhost } from '../world/FarmerGhost'
 import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
+import { pieceNameOf } from '../world/pieceName'
 import { GrassBends } from '../world/GrassBends'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -78,7 +93,14 @@ import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { DonationBox } from '../village/DonationBox'
+import { OrderBoard } from '../village/OrderBoard'
+import { CidaForge } from '../village/CidaForge'
+import { ForgeBeat } from '../village/ForgeBeat'
+import { SmeltWaiting } from '../village/SmeltWaiting'
+import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
+import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
@@ -100,6 +122,11 @@ const VILLAGE_UI_SOUNDS = [
   SOUND.confirm,
   SOUND.itemIn,
   SOUND.notification,
+  // The donation box (#174): a goal reached; the Golden Book (#175): a name written.
+  SOUND.levelUp,
+  SOUND.chapter,
+  // The order board (#194): an order delivered.
+  SOUND.mission,
 ]
 
 /** What the room said on joining: the player's own doc and where they stand. */
@@ -130,6 +157,7 @@ export class VillageScene extends Phaser.Scene {
   private hud!: FarmHud
   private farmerPin!: FarmerPin
   private bag!: BagPanel
+  private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
@@ -145,6 +173,15 @@ export class VillageScene extends Phaser.Scene {
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private stall!: LurdinhaStall
+  private donation!: DonationBox
+  private forge!: CidaForge
+  /** The board at the forge door (#171), where night orders go. */
+  private forgeBoard: Phaser.GameObjects.Image | undefined
+  /** The chapel's donation box on the map (#174), where the farmer walks to give. */
+  private donationFoot: Vec2 | undefined
+  /** The order board on the mural (#194). */
+  private orderBoard!: OrderBoard
+  private orderBoardFoot: Vec2 | undefined
   private toast!: Toast
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
@@ -259,6 +296,7 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
+    this.addForgeBoard(pieceImages)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
       // Bubbles stay below the HUD (critic 2026-12-11: one landed on the clock).
@@ -270,6 +308,14 @@ export class VillageScene extends Phaser.Scene {
     this.audio.load([...VILLAGE_UI_SOUNDS, ...voices, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    this.gifts = new GiftFlow({
+      scene: this,
+      bag: () => this.bag,
+      doc: () => this.store.doc,
+      now: () => this.store.now(),
+      toast: () => this.toast,
+      play: (id) => this.audio.play(id),
+    })
     this.hud = new FarmHud(this, this.store, {
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones) => this.audio.play(id, semitones),
@@ -278,6 +324,8 @@ export class VillageScene extends Phaser.Scene {
         this.bubbles.close()
       },
       visit: (farm) => startFarmVisit(this, farm),
+      gift: (name) => this.gifts.start(name),
+      canGift: () => this.gifts.canGift(),
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
@@ -286,13 +334,20 @@ export class VillageScene extends Phaser.Scene {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
+      () => this.bag.pulseButton(),
     )
+    // A gift (#195) changes the doc outside the village's own answers: the room sends it again.
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
+      Object.assign(this.store.doc, message.doc)
+      this.store.changed()
+    })
     this.talk = new NpcTalk(
       this,
       room,
       this.toast,
       (id, semitones) => this.audio.play(id, semitones),
       () => this.store.doc.look.body,
+      () => this.bag.buttonTop - NPC_TALK_OVER_BAG,
     )
     this.stall = new LurdinhaStall({
       scene: this,
@@ -305,6 +360,35 @@ export class VillageScene extends Phaser.Scene {
       flying: new FlyingIcons(this),
       lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
     })
+    const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
+    const forgeBeat = forgePiece ? new ForgeBeat(this, forgePiece) : undefined
+    this.forge = new CidaForge({
+      scene: this,
+      room,
+      store: this.store,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+      flying: new FlyingIcons(this),
+      cidaHead: () => this.npcHeadOnScreen('cida'),
+      cidaSprite: () => this.npcs.figureOf('cida')?.sprite,
+      beat: () => forgeBeat?.play(),
+      frameCida: () => this.frameNpc('cida', FORGE_FEEL.cidaFromTop),
+      unframe: () => this.walker?.recentre(),
+      boardOnScreen: () => this.forgeBoardOnScreen(),
+      frameBoard: () => this.frameForgeBoard(),
+      fireOnScreen: () => (forgeBeat ? this.worldToScreen(forgeBeat.fireAt()) : undefined),
+      melt: () => forgeBeat?.melt(),
+    })
+    if (forgeBeat) {
+      new SmeltWaiting(
+        this,
+        () => forgeBeat.fireAt(),
+        () => smeltsWaiting(this.store.doc)[0]?.itemId,
+      )
+    }
+    this.donation = this.createDonationBox(pieceImages)
+    this.orderBoard = this.createOrderBoard(pieceImages)
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
@@ -351,6 +435,12 @@ export class VillageScene extends Phaser.Scene {
       otherPlayers: () => this.remote.names,
       npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
+      donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
+      goldenBookButton: () => this.donation.bookButtonCentre(),
+      orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
+      forgeButton: () => this.forge.buttonCentre(),
+      bagCell: (index) => this.bag.cellCentre(index),
+      bagTab: (index) => this.bag.tabCentre(index),
     })
   }
 
@@ -375,6 +465,7 @@ export class VillageScene extends Phaser.Scene {
       hudBottomWorldY: this.cameras.main.worldView.y + this.hud.bottom,
     })
     this.closedHomes.update((npc) => this.npcs.isOutside(npc))
+    this.donation.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
@@ -388,7 +479,15 @@ export class VillageScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o) || this.talk.owns(o),
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.gifts.owns(o) ||
+        this.forge.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.talk.owns(o) ||
+        this.donation.owns(o) ||
+        this.orderBoard.owns(o),
     )
   }
 
@@ -397,6 +496,14 @@ export class VillageScene extends Phaser.Scene {
     if (this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
     if (this.bag.isOpen) {
       this.bag.close()
+      return
+    }
+    if (this.donation.isOpen) {
+      this.donation.close()
+      return
+    }
+    if (this.orderBoard.isOpen) {
+      this.orderBoard.close()
       return
     }
     if (this.hud.isMenuOpen) {
@@ -423,8 +530,7 @@ export class VillageScene extends Phaser.Scene {
   /** An NPC's bubbles: walk there, talk, and (for Tia Lurdinha by day) Vender and Sementes, over their head. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
-    const actions =
-      npc === 'lurdinha' ? [ACTION.walk, ACTION.talk, ACTION.stallSell, ACTION.stallSeeds] : [ACTION.walk, ACTION.talk]
+    const actions = [ACTION.walk, ACTION.talk, ...(NPC_TRADES[npc] ?? [])]
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
@@ -432,6 +538,15 @@ export class VillageScene extends Phaser.Scene {
       actions,
       outline: { images: [this.npcs.figureOf(npc)!.sprite] },
     }
+  }
+
+  /** Glides the view so an NPC's head stands `fromTop` of the way down the screen (above a trade's papers). */
+  private frameNpc(npc: VillageNpcId, fromTop: number): void {
+    const sprite = this.npcs.figureOf(npc)?.sprite
+    if (!sprite || !this.walker) return
+    const camera = this.cameras.main
+    const head = sprite.getTopCenter()
+    this.walker.lookAt(head.x, head.y + (0.5 - fromTop) * (camera.height / camera.zoom))
   }
 
   /** Screen coordinates of an NPC's head (for flying trade icons and coins). */
@@ -475,6 +590,9 @@ export class VillageScene extends Phaser.Scene {
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+    else if (choice.action === ACTION.donate) this.goToPiece(this.donationFoot, () => this.donation.open())
+    else if (choice.action === ACTION.orders) this.goToPiece(this.orderBoardFoot, () => this.orderBoard.open())
+    else if (choice.action === ACTION.forgeOrder) this.goToForgeBoard()
   }
 
   /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action (talk, sell, or seeds). */
@@ -483,9 +601,7 @@ export class VillageScene extends Phaser.Scene {
     if (!at || !this.walker) return
     const from = this.player.position
     const away = Math.hypot(from.x - at.x, from.y - at.y)
-    const stand = away <= NPC_TALK_STAND_TILES ? 0 : NPC_TALK_STAND_TILES / away
-    const u = away === 0 ? at.x : at.x + (from.x - at.x) * stand
-    const v = away === 0 ? at.y : at.y + (from.y - at.y) * stand
+    const stand = standBeside(at, from, NPC_TALK_STAND_TILES)
     const arrive = () => {
       if (action === ACTION.walk) return
       // The room judges the reach from where the player stands: report the stop before asking.
@@ -493,8 +609,102 @@ export class VillageScene extends Phaser.Scene {
       if (action === ACTION.talk) this.talk.ask(npc)
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
+      else if (action === ACTION.forge) this.forge.open()
     }
-    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(u, v, arrive)) arrive()
+    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The chapel's donation box (#174): its paper, fed by the room; the box image rattles on a gift. */
+  private createDonationBox(pieceImages: readonly Phaser.GameObjects.Image[]): DonationBox {
+    const index = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.donationBox)
+    this.donationFoot = this.map.pieces[index]?.position
+    const room = this.room!
+    return new DonationBox({
+      scene: this,
+      room,
+      store: this.store,
+      hud: this.hud,
+      toast: this.toast,
+      audio: this.audio,
+      image: pieceImages[index],
+      villageDonated: () => (room.state as { donated?: number }).donated ?? 0,
+    })
+  }
+
+  /** The order board on the mural (#194): its paper over the mural, fed by the room; the NPC answers a delivery. */
+  private createOrderBoard(pieceImages: readonly Phaser.GameObjects.Image[]): OrderBoard {
+    // The village's own mural takes the orders bubble; the one at the forge door is the forge's (#171).
+    const board = orderBoardOf(this.map)
+    const index = board ? this.map.pieces.indexOf(board) : -1
+    this.orderBoardFoot = board?.position
+    const image = pieceImages[index]
+    if (board && image) this.interactions.addPiece(board, image, ORDER_BOARD_TARGET)
+    return new OrderBoard({
+      scene: this,
+      room: this.room!,
+      store: this.store,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      audio: this.audio,
+      talk: this.talk,
+      image: pieceImages[index],
+    })
+  }
+
+  /**
+   * Walks up beside a village piece (the donation box, the mural), then opens it: the room judges the reach from where
+   * the farmer stops, so the stop is reported first.
+   */
+  private goToPiece(foot: Vec2 | undefined, open: () => void): void {
+    if (!foot || !this.walker) return
+    const stand = standBeside(foot, this.player.position, PIECE_STAND_TILES)
+    const arrive = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      open()
+    }
+    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The board at Dona Cida's door (#171) takes taps for night orders; the village's own mural stays as it is. */
+  private addForgeBoard(pieceImages: readonly Phaser.GameObjects.Image[]): void {
+    const board = forgeBoardOf(this.map)
+    const image = board ? pieceImages[this.map.pieces.indexOf(board)] : undefined
+    if (!board || !image) return
+    this.forgeBoard = image
+    this.interactions.addPiece(board, image, FORGE_BOARD_TARGET)
+  }
+
+  /** Walks up to the board at the forge door, then opens the Forja tab to order (the room judges the reach). */
+  private goToForgeBoard(): void {
+    const foot = forgeBoardOf(this.map)?.position
+    if (!foot || !this.walker) return
+    const stand = standBeside(foot, this.player.position, FORGE_BOARD_STAND_TILES)
+    const arrive = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      this.forge.open('order')
+    }
+    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The board's middle on the screen, where an order's coins and bars go. */
+  private forgeBoardOnScreen(): { x: number; y: number } | undefined {
+    const board = this.forgeBoard
+    return board ? this.worldToScreen(board.getCenter()) : undefined
+  }
+
+  private worldToScreen(point: { x: number; y: number }): { x: number; y: number } {
+    const cam = this.cameras.main
+    return { x: (point.x - cam.scrollX) * cam.zoom, y: (point.y - cam.scrollY) * cam.zoom }
+  }
+
+  /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */
+  private frameForgeBoard(): void {
+    const board = this.forgeBoard
+    if (!board || !this.walker) return
+    const camera = this.cameras.main
+    const top = board.getTopCenter()
+    this.walker.lookAt(top.x, top.y + (0.5 - FORGE_FEEL.cidaFromTop) * (camera.height / camera.zoom))
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */

@@ -9,8 +9,8 @@ export interface Cell {
 /** Marks a cell with an action (and the seed, for planting); `fromDrag` is true while painting across cells. */
 export type MarkCell = (cell: Cell, action: ActionId, seedId?: string, fromDrag?: boolean) => boolean
 
-/** Whether the tool in hand could ever work this cell (in the field, nothing built on it), now or later. */
-export type WorksCell = (cell: Cell) => boolean
+/** Whether the tool in hand (`action`) could ever work this cell (in the field, nothing built on it), now or later. */
+export type WorksCell = (cell: Cell, action: ActionId) => boolean
 
 /** What a tap on the ground did while holding the tool. */
 export type PainterTap = 'none' | 'marked' | 'putDown'
@@ -64,6 +64,18 @@ export class SoilPainter {
     this.forgetLastCell()
   }
 
+  /**
+   * The tool comes into the hand from the Bolsa (a tree seed, #150): no cell is marked yet; taps and one-finger drags
+   * mark cells until it is put away.
+   */
+  hold(action: ActionId, seedId?: string): void {
+    this.pressedAction = action
+    this.pressedSeed = seedId
+    this.origin = undefined
+    this.mode = 'holding'
+    this.forgetLastCell()
+  }
+
   /** The finger, down, is over this cell (after it travelled past a tap). Marks it once per cell crossed. */
   dragOver(cell: Cell): void {
     if (this.mode === 'pressed') this.mode = 'dragging'
@@ -91,7 +103,7 @@ export class SoilPainter {
    */
   tap(cell: Cell): PainterTap {
     if (this.mode !== 'holding' || !this.pressedAction) return 'none'
-    if (!this.works(cell)) {
+    if (!this.works(cell, this.pressedAction)) {
       this.done()
       return 'putDown'
     }

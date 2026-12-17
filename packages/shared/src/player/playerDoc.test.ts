@@ -137,11 +137,44 @@ describe('upgradePlayerDoc', () => {
     expect(isLayoutEmpty(doc.layout)).toBe(true)
   })
 
-  it('upgrades a version 12 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
-    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
-    const v12: Record<string, unknown> = { ...playedDoc(), v: 12, mailbox: [old] }
-    delete v12.pendingLetters
+  it('upgrades a version 12 doc: nothing given at the chapel yet', () => {
+    const v12: Record<string, unknown> = { ...playedDoc(), v: 12 }
+    delete v12.donated
     const doc = upgradePlayerDoc(v12)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.donated).toBe(0)
+  })
+
+  it('upgrades a version 13 doc: no thefts noted for Danilo yet', () => {
+    const v13 = { ...playedDoc(), v: 13 }
+    const steal: Record<string, unknown> = { ...v13.steal }
+    delete steal.robbed
+    const doc = upgradePlayerDoc({ ...v13, steal })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.steal.robbed).toEqual([])
+  })
+
+  it('upgrades a version 14 doc: no gifts sent yet', () => {
+    const v14: Record<string, unknown> = { ...playedDoc(), v: 14 }
+    delete v14.gifts
+    const doc = upgradePlayerDoc(v14)
+    expect(doc).toEqual(playedDoc())
+    expect(doc.gifts.sentToday).toEqual({ day: 0, count: 0 })
+  })
+
+  it('upgrades a version 17 doc: no ore left with Dona Cida', () => {
+    const v17 = { ...playedDoc(), v: 17 }
+    const forge = { orders: v17.forge.orders, delivered: v17.forge.delivered }
+    const doc = upgradePlayerDoc({ ...v17, forge })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.forge.smelts).toEqual([])
+  })
+
+  it('upgrades a version 18 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
+    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
+    const v18: Record<string, unknown> = { ...playedDoc(), v: 18, mailbox: [old] }
+    delete v18.pendingLetters
+    const doc = upgradePlayerDoc(v18)
     expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
     expect(doc.pendingLetters).toEqual([])
   })

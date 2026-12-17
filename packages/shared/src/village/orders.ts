@@ -1,0 +1,190 @@
+import { ORDERS } from '../constants/orders'
+import { bitePool } from '../fishing/bitePool'
+import { fishItemId, spotOf } from '../fishing/catalogue'
+import { homeSpotOf, rodOfDoc } from '../fishing/fishing'
+import { addItem, removeItem, totalOf } from '../inventory/inventory'
+import { dailyCrateCandidates } from '../farming/seedCrate'
+import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
+import { ITEM_KIND } from '../items/types'
+import { MATERIAL_ID } from '../items/materials'
+import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/PlayerDoc'
+import { dayIncomeAt } from '../progress/dayIncome'
+import { brazilDayFrom } from '../time/brazilTime'
+import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
+
+/**
+ * The village's order board (#194): each board day (from 05:00 Brasília) a player finds 2 or 3 orders, one per NPC,
+ * each for one item they can produce at their Nível. An order pays ORDERS.payFactor x the box's plain price of what it
+ * asks; the day's orders together stay within ORDERS.dayIncomeShare of a DAY at the player's Nível. Drawn with the
+ * server's dice the first time the board is read on a new day; delivered at any hour, lowest stars first.
+ */
+
+/** Who posts orders and what each of them asks for. */
+export const ORDER_NPCS = [VILLAGE_NPC.lurdinha, VILLAGE_NPC.cida, VILLAGE_NPC.cedinho] as const
+export type OrderNpc = (typeof ORDER_NPCS)[number]
+
+/** What each NPC asks for: Tia Lurdinha's venda crops, Dona Cida's forge stone and firewood, Tio Cedinho firewood and fish. */
+const WANTS: Readonly<Record<OrderNpc, readonly ('crops' | 'fish' | MaterialWant)[]>> = {
+  [VILLAGE_NPC.lurdinha]: ['crops'],
+  [VILLAGE_NPC.cida]: [MATERIAL_ID.pedra, MATERIAL_ID.lenha],
+  [VILLAGE_NPC.cedinho]: [MATERIAL_ID.lenha, 'fish'],
+}
+type MaterialWant = typeof MATERIAL_ID.pedra | typeof MATERIAL_ID.lenha
+
+export const ORDER_REFUSAL = {
+  /** No order of today's board at that place. */
+  noOrder: 'order-none',
+  /** Already delivered today. */
+  delivered: 'order-delivered',
+  /** The Bolsa holds fewer than the order asks. */
+  notEnough: 'order-not-enough',
+} as const
+export type OrderRefusal = (typeof ORDER_REFUSAL)[keyof typeof ORDER_REFUSAL]
+
+/** The board's day: a Brasília day that turns at 05:00 with the village bell. */
+export function orderDay(now: EpochMs): number {
+  return brazilDayFrom(ORDERS.dayStartHour, now)
+}
+
+/** What one candidate item can be asked for: its id and the most units an order may ask. */
+interface Candidate {
+  itemId: string
+  maxQty: number
+}
+
+/** Items this player can produce now for what an NPC wants, each with its cap. */
+function candidatesFor(doc: PlayerDoc, want: (typeof WANTS)[OrderNpc][number]): Candidate[] {
+  if (want === 'crops') {
+    return seedsUnlockedAt(doc.progress.level).map((crop) => ({
+      itemId: crop.id,
+      maxQty: crop.units * ORDERS.maxHarvests,
+    }))
+  }
+  if (want === 'fish') return catchableFish(doc).map((itemId) => ({ itemId, maxQty: ORDERS.maxFish }))
+  return [{ itemId: want, maxQty: ORDERS.maxMaterials }]
+}
+
+/** Fish the farm's own water gives this player's rod and pesca, by day or by night; none on a farm without water. */
+function catchableFish(doc: PlayerDoc): string[] {
+  const spot = homeSpotOf(doc)
+  const pesca = doc.crafts.pesca.level
+  if (!spot || spotOf(spot).pesca > pesca) return []
+  const rod = rodOfDoc(doc).id
+  const ids = new Set<string>()
+  for (const night of [false, true]) for (const [fish] of bitePool(spot, rod, night, pesca)) ids.add(fishItemId(fish))
+  return [...ids]
+}
+
+/** An order's pay for `qty` units of an item: the factor over the box's plain price, in whole réis. */
+export function orderPay(itemId: string, qty: number): number {
+  return Math.floor(ORDERS.payFactor * (itemInfo(itemId)?.sellPrice ?? 0) * qty)
+}
+
+/** The most the day's orders may pay together at a Nível. */
+export function orderBudget(level: number): number {
+  return dayIncomeAt(level) * ORDERS.dayIncomeShare
+}
+
+/** Draws a board day's orders: 2 or 3 NPCs, each asking one affordable item in as many units as their share allows. */
+export function drawOrders(doc: PlayerDoc, random: () => number): VillageOrder[] {
+  const { min, max } = ORDERS.perDay
+  const count = min + Math.floor(random() * (max - min + 1))
+  const share = orderBudget(doc.progress.level) / count
+  const npcs = shuffled(ORDER_NPCS, random).slice(0, count)
+  const orders: VillageOrder[] = []
+  for (const npc of npcs) {
+    // Two NPCs never ask for the same item on one day (Dona Cida and Tio Cedinho both burn firewood).
+    const asked = new Set(orders.map((order) => order.itemId))
+    const sized = WANTS[npc]
+      .flatMap((want) => candidatesFor(doc, want))
+      .filter((candidate) => !asked.has(candidate.itemId))
+      .filter((candidate) => orderPay(candidate.itemId, 1) > 0 && orderPay(candidate.itemId, 1) <= share)
+      .map((candidate) => sizedOrder(npc, candidate, share))
+    if (sized.length === 0) continue
+    const best = Math.max(...sized.map((order) => order.pay))
+    const worthIt = sized.filter((order) => order.pay >= best * ORDERS.minShareOfBest)
+    const order = worthIt[Math.floor(random() * worthIt.length)]!
+    order.extra = earnsExtra(order.itemId) ? rareSeed(doc.progress.level, random) : null
+    orders.push(order)
+  }
+  return orders
+}
+
+/** Kinds whose orders also give a rare seed (#196): what the NPCs need besides the venda's crops. */
+const EXTRA_KINDS: readonly string[] = [ITEM_KIND.material, ITEM_KIND.ore, ITEM_KIND.fish]
+
+/** Whether an order for this item gives a rare seed besides its pay. */
+export function earnsExtra(itemId: string): boolean {
+  const kind = itemInfo(itemId)?.kind
+  return kind !== undefined && EXTRA_KINDS.includes(kind)
+}
+
+/** One rare seed this Nível can plant, drawn with the dice; none while the crate has no seeds of the day (Nível 6). */
+function rareSeed(level: number, random: () => number): string | null {
+  const pool = dailyCrateCandidates(level)
+  if (pool.length === 0) return null
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!.seedId
+}
+
+/** As many units as the share pays for, within the item's cap. */
+function sizedOrder(npc: OrderNpc, candidate: Candidate, share: number): VillageOrder {
+  const unitPay = ORDERS.payFactor * itemInfo(candidate.itemId)!.sellPrice
+  const qty = Math.max(1, Math.min(candidate.maxQty, Math.floor(share / unitPay)))
+  return { npc, itemId: candidate.itemId, qty, pay: orderPay(candidate.itemId, qty), done: false, extra: null }
+}
+
+/** Today's board: drawn again when the board day turned since it was last drawn. Returns whether it was redrawn. */
+export function settleOrders(doc: PlayerDoc, now: EpochMs, random: () => number): boolean {
+  const day = orderDay(now)
+  if (doc.orders.day === day) return false
+  doc.orders = { day, list: drawOrders(doc, random) }
+  return true
+}
+
+/** Why the order at `index` cannot be delivered now, or null when it can (the board must be settled first). */
+export function checkDeliverOrder(doc: PlayerDoc, index: number): OrderRefusal | null {
+  const order = doc.orders.list[index]
+  if (!order) return ORDER_REFUSAL.noOrder
+  if (order.done) return ORDER_REFUSAL.delivered
+  return totalOf(doc.inventory, order.itemId) < order.qty ? ORDER_REFUSAL.notEnough : null
+}
+
+/** Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its seed in the Bolsa. */
+export function deliverOrder(doc: PlayerDoc, index: number): number | OrderRefusal {
+  const refusal = checkDeliverOrder(doc, index)
+  if (refusal) return refusal
+  const order = doc.orders.list[index]!
+  let left = order.qty
+  for (const stack of stacksFewestStarsFirst(doc.inventory, order.itemId)) {
+    const taken = Math.min(left, stack.qty)
+    removeItem(doc.inventory, order.itemId, taken, stack.quality)
+    left -= taken
+    if (left === 0) break
+  }
+  order.done = true
+  doc.wallet.reis += order.pay
+  if (order.extra) addItem(doc.inventory, order.extra, ORDERS.extraSeedQty)
+  return order.pay
+}
+
+function stacksFewestStarsFirst(inventory: readonly ItemStack[], itemId: string): ItemStack[] {
+  return inventory
+    .filter((stack) => stack.itemId === itemId)
+    .map((stack) => ({ ...stack }))
+    .sort((a, b) => a.quality - b.quality)
+}
+
+/** A shuffled copy (Fisher-Yates with the given dice). */
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j]!, copy[i]!]
+  }
+  return copy
+}
+
+/** Whether a VillageNpcId posts orders. */
+export function isOrderNpc(npc: VillageNpcId): npc is OrderNpc {
+  return (ORDER_NPCS as readonly string[]).includes(npc)
+}

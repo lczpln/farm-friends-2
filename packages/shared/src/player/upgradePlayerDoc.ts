@@ -51,8 +51,20 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   },
   /** 11 -> 12: the farm's layout (#257): nothing moved, nothing placed. */
   11: (doc) => ({ ...doc, layout: emptyLayout() }),
-  /** 12 -> 13: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
-  12: (doc) => {
+  /** 12 -> 13: the chapel's donation box (#174): nothing given yet. */
+  12: (doc) => ({ ...doc, donated: 0 }),
+  /** 13 -> 14: crop theft (#191): nobody took anything while the player was away. */
+  13: (doc) => ({ ...doc, steal: { ...(doc.steal as object), robbed: [] } }),
+  /** 14 -> 15: gifts between friends (#195): nothing sent yet. */
+  14: (doc) => ({ ...doc, gifts: { sentToday: { day: 0, count: 0 } } }),
+  /** 15 -> 16: night orders at the forge (#171): nothing ordered. */
+  15: (doc) => ({ ...doc, forge: { orders: [], delivered: [] } }),
+  /** 16 -> 17: the village order board (#194): nothing drawn yet. */
+  16: (doc) => ({ ...doc, orders: { day: 0, list: [] } }),
+  /** 17 -> 18: smelting at the forge (#173): no ore left with Dona Cida. */
+  17: (doc) => ({ ...doc, forge: { ...(doc.forge as object), smelts: [], smelted: [] } }),
+  /** 18 -> 19: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  18: (doc) => {
     const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
       ...letter,
       kind: LETTER_KIND.unlock,

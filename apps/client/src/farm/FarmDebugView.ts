@@ -1,3 +1,4 @@
+import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { Ground, GameMap, SoilWater } from '@ff2/shared'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { ConnectionWatch } from '../net/ConnectionWatch'
@@ -46,6 +47,7 @@ export interface FarmDebugParts {
   toast: Toast
   bag: BagPanel
   hud: FarmHud
+  gifts: GiftFlow
   costTag: EnergyCostTag
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
@@ -67,6 +69,11 @@ export class FarmDebugView {
   /** 'up', 'reconnecting' or 'replaced'. */
   get connectionState(): string {
     return this.parts().connection?.state ?? 'up'
+  }
+
+  /** Whether the player is a visitor on someone else's farm. */
+  get visiting(): boolean {
+    return this.parts().session?.canWork === false
   }
 
   get pendingCommandCount(): number {
@@ -119,8 +126,13 @@ export class FarmDebugView {
   }
 
   /** A person's button on the friends sheet (accept, refuse, or a friend's Visitar), once the sheet stands still. */
-  friendButton(name: string, which: 'accept' | 'refuse' | 'visit'): { x: number; y: number } | null {
+  friendButton(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): { x: number; y: number } | null {
     return this.parts().hud.friendsSheet.buttonOf(name, which)
+  }
+
+  /** A plank of the gift paper over the Bolsa (#195), while it is open. */
+  giftButton(which: 'less' | 'more' | 'all' | 'send'): { x: number; y: number } | undefined {
+    return this.parts().gifts.giftPaper.buttonCentre(which)
   }
 
   /** The farmer's pin's middle on the screen while the farmer is off it. */

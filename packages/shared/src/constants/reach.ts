@@ -30,3 +30,9 @@ export const FARM_PIECE = {
 
 /** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */
 export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const
+
+/** Village pieces players use (by atlas frame): the chapel's donation box (#174), the forge and its door's board (#171). */
+export const VILLAGE_PIECE = { donationBox: 'caixa-doacao', forge: 'forja', board: 'mural' } as const
+
+/** The board at the forge door is the `mural` piece standing within this many tiles of the forge's foot (#171). */
+export const FORGE_BOARD_NEAR_FORGE_TILES = 5

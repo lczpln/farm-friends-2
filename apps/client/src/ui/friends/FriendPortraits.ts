@@ -2,6 +2,7 @@ import type { CharacterLook } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, PORTRAIT_SHEET_SUFFIX } from '../../constants/character'
 import { FRIEND_PORTRAIT } from '../../constants/friends'
+import { layersInfoKey, wornWithin, type CharacterLayersInfo } from '../../entities/characterLook'
 import { Paperdoll } from '../../entities/Paperdoll'
 import { paintHeadPortrait } from '../headPortrait'
 
@@ -24,7 +25,8 @@ export class FriendPortraits {
     let painted = this.asked.get(key)
     if (!painted) {
       painted = this.queue.then(() => this.paint(look, key))
-      this.queue = painted
+      // One head that cannot be painted never holds back the ones after it.
+      this.queue = painted.catch(() => undefined)
       this.asked.set(key, painted)
     }
     return painted
@@ -32,8 +34,9 @@ export class FriendPortraits {
 
   private async paint(look: CharacterLook, key: string): Promise<string | undefined> {
     if (!this.scene.sys.isActive()) return undefined
-    const doll = new Paperdoll(this.scene, look, [CHARACTER_CYCLE.portrait], PORTRAIT_SHEET_SUFFIX)
+    let doll: Paperdoll | undefined
     try {
+      doll = new Paperdoll(this.scene, this.portraitLook(look), [CHARACTER_CYCLE.portrait], PORTRAIT_SHEET_SUFFIX)
       await doll.ready
       const sprite = doll.sprite.setVisible(false)
       const lookKey = sprite.texture.key
@@ -59,7 +62,14 @@ export class FriendPortraits {
       this.asked.delete(key)
       return undefined
     } finally {
-      doll.sprite.destroy()
+      doll?.sprite.destroy()
     }
+  }
+
+  /** The look as the portrait sheets can dress it: what their wardrobe lacks stays off (only the head shows). */
+  private portraitLook(look: CharacterLook): CharacterLook {
+    const sheetLook = { ...look, body: `${look.body}${PORTRAIT_SHEET_SUFFIX}` }
+    const info = this.scene.cache.json.get(layersInfoKey(sheetLook)) as CharacterLayersInfo | undefined
+    return info ? wornWithin(look, info) : look
   }
 }

@@ -41,7 +41,6 @@ import {
 /** Paper values for a disc whose edge must stay a true circle: no torn border, no wobble. */
 const ROUND_EDGE = { borderChaos: 0, borderDepth: 0 } as const
 
-
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
 const SLOT = 'encaixe'

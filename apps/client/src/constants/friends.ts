@@ -1,6 +1,7 @@
 import { atDensity, type FriendRefusal } from '@ff2/shared'
 import { FARMER_HEAD_ABOVE_FOOT } from './character'
 import { FRIENDS_SHEET_ART } from './entryArt'
+import { LEVEL_PIP } from './ui'
 
 /**
  * Friends (#165, Lucas 2026-12-16): the menu's Amigos row with a red count of waiting requests, a red dot breathing on
@@ -96,6 +97,16 @@ export const FRIEND_ONLINE_PIP = {
   offsetY: atDensity(7),
 } as const
 
+/**
+ * A friend's Nível as a small wood medal on their head's rim, lower left (critic r1 on #195): the line's words keep
+ * their room for the name and the farm. Wood like the HUD medal, its gold ring as the rim, the number in the count font.
+ */
+export const FRIEND_LEVEL_PIP = {
+  ...LEVEL_PIP,
+  offsetX: -atDensity(7),
+  offsetY: atDensity(7),
+} as const
+
 /** While the sheet is open it asks for the list again this often, so who is online stays true (#166). */
 export const FRIENDS_REFRESH_MS = 15_000
 
@@ -138,6 +149,8 @@ export const FRIENDS_ICON = {
   friend: 'coracao',
   /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
   visit: 'seta-direita',
+  /** Presentear (#195): a wrapped box. */
+  gift: 'presente',
 } as const
 
 /** The friends UI's words (pt-BR). */
@@ -170,4 +183,15 @@ export const FRIENDS_TEXT = {
     'sem-personagem': 'Crie seu personagem antes',
   } satisfies Record<FriendRefusal, string>,
   offline: 'Sem conexão',
+} as const
+
+/**
+ * A visitor's arrival at a friend's farm (#168): the gate gives a squash as it opens (the `destacar` recipe's style) to
+ * its sound, and the visitor steps this far in from the entrance, facing in.
+ */
+export const VISIT_ARRIVAL = {
+  gateSquashX: 0.7,
+  gateStretchY: 1.12,
+  gateMs: 320,
+  stepInTiles: 1,
 } as const

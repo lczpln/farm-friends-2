@@ -23,9 +23,18 @@ export type ToolTiers = Readonly<
 >
 /** id, label, drawing, tiers */
 export type ToolIcon = readonly [id: string, label: string, draw: () => Canvas, tiers: ToolTiers]
+/** id, label, drawing, its linked variants (key -> label and palette swap), the note on the icon */
+export type VariantIcon = readonly [
+  id: string,
+  label: string,
+  draw: () => Canvas,
+  variants: Readonly<Record<string, readonly [label: string, swap: Readonly<Record<string, string>>]>>,
+  note: string,
+]
 export interface IconModule {
   ICONS: readonly Icon[]
   TOOLS?: readonly ToolIcon[]
+  VARIANT_ICONS?: readonly VariantIcon[]
 }
 
 export function write(iid: string, label: string, cv: Canvas, note?: string, variants?: JsonValue): string {
@@ -71,6 +80,12 @@ if (isMain(import.meta.url)) {
         if (swap && Object.keys(swap).length) variants.set(k, { label: `${label} ${suffix}`, swap })
       }
       write(iid, label, draw(), TOOL_NOTE, variants.size ? variants : undefined)
+    }
+    for (const [iid, label, draw, variants, note] of m.VARIANT_ICONS ?? []) {
+      const linked = new Map<string, JsonValue>()
+      for (const [k, [variantLabel, swap]] of Object.entries(variants))
+        linked.set(k, { label: variantLabel, swap: { ...swap } })
+      write(iid, label, draw(), note, linked)
     }
     console.log(name, m.ICONS.length, 'icons')
   }

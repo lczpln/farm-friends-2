@@ -11,6 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { ForgeTool } from '../constants/tools'
 import type { CRAFT_IDS } from '../constants/player'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
@@ -18,7 +19,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 13
+export const PLAYER_DOC_VERSION = 19
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -88,6 +89,68 @@ export interface PlayerDoc {
   mealDay: number
   /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
   layout: FarmLayout
+  /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
+  donated: number
+  /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
+  gifts: GiftLedger
+  /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
+  forge: ForgeOrders
+  /** Today's orders on the village board (version 17, #194): drawn when first read after 05:00 Brasília. */
+  orders: OrderBoard
+}
+
+/** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
+export interface ForgeOrders {
+  /** One open order per tool, paid when placed. */
+  orders: ForgeOrder[]
+  /** Tools Danilo brought, for his note (cleared once read). */
+  delivered: ForgeOrder[]
+  /** Ore left with Dona Cida to smelt (version 18, #173): bars waiting for the next 05:00 Brasília. */
+  smelts: SmeltOrder[]
+  /** Bars that came at 05:00 and the owner has not been told of yet (cleared once read). */
+  smelted: ItemStack[]
+}
+
+/** Bars of one kind smelting at the forge (#173). */
+export interface SmeltOrder {
+  /** The bar's item id. */
+  itemId: string
+  qty: number
+  /** The mine day (`mineDay`, turns at 05:00 Brasília) the ore was left: the bars come when it turns. */
+  day: number
+}
+
+export interface ForgeOrder {
+  tool: ForgeTool
+  /** The tier the tool comes up to. */
+  tier: number
+  /** The Brasília day (`brazilDay`) it was ordered: it arrives at the next midnight. */
+  day: number
+}
+
+/** Gifts sent (#195). */
+export interface GiftLedger {
+  sentToday: DailyCount
+}
+
+/** The player's orders of one board day (#194, village/orders.ts). */
+export interface OrderBoard {
+  /** The board day they were drawn on (`orderDay`); 0 before the first draw. */
+  day: number
+  list: VillageOrder[]
+}
+
+/** One NPC's order: how many of one item, what it pays, and whether it was delivered. */
+export interface VillageOrder {
+  /** The VillageNpcId asking. */
+  npc: string
+  itemId: string
+  qty: number
+  /** Réis paid on delivery. */
+  pay: number
+  done: boolean
+  /** A rare seed's item id given on delivery besides the pay (#196: wood, stone, ore and fish orders), or null. */
+  extra: string | null
 }
 
 /**
@@ -337,6 +400,8 @@ export interface CropState {
   wetMs?: number
   /** Growth gained off season (speed under SLOW_GROWTH_BELOW), within `grownMs` (harvest stars). Missing = 0. */
   slowMs?: number
+  /** Units friends took from this ripening (#191): one theft per plot per ripening. Missing = 0. */
+  stolen?: number
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
@@ -356,8 +421,18 @@ export interface StealLedger {
   lastStoleFrom: Record<PlayerId, EpochMs>
   /** What this player stole today, for the daily cap per thief. */
   takenToday: DailyCount
-  /** What was stolen from this player today, for the ~25 % per-victim cap shared by all thieves. */
+  /** What was stolen from this player today, for the per-victim cap shared by all thieves. */
   lostToday: DailyCount
+  /** Thefts while the player was away, for Danilo's note on their next entry (version 14, #191); emptied once read. */
+  robbed: TheftNote[]
+}
+
+/** One line of Danilo's note about thefts: who took how many of what (#191). */
+export interface TheftNote {
+  /** The thief's character name. */
+  name: string
+  itemId: string
+  qty: number
 }
 
 export interface DailyCount {

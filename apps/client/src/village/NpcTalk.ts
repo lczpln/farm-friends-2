@@ -12,7 +12,7 @@ import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { NEPHEW_WORD } from '../constants/entry'
-import { NPC_CLOSED_NOTE } from '../constants/village'
+import { NPC_CLOSED_NOTE, NPC_NOTE_FROM } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
@@ -38,6 +38,8 @@ export class NpcTalk {
     private readonly play: Play,
     /** The player's body: Tio Cedinho calls them sobrinho or sobrinha. */
     private readonly body: () => CharacterBody,
+    /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
+    private readonly boxBottom: () => number,
   ) {
     onRoomMessage<NpcSaidReply>(room, VILLAGE_MSG.said, (reply) => this.onSaid(reply))
   }
@@ -80,11 +82,26 @@ export class NpcTalk {
     }
     const line = NPC_LINES[reply.npc][reply.line]
     if (line === undefined || this.box) return
-    this.show(reply.npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
+    this.say(reply.npc, line)
   }
 
-  private show(npc: VillageNpcId, line: string): void {
-    const box = openSpeechBox(this.scene, VILLAGE_NPCS[npc].name, VILLAGE_NPC_VOICE[npc], this.play)
+  /** An NPC says a line in their speech box (`{sobrinho}` fits the player); one box at a time. */
+  say(npc: VillageNpcId, line: string): void {
+    if (this.box) return
+    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
+  }
+
+  /** A note an NPC left (they sleep): the same box, headed as their note, typed out without a voice. */
+  note(npc: VillageNpcId, line: string): void {
+    if (this.box) return
+    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), true)
+  }
+
+  private show(npc: VillageNpcId, line: string, written = false): void {
+    const { name } = VILLAGE_NPCS[npc]
+    const speaker = written ? NPC_NOTE_FROM(name) : name
+    const voice = written ? null : VILLAGE_NPC_VOICE[npc]
+    const box = openSpeechBox(this.scene, speaker, voice, this.play, this.boxBottom(), true)
     this.box = box
     this.lastBox = box
     this.speaker = npc

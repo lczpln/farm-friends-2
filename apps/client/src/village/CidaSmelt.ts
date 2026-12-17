@@ -1,0 +1,153 @@
+import type { Room } from '@colyseus/sdk'
+import {
+  BAR_OF_ORE,
+  FORGE_REFUSAL,
+  MINE_REROLL_HOUR,
+  SMELT,
+  VILLAGE_MSG,
+  barsFromOre,
+  brazilMinuteOfDay,
+  isSmeltableOre,
+  totalOf,
+  type SmeltPlace,
+  type SmeltRequest,
+  type SmeltResultReply,
+} from '@ff2/shared'
+import type Phaser from 'phaser'
+import type { GameAudio } from '../audio/GameAudio'
+import { SOUND } from '../constants/audio'
+import { SMELT_FEEL, SMELT_ICON, SMELT_REFUSAL_TEXT, SMELT_TEXT, oreOrder } from '../constants/forge'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { sendIfOpen } from '../net/sendIfOpen'
+import type { PlayerStore } from '../state/PlayerStore'
+import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { Deal } from '../ui/bag/footerDeal'
+import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import type { Toast } from '../ui/kit/Toast'
+
+export interface CidaSmeltParts {
+  scene: Phaser.Scene
+  room: Room
+  store: PlayerStore
+  bag: BagPanel
+  toast: Toast
+  audio: GameAudio
+  flying: FlyingIcons
+  /** Where the ore goes: the forge's fire by day, the board at her door at night. */
+  target: (at: SmeltPlace['kind']) => ScreenPoint | undefined
+  /** The forge's fire flares as the ore goes in. */
+  melt: () => void
+}
+
+/**
+ * Smelting at Dona Cida's forge (#173): the Bolsa's 'Fundir' tab beside 'Forja', one slot per ore the player has. A
+ * tap selects, a second tap leaves 2 ores for 1 bar, a long press leaves them all; a single ore stays, faded. On the
+ * room's yes the ore flies from its slot into the fire (or onto the board at night), the fire flares, the bellows
+ * then the anvil sound, and a toast says when the bars come (05:00, the farm's tick hands them over).
+ */
+export class CidaSmelt {
+  readonly view: BagView
+  /** At her anvil by day, or on the board at her door. */
+  private at: SmeltPlace['kind'] = 'anvil'
+  private busy = false
+  private lastCentre: ScreenPoint | undefined
+
+  constructor(private readonly parts: CidaSmeltParts) {
+    this.view = {
+      tabIcon: SMELT_ICON,
+      title: () => SMELT_TEXT.tab,
+      emptyTitle: SMELT_TEXT.emptyTitle,
+      emptyIcon: SMELT_ICON,
+      entries: () => this.entries(),
+      dealOf: (entry) => this.dealOf(entry),
+      // Nothing selected yet: the footer teaches the rule.
+      idleFooter: () => ({
+        name: SMELT_TEXT.choose,
+        deal: { kind: 'makes', give: SMELT.oresPerBar, get: 1, words: SMELT_TEXT.bar },
+      }),
+      selectToAct: true,
+      onTap: (entry, centre) => this.smelt(entry, 1, centre),
+      onLongPress: (entry, centre) => this.smelt(entry, barsFromOre(parts.store.doc, entry.itemId), centre),
+    }
+    onRoomMessage<SmeltResultReply>(parts.room, VILLAGE_MSG.smeltResult, (reply) => this.onResult(reply))
+  }
+
+  /** Where the next ore is left: her anvil (Ferramentas) or the board (#171). */
+  setPlace(at: SmeltPlace['kind']): void {
+    this.at = at
+  }
+
+  private entries(): BagEntry[] {
+    const doc = this.parts.store.doc
+    return Object.keys(BAR_OF_ORE)
+      .map((itemId) => ({ itemId, qty: totalOf(doc.inventory, itemId) }))
+      .filter(({ qty }) => qty > 0)
+      .sort((a, b) => oreOrder(a.itemId) - oreOrder(b.itemId))
+      .map(({ itemId, qty }) => ({ itemId, quality: 0, qty, label: String(qty), dimmed: qty < SMELT.oresPerBar }))
+  }
+
+  /** "6 DÃO 3 BARRAS" (an odd ore left out), or "FALTA UM" for a single ore. */
+  private dealOf(entry: BagEntry): Deal {
+    const bars = Math.floor(entry.qty / SMELT.oresPerBar)
+    if (bars === 0) return { kind: 'note', words: SMELT_TEXT.oneShort }
+    return {
+      kind: 'makes',
+      give: bars * SMELT.oresPerBar,
+      get: bars,
+      words: bars === 1 ? SMELT_TEXT.bar : SMELT_TEXT.bars,
+    }
+  }
+
+  private smelt(entry: BagEntry, bars: number, centre: ScreenPoint): void {
+    const { audio, toast, room, bag } = this.parts
+    if (this.busy || !isSmeltableOre(entry.itemId)) return
+    if (bars < 1) {
+      bag.blinkFooterPrice()
+      audio.play(SOUND.denied)
+      toast.show(SMELT_TEXT.oneShortToast, entry.itemId)
+      return
+    }
+    this.busy = true
+    this.lastCentre = centre
+    audio.play(SOUND.tap)
+    sendIfOpen(room, VILLAGE_MSG.forgeSmelt, { ore: entry.itemId, bars, at: this.at } satisfies SmeltRequest)
+  }
+
+  private onResult(reply: SmeltResultReply): void {
+    const { store, bag, toast, audio } = this.parts
+    this.busy = false
+    Object.assign(store.doc, reply.doc)
+    store.changed()
+    if (reply.refusal) {
+      bag.refresh()
+      audio.play(SOUND.denied)
+      toast.show(SMELT_REFUSAL_TEXT[reply.refusal] ?? SMELT_TEXT.oneShortToast)
+      if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
+      return
+    }
+    bag.refresh()
+    this.flyIntoFire(reply)
+  }
+
+  /** The ore arcs from its slot into the fire; when the last lands the fire flares, the bellows, then the anvil. */
+  private flyIntoFire(reply: SmeltResultReply): void {
+    const { flying, audio, scene, toast } = this.parts
+    const from = this.lastCentre ?? this.parts.bag.buttonMouth()
+    const to = () => this.parts.target(reply.at) ?? from
+    const count = Math.min(SMELT_FEEL.maxOresFlying, reply.bars * SMELT.oresPerBar)
+    let landed = 0
+    flying.fly(reply.ore, from, to, count, () => {
+      landed++
+      if (landed < count) return
+      if (reply.at === 'anvil') this.parts.melt()
+      audio.play(SOUND.bellows)
+      scene.time.delayedCall(SMELT_FEEL.anvilAfterMs, () => audio.play(SOUND.anvil))
+      toast.show(this.readyText(reply.serverTime), BAR_OF_ORE[reply.ore])
+    })
+  }
+
+  /** Left before 05:00 the bars come that same morning; else the next. */
+  private readyText(now: number): string {
+    return brazilMinuteOfDay(now) < MINE_REROLL_HOUR * 60 ? SMELT_TEXT.readyToday : SMELT_TEXT.readyTomorrow
+  }
+}

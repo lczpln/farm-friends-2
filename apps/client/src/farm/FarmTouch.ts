@@ -1,6 +1,7 @@
 import {
   doorCentre,
   FARM_PIECE,
+  TREE_SEED,
   WATERING_CAN_CHARGES,
   worldToTile,
   vec2,
@@ -19,6 +20,7 @@ import {
   GARDEN_SIGN_TARGET,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
+  WORK_STAND_TILES,
   ZONE_KIND,
 } from '../constants/interaction'
 import { isWildAction, type WildAction } from '../constants/wilds'
@@ -33,6 +35,7 @@ import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
+import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
 import type { FarmerPin } from '../ui/FarmerPin'
@@ -50,6 +53,7 @@ import type { FarmClearing } from './FarmClearing'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmSites } from './FarmSites'
+import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
@@ -57,6 +61,9 @@ import type { FarmMailbox } from './FarmMailbox'
 
 /** The mailbox's bubbles target (#289). */
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
+
+/** What a tool taken from the Bolsa was chosen on (no bubble opened). */
+const BAG_TARGET = 'bag'
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -87,6 +94,8 @@ export interface FarmTouchParts {
   costTag: EnergyCostTag
   hud: FarmHud
   bag: BagPanel
+  /** The gift paper over the Bolsa (#195). */
+  gifts: GiftFlow
   farmerPin: FarmerPin
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
@@ -97,6 +106,8 @@ export interface FarmTouchParts {
   gardenGate: () => GardenGate | undefined
   /** The owner's mailbox and its letters (#289). */
   mailbox: () => FarmMailbox | undefined
+  /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
+  thefts: () => FarmThefts | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -125,6 +136,7 @@ export class FarmTouch {
         p.chip.owns(o) ||
         p.hud.owns(o) ||
         p.bag.owns(o) ||
+        p.gifts.owns(o) ||
         p.farmerPin.owns(o) ||
         p.levelUp.owns(o) ||
         p.takenOver.owns(o) ||
@@ -153,6 +165,11 @@ export class FarmTouch {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
+    // The owner's tap on a friend in the act catches them (#191), before anything else it could open.
+    if (p.thefts()?.catchAt(tile)) {
+      p.bubbles.close()
+      return
+    }
     const cell = cellOf(tile.x, tile.y)
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
@@ -238,11 +255,36 @@ export class FarmTouch {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
-    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
+    else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
+      this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
     else if (choice.action === ACTION.readLetter) {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
+    else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
+  }
+
+  /**
+   * The tree seed came out of the Bolsa (#150): the Bolsa closes, the seed is in the hand with its count on the chip,
+   * and taps or one-finger drags on the grass mark where to plant, as a seed of the Plantar arc does on the plots.
+   */
+  holdTreeSeed(): void {
+    const p = this.parts
+    if (!p.plots || p.playBlocked()) return
+    p.bag.close()
+    p.bubbles.close()
+    p.workFlow.startGesture()
+    p.walker.stopFollowing()
+    const choice: ChosenAction = {
+      target: BAG_TARGET,
+      action: ACTION.plantTree,
+      tile: vec2(p.player.position.x, p.player.position.y),
+      seedId: TREE_SEED.id,
+    }
+    this.lastAction = choice
+    p.painter.hold(choice.action, choice.seedId)
+    p.audio.play(SOUND.toolTaken)
+    p.chip.show(this.toolLook(choice))
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -281,9 +323,12 @@ export class FarmTouch {
     if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate()?.tapped()
   }
 
-  /** Filters a target's bubbles to what fits its cell (visitors only walk; plots only offer actions that fit). */
+  /**
+   * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
+   * offer actions that fit).
+   */
   private shownTarget(target: Interactable, cell: Cell): Interactable {
-    if (!this.parts.plots) return { ...target, actions: target.actions.filter((action) => action === ACTION.walk) }
+    if (!this.parts.plots) return this.visitorTarget(target, cell)
     if (target.target === GARDEN_SIGN_TARGET && !this.parts.gardenGate()?.growBubble()) {
       // The garden is as big as it gets: the sign only offers the walk.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
@@ -296,6 +341,30 @@ export class FarmTouch {
   private mailboxTarget(target: Interactable): Interactable {
     const hidden = this.parts.mailbox()?.hasUnread ? ACTION.letters : ACTION.readLetter
     return { ...target, actions: target.actions.filter((action) => action !== hidden) }
+  }
+
+  /** A visitor walks; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191). */
+  private visitorTarget(target: Interactable, cell: Cell): Interactable {
+    const p = this.parts
+    const walk = target.actions.filter((action) => action === ACTION.walk)
+    const plot = target.target === `zone:${ZONE_KIND.plot}`
+    if (!plot || !p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) return { ...target, actions: walk }
+    const crop = p.crops.imageOn(cell.u, cell.v)
+    return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
+  }
+
+  /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
+  private goSteal(cell: Cell): void {
+    const p = this.parts
+    const cx = cell.u + 0.5
+    const cy = cell.v + 0.5
+    const { x, y } = p.player.position
+    const away = Math.hypot(x - cx, y - cy)
+    const share = away > WORK_STAND_TILES ? WORK_STAND_TILES / away : 1
+    p.walkTo(cx + (x - cx) * share, cy + (y - cy) * share, () => {
+      p.session.reportPosition(p.player.position, p.player.facing, false)
+      p.thefts()?.request(cell.u, cell.v)
+    })
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */
@@ -334,7 +403,10 @@ export class FarmTouch {
     p.clearing.order(pieceId, action)
   }
 
-  /** The gate: the farmer walks into it, the room lets them through (server's call) and the village opens. */
+  /**
+   * The gate: the farmer walks into it, the room lets them through (server's call) and the next map opens: the village,
+   * or for a visitor their own farm (#168).
+   */
   private goThrough(door: MapDoor | undefined): void {
     const p = this.parts
     const room = p.room

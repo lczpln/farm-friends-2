@@ -45,7 +45,9 @@
     "laranja": "#d97a2e",
     "couve": "#4a7560",
     "rabanete": "#b83c5c",
-    "uva": "#5c3a62"
+    "uva": "#5c3a62",
+    "rocha": "#4e5056",
+    "rocha-funda": "#2a2b30"
    },
    "ramp": {
     "levels": 8,
@@ -145,7 +147,9 @@
     "lean": true,
     "loopsInAtlas": true,
     "delit": {
-     "emissive": ["@janela"]
+     "emissive": [
+      "@janela"
+     ]
     }
    },
    "text": {

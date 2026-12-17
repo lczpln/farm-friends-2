@@ -38,6 +38,18 @@ export interface WorldDebugApi {
   resetTexturePeak(): void
   /** Character looks still loading or baking (0 once every figure on the map is dressed). */
   dollsDressing(): number
+  /** Where the open donation paper's button for an amount is on the page (village, #174); null when closed. */
+  donationButtonOnPage(amount: number): ScreenPoint | null
+  /** Where the donation paper's Golden Book plank is on the page (village, #175); null when closed. */
+  goldenBookButtonOnPage(): ScreenPoint | null
+  /** Where the order paper's Entregar plank for an order is on the page (village, #194); null when closed or done. */
+  orderDeliverButtonOnPage(index: number): ScreenPoint | null
+  /** Where the open forge paper's Forjar plank is on the page (village, #170); null when it cannot be pressed. */
+  forgeButtonOnPage(): ScreenPoint | null
+  /** Where a cell of the open Bolsa sheet is on the page (village); null when closed. */
+  bagCellOnPage(index: number): ScreenPoint | null
+  /** Where a folder tab of the open Bolsa sheet is on the page (village, the Forja's Fundir tab #173); null when closed. */
+  bagTabOnPage(index: number): ScreenPoint | null
 }
 
 declare global {
@@ -54,6 +66,17 @@ export interface WorldDebugSource {
   otherPlayers?: () => string[]
   npcs?: () => { name: string; u: number; v: number }[]
   lighting?: () => LightingState
+  /** The open donation paper's button for an amount, in screen px (village, #174). */
+  donationButton?: (amount: number) => ScreenPoint | undefined
+  goldenBookButton?: () => ScreenPoint | undefined
+  /** The open order paper's Entregar plank for an order, in screen px (village, #194). */
+  orderDeliverButton?: (index: number) => ScreenPoint | undefined
+  /** The forge paper's Forjar plank, in screen px (village, #170). */
+  forgeButton?: () => ScreenPoint | undefined
+  /** A cell of the open Bolsa sheet, in screen px. */
+  bagCell?: (index: number) => ScreenPoint | null
+  /** A folder tab of the open Bolsa sheet, in screen px. */
+  bagTab?: (index: number) => ScreenPoint | null
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -65,6 +88,13 @@ export function worldToPage(game: Phaser.Game, scene: Phaser.Scene, worldX: numb
     x: canvas.left + (worldX - camera.worldView.x) * cssPerArtPixel,
     y: canvas.top + (worldY - camera.worldView.y) * cssPerArtPixel,
   }
+}
+
+/** Screen px (the HUD's space) on the page, in CSS px. */
+function screenToPage(game: Phaser.Game, at: ScreenPoint): ScreenPoint {
+  const canvas = game.canvas.getBoundingClientRect()
+  const cssPerArtPixel = canvas.width / game.scale.width
+  return { x: canvas.left + at.x * cssPerArtPixel, y: canvas.top + at.y * cssPerArtPixel }
 }
 
 /** Sets `window.__ff2world` to the scene now playing (debug builds only). */
@@ -90,5 +120,29 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     texturePeakMb: () => peak.read(),
     resetTexturePeak: () => peak.reset(),
     dollsDressing: () => dollsDressing(game),
+    donationButtonOnPage: (amount) => {
+      const at = source.donationButton?.(amount)
+      return at ? screenToPage(game, at) : null
+    },
+    goldenBookButtonOnPage: () => {
+      const at = source.goldenBookButton?.()
+      return at ? screenToPage(game, at) : null
+    },
+    orderDeliverButtonOnPage: (index) => {
+      const at = source.orderDeliverButton?.(index)
+      return at ? screenToPage(game, at) : null
+    },
+    bagCellOnPage: (index) => {
+      const at = source.bagCell?.(index)
+      return at ? screenToPage(game, at) : null
+    },
+    bagTabOnPage: (index) => {
+      const at = source.bagTab?.(index)
+      return at ? screenToPage(game, at) : null
+    },
+    forgeButtonOnPage: () => {
+      const at = source.forgeButton?.()
+      return at ? screenToPage(game, at) : null
+    },
   }
 }

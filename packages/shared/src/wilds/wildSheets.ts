@@ -1,5 +1,6 @@
 import { DAY_MS } from '../constants/time'
 import { MATERIAL_ID, type MaterialId } from '../items/materials'
+import { TREE_SEED } from '../items/treeSeed'
 import type { ToolId } from '../player/PlayerDoc'
 
 /**
@@ -20,6 +21,14 @@ export const WILD_FRAME = {
   weeds: 'mato',
   smallTree: 'arvore_nova',
   stump: 'toco',
+  /** A stump with a sapling growing from it: about 2 days before it is a tree again (#149, art #151). */
+  stumpSapling: 'toco_muda',
+  /** A tree seed just planted on grass (#150, art #151): a mound with the seed's top showing. */
+  seedHole: 'arvore-cova',
+  /** The planted seed's sprout: more than 2 days before it is a tree (#150). */
+  seedSprout: 'arvore-broto',
+  /** The planted seed's sapling: about 2 days before it is a tree, the same cue as a stump's (#150). */
+  seedSapling: 'arvore_muda',
   twigs: 'gravetos',
   smallRock: 'rocha_pequena',
   bigRock: 'rocha_grande',
@@ -37,6 +46,13 @@ export interface WildDrops {
   max: number
   /** Odds of also finding one seed the player has unlocked (weeds only). */
   seedOdds: number
+  /** One unit of a set item found with these odds (a pulled stump's tree seed, #149), or none. */
+  extra: WildExtraDrop | null
+}
+
+export interface WildExtraDrop {
+  itemId: string
+  odds: number
 }
 
 /** What stands after the last blow. */
@@ -59,9 +75,26 @@ export interface WildSheet {
   after: WildAfter
 }
 
-/** A cut tree's stump resprouts into the tree unless pulled (design 6c; economy sim REGROW_DAYS_SMALL / _BIG). */
-export const SMALL_TREE_REGROW_MS = 3 * DAY_MS
-export const BIG_TREE_REGROW_MS = 7 * DAY_MS
+/**
+ * A stump left in the ground is the same tree again 5 days after the felling, small and big trees alike (#149, owner
+ * 2026-12-16 "Fecha com 5 e 8"); a sapling shows from it for the last 2 of them, the same cue as a planted seed's
+ * sapling (#150).
+ */
+export const TREE_STUMP_REGROW_MS = 5 * DAY_MS
+export const TREE_STUMP_SAPLING_AT_MS = 3 * DAY_MS
+/**
+ * A tree seed planted on grass is a tree 8 days later (#150, owner 2026-12-16 "Fecha com 5 e 8"): the hole with the
+ * seed from day 0, the sprout from day 3, the sapling from day 6 (2 days left, as on a stump), no watering.
+ */
+export const TREE_SEED_GROW_MS = 8 * DAY_MS
+export const TREE_SEED_SPROUT_AT_MS = 3 * DAY_MS
+export const TREE_SEED_SAPLING_AT_MS = 6 * DAY_MS
+/** The tree a planted seed grows into: the small tree the starting axe fells. */
+export const TREE_SEED_TREE = WILD_FRAME.smallTree
+/** The tree a stump the farm map starts with grows into (it had no tree felled before it). */
+export const MAP_STUMP_TREE = WILD_FRAME.smallTree
+/** Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). */
+export const STUMP_TREE_SEED_ODDS = 0.5
 /** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
 export const TWIGS_REGROW_MS = 2 * DAY_MS
 /** Weeds may hide a seed (Lucas 2026-12-10). */
@@ -72,7 +105,7 @@ const WEEDS: WildSheet = {
   minTier: 0,
   hits: 1,
   energyPerHit: 1,
-  drops: { itemId: MATERIAL_ID.capim, min: 1, max: 1, seedOdds: WEEDS_SEED_ODDS },
+  drops: { itemId: MATERIAL_ID.capim, min: 1, max: 1, seedOdds: WEEDS_SEED_ODDS, extra: null },
   // Cut weeds do not come back in place: new ones grow on free grass (#148, wildGrowth.ts).
   after: { stage: null, regrowMs: null },
 }
@@ -82,8 +115,8 @@ const SMALL_TREE: WildSheet = {
   minTier: 0,
   hits: 3,
   energyPerHit: 2,
-  drops: { itemId: MATERIAL_ID.lenha, min: 2, max: 4, seedOdds: 0 },
-  after: { stage: WILD_FRAME.stump, regrowMs: SMALL_TREE_REGROW_MS },
+  drops: { itemId: MATERIAL_ID.lenha, min: 2, max: 4, seedOdds: 0, extra: null },
+  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
 }
 
 const BIG_TREE: WildSheet = {
@@ -91,17 +124,26 @@ const BIG_TREE: WildSheet = {
   minTier: BIG_TREE_AXE_TIER,
   hits: 5,
   energyPerHit: 2,
-  drops: { itemId: MATERIAL_ID.lenha, min: 8, max: 12, seedOdds: 0 },
-  after: { stage: WILD_FRAME.stump, regrowMs: BIG_TREE_REGROW_MS },
+  drops: { itemId: MATERIAL_ID.lenha, min: 8, max: 12, seedOdds: 0, extra: null },
+  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
 }
 
-/** Pulling a stump out gives a little more wood and ends the tree there (design 6c: the player's choice). */
+/**
+ * Pulling a stump out gives a little more wood, maybe a tree seed, and ends the tree there (design 6c: the player's
+ * choice); with its sapling it is pulled the same way.
+ */
 const STUMP: WildSheet = {
   tool: WILD_TOOL.machado,
   minTier: 0,
   hits: 2,
   energyPerHit: 2,
-  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 2, seedOdds: 0 },
+  drops: {
+    itemId: MATERIAL_ID.lenha,
+    min: 1,
+    max: 2,
+    seedOdds: 0,
+    extra: { itemId: TREE_SEED.id, odds: STUMP_TREE_SEED_ODDS },
+  },
   after: { stage: null, regrowMs: null },
 }
 
@@ -111,7 +153,7 @@ const TWIGS: WildSheet = {
   minTier: 0,
   hits: 1,
   energyPerHit: 1,
-  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 1, seedOdds: 0 },
+  drops: { itemId: MATERIAL_ID.lenha, min: 1, max: 1, seedOdds: 0, extra: null },
   after: { stage: null, regrowMs: TWIGS_REGROW_MS },
 }
 
@@ -124,7 +166,7 @@ const SMALL_ROCK: WildSheet = {
   minTier: 0,
   hits: 2,
   energyPerHit: 2,
-  drops: { itemId: MATERIAL_ID.pedra, min: 1, max: 3, seedOdds: 0 },
+  drops: { itemId: MATERIAL_ID.pedra, min: 1, max: 3, seedOdds: 0, extra: null },
   after: { stage: null, regrowMs: null },
 }
 
@@ -133,7 +175,7 @@ const BIG_ROCK: WildSheet = {
   minTier: BIG_ROCK_PICKAXE_TIER,
   hits: 4,
   energyPerHit: 2,
-  drops: { itemId: MATERIAL_ID.pedra, min: 4, max: 6, seedOdds: 0 },
+  drops: { itemId: MATERIAL_ID.pedra, min: 4, max: 6, seedOdds: 0, extra: null },
   after: { stage: null, regrowMs: null },
 }
 
@@ -152,6 +194,7 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.weeds, WEEDS],
   [WILD_FRAME.smallTree, SMALL_TREE],
   [WILD_FRAME.stump, STUMP],
+  [WILD_FRAME.stumpSapling, STUMP],
   [WILD_FRAME.twigs, TWIGS],
   [WILD_FRAME.smallRock, SMALL_ROCK],
   [WILD_FRAME.bigRock, BIG_ROCK],
@@ -160,6 +203,11 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
 
 export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
+}
+
+/** Whether a frame is a standing tree (felling it leaves a stump). */
+export function isTreeFrame(frame: string): boolean {
+  return WILD_SHEETS.get(frame)?.after.stage === WILD_FRAME.stump
 }
 
 /** Whether a map frame is something the player can cut (now or with a better tool). */

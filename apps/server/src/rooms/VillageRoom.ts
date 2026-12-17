@@ -1,34 +1,68 @@
 import { Room, type Client } from '@colyseus/core'
 import {
   FACINGS,
+  isNearOrderBoard,
+  brazilMinuteOfDay,
+  isVillageOpen,
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
+  PLACE_REFUSAL,
+  POSITION_SLACK_TILES,
   StepBudget,
   TRAVEL_MSG,
+  VILLAGE_DOC_KEY,
   VILLAGE_MSG,
   VILLAGE_NPCS,
+  VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
+  isForgeTool,
+  isSmeltableOre,
+  isSmeltPlaceKind,
+  smeltOre,
+  type SmeltPlace,
+  type SmeltResultReply,
+  isNearForgeBoard,
+  orderTool,
+  upgradeTool,
+  type ForgeRequestKind,
+  type ForgeResultReply,
+  donate,
+  deliverOrder,
+  settleOrders,
+  ORDER_LINES,
+  ORDER_NOTES,
+  isDonationAmount,
+  isNearPiece,
   isVillageNpcId,
+  readGoldenBook,
+  writeGoldenBook,
   sellAtStall,
   type ItemStack,
   type NpcSaidReply,
   type StallResultReply,
   type CorrectMessage,
+  type DonatedReply,
+  type GoldenBookReply,
+  type OrdersReply,
   type DocMessage,
+  type PlayerDoc,
   type TimeReply,
   type Location,
+  VILLAGE_POINT,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import { MAX_MESSAGES_PER_SECOND, NPC_TICK_MS, SEAT_RESERVATION_SECONDS } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { seatClosed, seatOpened } from './presence'
+import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
@@ -36,8 +70,12 @@ export interface VillageRoomDeps {
   store: GameStore
   maps: WorldMaps
   now: () => number
+  /** Dice for the rules (the order board's draw; tests pass fixed ones). */
+  random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** The world sky (#300). */
+  weather?: SkySource
 }
 
 interface VillagerSession {
@@ -62,6 +100,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
+  /** The sky at the village's point, told to everyone in it. */
+  private sky!: SkyFeed
 
   override onCreate(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
@@ -80,10 +120,20 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       this.state.npcs.set(npc, state)
       return state
     })
+    this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
+    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.state.donated = villageDocOf(this.deps.store).donated
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
+    this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
+    this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
+    this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
+    this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
+    this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
+    this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
+    this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -98,7 +148,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       auth,
       steps: new StepBudget(this.deps.now()),
       traveled: false,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
@@ -113,9 +167,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
         moving: false,
       }),
     )
-    // The player's own doc, for the HUD and the bag (the village changes nothing in it yet).
-    // The village takes no commands, so none was answered.
+    this.sendDoc(client, doc)
+  }
+
+  /** The player's own doc, for the HUD and the bag. The village takes no commands, so none was answered. */
+  private sendDoc(client: VillageClient, doc: PlayerDoc): void {
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: 0 } satisfies DocMessage)
+    this.sky.join(client)
   }
 
   override onLeave(client: VillageClient): void {
@@ -141,8 +199,12 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  /** The village's people live by the room's clock; they notice the players around them. */
+  /**
+   * The village's people live by the room's clock; they notice the players around them. The village's donations
+   * come along: a gift in another copy shows here by the next tick.
+   */
   private tickNpcs(): void {
+    this.state.donated = villageDocOf(this.deps.store).donated
     const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
     this.npcs.update(NPC_TICK_MS, this.deps.now(), players)
   }
@@ -196,6 +258,152 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       qty: message.qty,
       refusal: refusal ?? undefined,
     } satisfies StallResultReply)
+  }
+
+  /** The chapel's donation box (#174): any hour, only standing by it. */
+  private onDonate(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isDonationAmount(message.amount)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const amount = message.amount
+    const village = villageDocOf(this.deps.store)
+    const atBox = isNearPiece(
+      this.deps.maps.village,
+      { x: farmer.x, y: farmer.y },
+      VILLAGE_PIECE.donationBox,
+      POSITION_SLACK_TILES,
+    )
+    const refusal = atBox ? donate(doc, village, amount) : PLACE_REFUSAL.tooFar
+    let goldenTier: number | null = null
+    if (!refusal) {
+      goldenTier = writeGoldenBook(village.goldenBook, {
+        playerId: session.auth.playerId,
+        name: session.auth.name,
+        donated: doc.donated,
+      })
+      this.deps.store.markPlayerDirty(session.auth.playerId)
+      this.deps.store.markWorldDirty(VILLAGE_DOC_KEY)
+      this.state.donated = village.donated
+    }
+    client.send(VILLAGE_MSG.donated, {
+      amount,
+      doc,
+      serverTime: this.deps.now(),
+      villageDonated: village.donated,
+      refusal: refusal ?? undefined,
+      goldenTier: goldenTier ?? undefined,
+    } satisfies DonatedReply)
+  }
+
+  /** The chapel's Golden Book (#175), anywhere in the village: the paper that opens it stands by the box. */
+  private onReadGoldenBook(client: VillageClient): void {
+    const session = client.userData
+    if (!session) return
+    const book = villageDocOf(this.deps.store).goldenBook
+    client.send(VILLAGE_MSG.goldenBook, readGoldenBook(book, session.auth.playerId) satisfies GoldenBookReply)
+  }
+
+  /** The order board on the mural (#194): today's orders, drawn with the server's dice on the first read of the day. */
+  private onReadOrders(client: VillageClient): void {
+    const doc = this.ownDoc(client)
+    if (!doc) return
+    if (settleOrders(doc, this.deps.now(), this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    client.send(VILLAGE_MSG.orders, { doc, serverTime: this.deps.now() } satisfies OrdersReply)
+  }
+
+  /** Hands over one of today's orders: any hour, only standing by the mural. */
+  private onDeliverOrder(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !isRecord(message) || !Number.isInteger(message.index)) return
+    const index = message.index as number
+    const now = this.deps.now()
+    // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
+    if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
+    const result = atBoard ? deliverOrder(doc, index) : PLACE_REFUSAL.tooFar
+    if (typeof result === 'string') {
+      client.send(VILLAGE_MSG.orders, { doc, serverTime: now, refusal: result } satisfies OrdersReply)
+      return
+    }
+    this.deps.store.markPlayerDirty(doc.id)
+    const npc = doc.orders.list[index]!.npc as keyof typeof ORDER_LINES
+    // While the village sleeps the NPC is in bed: they leave a note on the mural instead of a word.
+    const note = !isVillageOpen(brazilMinuteOfDay(now))
+    const lines = note ? ORDER_NOTES[npc] : ORDER_LINES[npc]
+    const line = Math.floor(this.deps.random() * lines.length)
+    client.send(VILLAGE_MSG.orders, {
+      doc,
+      serverTime: now,
+      delivered: { index, reis: result, line, note },
+    } satisfies OrdersReply)
+  }
+
+  /** The seat's own doc from the store. */
+  private ownDoc(client: VillageClient) {
+    const session = client.userData
+    return session ? this.deps.store.getPlayer(session.auth.playerId) : undefined
+  }
+
+  /**
+   * Dona Cida's forge: by day beside her at her anvil a tool goes up a tier at once (#170); any hour, standing by the
+   * board at her door, it is ordered and Danilo brings it at midnight (#171). Both pay now.
+   */
+  private onForge(client: VillageClient, message: unknown, kind: ForgeRequestKind): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isForgeTool(message.tool)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const tool = message.tool
+    const now = this.deps.now()
+    const at = { x: farmer.x, y: farmer.y }
+    const refusal =
+      kind === 'upgrade'
+        ? upgradeTool(doc, tool, now, this.npcs.isAtPost('cida', at, now))
+        : orderTool(doc, tool, now, isNearForgeBoard(this.deps.maps.village, at, POSITION_SLACK_TILES))
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.forgeResult, {
+      tool,
+      kind,
+      tier: doc.tools.tiers[tool] ?? 0,
+      doc,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies ForgeResultReply)
+  }
+
+  /**
+   * Smelting (#173): ore left by day beside Dona Cida at her anvil or any hour on the board at her door leaves the
+   * Bolsa now; the bars come at the next 05:00 (the farm's tick).
+   */
+  private onSmelt(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isSmeltableOre(message.ore)) return
+    if (typeof message.bars !== 'number' || !isSmeltPlaceKind(message.at)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const { ore, bars } = message
+    const kind = message.at
+    const now = this.deps.now()
+    const at = { x: farmer.x, y: farmer.y }
+    const place: SmeltPlace =
+      kind === 'anvil'
+        ? { kind, atPost: this.npcs.isAtPost('cida', at, now) }
+        : { kind, atBoard: isNearForgeBoard(this.deps.maps.village, at, POSITION_SLACK_TILES) }
+    const refusal = smeltOre(doc, ore, bars, now, place)
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.smeltResult, {
+      ore,
+      bars,
+      at: kind,
+      doc,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies SmeltResultReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

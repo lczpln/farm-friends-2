@@ -1,8 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
-import { CONNECTION_TEXT } from '../constants/net'
-import { VISIT_LABEL } from '../constants/ui'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { listenForFriends } from '../net/FriendNotices'
@@ -10,6 +8,7 @@ import { ownFarmerName } from '../net/ownFarmerName'
 import { listenForVisits } from '../net/VisitNotices'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
+import { GiftFlow } from '../ui/friends/GiftFlow'
 import { BagPanel } from '../ui/BagPanel'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
@@ -37,6 +36,8 @@ export interface FarmUiParts {
   bubbles: ActionBubbles
   /** The tool chip's check (or a tap where the tool can never work) puts the tool away. */
   putToolAway: () => void
+  /** A second tap on the tree seed in the Bolsa: it comes into the hand to plant on the grass (#150). */
+  holdTreeSeed: () => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
@@ -51,6 +52,8 @@ export class FarmUi {
   readonly costTag: EnergyCostTag
   readonly bagViews: FarmBagViews
   readonly bag: BagPanel
+  /** Presentear from the friends list (#195): the Bolsa's gift tab and paper. */
+  readonly gifts: GiftFlow
   readonly toast: Toast
   readonly veil: Veil
   readonly takenOver: TakenOverPanel
@@ -63,6 +66,14 @@ export class FarmUi {
   constructor(scene: Phaser.Scene, parts: FarmUiParts) {
     const { session, store, room, feedback, space, player, bubbles } = parts
     this.chip = new ToolChip(scene, parts.putToolAway)
+    this.gifts = new GiftFlow({
+      scene: scene,
+      bag: () => this.bag,
+      doc: () => store.doc,
+      now: () => store.now(),
+      toast: () => this.toast,
+      play: (id) => this.audio.play(id),
+    })
     this.hud = new FarmHud(scene, store, {
       playerName: () => ownFarmerName(room),
       play: (id, semitones) => this.audio.play(id, semitones),
@@ -71,10 +82,16 @@ export class FarmUi {
         bubbles.close()
       },
       visit: (farm) => startFarmVisit(scene, farm),
+      gift: (name) => this.gifts.start(name),
+      canGift: () => this.gifts.canGift(),
     })
     this.costTag = new EnergyCostTag(scene)
     this.audio = new GameAudio(scene)
-    this.bagViews = createFarmBagViews(session, (id) => this.audio.play(id))
+    this.bagViews = createFarmBagViews(
+      session,
+      (id) => this.audio.play(id),
+      () => parts.holdTreeSeed(),
+    )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)
     listenForFriends(
@@ -82,6 +99,7 @@ export class FarmUi {
       room,
       (text, icon) => this.hud.notify(this.toast, text, icon),
       (id) => this.audio.play(id),
+      () => this.bag.pulseButton(),
     )
     listenForVisits(
       room,
@@ -93,9 +111,6 @@ export class FarmUi {
     this.veil = new Veil(scene)
     // Playing here again takes a new seat, which ends the other tab's.
     this.takenOver = new TakenOverPanel(scene, parts.restart)
-    if (session.visitedFarm !== null) {
-      new Toast(scene, VISIT_LABEL.top).hold(`${CONNECTION_TEXT.visiting} ${session.visitedFarm}`)
-    }
     this.levelUp = new LevelUpCelebration(scene, {
       hud: this.hud,
       bag: this.bag,

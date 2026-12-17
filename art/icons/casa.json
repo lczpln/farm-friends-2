@@ -1,0 +1,62 @@
+{
+ "id": "casa",
+ "label": "Voltar para casa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@telhado",
+   "B": "@telhado+1",
+   "C": "@telhado-2",
+   "D": "@algodao-2",
+   "E": "@algodao-3",
+   "F": "@algodao-4",
+   "G": "@algodao",
+   "H": "@algodao-1",
+   "I": "@agua+2",
+   "J": "@agua+1",
+   "K": "@agua-1",
+   "L": "@madeira",
+   "M": "@madeira-1",
+   "N": "@madeira-3",
+   "O": "@ferro+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "...............A................",
+   "..............BAA...............",
+   ".............BAAAA..............",
+   "............BAAAAAA.............",
+   "...........BAAAAAAAA............",
+   "..........BAAAAAAAAAA...........",
+   ".........BAAAAAAAAAAAA..........",
+   "........BAAAAAAAAAAAAAA.........",
+   ".......BAAAAAAAAAAAAAAAA........",
+   "......BAAAAAAAAAAAAAAAAAA.......",
+   ".....BAAAAAAAAAAAAAAAAAAAA......",
+   "....BAAAAAAAAAAAAAAAAAAAAAA.....",
+   "...ACCCCCCCCCCCCCCCCCCCCCCCA....",
+   ".......DEEEEEEEEEEEEEEEEF.......",
+   ".......GHHHHHHHHHHHHHHHHE.......",
+   ".......GHHHHHHHHHHHHIIJDE.......",
+   ".......GHHHHHHHHHHHHIJKEE.......",
+   ".......GHHHHHLLLLLMDJKKEE.......",
+   ".......GHHHHHLMMMMNEDEEDE.......",
+   ".......GHHHHHLMMMMNEHHHHE.......",
+   ".......GHHHHHLMMMMNEHHHHE.......",
+   ".......GHHHHHLMMMONEHHHHE.......",
+   ".......GHHHHHLMMMMNEHHHHE.......",
+   ".......GHHHHHLMMMMNEHHHHE.......",
+   ".......HEEEEEMNNNNNFEEEEE.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}
