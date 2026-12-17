@@ -1,0 +1,61 @@
+{
+ "id": "desbloqueio-galinheiro",
+ "label": "Galinheiro",
+ "note": "Unlock icon on a letter seal (#291): the chicken coop (#222), a plank hut on legs under a red roof, a hen looking out of its round door, a ramp.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+1",
+   "B": "@contorno",
+   "C": "@fruta",
+   "D": "@madeira",
+   "E": "@madeira-1",
+   "F": "@madeira-2",
+   "G": "@madeira-escura",
+   "H": "@madeira-escura-1",
+   "I": "@milho",
+   "J": "@telhado",
+   "K": "@telhado+1",
+   "L": "@telhado+2",
+   "M": "@telhado-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...............KL...............",
+   "..............KLJM..............",
+   ".............LLKJJM.............",
+   "...........KLKKKJJJJM...........",
+   "..........KLKKKKJJJJJM..........",
+   ".........LLKKKKKJJJJJJM.........",
+   "........LKKKKKKKJJJJJJJM........",
+   "......KLKKKKKKKKJJJJJJJJJM......",
+   ".....LLKKKKKKKKKJJJJJJJJJJM.....",
+   "....LMMMMMMMMMMMMMMMMMMMMMMM....",
+   "...MMMMMMMMMMMMMMMMMMMMMMMMMMM..",
+   ".....DDDDDDDDDDDDEEEEEEEEEE.....",
+   ".....EEEEEEEEEEEEFFFFFFFFFF.....",
+   ".....DDDDDDDBBDDDEEEEEEEEEE.....",
+   ".....DDDDDDBCCBDDEEEEEEEEEE.....",
+   ".....EEEEEBBAABBEFFFFFFFFFF.....",
+   ".....DDDDDBAABAIDEEEEEEEEEE.....",
+   ".....DDDDDBBAABBDEEEEEEEEEE.....",
+   ".....EEEEEBBBBBBEFFFFFFFFFF.....",
+   ".....DDDDDDBBBBDDEEEEEEEEEE.....",
+   ".....DDDDDDDBBDDDEEEEEEEEEE.....",
+   ".....EEEEEEEDEEEEEEEEEEEEEE.....",
+   "......GH..EDE...........GH......",
+   "......GH.EDE............GH......",
+   "......GEDEE.............GH......",
+   "......EDE...............GH......",
+   ".....EDE........................",
+   "................................"
+  ]
+ }
+}

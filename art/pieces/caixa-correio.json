@@ -48,5 +48,22 @@
   "tones": 3,
   "drawn": true
  },
- "density": 2
+ "density": 2,
+ "presets": {
+  "Carta": {
+   "glb": {
+    "file": "models/caixa-correio-carta.glb"
+   }
+  }
+ },
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "caixa de correio em 3 tons por material (polish tones 3), plana de propósito como os outros adereços pequenos"
+  },
+  {
+   "axis": "chroma",
+   "why": "a bandeira vermelha levantada é o aviso de carta: saturada de propósito para ler de longe"
+  }
+ ]
 }

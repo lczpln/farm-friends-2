@@ -1,0 +1,62 @@
+{
+ "id": "desbloqueio-silo",
+ "label": "Silo",
+ "note": "Unlock icon on a letter seal (#291): the feed silo (#222), a ribbed metal cylinder under a red cone roof with a ladder up its side.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua-brilho",
+   "B": "@agua-brilho+1",
+   "C": "@agua-brilho-1",
+   "D": "@agua-brilho-2",
+   "E": "@ardosia",
+   "F": "@ardosia-1",
+   "G": "@madeira",
+   "H": "@madeira-escura",
+   "I": "@madeira-escura-1",
+   "J": "@palha",
+   "K": "@telhado",
+   "L": "@telhado+1",
+   "M": "@telhado-1",
+   "N": "@terra-1"
+  },
+  "rows": [
+   "................................",
+   "...............EE...............",
+   "...............M................",
+   "..............KLM...............",
+   ".............KLLKM..............",
+   "............KLLKKKM.............",
+   "...........KLLKKKKKM............",
+   "..........KLLKKKKKKKM...........",
+   ".........KLLKKKKKKKKKM..........",
+   "........MLLMMMMMMMMMMMM.........",
+   "........MMMMMMMMMMMMMMMM........",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........BBBAAAAACCCCDF.HGI.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........EEEEEEEEFFFFFF.H.I.....",
+   ".........BBBAAAAACCCCDF.HGI.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........BBBAAAAACCCCDF.HGI.....",
+   ".........EEEEEEEEFFFFFF.H.I.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........BBBAAAAACCCCDF.HGI.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........BBBAAAAACCCCDF.H.I.....",
+   ".........EEEEEEEEFFFFFF.HGI.....",
+   ".........BBBEFFFACCCCDF.H.I.....",
+   ".........BBBEFJFACCCCDF.H.I.....",
+   ".........BBBEFFFACCCCDF.HGI.....",
+   ".........BBBEFFFACCCCDF.H.I.....",
+   ".......NNNNNNNNNNNNNNNNNNNI.....",
+   "................................",
+   "................................"
+  ]
+ }
+}

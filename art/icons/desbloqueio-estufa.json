@@ -1,0 +1,58 @@
+{
+ "id": "desbloqueio-estufa",
+ "label": "Estufa",
+ "note": "Unlock icon on a letter seal (#291): the greenhouse (#276), a gable of glass panes in a dark wood frame with green plants inside and a door.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua-brilho",
+   "B": "@agua-brilho+2",
+   "C": "@agua-brilho-1",
+   "D": "@hera",
+   "E": "@hera+1",
+   "F": "@hera-1",
+   "G": "@madeira-escura",
+   "H": "@madeira-escura-1",
+   "I": "@palha",
+   "J": "@terra-arada"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "...............AG...............",
+   "..............GGGGG.............",
+   "............AGAAGCCG............",
+   "...........GGAAAGCCCGG..........",
+   ".........AGAAAAAGCCCCCG.........",
+   "........AGAAAAAAGCCCCCCG........",
+   ".......GGGAAAAAAGCCCCCCGGG......",
+   ".....AGAAGABAAAAGCCCCCCGCCG.....",
+   "....GGAAAGAABAAAGCCCCCCGCCCGG...",
+   "...GGGGGGGGGGGGGGGGGGGGGGGGGGG..",
+   "...GAAAAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GABAAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GAABAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GAAAAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GAAAAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GAAAAAGAAAAAAACCCCCCGCCCCCH..",
+   "...GGGGGGGGGGGGGGGGGGGGGGGGGGG..",
+   "...GAAAAAGDDEGGGGGGHDDEGCCCCCH..",
+   "...GABEEEGDDDGCCGCCHDDDGEECCCH..",
+   "...GAEBDEGDDDGCCGCCHDDDGDDECCH..",
+   "...GEDDDDGDDFGCCGCCHDDEGDDDECH..",
+   "...GEDDDDGEFAGCCGCCHEFEGDDDFCH..",
+   "...GAEDDFGAAAGCIGCCHCCCGDDFCCH..",
+   "...GJJJJJGJJJGCCGCCHJJJGJJJJJH..",
+   "...GJJJJJGJJJGCCGCCHJJJGJJJJJH..",
+   "...GJJJJJGJJJGCCGCCHJJJGJJJJJH..",
+   "...GJJJJJGJJJGCCGCCHJJJGJJJJJH..",
+   "................................",
+   "................................"
+  ]
+ }
+}

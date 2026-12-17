@@ -214,6 +214,31 @@ export const NOTICE_SCENE = {
 export const DANILO_NOTE_ART = { w: 150, h: 92 } as const
 export const DANILO_NOTE_SCENE = 'hud-bilhete' as const
 
+/**
+ * A letter from an NPC (#289, art #291): a loose, slightly yellowed sheet with one fold across it, a round frame at
+ * the top left for the sender's head (cropped from their look in the game, like the farmer pin), and a round paper
+ * seal at the bottom right that holds the icons of what the letter unlocks: one seal per icon count, 1 to 4 side by
+ * side, so the icons never shrink. Sizes in density-1 art px.
+ */
+export const LETTER_ART = {
+  paper: { w: 136, h: 160 },
+  headFrame: { w: 28, h: 28 },
+  /** The seal around one 16 px icon (density 1); each further icon widens it by an icon and a gap. */
+  seal: { h: 26, firstW: 26, perIcon: 18 },
+  maxSealIcons: 4,
+} as const
+export const LETTER_SCENE = {
+  paper: 'hud-carta',
+  headFrame: 'hud-carta-cabeca',
+} as const
+/** The seal's scene for a letter that unlocks `icons` things (1 to LETTER_ART.maxSealIcons). */
+export const letterSealScene = (icons: number) => `hud-carta-selo-${icons}`
+export const letterSealSize = (icons: number) => ({
+  w: LETTER_ART.seal.firstW + (icons - 1) * LETTER_ART.seal.perIcon,
+  h: LETTER_ART.seal.h,
+})
+export const LETTER_SEAL_COUNTS: readonly number[] = Array.from({ length: LETTER_ART.maxSealIcons }, (_, i) => i + 1)
+
 /** The picture of each biome on its reveal card. */
 export const BIOME_SCENE: Record<Biome, string> = {
   rio: 'bioma-rio',
