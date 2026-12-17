@@ -57,6 +57,21 @@
    "olho-d": {
     "material": "@palha",
     "outline": false
+   },
+   "boca": {
+    "material": "plain",
+    "values": {
+     "color": "#2a1610",
+     "amplitude": 0
+    }
+   },
+   "lingua": {
+    "material": "plain",
+    "values": {
+     "color": "@fruta",
+     "amplitude": 0,
+     "brightness": 0.15
+    }
    }
   },
   "stamps": {
@@ -119,8 +134,8 @@
   },
   "abanar": {
    "clip": "abanar",
-   "frames": 8,
-   "fps": 12
+   "frames": 4,
+   "fps": 10
   },
   "latir": {
    "clip": "latir",

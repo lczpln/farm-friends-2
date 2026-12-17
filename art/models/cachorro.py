@@ -21,9 +21,9 @@ SHOULDER_Y = -0.2
 LEG_X = 0.085
 PAW_Z = 0.035
 BODY_AT = (0, 0.03, 0.44)
-BODY_R = (0.165, 0.36, 0.165)
+BODY_R = (0.19, 0.36, 0.19)
 CHEST_AT = (0, -0.21, 0.43)
-CHEST_R = (0.165, 0.16, 0.19)
+CHEST_R = (0.18, 0.17, 0.2)
 NECK_BASE = (0, -0.27, 0.52)
 HEAD_AT = (0, -0.36, 0.77)
 HEAD_R = (0.14, 0.145, 0.13)
@@ -31,7 +31,7 @@ SNOUT = ((0, -0.46, 0.75), (0, -0.59, 0.72))     # the upper muzzle, base to tip
 JAW = ((0, -0.45, 0.7), (0, -0.56, 0.685))      # the lower jaw under it, opened to bark
 EYE = (0.085, -0.46, 0.81)
 TAIL_ROOT = (0, 0.36, 0.52)
-TAIL_TIP = (0, 0.56, 0.7)
+TAIL_TIP = (0, 0.52, 0.66)
 
 BONES = {
     # body: upright at the hips, so a turn about x tips the chest up (sit) or down, and its local y is the world's z
@@ -57,6 +57,9 @@ def model(arm):
     bind(capsule("focinho", SNOUT[0], SNOUT[1], 0.065, 0.05, "focinho"), arm, "head")
     bind(ellipsoid("nariz", (0.032, 0.025, 0.028), (0, -0.615, 0.73), "nariz", 8, 6), arm, "head")
     bind(capsule("queixo", JAW[0], JAW[1], 0.045, 0.035, "focinho"), arm, "jaw")
+    # the mouth's dark inside and the tongue: hidden by the snout when shut, shown when the jaw drops to bark
+    bind(ellipsoid("boca", (0.045, 0.07, 0.035), (0, -0.51, 0.72), "boca", 8, 6), arm, "jaw")
+    bind(ellipsoid("lingua", (0.036, 0.055, 0.022), (0, -0.545, 0.705), "lingua", 8, 6), arm, "jaw")
     # floppy ears: from the top of the head down its sides, a tone darker so they part from the head
     for side, sx in (("l", 1), ("r", -1)):
         bind(capsule(f"orelha.{side}", (sx * 0.1, -0.35, 0.86), (sx * 0.165, -0.37, 0.72), 0.06, 0.038, "orelha"), arm, "head")
@@ -66,7 +69,7 @@ def model(arm):
     # legs: a thicker haunch behind; pale paws (socks) so each foot reads as a dot under the line
     for name, y, top_r in (("fl", SHOULDER_Y, 0.065), ("fr", SHOULDER_Y, 0.065), ("hl", HIP[1], 0.09), ("hr", HIP[1], 0.09)):
         x = LEG_X if name.endswith("l") else -LEG_X
-        bind(capsule(f"perna.{name}", (x, y, 0.4), (x, y, PAW_Z + 0.02), top_r, 0.048, "pelo"), arm, f"leg.{name}")
+        bind(capsule(f"perna.{name}", (x, y, 0.4), (x, y, PAW_Z + 0.02), top_r, 0.055, "pelo"), arm, f"leg.{name}")
         bind(ellipsoid(f"pata.{name}", (0.05, 0.065, 0.034), (x, y - 0.02, PAW_Z), "pata"), arm, f"leg.{name}")
 
 
@@ -110,12 +113,12 @@ def walk(arm):
 
 
 def wag(arm):
-    """Abanar: sitting, the tail sweeping fast side to side (two wags a loop), the rump wiggling with it, the head
-    tilted, happy."""
+    """Abanar: sitting, the tail raised and sweeping wide side to side (one wag a loop, 4 quick frames), the rump
+    swaying with it so the wag still shows where the body hides the tail."""
     def at(t, frame):
-        s = math.sin(4 * math.pi * t)
-        pose(arm, frame, sitting(wag=s * 60, wiggle=s * 6, tilt=10, neck=10, head=4))
-    action(arm, "abanar", 8, at)
+        s = math.sin(2 * math.pi * t + math.pi / 4)
+        pose(arm, frame, sitting(tail=40, wag=s * 75, wiggle=s * 12, tilt=10, neck=34, head=30))
+    action(arm, "abanar", 4, at)
 
 
 CYCLES = {
@@ -127,10 +130,12 @@ CYCLES = {
     # latir: braced, the head drawn back then thrust up and forward with the jaw open on each bark (frames 2 and 5:
     # events "late"), the tail stiff and high
     "latir": (8, [(0, {"tail": 15, "leg.fl": -8, "leg.fr": -8}),
-                  (0.18, {"tail": 20, "neck": 8, "head": 6, "body": 4, "leg.fl": -8, "leg.fr": -8}),
-                  (0.3, {"tail": 20, "neck": -26, "head": -16, "jaw": 45, "body": -4, "leg.fl": -8, "leg.fr": -8}),
-                  (0.48, {"tail": 20, "neck": 6, "head": 4, "body": 2, "leg.fl": -8, "leg.fr": -8}),
-                  (0.66, {"tail": 20, "neck": -26, "head": -16, "jaw": 45, "body": -4, "leg.fl": -8, "leg.fr": -8}),
+                  (0.15, {"tail": 20, "neck": 12, "head": 8, "body": 4, "slide": 0.0, "leg.fl": -8, "leg.fr": -8}),
+                  (0.28, {"tail": 25, "neck": -48, "head": -26, "jaw": 85, "body": -10, "lift": 0.05,
+                          "leg.fl": -2, "leg.fr": -2}),
+                  (0.46, {"tail": 20, "neck": 8, "head": 6, "body": 2, "leg.fl": -8, "leg.fr": -8}),
+                  (0.64, {"tail": 25, "neck": -48, "head": -26, "jaw": 85, "body": -10, "lift": 0.05,
+                          "leg.fl": -2, "leg.fr": -2}),
                   (1, {"tail": 15, "leg.fl": -8, "leg.fr": -8})]),
 }
 
