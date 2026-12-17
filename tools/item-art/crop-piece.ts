@@ -114,6 +114,35 @@ export function piece(
   }
 }
 
+/** id, label, note, the one drawing: a small thing drawn by hand at one stage, not a crop (a planted tree's mound). */
+export type DrawnPiece = readonly [id: string, label: string, note: string, drawing: Stage]
+
+/** A drawn piece's JSON: a crop piece's outline and shading, one part and no parameters. */
+export function drawnPiece(id: string, label: string, note: string, [key, , rows, legend, opts = {}]: Stage) {
+  const drawn = opts.own ? rows : blow(rows)
+  checkRows(id, key, drawn)
+  return {
+    id,
+    label,
+    note,
+    footprint: false,
+    outline: { place: 'outside' },
+    parts: [
+      {
+        id: `${id}-${key}`,
+        relief: false,
+        pixels: { at: [0, 0, 0], shade: opts.shade ?? DEFAULT_SHADE, legend: new Map(entriesOf(legend)), rows: drawn },
+      },
+    ],
+  }
+}
+
+export function writeDrawnPiece(...args: DrawnPiece): string {
+  const path = join(ART_DIR, 'pieces', `${args[0]}.json`)
+  writeFileSync(path, pyJson(drawnPiece(...args), JSON_INDENT) + '\n')
+  return path
+}
+
 export function writePiece(...args: CropPiece): string {
   const path = join(ART_DIR, 'pieces', `${args[0]}.json`)
   writeFileSync(path, pyJson(piece(...args), JSON_INDENT) + '\n')
