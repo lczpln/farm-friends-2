@@ -1,4 +1,4 @@
-import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type WearChoice } from '@ff2/shared'
+import { atDensity, type CharacterBody, type CharacterLook, type CharacterTone, type ToolId, type WearChoice } from '@ff2/shared'
 
 /**
  * The player's character: atelier's paperdoll (a bare base body plus clothes as layers, all on the same frames).
@@ -96,3 +96,16 @@ export const STEP_DUST_BACK_TILES = 0.12
 
 /** The top of a farmer's head over their foot (art px; the doll's frame has headroom above it). */
 export const FARMER_HEAD_ABOVE_FOOT = atDensity(25)
+
+/**
+ * The tools held in a work cycle, each its own wear layer of the body's wardrobe (art/wear/mao-*.json, #420): the game
+ * lays the one of the tier the player owns, so a bronze can is bronze in the hand. The rod joins once it is drawn.
+ */
+export const HELD_TOOL_WEAR: Readonly<Partial<Record<ToolId, string>>> = {
+  regador: 'mao-regador',
+  enxada: 'mao-enxada',
+  machado: 'mao-machado',
+  picareta: 'mao-picareta',
+}
+/** The wear variant of each tier (index = tier): the start is the item's own colours (iron; the bamboo rod). */
+export const HELD_TOOL_TIER_VARIANT: readonly (string | undefined)[] = [undefined, 'bronze', 'prata', 'ouro']

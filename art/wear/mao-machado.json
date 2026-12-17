@@ -1,0 +1,99 @@
+{
+ "id": "mao-machado",
+ "label": "Machado na mão (cortar)",
+ "slot": "tool",
+ "layer": 15,
+ "slots": [
+  "machado-cabo",
+  "machado-cabeca",
+  "machado-fio"
+ ],
+ "colors": {
+  "machado-cabo": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira",
+    "amplitude": 0.12
+   }
+  },
+  "machado-cabeca": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.12,
+    "brightness": 0.4
+   }
+  },
+  "machado-fio": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.06,
+    "brightness": 0.65
+   }
+  }
+ },
+ "variants": {
+  "bronze": {
+   "colors": {
+    "machado-cabeca": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.12,
+      "brightness": 0.2
+     }
+    },
+    "machado-fio": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.06,
+      "brightness": 0.45
+     }
+    }
+   }
+  },
+  "prata": {
+   "colors": {
+    "machado-cabeca": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.12,
+      "brightness": 0.05
+     }
+    },
+    "machado-fio": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.06,
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "ouro": {
+   "colors": {
+    "machado-cabeca": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.12,
+      "brightness": 0.1
+     }
+    },
+    "machado-fio": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.06,
+      "brightness": 0.35
+     }
+    }
+   }
+  }
+ },
+ "note": "The tool held in its work cycle (characters homem/mulher \"tools\"), its own layer so the game lays the metal of the tier the player owns (#420): the base is ferro (the start), the variants bronze, prata, ouro swap the metal as the tier icons do (art/icons/ferramenta-*.json)."
+}

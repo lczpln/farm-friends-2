@@ -65,6 +65,7 @@ import { DebugOverlay } from '../debug/DebugOverlay'
 import { exposeDebugApi } from '../debug/debugApi'
 import { reportClientError } from '../debug/errorReporter'
 import { Player } from '../entities/Player'
+import { heldToolsKey } from '../entities/heldTools'
 import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots } from '../farm/FarmPlots'
 import { WaterOutlines } from '../farm/WaterOutlines'
@@ -386,7 +387,11 @@ export class FarmScene extends Phaser.Scene {
       onRefuse: (choice) => this.touch.onBubbleRefused(choice),
     })
 
-    this.player = new Player(this, spawn, this.map.collision, this.store.doc.look)
+    this.player = new Player(this, spawn, this.map.collision, this.store.doc.look, this.store.doc.tools.tiers)
+    this.store.watch(
+      (doc) => heldToolsKey(doc.tools.tiers),
+      () => this.player.wearTools(this.store.doc.tools.tiers),
+    )
     this.look.addFarmer(this, this.player.sprite)
 
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)

@@ -49,6 +49,7 @@ import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
+import { heldToolsKey } from '../entities/heldTools'
 import { createBagView } from '../farm/bagViews'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
@@ -281,7 +282,11 @@ export class VillageScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
-    this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
+    this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look, this.store.doc.tools.tiers)
+    this.store.watch(
+      (doc) => heldToolsKey(doc.tools.tiers),
+      () => this.player.wearTools(this.store.doc.tools.tiers),
+    )
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.grass = new GrassBends(this, pieceImages)
