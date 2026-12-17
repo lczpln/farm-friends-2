@@ -1,3 +1,4 @@
+import { emptyBarn } from '../barn/barn'
 import { emptyCoop } from '../coop/coop'
 import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
@@ -41,9 +42,14 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   /** 8 -> 9: Tio Cedinho's first-day tour (#137): whoever already played never sees it. */
   8: (doc) => ({ ...doc, tour: { step: TOUR_STEP.done } }),
   /** 9 -> 10: the chicken coop (#228): not built yet. */
-  9: (doc) => ({ ...doc, coop: emptyCoop() }),
-  /** 10 -> 11: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  9: (doc) => ({ ...doc, coop: { ...emptyCoop(), mealDay: 0 } }),
+  /** 10 -> 11: the barn (#241), not built yet; the coop's night-meal day becomes the whole farm's. */
   10: (doc) => {
+    const { mealDay, ...coop } = doc.coop as { mealDay: number }
+    return { ...doc, coop, barn: emptyBarn(), mealDay }
+  },
+  /** 11 -> 12: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  11: (doc) => {
     const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
       ...letter,
       kind: LETTER_KIND.unlock,

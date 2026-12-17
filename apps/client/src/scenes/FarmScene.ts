@@ -1,6 +1,7 @@
 import {
   FARM_PIECE,
   DEFAULT_SPAWN,
+  MAP_SPAWN,
   FARM_MAP_FILE,
   fieldZoneOrigin,
   GARDEN_START,
@@ -186,7 +187,8 @@ export class FarmScene extends Phaser.Scene {
    */
   private async connect(): Promise<void> {
     const loading = this.loading
-    const request = devFarmRequest(window.location.search)
+    // Visitar on the friends list names the farm; otherwise one's own (or a dev build's `?visitar=`).
+    const request = this.entry.visit ? { visit: this.entry.visit } : devFarmRequest(window.location.search)
     const visit = request.visit ?? ''
     let session: FarmSession
     let room: Room
@@ -221,7 +223,8 @@ export class FarmScene extends Phaser.Scene {
     }
     loading.reached('doc')
     this.room = room
-    const start = visit ? this.map.spawns.get(DEFAULT_SPAWN)! : session.store.doc.location
+    // A visitor comes in at the farm's entrance, where the server seats them.
+    const start = visit ? this.visitorSpawn() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
     this.connection = new ConnectionWatch(
       this,
@@ -241,6 +244,11 @@ export class FarmScene extends Phaser.Scene {
       },
       () => this.ui.audio.play(SOUND.mapReady),
     )
+  }
+
+  /** Where a visitor comes in: the farm's entrance, as the server seats them (a map without it: its start). */
+  private visitorSpawn(): Vec2 {
+    return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.map.spawns.get(DEFAULT_SPAWN)!
   }
 
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
@@ -642,6 +650,7 @@ export class FarmScene extends Phaser.Scene {
     takenOver: this.ui.takenOver,
     toast: this.ui.toast,
     bag: this.ui.bag,
+    hud: this.ui.hud,
     costTag: this.ui.costTag,
     gardenGate: this.gardenGate,
     tour: this.tour,

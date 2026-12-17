@@ -14,7 +14,9 @@ import {
   type HarvestYield,
 } from '../farming/plots'
 import { deliverLetters, readLetter } from '../mail/letters'
-import { feedHen, settleCoop, storeInSilo, takeEgg } from '../coop/coop'
+import { feedAnimal, settleAnimals } from '../animals/animals'
+import { milkAnimal } from '../barn/barn'
+import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { CastLine } from '../player/PlayerDoc'
 import { touchPlayer } from '../progress/level'
@@ -99,16 +101,18 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       skipTour(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.alimentar:
-      return outcome(feedHen(ctx.doc, command.hen))
+      return outcome(feedAnimal(ctx.doc, command.target))
     case FARM_COMMAND.pegarOvo:
       return outcome(takeEgg(ctx.doc, command.hen))
     case FARM_COMMAND.guardarNoSilo:
       return outcome(storeInSilo(ctx.doc, command.portions))
+    case FARM_COMMAND.ordenhar:
+      return outcome(milkAnimal(ctx.doc, command.animal))
     case FARM_COMMAND.readLetter:
       return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
     case FARM_COMMAND.tick: {
       touchPlayer(ctx.doc.progress, ctx.now)
-      settleCoop(ctx.doc, ctx.now)
+      settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
       const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)

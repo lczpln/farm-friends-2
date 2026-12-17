@@ -118,11 +118,21 @@ describe('upgradePlayerDoc', () => {
     expect(doc.coop.size).toBe(0)
   })
 
-  it('upgrades a version 10 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
-    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
-    const v10: Record<string, unknown> = { ...playedDoc(), v: 10, mailbox: [old] }
-    delete v10.pendingLetters
+  it("upgrades a version 10 doc: no barn built yet, and the coop's meal day becomes the farm's", () => {
+    const v10: Record<string, unknown> = { ...playedDoc(), v: 10 }
+    v10.coop = { ...playedDoc().coop, mealDay: 12 }
+    delete v10.barn
+    delete v10.mealDay
     const doc = upgradePlayerDoc(v10)
+    expect(doc).toEqual({ ...playedDoc(), mealDay: 12 })
+    expect(doc.barn.size).toBe(0)
+  })
+
+  it('upgrades a version 11 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
+    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
+    const v11: Record<string, unknown> = { ...playedDoc(), v: 11, mailbox: [old] }
+    delete v11.pendingLetters
+    const doc = upgradePlayerDoc(v11)
     expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
     expect(doc.pendingLetters).toEqual([])
   })

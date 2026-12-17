@@ -10,12 +10,13 @@
  * - Fields marked "provisional" follow design that is still open; their shape may change through a migration.
  */
 import type { Biome, CharacterLook } from '../account'
+import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { CRAFT_IDS } from '../constants/player'
 import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 11
+export const PLAYER_DOC_VERSION = 12
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -62,9 +63,9 @@ export interface PlayerDoc {
   repairs: Record<string, RepairState>
   steal: StealLedger
   story: StoryProgress
-  /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 11, #289). */
+  /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 12, #289). */
   mailbox: Letter[]
-  /** What NPCs have to tell, waiting for Danilo's next midnight round (version 11, #289; queued by #290). */
+  /** What NPCs have to tell, waiting for Danilo's next midnight round (version 12, #289; queued by #290). */
   pendingLetters: PendingLetter[]
   /** The line in the water and the fisher's album (version 2). */
   fishing: FishingState
@@ -76,13 +77,18 @@ export interface PlayerDoc {
   tour: TourState
   /** The chicken coop (version 10, #228): its hens, their feeders and nests, and the silo. */
   coop: CoopState
+  /** The barn (version 11, #241): its cows and goats, their troughs and milk. */
+  barn: BarnState
+  /**
+   * The Brasília day (`brazilDay`) of the last night meal settled for every animal, coop and barn alike (version 11,
+   * moved from the coop); 0 until a built coop or barn is first seen.
+   */
+  mealDay: number
 }
 
 /** The chicken coop (#228); size 0 = not built yet. */
 export interface CoopState {
   size: 0 | 4 | 8 | 12
-  /** The Brasília day (`brazilDay`) of the last night meal settled; 0 until a built coop is first seen. */
-  mealDay: number
   hens: Hen[]
   silo: { built: boolean; portions: number }
 }
@@ -96,6 +102,26 @@ export interface Hen {
   streak: number
   /** The quality tier of the egg in her nest, or null when empty. */
   nest: Quality | null
+}
+
+/** The barn (#241); size 0 = not built yet. The number of stalls caps the animals. */
+export interface BarnState {
+  size: BarnSize
+  animals: BarnAnimal[]
+}
+
+/** A cow or goat owns one stall and its trough slot. */
+export interface BarnAnimal {
+  id: number
+  kind: BarnAnimalKind
+  /** Her stall (0 to size - 1). */
+  stall: number
+  /** Portions in her trough slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the milk waiting to be milked, or null when none. */
+  milk: Quality | null
 }
 
 /** Where the player is in Tio Cedinho's first-day tour (tour/firstDayTour.ts). */

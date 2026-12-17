@@ -18,6 +18,8 @@ export interface FarmSceneData {
   farm?: FarmSummary
   /** Came through the village gate (the farm's name card shows; the server already placed the farmer). */
   arrived?: boolean
+  /** A friend's farm to visit, by its name (Visitar on the friends list, #166); one's own farm when absent. */
+  visit?: string
 }
 
 /** Goes to the screen of an entry step, handing it the profile it needs. */

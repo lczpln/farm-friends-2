@@ -1,5 +1,5 @@
 import { energyAt, tileKey, tileToWorld, vec2 } from '@ff2/shared'
-import type Phaser from 'phaser'
+import Phaser from 'phaser'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { FarmScene } from '../scenes/FarmScene'
@@ -96,6 +96,10 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
   farmerPinOnPage(): ScreenPoint | null
+  /** The Nível medal or the menu's Amigos row on the page (null while the menu still moves). */
+  menuPointOnPage(which: 'medal' | 'friendsRow'): ScreenPoint | null
+  /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
+  friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit'): ScreenPoint | null
   perfReset(): void
   perfStats(): PerfStats | null
   /**
@@ -230,6 +234,14 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     energyTagCost: () => scene.debugView.energyTag.shownCost,
     cameraScroll: () => ({ x: scene.cameras.main.scrollX, y: scene.cameras.main.scrollY }),
+    menuPointOnPage: (which) => {
+      const point = scene.debugView.menuPoint(which)
+      return point && screenToPage(point)
+    },
+    friendButtonOnPage: (name, which) => {
+      const point = scene.debugView.friendButton(name, which)
+      return point && screenToPage(point)
+    },
     farmerPinOnPage: () => {
       const pin = scene.debugView.farmerPinCentre()
       return pin ? screenToPage(pin) : null
@@ -240,4 +252,9 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       scene.frozen = frozen
     },
   }
+  // A farm left for another (a visit, a reload of the scene) takes its API with it: checks wait for the next one.
+  const api = window.__ff2
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    if (window.__ff2 === api) window.__ff2 = undefined
+  })
 }

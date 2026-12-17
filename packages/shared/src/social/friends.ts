@@ -1,9 +1,10 @@
+import type { CharacterLook } from '../account/characterLook'
+
 /**
  * Friends (F3, Lucas 2026-12-09): a player asks another by the character's exact name (case and accents do not
  * count, like `nameKey`); the friendship exists only once the other accepts. The server decides everything; these are
  * the routes, answers and room notices both sides read.
  */
-
 /** HTTP routes of friendship, all behind the session cookie. */
 export const FRIEND_ROUTES = {
   /** GET: the player's friends, the requests they received and the ones they sent (`FriendList`). */
@@ -21,9 +22,16 @@ export interface FriendEntry {
   name: string
 }
 
-/** A friend also shows their Nível (the player row's mirror, refreshed by the flush every few seconds). */
+/**
+ * A friend as the list shows them (#166): their Nível (the player row's mirror, refreshed by the flush every few
+ * seconds), their farm's name (what a visit asks for), whether they are playing right now (a seat in any room), and
+ * their look (the list cuts their head from it).
+ */
 export interface Friend extends FriendEntry {
   level: number
+  farm: string
+  online: boolean
+  look: CharacterLook
 }
 
 export interface FriendList {

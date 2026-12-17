@@ -1,3 +1,4 @@
+import { emptyBarn } from '../barn/barn'
 import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
@@ -74,6 +75,8 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     fishing: { cast: null, album: {} },
     tour: { step: TOUR_FIRST_STEP },
     coop: emptyCoop(),
+    barn: emptyBarn(),
+    mealDay: 0,
   }
 }
 

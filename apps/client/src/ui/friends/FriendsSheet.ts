@@ -4,9 +4,9 @@ import { AccountError } from '../../account/AccountGateway'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
-import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
+import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
 import { MENU, MENU_LAYER } from '../../constants/hud'
-import { UI_DEPTH } from '../../constants/ui'
+import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { FriendBook } from '../../state/FriendBook'
 import { pressFeel } from '../kit/feel'
 import { FlyingIcons } from '../kit/FlyingIcons'
@@ -18,6 +18,7 @@ import { addScreenText } from '../paperSlice'
 import { TextField } from '../TextField'
 import { friendLines, maxScroll, personKey } from './friendLines'
 import { FriendLineView } from './FriendLineView'
+import { FriendPortraits } from './FriendPortraits'
 
 /** Plays a sound by its id (GameAudio). */
 type PlaySound = (id: string) => void
@@ -35,6 +36,9 @@ export interface FriendsSheetAnchor {
  * Nível, requests sent), which scrolls by drag. The server decides every change; the sheet shows each answer with
  * motion: a request sent flies a letter into the list, an accepted one rides down to the friends with hearts, a refused
  * one folds away. Its notices hang just under it.
+ *
+ * A friend's line (#166) shows their head, their farm, a green dot while they play (the list asks again every
+ * FRIENDS_REFRESH_MS while open) and Visitar, which takes the player to their farm.
  */
 export class FriendsSheet {
   private readonly sheet: WoodSheet
@@ -55,6 +59,9 @@ export class FriendsSheet {
   /** A line moved, sprang or folded this frame: the sheet lays its lines out again before drawing. */
   private dirty = false
   private stopWatching: (() => void) | undefined
+  /** Asks for the list again while the sheet is open, so who is online stays true. */
+  private refresher: Phaser.Time.TimerEvent | undefined
+  private readonly portraits: FriendPortraits
   /** Where the list's window is on the screen, from the last layout. */
   private window = { left: 0, top: 0, width: 0, height: 0 }
 
@@ -66,7 +73,10 @@ export class FriendsSheet {
     private readonly onBack: () => void,
     /** The sheet was closed (its X or the dim): the HUD lowers the medal. */
     private readonly onClosed: () => void,
+    /** Visitar on a friend's line: the scene takes the player to that farm. */
+    private readonly onVisit: (farm: string) => void,
   ) {
+    this.portraits = new FriendPortraits(scene)
     this.sheet = new WoodSheet(scene, {
       layers: MENU_LAYER,
       frameKey: FRIENDS_SCENE.frame,
@@ -116,6 +126,7 @@ export class FriendsSheet {
     scene.input.on(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.stopWatching?.()
+      this.refresher?.remove()
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.relayoutIfMoved, this)
       scene.input.off(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
@@ -145,6 +156,7 @@ export class FriendsSheet {
     this.anchor = anchor
     this.scroll = 0
     this.showList(this.book.list, false)
+    this.popLinesIn()
     this.field = new TextField(
       this.scene,
       0,
@@ -160,6 +172,21 @@ export class FriendsSheet {
     this.sheet.slideIn({ x: anchor.left, y: anchor.top }, 1)
     this.play(SOUND.open)
     void this.book.refresh()
+    this.refresher?.remove()
+    this.refresher = this.scene.time.addEvent({
+      delay: FRIENDS_REFRESH_MS,
+      loop: true,
+      callback: () => void this.book.refresh(),
+    })
+  }
+
+  /** Opening: the lines spring in one after another, from the top. */
+  private popLinesIn(): void {
+    let delay = 0
+    for (const line of this.lines.values()) {
+      line.popIn(delay, FEEL.popMs)
+      delay += FRIENDS_MOTION.popStaggerMs
+    }
   }
 
   /** Closes the sheet (the HUD closes it when something else takes the screen). */
@@ -177,10 +204,19 @@ export class FriendsSheet {
     return this.field
   }
 
-  buttonOf(name: string, which: 'accept' | 'refuse'): { x: number; y: number } | null {
+  buttonOf(name: string, which: 'accept' | 'refuse' | 'visit'): { x: number; y: number } | null {
     const line = this.lines.get(personKey(name))
     if (!line || !this.isSettled) return null
+    if (which === 'visit') return line.visitCentre()
     return which === 'accept' ? line.acceptCentre() : line.refuseCentre()
+  }
+
+  /** Visitar: the sheet closes and the scene takes the player to the friend's farm. */
+  private visit(farm: string): void {
+    if (!this.sheet.isOpen) return
+    this.play(SOUND.confirm)
+    this.sheet.hide()
+    this.onVisit(farm)
   }
 
   /** The back arrow: this slides out to the right as the menu slides back in from the left. */
@@ -304,11 +340,17 @@ export class FriendsSheet {
     for (const line of next) {
       let view = this.lines.get(line.key)
       if (!view) {
-        view = new FriendLineView(this.scene, line, {
-          accept: (name) => void this.answer(name, true),
-          refuse: (name) => void this.answer(name, false),
-          moved: () => (this.dirty = true),
-        })
+        view = new FriendLineView(
+          this.scene,
+          line,
+          {
+            accept: (name) => void this.answer(name, true),
+            refuse: (name) => void this.answer(name, false),
+            visit: (farm) => this.visit(farm),
+            moved: () => (this.dirty = true),
+          },
+          this.portraits,
+        )
         view.target = view.shownY = y
         this.lines.set(line.key, view)
         if (animate) view.popIn(waitMs)
@@ -331,6 +373,8 @@ export class FriendsSheet {
   private cleared(): void {
     this.stopWatching?.()
     this.stopWatching = undefined
+    this.refresher?.remove()
+    this.refresher = undefined
     this.field?.destroy()
     this.field = undefined
     this.setContentVisible(false)

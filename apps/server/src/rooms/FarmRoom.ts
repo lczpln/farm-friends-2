@@ -60,7 +60,14 @@ import {
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
-import { FarmerState, FarmRoomState, HenViewState, PlotState, WildViewState } from './FarmRoomState'
+import {
+  BarnAnimalViewState,
+  FarmerState,
+  FarmRoomState,
+  HenViewState,
+  PlotState,
+  WildViewState,
+} from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
@@ -155,7 +162,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     this.setGardenView()
-    this.setCoopView()
+    this.setAnimalsView()
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.refreshCollision()
@@ -366,8 +373,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return hops
   }
 
-  /** The coop's hens as the room shows them; assigning equal values sends nothing. */
-  private setCoopView(): void {
+  /** The coop's hens and the barn's animals as the room shows them; assigning equal values sends nothing. */
+  private setAnimalsView(): void {
+    this.setHensView()
+    this.setBarnView()
+  }
+
+  private setHensView(): void {
     const { hens } = this.farm.doc.coop
     while (this.state.hens.length > hens.length) this.state.hens.pop()
     hens.forEach((hen, index) => {
@@ -378,6 +390,18 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         shown.fed = view.fed
         shown.egg = view.egg
       }
+    })
+  }
+
+  private setBarnView(): void {
+    const { animals } = this.farm.doc.barn
+    const shown = this.state.barnAnimals
+    while (shown.length > animals.length) shown.pop()
+    animals.forEach((animal, index) => {
+      const view = { kind: animal.kind, stall: animal.stall, fed: animal.slot > 0, milk: animal.milk ?? -1 }
+      const current = shown.at(index)
+      if (!current) shown.push(new BarnAnimalViewState(view))
+      else Object.assign(current, view)
     })
   }
 
@@ -404,7 +428,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.refusal) return outcome.refusal
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
-    this.setCoopView()
+    this.setAnimalsView()
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     return null

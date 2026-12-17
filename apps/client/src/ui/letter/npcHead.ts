@@ -1,9 +1,9 @@
 import { VILLAGE_NPCS, isVillageNpcId } from '@ff2/shared'
 import Phaser from 'phaser'
-import { ENTRY_DOLL_CYCLES } from '../../constants/character'
+import { ENTRY_DOLL_CYCLES, FARMER_HEAD_ABOVE_FOOT } from '../../constants/character'
 import { FARMER_PIN } from '../../constants/ui'
 import { Paperdoll } from '../../entities/Paperdoll'
-import { paintHeadPortrait } from '../farmerPinTextures'
+import { paintHeadPortrait } from '../headPortrait'
 
 /** The texture of a sender's head, cut round at `radius`. */
 export const npcHeadKey = (npcId: string, radius: number): string => `letter-head-${npcId}-${radius}`
@@ -31,15 +31,13 @@ export async function npcHead(
     if (!sprite.active || !scene.textures.get(sprite.texture.key).has(frameName)) return undefined
     // A packed look's frames are trimmed: the foot sits in the untrimmed frame (`realWidth`), which the stamp keeps.
     const frame = scene.textures.getFrame(sprite.texture.key, frameName)
-    paintHeadPortrait(scene, {
-      key,
-      radius,
-      lookKey: sprite.texture.key,
-      frame: frameName,
-      footX: sprite.originX * frame.realWidth,
-      footY: sprite.originY * frame.realHeight,
-      focusBelowHead,
-    })
+    paintHeadPortrait(
+      scene,
+      { key, frame: frameName, radius, focusBelowHead, headAboveFoot: FARMER_HEAD_ABOVE_FOOT },
+      sprite.texture.key,
+      sprite.originX * frame.realWidth,
+      sprite.originY * frame.realHeight,
+    )
     return key
   } finally {
     // The stamp is drawn at the next render: the look must still be there then.

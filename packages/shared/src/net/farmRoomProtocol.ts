@@ -67,7 +67,7 @@ export const FARM_CLOSE = {
 } as const
 
 export interface JoinFarmRequest {
-  /** Dev builds only (Lucas, 2026-12-07): visit the farm with this name instead of one's own. */
+  /** Visit the farm with this name instead of one's own: a friend's (#167); dev builds may visit any farm. */
   visit?: string
   /**
    * Dev-login builds only (Lucas, 2026-12-11): scripted checks start the owner on this free ground point of their own

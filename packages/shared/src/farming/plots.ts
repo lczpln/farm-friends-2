@@ -94,6 +94,10 @@ export const FARM_REFUSAL = {
   siloFull: 'silo-full',
   /** Only milho and capim go in the grinder (#228). */
   notGrindable: 'not-grindable',
+  /** No barn animal by that id (#241). */
+  noAnimal: 'no-animal',
+  /** The animal has no milk waiting (#241). */
+  noMilk: 'no-milk',
   /** The mailbox keeps no letter by that id (#289). */
   noLetter: 'no-letter',
 } as const
