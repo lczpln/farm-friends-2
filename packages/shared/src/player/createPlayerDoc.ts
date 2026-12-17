@@ -80,6 +80,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     mealDay: 0,
     layout: emptyLayout(),
     donated: 0,
+    gifts: { sentToday: { day: 0, count: 0 } },
   }
 }
 

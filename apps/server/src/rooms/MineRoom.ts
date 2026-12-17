@@ -97,7 +97,11 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       steps: new StepBudget(this.deps.now()),
       traveled: false,
       lastSeq: 0,
-      stopNotices: this.deps.notices.connect(auth.playerId, (type, message) => client.send(type, message)),
+      stopNotices: this.deps.notices.connect(
+        auth.playerId,
+        (type, message) => client.send(type, message),
+        () => this.sendDoc(client, doc),
+      ),
     }
     this.state.farmers.set(
       client.sessionId,
