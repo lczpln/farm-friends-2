@@ -1,4 +1,4 @@
 export * from './level'
-export * from './crafts'
+export * from './sideWork'
 export * from './unlocks'
 export * from './dayIncome'

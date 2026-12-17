@@ -1,7 +1,7 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
-import { addCraftXp, sideWorkXp } from '../progress/crafts'
+import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { isBrazilNight } from '../time/brazilTime'
@@ -9,10 +9,9 @@ import { bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeBonus, sizeCm, sizeQuality,
 import {
   CAST_ENERGY,
   CATCH_BONUS_BY_STARS,
-  FIRST_CATCH_BONUS,
+  FIRST_CATCH_ENERGY,
   fishItemId,
   fishOf,
-  PESCA_XP_PER_ENERGY,
   RODS,
   spotOf,
   type Rod,
@@ -31,10 +30,8 @@ import { MAX_FIGHT_MS, replayFight } from './rhythm'
 /** The line flies this long before it lands, then the fish takes BITE_WAIT_MS to bite. */
 export const CAST_FLIGHT_MS = 500
 export const BITE_WAIT_MS: readonly [min: number, max: number] = [1500, 4500]
-/** After the bite the player has this long to hook the fish with a tap (prototype, Normal). */
+/** After the bite the player has this long to hook the fish with a tap (prototype, Normal), the same at every Nível. */
 export const BITE_WINDOW_MS = 650
-/** The pesca craft's bonus (levels.md): +3 % bite window per level. */
-export const BITE_WINDOW_PER_PESCA = 0.03
 /**
  * The client reports a fight when it ends on its clock; the server accepts the report this much earlier than the
  * fight could have ended on its own clock (clock sync error and network jitter), never sooner.
@@ -71,7 +68,9 @@ export interface CatchResult {
   firstCatch?: boolean
   /** A new biggest of its species. */
   record?: boolean
-  pescaXp?: number
+  /** Farm XP the landed fish gave on top of its cast (difficulty bonus and first catch). */
+  xp?: number
+  levelsGained?: number
 }
 
 /** The rod the farmer holds: the vara tool's tier (0 = bamboo). */
@@ -84,9 +83,10 @@ export function homeSpotOf(doc: PlayerDoc): SpotId | null {
   return HOME_SPOT_BY_BIOME[doc.farm.biome]
 }
 
-/** The window after the bite in which a tap hooks the fish, at a pesca level. */
-export function biteWindowMs(pesca: number): number {
-  return BITE_WINDOW_MS * (1 + BITE_WINDOW_PER_PESCA * (pesca - 1))
+/** The Nível a fishing spot opens at, or null when the player's Nível already reaches it. */
+export function spotLockedUntil(doc: PlayerDoc, spot: SpotId): number | null {
+  const level = spotOf(spot).level
+  return level > doc.progress.level ? level : null
 }
 
 // --- Cast ---------------------------------------------------------------------------------------------------------
@@ -94,15 +94,14 @@ export function biteWindowMs(pesca: number): number {
 export function checkCast(ctx: FarmContext): FarmRefusal | null {
   const spot = homeSpotOf(ctx.doc)
   if (!spot) return FARM_REFUSAL.noWater
-  const pesca = ctx.doc.crafts.pesca.level
-  if (spotOf(spot).pesca > pesca) return FARM_REFUSAL.pescaTooLow
-  if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now), pesca).length === 0) return FARM_REFUSAL.noBite
+  if (spotLockedUntil(ctx.doc, spot) !== null) return FARM_REFUSAL.spotLocked
+  if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now)).length === 0) return FARM_REFUSAL.noBite
   if (!hasEnergy(ctx.doc.energy, CAST_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
 
 /**
- * Casts the line: spends the energy, gives the casting XP (pesca craft and the farm's side-work share) and rolls the
+ * Casts the line: spends the energy, gives the casting XP (the farm's side-work share) and rolls the
  * bite. A line already in the water is pulled out (nothing caught, nothing refunded).
  */
 export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
@@ -111,14 +110,12 @@ export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
   const { doc, now } = ctx
   const random = ctx.random ?? Math.random
   const spot = homeSpotOf(doc)!
-  const pesca = doc.crafts.pesca.level
   spendEnergy(doc.energy, CAST_ENERGY, now)
-  addCraftXp(doc.crafts.pesca, PESCA_XP_PER_ENERGY * CAST_ENERGY)
   addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
   fitEnergyBar(doc.energy, doc.progress.level, now)
 
   const biteAt = now + CAST_FLIGHT_MS + Math.round(BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0]))
-  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt), pesca)
+  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt))
   const fish = pickFish(pool, random())!
   const line: CastLine = {
     spot,
@@ -145,7 +142,7 @@ export function checkReel(ctx: FarmContext, play: ReelPlay): FarmRefusal | null 
   const line = ctx.doc.fishing.cast
   if (!line) return FARM_REFUSAL.notFishing
   if (ctx.now > line.biteAt + LINE_LASTS_MS) return null
-  if (play.hookMs < 0 || play.hookMs > biteWindowMs(ctx.doc.crafts.pesca.level)) return null
+  if (play.hookMs < 0 || play.hookMs > BITE_WINDOW_MS) return null
   const fish = fishOf(line.fishId)
   if (!fish) return null
   const { endMs } = replayFight(fish, line.seed, play.taps, rodOfDoc(ctx.doc).ring)
@@ -165,12 +162,11 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   const escaped = (escape: Escape): CatchResult => ({ fishId: line.fishId, landed: false, escape })
   if (!fish || ctx.now > line.biteAt + LINE_LASTS_MS) return escaped(ESCAPE.gone)
   if (play.hookMs < 0) return escaped(ESCAPE.early)
-  const pesca = doc.crafts.pesca.level
-  if (play.hookMs > biteWindowMs(pesca)) return escaped(ESCAPE.late)
+  if (play.hookMs > BITE_WINDOW_MS) return escaped(ESCAPE.late)
   const fight = replayFight(fish, line.seed, play.taps, rodOfDoc(doc).ring)
   if (!fight.landed) return escaped(ESCAPE.fought)
 
-  const share = sizeShare(line.sizeRoll, sizeBonus(pesca))
+  const share = sizeShare(line.sizeRoll, sizeBonus())
   const cm = sizeCm(fish, share)
   const quality = sizeQuality(share, fight.perfect)
   const itemId = fishItemId(fish)
@@ -183,8 +179,9 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
     known === undefined || record
       ? { caught: (known?.caught ?? 0) + 1, bestCm: cm, bestQuality: quality }
       : { ...known, caught: known.caught + 1 }
-  const pescaXp = (CATCH_BONUS_BY_STARS[fish.stars] ?? 0) + (firstCatch ? FIRST_CATCH_BONUS : 0)
-  addCraftXp(doc.crafts.pesca, pescaXp)
+  const xp = catchXp(doc.progress.level, fish.stars, firstCatch)
+  const levelsGained = addFarmXp(doc.progress, xp)
+  fitEnergyBar(doc.energy, doc.progress.level, ctx.now)
   return {
     fishId: fish.id,
     landed: true,
@@ -194,8 +191,18 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
     perfect: fight.perfect,
     firstCatch,
     record,
-    pescaXp,
+    xp,
+    levelsGained,
   }
+}
+
+/**
+ * Farm XP a landed fish adds on top of its cast (#404): its difficulty's share of the cast's side XP, plus the side XP
+ * of FIRST_CATCH_ENERGY for the first of its species.
+ */
+export function catchXp(level: number, stars: number, firstCatch: boolean): number {
+  const bonus = sideWorkXp(level, CAST_ENERGY) * (CATCH_BONUS_BY_STARS[stars] ?? 0)
+  return bonus + (firstCatch ? sideWorkXp(level, FIRST_CATCH_ENERGY) : 0)
 }
 
 /** When the fish on the line bites, or null with no line in the water. */
