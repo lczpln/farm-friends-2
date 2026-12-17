@@ -16,7 +16,7 @@ import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 13
+export const PLAYER_DOC_VERSION = 15
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -86,6 +86,13 @@ export interface PlayerDoc {
   layout: FarmLayout
   /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
   donated: number
+  /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
+  gifts: GiftLedger
+}
+
+/** Gifts sent (#195). */
+export interface GiftLedger {
+  sentToday: DailyCount
 }
 
 /**
@@ -335,6 +342,8 @@ export interface CropState {
   wetMs?: number
   /** Growth gained off season (speed under SLOW_GROWTH_BELOW), within `grownMs` (harvest stars). Missing = 0. */
   slowMs?: number
+  /** Units friends took from this ripening (#191): one theft per plot per ripening. Missing = 0. */
+  stolen?: number
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
@@ -354,8 +363,18 @@ export interface StealLedger {
   lastStoleFrom: Record<PlayerId, EpochMs>
   /** What this player stole today, for the daily cap per thief. */
   takenToday: DailyCount
-  /** What was stolen from this player today, for the ~25 % per-victim cap shared by all thieves. */
+  /** What was stolen from this player today, for the per-victim cap shared by all thieves. */
   lostToday: DailyCount
+  /** Thefts while the player was away, for Danilo's note on their next entry (version 14, #191); emptied once read. */
+  robbed: TheftNote[]
+}
+
+/** One line of Danilo's note about thefts: who took how many of what (#191). */
+export interface TheftNote {
+  /** The thief's character name. */
+  name: string
+  itemId: string
+  qty: number
 }
 
 export interface DailyCount {
