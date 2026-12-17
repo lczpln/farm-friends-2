@@ -17,7 +17,7 @@
   "madeira-dentro": {
    "material": "madeira-kit",
    "values": {
-    "color": "@madeira-escura-2"
+    "color": "#5a3326"
    }
   },
   "dormente": {
@@ -29,7 +29,7 @@
   "trilho": {
    "material": "plain",
    "values": {
-    "color": "@ferro-1",
+    "color": "#8a807c",
     "amplitude": 0.03
    }
   },
@@ -44,7 +44,7 @@
   "cubo": {
    "material": "plain",
    "values": {
-    "color": "@ferro-2",
+    "color": "#857672",
     "amplitude": 0
    }
   },
@@ -52,6 +52,13 @@
    "material": "tabuas",
    "values": {
     "color": "@madeira"
+   }
+  },
+  "rebite": {
+   "material": "plain",
+   "values": {
+    "color": "#b0a49a",
+    "amplitude": 0
    }
   }
  },

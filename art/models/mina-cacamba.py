@@ -21,13 +21,13 @@ WHEEL_R = 3.8
 WHEEL_W = 1.8
 # the wheels run just outside the tub's foot, so their faces show under its rim; the rails under them
 GAUGE = TUB_FOOT[1] + WHEEL_W + 0.8
-RAIL = (1.4, 1.8)       # a rail's width and height
+RAIL = (1.0, 1.6)       # a rail's width and height: thin, so it stays a line beside the wheels
 SLEEPER = (3.6, 1.4, 21.0)  # across the rails, under them
 SLEEPERS = 5
 AXLES_X = (-7.5, 7.5)
 FLOOR_Y = SLEEPER[1] + RAIL[1] + WHEEL_R * 1.5  # the tub's floor sits on its axles, the wheels half under it
 TUB_H = 11.0
-FLARE = 1.8             # how far each wall leans out at the rim
+FLARE = 2.0             # how far each wall leans out at the rim
 WALL = 1.6
 STAVES = 3              # planks up each wall, the gaps between them grooves
 STRAP = 0.9             # iron straps: how far they stand off the wall, and their height
@@ -50,6 +50,9 @@ def wheels(iron, hub):
             z = side * (GAUGE / 2)
             art_cylinder(f"roda-{x}-{side}", WHEEL_R, WHEEL_W, (x, y, z), iron, rot=(90, 0, 0), segments=12)
             art_cylinder(f"cubo-{x}-{side}", WHEEL_R * 0.4, WHEEL_W + 0.6, (x, y, z), hub, rot=(90, 0, 0), segments=8)
+            # a worn tread: a thin lighter ring on the wheel's face, so the wheel stands apart from the rail and shadow
+            art_cylinder(f"aro-{x}-{side}", WHEEL_R, 0.3, (x, y, z + side * (WHEEL_W / 2 + 0.1)), hub, rot=(90, 0, 0), segments=12)
+            art_cylinder(f"miolo-{x}-{side}", WHEEL_R - 0.9, 0.4, (x, y, z + side * (WHEEL_W / 2 + 0.15)), iron, rot=(90, 0, 0), segments=12)
         art_box(f"eixo-{x}", (1.2, 1.2, GAUGE), (x, y, 0), hub)
 
 
@@ -80,6 +83,7 @@ def tub(wood, inside, iron):
     wall("esquerda", lz - WALL * 2, -(lx / 2 - WALL / 2), 0, False, tilt, wood, inside)
     lining(lit)
     straps(iron)
+    rivets(material("rebite", (0.6, 0.55, 0.5)))
 
 
 def lining(wood):
@@ -105,6 +109,17 @@ def straps(iron):
             x = sx * (lx / 2 + FLARE / 2 + STRAP / 2)
             z = sz * (lz / 2 + FLARE / 2 + STRAP / 2)
             art_box(f"canto-{sx}-{sz}", (STRAP * 1.4, TUB_H, STRAP * 1.4), (x, FLOOR_Y + TUB_H / 2, z), iron)
+
+
+def rivets(head):
+    """Light rivet heads along the rim strap on the two faces the eye sees: what says "cart", not "box"."""
+    lx, lz = TUB_FOOT
+    y = FLOOR_Y + TUB_H - STRAP_H / 2
+    out = FLARE + STRAP + 0.3
+    for i, x in enumerate((-lx / 3, 0, lx / 3)):
+        art_box(f"rebite-f-{i}", (0.9, 0.9, 0.6), (x, y, lz / 2 + out), head)
+    for i, z in enumerate((-lz / 4, lz / 4)):
+        art_box(f"rebite-d-{i}", (0.6, 0.9, 0.9), (lx / 2 + out, y, z), head)
 
 
 if __name__ == "__main__":
