@@ -190,6 +190,11 @@ export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
 }
 
+/** Whether a frame is a standing tree (felling it leaves a stump). */
+export function isTreeFrame(frame: string): boolean {
+  return WILD_SHEETS.get(frame)?.after.stage === WILD_FRAME.stump
+}
+
 /** Whether a map frame is something the player can cut (now or with a better tool). */
 export function isWildFrame(frame: string): boolean {
   return WILD_SHEETS.has(frame)
