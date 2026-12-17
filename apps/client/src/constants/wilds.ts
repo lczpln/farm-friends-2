@@ -285,6 +285,15 @@ export const WILD_TEXT = {
 /** A cell refused for a tree seed (#150): its mark shakes reddish for 300 ms. */
 export const TREE_ROOM_REFUSED_MARK = { px: atDensity(1), swings: 3, ms: 300, tint: 0xc0503a } as const
 
+/** The dashed diamond a refused tree seed draws round its cell: the clear ground it needs (#150, critic r1). */
+export const TREE_ROOM_HINT = {
+  width: atDensity(1),
+  colour: TREE_ROOM_REFUSED_MARK.tint,
+  dash: atDensity(3),
+  holdMs: 450,
+  fadeMs: 250,
+} as const
+
 /**
  * A rock or weeds growing by themselves while the farm is on screen (#147, #209; the atelier recipe `aparecer` as the
  * issue sets it): it pops from its foot, from this scale to full with an overshoot (Back.Out), solid from the first

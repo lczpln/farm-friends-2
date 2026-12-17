@@ -62,38 +62,51 @@ export function seedStage(key = 'semente', label = 'Semente'): Stage {
 }
 
 /** The planted tree seed's mound (#151): its canvas, the mound's half width and height, in art px. */
-const TREE_MOUND = { size: [20, 16] as Pt, half: 8, height: 5 } as const
+const TREE_MOUND = { size: [23, 16] as Pt, half: 8, height: 6 } as const
 /** Clods of dug soil round the mound: where they lie (x, y from the bottom) and their radius. */
 const TREE_MOUND_CLODS: readonly (readonly [x: number, up: number, r: number])[] = [
-  [3, 0, 1.6],
-  [16, 1, 1.4],
-  [13, 0, 1.2],
+  [1, 0, 1.3],
+  [21, 0, 1.2],
+  [17, 0, 1.2],
 ]
+/** The mound's value: its tone range from the lit upper left to the shaded base, and the dark line at its foot. */
+const TREE_MOUND_LIGHT = { base: -2, range: 3, foot: -5 } as const
+/** The dug ring of dark soil the mound sits in, flat on the grass: how much wider than the mound, its height, tone. */
+const TREE_MOUND_RING = { grow: 2, ry: 2, tone: -4 } as const
 /** The seedling out of the mound: its stem from the mound's top up, and its two seed leaves (stalk end to tip). */
 const TREE_SPROUT = {
   stem: [
-    [10, 11],
-    [11, 5],
+    [11, 11],
+    [12, 5],
   ] as const,
   leaves: [
-    [[11, 5], [5, 4], 3],
-    [[11, 5], [17, 2], 3],
+    [[12, 5], [6, 4], 3],
+    [[12, 5], [18, 2], 3],
   ] as const,
 } as const
 
 /** The seed's top out of the hole: its middle (on the mound's crown, its lower half under the soil) and radii. */
-const TREE_SEED_TIP = { at: [10, 10] as Pt, r: [3.2, 2.6] as Pt, tilt: -0.3 } as const
+const TREE_SEED_TIP = { at: [11, 10] as Pt, r: [3.2, 2.6] as Pt, tilt: -0.3 } as const
 /** The darker soil ring round the seed's top: how much wider than the seed, and its tone. */
 const TREE_SEED_RING = { grow: 1.2, tone: -4 } as const
 
 /** The dug mound of a planted tree (terra, darker than the path, not the plot's tilled soil) with clods round it. */
 function treeMound(c: Canvas): void {
   const base = c.H - 1
+  // the dug ring first, so the mound covers its middle and only its rim shows: "dug here, will grow" (critic #150 r1)
+  ball(c, c.W / 2, base - 1, TREE_MOUND.half + TREE_MOUND_RING.grow, TREE_MOUND_RING.ry, 'terra', {
+    base: TREE_MOUND_RING.tone,
+    range: 0,
+  })
   ball(c, c.W / 2, base + 0.5, TREE_MOUND.half, TREE_MOUND.height, 'terra', {
-    base: -2,
-    range: 2,
+    base: TREE_MOUND_LIGHT.base,
+    range: TREE_MOUND_LIGHT.range,
     cut: (_x, y) => y > base,
   })
+  // a dark line where the mound meets the grass, so it sits on the ground (critic #150 r1)
+  for (let x = c.W / 2 - TREE_MOUND.half + 2; x <= c.W / 2 + TREE_MOUND.half - 2; x++) {
+    put(c, x, base, 'terra', TREE_MOUND_LIGHT.foot)
+  }
   for (const [x, up, r] of TREE_MOUND_CLODS) ball(c, x, base - up, r, r * 0.8, 'terra', { base: -1, range: 2 })
 }
 

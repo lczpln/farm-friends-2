@@ -35,6 +35,7 @@ import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
+import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
@@ -523,6 +524,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
+      treeRoom: new TreeRoomHint(this),
     })
     this.touch = new FarmTouch({
       scene: this,

@@ -102,8 +102,8 @@ export const WORK_LOOK: Readonly<
     },
   },
   [ACTION.plant]: SOWING,
-  /** A tree seed goes into its hole like a crop's seed (#150). */
-  [ACTION.plantTree]: SOWING,
+  /** A tree seed goes into its hole like a crop's seed, and the dug hole throws up earth (#150, critic r1). */
+  [ACTION.plantTree]: { ...SOWING, effect: EFFECT.dust },
   [ACTION.harvest]: { cycle: CHARACTER_CYCLE.harvest, effect: EFFECT.leaves },
 }
 

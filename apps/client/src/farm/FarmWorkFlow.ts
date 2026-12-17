@@ -20,6 +20,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { LOW_ENERGY } from '../constants/ui'
+import type { TreeRoomHint } from './TreeRoomHint'
 import { TREE_ROOM_REFUSED_MARK, WILD_TEXT } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { Interactions } from '../interaction/Interactions'
@@ -67,6 +68,8 @@ export interface FarmWorkParts {
   toast: Toast
   space: ScreenSpace
   costTag: EnergyCostTag
+  /** The clear ground a refused tree seed needs (#150). */
+  treeRoom: TreeRoomHint
 }
 
 /**
@@ -162,6 +165,7 @@ export class FarmWorkFlow {
       if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
       if (fromDrag) return
       audio.play(SOUND.denied)
+      if (cell) this.parts.treeRoom.show(cell)
       toast.show(WILD_TEXT.treeNeedsRoom, ACTION_ICONS[ACTION.plantTree])
       return
     }
