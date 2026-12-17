@@ -18,7 +18,7 @@
   "grainAmount": 0.04,
   "noiseAmount": 0.04,
   "brightness": 0.12,
-  "saturation": 1.1
+  "saturation": 0.85
  },
  "ops": [
   {
