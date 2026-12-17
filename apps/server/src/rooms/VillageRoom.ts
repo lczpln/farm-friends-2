@@ -4,18 +4,26 @@ import {
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
+  PLACE_REFUSAL,
+  POSITION_SLACK_TILES,
   StepBudget,
   TRAVEL_MSG,
+  VILLAGE_DOC_KEY,
   VILLAGE_MSG,
   VILLAGE_NPCS,
+  VILLAGE_PIECE,
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
+  donate,
+  isDonationAmount,
+  isNearPiece,
   isVillageNpcId,
   sellAtStall,
   type ItemStack,
   type NpcSaidReply,
   type StallResultReply,
   type CorrectMessage,
+  type DonatedReply,
   type DocMessage,
   type TimeReply,
   type Location,
@@ -29,6 +37,7 @@ import { answerTravel } from './travel'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { seatClosed, seatOpened } from './presence'
+import { villageDocOf } from './villageDoc'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 
@@ -80,10 +89,12 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       this.state.npcs.set(npc, state)
       return state
     })
+    this.state.donated = villageDocOf(this.deps.store).donated
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
+    this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -141,8 +152,12 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  /** The village's people live by the room's clock; they notice the players around them. */
+  /**
+   * The village's people live by the room's clock; they notice the players around them. The village's donations
+   * come along: a gift in another copy shows here by the next tick.
+   */
   private tickNpcs(): void {
+    this.state.donated = villageDocOf(this.deps.store).donated
     const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
     this.npcs.update(NPC_TICK_MS, this.deps.now(), players)
   }
@@ -196,6 +211,36 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       qty: message.qty,
       refusal: refusal ?? undefined,
     } satisfies StallResultReply)
+  }
+
+  /** The chapel's donation box (#174): any hour, only standing by it. */
+  private onDonate(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isDonationAmount(message.amount)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const amount = message.amount
+    const village = villageDocOf(this.deps.store)
+    const atBox = isNearPiece(
+      this.deps.maps.village,
+      { x: farmer.x, y: farmer.y },
+      VILLAGE_PIECE.donationBox,
+      POSITION_SLACK_TILES,
+    )
+    const refusal = atBox ? donate(doc, village, amount) : PLACE_REFUSAL.tooFar
+    if (!refusal) {
+      this.deps.store.markPlayerDirty(session.auth.playerId)
+      this.deps.store.markWorldDirty(VILLAGE_DOC_KEY)
+      this.state.donated = village.donated
+    }
+    client.send(VILLAGE_MSG.donated, {
+      amount,
+      doc,
+      serverTime: this.deps.now(),
+      villageDonated: village.donated,
+      refusal: refusal ?? undefined,
+    } satisfies DonatedReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

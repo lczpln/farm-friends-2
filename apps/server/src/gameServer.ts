@@ -1,3 +1,4 @@
+import { upgradeVillageDoc, VILLAGE_DOC_KEY } from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
@@ -42,7 +43,7 @@ export async function startGameServer(
   config: ServerConfig,
   onError: (error: unknown) => void,
 ): Promise<GameServer> {
-  const store = new GameStore(createPostgresPersistence(db))
+  const store = new GameStore(createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc }))
   await store.hydrate()
   await relocateFarmsAtBoot(db, store)
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)

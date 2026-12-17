@@ -14,6 +14,11 @@ import {
   MAP_SPAWN,
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
+  VILLAGE_DOC_KEY,
+  VILLAGE_MSG,
+  VILLAGE_PIECE,
+  type DonatedReply,
+  type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
   MINE_OPEN_LEVEL,
@@ -72,6 +77,7 @@ import {
   type FriendNotice,
   VISITOR_EVENT,
   type VisitorNotice,
+  visitorEntry,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -104,6 +110,8 @@ interface RoomState {
   gardenCols: number
   gardenRows: number
   layout: string
+  /** Village rooms only (#174). */
+  donated: number
 }
 
 let url = ''
@@ -328,10 +336,11 @@ describe('farm room', () => {
       // The owner on the farm is told who came (#169).
       expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
-      // The visitor comes in at the farm's entrance, like a farmer back from the village.
-      const gate = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      // The visitor comes in at the farm's entrance, seated just inside its gate (#168).
+      const gate = visitorEntry(world.map.spawns.get(MAP_SPAWN.farmFromVillage)!, world.map.doors[0], () => true)
       const arrived = stateOf(ownerRoom).farmers.get(visitorRoom.sessionId)!
-      expect({ x: arrived.x, y: arrived.y }).toEqual({ x: gate.x, y: gate.y })
+      expect(arrived.x).toBeCloseTo(gate.x)
+      expect(arrived.y).toBeCloseTo(gate.y)
 
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
@@ -1126,6 +1135,99 @@ describe('village rooms', () => {
       // Leaving the village without the gate keeps where the player stood there.
       await biaVillage.leave()
       expect(store.getPlayer(bia.id)!.location.mapId).toBe(MAP_ID.village)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes réis at the chapel's donation box at night, only by the box, for the player and the whole village (#174)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(23)
+      const ana = await newFarmer('AnaDoa', 'Sítio da Ana Doa')
+      const rui = await newFarmer('RuiDoa', 'Sítio do Rui Doa')
+      const box = maps.village.pieces.find((piece) => piece.piece === VILLAGE_PIECE.donationBox)!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(ana.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      store.getPlayer(ana.id)!.wallet.reis = 1_150
+      store.getPlayer(rui.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      const villageBefore = store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)?.donated ?? 0
+
+      const anaVillage = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const ruiVillage = await joinRoom(rui.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<DonatedReply>(anaVillage, VILLAGE_MSG.donated)
+      // At the gate, far from the chapel: refused, nothing taken.
+      anaVillage.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await answers.next()).refusal).toBe('too-far')
+      expect(store.getPlayer(ana.id)!.wallet.reis).toBe(1_150)
+      await anaVillage.leave()
+
+      // By the box, at 23:00: it takes 1,000 then 100; a third gift is more than the purse holds.
+      store.getPlayer(ana.id)!.location = { mapId: MAP_ID.village, x: box.position.x, y: box.position.y + 1 }
+      const atBox = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const gifts = inbox<DonatedReply>(atBox, VILLAGE_MSG.donated)
+      atBox.send(VILLAGE_MSG.donate, { amount: 1_000 })
+      const first = await gifts.next()
+      expect(first.refusal).toBeUndefined()
+      expect(first.villageDonated).toBe(villageBefore + 1_000)
+      atBox.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await gifts.next()).doc.donated).toBe(1_100)
+      atBox.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await gifts.next()).refusal).toBe('not-enough-money')
+      // An amount the box does not take gets no answer and changes nothing.
+      atBox.send(VILLAGE_MSG.donate, { amount: 5 })
+      expect(store.getPlayer(ana.id)!).toMatchObject({ donated: 1_100, wallet: { reis: 50 } })
+      expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
+      // Everyone in the village sees the village's total.
+      await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      await atBox.leave()
+      await ruiVillage.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes a visitor home from a friend's gate to their own farm's entrance, only when they stand at it",
+    async () => {
+      const host = await newFarmer('Iara', 'Sítio da Iara')
+      const guest = await newFarmer('Otto', 'Sítio do Otto')
+      // The guest left the game in the village; the visit and the way home do not pass through it.
+      store.getPlayer(guest.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
+      const hostRoom = await joinRoom(host.cookie)
+      const visit = await joinRoom(guest.cookie, 'sitio da iara')
+      const trips = inbox<TravelReply>(visit, TRAVEL_MSG.traveled)
+      const entrance = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      await until(() => stateOf(visit).farmers?.get(visit.sessionId) !== undefined)
+      const walkTo = async (to: number) => {
+        const from = stateOf(visit).farmers.get(visit.sessionId)!.y
+        const step = Math.sign(to - from) * 0.3
+        for (let y = from + step; Math.abs(to - y) > 0.15; y += step) {
+          await new Promise((r) => setTimeout(r, 120))
+          visit.send(FARM_MSG.move, { x: entrance.x, y, facing: step > 0 ? 'down' : 'up', moving: true })
+        }
+        await until(() => Math.abs(stateOf(visit).farmers.get(visit.sessionId)!.y - to) < 0.5)
+      }
+
+      // Walked in to the entrance, the gate is out of reach: refused, and the guest stays.
+      await walkTo(entrance.y)
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
+      // Walked back to the gate (steps at walking pace), the door takes them home, not to the village.
+      const gate = gateOf(world.map)
+      for (let y = entrance.y + 0.3; y < gate.y - 1; y += 0.3) {
+        await new Promise((r) => setTimeout(r, 120))
+        visit.send(FARM_MSG.move, { x: entrance.x, y, facing: 'down', moving: true })
+      }
+      await until(() => stateOf(visit).farmers.get(visit.sessionId)!.y > gate.y - 1.5)
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      await visit.leave()
+      expect(store.getPlayer(guest.id)!.location).toEqual({ mapId: MAP_ID.farm, ...entrance })
+      // The host's doc and the host's place are untouched.
+      expect(store.getPlayer(host.id)!.location.mapId).toBe(MAP_ID.farm)
+      expect(await (await post(FARM_ROOM_JOIN_PATH, guest.cookie, {})).json()).not.toHaveProperty('onMap')
+      await hostRoom.leave()
     },
     TIMEOUT_MS,
   )

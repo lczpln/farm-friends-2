@@ -78,6 +78,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     barn: emptyBarn(),
     mealDay: 0,
     layout: emptyLayout(),
+    donated: 0,
   }
 }
 

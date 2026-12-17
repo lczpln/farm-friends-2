@@ -67,6 +67,11 @@ export class FarmDebugView {
     return this.parts().connection?.state ?? 'up'
   }
 
+  /** Whether the player is a visitor on someone else's farm. */
+  get visiting(): boolean {
+    return this.parts().session?.canWork === false
+  }
+
   get pendingCommandCount(): number {
     return this.parts().session?.pendingCommands ?? 0
   }
