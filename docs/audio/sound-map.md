@@ -64,6 +64,7 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 |---|---|---|
 | `passo_terra_1..3`, `passo_grama_1..3`, `passo_madeira_1..3`, `passo_pedra_1..3`, `passo_agua_1..3` | Footsteps by ground tile (from the map's ground layer) | v1 |
 | `porta_abrir` / `porta_fechar` | House, barn, shop doors | v1 |
+| `bau_abrir` / `bau_fechar` | The Baú chest by the house door: heavy lid creak; lid thud on a hollow box (#410) | v1 |
 | `porteira` | Farm gate (enter a friend's farm) | v1 |
 | `cerca_toc` | A garden fence board lands a cell out when the sign is paid (#139) | v1 |
 | `cavalo_trote_loop` | Riding (horse, decided) | later |
