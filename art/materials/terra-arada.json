@@ -13,11 +13,12 @@
   "stains"
  ],
  "defaults": {
-  "color": "@capacho",
+  "color": "@terra",
   "amplitude": 0.2,
   "grainAmount": 0.04,
   "noiseAmount": 0.04,
-  "brightness": -0.06
+  "brightness": 0.12,
+  "saturation": 0.85
  },
  "ops": [
   {
@@ -27,16 +28,6 @@
    "angle": 45,
    "wobble": 0.7,
    "valley": 0.3
-  },
-  {
-   "op": "patches",
-   "colors": [
-    "@terra"
-   ],
-   "share": 0.3,
-   "scale": 9,
-   "ragged": 0.6,
-   "lift": 0
   },
   {
    "op": "cracks",
@@ -64,5 +55,5 @@
  "presets": {
   "Normal": {}
  },
- "note": "Dry tilled soil (#152): light dusty ochre with fine cracks, far lighter than drying and wet so the three read apart on a phone."
+ "note": "Dry tilled soil (#152): light dusty earth (the path colour, lighter and a little greyer) with fine cracks, far lighter than drying and wet."
 }

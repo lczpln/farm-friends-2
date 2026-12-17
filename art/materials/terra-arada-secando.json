@@ -37,12 +37,12 @@
   {
    "op": "patches",
    "colors": [
-    "@capacho"
+    "@terra"
    ],
    "share": 0.3,
    "scale": 14,
    "ragged": 0.5,
-   "lift": 0
+   "lift": 0.15
   }
  ],
  "presets": {
