@@ -47,6 +47,11 @@ describe('XP ring', () => {
     expect(ringPixel(bottom.x, bottom.y, 0.1)).toMatch(/^groove/)
   })
 
+  it('parts the gold from the lime with a dark line', () => {
+    expect(ringPixel(bottom.x, bottom.y, 0.495, 0.9)).toBe('line')
+    expect(ringPixel(bottom.x, bottom.y, 0.495)).toMatch(/^groove/)
+  })
+
   it('reaches the rest of the ring when the rested pool passes the level end', () => {
     const span = levelSpan(5)
     expect(restedReach({ level: 5, xp: span / 4, restedXp: span / 4 })).toBe(0.5)

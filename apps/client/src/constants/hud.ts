@@ -64,6 +64,8 @@ export const RESTED_RING = {
   growFromShare: 0.05,
   growMs: 600,
   growSemitones: 5,
+  /** The dark line between the gold's end and the lime, art px along the ring. */
+  dividerPx: 1,
   /** The game registry's key for the pool the ring last showed (kept across scenes). */
   shownKey: 'hud-descanso-mostrado',
 } as const
@@ -83,8 +85,9 @@ export const XP_RING_COLOURS = {
   grooveShade: 0x6b4c0a,
   restedLight: 0xe6f7a0,
   rested: 0xc2e04c,
-  restedShade: 0x9cc232,
-  restedDark: 0x76a020,
+  // Even the darkest lime stays lighter than the grass (critic r1: it must never read as more grass).
+  restedShade: 0xaad23c,
+  restedDark: 0x90b830,
 } as const
 
 /** The medal's number in the button face with a 1 px dark shadow under it. */

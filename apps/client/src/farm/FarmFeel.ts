@@ -126,10 +126,15 @@ export class FarmFeel {
     const holdMs = XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs
     const rested = event.restedXp > 0
     labels.riseThenFly(
-      XP_LABEL.text(event.xp, rested),
+      XP_LABEL.text(event.xp),
       xpAt,
       () => hud.levelCentre(),
-      { holdMs, flyMs: XP_LABEL.flyMs, tint: rested ? XP_LABEL.restedTint : undefined },
+      {
+        holdMs,
+        flyMs: XP_LABEL.flyMs,
+        tint: rested ? XP_LABEL.restedTint : undefined,
+        tag: rested ? XP_LABEL.restedTag : undefined,
+      },
       () => {
         hud.pulseLevel()
         audio.play(SOUND.xpIn)

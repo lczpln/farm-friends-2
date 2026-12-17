@@ -1,5 +1,5 @@
 import { levelSpan, type LevelProgress } from '@ff2/shared'
-import { CLOCK, ENERGY_PER_SEGMENT, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { CLOCK, ENERGY_PER_SEGMENT, RESTED_RING, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
  * How the energy bar shows `energy` of `max`: its segments, how many are full, and how much of the next one is. A bar
@@ -94,7 +94,8 @@ const FULL_TURN = Math.PI * 2
  * The XP ring, pixel by pixel: a dark line inside and out, and between them a band that is gold from the top
  * clockwise up to `share` of the turn, lime from there up to `restedTo` (the rested pool, #143) and an empty dark
  * groove after it. Gold and lime are lit towards the upper left (the art's light); the groove is a cut, so its upper
- * left side is in shadow.
+ * left side is in shadow. A dark line parts the gold from the lime (critic r1: the two are close in value, and the same
+ * to some colour-blind eyes).
  */
 export function ringPixel(x: number, y: number, share: number, restedTo: number = share): RingPixel {
   const middle = XP_RING.size / 2
@@ -108,7 +109,11 @@ export function ringPixel(x: number, y: number, share: number, restedTo: number 
   // Clockwise from the top, 0..1 of the turn.
   const turn = ((Math.atan2(dx, -dy) + FULL_TURN) % FULL_TURN) / FULL_TURN
   if (turn < share) return GOLD_TONES[litTone(light)]
-  if (turn < restedTo) return RESTED_TONES[litTone(light)]
+  if (turn < restedTo) {
+    const pastGold = (turn - share) * FULL_TURN * distance
+    if (share > 0 && pastGold < RESTED_RING.dividerPx) return 'line'
+    return RESTED_TONES[litTone(light)]
+  }
   return light > 0 ? 'grooveShade' : 'grooveLit'
 }
 
