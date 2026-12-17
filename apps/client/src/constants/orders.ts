@@ -12,6 +12,8 @@ export const ORDERS_TEXT = {
   of: (qty: number) => `/${qty}`,
   /** The NPC under their head: the last word of their name, as on the name chips ("Tia Lurdinha" -> "LURDINHA"). */
   npc: (name: string) => (name.split(' ').at(-1) ?? name).toLocaleUpperCase('pt-BR'),
+  /** Before the rare seed an order gives besides its pay (#196). */
+  extra: '+',
 } as const
 
 /** How the order paper looks, in screen px designed at density 1 (doubled by atDensity). */
@@ -43,6 +45,8 @@ export const ORDERS_LOOK = {
   /** The label font's capitals stand this far below a text's top and are this tall: rows are laid by them. */
   capTop: atDensity(3),
   capHeight: atDensity(7),
+  /** Between the "+" and the rare seed's icon (#196), at the right of the item's row. */
+  extraGap: atDensity(3),
   /** The pay's coin rides this far above the digits' middle, clear of the plank under it. */
   coinLift: atDensity(2),
   plank: { w: atDensity(49), h: atDensity(16) },

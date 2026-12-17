@@ -106,6 +106,8 @@ export interface VillageOrder {
   /** Réis paid on delivery. */
   pay: number
   done: boolean
+  /** A rare seed's item id given on delivery besides the pay (#196: wood, stone, ore and fish orders), or null. */
+  extra: string | null
 }
 
 /**

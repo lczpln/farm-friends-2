@@ -29,6 +29,9 @@ interface OrderCard {
   of: Phaser.GameObjects.BitmapText
   coin: Phaser.GameObjects.Image
   pay: Phaser.GameObjects.BitmapText
+  /** The rare seed some orders give besides the pay (#196): "+" and its icon at the right of the item's row. */
+  plus: Phaser.GameObjects.BitmapText
+  extra: Phaser.GameObjects.Image
   deliver: PlankButton
   stamp: Phaser.GameObjects.Image
   rule: Phaser.GameObjects.Rectangle
@@ -51,6 +54,8 @@ const cardParts = (card: OrderCard): PaperPart[] => [
   card.of,
   card.coin,
   card.pay,
+  card.plus,
+  card.extra,
   card.stamp,
   card.rule,
 ]
@@ -199,6 +204,12 @@ export class OrderPaper {
     return this.open && card ? { x: card.coin.x + card.coin.width / 2, y: card.coin.y } : undefined
   }
 
+  /** The middle of a card's rare seed icon on the screen (#196): where the seed leaves from. */
+  extraCentre(index: number): ScreenPoint | undefined {
+    const card = this.cards[index]
+    return this.open && card?.extra.visible ? { x: card.extra.x + card.extra.width / 2, y: card.extra.y } : undefined
+  }
+
   /** A card's Entregar plank on the screen (scripted checks). */
   deliverCentre(index: number): ScreenPoint | undefined {
     const card = this.cards[index]
@@ -234,6 +245,12 @@ export class OrderPaper {
         .setDepth(depth + 1),
       // The reward, in full ink (critic, #194).
       pay: addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1),
+      plus: addScreenText(scene, LABEL_FONT_KEY, ORDERS_TEXT.extra).setDepth(depth + 1),
+      extra: scene.add
+        .image(0, 0, ICONS_KEY)
+        .setOrigin(0, 0.5)
+        .setScrollFactor(0)
+        .setDepth(depth + 1),
       deliver: new PlankButton(scene, { label: ORDERS_TEXT.deliver }, plank, depth + 2, onDeliver),
       stamp: scene.add
         .image(0, 0, stampTexture(scene))
@@ -311,6 +328,17 @@ export class OrderPaper {
     card.pay.setText(formatReis(order.pay))
     card.pay.setPosition(right - card.pay.width, textY)
     card.coin.setPosition(card.pay.x - card.coin.width, Math.round(rowB + capHeight / 2 - coinLift))
+    card.plus.setVisible(order.extra !== null)
+    card.extra.setVisible(order.extra !== null)
+    if (order.extra) {
+      card.extra.setFrame(iconFrame(this.scene, order.extra))
+      // On the item's row at the right, over the coin: the second row is full with what is held and the pay.
+      card.extra.setPosition(right - card.extra.width, rowA)
+      card.plus.setPosition(
+        card.extra.x - ORDERS_LOOK.extraGap - card.plus.width,
+        Math.round(rowA - card.plus.height / 2),
+      )
+    }
 
     const rowC = Math.round(rowB + capHeight + lineGap + plank.h / 2)
     const plankX = right - ORDERS_LOOK.plankInset - plank.w / 2

@@ -189,11 +189,29 @@ export class OrderBoard {
         audio.playInRow(SOUND.coin)
         if (coinsIn < timing.coins) return
         audio.play(SOUND.mission)
+        this.giveExtra(order, index)
         const npc = order.npc
         const said = isVillageNpcId(npc) && isOrderNpc(npc) ? ORDER_LINES[npc][line] : undefined
         if (said) talk.say(npc as OrderNpc, said.replace('{item}', itemName(order.itemId)))
       },
       timing.coinFlight,
+    )
+  }
+
+  /** The rare seed an order gives besides its pay (#196) flies from its card into the Bolsa, which hops. */
+  private giveExtra(order: VillageOrder, index: number): void {
+    const { bag, audio } = this.parts
+    if (!order.extra) return
+    const from = this.paper.extraCentre(index) ?? bag.buttonCentre()
+    this.flying.fly(
+      order.extra,
+      from,
+      () => bag.buttonCentre(),
+      1,
+      () => {
+        audio.play(SOUND.itemIn)
+        bag.pulseButton()
+      },
     )
   }
 

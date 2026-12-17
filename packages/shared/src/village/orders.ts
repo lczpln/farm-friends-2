@@ -2,8 +2,10 @@ import { ORDERS } from '../constants/orders'
 import { bitePool } from '../fishing/bitePool'
 import { fishItemId, spotOf } from '../fishing/catalogue'
 import { homeSpotOf, rodOfDoc } from '../fishing/fishing'
-import { removeItem, totalOf } from '../inventory/inventory'
+import { addItem, removeItem, totalOf } from '../inventory/inventory'
+import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
+import { ITEM_KIND } from '../items/types'
 import { MATERIAL_ID } from '../items/materials'
 import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
@@ -101,16 +103,34 @@ export function drawOrders(doc: PlayerDoc, random: () => number): VillageOrder[]
     if (sized.length === 0) continue
     const best = Math.max(...sized.map((order) => order.pay))
     const worthIt = sized.filter((order) => order.pay >= best * ORDERS.minShareOfBest)
-    orders.push(worthIt[Math.floor(random() * worthIt.length)]!)
+    const order = worthIt[Math.floor(random() * worthIt.length)]!
+    order.extra = earnsExtra(order.itemId) ? rareSeed(doc.progress.level, random) : null
+    orders.push(order)
   }
   return orders
+}
+
+/** Kinds whose orders also give a rare seed (#196): what the NPCs need besides the venda's crops. */
+const EXTRA_KINDS: readonly string[] = [ITEM_KIND.material, ITEM_KIND.ore, ITEM_KIND.fish]
+
+/** Whether an order for this item gives a rare seed besides its pay. */
+export function earnsExtra(itemId: string): boolean {
+  const kind = itemInfo(itemId)?.kind
+  return kind !== undefined && EXTRA_KINDS.includes(kind)
+}
+
+/** One rare seed this Nível can plant, drawn with the dice; none while the crate has no seeds of the day (Nível 6). */
+function rareSeed(level: number, random: () => number): string | null {
+  const pool = dailyCrateCandidates(level)
+  if (pool.length === 0) return null
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!.seedId
 }
 
 /** As many units as the share pays for, within the item's cap. */
 function sizedOrder(npc: OrderNpc, candidate: Candidate, share: number): VillageOrder {
   const unitPay = ORDERS.payFactor * itemInfo(candidate.itemId)!.sellPrice
   const qty = Math.max(1, Math.min(candidate.maxQty, Math.floor(share / unitPay)))
-  return { npc, itemId: candidate.itemId, qty, pay: orderPay(candidate.itemId, qty), done: false }
+  return { npc, itemId: candidate.itemId, qty, pay: orderPay(candidate.itemId, qty), done: false, extra: null }
 }
 
 /** Today's board: drawn again when the board day turned since it was last drawn. Returns whether it was redrawn. */
@@ -129,7 +149,7 @@ export function checkDeliverOrder(doc: PlayerDoc, index: number): OrderRefusal |
   return totalOf(doc.inventory, order.itemId) < order.qty ? ORDER_REFUSAL.notEnough : null
 }
 
-/** Hands an order over: its units leave the Bolsa (fewest stars first) and its pay lands in the purse. */
+/** Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its seed in the Bolsa. */
 export function deliverOrder(doc: PlayerDoc, index: number): number | OrderRefusal {
   const refusal = checkDeliverOrder(doc, index)
   if (refusal) return refusal
@@ -143,6 +163,7 @@ export function deliverOrder(doc: PlayerDoc, index: number): number | OrderRefus
   }
   order.done = true
   doc.wallet.reis += order.pay
+  if (order.extra) addItem(doc.inventory, order.extra, ORDERS.extraSeedQty)
   return order.pay
 }
 
