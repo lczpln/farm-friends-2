@@ -33,6 +33,14 @@ export interface BubbleOption {
   count?: number
   /** Shown greyed out: a tap shakes it and chooses nothing (Plantar with no seed in the bag, #312). */
   empty?: boolean
+  /** A line under the bubble (the garden sign's price, or the Nível it waits for, #139). */
+  caption?: BubbleCaption
+}
+
+/** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
+export interface BubbleCaption {
+  text: string
+  coin?: boolean
 }
 
 /** The choice made in the bubbles. */

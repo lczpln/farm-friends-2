@@ -112,9 +112,9 @@ export class FarmerPin {
     const key = this.farmer.texture.key
     if (key === this.portraitKey || !this.scene.textures.get(key).has(FARMER_PIN.portraitFrame)) return
     this.portraitKey = key
-    const frame = this.farmer.frame
-    // The doll's origin is its foot; every frame of the sheet has the same size and foot.
-    paintFarmerPortrait(this.scene, key, this.farmer.originX * frame.width, this.farmer.originY * frame.height)
+    // A packed look's frames are trimmed: the foot sits in the untrimmed frame (`realWidth`), which the stamp keeps.
+    const frame = this.scene.textures.getFrame(key, FARMER_PIN.portraitFrame)
+    paintFarmerPortrait(this.scene, key, this.farmer.originX * frame.realWidth, this.farmer.originY * frame.realHeight)
     this.portrait.setTexture(FARMER_PIN.portraitKey).setAlpha(1)
   }
 

@@ -351,6 +351,15 @@
         "audio/sfx/cavalo.m4a"
       ]
     },
+    "cerca_toc": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/cerca_toc.ogg",
+        "audio/sfx/cerca_toc.m4a"
+      ]
+    },
     "chuva": {
       "kind": "music",
       "loop": true,

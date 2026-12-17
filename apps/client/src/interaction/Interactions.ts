@@ -15,6 +15,7 @@ import {
   ACTION,
   ACTIONS_BY_TARGET,
   BUBBLE_ARC_RADIUS,
+  BUBBLE_EXTRA_LIFT,
   DOOR_TARGET_PREFIX,
   GROUND_BUBBLE_LIFT_PX,
   GROUND_TARGET,
@@ -79,9 +80,11 @@ export class Interactions {
     })
   }
 
-  /** A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). */
-  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image): void {
-    const target = `${PIECE_PREFIX}${piece.piece}`
+  /**
+   * A piece with actions takes taps (a wild thing that grew by itself joins here when it appears, #147). `target` names
+   * its actions when they belong to that one piece rather than to its kind (the garden sign, #139).
+   */
+  addPiece(piece: MapPiece, image: Phaser.GameObjects.Image, target = `${PIECE_PREFIX}${piece.piece}`): void {
     const actions = ACTIONS_BY_TARGET[target]
     if (!actions) return
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
@@ -163,7 +166,7 @@ export class Interactions {
     const top = piece.image.getTopCenter()
     return {
       target: piece.target,
-      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
+      anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS - (BUBBLE_EXTRA_LIFT[piece.target] ?? 0)),
       tile,
       actions: piece.actions,
       outline: { images: [piece.image] },
