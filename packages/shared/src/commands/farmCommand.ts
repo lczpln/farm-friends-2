@@ -43,6 +43,8 @@ export const FARM_COMMAND = {
   readThefts: 'readThefts',
   /** Danilo's note about tools he brought from the forge was read (#171). */
   readForge: 'readForge',
+  /** The owner was told of the bars Dona Cida left at 05:00 (#173). */
+  readSmelt: 'readSmelt',
   /** Server only: the game sees the player (rested XP) and the shipping box is settled. */
   tick: 'tick',
   /** Server only: a visiting friend's bar filled over the plot (u, v) and they took a unit (#191). */
@@ -111,7 +113,11 @@ export interface SkipTourCommand {
 
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
-  type: typeof FARM_COMMAND.readNote | typeof FARM_COMMAND.readThefts | typeof FARM_COMMAND.readForge
+  type:
+    | typeof FARM_COMMAND.readNote
+    | typeof FARM_COMMAND.readThefts
+    | typeof FARM_COMMAND.readForge
+    | typeof FARM_COMMAND.readSmelt
 }
 
 /** Feeds a hen of the coop or a cow or goat of the barn (#228, #241). */
@@ -234,6 +240,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
     case FARM_COMMAND.growGarden:
       return { type: raw.type }

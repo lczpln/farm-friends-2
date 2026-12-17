@@ -47,6 +47,7 @@ import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
+import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
@@ -121,6 +122,8 @@ export class FarmScene extends Phaser.Scene {
   private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
+  /** Bars smelted at Dona Cida's forge, told once the farm is shown (#173). */
+  private smeltDelivery: SmeltDelivery | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
   private visitorPlots: VisitorPlots | undefined
@@ -341,6 +344,16 @@ export class FarmScene extends Phaser.Scene {
       this.plots?.refresh()
       this.clearing?.sync()
     })
+    if (session.canWork) {
+      this.smeltDelivery = new SmeltDelivery(this, {
+        smelted: () => session.store.doc.forge.smelted,
+        read: () => session.run({ type: 'readSmelt' }),
+        // The HUD is built after the farm's world: reach it when a delivery is told.
+        say: (text, iconId) => this.ui.toast.show(text, iconId),
+        play: (id) => this.ui.audio.play(id),
+        pulseBag: () => this.ui.bag.pulseButton(),
+      })
+    }
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
@@ -730,6 +743,7 @@ export class FarmScene extends Phaser.Scene {
     this.remoteFarmers?.update()
     this.thefts?.update()
     this.danilo?.update()
+    if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
     this.tour?.update()
     if (this.player.stepLanded) {

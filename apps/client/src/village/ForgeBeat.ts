@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK } from '../constants/atmosphere'
 import { DEPTH } from '../constants/depth'
-import { FORGE_FEEL } from '../constants/forge'
+import { FORGE_FEEL, SMELT_FEEL } from '../constants/forge'
 
 /**
  * One hammer beat at Dona Cida's forge (#170), on the forja piece itself: the piece hops, sparks fly off the anvil and
@@ -17,6 +17,17 @@ export class ForgeBeat {
     this.hop()
     this.sparks()
     this.flare()
+  }
+
+  /** Ore goes into the fire (#173): the fire flares longer, with a few sparks and no hop (nothing is hammered yet). */
+  melt(): void {
+    this.sparks()
+    this.flare(SMELT_FEEL.flareMs)
+  }
+
+  /** The fire's spot in the world (where smelted ore flies). */
+  fireAt(): { x: number; y: number } {
+    return this.at(FORGE_FEEL.fire)
   }
 
   private at(offset: { x: number; y: number }): { x: number; y: number } {
@@ -58,7 +69,7 @@ export class ForgeBeat {
   }
 
   /** The fire's own banded bloom (the night halo's picture), flared up and fading: one look with the forge at night. */
-  private flare(): void {
+  private flare(ms: number = FORGE_FEEL.flare.ms): void {
     const { flare } = FORGE_FEEL
     const fire = this.at(FORGE_FEEL.fire)
     const glow = this.scene.add
@@ -72,7 +83,7 @@ export class ForgeBeat {
     this.scene.tweens.add({
       targets: glow,
       alpha: 0,
-      duration: flare.ms,
+      duration: ms,
       ease: 'Quad.easeIn',
       onComplete: () => glow.destroy(),
     })

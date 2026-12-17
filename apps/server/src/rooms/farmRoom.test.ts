@@ -24,6 +24,7 @@ import {
   type DonatedReply,
   type GoldenBookReply,
   type ForgeResultReply,
+  type SmeltResultReply,
   npcSpawn,
   forgeBoardOf,
   orderBoardOf,
@@ -1378,7 +1379,7 @@ describe('village rooms', () => {
   )
 
   it(
-    'orders a tool at night on the board at the forge door, pays at once, and finds it at home after midnight (#171)',
+    'orders a tool and leaves ore at night on the board at the forge door, and finds both at home in the morning (#171, #173)',
     async () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(22)
@@ -1386,7 +1387,7 @@ describe('village rooms', () => {
       const doc = store.getPlayer(smith.id)!
       doc.progress.level = 8
       doc.wallet.reis = 1_500
-      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 })
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 }, { itemId: 'minerio-prata', quality: 0, qty: 5 })
       const board = forgeBoardOf(maps.village)!
       doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
 
@@ -1403,16 +1404,31 @@ describe('village rooms', () => {
       expect(countOf(doc.inventory, 'barra-cobre')).toBe(0)
       room.send(VILLAGE_MSG.forgeOrder, { tool: 'enxada' })
       expect((await answers.next()).refusal).toBe('encomendada')
+      // Ore to smelt: her anvil is closed at night, the board takes it and the ore leaves the Bolsa now (one stays).
+      const smelts = inbox<SmeltResultReply>(room, VILLAGE_MSG.smeltResult)
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'anvil' })
+      expect((await smelts.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 3, at: 'board' })
+      expect((await smelts.next()).refusal).toBe('falta-minerio')
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
+      expect((await smelts.next()).refusal).toBeUndefined()
+      expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
       await room.leave()
 
-      // After midnight, home on the farm: the joining tick hands the hoe over and leaves Danilo's note.
+      // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.
       clockShiftMs = untilBrazilHour(6)
       doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
       const farm = await joinRoom(smith.cookie)
       const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
       await applied.next() // the joining tick
       expect(doc.tools.tiers.enxada).toBe(1)
-      expect(doc.forge).toEqual({ orders: [], delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })] })
+      expect(doc.forge).toEqual({
+        orders: [],
+        delivered: [expect.objectContaining({ tool: 'enxada', tier: 1 })],
+        smelts: [],
+        smelted: [{ itemId: 'barra-prata', quality: 0, qty: 2 }],
+      })
+      expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
       await farm.leave()
       clockShiftMs = before
     },

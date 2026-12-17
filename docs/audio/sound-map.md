@@ -100,8 +100,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `pedra_quebra` | Rock breaks | v1 |
 | `martelo_1..2` | Repair, carpentry | v1 |
 | `serrote` | Workbench | v1 |
-| `bigorna_1..2` | Forge (care action: strike on time); also Dona Cida's tool upgrade beats (#170, stand-in `picareta` until made on Lucas's Mac) | v1 |
-| `fole` | Forge bellows | v1 |
+| `bigorna_1..2` | Forge (care action: strike on time); also Dona Cida's tool upgrade beats (#170) and ore going in to smelt (#173), stand-in `picareta` until made on Lucas's Mac | v1 |
+| `fole` | Forge bellows; also ore going in to smelt at Dona Cida's (#173, stand-in `foice_zas` until made on Lucas's Mac) | v1 |
 | `fogo_loop` | Oven, kiln, forge fire | v1 |
 | `monjolo` | Monjolo pounding (care action: rhythm) | v1 |
 | `oficina_pronta` | Workshop output ready to collect; also the upgraded tool flying to the Bolsa (#170, stand-in `compra`) | v1 |
