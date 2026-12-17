@@ -53,3 +53,18 @@ export const SEED_CRATE_TEXT = {
   soldOut: 'Esgotado por hoje',
   restocked: 'Chegaram sementes novas',
 } as const
+
+/**
+ * With the can in hand (#154), a light outline on every plot that takes water (drying or dry; wet plots have none).
+ * The tap outline's diamond drawn inside the cell's edge, half an art px wide, so two outlined neighbours make one
+ * art px line on the edge they share (one grid, as in the mockup) and a wet plot never wears their lines. Its colour is the paper's ink
+ * lightened most of the way to the tap outline's cream. It fades in and out with the can.
+ */
+export const WATER_OUTLINE = {
+  key: 'water-outline-cell',
+  /** Rows of line inside the cell's edge. */
+  line: atDensity(0.5),
+  /** How far the ink is lightened towards the cream (0 = the ink, 1 = the cream). */
+  inkLightened: 0.9,
+  fadeMs: 150,
+} as const

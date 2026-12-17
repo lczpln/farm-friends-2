@@ -1,45 +1,32 @@
-import type { Biome, WorldPoint } from '@ff2/shared'
+import { relocateOldFarms, type PlayerDoc, type WorldPoint } from '@ff2/shared'
+import { eq } from 'drizzle-orm'
+import type { Database } from '../db/database'
+import { farms } from '../db/schema'
+import type { GameStore } from '../store/GameStore'
+
+/** Every farm's world point (the farms table mirrors `doc.farm.world`), for placing a new farm around them. */
+export async function takenFarmPoints(db: Database): Promise<WorldPoint[]> {
+  const rows = await db.select({ x: farms.worldX, y: farms.worldY }).from(farms)
+  return rows.map((row) => ({ x: row.x, y: row.y }))
+}
 
 /**
- * PROVISIONAL until the world map is drawn (design 6a, weather grid): each biome is a rectangular region of the
- * simulated world, in world km, and a new farm gets a random point inside its biome's region. The village is the
- * hub in the middle, the same distance from every region. Farms keep their point forever, so changing these
- * regions later only affects new farms.
+ * The one-time move of #299, at boot after the store loads: farms placed before the drawn world map and outside
+ * their biome's block get a new point (doc and farms row); every old farm is stamped with the current world
+ * version, so it never moves again. Returns how many docs it touched.
  */
-export interface WorldRegion {
-  minX: number
-  minY: number
-  maxX: number
-  maxY: number
-}
+export async function relocateFarmsAtBoot(db: Database, store: GameStore): Promise<number> {
+  const docs = new Map<string, PlayerDoc>()
+  for (const doc of store.allPlayers()) docs.set(doc.id, doc)
+  const touched = relocateOldFarms([...docs.values()].map((doc) => ({ key: doc.id, farm: doc.farm })))
+  if (touched.length === 0) return 0
 
-const REGION_SIZE_KM = 40
-const VILLAGE_GAP_KM = 5
-
-export const BIOME_REGIONS: Readonly<Record<Biome, WorldRegion>> = {
-  rio: square(-1, -1),
-  mata: square(1, -1),
-  serra: square(-1, 1),
-  campo: square(1, 1),
-}
-
-/** A random point inside the biome's region. `random01` returns numbers in [0, 1), such as Math.random. */
-export function placeFarm(biome: Biome, random01: () => number): WorldPoint {
-  const region = BIOME_REGIONS[biome]
-  return {
-    x: region.minX + random01() * (region.maxX - region.minX),
-    y: region.minY + random01() * (region.maxY - region.minY),
-  }
-}
-
-/** A region on one side of the village (signX, signY are -1 or 1), with a gap around the village. */
-function square(signX: -1 | 1, signY: -1 | 1): WorldRegion {
-  const near = VILLAGE_GAP_KM
-  const far = VILLAGE_GAP_KM + REGION_SIZE_KM
-  return {
-    minX: signX > 0 ? near : -far,
-    maxX: signX > 0 ? far : -near,
-    minY: signY > 0 ? near : -far,
-    maxY: signY > 0 ? far : -near,
-  }
+  await db.transaction(async (tx) => {
+    for (const id of touched) {
+      const world = docs.get(id)?.farm.world
+      if (world) await tx.update(farms).set({ worldX: world.x, worldY: world.y }).where(eq(farms.ownerId, id))
+    }
+  })
+  store.markPlayerDirty(...touched)
+  return touched.length
 }

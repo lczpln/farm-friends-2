@@ -1,6 +1,8 @@
 import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
+  countOf,
+  newHen,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   PROTOCOL_HEADER,
@@ -438,6 +440,56 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
         await applied.next()
         expect(doc.shipping.lastPayout?.seen).toBe(true)
+        await room.leave()
+      } finally {
+        clockShiftMs = 0
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'feeds a coop for 7 nights in a row and gives a Perfeito egg on the 7th (#228)',
+    async () => {
+      const owner = await newFarmer('Galinheiro', 'Sítio do Galinheiro')
+      const doc = store.getPlayer(owner.id)!
+      doc.coop = { size: 4, mealDay: 0, hens: [newHen(0)], silo: { built: false, portions: 0 } }
+      const refusals: string[] = []
+      const until = async (done: () => boolean) => {
+        while (!done()) await new Promise((r) => setTimeout(r, 25))
+      }
+      const join = async () => {
+        const room = await joinRoom(owner.cookie)
+        room.onMessage(FARM_MSG.refused, (message: RefusedMessage) => refusals.push(message.refusal))
+        room.onMessage(FARM_MSG.applied, () => undefined)
+        await inbox<DocMessage>(room, FARM_MSG.doc).next()
+        return room
+      }
+      try {
+        let room = await join()
+        // Command numbers start again at 1 in every seat.
+        let seq = 0
+        for (let night = 1; night <= 7; night++) {
+          addItem(doc.inventory, 'racao', 1)
+          room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', hen: 0 } })
+          await until(() => doc.coop.hens[0]!.slot === 1 || refusals.length > 0)
+          expect(refusals).toEqual([])
+          await room.leave()
+          await new Promise((r) => setTimeout(r, 200))
+          clockShiftMs += DAY_MS // the night meal runs when the owner next joins
+          room = await join()
+          seq = 0
+          // A full nest lays no new egg, so the egg is picked every morning.
+          expect(doc.coop.hens[0]!.streak).toBe(night)
+          if (night < 7) {
+            room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
+            await until(() => doc.coop.hens[0]!.nest === null)
+          }
+        }
+        expect(doc.coop.hens[0]).toMatchObject({ streak: 7, nest: 3 })
+        room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
+        await until(() => doc.coop.hens[0]!.nest === null)
+        expect(countOf(doc.inventory, 'ovo', 3)).toBe(1)
         await room.leave()
       } finally {
         clockShiftMs = 0

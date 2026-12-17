@@ -9,17 +9,23 @@ import {
   energyAt,
   FARM_COMMAND,
   farmContext,
+  GROUND_TERRAIN,
   seasonGrowth,
+  takesWater,
+  tileKey,
   type FarmContext,
   type FarmRefusal,
+  type Ground,
   type GrowthSpeed,
   type HarvestYield,
   type PlayerCommand,
 } from '@ff2/shared'
+import type { Cell } from '../interaction/SoilPainter'
 import { ACTION, type ActionId } from '../constants/interaction'
 import type { GroundLayer } from '../world/GroundLayer'
 import type { CropLayer } from './CropLayer'
 import type { FarmSession } from './FarmSession'
+import type { WaterOutlines } from './WaterOutlines'
 import { canRunsDry } from './workBudget'
 
 /** Plot work the farmer can be sent to do (way 3 marks, the seed arc, double-tap harvest). */
@@ -46,12 +52,18 @@ const ENERGY_BY_ACTION: Partial<Record<ActionId, number>> = {
  * the crops on screen in step with the doc.
  */
 export class FarmPlots {
+  private canInHand = false
+  /** Cells tilled on the map itself, before any doc tile: with the doc's tilled tiles, every plot there may be. */
+  private readonly mapTilled: Cell[]
+
   constructor(
     private readonly session: FarmSession,
     private readonly groundLayer: GroundLayer,
     private readonly crops: CropLayer,
+    private readonly waterOutlines: WaterOutlines,
     private readonly onTill?: () => void,
   ) {
+    this.mapTilled = tilledCellsOf(session.ground)
     this.refresh()
   }
 
@@ -121,6 +133,19 @@ export class FarmPlots {
     })
   }
 
+  /** The can came out of the Bolsa or went back (#154): the plots that take water are outlined while it is out. */
+  holdCan(inHand: boolean): void {
+    if (inHand === this.canInHand) return
+    this.canInHand = inHand
+    if (inHand) this.waterOutlines.show(this.cellsTakingWater())
+    else this.waterOutlines.hide()
+  }
+
+  /** Cells outlined as taking water (scripted checks). */
+  get waterOutlined(): string[] {
+    return this.waterOutlines.cells
+  }
+
   isRipe(u: number, v: number): boolean {
     return checkHarvest(this.context(), u, v) === null
   }
@@ -132,6 +157,27 @@ export class FarmPlots {
       this.groundLayer.refresh(cell.u, cell.v)
     }
     this.crops.sync(this.store.doc.tiles, now, this.growth())
+    // A watered plot loses its outline as the water lands; a plot drying past the rewater line gains one.
+    if (this.canInHand) this.waterOutlines.show(this.cellsTakingWater())
+  }
+
+  /** Every plot the can would water now (#154). */
+  private cellsTakingWater(): Cell[] {
+    const ctx = this.context()
+    const seen = new Set<string>()
+    const cells: Cell[] = []
+    const consider = (u: number, v: number): void => {
+      const key = tileKey(u, v)
+      if (seen.has(key)) return
+      seen.add(key)
+      if (takesWater(ctx, u, v)) cells.push({ u, v })
+    }
+    for (const cell of this.mapTilled) consider(cell.u, cell.v)
+    for (const key of Object.keys(ctx.doc.tiles)) {
+      const [u, v] = key.split(',').map(Number) as [number, number]
+      consider(u, v)
+    }
+    return cells
   }
 
   private isPlotAction(action: ActionId): boolean {
@@ -145,6 +191,17 @@ export class FarmPlots {
     if (job.action === ACTION.plant) return checkPlant(ctx, job.u, job.v, job.seedId ?? '')
     return null
   }
+}
+
+/** The cells of a ground that are tilled soil. */
+function tilledCellsOf(ground: Ground): Cell[] {
+  const cells: Cell[] = []
+  for (let v = 0; v < ground.height; v++) {
+    for (let u = 0; u < ground.width; u++) {
+      if (ground.terrainOf(u, v) === GROUND_TERRAIN.tilled) cells.push({ u, v })
+    }
+  }
+  return cells
 }
 
 /** Some seed in the bag, to ask "could anything be planted here?" (or none). */

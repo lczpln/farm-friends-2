@@ -95,6 +95,11 @@ export class FarmDebugView {
     return this.parts().touch.lastAction
   }
 
+  /** Cells outlined as taking water while the can is in hand (#154). */
+  get waterOutlined(): string[] {
+    return this.parts().plots?.waterOutlined ?? []
+  }
+
   get toolInHand(): ActionId | undefined {
     const { painter } = this.parts()
     return painter.isHolding ? painter.action : undefined

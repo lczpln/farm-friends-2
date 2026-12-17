@@ -13,7 +13,7 @@ import type { Biome, CharacterLook } from '../account'
 import type { CRAFT_IDS } from '../constants/player'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 9
+export const PLAYER_DOC_VERSION = 10
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -70,6 +70,28 @@ export interface PlayerDoc {
   seedCrate: SeedCrateState
   /** Tio Cedinho's first-day tour (version 9, #137): the step on show, or `fim` once done or skipped. */
   tour: TourState
+  /** The chicken coop (version 10, #228): its hens, their feeders and nests, and the silo. */
+  coop: CoopState
+}
+
+/** The chicken coop (#228); size 0 = not built yet. */
+export interface CoopState {
+  size: 0 | 4 | 8 | 12
+  /** The Brasília day (`brazilDay`) of the last night meal settled; 0 until a built coop is first seen. */
+  mealDay: number
+  hens: Hen[]
+  silo: { built: boolean; portions: number }
+}
+
+/** A hen owns one feeder slot and one nest. */
+export interface Hen {
+  id: number
+  /** Portions in her feeder slot (0 or 1). */
+  slot: number
+  /** Nights in a row she ate. */
+  streak: number
+  /** The quality tier of the egg in her nest, or null when empty. */
+  nest: Quality | null
 }
 
 /** Where the player is in Tio Cedinho's first-day tour (tour/firstDayTour.ts). */
@@ -103,8 +125,13 @@ export interface FarmInfo {
   name: string
   /** Drawn at random once, never changes. */
   biome: Biome
-  /** Fixed in-game world coordinate, inside the biome's region (never the player's real location). */
+  /** Fixed in-game world coordinate, inside the biome's block of the world map (never the player's real location). */
   world: WorldPoint
+  /**
+   * The world layout (`WORLD_VERSION`) the point was placed under; absent = before the drawn world map. A farm of an
+   * older layout outside its biome's block is placed again once at boot (#299).
+   */
+  worldVersion?: number
 }
 
 /** The fenced garden's current size inside the field (columns along u+, rows along v+). */
@@ -113,7 +140,7 @@ export interface GardenSize {
   rows: number
 }
 
-/** A point on the simulated world map, in world kilometres (provisional unit until the world map exists). */
+/** A point on the world map (shared `world/`), in km from the grid's north-west corner (x east, y south). */
 export interface WorldPoint {
   x: number
   y: number

@@ -55,6 +55,7 @@ import { reportClientError } from '../debug/errorReporter'
 import { Player } from '../entities/Player'
 import { CropLayer } from '../farm/CropLayer'
 import { FarmPlots } from '../farm/FarmPlots'
+import { WaterOutlines } from '../farm/WaterOutlines'
 import { FarmSoundscape } from '../farm/FarmSoundscape'
 import type { CameraPan } from '../input/CameraPan'
 import {} from '../input/KeyboardDirection'
@@ -74,7 +75,7 @@ import { FigureComings } from '../net/FigureComings'
 import { FishingSpot } from '../fishing/FishingSpot'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
-import { GARDEN_SIGN_TARGET } from '../constants/interaction'
+import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
 import { GroundLayer } from '../world/GroundLayer'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -257,8 +258,10 @@ export class FarmScene extends Phaser.Scene {
     this.crops = new CropLayer(this)
     const crops = this.crops
     // The owner's doc lays their plots; a visitor's doc is their own farm's, so the room's plots draw this one.
-    if (session.canWork) this.plots = new FarmPlots(session, this.groundLayer, crops, () => this.clearing?.sync())
-    else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
+    if (session.canWork) {
+      const outlines = new WaterOutlines(this)
+      this.plots = new FarmPlots(session, this.groundLayer, crops, outlines, () => this.clearing?.sync())
+    } else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
     this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows)
@@ -657,6 +660,7 @@ export class FarmScene extends Phaser.Scene {
       this.stepDust.puff(x, y)
     }
     this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
+    this.plots?.holdCan(this.painter.isHolding && this.painter.action === ACTION.water)
     const feet = [...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()]
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.updateHour(this.look.lighting.hour.minute)
