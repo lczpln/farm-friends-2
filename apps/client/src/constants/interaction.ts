@@ -315,8 +315,15 @@ export const BUBBLE_EMPTY = {
  */
 export const BUBBLE_LOCKED = {
   iconAlpha: 0.55,
-  /** The padlock's centre from the bubble's centre (screen px, right and down). */
-  badgeOffsetPx: atDensity(7),
+  /**
+   * Its paper one step lighter than an empty bubble's, so the grey tool still reads (picareta, machado, foice) against
+   * it (critic r1).
+   */
+  paperTint: 0xd8c3ae,
+  /** The padlock's centre from the bubble's centre (screen px, right and down): inside the disc, clear of its rim. */
+  badgeOffsetPx: atDensity(5),
+  /** On a tap the padlock swings once on its own (degrees each way), over this long. */
+  swing: { degrees: 10, ms: 90 },
   deniedVolume: 0.45,
 } as const
 

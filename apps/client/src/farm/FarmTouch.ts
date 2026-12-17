@@ -394,7 +394,7 @@ export class FarmTouch {
     p.audio.play(SOUND.denied, undefined, BUBBLE_LOCKED.deniedVolume)
     if (this.toldLocked) return
     this.toldLocked = true
-    p.toast.show(WILD_TEXT.lockedOnVisit)
+    p.toast.show(WILD_TEXT.lockedOnVisit, ACTION_ICONS[ACTION.fish])
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */

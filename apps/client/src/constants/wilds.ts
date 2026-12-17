@@ -280,8 +280,8 @@ export const WILD_TEXT = {
   clearFirst: 'Roce o mato antes',
   /** A tree seed tapped where it has no room (#150): grass all round, away from other trees. */
   treeNeedsRoom: 'Precisa de espaço em volta',
-  /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit. */
-  lockedOnVisit: 'Não dá pra fazer isso visitando.',
+  /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */
+  lockedOnVisit: 'Só pescar visitando',
 } as const
 
 /** A cell refused for a tree seed (#150): its mark shakes reddish for 300 ms. */

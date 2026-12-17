@@ -254,6 +254,7 @@ export class ActionBubbles {
       bubble.homeX = centre.x
       this.setEmpty(bubble, option.empty === true)
       if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
+      if (option.locked) paper.setTint(BUBBLE_LOCKED.paperTint)
       this.springIn([paper, icon], i)
       if (bubble.empty) icon.setAlpha(option.locked ? BUBBLE_LOCKED.iconAlpha : BUBBLE_EMPTY.iconAlpha)
       if (option.locked) {
@@ -330,6 +331,21 @@ export class ActionBubbles {
         bubble.refusal.push(settle)
       },
     })
+    if (bubble.lock.visible) {
+      // The padlock swings once on its own: the refusal is seen, not only heard.
+      const { degrees, ms } = BUBBLE_LOCKED.swing
+      bubble.lock.setAngle(0)
+      bubble.refusal.push(
+        this.scene.tweens.add({
+          targets: bubble.lock,
+          angle: { from: -degrees, to: degrees },
+          duration: ms,
+          yoyo: true,
+          ease: 'Sine.easeInOut',
+          onComplete: () => bubble.lock.setAngle(0),
+        }),
+      )
+    }
     const shakeStart = this.scene.time.delayedCall(BUBBLE_EMPTY.shakeDelayMs, () => {
       const parts = [paper, icon, count, bubble.lock, caption.container]
       bubble.refusal.push(shakeFeel(this.scene, parts, BUBBLE_EMPTY.shake))
@@ -349,7 +365,7 @@ export class ActionBubbles {
     paper.setScale(1).setX(bubble.homeX)
     icon.setScale(1).setX(bubble.homeX)
     count.setX(bubble.countX)
-    bubble.lock.setX(bubble.lockX)
+    bubble.lock.setX(bubble.lockX).setAngle(0)
     caption.container.setX(bubble.homeX)
   }
 
