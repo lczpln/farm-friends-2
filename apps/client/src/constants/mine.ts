@@ -19,9 +19,9 @@ const mineLight = (colour: number, glow: number): DaylightKey => ({ minute: 0, c
 const FIRST_FLOOR_LIGHT = mineLight(0x8a8494, 0x0a0908)
 /** Deeper floors by band (floors 2-5, 6-10, 11-15): darker and colder, the torches doing the work. */
 const BAND_LIGHT: readonly DaylightKey[] = [
-  mineLight(0x5c5a70, 0x06060a),
-  mineLight(0x504f68, 0x05050a),
-  mineLight(0x42425e, 0x04040a),
+  mineLight(0x6a6880, 0x08080c),
+  mineLight(0x626078, 0x07070c),
+  mineLight(0x5a5a74, 0x06060c),
 ]
 
 /** The light of a floor (1 to 15). */

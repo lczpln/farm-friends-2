@@ -82,7 +82,6 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     ],
     torches: [
       ['tocha', 13.5, 12.8],
-      ['tocha', 5.6, 3.6],
       ['tocha', 3.6, 15.4],
       ['tocha', 21.4, 15.0],
       ['tocha', 12.4, 21.4],

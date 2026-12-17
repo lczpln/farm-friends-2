@@ -366,6 +366,7 @@ export class MineScene extends Phaser.Scene {
       const centre = doorCentre(door)
       const world = tileToWorld(centre.x, centre.y, this.scratch)
       this.lighting.addLight(world.x, world.y, 'shaftDaylight')
+      this.lighting.addLight(world.x, world.y, 'shaftDaylightCore')
     }
   }
 
