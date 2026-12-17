@@ -1,4 +1,5 @@
 import { atDensity, type FriendRefusal } from '@ff2/shared'
+import { FARMER_HEAD_ABOVE_FOOT } from './character'
 import { FRIENDS_SHEET_ART } from './entryArt'
 
 /**
@@ -43,6 +44,15 @@ export const FRIENDS_SHEET = {
   listGap: atDensity(FRIENDS_SHEET_ART.listGap),
   /** A person's line; a section's heading is shorter. */
   line: atDensity(FRIENDS_SHEET_ART.line),
+  /** A friend's line is taller (#166): their head, the name over the farm's name, and the Visitar button; heads keep
+   * room between them (critic r1). */
+  friendLine: atDensity(27),
+  /** Between the name and the farm's name under it. */
+  lineGap: atDensity(1),
+  /** Between a friend's head (and its green dot) and the words. */
+  headGap: atDensity(5),
+  /** A friend's farm is lighter than the name, but still read at a glance on the phone (critic r1). */
+  farmAlpha: 0.78,
   heading: atDensity(12),
   /** An empty list: a faded heart over the hint, "no friends yet" (critic, #165). */
   empty: { height: atDensity(44), gap: atDensity(2), heartAlpha: 0.35 },
@@ -56,6 +66,52 @@ export const FRIENDS_SHEET = {
   /** The notice under the sheet ("Pedido enviado"): this far below the frame's foot. */
   noticeBelow: atDensity(4),
 } as const
+
+/**
+ * A friend's head on their line (#166): cut round from their look on the character screen's bigger sheets (the farm's
+ * farmer is too small for a face to read there), on a pale disc ringed in the paper's ink so a dark head reads on paper.
+ */
+export const FRIEND_PORTRAIT = {
+  keyPrefix: 'amigo-retrato:',
+  backdropKey: 'amigo-retrato-fundo',
+  frame: 'retrato-down 0',
+  /** The character screen's farmer is twice the farm's. */
+  headAboveFoot: FARMER_HEAD_ABOVE_FOOT * 2,
+  radius: atDensity(9),
+  focusBelowHead: atDensity(3),
+  ring: atDensity(1),
+  colours: { ring: 0x30140f, backdrop: 0xe8d6ae },
+} as const
+
+/** The green dot on a friend's head while they are playing (#166): the Bolsa pip's green, as big as the medal's dot. */
+export const FRIEND_ONLINE_PIP = {
+  key: 'amigo-online',
+  /** Small enough to stay on the head's rim, clear of the words (critic r1). */
+  size: atDensity(5),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x6cc24a, light: 0xb4ec7c, rim: 0x2f5a1a },
+  bounce: { scale: 1.5, ms: 160 },
+  /** On the head's rim, lower right. */
+  offsetX: atDensity(7),
+  offsetY: atDensity(7),
+} as const
+
+/**
+ * A friend's Nível as a small wood medal on their head's rim, lower left (critic r1 on #195): the line's words keep
+ * their room for the name and the farm. Wood like the HUD medal, its gold ring as the rim, the number in the count font.
+ */
+export const FRIEND_LEVEL_PIP = {
+  key: 'amigo-nivel',
+  size: atDensity(11),
+  rimWidth: atDensity(1),
+  colours: { fill: 0x8a5a30, light: 0xb07a44, rim: 0xd9a63c },
+  bounce: { scale: 1.2, ms: 160 },
+  offsetX: -atDensity(7),
+  offsetY: atDensity(7),
+} as const
+
+/** While the sheet is open it asks for the list again this often, so who is online stays true (#166). */
+export const FRIENDS_REFRESH_MS = 15_000
 
 /** The friends sheet's motion: the swap with the menu, and lines that pop in, move and fold away. */
 export const FRIENDS_MOTION = {
@@ -82,6 +138,8 @@ export const FRIENDS_MOTION = {
   },
   /** A drag must move this far before it scrolls the list (shorter is a tap). */
   dragSlop: atDensity(3),
+  /** Friends' lines pop in one after another when the sheet opens (#166: FEEL.popMs, this far apart). */
+  popStaggerMs: 40,
 } as const
 
 export const FRIENDS_ICON = {
@@ -92,6 +150,10 @@ export const FRIENDS_ICON = {
   /** A request: a letter, received or sent. */
   request: 'carta',
   friend: 'coracao',
+  /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
+  visit: 'seta-direita',
+  /** Presentear (#195): a wrapped box. */
+  gift: 'presente',
 } as const
 
 /** The friends UI's words (pt-BR). */
@@ -124,4 +186,15 @@ export const FRIENDS_TEXT = {
     'sem-personagem': 'Crie seu personagem antes',
   } satisfies Record<FriendRefusal, string>,
   offline: 'Sem conexão',
+} as const
+
+/**
+ * A visitor's arrival at a friend's farm (#168): the gate gives a squash as it opens (the `destacar` recipe's style) to
+ * its sound, and the visitor steps this far in from the entrance, facing in.
+ */
+export const VISIT_ARRIVAL = {
+  gateSquashX: 0.7,
+  gateStretchY: 1.12,
+  gateMs: 320,
+  stepInTiles: 1,
 } as const

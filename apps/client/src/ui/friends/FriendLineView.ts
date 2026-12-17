@@ -1,25 +1,47 @@
+import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
-import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
+import { HUD_FONT_KEY as COUNT_TEXT_FONT, ICONS_KEY } from '../../constants/entry'
+import {
+  FRIEND_LEVEL_PIP,
+  FRIEND_ONLINE_PIP,
+  FRIEND_PORTRAIT,
+  FRIENDS_ICON,
+  FRIENDS_MOTION,
+  FRIENDS_SHEET,
+  FRIENDS_TEXT,
+} from '../../constants/friends'
 import { MENU, MENU_LAYER } from '../../constants/hud'
-import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { ensureRingedDisc } from '../headPortrait'
 import { iconFrame } from '../icons'
+import { Pip } from '../kit/Pip'
+import { GIFT_LOOK, GIFT_TEXT } from '../../constants/gifts'
+import { GIFT } from '@ff2/shared'
 import { WoodButton } from '../kit/WoodButton'
 import { addScreenText } from '../paperSlice'
-import type { FriendLine } from './friendLines'
+import { centreInkOn } from '../textInk'
+import { fitText, type FriendLine } from './friendLines'
+import type { FriendPortraits } from './FriendPortraits'
 
 /** What a person's line asks the sheet to do. */
 export interface FriendLineActions {
   accept(name: string): void
   refuse(name: string): void
+  /** Visitar on a friend's line: go to their farm (#166). */
+  visit(farm: string): void
+  /** Presentear on a friend's line: pick something of the Bolsa for them (#195). */
+  gift(name: string): void
+  /** Whether a gift is left today (the button is faint when not). */
+  canGift(): boolean
   /** The line moved, sprang or folded a step: the sheet lays it out again. */
   moved(): void
 }
 
 /**
  * One line of the friends list: a section's heading over a hairline, or a person (their icon, their name, and on the
- * right their Nível, "esperando", or accept and refuse buttons). The sheet keeps one view per key and moves it when
- * the list changes, so a request accepted rides down into the friends.
+ * right "esperando", or accept and refuse buttons). A friend's line (#166) is taller: their head cut from their look
+ * with a green dot while they play, the name over their farm and Nível, and the Visitar button. The sheet keeps one
+ * view per key and moves it when the list changes, so a request accepted rides down into the friends.
  */
 export class FriendLineView {
   line: FriendLine
@@ -28,12 +50,29 @@ export class FriendLineView {
   shownY = 0
   private readonly icon: Phaser.GameObjects.Image
   private readonly text: Phaser.GameObjects.BitmapText
+  /** A friend's farm, under the name. */
+  private readonly farm: Phaser.GameObjects.BitmapText
   private readonly side: Phaser.GameObjects.BitmapText
+  /** A friend's head on its ringed disc, and the green dot while they play. */
+  private readonly backdrop: Phaser.GameObjects.Image
+  private readonly portrait: Phaser.GameObjects.Image
+  private portraitShown = ''
+  /** What the name and farm were last cut for. */
+  private fitted = ''
+  private readonly online: Pip
+  /** The friend's Nível, a small medal on the head. */
+  private readonly level: Pip
+  /** "5/5" beside the faint Presentear once today's gifts are spent. */
+  private readonly spent: Phaser.GameObjects.BitmapText
   private readonly rule: Phaser.GameObjects.Rectangle
   private readonly accept: WoodButton
   private readonly refuse: WoodButton
+  private readonly visit: WoodButton
+  private readonly gift: WoodButton
   /** The fold or pop's horizontal squash, and a flash over the line (an accepted friend). */
   private squash = 1
+  /** The head fades in once it is painted. */
+  private portraitAlpha = 0
   private readonly glow: Phaser.GameObjects.Rectangle
   private inWindow = false
   private sheetVisible = false
@@ -42,6 +81,7 @@ export class FriendLineView {
     private readonly scene: Phaser.Scene,
     line: FriendLine,
     private readonly actions: FriendLineActions,
+    private readonly portraits: FriendPortraits,
   ) {
     const depth = UI_DEPTH + MENU_LAYER.content
     this.line = line
@@ -54,7 +94,17 @@ export class FriendLineView {
       .setAlpha(0)
     this.icon = scene.add.image(0, 0, ICONS_KEY).setScrollFactor(0).setDepth(depth)
     this.text = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
+    this.farm = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
     this.side = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth)
+    const { backdropKey, radius, ring, colours } = FRIEND_PORTRAIT
+    ensureRingedDisc(scene, backdropKey, radius + ring, ring, { ring: colours.ring, fill: colours.backdrop })
+    this.backdrop = scene.add.image(0, 0, backdropKey).setScrollFactor(0).setDepth(depth)
+    this.portrait = scene.add.image(0, 0, backdropKey).setScrollFactor(0).setDepth(depth).setAlpha(0)
+    this.online = new Pip(scene, FRIEND_ONLINE_PIP, depth + 1)
+    this.level = new Pip(scene, FRIEND_LEVEL_PIP, depth + 1, true)
+    this.spent = addScreenText(scene, COUNT_TEXT_FONT, GIFT_TEXT.spent(GIFT.perSenderDay))
+      .setDepth(UI_DEPTH + MENU_LAYER.close + 1)
+      .setVisible(false)
     this.rule = scene.add
       .rectangle(0, 0, 1, FRIENDS_SHEET.rule.width, FRIENDS_SHEET.rule.colour)
       .setOrigin(0, 0)
@@ -66,21 +116,36 @@ export class FriendLineView {
     this.refuse = new WoodButton(scene, FRIENDS_ICON.refuse, UI_DEPTH + MENU_LAYER.close, () =>
       this.whenPerson((name) => actions.refuse(name)),
     )
+    this.visit = new WoodButton(scene, FRIENDS_ICON.visit, UI_DEPTH + MENU_LAYER.close, () => {
+      const shown = this.line
+      if (shown.kind === 'friend' && this.inWindow && this.sheetVisible) actions.visit(shown.farm)
+    })
+    this.gift = new WoodButton(scene, FRIENDS_ICON.gift, UI_DEPTH + MENU_LAYER.close, () => {
+      const shown = this.line
+      if (shown.kind === 'friend' && this.inWindow && this.sheetVisible) actions.gift(shown.name)
+    })
     this.setLine(line)
   }
 
   get height(): number {
     if (this.line.kind === 'heading') return FRIENDS_SHEET.heading
+    if (this.line.kind === 'friend') return FRIENDS_SHEET.friendLine
     return this.line.kind === 'empty' ? FRIENDS_SHEET.empty.height : FRIENDS_SHEET.line
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.accept.owns(gameObject) || this.refuse.owns(gameObject)
+    return (
+      this.accept.owns(gameObject) ||
+      this.refuse.owns(gameObject) ||
+      this.visit.owns(gameObject) ||
+      this.gift.owns(gameObject)
+    )
   }
 
-  /** The middle of the line's icon on the screen (an accepted friend's hearts rise from it). */
+  /** The middle of the line's icon (a friend's head) on the screen: an accepted friend's hearts rise from it. */
   iconCentre(): { x: number; y: number } {
-    return { x: this.icon.x, y: this.icon.y }
+    const icon = this.line.kind === 'friend' ? this.backdrop : this.icon
+    return { x: icon.x, y: icon.y }
   }
 
   /** The accept button's middle on the screen while it shows (scripted checks tap it). */
@@ -92,25 +157,38 @@ export class FriendLineView {
     return this.line.kind === 'received' && this.inWindow ? this.refuse.centre() : null
   }
 
+  visitCentre(): { x: number; y: number } | null {
+    return this.line.kind === 'friend' && this.inWindow ? this.visit.centre() : null
+  }
+
+  giftCentre(): { x: number; y: number } | null {
+    return this.line.kind === 'friend' && this.inWindow ? this.gift.centre() : null
+  }
+
   /** Shows what the line says now (a request that became a friendship changes its right side). */
   setLine(line: FriendLine): void {
     this.line = line
     const heart = line.kind === 'friend' || line.kind === 'empty'
     this.icon.setFrame(iconFrame(this.scene, heart ? FRIENDS_ICON.friend : FRIENDS_ICON.request))
     this.text.setText('name' in line ? line.name : line.text)
-    this.side.setText(
-      line.kind === 'friend' ? FRIENDS_TEXT.level(line.level) : line.kind === 'sent' ? FRIENDS_TEXT.waiting : '',
-    )
+    this.farm.setText(line.kind === 'friend' ? line.farm : '')
+    this.fitted = ''
+    this.side.setText(line.kind === 'sent' ? FRIENDS_TEXT.waiting : '')
+    if (line.kind === 'friend' && line.online) this.online.show()
+    else this.online.hide()
+    if (line.kind === 'friend') this.level.show(line.level)
+    else this.level.hide()
+    if (line.kind === 'friend') this.showHead(line.look)
   }
 
   /** A new line springs open from nothing (after `delayMs`: a line folding away first). */
-  popIn(delayMs = 0): void {
+  popIn(delayMs = 0, durationMs: number = FRIENDS_MOTION.popMs): void {
     this.squash = 0
     this.scene.tweens.add({
       targets: this,
       squash: 1,
       delay: delayMs,
-      duration: FRIENDS_MOTION.popMs,
+      duration: durationMs,
       ease: 'Back.easeOut',
       onUpdate: () => this.actions.moved(),
     })
@@ -191,6 +269,8 @@ export class FriendLineView {
         .setVisible(shown)
         .setPosition(Math.round(centre - this.text.width / 2), Math.round(heartY + this.icon.height / 2 + gap))
         .setAlpha(a * quiet)
+    } else if (line.kind === 'friend') {
+      this.placeFriend(line, left, width, middle, a, shown)
     } else {
       this.icon.setVisible(shown && person).setScale(this.squash, 1)
       this.icon.setPosition(left + this.icon.width / 2, middle).setAlpha(a * quiet)
@@ -200,10 +280,18 @@ export class FriendLineView {
         .setPosition(textLeft, Math.round(middle - this.text.height / 2))
         .setAlpha(a * quiet)
     }
-    this.side
-      .setVisible(shown && this.side.text !== '')
-      .setPosition(Math.round(left + width - this.side.width), Math.round(middle - this.side.height / 2))
-      .setAlpha(a * FRIENDS_SHEET.quietAlpha)
+    if (line.kind !== 'friend') {
+      this.side
+        .setVisible(shown && this.side.text !== '')
+        .setPosition(Math.round(left + width - this.side.width), Math.round(middle - this.side.height / 2))
+        .setAlpha(a * FRIENDS_SHEET.quietAlpha)
+      for (const part of [this.backdrop, this.portrait, this.farm]) part.setVisible(false)
+      this.online.setPosition(0, 0, 0, false)
+      this.level.setPosition(0, 0, 0, false)
+      this.spent.setVisible(false)
+      this.visit.setVisible(false)
+      this.gift.setVisible(false)
+    }
     this.rule
       .setVisible(shown && line.kind === 'heading')
       .setPosition(left, Math.round(top + this.height - MENU.divider.width))
@@ -218,6 +306,94 @@ export class FriendLineView {
     this.accept.setCentre(left + width - size - FRIENDS_SHEET.gap - size / 2, middle, a)
   }
 
+  /**
+   * A friend's line: the head on the left (the green dot on its rim while they play), the name over the farm's name
+   * and the Nível, the Visitar button on the right. Long names and farms are cut to fit, never under the button.
+   */
+  private placeFriend(
+    line: Extract<FriendLine, { kind: 'friend' }>,
+    left: number,
+    width: number,
+    middle: number,
+    alpha: number,
+    shown: boolean,
+  ): void {
+    this.icon.setVisible(false)
+    if (!shown) {
+      for (const part of [this.backdrop, this.portrait, this.text, this.side, this.farm]) part.setVisible(false)
+      this.online.setPosition(0, 0, 0, false)
+      this.level.setPosition(0, 0, 0, false)
+      this.spent.setVisible(false)
+      this.visit.setVisible(false)
+      this.gift.setVisible(false)
+      return
+    }
+    const disc = this.backdrop.width
+    const headX = Math.round(left + disc / 2)
+    this.backdrop.setVisible(shown).setScale(this.squash, 1).setPosition(headX, middle).setAlpha(alpha)
+    this.portrait
+      .setVisible(shown && this.portraitShown !== '')
+      .setScale(this.squash, 1)
+      .setPosition(headX, middle)
+      .setAlpha(alpha * this.portraitAlpha)
+    this.online.setPosition(headX + FRIEND_ONLINE_PIP.offsetX, middle + FRIEND_ONLINE_PIP.offsetY, alpha, shown)
+    this.level.setPosition(headX + FRIEND_LEVEL_PIP.offsetX, middle + FRIEND_LEVEL_PIP.offsetY, alpha, shown)
+
+    const size = this.visit.size
+    this.visit.setVisible(shown)
+    this.visit.setCentre(left + width - size / 2, middle, alpha)
+    this.gift.setVisible(shown)
+    const canGift = this.actions.canGift()
+    const giftX = left + width - size - FRIENDS_SHEET.gap - size / 2
+    this.gift.setCentre(giftX, middle, canGift ? alpha : alpha * GIFT_LOOK.noneLeftAlpha)
+    // The spent count hangs on the faint button's foot, like a count on a Bolsa slot.
+    centreInkOn(this.spent, Math.round(giftX), Math.round(middle + size / 2 - GIFT_LOOK.spentInset))
+    this.spent.setVisible(!canGift).setAlpha(alpha)
+    const textLeft = left + disc + FRIENDS_SHEET.headGap
+    // The "5/5" is wider than the button: the words stop short of it.
+    const spentOverhang = canGift ? 0 : Math.max(0, Math.ceil((this.spent.width - size) / 2))
+    const textRight = left + width - 2 * size - 2 * FRIENDS_SHEET.gap - spentOverhang
+    this.side.setVisible(false)
+    this.fitTexts(line, textRight - textLeft)
+    const textTop = Math.round(middle - (this.text.height + FRIENDS_SHEET.lineGap + this.farm.height) / 2)
+    this.text.setVisible(shown).setPosition(textLeft, textTop).setAlpha(alpha)
+    const secondTop = textTop + this.text.height + FRIENDS_SHEET.lineGap
+    this.farm
+      .setVisible(shown)
+      .setPosition(textLeft, secondTop)
+      .setAlpha(alpha * FRIENDS_SHEET.farmAlpha)
+  }
+
+  /** The friend's head: painted once per look, faded in over the backdrop when it is ready. */
+  private showHead(look: CharacterLook): void {
+    void this.portraits.portraitOf(look).then((key) => {
+      const line = this.line
+      if (!key || !this.portrait.active || line.kind !== 'friend' || key === this.portraitShown) return
+      this.portraitShown = key
+      this.portrait.setTexture(key)
+      this.portraitAlpha = 0
+      this.scene.tweens.add({
+        targets: this,
+        portraitAlpha: 1,
+        duration: FEEL.popMs,
+        onUpdate: () => this.actions.moved(),
+      })
+    })
+  }
+
+  /**
+   * Cuts the name and the farm to the room the line has (the Nível rides the head, so both get the whole width).
+   * Measured only when the words or the room change, not on every frame of a motion.
+   */
+  private fitTexts(line: Extract<FriendLine, { kind: 'friend' }>, room: number): void {
+    const fitting = `${line.name}|${line.farm}|${room}`
+    if (fitting === this.fitted) return
+    this.fitted = fitting
+    const measure = (font: Phaser.GameObjects.BitmapText) => (text: string) => font.setText(text).width
+    this.text.setText(fitText(line.name, room, measure(this.text)))
+    this.farm.setText(fitText(line.farm, room, measure(this.farm)))
+  }
+
   /** The sheet is gone: nothing shows until it is laid out again. */
   hide(): void {
     this.place(0, 0, 0, 0, false, false)
@@ -225,9 +401,15 @@ export class FriendLineView {
 
   destroy(): void {
     this.scene.tweens.killTweensOf(this)
-    for (const part of [this.icon, this.text, this.side, this.rule, this.glow]) part.destroy()
+    for (const part of [this.icon, this.text, this.farm, this.side, this.rule, this.glow, this.backdrop, this.portrait])
+      part.destroy()
+    this.online.destroy()
+    this.level.destroy()
+    this.spent.destroy()
     this.accept.destroy()
     this.refuse.destroy()
+    this.visit.destroy()
+    this.gift.destroy()
   }
 
   private whenPerson(act: (name: string) => void): void {

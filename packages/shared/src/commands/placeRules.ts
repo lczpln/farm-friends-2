@@ -112,7 +112,16 @@ export function checkPlace(
       return far ? PLACE_REFUSAL.tooFar : null
     }
     case FARM_COMMAND.readNote:
+    case FARM_COMMAND.readThefts:
     case FARM_COMMAND.skipTour:
+      return null
+    case FARM_COMMAND.alimentar:
+    case FARM_COMMAND.pegarOvo:
+    case FARM_COMMAND.guardarNoSilo:
+    case FARM_COMMAND.ordenhar:
+    case FARM_COMMAND.mover:
+      // The coop's and barn's doors and insides come with #229/#230 and #243/#245; until then the rules refuse a farm
+      // with no coop or barn built.
       return null
     case FARM_COMMAND.growGarden: {
       // The fence is paid at the sign by the garden gate, which moves out with the front side (#139).

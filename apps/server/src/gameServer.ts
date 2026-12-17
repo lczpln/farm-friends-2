@@ -1,6 +1,8 @@
+import { upgradeVillageDoc, VILLAGE_DOC_KEY } from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
+import { relocateFarmsAtBoot } from './account/worldPlacement'
 import { createAuth } from './auth/createAuth'
 import { loadAuthPlugins } from './auth/loadAuthPlugins'
 import type { ServerConfig } from './config/env'
@@ -8,6 +10,7 @@ import type { Database } from './db/database'
 import { loadFarmSpawn } from './farmSpawn'
 import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
+import { registerGiftRoute } from './http/friendRoutes'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
@@ -18,6 +21,7 @@ import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
 import { FriendService } from './social/FriendService'
+import { GiftService } from './social/GiftService'
 import { PlayerNotices } from './social/PlayerNotices'
 
 /** Listen on every interface (inside a container the proxy reaches the server from outside). */
@@ -41,8 +45,9 @@ export async function startGameServer(
   config: ServerConfig,
   onError: (error: unknown) => void,
 ): Promise<GameServer> {
-  const store = new GameStore(createPostgresPersistence(db))
+  const store = new GameStore(createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc }))
   await store.hydrate()
+  await relocateFarmsAtBoot(db, store)
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
 
   const auth = createAuth(db, config, await loadAuthPlugins(config))
@@ -51,6 +56,7 @@ export async function startGameServer(
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
   const clock = new ServerClock()
+  registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
   const rooms = await attachGameRooms(http.server, {

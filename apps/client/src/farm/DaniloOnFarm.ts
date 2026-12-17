@@ -6,6 +6,7 @@ import {
   type DaniloSaidMessage,
   type NpcView,
   type Payout,
+  type TheftNote,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -34,6 +35,10 @@ interface DaniloParts {
   payout: () => Payout | null
   /** Tells the server the note was read. */
   readNote: () => void
+  /** His lines on who took what from the plots while the owner was away (#191); none for a visitor. */
+  theftLines: () => readonly TheftNote[]
+  /** Tells the server the thefts note was read. */
+  readThefts: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */
   box: Phaser.GameObjects.Image | undefined
   /** A world point on the screen. */
@@ -158,12 +163,22 @@ export class DaniloOnFarm {
   private openWaitingNote(): void {
     if (!this.notesAllowed || this.note.isOpen || this.isHere) return
     const payout = this.parts.payout()
-    if (!payout || payout.seen) return
+    if (!payout || payout.seen) {
+      this.openTheftsNote()
+      return
+    }
     this.note.show(payout, (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
       this.parts.pay(payout.reis, coinAt)
       this.parts.readNote()
     })
+  }
+
+  /** Who took what while the owner was away (#191): after the payout's note, on the same paper. */
+  private openTheftsNote(): void {
+    const lines = this.parts.theftLines()
+    if (lines.length === 0) return
+    this.note.show({ lines }, () => this.parts.readThefts())
   }
 
   private onSaid(said: DaniloSaidMessage): void {

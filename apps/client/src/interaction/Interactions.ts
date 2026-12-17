@@ -67,6 +67,8 @@ export class Interactions {
   constructor(
     private readonly map: GameMap,
     pieceImages: readonly Phaser.GameObjects.Image[],
+    /** What a door offers: going through it, or for a visitor on a friend's farm going home (#168). */
+    private readonly doorAction: ActionId = ACTION.travel,
   ) {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
@@ -98,6 +100,11 @@ export class Interactions {
     }
     this.byImage.set(image, pieceTarget)
     this.pieces.push(pieceTarget)
+  }
+
+  /** The pieces that stand in a door (its gate), none when it has no gate. */
+  gatesOf(doorName: string): readonly Phaser.GameObjects.Image[] {
+    return this.gatesByDoor.get(doorName) ?? []
   }
 
   /** A piece that is gone (a grown rock broken) takes no more taps. */
@@ -205,7 +212,7 @@ export class Interactions {
       target: `${DOOR_TARGET_PREFIX}${door.name}`,
       anchor,
       tile,
-      actions: withWalk([ACTION.travel]),
+      actions: withWalk([this.doorAction]),
       outline: gates ? { images: gates } : cellOutline(tile),
     }
   }

@@ -42,6 +42,8 @@ export class WildSpots {
     private readonly templates: ReadonlyMap<string, MapPiece> = new Map(),
     /** The map's ground for growing (pieces, the gate, the field); none: nothing grows here. */
     readonly growth?: GrowthGround,
+    /** The map as drawn, before the doc's layout (#257): what the placement check and growing lay out again. */
+    readonly map?: GameMap,
   ) {
     for (const spot of spots) {
       this.byId.set(spot.id, spot)
@@ -82,7 +84,7 @@ export function wildSpotsOf(map: GameMap): WildSpots {
     spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })
     if (!templates.has(piece.piece)) templates.set(piece.piece, piece)
   }
-  return new WildSpots(spots, templates, growthGroundOf(map))
+  return new WildSpots(spots, templates, growthGroundOf(map), map)
 }
 
 /** A thing that grew by itself, as its doc entry has it (its frame is what stands); null once nothing stands. */

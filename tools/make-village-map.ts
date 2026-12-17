@@ -121,6 +121,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
   [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
   [['torre_ruina', 4.5, 3.4], { u0: 3, v0: 2, u1: 5, v1: 4 }],
+  // The donation box stands by the chapel's door, at the forecourt's edge, so the way in stays open (#174).
+  [['caixa-doacao', 9.9, 5.4], { u0: 9, v0: 5, u1: 10, v1: 5 }],
   // The chapel keeps an open forecourt (2+ tiles) before its door; the bandstand stands aside with benches facing it
   // (critic, 2026-12-10).
   [['coreto_ruina', 11.4, 9.5], { u0: 10, v0: 8, u1: 12, v1: 10 }],
@@ -161,6 +163,8 @@ const GATE_PIECES: readonly Placed[] = [
 const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
 /** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
 const ARRIVAL_TILE = [29, 28.5] as const
+/** Where a player coming up from the mine appears (#179), three tiles up the street from the farms' arrival. */
+const MINE_ARRIVAL_TILE = [26, 28.5] as const
 /** The signpost inside the gate reads the way home (painted on the piece). */
 const HOME_SIGN: Placed = ['placa-fazenda', 31.4, 30.6]
 /**
@@ -363,6 +367,7 @@ function writeMap(): void {
   const [arrivalU, arrivalV] = [ARRIVAL_TILE[0] + BORDER_TILES, ARRIVAL_TILE[1] + BORDER_TILES]
   map.addSpawn(DEFAULT_SPAWN, arrivalU, arrivalV)
   map.addSpawn(MAP_SPAWN.villageFromFarm, arrivalU, arrivalV)
+  map.addSpawn(MAP_SPAWN.villageFromMine, MINE_ARRIVAL_TILE[0] + BORDER_TILES, MINE_ARRIVAL_TILE[1] + BORDER_TILES)
   for (const [npc, spots] of Object.entries(NPC_SPOTS) as [VillageNpcId, (typeof NPC_SPOTS)[VillageNpcId]][]) {
     map.addSpawn(npcSpawn(npc, 'casa'), spots.casa[0] + BORDER_TILES, spots.casa[1] + BORDER_TILES)
     map.addSpawn(npcSpawn(npc, 'posto'), spots.posto[0] + BORDER_TILES, spots.posto[1] + BORDER_TILES)

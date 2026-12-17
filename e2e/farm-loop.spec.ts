@@ -10,6 +10,7 @@ import {
   recordAnimations,
   recordedAnimations,
   settled,
+  stillOnPage,
   tapTile,
   waitForWorkDone,
   walkTo,
@@ -48,10 +49,15 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   const water = await bubbleOf(page, 'water')
   await page.mouse.click(water.x, water.y)
   expect(await api(page, () => window.__ff2!.toolInHand())).toBe('water')
+  // With the can out, the plots that take water are outlined (#154): dry tilled plots, never the grass beside them.
+  const outlined = await api(page, () => window.__ff2!.waterOutlined())
+  expect(outlined).toEqual(expect.arrayContaining(['20,18', '21,18']))
+  expect(outlined).not.toContain('17,18')
   await tapTile(page, 20.5, 18.5)
   expect(await api(page, () => window.__ff2!.bubblesOnPage())).toEqual([])
   await tapTile(page, OFF_FIELD.x, OFF_FIELD.y)
   expect(await api(page, () => window.__ff2!.toolInHand())).toBeNull()
+  expect(await api(page, () => window.__ff2!.waterOutlined())).toEqual([])
   expect(await api(page, () => window.__ff2!.bubblesOnPage())).toEqual([])
   await waitForWorkDone(page)
   expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 8 })
@@ -107,8 +113,9 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
 test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)
-  const skip = await api(page, () => window.__ff2!.tour().skipOnPage)
-  await page.mouse.click(skip!.x, skip!.y)
+  // The box (and Pular on it) rides above the HUD's bottom row, which may still be sliding in on a slow runner.
+  const skip = await stillOnPage(page, async () => (await api(page, () => window.__ff2!.tour().skipOnPage))!)
+  await page.mouse.click(skip.x, skip.y)
   await page.waitForFunction(() => window.__ff2!.tour().step === null && !window.__ff2!.tour().hand)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   // The server keeps it: the game opened again shows no tour.

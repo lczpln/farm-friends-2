@@ -12,6 +12,14 @@ export const ITEM_KIND = {
   ore: 'ore',
   /** A seed that grows a tree on grass, not a crop in a plot (#149, #150). */
   treeSeed: 'treeSeed',
+  /** Racao for the coop's hens (#228): not sold, bought from Tia Lurdinha or ground from milho and capim. */
+  feed: 'feed',
+  /** Eggs from the coop (#228): quality tiers like crops, sold in the shipping box. */
+  egg: 'egg',
+  /** Milk buckets from the barn (#241): quality tiers by the animal's streak, sold in the shipping box. */
+  milk: 'milk',
+  /** Cheese from the press (#241, #246): the milk's tier, sold in the shipping box. */
+  cheese: 'cheese',
 } as const
 /** Kinds the shipping box takes. */
 export const SELLABLE_KINDS: readonly ItemKind[] = [
@@ -19,6 +27,9 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.fish,
   ITEM_KIND.material,
   ITEM_KIND.treeSeed,
+  ITEM_KIND.egg,
+  ITEM_KIND.milk,
+  ITEM_KIND.cheese,
 ]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 
