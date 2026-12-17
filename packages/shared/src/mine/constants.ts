@@ -3,6 +3,8 @@
  * them from here; the mine's rooms, rocks, tools and smelting never carry their own copies.
  */
 
+import { FORGE_UPGRADES } from '../constants/tools'
+
 export const MINE_ORE = { stone: 'stone', copper: 'copper', silver: 'silver', gold: 'gold' } as const
 export type MineOre = (typeof MINE_ORE)[keyof typeof MINE_ORE]
 
@@ -54,8 +56,10 @@ export const MINE_ORE_MIN_PICKAXE_TIER: Readonly<Record<MineOre, number>> = {
   gold: 2,
 }
 
-/** The Nível the bronze and silver pickaxes open at. */
-export const PICKAXE_TIER_LEVEL: Readonly<Record<number, number>> = { 1: 10, 2: 15 }
+/** The Nível each pickaxe tier (1 bronze, 2 prata, 3 ouro) opens at: Dona Cida's forge table, never a copy (#407). */
+export const PICKAXE_TIER_LEVEL: Readonly<Record<number, number>> = Object.fromEntries(
+  FORGE_UPGRADES.picareta.map((step, i) => [i + 1, step.level]),
+)
 
 /** The mine opens at this Nível, with a letter from Dona Cida. */
 export const MINE_OPEN_LEVEL = 4
