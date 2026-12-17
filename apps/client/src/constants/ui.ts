@@ -133,7 +133,8 @@ export const BAG_SHEET = {
   footerDealBaseline: atDensity(21),
   /** Between a receipt's parts ("120", "X", "1 725"). */
   receiptGap: atDensity(3),
-  receiptAlpha: 0.6,
+  /** A touch lighter than the name above it; size makes the hierarchy, not a faded ink (critic r1). */
+  receiptAlpha: 0.85,
   /** An empty view: its icon faded and large in the middle of the paper, one line under it. */
   empty: { iconScale: 2, iconAlpha: 0.35, gap: atDensity(4) },
   /** The cells pop in one after another while the sheet rises. */

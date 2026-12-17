@@ -1,4 +1,5 @@
 import { FOOTER_TEXT } from '../../constants/ui'
+import { formatReis } from '../formatReis'
 
 /**
  * What a bag view says about a selected entry (#350), so the footer can show what the next tap moves and how that
@@ -12,7 +13,7 @@ export type Deal =
   | { kind: 'locked'; level: number; amount: number }
   | { kind: 'note'; words: string }
 
-/** One piece of the receipt: digits are drawn in the `contagem` font, words in `nome`'s capitals. */
+/** One piece of the receipt: digits are drawn in the `recibo` font, words in `nome`'s capitals. */
 export interface ReceiptPart {
   kind: 'digits' | 'word'
   text: string
@@ -26,10 +27,9 @@ export interface FooterContent {
   amount?: number
 }
 
-/** Digits grouped by thousands with a space ("1 725"): `contagem` has no dot. */
-const THOUSANDS = /\B(?=(\d{3})+(?!\d))/g
+/** Digits grouped by thousands with a dot, like every amount in réis ("1.725"). */
 export function receiptDigits(value: number): ReceiptPart {
-  return { kind: 'digits', text: String(value).replace(THOUSANDS, ' ') }
+  return { kind: 'digits', text: formatReis(value) }
 }
 
 const word = (text: string): ReceiptPart => ({ kind: 'word', text })

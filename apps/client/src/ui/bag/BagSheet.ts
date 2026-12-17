@@ -1,10 +1,10 @@
 import Phaser from 'phaser'
 import {
-  COUNT_FONT_INFO_KEY,
-  COUNT_FONT_KEY,
   ICONS_KEY,
   NAME_FONT_INFO_KEY,
   NAME_FONT_KEY,
+  RECEIPT_FONT_INFO_KEY,
+  RECEIPT_FONT_KEY,
 } from '../../constants/entry'
 import { bagFrameScene, bagPaperScene, HUD_SCENE } from '../../constants/entryArt'
 import {
@@ -55,9 +55,9 @@ interface TabParts {
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
-/** The receipt's fonts: digits small and outlined, words in small capitals. */
+/** The receipt's fonts: small dark digits and small dark capitals, in the name's ink. */
 const RECEIPT_FONT: Record<ReceiptPart['kind'], { key: string; info: string }> = {
-  digits: { key: COUNT_FONT_KEY, info: COUNT_FONT_INFO_KEY },
+  digits: { key: RECEIPT_FONT_KEY, info: RECEIPT_FONT_INFO_KEY },
   word: { key: NAME_FONT_KEY, info: NAME_FONT_INFO_KEY },
 }
 
@@ -242,13 +242,13 @@ export class BagSheet {
     return { x: this.footerCoin.x + ICON_SIZE / 2, y: this.footerCoin.y + ICON_SIZE / 2 }
   }
 
-  /** Blinks the amount and its coin red `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for missing réis). */
-  blinkFooterPrice(colour: number, count: number, phaseMs: number): void {
+  /** Blinks the amount red and its coin reddish `count` times (each phase `phaseMs`, e.g. 2 x 120 ms for missing réis). */
+  blinkFooterPrice(colour: number, coinTint: number, count: number, phaseMs: number): void {
     for (let i = 0; i < count; i++) {
       this.scene.time.delayedCall(i * phaseMs * 2, () => {
-        // The dark number is filled red (a multiplied tint leaves it dark); the coin is tinted, so it stays a coin.
+        // The dark number is filled red (a multiplied tint leaves it dark); the coin is only tinted, so it stays a coin.
         this.footerAmount.setTintMode(Phaser.TintModes.FILL).setTint(colour)
-        this.footerCoin.setTint(colour)
+        this.footerCoin.setTint(coinTint)
       })
       this.scene.time.delayedCall(i * phaseMs * 2 + phaseMs, () => this.clearAmountTint())
     }

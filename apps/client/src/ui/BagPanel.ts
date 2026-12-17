@@ -238,7 +238,12 @@ export class BagPanel {
 
   /** Blinks the footer's amount and coin red twice (e.g. missing réis at Tia Lurdinha's stall). */
   blinkFooterPrice(): void {
-    this.sheet.blinkFooterPrice(STALL_FEEL.priceBlinkColour, STALL_FEEL.priceBlinkCount, STALL_FEEL.priceBlinkMs)
+    this.sheet.blinkFooterPrice(
+      STALL_FEEL.priceBlinkColour,
+      STALL_FEEL.coinBlinkTint,
+      STALL_FEEL.priceBlinkCount,
+      STALL_FEEL.priceBlinkMs,
+    )
   }
 
   private showTab(index: number): void {

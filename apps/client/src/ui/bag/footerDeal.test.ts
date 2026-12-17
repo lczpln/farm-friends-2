@@ -13,7 +13,7 @@ const receipt = (content: FooterContent) => content.receipt.map((part) => part.t
 describe('footerContent', () => {
   it('shows a stack as qty X unit and moves the whole stack', () => {
     const content = footerContent('Batata-doce', { kind: 'price', qty: 120, unit: 1725 })
-    expect(receipt(content)).toBe('120 X 1 725')
+    expect(receipt(content)).toBe('120 X 1.725')
     expect(content.amount).toBe(207_000)
   })
 

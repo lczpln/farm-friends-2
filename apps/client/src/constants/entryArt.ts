@@ -269,6 +269,7 @@ export const ATELIER_FONT = {
   count: 'contagem',
   name: 'nome',
   plaque: 'placa',
+  receipt: 'recibo',
 } as const
 export const FONTS_DIR = 'fontes/'
 export const fontImageFile = (fontId: string) => `${FONTS_DIR}${fontId}.png`
