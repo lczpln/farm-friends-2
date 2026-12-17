@@ -6,6 +6,7 @@ import {
   GroundTileset,
   isDonationAmount,
   forgeBoardOf,
+  smeltsWaiting,
   orderBoardOf,
   loadTiledMap,
   readGround,
@@ -96,6 +97,7 @@ import { DonationBox } from '../village/DonationBox'
 import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { ForgeBeat } from '../village/ForgeBeat'
+import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
@@ -375,7 +377,16 @@ export class VillageScene extends Phaser.Scene {
       unframe: () => this.walker?.recentre(),
       boardOnScreen: () => this.forgeBoardOnScreen(),
       frameBoard: () => this.frameForgeBoard(),
+      fireOnScreen: () => (forgeBeat ? this.worldToScreen(forgeBeat.fireAt()) : undefined),
+      melt: () => forgeBeat?.melt(),
     })
+    if (forgeBeat) {
+      new SmeltWaiting(
+        this,
+        () => forgeBeat.fireAt(),
+        () => smeltsWaiting(this.store.doc)[0]?.itemId,
+      )
+    }
     this.donation = this.createDonationBox(pieceImages)
     this.orderBoard = this.createOrderBoard(pieceImages)
     this.time.addEvent({
@@ -429,6 +440,7 @@ export class VillageScene extends Phaser.Scene {
       orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
       forgeButton: () => this.forge.buttonCentre(),
       bagCell: (index) => this.bag.cellCentre(index),
+      bagTab: (index) => this.bag.tabCentre(index),
     })
   }
 
@@ -678,10 +690,12 @@ export class VillageScene extends Phaser.Scene {
   /** The board's middle on the screen, where an order's coins and bars go. */
   private forgeBoardOnScreen(): { x: number; y: number } | undefined {
     const board = this.forgeBoard
-    if (!board) return undefined
+    return board ? this.worldToScreen(board.getCenter()) : undefined
+  }
+
+  private worldToScreen(point: { x: number; y: number }): { x: number; y: number } {
     const cam = this.cameras.main
-    const middle = board.getCenter()
-    return { x: (middle.x - cam.scrollX) * cam.zoom, y: (middle.y - cam.scrollY) * cam.zoom }
+    return { x: (point.x - cam.scrollX) * cam.zoom, y: (point.y - cam.scrollY) * cam.zoom }
   }
 
   /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */

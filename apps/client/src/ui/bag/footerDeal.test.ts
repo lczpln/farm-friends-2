@@ -44,6 +44,12 @@ describe('footerContent', () => {
     expect(soldOut.amount).toBeUndefined()
   })
 
+  it('says what a stack turns into, with no réis (smelting, #173)', () => {
+    const ore = footerContent('Minério de cobre', { kind: 'makes', give: 6, get: 3, words: 'BARRAS' })
+    expect(receipt(ore)).toBe('6 DÃO 3 BARRAS')
+    expect(ore.amount).toBeUndefined()
+  })
+
   it('never leaves the receipt empty', () => {
     for (const content of [
       footerContent('a', { kind: 'price', qty: 0, unit: 3 }),

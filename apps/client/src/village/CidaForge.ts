@@ -25,6 +25,7 @@ import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
+import { CidaSmelt } from './CidaSmelt'
 import { ForgePaper } from './ForgePaper'
 
 export interface CidaForgeParts {
@@ -49,6 +50,10 @@ export interface CidaForgeParts {
   boardOnScreen: () => ScreenPoint | undefined
   /** The view glides so the board stands above the Bolsa, like her for Forjar. */
   frameBoard: () => void
+  /** The forge's fire on the screen (#173): smelted ore goes there by day. */
+  fireOnScreen: () => ScreenPoint | undefined
+  /** The fire flares as ore goes in. */
+  melt: () => void
 }
 
 /**
@@ -60,6 +65,8 @@ export interface CidaForgeParts {
 export class CidaForge {
   private readonly paper: ForgePaper
   private readonly view: BagView
+  /** The 'Fundir' tab beside 'Forja' (#173). */
+  private readonly smelt: CidaSmelt
   private readonly toolOfIcon = new Map<string, ForgeTool>()
   private busy = false
   private framed = false
@@ -90,11 +97,16 @@ export class CidaForge {
         this.showPaper(tool)
       },
     }
+    this.smelt = new CidaSmelt({
+      ...parts,
+      target: (at) => (at === 'board' ? parts.boardOnScreen() : parts.fireOnScreen()),
+    })
     onRoomMessage<ForgeResultReply>(room, VILLAGE_MSG.forgeResult, (reply) => this.onResult(reply))
-    // The paper belongs to the Forja tab: closing the Bolsa or leaving the tab puts it away.
+    // The paper belongs to the Forja tab: leaving the tab puts it away; closing the Bolsa also gives the view back.
     const watch = () => {
       if (parts.bag.isShowing(this.view)) return
       if (this.paper.isOpen) this.paper.hide()
+      if (parts.bag.isShowing(this.smelt.view)) return
       if (this.framed) {
         this.framed = false
         parts.unframe()
@@ -104,10 +116,14 @@ export class CidaForge {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
   }
 
-  /** Opens the Forja tab: from her bubble to forge now, or from the board at her door to order for midnight (#171). */
+  /**
+   * Opens the Forja tab (and Fundir beside it, #173): from her bubble to forge now, or from the board at her door to
+   * order for midnight (#171).
+   */
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind
-    this.parts.bag.open([this.view])
+    this.smelt.setPlace(kind === 'order' ? 'board' : 'anvil')
+    this.parts.bag.open([this.view, this.smelt.view])
     this.framed = true
     if (kind === 'order') this.parts.frameBoard()
     else this.parts.frameCida()

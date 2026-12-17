@@ -6,6 +6,7 @@ import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
 import type { ForgeRefusal } from '../village/forge'
+import type { SmeltPlace, SmeltRefusal } from '../village/smelt'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -81,6 +82,10 @@ export const VILLAGE_MSG = {
   forgeOrder: 'forge-order',
   /** server -> client: the doc after the upgrade or the order, or why not. */
   forgeResult: 'forge-result',
+  /** client -> server: leave ore to smelt (#173), by day at Dona Cida's anvil or any hour on the board at her door. */
+  forgeSmelt: 'forge-smelt',
+  /** server -> client: the doc after the ore was left, or why not. */
+  smeltResult: 'smelt-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -176,6 +181,21 @@ export interface ForgeResultReply {
   doc: PlayerDoc
   serverTime: number
   refusal?: ForgeRefusal
+}
+
+export interface SmeltRequest {
+  /** The ore's item id. */
+  ore: string
+  /** Bars to smelt (2 ores each). */
+  bars: number
+  /** At Dona Cida's anvil by day, or on the board at her door. */
+  at: SmeltPlace['kind']
+}
+
+export interface SmeltResultReply extends SmeltRequest {
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: SmeltRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */
