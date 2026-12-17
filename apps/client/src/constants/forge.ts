@@ -165,6 +165,6 @@ export const SMELT_FEEL = {
   flareMs: 400,
   /** The anvil's ring comes this long after the bellows. */
   anvilAfterMs: 220,
-  /** While bars wait for 05:00 the first of them floats over the forge's fire (critic r1), bobbing. */
-  waiting: { above: atDensity(14), bob: atDensity(2), bobMs: 900, scale: 0.75 },
+  /** While bars wait for 05:00 the first of them floats just over the coals (critic r1, r2: not up the chimney), bobbing. */
+  waiting: { above: atDensity(5), bob: atDensity(1), bobMs: 900, scale: 0.75 },
 } as const
