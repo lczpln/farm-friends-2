@@ -215,6 +215,11 @@ export class BagPanel {
     this.button.hop(false)
   }
 
+  /** Something did not fit in the Bolsa (#410): the button shakes. */
+  refuseFull(): void {
+    this.button.refuseFull()
+  }
+
   toggle(): void {
     this.play(SOUND.tap)
     if (this.isOpen) this.close()

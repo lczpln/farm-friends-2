@@ -1,6 +1,7 @@
 import { BARN_SIZES, MILK_PER_MILKING, type BarnAnimalKind, type BarnSize } from '../constants/barn'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import { MILK_ITEM_OF } from '../items/barn'
 import type { BarnAnimal, BarnState, PlayerDoc } from '../player/PlayerDoc'
 
@@ -24,6 +25,8 @@ export function milkAnimal(doc: PlayerDoc, animalId: number): FarmRefusal | null
   const animal = doc.barn.animals.find((each) => each.id === animalId)
   if (!animal) return FARM_REFUSAL.noAnimal
   if (animal.milk === null) return FARM_REFUSAL.noMilk
+  const milk = { itemId: MILK_ITEM_OF[animal.kind], qty: MILK_PER_MILKING, quality: animal.milk }
+  if (!fitsInBag(doc, [milk])) return FARM_REFUSAL.bagFull
   addItem(doc.inventory, MILK_ITEM_OF[animal.kind], MILK_PER_MILKING, animal.milk)
   animal.milk = null
   return null

@@ -50,6 +50,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
     inventory: [],
+    chest: [],
     tools: startTools(),
     garden: { ...GARDEN_START },
     shipping: { items: [], day: 0, lastPayout: null },

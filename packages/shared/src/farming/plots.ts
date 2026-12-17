@@ -3,6 +3,7 @@ import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Biome } from '../account/biomes'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
+import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
 import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
 import type { CropSheet } from '../items/types'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
@@ -49,6 +50,8 @@ export interface FarmContext {
 
 export const FARM_REFUSAL = {
   noEnergy: 'no-energy',
+  /** The Bolsa has no room for everything the action would put in it (#410): nothing happened. */
+  bagFull: 'bag-full',
   cannotTill: 'cannot-till',
   outsideGarden: 'outside-garden',
   notTilled: 'not-tilled',
@@ -257,12 +260,22 @@ export function cropGrownMs(ctx: FarmContext, u: number, v: number): number {
   return grownMsAt(tile.crop, tile, sheet, ctx.now, ctx.growth ?? NORMAL_GROWTH)
 }
 
-export function checkHarvest(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+/** Whether the plot holds a ripe crop (anyone's hands: its owner's harvest, a friend's theft). */
+export function checkRipe(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const tile = tileOf(ctx, u, v)
   const sheet = sheetOf(tile)
   if (!tile.crop || !sheet) return FARM_REFUSAL.nothingToHarvest
   if (!isRipe(cropGrownMs(ctx, u, v), sheet)) return FARM_REFUSAL.notRipe
   return null
+}
+
+/** Ripe, and every unit fits the owner's Bolsa whatever its stars (#410: else the crop stays on the plot). */
+export function checkHarvest(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
+  const refusal = checkRipe(ctx, u, v)
+  if (refusal) return refusal
+  const crop = tileOf(ctx, u, v).crop!
+  const sheet = cropById(crop.cropId)!
+  return fitsInBagAtAnyQuality(ctx.doc, sheet.id, unitsLeft(crop, sheet)) ? null : FARM_REFUSAL.bagFull
 }
 
 /**
@@ -332,6 +345,7 @@ export function checkBuySeed(doc: PlayerDoc, seedId: string, qty: number): FarmR
   if (!sheet || qty < 1) return FARM_REFUSAL.noSeed
   if (sheet.unlockLevel > doc.progress.level) return FARM_REFUSAL.locked
   if (doc.wallet.reis < sheet.seedPrice * qty) return FARM_REFUSAL.notEnoughMoney
+  if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
   return null
 }
 

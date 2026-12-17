@@ -1,6 +1,7 @@
 import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
+import { fitsInBag, hasFreeBagSlot } from '../inventory/bag'
 import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -51,6 +52,8 @@ export const ESCAPE = {
   fought: 'fought',
   /** The line sat too long. */
   gone: 'gone',
+  /** Landed, but the Bolsa filled while the line was out (#410): let go with a splash, nothing else happens. */
+  bagFull: 'bag-full',
 } as const
 export type Escape = (typeof ESCAPE)[keyof typeof ESCAPE]
 
@@ -104,6 +107,8 @@ export function checkCast(ctx: FarmContext): FarmRefusal | null {
   if (!spot) return FARM_REFUSAL.noWater
   if (spotLockedUntil(ctx.doc, spot) !== null) return FARM_REFUSAL.spotLocked
   if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now)).length === 0) return FARM_REFUSAL.noBite
+  // The fish and its stars are not known yet: the rod asks for a free slot (#410).
+  if (!hasFreeBagSlot(ctx.doc)) return FARM_REFUSAL.bagFull
   if (!hasEnergy(ctx.doc.energy, CAST_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
 }
@@ -178,6 +183,7 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
   const cm = sizeCm(fish, share)
   const quality = sizeQuality(share, fight.perfect)
   const itemId = fishItemId(fish)
+  if (!fitsInBag(doc, [{ itemId, qty: 1, quality }])) return escaped(ESCAPE.bagFull)
   addItem(doc.inventory, itemId, 1, quality)
 
   const known = doc.fishing.album[fish.id]

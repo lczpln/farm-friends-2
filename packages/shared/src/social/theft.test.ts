@@ -7,6 +7,7 @@ import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
@@ -69,6 +70,14 @@ describe('crop theft between friends (#191)', () => {
     expect(rob(ctx, 0)).toBe(THEFT_REFUSAL.nothingToSpare)
     // Lettuce gives one unit: nothing to spare.
     expect(rob(ctx, 1)).toBe(THEFT_REFUSAL.nothingToSpare)
+  })
+
+  it("refuses a thief whose Bolsa is full, leaving the owner's plot untouched (#410)", () => {
+    const ctx = ripeFarm(['rabanete'])
+    const thief = player('ladra')
+    fillBag(thief)
+    expect(checkTheft(ctx, thief, 0, 1)).toBe(THEFT_REFUSAL.bagFull)
+    expect(ctx.doc.tiles[tileKey(0, 1)]!.crop!.stolen ?? 0).toBe(0)
   })
 
   it('refuses an unripe plot', () => {

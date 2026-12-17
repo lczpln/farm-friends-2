@@ -2,7 +2,8 @@ import { ORDERS } from '../constants/orders'
 import { bitePool } from '../fishing/bitePool'
 import { fishItemId } from '../fishing/catalogue'
 import { homeSpotOf, rodOfDoc, spotLockedUntil } from '../fishing/fishing'
-import { addItem, removeItem, totalOf } from '../inventory/inventory'
+import { addItem, removeItem, totalOf, type ItemUnits } from '../inventory/inventory'
+import { fitsInBag } from '../inventory/bag'
 import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
 import { ITEM_KIND } from '../items/types'
@@ -38,6 +39,8 @@ export const ORDER_REFUSAL = {
   delivered: 'order-delivered',
   /** The Bolsa holds fewer than the order asks. */
   notEnough: 'order-not-enough',
+  /** The Bolsa has no room for the order's seed once its items leave (#410): the order stays open. */
+  bagFull: 'bag-full',
 } as const
 export type OrderRefusal = (typeof ORDER_REFUSAL)[keyof typeof ORDER_REFUSAL]
 
@@ -145,7 +148,24 @@ export function checkDeliverOrder(doc: PlayerDoc, index: number): OrderRefusal |
   const order = doc.orders.list[index]
   if (!order) return ORDER_REFUSAL.noOrder
   if (order.done) return ORDER_REFUSAL.delivered
-  return totalOf(doc.inventory, order.itemId) < order.qty ? ORDER_REFUSAL.notEnough : null
+  if (totalOf(doc.inventory, order.itemId) < order.qty) return ORDER_REFUSAL.notEnough
+  if (order.extra && !fitsInBag(doc, [{ itemId: order.extra, qty: ORDERS.extraSeedQty }], orderUnits(doc, order))) {
+    return ORDER_REFUSAL.bagFull
+  }
+  return null
+}
+
+/** The stacks an order takes out of the Bolsa: fewest stars first. */
+function orderUnits(doc: PlayerDoc, order: VillageOrder): ItemUnits[] {
+  const units: ItemUnits[] = []
+  let left = order.qty
+  for (const stack of stacksFewestStarsFirst(doc.inventory, order.itemId)) {
+    if (left === 0) break
+    const taken = Math.min(left, stack.qty)
+    units.push({ itemId: order.itemId, qty: taken, quality: stack.quality })
+    left -= taken
+  }
+  return units
 }
 
 /** Hands an order over: its units leave the Bolsa (fewest stars first), its pay lands in the purse, its seed in the Bolsa. */
@@ -153,13 +173,7 @@ export function deliverOrder(doc: PlayerDoc, index: number): number | OrderRefus
   const refusal = checkDeliverOrder(doc, index)
   if (refusal) return refusal
   const order = doc.orders.list[index]!
-  let left = order.qty
-  for (const stack of stacksFewestStarsFirst(doc.inventory, order.itemId)) {
-    const taken = Math.min(left, stack.qty)
-    removeItem(doc.inventory, order.itemId, taken, stack.quality)
-    left -= taken
-    if (left === 0) break
-  }
+  for (const unit of orderUnits(doc, order)) removeItem(doc.inventory, unit.itemId, unit.qty, unit.quality)
   order.done = true
   doc.wallet.reis += order.pay
   if (order.extra) addItem(doc.inventory, order.extra, ORDERS.extraSeedQty)

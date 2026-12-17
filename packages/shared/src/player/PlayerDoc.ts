@@ -18,7 +18,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 20
+export const PLAYER_DOC_VERSION = 21
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -43,7 +43,10 @@ export interface PlayerDoc {
   satisfiedUntil: EpochMs
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
   reputation: number
+  /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
+  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
+  chest: ItemStack[]
   /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
   shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */

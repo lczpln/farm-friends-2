@@ -12,7 +12,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { PIECE_SQUASH } from '../constants/effects'
 import { SEED_CRATE_TEXT } from '../constants/farm'
-import { BAG_TAB_ICON, COIN_ICON, FEEL, FOOTER_TEXT } from '../constants/ui'
+import { BAG_FULL_NOTE, BAG_TAB_ICON, COIN_ICON, FEEL, FOOTER_TEXT } from '../constants/ui'
 import { STALL_FEEL, STALL_TEXT } from '../constants/village'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
@@ -127,10 +127,12 @@ export class SeedCrate {
       this.notEnoughMoney(cost - have)
       return
     }
-    if (session.run({ type: FARM_COMMAND.buySeed, seedId: crop.seedId, qty }).refusal) {
+    const { refusal } = session.run({ type: FARM_COMMAND.buySeed, seedId: crop.seedId, qty })
+    if (refusal) {
       audio.play(SOUND.denied)
       bag.dropPack()
       bag.refresh()
+      if (refusal === FARM_REFUSAL.bagFull) toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag)
     }
   }
 
@@ -174,6 +176,8 @@ export class SeedCrate {
       this.parts.toast.show(SEED_CRATE_TEXT.soldOut, BAG_TAB_ICON.seedCrate)
     } else if (refusal === FARM_REFUSAL.notEnoughMoney) {
       this.notEnoughMoney(1)
+    } else if (refusal === FARM_REFUSAL.bagFull) {
+      this.parts.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag)
     }
   }
 

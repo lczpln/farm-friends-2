@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import {
   FARM_MSG,
+  THEFT_REFUSAL,
   THEFT_EVENT,
   tileToWorld,
   vec2,
@@ -126,7 +127,7 @@ export class FarmThefts {
         this.take(notice.sessionId)?.bar.fade()
         return
       case THEFT_EVENT.refused:
-        if (mine) this.refused(notice.refusal)
+        if (mine) this.refused(notice)
     }
   }
 
@@ -175,9 +176,14 @@ export class FarmThefts {
     else if (this.parts.owner) toast.show(THEFT_TEXT.caughtOwner(notice.name), THEFT_ICON)
   }
 
-  private refused(refusal: string | undefined): void {
+  private refused(notice: TheftNotice): void {
+    if (notice.refusal === THEFT_REFUSAL.bagFull) {
+      const at = this.parts.toScreen(this.plotCentre(notice.u, notice.v))
+      this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+      return
+    }
     this.parts.audio.play(SOUND.denied)
-    this.parts.toast.show(THEFT_REFUSAL_TEXT[refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
+    this.parts.toast.show(THEFT_REFUSAL_TEXT[notice.refusal ?? ''] ?? THEFT_REFUSAL_FALLBACK, THEFT_ICON)
   }
 
   /** The theft leaves the screen's list; the loop stops with the last one. */

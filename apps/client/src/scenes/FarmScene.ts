@@ -473,6 +473,10 @@ export class FarmScene extends Phaser.Scene {
       play: (id) => this.ui.audio.play(id),
       toScreen: (world) => this.space.toScreen(world),
       noEnergy: () => this.feedback.emit('noEnergy', {}),
+      bagFull: () => {
+        const farmer = this.space.farmerOnScreen()
+        this.feedback.emit('bagFull', { screenX: farmer.x, screenY: farmer.headTop })
+      },
       xp: new XpTally(this.feedback),
     })
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
@@ -541,6 +545,7 @@ export class FarmScene extends Phaser.Scene {
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
     this.workFlow = new FarmWorkFlow({
+      scene: this,
       plots: this.plots,
       work: this.work,
       painter: this.painter,
