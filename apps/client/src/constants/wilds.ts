@@ -1,4 +1,4 @@
-import { atDensity, WILD_FRAME, type Facing, type WildTool } from '@ff2/shared'
+import { atDensity, WILD_FRAME, type Facing, type ToolId } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import { EFFECT, type EffectArt } from './effects'
@@ -256,7 +256,7 @@ export const ROCK_MARKS = {
 export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140 } as const
 
 /** Tool tiers by number (Lucas 2026-12-11: everyone starts with iron, then bronze, prata, ouro). */
-const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']
+export const TIER_NAMES: readonly string[] = ['ferro', 'bronze', 'prata', 'ouro']
 /**
  * The icon of each tool at each tier: the starting iron is the tool's own icon; the next tiers are its linked
  * variants (bronze is drawn by the copper "-madeira" variant until the tier icons are redrawn).
@@ -269,7 +269,7 @@ export function needTierText(tier: number): string {
 }
 
 /** The icon of a tool at a tier, for the refusal's toast. */
-export function toolTierIcon(tool: WildTool, tier: number): string {
+export function toolTierIcon(tool: ToolId, tier: number): string {
   return `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 }
 

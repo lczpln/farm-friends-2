@@ -1,8 +1,10 @@
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
+import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
+import type { ForgeRefusal } from '../village/forge'
 
 /**
  * Moving between maps (M4): the farm gate leads to Vila do Sino and back. The server decides: the client asks to go
@@ -62,6 +64,10 @@ export const VILLAGE_MSG = {
   donate: 'donate',
   /** server -> client: the doc after the donation and the village's total, or why not. */
   donated: 'donated',
+  /** client -> server: take a tool up one tier at Dona Cida's forge by day (#170). */
+  forgeUpgrade: 'forge-upgrade',
+  /** server -> client: the doc after the upgrade, or why not. */
+  forgeResult: 'forge-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -105,6 +111,19 @@ export interface DonatedReply {
   villageDonated: number
   /** `too-far` away from the box, or the purse is short. */
   refusal?: FarmRefusal | PlaceRefusal
+}
+
+export interface ForgeUpgradeRequest {
+  tool: ForgeTool
+}
+
+export interface ForgeResultReply {
+  tool: ForgeTool
+  /** The tool's tier after the answer. */
+  tier: number
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: ForgeRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

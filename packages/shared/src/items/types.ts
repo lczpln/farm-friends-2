@@ -12,6 +12,8 @@ export const ITEM_KIND = {
   ore: 'ore',
   /** A seed that grows a tree on grass, not a crop in a plot (#149, #150). */
   treeSeed: 'treeSeed',
+  /** Bars smelted from ore (#173): what the forge's tool upgrades take (#170), never sold to Danilo. */
+  bar: 'bar',
   /** Racao for the coop's hens (#228): not sold, bought from Tia Lurdinha or ground from milho and capim. */
   feed: 'feed',
   /** Eggs from the coop (#228): quality tiers like crops, sold in the shipping box. */

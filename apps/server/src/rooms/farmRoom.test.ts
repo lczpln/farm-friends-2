@@ -19,6 +19,8 @@ import {
   VILLAGE_MSG,
   VILLAGE_PIECE,
   type DonatedReply,
+  type ForgeResultReply,
+  npcSpawn,
   type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
@@ -1271,6 +1273,46 @@ describe('village rooms', () => {
       await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
       await atBox.leave()
       await ruiVillage.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes a tool up a tier at Dona Cida's forge by day, only beside her, for réis and bars (#170)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const smith = await newFarmer('Ferreira', 'Sítio do Ferreira')
+      const doc = store.getPlayer(smith.id)!
+      doc.progress.level = 6
+      doc.wallet.reis = 1_000
+      doc.inventory.push({ itemId: 'barra-cobre', quality: 0, qty: 3 })
+      const post = maps.village.spawns.get(npcSpawn('cida', 'posto'))!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      doc.location = { mapId: MAP_ID.village, ...arrival }
+
+      // Far from her: refused, nothing taken.
+      const far = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<ForgeResultReply>(far, VILLAGE_MSG.forgeResult)
+      far.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await farAnswers.next()).refusal).toBe('forja-fechada')
+      await far.leave()
+
+      // Beside her: the can goes bronze; a tool she does not forge gets no answer.
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(smith.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<ForgeResultReply>(near, VILLAGE_MSG.forgeResult)
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'vara' })
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      const done = await answers.next()
+      expect(done).toMatchObject({ tool: 'regador', tier: 1 })
+      expect(done.refusal).toBeUndefined()
+      expect(store.getPlayer(smith.id)!).toMatchObject({ wallet: { reis: 0 }, tools: { canCharges: 20 } })
+      // The next tier waits for Nível 13.
+      near.send(VILLAGE_MSG.forgeUpgrade, { tool: 'regador' })
+      expect((await answers.next()).refusal).toBe('nivel')
+      await near.leave()
       clockShiftMs = before
     },
     TIMEOUT_MS,
