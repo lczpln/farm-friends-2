@@ -18,6 +18,11 @@ import {
   VILLAGE_ROOM_MAX_PLAYERS,
   buySeedAtStall,
   isForgeTool,
+  isSmeltableOre,
+  isSmeltPlaceKind,
+  smeltOre,
+  type SmeltPlace,
+  type SmeltResultReply,
   isNearForgeBoard,
   orderTool,
   upgradeTool,
@@ -128,6 +133,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
+    this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -341,7 +347,6 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     return session ? this.deps.store.getPlayer(session.auth.playerId) : undefined
   }
 
-  /** Dona Cida's forge (#170): a tool one tier up, by day, only standing by her at her anvil. */
   /**
    * Dona Cida's forge: by day beside her at her anvil a tool goes up a tier at once (#170); any hour, standing by the
    * board at her door, it is ordered and Danilo brings it at midnight (#171). Both pay now.
@@ -368,6 +373,37 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       serverTime: now,
       refusal: refusal ?? undefined,
     } satisfies ForgeResultReply)
+  }
+
+  /**
+   * Smelting (#173): ore left by day beside Dona Cida at her anvil or any hour on the board at her door leaves the
+   * Bolsa now; the bars come at the next 05:00 (the farm's tick).
+   */
+  private onSmelt(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isSmeltableOre(message.ore)) return
+    if (typeof message.bars !== 'number' || !isSmeltPlaceKind(message.at)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const { ore, bars } = message
+    const kind = message.at
+    const now = this.deps.now()
+    const at = { x: farmer.x, y: farmer.y }
+    const place: SmeltPlace =
+      kind === 'anvil'
+        ? { kind, atPost: this.npcs.isAtPost('cida', at, now) }
+        : { kind, atBoard: isNearForgeBoard(this.deps.maps.village, at, POSITION_SLACK_TILES) }
+    const refusal = smeltOre(doc, ore, bars, now, place)
+    if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(VILLAGE_MSG.smeltResult, {
+      ore,
+      bars,
+      at: kind,
+      doc,
+      serverTime: now,
+      refusal: refusal ?? undefined,
+    } satisfies SmeltResultReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

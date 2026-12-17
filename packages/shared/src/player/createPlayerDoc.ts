@@ -82,7 +82,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     donated: 0,
     orders: { day: 0, list: [] },
     gifts: { sentToday: { day: 0, count: 0 } },
-    forge: { orders: [], delivered: [] },
+    forge: { orders: [], delivered: [], smelts: [], smelted: [] },
   }
 }
 
