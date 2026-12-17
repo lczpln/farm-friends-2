@@ -1,6 +1,9 @@
 import { Room, type Client } from '@colyseus/core'
 import {
   FACINGS,
+  isNearOrderBoard,
+  brazilMinuteOfDay,
+  isVillageOpen,
   FARM_MSG,
   MAP_ID,
   MAP_SPAWN,
@@ -21,6 +24,10 @@ import {
   type ForgeRequestKind,
   type ForgeResultReply,
   donate,
+  deliverOrder,
+  settleOrders,
+  ORDER_LINES,
+  ORDER_NOTES,
   isDonationAmount,
   isNearPiece,
   isVillageNpcId,
@@ -33,6 +40,7 @@ import {
   type CorrectMessage,
   type DonatedReply,
   type GoldenBookReply,
+  type OrdersReply,
   type DocMessage,
   type PlayerDoc,
   type TimeReply,
@@ -57,6 +65,8 @@ export interface VillageRoomDeps {
   store: GameStore
   maps: WorldMaps
   now: () => number
+  /** Dice for the rules (the order board's draw; tests pass fixed ones). */
+  random: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
   /** The world sky (#300). */
@@ -114,6 +124,8 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
     this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
+    this.onMessage(VILLAGE_MSG.readOrders, (client) => this.onReadOrders(client))
+    this.onMessage(VILLAGE_MSG.deliverOrder, (client, message) => this.onDeliverOrder(client, message))
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
@@ -285,6 +297,48 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!session) return
     const book = villageDocOf(this.deps.store).goldenBook
     client.send(VILLAGE_MSG.goldenBook, readGoldenBook(book, session.auth.playerId) satisfies GoldenBookReply)
+  }
+
+  /** The order board on the mural (#194): today's orders, drawn with the server's dice on the first read of the day. */
+  private onReadOrders(client: VillageClient): void {
+    const doc = this.ownDoc(client)
+    if (!doc) return
+    if (settleOrders(doc, this.deps.now(), this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    client.send(VILLAGE_MSG.orders, { doc, serverTime: this.deps.now() } satisfies OrdersReply)
+  }
+
+  /** Hands over one of today's orders: any hour, only standing by the mural. */
+  private onDeliverOrder(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !isRecord(message) || !Number.isInteger(message.index)) return
+    const index = message.index as number
+    const now = this.deps.now()
+    // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
+    if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
+    const result = atBoard ? deliverOrder(doc, index) : PLACE_REFUSAL.tooFar
+    if (typeof result === 'string') {
+      client.send(VILLAGE_MSG.orders, { doc, serverTime: now, refusal: result } satisfies OrdersReply)
+      return
+    }
+    this.deps.store.markPlayerDirty(doc.id)
+    const npc = doc.orders.list[index]!.npc as keyof typeof ORDER_LINES
+    // While the village sleeps the NPC is in bed: they leave a note on the mural instead of a word.
+    const note = !isVillageOpen(brazilMinuteOfDay(now))
+    const lines = note ? ORDER_NOTES[npc] : ORDER_LINES[npc]
+    const line = Math.floor(this.deps.random() * lines.length)
+    client.send(VILLAGE_MSG.orders, {
+      doc,
+      serverTime: now,
+      delivered: { index, reis: result, line, note },
+    } satisfies OrdersReply)
+  }
+
+  /** The seat's own doc from the store. */
+  private ownDoc(client: VillageClient) {
+    const session = client.userData
+    return session ? this.deps.store.getPlayer(session.auth.playerId) : undefined
   }
 
   /** Dona Cida's forge (#170): a tool one tier up, by day, only standing by her at her anvil. */

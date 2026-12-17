@@ -42,6 +42,8 @@ export interface WorldDebugApi {
   donationButtonOnPage(amount: number): ScreenPoint | null
   /** Where the donation paper's Golden Book plank is on the page (village, #175); null when closed. */
   goldenBookButtonOnPage(): ScreenPoint | null
+  /** Where the order paper's Entregar plank for an order is on the page (village, #194); null when closed or done. */
+  orderDeliverButtonOnPage(index: number): ScreenPoint | null
   /** Where the open forge paper's Forjar plank is on the page (village, #170); null when it cannot be pressed. */
   forgeButtonOnPage(): ScreenPoint | null
   /** Where a cell of the open Bolsa sheet is on the page (village); null when closed. */
@@ -65,6 +67,8 @@ export interface WorldDebugSource {
   /** The open donation paper's button for an amount, in screen px (village, #174). */
   donationButton?: (amount: number) => ScreenPoint | undefined
   goldenBookButton?: () => ScreenPoint | undefined
+  /** The open order paper's Entregar plank for an order, in screen px (village, #194). */
+  orderDeliverButton?: (index: number) => ScreenPoint | undefined
   /** The forge paper's Forjar plank, in screen px (village, #170). */
   forgeButton?: () => ScreenPoint | undefined
   /** A cell of the open Bolsa sheet, in screen px. */
@@ -118,6 +122,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     goldenBookButtonOnPage: () => {
       const at = source.goldenBookButton?.()
+      return at ? screenToPage(game, at) : null
+    },
+    orderDeliverButtonOnPage: (index) => {
+      const at = source.orderDeliverButton?.(index)
       return at ? screenToPage(game, at) : null
     },
     bagCellOnPage: (index) => {

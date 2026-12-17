@@ -21,7 +21,8 @@ const PLANK_CORNER = 8
  * its picture (CutPaper), so a row of small ones fits a paper. It answers on release and shrinks a little when pressed.
  */
 export class PlankButton {
-  private readonly body: Phaser.GameObjects.Container
+  /** The plank and its face, moved and shaken as one. */
+  readonly body: Phaser.GameObjects.Container
   /** The word on the plank, when its face has one. */
   private readonly word: Phaser.GameObjects.BitmapText | undefined
 
