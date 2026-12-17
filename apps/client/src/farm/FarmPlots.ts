@@ -143,7 +143,8 @@ export class FarmPlots {
       }
       if (!this.isPlotAction(action)) return true
       const refusal = this.checkOne(ctx, { u, v, action })
-      return refusal === null || refusal === 'no-energy' || refusal === 'can-empty'
+      // A full Bolsa still offers Colher: the tap says why nothing happens (#410).
+      return refusal === null || refusal === 'no-energy' || refusal === 'can-empty' || refusal === 'bag-full'
     })
   }
 
