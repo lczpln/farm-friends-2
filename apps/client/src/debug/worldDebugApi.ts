@@ -40,6 +40,8 @@ export interface WorldDebugApi {
   dollsDressing(): number
   /** Where the open donation paper's button for an amount is on the page (village, #174); null when closed. */
   donationButtonOnPage(amount: number): ScreenPoint | null
+  /** Where the donation paper's Golden Book plank is on the page (village, #175); null when closed. */
+  goldenBookButtonOnPage(): ScreenPoint | null
 }
 
 declare global {
@@ -58,6 +60,7 @@ export interface WorldDebugSource {
   lighting?: () => LightingState
   /** The open donation paper's button for an amount, in screen px (village, #174). */
   donationButton?: (amount: number) => ScreenPoint | undefined
+  goldenBookButton?: () => ScreenPoint | undefined
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -103,6 +106,10 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     dollsDressing: () => dollsDressing(game),
     donationButtonOnPage: (amount) => {
       const at = source.donationButton?.(amount)
+      return at ? screenToPage(game, at) : null
+    },
+    goldenBookButtonOnPage: () => {
+      const at = source.goldenBookButton?.()
       return at ? screenToPage(game, at) : null
     },
   }

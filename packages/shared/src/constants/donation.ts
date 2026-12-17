@@ -14,3 +14,18 @@ export const VILLAGE_GOALS = [
   { id: 'coreto', reis: 100_000 },
 ] as const
 export type VillageGoalId = (typeof VILLAGE_GOALS)[number]['id']
+
+/**
+ * The Golden Book (#175, docs/design/economy-balance.md "Livro de Ouro"): each tier of a player's own total writes their
+ * name in the chapel's book. Tier n (from `firstTier`) opens at `firstReis` x `growth`^(n - firstTier), rounded to
+ * `roundTo` réis, so a player who gives 10x more is only about 5 tiers ahead. The first tier's number and the rounding
+ * are the owner's pick (pending on #175: tier 1 = 5.000 rounded to 500, as the design table).
+ */
+export const GOLDEN_BOOK = {
+  firstTier: 1,
+  firstReis: 5_000,
+  growth: 1.6,
+  roundTo: 500,
+  /** Lines the book shows when opened (the reader's own line comes below them when it is further down). */
+  shownLines: 8,
+} as const

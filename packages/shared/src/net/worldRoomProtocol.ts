@@ -62,6 +62,10 @@ export const VILLAGE_MSG = {
   donate: 'donate',
   /** server -> client: the doc after the donation and the village's total, or why not. */
   donated: 'donated',
+  /** client -> server: open the chapel's Golden Book (#175), from the donation paper. */
+  readGoldenBook: 'read-golden-book',
+  /** server -> client: the book's first lines and the player's own place in it. */
+  goldenBook: 'golden-book',
 } as const
 
 export interface NpcTalkRequest {
@@ -105,6 +109,23 @@ export interface DonatedReply {
   villageDonated: number
   /** `too-far` away from the box, or the purse is short. */
   refusal?: FarmRefusal | PlaceRefusal
+  /** The Golden Book tier this gift wrote the player's name at (#175); absent when no new tier was reached. */
+  goldenTier?: number
+}
+
+/** A line of the Golden Book as read: the name and the tier (#175). */
+export interface GoldenBookLine {
+  name: string
+  tier: number
+}
+
+export interface GoldenBookReply {
+  /** The book's first lines, highest tier first (GOLDEN_BOOK.shownLines at most). */
+  lines: GoldenBookLine[]
+  /** Where the reader stands in it (1 = first), or null when their name is not written yet. */
+  own: { place: number; tier: number } | null
+  /** Lines in the whole book. */
+  total: number
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

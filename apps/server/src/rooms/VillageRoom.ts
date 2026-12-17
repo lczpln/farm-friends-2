@@ -18,12 +18,15 @@ import {
   isDonationAmount,
   isNearPiece,
   isVillageNpcId,
+  readGoldenBook,
+  writeGoldenBook,
   sellAtStall,
   type ItemStack,
   type NpcSaidReply,
   type StallResultReply,
   type CorrectMessage,
   type DonatedReply,
+  type GoldenBookReply,
   type DocMessage,
   type TimeReply,
   type Location,
@@ -95,6 +98,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
     this.onMessage(VILLAGE_MSG.stallBuy, (client, message) => this.onStallBuy(client, message))
     this.onMessage(VILLAGE_MSG.donate, (client, message) => this.onDonate(client, message))
+    this.onMessage(VILLAGE_MSG.readGoldenBook, (client) => this.onReadGoldenBook(client))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -229,7 +233,13 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       POSITION_SLACK_TILES,
     )
     const refusal = atBox ? donate(doc, village, amount) : PLACE_REFUSAL.tooFar
+    let goldenTier: number | null = null
     if (!refusal) {
+      goldenTier = writeGoldenBook(village.goldenBook, {
+        playerId: session.auth.playerId,
+        name: session.auth.name,
+        donated: doc.donated,
+      })
       this.deps.store.markPlayerDirty(session.auth.playerId)
       this.deps.store.markWorldDirty(VILLAGE_DOC_KEY)
       this.state.donated = village.donated
@@ -240,7 +250,16 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       serverTime: this.deps.now(),
       villageDonated: village.donated,
       refusal: refusal ?? undefined,
+      goldenTier: goldenTier ?? undefined,
     } satisfies DonatedReply)
+  }
+
+  /** The chapel's Golden Book (#175), anywhere in the village: the paper that opens it stands by the box. */
+  private onReadGoldenBook(client: VillageClient): void {
+    const session = client.userData
+    if (!session) return
+    const book = villageDocOf(this.deps.store).goldenBook
+    client.send(VILLAGE_MSG.goldenBook, readGoldenBook(book, session.auth.playerId) satisfies GoldenBookReply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

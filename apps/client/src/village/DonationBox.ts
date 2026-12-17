@@ -1,19 +1,38 @@
 import type { Room } from '@colyseus/sdk'
-import { FARM_REFUSAL, VILLAGE_MSG, type DonateRequest, type DonatedReply, type DonationAmount } from '@ff2/shared'
+import {
+  FARM_REFUSAL,
+  GOLDEN_BOOK,
+  VILLAGE_MSG,
+  goldenTierStart,
+  type DonateRequest,
+  type DonatedReply,
+  type DonationAmount,
+  type GoldenBookReply,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT } from '../constants/donation'
+import {
+  DONATION_FEEL,
+  DONATION_LOOK,
+  DONATION_TEXT,
+  GOLDEN_BOOK_FEEL,
+  GOLDEN_BOOK_ICON,
+  GOLDEN_BOOK_TEXT,
+} from '../constants/donation'
+import { ICONS_KEY } from '../constants/entry'
 import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { FarmHud } from '../ui/FarmHud'
 import { formatReis } from '../ui/formatReis'
+import { iconFrame } from '../ui/icons'
 import { shakeFeel } from '../ui/kit/feel'
 import { FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { DonationPaper, type DonationFigures } from './DonationPaper'
+import { GoldenBookPaper } from './GoldenBookPaper'
 
 export interface DonationBoxParts {
   scene: Phaser.Scene
@@ -40,6 +59,9 @@ export class DonationBox {
   /** The village total the paper last showed, to notice gifts from others while it is open. */
   private seenDonated = 0
   private sending = false
+  /** The chapel's Golden Book (#175): opens where the donation paper stood. */
+  private readonly book: GoldenBookPaper
+  private readingBook = false
 
   constructor(private readonly parts: DonationBoxParts) {
     this.flying = new FlyingIcons(parts.scene, UI_DEPTH + DONATION_LOOK.depth - 1)
@@ -47,31 +69,40 @@ export class DonationBox {
       parts.scene,
       (amount) => this.choose(amount),
       () => parts.audio.play(SOUND.levelUp),
+      () => this.askForBook(),
     )
+    this.book = new GoldenBookPaper(parts.scene, () => this.backFromBook())
     onRoomMessage<DonatedReply>(parts.room, VILLAGE_MSG.donated, (reply) => this.onDonated(reply))
+    onRoomMessage<GoldenBookReply>(parts.room, VILLAGE_MSG.goldenBook, (reply) => this.onBook(reply))
   }
 
   get isOpen(): boolean {
-    return this.paper.isOpen
+    return this.paper.isOpen || this.book.isOpen
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.paper.owns(gameObject)
+    return this.paper.owns(gameObject) || this.book.owns(gameObject)
   }
 
   /** Opens the paper over the box (the farmer stands by it). */
   open(): void {
     const { audio, hud } = this.parts
     this.seenDonated = this.parts.villageDonated()
-    const slot = this.slotOnScreen()
-    this.paper.show({ x: slot.x, y: slot.y - DONATION_LOOK.aboveBox }, hud.bottom, this.figures())
+    this.paper.show(this.paperAnchor(), hud.bottom, this.figures())
     audio.play(SOUND.open)
   }
 
   close(): void {
-    if (!this.paper.isOpen) return
+    if (!this.isOpen) return
     this.paper.hide()
+    this.book.hide()
+    this.readingBook = false
     this.parts.audio.play(SOUND.close)
+  }
+
+  /** The Golden Book's plank on the donation paper, on the screen (scripted checks). */
+  bookButtonCentre(): ScreenPoint | undefined {
+    return this.paper.bookButtonCentre()
   }
 
   /** Each frame: a gift made by someone else in the village shows on an open paper. */
@@ -86,6 +117,61 @@ export class DonationBox {
   /** The paper's button for an amount, on the screen (scripted checks). */
   buttonCentre(amount: DonationAmount): ScreenPoint | undefined {
     return this.paper.buttonCentre(amount)
+  }
+
+  /** Where the papers stand: their bottom middle just above the box's slot. */
+  private paperAnchor(): ScreenPoint {
+    const slot = this.slotOnScreen()
+    return { x: slot.x, y: slot.y - DONATION_LOOK.aboveBox }
+  }
+
+  private askForBook(): void {
+    if (this.readingBook) return
+    this.readingBook = true
+    this.parts.audio.play(SOUND.tap)
+    sendIfOpen(this.parts.room, VILLAGE_MSG.readGoldenBook, {})
+  }
+
+  /** The book's page arrived: it opens where the donation paper stood (unless the papers were closed meanwhile). */
+  private onBook(reply: GoldenBookReply): void {
+    if (!this.readingBook || !this.paper.isOpen) return
+    this.readingBook = false
+    const { doc } = this.parts.store
+    this.paper.hide()
+    this.book.show(this.paperAnchor(), this.parts.hud.bottom, {
+      ...reply,
+      missingForFirst: Math.max(0, goldenTierStart(GOLDEN_BOOK.firstTier) - doc.donated),
+      formatReis,
+    })
+    this.parts.audio.play(SOUND.open)
+  }
+
+  private backFromBook(): void {
+    this.book.hide()
+    this.paper.show(this.paperAnchor(), this.parts.hud.bottom, this.figures())
+    this.parts.audio.play(SOUND.tap)
+  }
+
+  /** A new Golden Book tier (#175): the book pops over the box with the chapter jingle and a toast. */
+  private celebrateTier(tier: number): void {
+    const { scene, audio, toast } = this.parts
+    const at = this.slotOnScreen()
+    const { liftPx, scale, ms } = GOLDEN_BOOK_FEEL.pop
+    const icon = scene.add
+      .image(at.x, at.y, ICONS_KEY, iconFrame(scene, GOLDEN_BOOK_ICON))
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + DONATION_LOOK.depth - 1)
+      .setScale(0)
+    scene.tweens.chain({
+      targets: icon,
+      tweens: [
+        { y: at.y - liftPx, scale, duration: ms, ease: 'Back.easeOut' },
+        { alpha: 0, duration: GOLDEN_BOOK_FEEL.fadeMs, delay: GOLDEN_BOOK_FEEL.holdMs },
+      ],
+      onComplete: () => icon.destroy(),
+    })
+    audio.play(SOUND.chapter)
+    toast.show(GOLDEN_BOOK_TEXT.written(tier), GOLDEN_BOOK_ICON)
   }
 
   private figures(): DonationFigures {
@@ -139,7 +225,8 @@ export class DonationBox {
         audio.playInRow(SOUND.coin)
         if (landed < coins) return
         this.rattle()
-        audio.play(SOUND.confirm)
+        if (reply.goldenTier === undefined) audio.play(SOUND.confirm)
+        else this.celebrateTier(reply.goldenTier)
       },
       DONATION_FEEL.flight,
     )
