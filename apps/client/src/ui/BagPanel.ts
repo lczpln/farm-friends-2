@@ -62,6 +62,11 @@ export interface BagView {
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
   /** A long press (400 ms) on a cell. */
   onLongPress?(entry: BagEntry, centre: { x: number; y: number }): void
+  /**
+   * Rows the grid keeps however few entries show (the Baú's two sides, #410: always their 20 slots, so moving stacks
+   * one tap after another never shrinks the sheet under the finger).
+   */
+  minRows?: number
   /** What the footer teaches while nothing is selected (the forge's Fundir tab: "2 DÃO 1 BARRA", #173). */
   idleFooter?(): { name: string; deal: Deal } | undefined
 }
@@ -302,8 +307,10 @@ export class BagPanel {
     this.entries = view.entries()
     this.keepSelection(view, selectedBefore)
     const { columns } = BAG
-    const empty = this.entries.length === 0
-    const rows = Math.min(this.maxRows(), Math.max(BAG_SHEET_ART.minRows, Math.ceil(this.entries.length / columns)))
+    // A view that keeps its rows shows its empty slots, not the faded icon and line of an empty view.
+    const empty = this.entries.length === 0 && view.minRows === undefined
+    const fewest = Math.max(BAG_SHEET_ART.minRows, view.minRows ?? 0)
+    const rows = Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
     this.slots = empty ? 0 : rows * columns
     this.shown = Math.min(this.entries.length, this.slots)

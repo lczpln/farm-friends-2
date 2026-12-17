@@ -23,6 +23,7 @@ function farmMap(): GameMap {
       { id: 1, piece: FARM_PIECE.well, position: { x: 15, y: 15 }, footprint: [] },
       { id: 2, piece: FARM_PIECE.shippingBox, position: { x: 2, y: 15 }, footprint: [] },
       { id: 3, piece: 'mato', position: { x: 12, y: 2 }, footprint: [] },
+      { id: 4, piece: FARM_PIECE.chest, position: { x: 2, y: 2 }, footprint: [] },
     ],
     spawns: new Map(),
     zones: [
@@ -54,6 +55,13 @@ function farmMap(): GameMap {
 describe('where a command may happen', () => {
   const map = farmMap()
   const till = (u: number, v: number) => ({ type: FARM_COMMAND.till, u, v }) as const
+
+  it('uses the Baú only standing by it (#410)', () => {
+    const store = { type: FARM_COMMAND.guardarNoBau, index: 0 } as const
+    expect(checkPlace(map, { x: 2.5, y: 3 }, store)).toBeNull()
+    expect(checkPlace(map, { x: 9, y: 2 }, store)).toBe(PLACE_REFUSAL.tooFar)
+    expect(checkPlace(map, { x: 9, y: 2 }, { type: FARM_COMMAND.guardarIguais })).toBe(PLACE_REFUSAL.tooFar)
+  })
 
   it('works a field cell from beside it', () => {
     expect(checkPlace(map, { x: 5.5, y: 4.6 }, till(5, 5))).toBeNull()

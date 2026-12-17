@@ -26,6 +26,8 @@ export const FARM_PIECE = {
   shippingBox: 'caixote',
   seedCrate: 'caixote_sementes',
   mailbox: 'caixa-correio',
+  /** The Baú beside the farmhouse door (#410). */
+  chest: 'bau',
 } as const
 
 /** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */

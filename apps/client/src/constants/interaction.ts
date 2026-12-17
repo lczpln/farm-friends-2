@@ -1,4 +1,13 @@
-import { atDensity, TREE_SEED, VILLAGE_PIECE, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
+import {
+  atDensity,
+  FARM_PIECE,
+  TREE_SEED,
+  VILLAGE_PIECE,
+  WILD_SHEETS,
+  WILD_TOOL,
+  ZONE_KIND,
+  type WildTool,
+} from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -43,6 +52,8 @@ export const ACTION = {
   readLetter: 'read-letter',
   /** The kept letters, when every one is read (#289). */
   letters: 'letters',
+  /** Open the Baú beside the house: the Bolsa and the Baú as two tabs (#410). */
+  chest: 'chest',
   /** Give réis at the chapel's donation box in the village (#174). */
   donate: 'donate',
   /** Read the order board on the village mural (#194). */
@@ -96,6 +107,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote_sementes': [ACTION.crateBuy],
   /** The mailbox by the house (#289): "Ler" while a letter is unread, else "Cartas" (FarmTouch keeps the one that fits). */
   'piece:caixa-correio': [ACTION.readLetter, ACTION.letters],
+  /** The Baú beside the farmhouse door (#410): the owner's own; a visitor sees its bubble locked. */
+  [`piece:${FARM_PIECE.chest}`]: [ACTION.chest],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The board at the forge door (#171): orders at any hour. */
@@ -134,6 +147,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'grow-garden': 'Aumentar',
   'read-letter': 'Ler',
   letters: 'Cartas',
+  chest: 'Abrir',
   donate: 'Doar',
   orders: 'Encomendas',
   steal: 'Pegar',
@@ -178,6 +192,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'grow-garden': 'cerca',
   'read-letter': 'carta',
   letters: 'carta',
+  chest: 'bau',
   donate: 'moeda',
   orders: 'carta',
   steal: 'mao-pegar',

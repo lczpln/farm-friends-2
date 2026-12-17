@@ -1,0 +1,42 @@
+{
+ "id": "bau",
+ "label": "baú",
+ "note": "The farm's chest beside the farmhouse door (#410, art/models/bau_base.py, Blender): the farm crate's plank box and dark frame, a rounded lid, two iron straps and a hasp. Preset Aberto (bau-aberto.py) is the lid swung back while the chest screen is open.",
+ "glb": {
+  "file": "models/bau.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Aberto": {
+   "glb": {
+    "file": "models/bau-aberto.glb"
+   }
+  }
+ },
+ "materials": {
+  "tabuas": "tabuas",
+  "madeira-escura": "@madeira-escura",
+  "ferro": "ferro-fino",
+  "fundo": "@contorno",
+  "latao": {
+   "material": "plain",
+   "values": {
+    "color": "@milho",
+    "brightness": -0.12,
+    "amplitude": 0.03
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "baú em 3 tons por material (polish tones 3), plano de propósito como o caixote e os outros adereços pequenos"
+  }
+ ]
+}
