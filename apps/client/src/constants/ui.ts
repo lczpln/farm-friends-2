@@ -306,9 +306,14 @@ export const FLOAT_LABEL = {
   iconGap: atDensity(1),
 } as const
 
-/** The XP a harvest gave: "+12 XP" rises over the stars, then flies into the Nível of the top bar. */
+/**
+ * The XP a harvest gave: "+12 XP" rises over the stars, then flies into the Nível of the top bar. With a rested bonus
+ * (#143) it reads "+24 XP x2" in the ring's lime.
+ */
 export const XP_LABEL = {
-  text: (xp: number) => `+${xp} XP`,
+  text: (xp: number, rested: boolean) => (rested ? `+${xp} XP x2` : `+${xp} XP`),
+  /** Multiplies the HUD face's cream (@janela) into the ring's lime (XP_RING_COLOURS.rested); green is kept whole. */
+  restedTint: 0xc8ff72,
   /** Above the stars' row. */
   above: atDensity(12),
   holdMs: 420,

@@ -44,15 +44,19 @@ export class FloatingLabels {
     })
   }
 
-  /** A label rises from `at`, holds for `holdMs`, then flies in an arc to `to` and runs `onLand` there. */
+  /**
+   * A label rises from `at`, holds for `holdMs`, then flies in an arc to `to` and runs `onLand` there; drawn in
+   * `tint` when given (a rested harvest's lime).
+   */
   riseThenFly(
     message: string,
     at: ScreenPoint,
     to: () => ScreenPoint,
-    timing: { holdMs: number; flyMs: number },
+    timing: { holdMs: number; flyMs: number; tint?: number },
     onLand: () => void = () => {},
   ): void {
     const label = this.show(message, at)
+    if (timing.tint !== undefined) label.text.setTint(timing.tint)
     const top = { x: at.x, y: at.y - FLOAT_LABEL.rise }
     const motion = { rise: 0, fly: 0 }
     this.scene.tweens.chain({
@@ -94,7 +98,7 @@ export class FloatingLabels {
 
   private show(message: string, at: ScreenPoint, iconId?: string): Label {
     const label = this.take()
-    label.text.setText(message).setVisible(true)
+    label.text.setText(message).clearTint().setVisible(true)
     label.hasIcon = iconId !== undefined
     if (iconId) label.icon.setFrame(iconFrame(this.scene, iconId))
     label.icon.setVisible(label.hasIcon)

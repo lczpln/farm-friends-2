@@ -1,3 +1,4 @@
+import { levelSpan, type LevelProgress } from '@ff2/shared'
 import { CLOCK, ENERGY_PER_SEGMENT, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
@@ -56,16 +57,46 @@ export function isDaytime(minuteOfDay: number): boolean {
 }
 
 /** What one pixel of the XP ring is. */
-export type RingPixel = 'none' | 'line' | 'goldLight' | 'gold' | 'goldShade' | 'goldDark' | 'grooveLit' | 'grooveShade'
+export type RingPixel =
+  | 'none'
+  | 'line'
+  | 'goldLight'
+  | 'gold'
+  | 'goldShade'
+  | 'goldDark'
+  | 'restedLight'
+  | 'rested'
+  | 'restedShade'
+  | 'restedDark'
+  | 'grooveLit'
+  | 'grooveShade'
+
+/** Where the rested pool reaches on the ring (#143): from the XP had, 0..1 of the level; past its end the ring is full. */
+export function restedReach(progress: Pick<LevelProgress, 'level' | 'xp' | 'restedXp'>): number {
+  return Math.min(1, Math.max(0, (progress.xp + progress.restedXp) / levelSpan(progress.level)))
+}
+
+/** The pixels of one lit stretch of the ring, from lit to dark. */
+const GOLD_TONES = ['goldLight', 'gold', 'goldShade', 'goldDark'] as const
+const RESTED_TONES = ['restedLight', 'rested', 'restedShade', 'restedDark'] as const
+
+/** A lit stretch's tone (0 lit .. 3 dark) for a pixel whose outward direction meets the light by `light`. */
+function litTone(light: number): 0 | 1 | 2 | 3 {
+  if (light > RING_LIGHT_STEPS.light) return 0
+  if (light > RING_LIGHT_STEPS.mid) return 1
+  if (light > RING_LIGHT_STEPS.shade) return 2
+  return 3
+}
 
 const FULL_TURN = Math.PI * 2
 
 /**
  * The XP ring, pixel by pixel: a dark line inside and out, and between them a band that is gold from the top
- * clockwise up to `share` of the turn and an empty dark groove after it. Gold is lit towards the upper left (the
- * art's light); the groove is a cut, so its upper left side is in shadow.
+ * clockwise up to `share` of the turn, lime from there up to `restedTo` (the rested pool, #143) and an empty dark
+ * groove after it. Gold and lime are lit towards the upper left (the art's light); the groove is a cut, so its upper
+ * left side is in shadow.
  */
-export function ringPixel(x: number, y: number, share: number): RingPixel {
+export function ringPixel(x: number, y: number, share: number, restedTo: number = share): RingPixel {
   const middle = XP_RING.size / 2
   const dx = x + 0.5 - middle
   const dy = y + 0.5 - middle
@@ -76,22 +107,23 @@ export function ringPixel(x: number, y: number, share: number): RingPixel {
   const light = -(dx + dy) / (distance * Math.SQRT2)
   // Clockwise from the top, 0..1 of the turn.
   const turn = ((Math.atan2(dx, -dy) + FULL_TURN) % FULL_TURN) / FULL_TURN
-  if (turn >= share) return light > 0 ? 'grooveShade' : 'grooveLit'
-  if (light > RING_LIGHT_STEPS.light) return 'goldLight'
-  if (light > RING_LIGHT_STEPS.mid) return 'gold'
-  if (light > RING_LIGHT_STEPS.shade) return 'goldShade'
-  return 'goldDark'
+  if (turn < share) return GOLD_TONES[litTone(light)]
+  if (turn < restedTo) return RESTED_TONES[litTone(light)]
+  return light > 0 ? 'grooveShade' : 'grooveLit'
 }
 
 const BYTE = 255
 const CHANNELS = 4
 
-/** Paints the XP ring at `share` into RGBA pixels XP_RING.size wide (the medal's ring, or a full one for the level-up). */
-export function paintRing(data: Uint8ClampedArray, share: number): void {
+/**
+ * Paints the XP ring at `share`, rested lime up to `restedTo`, into RGBA pixels XP_RING.size wide (the medal's ring,
+ * or a full one for the level-up).
+ */
+export function paintRing(data: Uint8ClampedArray, share: number, restedTo: number = share): void {
   for (let y = 0; y < XP_RING.size; y++) {
     for (let x = 0; x < XP_RING.size; x++) {
       const i = (y * XP_RING.size + x) * CHANNELS
-      const kind = ringPixel(x, y, share)
+      const kind = ringPixel(x, y, share, restedTo)
       if (kind === 'none') {
         data[i + 3] = 0
         continue

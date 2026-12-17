@@ -1,6 +1,7 @@
+import { levelSpan } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { XP_RING } from '../../constants/hud'
-import { energySegments, isDaytime, ringPixel, segmentSpans } from './hudMath'
+import { energySegments, isDaytime, restedReach, ringPixel, segmentSpans } from './hudMath'
 
 describe('energy bar', () => {
   it('cuts the energy into segments of ten, the last one part full', () => {
@@ -36,6 +37,21 @@ describe('XP ring', () => {
     expect(ringPixel(top.x, top.y, 0.1)).toMatch(/^gold/)
     expect(ringPixel(bottom.x, bottom.y, 0.4)).toMatch(/^groove/)
     expect(ringPixel(bottom.x, bottom.y, 0.6)).toMatch(/^gold/)
+  })
+
+  it('shows the rested pool in lime from the gold to where it reaches, and nothing without one', () => {
+    expect(ringPixel(top.x, top.y, 0, 0.1)).toMatch(/^rested/)
+    expect(ringPixel(bottom.x, bottom.y, 0.1, 0.6)).toMatch(/^rested/)
+    expect(ringPixel(bottom.x, bottom.y, 0.1, 0.4)).toMatch(/^groove/)
+    expect(ringPixel(bottom.x, bottom.y, 0.6, 0.9)).toMatch(/^gold/)
+    expect(ringPixel(bottom.x, bottom.y, 0.1)).toMatch(/^groove/)
+  })
+
+  it('reaches the rest of the ring when the rested pool passes the level end', () => {
+    const span = levelSpan(5)
+    expect(restedReach({ level: 5, xp: span / 4, restedXp: span / 4 })).toBe(0.5)
+    expect(restedReach({ level: 5, xp: span / 2, restedXp: span })).toBe(1)
+    expect(restedReach({ level: 5, xp: span / 4, restedXp: 0 })).toBe(0.25)
   })
 
   it('leaves the medal inside and the corners outside empty', () => {
