@@ -1,0 +1,59 @@
+{
+ "id": "mina-escada",
+ "label": "escada da mina",
+ "note": "The stair down in A Lavra (#186, art/models/mina-escada.py): a square shaft in the floor with a timber collar, a wooden ladder leaning on its far wall. Preset Buraco: the same shaft without the ladder.",
+ "footprint": false,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "o buraco sem escada é quase todo o fundo escuro, liso de propósito: poucos tons, como a fenda da caixa de doação"
+  }
+ ],
+ "glb": {
+  "file": "models/mina-escada.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "fundo": "@contorno",
+  "parede": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-1",
+    "amplitude": 0.05
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "escada": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "parede-sombra": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra-3",
+    "amplitude": 0.05
+   }
+  }
+ },
+ "presets": {
+  "Buraco": {
+   "glb": {
+    "file": "models/mina-escada-buraco.glb"
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}
