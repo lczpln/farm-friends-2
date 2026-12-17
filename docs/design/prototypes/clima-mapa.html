@@ -100,14 +100,19 @@ const K=Object.assign({ev:1.81332,tr:2.02552,qxB:8.0176,qxA:5.44958,qxN:4.0,rx:0
 let r=seed>>>0||1;const rnd=()=>{r^=r<<13;r>>>=0;r^=r>>17;r^=r<<5;r>>>=0;return r/4294967296};
 const qs=T=>3.8*Math.exp(17.27*T/(T+237.3));
 const dewPt=q=>{const g=Math.log(Math.max(.05,q)/3.8);return 237.3*g/(17.27-g)};
-const riverX=y=>22+2.2*Math.sin(y*.45);
+// The owner's drawn world (#299), the same rule as packages/shared/src/world: blocks serra, campo, rio, mata in one
+// column on the west, the village in the middle, the stream and the Morro de todos (shared forest) to the east.
+const BLK=['serra','campo','rio','mata'],BF={serra:.4,campo:.15,rio:.35,mata:.9};
+function place(x,y){const dx=x+.5-7.5,dy=y+.5,inR=(a,b,c,d)=>dx>=a&&dx<=b&&dy>=c&&dy<=d;
+ if(inR(10.6,13.2,2.1,16.7))return{b:'mata',elev:0,water:.05,f:.9,hill:true};
+ if(inR(1.6,4.1,4.1,14.1)){const b=BLK[Math.min(3,Math.floor((dy-4.1)/2.5))];return{b,elev:b==='serra'?.3:0,water:b==='rio'?.4:.05,f:BF[b],hill:false}}
+ if(inR(5.1,8.1,7.6,10.6))return{b:'campo',elev:0,water:.05,f:.1,hill:false};
+ if(dy>=2.3&&dy<=16.5&&Math.abs(dx-(9.3-.6*Math.cos((dy-8.5)*.3)))<.75)return{b:'rio',elev:0,water:.7,f:.35,hill:false};
+ return{b:'campo',elev:0,water:.05,f:.15,hill:false}}
 const cells=[];
 for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
- const n=Math.sin(x*.7+y*.3)*.8+Math.sin(x*.23-y*.61)*1.1;
- const dr=Math.abs(x-riverX(y)),dm=Math.hypot(x-16,(y-10)*1.2)+n,ds=Math.hypot(x-6,(y-6)*1.1)+n;
- let b='campo';if(ds<5.5)b='serra';else if(dr<1.6)b='rio';else if(dm<6.5)b='mata';
- const elev=b==='serra'?Math.max(.3,1-ds/6):0;
- cells.push({x,y,b,elev,water:b==='rio'?(dr<.8?.7:.4):.05,f:b==='mata'?.9:b==='serra'?.4:b==='rio'?.35:.15,
+ const {b,elev,water,f,hill}=place(x,y);
+ cells.push({x,y,b,elev,water,f,hill,
   T:22,Tu:12,q:10,qu:6,c:0,s:.5,u:0,v:0,F:0,rain:0,rainY:0,rain30:[],dew:0,frost:0,cc:0,base:0,rd:0,dry:0,mx:0})}
 for(const c of cells)c.f0=c.f;
 const at=(x,y)=>cells[Math.max(0,Math.min(GH-1,y))*GW+Math.max(0,Math.min(GW-1,x))];

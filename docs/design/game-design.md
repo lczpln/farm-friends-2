@@ -107,7 +107,13 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   when it completes, the Festa da Colheita returns as an event.
 - **World and travel (decided):** every farm has a fixed **in-game** coordinate (a simulated "lat/long" on the game world map, never the
   player's real location) in the world database, inside
-  their biome's region; weather, deforestation and geology use it (the physical world). Leaving the farm, the
+  their biome's block of the world map; weather, deforestation and geology use it (the physical world).
+  **The owner's drawn map is the game world** (2026-12-16, #299; shared `world/`): the four biome blocks stand in
+  one column on the west, north to south serra, campo, rio, mata; the village is in the middle (its point is the
+  centre of cell (14, 9), 72.5 km east and 47.5 km south of the north-west corner); a stream runs north-south east
+  of the village, crossed by a bridge to the Morro de todos, the shared forest strip; the sea is about 50 km east
+  of the forest (the grid's east edge). A new farm takes the free point of its biome's block nearest the block's
+  centre, at least 1 km from every other farm, so friends of one biome are neighbours. Leaving the farm, the
   player sees a map built for them: **friends appear as neighbours along the road**, same-biome friends closest,
   friends of other biomes farther (a longer trip, where the horse helps); trip length follows the real distance
   between coordinates. The village is the hub, the same distance from everyone.
@@ -132,8 +138,11 @@ temperature, humidity, condensation and wind. Everything starts neutral and sett
 Prototype (one simulated year, deforestation slider, instrument readings per day):
 [Protótipo de clima](https://claude.ai/artifact/P3ww6FQU4mrJTpcWXcTUGE), source `docs/design/prototypes/clima.html`.
 
-- **World grid (decided):** the region is a grid of sky cells (prototype 32 x 20). Biomes are regions of that map;
-  a new farm gets the next free coordinate inside its biome's region, so farms of a biome sit near each other. Each
+- **World grid (decided):** the world is a grid of 32 x 20 sky cells of 5 km (160 x 100 km); `WorldPoint` is in km
+  from the north-west corner. The owner's drawn layout (#299, `packages/shared/src/world/worldConstants.ts`) gives
+  each cell its place (biome block, village, stream, Morro de todos, open campo), biome, elevation (serra 0.3),
+  water and starting tree cover `f0`; the serra is a low hill, so it throws no rain shadow on the blocks below.
+  A new farm gets the free point nearest its biome block's centre, so farms of a biome sit near each other. Each
   cell computes evaporation from what is inside it (trees, water, wet plots, bare soil). Stepped on the server
   (1 min); a pure function `stepWeather(state, dt)` in `packages/shared` with tests.
 - **Two air layers** (ground and aloft). Clouds form only when air rises and cools to its dew point; cloud base
