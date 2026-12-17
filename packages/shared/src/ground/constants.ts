@@ -30,8 +30,18 @@ export function terrainsMeet(a: GroundTerrain, b: GroundTerrain): boolean {
 /** States: the same ground in another look, with the same borders. */
 export const GROUND_STATE = {
   wet: 'molhada',
+  /** Wet with dry patches: the water is past half, so the plot may be watered again (#152, #153). */
+  drying: 'secando',
 } as const
 export type GroundState = (typeof GROUND_STATE)[keyof typeof GROUND_STATE]
+
+/** How much water a tilled cell holds, as it shows: dry, drying (may be watered again) or wet. Higher is wetter. */
+export const SOIL_WATER = {
+  dry: 0,
+  drying: 1,
+  wet: 2,
+} as const
+export type SoilWater = (typeof SOIL_WATER)[keyof typeof SOIL_WATER]
 
 /** A tile meets at most this many terrains at its corners (atelier draws pairs, never three). */
 export const MAX_TERRAINS_PER_TILE = 2

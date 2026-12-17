@@ -6,6 +6,8 @@ export const DEPTH = {
   /** The bank of earth under the map's front edges (world/GroundBanks), behind the ground. */
   groundBanks: -1,
   ground: 0,
+  /** A cell's old ground tile fading out over its new one (world/GroundFade). */
+  groundFade: 0.5,
   shadows: 1,
   /** The stream's glints and fish rings: on the water, under everything standing. */
   waterLife: 1.6,

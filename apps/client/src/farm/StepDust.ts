@@ -1,11 +1,11 @@
-import { GROUND_TERRAIN, type Ground } from '@ff2/shared'
+import { GROUND_TERRAIN, SOIL_WATER, type Ground } from '@ff2/shared'
 import { STEP_DUST_BACK_TILES } from '../constants/character'
 import { EFFECT } from '../constants/effects'
 import type { WorkEffects } from './WorkEffects'
 
 /**
  * A small puff a little behind the farmer's foot on each step, so it reads as kicked up: dust on earth and dry tilled
- * soil, a flick of blades on grass, nothing on wet soil.
+ * soil, a flick of blades on grass, nothing on damp (wet or drying) soil.
  */
 export class StepDust {
   private lastU = Number.NaN
@@ -23,7 +23,7 @@ export class StepDust {
     this.lastV = v
     const cellU = Math.floor(u)
     const cellV = Math.floor(v)
-    if (this.ground.isWet(cellU, cellV)) return
+    if (this.ground.waterAt(cellU, cellV) !== SOIL_WATER.dry) return
     const effect = this.ground.terrainOf(cellU, cellV) === GROUND_TERRAIN.grass ? EFFECT.stepGrass : EFFECT.stepDust
     this.effects.playAtPoint(effect, u + backU, v + backV)
   }

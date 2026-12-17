@@ -23,7 +23,7 @@ export type FarmerState = SchemaType<typeof FarmerState>
 export const PlotState = schema(
   {
     tilled: t.boolean(),
-    wet: t.boolean(),
+    water: t.uint8(),
     cropId: t.string(),
     stage: t.string(),
   },
