@@ -54,12 +54,9 @@ export interface FarmDebugParts {
   labels: FloatingLabels
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
-<<<<<<< HEAD
   /** The hoe's and the can's work area (#401). */
   area: AreaControl | undefined
-=======
   mailbox: FarmMailbox | undefined
->>>>>>> origin/main
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */

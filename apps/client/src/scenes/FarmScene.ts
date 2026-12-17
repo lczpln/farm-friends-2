@@ -615,11 +615,8 @@ export class FarmScene extends Phaser.Scene {
       toast: this.ui.toast,
       danilo: () => this.danilo,
       tour: () => this.tour,
-<<<<<<< HEAD
       area: () => this.areaControl,
-=======
       mailbox: () => this.mailbox,
->>>>>>> origin/main
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -766,11 +763,8 @@ export class FarmScene extends Phaser.Scene {
     labels: this.ui.labels,
     gardenGate: this.gardenGate,
     tour: this.tour,
-<<<<<<< HEAD
     area: this.areaControl,
-=======
     mailbox: this.mailbox,
->>>>>>> origin/main
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */

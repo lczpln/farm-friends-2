@@ -122,17 +122,11 @@ export interface JoinFarmRequest {
   startAt?: { x: number; y: number }
   /**
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
-<<<<<<< HEAD
-   * réis, to test what a Nível or a purse unlocks without playing for days; `tiers` gives the hoe and the can that
-   * tier (#401: their work areas), as the forge would.
-   */
-  startAs?: { level?: number; reis?: number; tiers?: Partial<Record<AreaTool, number>> }
-=======
    * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
-   * about that unlock as if before the last midnight, so the joining round puts it in the mailbox.
+   * about that unlock as if before the last midnight, so the joining round puts it in the mailbox; `tiers` gives the
+   * hoe and the can that tier (#401: their work areas), as the forge would.
    */
-  startAs?: { level?: number; reis?: number; letter?: string }
->>>>>>> origin/main
+  startAs?: { level?: number; reis?: number; letter?: string; tiers?: Partial<Record<AreaTool, number>> }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
 }

@@ -13,11 +13,8 @@ import {
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
-<<<<<<< HEAD
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
-=======
 import { deliverLetters, readLetter } from '../mail/letters'
->>>>>>> origin/main
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'

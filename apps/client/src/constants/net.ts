@@ -26,13 +26,10 @@ export const DEV_START_PARAM = 'inicio'
 /** A dev build starts the owner at a Nível and with some réis: `?nivel=5&reis=500` (Lucas, 2026-12-15). */
 export const DEV_LEVEL_PARAM = 'nivel'
 export const DEV_REIS_PARAM = 'reis'
-<<<<<<< HEAD
 /** Dev-login builds: the hoe's and the can's tiers, `enxada:1,regador:3` (#401). */
 export const DEV_TIERS_PARAM = 'ferramentas'
-=======
 /** A dev build has Tio Cedinho's letter about an unlock waiting in the mailbox: `?carta=galinheiro` (#289). */
 export const DEV_LETTER_PARAM = 'carta'
->>>>>>> origin/main
 /** Scripted checks (`?debug`) start past Tio Cedinho's tour (#137); `?debug&tour` keeps it, to check the tour itself. */
 export const DEV_TOUR_PARAM = 'tour'
 
