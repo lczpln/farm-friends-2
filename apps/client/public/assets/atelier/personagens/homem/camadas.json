@@ -2,12 +2,12 @@
  "character": "homem",
  "variant": null,
  "frameArt": [
-  121,
-  101
+  125,
+  109
  ],
  "pivot": [
-  60,
-  69
+  62,
+  77
  ],
  "pixelScale": 2,
  "rows": [
