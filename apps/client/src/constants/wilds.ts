@@ -309,6 +309,8 @@ export interface GrowPop {
 export const TREE_GROW_FEEL = {
   pop: { fromScale: 0.85, ms: 260, ease: 'Back.Out' } as GrowPop,
   puffs: { effect: EFFECT.dust, count: 5, spreadTiles: 0.5, scale: 1.4 } as AppearPuffs,
+  /** Handfuls of leaves shaken loose, each a blow's worth (critic r2: one handful hardly showed at 1x). */
+  leafShakes: 2,
 } as const
 
 export const WILD_APPEAR_FEEL = {

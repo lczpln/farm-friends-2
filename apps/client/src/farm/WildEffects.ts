@@ -54,7 +54,7 @@ export class WildEffects {
   /** A stump's sapling became its tree on screen (#149): it swells to its new crown in bigger dust, leaves shaken loose. */
   treeGrew(image: Phaser.GameObjects.Image, foot: Vec2): void {
     this.pop(image, foot, TREE_GROW_FEEL.pop, TREE_GROW_FEEL.puffs)
-    this.shakeLeavesLoose(image)
+    for (let i = 0; i < TREE_GROW_FEEL.leafShakes; i++) this.shakeLeavesLoose(image)
   }
 
   private pop(image: Phaser.GameObjects.Image, foot: Vec2, feel: GrowPop, puffs: AppearPuffs | null): void {
