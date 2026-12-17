@@ -109,6 +109,31 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(seedsBefore + 1)
 })
 
+test('a letter in the mailbox: the flag and balloon show it, Ler opens it, reading it drops the flag (#289)', async ({
+  page,
+}) => {
+  // Tio Cedinho's letter about the coop waits: the seat's first round put it in the mailbox by the house.
+  await openGame(page, `${startingAt(16.5, 13.5)}&carta=galinheiro`)
+  await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits && window.__ff2!.mailbox().bagEnvelope)
+  // A point on the mailbox's sprite, a little above its foot.
+  await tapTile(page, 14.3, 11.8)
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
+  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
+  const read = await bubbleOf(page, 'read-letter')
+  await page.mouse.click(read.x, read.y)
+  await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen)
+  // Still unread while it is on show; a tap folds it away, and then the balloon pops and the flag drops.
+  expect(await api(page, () => window.__ff2!.mailbox().letterWaits)).toBe(true)
+  const middle = await api(page, () => window.__ff2!.tileToPage(16.5, 13.5))
+  await page.mouse.click(middle.x, middle.y)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen && !window.__ff2!.mailbox().letterWaits)
+  expect(await api(page, () => window.__ff2!.mailbox().bagEnvelope)).toBe(false)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  // Read for good: the mailbox now offers the kept letters.
+  await tapTile(page, 14.3, 11.8)
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
+})
+
 test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)

@@ -130,6 +130,13 @@ it was drawn by the same artist as that house.
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
   (05:00 Brasília) and their hits per rock, so never keep breakable state in the room. Ores: items `minerio-*`, kind `ore`.
 - Chicken coop rules (#228, #204, PlayerDoc v10): `PlayerDoc.coop` (`size` 0 = not built, `hens` each with one feeder `slot`, a `streak` and a `nest` egg tier, `silo`, `mealDay`). Rules in `packages/shared/src/coop/` (numbers in `constants/coop.ts`): `alimentar`/`pegarOvo`/`guardarNoSilo` commands; the night meal runs in the farm `tick` once per Brasília midnight passed (`settleCoop`): a fed hen's streak +1 and an egg of the streak's tier if her nest is empty, an unfed hen's streak goes to 0, then the silo fills empty slots. Items `racao` (not sold) and `ovo` (quality tiers, shipped like crops). `grindFeed` is the grinder rule, not a command until the grinder exists (#244). The room state's `hens` shows each hen's feeder and egg to visitors.
+- Mailbox letters (#289, PlayerDoc v11): an NPC's news waits in `pendingLetters` (`queueLetter`, shared `mail/letters.ts`; which
+  unlocks write is #290) until Danilo's next midnight round, which puts one letter per NPC in `mailbox` (the last 20) in the
+  farm `tick`, also while the player is away; with the owner on the farm the room holds them (`holdLetters`) and Danilo walks
+  on from the box to the mailbox (`DaniloVisit` stops) and delivers there. `readLetter {id}` only standing by the mailbox. The
+  text is written by the client from `from` + `unlocks` (`ui/letter/letterText.ts`, provisional until #290); the sender's head
+  is cut at run time from their look in the NPC table (`ui/letter/npcHead.ts`). Owner only: flag up + envelope balloon
+  (`farm/MailboxSigns`), the Bolsa's envelope pip, "Ler"/"Cartas" bubbles (`farm/FarmMailbox`). Dev: `?carta=<unlock>`.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
   `cerca-lado_desce-esquerda` down-left, `cerca-canto_<fundo|direita|frente|esquerda>` the corners. A run is 52 art
   units = 1.15 tiles (a tile's side is 32 * sqrt 2 art units on the ground).

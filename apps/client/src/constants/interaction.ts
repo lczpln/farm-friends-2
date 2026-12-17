@@ -33,6 +33,10 @@ export const ACTION = {
   travel: 'travel',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
+  /** Open the newest unread letter in the mailbox (#289). */
+  readLetter: 'read-letter',
+  /** The kept letters, when every one is read (#289). */
+  letters: 'letters',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -72,6 +76,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
   'piece:caixote_sementes': [ACTION.crateBuy],
+  /** The mailbox by the house (#289): "Ler" while a letter is unread, else "Cartas" (FarmTouch keeps the one that fits). */
+  'piece:caixa-correio': [ACTION.readLetter, ACTION.letters],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
@@ -99,6 +105,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'grow-garden': 'Aumentar',
+  'read-letter': 'Ler',
+  letters: 'Cartas',
 }
 
 /**
@@ -127,6 +135,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'semente',
   travel: 'mapa',
   'grow-garden': 'cerca',
+  'read-letter': 'carta',
+  letters: 'carta',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

@@ -76,9 +76,10 @@ export interface JoinFarmRequest {
   startAt?: { x: number; y: number }
   /**
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
-   * réis, to test what a Nível or a purse unlocks without playing for days.
+   * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
+   * about that unlock as if before the last midnight, so the joining round puts it in the mailbox.
    */
-  startAs?: { level?: number; reis?: number }
+  startAs?: { level?: number; reis?: number; letter?: string }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
 }

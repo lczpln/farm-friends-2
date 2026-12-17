@@ -5,6 +5,7 @@ import { BAG, BAG_BUTTON, BAG_LAYER, BAG_TAB_ICON, UI_DEPTH } from '../../consta
 import { DropShadow } from '../hud/DropShadow'
 import { iconFrame } from '../icons'
 import { Pip } from '../kit/Pip'
+import { LetterPip } from './LetterPip'
 
 /**
  * The Bolsa button (critique 04): the Nível medal's wood disc at the bottom right with the bag on it. Wood is what is
@@ -16,6 +17,7 @@ export class BagButton {
   private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
   private readonly pip: Pip
+  private readonly letterPip: LetterPip
   /** The disc's resting top left (the hop moves it and comes back here). */
   private rest = { x: 0, y: 0 }
 
@@ -33,6 +35,7 @@ export class BagButton {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + BAG_LAYER.buttonIcon)
     this.pip = new Pip(scene, BAG_BUTTON.pip, UI_DEPTH + BAG_LAYER.pip)
+    this.letterPip = new LetterPip(scene, UI_DEPTH + BAG_LAYER.pip)
     this.disc
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.squash())
@@ -98,6 +101,16 @@ export class BagButton {
     return { x: this.rest.x, y: this.rest.y - BAG_BUTTON.mouthAbove }
   }
 
+  /** A letter waits in the mailbox (#289): a tiny envelope on the rim until it is read. */
+  letterWaiting(waiting: boolean): void {
+    this.letterPip.set(waiting)
+  }
+
+  /** Whether the envelope shows (scripted checks). */
+  get showsLetter(): boolean {
+    return this.letterPip.visible
+  }
+
   /** The bag was opened: nothing is new any more. */
   seen(): void {
     this.pip.hide()
@@ -118,5 +131,6 @@ export class BagButton {
     this.shadow.follow()
     this.icon.setPosition(x, y)
     this.pip.setPosition(x + BAG_BUTTON.pip.offsetX, y + BAG_BUTTON.pip.offsetY)
+    this.letterPip.follow(x, y)
   }
 }

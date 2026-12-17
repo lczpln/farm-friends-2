@@ -22,6 +22,8 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
+import { FarmMailbox } from '../farm/FarmMailbox'
+import { ownFarmerName } from '../net/ownFarmerName'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
@@ -113,6 +115,8 @@ export class FarmScene extends Phaser.Scene {
   private danilo: DaniloOnFarm | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
+  /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
+  private mailbox: FarmMailbox | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -355,6 +359,22 @@ export class FarmScene extends Phaser.Scene {
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
+    if (session.canWork) {
+      const mailbox = new FarmMailbox({
+        scene: this,
+        session,
+        store: this.store,
+        image: pieceImages.find((image) => image.name === FARM_PIECE.mailbox),
+        bag: this.ui.bag,
+        playerName: () => ownFarmerName(this.room),
+        play: (id) => this.ui.audio.play(id),
+      })
+      this.mailbox = mailbox
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        mailbox.destroy()
+        this.mailbox = undefined
+      })
+    }
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
     this.clearing.reblockGround()
     if (session.canWork) {
@@ -481,6 +501,7 @@ export class FarmScene extends Phaser.Scene {
       takenOver: this.ui.takenOver,
       danilo: () => this.danilo,
       tour: () => this.tour,
+      mailbox: () => this.mailbox,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -624,6 +645,7 @@ export class FarmScene extends Phaser.Scene {
     costTag: this.ui.costTag,
     gardenGate: this.gardenGate,
     tour: this.tour,
+    mailbox: this.mailbox,
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */

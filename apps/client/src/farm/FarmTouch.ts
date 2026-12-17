@@ -1,4 +1,12 @@
-import { doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import {
+  doorCentre,
+  FARM_PIECE,
+  WATERING_CAN_CHARGES,
+  worldToTile,
+  vec2,
+  type GameMap,
+  type MapDoor,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -45,6 +53,10 @@ import type { FarmSites } from './FarmSites'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
+import type { FarmMailbox } from './FarmMailbox'
+
+/** The mailbox's bubbles target (#289). */
+const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -83,6 +95,8 @@ export interface FarmTouchParts {
   tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: () => GardenGate | undefined
+  /** The owner's mailbox and its letters (#289). */
+  mailbox: () => FarmMailbox | undefined
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */
   playBlocked: () => boolean
   /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
@@ -116,7 +130,8 @@ export class FarmTouch {
         p.takenOver.owns(o) ||
         (p.danilo()?.owns(o) ?? false) ||
         (p.tour()?.owns(o) ?? false) ||
-        (p.gardenGate()?.owns(o) ?? false),
+        (p.gardenGate()?.owns(o) ?? false) ||
+        (p.mailbox()?.owns(o) ?? false),
     )
   }
 
@@ -225,6 +240,9 @@ export class FarmTouch {
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
+    else if (choice.action === ACTION.readLetter) {
+      p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
+    } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -270,7 +288,14 @@ export class FarmTouch {
       // The garden is as big as it gets: the sign only offers the walk.
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
+    if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  /** The mailbox offers "Ler" while a letter is unread, else "Cartas" (#289). */
+  private mailboxTarget(target: Interactable): Interactable {
+    const hidden = this.parts.mailbox()?.hasUnread ? ACTION.letters : ACTION.readLetter
+    return { ...target, actions: target.actions.filter((action) => action !== hidden) }
   }
 
   /** A plot's bubbles: the actions that fit its state, and the crop standing there outlined with the cell. */

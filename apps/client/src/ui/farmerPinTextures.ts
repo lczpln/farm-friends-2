@@ -61,22 +61,49 @@ function outsideCircle(scene: Phaser.Scene, radius: number): Phaser.GameObjects.
   return g
 }
 
+/** A head cut round from a baked look: the texture to make, its radius, and where in the look's frame to cut. */
+export interface HeadCut {
+  key: string
+  radius: number
+  /** The baked look and its frame (a standing pose facing the viewer). */
+  lookKey: string
+  frame: string
+  /** Where the foot is inside the frame. */
+  footX: number
+  footY: number
+  /** The cut's middle, this far below the top of the head. */
+  focusBelowHead: number
+}
+
 /**
- * Paints the farmer's head, cut round, from their baked look (a GPU texture, so it is stamped, not copied by the
- * CPU). `footX/footY` is where the foot is inside the frame. Painted again when the look changes.
+ * Paints a character's head, cut round, from their baked look (a GPU texture, so it is stamped, not copied by the
+ * CPU): the farmer pin's portrait, a letter's sender (#289). Painted again when called again.
  */
-export function paintFarmerPortrait(scene: Phaser.Scene, lookKey: string, footX: number, footY: number): void {
-  const radius = FARMER_PIN.portraitRadius
-  if (scene.textures.exists(FARMER_PIN.portraitKey)) scene.textures.remove(FARMER_PIN.portraitKey)
-  const texture = scene.textures.addDynamicTexture(FARMER_PIN.portraitKey, radius * 2, radius * 2)
-  if (!texture) throw new Error(`cannot make texture "${FARMER_PIN.portraitKey}"`)
-  const focusY = footY - FARMER_HEAD_ABOVE_FOOT + FARMER_PIN.portraitFocusBelowHead
-  texture.stamp(lookKey, FARMER_PIN.portraitFrame, Math.round(radius - footX), Math.round(radius - focusY), {
+export function paintHeadPortrait(scene: Phaser.Scene, cut: HeadCut): void {
+  const { key, radius } = cut
+  if (scene.textures.exists(key)) scene.textures.remove(key)
+  const texture = scene.textures.addDynamicTexture(key, radius * 2, radius * 2)
+  if (!texture) throw new Error(`cannot make texture "${key}"`)
+  const focusY = cut.footY - FARMER_HEAD_ABOVE_FOOT + cut.focusBelowHead
+  texture.stamp(cut.lookKey, cut.frame, Math.round(radius - cut.footX), Math.round(radius - focusY), {
     originX: 0,
     originY: 0,
   })
-  const cut = outsideCircle(scene, radius)
-  texture.erase(cut, 0, 0)
+  const outside = outsideCircle(scene, radius)
+  texture.erase(outside, 0, 0)
   texture.render()
-  cut.destroy()
+  outside.destroy()
+}
+
+/** Paints the farmer pin's head from the farmer's baked look; `footX/footY` is where the foot is inside the frame. */
+export function paintFarmerPortrait(scene: Phaser.Scene, lookKey: string, footX: number, footY: number): void {
+  paintHeadPortrait(scene, {
+    key: FARMER_PIN.portraitKey,
+    radius: FARMER_PIN.portraitRadius,
+    lookKey,
+    frame: FARMER_PIN.portraitFrame,
+    footX,
+    footY,
+    focusBelowHead: FARMER_PIN.portraitFocusBelowHead,
+  })
 }

@@ -32,6 +32,8 @@ export interface DebugApi {
   gardenBusy(): boolean
   /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the Pular button on the page. */
   tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
+  /** The mailbox (#289): its flag and balloon say a letter waits, the Bolsa wears the envelope, a letter is open. */
+  mailbox(): { letterWaits: boolean; bagEnvelope: boolean; sheetOpen: boolean }
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   /** water: SoilWater (0 dry, 1 drying, 2 wet). */
@@ -153,6 +155,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const tour = scene.debugView.tour
       return { step: tour.step ?? null, hand: tour.hand, skipOnPage: tour.skip ? screenToPage(tour.skip) : null }
     },
+    mailbox: () => scene.debugView.mailbox,
     gardenSignOnPage: () => {
       const centre = scene.debugView.gardenSignCentre()
       return centre ? worldToPage(centre.x, centre.y) : null
