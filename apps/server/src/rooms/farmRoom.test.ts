@@ -14,6 +14,11 @@ import {
   MAP_SPAWN,
   TRAVEL_MSG,
   VILLAGE_ROOM_JOIN_PATH,
+  VILLAGE_DOC_KEY,
+  VILLAGE_MSG,
+  VILLAGE_PIECE,
+  type DonatedReply,
+  type VillageDoc,
   MINE_ROOM_JOIN_PATH,
   MINE_MSG,
   MINE_OPEN_LEVEL,
@@ -104,6 +109,8 @@ interface RoomState {
   gardenCols: number
   gardenRows: number
   layout: string
+  /** Village rooms only (#174). */
+  donated: number
 }
 
 let url = ''
@@ -1126,6 +1133,54 @@ describe('village rooms', () => {
       // Leaving the village without the gate keeps where the player stood there.
       await biaVillage.leave()
       expect(store.getPlayer(bia.id)!.location.mapId).toBe(MAP_ID.village)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "takes réis at the chapel's donation box at night, only by the box, for the player and the whole village (#174)",
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(23)
+      const ana = await newFarmer('AnaDoa', 'Sítio da Ana Doa')
+      const rui = await newFarmer('RuiDoa', 'Sítio do Rui Doa')
+      const box = maps.village.pieces.find((piece) => piece.piece === VILLAGE_PIECE.donationBox)!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(ana.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      store.getPlayer(ana.id)!.wallet.reis = 1_150
+      store.getPlayer(rui.id)!.location = { mapId: MAP_ID.village, ...arrival }
+      const villageBefore = store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)?.donated ?? 0
+
+      const anaVillage = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const ruiVillage = await joinRoom(rui.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<DonatedReply>(anaVillage, VILLAGE_MSG.donated)
+      // At the gate, far from the chapel: refused, nothing taken.
+      anaVillage.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await answers.next()).refusal).toBe('too-far')
+      expect(store.getPlayer(ana.id)!.wallet.reis).toBe(1_150)
+      await anaVillage.leave()
+
+      // By the box, at 23:00: it takes 1,000 then 100; a third gift is more than the purse holds.
+      store.getPlayer(ana.id)!.location = { mapId: MAP_ID.village, x: box.position.x, y: box.position.y + 1 }
+      const atBox = await joinRoom(ana.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const gifts = inbox<DonatedReply>(atBox, VILLAGE_MSG.donated)
+      atBox.send(VILLAGE_MSG.donate, { amount: 1_000 })
+      const first = await gifts.next()
+      expect(first.refusal).toBeUndefined()
+      expect(first.villageDonated).toBe(villageBefore + 1_000)
+      atBox.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await gifts.next()).doc.donated).toBe(1_100)
+      atBox.send(VILLAGE_MSG.donate, { amount: 100 })
+      expect((await gifts.next()).refusal).toBe('not-enough-money')
+      // An amount the box does not take gets no answer and changes nothing.
+      atBox.send(VILLAGE_MSG.donate, { amount: 5 })
+      expect(store.getPlayer(ana.id)!).toMatchObject({ donated: 1_100, wallet: { reis: 50 } })
+      expect(store.getWorldDoc<VillageDoc>(VILLAGE_DOC_KEY)!.donated).toBe(villageBefore + 1_100)
+      // Everyone in the village sees the village's total.
+      await until(() => stateOf(ruiVillage).donated === villageBefore + 1_100)
+      await atBox.leave()
+      await ruiVillage.leave()
+      clockShiftMs = before
     },
     TIMEOUT_MS,
   )

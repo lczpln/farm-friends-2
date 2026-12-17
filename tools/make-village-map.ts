@@ -121,6 +121,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
   [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
   [['torre_ruina', 4.5, 3.4], { u0: 3, v0: 2, u1: 5, v1: 4 }],
+  // The donation box stands by the chapel's door, at the forecourt's edge, so the way in stays open (#174).
+  [['caixa-doacao', 9.9, 5.4], { u0: 9, v0: 5, u1: 10, v1: 5 }],
   // The chapel keeps an open forecourt (2+ tiles) before its door; the bandstand stands aside with benches facing it
   // (critic, 2026-12-10).
   [['coreto_ruina', 11.4, 9.5], { u0: 10, v0: 8, u1: 12, v1: 10 }],

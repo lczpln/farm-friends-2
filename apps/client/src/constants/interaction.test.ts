@@ -1,4 +1,4 @@
-import { isWildFrame, PATH_TARGETS } from '@ff2/shared'
+import { isWildFrame, PATH_TARGETS, VILLAGE_PIECE } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ACTIONS_BY_TARGET } from './interaction'
 
@@ -11,6 +11,8 @@ describe('actions by target', () => {
       .map((target) => target.slice(PIECE_TARGET.length))
       // Wild things come and go: the path need not reach them.
       .filter((frame) => !isWildFrame(frame))
+      // Village pieces never stand on a farm.
+      .filter((frame) => !Object.values<string>(VILLAGE_PIECE).includes(frame))
     expect(pieces.length).toBeGreaterThan(0)
     for (const frame of pieces) expect(PATH_TARGETS).toContain(frame)
   })

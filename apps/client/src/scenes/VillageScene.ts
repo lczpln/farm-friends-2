@@ -2,6 +2,7 @@ import {
   doorCentre,
   FARM_MSG,
   VILLAGE_NPCS,
+  VILLAGE_PIECE,
   GroundTileset,
   loadTiledMap,
   readGround,
@@ -15,6 +16,7 @@ import {
   type GroundTilesetData,
   type MapDoor,
   type TiledMap,
+  type Vec2,
   type VillageNpcId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -30,7 +32,7 @@ import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { BUBBLE_ARC_RADIUS } from '../constants/interaction'
-import { NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
+import { DONATION_STAND_TILES, NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
@@ -78,7 +80,9 @@ import { AmbientLife } from '../world/AmbientLife'
 import { WorldLighting } from '../world/WorldLighting'
 import { Toast } from '../ui/kit/Toast'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
+import { DonationBox } from '../village/DonationBox'
 import { LurdinhaStall } from '../village/LurdinhaStall'
+import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
@@ -145,6 +149,9 @@ export class VillageScene extends Phaser.Scene {
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private stall!: LurdinhaStall
+  private donation!: DonationBox
+  /** The chapel's donation box on the map (#174), where the farmer walks to give. */
+  private donationFoot: Vec2 | undefined
   private toast!: Toast
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
@@ -305,6 +312,7 @@ export class VillageScene extends Phaser.Scene {
       flying: new FlyingIcons(this),
       lurdinhaHead: () => this.npcHeadOnScreen('lurdinha'),
     })
+    this.donation = this.createDonationBox(pieceImages)
     this.time.addEvent({
       delay: FARM_REFRESH_MS,
       loop: true,
@@ -375,6 +383,7 @@ export class VillageScene extends Phaser.Scene {
       hudBottomWorldY: this.cameras.main.worldView.y + this.hud.bottom,
     })
     this.closedHomes.update((npc) => this.npcs.isOutside(npc))
+    this.donation.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
@@ -388,7 +397,12 @@ export class VillageScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.farmerPin.owns(o) || this.talk.owns(o),
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.talk.owns(o) ||
+        this.donation.owns(o),
     )
   }
 
@@ -397,6 +411,10 @@ export class VillageScene extends Phaser.Scene {
     if (this.pan.consumedGesture || this.startsOnUi(over) || this.talk.isOpen) return
     if (this.bag.isOpen) {
       this.bag.close()
+      return
+    }
+    if (this.donation.isOpen) {
+      this.donation.close()
       return
     }
     if (this.hud.isMenuOpen) {
@@ -475,6 +493,7 @@ export class VillageScene extends Phaser.Scene {
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+    else if (choice.action === ACTION.donate) this.goToDonationBox()
   }
 
   /** Walks up beside an NPC (on the farmer's side of them), then runs the chosen action (talk, sell, or seeds). */
@@ -483,9 +502,7 @@ export class VillageScene extends Phaser.Scene {
     if (!at || !this.walker) return
     const from = this.player.position
     const away = Math.hypot(from.x - at.x, from.y - at.y)
-    const stand = away <= NPC_TALK_STAND_TILES ? 0 : NPC_TALK_STAND_TILES / away
-    const u = away === 0 ? at.x : at.x + (from.x - at.x) * stand
-    const v = away === 0 ? at.y : at.y + (from.y - at.y) * stand
+    const stand = standBeside(at, from, NPC_TALK_STAND_TILES)
     const arrive = () => {
       if (action === ACTION.walk) return
       // The room judges the reach from where the player stands: report the stop before asking.
@@ -494,7 +511,37 @@ export class VillageScene extends Phaser.Scene {
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
     }
-    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(u, v, arrive)) arrive()
+    if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
+  }
+
+  /** The chapel's donation box (#174): its paper, fed by the room; the box image rattles on a gift. */
+  private createDonationBox(pieceImages: readonly Phaser.GameObjects.Image[]): DonationBox {
+    const index = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.donationBox)
+    this.donationFoot = this.map.pieces[index]?.position
+    const room = this.room!
+    return new DonationBox({
+      scene: this,
+      room,
+      store: this.store,
+      hud: this.hud,
+      toast: this.toast,
+      audio: this.audio,
+      flying: new FlyingIcons(this),
+      image: pieceImages[index],
+      villageDonated: () => (room.state as { donated?: number }).donated ?? 0,
+    })
+  }
+
+  /** Walks up to the donation box, then opens its paper (the room judges the reach from where the farmer stops). */
+  private goToDonationBox(): void {
+    const foot = this.donationFoot
+    if (!foot || !this.walker) return
+    const stand = standBeside(foot, this.player.position, DONATION_STAND_TILES)
+    const arrive = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      this.donation.open()
+    }
+    if (!this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
   }
 
   /** The gate home: walk into it, the room lets the player through, the farm opens. */

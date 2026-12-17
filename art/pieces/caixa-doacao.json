@@ -1,0 +1,59 @@
+{
+ "id": "caixa-doacao",
+ "label": "caixa de doação da capela",
+ "note": "The chapel's donation box (#174, art/models/caixa-doacao.py): an alms box on a post on two stone steps before the chapel door, a coin going into the slot of its lid, an iron band and a gold cross on the face turned like the chapel door.",
+ "glb": {
+  "file": "models/caixa-doacao.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "pedra": {
+   "material": "pedra-kit",
+   "values": {
+    "color": "@pedra"
+   }
+  },
+  "madeira-funda": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@telhado"
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "ferro": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.05
+   }
+  },
+  "brilho": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho",
+    "amplitude": 0
+   },
+   "outline": false
+  },
+  "fenda": "@contorno",
+  "ouro": {
+   "material": "plain",
+   "values": {
+    "color": "@milho",
+    "amplitude": 0.03
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

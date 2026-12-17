@@ -1,4 +1,4 @@
-import { atDensity, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
+import { atDensity, VILLAGE_PIECE, WILD_SHEETS, WILD_TOOL, ZONE_KIND, type WildTool } from '@ff2/shared'
 
 /**
  * What the player can do with things on the map. Tapping a thing that has actions opens action bubbles beside it:
@@ -33,6 +33,8 @@ export const ACTION = {
   travel: 'travel',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
+  /** Give réis at the chapel's donation box in the village (#174). */
+  donate: 'donate',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -76,6 +78,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
+  /** The chapel's donation box in the village (#174): any hour. */
+  [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
 }
@@ -99,6 +103,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'grow-garden': 'Aumentar',
+  donate: 'Doar',
 }
 
 /**
@@ -127,6 +132,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'semente',
   travel: 'mapa',
   'grow-garden': 'cerca',
+  donate: 'moeda',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
