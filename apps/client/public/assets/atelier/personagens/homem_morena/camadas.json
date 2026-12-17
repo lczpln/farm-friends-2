@@ -3,11 +3,11 @@
  "variant": "morena",
  "frameArt": [
   121,
-  96
+  101
  ],
  "pivot": [
   60,
-  64
+  69
  ],
  "pixelScale": 2,
  "rows": [
@@ -296,12 +296,80 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "lancar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    90,
+    110,
+    160,
+    60,
+    90,
+    120
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "pescar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    260,
+    240,
+    260,
+    240
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "puxar",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    90,
+    110,
+    90,
+    110
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
-  "atlas": "personagens/homem_morena.png",
+  "atlas": "personagens/homem_morena/corpo.png",
   "atlasScreen": "personagens/homem_morena/corpo@2x.png",
-  "sheet": "personagens/homem_morena/corpo.json",
+  "sheet": "personagens/homem/corpo.json",
   "shadow": "personagens/homem/corpo_sombra.png"
  },
  "layers": [
@@ -833,6 +901,161 @@
      "atlas": "personagens/homem_morena/lampiao.png",
      "atlasScreen": "personagens/homem_morena/lampiao@2x.png",
      "sheet": "personagens/homem/lampiao.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-enxada",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/mao-enxada.png",
+     "atlasScreen": "personagens/homem_morena/mao-enxada@2x.png",
+     "sheet": "personagens/homem/mao-enxada.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem_morena/mao-enxada_bronze.png",
+     "atlasScreen": "personagens/homem_morena/mao-enxada_bronze@2x.png",
+     "sheet": "personagens/homem/mao-enxada_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem_morena/mao-enxada_prata.png",
+     "atlasScreen": "personagens/homem_morena/mao-enxada_prata@2x.png",
+     "sheet": "personagens/homem/mao-enxada_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem_morena/mao-enxada_ouro.png",
+     "atlasScreen": "personagens/homem_morena/mao-enxada_ouro@2x.png",
+     "sheet": "personagens/homem/mao-enxada_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-machado",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/mao-machado.png",
+     "atlasScreen": "personagens/homem_morena/mao-machado@2x.png",
+     "sheet": "personagens/homem/mao-machado.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem_morena/mao-machado_bronze.png",
+     "atlasScreen": "personagens/homem_morena/mao-machado_bronze@2x.png",
+     "sheet": "personagens/homem/mao-machado_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem_morena/mao-machado_prata.png",
+     "atlasScreen": "personagens/homem_morena/mao-machado_prata@2x.png",
+     "sheet": "personagens/homem/mao-machado_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem_morena/mao-machado_ouro.png",
+     "atlasScreen": "personagens/homem_morena/mao-machado_ouro@2x.png",
+     "sheet": "personagens/homem/mao-machado_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-picareta",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/mao-picareta.png",
+     "atlasScreen": "personagens/homem_morena/mao-picareta@2x.png",
+     "sheet": "personagens/homem/mao-picareta.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem_morena/mao-picareta_bronze.png",
+     "atlasScreen": "personagens/homem_morena/mao-picareta_bronze@2x.png",
+     "sheet": "personagens/homem/mao-picareta_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem_morena/mao-picareta_prata.png",
+     "atlasScreen": "personagens/homem_morena/mao-picareta_prata@2x.png",
+     "sheet": "personagens/homem/mao-picareta_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem_morena/mao-picareta_ouro.png",
+     "atlasScreen": "personagens/homem_morena/mao-picareta_ouro@2x.png",
+     "sheet": "personagens/homem/mao-picareta_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-regador",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/mao-regador.png",
+     "atlasScreen": "personagens/homem_morena/mao-regador@2x.png",
+     "sheet": "personagens/homem/mao-regador.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem_morena/mao-regador_bronze.png",
+     "atlasScreen": "personagens/homem_morena/mao-regador_bronze@2x.png",
+     "sheet": "personagens/homem/mao-regador_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem_morena/mao-regador_prata.png",
+     "atlasScreen": "personagens/homem_morena/mao-regador_prata@2x.png",
+     "sheet": "personagens/homem/mao-regador_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem_morena/mao-regador_ouro.png",
+     "atlasScreen": "personagens/homem_morena/mao-regador_ouro@2x.png",
+     "sheet": "personagens/homem/mao-regador_ouro.json"
+    }
+   ]
+  },
+  {
+   "item": "mao-vara",
+   "slot": "tool",
+   "layer": 15,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/homem_morena/mao-vara.png",
+     "atlasScreen": "personagens/homem_morena/mao-vara@2x.png",
+     "sheet": "personagens/homem/mao-vara.json"
+    },
+    {
+     "variant": "bronze",
+     "atlas": "personagens/homem_morena/mao-vara_bronze.png",
+     "atlasScreen": "personagens/homem_morena/mao-vara_bronze@2x.png",
+     "sheet": "personagens/homem/mao-vara_bronze.json"
+    },
+    {
+     "variant": "prata",
+     "atlas": "personagens/homem_morena/mao-vara_prata.png",
+     "atlasScreen": "personagens/homem_morena/mao-vara_prata@2x.png",
+     "sheet": "personagens/homem/mao-vara_prata.json"
+    },
+    {
+     "variant": "ouro",
+     "atlas": "personagens/homem_morena/mao-vara_ouro.png",
+     "atlasScreen": "personagens/homem_morena/mao-vara_ouro@2x.png",
+     "sheet": "personagens/homem/mao-vara_ouro.json"
     }
    ]
   }

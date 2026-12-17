@@ -1154,7 +1154,7 @@
    {
     "type": "aseprite",
     "key": "personagem_homem__corpo",
-    "textureURL": "personagens/homem.png",
+    "textureURL": "personagens/homem/corpo.png",
     "atlasURL": "personagens/homem/corpo.json"
    },
    {
@@ -1548,9 +1548,129 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__mao-enxada",
+    "textureURL": "personagens/homem/mao-enxada.png",
+    "atlasURL": "personagens/homem/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-enxada_bronze",
+    "textureURL": "personagens/homem/mao-enxada_bronze.png",
+    "atlasURL": "personagens/homem/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-enxada_prata",
+    "textureURL": "personagens/homem/mao-enxada_prata.png",
+    "atlasURL": "personagens/homem/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-enxada_ouro",
+    "textureURL": "personagens/homem/mao-enxada_ouro.png",
+    "atlasURL": "personagens/homem/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-machado",
+    "textureURL": "personagens/homem/mao-machado.png",
+    "atlasURL": "personagens/homem/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-machado_bronze",
+    "textureURL": "personagens/homem/mao-machado_bronze.png",
+    "atlasURL": "personagens/homem/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-machado_prata",
+    "textureURL": "personagens/homem/mao-machado_prata.png",
+    "atlasURL": "personagens/homem/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-machado_ouro",
+    "textureURL": "personagens/homem/mao-machado_ouro.png",
+    "atlasURL": "personagens/homem/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-picareta",
+    "textureURL": "personagens/homem/mao-picareta.png",
+    "atlasURL": "personagens/homem/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-picareta_bronze",
+    "textureURL": "personagens/homem/mao-picareta_bronze.png",
+    "atlasURL": "personagens/homem/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-picareta_prata",
+    "textureURL": "personagens/homem/mao-picareta_prata.png",
+    "atlasURL": "personagens/homem/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-picareta_ouro",
+    "textureURL": "personagens/homem/mao-picareta_ouro.png",
+    "atlasURL": "personagens/homem/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-regador",
+    "textureURL": "personagens/homem/mao-regador.png",
+    "atlasURL": "personagens/homem/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-regador_bronze",
+    "textureURL": "personagens/homem/mao-regador_bronze.png",
+    "atlasURL": "personagens/homem/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-regador_prata",
+    "textureURL": "personagens/homem/mao-regador_prata.png",
+    "atlasURL": "personagens/homem/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-regador_ouro",
+    "textureURL": "personagens/homem/mao-regador_ouro.png",
+    "atlasURL": "personagens/homem/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-vara",
+    "textureURL": "personagens/homem/mao-vara.png",
+    "atlasURL": "personagens/homem/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-vara_bronze",
+    "textureURL": "personagens/homem/mao-vara_bronze.png",
+    "atlasURL": "personagens/homem/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-vara_prata",
+    "textureURL": "personagens/homem/mao-vara_prata.png",
+    "atlasURL": "personagens/homem/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__mao-vara_ouro",
+    "textureURL": "personagens/homem/mao-vara_ouro.png",
+    "atlasURL": "personagens/homem/mao-vara_ouro.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_morena__corpo",
-    "textureURL": "personagens/homem_morena.png",
-    "atlasURL": "personagens/homem_morena/corpo.json"
+    "textureURL": "personagens/homem_morena/corpo.png",
+    "atlasURL": "personagens/homem/corpo.json"
    },
    {
     "type": "json",
@@ -1943,9 +2063,129 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem_morena__mao-enxada",
+    "textureURL": "personagens/homem_morena/mao-enxada.png",
+    "atlasURL": "personagens/homem/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-enxada_bronze",
+    "textureURL": "personagens/homem_morena/mao-enxada_bronze.png",
+    "atlasURL": "personagens/homem/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-enxada_prata",
+    "textureURL": "personagens/homem_morena/mao-enxada_prata.png",
+    "atlasURL": "personagens/homem/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-enxada_ouro",
+    "textureURL": "personagens/homem_morena/mao-enxada_ouro.png",
+    "atlasURL": "personagens/homem/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-machado",
+    "textureURL": "personagens/homem_morena/mao-machado.png",
+    "atlasURL": "personagens/homem/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-machado_bronze",
+    "textureURL": "personagens/homem_morena/mao-machado_bronze.png",
+    "atlasURL": "personagens/homem/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-machado_prata",
+    "textureURL": "personagens/homem_morena/mao-machado_prata.png",
+    "atlasURL": "personagens/homem/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-machado_ouro",
+    "textureURL": "personagens/homem_morena/mao-machado_ouro.png",
+    "atlasURL": "personagens/homem/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-picareta",
+    "textureURL": "personagens/homem_morena/mao-picareta.png",
+    "atlasURL": "personagens/homem/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-picareta_bronze",
+    "textureURL": "personagens/homem_morena/mao-picareta_bronze.png",
+    "atlasURL": "personagens/homem/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-picareta_prata",
+    "textureURL": "personagens/homem_morena/mao-picareta_prata.png",
+    "atlasURL": "personagens/homem/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-picareta_ouro",
+    "textureURL": "personagens/homem_morena/mao-picareta_ouro.png",
+    "atlasURL": "personagens/homem/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-regador",
+    "textureURL": "personagens/homem_morena/mao-regador.png",
+    "atlasURL": "personagens/homem/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-regador_bronze",
+    "textureURL": "personagens/homem_morena/mao-regador_bronze.png",
+    "atlasURL": "personagens/homem/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-regador_prata",
+    "textureURL": "personagens/homem_morena/mao-regador_prata.png",
+    "atlasURL": "personagens/homem/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-regador_ouro",
+    "textureURL": "personagens/homem_morena/mao-regador_ouro.png",
+    "atlasURL": "personagens/homem/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-vara",
+    "textureURL": "personagens/homem_morena/mao-vara.png",
+    "atlasURL": "personagens/homem/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-vara_bronze",
+    "textureURL": "personagens/homem_morena/mao-vara_bronze.png",
+    "atlasURL": "personagens/homem/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-vara_prata",
+    "textureURL": "personagens/homem_morena/mao-vara_prata.png",
+    "atlasURL": "personagens/homem/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_morena__mao-vara_ouro",
+    "textureURL": "personagens/homem_morena/mao-vara_ouro.png",
+    "atlasURL": "personagens/homem/mao-vara_ouro.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem_escura__corpo",
-    "textureURL": "personagens/homem_escura.png",
-    "atlasURL": "personagens/homem_escura/corpo.json"
+    "textureURL": "personagens/homem_escura/corpo.png",
+    "atlasURL": "personagens/homem/corpo.json"
    },
    {
     "type": "json",
@@ -2335,6 +2575,126 @@
     "key": "personagem_homem_escura__lampiao",
     "textureURL": "personagens/homem_escura/lampiao.png",
     "atlasURL": "personagens/homem/lampiao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-enxada",
+    "textureURL": "personagens/homem_escura/mao-enxada.png",
+    "atlasURL": "personagens/homem/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-enxada_bronze",
+    "textureURL": "personagens/homem_escura/mao-enxada_bronze.png",
+    "atlasURL": "personagens/homem/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-enxada_prata",
+    "textureURL": "personagens/homem_escura/mao-enxada_prata.png",
+    "atlasURL": "personagens/homem/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-enxada_ouro",
+    "textureURL": "personagens/homem_escura/mao-enxada_ouro.png",
+    "atlasURL": "personagens/homem/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-machado",
+    "textureURL": "personagens/homem_escura/mao-machado.png",
+    "atlasURL": "personagens/homem/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-machado_bronze",
+    "textureURL": "personagens/homem_escura/mao-machado_bronze.png",
+    "atlasURL": "personagens/homem/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-machado_prata",
+    "textureURL": "personagens/homem_escura/mao-machado_prata.png",
+    "atlasURL": "personagens/homem/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-machado_ouro",
+    "textureURL": "personagens/homem_escura/mao-machado_ouro.png",
+    "atlasURL": "personagens/homem/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-picareta",
+    "textureURL": "personagens/homem_escura/mao-picareta.png",
+    "atlasURL": "personagens/homem/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-picareta_bronze",
+    "textureURL": "personagens/homem_escura/mao-picareta_bronze.png",
+    "atlasURL": "personagens/homem/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-picareta_prata",
+    "textureURL": "personagens/homem_escura/mao-picareta_prata.png",
+    "atlasURL": "personagens/homem/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-picareta_ouro",
+    "textureURL": "personagens/homem_escura/mao-picareta_ouro.png",
+    "atlasURL": "personagens/homem/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-regador",
+    "textureURL": "personagens/homem_escura/mao-regador.png",
+    "atlasURL": "personagens/homem/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-regador_bronze",
+    "textureURL": "personagens/homem_escura/mao-regador_bronze.png",
+    "atlasURL": "personagens/homem/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-regador_prata",
+    "textureURL": "personagens/homem_escura/mao-regador_prata.png",
+    "atlasURL": "personagens/homem/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-regador_ouro",
+    "textureURL": "personagens/homem_escura/mao-regador_ouro.png",
+    "atlasURL": "personagens/homem/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-vara",
+    "textureURL": "personagens/homem_escura/mao-vara.png",
+    "atlasURL": "personagens/homem/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-vara_bronze",
+    "textureURL": "personagens/homem_escura/mao-vara_bronze.png",
+    "atlasURL": "personagens/homem/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-vara_prata",
+    "textureURL": "personagens/homem_escura/mao-vara_prata.png",
+    "atlasURL": "personagens/homem/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem_escura__mao-vara_ouro",
+    "textureURL": "personagens/homem_escura/mao-vara_ouro.png",
+    "atlasURL": "personagens/homem/mao-vara_ouro.json"
    },
    {
     "type": "aseprite",
@@ -3272,7 +3632,7 @@
    {
     "type": "aseprite",
     "key": "personagem_mulher__corpo",
-    "textureURL": "personagens/mulher.png",
+    "textureURL": "personagens/mulher/corpo.png",
     "atlasURL": "personagens/mulher/corpo.json"
    },
    {
@@ -3666,9 +4026,129 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher__mao-enxada",
+    "textureURL": "personagens/mulher/mao-enxada.png",
+    "atlasURL": "personagens/mulher/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-enxada_bronze",
+    "textureURL": "personagens/mulher/mao-enxada_bronze.png",
+    "atlasURL": "personagens/mulher/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-enxada_prata",
+    "textureURL": "personagens/mulher/mao-enxada_prata.png",
+    "atlasURL": "personagens/mulher/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-enxada_ouro",
+    "textureURL": "personagens/mulher/mao-enxada_ouro.png",
+    "atlasURL": "personagens/mulher/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-machado",
+    "textureURL": "personagens/mulher/mao-machado.png",
+    "atlasURL": "personagens/mulher/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-machado_bronze",
+    "textureURL": "personagens/mulher/mao-machado_bronze.png",
+    "atlasURL": "personagens/mulher/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-machado_prata",
+    "textureURL": "personagens/mulher/mao-machado_prata.png",
+    "atlasURL": "personagens/mulher/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-machado_ouro",
+    "textureURL": "personagens/mulher/mao-machado_ouro.png",
+    "atlasURL": "personagens/mulher/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-picareta",
+    "textureURL": "personagens/mulher/mao-picareta.png",
+    "atlasURL": "personagens/mulher/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-picareta_bronze",
+    "textureURL": "personagens/mulher/mao-picareta_bronze.png",
+    "atlasURL": "personagens/mulher/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-picareta_prata",
+    "textureURL": "personagens/mulher/mao-picareta_prata.png",
+    "atlasURL": "personagens/mulher/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-picareta_ouro",
+    "textureURL": "personagens/mulher/mao-picareta_ouro.png",
+    "atlasURL": "personagens/mulher/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-regador",
+    "textureURL": "personagens/mulher/mao-regador.png",
+    "atlasURL": "personagens/mulher/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-regador_bronze",
+    "textureURL": "personagens/mulher/mao-regador_bronze.png",
+    "atlasURL": "personagens/mulher/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-regador_prata",
+    "textureURL": "personagens/mulher/mao-regador_prata.png",
+    "atlasURL": "personagens/mulher/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-regador_ouro",
+    "textureURL": "personagens/mulher/mao-regador_ouro.png",
+    "atlasURL": "personagens/mulher/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-vara",
+    "textureURL": "personagens/mulher/mao-vara.png",
+    "atlasURL": "personagens/mulher/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-vara_bronze",
+    "textureURL": "personagens/mulher/mao-vara_bronze.png",
+    "atlasURL": "personagens/mulher/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-vara_prata",
+    "textureURL": "personagens/mulher/mao-vara_prata.png",
+    "atlasURL": "personagens/mulher/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__mao-vara_ouro",
+    "textureURL": "personagens/mulher/mao-vara_ouro.png",
+    "atlasURL": "personagens/mulher/mao-vara_ouro.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__corpo",
-    "textureURL": "personagens/mulher_morena.png",
-    "atlasURL": "personagens/mulher_morena/corpo.json"
+    "textureURL": "personagens/mulher_morena/corpo.png",
+    "atlasURL": "personagens/mulher/corpo.json"
    },
    {
     "type": "json",
@@ -4061,9 +4541,129 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-enxada",
+    "textureURL": "personagens/mulher_morena/mao-enxada.png",
+    "atlasURL": "personagens/mulher/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-enxada_bronze",
+    "textureURL": "personagens/mulher_morena/mao-enxada_bronze.png",
+    "atlasURL": "personagens/mulher/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-enxada_prata",
+    "textureURL": "personagens/mulher_morena/mao-enxada_prata.png",
+    "atlasURL": "personagens/mulher/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-enxada_ouro",
+    "textureURL": "personagens/mulher_morena/mao-enxada_ouro.png",
+    "atlasURL": "personagens/mulher/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-machado",
+    "textureURL": "personagens/mulher_morena/mao-machado.png",
+    "atlasURL": "personagens/mulher/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-machado_bronze",
+    "textureURL": "personagens/mulher_morena/mao-machado_bronze.png",
+    "atlasURL": "personagens/mulher/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-machado_prata",
+    "textureURL": "personagens/mulher_morena/mao-machado_prata.png",
+    "atlasURL": "personagens/mulher/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-machado_ouro",
+    "textureURL": "personagens/mulher_morena/mao-machado_ouro.png",
+    "atlasURL": "personagens/mulher/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-picareta",
+    "textureURL": "personagens/mulher_morena/mao-picareta.png",
+    "atlasURL": "personagens/mulher/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-picareta_bronze",
+    "textureURL": "personagens/mulher_morena/mao-picareta_bronze.png",
+    "atlasURL": "personagens/mulher/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-picareta_prata",
+    "textureURL": "personagens/mulher_morena/mao-picareta_prata.png",
+    "atlasURL": "personagens/mulher/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-picareta_ouro",
+    "textureURL": "personagens/mulher_morena/mao-picareta_ouro.png",
+    "atlasURL": "personagens/mulher/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-regador",
+    "textureURL": "personagens/mulher_morena/mao-regador.png",
+    "atlasURL": "personagens/mulher/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-regador_bronze",
+    "textureURL": "personagens/mulher_morena/mao-regador_bronze.png",
+    "atlasURL": "personagens/mulher/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-regador_prata",
+    "textureURL": "personagens/mulher_morena/mao-regador_prata.png",
+    "atlasURL": "personagens/mulher/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-regador_ouro",
+    "textureURL": "personagens/mulher_morena/mao-regador_ouro.png",
+    "atlasURL": "personagens/mulher/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-vara",
+    "textureURL": "personagens/mulher_morena/mao-vara.png",
+    "atlasURL": "personagens/mulher/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-vara_bronze",
+    "textureURL": "personagens/mulher_morena/mao-vara_bronze.png",
+    "atlasURL": "personagens/mulher/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-vara_prata",
+    "textureURL": "personagens/mulher_morena/mao-vara_prata.png",
+    "atlasURL": "personagens/mulher/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__mao-vara_ouro",
+    "textureURL": "personagens/mulher_morena/mao-vara_ouro.png",
+    "atlasURL": "personagens/mulher/mao-vara_ouro.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__corpo",
-    "textureURL": "personagens/mulher_escura.png",
-    "atlasURL": "personagens/mulher_escura/corpo.json"
+    "textureURL": "personagens/mulher_escura/corpo.png",
+    "atlasURL": "personagens/mulher/corpo.json"
    },
    {
     "type": "json",
@@ -4453,6 +5053,126 @@
     "key": "personagem_mulher_escura__lampiao",
     "textureURL": "personagens/mulher_escura/lampiao.png",
     "atlasURL": "personagens/mulher/lampiao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-enxada",
+    "textureURL": "personagens/mulher_escura/mao-enxada.png",
+    "atlasURL": "personagens/mulher/mao-enxada.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-enxada_bronze",
+    "textureURL": "personagens/mulher_escura/mao-enxada_bronze.png",
+    "atlasURL": "personagens/mulher/mao-enxada_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-enxada_prata",
+    "textureURL": "personagens/mulher_escura/mao-enxada_prata.png",
+    "atlasURL": "personagens/mulher/mao-enxada_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-enxada_ouro",
+    "textureURL": "personagens/mulher_escura/mao-enxada_ouro.png",
+    "atlasURL": "personagens/mulher/mao-enxada_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-machado",
+    "textureURL": "personagens/mulher_escura/mao-machado.png",
+    "atlasURL": "personagens/mulher/mao-machado.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-machado_bronze",
+    "textureURL": "personagens/mulher_escura/mao-machado_bronze.png",
+    "atlasURL": "personagens/mulher/mao-machado_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-machado_prata",
+    "textureURL": "personagens/mulher_escura/mao-machado_prata.png",
+    "atlasURL": "personagens/mulher/mao-machado_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-machado_ouro",
+    "textureURL": "personagens/mulher_escura/mao-machado_ouro.png",
+    "atlasURL": "personagens/mulher/mao-machado_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-picareta",
+    "textureURL": "personagens/mulher_escura/mao-picareta.png",
+    "atlasURL": "personagens/mulher/mao-picareta.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-picareta_bronze",
+    "textureURL": "personagens/mulher_escura/mao-picareta_bronze.png",
+    "atlasURL": "personagens/mulher/mao-picareta_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-picareta_prata",
+    "textureURL": "personagens/mulher_escura/mao-picareta_prata.png",
+    "atlasURL": "personagens/mulher/mao-picareta_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-picareta_ouro",
+    "textureURL": "personagens/mulher_escura/mao-picareta_ouro.png",
+    "atlasURL": "personagens/mulher/mao-picareta_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-regador",
+    "textureURL": "personagens/mulher_escura/mao-regador.png",
+    "atlasURL": "personagens/mulher/mao-regador.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-regador_bronze",
+    "textureURL": "personagens/mulher_escura/mao-regador_bronze.png",
+    "atlasURL": "personagens/mulher/mao-regador_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-regador_prata",
+    "textureURL": "personagens/mulher_escura/mao-regador_prata.png",
+    "atlasURL": "personagens/mulher/mao-regador_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-regador_ouro",
+    "textureURL": "personagens/mulher_escura/mao-regador_ouro.png",
+    "atlasURL": "personagens/mulher/mao-regador_ouro.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-vara",
+    "textureURL": "personagens/mulher_escura/mao-vara.png",
+    "atlasURL": "personagens/mulher/mao-vara.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-vara_bronze",
+    "textureURL": "personagens/mulher_escura/mao-vara_bronze.png",
+    "atlasURL": "personagens/mulher/mao-vara_bronze.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-vara_prata",
+    "textureURL": "personagens/mulher_escura/mao-vara_prata.png",
+    "atlasURL": "personagens/mulher/mao-vara_prata.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__mao-vara_ouro",
+    "textureURL": "personagens/mulher_escura/mao-vara_ouro.png",
+    "atlasURL": "personagens/mulher/mao-vara_ouro.json"
    },
    {
     "type": "image",
