@@ -18,8 +18,8 @@ import {
 } from '@ff2/shared'
 import { cellNoise, inRect, newGround, TiledMapWriter, type CellRect, type Placed } from './lib/tiledMapWriter'
 
-/** Every floor is this many tiles a side. */
-const MAP_SIZE_TILES = 22
+/** Every floor is this many tiles a side: room in front of the way in, so arriving shows cave, not the void past the bank. */
+const MAP_SIZE_TILES = 26
 /** The boulder wall along the two back edges (top left and top right on screen), never walkable. */
 const WALL_TILES = 3
 /** Boulders of the wall stand on a jittered grid this many tiles apart. */
@@ -46,7 +46,7 @@ interface MineFloorLayout {
   hole: readonly [u: number, v: number]
   /** Rock outcrops inside the cave (boulders with footprints). */
   outcrops: readonly Placed[]
-  /** The miners' gear by the way in. */
+  /** The miners' gear by the way in, the empty cart (#190) among it. */
   gear: readonly Placed[]
   /** Where the day's rocks may stand: kept clear of outcrops, gear and the way in. */
   rocks: readonly CellRect[]
@@ -73,11 +73,17 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     gear: [
       ['caixote', 16.4, 13.3],
       ['barril', 17.3, 14.3],
-      ['lenha', 12.2, 15.8],
-      ['tora', 11.5, 15.0],
+      ['lenha', 13.4, 16.8],
+      ['tora', 12.6, 17.4],
       ['balde', 15.9, 16.3],
+      ['mina-cacamba', 11.6, 14.6],
     ],
-    rocks: [TEST_ROCK_AREA, { u0: 13, v0: 7, u1: 17, v1: 11 }, { u0: 4, v0: 8, u1: 6, v1: 13 }],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 13, v0: 7, u1: 17, v1: 11 },
+      { u0: 4, v0: 8, u1: 6, v1: 13 },
+      { u0: 14, v0: 20, u1: 20, v1: 23 },
+    ],
     stair: [
       { u0: 7, v0: 17, u1: 11, v1: 19 },
       { u0: 18, v0: 16, u1: 20, v1: 19 },
@@ -97,8 +103,14 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     gear: [
       ['caixote', 15.4, 16.6],
       ['lenha', 11.2, 15.6],
+      ['mina-cacamba', 15.6, 20.6],
     ],
-    rocks: [TEST_ROCK_AREA, { u0: 14, v0: 8, u1: 17, v1: 11 }, { u0: 4, v0: 9, u1: 6, v1: 12 }],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 14, v0: 8, u1: 17, v1: 11 },
+      { u0: 4, v0: 9, u1: 6, v1: 12 },
+      { u0: 9, v0: 21, u1: 15, v1: 23 },
+    ],
     stair: [
       { u0: 5, v0: 17, u1: 8, v1: 19 },
       { u0: 18, v0: 16, u1: 20, v1: 19 },
@@ -118,8 +130,16 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['rocha_grande', 10.6, 19.4],
       ['rochedo', 4.4, 5.4],
     ],
-    gear: [['barril', 16.4, 16.8]],
-    rocks: [TEST_ROCK_AREA, { u0: 13, v0: 8, u1: 17, v1: 11 }, { u0: 4, v0: 9, u1: 6, v1: 12 }],
+    gear: [
+      ['barril', 16.4, 16.8],
+      ['mina-cacamba', 13.0, 18.2],
+    ],
+    rocks: [
+      TEST_ROCK_AREA,
+      { u0: 13, v0: 8, u1: 17, v1: 11 },
+      { u0: 4, v0: 9, u1: 6, v1: 12 },
+      { u0: 21, v0: 9, u1: 23, v1: 14 },
+    ],
     stair: [
       { u0: 7, v0: 15, u1: 10, v1: 17 },
       { u0: 18, v0: 17, u1: 20, v1: 19 },
