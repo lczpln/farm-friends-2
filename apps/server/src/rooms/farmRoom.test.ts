@@ -436,10 +436,12 @@ describe('farm room', () => {
       ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
       expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.caught, name: 'Matilde' })
 
-      // A step breaks the bar.
+      // A walk that says "moving" a beat after it stopped breaks nothing; a step does.
       steal()
       expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      visit.send(FARM_MSG.move, { ...cell.stand, facing: 'up', moving: true })
       await new Promise((r) => setTimeout(r, 100))
+      expect(heard.count).toBe(0)
       visit.send(FARM_MSG.move, { x: cell.stand.x + 0.2, y: cell.stand.y, facing: 'right', moving: true })
       expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
       expect(doc.tiles[key]!.crop!.stolen ?? 0).toBe(0)

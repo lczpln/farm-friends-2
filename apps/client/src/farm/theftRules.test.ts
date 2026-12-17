@@ -1,6 +1,6 @@
 import { brazilDay, createPlayerDoc, cropById, defaultStarterLook, THEFT, type PlotView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { canTakeFrom, theftNoteLines } from './theftRules'
+import { canTakeFrom } from './theftRules'
 
 const NOW = Date.UTC(2026, 11, 17, 12)
 const rabanete = cropById('rabanete')!
@@ -36,17 +36,5 @@ describe("the visitor's Pegar bubble (#191)", () => {
     const doc = visitor()
     doc.steal.takenToday = { day: brazilDay(NOW), count: THEFT.perThiefDay }
     expect(canTakeFrom(room({}), 2, 3, doc, NOW)).toBe(false)
-  })
-})
-
-describe("Danilo's thefts note (#191)", () => {
-  it('says who took how many of what', () => {
-    expect(
-      theftNoteLines([
-        { name: 'Rosa', itemId: 'tomate', qty: 1 },
-        { name: 'Zé', itemId: 'feijao', qty: 2 },
-        { name: 'Zé', itemId: 'rabanete', qty: 2 },
-      ]),
-    ).toEqual(['Rosa levou 1 tomate', 'Zé levou 2 feijões', 'Zé levou 2 rabanetes'])
   })
 })

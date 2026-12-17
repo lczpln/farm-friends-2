@@ -33,7 +33,6 @@ import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
-import { theftNoteLines } from '../farm/theftRules'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
@@ -324,7 +323,7 @@ export class FarmScene extends Phaser.Scene {
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
-        theftLines: () => (session.canWork ? theftNoteLines(session.store.doc.steal.robbed) : []),
+        theftLines: () => (session.canWork ? session.store.doc.steal.robbed : []),
         readThefts: () => session.run({ type: 'readThefts' }),
         box: pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
         toScreen: (world) => this.space.toScreen(world),
@@ -420,6 +419,11 @@ export class FarmScene extends Phaser.Scene {
           feedback: this.feedback,
           toScreen: (world) => this.space.toScreen(world),
           footOf: (sessionId) => this.remoteFarmers?.footOf(sessionId),
+          ownFoot: () => this.player.sprite,
+          dust: (at) => {
+            const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+            this.workEffects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+          },
         })
       : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined

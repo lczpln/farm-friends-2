@@ -6,6 +6,7 @@ import {
   type DaniloSaidMessage,
   type NpcView,
   type Payout,
+  type TheftNote,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -35,7 +36,7 @@ interface DaniloParts {
   /** Tells the server the note was read. */
   readNote: () => void
   /** His lines on who took what from the plots while the owner was away (#191); none for a visitor. */
-  theftLines: () => readonly string[]
+  theftLines: () => readonly TheftNote[]
   /** Tells the server the thefts note was read. */
   readThefts: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */

@@ -1,13 +1,4 @@
-import {
-  cropById,
-  itemInfo,
-  theftsLeft,
-  type FarmRoomView,
-  type PlayerDoc,
-  type PlotView,
-  type TheftNote,
-} from '@ff2/shared'
-import { THEFT_TEXT } from '../constants/theft'
+import { cropById, theftsLeft, type FarmRoomView, type PlayerDoc, type PlotView } from '@ff2/shared'
 
 type PlotMap = { get(key: string): PlotView | undefined }
 
@@ -26,9 +17,4 @@ export function canTakeFrom(
   if (!view.robbable || !plot?.spare || !plot.cropId) return false
   const stages = cropById(plot.cropId)?.stages
   return stages !== undefined && plot.stage === stages[stages.length - 1] && theftsLeft(own, now) > 0
-}
-
-/** Danilo's lines for thefts while the owner was away: "Rosa levou 1 rabanete". */
-export function theftNoteLines(notes: readonly TheftNote[]): string[] {
-  return notes.map(({ name, itemId, qty }) => THEFT_TEXT.noteLine(name, qty, itemInfo(itemId)?.name ?? itemId))
 }

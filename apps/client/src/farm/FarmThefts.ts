@@ -17,6 +17,7 @@ import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import {
   CATCH_REACH_TILES,
+  THEFT_BAR,
   THEFT_FEEL,
   THEFT_ICON,
   THEFT_REFUSAL_FALLBACK,
@@ -25,6 +26,7 @@ import {
 } from '../constants/theft'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { GameFeedback } from '../state/GameFeedback'
+import { iconFrame } from '../ui/icons'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { CropLayer } from './CropLayer'
@@ -45,6 +47,10 @@ export interface FarmTheftsParts {
   toScreen: (world: { x: number; y: number }) => ScreenPoint
   /** Where another player stands (world px), by seat. */
   footOf: (sessionId: string) => { x: number; y: number } | undefined
+  /** Where this screen's own farmer stands (world px). */
+  ownFoot: () => { x: number; y: number }
+  /** A puff of dust on the ground at a world point. */
+  dust: (world: { x: number; y: number }) => void
 }
 
 interface ShownTheft {
@@ -129,7 +135,7 @@ export class FarmThefts {
   private started(notice: TheftNotice): void {
     this.take(notice.sessionId)?.bar.destroy()
     const itemId = this.cropOn(notice.u, notice.v)
-    const bar = new TheftBar(this.parts.scene, this.plotCentre(notice.u, notice.v), itemId || THEFT_ICON)
+    const bar = new TheftBar(this.parts.scene, this.barAt(notice), itemId || THEFT_ICON)
     this.shown.set(notice.sessionId, { bar, u: notice.u, v: notice.v, itemId })
     this.stopLoop ??= this.parts.audio.loop(SOUND.theftLoop)
   }
@@ -192,6 +198,15 @@ export class FarmThefts {
     return plots?.get(`${u},${v}`)?.cropId ?? ''
   }
 
+  /** Over the thief's name chip (their own screen shows no chip, the same place reads as over their head). */
+  private barAt(notice: TheftNotice): { x: number; y: number } {
+    const mine = notice.sessionId === this.parts.room.sessionId
+    const foot = mine ? this.parts.ownFoot() : this.parts.footOf(notice.sessionId)
+    if (foot) return { x: foot.x, y: foot.y - THEFT_BAR.aboveFoot }
+    const plot = this.plotCentre(notice.u, notice.v)
+    return { x: plot.x, y: plot.y - THEFT_BAR.lift }
+  }
+
   private plotCentre(u: number, v: number): { x: number; y: number } {
     const at = tileToWorld(u + 0.5, v + 0.5, vec2())
     return { x: at.x, y: at.y }
@@ -217,10 +232,23 @@ export class FarmThefts {
   private dropBack(itemId: string, from: { x: number; y: number }, u: number, v: number): void {
     const plant = this.plotCentre(u, v)
     const icon = this.worldIcon(itemId, { x: from.x, y: from.y - THEFT_FEEL.dropBackRise })
+    let landed = false
     this.parts.scene.tweens.chain({
       targets: icon,
       tweens: [
-        { x: plant.x, y: plant.y, duration: THEFT_FEEL.dropBackMs, ease: 'Bounce.easeOut' },
+        {
+          x: plant.x,
+          y: plant.y,
+          duration: THEFT_FEEL.dropBackMs,
+          ease: 'Bounce.easeOut',
+          // The first touch of the plant raises a puff of dust (critic r1).
+          onUpdate: (tween) => {
+            if (landed || tween.progress < THEFT_FEEL.dropBackFirstTouch) return
+            landed = true
+            this.parts.dust(plant)
+            this.parts.crops.popAt(u, v)
+          },
+        },
         { alpha: 0, duration: THEFT_FEEL.fadeMs, onComplete: () => icon.destroy() },
       ],
     })
@@ -228,7 +256,7 @@ export class FarmThefts {
 
   private worldIcon(itemId: string, at: { x: number; y: number }): Phaser.GameObjects.Image {
     return this.parts.scene.add
-      .image(at.x, at.y, ICONS_KEY, itemId)
+      .image(at.x, at.y, ICONS_KEY, iconFrame(this.parts.scene, itemId))
       .setScale(0.5)
       .setDepth(DEPTH.names + 2)
   }

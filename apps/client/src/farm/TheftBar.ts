@@ -2,13 +2,14 @@ import Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import { THEFT_BAR, THEFT_FEEL } from '../constants/theft'
+import { iconFrame } from '../ui/icons'
 
 /** Draw order: over the other players' names, under the bubbles (paper, so the night's tint stays off it). */
 const BAR_DEPTH = DEPTH.names + 1
 
 /**
- * The paper bar over a plot while a friend takes from it (#191): an ink-rimmed paper strip whose gold fill grows over
- * THEFT_BAR.fillMs, the crop's icon at its left. Drawn in the world, so it stays on its plot as the camera pans. The
+ * The paper bar over a thief while they take from a plot (#191): an ink-rimmed paper strip whose gold fill grows over
+ * THEFT_BAR.fillMs, the crop's icon at its left. Drawn in the world (`at` is its middle), so it stays put as the camera pans. The
  * bar is two halves, so a caught theft can snap it in two.
  */
 export class TheftBar {
@@ -28,9 +29,12 @@ export class TheftBar {
     const right = scene.add.graphics()
     this.halves = [left, right]
     const iconX = -THEFT_BAR.width / 2 - THEFT_BAR.iconGap
-    this.icon = scene.add.image(iconX, 0, ICONS_KEY, iconId).setOrigin(1, 0.5).setScale(THEFT_BAR.iconScale)
+    this.icon = scene.add
+      .image(iconX, 0, ICONS_KEY, iconFrame(scene, iconId))
+      .setOrigin(1, 0.5)
+      .setScale(THEFT_BAR.iconScale)
     this.root = scene.add
-      .container(Math.round(at.x), Math.round(at.y - THEFT_BAR.lift), [left, right, this.icon])
+      .container(Math.round(at.x), Math.round(at.y), [left, right, this.icon])
       .setDepth(BAR_DEPTH)
       .setScale(0.4)
       .setAlpha(0)

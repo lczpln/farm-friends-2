@@ -50,12 +50,14 @@ export class FarmThefts {
     this.host.broadcast({ event: THEFT_EVENT.started, sessionId, name, u, v })
   }
 
-  /** The thief stepped: past THEFT.stillTiles from where they started, the bar breaks. */
-  moved(sessionId: string, at: { x: number; y: number; moving: boolean }): void {
+  /**
+   * The thief stepped: past THEFT.stillTiles from where they started, the bar breaks. Only the distance counts: the
+   * client's walk may still say "moving" for a frame after it stopped, which must not break a bar just started.
+   */
+  moved(sessionId: string, at: { x: number; y: number }): void {
     const theft = this.pending.get(sessionId)
     if (!theft) return
-    if (at.moving || Math.hypot(at.x - theft.x, at.y - theft.y) > THEFT.stillTiles)
-      this.end(sessionId, THEFT_EVENT.stopped)
+    if (Math.hypot(at.x - theft.x, at.y - theft.y) > THEFT.stillTiles) this.end(sessionId, THEFT_EVENT.stopped)
   }
 
   /** The thief left the farm (or the connection dropped). */

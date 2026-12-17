@@ -140,7 +140,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'go-home': 'casa',
   'grow-garden': 'cerca',
   donate: 'moeda',
-  steal: 'saco',
+  steal: 'mao-pegar',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
@@ -258,6 +258,10 @@ export const BUBBLE_FEEL = {
  * darker paper, its icon without colour and faint, its count faint. A tap squashes it, springs it back and shakes it
  * sideways (the "Sem energia" bar's swing, #293): no specks, which stay the sign that a tap worked.
  */
+/** A risky action's bubble (Pegar, #191): its paper blushes brick red so it reads apart from Andar (critic). */
+export const BUBBLE_RISKY = { paperTint: 0xf0a088 } as const
+export const RISKY_ACTIONS: ReadonlySet<string> = new Set(['steal'])
+
 export const BUBBLE_EMPTY = {
   paperTint: 0xb4a090,
   iconSaturate: -1,

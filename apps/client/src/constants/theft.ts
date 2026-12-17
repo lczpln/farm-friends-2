@@ -1,6 +1,7 @@
 import { atDensity, THEFT, THEFT_REFUSAL } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { XP_RING_COLOURS } from './hud'
+import { FARMER_HEAD_ABOVE_FOOT } from './character'
 
 /**
  * Crop theft between friends (#191): a visiting friend's 'Pegar' on a ripe plot fills a paper bar over it while the
@@ -15,8 +16,12 @@ export const THEFT_BAR = {
   /** Ink rim and paper margin around the track, each this thick. */
   rim: atDensity(1),
   paper: atDensity(1),
-  /** How high over the plot's centre the bar's middle floats (over a grown crop). */
-  lift: atDensity(30),
+  /**
+   * The bar floats over the thief, above their name chip (critic r1: over the plot it sat right where name chips are):
+   * this high over their foot. Without their figure (not drawn yet), this high over the plot's centre.
+   */
+  aboveFoot: FARMER_HEAD_ABOVE_FOOT + atDensity(24),
+  lift: atDensity(40),
   /** The crop's icon at the bar's left end, this scale of a 32 px icon. */
   iconScale: 0.75,
   iconGap: atDensity(2),
@@ -47,6 +52,8 @@ export const THEFT_FEEL = {
   /** Caught: the crop that was coming out falls back onto the plant with a bounce. */
   dropBackRise: atDensity(14),
   dropBackMs: 420,
+  /** Share of the drop when Bounce.easeOut first touches down (1/2.75 of the way is its first hit, ~0.36). */
+  dropBackFirstTouch: 0.36,
   /** Taken, on everyone else's screen: the crop flies to the thief's head and shrinks away. */
   toThiefMs: 420,
   thiefHeadAbove: atDensity(28),
@@ -55,23 +62,16 @@ export const THEFT_FEEL = {
 /** The owner's tap catches a thief this close (tiles) to where they stand or to the plot they take from. */
 export const CATCH_REACH_TILES = 1.2
 
-/** The 'Pegar' bubble's icon: the sack. */
-export const THEFT_ICON = 'saco'
-
-/** A crop's name for a count (pt-BR): feijão -> feijões, rabanete -> rabanetes, as is for one. */
-function plural(name: string, qty: number): string {
-  if (qty === 1) return name
-  if (name.endsWith('ão')) return `${name.slice(0, -2)}ões`
-  return /[aeiou]$/.test(name) ? `${name}s` : `${name}es`
-}
+/** The 'Pegar' icon: a hand pulling up a sprout. */
+export const THEFT_ICON = 'mao-pegar'
 
 export const THEFT_TEXT = {
   /** To the thief, caught. */
   caughtThief: 'Pego no flagra!',
   /** To the owner, who caught them. */
   caughtOwner: (name: string) => `Você pegou ${name}!`,
-  /** Danilo's note line for a theft while the owner was away. */
-  noteLine: (name: string, qty: number, item: string) => `${name} levou ${qty} ${plural(item.toLowerCase(), qty)}`,
+  /** Danilo's note line for a theft while the owner was away: the name, this, the crop's icon and its count. */
+  noteVerb: 'levou',
 } as const
 
 /** Why not now, told to the thief (the 'Pegar' bubble only shows when it may, so these are races). */

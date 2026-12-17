@@ -35,8 +35,11 @@ export const DANILO_NOTE_LOOK = {
   motion: { inMs: 320, dropFrom: atDensity(40), swingDegrees: 4, outMs: 220, dimAlpha: 0.35 },
   /** The thefts note (#191): at most this many lines (the last says "+N"), spaced, centred a little under the middle. */
   maxLines: 3,
-  lineGap: atDensity(3),
-  linesDrop: atDensity(2),
+  lineGap: atDensity(2),
+  linesDrop: atDensity(4),
+  /** The crop's icon on a theft line (art px of the screen) and the faded ink of "levou". */
+  theftIcon: atDensity(16),
+  fadedInk: 0x7a5a44,
 } as const
 
 /**

@@ -1,9 +1,10 @@
-import { DANILO_NOTE, type ItemStack } from '@ff2/shared'
+import { DANILO_NOTE, type ItemStack, type TheftNote } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { THEFT_TEXT } from '../constants/theft'
 import { formatReis } from '../ui/formatReis'
 import { iconFrame } from '../ui/icons'
 import { ensurePressedSlotTexture } from '../ui/kit/pressedSlot'
@@ -16,7 +17,7 @@ export interface DaniloNoteContent {
 
 /** Or what he saw while the owner was away: who took what from the plots (#191), one line each. */
 export interface DaniloNoteLines {
-  lines: readonly string[]
+  lines: readonly TheftNote[]
 }
 
 /** The pressed slot's picture under each item (the Bolsa's look, at the note's slot size). */
@@ -43,7 +44,8 @@ export class DaniloNote {
   private readonly paid: Phaser.GameObjects.BitmapText
   private readonly more: Phaser.GameObjects.BitmapText
   private readonly row: Phaser.GameObjects.Container
-  private readonly lines: Phaser.GameObjects.BitmapText
+  /** The thefts' lines: the name in full ink, "levou" fainter, the crop's icon and its count. */
+  private readonly lines: Phaser.GameObjects.Container
   private open = false
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
@@ -73,13 +75,7 @@ export class DaniloNote {
     this.coin = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, COIN_ICON)).setOrigin(0, 0.5)
     this.more = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, '').setOrigin(0, 0.5)
     this.row = scene.add.container(0, 0)
-    this.lines = scene.add
-      .bitmapText(0, 0, LABEL_FONT_KEY, '')
-      .setOrigin(0.5, 0.5)
-      .setCenterAlign()
-      .setLineSpacing(DANILO_NOTE_LOOK.lineGap)
-      .setTintMode(Phaser.TintModes.FILL)
-      .setTint(DANILO_NOTE_LOOK.ink)
+    this.lines = scene.add.container(0, 0)
     this.note = scene.add
       .container(0, 0, [
         this.paper,
@@ -135,18 +131,51 @@ export class DaniloNote {
     })
   }
 
-  /** His lines in the paper's middle, under the title; the row and the paid line stay hidden. */
-  private fillLines(lines: readonly string[]): void {
-    const { maxLines } = DANILO_NOTE_LOOK
-    const shown = lines.length > maxLines ? [...lines.slice(0, maxLines - 1), `+${lines.length - maxLines + 1}`] : lines
+  /**
+   * His lines under the title, one row each, centred: the thief's name in full ink, "levou" in faded ink, the crop's
+   * icon and "x1" (critic r1). More than `maxLines` thefts end in "+N"; the row and the paid line stay hidden.
+   */
+  private fillLines(lines: readonly TheftNote[]): void {
+    const look = DANILO_NOTE_LOOK
     this.setPaidShown(false)
-    // A long name wraps inside the paper's margins.
-    const maxWidth = this.paper.width - 2 * DANILO_NOTE_LOOK.padding
-    this.lines
-      .setMaxWidth(maxWidth)
-      .setText(shown.join('\n'))
-      .setPosition(0, DANILO_NOTE_LOOK.linesDrop)
-      .setVisible(true)
+    this.lines.removeAll(true)
+    const shown = lines.length > look.maxLines ? lines.slice(0, look.maxLines - 1) : lines
+    const rowHeight = look.theftIcon + look.lineGap
+    const rows = shown.length + (lines.length > shown.length ? 1 : 0)
+    let y = look.linesDrop - Math.round(((rows - 1) * rowHeight) / 2)
+    for (const note of shown) {
+      this.lines.add(this.theftRow(note, y))
+      y += rowHeight
+    }
+    if (lines.length > shown.length) {
+      const more = this.inkText(`+${lines.length - shown.length}`, look.ink)
+        .setPosition(0, y)
+        .setOrigin(0.5, 0.5)
+      this.lines.add(more)
+    }
+    this.lines.setVisible(true)
+  }
+
+  private theftRow(note: TheftNote, y: number): Phaser.GameObjects.GameObject[] {
+    const look = DANILO_NOTE_LOOK
+    const name = this.inkText(note.name, look.ink)
+    const verb = this.inkText(THEFT_TEXT.noteVerb, look.fadedInk)
+    const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
+    icon.setScale(look.theftIcon / icon.width)
+    const count = this.inkText(`x${note.qty}`, look.ink)
+    const parts = [name, verb, icon, count]
+    const gap = look.coinGap
+    const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
+    let x = -Math.round(width / 2)
+    for (const part of parts) {
+      part.setOrigin(0, 0.5).setPosition(x, y)
+      x += Math.round(part.displayWidth) + gap
+    }
+    return parts
+  }
+
+  private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {
+    return this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
   }
 
   private setPaidShown(shown: boolean): void {
