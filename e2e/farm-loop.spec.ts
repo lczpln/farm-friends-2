@@ -121,12 +121,14 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
   const read = await bubbleOf(page, 'read-letter')
   await page.mouse.click(read.x, read.y)
-  await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen)
-  // Still unread while it is on show; a tap folds it away, and then the balloon pops and the flag drops.
-  expect(await api(page, () => window.__ff2!.mailbox().letterWaits)).toBe(true)
   const middle = await api(page, () => window.__ff2!.tileToPage(16.5, 13.5))
+  await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
+  // Still unread while it is on show; a tap, even while it is still unfolding, folds it away, and then the balloon
+  // pops and the flag drops.
+  expect(await api(page, () => window.__ff2!.mailbox().letterWaits)).toBe(true)
   await page.mouse.click(middle.x, middle.y)
-  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen && !window.__ff2!.mailbox().letterWaits)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
   expect(await api(page, () => window.__ff2!.mailbox().bagEnvelope)).toBe(false)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   // Read for good: the mailbox now offers the kept letters.

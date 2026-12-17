@@ -40,9 +40,8 @@ export class LetterSheet {
     private readonly scene: Phaser.Scene,
     private readonly parts: LetterSheetParts,
   ) {
-    const { motion } = LETTER_LOOK
     this.dim = scene.add
-      .rectangle(0, 0, 1, 1, 0x000000, motion.dimAlpha)
+      .rectangle(0, 0, 1, 1, 0x000000, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + LETTER_DEPTH.dim)
@@ -86,7 +85,7 @@ export class LetterSheet {
     this.open = false
     const { motion } = LETTER_LOOK
     this.scene.tweens.killTweensOf([this.dim, this.sheet])
-    this.scene.tweens.add({ targets: this.dim, alpha: 0, duration: motion.outMs })
+    this.scene.tweens.add({ targets: this.dim, fillAlpha: 0, duration: motion.outMs })
     this.scene.tweens.add({
       targets: this.sheet,
       scaleY: 0,
@@ -117,7 +116,9 @@ export class LetterSheet {
     this.open = true
     const { width, height } = this.scene.scale
     const { motion } = LETTER_LOOK
-    this.dim.setSize(width, height).setVisible(true).setAlpha(0)
+    // The dim fades by its fill, never its alpha: Phaser leaves objects at alpha 0 out of input, and a tap in the
+    // first frames of the unfold must still fold the letter away.
+    this.dim.setSize(width, height).setVisible(true).setFillStyle(0x000000, 0)
     ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
     const middle = { x: Math.round(width / 2), y: Math.round(height / 2) }
     this.scene.tweens.killTweensOf([this.dim, this.sheet])
@@ -126,7 +127,7 @@ export class LetterSheet {
       .setScale(1, 0)
       .setAlpha(1)
       .setVisible(true)
-    this.scene.tweens.add({ targets: this.dim, alpha: 1, duration: motion.inMs })
+    this.scene.tweens.add({ targets: this.dim, fillAlpha: motion.dimAlpha, duration: motion.inMs })
     this.scene.tweens.add({
       targets: this.sheet,
       y: middle.y,

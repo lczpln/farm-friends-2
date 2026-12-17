@@ -59,13 +59,12 @@ export class FarmMailbox {
 
   /** "Ler": the newest unread letter; once it is folded away, the next unread one opens, if any. */
   readNext(): void {
-    const next = unreadLetters(this.parts.store.doc).at(-1)
-    if (next) this.open(next, true)
+    this.readUnread(new Set())
   }
 
   /** "Cartas": the kept letters, newest first; a tap on one opens it. */
   showList(): void {
-    this.sheet.showList(lettersNewestFirst(this.parts.store.doc), (letter) => this.open(letter, false))
+    this.sheet.showList(lettersNewestFirst(this.parts.store.doc), (letter) => this.open(letter))
   }
 
   destroy(): void {
@@ -73,10 +72,23 @@ export class FarmMailbox {
     this.signs?.destroy()
   }
 
-  private open(letter: Letter, thenNext: boolean): void {
+  /**
+   * Opens the newest unread letter not yet shown in this round. A letter shown once is never shown again in the same
+   * round, even when its read is refused or still on its way, so a tap that folds it away always ends there.
+   */
+  private readUnread(shown: Set<string>): void {
+    const next = unreadLetters(this.parts.store.doc)
+      .filter((letter) => !shown.has(letter.id))
+      .at(-1)
+    if (!next) return
+    shown.add(next.id)
+    this.open(next, () => this.readUnread(shown))
+  }
+
+  private open(letter: Letter, then?: () => void): void {
     this.sheet.showLetter(letter, () => {
       if (letter.readAt === null) this.parts.session.run({ type: 'readLetter', id: letter.id })
-      if (thenNext) this.readNext()
+      then?.()
     })
   }
 }
