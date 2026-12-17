@@ -294,6 +294,25 @@ export interface AppearPuffs {
   scale: number
 }
 
+/** How a wild thing pops up as it grows: from this scale to full, over this long, with this ease. */
+export interface GrowPop {
+  fromScale: number
+  ms: number
+  ease: string
+}
+
+/**
+ * A stump's sapling turning into its tree while the farm is on screen (#149, critic r1): the crown doubles, so it
+ * swells from nearly its size (a jump from 0.6 read as a new tree landing), with more and bigger dust puffs; the
+ * client also shakes a few leaves loose from the new crown (FallingLeaves.shakeLoose).
+ */
+export const TREE_GROW_FEEL = {
+  pop: { fromScale: 0.85, ms: 260, ease: 'Back.Out' } as GrowPop,
+  puffs: { effect: EFFECT.dust, count: 5, spreadTiles: 0.5, scale: 1.4 } as AppearPuffs,
+  /** Handfuls of leaves shaken loose, each a blow's worth (critic r2: one handful hardly showed at 1x). */
+  leafShakes: 2,
+} as const
+
 export const WILD_APPEAR_FEEL = {
   fromScale: 0.6,
   ms: 280,
