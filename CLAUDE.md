@@ -212,6 +212,7 @@ it was drawn by the same artist as that house.
   (`account/devEntry.ts`); `?debug&entrada` shows them.
 - Landing site: `apps/site` (static Vite page, `pnpm site`, `pnpm site:build`), pictures copied by `pnpm art:export`
   into `apps/site/public/arte/`; biome texts come from `@ff2/shared` like the game's.
+- Game wiki (`apps/site`, `/wiki`, `pnpm site`): shows the game's data straight from `@ff2/shared`. Any PR that changes game data or a game system keeps `/wiki` right: numbers come from the shared modules (never typed in `apps/site`; `wiki.test.ts` fails on a numeric literal outside `src/wiki/constants.ts`), and any wiki text that is not from the code (`apps/site/src/wiki/texts.ts`: intros, villager roles, what a piece does) is updated in the same PR. A new system with an unlock Nível also adds its chips to the level timeline (`model/timeline.ts`). Structure: `model/` pure data from shared (tested), `views/` DOM builders, `search.ts`, `page.ts` lists the sections. Home and wiki share `base.css`/`scene.css`, the hen and the bitmap text.
 - Farm loop (M2): rules live in `packages/shared` (`items/` crop ladder, `energy/`, `progress/` Nível, `quality/`,
   `inventory/`, `time/` fixed UTC-3, `farming/plots.ts` check*/action pairs on the `PlayerDoc`). Growth is derived from
   timestamps: a crop grows only while `wetUntil` is ahead (dry pauses), `settleGrowth` before changing water, and the

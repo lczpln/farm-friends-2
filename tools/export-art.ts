@@ -69,7 +69,7 @@ const SITE_SCENE_IDS = [
 const SITE_ICON_FILES = [ICONS_IMAGE_FILE, ICONS_INFO_FILE]
 /**
  * Files the title screen reuses from the game's own copy (made earlier in this run, character sheets already packed),
- * as paths under the client assets folder: the game's title scene and its layers, the paper and chip, the hen and two
+ * as paths under the client assets folder: the game's title scene and its layers, the paper, chip, medal and plank, the hen and three
  * bitmap fonts. They land flat in the site's art folder (fonts under `fontes/`).
  */
 const SITE_CLIENT_FILES = [
@@ -79,9 +79,14 @@ const SITE_CLIENT_FILES = [
   'cenas/titulo-sitio_fundo_2_morros.png',
   'cenas/hud-aviso-papel.png',
   'cenas/hud-chip-largo.png',
+  'cenas/hud-medalha.png',
+  'cenas/ui-cartao.png',
   'personagens/galinha.png',
   'personagens/galinha.json',
-  ...[ATELIER_FONT.hud, ATELIER_FONT.label].flatMap((font) => [fontImageFile(font), fontInfoFile(font)]),
+  ...[ATELIER_FONT.hud, ATELIER_FONT.label, ATELIER_FONT.button].flatMap((font) => [
+    fontImageFile(font),
+    fontInfoFile(font),
+  ]),
 ]
 
 interface ManifestScene {
