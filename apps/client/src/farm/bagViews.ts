@@ -45,7 +45,7 @@ const sellPrice = (stack: ItemStack): number | undefined => {
   return info && isSellableItem(stack.itemId) ? priceAtQuality(info.sellPrice, stack.quality) : undefined
 }
 /** The footer's deal for a stack: all of it at Danilo's price, or "not for sale" (seeds, tools). */
-const shippingDeal = (entry: BagEntry): Deal => stackDeal(entry.qty, sellPrice(entry))
+export const shippingDeal = (entry: BagEntry): Deal => stackDeal(entry.qty, sellPrice(entry))
 
 /** Every view of the bag panel on the farm: the Bolsa's tab and the shipping box's. */
 export interface FarmBagViews {
