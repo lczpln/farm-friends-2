@@ -1,3 +1,5 @@
+import type { PlaceRefusal } from '../commands/placeRules'
+import type { DonationAmount } from '../constants/donation'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
@@ -56,6 +58,10 @@ export const VILLAGE_MSG = {
   stallBuy: 'stall-buy',
   /** server -> client: updated doc after a stall sale or purchase, plus any refusal. */
   stallResult: 'stall-result',
+  /** client -> server: give réis at the chapel's donation box (#174), any hour. */
+  donate: 'donate',
+  /** server -> client: the doc after the donation and the village's total, or why not. */
+  donated: 'donated',
 } as const
 
 export interface NpcTalkRequest {
@@ -85,6 +91,20 @@ export interface StallResultReply {
   itemId?: string
   qty?: number
   refusal?: FarmRefusal
+}
+
+export interface DonateRequest {
+  amount: DonationAmount
+}
+
+export interface DonatedReply {
+  amount: DonationAmount
+  doc: PlayerDoc
+  serverTime: number
+  /** Réis the whole village gave, all time (also in the room state's `donated`). */
+  villageDonated: number
+  /** `too-far` away from the box, or the purse is short. */
+  refusal?: FarmRefusal | PlaceRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */

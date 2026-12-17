@@ -16,7 +16,7 @@ import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 12
+export const PLAYER_DOC_VERSION = 13
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -84,6 +84,8 @@ export interface PlayerDoc {
   mealDay: number
   /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
   layout: FarmLayout
+  /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
+  donated: number
 }
 
 /**

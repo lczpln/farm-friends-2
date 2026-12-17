@@ -50,6 +50,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   },
   /** 11 -> 12: the farm's layout (#257): nothing moved, nothing placed. */
   11: (doc) => ({ ...doc, layout: emptyLayout() }),
+  /** 12 -> 13: the chapel's donation box (#174): nothing given yet. */
+  12: (doc) => ({ ...doc, donated: 0 }),
 }
 
 /** Reads a stored player doc of any known version as the current PlayerDoc. */
