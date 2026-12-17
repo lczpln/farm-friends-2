@@ -1,0 +1,56 @@
+{
+ "id": "porta",
+ "label": "Entrar",
+ "note": "Bubble icon for 'Entrar' (#213, #210): a plank door ajar with warm light in the gap.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "K": "@madeira-escura",
+   "B": "@madeira",
+   "C": "@madeira+1",
+   "D": "@madeira-1",
+   "E": "@madeira-2",
+   "L": "@janela",
+   "M": "@milho",
+   "F": "@ferro"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...........KKKKKKKKKK...........",
+   "..........KKKKKKKKKKKK..........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECCCCCCCCK.........",
+   ".........KLLMEDDDDDDDDK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECFDCBDCBK.........",
+   ".........KLLMECFDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECCCCCCCCK.........",
+   ".........KLLMEDDDDDDDDK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KLLMECBDCBDCBK.........",
+   ".........KKKKKKKKKKKKKK.........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}
