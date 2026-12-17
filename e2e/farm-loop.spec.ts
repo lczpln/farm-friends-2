@@ -10,6 +10,7 @@ import {
   recordAnimations,
   recordedAnimations,
   settled,
+  stillOnPage,
   tapTile,
   waitForWorkDone,
   walkTo,
@@ -112,8 +113,9 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
 test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)
-  const skip = await api(page, () => window.__ff2!.tour().skipOnPage)
-  await page.mouse.click(skip!.x, skip!.y)
+  // The box (and Pular on it) rides above the HUD's bottom row, which may still be sliding in on a slow runner.
+  const skip = await stillOnPage(page, async () => (await api(page, () => window.__ff2!.tour().skipOnPage))!)
+  await page.mouse.click(skip.x, skip.y)
   await page.waitForFunction(() => window.__ff2!.tour().step === null && !window.__ff2!.tour().hand)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   // The server keeps it: the game opened again shows no tour.
