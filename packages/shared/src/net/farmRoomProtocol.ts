@@ -122,10 +122,17 @@ export interface JoinFarmRequest {
   startAt?: { x: number; y: number }
   /**
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
+<<<<<<< HEAD
    * réis, to test what a Nível or a purse unlocks without playing for days; `tiers` gives the hoe and the can that
    * tier (#401: their work areas), as the forge would.
    */
   startAs?: { level?: number; reis?: number; tiers?: Partial<Record<AreaTool, number>> }
+=======
+   * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
+   * about that unlock as if before the last midnight, so the joining round puts it in the mailbox.
+   */
+  startAs?: { level?: number; reis?: number; letter?: string }
+>>>>>>> origin/main
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
 }
@@ -188,10 +195,11 @@ export interface RefusedMessage {
 
 /**
  * Danilo speaks (DANILO_LINES): `greet` when he comes in (`index` picks the line), `paid` at the box with what he paid
- * (the owner's coins fly then), `empty` when the box had already been settled.
+ * (the owner's coins fly then), `empty` when the box had already been settled, `letters` once he put letters in the
+ * mailbox (#289; the owner's doc already has them).
  */
 export interface DaniloSaidMessage {
-  line: 'greet' | 'paid' | 'empty'
+  line: 'greet' | 'paid' | 'empty' | 'letters'
   index: number
   reis: number
 }

@@ -22,6 +22,7 @@ import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
 import type { FarmTouch } from './FarmTouch'
 import type { GardenGate } from './GardenGate'
+import type { FarmMailbox } from './FarmMailbox'
 import type { CedinhoTour } from './CedinhoTour'
 import type { WorkEffects } from './WorkEffects'
 import type { AreaControl } from './AreaControl'
@@ -53,8 +54,12 @@ export interface FarmDebugParts {
   labels: FloatingLabels
   gardenGate: GardenGate | undefined
   tour: CedinhoTour | undefined
+<<<<<<< HEAD
   /** The hoe's and the can's work area (#401). */
   area: AreaControl | undefined
+=======
+  mailbox: FarmMailbox | undefined
+>>>>>>> origin/main
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
@@ -158,6 +163,15 @@ export class FarmDebugView {
     return this.parts().gardenGate?.busy ?? false
   }
 
+  /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */
+  get mailbox(): { letterWaits: boolean; sheetOpen: boolean } {
+    const { mailbox } = this.parts()
+    return {
+      letterWaits: mailbox?.showsLetter ?? false,
+      sheetOpen: mailbox?.isOpen ?? false,
+    }
+  }
+
   /** Tio Cedinho's tour (#137): the step whose box shows, whether the hand shows, and the Pular button's middle. */
   get tour(): { step: string | undefined; hand: boolean; skip: { x: number; y: number } | undefined } {
     const tour = this.parts().tour
@@ -204,13 +218,14 @@ export class FarmDebugView {
     msToTarget: number | null
     catchText: string | null
   } {
-    const { map, player, fishing, store } = this.parts()
+    const { map, player, fishing, store, session } = this.parts()
     // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
     const into = bobberSpot(map, player.position)
     const bank = into ? fishingStand(map, into, player.position) : undefined
     return {
       state: fishing?.state ?? 'idle',
-      biome: store.doc.farm.biome,
+      // The farm stood on: a friend's while visiting (#405).
+      biome: session?.biome ?? store.doc.farm.biome,
       water: into ? { u: into.x, v: into.y } : null,
       bank: bank ? { u: bank.x, v: bank.y } : null,
       msToTarget: fishing?.msToTarget() ?? null,

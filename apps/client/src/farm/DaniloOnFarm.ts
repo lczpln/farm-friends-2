@@ -204,12 +204,7 @@ export class DaniloOnFarm {
 
   private onSaid(said: DaniloSaidMessage): void {
     if (!this.scene.scene.isActive()) return
-    const line =
-      said.line === 'greet'
-        ? DANILO_LINES.greet[said.index % DANILO_LINES.greet.length]!
-        : said.line === 'paid'
-          ? DANILO_LINES.paid.replace('{reis}', formatReis(said.reis))
-          : DANILO_LINES.empty
+    const line = lineOf(said)
     if (said.line === 'paid') this.emptyBox(said.reis)
     // A new line replaces the one still open: he moves on whether it was read or not.
     this.box?.container.destroy()
@@ -244,5 +239,19 @@ export class DaniloOnFarm {
 
   private view(): NpcView | undefined {
     return (this.room.state as { danilo?: NpcView }).danilo
+  }
+}
+
+/** What he says, by the room's message. */
+function lineOf(said: DaniloSaidMessage): string {
+  switch (said.line) {
+    case 'greet':
+      return DANILO_LINES.greet[said.index % DANILO_LINES.greet.length]!
+    case 'paid':
+      return DANILO_LINES.paid.replace('{reis}', formatReis(said.reis))
+    case 'empty':
+      return DANILO_LINES.empty
+    case 'letters':
+      return DANILO_LINES.letters
   }
 }

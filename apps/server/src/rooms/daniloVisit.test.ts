@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs'
-import { DANILO_BOX_PAUSE_MS, FARM_PIECE, MAP_SPAWN, loadTiledMap, type GameMap, type TiledMap } from '@ff2/shared'
+import {
+  DANILO_BOX_PAUSE_MS,
+  DANILO_MAILBOX_PAUSE_MS,
+  FARM_PIECE,
+  MAP_SPAWN,
+  loadTiledMap,
+  type GameMap,
+  type TiledMap,
+} from '@ff2/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { SERVER_PATHS } from '../paths'
 import { NPC_TICK_MS } from './constants'
-import { DaniloVisit, standBeside, type DaniloEvent } from './daniloVisit'
+import { DaniloVisit, standBeside, type DaniloEvent, type DaniloStop } from './daniloVisit'
 import type { NpcFields } from './villageNpcs'
 
 let map: GameMap
@@ -15,9 +23,16 @@ beforeAll(() => {
 function visit(): DaniloVisit {
   const fields: NpcFields = { name: '', look: '', x: 0, y: 0, facing: 'down', moving: false, outside: false }
   const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)!
-  const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)!.position
-  return new DaniloVisit(fields, gate, standBeside(map.collision, box, 2), box, map.collision)
+  return new DaniloVisit(fields, gate, map.collision)
 }
+
+function stop(kind: DaniloStop['kind'], piece: string, pauseMs: number): DaniloStop {
+  const faces = map.pieces.find((placed) => placed.piece === piece)!.position
+  return { kind, faces, pauseMs, stand: standBeside(map.collision, faces, 2) }
+}
+
+const boxStop = () => stop('box', FARM_PIECE.shippingBox, DANILO_BOX_PAUSE_MS)
+const mailboxStop = () => stop('mailbox', FARM_PIECE.mailbox, DANILO_MAILBOX_PAUSE_MS)
 
 /** Runs the room's ticks until an event or the time runs out; returns the event and the clock. */
 function runUntilEvent(danilo: DaniloVisit, from: number, maxMs: number): { event: DaniloEvent; now: number } {
@@ -41,11 +56,11 @@ describe('Danilo on the farm', () => {
   it('walks from the gate to the box, pauses there, and leaves through the gate', () => {
     const danilo = visit()
     const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)!
-    danilo.start()
+    danilo.start([boxStop()])
     expect(danilo.state.outside).toBe(true)
 
     const atBox = runUntilEvent(danilo, 0, 60_000)
-    expect(atBox.event).toBe('atBox')
+    expect(atBox.event).toBe('box')
     const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)!.position
     expect(Math.hypot(danilo.state.x - box.x, danilo.state.y - box.y)).toBeLessThan(2.5)
 
@@ -59,6 +74,19 @@ describe('Danilo on the farm', () => {
     expect(danilo.active).toBe(false)
     expect(danilo.state.outside).toBe(false)
     expect(Math.hypot(danilo.state.x - gate.x, danilo.state.y - gate.y)).toBeLessThan(0.1)
+  })
+
+  it('with letters, goes on from the box to the mailbox before leaving (#289)', () => {
+    const danilo = visit()
+    danilo.start([boxStop(), mailboxStop()])
+    const atBox = runUntilEvent(danilo, 0, 60_000)
+    expect(atBox.event).toBe('box')
+    const atMailbox = runUntilEvent(danilo, atBox.now, 120_000)
+    expect(atMailbox.event).toBe('mailbox')
+    const mailbox = map.pieces.find((piece) => piece.piece === FARM_PIECE.mailbox)!.position
+    expect(Math.hypot(danilo.state.x - mailbox.x, danilo.state.y - mailbox.y)).toBeLessThan(2.5)
+    expect(atMailbox.now - atBox.now).toBeGreaterThanOrEqual(DANILO_BOX_PAUSE_MS)
+    expect(runUntilEvent(danilo, atMailbox.now, 120_000).event).toBe('gone')
   })
 
   it('stands on a free cell beside the box, never on it', () => {

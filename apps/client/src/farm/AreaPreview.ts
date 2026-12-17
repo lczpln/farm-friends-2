@@ -2,15 +2,12 @@ import { TILE_HEIGHT, TILE_WIDTH, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { TAP_OUTLINE } from '../constants/interaction'
-import { PAPER_INK } from '../constants/ui'
 import { AREA_PREVIEW } from '../constants/workArea'
 import type { Cell } from '../interaction/SoilPainter'
 import { paintDiamondTexture } from '../work/workMarkTextures'
-import { mixColour } from '../world/daylight'
 
 const CELL_CENTRE = 0.5
 const NOTHING = 0
-const OPAQUE = 1
 
 /** A cell of the outline: worked, or skipped (outside the garden, a wild in the way, already done, past the water). */
 export interface PreviewCell extends Cell {
@@ -18,8 +15,8 @@ export interface PreviewCell extends Cell {
 }
 
 /**
- * The outline of a work area on the ground before it lands (#401): the plots it will work in the light line of the
- * #154 outline, the plots it will skip dimmed and dashed. Follows the cursor on PC and shows under the finger on a
+ * The outline of a work area on the ground before it lands (#401): the plots it will work in the tap outline's
+ * look, the plots it will skip dimmed and dashed. Follows the cursor on PC and shows under the finger on a
  * phone; also flashes a new pick's shape under the farmer. A fixed pool, nothing made during play.
  */
 export class AreaPreview {
@@ -29,22 +26,29 @@ export class AreaPreview {
   private shownKey = ''
 
   constructor(private readonly scene: Phaser.Scene) {
-    const line = mixColour(PAPER_INK, TAP_OUTLINE.colours.line, AREA_PREVIEW.inkLightened)
-    const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, inset: 0, contour: 0, line: AREA_PREVIEW.line }
-    const colours = { contour: line, line, fill: line }
+    // The tap outline's look (a dark contour under a cream line), so it reads over the #154 water outlines.
+    const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...TAP_OUTLINE.cellShape }
+    const colours = TAP_OUTLINE.colours
     paintDiamondTexture(scene, AREA_PREVIEW.key, shape, {
       colours,
-      alpha: { contour: NOTHING, line: OPAQUE, fill: AREA_PREVIEW.fillAlpha },
+      alpha: { ...TAP_OUTLINE.alpha, fill: AREA_PREVIEW.fillAlpha },
     })
     paintDiamondTexture(
       scene,
       AREA_PREVIEW.skippedKey,
       shape,
-      { colours, alpha: { contour: NOTHING, line: AREA_PREVIEW.skippedAlpha, fill: NOTHING } },
+      {
+        colours,
+        alpha: {
+          contour: TAP_OUTLINE.alpha.contour * AREA_PREVIEW.skippedAlpha,
+          line: AREA_PREVIEW.skippedAlpha,
+          fill: NOTHING,
+        },
+      },
       AREA_PREVIEW.dash,
     )
     for (let i = 0; i < AREA_PREVIEW.pool; i++) {
-      this.cells.push(scene.add.image(0, 0, AREA_PREVIEW.key).setDepth(DEPTH.waterOutlines).setVisible(false))
+      this.cells.push(scene.add.image(0, 0, AREA_PREVIEW.key).setDepth(DEPTH.groundMarkers).setVisible(false))
     }
   }
 

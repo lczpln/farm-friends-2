@@ -28,6 +28,8 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
+import { FarmMailbox } from '../farm/FarmMailbox'
+import { ownFarmerName } from '../net/ownFarmerName'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
@@ -130,6 +132,8 @@ export class FarmScene extends Phaser.Scene {
   private smeltDelivery: SmeltDelivery | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
+  /** The mailbox and its letters (#289), on the owner's farm only: visitors see it with its flag down. */
+  private mailbox: FarmMailbox | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -450,19 +454,33 @@ export class FarmScene extends Phaser.Scene {
         })
       : undefined
     this.tour = session.canWork ? this.makeTour(session, pieceImages) : undefined
-    // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
-    this.clearing.reblockGround()
     if (session.canWork) {
-      this.fishing = new FishingSpot(this, session, this.ui.toast, {
-        landed: (result, from) => {
-          this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
-        },
+      const mailbox = new FarmMailbox({
+        scene: this,
+        session,
+        store: this.store,
+        image: pieceImages.find((image) => image.name === FARM_PIECE.mailbox),
+        playerName: () => ownFarmerName(this.room),
         play: (id) => this.ui.audio.play(id),
-        toScreen: (world) => this.space.toScreen(world),
-        noEnergy: () => this.feedback.emit('noEnergy', {}),
-        xp: new XpTally(this.feedback),
+      })
+      this.mailbox = mailbox
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        mailbox.destroy()
+        this.mailbox = undefined
       })
     }
+    // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
+    this.clearing.reblockGround()
+    // A visitor fishes a friend's water too (#405), on their own doc.
+    this.fishing = new FishingSpot(this, session, this.ui.toast, {
+      landed: (result, from) => {
+        this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
+      },
+      play: (id) => this.ui.audio.play(id),
+      toScreen: (world) => this.space.toScreen(world),
+      noEnergy: () => this.feedback.emit('noEnergy', {}),
+      xp: new XpTally(this.feedback),
+    })
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
     this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
@@ -594,9 +612,14 @@ export class FarmScene extends Phaser.Scene {
       farmerPin: this.farmerPin,
       levelUp: this.ui.levelUp,
       takenOver: this.ui.takenOver,
+      toast: this.ui.toast,
       danilo: () => this.danilo,
       tour: () => this.tour,
+<<<<<<< HEAD
       area: () => this.areaControl,
+=======
+      mailbox: () => this.mailbox,
+>>>>>>> origin/main
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
@@ -743,7 +766,11 @@ export class FarmScene extends Phaser.Scene {
     labels: this.ui.labels,
     gardenGate: this.gardenGate,
     tour: this.tour,
+<<<<<<< HEAD
     area: this.areaControl,
+=======
+    mailbox: this.mailbox,
+>>>>>>> origin/main
   }))
 
   /** Walks the player to a ground point (tiles) along a path around obstacles. A walk order drops pending work. */

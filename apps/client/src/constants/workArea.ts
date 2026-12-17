@@ -43,18 +43,14 @@ export const AREA_TEXT = {
   locked: (level: number) => `Nível ${level}`,
 } as const
 
-/** The outline of the area under the cursor or the finger before the work lands (#401, the #154 outline style). */
+/** The outline of the area under the cursor or the finger before the work lands (#401, the tap outline's look). */
 export const AREA_PREVIEW = {
   key: 'area-preview-cell',
   skippedKey: 'area-preview-skipped',
-  /** Rows of line inside the cell's edge. */
-  line: atDensity(0.5),
   /** A skipped cell's line breaks every this many px. */
   dash: atDensity(2),
-  /** How far the ink is lightened towards the cream (0 = the ink, 1 = the cream). */
-  inkLightened: 0.9,
   /** A worked cell's inside, faint. */
-  fillAlpha: 0.18,
+  fillAlpha: 0.4,
   skippedAlpha: 0.55,
   /** Cells at most (the 3x3). */
   pool: 9,

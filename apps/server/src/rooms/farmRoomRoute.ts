@@ -1,6 +1,12 @@
 import {
+<<<<<<< HEAD
   AREA_TOOLS,
   FORGE_UPGRADES,
+=======
+  isUnlockId,
+  queueLetter,
+  VILLAGE_NPC,
+>>>>>>> origin/main
   farmMapFileOf,
   FOOTPRINT_HALF_SIZE_TILES,
   FARM_ROOM_JOIN_PATH,
@@ -114,6 +120,7 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 }
 
 /**
+<<<<<<< HEAD
  * Sets the dev player's Nível (no XP into it), réis and the hoe's and can's tiers (#401); false when a number is not a
  * whole, non-negative one, or a tier the forge does not have.
  */
@@ -129,6 +136,18 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
     (tier as number) <= FORGE_UPGRADES[tool as AreaTool].length
   if (!asked.every(([tool, tier]) => isTier(tool, tier))) return false
   for (const [tool, tier] of asked) doc.tools.tiers[tool as AreaTool] = tier as number
+=======
+ * Sets the dev player's Nível (no XP into it) and réis, and queues a letter about an unlock (#289); false when a
+ * number is not a whole, non-negative one or the unlock is unknown.
+ */
+function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
+  const { level, reis, letter } = as
+  if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
+  if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
+  if (letter !== undefined && !isUnlockId(letter)) return false
+  // Queued at the epoch's start, so it is long past a midnight: the round of the seat's first tick delivers it.
+  if (letter !== undefined) queueLetter(doc, VILLAGE_NPC.cedinho, letter, 0)
+>>>>>>> origin/main
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
   if (reis !== undefined) doc.wallet.reis = reis
   return true

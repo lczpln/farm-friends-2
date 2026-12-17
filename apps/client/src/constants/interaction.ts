@@ -39,6 +39,10 @@ export const ACTION = {
   goHome: 'go-home',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
+  /** Open the newest unread letter in the mailbox (#289). */
+  readLetter: 'read-letter',
+  /** The kept letters, when every one is read (#289). */
+  letters: 'letters',
   /** Give réis at the chapel's donation box in the village (#174). */
   donate: 'donate',
   /** Read the order board on the village mural (#194). */
@@ -90,6 +94,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
   'piece:caixote_sementes': [ACTION.crateBuy],
+  /** The mailbox by the house (#289): "Ler" while a letter is unread, else "Cartas" (FarmTouch keeps the one that fits). */
+  'piece:caixa-correio': [ACTION.readLetter, ACTION.letters],
   /** The garden sign by the gate (#139): tapped like any thing, its bubble pays the fence's next step. */
   [GARDEN_SIGN_TARGET]: [ACTION.growGarden],
   /** The board at the forge door (#171): orders at any hour. */
@@ -126,6 +132,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   travel: 'Ir',
   'go-home': 'Voltar',
   'grow-garden': 'Aumentar',
+  'read-letter': 'Ler',
+  letters: 'Cartas',
   donate: 'Doar',
   orders: 'Encomendas',
   steal: 'Pegar',
@@ -168,6 +176,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   travel: 'mapa',
   'go-home': 'casa',
   'grow-garden': 'cerca',
+  'read-letter': 'carta',
+  letters: 'carta',
   donate: 'moeda',
   orders: 'carta',
   steal: 'mao-pegar',
@@ -306,6 +316,58 @@ export const BUBBLE_EMPTY = {
   settleEase: 'Back.easeOut',
   shakeDelayMs: 60,
   shake: { px: atDensity(4), swings: 3, ms: 300 },
+} as const
+
+/**
+ * A bubble a visitor may not use on a friend's farm (#405, Lucas 2026-12-17: "vai parecer apagada... com um sinal de
+ * bloqueado"): greyed like an empty one, its icon a little stronger, a padlock on its lower right. A tap gets the soft
+ * no: the empty bubble's shake, the denied sound at a lower volume, and one line said once per visit.
+ */
+export const BUBBLE_LOCKED = {
+  iconAlpha: 0.55,
+  /**
+   * Its paper one step lighter than an empty bubble's, so the grey tool still reads (picareta, machado, foice) against
+   * it (critic r1).
+   */
+  paperTint: 0xd8c3ae,
+  /** The padlock's centre from the bubble's centre (screen px, right and down): inside the disc, clear of its rim. */
+  badgeOffsetPx: atDensity(5),
+  /** On a tap the padlock swings once on its own (degrees each way), over this long. */
+  swing: { degrees: 10, ms: 90 },
+  deniedVolume: 0.45,
+} as const
+
+/**
+ * The padlock badge, drawn in code at the game's density (2): one row per string, one art px per letter, until an
+ * atelier icon replaces it. A tone outline, the shackle in iron and the body in brass, lit from the upper left.
+ */
+export const LOCK_BADGE = {
+  key: 'bubble-lock',
+  rows: [
+    '...ooooo...',
+    '..olsssmo..',
+    '.olo...omo.',
+    '.oso...omo.',
+    '.oso...omo.',
+    'ooooooooooo',
+    'oLLbbbbbbdo',
+    'oLbbbkbbbdo',
+    'oLbbkkkbbdo',
+    'obbbbkbbbdo',
+    'obbbbkbbbdo',
+    'odddddddddo',
+    'ooooooooooo',
+  ],
+  colours: {
+    o: 0x30140f,
+    l: 0xe8e0cc,
+    s: 0xb4ab9a,
+    m: 0x6e6458,
+    L: 0xf2d27e,
+    b: 0xc99a3e,
+    d: 0x8a5f22,
+    k: 0x30140f,
+  },
 } as const
 
 /**

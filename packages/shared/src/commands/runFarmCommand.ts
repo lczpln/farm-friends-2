@@ -8,11 +8,16 @@ import {
   refillCan,
   tillPlot,
   waterPlot,
+  FARM_REFUSAL,
   type FarmContext,
   type FarmRefusal,
   type HarvestYield,
 } from '../farming/plots'
+<<<<<<< HEAD
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
+=======
+import { deliverLetters, readLetter } from '../mail/letters'
+>>>>>>> origin/main
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
@@ -35,6 +40,8 @@ export interface CommandOutcome {
   harvest?: HarvestYield
   /** Réis the shipping box paid while settling. */
   paid?: number
+  /** Letters Danilo's round put in the mailbox while settling (#289). */
+  letters?: number
   /** The line just cast (its bite, as the server rolled it). */
   cast?: CastLine
   /** What reeling in caught, or how the fish got away. */
@@ -154,6 +161,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(storeInSilo(ctx.doc, command.portions))
     case FARM_COMMAND.ordenhar:
       return outcome(milkAnimal(ctx.doc, command.animal))
+    case FARM_COMMAND.readLetter:
+      return outcome(readLetter(ctx.doc, command.id, ctx.now) ? null : FARM_REFUSAL.noLetter)
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
@@ -162,10 +171,16 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const paid = collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
       deliverSmelts(ctx.doc, ctx.now)
+      const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
-      if (paid === 0 && grown.length === 0) return ALLOWED
-      return { refusal: null, ...(paid > 0 && { paid }), ...(grown.length > 0 && { grown }) }
+      if (paid === 0 && grown.length === 0 && letters === 0) return ALLOWED
+      return {
+        refusal: null,
+        ...(paid > 0 && { paid }),
+        ...(grown.length > 0 && { grown }),
+        ...(letters > 0 && { letters }),
+      }
     }
   }
 }
