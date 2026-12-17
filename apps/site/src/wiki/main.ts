@@ -39,7 +39,7 @@ clear.addEventListener('click', () => {
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
 
-const title = new TitleScene({ only: 'wide' })
+const title = new TitleScene()
 const relayout = (): void => {
   sizePictures()
   void title.layout()

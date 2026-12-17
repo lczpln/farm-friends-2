@@ -578,7 +578,7 @@ tr:last-child td {
 .wk-xp {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 }
 
 /* ---------- Footer, top button ---------- */
@@ -646,8 +646,9 @@ tr:last-child td {
     float: inline-start;
     width: 7em;
     margin-inline-start: -7.5em;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
     color: var(--tabua-escura);
   }
 
@@ -666,4 +667,46 @@ tr:last-child td {
 
 .wk-busca input::-webkit-search-cancel-button {
   display: none;
+}
+
+/* The metal of a forge tier, before its cost. */
+.wk-ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid var(--contorno);
+  background: var(--metal, var(--papel));
+}
+
+.wk-ponto-1 {
+  --metal: #b0652f;
+}
+
+.wk-ponto-2 {
+  --metal: #c3ccd6;
+}
+
+.wk-ponto-3 {
+  --metal: #e0b030;
+}
+
+/* The section chips run past the edge: a fade says there is more to scroll. */
+.wk-indice::after {
+  content: '';
+  position: sticky;
+  right: 0;
+  display: block;
+  float: right;
+  width: 28px;
+  height: 100%;
+  margin-top: -100%;
+  background: linear-gradient(90deg, transparent, var(--tabua-escura));
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .wk-indice::after {
+    display: none;
+  }
 }

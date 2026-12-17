@@ -30,7 +30,14 @@ function gardenTable(): HTMLElement {
 function forgeTable(): HTMLElement {
   const rows = forgeRows().map((row) => [
     el('span', { class: 'wk-nome' }, icon(toolIcon(row.tool, row.steps.length)), TOOL_NAME[row.tool]),
-    ...row.steps.map((step) => FORGE.cell(step.level, reis(step.reis), step.bars, step.barName)),
+    ...row.steps.map((step) =>
+      el(
+        'span',
+        {},
+        el('i', { class: `wk-ponto wk-ponto-${step.tier}` }),
+        FORGE.cell(step.level, reis(step.reis), step.bars, step.barName),
+      ),
+    ),
   ])
   return table(FORGE.head, rows, { stack: true })
 }
@@ -43,17 +50,14 @@ export function toolsSection(): HTMLElement {
     SECTION_TEXT.ferramentas.icon,
     pair(
       paper(heading3(GARDEN.title, 'cerca'), gardenTable(), note(GARDEN.note)),
-      paper(
-        heading3(CAN.title, 'ferramenta-regador-ouro'),
-        el('p', {}, CAN.charges(canCharges())),
-        heading3(FORGE.barsTitle, 'barra-cobre'),
-        el('p', {}, FORGE.smelt(SMELT.oresPerBar, smelt)),
-      ),
+      paper(heading3(CAN.title, 'ferramenta-regador-ouro'), el('p', {}, CAN.charges(canCharges()))),
     ),
     paper(
       heading3(FORGE.title, 'ferramenta-picareta-ouro'),
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
+      heading3(FORGE.barsTitle, 'barra-cobre'),
+      el('p', {}, FORGE.smelt(SMELT.oresPerBar, smelt)),
     ),
   )
 }

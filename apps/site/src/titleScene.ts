@@ -20,11 +20,6 @@ import { wholeScale } from './pixelScale'
 
 type SceneKind = keyof typeof TITLE_SCENE
 
-/** Which scene to draw: left out, the one that fits the window (the home page); the wiki header always shows the wide panorama. */
-export interface TitleSceneOptions {
-  only?: SceneKind
-}
-
 export class TitleScene {
   private readonly screen = document.querySelector<HTMLElement>(SELECTOR.screen)!
   private readonly scene = document.querySelector<HTMLElement>(SELECTOR.scene)!
@@ -37,11 +32,9 @@ export class TitleScene {
   private hen: Hen | null = null
   private building: Promise<void> | null = null
 
-  constructor(private readonly options: TitleSceneOptions = {}) {}
-
   /** Builds the scene for the current window and lays it out; call again on resize. */
   async layout(): Promise<void> {
-    const kind: SceneKind = this.options.only ?? (innerWidth > innerHeight * LANDSCAPE_RATIO ? 'wide' : 'upright')
+    const kind: SceneKind = innerWidth > innerHeight * LANDSCAPE_RATIO ? 'wide' : 'upright'
     if (kind !== this.kind) {
       this.building ??= this.build(kind).finally(() => (this.building = null))
       await this.building

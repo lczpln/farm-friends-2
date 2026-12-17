@@ -15,7 +15,7 @@ import { number, percent } from '../format'
 import { areaRows } from '../model/tools'
 import { energyFacts, levelBlocks, levelRows } from '../model/levels'
 import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
-import { bullets, heading3, note, pair, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { CAST_ENERGY } from '@ff2/shared'
 
 /** The first Nível at which the energy bar reaches its soft cap. */
@@ -46,33 +46,32 @@ export function xpSection(): HTMLElement {
     SECTION.xp,
     SECTION_TEXT.xp.title,
     SECTION_TEXT.xp.icon,
-    pair(
-      paper(
-        heading3(ENERGY.title, 'energia'),
-        bullets([
-          ENERGY.bar(energyFacts.base, energyFacts.step, energyFacts.everyLevels, energyFacts.softCap, softCapLevel()),
-          ENERGY.afterCap(energyFacts.stepAfterCap, energyFacts.everyLevels),
-          ENERGY.regen(
-            number(energyFacts.awakePerMinute, 1),
-            number(energyFacts.asleepPerMinute, 1),
-            number(BED_SLEEP_MULTIPLIERS[0] ?? 1, 1),
-          ),
-          ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
-          ENERGY.cast(CAST_ENERGY),
-        ]),
-        heading3(ENERGY.areaTitle),
-        areaTable(),
-        note(ENERGY.areaNote),
-      ),
-      paper(
-        heading3(XP.title, 'estrela'),
-        bullets([
-          XP.oldCurve(LEVEL_XP_SCALE, TABLE_FROM_LEVEL - 1),
-          XP.table(TABLE_FROM_LEVEL, number(SPAN_STEP_AFTER_TABLE)),
-          XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
-        ]),
-      ),
+    paper(
+      heading3(ENERGY.title, 'energia'),
+      bullets([
+        ENERGY.bar(energyFacts.base, energyFacts.step, energyFacts.everyLevels, energyFacts.softCap, softCapLevel()),
+        ENERGY.afterCap(energyFacts.stepAfterCap, energyFacts.everyLevels),
+        ENERGY.regen(
+          number(energyFacts.awakePerMinute, 1),
+          number(energyFacts.asleepPerMinute, 1),
+          number(BED_SLEEP_MULTIPLIERS[0] ?? 1, 1),
+        ),
+        ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
+        ENERGY.cast(CAST_ENERGY),
+      ]),
+      heading3(ENERGY.areaTitle),
+      areaTable(),
+      note(ENERGY.areaNote),
     ),
-    paper(heading3(XP.tableTitle), el('div', { class: 'wk-xp' }, ...blocks)),
+    paper(
+      heading3(XP.title, 'estrela'),
+      bullets([
+        XP.oldCurve(LEVEL_XP_SCALE, TABLE_FROM_LEVEL - 1),
+        XP.table(TABLE_FROM_LEVEL, number(SPAN_STEP_AFTER_TABLE)),
+        XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS)),
+      ]),
+      heading3(XP.tableTitle),
+      el('div', { class: 'wk-xp' }, ...blocks),
+    ),
   )
 }
