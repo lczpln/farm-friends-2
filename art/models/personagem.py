@@ -639,8 +639,8 @@ LIE_DROP = HIP_Z - 0.16
 LIE_ROLL = 88
 LYING_SIT = {"free": 1, "lift": -LIE_DROP, "thigh.l": -88, "thigh.r": -88, "shin.l": 10, "shin.r": 10, "spine": 6,
              "arm.r": 25, "arm.l": 25, "fore.r": -20, "fore.l": -20}
-LYING = {"free": 1, "lift": -(HIP_Z - 0.28), "roll": LIE_ROLL, "tilt": 0, "thigh.l": -40, "thigh.r": -48, "shin.l": 55,
-         "shin.r": 60, "spine": 8, "head": 6, "arm.r": -70, "fore.r": -70, "arm.l": -80, "fore.l": -60}
+LYING = {"free": 1, "lift": -(HIP_Z - 0.28), "roll": LIE_ROLL, "tilt": 0, "thigh.l": -22, "thigh.r": -30, "shin.l": 30,
+         "shin.r": 36, "spine": 8, "head": 6, "arm.r": -70, "fore.r": -70, "arm.l": -80, "fore.l": -60}
 
 
 # The walk: each foot is planted for half the cycle and slides back under the body at an even pace (the stance), so the
@@ -804,34 +804,38 @@ CYCLES = {
     # read from behind too, where the face is hidden), both hands opening low at the sides, back to rest
     # bater (#214): facing a door, the right fist raised to head height and two knocks (the forearm snaps forward on
     # frames 2 and 4, events "toc"), quick and friendly, then back to rest
-    "bater": (6, [(0, {}),
-                  (0.17, {"arm.r": -100, "fore.r": -100, "armz.r": 22, "spine": -3, "head": -4}),
-                  (0.33, {"arm.r": -95, "fore.r": -8, "armz.r": 22, "spine": 8}),
-                  (0.5, {"arm.r": -100, "fore.r": -100, "armz.r": 22, "spine": 0}),
-                  (0.67, {"arm.r": -95, "fore.r": -8, "armz.r": 22, "spine": 8}),
-                  (0.84, {"arm.r": -60, "fore.r": -60, "armz.r": 10}),
+    # (the sheet shows frame k at t = (k - 1) / frames, frames 0 and 1 both at t = 0: keys below sit on those times)
+    "bater": (6, [(0, {"arm.r": -62, "fore.r": -118, "armz.r": 18, "spine": 2, "head": -4}),
+                  (0.167, {"arm.r": -78, "fore.r": -72, "armz.r": 18, "spine": -4}),
+                  (0.333, {"arm.r": -62, "fore.r": -118, "armz.r": 18, "spine": 2}),
+                  (0.5, {"arm.r": -78, "fore.r": -72, "armz.r": 18, "spine": -4}),
+                  (0.667, {"arm.r": -45, "fore.r": -80, "armz.r": 10}),
                   (1, {})]),
-    # deitar (#214, #210): sits on the mat's edge, swings the legs up, lies on the side with the head on the pillow and
-    # pulls the blanket up (event "coberta" on frame 6); the last frame is the lying pose, held while asleep
+    # deitar (#214, #210): crouches, sits on the mat's edge, leans back onto an elbow and rolls onto the side, reaches
+    # down and pulls the blanket up (event "coberta" on frame 6); the last frame is the lying pose, held while asleep.
+    # The client plays it facing along the mat (#218), where the body lies along a screen diagonal.
     "deitar": (8, [(0, {}),
-                   (0.14, {"drop": 0.3, "spine": 22, "arm.r": -30, "arm.l": -30}),
-                   (0.3, LYING_SIT),
-                   (0.45, {**LYING_SIT, "roll": LIE_ROLL * 0.45, "tilt": -20, "thigh.l": -70, "thigh.r": -70, "shin.l": 40,
-                           "shin.r": 40, "arm.l": -30, "armz.l": -40}),
-                   (0.62, {**LYING, "arm.r": -20, "fore.r": -10}),
-                   (0.78, {**LYING, "arm.r": -110, "fore.r": -60}),
+                   (0.125, {"drop": 0.3, "spine": 22, "arm.r": -30, "arm.l": -30}),
+                   (0.25, LYING_SIT),
+                   (0.375, {**LYING_SIT, "roll": 30, "tilt": -30, "thigh.l": -60, "thigh.r": -60, "shin.l": 20,
+                            "shin.r": 20, "arm.l": 30, "armz.l": -45, "fore.l": -60}),
+                   (0.5, {**LYING, "roll": 75, "arm.l": -20, "fore.l": -60, "arm.r": -20, "fore.r": -10}),
+                   (0.625, {**LYING, "arm.r": -110, "fore.r": -60}),
+                   (0.75, LYING),
                    (1, LYING)]),
     # acordar (#214, #210): from the lying pose the blanket is thrown back (event "descoberta" on frame 1), the farmer
-    # sits up, stretches both arms over the head with a yawn (frames 3 to 5, event "bocejo" on frame 3), then steps
-    # down beside the mat and stands at rest
+    # sits up, stretches both arms up and out with the chest open and the chin up, yawning (frames 3 to 5, event
+    # "bocejo" on frame 3), then steps down beside the mat and stands at rest
     "acordar": (8, [(0, LYING),
-                    (0.12, {**LYING, "arm.r": -160, "fore.r": -20}),
-                    (0.3, {**LYING_SIT, "spine": -4}),
-                    (0.42, {**LYING_SIT, "spine": -12, "head": -18, "arm.r": -170, "arm.l": -170, "fore.r": -15,
-                            "fore.l": -15, "armz.l": -10, "armz.r": 10}),
-                    (0.62, {**LYING_SIT, "spine": -14, "head": -20, "arm.r": -175, "arm.l": -175, "fore.r": -10,
-                            "fore.l": -10, "armz.l": -15, "armz.r": 15}),
-                    (0.8, {"drop": 0.3, "spine": 20, "arm.r": -30, "arm.l": -30}),
+                    (0.125, {**LYING_SIT, "roll": 40, "tilt": -20, "arm.r": -160, "fore.r": -20, "spine": -4}),
+                    (0.25, {**LYING_SIT, "spine": -14, "head": -22, "arm.r": -140, "arm.l": -140, "fore.r": -25,
+                            "fore.l": -25}),
+                    (0.375, {**LYING_SIT, "spine": -18, "head": -28, "arm.r": -168, "arm.l": -168, "fore.r": -15,
+                             "fore.l": -15}),
+                    (0.5, {**LYING_SIT, "spine": -18, "head": -28, "arm.r": -168, "arm.l": -168, "fore.r": -15,
+                           "fore.l": -15}),
+                    (0.625, {"drop": 0.3, "spine": 20, "arm.r": -30, "arm.l": -30}),
+                    (0.75, {}),
                     (1, {})]),
     "concordar": (6, [(0, {}), (0.3, {"head": 38, "spine": 12, "drop": 0.1, "arm.r": -25, "arm.l": -25, "army.r": 25,
                                       "army.l": -25, "fore.r": -35, "fore.l": -35}),
