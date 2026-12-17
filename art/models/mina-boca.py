@@ -25,7 +25,7 @@ from common import art_box, art_cone, export, material, mesh_object, reset  # no
 from rocha import lump  # noqa: E402
 
 MODELS = ("mina-boca", "mina-boca-fechada")
-FACE_THE_EYE = 45.0     # degrees about the vertical: the mouth built facing +z ends up facing the eye
+FACE_THE_EYE = 36.0     # degrees about the vertical: nearly facing the eye, the frame's right side still shows
 SEED = 22
 OPENING_W = 18.0        # the tunnel's width inside the frame
 OPENING_H = 30.0        # up to the arch's crown: a head over the farmer (about 25)
@@ -40,8 +40,8 @@ HILL = [((17, 26, 14), (-20, 13, -4), 10), ((14, 14, 12), (-31, 7, 1), -20), ((1
         ((17, 24, 14), (20, 12, -4), -10), ((14, 13, 12), (31, 6.5, 1), 15), ((9, 7, 8), (19, 3.5, 6), -30),
         ((22, 14, 14), (-7, 40, -9), 5), ((19, 13, 13), (10, 39, -8), -15)]
 LANTERN_ARM = 4.0       # the bracket out of each post's front
-LANTERN_GLASS = (3.4, 4.4)
-BOARDS = [(6.0, 3.0), (14.0, -4.0), (21.5, 2.0)]  # nailed boards: height of their middle, tilt in degrees
+LANTERN_GLASS = (4.0, 5.0)
+BOARDS = [(6.0, 14.0), (13.0, -16.0), (21.5, 5.0)]  # nailed boards: height of their middle, tilt in degrees
 BOARD = (OPENING_W + 6, 3.2, 1.2)
 
 
