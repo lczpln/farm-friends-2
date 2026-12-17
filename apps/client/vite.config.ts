@@ -1,7 +1,9 @@
 // The constants file itself: Vite loads its config with Node, which cannot import the workspace package's TS.
 import { GAME_PATH, HASHED_ASSETS_DIR } from '../../packages/shared/src/constants/deploy'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { assetVersions } from './vite/assetVersions'
 
 /** Phaser alone is ~1.4 MB minified (~360 KB gzipped); warn only when the bundle grows past it plus game code. */
 const CHUNK_SIZE_WARNING_KB = 1600
@@ -17,13 +19,20 @@ const GAME_SERVER_PROXY = {
   '/rooms': { target: `ws://localhost:${GAME_SERVER_PORT}`, ws: true },
 }
 
+/** What the game loads besides its bundle: the public folder at the base, the Tiled maps under maps/. */
+const SERVED_DIRS = [
+  { dir: fileURLToPath(new URL('public', import.meta.url)), urlPrefix: '' },
+  { dir: fileURLToPath(new URL('../../maps', import.meta.url)), urlPrefix: 'maps/' },
+]
+
 /** `vite build --mode deploy` builds the game for apps/server, at GAME_PATH, with the http account backend. */
 const DEPLOY_MODE = 'deploy'
 
 export default defineConfig(({ mode }) => ({
   base: mode === DEPLOY_MODE ? GAME_PATH : '/',
   // Tiled maps live at the repository root (maps/) and are served under /maps.
-  plugins: [viteStaticCopy({ targets: [{ src: '../../maps', dest: '.' }] })],
+  // Every loaded file carries its content hash in the url (vite/assetVersions.ts).
+  plugins: [viteStaticCopy({ targets: [{ src: '../../maps', dest: '.' }] }), assetVersions(SERVED_DIRS)],
   // Asset paths in the game are relative, so they follow the base.
   build: {
     target: 'es2022',
