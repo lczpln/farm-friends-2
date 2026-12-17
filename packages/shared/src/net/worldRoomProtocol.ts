@@ -70,7 +70,9 @@ export const VILLAGE_MSG = {
   goldenBook: 'golden-book',
   /** client -> server: take a tool up one tier at Dona Cida's forge by day (#170). */
   forgeUpgrade: 'forge-upgrade',
-  /** server -> client: the doc after the upgrade, or why not. */
+  /** client -> server: order a tool's next tier on the board at the forge door, any hour (#171); Danilo brings it. */
+  forgeOrder: 'forge-order',
+  /** server -> client: the doc after the upgrade or the order, or why not. */
   forgeResult: 'forge-result',
 } as const
 
@@ -134,12 +136,17 @@ export interface GoldenBookReply {
   total: number
 }
 
+/** Sent as both `forgeUpgrade` and `forgeOrder`. */
 export interface ForgeUpgradeRequest {
   tool: ForgeTool
 }
 
+export type ForgeRequestKind = 'upgrade' | 'order'
+
 export interface ForgeResultReply {
   tool: ForgeTool
+  /** What was asked: forged at her anvil, or ordered on the board for midnight (#171). */
+  kind: ForgeRequestKind
   /** The tool's tier after the answer. */
   tier: number
   doc: PlayerDoc
