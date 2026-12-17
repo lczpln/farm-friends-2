@@ -8,6 +8,9 @@ export const CROP_FRAME_SEPARATOR = '_'
 /** Crops, wetness and the HUD are brought up to date this often (growth is derived from timestamps). */
 export const FARM_REFRESH_MS = 1000
 
+/** Soil that dries (wet to drying to dry) fades from its old look over this long, never cuts (#153, critic). */
+export const GROUND_FADE = { ms: 250, layerName: 'ground-fade' } as const
+
 /**
  * A thirsty crop (audit 01, 4.1a: its dry plot pauses its growth) shows the `sede` drop over it, bobbing, and leans
  * to a drier tone. The drop's bottom sits `gap` art px over the plant's top; it bobs `bob` px every `bobMs`.
