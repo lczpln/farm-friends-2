@@ -1,0 +1,77 @@
+{
+ "id": "chao-mina",
+ "label": "Chão de pedra da mina",
+ "size": [
+  256,
+  256
+ ],
+ "groups": [
+  "intensity",
+  "base",
+  "palette",
+  "grain",
+  "stains"
+ ],
+ "defaults": {
+  "color": "@rocha",
+  "amplitude": 0.1,
+  "grainAmount": 0.02,
+  "noiseAmount": 0.03
+ },
+ "ops": [
+  {
+   "op": "blotches",
+   "scale": 30,
+   "amount": 0.1,
+   "steps": 3
+  },
+  {
+   "op": "cells",
+   "size": 52,
+   "jitter": 1,
+   "toneVar": 0.08,
+   "groove": 1,
+   "grooveColor": "@rocha-funda",
+   "dome": 0,
+   "bevel": 0.1,
+   "squash": 0.5
+  },
+  {
+   "op": "cracks",
+   "count": 8,
+   "length": 40,
+   "amount": 0.35
+  },
+  {
+   "op": "speckles",
+   "density": 5,
+   "amount": 0.1,
+   "light": 0.5
+  },
+  {
+   "op": "bits",
+   "count": 0.6,
+   "size": 2,
+   "sizeVary": 0.5,
+   "shape": "pebble",
+   "colors": [
+    "@rocha"
+   ],
+   "shadow": 0.25
+  },
+  {
+   "op": "bits",
+   "count": 0.12,
+   "size": 1,
+   "sizeVary": 0.5,
+   "shape": "pebble",
+   "colors": [
+    "@ardosia"
+   ],
+   "shadow": 0
+  }
+ ],
+ "presets": {
+  "Normal": {}
+ }
+}
