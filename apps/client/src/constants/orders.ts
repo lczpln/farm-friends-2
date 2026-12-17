@@ -12,6 +12,10 @@ export const ORDERS_TEXT = {
   of: (qty: number) => `/${qty}`,
   /** The NPC under their head: the last word of their name, as on the name chips ("Tia Lurdinha" -> "LURDINHA"). */
   npc: (name: string) => (name.split(' ').at(-1) ?? name).toLocaleUpperCase('pt-BR'),
+  /** Before the rare seed an order gives besides its pay (#196). */
+  extra: '+',
+  /** Added to the NPC's line on delivery, naming the rare seed that went into the Bolsa (critic, #196). */
+  extraLine: (seed: string) => `Leva também essa ${seed.toLowerCase()}.`,
 } as const
 
 /** How the order paper looks, in screen px designed at density 1 (doubled by atDensity). */
@@ -43,6 +47,13 @@ export const ORDERS_LOOK = {
   /** The label font's capitals stand this far below a text's top and are this tall: rows are laid by them. */
   capTop: atDensity(3),
   capHeight: atDensity(7),
+  /** Between the "+" and the rare seed's icon (#196), at the right of the item's row. */
+  extraGap: atDensity(3),
+  /**
+   * A white glint that winks on the rare seed's packet now and then, so it reads as rarer than the Bolsa's seeds
+   * (critic, #196): one art px, this far in from the icon's top right corner.
+   */
+  glint: { size: atDensity(1), colour: 0xffffff, inset: atDensity(3), ms: 500, holdMs: 1800 },
   /** The pay's coin rides this far above the digits' middle, clear of the plank under it. */
   coinLift: atDensity(2),
   plank: { w: atDensity(49), h: atDensity(16) },
