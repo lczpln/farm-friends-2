@@ -49,6 +49,27 @@ export class WorkEffects {
   }
 
   /**
+   * Plays the effect on each cell, one after another from the first (an area's centre) out, `stepMs` apart (#401);
+   * `onEach` runs as each lands (its sound).
+   */
+  playAcross(effect: EffectArt, cells: readonly { u: number; v: number }[], stepMs: number, onEach?: () => void): void {
+    cells.forEach((cell, i) => {
+      const land = () => {
+        this.playAt(effect, cell.u, cell.v)
+        onEach?.()
+      }
+      if (i === 0) land()
+      else this.scene.time.delayedCall(i * stepMs, land)
+    })
+  }
+
+  /** Shakes the view by about `px` screen art px (a big swing landing, #401). */
+  shake(px: number, ms: number): void {
+    const camera = this.scene.cameras.main
+    if (px > 0 && camera.width > 0) camera.shake(ms, px / camera.width)
+  }
+
+  /**
    * Throws the arc's pieces from `from` (a point of the farmer's frame) onto the middle of cell (u, v), then plays
    * the effect there as the first lands. With no point (the frame has none), the effect plays at once.
    */

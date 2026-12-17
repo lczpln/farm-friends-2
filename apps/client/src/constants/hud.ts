@@ -196,8 +196,9 @@ export const TOOL_CHIP = {
   /** The niche: a slot pressed into the paper, like the bag's cells. */
   nicheKey: 'hud-nicho',
   nicheSize: atDensity(20),
-  /** The drops: columns per row, and the step between drops. */
+  /** The drops: columns per row, and the step between drops; never more than two rows (each drop holds more). */
   dropColumns: 5,
+  maxDrops: 10,
   dropStepX: 13,
   dropStepY: 15,
   /** Taken in hand: the chip rises from below the screen and overshoots a little before it settles. */

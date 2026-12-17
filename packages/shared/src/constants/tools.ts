@@ -46,3 +46,23 @@ export const FORGE_UPGRADES: Readonly<Record<ForgeTool, readonly ForgeTier[]>> =
     { level: 43, reis: 110_000, bars: FORGE_BARS.ouro },
   ],
 }
+
+/**
+ * Work areas of the hoe and the can (#401, owner 2026-12-17): each tier opens the next shape, picked on the tool chip.
+ * Entry i is the shape tier i unlocks (ferro: one plot, bronze: a line of 3, prata: a cross of 5, ouro: a 3x3).
+ */
+export const WORK_AREA_SHAPES = ['one', 'line', 'cross', 'square'] as const
+export type WorkAreaShape = (typeof WORK_AREA_SHAPES)[number]
+
+/** The tools that work an area. */
+export const AREA_TOOLS = ['enxada', 'regador'] as const
+export type AreaTool = (typeof AREA_TOOLS)[number]
+
+/**
+ * Energy one tap of each shape costs, in WORK_AREA_SHAPES order (#401, "Gostei, pode aprovar"): more per tap, less per
+ * plot than one by one. Entry 0 is a single plot's cost (ENERGY_COST.till / water).
+ */
+export const WORK_AREA_ENERGY: Readonly<Record<AreaTool, readonly number[]>> = {
+  enxada: [2, 5, 7, 11],
+  regador: [1, 2, 3, 5],
+}
