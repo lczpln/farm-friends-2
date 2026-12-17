@@ -1,13 +1,6 @@
 import { DONATION_AMOUNTS, villageGoalProgress, type DonationAmount } from '@ff2/shared'
 import Phaser from 'phaser'
-import {
-  DONATION_FEEL,
-  DONATION_LOOK,
-  DONATION_TEXT,
-  GOLDEN_BOOK_ICON,
-  GOLDEN_BOOK_LOOK,
-  GOLDEN_BOOK_TEXT,
-} from '../constants/donation'
+import { DONATION_FEEL, DONATION_LOOK, DONATION_TEXT, GOLDEN_BOOK_ICON, GOLDEN_BOOK_LOOK } from '../constants/donation'
 import { BUTTON_FONT_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
 import { COIN_ICON, FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
@@ -89,14 +82,7 @@ export class DonationPaper {
         },
       ]),
     )
-    this.bookButton = new PlankButton(
-      scene,
-      GOLDEN_BOOK_ICON,
-      GOLDEN_BOOK_LOOK.openButton,
-      depth + 2,
-      onOpenBook,
-      GOLDEN_BOOK_TEXT.open,
-    )
+    this.bookButton = new PlankButton(scene, GOLDEN_BOOK_ICON, GOLDEN_BOOK_LOOK.openButton, depth + 2, onOpenBook)
     this.setVisible(false)
   }
 

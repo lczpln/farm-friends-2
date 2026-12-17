@@ -155,12 +155,14 @@ export class DonationBox {
   /** A new Golden Book tier (#175): the book pops over the box with the chapter jingle and a toast. */
   private celebrateTier(tier: number): void {
     const { scene, audio, toast } = this.parts
-    const at = this.slotOnScreen()
+    // From the paper's book plank (the name goes into the book), else from the box.
+    const at = this.paper.bookButtonCentre() ?? this.slotOnScreen()
     const { liftPx, scale, ms } = GOLDEN_BOOK_FEEL.pop
     const icon = scene.add
       .image(at.x, at.y, ICONS_KEY, iconFrame(scene, GOLDEN_BOOK_ICON))
       .setScrollFactor(0)
-      .setDepth(UI_DEPTH + DONATION_LOOK.depth - 1)
+      // Over the paper: it rises from the slot into view.
+      .setDepth(UI_DEPTH + DONATION_LOOK.depth + GOLDEN_BOOK_FEEL.overPaper)
       .setScale(0)
     scene.tweens.chain({
       targets: icon,

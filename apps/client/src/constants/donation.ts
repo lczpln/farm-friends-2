@@ -60,11 +60,9 @@ export const DONATION_FEEL = {
 /** The chapel's Golden Book (#175): what it says. */
 export const GOLDEN_BOOK_TEXT = {
   title: 'Livro de Ouro',
-  /** The donation paper's plank that opens it. */
-  open: 'Livro',
   line: (place: number, name: string, tier: number) => `${place}. ${name} · faixa ${tier}`,
   empty: 'Nenhum nome escrito ainda',
-  own: (place: number, tier: number) => `Você: ${place}º · faixa ${tier}`,
+  own: (place: number, tier: number) => `Você: lugar ${place} · faixa ${tier}`,
   /** The reader's name is not written yet: what their own total still needs. */
   notYet: (reis: string) => `Doe mais ${reis} réis para entrar`,
   written: (tier: number) => `Seu nome no Livro de Ouro (faixa ${tier})`,
@@ -75,11 +73,13 @@ export const GOLDEN_BOOK_BACK_ICON = 'seta-esquerda'
 
 /** How the book's paper looks (screen px designed at density 1): it opens where the donation paper stood. */
 export const GOLDEN_BOOK_LOOK = {
-  /** The plank under the amounts that opens it. */
-  openButton: { w: atDensity(64), h: atDensity(20) },
+  /** The plank under the amounts that opens it: the book on wood, as wide as an amount's. */
+  openButton: { w: atDensity(36), h: atDensity(20) },
   lineGap: atDensity(2),
   /** Between the list and the reader's own line. */
   ownGap: atDensity(6),
+  /** Between the back arrow and the title. */
+  titleGap: atDensity(4),
   /** Lines other than the reader's are this faint, so theirs stands out when it is in the list. */
   otherAlpha: 0.75,
 } as const
@@ -89,4 +89,6 @@ export const GOLDEN_BOOK_FEEL = {
   pop: { liftPx: atDensity(22), scale: LEVEL_UP.unlockIconScale, ms: LEVEL_UP.unlockPopMs },
   holdMs: 900,
   fadeMs: 300,
+  /** Draw order above the donation paper's (its buttons are +2). */
+  overPaper: 3,
 } as const

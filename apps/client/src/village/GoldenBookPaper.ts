@@ -36,12 +36,17 @@ export class GoldenBookPaper {
     const depth = UI_DEPTH + DONATION_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     for (const part of this.paper.parts) part.setInteractive()
-    this.title = addScreenText(scene, BUTTON_FONT_KEY, GOLDEN_BOOK_TEXT.title)
+    this.back = new WoodButton(scene, GOLDEN_BOOK_BACK_ICON, depth + 2, onBack)
+    // The title in ink, in the button face when it fits beside the back arrow, else in the label face.
+    const room = DONATION_LOOK.width - DONATION_LOOK.padding * 2 - (this.back.size + GOLDEN_BOOK_LOOK.titleGap) * 2
+    const large = addScreenText(scene, BUTTON_FONT_KEY, GOLDEN_BOOK_TEXT.title)
+    const fits = large.width <= room
+    if (!fits) large.destroy()
+    this.title = (fits ? large : addScreenText(scene, LABEL_FONT_KEY, GOLDEN_BOOK_TEXT.title))
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(DONATION_LOOK.ink)
       .setDepth(depth + 1)
     this.own = addScreenText(scene, LABEL_FONT_KEY).setDepth(depth + 1)
-    this.back = new WoodButton(scene, GOLDEN_BOOK_BACK_ICON, depth + 2, onBack)
     this.setVisible(false)
   }
 
@@ -100,10 +105,12 @@ export class GoldenBookPaper {
     this.paper.place(x, y, width, height)
     const titleRow = Math.max(this.title.height, this.back.size)
     this.back.setCentre(x + padding + this.back.size / 2, y + padding + titleRow / 2)
-    this.title.setPosition(
-      Math.round(x + width / 2 - this.title.width / 2),
-      Math.round(y + padding + (titleRow - this.title.height) / 2),
+    // Centred on the paper, but never under the back arrow.
+    const titleLeft = Math.max(
+      x + width / 2 - this.title.width / 2,
+      x + padding + this.back.size + GOLDEN_BOOK_LOOK.titleGap,
     )
+    this.title.setPosition(Math.round(titleLeft), Math.round(y + padding + (titleRow - this.title.height) / 2))
     let lineY = y + padding + titleRow + rowGap
     for (const line of this.lines) {
       const left = page.lines.length ? x + padding : Math.round(x + width / 2 - line.width / 2)
