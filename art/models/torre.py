@@ -79,9 +79,9 @@ LIP = [(10.4, 0), (11.6, 0), (11.6, 1.6), (10.4, 1.6)]
 # The restored bell: a wide flared mouth, a waist, rounded shoulders (the classic bell outline at game size, #177)
 HUNG_BELL = [(0.5, 0), (12, 0), (11.6, 1.5), (9.2, 4), (7.6, 9), (7.2, 13.5), (6.6, 16.5), (5, 18.6), (2.5, 19.4), (0.5, 19.6)]
 HUNG_LIP = [(11, 0), (12.8, 0), (12.8, 1.8), (11, 1.8)]
-BELL_SCALE = 1.15
-BELL_SHIFT = (-10.0, 5.0)   # toward the middle of the left opening, clear of the front pier
-BELL_DROP = 33.0           # from the belfry top to the bell mouth
+BELL_SCALE = 0.9
+BELL_SHIFT = (-12.0, 3.0)   # toward the middle of the left opening, clear of the front pier
+BELL_DROP = 30.0           # from the belfry top to the bell mouth
 
 reset()
 walls = slot("paredes-velhas" if RUIN else "paredes")
