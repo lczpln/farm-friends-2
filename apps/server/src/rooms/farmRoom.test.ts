@@ -1144,8 +1144,8 @@ describe('friends', () => {
     expect(await ask(rosa.cookie, FRIEND_ROUTES.accept, 'Tião')).toEqual([404, { error: 'sem-pedido' }])
 
     expect(await ask(tiao.cookie, FRIEND_ROUTES.accept, 'rosa')).toEqual([200, { name: 'Rosa' }])
-    expect(await listOf(rosa.cookie)).toEqual({ friends: [{ name: 'Tião', level: 1 }], received: [], sent: [] })
-    expect(await listOf(tiao.cookie)).toEqual({ friends: [{ name: 'Rosa', level: 1 }], received: [], sent: [] })
+    expect(await listOf(rosa.cookie)).toMatchObject({ friends: [{ name: 'Tião', level: 1 }], received: [], sent: [] })
+    expect(await listOf(tiao.cookie)).toMatchObject({ friends: [{ name: 'Rosa', level: 1 }], received: [], sent: [] })
     expect(await ask(tiao.cookie, FRIEND_ROUTES.request, 'Rosa')).toEqual([200, { outcome: 'amigos', name: 'Rosa' }])
 
     // A refused request is gone, quietly, so they may ask again.
@@ -1158,6 +1158,31 @@ describe('friends', () => {
     await ask(dora.cookie, FRIEND_ROUTES.request, 'Rosa')
     expect(await ask(rosa.cookie, FRIEND_ROUTES.request, 'Dora')).toEqual([200, { outcome: 'aceito', name: 'Dora' }])
     expect((await listOf(rosa.cookie)).friends.map((friend) => friend.name)).toEqual(['Dora', 'Tião'])
+  })
+
+  it('shows a friend with their farm, their look, and whether they are playing right now', async () => {
+    const lia = await newFarmer('Lia', 'Sítio da Lia')
+    const davi = await newFarmer('Davi', 'Sítio do Davi')
+    await ask(lia.cookie, FRIEND_ROUTES.request, 'Davi')
+    await ask(davi.cookie, FRIEND_ROUTES.accept, 'Lia')
+    const daviAsSeen = async () => (await listOf(lia.cookie)).friends[0]!
+    expect(await daviAsSeen()).toEqual({
+      name: 'Davi',
+      level: 1,
+      farm: 'Sítio do Davi',
+      online: false,
+      look: store.getPlayer(davi.id)!.look,
+    })
+    // Online while Davi holds a seat (his farm here; the village or a friend's farm count the same).
+    const daviFarm = await joinRoom(davi.cookie)
+    expect((await daviAsSeen()).online).toBe(true)
+    await daviFarm.leave()
+    let online = true
+    for (let i = 0; i < 100 && online; i++) {
+      online = (await daviAsSeen()).online
+      if (online) await new Promise((r) => setTimeout(r, 20))
+    }
+    expect(online).toBe(false)
   })
 
   it('tells a player at once, in the room where they play, of a request and of its acceptance', async () => {

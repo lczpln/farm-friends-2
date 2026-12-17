@@ -25,6 +25,7 @@ import { createFarmBagViews, type FarmBagViews } from './bagViews'
 import { FarmFeel } from './FarmFeel'
 import type { FarmSession } from './FarmSession'
 import type { ScreenSpace } from './ScreenSpace'
+import { startFarmVisit } from '../scenes/farmVisit'
 
 export interface FarmUiParts {
   session: FarmSession
@@ -69,6 +70,7 @@ export class FarmUi {
         this.bag.close()
         bubbles.close()
       },
+      visit: (farm) => startFarmVisit(scene, farm),
     })
     this.costTag = new EnergyCostTag(scene)
     this.audio = new GameAudio(scene)

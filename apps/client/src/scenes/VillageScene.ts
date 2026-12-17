@@ -83,6 +83,7 @@ import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { startFarmVisit } from './farmVisit'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
 const VILLAGE_UI_SOUNDS = [
@@ -276,6 +277,7 @@ export class VillageScene extends Phaser.Scene {
         this.bag.close()
         this.bubbles.close()
       },
+      visit: (farm) => startFarmVisit(this, farm),
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)

@@ -1,3 +1,4 @@
+import { FRIEND_ROUTES } from '@ff2/shared'
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
@@ -24,9 +25,39 @@ const unique = () => Math.random().toString(36).slice(2, 6)
 /** A closed tab leaves at once; far under the 60 s a dropped seat waits for its farmer. */
 const CLOSED_TAB_GONE_MS = 15_000
 
+/** Makes two players friends through the server's routes: one asks by name, the other accepts. */
+async function befriend(asker: Page, asked: Page, askedName: string, askerName: string) {
+  const post = (page: Page, path: string, name: string) =>
+    page.evaluate(
+      async ([to, body]) =>
+        (
+          await fetch(to!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: body }),
+          })
+        ).status,
+      [path, name],
+    )
+  expect(await post(asker, FRIEND_ROUTES.request, askedName)).toBe(200)
+  expect(await post(asked, FRIEND_ROUTES.accept, askerName)).toBe(200)
+}
+
+/** Taps the Nível medal, the menu's Amigos row and the friend's Visitar, each once it stands still. */
+async function visitFriend(page: Page, friend: string) {
+  const tap = async (point: { x: number; y: number } | null) => {
+    if (!point) throw new Error('nothing to tap')
+    await page.mouse.click(point.x, point.y)
+  }
+  await tap(await api(page, () => window.__ff2!.menuPointOnPage('medal')))
+  await tap(await (await page.waitForFunction(() => window.__ff2!.menuPointOnPage('friendsRow'))).jsonValue())
+  const visit = await page.waitForFunction((name) => window.__ff2!.friendButtonOnPage(name, 'visit'), friend)
+  await tap(await visit.jsonValue())
+}
+
 const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
-test('online: the server keeps the farm, and a visitor (dev) and the owner see each other walk', async ({
+test('online: the server keeps the farm, and a friend visits from the friends list and both see each other walk', async ({
   newFarmer,
 }) => {
   const tag = Math.random().toString(36).slice(2, 6)
@@ -48,15 +79,18 @@ test('online: the server keeps the farm, and a visitor (dev) and the owner see e
   await owner.waitForFunction(() => window.__ff2?.ready === true)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
-  // A visitor (dev builds only) joins the same farm room by its name.
+  // A friend (#165) visits from the friends list (#166): the Nível medal, Amigos, Visitar on the owner's line.
   const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
+  await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)
   // The owner is told who came and who left (#169); watched from before, as the notice fades by itself.
   const noticeOnOwner = (text: string) => owner.waitForFunction((shown) => window.__ff2!.noticeText() === shown, text)
   const arrived = noticeOnOwner(`Visita${tag} está na sua fazenda`)
-  const visitorErrors = await openGame(visitor, `debug&visitar=${encodeURIComponent(farmName.toLowerCase())}`)
+  const visitorErrors = await openGame(visitor)
+  await visitFriend(visitor, `Dona${tag}`)
   await arrived
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
-  await visitor.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
+  // The visitor's own farm closed and the friend's opened: the check reads the new farm once it is in.
+  await visitor.waitForFunction(() => window.__ff2?.otherFarmers() === 1)
 
   // The visitor's own steps reach the owner's screen through the room. A short walk from the farm's entrance, where
   // visitors come in, up the path to the side path under the field's fence, in view of the plot: on the CI runner a
