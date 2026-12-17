@@ -11,12 +11,13 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { ForgeTool } from '../constants/tools'
 import type { CRAFT_IDS } from '../constants/player'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 
-export const PLAYER_DOC_VERSION = 15
+export const PLAYER_DOC_VERSION = 16
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -88,6 +89,24 @@ export interface PlayerDoc {
   donated: number
   /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
   gifts: GiftLedger
+  /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
+  forge: ForgeOrders
+}
+
+/** Night orders at the forge (#171): what waits for midnight and what came that the owner has not read yet. */
+export interface ForgeOrders {
+  /** One open order per tool, paid when placed. */
+  orders: ForgeOrder[]
+  /** Tools Danilo brought, for his note (cleared once read). */
+  delivered: ForgeOrder[]
+}
+
+export interface ForgeOrder {
+  tool: ForgeTool
+  /** The tier the tool comes up to. */
+  tier: number
+  /** The Brasília day (`brazilDay`) it was ordered: it arrives at the next midnight. */
+  day: number
 }
 
 /** Gifts sent (#195). */

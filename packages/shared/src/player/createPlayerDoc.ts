@@ -81,6 +81,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     layout: emptyLayout(),
     donated: 0,
     gifts: { sentToday: { day: 0, count: 0 } },
+    forge: { orders: [], delivered: [] },
   }
 }
 

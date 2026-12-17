@@ -23,6 +23,7 @@ import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
+import { deliverForgeOrders, readForgeNote } from '../village/forge'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -100,6 +101,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.readThefts:
       readTheftNote(ctx.doc)
       return ALLOWED
+    case FARM_COMMAND.readForge:
+      readForgeNote(ctx.doc)
+      return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)
       return ALLOWED
@@ -121,6 +125,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
+      deliverForgeOrders(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
       if (paid === 0 && grown.length === 0) return ALLOWED
