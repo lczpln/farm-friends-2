@@ -571,13 +571,13 @@ def tools(arm, bones, art_per_unit):
     # In the straight down and up views atelier turns it a quarter about the empty giro.regador (the hand), out to the
     # side (the character's "spin"), so the spout never points at the camera
     spout_front = Matrix.Rotation(math.radians(-90), 3, "Z")
-    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 0.85, hand,
+    mount(arm, "regador.glb", (0, 19, 0), Matrix.Rotation(math.radians(REGADOR_HOLD), 3, "X") @ spout_front, unit * 1.05, hand,
           [("regador.bico", (15.5, 10.5, 0))])
     marker("giro.regador", hand, arm, "forearm.r")
     # machado: held like the hoe (handle forward and out to the right), turned on its side (AXE_EDGE), gripped a third
     # up the handle (the left hand takes the knob) and a little larger than the hoe so the bit is the biggest light
     # mass in hand (critic r10: a long thin handle read as a spear)
-    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.3, hand,
+    mount(arm, "machado.glb", (0, 8, 0), basis((-0.55, -1.2, 0.1), AXE_EDGE), unit * 1.45, hand,
           [("machado.fio", (8, 28.5, 0))])
     # picareta: held like the axe, its pick (+x) toward the ground at the blow and its head across the handle
     mount(arm, "picareta.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.25, hand,
@@ -751,9 +751,9 @@ CYCLES = {
     # lancar (#420): the cast. The rod swung back over the shoulder with a lean back, held, then whipped forward over
     # the head into the hold (the line flies on frame 3, t=0.5), the body following through
     "lancar": (6, [(0, PESCAR_HOLD),
-                   (0.17, {"arm.r": -105, "fore.r": -30, "arm.l": -25, "armz.l": -14, "spine": -10, "twist": 12,
+                   (0.17, {"arm.r": -85, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -10, "twist": 12,
                            "head": -6}),
-                   (0.33, {"arm.r": -120, "fore.r": -30, "arm.l": -25, "armz.l": -14, "spine": -12, "twist": 16,
+                   (0.33, {"arm.r": -95, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -12, "twist": 16,
                            "head": -8}),
                    (0.5, {"arm.r": -80, "fore.r": -10, "arm.l": -20, "armz.l": -12, "spine": 10, "twist": -6,
                           "drop": 0.04}),
