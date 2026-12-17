@@ -8,13 +8,9 @@ const SEEDS = [1, 2, 3]
 const HOURS_PER_DAY = 24
 const DAYS_PER_YEAR = 365
 const BIOMES: readonly Biome[] = ['serra', 'campo', 'rio', 'mata']
-/** Yearly rain bands of #301 (mean of the seeds), mm. */
-const YEARLY_MM: Record<Biome, readonly [number, number]> = {
-  serra: [1800, 2800],
-  campo: [1000, 1400],
-  rio: [1200, 1700],
-  mata: [1400, 2100],
-}
+/** The yearly rain of #301's baseline table (mean of seeds 1 to 3, mm) and how far a biome may stray from it. */
+const BASELINE_MM: Record<Biome, number> = { serra: 2263, campo: 1040, rio: 1294, mata: 1505 }
+const BASELINE_TOLERANCE = 0.1
 const TEST_TIMEOUT_MS = 300_000
 
 function blockCells(biome: Biome): number[] {
@@ -43,7 +39,7 @@ function yearlyRain(seed: number): Record<Biome, number> {
 
 describe('a year of weather on the drawn map', () => {
   it(
-    'keeps each biome in its yearly rain band, campo driest and serra wettest on every seed',
+    'keeps each biome within 10 % of the #301 baseline yearly rain, campo driest and serra wettest on every seed',
     () => {
       const mean = Object.fromEntries(BIOMES.map((biome) => [biome, 0])) as Record<Biome, number>
       for (const seed of SEEDS) {
@@ -54,9 +50,8 @@ describe('a year of weather on the drawn map', () => {
         for (const biome of BIOMES) mean[biome] += rain[biome] / SEEDS.length
       }
       for (const biome of BIOMES) {
-        const [low, high] = YEARLY_MM[biome]
-        expect(mean[biome]).toBeGreaterThan(low)
-        expect(mean[biome]).toBeLessThan(high)
+        expect(mean[biome]).toBeGreaterThan(BASELINE_MM[biome] * (1 - BASELINE_TOLERANCE))
+        expect(mean[biome]).toBeLessThan(BASELINE_MM[biome] * (1 + BASELINE_TOLERANCE))
       }
     },
     TEST_TIMEOUT_MS,

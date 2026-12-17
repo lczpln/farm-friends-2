@@ -217,7 +217,11 @@ export function stepWeather(
     const w =
       Math.min(
         0.5,
-        K.wt * (1 + K.fl * c.f + K.rw * wc.water) * Math.max(0, c.T - c.Tu - K.stab) * sun * (0.6 + 0.8 * rnd()) +
+        K.wt *
+          (1 + K.fl * c.f + K.rw * wc.water) *
+          Math.max(0, c.T - c.Tu - K.stab - c.st) *
+          sun *
+          (0.6 + 0.8 * rnd()) +
           K.wo * Math.max(0, wc.elevation - upwindElevation) * Math.hypot(c.u, c.v) * 3 +
           K.wf * c.F,
       ) + (c.storm ? K.ws : 0)
@@ -252,9 +256,8 @@ export function stepWeather(
       }
       if (c.storm) {
         const R = stormRain()
-        const spent = c.c <= K.thr * K.bl * 1.02 || (4 * R) / dt < K.rmin || (K.ws > 0 && I <= 0)
-        if (spent) c.storm = false
-        else rain = R
+        rain = R
+        if (c.c - R <= K.thr * K.bl * 1.02 || (4 * R) / dt < K.rmin || (K.ws > 0 && I <= 0)) c.storm = false
       }
     } else {
       if (underFront) c.storm = false
@@ -273,9 +276,11 @@ export function stepWeather(
       mm = reached * 4
     }
     c.rainMm = mm
-    c.st += K.kst * mm
-    c.q -= Math.min(0.3 * c.q, K.kdq * mm)
-    c.qu *= 1 - Math.min(0.5, K.kdu * mm)
+    if (rain > 0 && K.cv === 1) {
+      c.st += K.kst * mm
+      c.q -= Math.min(0.3 * c.q, K.kdq * mm)
+      c.qu *= 1 - Math.min(0.5, K.kdu * mm)
+    }
     c.st *= Math.exp(-dt / K.tst)
 
     // Surface condensation: dew at night, fog.
