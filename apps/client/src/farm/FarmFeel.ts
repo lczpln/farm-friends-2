@@ -111,7 +111,10 @@ export class FarmFeel {
     )
   }
 
-  /** The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível. */
+  /**
+   * The server's roll: the stars pop over the plant, the XP rises over them and flies into the Nível ("x2" in lime while
+   * the rested bonus doubles it).
+   */
   private harvestJudged(event: FeedbackEvents['harvestJudged']): void {
     const { labels, stars, hud, audio } = this.parts
     const at = this.above(event)
@@ -121,11 +124,17 @@ export class FarmFeel {
     if (event.xp <= 0) return
     const xpAt = { x: at.x, y: at.y - (event.stars > 0 ? XP_LABEL.above : 0) }
     const holdMs = XP_LABEL.holdMs + Math.max(0, event.stars - 1) * STAR_REVEAL.everyMs
+    const rested = event.restedXp > 0
     labels.riseThenFly(
       XP_LABEL.text(event.xp),
       xpAt,
       () => hud.levelCentre(),
-      { holdMs, flyMs: XP_LABEL.flyMs },
+      {
+        holdMs,
+        flyMs: XP_LABEL.flyMs,
+        tint: rested ? XP_LABEL.restedTint : undefined,
+        tag: rested ? XP_LABEL.restedTag : undefined,
+      },
       () => {
         hud.pulseLevel()
         audio.play(SOUND.xpIn)

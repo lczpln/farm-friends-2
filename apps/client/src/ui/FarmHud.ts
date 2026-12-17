@@ -1,14 +1,16 @@
 import { energyAt, levelShare, levelSpan, unreadPayoutReis, type PlayerDoc } from '@ff2/shared'
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
-import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, XP_RING } from '../constants/hud'
+import { SOUND } from '../constants/audio'
+import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, RESTED_RING, XP_RING } from '../constants/hud'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
 import { CoinPill } from './hud/CoinPill'
 import { DayClock } from './hud/DayClock'
 import { EnergyBar } from './hud/EnergyBar'
-import { LevelMedal } from './hud/LevelMedal'
+import { restedReach } from './hud/hudMath'
+import { LevelMedal, type RingFill } from './hud/LevelMedal'
 import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 
@@ -30,6 +32,10 @@ export interface FarmHudOptions {
  * The ring follows the XP the farmer has once it lands: the predicted harvest adds XP at once, but the ring waits for
  * the server's "+XP" to fly into it (`pulseLevel`), or catches up on its own after `XP_RING.catchUpMs`.
  *
+ * Rested XP (#143) is a lime stretch after the gold. A pool that grew by RESTED_RING.growFromShare of the level or more
+ * since the ring last showed it (the game remembers that across scenes) grows in once the map is in (`arrived`), with
+ * the XP sound pitched up; a smaller one is just there.
+ *
  * A tap on the medal opens the menu (ui/menu/GameMenu: the player's card and the sound).
  */
 export class FarmHud {
@@ -41,7 +47,12 @@ export class FarmHud {
   private readonly clock: DayClock
   private readonly menu: GameMenu
   private readonly friends: FriendsSheet
+  private readonly play: (id: string, semitones?: number) => void
   private catchUp?: Phaser.Time.TimerEvent
+  /** The map is in: a new rested bonus grows in at once instead of waiting for `arrived`. */
+  private hasArrived = false
+  /** A new rested bonus waits to grow in until the map is in. */
+  private growPending = false
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -49,7 +60,12 @@ export class FarmHud {
     options: FarmHudOptions,
   ) {
     const progress = store.doc.progress
-    this.medal = new LevelMedal(scene, progress.level, levelShare(progress), () => this.toggleMenu(options))
+    this.play = (id, semitones) => options.play(id, semitones)
+    this.growPending = this.isNewRest(progress.restedXp - this.restShown)
+    const fill = this.ringFill()
+    const startFill = this.growPending ? { share: fill.share, rested: fill.share } : fill
+    this.medal = new LevelMedal(scene, progress.level, startFill, () => this.toggleMenu(options))
+    if (!this.growPending) this.restShown = progress.restedXp
     this.menu = new GameMenu(
       scene,
       () => ({ medalX: this.medal.centre().x, left: HUD_MARGIN, top: this.bottom + MENU.belowHud }),
@@ -92,6 +108,10 @@ export class FarmHud {
     store.watch(
       (doc) => doc.progress.level,
       () => this.ringLater(),
+    )
+    store.watch(
+      (doc) => doc.progress.restedXp,
+      (rested) => (this.isNewRest(rested - this.restShown) ? this.growRest() : this.ringLater()),
     )
     this.layout()
     const relayout = () => this.layout()
@@ -239,8 +259,45 @@ export class FarmHud {
   private showRing(): void {
     this.catchUp?.remove()
     this.catchUp = undefined
+    this.medal.show(this.store.doc.progress.level, this.ringFill())
+    this.restShown = this.store.doc.progress.restedXp
+  }
+
+  /** The map is in (its loader has left): a new rested bonus waiting for it grows in now. */
+  arrived(): void {
+    this.hasArrived = true
+    if (this.growPending) this.growRest()
+  }
+
+  /** A new rested bonus: the lime grows from the gold's end with the XP sound pitched up (once the map is in). */
+  private growRest(): void {
+    if (!this.hasArrived) {
+      this.growPending = true
+      return
+    }
+    this.growPending = false
+    this.medal.growRested(this.ringFill().rested)
+    this.play(SOUND.xpIn, RESTED_RING.growSemitones)
+    this.restShown = this.store.doc.progress.restedXp
+  }
+
+  /** A rise of the rested pool big enough to grow in (RESTED_RING.growFromShare of the level). */
+  private isNewRest(rise: number): boolean {
+    return rise >= RESTED_RING.growFromShare * levelSpan(this.store.doc.progress.level)
+  }
+
+  private ringFill(): RingFill {
     const progress = this.store.doc.progress
-    this.medal.show(progress.level, levelShare(progress))
+    return { share: levelShare(progress), rested: restedReach(progress) }
+  }
+
+  /** The rested pool the ring last showed, kept by the game so a trip to the village and back does not grow it again. */
+  private get restShown(): number {
+    return (this.scene.game.registry.get(RESTED_RING.shownKey) as number | undefined) ?? 0
+  }
+
+  private set restShown(rested: number) {
+    this.scene.game.registry.set(RESTED_RING.shownKey, rested)
   }
 
   private layout(): void {

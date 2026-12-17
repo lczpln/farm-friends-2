@@ -189,7 +189,10 @@ export interface HarvestYield {
   itemId: string
   qty: number
   quality: number
+  /** All the XP it gave, the rested bonus included. */
   xp: number
+  /** The part of `xp` that came from the rested pool (0 without a bonus): the harvest shows "x2". */
+  restedXp: number
   levelsGained: number
   /** The Nível after this harvest's XP. */
   level: number
@@ -234,8 +237,9 @@ export function harvestPlot(ctx: FarmContext, u: number, v: number): HarvestYiel
   const restedBefore = ctx.doc.progress.restedXp
   const levelsGained = addHarvestXp(ctx.doc.progress, sheet.xp)
   fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
-  const xp = sheet.xp + restedBefore - ctx.doc.progress.restedXp
-  return { itemId: sheet.id, qty: sheet.units, quality, xp, levelsGained, level: ctx.doc.progress.level }
+  const restedXp = restedBefore - ctx.doc.progress.restedXp
+  const xp = sheet.xp + restedXp
+  return { itemId: sheet.id, qty: sheet.units, quality, xp, restedXp, levelsGained, level: ctx.doc.progress.level }
 }
 
 // --- Buy and sell -------------------------------------------------------------------------------------------------

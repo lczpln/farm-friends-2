@@ -8,8 +8,8 @@ export interface FeedbackEvents {
   collected: { iconId: string; screenX: number; screenY: number; fromScale?: number }
   /** The tool in hand was put away: its icon flies from the tool chip into the Bolsa (nothing new in it, no pip). */
   toolStowed: { iconId: string; screenX: number; screenY: number }
-  /** What the server rolled for a harvest of this player's: its stars and the XP it gave. */
-  harvestJudged: { stars: number; xp: number; screenX: number; screenY: number }
+  /** What the server rolled for a harvest of this player's: its stars and the XP it gave (`restedXp` of it doubled). */
+  harvestJudged: { stars: number; xp: number; restedXp: number; screenX: number; screenY: number }
   /** The server raised the player's Nível. */
   levelUp: { from: number; to: number }
   /** A piece of plot work spent energy. */
