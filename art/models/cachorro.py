@@ -1,0 +1,155 @@
+"""The farm's guard dog (#193): a caramel mutt (vira-lata caramelo) in Blender (run by `mlab blender`, never by the
+game), rigged with his cycles, drawn by atelier as the character characters/cachorro.json.
+
+    MLAB blender art/models/cachorro.py --out art/models/      -> cachorro.glb
+
+Slots are named after what they are; the character file maps them to palette colours. Units: the dog stands about
+0.95 units to the top of his head; glb.height sets his art px. Blender axes: +Z up, -Y his front, +X his left; the
+origin on the floor under his middle.
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rig import action, armature, bind, capsule, ellipsoid, export_rigged, key_world, lerp_keys, out_dir  # noqa: E402
+
+# ---- shape
+
+HIP = (0, 0.26, 0.42)          # the body turns about the hips: sitting lifts the chest about them
+SHOULDER_Y = -0.2
+LEG_X = 0.085
+PAW_Z = 0.035
+BODY_AT = (0, 0.03, 0.44)
+BODY_R = (0.19, 0.36, 0.19)
+CHEST_AT = (0, -0.21, 0.43)
+CHEST_R = (0.18, 0.17, 0.2)
+NECK_BASE = (0, -0.27, 0.52)
+HEAD_AT = (0, -0.36, 0.77)
+HEAD_R = (0.14, 0.145, 0.13)
+SNOUT = ((0, -0.46, 0.75), (0, -0.59, 0.72))     # the upper muzzle, base to tip
+JAW = ((0, -0.45, 0.7), (0, -0.56, 0.685))      # the lower jaw under it, opened to bark
+EYE = (0.085, -0.46, 0.81)
+TAIL_ROOT = (0, 0.36, 0.52)
+TAIL_TIP = (0, 0.52, 0.66)
+
+BONES = {
+    # body: upright at the hips, so a turn about x tips the chest up (sit) or down, and its local y is the world's z
+    # (bobs are keyed as its location)
+    "body": (HIP, (HIP[0], HIP[1], HIP[2] + 0.2), None),
+    "neck": (NECK_BASE, (0, -0.34, 0.69), "body"),
+    "head": ((0, -0.34, 0.69), (0, -0.36, 0.9), "neck"),
+    "jaw": ((0, -0.45, 0.71), (0, -0.56, 0.69), "head"),
+    "tail": (TAIL_ROOT, TAIL_TIP, "body"),
+    "leg.fl": ((LEG_X, SHOULDER_Y, 0.38), (LEG_X, SHOULDER_Y, PAW_Z), "body"),
+    "leg.fr": ((-LEG_X, SHOULDER_Y, 0.38), (-LEG_X, SHOULDER_Y, PAW_Z), "body"),
+    "leg.hl": ((LEG_X, HIP[1], 0.4), (LEG_X, HIP[1], PAW_Z), "body"),
+    "leg.hr": ((-LEG_X, HIP[1], 0.4), (-LEG_X, HIP[1], PAW_Z), "body"),
+}
+
+
+def model(arm):
+    bind(ellipsoid("corpo", BODY_R, BODY_AT, "pelo", 18, 12), arm, "body")
+    # a pale chest and belly under the caramel back: the mutt's bib
+    bind(ellipsoid("peito", CHEST_R, CHEST_AT, "peito", 14, 10), arm, "body")
+    bind(capsule("pescoco", NECK_BASE, (0, -0.34, 0.72), 0.12, 0.1, "pelo"), arm, "neck")
+    bind(ellipsoid("cabeca", HEAD_R, HEAD_AT, "pelo", 14, 10), arm, "head")
+    bind(capsule("focinho", SNOUT[0], SNOUT[1], 0.065, 0.05, "focinho"), arm, "head")
+    bind(ellipsoid("nariz", (0.032, 0.025, 0.028), (0, -0.615, 0.73), "nariz", 8, 6), arm, "head")
+    bind(capsule("queixo", JAW[0], JAW[1], 0.045, 0.035, "focinho"), arm, "jaw")
+    # the mouth's dark inside and the tongue: hidden by the snout when shut, shown when the jaw drops to bark
+    bind(ellipsoid("boca", (0.045, 0.07, 0.035), (0, -0.51, 0.72), "boca", 8, 6), arm, "jaw")
+    bind(ellipsoid("lingua", (0.036, 0.055, 0.022), (0, -0.545, 0.705), "lingua", 8, 6), arm, "jaw")
+    # floppy ears: from the top of the head down its sides, a tone darker so they part from the head
+    for side, sx in (("l", 1), ("r", -1)):
+        bind(capsule(f"orelha.{side}", (sx * 0.1, -0.35, 0.86), (sx * 0.165, -0.37, 0.72), 0.06, 0.038, "orelha"), arm, "head")
+    for side, sx in (("e", 1), ("d", -1)):
+        bind(ellipsoid(f"olho.{side}", (0.026, 0.03, 0.03), (sx * EYE[0], EYE[1], EYE[2]), f"olho-{side}", 8, 6), arm, "head")
+    bind(capsule("rabo", TAIL_ROOT, TAIL_TIP, 0.045, 0.03, "pelo"), arm, "tail")
+    # legs: a thicker haunch behind; pale paws (socks) so each foot reads as a dot under the line
+    for name, y, top_r in (("fl", SHOULDER_Y, 0.065), ("fr", SHOULDER_Y, 0.065), ("hl", HIP[1], 0.09), ("hr", HIP[1], 0.09)):
+        x = LEG_X if name.endswith("l") else -LEG_X
+        bind(capsule(f"perna.{name}", (x, y, 0.4), (x, y, PAW_Z + 0.02), top_r, 0.055, "pelo"), arm, f"leg.{name}")
+        bind(ellipsoid(f"pata.{name}", (0.05, 0.065, 0.034), (x, y - 0.02, PAW_Z), "pata"), arm, f"leg.{name}")
+
+
+# ---- cycles. Rotations about the world axes (key_world), relative to the parent: about X, positive tips an upright
+# bone forward and down and swings a hanging leg back; about Z, the tail sweeps side to side (a wag).
+
+LEGS = ("fl", "fr", "hl", "hr")
+
+
+def pose(arm, frame, v):
+    key_world(arm, "body", (v.get("body", 0), 0, v.get("wiggle", 0)), frame)
+    key_world(arm, "neck", (v.get("neck", 0), 0, 0), frame)
+    key_world(arm, "head", (v.get("head", 0), v.get("tilt", 0), v.get("turn", 0)), frame)
+    key_world(arm, "jaw", (v.get("jaw", 0), 0, 0), frame)
+    key_world(arm, "tail", (v.get("tail", 0), 0, v.get("wag", 0)), frame)
+    for leg in LEGS:
+        key_world(arm, f"leg.{leg}", (v.get(f"leg.{leg}", 0), 0, 0), frame)
+    pb = arm.pose.bones["body"]
+    pb.location = (0, v.get("lift", 0), v.get("slide", 0))
+    pb.keyframe_insert("location", frame=frame)
+
+
+# sitting: the chest up about the hips, the rump on the floor, the hind legs folded forward under it, the front legs
+# kept straight down (turned back against the body's turn)
+SIT_TURN = -50
+SIT = {"body": SIT_TURN, "lift": -0.25, "slide": 0.0, "leg.fl": -SIT_TURN, "leg.fr": -SIT_TURN,
+       "leg.hl": -40, "leg.hr": -40, "neck": 32, "head": 30, "tail": 70}
+
+
+def sitting(**more):
+    return {**SIT, **more}
+
+
+def walk(arm):
+    """A trot-like walk: diagonal pairs together, the body bobbing a pixel, the head nodding, the tail swaying."""
+    def at(t, frame):
+        s, c = math.sin(2 * math.pi * t), math.cos(2 * math.pi * t)
+        pose(arm, frame, {"leg.fl": -s * 26, "leg.hr": -s * 26, "leg.fr": s * 26, "leg.hl": s * 26,
+                          "lift": abs(c) * 0.03, "neck": c * 3, "tail": 0, "wag": s * 14})
+    action(arm, "walk", 8, at)
+
+
+def wag(arm):
+    """Abanar: sitting, the tail raised and sweeping wide side to side (one wag a loop, 4 quick frames), the rump
+    swaying with it so the wag still shows where the body hides the tail."""
+    def at(t, frame):
+        s = math.sin(2 * math.pi * t + math.pi / 4)
+        pose(arm, frame, sitting(tail=40, wag=s * 75, wiggle=s * 12, tilt=10, neck=34, head=30))
+    action(arm, "abanar", 4, at)
+
+
+CYCLES = {
+    # idle: standing, still, a glance aside and back, the tail low and calm
+    "idle": (8, [(0, {"tail": -10}), (0.55, {"tail": -10}), (0.68, {"tail": -10, "turn": 30, "head": -4}),
+                 (0.88, {"tail": -10, "turn": 30, "head": -4}), (1, {"tail": -10})]),
+    # sentar: sitting, a breath, an ear-flick of a glance
+    "sentar": (8, [(0, sitting()), (0.5, sitting()), (0.62, sitting(turn=-28)), (0.85, sitting(turn=-28)), (1, sitting())]),
+    # latir: braced, the head drawn back then thrust up and forward with the jaw open on each bark (frames 2 and 5:
+    # events "late"), the tail stiff and high
+    "latir": (8, [(0, {"tail": 15, "leg.fl": -8, "leg.fr": -8}),
+                  (0.15, {"tail": 20, "neck": 12, "head": 8, "body": 4, "slide": 0.0, "leg.fl": -8, "leg.fr": -8}),
+                  (0.28, {"tail": 25, "neck": -48, "head": -26, "jaw": 85, "body": -10, "lift": 0.05,
+                          "leg.fl": -2, "leg.fr": -2}),
+                  (0.46, {"tail": 20, "neck": 8, "head": 6, "body": 2, "leg.fl": -8, "leg.fr": -8}),
+                  (0.64, {"tail": 25, "neck": -48, "head": -26, "jaw": 85, "body": -10, "lift": 0.05,
+                          "leg.fl": -2, "leg.fr": -2}),
+                  (1, {"tail": 15, "leg.fl": -8, "leg.fr": -8})]),
+}
+
+
+def build():
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    arm = armature(BONES)
+    model(arm)
+    for name, (frames, keys) in CYCLES.items():
+        action(arm, name, frames, lambda t, frame, k=keys: pose(arm, frame, lerp_keys(k, t)))
+    walk(arm)
+    wag(arm)
+    export_rigged(os.path.join(out_dir(), "cachorro.glb"))
+
+
+build()

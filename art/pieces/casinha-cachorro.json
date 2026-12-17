@@ -1,0 +1,61 @@
+{
+ "id": "casinha-cachorro",
+ "label": "casinha do cachorro",
+ "note": "The guard dog doghouse (#193, art/models/casinha-cachorro.py): a plank house with a tiled gable roof, an arched door facing the eye and a water bowl. It appears beside the farmhouse when the fence repair is done (#192).",
+ "glb": {
+  "file": "models/casinha-cachorro.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "tabuas": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "cantos": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.03
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "uv": "slope"
+  },
+  "porta": {
+   "material": "plain",
+   "values": {
+    "color": "#2a1610",
+    "amplitude": 0
+   }
+  },
+  "tigela": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.03
+   }
+  },
+  "agua": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "casinha pequena em 3 tons por material (polish tones 3), plana de propósito como os adereços pequenos (caixote, barril, caçamba)"
+  }
+ ]
+}
