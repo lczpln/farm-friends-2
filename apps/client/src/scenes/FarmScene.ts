@@ -33,6 +33,7 @@ import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { devFarmRequest } from '../net/devFarmRequest'
+import { playGateArrival } from '../farm/GateArrival'
 import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
@@ -148,6 +149,8 @@ export class FarmScene extends Phaser.Scene {
   private space!: ScreenSpace
   /** Holds the simulation step still while scripted checks drag or cut the socket; pointer events still reach the scene. */
   frozen = false
+  /** The loading has left and the farm is in play (a visitor's walk in through the gate has begun). */
+  mapIn = false
   private entry: FarmSceneData = {}
 
   constructor() {
@@ -162,6 +165,7 @@ export class FarmScene extends Phaser.Scene {
     releaseEntryArt(this)
     this.feedback = new GameFeedback()
     this.frozen = false
+    this.mapIn = false
     this.loading = new MapLoading(this)
     void this.connect()
   }
@@ -234,12 +238,29 @@ export class FarmScene extends Phaser.Scene {
     loading.finish(
       () => {
         if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
+        if (visit) this.comeInThroughGate()
+        this.mapIn = true
         this.danilo?.allowNotes()
         this.ui.hud.arrived()
         this.tour?.start()
       },
       () => this.ui.audio.play(SOUND.mapReady),
     )
+  }
+
+  /** A visitor walks onto a friend's farm through its gate, which opens with its sound (#168). */
+  private comeInThroughGate(): void {
+    // The farm has one door: its gate, which leads to the village.
+    const door = this.map.doors[0]
+    if (!door) return
+    playGateArrival({
+      scene: this,
+      gates: this.interactions.gatesOf(door.name),
+      door,
+      spawn: this.visitorSpawn(),
+      play: (id) => this.ui.audio.play(id),
+      walkTo: (u, v) => this.walkTo(u, v),
+    })
   }
 
   /** Where a visitor comes in: the farm's entrance, as the server seats them (a map without it: its start). */
@@ -312,7 +333,8 @@ export class FarmScene extends Phaser.Scene {
       this.visitorPlots = undefined
       this.connection = undefined
     })
-    this.interactions = new Interactions(this.map, pieceImages)
+    // A visitor's gate leads home to their own farm (#168); the owner's to the village.
+    this.interactions = new Interactions(this.map, pieceImages, session.canWork ? ACTION.travel : ACTION.goHome)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),

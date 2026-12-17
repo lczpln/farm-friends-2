@@ -251,10 +251,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
+  /**
+   * The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. The owner
+   * goes to the village; a visitor goes home to their own farm (#168).
+   */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.world.map, client.userData, farmer, message)
+    const home = farmer !== undefined && !farmer.owner
+    const { store, maps } = this.deps
+    const reply = answerTravel(store, maps, this.world.map, client.userData, farmer, message, home)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 

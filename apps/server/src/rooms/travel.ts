@@ -1,4 +1,4 @@
-import { checkTravel, type GameMap, type PlayerDoc, type TravelReply, type Vec2 } from '@ff2/shared'
+import { checkTravel, MAP_ID, MAP_SPAWN, type GameMap, type PlayerDoc, type TravelReply, type Vec2 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import { isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -22,6 +22,25 @@ export function travelThroughDoor(
   return { door: request.door, mapId: target.mapId }
 }
 
+/**
+ * A visitor at a friend's gate goes home (#168): the same door, checked the same way (they must stand at it), but it
+ * leads to their own farm's entrance, where a farmer back from the village comes in. Undefined for a malformed request.
+ */
+export function travelHome(
+  doc: PlayerDoc,
+  from: GameMap,
+  request: unknown,
+  at: Vec2,
+  maps: WorldMaps,
+): TravelReply | undefined {
+  if (!isRecord(request) || typeof request.door !== 'string') return undefined
+  const gate = checkTravel(from, request.door, at, maps.spawnOf)
+  const home = maps.spawnOf(MAP_ID.farm, MAP_SPAWN.farmFromVillage)
+  if (typeof gate === 'string' || !home) return { door: request.door, mapId: null }
+  doc.location = { mapId: MAP_ID.farm, x: home.x, y: home.y }
+  return { door: request.door, mapId: MAP_ID.farm }
+}
+
 /** What a room keeps per connection for doors. */
 export interface TravelerSession {
   auth: { playerId: string }
@@ -30,7 +49,8 @@ export interface TravelerSession {
 
 /**
  * A room's answer to a travel request from one of its players: moves their doc when allowed and marks the
- * connection as gone through (its leaving must not save where it stood). Undefined: nothing to answer.
+ * connection as gone through (its leaving must not save where it stood). `home`: the door takes them to their own
+ * farm instead (a visitor leaving a friend's farm). Undefined: nothing to answer.
  */
 export function answerTravel(
   store: GameStore,
@@ -39,11 +59,12 @@ export function answerTravel(
   session: TravelerSession | undefined,
   at: Vec2 | undefined,
   request: unknown,
+  home = false,
 ): TravelReply | undefined {
   if (!session || !at || session.traveled) return undefined
   const doc = store.getPlayer(session.auth.playerId)
   if (!doc) return undefined
-  const reply = travelThroughDoor(doc, from, request, at, maps)
+  const reply = home ? travelHome(doc, from, request, at, maps) : travelThroughDoor(doc, from, request, at, maps)
   if (reply?.mapId) {
     session.traveled = true
     store.markPlayerDirty(session.auth.playerId)

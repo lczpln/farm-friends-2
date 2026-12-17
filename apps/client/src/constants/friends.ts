@@ -171,3 +171,13 @@ export const FRIENDS_TEXT = {
   } satisfies Record<FriendRefusal, string>,
   offline: 'Sem conexão',
 } as const
+
+/**
+ * A visitor's arrival at a friend's farm (#168): the gate gives a squash as it opens (the `destacar` recipe's style) to
+ * its sound, and the visitor steps this far in from the entrance, facing in.
+ */
+export const VISIT_ARRIVAL = {
+  gateSquashX: 0.85,
+  gateMs: 200,
+  stepInTiles: 1,
+} as const

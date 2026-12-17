@@ -3,6 +3,8 @@ import type { SheetUrls } from './characterPack'
 
 /** Phaser.Loader.Events.COMPLETE string value (kept local so unit tests run without a browser DOM). */
 const LOADER_COMPLETE = 'complete'
+/** Phaser.Scenes.Events.SHUTDOWN string value (same reason). */
+const SCENE_SHUTDOWN = 'shutdown'
 
 /**
  * Registry of character layer sheets (by key) loaded on demand.
@@ -90,10 +92,18 @@ export class CharacterSheets {
       }
       loader.setPath(previousPath)
       const onComplete = () => {
+        scene.events.off(SCENE_SHUTDOWN, onShutdown)
         if (keys.every((key) => scene.textures.exists(key))) resolve()
         else reject(new Error(`could not load ${keys.filter((key) => !scene.textures.exists(key)).join(', ')}`))
       }
+      // A scene that shuts down mid-load drops its loader's listeners: without this the load never settles, and every
+      // later bake in the game waits behind it (the friends sheet's portraits when Visitar leaves the farm, #168).
+      const onShutdown = () => {
+        loader.off(LOADER_COMPLETE, onComplete)
+        reject(new Error(`scene left while loading ${keys.join(', ')}`))
+      }
       loader.once(LOADER_COMPLETE, onComplete)
+      scene.events.once(SCENE_SHUTDOWN, onShutdown)
       if (!loader.isLoading()) loader.start()
     })
   }

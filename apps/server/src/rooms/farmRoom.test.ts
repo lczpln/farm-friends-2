@@ -1086,6 +1086,41 @@ describe('village rooms', () => {
   )
 
   it(
+    "takes a visitor home from a friend's gate to their own farm's entrance, only when they stand at it",
+    async () => {
+      const host = await newFarmer('Iara', 'Sítio da Iara')
+      const guest = await newFarmer('Otto', 'Sítio do Otto')
+      // The guest left the game in the village; the visit and the way home do not pass through it.
+      store.getPlayer(guest.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
+      const hostRoom = await joinRoom(host.cookie)
+      const visit = await joinRoom(guest.cookie, 'sitio da iara')
+      const trips = inbox<TravelReply>(visit, TRAVEL_MSG.traveled)
+      const entrance = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      await until(() => stateOf(visit).farmers?.get(visit.sessionId) !== undefined)
+
+      // From the entrance the gate is out of reach: refused, and the guest stays.
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
+      // Walked up to the gate (steps at walking pace), the door takes them home, not to the village.
+      const gate = gateOf(world.map)
+      for (let y = entrance.y + 0.3; y < gate.y - 1; y += 0.3) {
+        await new Promise((r) => setTimeout(r, 120))
+        visit.send(FARM_MSG.move, { x: entrance.x, y, facing: 'down', moving: true })
+      }
+      await until(() => stateOf(visit).farmers.get(visit.sessionId)!.y > gate.y - 1.5)
+      visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      await visit.leave()
+      expect(store.getPlayer(guest.id)!.location).toEqual({ mapId: MAP_ID.farm, ...entrance })
+      // The host's doc and the host's place are untouched.
+      expect(store.getPlayer(host.id)!.location.mapId).toBe(MAP_ID.farm)
+      expect(await (await post(FARM_ROOM_JOIN_PATH, guest.cookie, {})).json()).not.toHaveProperty('onMap')
+      await hostRoom.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'fills rested XP from when the owner leaves the farm room until they rejoin',
     async () => {
       const lu = await newFarmer('LuRest', 'Sítio Descanso')
