@@ -1,0 +1,99 @@
+{
+ "id": "mao-vara",
+ "label": "Vara de pescar na mão (lançar, pescar, puxar)",
+ "slot": "tool",
+ "layer": 15,
+ "slots": [
+  "vara-cana",
+  "vara-no",
+  "vara-cabo"
+ ],
+ "colors": {
+  "vara-cana": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.08,
+    "brightness": 0.1
+   }
+  },
+  "vara-no": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.05
+   }
+  },
+  "vara-cabo": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0.06,
+    "brightness": -0.2
+   }
+  }
+ },
+ "variants": {
+  "bronze": {
+   "colors": {
+    "vara-cana": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.06,
+      "brightness": 0.15
+     }
+    },
+    "vara-no": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.05,
+      "brightness": -0.25
+     }
+    }
+   }
+  },
+  "prata": {
+   "colors": {
+    "vara-cana": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.05,
+      "brightness": -0.1
+     }
+    },
+    "vara-no": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.05,
+      "brightness": -0.4
+     }
+    }
+   }
+  },
+  "ouro": {
+   "colors": {
+    "vara-cana": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.06,
+      "brightness": -0.05
+     }
+    },
+    "vara-no": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.05,
+      "brightness": -0.35
+     }
+    }
+   }
+  }
+ },
+ "note": "The fishing rod held in the fishing cycles (#420), its own layer per tier like the other held tools: the base is the bamboo rod (a pale straw cane with dark nodes, reel and grip), the forged rods take the tier metals of the tool icons (tijolo, agua-brilho, milho), nodes darker."
+}

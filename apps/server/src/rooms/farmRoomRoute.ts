@@ -1,6 +1,8 @@
 import {
-  AREA_TOOLS,
+  FORGE_TOOLS,
   FORGE_UPGRADES,
+  ROD_TOOL,
+  RODS,
   isUnlockId,
   queueLetter,
   VILLAGE_NPC,
@@ -11,12 +13,13 @@ import {
   MAP_ID,
   nameKey,
   skipTour,
-  type AreaTool,
+  type ForgeTool,
   type FarmSeatReply,
   type JoinFarmRequest,
   type OnOtherMapReply,
   type PlayerDoc,
   type PlayerId,
+  type ToolId,
   type Vec2,
 } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
@@ -125,7 +128,7 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 }
 
 /**
- * Sets the dev player's Nível (no XP into it), réis and the hoe's and can's tiers (#401), and queues a letter about an
+ * Sets the dev player's Nível (no XP into it), réis and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
  * unlock (#289); false when a number is not a whole, non-negative one, a tier the forge does not have or the unlock is
  * unknown.
  */
@@ -135,18 +138,23 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
   if (letter !== undefined && !isUnlockId(letter)) return false
   const asked = Object.entries(tiers ?? {})
-  const isTier = (tool: string, tier: unknown) =>
-    (AREA_TOOLS as readonly string[]).includes(tool) &&
-    Number.isInteger(tier) &&
-    (tier as number) >= 0 &&
-    (tier as number) <= FORGE_UPGRADES[tool as AreaTool].length
+  const isTier = (tool: string, tier: unknown) => {
+    const top = topTierOf(tool)
+    return top !== undefined && Number.isInteger(tier) && (tier as number) >= 0 && (tier as number) <= top
+  }
   if (!asked.every(([tool, tier]) => isTier(tool, tier))) return false
-  for (const [tool, tier] of asked) doc.tools.tiers[tool as AreaTool] = tier as number
+  for (const [tool, tier] of asked) doc.tools.tiers[tool as ToolId] = tier as number
   // Queued at the epoch's start, so it is long past a midnight: the round of the seat's first tick delivers it.
   if (letter !== undefined) queueLetter(doc, VILLAGE_NPC.cedinho, letter, 0)
   if (level !== undefined) doc.progress = { ...doc.progress, level, xp: 0 }
   if (reis !== undefined) doc.wallet.reis = reis
   return true
+}
+
+/** The last tier of a tool the forge (#170) or Ana's shop (the rod, #328) sells; undefined for a tool without tiers. */
+function topTierOf(tool: string): number | undefined {
+  if (tool === ROD_TOOL) return RODS.length - 1
+  return (FORGE_TOOLS as readonly string[]).includes(tool) ? FORGE_UPGRADES[tool as ForgeTool].length : undefined
 }
 
 async function farmOwnerByName(db: Database, name: string): Promise<PlayerId | undefined> {

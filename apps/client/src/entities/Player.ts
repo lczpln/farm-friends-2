@@ -7,6 +7,7 @@ import {
   WALK_SPEED_TILES_PER_SECOND,
   type CollisionGrid,
   type Facing,
+  type ToolId,
   type Vec2,
 } from '@ff2/shared'
 import Phaser from 'phaser'
@@ -14,6 +15,7 @@ import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type Character
 import { PathWalker } from '../movement/PathWalker'
 import { depthOfFoot } from '../world/depth'
 import { FigureShadow } from './FigureShadow'
+import { heldToolsKey, withHeldTools } from './heldTools'
 import { Paperdoll, type DollPoint } from './Paperdoll'
 import { WalkSteps } from './WalkSteps'
 
@@ -50,21 +52,32 @@ export class Player {
   private leap: Phaser.Tweens.TweenChain | undefined
   /** A depth over the world (a level-up stands the farmer over its veil), or undefined: his foot's depth. */
   private raisedDepth: number | undefined
+  /** The tiers the held tools are drawn at (heldToolsKey): the farmer is re-dressed only when one changes. */
+  private toolsKey: string
 
   constructor(
     private readonly scene: Phaser.Scene,
     start: Vec2,
     private readonly grid: CollisionGrid,
-    look: CharacterLook,
+    private readonly look: CharacterLook,
+    tiers: Readonly<Partial<Record<ToolId, number>>>,
   ) {
     this.position = vec2(start.x, start.y)
-    this.doll = new Paperdoll(scene, look)
+    this.toolsKey = heldToolsKey(tiers)
+    this.doll = new Paperdoll(scene, withHeldTools(look, tiers))
     this.sprite = this.doll.sprite
     this.shadow = new FigureShadow(scene, this.sprite)
     this.syncSprites(false)
   }
 
-  /** Whether the character moved on the last frame (path or keyboard). */
+  /** Holds each work cycle's tool in the metal of its tier (#420): re-dressed when a tier changes (the forge). */
+  wearTools(tiers: Readonly<Partial<Record<ToolId, number>>>): void {
+    const key = heldToolsKey(tiers)
+    if (key === this.toolsKey) return
+    this.toolsKey = key
+    this.doll.setLook(withHeldTools(this.look, tiers))
+  }
+
   /** Ready when the farmer's look is loaded and on the sprite. */
   get ready(): Promise<void> {
     return this.doll.ready
@@ -133,6 +146,18 @@ export class Player {
   startWork(cycle: CharacterCycle): void {
     this.working = cycle
     this.doll.playOnce(cycle, this.facing)
+  }
+
+  /** Plays a work cycle once, then loops `then` until the work ends (the rod's cast, then the line in the water). */
+  startWorkThen(cycle: CharacterCycle, then: CharacterCycle): void {
+    this.working = then
+    this.doll.playOnceThen(cycle, then, this.facing)
+  }
+
+  /** Loops a work cycle until the work ends (the rod held while the line is out, hauled while a fish fights). */
+  loopWork(cycle: CharacterCycle): void {
+    this.working = cycle
+    this.doll.play(cycle, this.facing)
   }
 
   /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */

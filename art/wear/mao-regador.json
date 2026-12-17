@@ -1,0 +1,124 @@
+{
+ "id": "mao-regador",
+ "label": "Regador na mão (regar)",
+ "slot": "tool",
+ "layer": 15,
+ "slots": [
+  "corpo",
+  "alca",
+  "crivo"
+ ],
+ "colors": {
+  "corpo": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03,
+    "brightness": 0.22
+   }
+  },
+  "alca": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03,
+    "brightness": 0.22
+   }
+  },
+  "crivo": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03,
+    "brightness": 0.5
+   }
+  }
+ },
+ "variants": {
+  "bronze": {
+   "colors": {
+    "corpo": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.03,
+      "brightness": 0.02
+     }
+    },
+    "alca": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.03,
+      "brightness": 0.02
+     }
+    },
+    "crivo": {
+     "material": "plain",
+     "values": {
+      "color": "@tijolo",
+      "amplitude": 0.03,
+      "brightness": 0.3
+     }
+    }
+   }
+  },
+  "prata": {
+   "colors": {
+    "corpo": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.03,
+      "brightness": -0.13
+     }
+    },
+    "alca": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.03,
+      "brightness": -0.13
+     }
+    },
+    "crivo": {
+     "material": "plain",
+     "values": {
+      "color": "@agua-brilho",
+      "amplitude": 0.03,
+      "brightness": 0.15
+     }
+    }
+   }
+  },
+  "ouro": {
+   "colors": {
+    "corpo": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.03,
+      "brightness": -0.08
+     }
+    },
+    "alca": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.03,
+      "brightness": -0.08
+     }
+    },
+    "crivo": {
+     "material": "plain",
+     "values": {
+      "color": "@milho",
+      "amplitude": 0.03,
+      "brightness": 0.2
+     }
+    }
+   }
+  }
+ },
+ "note": "The tool held in its work cycle (characters homem/mulher \"tools\"), its own layer so the game lays the metal of the tier the player owns (#420): the base is ferro (the start), the variants bronze, prata, ouro swap the metal as the tier icons do (art/icons/ferramenta-*.json)."
+}

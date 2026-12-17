@@ -66,3 +66,6 @@ export const WORK_AREA_ENERGY: Readonly<Record<AreaTool, readonly number[]>> = {
   enxada: [2, 5, 7, 11],
   regador: [1, 2, 3, 5],
 }
+
+/** The fishing rod's key in `doc.tools.tiers`: its tiers are the rods of Ana's shop (RODS, #328), not the forge's. */
+export const ROD_TOOL = 'vara' as const

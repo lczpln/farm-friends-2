@@ -258,7 +258,13 @@ export class MineScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), MINE_LIGHT_MINUTE, [mineLightOfFloor(this.floor)])
     this.lighting.addPieceLights(pieceImages)
     this.addDaylightDownTheWayIn()
-    this.player = new Player(this, vec2(arrival.x, arrival.y), this.map.collision, arrival.look)
+    this.player = new Player(
+      this,
+      vec2(arrival.x, arrival.y),
+      this.map.collision,
+      arrival.look,
+      this.store.doc.tools.tiers,
+    )
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
