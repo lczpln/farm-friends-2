@@ -47,10 +47,10 @@ PITCH = 30.0
 EYE = Vector((math.cos(math.radians(PITCH)) / math.sqrt(2), math.sin(math.radians(PITCH)),
               math.cos(math.radians(PITCH)) / math.sqrt(2)))     # atelier axes, toward the eye
 RIGHT = Vector((1, 0, -1)).normalized()                         # atelier axes, the screen's right
-# rubble round the open stair: (size, where (x, z) on the ground, turn); the mouth itself stays clear
-RUBBLE = [((5, 3.5, 4), (-12.5, -6), 20), ((4, 3, 4), (-11, 3), -30), ((6, 4, 5), (-6, -12.5), 10),
-          ((3.5, 2.5, 3), (2, -12), 45), ((4.5, 3, 4), (11.5, -9), -15), ((3, 2, 3), (12, 2), 30),
-          ((3, 2, 2.5), (-12, 10), 60), ((2.5, 1.8, 2.5), (8, 12), -40)]
+# rubble round the open stair: (size, where (x, z) on the ground, turn); blocks of the broken rock, one big as a piece
+# of the boulder left on the near left corner, one in the way in, the mouth itself clear
+RUBBLE = [((10, 8, 9), (-13, 8), 20), ((6, 4.5, 5), (11, -11), -15), ((4, 3, 4), (-9, -13), 30),
+          ((3, 2.2, 3), (13.5, 4), 45), ((2.5, 1.8, 2.5), (6, 14), 10)]
 
 
 def chosen():
