@@ -539,10 +539,12 @@ export class FarmScene extends Phaser.Scene {
         const image = pieceImages.find((candidate) => candidate.name === name)
         return foot && image ? { foot, image } : undefined
       },
+      farmerFoot: () => this.player.sprite,
       hudBottomRowTop: () => Math.min(this.ui.bag.buttonTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
       play: (id, semitones) => this.ui.audio.play(id, semitones),
       quiet: () =>
+        this.bubbles.isOpen ||
         this.ui.bag.isOpen ||
         this.ui.hud.isMenuOpen ||
         this.ui.levelUp.shownLevel !== null ||

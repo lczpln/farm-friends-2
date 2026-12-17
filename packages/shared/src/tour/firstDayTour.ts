@@ -26,8 +26,8 @@ export const TOUR_STEP = {
 export const TOUR_FIRST_STEP: TourStep = TOUR_STEP.plant
 
 /**
- * The command that finishes each step. Watering finishes only its own step (watering bare soil before planting is
- * not the lesson); planting, harvesting and shipping prove the steps before them, so a player who runs
+ * The command that finishes each step. Watering finishes only its own step, and only on a planted cell (watering bare
+ * soil is not the lesson); planting, harvesting and shipping prove the steps before them, so a player who runs
  * ahead jumps the tour past what is already done.
  */
 const STEP_DONE_BY: Partial<Record<FarmCommand['type'], { step: TourStep; jumps: boolean }>> = {
@@ -57,8 +57,13 @@ export function advanceTour(ctx: FarmContext, command: FarmCommand): void {
   const current = stepIndex(doc.tour.step)
   const finished = stepIndex(rule.step)
   if (rule.jumps ? finished < current : finished !== current) return
+  if (command.type === FARM_COMMAND.water && !hasCrop(ctx, command.u, command.v)) return
   doc.tour.step = TOUR_STEPS[finished + 1] ?? TOUR_STEP.done
   if (command.type === FARM_COMMAND.plant && isWet(ctx, command.u, command.v)) doc.tour.step = TOUR_STEP.grow
+}
+
+function hasCrop(ctx: FarmContext, u: number, v: number): boolean {
+  return (ctx.doc.tiles[tileKey(u, v)]?.crop ?? null) !== null
 }
 
 function isWet(ctx: FarmContext, u: number, v: number): boolean {

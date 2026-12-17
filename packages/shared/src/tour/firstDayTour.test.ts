@@ -60,11 +60,15 @@ describe("Tio Cedinho's first-day tour", () => {
     expect(step(farm, plant(1, 1))).toBe(TOUR_STEP.plant)
   })
 
-  it('keeps asking for the step on show when the player waters bare soil first', () => {
+  it('keeps asking for the step on show while the player waters bare soil', () => {
     const farm = newFarm()
     step(farm, till(1, 1))
     step(farm, till(2, 2))
     expect(step(farm, water(2, 2))).toBe(TOUR_STEP.plant)
+    step(farm, plant(1, 1))
+    step(farm, till(3, 3))
+    expect(step(farm, water(3, 3))).toBe(TOUR_STEP.water)
+    expect(step(farm, water(1, 1))).toBe(TOUR_STEP.grow)
   })
 
   it('skips the watering step when the seed goes into soil that is already wet', () => {

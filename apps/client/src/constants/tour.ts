@@ -6,7 +6,7 @@ import { FEEL } from './ui'
  * moves. Steps without a line (`crescer`, `fim`) show nothing.
  */
 export const TOUR_LINES: Readonly<Partial<Record<TourStep, string>>> = {
-  plantar: 'Primeiro, planta um rabanete: toca na terra arada da horta e escolhe Plantar.',
+  plantar: 'Primeiro, planta um rabanete: toca na terra arada e escolhe Plantar.',
   regar: 'Planta com sede não cresce. Pega o regador e molha.',
   vender: 'O Danilo passa à meia-noite e paga o que estiver na caixa. Coloca a colheita no caixote.',
 }
@@ -25,6 +25,15 @@ export const TOUR_FEEL = {
   handFadeMs: 200,
   /** The fingertip stops this far above what it points at (a cell's middle, a piece's top). */
   handGap: atDensity(2),
+  /** The fingertip stops this far below a piece's picture top (the picture's frame has air over the lid). */
+  pieceDrop: atDensity(6),
+  /** A farmer this close sideways to the pointed cell (world px) would be hidden: the hand steps this far aside. */
+  farmerNear: atDensity(14),
+  handAside: atDensity(14),
+  handAsideMs: 150,
+  /** The pointed cell's ring breathes from this alpha to full and back, once per `ringPulseMs`. */
+  ringMinAlpha: 0.35,
+  ringPulseMs: 1000,
   /** The next step's box opens this long after the action that finished the last one. */
   nextStepMs: 400,
   /** The Pular button sits this far in from the speech box's right edge, hanging over its top. */
