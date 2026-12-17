@@ -127,6 +127,8 @@ export const SMELT_ICON = ORE_ITEM_ID.copper
 export const SMELT_TEXT = {
   tab: 'Fundir',
   emptyTitle: 'Sem minério',
+  /** The footer's name line while no ore is selected (under it, "2 DÃO 1 BARRA"). */
+  choose: 'Escolha um minério',
   /** The footer: "6 DÃO 3 BARRAS" (capitals font). */
   bars: 'BARRAS',
   bar: 'BARRA',
@@ -163,4 +165,6 @@ export const SMELT_FEEL = {
   flareMs: 400,
   /** The anvil's ring comes this long after the bellows. */
   anvilAfterMs: 220,
+  /** While bars wait for 05:00 the first of them floats over the forge's fire (critic r1), bobbing. */
+  waiting: { above: atDensity(14), bob: atDensity(2), bobMs: 900, scale: 0.75 },
 } as const

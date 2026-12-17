@@ -6,6 +6,7 @@ import {
   GroundTileset,
   isDonationAmount,
   forgeBoardOf,
+  smeltsWaiting,
   orderBoardOf,
   loadTiledMap,
   readGround,
@@ -96,6 +97,7 @@ import { DonationBox } from '../village/DonationBox'
 import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { ForgeBeat } from '../village/ForgeBeat'
+import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
@@ -378,6 +380,13 @@ export class VillageScene extends Phaser.Scene {
       fireOnScreen: () => (forgeBeat ? this.worldToScreen(forgeBeat.fireAt()) : undefined),
       melt: () => forgeBeat?.melt(),
     })
+    if (forgeBeat) {
+      new SmeltWaiting(
+        this,
+        () => forgeBeat.fireAt(),
+        () => smeltsWaiting(this.store.doc)[0]?.itemId,
+      )
+    }
     this.donation = this.createDonationBox(pieceImages)
     this.orderBoard = this.createOrderBoard(pieceImages)
     this.time.addEvent({

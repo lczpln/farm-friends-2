@@ -60,6 +60,11 @@ export class CidaSmelt {
       emptyIcon: SMELT_ICON,
       entries: () => this.entries(),
       dealOf: (entry) => this.dealOf(entry),
+      // Nothing selected yet: the footer teaches the rule.
+      idleFooter: () => ({
+        name: SMELT_TEXT.choose,
+        deal: { kind: 'makes', give: SMELT.oresPerBar, get: 1, words: SMELT_TEXT.bar },
+      }),
       selectToAct: true,
       onTap: (entry, centre) => this.smelt(entry, 1, centre),
       onLongPress: (entry, centre) => this.smelt(entry, barsFromOre(parts.store.doc, entry.itemId), centre),
