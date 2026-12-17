@@ -2,26 +2,32 @@ import { DONATION_AMOUNTS, VILLAGE_GOALS, type DonationAmount, type VillageGoalI
 import { createDocUpgrader } from '../docs/upgradeDoc'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import type { PlayerDoc } from '../player/PlayerDoc'
+import type { GoldenBookEntry } from './goldenBook'
 
 /** The world doc key of the village everyone shares (GameStore world docs, saved in `world_docs`). */
 export const VILLAGE_DOC_KEY = 'vila'
-export const VILLAGE_DOC_VERSION = 1
+export const VILLAGE_DOC_VERSION = 2
 
-/** What the whole village shares (#174): the réis every player gave at the chapel's box, all time. */
+/** What the whole village shares: the réis every player gave at the chapel's box, all time (#174), and its book (#175). */
 export interface VillageDoc {
   v: typeof VILLAGE_DOC_VERSION
   donated: number
+  /** The Golden Book: one line per player whose own total reached a tier (version 2). */
+  goldenBook: GoldenBookEntry[]
 }
 
 export function emptyVillageDoc(): VillageDoc {
-  return { v: VILLAGE_DOC_VERSION, donated: 0 }
+  return { v: VILLAGE_DOC_VERSION, donated: 0, goldenBook: [] }
 }
 
 /** Reads a stored village doc of any known version (one step per old version, as for the player doc). */
 export const upgradeVillageDoc = createDocUpgrader<VillageDoc>({
   kind: 'village doc',
   currentVersion: VILLAGE_DOC_VERSION,
-  migrations: {},
+  migrations: {
+    // 1 -> 2: the Golden Book (#175). Donors before it are written on their next gift (their tier comes from the total).
+    1: (doc) => ({ ...doc, goldenBook: [] }),
+  },
 })
 
 export function isDonationAmount(value: unknown): value is DonationAmount {

@@ -48,6 +48,22 @@ describe('energy', () => {
     expect(maxEnergyForLevel(40)).toBe(140)
   })
 
+  it('grows only 1 every 5 levels past 150 at Nível 50, with no cap', () => {
+    expect(maxEnergyForLevel(49)).toBe(145)
+    expect(maxEnergyForLevel(50)).toBe(150)
+    expect(maxEnergyForLevel(54)).toBe(150)
+    expect(maxEnergyForLevel(55)).toBe(151)
+    expect(maxEnergyForLevel(60)).toBe(152)
+    expect(maxEnergyForLevel(75)).toBe(155)
+    expect(maxEnergyForLevel(100)).toBe(160)
+  })
+
+  it('shrinks the bar of an old save above the new rule and clamps what it holds', () => {
+    const s = { current: 200, max: 200, updatedAt: T0, sleep: null }
+    fitEnergyBar(s, 100, T0)
+    expect(s).toMatchObject({ current: 160, max: 160 })
+  })
+
   it('fits the bar to a new level and keeps regenerating into the new room', () => {
     const s = state(100)
     fitEnergyBar(s, 5, T0 + 60 * MINUTE_MS)

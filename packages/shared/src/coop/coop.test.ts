@@ -5,6 +5,7 @@ import { EGG_BASE_PRICE, SILO_CAPACITY } from '../constants/coop'
 import { FARM_REFUSAL } from '../farming/plots'
 import { shipItem } from '../farming/shipping'
 import { addItem, countOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
 import { COOP_ITEM_ID } from '../items/coop'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { QUALITY_NAMES, priceAtQuality } from '../quality/quality'
@@ -69,6 +70,14 @@ describe('feeding and picking eggs', () => {
     expect(takeEgg(d, 0)).toBeNull()
     expect(countOf(d.inventory, COOP_ITEM_ID.ovo, 2)).toBe(1)
     expect(d.coop.hens[0]!.nest).toBeNull()
+  })
+
+  it('leaves the egg in the nest when the Bolsa is full (#410)', () => {
+    const d = doc()
+    d.coop.hens[0]!.nest = 1
+    fillBag(d)
+    expect(takeEgg(d, 0)).toBe(FARM_REFUSAL.bagFull)
+    expect(d.coop.hens[0]!.nest).toBe(1)
   })
 })
 

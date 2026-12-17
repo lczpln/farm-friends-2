@@ -32,6 +32,8 @@ export interface DebugApi {
   gardenBusy(): boolean
   /** Tio Cedinho's tour (#137): the step whose box shows (null when none), the hand, the Pular button on the page. */
   tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
+  /** The mailbox (#289): its flag and balloon say a letter waits, the Bolsa wears the envelope, a letter is open. */
+  mailbox(): { letterWaits: boolean; sheetOpen: boolean }
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
   /** water: SoilWater (0 dry, 1 drying, 2 wet). */
@@ -44,6 +46,10 @@ export interface DebugApi {
   waterOutlined(): string[]
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
+  /** The tool chip's work area slot on the page and the shape it shows, or null while hidden (#401). */
+  areaSlotOnPage(): (ScreenPoint & { shape: string }) | null
+  /** The area outlined on the ground: "u,v" cells, a skipped one ending in "-" (#401). */
+  areaOutlined(): string
   /** What each open bubble does (action, and the seed and count on the planting arc). */
   bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string }[]
   /** The player doc's numbers (the prediction of the server's doc). */
@@ -75,6 +81,8 @@ export interface DebugApi {
   bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
+  /** The floating labels on show ("-2", "+4 XP"). */
+  floatingTexts(): string[]
   /** The notice's paper on the game's screen (game px), or null. */
   noticeBounds(): { left: number; right: number; top: number; bottom: number } | null
   /** The game's screen size (game px). */
@@ -165,6 +173,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const tour = scene.debugView.tour
       return { step: tour.step ?? null, hand: tour.hand, skipOnPage: tour.skip ? screenToPage(tour.skip) : null }
     },
+    mailbox: () => scene.debugView.mailbox,
     gardenSignOnPage: () => {
       const centre = scene.debugView.gardenSignCentre()
       return centre ? worldToPage(centre.x, centre.y) : null
@@ -184,6 +193,11 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
     },
+    areaSlotOnPage: () => {
+      const slot = scene.debugView.areaSlot()
+      return slot ? { ...screenToPage(slot), shape: slot.shape } : null
+    },
+    areaOutlined: () => scene.debugView.areaOutlined,
     bubbleOptions: () =>
       bubbles
         .shownOptions()
@@ -233,6 +247,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     bagTab: () => scene.debugView.bagPanel.shownTab,
     noticeText: () => scene.debugView.notice.shownText,
+    floatingTexts: () => scene.debugView.floatingTexts,
     noticeBounds: () => scene.debugView.notice.shownBounds,
     screenSize: () => ({ width: game.scale.width, height: game.scale.height }),
     bagCellOnPage: (index) => {

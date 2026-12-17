@@ -11,18 +11,19 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
-import type { CRAFT_IDS } from '../constants/player'
+import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
+import type { LetterKind, UnlockId } from '../mail/letters'
+import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 15
+export const PLAYER_DOC_VERSION = 21
 
 /** Epoch milliseconds. */
 export type EpochMs = number
 /** A player's id is their auth user id. */
 export type PlayerId = string
-export type CraftId = (typeof CRAFT_IDS)[number]
 /** Harvest quality tier, 0 (plain) to QUALITY_TIERS - 1. */
 export type Quality = number
 
@@ -36,14 +37,16 @@ export interface PlayerDoc {
   /** Where the character was when they left; sleeping in bed is in `energy.sleep`. */
   location: Location
   progress: LevelProgress
-  crafts: Record<CraftId, CraftProgress>
   wallet: Wallet
   energy: EnergyState
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
   satisfiedUntil: EpochMs
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Bom Vizinho). */
   reputation: number
+  /** The Bolsa: at most `INVENTORY.bagSlots` slots of up to `INVENTORY.stackMax` units (#410, inventory/bag.ts). */
   inventory: ItemStack[]
+  /** The Baú beside the farmhouse door (version 21, #410): the Bolsa's rules, `INVENTORY.chestSlots` slots. */
+  chest: ItemStack[]
   /** The shipping box on the farm: collected and paid at every Brazil midnight (Lucas, 2026-12-06). */
   shipping: ShippingBox
   /** Tool tiers and the watering can's water (economy-balance.md: no durability, tiers). */
@@ -63,8 +66,10 @@ export interface PlayerDoc {
   repairs: Record<string, RepairState>
   steal: StealLedger
   story: StoryProgress
-  /** Letters from NPCs in the farm mailbox; unlocks arrive this way (design 7, decided). */
+  /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 13, #289). */
   mailbox: Letter[]
+  /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
+  pendingLetters: PendingLetter[]
   /** The line in the water and the fisher's album (version 2). */
   fishing: FishingState
   /** The mine rocks this player hit today (version 7, #179): each player breaks each rock once a day. */
@@ -88,11 +93,64 @@ export interface PlayerDoc {
   donated: number
   /** Gifts this player sent to friends (version 15, #195): today's count, for the daily cap. */
   gifts: GiftLedger
+  /** Tools ordered on the board at Dona Cida's forge door (version 16, #171): paid, waiting for Danilo at midnight. */
+  forge: ForgeOrders
+  /** Today's orders on the village board (version 17, #194): drawn when first read after 05:00 Brasília. */
+  orders: OrderBoard
+}
+
+/** Orders at the forge: night tool orders (#171) and smelting (#173), what waits and what came unread. */
+export interface ForgeOrders {
+  /** One open order per tool, paid when placed. */
+  orders: ForgeOrder[]
+  /** Tools Danilo brought, for his note (cleared once read). */
+  delivered: ForgeOrder[]
+  /** Ore left with Dona Cida to smelt (version 18, #173): bars waiting for the next 05:00 Brasília. */
+  smelts: SmeltOrder[]
+  /** Bars that came at 05:00 and the owner has not been told of yet (cleared once read). */
+  smelted: ItemStack[]
+}
+
+/** Bars of one kind smelting at the forge (#173). */
+export interface SmeltOrder {
+  /** The bar's item id. */
+  itemId: string
+  qty: number
+  /** The mine day (`mineDay`, turns at 05:00 Brasília) the ore was left: the bars come when it turns. */
+  day: number
+}
+
+export interface ForgeOrder {
+  tool: ForgeTool
+  /** The tier the tool comes up to. */
+  tier: number
+  /** The Brasília day (`brazilDay`) it was ordered: it arrives at the next midnight. */
+  day: number
 }
 
 /** Gifts sent (#195). */
 export interface GiftLedger {
   sentToday: DailyCount
+}
+
+/** The player's orders of one board day (#194, village/orders.ts). */
+export interface OrderBoard {
+  /** The board day they were drawn on (`orderDay`); 0 before the first draw. */
+  day: number
+  list: VillageOrder[]
+}
+
+/** One NPC's order: how many of one item, what it pays, and whether it was delivered. */
+export interface VillageOrder {
+  /** The VillageNpcId asking. */
+  npc: string
+  itemId: string
+  qty: number
+  /** Réis paid on delivery. */
+  pay: number
+  done: boolean
+  /** A rare seed's item id given on delivery besides the pay (#196: wood, stone, ore and fish orders), or null. */
+  extra: string | null
 }
 
 /**
@@ -226,11 +284,6 @@ export interface LevelProgress {
   restedXp: number
   /** When the game last saw the player playing (rested XP counts the time away from it). */
   seenAt?: EpochMs
-}
-
-export interface CraftProgress {
-  level: number
-  xp: number
 }
 
 export interface Wallet {
@@ -388,11 +441,23 @@ export interface StoryProgress {
   seen: string[]
 }
 
+/** A letter in the mailbox (#289); its text is written by the client from `from` and `unlocks` (#290). */
 export interface Letter {
   id: string
-  from: string
+  /** The NPC who wrote it (their head and name come from the NPC table). */
+  from: VillageNpcId
+  kind: LetterKind
+  /** What the seal shows, one icon per unlock (up to LETTER_SEAL_MAX_ICONS). */
+  unlocks: UnlockId[]
   receivedAt: EpochMs
   readAt: EpochMs | null
+}
+
+/** One thing an NPC opened, waiting for the round: everything one NPC queued goes on one letter. */
+export interface PendingLetter {
+  from: VillageNpcId
+  unlock: UnlockId
+  queuedAt: EpochMs
 }
 
 export interface FishingState {

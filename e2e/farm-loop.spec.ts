@@ -114,6 +114,32 @@ test('by the gate: the shipping box opens its panel, the Bolsa has no seed tab, 
   expect(after.inventory.find((s) => s.itemId === 'semente-rabanete')?.qty ?? 0).toBe(seedsBefore + 1)
 })
 
+test('a letter in the mailbox: the flag and balloon show it, Ler opens it, reading it drops the flag (#289)', async ({
+  page,
+}) => {
+  // Tio Cedinho's letter about the coop waits: the seat's first round put it in the mailbox by the house.
+  await openGame(page, `${startingAt(16.5, 13.5)}&carta=galinheiro`)
+  await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
+  // A point on the mailbox's sprite, a little above its foot.
+  await tapTile(page, 14.3, 11.8)
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
+  expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
+  const read = await bubbleOf(page, 'read-letter')
+  await page.mouse.click(read.x, read.y)
+  const middle = await api(page, () => window.__ff2!.tileToPage(16.5, 13.5))
+  await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
+  // Still unread while it is on show; a tap, even while it is still unfolding, folds it away, and then the balloon
+  // pops and the flag drops.
+  expect(await api(page, () => window.__ff2!.mailbox().letterWaits)).toBe(true)
+  await page.mouse.click(middle.x, middle.y)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().sheetOpen)
+  await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  // Read for good: the mailbox now offers the kept letters.
+  await tapTile(page, 14.3, 11.8)
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
+})
+
 test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)
@@ -126,5 +152,30 @@ test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   errors.push(...(await openGame(page, 'debug&tour')))
   expect(await api(page, () => window.__ff2!.player().tourStep)).toBe('fim')
   expect(await api(page, () => window.__ff2!.tour().step)).toBeNull()
+  expect(errors).toEqual([])
+})
+
+test('a bronze can set to the line on the chip waters 3 plots in one swing for 2 energy (#401)', async ({ page }) => {
+  const errors = await openGame(page, `${startingAt(19.5, 21.5)}&ferramentas=regador:1`)
+  // Taking the can out on a plot: the chip shows the area slot, on one plot; a tap on it picks the line.
+  await tapTile(page, 18.5, 17.5)
+  const water = await bubbleOf(page, 'water')
+  await page.mouse.click(water.x, water.y)
+  await waitForWorkDone(page)
+  const slot = await stillOnPage(page, async () => (await api(page, () => window.__ff2!.areaSlotOnPage()))!)
+  expect(await api(page, () => window.__ff2!.areaSlotOnPage()?.shape)).toBe('one')
+  await page.mouse.click(slot.x, slot.y)
+  await expect.poll(() => api(page, () => window.__ff2!.areaSlotOnPage()?.shape)).toBe('line')
+
+  // The garden's front row (the map tills the 4x4 garden): the line lies along it, centred on the plot tapped.
+  const before = await api(page, () => window.__ff2!.player())
+  await tapTile(page, 19.5, 20.5)
+  await waitForWorkDone(page)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  for (const u of [18, 19, 20]) expect(await page.evaluate((cu) => window.__ff2!.soil(cu, 20).wet, u)).toBe(true)
+  expect(await page.evaluate(() => window.__ff2!.soil(21, 20).wet)).toBe(false)
+  const after = await api(page, () => window.__ff2!.player())
+  expect(before.energy - after.energy).toBeCloseTo(2, 0)
+  expect(before.canCharges - after.canCharges).toBe(3)
   expect(errors).toEqual([])
 })

@@ -1,0 +1,57 @@
+{
+ "id": "desbloqueio-celeiro",
+ "label": "Celeiro",
+ "note": "Unlock icon on a letter seal (#291): the barn (#235) seen from the front, red walls with white trim, a hay loft and a double door with X braces.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao",
+   "B": "@algodao-1",
+   "C": "@contorno",
+   "D": "@fruta-1",
+   "E": "@fruta-2",
+   "F": "@madeira-escura",
+   "G": "@madeira-escura-1",
+   "H": "@palha",
+   "I": "@palha+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...............AAA..............",
+   ".............AADDEAA............",
+   "..........DAADDDDEEEAA..........",
+   "........DAADDDDDDEEEEEAA........",
+   ".......AADDDDDDDDEEEEEEEAA......",
+   "......ADDDDDAAAAAAAAEEEEEEA.....",
+   ".....DADDDDDACCCCCCAEEEEEEA.....",
+   ".....ADDDDDDACHCCICAEEEEEEEA....",
+   "....ADDDDDDDAHHHHHHAEEEEEEEEA...",
+   "....ADDDDDDDAHHHHHHAEEEEEEEEA...",
+   "...ADDDDDDDDAAAAAAAAEEEEEEEEEA..",
+   "..DADDDDDDDDDDDDDEEEEEEEEEEEEA..",
+   "..ADDDDDDDDDDDDDDEEEEEEEEEEEEEA.",
+   "..ADDDDDDDDDDDDDDEEEEEEEEEEEEE..",
+   "..ADDDDDDAAAAAAAAAAAAAAEEEEEEE..",
+   "..ADDDDDDABFFFBAABFFFBAEEEEEEE..",
+   "..ADDDDDDABFFFBAABFFFBAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDAFFBFFAAFFBFFAEEEEEEE..",
+   "..ADDDDDDAFFBFFAAFFBFFAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDAFBFBFAAFBFBFAEEEEEEE..",
+   "..ADDDDDDABFFFBAABFFFBAEEEEEEE..",
+   "..AEEEEEEABFFFBAABFFFBAEEEEEEE..",
+   "..A......AGGGGGAAGGGGGA.........",
+   "................................",
+   "................................"
+  ]
+ }
+}

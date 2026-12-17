@@ -1,6 +1,8 @@
 import {
+  checkCut,
   FARM_COMMAND,
   FARM_REFUSAL,
+  farmContext,
   MATERIAL_ID,
   WILD_FRAME,
   WILD_TOOL,
@@ -22,7 +24,8 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { ACTION } from '../constants/interaction'
+import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
+import { shakeFeel } from '../ui/kit/feel'
 import {
   LOGS_TUMBLE_FEEL,
   needTierText,
@@ -46,6 +49,7 @@ import { FarmWilds, type WildStagesView } from './FarmWilds'
 import type { FarmSession } from './FarmSession'
 import { WildEffects } from './WildEffects'
 import { WildWork, type BlowResult, type WildJob } from './WildWork'
+import { XpTally } from './XpTally'
 import type { WorkEffects } from './WorkEffects'
 
 /** What the clearing work needs from the farm scene. */
@@ -98,6 +102,8 @@ export class FarmClearing {
   private readonly fallingTrees = new Map<number, { landsAt: number; away: number }>()
   /** Where each struck piece stood, until the server answers: a grown rock is gone from the doc once broken. */
   private readonly struck = new Map<number, WildSpot>()
+  /** Each struck piece's Nível XP, summed blow by blow until it falls (#404). */
+  private readonly xp = new Map<number, XpTally>()
 
   constructor(private readonly parts: ClearingParts) {
     const { session, map, pieceImages, shadows, player, scene, effects, roomView } = parts
@@ -134,15 +140,36 @@ export class FarmClearing {
   order(pieceId: number, action: WildAction): void {
     const spot = this.placedSpot(pieceId)
     if (!spot) return
+    if (this.bagRefuses(pieceId)) return
     if (!this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })) {
       this.parts.audio.play(SOUND.denied)
     }
   }
 
+  /**
+   * A full Bolsa refuses before the farmer walks or swings (#410): the piece shakes and the paper over it says why.
+   * Returns whether it refused.
+   */
+  private bagRefuses(pieceId: number): boolean {
+    const { session, scene, feedback } = this.parts
+    const { ground, wilds, fieldOrigin, store } = session
+    const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, store.now())
+    if (checkCut(context, pieceId) !== FARM_REFUSAL.bagFull) return false
+    const image = this.wilds.imageOf(pieceId)
+    const spot = this.placedSpot(pieceId)
+    // Over the top of the piece, which shakes; its foot when it has no image.
+    const at = image
+      ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
+      : spot && this.onScreen(spot.position)
+    if (image) shakeFeel(scene, [image], BAG_FULL_SHAKE)
+    if (at) feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+    return true
+  }
+
   /** The wild spot where the doc has it standing now. */
   private placedSpot(pieceId: number): WildSpot | undefined {
     const { session } = this.parts
-    return wildSpotOf(session.store.doc, session.wilds, pieceId)
+    return wildSpotOf(session.store.doc, session.wilds, pieceId, session.store.now())
   }
 
   stop(): void {
@@ -169,7 +196,9 @@ export class FarmClearing {
    */
   answered(command: FarmCommand, outcome: CommandOutcome): void {
     const cut = outcome.cut
-    if (command.type !== FARM_COMMAND.cut || !cut?.felled) return
+    if (command.type !== FARM_COMMAND.cut || !cut) return
+    this.tallyXp(cut.pieceId, cut.felled, outcome)
+    if (!cut.felled) return
     const spot = this.struck.get(cut.pieceId) ?? this.placedSpot(cut.pieceId)
     this.struck.delete(cut.pieceId)
     if (!spot) return
@@ -193,6 +222,21 @@ export class FarmClearing {
         if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
       }
     })
+  }
+
+  /** A blow's Nível XP adds up on its piece; it rises from the piece when it falls, or at once on a new Nível (#404). */
+  private tallyXp(pieceId: number, felled: boolean, outcome: CommandOutcome): void {
+    let tally = this.xp.get(pieceId)
+    if (!tally) {
+      tally = new XpTally(this.parts.feedback)
+      this.xp.set(pieceId, tally)
+    }
+    const levelledUp = tally.add(outcome.xpGain)
+    if (!felled && !levelledUp) return
+    const spot = this.struck.get(pieceId) ?? this.placedSpot(pieceId)
+    if (spot) tally.flush(this.onScreen(spot.position))
+    else tally.clear()
+    if (felled) this.xp.delete(pieceId)
   }
 
   /**

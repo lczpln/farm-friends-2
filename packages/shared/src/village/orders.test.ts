@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { ORDERS } from '../constants/orders'
+import { HOUR_MS } from '../constants/time'
+import type { Biome } from '../account/biomes'
+import { addItem, totalOf } from '../inventory/inventory'
+import { fillBag } from '../inventory/testBag'
+import { dailyCrateCandidates } from '../farming/seedCrate'
+import { itemInfo } from '../items/catalogue'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { dayIncomeAt } from '../progress/dayIncome'
+import {
+  deliverOrder,
+  drawOrders,
+  earnsExtra,
+  ORDER_REFUSAL,
+  orderBudget,
+  orderDay,
+  orderPay,
+  settleOrders,
+} from './orders'
+
+/** 04:30 Brasília on 2026-12-17 (07:30 UTC): still the board day before. */
+const BEFORE_BELL = Date.UTC(2026, 11, 17, 7, 30)
+
+function player(level: number, biome: Biome = 'rio') {
+  const doc = createPlayerDoc({
+    id: 'p1',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome, world: { x: 0, y: 0 } },
+    spawn: { mapId: 'village', x: 10, y: 10 },
+    now: BEFORE_BELL,
+  })
+  doc.progress.level = level
+  return doc
+}
+
+/** Seeded dice (mulberry32), so every draw path is taken across seeds and a failure replays. */
+function dice(seed: number): () => number {
+  let state = seed
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+describe('the DAY of a Nível', () => {
+  it('reads the measured points and holds flat past the ends', () => {
+    expect(dayIncomeAt(1)).toBe(200)
+    expect(dayIncomeAt(10)).toBeCloseTo(4_500)
+    expect(dayIncomeAt(40)).toBe(200_000)
+    expect(dayIncomeAt(11)).toBeGreaterThan(4_500)
+    expect(dayIncomeAt(11)).toBeLessThan(12_000)
+  })
+})
+
+describe('the village order board', () => {
+  it('posts 2 or 3 orders a day, one per NPC, within a quarter of the DAY at every Nível', () => {
+    const counts = new Set<number>()
+    for (const level of [1, 3, 8, 15, 24, 36]) {
+      for (let seed = 1; seed <= 40; seed++) {
+        const orders = drawOrders(player(level), dice(seed))
+        counts.add(orders.length)
+        expect(new Set(orders.map((order) => order.npc)).size).toBe(orders.length)
+        expect(new Set(orders.map((order) => order.itemId)).size).toBe(orders.length)
+        const total = orders.reduce((sum, order) => sum + order.pay, 0)
+        expect(total).toBeLessThanOrEqual(orderBudget(level))
+        for (const order of orders) {
+          expect(order.qty).toBeGreaterThan(0)
+          expect(order.pay).toBe(Math.floor(ORDERS.payFactor * itemInfo(order.itemId)!.sellPrice * order.qty))
+        }
+      }
+    }
+    expect([...counts].sort()).toEqual([2, 3])
+  })
+
+  it('asks only what the player can produce: crops of their Nível, and no fish on a farm without water', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const order of drawOrders(player(5, 'campo'), dice(seed))) {
+        const info = itemInfo(order.itemId)!
+        expect(info.kind).not.toBe('fish')
+        if (info.kind === 'crop') expect(['rabanete', 'alface', 'feijao', 'couve', 'melancia']).toContain(info.id)
+      }
+    }
+  })
+
+  it("asks for fish of the farm's own water only once the Nível opens it (#404)", () => {
+    const fishOrdered = (level: number) => {
+      const doc = player(level, 'serra')
+      doc.tools.tiers.vara = 1
+      return Array.from({ length: 80 }, (_, i) => drawOrders(doc, dice(i + 1))).some((orders) =>
+        orders.some((order) => itemInfo(order.itemId)!.kind === 'fish'),
+      )
+    }
+    // The serra farm's corredeira opens at Nível 5.
+    expect(fishOrdered(4)).toBe(false)
+    expect(fishOrdered(5)).toBe(true)
+  })
+
+  it('caps the units: variety, not volume', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const order of drawOrders(player(36), dice(seed))) {
+        expect(order.qty).toBeLessThanOrEqual(ORDERS.maxMaterials)
+      }
+    }
+  })
+
+  it('turns at 05:00 Brasília: the same orders until then, new ones after', () => {
+    const doc = player(10)
+    expect(settleOrders(doc, BEFORE_BELL, dice(3))).toBe(true)
+    const first = doc.orders.list
+    expect(settleOrders(doc, BEFORE_BELL + 20 * 60_000, dice(9))).toBe(false)
+    expect(doc.orders.list).toBe(first)
+    const afterBell = BEFORE_BELL + HOUR_MS
+    expect(orderDay(afterBell)).toBe(orderDay(BEFORE_BELL) + 1)
+    expect(settleOrders(doc, afterBell, dice(9))).toBe(true)
+    expect(doc.orders.day).toBe(orderDay(afterBell))
+  })
+
+  it('delivers at any hour once: the fewest stars leave the Bolsa first and the pay lands in the purse', () => {
+    const doc = player(10)
+    doc.orders = {
+      day: orderDay(BEFORE_BELL),
+      list: [{ npc: 'cida', itemId: 'pedra', qty: 5, pay: 0, done: false, extra: null }],
+    }
+    doc.orders.list[0]!.pay = orderPay('pedra', 5)
+    addItem(doc.inventory, 'pedra', 3, 0)
+    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.notEnough)
+    addItem(doc.inventory, 'pedra', 4, 2)
+    const reis = doc.wallet.reis
+    expect(deliverOrder(doc, 0)).toBe(orderPay('pedra', 5))
+    expect(doc.wallet.reis).toBe(reis + orderPay('pedra', 5))
+    expect(totalOf(doc.inventory, 'pedra')).toBe(2)
+    expect(doc.inventory.find((stack) => stack.itemId === 'pedra')?.quality).toBe(2)
+    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.delivered)
+    expect(deliverOrder(doc, 1)).toBe(ORDER_REFUSAL.noOrder)
+  })
+
+  it('keeps an order open when its seed would not fit once its items leave the Bolsa (#410)', () => {
+    const doc = player(10)
+    doc.orders = {
+      day: orderDay(BEFORE_BELL),
+      list: [{ npc: 'cida', itemId: 'pedra', qty: 5, pay: 100, done: false, extra: 'semente-cenoura' }],
+    }
+    addItem(doc.inventory, 'pedra', 6)
+    fillBag(doc)
+    const reis = doc.wallet.reis
+    expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.bagFull)
+    expect(doc.wallet.reis).toBe(reis)
+    expect(totalOf(doc.inventory, 'pedra')).toBe(6)
+    // All of the stone leaving frees its slot for the seed.
+    doc.orders.list[0]!.qty = 6
+    expect(deliverOrder(doc, 0)).toBe(100)
+    expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
+  })
+
+  it('gives one rare seed besides the pay for wood, stone, ore and fish orders, never for crops (#196)', () => {
+    expect(['lenha', 'pedra', 'minerio-cobre'].every(earnsExtra)).toBe(true)
+    expect(earnsExtra('tomate')).toBe(false)
+    for (let seed = 1; seed <= 60; seed++) {
+      const level = 6 + (seed % 25)
+      const rare = new Set(dailyCrateCandidates(level).map((crop) => crop.seedId))
+      for (const order of drawOrders(player(level), dice(seed))) {
+        if (!earnsExtra(order.itemId) || rare.size === 0) expect(order.extra).toBeNull()
+        else expect(rare.has(order.extra ?? '')).toBe(true)
+      }
+    }
+    const doc = player(12)
+    const order = {
+      npc: 'cida',
+      itemId: 'lenha',
+      qty: 2,
+      pay: orderPay('lenha', 2),
+      done: false,
+      extra: 'semente-cenoura',
+    }
+    doc.orders = { day: orderDay(BEFORE_BELL), list: [order] }
+    addItem(doc.inventory, 'lenha', 2)
+    const reis = doc.wallet.reis
+    expect(deliverOrder(doc, 0)).toBe(order.pay)
+    expect(doc.wallet.reis).toBe(reis + order.pay)
+    expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
+  })
+})

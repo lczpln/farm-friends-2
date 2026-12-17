@@ -62,6 +62,8 @@ export interface BagView {
   onTap?(entry: BagEntry, centre: { x: number; y: number }): void
   /** A long press (400 ms) on a cell. */
   onLongPress?(entry: BagEntry, centre: { x: number; y: number }): void
+  /** What the footer teaches while nothing is selected (the forge's Fundir tab: "2 DÃO 1 BARRA", #173). */
+  idleFooter?(): { name: string; deal: Deal } | undefined
 }
 
 /** The bag's counts: small bare digits with their own dark outline, no block over the icon (Lucas 2026-12-10). */
@@ -211,6 +213,11 @@ export class BagPanel {
   nudgeButton(): void {
     if (this.isOpen) return
     this.button.hop(false)
+  }
+
+  /** Something did not fit in the Bolsa (#410): the button shakes. */
+  refuseFull(): void {
+    this.button.refuseFull()
   }
 
   toggle(): void {
@@ -475,7 +482,8 @@ export class BagPanel {
     const view = this.views[this.viewIndex]
     if (!entry || !view) {
       this.selectionRim.setVisible(false)
-      this.sheet.setFooter(undefined)
+      const idle = view?.idleFooter?.()
+      this.sheet.setFooter(idle ? footerContent(idle.name, idle.deal) : undefined)
       return
     }
     const name = view.nameOf?.(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId

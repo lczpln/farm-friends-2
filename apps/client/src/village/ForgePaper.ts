@@ -1,4 +1,12 @@
-import { countOf, forgeShortfall, nextForgeTier, type ForgeTool, type PlayerDoc } from '@ff2/shared'
+import {
+  countOf,
+  forgeShortfall,
+  nextForgeTier,
+  openForgeOrder,
+  type ForgeRequestKind,
+  type ForgeTool,
+  type PlayerDoc,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
@@ -18,7 +26,8 @@ export type ForgeCost = 'reis' | 'bars'
 /**
  * The paper above the Bolsa for the tool chosen in the 'Forja' tab (#170): the tool at its next tier in ink, its
  * picture, what it costs (coin and réis, bar and count; brick red what the player lacks) and the Forjar plank (faint
- * with 'Nível N' until the tier's Nível; at gold only 'No máximo'). It only draws; CidaForge sends.
+ * with 'Nível N' until the tier's Nível; at gold only 'No máximo'; Encomendar on the board at her door, #171, and once
+ * ordered 'Encomendada' and when it comes). It only draws; CidaForge sends.
  */
 export class ForgePaper {
   private readonly paper: CutPaper
@@ -34,6 +43,8 @@ export class ForgePaper {
   private readonly levelLine: Phaser.GameObjects.BitmapText
   private shown: ForgeTool | null = null
   private locked = false
+  /** Forjar at her anvil, or Encomendar on the board at her door (#171). */
+  private kind: ForgeRequestKind = 'upgrade'
   /** What the player lacks for the shown tier: its cost stays brick red. */
   private shortNow: Record<ForgeCost, boolean> = { reis: false, bars: false }
 
@@ -95,8 +106,12 @@ export class ForgePaper {
   }
 
   /** Opens (or redraws) for a tool, centred over `centreX` with its foot above the Bolsa's top (screen px). */
-  show(tool: ForgeTool, doc: PlayerDoc, centreX: number, bagTop: number): void {
+  show(tool: ForgeTool, doc: PlayerDoc, centreX: number, bagTop: number, kind: ForgeRequestKind): void {
     const opening = this.shown === null
+    if (kind !== this.kind) {
+      this.kind = kind
+      this.forgeButton.setLabel(kind === 'order' ? FORGE_TEXT.order : FORGE_TEXT.forge)
+    }
     this.shown = tool
     this.write(tool, doc)
     const { width, padding, lineGap, button, aboveBag } = FORGE_LOOK
@@ -140,14 +155,16 @@ export class ForgePaper {
     const current = doc.tools.tiers[tool] ?? 0
     const tier = nextForgeTier(doc, tool)
     const shownTier = tier ? current + 1 : current
+    // Paid and waiting for Danilo (#171): no costs, no plank, only when it comes.
+    const ordered = openForgeOrder(doc, tool) !== undefined
     this.title.setText(FORGE_TEXT.toolAt(tool, shownTier))
     this.tool.setFrame(iconFrame(this.scene, toolTierIcon(tool, shownTier)))
-    this.maxed.setVisible(!tier)
-    for (const part of [this.coin, this.reis, this.bar, this.bars]) part.setVisible(tier !== undefined)
-    if (!tier) {
+    this.maxed.setText(ordered ? FORGE_TEXT.ordered : FORGE_TEXT.maxed).setVisible(!tier || ordered)
+    for (const part of [this.coin, this.reis, this.bar, this.bars]) part.setVisible(tier !== undefined && !ordered)
+    if (!tier || ordered) {
       this.locked = false
       this.forgeButton.setVisible(false)
-      this.levelLine.setVisible(false)
+      this.levelLine.setText(FORGE_TEXT.arrives).setTint(FORGE_LOOK.ink).setVisible(ordered)
       return
     }
     const short = forgeShortfall(doc, tool)
@@ -157,7 +174,7 @@ export class ForgePaper {
     const have = Math.min(countOf(doc.inventory, tier.bars.itemId), tier.bars.qty)
     this.bars.setText(`${have}/${tier.bars.qty}`).setTint(this.costInk('bars'))
     this.locked = doc.progress.level < tier.level
-    this.levelLine.setText(FORGE_TEXT.level(tier.level)).setVisible(this.locked)
+    this.levelLine.setText(FORGE_TEXT.level(tier.level)).setTint(FORGE_LOOK.shortInk).setVisible(this.locked)
     this.forgeButton.setVisible(true).setAlpha(this.locked ? FORGE_LOOK.lockedAlpha : 1)
   }
 

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
-import { CRAFT_IDS, NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX, STARTING_REIS } from '../constants/player'
+import { NEWBIE_STEAL_PROTECTION_DAYS, START_ENERGY_MAX, STARTING_REIS } from '../constants/player'
 import { DAY_MS } from '../constants/time'
 import { createPlayerDoc } from './createPlayerDoc'
 import { PLAYER_DOC_VERSION } from './PlayerDoc'
-import { upgradePlayerDoc } from './upgradePlayerDoc'
+import { pescaConversionXp, upgradePlayerDoc } from './upgradePlayerDoc'
+import { totalXpToReach } from '../progress/level'
+import { maxEnergyForLevel } from '../energy/energy'
 import { isLayoutEmpty } from '../layout/layout'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_FIRST_STEP, TOUR_STEP } from '../tour/firstDayTour'
@@ -27,12 +29,12 @@ function playedDoc() {
 }
 
 describe('createPlayerDoc', () => {
-  it('starts at the current version with full energy, level 1 and every craft', () => {
+  it('starts at the current version with full energy, level 1 and no crafts (#404)', () => {
     const doc = newDoc()
     expect(doc.v).toBe(PLAYER_DOC_VERSION)
     expect(doc.energy).toEqual({ current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: NOW, sleep: null })
     expect(doc.progress.level).toBe(1)
-    expect(Object.keys(doc.crafts).sort()).toEqual([...CRAFT_IDS].sort())
+    expect(doc).not.toHaveProperty('crafts')
     expect(doc.wallet.reis).toBe(STARTING_REIS)
     expect(doc.wallet.reis).toBe(50)
     expect(doc.reputation).toBe(0)
@@ -160,5 +162,63 @@ describe('upgradePlayerDoc', () => {
     const doc = upgradePlayerDoc(v14)
     expect(doc).toEqual(playedDoc())
     expect(doc.gifts.sentToday).toEqual({ day: 0, count: 0 })
+  })
+
+  it('upgrades a version 17 doc: no ore left with Dona Cida', () => {
+    const v17 = { ...playedDoc(), v: 17 }
+    const forge = { orders: v17.forge.orders, delivered: v17.forge.delivered }
+    const doc = upgradePlayerDoc({ ...v17, forge })
+    expect(doc).toEqual(playedDoc())
+    expect(doc.forge.smelts).toEqual([])
+  })
+
+  it('upgrades a version 18 doc: the crafts go and pesca XP becomes Nível XP (#404)', () => {
+    const v18 = { ...playedDoc(), v: 18, crafts: { pesca: { level: 4, xp: 350 }, cozinha: { level: 1, xp: 0 } } }
+    const doc = upgradePlayerDoc(v18)
+    expect(doc).not.toHaveProperty('crafts')
+    // 350 pesca XP = 1,000 energy fished; (0.35 - 0.1) of rabanete's 1 XP per energy = 250 farm XP at Nível 1.
+    expect(pescaConversionXp(350, 1)).toBeCloseTo(250)
+    const total = totalXpToReach(doc.progress.level) + doc.progress.xp
+    expect(total).toBeCloseTo(250)
+    expect(doc.progress.level).toBeGreaterThan(1)
+    expect(doc.energy.max).toBe(maxEnergyForLevel(doc.progress.level))
+  })
+
+  it('upgrades a version 18 doc with no pesca XP: nothing gained', () => {
+    const v18 = { ...playedDoc(), v: 18, crafts: { pesca: { level: 1, xp: 0 }, cozinha: { level: 1, xp: 0 } } }
+    expect(upgradePlayerDoc(v18)).toEqual(playedDoc())
+  })
+
+  it('upgrades a version 19 doc: an old letter keeps its place with nothing on its seal, none waits', () => {
+    const old = { id: 'a', from: 'cedinho', receivedAt: 5, readAt: null }
+    const v19: Record<string, unknown> = { ...playedDoc(), v: 19, mailbox: [old] }
+    delete v19.pendingLetters
+    const doc = upgradePlayerDoc(v19)
+    expect(doc.mailbox).toEqual([{ ...old, kind: 'unlock', unlocks: [] }])
+    expect(doc.pendingLetters).toEqual([])
+  })
+
+  it('upgrades a version 20 doc: stacks over 99 split and the slots past 20 go into the new Baú (#410)', () => {
+    const v20: Record<string, unknown> = { ...playedDoc(), v: 20 }
+    delete v20.chest
+    const inventory = [
+      { itemId: 'milho', quality: 0, qty: 250 },
+      ...Array.from({ length: 19 }, (_, i) => ({ itemId: 'pedra', quality: i, qty: 1 })),
+    ]
+    const doc = upgradePlayerDoc({ ...v20, inventory })
+    expect(doc.inventory.map((stack) => stack.qty).slice(0, 3)).toEqual([99, 99, 52])
+    expect(doc.inventory).toHaveLength(20)
+    expect(doc.chest).toHaveLength(2)
+    const units = [...doc.inventory, ...doc.chest].reduce((sum, stack) => sum + stack.qty, 0)
+    expect(units).toBe(250 + 19)
+  })
+
+  it('upgrades a version 20 doc whose Bolsa overflows a full Baú: the rest stays in the Bolsa, nothing lost', () => {
+    const v20: Record<string, unknown> = { ...playedDoc(), v: 20 }
+    delete v20.chest
+    const inventory = Array.from({ length: 45 }, (_, i) => ({ itemId: 'lenha', quality: i, qty: 1 }))
+    const doc = upgradePlayerDoc({ ...v20, inventory })
+    expect(doc.chest).toHaveLength(20)
+    expect(doc.inventory).toHaveLength(25)
   })
 })

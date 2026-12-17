@@ -17,11 +17,22 @@ export const FISHING_REACH_TILES = 1.5
 /** The farmer strikes a wild piece (weeds, a tree, a stump) from within this distance of its foot, in tiles. */
 export const WILD_REACH_TILES = 1.6
 
-/** Map pieces the farm's actions use (by atlas frame): the well, the shipping box, Tia Lurdinha's seed crate (#135). */
-export const FARM_PIECE = { well: 'poco', shippingBox: 'caixote', seedCrate: 'caixote_sementes' } as const
+/**
+ * Map pieces the farm's actions use (by atlas frame): the well, the shipping box, Tia Lurdinha's seed crate (#135), the
+ * mailbox (#289).
+ */
+export const FARM_PIECE = {
+  well: 'poco',
+  shippingBox: 'caixote',
+  seedCrate: 'caixote_sementes',
+  mailbox: 'caixa-correio',
+} as const
 
 /** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */
 export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const
 
-/** Village pieces players use (by atlas frame): the chapel's donation box (#174). */
-export const VILLAGE_PIECE = { donationBox: 'caixa-doacao' } as const
+/** Village pieces players use (by atlas frame): the chapel's donation box (#174), the forge and its door's board (#171). */
+export const VILLAGE_PIECE = { donationBox: 'caixa-doacao', forge: 'forja', board: 'mural' } as const
+
+/** The board at the forge door is the `mural` piece standing within this many tiles of the forge's foot (#171). */
+export const FORGE_BOARD_NEAR_FORGE_TILES = 5

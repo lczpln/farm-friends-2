@@ -34,6 +34,7 @@ export const GIFT_REFUSAL_TEXT: Record<GiftRefusal, string> = {
   [GIFT_REFUSAL.badQty]: 'Quantidade inválida',
   [GIFT_REFUSAL.notInBag]: 'Isso não está mais na Bolsa',
   [GIFT_REFUSAL.dailyLimit]: GIFT_TEXT.noneLeft,
+  [GIFT_REFUSAL.friendBagFull]: 'A Bolsa do amigo está cheia',
 }
 export const GIFT_REFUSAL_FALLBACK = 'Não deu para enviar'
 

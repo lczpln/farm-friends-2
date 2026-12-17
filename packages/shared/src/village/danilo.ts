@@ -28,9 +28,12 @@ export const DANILO_LOOK: CharacterLook = {
 export const DANILO_WALK_SPEED_TILES_PER_SECOND = 2
 /** How long he stands at the box: empties it, counts, pays and has a word (ms). */
 export const DANILO_BOX_PAUSE_MS = 3_500
+/** How long he stands at the mailbox: puts the letters in, raises the flag, has a word (ms, #289). */
+export const DANILO_MAILBOX_PAUSE_MS = 2_500
 
 /**
- * What he says, in the speech box. `greet` when he comes in and sees the player, one at random; `paid` at the box, with `{reis}`; `empty` if the box was already settled.
+ * What he says, in the speech box. `greet` when he comes in and sees the player, one at random; `paid` at the box, with
+ * `{reis}`; `empty` if the box was already settled; `letters` at the mailbox once the letters are in (#289, my default).
  */
 export const DANILO_LINES = {
   greet: [
@@ -41,6 +44,7 @@ export const DANILO_LINES = {
   ],
   paid: 'Levei tudo! {reis} réis pra você. Até amanhã!',
   empty: 'Já acertei a caixa. Até amanhã!',
+  letters: 'Tem carta pra você!',
 } as const
 
 /** Danilo's note, for a player who was away at midnight. */

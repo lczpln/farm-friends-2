@@ -1,12 +1,11 @@
 import Phaser from 'phaser'
-import { LABEL_FONT_KEY } from '../constants/ui'
+import { CONTINUE_MARK, LABEL_FONT_KEY } from '../constants/ui'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
 import { splitIntoPages } from './dialogPages'
 import { DialogVoice } from '../audio/dialogVoice'
 
-const CONTINUE_MARK = '↓'
 /** A fitted box keeps the sheet's corners whole and never gets shorter than this many lines of text. */
 const DIALOG_FIT_CORNER = LAYOUT.dialogPadding
 const DIALOG_FIT_MIN_LINES = 2

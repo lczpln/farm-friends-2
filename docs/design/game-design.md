@@ -172,12 +172,21 @@ Prototype (one simulated year, deforestation slider, instrument readings per day
   in the village square. Tio Cedinho's "forecast" is a guess from the instruments and can be wrong.
 - **Guardrails:** model constants are tuned by simulating years offline and checking rain days per season, the
   longest dry spell and frost nights per biome (target: summer rain on about half the days, a dry winter, no dry
-  spell much past two months). First tuning, from the prototype (rain days summer/winter, longest dry spell):
-  per-biome prototype rio 60/9, 60 d; mata 46/11, 48 d; serra 64/5, 43 d and 14 frosts; campo 32/2, 65 d.
-  Grid v3 prototype (% of days with rain summer/winter, longest dry spell): rio 54/15, 38 d; mata 80/25, 18 d;
-  serra 78/32, 40 d, 3 frosts; campo 57/19, 72 d. Cutting the whole forest without regrowth: mata -22 %, serra
-  -11 %, campo just west of the forest -6 %. Open tuning: winter a bit wet, campo dry spell still ~70 d, few
-  frosts, mata summer rain too frequent.
+  spell much past two months). **The approved sky (owner, 2026-12-16, #301):** the drawn map of #299 (blocks serra,
+  campo, rio, mata from north to south, the village in the middle, the stream and the Morro de todos east of it), the
+  adjusted sky (summer highs near 34 °C, more sea moisture), fronts mostly in summer reaching far north, rain by
+  condensation and trees acting through physics only; the owner kept it for the beta ("Acho que tá legal"), and the
+  stronger afternoon storm (`ws`) is after the beta. Measured by `weatherYear.test.ts` (5 seeds, one spin-up year;
+  a day with rain is over 1 mm), mean of the seeds: yearly rain serra 2,366 mm, campo 1,046, rio 1,308, mata 1,511
+  (the #301 table, seeds 1 to 3: 2,263 / 1,040 / 1,294 / 1,505); days with rain in summer / winter serra 77 / 19 %,
+  campo 57 / 13 %, rio 62 / 15 %, mata 55 / 16 %; campo months under 60 mm May, June, July, August and September
+  (5 months), December 163 mm and January 192 mm; summer mean high campo 29.6 °C, rio 28.5, mata 27.8, serra 27.4
+  (2.2 cooler than campo), hottest day 34.2 °C in the campo; winter mean lows 11.9 to 12.1 °C in the lowlands; longest
+  dry spell 42 days. The old goals of a winter under 15 % rain days everywhere, frost nights in the serra and dew on
+  10 to 50 % of nights were dropped: the approved sky has 16 to 19 % winter rain days in mata and serra, no frost
+  (the serra is a low hill) and dew most nights. Trees (`weatherTrees.test.ts`, from the physics only): the Morro cut
+  to 0.03 cover costs every biome 3 to 20 % of its yearly rain and rain hours, no trees anywhere costs 15 to 45 % of
+  the rain hours, and campo farm cover 0.6 gives the campo more rain than 0.15.
 - Trees regrow by themselves after cutting (decided; details with soil).
 - A dry plot **pauses** growth instead of killing the crop (decided). *Proposed:* a late repair (well channel /
   bica) waters a group of plots by itself.

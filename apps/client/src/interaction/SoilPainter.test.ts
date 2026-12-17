@@ -92,4 +92,14 @@ describe('SoilPainter (way 3)', () => {
       { u: 4, v: 2, fromDrag: true },
     ])
   })
+
+  it('holds a tree seed taken from the Bolsa: nothing is marked until a cell is tapped (#150)', () => {
+    const { tool, marks } = painter()
+    tool.hold(ACTION.plantTree, 'semente-arvore')
+    expect(tool.isHolding).toBe(true)
+    expect(marks).toEqual([])
+    expect(tool.tap({ u: 4, v: 4 })).toBe('marked')
+    expect(tool.seedId).toBe('semente-arvore')
+    expect(marks).toEqual(['plant-tree@4,4'])
+  })
 })

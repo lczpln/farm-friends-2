@@ -31,7 +31,15 @@ import {
   NOTICE_SCENE,
   DANILO_NOTE_ART,
   DANILO_NOTE_SCENE,
+  LETTER_ART,
+  LETTER_SCENE,
+  LETTER_SEAL_COUNTS,
+  letterSealScene,
+  letterSealSize,
 } from '../apps/client/src/constants/entryArt'
+
+/** The paper corner that keeps the letter head frame's inner disc a true circle, concentric with its ring. */
+const LETTER_HEAD_INNER_CORNER = 40
 
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
@@ -50,6 +58,10 @@ interface Widget {
   /** Size in density-1 art px (the scene is drawn at the project's density). */
   readonly w: number
   readonly h: number
+  /** A second panel laid inside the first, `inset` art px (density 1) from its edge: a seal's inner ring. */
+  readonly inner?: { readonly inset: number; readonly values: Readonly<Record<string, string | number>> }
+  /** A fold across the middle: a shaded art px line with a lit one under it, short of the edges. */
+  readonly fold?: { readonly inset: number; readonly shade: string; readonly light: string }
 }
 
 export const WIDGETS: Readonly<Record<string, Widget>> = {
@@ -80,6 +92,14 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   },
   'hud-relogio': { label: 'disco do relógio sol/lua', material: PAPER, preset: 'Bolha', w: 20, h: 20 },
   'hud-chip': { label: 'chip do regador na mão (ícone, gotas, ✓)', material: PAPER, preset: 'Etiqueta', w: 88, h: 26 },
+  // #401: the can's chip with the work area slot beside its drops (the long chip plus a slot and its gap).
+  'hud-chip-largo': {
+    label: 'chip do regador com a área (ícone, gotas, área, ✓)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    w: 106,
+    h: 26,
+  },
   'hud-chip-curto': {
     label: 'chip da ferramenta na mão (ícone, ✓)',
     material: PAPER,
@@ -102,6 +122,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   ...menuSheetWidgets(),
   ...friendsSheetWidgets(),
   ...noticeWidgets(),
+  ...letterWidgets(),
   // The village (critic 2026-12-11): a plank hung on a villager's door at night, "Fechado" painted on it.
   'vila-fechado': { label: 'plaquinha "Fechado" na porta', material: WOOD, preset: 'HUD', w: 33, h: 8 },
 }
@@ -198,17 +219,93 @@ function noticeWidgets(): Record<string, Widget> {
   }
 }
 
-export function scene(id: string, { label, material, preset, values, w, h }: Widget): Scene {
-  const background: { [key: string]: JsonValue } = {
+/** A letter from an NPC (#291): the sheet, the round frame for the sender's head, and a seal per icon count. */
+function letterWidgets(): Record<string, Widget> {
+  const seals = Object.fromEntries(
+    LETTER_SEAL_COUNTS.map((icons) => [
+      letterSealScene(icons),
+      {
+        label: `selo da carta (${icons} ${icons === 1 ? 'ícone' : 'ícones'})`,
+        material: PAPER,
+        preset: 'Bolha',
+        // A round paper seal with a pinked edge, in straw, so the unlock icons stand out on it.
+        values: { color: '@palha+1', creaseCount: 0 },
+        // The stamped ring: a smaller disc inside, a tone down, its line drawn round it.
+        inner: { inset: 3, values: { color: '@palha', creaseCount: 0, stainCount: 0 } },
+        ...letterSealSize(icons),
+      },
+    ]),
+  )
+  return {
+    // A letter that came folded in Danilo's bag: yellowed a little, one fold across the middle.
+    [LETTER_SCENE.paper]: {
+      label: 'papel da carta (amarelado, uma dobra)',
+      material: PAPER,
+      preset: 'Etiqueta',
+      // Yellowed by its tone and a soft blotch; only two small faint stains (critic r1: big ones read as dirt).
+      values: {
+        color: '@janela-1',
+        stainCount: 2,
+        stainSize: 14,
+        stainStrength: 0.18,
+        stainRim: 0.15,
+        blotchAmount: 0.12,
+        creaseCount: 0,
+      },
+      fold: { inset: 1, shade: '@janela-2', light: '@janela' },
+      ...LETTER_ART.paper,
+    },
+    [LETTER_SCENE.headFrame]: {
+      label: 'moldura redonda da cabeça de quem manda a carta',
+      material: PAPER,
+      preset: 'Bolha',
+      values: { color: '@palha', creaseCount: 0 },
+      // The head sits on the inner disc; the ring and its line frame it like a cameo. The Bolha corner is sized for
+      // the outer disc: on the smaller inner one it bulged into a lumpy, crooked circle (Lucas), so it gets its own.
+      inner: { inset: 3, values: { color: '@janela-1', stainCount: 0, borderCorner: LETTER_HEAD_INNER_CORNER } },
+      ...LETTER_ART.headFrame,
+    },
+    ...seals,
+  }
+}
+
+export function scene(id: string, { label, material, preset, values, w, h, inner, fold }: Widget): Scene {
+  const scale = ART_DENSITY * ART_PIXEL
+  const panel: { [key: string]: JsonValue } = {
     material,
     ...(preset ? { preset } : {}),
     ...(values ? { values } : {}),
   }
+  const foldY = Math.round(h / 2) * scale
+  const foldLine = (color: string, y: number): JsonValue => ({
+    // A flat line in a tone of the palette (a bare `color` takes palette names only).
+    material: 'plain',
+    values: { color, amplitude: 0, outline: false, borderDepth: 0, edgeDark: 0 },
+    at: [(fold?.inset ?? 0) * scale, y],
+    size: [(w - (fold?.inset ?? 0) * 2) * scale, scale],
+  })
+  const background: JsonValue = fold
+    ? [
+        { ...panel, at: [0, 0], size: [w * scale, h * scale] },
+        foldLine(fold.shade, foldY),
+        foldLine(fold.light, foldY + scale),
+      ]
+    : inner
+      ? [
+          { ...panel, at: [0, 0], size: [w * scale, h * scale] },
+          {
+            ...panel,
+            values: { ...values, ...inner.values },
+            at: [inner.inset * scale, inner.inset * scale],
+            size: [(w - inner.inset * 2) * scale, (h - inner.inset * 2) * scale],
+          },
+        ]
+      : panel
   return {
     id,
     label: `${id.startsWith(HUD_PREFIX) ? 'HUD' : id.startsWith(VILLAGE_PREFIX) ? 'Vila' : 'Entrada'}: ${label}`,
     mode: 'screen',
-    size: [w * ART_DENSITY * ART_PIXEL, h * ART_DENSITY * ART_PIXEL],
+    size: [w * scale, h * scale],
     layers: ['fundo'],
     background,
     items: [],

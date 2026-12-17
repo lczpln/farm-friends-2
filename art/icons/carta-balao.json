@@ -1,0 +1,57 @@
+{
+ "id": "carta-balao",
+ "label": "Carta chegou",
+ "note": "The envelope balloon over the farm mailbox while a letter is unread (#289, #291): a paper speech balloon in the action bubbles' paper (@janela, the papel material's colour) with a sealed envelope in it; it bobs like the sede drop over a thirsty crop.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "P": "@janela",
+   "L": "@janela+1",
+   "S": "@janela-1",
+   "E": "@algodao+1",
+   "e": "@algodao-1",
+   "D": "@algodao-2",
+   "R": "@fruta",
+   "r": "@fruta-1",
+   "H": "@fruta+2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".......LLLLLLLLLLLLLLLLLS.......",
+   "......LPPPPPPPPPPPPPPPPPPS......",
+   ".....LPPPPPPPPPPPPPPPPPPPPS.....",
+   "....LPPPPPPPPPPPPPPPPPPPPPPS....",
+   "....LPPPDeeeeeeeeeeeeeeDPPPS....",
+   "....LPPPeDEEEEEEEEEEEEDDPPPS....",
+   "....LPPPeEDDEEEEEEEEDDEDPPPS....",
+   "....LPPPeEEEDEEEEEEDEEEDPPPS....",
+   "....LPPPeEEEEDDHRDDEEEEDPPPS....",
+   "....LPPPeEEEEERRRrEEEEEDPPPS....",
+   "....LPPPeEEEEErrRrEEEEEDPPPS....",
+   "....LPPPeEEEeEErrEeEEEEDPPPS....",
+   "....LPPPeEeeEEEEEEEeeEEDPPPS....",
+   "....LPPPeeEEEEEEEEEEEeeDPPPS....",
+   "....LPPPDDDDDDDDDDDDDDDDPPPS....",
+   "....SPPPPPPPPPPPPPPPPPPPPPPS....",
+   ".....SPPPPPPPPPPPPPPPPPPPPS.....",
+   "......SPPPPPPPPPPPPPPPPPPS......",
+   ".......SSSSSSPPPPPPSSSSSS.......",
+   ".............LPPPPS.............",
+   ".............LPPPS..............",
+   ".............LPSS...............",
+   ".............SS.................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

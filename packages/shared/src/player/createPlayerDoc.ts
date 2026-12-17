@@ -4,9 +4,7 @@ import { emptyCoop } from '../coop/coop'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import type { CharacterLook } from '../account'
 import {
-  CRAFT_IDS,
   NEWBIE_STEAL_PROTECTION_DAYS,
-  START_CRAFT_LEVEL,
   START_ENERGY_MAX,
   START_LEVEL,
   START_MAP_ID,
@@ -17,8 +15,6 @@ import {
 import { DAY_MS } from '../constants/time'
 import {
   PLAYER_DOC_VERSION,
-  type CraftId,
-  type CraftProgress,
   type EpochMs,
   type FarmInfo,
   type Location,
@@ -49,12 +45,12 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     farm,
     location: { ...spawn, mapId: spawn.mapId || START_MAP_ID },
     progress: { level: START_LEVEL, xp: 0, restedXp: 0 },
-    crafts: startCrafts(),
     wallet: { reis: STARTING_REIS },
     energy: { current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: now, sleep: null },
     satisfiedUntil: 0,
     reputation: START_REPUTATION,
     inventory: [],
+    chest: [],
     tools: startTools(),
     garden: { ...GARDEN_START },
     shipping: { items: [], day: 0, lastPayout: null },
@@ -71,6 +67,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     mailbox: [],
+    pendingLetters: [],
     mine: { day: 0, hits: {} },
     seedCrate: { day: 0, stock: {} },
     fishing: { cast: null, album: {} },
@@ -80,7 +77,9 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     mealDay: 0,
     layout: emptyLayout(),
     donated: 0,
+    orders: { day: 0, list: [] },
     gifts: { sentToday: { day: 0, count: 0 } },
+    forge: { orders: [], delivered: [], smelts: [], smelted: [] },
   }
 }
 
@@ -90,10 +89,4 @@ function startTools(): ToolsState {
     tiers: { enxada: 0, regador: 0, machado: 0, picareta: 0, vara: 0, foice: 0 },
     canCharges: WATERING_CAN_CHARGES[0]!,
   }
-}
-
-function startCrafts(): Record<CraftId, CraftProgress> {
-  const crafts = {} as Record<CraftId, CraftProgress>
-  for (const craft of CRAFT_IDS) crafts[craft] = { level: START_CRAFT_LEVEL, xp: 0 }
-  return crafts
 }

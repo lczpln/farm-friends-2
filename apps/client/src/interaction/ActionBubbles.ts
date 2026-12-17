@@ -8,11 +8,13 @@ import {
   BUBBLE_COUNT_OFFSET_PX,
   BUBBLE_EMPTY,
   BUBBLE_FEEL,
+  BUBBLE_LOCKED,
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   MAX_SEED_BUBBLES,
   BUBBLE_RISKY,
   RISKY_ACTIONS,
+  LOCK_BADGE,
 } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
@@ -32,12 +34,15 @@ interface Bubble {
   caption: BubbleCaptionTag
   /** Shown greyed out (BubbleOption.empty). */
   empty: boolean
+  /** The padlock of a bubble a visitor may not use (#405). */
+  lock: Phaser.GameObjects.Image
   /** The running refusal (squash, then shake), stopped when a new tap restarts it. */
   refusal: Phaser.Tweens.Tween[]
   shakeStart: Phaser.Time.TimerEvent | undefined
   /** Where the paper and icon stand at rest, and the count beside them (x, world px). */
   homeX: number
   countX: number
+  lockX: number
 }
 
 /** What the bubbles call back. */
@@ -56,7 +61,7 @@ export interface BubbleHandlers {
 export type ActionCounts = Partial<Record<ActionId, number>>
 
 /** What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139). */
-export type ActionExtras = Partial<Record<ActionId, { caption?: BubbleCaption; empty?: boolean }>>
+export type ActionExtras = Partial<Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean }>>
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
 interface Burst {
@@ -115,6 +120,7 @@ export class ActionBubbles {
         .setVisible(false)
       const icon = scene.add.image(0, 0, ICONS_KEY).setDepth(DEPTH.bubbles).setVisible(false)
       const count = scene.add.bitmapText(0, 0, COUNT_FONT_KEY, '').setDepth(DEPTH.bubbles).setVisible(false)
+      const lock = scene.add.image(0, 0, LOCK_BADGE.key).setDepth(DEPTH.bubbles).setVisible(false)
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         const choice = this.choiceAt(i)
         if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
@@ -138,10 +144,12 @@ export class ActionBubbles {
         count,
         caption,
         empty: false,
+        lock,
         refusal: [],
         shakeStart: undefined,
         homeX: 0,
         countX: 0,
+        lockX: 0,
       })
     }
   }
@@ -175,9 +183,10 @@ export class ActionBubbles {
       interactable.actions.map((action) => {
         const count = counts[action]
         const extra = extras[action]
-        const empty = count === 0 || extra?.empty === true
+        const locked = extra?.locked === true
+        const empty = count === 0 || extra?.empty === true || locked
         const risky = RISKY_ACTIONS.has(action)
-        return { action, iconId: ACTION_ICONS[action], count, empty, caption: extra?.caption, risky }
+        return { action, iconId: ACTION_ICONS[action], count, empty, locked, caption: extra?.caption, risky }
       }),
     )
   }
@@ -193,10 +202,11 @@ export class ActionBubbles {
     this.options = []
     this.outline.hide()
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count, caption } = bubble
+      const { paper, icon, count, caption, lock } = bubble
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count, caption.container])
+      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container])
       count.setVisible(false)
+      lock.setVisible(false)
       // A shrinking bubble takes no more taps.
       paper.disableInteractive()
       if (!paper.visible || i === burst) {
@@ -227,14 +237,15 @@ export class ActionBubbles {
     this.keepOnScreen(this.options.length)
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
-      const { paper, icon, count, caption } = bubble
+      const { paper, icon, count, caption, lock } = bubble
       const option = this.options[i]
       this.stopRefusal(bubble)
-      this.scene.tweens.killTweensOf([paper, icon, count, caption.container])
+      this.scene.tweens.killTweensOf([paper, icon, count, lock, caption.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.
       paper.setVisible(option !== undefined)
       icon.setVisible(option !== undefined)
       count.setVisible(option?.count !== undefined)
+      lock.setVisible(option?.locked === true)
       caption.hide()
       if (!option) return
       const centre = this.centres[i]!
@@ -243,8 +254,16 @@ export class ActionBubbles {
       bubble.homeX = centre.x
       this.setEmpty(bubble, option.empty === true)
       if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
+      if (option.locked) paper.setTint(BUBBLE_LOCKED.paperTint)
       this.springIn([paper, icon], i)
-      if (bubble.empty) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
+      if (bubble.empty) icon.setAlpha(option.locked ? BUBBLE_LOCKED.iconAlpha : BUBBLE_EMPTY.iconAlpha)
+      if (option.locked) {
+        const offset = BUBBLE_LOCKED.badgeOffsetPx
+        lock.setPosition(Math.round(centre.x + offset), Math.round(centre.y + offset)).setAlpha(0)
+        bubble.lockX = lock.x
+        // The padlock lands once its bubble has sprung up, like a count.
+        this.scene.tweens.add({ targets: lock, alpha: 1, delay: this.inDelay(i) + BUBBLE_FEEL.inMs / 2, duration: 1 })
+      }
       if (option.caption) {
         // The line springs up with its bubble, always in full ink: it says why a greyed bubble cannot be chosen (critic).
         caption.show(option.caption, centre.x, centre.y)
@@ -312,8 +331,24 @@ export class ActionBubbles {
         bubble.refusal.push(settle)
       },
     })
+    if (bubble.lock.visible) {
+      // The padlock swings once on its own: the refusal is seen, not only heard.
+      const { degrees, ms } = BUBBLE_LOCKED.swing
+      bubble.lock.setAngle(0)
+      bubble.refusal.push(
+        this.scene.tweens.add({
+          targets: bubble.lock,
+          angle: { from: -degrees, to: degrees },
+          duration: ms,
+          yoyo: true,
+          ease: 'Sine.easeInOut',
+          onComplete: () => bubble.lock.setAngle(0),
+        }),
+      )
+    }
     const shakeStart = this.scene.time.delayedCall(BUBBLE_EMPTY.shakeDelayMs, () => {
-      bubble.refusal.push(shakeFeel(this.scene, [paper, icon, count, caption.container], BUBBLE_EMPTY.shake))
+      const parts = [paper, icon, count, bubble.lock, caption.container]
+      bubble.refusal.push(shakeFeel(this.scene, parts, BUBBLE_EMPTY.shake))
     })
     bubble.refusal.push(squashIn)
     bubble.shakeStart = shakeStart
@@ -330,6 +365,7 @@ export class ActionBubbles {
     paper.setScale(1).setX(bubble.homeX)
     icon.setScale(1).setX(bubble.homeX)
     count.setX(bubble.countX)
+    bubble.lock.setX(bubble.lockX).setAngle(0)
     caption.container.setX(bubble.homeX)
   }
 

@@ -1,5 +1,5 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -30,6 +30,9 @@ export const PAPER_PANEL_CORNER = atDensity(4)
 
 /** Above the world and the bubbles. */
 export const UI_DEPTH = 950_000
+
+/** The blinking mark that says a tap goes on (speech boxes) or folds a letter away (#289). */
+export const CONTINUE_MARK = '↓'
 
 /** A line on paper with an icon (notices, tabs, the energy cost tag, banners): its height, icon and spacing. */
 export const PAPER_LABEL = {
@@ -99,6 +102,13 @@ export const BAG_BUTTON = {
     /** It bounces once when it appears. */
     bounce: { scale: 1.5, ms: 160 },
   },
+} as const
+
+/** A full Bolsa refused something (#410): the paper over what was touched says so, then goes. */
+export const BAG_FULL_NOTE = {
+  text: 'Bolsa cheia',
+  icon: BAG_TAB_ICON.bag,
+  holdMs: 1400,
 } as const
 
 /** The bag sheet's layout, look and motion (critique 04, Bolsa). */
@@ -235,6 +245,8 @@ export const FOOTER_TEXT = {
   notForSale: 'NÃO SE VENDE',
   soldOut: 'ESGOTADO',
   owned: 'JÁ É SUA',
+  /** One thing turned into another: "6 DÃO 3 BARRAS" (#173). */
+  makes: 'DÃO',
 } as const
 
 /** The footer's amount (#350): it rolls in place to a newly selected item's (ms). */
@@ -328,6 +340,8 @@ export const TOUCH_FEEDBACK = {
  * they rise, how long, and when they start fading (a share of the rise).
  */
 export const FLOAT_LABEL = {
+  /** Over the HUD and the notices: a "+XP" flying to the medal crosses the toast instead of hiding behind it (#404 critic). */
+  layer: TOAST_LAYER.content + 1,
   rise: atDensity(5),
   riseMs: 650,
   /** Full colour until the last moment, then cut fast (a slow fade reads muddy over the soil; critic r2). */
@@ -486,10 +500,19 @@ export const HANGING_SIGN = {
   leaveMs: 200,
 } as const
 
-/** Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172). */
+/** Stand-in icon for the mine's ores until #188. */
+const ORE_STAND_IN_ICON = 'minerio-de-ferro'
+
+/**
+ * Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172).
+ * The mine's ores borrow the iron ore's icon until their own art lands (#188): smelting (#173) shows them in the Bolsa.
+ */
 export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
+  [ORE_ITEM_ID.copper]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.silver]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.gold]: ORE_STAND_IN_ICON,
 }
 
 /**
