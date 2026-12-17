@@ -38,8 +38,8 @@ import {
   letterSealSize,
 } from '../apps/client/src/constants/entryArt'
 
-/** Paper values for a disc whose edge must stay a true circle: no torn border, no wobble. */
-const ROUND_EDGE = { borderChaos: 0, borderDepth: 0 } as const
+/** The paper corner that keeps the letter head frame's inner disc a true circle, concentric with its ring. */
+const LETTER_HEAD_INNER_CORNER = 40
 
 const WOOD = 'painel-tabua'
 const PAPER = 'papel'
@@ -251,10 +251,10 @@ function letterWidgets(): Record<string, Widget> {
       label: 'moldura redonda da cabeça de quem manda a carta',
       material: PAPER,
       preset: 'Bolha',
-      // A clean round edge (no torn-paper border): a ragged disc read as a crooked ring at this size (Lucas).
-      values: { color: '@palha', creaseCount: 0, ...ROUND_EDGE },
-      // The head sits on the inner disc; the ring and its line frame it like a cameo.
-      inner: { inset: 3, values: { color: '@janela-1', stainCount: 0, ...ROUND_EDGE } },
+      values: { color: '@palha', creaseCount: 0 },
+      // The head sits on the inner disc; the ring and its line frame it like a cameo. The Bolha corner is sized for
+      // the outer disc: on the smaller inner one it bulged into a lumpy, crooked circle (Lucas), so it gets its own.
+      inner: { inset: 3, values: { color: '@janela-1', stainCount: 0, borderCorner: LETTER_HEAD_INNER_CORNER } },
       ...LETTER_ART.headFrame,
     },
     ...seals,

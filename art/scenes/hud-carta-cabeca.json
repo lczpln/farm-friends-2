@@ -15,9 +15,7 @@
    "preset": "Bolha",
    "values": {
     "color": "@palha",
-    "creaseCount": 0,
-    "borderChaos": 0,
-    "borderDepth": 0
+    "creaseCount": 0
    },
    "at": [
     0,
@@ -34,9 +32,8 @@
    "values": {
     "color": "@janela-1",
     "creaseCount": 0,
-    "borderChaos": 0,
-    "borderDepth": 0,
-    "stainCount": 0
+    "stainCount": 0,
+    "borderCorner": 40
    },
    "at": [
     12,
