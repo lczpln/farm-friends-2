@@ -24,4 +24,9 @@ export const ORDERS = {
    * player is not asked for 8 beans when tomatoes fit the day's share.
    */
   minShareOfBest: 0.5,
+  /**
+   * Orders for wood, stone, ore or fish also give one rare seed (#196, owner 2026-12-15): wanted without speeding up
+   * the réis curve. Rare = one the crate draws as a seed of the day (unlocked above its basic ones).
+   */
+  extraSeedQty: 1,
 } as const

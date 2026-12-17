@@ -4,10 +4,20 @@ import { ORDERS } from '../constants/orders'
 import { HOUR_MS } from '../constants/time'
 import type { Biome } from '../account/biomes'
 import { addItem, totalOf } from '../inventory/inventory'
+import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
-import { deliverOrder, drawOrders, ORDER_REFUSAL, orderBudget, orderDay, orderPay, settleOrders } from './orders'
+import {
+  deliverOrder,
+  drawOrders,
+  earnsExtra,
+  ORDER_REFUSAL,
+  orderBudget,
+  orderDay,
+  orderPay,
+  settleOrders,
+} from './orders'
 
 /** 04:30 Brasília on 2026-12-17 (07:30 UTC): still the board day before. */
 const BEFORE_BELL = Date.UTC(2026, 11, 17, 7, 30)
@@ -97,7 +107,10 @@ describe('the village order board', () => {
 
   it('delivers at any hour once: the fewest stars leave the Bolsa first and the pay lands in the purse', () => {
     const doc = player(10)
-    doc.orders = { day: orderDay(BEFORE_BELL), list: [{ npc: 'cida', itemId: 'pedra', qty: 5, pay: 0, done: false }] }
+    doc.orders = {
+      day: orderDay(BEFORE_BELL),
+      list: [{ npc: 'cida', itemId: 'pedra', qty: 5, pay: 0, done: false, extra: null }],
+    }
     doc.orders.list[0]!.pay = orderPay('pedra', 5)
     addItem(doc.inventory, 'pedra', 3, 0)
     expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.notEnough)
@@ -109,5 +122,33 @@ describe('the village order board', () => {
     expect(doc.inventory.find((stack) => stack.itemId === 'pedra')?.quality).toBe(2)
     expect(deliverOrder(doc, 0)).toBe(ORDER_REFUSAL.delivered)
     expect(deliverOrder(doc, 1)).toBe(ORDER_REFUSAL.noOrder)
+  })
+
+  it('gives one rare seed besides the pay for wood, stone, ore and fish orders, never for crops (#196)', () => {
+    expect(['lenha', 'pedra', 'minerio-cobre'].every(earnsExtra)).toBe(true)
+    expect(earnsExtra('tomate')).toBe(false)
+    for (let seed = 1; seed <= 60; seed++) {
+      const level = 6 + (seed % 25)
+      const rare = new Set(dailyCrateCandidates(level).map((crop) => crop.seedId))
+      for (const order of drawOrders(player(level), dice(seed))) {
+        if (!earnsExtra(order.itemId) || rare.size === 0) expect(order.extra).toBeNull()
+        else expect(rare.has(order.extra ?? '')).toBe(true)
+      }
+    }
+    const doc = player(12)
+    const order = {
+      npc: 'cida',
+      itemId: 'lenha',
+      qty: 2,
+      pay: orderPay('lenha', 2),
+      done: false,
+      extra: 'semente-cenoura',
+    }
+    doc.orders = { day: orderDay(BEFORE_BELL), list: [order] }
+    addItem(doc.inventory, 'lenha', 2)
+    const reis = doc.wallet.reis
+    expect(deliverOrder(doc, 0)).toBe(order.pay)
+    expect(doc.wallet.reis).toBe(reis + order.pay)
+    expect(totalOf(doc.inventory, 'semente-cenoura')).toBe(ORDERS.extraSeedQty)
   })
 })

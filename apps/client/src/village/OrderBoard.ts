@@ -14,7 +14,7 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { ORDERS_FEEL, ORDERS_LOOK } from '../constants/orders'
+import { ORDERS_FEEL, ORDERS_LOOK, ORDERS_TEXT } from '../constants/orders'
 import { COIN_ICON, FEEL, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -189,15 +189,34 @@ export class OrderBoard {
         audio.playInRow(SOUND.coin)
         if (coinsIn < timing.coins) return
         audio.play(SOUND.mission)
+        this.giveExtra(order, index)
         const npc = order.npc
         if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
-        // By night the NPC sleeps and the mural holds their note; by day they say their line.
+        // By night the NPC sleeps and the mural holds their note; by day they say their line. Either names the seed.
         const said = (note ? ORDER_NOTES : ORDER_LINES)[npc][line]
         if (!said) return
-        if (note) talk.note(npc, said)
-        else talk.say(npc, said.replace('{item}', itemName(order.itemId)))
+        const seed = order.extra ? ` ${ORDERS_TEXT.extraLine(itemInfo(order.extra)?.name ?? order.extra)}` : ''
+        if (note) talk.note(npc, said + seed)
+        else talk.say(npc, said.replace('{item}', itemName(order.itemId)) + seed)
       },
       timing.coinFlight,
+    )
+  }
+
+  /** The rare seed an order gives besides its pay (#196) flies from its card into the Bolsa, which hops. */
+  private giveExtra(order: VillageOrder, index: number): void {
+    const { bag, audio } = this.parts
+    if (!order.extra) return
+    const from = this.paper.extraCentre(index) ?? bag.buttonCentre()
+    this.flying.fly(
+      order.extra,
+      from,
+      () => bag.buttonCentre(),
+      1,
+      () => {
+        audio.play(SOUND.itemIn)
+        bag.pulseButton()
+      },
     )
   }
 
