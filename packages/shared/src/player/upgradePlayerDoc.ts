@@ -4,6 +4,7 @@ import { addFarmXp } from '../progress/level'
 import { newestSeedXpPerEnergy, SIDE_XP_SHARE } from '../progress/sideWork'
 import { emptyLayout } from '../layout/layout'
 import { emptyCoop } from '../coop/coop'
+import { LETTER_KIND } from '../mail/letters'
 import { createDocUpgrader, type DocMigration } from '../docs/upgradeDoc'
 import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { TOUR_STEP } from '../tour/firstDayTour'
@@ -74,6 +75,15 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     // Pure: the bar is fitted at the doc's own last energy time, so nothing regenerates in the step.
     fitEnergyBar(energy, progress.level, energy.updatedAt)
     return { ...upgraded, progress, energy }
+  },
+  /** 19 -> 20: letters (#289): an old letter becomes an unlock letter with nothing on its seal; none waits. */
+  19: (doc) => {
+    const mailbox = (doc.mailbox as Record<string, unknown>[]).map((letter) => ({
+      ...letter,
+      kind: LETTER_KIND.unlock,
+      unlocks: [],
+    }))
+    return { ...doc, mailbox, pendingLetters: [] }
   },
 }
 

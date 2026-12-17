@@ -39,6 +39,8 @@ export const FARM_COMMAND = {
   guardarNoSilo: 'guardarNoSilo',
   /** Milks a cow or goat of the barn (#241). */
   ordenhar: 'ordenhar',
+  /** Opens a letter from the mailbox (#289): it counts as read. */
+  readLetter: 'readLetter',
   /** Moves a piece of the owner's farm to another spot (#257, edit mode). */
   mover: 'mover',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
@@ -160,10 +162,21 @@ export interface StoreInSiloCommand {
   portions: number
 }
 
+/** Opens a kept letter by its id (#289). */
+export interface ReadLetterCommand {
+  type: typeof FARM_COMMAND.readLetter
+  id: string
+}
+
 export interface TickCommand {
   type: typeof FARM_COMMAND.tick
   /** Where the farmers on the farm stand (tiles): nothing grows on them (#147). */
   farmers?: WildPlace[]
+  /**
+   * Letters due stay in the bag of Danilo, who is on the farm: he puts them in the mailbox himself after the box
+   * (#289). Absent = delivered with the round, as for a player away.
+   */
+  holdLetters?: boolean
 }
 
 /** A friend took a unit from the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
@@ -195,6 +208,7 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | StoreInSiloCommand
+  | ReadLetterCommand
 /** Everything that changes a doc, the server's own commands included. */
 export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand
 
@@ -283,6 +297,8 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.guardarNoSilo:
       return isQty(raw.portions) ? { type: raw.type, portions: raw.portions } : null
+    case FARM_COMMAND.readLetter:
+      return isId(raw.id) ? { type: raw.type, id: raw.id } : null
     default:
       return null
   }

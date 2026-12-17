@@ -15,8 +15,10 @@ import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
+import type { LetterKind, UnlockId } from '../mail/letters'
+import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 19
+export const PLAYER_DOC_VERSION = 20
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -61,8 +63,10 @@ export interface PlayerDoc {
   repairs: Record<string, RepairState>
   steal: StealLedger
   story: StoryProgress
-  /** Letters from NPCs in the farm mailbox; unlocks arrive this way (design 7, decided). */
+  /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 13, #289). */
   mailbox: Letter[]
+  /** What NPCs have to tell, waiting for Danilo's next midnight round (version 13, #289; queued by #290). */
+  pendingLetters: PendingLetter[]
   /** The line in the water and the fisher's album (version 2). */
   fishing: FishingState
   /** The mine rocks this player hit today (version 7, #179): each player breaks each rock once a day. */
@@ -434,11 +438,23 @@ export interface StoryProgress {
   seen: string[]
 }
 
+/** A letter in the mailbox (#289); its text is written by the client from `from` and `unlocks` (#290). */
 export interface Letter {
   id: string
-  from: string
+  /** The NPC who wrote it (their head and name come from the NPC table). */
+  from: VillageNpcId
+  kind: LetterKind
+  /** What the seal shows, one icon per unlock (up to LETTER_SEAL_MAX_ICONS). */
+  unlocks: UnlockId[]
   receivedAt: EpochMs
   readAt: EpochMs | null
+}
+
+/** One thing an NPC opened, waiting for the round: everything one NPC queued goes on one letter. */
+export interface PendingLetter {
+  from: VillageNpcId
+  unlock: UnlockId
+  queuedAt: EpochMs
 }
 
 export interface FishingState {

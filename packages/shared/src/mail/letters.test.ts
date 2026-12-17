@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { runFarmCommand } from '../commands/runFarmCommand'
+import { FARM_COMMAND, parsePlayerCommand } from '../commands/farmCommand'
+import { FARM_REFUSAL } from '../farming/plots'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import type { PlayerDoc } from '../player/PlayerDoc'
+import {
+  areLettersDue,
+  deliverLetters,
+  hasUnreadLetters,
+  lettersNewestFirst,
+  MAILBOX_KEEP,
+  queueLetter,
+  readLetter,
+  UNLOCK,
+  unreadLetters,
+} from './letters'
+
+/** 2026-12-06 22:00 in Brasília. */
+const EVENING = Date.UTC(2026, 11, 7, 1)
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+/** 01:00 in Brasília, after the next midnight. */
+const AFTER_MIDNIGHT = EVENING + 3 * HOUR
+
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
+
+/** The rules' view of a farm: its doc on a small plain ground. */
+function farm(d: PlayerDoc, now: number) {
+  return { doc: d, now, ground: new Ground(tileset, 4, 4) }
+}
+
+function doc() {
+  return createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('homem'),
+    farm: { name: 'S', biome: 'rio', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 0, y: 0 },
+    now: EVENING,
+  })
+}
+
+describe('the midnight round', () => {
+  it('puts two unlocks from the same NPC on one letter', () => {
+    const d = doc()
+    queueLetter(d, 'cedinho', UNLOCK.galinheiro, EVENING)
+    queueLetter(d, 'cedinho', UNLOCK.silo, EVENING + HOUR)
+    const letters = deliverLetters(d, AFTER_MIDNIGHT)
+    expect(letters).toHaveLength(1)
+    expect(d.mailbox).toEqual([
+      expect.objectContaining({ from: 'cedinho', unlocks: ['galinheiro', 'silo'], readAt: null }),
+    ])
+    expect(d.pendingLetters).toEqual([])
+  })
+
+  it('writes one letter per NPC', () => {
+    const d = doc()
+    queueLetter(d, 'cedinho', UNLOCK.ponte, EVENING)
+    queueLetter(d, 'cida', UNLOCK.bancada, EVENING)
+    queueLetter(d, 'cedinho', UNLOCK.estufa, EVENING)
+    expect(deliverLetters(d, AFTER_MIDNIGHT).map((letter) => [letter.from, letter.unlocks])).toEqual([
+      ['cedinho', ['ponte', 'estufa']],
+      ['cida', ['bancada']],
+    ])
+  })
+
+  it('waits for the next midnight: nothing queued today goes yet', () => {
+    const d = doc()
+    queueLetter(d, 'cedinho', UNLOCK.ponte, EVENING)
+    expect(areLettersDue(d, EVENING + HOUR)).toBe(false)
+    expect(deliverLetters(d, EVENING + HOUR)).toEqual([])
+    expect(areLettersDue(d, AFTER_MIDNIGHT)).toBe(true)
+  })
+
+  it('never queues the same unlock twice', () => {
+    const d = doc()
+    queueLetter(d, 'cedinho', UNLOCK.ponte, EVENING)
+    queueLetter(d, 'cedinho', UNLOCK.ponte, EVENING + HOUR)
+    expect(d.pendingLetters).toHaveLength(1)
+  })
+
+  it('delivers while the player is away: the tick that settles the farm days later brings them', () => {
+    const d = doc()
+    queueLetter(d, 'cida', UNLOCK.bancada, EVENING)
+    const outcome = runFarmCommand(farm(d, EVENING + 3 * DAY), { type: FARM_COMMAND.tick })
+    expect(outcome.letters).toBe(1)
+    expect(hasUnreadLetters(d)).toBe(true)
+  })
+
+  it('keeps the letters in Danilo\u2019s bag while he walks to the mailbox', () => {
+    const d = doc()
+    queueLetter(d, 'cida', UNLOCK.bancada, EVENING)
+    runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.tick, holdLetters: true })
+    expect(d.mailbox).toEqual([])
+    runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.tick })
+    expect(d.mailbox).toHaveLength(1)
+  })
+})
+
+describe('reading', () => {
+  it('sets readAt once and refuses a letter the mailbox does not keep', () => {
+    const d = doc()
+    queueLetter(d, 'cedinho', UNLOCK.mina, EVENING)
+    const [letter] = deliverLetters(d, AFTER_MIDNIGHT)
+    const read = runFarmCommand(farm(d, AFTER_MIDNIGHT + HOUR), { type: FARM_COMMAND.readLetter, id: letter!.id })
+    expect(read.refusal).toBeNull()
+    expect(d.mailbox[0]!.readAt).toBe(AFTER_MIDNIGHT + HOUR)
+    readLetter(d, letter!.id, AFTER_MIDNIGHT + 2 * HOUR)
+    expect(d.mailbox[0]!.readAt).toBe(AFTER_MIDNIGHT + HOUR)
+    expect(unreadLetters(d)).toEqual([])
+    const missing = runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.readLetter, id: 'nada' })
+    expect(missing.refusal).toBe(FARM_REFUSAL.noLetter)
+  })
+
+  it('keeps the last 20 letters, newest first in the list', () => {
+    const d = doc()
+    for (let night = 0; night < MAILBOX_KEEP + 3; night++) {
+      queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.mina, EVENING + night * DAY)
+      deliverLetters(d, AFTER_MIDNIGHT + night * DAY)
+    }
+    expect(d.mailbox).toHaveLength(MAILBOX_KEEP)
+    const list = lettersNewestFirst(d)
+    expect(list[0]!.receivedAt).toBe(AFTER_MIDNIGHT + (MAILBOX_KEEP + 2) * DAY)
+    expect(list.at(-1)!.receivedAt).toBe(AFTER_MIDNIGHT + 3 * DAY)
+  })
+
+  it('reads a readLetter message only with an id', () => {
+    expect(parsePlayerCommand({ type: 'readLetter', id: 'x' })).toEqual({ type: 'readLetter', id: 'x' })
+    expect(parsePlayerCommand({ type: 'readLetter' })).toBeNull()
+  })
+})

@@ -11,6 +11,10 @@ import {
   MAP_SPAWN,
   brazilDay,
   isShippingDue,
+  areLettersDue,
+  unreadLetters,
+  DANILO_BOX_PAUSE_MS,
+  DANILO_MAILBOX_PAUSE_MS,
   MAP_ID,
   TRAVEL_MSG,
   checkPlace,
@@ -78,9 +82,9 @@ import {
   WildViewState,
 } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
-import { DaniloVisit, standBeside } from './daniloVisit'
 import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
 import { FarmThefts } from './farmThefts'
+import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
 import { applyMove, isRecord } from './walking'
@@ -94,7 +98,7 @@ import {
   SEAT_RESERVATION_SECONDS,
 } from './constants'
 
-/** How far from the shipping box Danilo looks for a free cell to stand on (tiles). */
+/** How far from the shipping box or the mailbox Danilo looks for a free cell to stand on (tiles). */
 const DANILO_STAND_REACH = 2
 /** How far from where a moved piece now stands a farmer on it looks for free ground (tiles, #257). */
 const MOVED_OFF_REACH_TILES = 3
@@ -163,7 +167,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private map!: GameMap
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
   private ownerReconnection: Deferred | undefined
-  /** Danilo's midnight round; none on a map without a gate or a box. */
+  /** Danilo's midnight round; none on a map without a gate. */
   private danilo: DaniloVisit | undefined
   /** The sky at this farm's point, told to everyone on it. */
   private sky!: SkyFeed
@@ -175,6 +179,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     broadcast: (notice) => this.broadcast(FARM_MSG.theft, notice),
     tell: (sessionId, notice) => this.clientOf(sessionId)?.send(FARM_MSG.theft, notice),
   })
+  /** Where his round can stop on this map: the shipping box and the mailbox (#289), when the map has them. */
+  private daniloStops: Partial<Record<DaniloStop['kind'], DaniloStop>> = {}
+  /** He carries letters this round: they go in the mailbox when he gets there, not with the box. */
+  private daniloBringsLetters = false
 
   override onCreate(options: FarmRoomOptions): void {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -580,12 +588,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /**
    * The game sees the owner while they are here: rested XP stays fair and the box pays at midnight. With something in
-   * the box at midnight, Danilo comes for it: the box is paid when he reaches it, not before.
+   * the box or letters for the mailbox at midnight, Danilo comes for them: the box is paid when he reaches it and the
+   * letters go in when he reaches the mailbox (#289), not before.
    */
   private tickOwner(): void {
     if (!this.ownerClient() || this.danilo?.active) return
-    if (this.danilo && isShippingDue(this.farm.doc, this.deps.now())) {
-      this.danilo.start()
+    const stops = this.dueStops()
+    if (this.danilo && stops.length > 0) {
+      this.daniloBringsLetters = stops.some((stop) => stop.kind === 'mailbox')
+      this.danilo.start(stops)
       const index = Math.floor(this.deps.random() * DANILO_LINES.greet.length)
       this.broadcast(FARM_MSG.danilo, { line: 'greet', index, reis: 0 } satisfies DaniloSaidMessage)
       return
@@ -593,24 +604,46 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.run(this.tick())
   }
 
+  /** Where Danilo has something to do now: the box if it is due, the mailbox if letters are. */
+  private dueStops(): DaniloStop[] {
+    const now = this.deps.now()
+    const { box, mailbox } = this.daniloStops
+    const stops: DaniloStop[] = []
+    if (box && isShippingDue(this.farm.doc, now)) stops.push(box)
+    if (mailbox && areLettersDue(this.farm.doc, now)) stops.push(mailbox)
+    return stops
+  }
+
   // --- Danilo -------------------------------------------------------------------------------------------------------
 
   private makeDanilo(): DaniloVisit | undefined {
     const { map } = this
     const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
-    const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)?.position
-    if (!gate || !box) return undefined
-    const stand = standBeside(this.collision, box, DANILO_STAND_REACH)
-    return new DaniloVisit(this.state.danilo, gate, stand, box, this.collision)
+    if (!gate) return undefined
+    const stopAt = (kind: DaniloStop['kind'], piece: string, pauseMs: number): DaniloStop | undefined => {
+      const faces = map.pieces.find((placed) => placed.piece === piece)?.position
+      if (!faces) return undefined
+      return { kind, faces, pauseMs, stand: standBeside(this.collision, faces, DANILO_STAND_REACH) }
+    }
+    this.daniloStops = {
+      box: stopAt('box', FARM_PIECE.shippingBox, DANILO_BOX_PAUSE_MS),
+      mailbox: stopAt('mailbox', FARM_PIECE.mailbox, DANILO_MAILBOX_PAUSE_MS),
+    }
+    return new DaniloVisit(this.state.danilo, gate, this.collision)
   }
 
-  /** His round: at the box he collects and pays (the owner's coins fly), and the owner has been told in person. */
   private updateDanilo(deltaMs: number): void {
-    const now = this.deps.now()
-    if (this.danilo?.update(deltaMs, now) !== 'atBox') return
-    // The owner left meanwhile: nothing is paid in an empty farm; their note waits for the next entry.
+    const event = this.danilo?.update(deltaMs, this.deps.now())
+    // The owner left meanwhile: nothing is paid in an empty farm; their note and letters wait for the next entry.
     if (!this.ownerClient()) return
-    this.run(this.tick())
+    if (event === 'box') this.daniloAtBox()
+    else if (event === 'mailbox') this.daniloAtMailbox()
+  }
+
+  /** At the box he collects and pays (the owner's coins fly), and the owner has been told in person. */
+  private daniloAtBox(): void {
+    const now = this.deps.now()
+    this.run({ ...this.tick(), holdLetters: this.daniloBringsLetters })
     const payout = this.farm.doc.shipping.lastPayout
     const fresh = payout && !payout.seen && payout.day === brazilDay(now)
     const said: DaniloSaidMessage = fresh
@@ -618,6 +651,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       : { line: 'empty', index: 0, reis: 0 }
     this.broadcast(FARM_MSG.danilo, said)
     if (fresh) this.run({ type: 'readNote' })
+  }
+
+  /** At the mailbox he puts the letters in (the flag goes up for the owner) and says so (#289). */
+  private daniloAtMailbox(): void {
+    this.daniloBringsLetters = false
+    const unread = unreadLetters(this.farm.doc).length
+    this.run(this.tick())
+    if (unreadLetters(this.farm.doc).length > unread)
+      this.broadcast(FARM_MSG.danilo, { line: 'letters', index: 0, reis: 0 } satisfies DaniloSaidMessage)
   }
 
   /** The server's tick: where every farmer stands goes with it, so nothing grows under anyone (#147). */
