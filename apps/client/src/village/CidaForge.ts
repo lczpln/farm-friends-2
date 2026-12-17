@@ -19,6 +19,7 @@ import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
+import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
@@ -73,6 +74,7 @@ export class CidaForge {
         const tool = this.toolOfIcon.get(entry.itemId)
         return tool ? FORGE_TEXT.toolAt(tool, this.shownTier(tool)) : undefined
       },
+      dealOf: (entry) => this.dealOf(entry),
       onTap: (entry) => {
         const tool = this.toolOfIcon.get(entry.itemId)
         if (!tool) return
@@ -114,6 +116,16 @@ export class CidaForge {
     const doc = this.parts.store.doc
     const current = doc.tools.tiers[tool] ?? 0
     return nextForgeTier(doc, tool) ? current + 1 : current
+  }
+
+  /** The footer's receipt: the next tier's réis, locked behind its Nível, or a note once the tool is gold. */
+  private dealOf(entry: BagEntry): Deal {
+    const tool = this.toolOfIcon.get(entry.itemId)
+    const doc = this.parts.store.doc
+    const tier = tool ? nextForgeTier(doc, tool) : undefined
+    if (!tier) return { kind: 'note', words: FORGE_TEXT.maxed }
+    if (doc.progress.level < tier.level) return { kind: 'locked', level: tier.level, amount: tier.reis }
+    return { kind: 'price', qty: 1, unit: tier.reis }
   }
 
   private entryOf(tool: ForgeTool): BagEntry {

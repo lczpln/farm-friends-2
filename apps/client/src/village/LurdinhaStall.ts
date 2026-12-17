@@ -4,7 +4,7 @@ import {
   FARM_REFUSAL,
   VILLAGE_MSG,
   cropOfSeed,
-  stallQuote,
+  stallUnitPrice,
   type StallBuyRequest,
   type StallResultReply,
   type StallSellRequest,
@@ -56,7 +56,7 @@ export class LurdinhaStall {
       title: () => STALL_TEXT.sellTab,
       emptyTitle: STALL_TEXT.emptySell,
       entries: () => stackEntries(store.doc.inventory.filter(isSellable)),
-      priceTextOf: (entry) => STALL_TEXT.worthHere(stallQuote([entry])),
+      dealOf: (entry) => ({ kind: 'price', qty: entry.qty, unit: stallUnitPrice(entry) }),
       selectToAct: true,
       onTap: (entry, centre) => this.sendSell(entry, centre),
     }
@@ -75,10 +75,12 @@ export class LurdinhaStall {
           itemId: crop.seedId,
           quality: 0,
           qty: 0,
-          label: String(crop.seedPrice),
+          // No price in the corner (it read as a count, #350): the footer says it.
+          label: '',
         })),
       nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
-      priceOf: (entry) => cropOfSeed(entry.itemId)?.seedPrice,
+      dealOf: (entry) => ({ kind: 'price', qty: 1, unit: cropOfSeed(entry.itemId)?.seedPrice ?? 0 }),
+      longPressQty: () => STALL_FEEL.bulkBuyQty,
       selectToAct: true,
       onTap: (entry, centre) => this.sendBuy(entry.itemId, 1, centre),
       onLongPress: (entry, centre) => this.sendBuy(entry.itemId, STALL_FEEL.bulkBuyQty, centre),
@@ -109,6 +111,7 @@ export class LurdinhaStall {
   }
 
   private onNotEnoughMoney(shortBy: number): void {
+    this.parts.bag.dropPack()
     this.parts.bag.blinkFooterPrice()
     this.parts.audio.play(SOUND.denied)
     this.parts.toast.show(STALL_TEXT.missingReis(shortBy))
@@ -118,6 +121,7 @@ export class LurdinhaStall {
     const { store, bag, hud, toast, audio, flying } = this.parts
     Object.assign(store.doc, reply.doc)
     if (reply.refusal) {
+      bag.dropPack()
       store.changed()
       bag.refresh()
       if (reply.refusal === FARM_REFUSAL.stallClosed) {
@@ -137,10 +141,11 @@ export class LurdinhaStall {
     const fromCell = this.lastTapCentre ?? bag.buttonCentre()
 
     if (reply.action === 'sell') {
+      // The coins leave from the footer's coin, the very total the player read (#350); taken before the footer clears.
+      const fromFooter = bag.footerCoinCentre() ?? head
       const reis = reply.reis ?? 0
       const coins = Math.min(Math.max(1, reis), FEEL.maxCoinsFlying)
-      const coinDelay = FEEL.flyMs
-      const landings = FlyingIcons.landings(coins, { ...DEFAULT_FLIGHT, delayMs: coinDelay })
+      const landings = FlyingIcons.landings(coins, DEFAULT_FLIGHT)
       hud.rollNextRiseOver({ delayMs: landings.firstMs, durationMs: Math.max(FEEL.countUpMs, landings.spreadMs) })
       store.changed()
       bag.refresh()
@@ -151,7 +156,7 @@ export class LurdinhaStall {
       let landed = 0
       flying.fly(
         COIN_ICON,
-        head,
+        fromFooter,
         () => hud.coinCentre(),
         coins,
         () => {
@@ -159,7 +164,7 @@ export class LurdinhaStall {
           audio.playInRow(SOUND.coin)
           if (landed === coins) audio.play(SOUND.sell)
         },
-        { ...DEFAULT_FLIGHT, delayMs: coinDelay },
+        DEFAULT_FLIGHT,
       )
       return
     }

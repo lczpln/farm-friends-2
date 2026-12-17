@@ -86,15 +86,17 @@ export const FORGE_FEEL = {
   anvil: { x: 22, y: 22 },
   fire: { x: 55, y: 5 },
   sparks: 4,
+  /** Short light streaks (critic r2: 2 px orange dots vanished on the orange brick). */
   spark: {
-    size: atDensity(1),
-    colours: [0xffb347, 0xff7a2a, 0xffe08a],
+    width: atDensity(1),
+    length: atDensity(2),
+    colours: [0xfff4c0, 0xffe27a, 0xfffbe8],
     rise: atDensity(14),
     spread: atDensity(10),
     ms: 320,
   },
-  /** The fire's bloom picture (BLOOM_LOOK.forge) at this scale and opacity, fading out. */
-  flare: { scale: 1.4, alpha: 0.9, ms: 300 },
+  /** The fire's bloom picture (BLOOM_LOOK.forge): punched to `peak` x its scale at the strike, back over `peakMs`, gone by `ms`. */
+  flare: { scale: 1.4, peak: 1.5, peakMs: 120, alpha: 1, ms: 320 },
   /** A missing amount blinks red this many times. */
   blinks: 2,
   blinkMs: 120,

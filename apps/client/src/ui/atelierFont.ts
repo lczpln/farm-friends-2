@@ -6,6 +6,7 @@ import { BLOWN_FONT_SUFFIX, FONT_DRAWN_DENSITY } from '../constants/ui'
 export interface AtelierFontData {
   font: string
   base: number
+  capHeight: number
   lineHeight: number
   chars: Record<
     string,
@@ -72,4 +73,11 @@ function blowUpTexture(scene: Phaser.Scene, key: string, factor: number): string
   context.drawImage(source, 0, 0, source.width * factor, source.height * factor)
   canvas.refresh()
   return blownKey
+}
+
+/** Where a registered font's baseline and cap height sit, in game art px from its text's top (to line up fonts). */
+export function fontMetrics(scene: Phaser.Scene, infoKey: string): { base: number; capHeight: number } {
+  const info = scene.cache.json.get(infoKey) as AtelierFontData | undefined
+  if (!info) throw new Error(`no font info "${infoKey}": run pnpm art:export`)
+  return { base: info.base * FONT_BLOW, capHeight: info.capHeight * FONT_BLOW }
 }

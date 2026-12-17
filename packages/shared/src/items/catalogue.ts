@@ -69,6 +69,11 @@ export function cropOfSeed(seedId: string): CropSheet | undefined {
   return cropsBySeed.get(seedId)
 }
 
+/** Every item the game knows, in catalogue order (checks that must hold for all of them, like the footer's width). */
+export function catalogueItems(): readonly ItemInfo[] {
+  return [...items.values()]
+}
+
 export function itemInfo(id: string): ItemInfo | undefined {
   return items.get(id)
 }

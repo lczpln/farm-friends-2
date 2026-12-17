@@ -42,7 +42,7 @@ export class ForgeBeat {
     for (let i = 0; i < sparks; i++) {
       const colour = spark.colours[i % spark.colours.length]!
       const dot = this.scene.add
-        .rectangle(anvil.x, anvil.y, spark.size, spark.size, colour)
+        .rectangle(anvil.x, anvil.y, spark.width, spark.length, colour)
         .setDepth(DEPTH.names - 1)
         .setBlendMode(Phaser.BlendModes.ADD)
       const dx = Phaser.Math.Between(-spark.spread, spark.spread)
@@ -64,10 +64,17 @@ export class ForgeBeat {
     const glow = this.scene.add
       .image(fire.x, fire.y, ATMOSPHERE_TEXTURE.bloom, 'forge')
       .setTint(BLOOM_LOOK.forge.colour)
-      .setScale(flare.scale)
+      .setScale(flare.scale * flare.peak)
       .setAlpha(flare.alpha)
       .setDepth(DEPTH.names - 2)
       .setBlendMode(Phaser.BlendModes.ADD)
-    this.scene.tweens.add({ targets: glow, alpha: 0, duration: flare.ms, onComplete: () => glow.destroy() })
+    this.scene.tweens.add({ targets: glow, scale: flare.scale, duration: flare.peakMs, ease: 'Quad.easeOut' })
+    this.scene.tweens.add({
+      targets: glow,
+      alpha: 0,
+      duration: flare.ms,
+      ease: 'Quad.easeIn',
+      onComplete: () => glow.destroy(),
+    })
   }
 }

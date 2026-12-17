@@ -87,6 +87,8 @@ export const STALL_FEEL = {
   priceBlinkCount: 2,
   priceBlinkMs: 120,
   priceBlinkColour: 0xc93b2b,
+  /** The coin beside it takes a light red tint, so it keeps its shine and still reads as a coin (critic, #350). */
+  coinBlinkTint: 0xff9480,
 } as const
 
 export const STALL_TEXT = {
@@ -94,7 +96,6 @@ export const STALL_TEXT = {
   seedsTab: 'Sementes',
   emptySell: 'Nada para vender',
   emptySeeds: 'Sem sementes',
-  worthHere: (reis: number) => `vale ${reis} réis aqui`,
   missingReis: (shortBy: number) => `Faltam ${shortBy} réis`,
   closed: 'Banca fechada',
 } as const
