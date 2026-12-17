@@ -1,0 +1,60 @@
+{
+ "id": "bau",
+ "label": "Baú",
+ "note": "HUD: the Baú tab at the chest beside the house (#410). The chest from the front: a low dome lid of lighter planks over a plank body, two iron straps, a brass hasp with its keyhole.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "t": "@madeira-1",
+   "T": "@madeira",
+   "g": "@madeira-3",
+   "l": "@madeira-2",
+   "L": "@madeira-1",
+   "R": "@madeira-3",
+   "s": "@madeira-escura-3",
+   "S": "@madeira-escura-4",
+   "m": "@ferro-1",
+   "n": "@ferro+1",
+   "y": "@milho",
+   "Y": "@milho+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........mmTTTTTTTTTTmm.........",
+   ".......TTnmTTTTTTTTTTnmTT.......",
+   ".....tTTTnmTTTTTTTTTTnmTTTt.....",
+   "....tttttnmttttttttttnmttttt....",
+   "....tggggnmggggggggggnmggggt....",
+   "....tttttnmtttYyyytttnmttttt....",
+   "....tttttnmtttYyyytttnmttttt....",
+   "....sssssnmsssYyyysssnmsssss....",
+   "....LLlllnmlllYSSylllnmlllRR....",
+   "....LLlllnmlllYSSylllnmlllRR....",
+   "....LLlllnmlllYyyylllnmlllRR....",
+   "....LLlllnmlllyyyylllnmlllRR....",
+   "....LLgggnmggggggggggnmgggRR....",
+   "....LLlllnmllllllllllnmlllRR....",
+   "....LLlllnmllllllllllnmlllRR....",
+   "....LLlllnmllllllllllnmlllRR....",
+   "....LLgggnmggggggggggnmgggRR....",
+   "....LLlllnmllllllllllnmlllRR....",
+   "....LLlllnmllllllllllnmlllRR....",
+   "....LLSSSmmSSSSSSSSSSmmSSSRR....",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -140,6 +140,29 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
 })
 
+test('the Baú beside the house keeps a stack from the Bolsa and gives it back (#410)', async ({ page }) => {
+  await openGame(page, startingAt(12.5, 16.5))
+  // A point on the chest's sprite, right of the door step, a little above its foot.
+  await tapTile(page, 13.2, 14.4)
+  const open = await bubbleOf(page, 'chest')
+  await page.mouse.click(open.x, open.y)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === 0 && window.__ff2!.bagStacks().length > 0)
+  const first = (await api(page, () => window.__ff2!.bagStacks()))[0]!
+  const cell = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
+  await page.mouse.click(cell.x, cell.y)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  const kept = await api(page, () => window.__ff2!.player().chest)
+  expect(kept).toEqual([{ itemId: first.itemId, quality: first.quality, qty: first.qty }])
+  // The Baú's tab lists it; a tap gives it back to the Bolsa.
+  const tab = await settled(page, (i) => window.__ff2!.bagTabOnPage(i), 1)
+  await page.mouse.click(tab.x, tab.y)
+  await page.waitForFunction(() => window.__ff2!.bagTab() === 1)
+  const back = await settled(page, (i) => window.__ff2!.bagCellOnPage(i), 0)
+  await page.mouse.click(back.x, back.y)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  expect(await api(page, () => window.__ff2!.player().chest)).toEqual([])
+})
+
 test("Pular ends Tio Cedinho's tour for good (#137)", async ({ page }) => {
   const errors = await openGame(page, 'debug&tour')
   await page.waitForFunction(() => window.__ff2!.tour().step === 'plantar' && window.__ff2!.tour().hand)

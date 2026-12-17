@@ -61,6 +61,7 @@ export interface DebugApi {
     xp: number
     canCharges: number
     inventory: { itemId: string; quality: number; qty: number }[]
+    chest: { itemId: string; quality: number; qty: number }[]
     /** What waits in the shipping box for the midnight collection. */
     shipping: { itemId: string; quality: number; qty: number }[]
     /** The garden inside the fence, in plots. */
@@ -213,6 +214,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         xp: doc.progress.xp,
         canCharges: doc.tools.canCharges,
         inventory: doc.inventory.map((stack) => ({ ...stack })),
+        chest: doc.chest.map((stack) => ({ ...stack })),
         shipping: doc.shipping.items.map((stack) => ({ ...stack })),
         garden: { ...doc.garden },
         tourStep: doc.tour.step,

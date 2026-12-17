@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import {
+  COUNT_FONT_KEY,
   ICONS_KEY,
   NAME_FONT_INFO_KEY,
   NAME_FONT_KEY,
@@ -20,6 +21,7 @@ import {
 import { fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp } from '../kit/feel'
+import { CountBadge } from '../kit/pressedSlot'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
 import { addScreenText } from '../paperSlice'
@@ -30,6 +32,8 @@ export interface SheetTab {
   iconId: string
   title: string
   titleIcon?: string
+  /** A number on the closed tab's icon, in the bag's count digits (the Baú's two sides, #410: what each holds). */
+  badge?: string
 }
 
 /** What the sheet's owner draws on the paper. */
@@ -52,6 +56,8 @@ interface TabParts {
   icon: Phaser.GameObjects.Image
   title: Phaser.GameObjects.BitmapText
   titleIcon: Phaser.GameObjects.Image
+  /** The closed tab's number (SheetTab.badge). */
+  badge: CountBadge
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
@@ -168,6 +174,12 @@ export class BagSheet {
     return (
       this.sheet.owns(gameObject) || this.tabs.some((tab) => tab.paper === gameObject || tab.openPaper === gameObject)
     )
+  }
+
+  /** The top of the tabs shown on the screen (the open one stands highest): what sits on the sheet sits above it. */
+  get tabsTop(): number {
+    const tops = this.tabs.flatMap((tab) => [tab.paper, tab.openPaper].filter((p) => p.visible).map((p) => p.y))
+    return tops.length ? Math.min(...tops) : this.frame.y
   }
 
   /** The sheet's top on the screen with its tabs (and its middle): what opens above it keeps clear of them. */
@@ -298,6 +310,8 @@ export class BagSheet {
       parts.title.setPosition(cursor, middle - Math.round(parts.title.height / 2)).setAlpha(a)
       cursor += parts.title.width + tab.iconGap
       parts.titleIcon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
+      const out = tab.badgeOut
+      parts.badge.placeBottomRight(parts.icon.x + ICON_SIZE + out, parts.icon.y + ICON_SIZE + out, a)
       tabX += shown.width + tab.gap
     })
 
@@ -397,7 +411,9 @@ export class BagSheet {
       parts.icon.setVisible(tab !== undefined)
       parts.title.setVisible(tab !== undefined && isOpen)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
+      parts.badge.setVisible(tab?.badge !== undefined && !isOpen)
       if (!tab) return
+      parts.badge.setText(tab.badge ?? '')
       parts.icon.setFrame(iconFrame(this.scene, tab.iconId))
       parts.title.setText(isOpen ? tab.title : '')
       if (tab.titleIcon) parts.titleIcon.setFrame(iconFrame(this.scene, tab.titleIcon))
@@ -452,7 +468,8 @@ export class BagSheet {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + BAG_LAYER.badge)
-    return { paper, openPaper, icon, title, titleIcon }
+    const badge = new CountBadge(this.scene, UI_DEPTH + BAG_LAYER.badge + 1, { fontKey: COUNT_FONT_KEY })
+    return { paper, openPaper, icon, title, titleIcon, badge }
   }
 
   /** The open tab's height: the tab picture without its rounded foot. */
@@ -484,6 +501,7 @@ export class BagSheet {
       parts.icon.setVisible(tab !== undefined)
       parts.title.setVisible(tab !== undefined && i === this.active)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && i === this.active)
+      parts.badge.setVisible(tab?.badge !== undefined && i !== this.active)
     })
     if (!shown) this.content = undefined
   }
