@@ -276,9 +276,6 @@ export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, clo
 /** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
 export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
 
-/** The visitor's line under the HUD saying whose farm this is (below the notices' row). */
-export const VISIT_LABEL = { top: atDensity(66) } as const
-
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the
  * touched spot lifted this far, pulled this far towards the screen's middle, and kept this far inside its edges.

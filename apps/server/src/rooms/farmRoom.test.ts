@@ -72,6 +72,7 @@ import {
   type FriendNotice,
   VISITOR_EVENT,
   type VisitorNotice,
+  visitorEntry,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -328,10 +329,11 @@ describe('farm room', () => {
       // The owner on the farm is told who came (#169).
       expect(await visits.next()).toEqual({ event: VISITOR_EVENT.arrived, name: 'Mané' })
 
-      // The visitor comes in at the farm's entrance, like a farmer back from the village.
-      const gate = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
+      // The visitor comes in at the farm's entrance, seated just inside its gate (#168).
+      const gate = visitorEntry(world.map.spawns.get(MAP_SPAWN.farmFromVillage)!, world.map.doors[0], () => true)
       const arrived = stateOf(ownerRoom).farmers.get(visitorRoom.sessionId)!
-      expect({ x: arrived.x, y: arrived.y }).toEqual({ x: gate.x, y: gate.y })
+      expect(arrived.x).toBeCloseTo(gate.x)
+      expect(arrived.y).toBeCloseTo(gate.y)
 
       const names = [...stateOf(visitorRoom).farmers.values()].map((f) => [f.name, f.owner])
       expect(names).toContainEqual(['Zeca', true])
@@ -1142,11 +1144,21 @@ describe('village rooms', () => {
       const trips = inbox<TravelReply>(visit, TRAVEL_MSG.traveled)
       const entrance = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
       await until(() => stateOf(visit).farmers?.get(visit.sessionId) !== undefined)
+      const walkTo = async (to: number) => {
+        const from = stateOf(visit).farmers.get(visit.sessionId)!.y
+        const step = Math.sign(to - from) * 0.3
+        for (let y = from + step; Math.abs(to - y) > 0.15; y += step) {
+          await new Promise((r) => setTimeout(r, 120))
+          visit.send(FARM_MSG.move, { x: entrance.x, y, facing: step > 0 ? 'down' : 'up', moving: true })
+        }
+        await until(() => Math.abs(stateOf(visit).farmers.get(visit.sessionId)!.y - to) < 0.5)
+      }
 
-      // From the entrance the gate is out of reach: refused, and the guest stays.
+      // Walked in to the entrance, the gate is out of reach: refused, and the guest stays.
+      await walkTo(entrance.y)
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
-      // Walked up to the gate (steps at walking pace), the door takes them home, not to the village.
+      // Walked back to the gate (steps at walking pace), the door takes them home, not to the village.
       const gate = gateOf(world.map)
       for (let y = entrance.y + 0.3; y < gate.y - 1; y += 0.3) {
         await new Promise((r) => setTimeout(r, 120))

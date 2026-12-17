@@ -9,29 +9,30 @@ export interface GateArrivalParts {
   /** The gate's pieces (the door's posts and boards). */
   gates: readonly Phaser.GameObjects.Image[]
   door: MapDoor
-  /** Where the visitor stands on arrival (the farm's entrance). */
-  spawn: Vec2
+  /** The farm's entrance: the visitor walks in from the gate past it. */
+  entrance: Vec2
   play(id: string): void
   walkTo(u: number, v: number): void
 }
 
 /**
- * A visitor comes onto a friend's farm through the gate (#168): the gate squashes as it opens, to its sound, and the
- * visitor steps in from the entrance, away from the gate, so they walk in facing the farm.
+ * A visitor comes onto a friend's farm through the gate (#168): they appear just inside it, the gate squashes as it
+ * opens, to its sound, and they walk in past the entrance, facing the farm.
  */
 export function playGateArrival(parts: GateArrivalParts): void {
-  const { scene, gates, door, spawn } = parts
+  const { scene, gates, door, entrance } = parts
   parts.play(SOUND.gate)
   for (const gate of gates) {
-    const scaleX = gate.scaleX
+    const { scaleX, scaleY } = gate
     scene.tweens.add({
       targets: gate,
       scaleX: { from: scaleX * VISIT_ARRIVAL.gateSquashX, to: scaleX },
+      scaleY: { from: scaleY * VISIT_ARRIVAL.gateStretchY, to: scaleY },
       duration: VISIT_ARRIVAL.gateMs,
       ease: 'Back.easeOut',
     })
   }
-  const inward = stepInFrom(doorCentre(door, vec2()), spawn, VISIT_ARRIVAL.stepInTiles)
+  const inward = stepInFrom(doorCentre(door, vec2()), entrance, VISIT_ARRIVAL.stepInTiles)
   parts.walkTo(inward.x, inward.y)
 }
 

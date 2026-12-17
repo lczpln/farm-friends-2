@@ -177,7 +177,8 @@ export const FRIENDS_TEXT = {
  * its sound, and the visitor steps this far in from the entrance, facing in.
  */
 export const VISIT_ARRIVAL = {
-  gateSquashX: 0.85,
-  gateMs: 200,
+  gateSquashX: 0.7,
+  gateStretchY: 1.12,
+  gateMs: 320,
   stepInTiles: 1,
 } as const

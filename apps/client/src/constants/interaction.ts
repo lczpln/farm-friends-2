@@ -129,7 +129,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'semente',
   'crate-buy': 'semente',
   travel: 'mapa',
-  'go-home': 'seta-esquerda',
+  'go-home': 'casa',
   'grow-garden': 'cerca',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

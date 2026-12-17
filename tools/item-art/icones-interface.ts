@@ -45,6 +45,41 @@ function amigos(): Canvas {
   return c
 }
 
+/** A small farmhouse seen from the front: whitewashed walls, a tiled roof, a wooden door (#168 Voltar). */
+function casa(): Canvas {
+  const c = canvas()
+  shape(
+    c,
+    [
+      [7, 15],
+      [25, 15],
+      [25, 28],
+      [7, 28],
+    ],
+    'algodao',
+    -1,
+  )
+  shape(
+    c,
+    [
+      [16, 3],
+      [29, 16],
+      [3, 16],
+    ],
+    'telhado',
+  )
+  const rect = (x: number, y: number, w: number, h: number): Pt[] => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+  ]
+  shape(c, rect(13, 20, 6, 8), 'madeira', -1)
+  shape(c, rect(20, 18, 3, 3), 'agua', 1)
+  put(c, 17, 24, 'ferro', 2)
+  return c
+}
+
 /** A boot print pressed into the ground: a sole with tread lines and a heel apart from it. */
 function print(c: Canvas, x: number, y: number): void {
   const sole: Pt[] = [
@@ -585,6 +620,7 @@ export const ICONS: readonly Icon[] = [
   ['bolsa', 'Bolsa', bolsa],
   ['broto', 'Plantar', broto],
   ['carta', 'Cartas', carta],
+  ['casa', 'Voltar para casa', casa],
   ['cesta', 'Colher', cesta],
   ['coracao', 'Carinho', coracao],
   ['energia', 'Energia', energia],
