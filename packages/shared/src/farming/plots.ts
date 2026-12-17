@@ -1,5 +1,5 @@
 import { ENERGY_COST, fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
-import { GROUND_TERRAIN } from '../ground/constants'
+import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
@@ -10,12 +10,12 @@ import { priceAtQuality } from '../quality/quality'
 import { careOf, rollQuality, seasonStarCap } from '../quality/harvestQuality'
 import { tileKey, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import {
+  canRewater,
   grownMsAt,
   isRipe,
-  isTileWet,
   NORMAL_GROWTH,
-  REWATER_BELOW_SHARE,
   settleGrowth,
+  soilWaterOf,
   wateringLastsMs,
   wetMsOf,
   type GrowthSpeed,
@@ -157,7 +157,7 @@ export function plantSeed(ctx: FarmContext, u: number, v: number, seedId: string
 export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const tile = tileOf(ctx, u, v)
   if (!tile.tilled) return FARM_REFUSAL.notTilled
-  if (tile.wetUntil - ctx.now >= wateringLastsMs(sheetOf(tile)) * REWATER_BELOW_SHARE) return FARM_REFUSAL.stillWet
+  if (!canRewater(tile, sheetOf(tile), ctx.now)) return FARM_REFUSAL.stillWet
   if (ctx.doc.tools.canCharges < 1) return FARM_REFUSAL.canEmpty
   if (!hasEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)) return FARM_REFUSAL.noEnergy
   return null
@@ -173,7 +173,7 @@ export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal |
   spendEnergy(ctx.doc.energy, ENERGY_COST.water, ctx.now)
   ctx.doc.tools.canCharges -= 1
   tile.wetUntil = ctx.now + wateringLastsMs(sheet)
-  ctx.ground.setWet(u, v, true)
+  ctx.ground.setWater(u, v, SOIL_WATER.wet)
   return null
 }
 
@@ -279,7 +279,7 @@ export function buySeed(doc: PlayerDoc, seedId: string, qty: number): FarmRefusa
 // --- Ground in step with the doc ----------------------------------------------------------------------------------
 
 /**
- * Lays the doc's tiles onto the ground read from the map (tilled cells, wet now or not). Returns the cells whose
+ * Lays the doc's tiles onto the ground read from the map (tilled cells, their water now). Returns the cells whose
  * look changed, for the caller to redraw.
  */
 export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs): { u: number; v: number }[] {
@@ -289,8 +289,8 @@ export function applyTilesToGround(ground: Ground, doc: PlayerDoc, now: EpochMs)
     let touched = false
     if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled)
       touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
-    const wet = tile.tilled && isTileWet(tile, now)
-    if (ground.isWet(u, v) !== wet) touched = ground.setWet(u, v, wet) || touched
+    const water = soilWaterOf(tile, sheetOf(tile), now)
+    if (ground.waterAt(u, v) !== water) touched = ground.setWater(u, v, water) || touched
     if (touched) changed.push({ u, v })
   }
   return changed

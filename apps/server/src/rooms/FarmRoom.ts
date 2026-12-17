@@ -532,7 +532,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     // Assigning equal values sends nothing: the schema only encodes real changes.
     plot.tilled = view.tilled
-    plot.wet = view.wet
+    plot.water = view.water
     plot.cropId = view.cropId
     plot.stage = view.stage
   }

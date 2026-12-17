@@ -2,7 +2,7 @@ import type { GroundTileData, GroundTilesetData } from './GroundTileset'
 
 /**
  * A small tileset shaped like atelier's export, for tests: every corner combination of at most two terrains, at
- * every place of the period block, plus a `molhada` state tile for every tile that holds `terra-arada`.
+ * every place of the period block, plus a `molhada` and a `secando` state tile for every tile that holds `terra-arada`.
  */
 export function makeTestTilesetData(terrains: readonly string[], period = 2): GroundTilesetData {
   const tiles: GroundTileData[] = []
@@ -25,12 +25,14 @@ export function makeTestTilesetData(terrains: readonly string[], period = 2): Gr
       }
     }
   }
-  const molhada: Record<string, number> = {}
+  const stateOf: Record<string, Record<string, number>> = { molhada: {}, secando: {} }
   for (const tile of [...tiles]) {
     if (!tile.corners.includes('terra-arada')) continue
-    const index = tiles.length
-    tiles.push({ ...tile, index, state: 'molhada', base: tile.index })
-    molhada[String(tile.index)] = index
+    for (const [state, byBase] of Object.entries(stateOf)) {
+      const index = tiles.length
+      tiles.push({ ...tile, index, state, base: tile.index })
+      byBase[String(tile.index)] = index
+    }
   }
   const columns = 8
   const count = tiles.length
@@ -39,5 +41,5 @@ export function makeTestTilesetData(terrains: readonly string[], period = 2): Gr
     tile.col = place % columns
     tile.row = Math.floor(place / columns)
   }
-  return { tileset: 'chao', tileArt: [32, 16], columns, terrains, period, tiles, stateOf: { molhada } }
+  return { tileset: 'chao', tileArt: [32, 16], columns, terrains, period, tiles, stateOf }
 }

@@ -2,6 +2,7 @@ import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
 import type { PlayerCommand } from '../commands/farmCommand'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import type { SoilWater } from '../ground/constants'
 
 /**
  * The farm room's messages (Colyseus, M3). One room per farm: the owner and visitors see each other walk; only the
@@ -177,7 +178,8 @@ export interface FarmerView {
 
 export interface PlotView {
   tilled: boolean
-  wet: boolean
+  /** How wet it shows (SoilWater: dry, drying or wet). */
+  water: SoilWater
   /** '' when empty. */
   cropId: string
   /** The crop's stage name (its atelier frame suffix), '' when empty. */

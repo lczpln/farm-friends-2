@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GROUND_TERRAIN } from './constants'
+import { GROUND_STATE, GROUND_TERRAIN, SOIL_WATER } from './constants'
 import { Ground } from './Ground'
 import { GroundTileset } from './GroundTileset'
 import { makeTestTilesetData } from './testTileset'
@@ -68,8 +68,8 @@ describe('Ground', () => {
     const ground = new Ground(tileset, 5, 5)
     ground.setCell(2, 2, GROUND_TERRAIN.tilled)
     const dryBorder = ground.tileAt(1, 2)
-    expect(ground.setWet(0, 0, true)).toBe(false)
-    expect(ground.setWet(2, 2, true)).toBe(true)
+    expect(ground.setWater(0, 0, SOIL_WATER.wet)).toBe(false)
+    expect(ground.setWater(2, 2, SOIL_WATER.wet)).toBe(true)
     expect(ground.isWet(2, 2)).toBe(true)
     expect(ground.tileAt(1, 2)).not.toBe(dryBorder)
     expect(ground.tileAt(0, 0)).toBe(new Ground(tileset, 5, 5).tileAt(0, 0))
@@ -88,7 +88,7 @@ describe('Ground', () => {
     const dryGrassCorner = ground.tileAt(1, 1)
     const dryFarBorder = ground.tileAt(4, 2)
 
-    expect(ground.setWet(2, 2, true)).toBe(true)
+    expect(ground.setWater(2, 2, SOIL_WATER.wet)).toBe(true)
 
     expect(ground.tileAt(2, 2)).not.toBe(dryWatered)
     expect(ground.tileAt(3, 2)).toBe(drySidePlot)
@@ -96,6 +96,47 @@ describe('Ground', () => {
     expect(ground.tileAt(1, 2)).not.toBe(dryGrassSide)
     expect(ground.tileAt(1, 1)).not.toBe(dryGrassCorner)
     expect(ground.tileAt(4, 2)).toBe(dryFarBorder)
+  })
+
+  it('shows a drying plot in its own tile, its grass border drying, and the wetter plot on a shared border', () => {
+    const ground = new Ground(tileset, 8, 6)
+    ground.setCell(2, 2, GROUND_TERRAIN.tilled)
+    ground.setCell(3, 2, GROUND_TERRAIN.tilled)
+    const tilled = [TILLED, TILLED, TILLED, TILLED]
+    const dryBorder = ground.tileAt(1, 2)
+
+    expect(ground.setWater(2, 2, SOIL_WATER.drying)).toBe(true)
+    expect(ground.waterAt(2, 2)).toBe(SOIL_WATER.drying)
+    expect(ground.isWet(2, 2)).toBe(false)
+    expect(ground.tileAt(2, 2)).toBe(tileset.tileFor(tilled, 2, 2, GROUND_STATE.drying))
+    expect(ground.tileAt(2, 2)).not.toBe(tileset.tileFor(tilled, 2, 2))
+    expect(ground.tileAt(2, 2)).not.toBe(tileset.tileFor(tilled, 2, 2, GROUND_STATE.wet))
+    // The grass cell on its left: its right and bottom corners are the plot's.
+    expect(ground.tileAt(1, 2)).toBe(tileset.tileFor([GRASS, TILLED, GRASS, TILLED], 1, 2, GROUND_STATE.drying))
+    expect(ground.tileAt(1, 2)).not.toBe(dryBorder)
+
+    // The grass row above touches both plots: it shows the wetter one.
+    ground.setWater(3, 2, SOIL_WATER.wet)
+    const above = ground.tileAt(2, 1)
+    ground.setWater(3, 2, SOIL_WATER.dry)
+    expect(above).not.toBe(ground.tileAt(2, 1))
+  })
+
+  it('gives a neighbouring plot neither the drying nor the wet look (#119 holds for drying)', () => {
+    const ground = new Ground(tileset, 6, 6)
+    ground.setCell(2, 2, GROUND_TERRAIN.tilled)
+    ground.setCell(3, 2, GROUND_TERRAIN.tilled)
+    ground.setCell(3, 3, GROUND_TERRAIN.tilled)
+    const drySide = ground.tileAt(3, 2)
+    const dryDiagonal = ground.tileAt(3, 3)
+    for (const water of [SOIL_WATER.drying, SOIL_WATER.wet]) {
+      ground.setWater(2, 2, water)
+      expect(ground.tileAt(3, 2)).toBe(drySide)
+      expect(ground.tileAt(3, 3)).toBe(dryDiagonal)
+    }
+    // A drying plot beside a wet one keeps its own drying look.
+    ground.setWater(3, 2, SOIL_WATER.drying)
+    expect(ground.tileAt(3, 2)).toBe(tileset.tileFor([TILLED, TILLED, TILLED, TILLED], 3, 2, GROUND_STATE.drying))
   })
 
   it('reads corners back from laid tiles and reports cells that disagree', () => {
