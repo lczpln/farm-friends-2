@@ -330,7 +330,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       farmer,
       command,
       POSITION_SLACK_TILES,
-      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId)?.position,
+      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId, this.deps.now())?.position,
       this.signFoot(),
     )
     if (placeRefusal) {
@@ -522,6 +522,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
+    if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
     const answered = sender ?? this.ownerClient()
@@ -591,7 +592,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     return { type: FARM_COMMAND.tick, farmers }
   }
 
-  /** Rocks grew by themselves: visitors see them and everyone walks round them. */
+  /** Rocks grew by themselves or a tree seed was planted: visitors see them and everyone walks round them. */
   private grew(ids: readonly number[]): void {
     const now = this.deps.now()
     for (const id of ids) this.setWild(id, now)
@@ -605,8 +606,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     this.state.robbable = victimRefusal(this.farm.doc, now) === null
-    // Twigs fall again and stumps grow back with time, the map's own stumps too (#149).
-    for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) this.setWild(id, now)
+    // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
+    let grownChanged = false
+    for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {
+      if (this.setWild(id, now) && isGrownWildId(id)) grownChanged = true
+    }
+    // A planted seed that became a tree now blocks its footprint.
+    if (grownChanged) this.refreshCollision()
   }
 
   /** A blow landed: what stands there now, and the ground it frees once cleared away. */
@@ -615,14 +621,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.refreshCollision()
   }
 
-  private setWild(pieceId: number, now: number): void {
+  /** Shows what stands on a wild piece now; returns whether its stage changed. */
+  private setWild(pieceId: number, now: number): boolean {
     // A thing that grew by itself and was cleared away is gone from the doc: gone from the view too.
     if (isGrownWildId(pieceId) && !this.farm.doc.wilds[pieceId]) {
-      this.state.wilds.delete(String(pieceId))
-      return
+      return this.state.wilds.delete(String(pieceId))
     }
-    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId)
-    if (!spot) return
+    const spot = wildSpotOf(this.farm.doc, this.world.wilds, pieceId, now)
+    if (!spot) return false
     const stage = wildNow(this.farm.doc, this.farm.ground, spot, now).stage ?? ''
     const at = placeOfWild(this.farm.doc, pieceId)
     const view = this.state.wilds.get(String(pieceId))
@@ -631,13 +637,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
         String(pieceId),
         new WildViewState({ stage, moved: at !== null, u: at?.u ?? 0, v: at?.v ?? 0 }),
       )
-      return
+      return true
     }
+    const changed = view.stage !== stage
     // Assigning equal values sends nothing: the schema only encodes real changes.
     view.stage = stage
     view.moved = at !== null
     view.u = at?.u ?? 0
     view.v = at?.v ?? 0
+    return changed
   }
 
   private refreshCollision(): void {

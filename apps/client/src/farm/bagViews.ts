@@ -7,6 +7,7 @@ import {
   itemInfo,
   priceAtQuality,
   shippingValue,
+  TREE_SEED,
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
@@ -66,8 +67,11 @@ export function createBagView(doc: PlayerDoc): BagView {
   }
 }
 
-/** The views the bag panel shows on the farm, as rules on the player doc. */
-export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmBagViews {
+/**
+ * The views the bag panel shows on the farm, as rules on the player doc. On the farm the Bolsa also hands out what is
+ * used on the ground: a second tap on the tree seed takes it into the hand to plant (#150).
+ */
+export function createFarmBagViews(session: FarmSession, play: PlaySound, holdTreeSeed: () => void): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
   const send = (command: PlayerCommand, sound: string) => {
@@ -75,7 +79,13 @@ export function createFarmBagViews(session: FarmSession, play: PlaySound): FarmB
   }
   const stack = (entry: ItemStack) => ({ itemId: entry.itemId, qty: entry.qty, quality: entry.quality })
 
-  const bag = createBagView(doc)
+  const bag: BagView = {
+    ...createBagView(doc),
+    selectToAct: true,
+    onTap: (entry) => {
+      if (entry.itemId === TREE_SEED.id && entry.quality === 0) holdTreeSeed()
+    },
+  }
   const toShip: BagView = {
     tabIcon: BAG_TAB_ICON.toShip,
     title: () => HUD_TEXT.sell,

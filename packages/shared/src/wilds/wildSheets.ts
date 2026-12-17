@@ -23,6 +23,12 @@ export const WILD_FRAME = {
   stump: 'toco',
   /** A stump with a sapling growing from it: about 2 days before it is a tree again (#149, art #151). */
   stumpSapling: 'toco_muda',
+  /** A tree seed just planted on grass (#150, art #151): a mound with the seed's top showing. */
+  seedHole: 'arvore-cova',
+  /** The planted seed's sprout: more than 2 days before it is a tree (#150). */
+  seedSprout: 'arvore-broto',
+  /** The planted seed's sapling: about 2 days before it is a tree, the same cue as a stump's (#150). */
+  seedSapling: 'arvore_muda',
   twigs: 'gravetos',
   smallRock: 'rocha_pequena',
   bigRock: 'rocha_grande',
@@ -76,6 +82,15 @@ export interface WildSheet {
  */
 export const TREE_STUMP_REGROW_MS = 5 * DAY_MS
 export const TREE_STUMP_SAPLING_AT_MS = 3 * DAY_MS
+/**
+ * A tree seed planted on grass is a tree 8 days later (#150, owner 2026-12-16 "Fecha com 5 e 8"): the hole with the
+ * seed from day 0, the sprout from day 3, the sapling from day 6 (2 days left, as on a stump), no watering.
+ */
+export const TREE_SEED_GROW_MS = 8 * DAY_MS
+export const TREE_SEED_SPROUT_AT_MS = 3 * DAY_MS
+export const TREE_SEED_SAPLING_AT_MS = 6 * DAY_MS
+/** The tree a planted seed grows into: the small tree the starting axe fells. */
+export const TREE_SEED_TREE = WILD_FRAME.smallTree
 /** The tree a stump the farm map starts with grows into (it had no tree felled before it). */
 export const MAP_STUMP_TREE = WILD_FRAME.smallTree
 /** Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). */

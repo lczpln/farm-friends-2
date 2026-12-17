@@ -10,6 +10,10 @@ import {
   isWildFrame,
   MAP_STUMP_TREE,
   TREE_STUMP_REGROW_MS,
+  TREE_SEED_GROW_MS,
+  TREE_SEED_SAPLING_AT_MS,
+  TREE_SEED_SPROUT_AT_MS,
+  TREE_SEED_TREE,
   TREE_STUMP_SAPLING_AT_MS,
   WILD_FRAME,
   wildSheetOf,
@@ -87,31 +91,35 @@ export function wildSpotsOf(map: GameMap): WildSpots {
   return new WildSpots(spots, templates, growthGroundOf(map), map)
 }
 
-/** A thing that grew by itself, as its doc entry has it (its frame is what stands); null once nothing stands. */
-export function grownSpot(id: number, state: WildState): WildSpot | null {
+/**
+ * A thing that grew by itself or was planted, as its doc entry has it at `now` (its frame is what stands: a planted
+ * seed's stage comes from the time, #150); null once nothing stands.
+ */
+export function grownSpot(id: number, state: WildState, now: EpochMs): WildSpot | null {
   if (!state.at || state.stage === null) return null
   const { u, v } = state.at
-  return { id, frame: state.stage, position: { x: u, y: v }, u: Math.floor(u), v: Math.floor(v) }
+  const frame = plantedTreeNow(state, now)?.stage ?? state.stage
+  return { id, frame, position: { x: u, y: v }, u: Math.floor(u), v: Math.floor(v) }
 }
 
-/** The things standing that grew by themselves (#147), in the doc's order. */
-export function grownSpots(doc: PlayerDoc): WildSpot[] {
+/** The things standing that grew by themselves (#147) or were planted (#150), in the doc's order. */
+export function grownSpots(doc: PlayerDoc, now: EpochMs): WildSpot[] {
   const grown: WildSpot[] = []
   for (const [key, state] of Object.entries(doc.wilds)) {
     const id = Number(key)
     if (!isGrownWildId(id)) continue
-    const spot = grownSpot(id, state)
+    const spot = grownSpot(id, state, now)
     if (spot) grown.push(spot)
   }
   return grown
 }
 
 /** Any wild thing by its `wilds` key, where the doc has it standing: a map piece's spot or a thing that grew. */
-export function wildSpotOf(doc: PlayerDoc, spots: WildSpots, id: number): WildSpot | undefined {
+export function wildSpotOf(doc: PlayerDoc, spots: WildSpots, id: number, now: EpochMs): WildSpot | undefined {
   const mapSpot = spots.get(id)
   if (mapSpot) return placedSpot(doc, mapSpot)
   const state = doc.wilds[id]
-  return (isGrownWildId(id) && state && grownSpot(id, state)) || undefined
+  return (isGrownWildId(id) && state && grownSpot(id, state, now)) || undefined
 }
 
 /** A grown thing as a piece on the map: its frame's footprint around its foot (for collision and room to grow). */
@@ -122,9 +130,9 @@ export function grownPiece(spots: WildSpots, spot: WildSpot): MapPiece | undefin
 }
 
 /** The grown things standing, as map pieces (collision blocks their footprints as it does the map's). */
-export function grownPieces(doc: PlayerDoc, spots: WildSpots): MapPiece[] {
+export function grownPieces(doc: PlayerDoc, spots: WildSpots, now: EpochMs): MapPiece[] {
   const pieces: MapPiece[] = []
-  for (const spot of grownSpots(doc)) {
+  for (const spot of grownSpots(doc, now)) {
     const piece = grownPiece(spots, spot)
     if (piece) pieces.push(piece)
   }
@@ -167,6 +175,8 @@ export interface WildNow {
  */
 export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: EpochMs): WildNow {
   const state = doc.wilds[spot.id]
+  const planted = state && plantedTreeNow(state, now)
+  if (planted) return planted
   const stage = state ? state.stage : spot.frame
   const regrowAt = state ? state.regrowAt : regrowAtOfMapStump(doc, spot)
   const grownInto = regrowFrameOf(spot)
@@ -186,6 +196,25 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
 function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
   if (spot.frame !== WILD_FRAME.stump) return null
   return doc.createdAt + TREE_STUMP_REGROW_MS
+}
+
+/**
+ * A planted tree seed as the time makes it (#150): the doc keeps the hole with the seed (`arvore-cova`) and when it is
+ * a tree (`regrowAt`); the sprout shows from day 3, the sapling from day 6 (about 2 days left, like a stump's), the
+ * tree from day 8. Null for anything else.
+ */
+export function plantedTreeNow(state: WildState, now: EpochMs): WildNow | null {
+  if (state.stage !== WILD_FRAME.seedHole || state.regrowAt === null) return null
+  const left = state.regrowAt - now
+  if (left <= 0) return { stage: TREE_SEED_TREE, hits: 0, regrowAt: null }
+  const grown = TREE_SEED_GROW_MS - left
+  const stage =
+    grown >= TREE_SEED_SAPLING_AT_MS
+      ? WILD_FRAME.seedSapling
+      : grown >= TREE_SEED_SPROUT_AT_MS
+        ? WILD_FRAME.seedSprout
+        : WILD_FRAME.seedHole
+  return { stage, hits: 0, regrowAt: state.regrowAt }
 }
 
 /** The doc keeps a stump as a stump: its sapling comes from the time (`wildNow`). */
@@ -214,21 +243,21 @@ export function isWildStandingIn(
   v: number,
   now: EpochMs,
 ): boolean {
-  return wildSpotsInCell(doc, spots, u, v).some((spot) => wildNow(doc, ground, spot, now).stage !== null)
+  return wildSpotsInCell(doc, spots, u, v, now).some((spot) => wildNow(doc, ground, spot, now).stage !== null)
 }
 
 /**
  * The wild things standing in a farm cell now: the map's that stayed, the ones the doc has moved there and the ones
  * that grew there.
  */
-export function wildSpotsInCell(doc: PlayerDoc, spots: WildSpots, u: number, v: number): WildSpot[] {
+export function wildSpotsInCell(doc: PlayerDoc, spots: WildSpots, u: number, v: number, now: EpochMs): WildSpot[] {
   const here: WildSpot[] = []
   for (const spot of spots.inCell(u, v)) if (!doc.wilds[spot.id]?.at) here.push(spot)
   for (const [key, state] of Object.entries(doc.wilds)) {
     if (!state.at || Math.floor(state.at.u) !== u || Math.floor(state.at.v) !== v) continue
     const id = Number(key)
     const spot = spots.get(id)
-    const found = spot ? placeSpot(spot, state.at) : isGrownWildId(id) ? grownSpot(id, state) : null
+    const found = spot ? placeSpot(spot, state.at) : isGrownWildId(id) ? grownSpot(id, state, now) : null
     if (found) here.push(found)
   }
   return here
