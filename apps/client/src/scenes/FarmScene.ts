@@ -35,6 +35,7 @@ import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
+import { TreeRoomHint } from '../farm/TreeRoomHint'
 import { FarmWorkFlow } from '../farm/FarmWorkFlow'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { CONNECTION_TEXT, RECONNECT_AFTER_MS } from '../constants/net'
@@ -47,6 +48,7 @@ import { joinFarmRoom } from '../net/joinRoom'
 import { reloadIfOutdated } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
+import { SmeltDelivery } from '../farm/SmeltDelivery'
 import { DaniloOnFarm } from '../farm/DaniloOnFarm'
 import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
@@ -121,6 +123,8 @@ export class FarmScene extends Phaser.Scene {
   private thefts: FarmThefts | undefined
   /** Danilo's midnight round, his lines and his note (on the farm room only). */
   private danilo: DaniloOnFarm | undefined
+  /** Bars smelted at Dona Cida's forge, told once the farm is shown (#173). */
+  private smeltDelivery: SmeltDelivery | undefined
   /** Tio Cedinho's first-day tour (#137), on the owner's farm only. */
   private tour: CedinhoTour | undefined
   private visitorPlots: VisitorPlots | undefined
@@ -341,6 +345,16 @@ export class FarmScene extends Phaser.Scene {
       this.plots?.refresh()
       this.clearing?.sync()
     })
+    if (session.canWork) {
+      this.smeltDelivery = new SmeltDelivery(this, {
+        smelted: () => session.store.doc.forge.smelted,
+        read: () => session.run({ type: 'readSmelt' }),
+        // The HUD is built after the farm's world: reach it when a delivery is told.
+        say: (text, iconId) => this.ui.toast.show(text, iconId),
+        play: (id) => this.ui.audio.play(id),
+        pulseBag: () => this.ui.bag.pulseButton(),
+      })
+    }
     session.on('paid', (reis) => this.danilo?.paid(reis))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
@@ -375,7 +389,7 @@ export class FarmScene extends Phaser.Scene {
     this.work = new WorkQueue(this, this.player, this.map.collision, (job) => this.workFlow.perform(job))
     this.painter = new SoilPainter(
       (cell, action, seedId, fromDrag) => this.workFlow.markCell(cell, action, seedId, fromDrag),
-      (cell) => this.workFlow.isFieldCell(cell),
+      (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
       session,
@@ -386,6 +400,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       bubbles: this.bubbles,
       putToolAway: () => this.touch.putToolAway(),
+      holdTreeSeed: () => this.touch.holdTreeSeed(),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
     })
@@ -522,6 +537,7 @@ export class FarmScene extends Phaser.Scene {
       space: this.space,
       costTag: this.ui.costTag,
       pulseGardenSign: () => this.gardenGate?.pulse(),
+      treeRoom: new TreeRoomHint(this),
     })
     this.touch = new FarmTouch({
       scene: this,
@@ -730,6 +746,7 @@ export class FarmScene extends Phaser.Scene {
     this.remoteFarmers?.update()
     this.thefts?.update()
     this.danilo?.update()
+    if (this.mapIn) this.smeltDelivery?.update()
     this.gardenGate?.update()
     this.tour?.update()
     if (this.player.stepLanded) {

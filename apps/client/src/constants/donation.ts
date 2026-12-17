@@ -1,4 +1,5 @@
 import { atDensity, type DonationAmount, type VillageGoalId } from '@ff2/shared'
+import { LEVEL_UP } from './levelUp'
 import { FEEL, PAPER_INK } from './ui'
 
 /** The chapel's donation paper (#174): what it says. */
@@ -53,5 +54,61 @@ export const DONATION_FEEL = {
   flight: { ms: FEEL.flyMs, arc: FEEL.flyArc, endScale: 0.5 },
   rattle: { px: atDensity(1), swings: 3, ms: 240 },
   /** A goal reached: the next goal's name and count swell from their middle, the name flashing gold. */
+  /** A note in the player's total row swells this little once: it is nearly as wide as the paper. */
+  noteSwell: 1.06,
   goalReached: { scale: 1.2, ms: 220, swells: 2, flash: DONATION_LOOK.barColours.fill },
+} as const
+
+/** The chapel's Golden Book (#175): what it says. Places and tiers are pictures (medals, a star), not words. */
+export const GOLDEN_BOOK_TEXT = {
+  title: 'Livro de Ouro',
+  place: (place: number) => `${place}`,
+  tier: (tier: number) => `${tier}`,
+  empty: 'Nenhum nome escrito ainda',
+  own: (place: number) => `Seu lugar: ${place}`,
+  /** The reader's name is not written yet: what their own total still needs. */
+  notYet: (reis: string) => `Faltam ${reis} réis`,
+  /** On the donation paper (or a toast when it is closed) when a gift writes the name. */
+  written: 'Seu nome está no Livro!',
+} as const
+
+export const GOLDEN_BOOK_ICON = 'livro-ouro'
+export const GOLDEN_BOOK_BACK_ICON = 'seta-esquerda'
+/** The first three places wear a medal (gold, silver, bronze); every tier shows as a star with its number. */
+export const GOLDEN_BOOK_PLACE_ICONS = ['medalha-ouro', 'medalha-prata', 'medalha-bronze'] as const
+export const GOLDEN_BOOK_TIER_ICON = 'estrela'
+
+/** How the book's paper looks (screen px designed at density 1): it opens where the donation paper stood. */
+export const GOLDEN_BOOK_LOOK = {
+  /** The plank under the amounts that opens it: the book on wood, as wide as an amount's. */
+  openButton: { w: atDensity(36), h: atDensity(20) },
+  /**
+   * A tier's digits sit this far below the star icon's middle: a five-point star's body (where the arms meet) lies
+   * under its box's middle, and digits centred on the box poked over the top arm (Lucas 2026-12-17).
+   */
+  starDigitDrop: atDensity(1),
+  /** The menu parchment warmed towards gold: a page of the book, not a notice. */
+  pageTint: 0xffe6a6,
+  /** A row: an icon's height (icons are 32 px), the place cell as wide as one. */
+  rowHeight: atDensity(17),
+  rowGap: atDensity(1),
+  /** Rows reach closer to the page's edges than the paper's text, so a 15-letter name fits. */
+  rowPadding: atDensity(5),
+  cellGap: atDensity(3),
+  /** The reader's row: a light band behind it. */
+  ownBand: { colour: 0xfff4cf, alpha: 0.9, inset: atDensity(2) },
+  /** Between the list and the reader's own line. */
+  ownGap: atDensity(5),
+  /** The back arrow sits on the paper's top left corner, this far in. */
+  backInset: atDensity(3),
+  titleGap: atDensity(4),
+} as const
+
+/** A new Golden Book tier (#175): the book pops up over the box like a level-up unlock, holds, then fades. */
+export const GOLDEN_BOOK_FEEL = {
+  pop: { liftPx: atDensity(22), scale: LEVEL_UP.unlockIconScale, ms: LEVEL_UP.unlockPopMs },
+  holdMs: 900,
+  fadeMs: 300,
+  /** Draw order above the donation paper's (its buttons are +2). */
+  overPaper: 3,
 } as const

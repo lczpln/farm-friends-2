@@ -1,0 +1,32 @@
+/**
+ * The village's order board (#194, Lucas 2026-12-14; docs/design/village.md "Procura-se"): every Brasília day from
+ * 05:00 each player finds 2 or 3 orders on the `mural`, one per NPC, each for one item they can produce at their
+ * Nível. Delivered at any hour; unmet ones just vanish at 05:00.
+ */
+export const ORDERS = {
+  /** Orders a day: drawn between these, both included. */
+  perDay: { min: 2, max: 3 },
+  /** An order pays this many times the shipping box's price of what it asks for (plain quality). */
+  payFactor: 1.5,
+  /** The day's orders together pay at most this share of a day's income at the player's Nível (DAY). */
+  dayIncomeShare: 0.25,
+  /** The board turns at this Brasília hour, with the village bell. */
+  dayStartHour: 5,
+  /**
+   * Most units one order asks for (variety, not volume): crops by harvests of that crop (its units each), fish and
+   * materials by count.
+   */
+  maxHarvests: 2,
+  maxFish: 3,
+  maxMaterials: 20,
+  /**
+   * An NPC picks among the items whose order would pay at least this share of their best-paying one, so a Nível 20
+   * player is not asked for 8 beans when tomatoes fit the day's share.
+   */
+  minShareOfBest: 0.5,
+  /**
+   * Orders for wood, stone, ore or fish also give one rare seed (#196, owner 2026-12-15): wanted without speeding up
+   * the réis curve. Rare = one the crate draws as a seed of the day (unlocked above its basic ones).
+   */
+  extraSeedQty: 1,
+} as const

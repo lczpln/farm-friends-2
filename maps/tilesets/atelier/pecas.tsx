@@ -198,14 +198,14 @@
    <property name="piece" value="arvore-broto"/>
    <property name="frame" value="arvore-broto"/>
   </properties>
-  <image source="pecas/arvore-broto.png" width="20" height="32"/>
+  <image source="pecas/arvore-broto.png" width="28" height="32"/>
  </tile>
  <tile id="25">
   <properties>
    <property name="piece" value="arvore-cova"/>
    <property name="frame" value="arvore-cova"/>
   </properties>
-  <image source="pecas/arvore-cova.png" width="20" height="22"/>
+  <image source="pecas/arvore-cova.png" width="28" height="22"/>
  </tile>
  <tile id="26">
   <properties>

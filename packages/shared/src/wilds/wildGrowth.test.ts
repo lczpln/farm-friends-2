@@ -101,8 +101,10 @@ const away = (ctx: FarmContext, hours: number, farmers: WildPlace[] = []): numbe
   return growWilds(ctx, farmers)
 }
 const rocksOf = (ctx: FarmContext) =>
-  grownSpots(ctx.doc).filter((spot) => spot.frame === WILD_FRAME.smallRock || spot.frame === WILD_FRAME.bigRock)
-const weedsOf = (ctx: FarmContext) => grownSpots(ctx.doc).filter((spot) => spot.frame === WILD_FRAME.weeds)
+  grownSpots(ctx.doc, ctx.now).filter(
+    (spot) => spot.frame === WILD_FRAME.smallRock || spot.frame === WILD_FRAME.bigRock,
+  )
+const weedsOf = (ctx: FarmContext) => grownSpots(ctx.doc, ctx.now).filter((spot) => spot.frame === WILD_FRAME.weeds)
 const chebyshev = (a: { u: number; v: number }, b: { u: number; v: number }) =>
   Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v))
 
@@ -146,7 +148,7 @@ describe('rocks growing on free grass (#147)', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const ctx = farm(seeded(seed))
       away(ctx, MAX_DRAWN_HOURS)
-      for (const rock of grownSpots(ctx.doc)) {
+      for (const rock of grownSpots(ctx.doc, ctx.now)) {
         expect(Math.abs(rock.v - PATH_ROW)).toBeGreaterThan(1)
         // The gate's clear area: the door's cells and GATE_CLEAR_TILES round them.
         const nearGate = rock.u >= 11 - GATE_CLEAR_TILES && rock.u <= 12 + GATE_CLEAR_TILES && rock.v >= 23 - 2
@@ -221,8 +223,8 @@ describe('rocks growing on free grass (#147)', () => {
     const ctx = farm(seeded(9))
     const grown = away(ctx, MAX_DRAWN_HOURS)
     expect(grown[0]).toBe(GROWN_WILD_FIRST_ID)
-    const id = grown.find((key) => wildSpotOf(ctx.doc, wilds, key)?.frame !== WILD_FRAME.weeds)
-    const spot = wildSpotOf(ctx.doc, wilds, id!)!
+    const id = grown.find((key) => wildSpotOf(ctx.doc, wilds, key, ctx.now)?.frame !== WILD_FRAME.weeds)
+    const spot = wildSpotOf(ctx.doc, wilds, id!, ctx.now)!
     expect(isWildStandingIn(ctx.doc, ctx.ground, wilds, spot.u, spot.v, ctx.now)).toBe(true)
     ctx.doc.tools.tiers.picareta = 1
     const hits = spot.frame === WILD_FRAME.bigRock ? 4 : 2
@@ -235,7 +237,7 @@ describe('rocks growing on free grass (#147)', () => {
     const ctx = farm(() => 0.99)
     for (let i = 0; i < 2; i++) cutWild(ctx, MAP_ROCK.id)
     away(ctx, MAX_DRAWN_HOURS)
-    expect(wildSpotOf(ctx.doc, wilds, MAP_ROCK.id)).toBeDefined()
+    expect(wildSpotOf(ctx.doc, wilds, MAP_ROCK.id, ctx.now)).toBeDefined()
     expect(ctx.doc.wilds[MAP_ROCK.id]?.stage).toBeNull()
   })
 

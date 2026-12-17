@@ -6,12 +6,14 @@ import { formatReis } from '../formatReis'
  * amount is made:
  * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds);
  * - `locked`: not yet for this Nível, at the price it will cost;
- * - `note`: no amount, only words (not for sale, sold out, already owned).
+ * - `note`: no amount, only words (not for sale, sold out, already owned);
+ * - `makes`: `give` units turn into `get` of something else, no réis ("6 DÃO 3 BARRAS", smelting #173).
  */
 export type Deal =
   | { kind: 'price'; qty: number; unit: number }
   | { kind: 'locked'; level: number; amount: number }
   | { kind: 'note'; words: string }
+  | { kind: 'makes'; give: number; get: number; words: string }
 
 /** One piece of the receipt: digits are drawn in the `recibo` font, words in `nome`'s capitals. */
 export interface ReceiptPart {
@@ -50,6 +52,11 @@ export function footerContent(name: string, deal: Deal): FooterContent {
       return { name, receipt: [word(FOOTER_TEXT.level), receiptDigits(deal.level)], amount: deal.amount }
     case 'note':
       return { name, receipt: [word(deal.words)] }
+    case 'makes':
+      return {
+        name,
+        receipt: [receiptDigits(deal.give), word(FOOTER_TEXT.makes), receiptDigits(deal.get), word(deal.words)],
+      }
   }
 }
 

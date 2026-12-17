@@ -105,6 +105,12 @@ export function checkPlace(
     case FARM_COMMAND.reel:
       // The fight already started where the line was cast; the client keeps the farmer still until it ends.
       return null
+    case FARM_COMMAND.plantTree: {
+      // A tree seed goes on grass anywhere the rules find room (#150): only within the farmer's reach of the cell.
+      const reach = WORK_REACH_TILES + slack
+      const far = Math.hypot(command.u + CELL_CENTRE - farmer.x, command.v + CELL_CENTRE - farmer.y) > reach
+      return far ? PLACE_REFUSAL.tooFar : null
+    }
     case FARM_COMMAND.cut: {
       const foot = wildFootOf(command.pieceId)
       if (!foot) return PLACE_REFUSAL.tooFar
@@ -114,6 +120,7 @@ export function checkPlace(
     case FARM_COMMAND.readNote:
     case FARM_COMMAND.readThefts:
     case FARM_COMMAND.readForge:
+    case FARM_COMMAND.readSmelt:
     case FARM_COMMAND.skipTour:
       return null
     case FARM_COMMAND.alimentar:

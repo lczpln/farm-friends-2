@@ -21,9 +21,11 @@ import type { CastLine } from '../player/PlayerDoc'
 import { touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
+import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
 import { deliverForgeOrders, readForgeNote } from '../village/forge'
+import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -40,6 +42,8 @@ export interface CommandOutcome {
   cut?: CutResult
   /** The fence step the garden grew by (#139). */
   gardenStep?: GardenStep
+  /** The doc key of the tree seed just planted (#150). */
+  planted?: number
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
   /** What a friend took from the plot (#191). */
@@ -91,6 +95,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const result = cutWild(ctx, command.pieceId)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
+    case FARM_COMMAND.plantTree: {
+      const result = plantTree(ctx, command.u, command.v)
+      return typeof result === 'string' ? outcome(result) : { refusal: null, planted: result }
+    }
     case FARM_COMMAND.growGarden: {
       const result = buyGardenStep(ctx)
       return typeof result === 'string' ? outcome(result) : { refusal: null, gardenStep: result }
@@ -103,6 +111,9 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readForge:
       readForgeNote(ctx.doc)
+      return ALLOWED
+    case FARM_COMMAND.readSmelt:
+      readSmelted(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.skipTour:
       skipTour(ctx.doc)
@@ -126,6 +137,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       settleAnimals(ctx.doc, ctx.now)
       const paid = collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
+      deliverSmelts(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = growWilds(ctx, command.farmers ?? [])
       if (paid === 0 && grown.length === 0) return ALLOWED

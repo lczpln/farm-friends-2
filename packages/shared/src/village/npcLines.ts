@@ -33,3 +33,36 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Precisando de obra na roça, é só me chamar.',
   ],
 }
+
+/**
+ * What an NPC says when a player delivers their order on the board (#194): one drawn at random by the room. Written
+ * for the owner's review; `{item}` becomes the delivered item's name in lower case, `{sobrinho}` as above. Item names
+ * are of both genders (a pedra, o tomate), so a line never puts an article or an adjective on `{item}`.
+ */
+/**
+ * The note an NPC leaves on the mural for a delivery while the village sleeps (19h-5h, Lucas 2026-12-17): the pay is
+ * already there, they fetch the goods early. `{sobrinho}` as above.
+ */
+export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
+  lurdinha: ['Passo cedinho pra buscar. O pagamento já tá aí, meu bem.'],
+  cida: ['Passo cedo pra buscar. O pagamento já tá aí.'],
+  cedinho: ['Passo cedo pra buscar, {sobrinho}. O pagamento já tá aí.'],
+}
+
+export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
+  lurdinha: [
+    'Ai, que beleza! Isso aqui vai voar da banca amanhã cedo.',
+    'Você é um anjo, meu bem. Toma aqui o seu, contadinho.',
+    'Olha só, {item} de primeira! A freguesia vai brigar.',
+  ],
+  cida: [
+    'Isso mesmo! Com {item} assim a forja não para essa semana.',
+    'Trabalho bem feito. Tá aqui o combinado, nem um tostão a menos.',
+    'Valeu! Meu pai dizia: quem traz o material escolhe o cabo.',
+  ],
+  cedinho: [
+    'Eita, {sobrinho}! Trabalha que nem o tio, sô.',
+    'Que capricho! Com {item} assim sai coisa boa, uai.',
+    'Ô, chegou na hora! Leva o seu e passa pra um café depois.',
+  ],
+}

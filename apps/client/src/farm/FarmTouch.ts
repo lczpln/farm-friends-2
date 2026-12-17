@@ -1,4 +1,4 @@
-import { doorCentre, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
+import { doorCentre, TREE_SEED, WATERING_CAN_CHARGES, worldToTile, vec2, type GameMap, type MapDoor } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
@@ -48,6 +48,9 @@ import type { FarmThefts } from './FarmThefts'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
+
+/** What a tool taken from the Bolsa was chosen on (no bubble opened). */
+const BAG_TARGET = 'bag'
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -240,6 +243,29 @@ export class FarmTouch {
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate()?.choose()
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
+  }
+
+  /**
+   * The tree seed came out of the Bolsa (#150): the Bolsa closes, the seed is in the hand with its count on the chip,
+   * and taps or one-finger drags on the grass mark where to plant, as a seed of the Plantar arc does on the plots.
+   */
+  holdTreeSeed(): void {
+    const p = this.parts
+    if (!p.plots || p.playBlocked()) return
+    p.bag.close()
+    p.bubbles.close()
+    p.workFlow.startGesture()
+    p.walker.stopFollowing()
+    const choice: ChosenAction = {
+      target: BAG_TARGET,
+      action: ACTION.plantTree,
+      tile: vec2(p.player.position.x, p.player.position.y),
+      seedId: TREE_SEED.id,
+    }
+    this.lastAction = choice
+    p.painter.hold(choice.action, choice.seedId)
+    p.audio.play(SOUND.toolTaken)
+    p.chip.show(this.toolLook(choice))
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */

@@ -83,7 +83,7 @@ export function poissonCount(mean: number, roll: number): number {
 }
 
 /** A wild thing standing now, as the draw sees it: where it stands, what it is and the cells it takes. */
-interface Standing {
+export interface Standing {
   frame: string
   foot: Cell
   cells: Cell[]
@@ -104,9 +104,7 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
   if (drawn === null || hour <= drawn || !wilds?.growth) return []
   const hours = Math.min(MAX_DRAWN_HOURS, hour - drawn)
   const random = ctx.random ?? Math.random
-  const grass = new FreeGrass(growthGroundFor(doc, wilds) ?? wilds.growth, ctx.ground, farmers)
-  const standing = standingWilds(ctx, wilds)
-  for (const thing of standing) grass.takeAll(thing.cells)
+  const { grass, standing } = freeGrassNow(ctx, wilds, wilds.growth, farmers)
   const grown: number[] = []
   for (const rule of WILD_GROWTH_RULES) {
     const count = poissonCount(rule.perHour * hours, random())
@@ -117,6 +115,19 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
     }
   }
   return grown
+}
+
+/** The free grass of a farm now and what stands on it (growing, #147, and planting a tree seed, #150). */
+export function freeGrassNow(
+  ctx: FarmContext,
+  wilds: WildSpots,
+  growth: GrowthGround,
+  farmers: readonly WildPlace[],
+): { grass: FreeGrass; standing: Standing[] } {
+  const grass = new FreeGrass(growthGroundFor(ctx.doc, wilds) ?? growth, ctx.ground, farmers)
+  const standing = standingWilds(ctx, wilds)
+  for (const thing of standing) grass.takeAll(thing.cells)
+  return { grass, standing }
 }
 
 /**
@@ -195,7 +206,7 @@ function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
     const piece = template && pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
     standing.push(standingOf(spot, piece, wildNow(doc, ground, spot, now).stage))
   }
-  for (const spot of grownSpots(doc)) standing.push(standingOf(spot, grownPiece(wilds, spot), spot.frame))
+  for (const spot of grownSpots(doc, now)) standing.push(standingOf(spot, grownPiece(wilds, spot), spot.frame))
   return standing
 }
 
