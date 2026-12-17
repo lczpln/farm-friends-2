@@ -32,6 +32,11 @@ export interface GameMap {
   /** The collision layer's own blockers (tiles), without the pieces' footprints: to block the ground again. */
   blockers: GroundPolygon[]
   pieces: MapPiece[]
+  /**
+   * Each frame's footprint around its foot (tiles), from the map's pieces tileset: what a piece the map does not have
+   * blocks where the owner places it (#257). Missing on maps built by hand in tests.
+   */
+  footprints?: ReadonlyMap<string, GroundPolygon>
   spawns: ReadonlyMap<string, Vec2>
   zones: MapZone[]
   doors: MapDoor[]

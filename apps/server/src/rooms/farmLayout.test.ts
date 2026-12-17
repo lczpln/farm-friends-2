@@ -1,0 +1,160 @@
+import {
+  blockLaidOutGround,
+  checkPlacement,
+  CollisionGrid,
+  createPlayerDoc,
+  defaultStarterLook,
+  FARM_MAP_FILES,
+  FARM_PIECE,
+  FARM_REFUSAL,
+  growthGroundFor,
+  isLayoutEmpty,
+  MAP_ID,
+  movePiece,
+  PLACED_PIECE_FIRST_ID,
+  withLayout,
+  type FarmContext,
+  type MapPiece,
+  type PlacedPiece,
+  type Vec2,
+} from '@ff2/shared'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
+
+/** 2026-12-06 12:00 in Brasília. */
+const NOON = Date.UTC(2026, 11, 6, 15)
+
+let worlds: FarmWorlds
+beforeAll(async () => {
+  worlds = await loadFarmWorlds()
+})
+
+/** A new farm on a map file, as the rules see it. */
+function farmOn(file: (typeof FARM_MAP_FILES)[number]): FarmContext & { wilds: NonNullable<FarmContext['wilds']> } {
+  const world = worlds.byFile(file)
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'S', biome: file === 'farm-rio' ? 'rio' : 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: MAP_ID.farm, x: 0, y: 0 },
+    now: NOON,
+  })
+  return { doc, ground: world.newGround(), wilds: world.wilds, fieldOrigin: world.fieldOrigin, now: NOON }
+}
+
+function pieceNamed(farm: ReturnType<typeof farmOn>, frame: string): MapPiece {
+  return farm.wilds.map!.pieces.find((piece) => piece.piece === frame)!
+}
+
+/** The collision the room blocks for this farm, its pieces where the layout has them. */
+function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
+  const map = farm.wilds.map!
+  const grid = new CollisionGrid(map.widthTiles, map.heightTiles)
+  blockLaidOutGround(grid, farm, withLayout(map, farm.doc.layout, grid))
+  return grid
+}
+
+/** A free grass spot in front of the house, clear of the gate, the garden and the wild things on both maps. */
+const OPEN_SPOT: Vec2 = { x: 20, y: 28.5 }
+
+describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
+  it('moves the well: its new foot is kept, the ground blocks there and frees its old spot', () => {
+    const farm = farmOn(file)
+    const well = pieceNamed(farm, FARM_PIECE.well)
+    const before = groundOf(farm)
+    expect(before.isBlockedAt(well.position.x, well.position.y)).toBe(true)
+    expect(movePiece(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
+    expect(farm.doc.layout.moved[well.id]).toEqual(OPEN_SPOT)
+    const after = groundOf(farm)
+    expect(after.isBlockedAt(OPEN_SPOT.x, OPEN_SPOT.y)).toBe(true)
+    expect(after.isBlockedAt(well.position.x, well.position.y)).toBe(false)
+    // Back on its own spot: the layout forgets it.
+    expect(movePiece(farm, { map: well.id }, well.position)).toBeNull()
+    expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
+  })
+
+  it('snaps a move to whole tiles, keeping the piece where it sits in its cell', () => {
+    const farm = farmOn(file)
+    const box = pieceNamed(farm, FARM_PIECE.shippingBox)
+    expect(movePiece(farm, { map: box.id }, { x: 20.3, y: 27.8 })).toBeNull()
+    const at = farm.doc.layout.moved[box.id]!
+    expect(at.x - box.position.x).toBeCloseTo(Math.round(at.x - box.position.x))
+    expect(at.y - box.position.y).toBeCloseTo(Math.round(at.y - box.position.y))
+  })
+
+  it('refuses ocupado on another piece, a wild thing, the garden or off the map', () => {
+    const farm = farmOn(file)
+    const well = pieceNamed(farm, FARM_PIECE.well)
+    const house = pieceNamed(farm, 'casa-pedra')
+    const rock = pieceNamed(farm, 'rocha_grande')
+    const ref = { map: well.id }
+    expect(checkPlacement(farm, ref, house.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(checkPlacement(farm, ref, rock.position)).toBe(FARM_REFUSAL.spotTaken)
+    const origin = farm.fieldOrigin!
+    expect(checkPlacement(farm, ref, { x: origin.u + 2, y: origin.v + 2.5 })).toBe(FARM_REFUSAL.spotTaken)
+    expect(checkPlacement(farm, ref, { x: -3, y: 9.5 })).toBe(FARM_REFUSAL.spotTaken)
+  })
+
+  it('refuses portao within 2 tiles of the gate', () => {
+    const farm = farmOn(file)
+    const well = pieceNamed(farm, FARM_PIECE.well)
+    const gate = farm.wilds.map!.spawns.get('da-vila')!
+    expect(checkPlacement(farm, { map: well.id }, { x: gate.x - 3, y: gate.y + 0.5 })).toBe(FARM_REFUSAL.nearGate)
+  })
+
+  it('refuses caminho for a spot that walls the house door off from the gate', () => {
+    const farm = farmOn(file)
+    const house = pieceNamed(farm, 'casa-pedra')
+    const well = pieceNamed(farm, FARM_PIECE.well)
+    // Without the wall, the spot is fine.
+    expect(checkPlacement(farm, { map: well.id }, gapFoot(house))).toBeNull()
+    const ring = wallAroundDoor(house, gapFoot(house))
+    farm.doc.layout.placed = ring
+    farm.doc.layout.nextPlacedId = PLACED_PIECE_FIRST_ID + ring.length
+    const gap = gapFoot(house)
+    expect(checkPlacement(farm, { map: well.id }, gap)).toBe(FARM_REFUSAL.cutsPath)
+    // With the gap open the door is reached: the well fits elsewhere.
+    expect(checkPlacement(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
+  })
+
+  it('never moves the gate, the village sign or a wild thing', () => {
+    const farm = farmOn(file)
+    for (const frame of ['porteira', 'placa-vila', 'rocha_pequena']) {
+      expect(movePiece(farm, { map: pieceNamed(farm, frame).id }, OPEN_SPOT)).toBe(FARM_REFUSAL.notMovable)
+    }
+  })
+
+  it('lets wild things grow where a moved piece stood and never where it stands now', () => {
+    const farm = farmOn(file)
+    const well = pieceNamed(farm, FARM_PIECE.well)
+    expect(movePiece(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
+    const growth = growthGroundFor(farm.doc, farm.wilds)!
+    expect(growth.isTaken(Math.floor(OPEN_SPOT.x), Math.floor(OPEN_SPOT.y))).toBe(true)
+    expect(growth.isTaken(Math.floor(well.position.x), Math.floor(well.position.y))).toBe(false)
+  })
+})
+
+/** Where the gap in the wall lies: 3 tiles in front of the house door (the well's foot keeps its half tile on v). */
+function gapFoot(house: MapPiece): Vec2 {
+  return { x: house.position.x, y: house.position.y + 6.5 }
+}
+
+/**
+ * Wells placed side by side in a square round the house's door step, one tile apart (their footprints overlap into a
+ * wall), with three left out in front where the well being moved will stand.
+ */
+function wallAroundDoor(house: MapPiece, gap: Vec2): PlacedPiece[] {
+  const centre = { x: house.position.x, y: gap.y - 3 }
+  const ring: PlacedPiece[] = []
+  const add = (x: number, y: number) => {
+    if (Math.abs(y - gap.y) < 0.01 && Math.abs(x - gap.x) <= 1) return
+    ring.push({ id: PLACED_PIECE_FIRST_ID + ring.length, frame: FARM_PIECE.well, map: MAP_ID.farm, position: { x, y } })
+  }
+  for (let d = -3; d <= 3; d++) {
+    add(centre.x + d, centre.y - 3)
+    add(centre.x + d, centre.y + 3)
+    add(centre.x - 3, centre.y + d)
+    add(centre.x + 3, centre.y + d)
+  }
+  return ring
+}

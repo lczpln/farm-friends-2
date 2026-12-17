@@ -1,6 +1,5 @@
 import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import {
-  blockFarmGround,
   CollisionGrid,
   FARM_COMMAND,
   FACINGS,
@@ -26,13 +25,11 @@ import {
   applyTilesToGround,
   placeOfWild,
   wildNow,
-  grownPieces,
   isGrownWildId,
   wildSpotOf,
   fenceHop,
   checkBuyGardenStep,
   farmContext,
-  gardenFencePieces,
   gardenSign,
   GARDEN_START,
   nextGardenStep,
@@ -53,6 +50,9 @@ import {
   type PlayerId,
   type RefusedMessage,
   type TimeReply,
+  blockLaidOutGround,
+  withLayout,
+  type GameMap,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
@@ -81,6 +81,8 @@ import {
 
 /** How far from the shipping box Danilo looks for a free cell to stand on (tiles). */
 const DANILO_STAND_REACH = 2
+/** How far from where a moved piece now stands a farmer on it looks for free ground (tiles, #257). */
+const MOVED_OFF_REACH_TILES = 3
 
 export interface FarmRoomDeps {
   store: GameStore
@@ -140,6 +142,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
   private collision!: CollisionGrid
+  /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
+  private map!: GameMap
   /** The owner's dropped seat, held while they may come back (a new owner seat cancels it). */
   private ownerReconnection: Deferred | undefined
   /** Danilo's midnight round; none on a map without a gate or a box. */
@@ -157,6 +161,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.setAnimalsView()
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
+    this.map = withLayout(this.world.map, doc.layout, this.collision)
+    this.state.layout = JSON.stringify(doc.layout)
     this.refreshCollision()
     this.refreshPlots()
 
@@ -254,7 +260,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.world.map, client.userData, farmer, message)
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -280,7 +286,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     }
     seat.lastSeq = message.seq
     const placeRefusal = checkPlace(
-      this.world.map,
+      this.map,
       farmer,
       command,
       POSITION_SLACK_TILES,
@@ -420,6 +426,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.refusal) return outcome.refusal
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
+    if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
@@ -457,7 +464,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Danilo -------------------------------------------------------------------------------------------------------
 
   private makeDanilo(): DaniloVisit | undefined {
-    const { map } = this.world
+    const { map } = this
     const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
     const box = map.pieces.find((piece) => piece.piece === FARM_PIECE.shippingBox)?.position
     if (!gate || !box) return undefined
@@ -539,23 +546,27 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.blockGround(this.collision, this.garden())
   }
 
+  /**
+   * A piece moved (#257): the map, the ground, the room's layout and Danilo's round follow it, and a farmer standing
+   * where it now stands steps off to the nearest free ground.
+   */
+  private relayout(): void {
+    this.map = withLayout(this.world.map, this.farm.doc.layout, this.collision)
+    this.refreshCollision()
+    this.state.layout = JSON.stringify(this.farm.doc.layout)
+    for (const farmer of this.state.farmers.values()) {
+      if (!this.collision.isSquareBlocked(farmer.x, farmer.y, FOOTPRINT_HALF_SIZE_TILES)) continue
+      const free = standBeside(this.collision, farmer, MOVED_OFF_REACH_TILES)
+      farmer.x = free.x
+      farmer.y = free.y
+      farmer.moving = false
+    }
+    if (!this.danilo?.active) this.danilo = this.makeDanilo()
+  }
+
   /** The farm's ground blockers with the garden fence at `garden`'s size. */
   private blockGround(grid: CollisionGrid, garden: GardenSize): void {
-    const { map, wilds, fieldOrigin } = this.world
-    const now = this.deps.now()
-    const fence = fieldOrigin ? gardenFencePieces(fieldOrigin, garden).map((piece) => piece.footprint) : []
-    blockFarmGround(
-      grid,
-      map,
-      (piece) => {
-        const spot = wilds.get(piece.id)
-        if (!spot) return { cleared: false, at: null }
-        if (wildNow(this.farm.doc, this.farm.ground, spot, now).stage === null) return { cleared: true }
-        return { cleared: false, at: placeOfWild(this.farm.doc, piece.id) }
-      },
-      grownPieces(this.farm.doc, wilds),
-      fence,
-    )
+    blockLaidOutGround(grid, { ...this.farm, wilds: this.world.wilds, now: this.deps.now() }, this.map, garden)
   }
 
   private refreshPlot(u: number, v: number): void {
@@ -608,7 +619,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
    * owner's saved spot is private.
    */
   private visitorSpawn(): { x: number; y: number } {
-    return this.world.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
+    return this.map.spawns.get(MAP_SPAWN.farmFromVillage) ?? this.farm.doc.location
   }
 }
 

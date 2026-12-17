@@ -11,6 +11,9 @@ import {
   loadTiledMap,
   readGround,
   wildSpotsOf,
+  withLayout,
+  parseFarmLayout,
+  type FarmLayout,
   worldToTile,
   type FarmMapFile,
   type GameMap,
@@ -219,6 +222,8 @@ export class FarmScene extends Phaser.Scene {
     }
     loading.reached('doc')
     this.room = room
+    // Pieces stand where the owner put them (#257): every part built below reads the laid-out map.
+    this.map = withLayout(this.map, layoutOfFarm(session, room))
     // A visitor comes in at the farm's entrance, where the server seats them.
     const start = visit ? this.visitorSpawn() : session.store.doc.location
     this.build(session, worldBoundsOf(this.map), start)
@@ -679,4 +684,10 @@ export class FarmScene extends Phaser.Scene {
     const foot = this.danilo?.foot()
     return foot ? [foot] : []
   }
+}
+
+/** The farm's layout (#257): the owner's from their doc, a visitor's from the room the owner keeps. */
+function layoutOfFarm(session: FarmSession, room: Room): FarmLayout {
+  if (session.canWork) return session.store.doc.layout
+  return parseFarmLayout((room.state as Partial<FarmRoomView> | undefined)?.layout)
 }
