@@ -40,6 +40,8 @@ export interface DebugApi {
   pendingWork(): number
   /** The action held as a tool ("Na mão"), or null. */
   toolInHand(): string | null
+  /** Cells ("u,v") outlined as taking water while the can is in hand (#154). */
+  waterOutlined(): string[]
   /** Where the "Pronto" button is on the page, or null when the strip is hidden. */
   doneButtonOnPage(): ScreenPoint | null
   /** What each open bubble does (action, and the seed and count on the planting arc). */
@@ -165,6 +167,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     pendingWork: () => scene.debugView.pendingWork,
     toolInHand: () => scene.debugView.toolInHand ?? null,
+    waterOutlined: () => scene.debugView.waterOutlined,
     doneButtonOnPage: () => {
       const button = scene.debugView.doneButtonCentre()
       return button ? screenToPage(button) : null
