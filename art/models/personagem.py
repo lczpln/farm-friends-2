@@ -585,9 +585,10 @@ def tools(arm, bones, art_per_unit):
     # foice: the long brush hook, held the same way, its hook opening forward and down
     mount(arm, "foice.glb", (0, 4, 0), basis((-0.55, -1.2, 0.1), (0, 0, -1)), unit * 1.0, hand,
           [("foice.lamina", (13, 44, 0))])
-    # vara (#420): the rod held out from the hand. Mounted pointing forward and down by ROD_TILT so that in the fishing
-    # hold (forearm raised forward, PESCAR_HOLD) it points forward and up over the water, a little out to the right
-    rod_dir = (-0.45, -math.cos(math.radians(ROD_TILT)), -math.sin(math.radians(ROD_TILT)))
+    # vara (#420): the rod held out from the hand. Mounted pointing forward and a little down by ROD_TILT so that in the
+    # fishing hold (forearm raised forward, PESCAR_HOLD) it points forward and up over the water (a negative tilt tipped
+    # it back over the shoulder, away from the water), and well out to the right so the down-right view still shows it
+    rod_dir = (-0.7, -math.cos(math.radians(ROD_TILT)), -math.sin(math.radians(ROD_TILT)))
     mount(arm, "vara.glb", (0, 4, 0), basis(rod_dir, (1, 0, 0)), unit * 1.1, hand, [("vara.ponta", (0, 48, 0))])
     # semente-mao: a pinch of seeds in the hand
     mount(arm, "semente-mao.glb", (0, 0, 0), Matrix.Identity(3), unit * 1.2, hand, [("semente-mao", (0, 0, 0))])
@@ -674,10 +675,13 @@ def walk(arm):
 # a tool held forward points away from the camera and climbs the screen) it never stands over the hat (critic r7)
 ROCAR_REST = {"arm.r": -12, "arm.l": -12, "armz.l": -15, "fore.r": 20, "fore.l": 20, "twist": -18}
 
+# The rod arm swung this far out to the side in every fishing key, so the rod clears the body and the hat in the
+# down-right and up views (critic r3) without turning the rod itself sideways (that flattened the cast)
+ROD_OUT = -25
 # The fishing hold (#420): the right forearm raised forward, the rod over the water; the left hand by the hip
-PESCAR_HOLD = {"arm.r": -55, "fore.r": -25, "arm.l": -15, "armz.l": -12, "fore.l": -30}
-# The rod is mounted this many degrees below the forearm's forward line, so the hold's ~80 deg raise points it up ~60 deg
-ROD_TILT = -45
+PESCAR_HOLD = {"arm.r": -42, "armz.r": ROD_OUT, "fore.r": -25, "arm.l": -15, "armz.l": -12, "fore.l": -30}
+# The rod is mounted this many degrees below the forearm's forward line, so the hold's ~80 deg raise points it up ~75 deg
+ROD_TILT = 5
 
 # The cortar rest: the axe held in both hands, the left on the knob below the right
 CORTAR_REST = {"arm.r": -20, "army.r": -29, "arm.l": 0, "army.l": 22, "armz.l": -23, "fore.l": -6}
@@ -751,22 +755,25 @@ CYCLES = {
     # lancar (#420): the cast. The rod swung back over the shoulder with a lean back, held, then whipped forward over
     # the head into the hold (the line flies on frame 3, t=0.5), the body following through
     "lancar": (6, [(0, PESCAR_HOLD),
-                   (0.17, {"arm.r": -85, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -10, "twist": 12,
+                   (0.17, {"arm.r": -100, "armz.r": ROD_OUT, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -10, "twist": 12,
                            "head": -6}),
-                   (0.33, {"arm.r": -95, "fore.r": -25, "arm.l": -25, "armz.l": -14, "spine": -12, "twist": 16,
+                   (0.33, {"arm.r": -118, "armz.r": ROD_OUT, "fore.r": -28, "arm.l": -28, "armz.l": -14, "spine": -14, "twist": 18,
                            "head": -8}),
-                   (0.5, {"arm.r": -80, "fore.r": -10, "arm.l": -20, "armz.l": -12, "spine": 10, "twist": -6,
+                   (0.5, {"arm.r": -62, "armz.r": ROD_OUT, "fore.r": -12, "arm.l": -20, "armz.l": -12, "spine": 10, "twist": -6,
                           "drop": 0.04}),
-                   (0.75, {"arm.r": -50, "fore.r": -20, "arm.l": -15, "armz.l": -12, "spine": 6, "drop": 0.02}),
+                   (0.67, {"arm.r": -14, "armz.r": ROD_OUT, "fore.r": 0, "arm.l": -15, "armz.l": -12, "spine": 16, "twist": -10,
+                           "drop": 0.06}),
+                   (0.83, {"arm.r": -40, "armz.r": ROD_OUT, "fore.r": -15, "arm.l": -15, "armz.l": -12, "spine": 6, "drop": 0.02}),
                    (1, PESCAR_HOLD)]),
     # pescar (#420): the line in the water, the rod held still but alive: a slow breath of the arm and the spine
     "pescar": (4, [(0, PESCAR_HOLD),
-                   (0.5, {**PESCAR_HOLD, "arm.r": -59, "fore.r": -27, "spine": 2, "drop": 0.01}),
+                   (0.5, {**PESCAR_HOLD, "arm.r": -46, "fore.r": -27, "spine": 2, "drop": 0.01}),
                    (1, PESCAR_HOLD)]),
-    # puxar (#420): the fight, the rod hauled up and back and let forward again, the weight on the back foot
+    # puxar (#420): the fight, the rod hauled up and back past upright and let forward again, the weight on the back
+    # foot (critic r3: the haul must read apart from the still hold)
     "puxar": (4, [(0, {**PESCAR_HOLD, "spine": -4}),
-                  (0.5, {"arm.r": -72, "fore.r": -30, "arm.l": -30, "armz.l": -10, "fore.l": -40, "spine": -12,
-                         "drop": 0.05, "head": -4}),
+                  (0.5, {"arm.r": -95, "armz.r": ROD_OUT, "fore.r": -32, "arm.l": -30, "armz.l": -10, "fore.l": -40, "spine": -16,
+                         "drop": 0.05, "head": -6}),
                   (1, {**PESCAR_HOLD, "spine": -4})]),
     # rocar (Lucas 2026-12-10: "corte como de espada", not stiff): a sword stroke in 8 frames. Weight sinks onto the
     # back foot while the torso winds round and the foice is drawn back at shoulder height to the side away from the
