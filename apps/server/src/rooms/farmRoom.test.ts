@@ -130,6 +130,8 @@ interface RoomState {
   robbable: boolean
   /** Village rooms only (#174). */
   donated: number
+  /** Mine rooms only (#180). */
+  floor: number
 }
 
 let url = ''
@@ -190,9 +192,10 @@ beforeAll(async () => {
       return routeFlags.allowVisits
     },
     allowDevStart: true,
+    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
-  registerMineRoomRoute(app, { auth, accounts, store, rooms })
+  registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
     await rooms.close()
@@ -211,8 +214,9 @@ const post = (path: string, cookie: string | undefined, body?: unknown, method =
 /** A dev player with a character and a farm; returns their session cookie and id. */
 const newFarmer = (name: string, farmName: string) => newDevFarmer(url, CLIENT_ORIGIN, name, farmName)
 
-async function joinRoom(cookie: string, visit?: string, path = FARM_ROOM_JOIN_PATH): Promise<Room> {
-  const response = await post(path, cookie, visit ? { visit } : {})
+/** `visit`: a farm to visit by name, or the whole seat request (a mine floor). */
+async function joinRoom(cookie: string, visit?: string | object, path = FARM_ROOM_JOIN_PATH): Promise<Room> {
+  const response = await post(path, cookie, typeof visit === 'string' ? { visit } : (visit ?? {}))
   expect(response.status).toBe(200)
   const client = new Client(`${url}${ROOMS_WS_PATH}`)
   // A farm seat comes with its map; the village's is the seat alone.
@@ -1877,8 +1881,8 @@ describe('mine rooms', () => {
       const bia = await newFarmer('BiaMina', 'Sítio da Bia mina')
       // On the farm the mine hands out no seat.
       expect(await (await post(MINE_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
-      const arrival = maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!
-      enterMine(lu.id)
+      // Lu starts at a rock, out of reach of the way up; Bia at its foot.
+      enterMine(lu.id, besideStone)
       enterMine(bia.id)
       const luMine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
       const biaMine = await joinRoom(bia.cookie, undefined, MINE_ROOM_JOIN_PATH)
@@ -1886,8 +1890,8 @@ describe('mine rooms', () => {
       await until(() => stateOf(biaMine).farmers?.size === 2 && stateOf(luMine).farmers?.size === 2)
       // Steps are checked against the mine's map.
       const corrections = inbox<{ x: number; y: number }>(luMine, FARM_MSG.correct)
-      luMine.send(FARM_MSG.move, { x: arrival.x - 15, y: arrival.y, facing: 'left', moving: true })
-      expect(await corrections.next()).toEqual(arrival)
+      luMine.send(FARM_MSG.move, { x: besideStone.x - 15, y: besideStone.y, facing: 'left', moving: true })
+      expect(await corrections.next()).toEqual(besideStone)
       // The way up: refused from afar, through when at the door.
       const trip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
       luMine.send(TRAVEL_MSG.travel, { door: 'para-vila' })
@@ -1967,6 +1971,31 @@ describe('mine rooms', () => {
       again.send(MINE_MSG.hit, { seq: 5, rockId: SILVER.id })
       expect((await docs.next()).answeredSeq).toBe(1)
       await again.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'on a dev-login server, puts a player in the mine and seats them on the floor they ask for, on its band map',
+    async () => {
+      const lu = await newFarmer('LuFundo', 'Sítio da Lu fundo')
+      // The dev start answers with the mine: the client opens it.
+      expect(await (await post(FARM_ROOM_JOIN_PATH, lu.cookie, { startInMine: true })).json()).toEqual({
+        onMap: MAP_ID.mine,
+      })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.mine,
+        ...maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
+      })
+      const first = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      await until(() => stateOf(first).floor === 1)
+      await first.leave()
+      const deep = await joinRoom(lu.cookie, { floor: 6 }, MINE_ROOM_JOIN_PATH)
+      await until(() => stateOf(deep).floor === 6)
+      expect(deep.roomId).not.toBe(first.roomId)
+      await deep.leave()
+      expect(maps.mineFloor(6)).not.toBe(maps.mineFloor(1))
+      expect(maps.mineFloor(10)).toBe(maps.mineFloor(6))
     },
     TIMEOUT_MS,
   )

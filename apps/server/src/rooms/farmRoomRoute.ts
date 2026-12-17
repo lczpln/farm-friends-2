@@ -17,6 +17,7 @@ import {
   type OnOtherMapReply,
   type PlayerDoc,
   type PlayerId,
+  type Vec2,
 } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import { eq } from 'drizzle-orm'
@@ -44,6 +45,8 @@ export interface FarmRoomRouteDeps {
   /** Starting the owner where a scripted check asks (`startAt`): dev-login servers only, never in production. */
   allowDevStart: boolean
   worlds: FarmWorlds
+  /** Where a player put in the mine by a dev start lands (the first floor's foot of the way down). */
+  mineArrival: Vec2
 }
 
 export const FARM_ROOM_ERROR = {
@@ -68,6 +71,11 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
 
     const visit = typeof request.body?.visit === 'string' ? request.body.visit : ''
+    if (!visit && request.body?.startInMine === true && deps.allowDevStart) {
+      const arrival = deps.mineArrival
+      doc.location = { mapId: MAP_ID.mine, x: arrival.x, y: arrival.y }
+      deps.store.markPlayerDirty(playerId)
+    }
     // Back home only through the village gate: the doc says where the player is.
     if (!visit && doc.location.mapId !== MAP_ID.farm) {
       const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.village

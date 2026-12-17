@@ -10,6 +10,8 @@ export const GROUND_TERRAIN = {
   grass: 'grama',
   /** Water (a stream): meets only grass, so the atlas stays under a phone's texture limit (atelier `meets`). */
   water: 'agua',
+  /** The mine's dark stone floor (#185): meets no other terrain, so a mine floor is laid all in it. */
+  mineStone: 'pedra-mina',
 } as const
 export type GroundTerrain = (typeof GROUND_TERRAIN)[keyof typeof GROUND_TERRAIN]
 
@@ -19,6 +21,7 @@ export type GroundTerrain = (typeof GROUND_TERRAIN)[keyof typeof GROUND_TERRAIN]
  */
 const ONLY_MEETS: Readonly<Partial<Record<GroundTerrain, readonly GroundTerrain[]>>> = {
   [GROUND_TERRAIN.water]: [GROUND_TERRAIN.grass],
+  [GROUND_TERRAIN.mineStone]: [],
 }
 
 /** Whether two terrains may share a cell (the ground tileset has their border tiles). */

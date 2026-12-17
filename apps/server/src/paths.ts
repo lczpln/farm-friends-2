@@ -14,8 +14,8 @@ export const SERVER_PATHS = {
   farmMapFile: (file: string) => new URL(`../../maps/${file}.tmj`, APP_DIR),
   /** Vila do Sino's map (village rooms check walking and its gate). */
   villageMap: new URL('../../maps/vila.tmj', APP_DIR),
-  /** A Lavra's test floor (mine rooms check walking and the way up). */
-  mineMap: new URL('../../maps/mina.tmj', APP_DIR),
+  /** A Lavra's floor map of a band, by its file name (@ff2/shared MINE_MAP_FILES): mine rooms check walking on it. */
+  mineMapFile: (file: string) => new URL(`../../maps/${file}.tmj`, APP_DIR),
   /** Atelier's ground tileset, the one the client lays the farm with (farm rooms rebuild each farm's ground). */
   groundTileset: new URL('../client/public/assets/atelier/tiles/chao.json', APP_DIR),
   /** Built front ends (`pnpm build:deploy`). */

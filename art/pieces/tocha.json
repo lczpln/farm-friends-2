@@ -1,0 +1,59 @@
+{
+ "id": "tocha",
+ "label": "tocha",
+ "note": "A standing torch for the mine floors (#180, art/models/tocha.py): a stake wedged in a cairn, its head wrapped in tarred cloth, burning. The mine has no day and night (Lucas 2026-12-17): torches light every floor, always; the game adds their light pools (PIECE_LIGHTS).",
+ "glb": {
+  "file": "models/tocha.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "pedra-bruta": {
+   "material": "pedra-bruta",
+   "values": {
+    "grainAmount": 0.06
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "chama": {
+   "material": "@laranja",
+   "values": {
+    "brightness": 0
+   },
+   "outline": false,
+   "glow": {
+    "radius": 10,
+    "strength": 0.8
+   }
+  },
+  "chama-nucleo": {
+   "material": "@milho",
+   "values": {
+    "brightness": 0.35
+   },
+   "outline": false,
+   "glow": {
+    "radius": 8,
+    "strength": 1
+   }
+  },
+  "pano": {
+   "material": "plain",
+   "values": {
+    "color": "@capacho-2",
+    "amplitude": 0.08
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

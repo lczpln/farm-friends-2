@@ -129,6 +129,11 @@ export interface JoinFarmRequest {
   startAs?: { level?: number; reis?: number; letter?: string; tiers?: Partial<Record<AreaTool, number>> }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
+  /**
+   * Dev-login builds only (#180): put the player in the mine, at the foot of the way down, before the mine's mouth in
+   * the village exists (#184); the answer then names the mine's map and the client opens it.
+   */
+  startInMine?: boolean
 }
 
 /**

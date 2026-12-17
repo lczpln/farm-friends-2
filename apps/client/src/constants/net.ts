@@ -32,6 +32,8 @@ export const DEV_TIERS_PARAM = 'ferramentas'
 export const DEV_LETTER_PARAM = 'carta'
 /** Scripted checks (`?debug`) start past Tio Cedinho's tour (#137); `?debug&tour` keeps it, to check the tour itself. */
 export const DEV_TOUR_PARAM = 'tour'
+/** Dev-login builds: `?mina=6` puts the player in the mine, on that floor (#180), before the mine's mouth exists. */
+export const DEV_MINE_PARAM = 'mina'
 
 /** A page built for another protocol version says so on the loading sign for this long, then reloads (#164). */
 export const UPDATING = { text: 'Atualizando...', reloadAfterMs: 800 } as const

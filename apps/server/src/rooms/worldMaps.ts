@@ -1,19 +1,39 @@
 import { readFile } from 'node:fs/promises'
-import { loadTiledMap, MAP_ID, type GameMap, type MapId, type TiledMap, type Vec2 } from '@ff2/shared'
+import {
+  loadTiledMap,
+  MAP_ID,
+  MINE_MAP_FILES,
+  mineMapFileOfFloor,
+  type GameMap,
+  type MapId,
+  type MineMapFile,
+  type TiledMap,
+  type Vec2,
+} from '@ff2/shared'
 import { SERVER_PATHS } from '../paths'
 
 /** Every map the server plays, read once at boot: doors between them are checked against both ends. */
 export interface WorldMaps {
   farm: GameMap
   village: GameMap
+  /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
   mine: GameMap
+  /** The map a mine floor (1 to 15) is played on: one per band (#180). */
+  mineFloor: (floor: number) => GameMap
   /** A named spawn of a map (where a door puts the player). */
   spawnOf: (mapId: MapId, spawn: string) => Vec2 | undefined
 }
 
+async function readMap(url: URL): Promise<GameMap> {
+  return loadTiledMap(JSON.parse(await readFile(url, 'utf8')) as TiledMap)
+}
+
 export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
-  const village = loadTiledMap(JSON.parse(await readFile(SERVER_PATHS.villageMap, 'utf8')) as TiledMap)
-  const mine = loadTiledMap(JSON.parse(await readFile(SERVER_PATHS.mineMap, 'utf8')) as TiledMap)
+  const village = await readMap(SERVER_PATHS.villageMap)
+  const floors = new Map<MineMapFile, GameMap>()
+  for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
+  const mineFloor = (floor: number) => floors.get(mineMapFileOfFloor(floor))!
+  const mine = mineFloor(1)
   const byId: Readonly<Record<MapId, GameMap>> = { [MAP_ID.farm]: farm, [MAP_ID.village]: village, [MAP_ID.mine]: mine }
-  return { farm, village, mine, spawnOf: (mapId, spawn) => byId[mapId].spawns.get(spawn) }
+  return { farm, village, mine, mineFloor, spawnOf: (mapId, spawn) => byId[mapId].spawns.get(spawn) }
 }

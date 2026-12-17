@@ -1,4 +1,4 @@
-import { upgradeVillageDoc, upgradeWeatherDoc, VILLAGE_DOC_KEY, WEATHER_DOC_KEY } from '@ff2/shared'
+import { MAP_SPAWN, upgradeVillageDoc, upgradeWeatherDoc, VILLAGE_DOC_KEY, WEATHER_DOC_KEY } from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
@@ -68,10 +68,11 @@ export async function startGameServer(
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const worlds = await loadFarmWorlds()
+  const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {
     store,
     worlds,
-    maps: await loadWorldMaps(worlds.plain.map),
+    maps,
     now: clock.now,
     random: Math.random,
     notices,
@@ -87,11 +88,12 @@ export async function startGameServer(
     friends,
     allowVisits: !config.production,
     allowDevStart: config.devLogin,
+    mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)!,
   })
   // The game clock moves only on a dev-login server: elsewhere the route does not exist (404).
   if (config.devLogin) registerDevClockRoute(http, clock)
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
-  registerMineRoomRoute(http, { auth, accounts, store, rooms })
+  registerMineRoomRoute(http, { auth, accounts, store, rooms, allowDevFloor: config.devLogin })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })

@@ -1,4 +1,4 @@
-import { FARM_MAP_FILES } from '@ff2/shared'
+import { FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   ATELIER_PACK_JSON_KEY,
@@ -6,6 +6,8 @@ import {
   ATELIER_PATH,
   farmMapKey,
   farmMapUrl,
+  mineMapKey,
+  mineMapUrl,
   VILLAGE_MAP_KEY,
   VILLAGE_MAP_URL,
   FOOT_SHADOW_KEY,
@@ -60,6 +62,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, onPackQueued: 
   load.setPath(MAPS_PATH)
   for (const file of FARM_MAP_FILES) load.tilemapTiledJSON(farmMapKey(file), farmMapUrl(file))
   load.tilemapTiledJSON(VILLAGE_MAP_KEY, VILLAGE_MAP_URL)
+  for (const file of MINE_MAP_FILES) load.tilemapTiledJSON(mineMapKey(file), mineMapUrl(file))
   // Last: the pack is read as JSON first, so the character sheets can be left out of it (loaded per look worn, see
   // CharacterSheets); its own files are then queued relative to the loader path at that time.
   load.setPath(ATELIER_PATH)

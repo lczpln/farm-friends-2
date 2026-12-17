@@ -19,6 +19,9 @@ import {
   FOOTPRINT_HALF_SIZE_TILES,
   GROUND_TERRAIN,
   DEFAULT_SPAWN,
+  MAP_ID,
+  MINE_MAP_FILES,
+  MINE_ZONE,
   type Ground,
   GroundTileset,
   isPointInPolygon,
@@ -72,10 +75,14 @@ for (const [id, map] of maps) {
     if (!atlasFrames.has(piece.piece)) problems.push(`${id}: piece "${piece.piece}" is not in the atelier atlas`)
   }
   for (const door of map.doors) {
-    const target = maps.get(door.targetMap)
-    if (!target) problems.push(`${id}: door "${door.name}" leads to unknown map "${door.targetMap}"`)
-    else if (!target.spawns.has(door.targetSpawn)) {
-      problems.push(`${id}: door "${door.name}" leads to unknown spawn "${door.targetSpawn}" in "${door.targetMap}"`)
+    // A door into the mine leads to every band's map (the floor picks one): each must have the spawn.
+    const files = door.targetMap === MAP_ID.mine ? MINE_MAP_FILES : [door.targetMap]
+    for (const file of files) {
+      const target = maps.get(file)
+      if (!target) problems.push(`${id}: door "${door.name}" leads to unknown map "${file}"`)
+      else if (!target.spawns.has(door.targetSpawn)) {
+        problems.push(`${id}: door "${door.name}" leads to unknown spawn "${door.targetSpawn}" in "${file}"`)
+      }
     }
   }
 }
@@ -147,6 +154,49 @@ for (const [id, map] of maps) {
       const [column, row] = [grid.cellOf(u + 0.5), grid.cellOf(v + 0.5)]
       if (grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)) continue
       if (!reached[row * grid.columns + column]) problems.push(`${id}: path cell ${u},${v} cannot be walked to`)
+    }
+  }
+}
+
+// A mine floor's rock and stair zones (#180): every cell free and walkable from the way in, and the stair never shares
+// a cell with a rock (it never opens under an ore rock, #183).
+for (const id of MINE_MAP_FILES) {
+  const map = maps.get(id)
+  const spawn = map?.spawns.get(DEFAULT_SPAWN)
+  if (!map || !spawn) {
+    problems.push(`${id}: the mine floor map is missing or has no "${DEFAULT_SPAWN}" spawn`)
+    continue
+  }
+  const reached = walkableFrom(map, spawn)
+  const grid = map.collision
+  const zoneCells = (kind: string) => {
+    const cells = new Set<string>()
+    for (const zone of map.zones.filter((candidate) => candidate.kind === kind)) {
+      const xs = zone.area.map((point) => point.x)
+      const ys = zone.area.map((point) => point.y)
+      for (let v = Math.floor(Math.min(...ys)); v < Math.max(...ys); v++) {
+        for (let u = Math.floor(Math.min(...xs)); u < Math.max(...xs); u++) cells.add(`${u},${v}`)
+      }
+    }
+    return cells
+  }
+  const rocks = zoneCells(MINE_ZONE.rocks)
+  const stair = zoneCells(MINE_ZONE.stair)
+  if (rocks.size === 0 || stair.size === 0)
+    problems.push(`${id}: needs "${MINE_ZONE.rocks}" and "${MINE_ZONE.stair}" zones`)
+  for (const [kind, cells] of [
+    [MINE_ZONE.rocks, rocks],
+    [MINE_ZONE.stair, stair],
+  ] as const) {
+    for (const cell of cells) {
+      const [u, v] = cell.split(',').map(Number) as [number, number]
+      if (kind === MINE_ZONE.stair && rocks.has(cell))
+        problems.push(`${id}: cell ${cell} is in both a rock and a stair zone`)
+      const [column, row] = [grid.cellOf(u + 0.5), grid.cellOf(v + 0.5)]
+      if (grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)) {
+        problems.push(`${id}: ${kind} zone cell ${cell} is blocked`)
+      } else if (!reached[row * grid.columns + column])
+        problems.push(`${id}: ${kind} zone cell ${cell} cannot be walked to`)
     }
   }
 }
