@@ -117,4 +117,14 @@ describe('upgradePlayerDoc', () => {
     expect(doc).toEqual(playedDoc())
     expect(doc.coop.size).toBe(0)
   })
+
+  it("upgrades a version 10 doc: no barn built yet, and the coop's meal day becomes the farm's", () => {
+    const v10: Record<string, unknown> = { ...playedDoc(), v: 10 }
+    v10.coop = { ...playedDoc().coop, mealDay: 12 }
+    delete v10.barn
+    delete v10.mealDay
+    const doc = upgradePlayerDoc(v10)
+    expect(doc).toEqual({ ...playedDoc(), mealDay: 12 })
+    expect(doc.barn.size).toBe(0)
+  })
 })

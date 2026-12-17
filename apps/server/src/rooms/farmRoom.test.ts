@@ -2,6 +2,7 @@ import { Client, type SeatReservation, type Room } from '@colyseus/sdk'
 import {
   addItem,
   countOf,
+  newBarnAnimal,
   newHen,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
@@ -449,11 +450,12 @@ describe('farm room', () => {
   )
 
   it(
-    'feeds a coop for 7 nights in a row and gives a Perfeito egg on the 7th (#228)',
+    'feeds a hen and a cow for 7 nights in a row and gives a Perfeito egg and Perfeito milk on the 7th (#228, #241)',
     async () => {
       const owner = await newFarmer('Galinheiro', 'Sítio do Galinheiro')
       const doc = store.getPlayer(owner.id)!
-      doc.coop = { size: 4, mealDay: 0, hens: [newHen(0)], silo: { built: false, portions: 0 } }
+      doc.coop = { size: 4, hens: [newHen(0)], silo: { built: false, portions: 0 } }
+      doc.barn = { size: 4, animals: [newBarnAnimal(0, 'vaca', 0)] }
       const refusals: string[] = []
       const until = async (done: () => boolean) => {
         while (!done()) await new Promise((r) => setTimeout(r, 25))
@@ -470,23 +472,33 @@ describe('farm room', () => {
         // Command numbers start again at 1 in every seat.
         let seq = 0
         for (let night = 1; night <= 7; night++) {
-          addItem(doc.inventory, 'racao', 1)
-          room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', hen: 0 } })
-          await until(() => doc.coop.hens[0]!.slot === 1 || refusals.length > 0)
+          addItem(doc.inventory, 'racao', 2)
+          room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', target: { coop: 0 } } })
+          room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'alimentar', target: { barn: 0 } } })
+          await until(() => doc.barn.animals[0]!.slot === 1 || refusals.length > 0)
           expect(refusals).toEqual([])
           await room.leave()
           await new Promise((r) => setTimeout(r, 200))
           clockShiftMs += DAY_MS // the night meal runs when the owner next joins
           room = await join()
           seq = 0
-          // A full nest lays no new egg, so the egg is picked every morning.
+          // A full nest or unmilked milk blocks the next, so both are taken every morning.
           expect(doc.coop.hens[0]!.streak).toBe(night)
+          expect(doc.barn.animals[0]!.streak).toBe(night)
           if (night < 7) {
             room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
-            await until(() => doc.coop.hens[0]!.nest === null)
+            room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'ordenhar', animal: 0 } })
+            await until(() => doc.coop.hens[0]!.nest === null && doc.barn.animals[0]!.milk === null)
           }
         }
         expect(doc.coop.hens[0]).toMatchObject({ streak: 7, nest: 3 })
+        expect(doc.barn.animals[0]).toMatchObject({ streak: 7, milk: 3 })
+        // Visitors see the same barn.
+        await until(() => room.state.barnAnimals?.[0]?.milk === 3)
+        expect(room.state.barnAnimals[0]).toMatchObject({ kind: 'vaca', stall: 0, fed: false })
+        room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'ordenhar', animal: 0 } })
+        await until(() => doc.barn.animals[0]!.milk === null)
+        expect(countOf(doc.inventory, 'leite-vaca', 3)).toBe(1)
         room.send(FARM_MSG.command, { seq: ++seq, command: { type: 'pegarOvo', hen: 0 } })
         await until(() => doc.coop.hens[0]!.nest === null)
         expect(countOf(doc.inventory, 'ovo', 3)).toBe(1)

@@ -94,6 +94,10 @@ export const FARM_REFUSAL = {
   siloFull: 'silo-full',
   /** Only milho and capim go in the grinder (#228). */
   notGrindable: 'not-grindable',
+  /** No barn animal by that id (#241). */
+  noAnimal: 'no-animal',
+  /** The animal has no milk waiting (#241). */
+  noMilk: 'no-milk',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 
