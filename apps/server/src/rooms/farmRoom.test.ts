@@ -828,6 +828,57 @@ describe('farm room', () => {
   )
 
   it(
+    "lets a visitor fish a friend's water on their own doc, and nothing else (#405)",
+    async () => {
+      const owner = await newFarmer('Ribeirinha', 'Sítio da Ribeirinha')
+      const visitor = await newFarmer('Anzol', 'Sítio do Anzol')
+      const ownerDoc = store.getPlayer(owner.id)!
+      ownerDoc.farm.biome = 'rio'
+      const visitorDoc = store.getPlayer(visitor.id)!
+      // No water at home: the fish can only come from the friend's river.
+      visitorDoc.farm.biome = 'campo'
+      const river = worlds.of('rio')
+      const ownerRoom = await joinRoom(owner.cookie)
+      const visit = await joinRoom(visitor.cookie, 'sitio da ribeirinha')
+      const applied = inbox<AppliedCommand>(visit, FARM_MSG.applied)
+      const refused = inbox<RefusedMessage>(visit, FARM_MSG.refused)
+      await inbox<DocMessage>(visit, FARM_MSG.doc).next()
+      const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+      await until(() => seats.farmers.size === 2)
+      const before = JSON.stringify(ownerDoc)
+      try {
+        // Clearing the friend's farm is not a visitor's: refused, nothing changes.
+        const weeds = [...river.wilds.all()].find((spot) => spot.frame === WILD_FRAME.weeds)!
+        Object.assign(seats.farmers.get(visit.sessionId)!, standBeside(river.map, weeds.position))
+        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cut', pieceId: weeds.id } })
+        expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
+
+        Object.assign(seats.farmers.get(visit.sessionId)!, bankOf(river.map))
+        const energy = visitorDoc.energy.current
+        visit.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        await applied.next()
+        const line = visitorDoc.fishing.cast!
+        expect(line.spot).toBe('rio')
+        expect(visitorDoc.energy.current).toBeLessThan(energy)
+        const fish = fishOf(line.fishId)!
+        const taps = perfectTaps(fish, line.seed)
+        clockShiftMs += line.biteAt - Date.now() + 200 + replayFight(fish, line.seed, taps).endMs
+        visit.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps } })
+        await applied.next()
+        expect(visitorDoc.fishing.album[fish.id]?.caught).toBe(1)
+        expect(visitorDoc.inventory.some((stack) => stack.itemId === `peixe-${fish.id}`)).toBe(true)
+        // The friend gets nothing and loses nothing.
+        expect(JSON.stringify(ownerDoc)).toBe(before)
+      } finally {
+        clockShiftMs = 0
+        await visit.leave()
+        await ownerRoom.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'ends the older owner seat when the farm opens elsewhere, without reconnecting it',
     async () => {
       const owner = await newFarmer('Duas', 'Sítio das Duas')

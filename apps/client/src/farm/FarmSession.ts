@@ -42,7 +42,7 @@ export interface FarmSession {
   readonly biome: string
   /** The visited farm's name, or null on one's own farm. */
   readonly visitedFarm: string | null
-  /** The owner works the farm; a visitor (dev only in M3) only walks. */
+  /** The owner works the farm; a visitor only walks and fishes its water (#405). */
   readonly canWork: boolean
   /** Intents sent and not yet answered. */
   readonly pendingCommands: number

@@ -465,17 +465,16 @@ export class FarmScene extends Phaser.Scene {
     }
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).
     this.clearing.reblockGround()
-    if (session.canWork) {
-      this.fishing = new FishingSpot(this, session, this.ui.toast, {
-        landed: (result, from) => {
-          this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
-        },
-        play: (id) => this.ui.audio.play(id),
-        toScreen: (world) => this.space.toScreen(world),
-        noEnergy: () => this.feedback.emit('noEnergy', {}),
-        xp: new XpTally(this.feedback),
-      })
-    }
+    // A visitor fishes a friend's water too (#405), on their own doc.
+    this.fishing = new FishingSpot(this, session, this.ui.toast, {
+      landed: (result, from) => {
+        this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
+      },
+      play: (id) => this.ui.audio.play(id),
+      toScreen: (world) => this.space.toScreen(world),
+      noEnergy: () => this.feedback.emit('noEnergy', {}),
+      xp: new XpTally(this.feedback),
+    })
     this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
     this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
@@ -591,6 +590,7 @@ export class FarmScene extends Phaser.Scene {
       farmerPin: this.farmerPin,
       levelUp: this.ui.levelUp,
       takenOver: this.ui.takenOver,
+      toast: this.ui.toast,
       danilo: () => this.danilo,
       tour: () => this.tour,
       mailbox: () => this.mailbox,

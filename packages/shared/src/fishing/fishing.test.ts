@@ -94,6 +94,18 @@ describe('casting', () => {
     }
   })
 
+  it("fishes a visited friend's water at the visitor's own Nível (#405)", () => {
+    // A campo player has no water at home; at a serra friend's they fish the corredeira once their Nível opens it.
+    const visitor = { ...farm('campo'), waterBiome: 'serra' as Biome }
+    visitor.doc.progress.level = 4
+    expect(castLine(visitor)).toBe(FARM_REFUSAL.spotLocked)
+    visitor.doc.progress.level = 5
+    visitor.doc.tools.tiers.vara = 1
+    expect(cast(visitor).spot).toBe('corredeira')
+    // A rio player visiting a campo farm finds no water there.
+    expect(castLine({ ...farm('rio'), waterBiome: 'campo' })).toBe(FARM_REFUSAL.noWater)
+  })
+
   it('opens every spot at its Nível: rio 1, corredeira 5, lagoa 12, estrada 18, barco 30', () => {
     const doc = farm().doc
     for (const [spot, opens] of Object.entries({ rio: 1, corredeira: 5, lagoa: 12, estrada: 18, barco: 30 })) {

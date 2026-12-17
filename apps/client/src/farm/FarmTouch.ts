@@ -17,14 +17,16 @@ import { FISHING_TEXT } from '../constants/fishing'
 import {
   ACTION,
   ACTION_ICONS,
+  BUBBLE_LOCKED,
   DOUBLE_TAP_MS,
   GARDEN_SIGN_TARGET,
   MAX_SEED_BUBBLES,
   PAINT_ACTIONS,
   WORK_STAND_TILES,
   ZONE_KIND,
+  type ActionId,
 } from '../constants/interaction'
-import { isWildAction, type WildAction } from '../constants/wilds'
+import { isWildAction, WILD_TEXT, type WildAction } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
@@ -44,6 +46,7 @@ import type { FarmHud } from '../ui/FarmHud'
 import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import type { TakenOverPanel } from '../ui/TakenOverPanel'
+import type { Toast } from '../ui/kit/Toast'
 import { doorOfTarget, fadeToMap } from '../world/travel'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { WorkQueue } from '../work/WorkQueue'
@@ -100,6 +103,7 @@ export interface FarmTouchParts {
   farmerPin: FarmerPin
   levelUp: LevelUpCelebration
   takenOver: TakenOverPanel
+  toast: Toast
   danilo: () => DaniloOnFarm | undefined
   /** Tio Cedinho's tour box and its Pular button (#137). */
   tour: () => CedinhoTour | undefined
@@ -125,6 +129,8 @@ export class FarmTouch {
   private lastTapped: Interactable | undefined
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private readonly scratch = vec2()
+  /** A visitor was told once that clearing a friend's farm is not theirs (#405). */
+  private toldLocked = false
 
   constructor(private readonly parts: FarmTouchParts) {}
 
@@ -230,7 +236,8 @@ export class FarmTouch {
 
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
-    if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
+    if (this.lockedOnVisit(choice.action)) this.refuseOnVisit()
+    else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
     else {
       this.parts.audio.play(SOUND.denied)
       if (choice.action === ACTION.fish) this.parts.fishing?.refuseLocked()
@@ -347,10 +354,15 @@ export class FarmTouch {
     return { ...target, actions: target.actions.filter((action) => action !== hidden) }
   }
 
-  /** A visitor walks; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191). */
+  /**
+   * A visitor walks and fishes; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191).
+   * Clearing bubbles stay, shown locked (#405), so the rule is seen before any tap.
+   */
   private visitorTarget(target: Interactable, cell: Cell): Interactable {
     const p = this.parts
-    const walk = target.actions.filter((action) => action === ACTION.walk)
+    const walk = target.actions.filter(
+      (action) => action === ACTION.walk || action === ACTION.fish || isWildAction(action),
+    )
     const plot = target.target === `zone:${ZONE_KIND.plot}`
     if (!plot || !p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) return { ...target, actions: walk }
     const crop = p.crops.imageOn(cell.u, cell.v)
@@ -393,7 +405,22 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    for (const action of target.actions) if (this.lockedOnVisit(action)) extras[action] = { locked: true }
     return extras
+  }
+
+  /** On a friend's farm a visitor only fishes (#405): clearing (cut, chop, gather, mine) shows locked. */
+  private lockedOnVisit(action: ActionId): boolean {
+    return !this.parts.session.canWork && isWildAction(action)
+  }
+
+  /** The soft no to a locked bubble: it shook; a quieter denied sound, and the line once per visit. */
+  private refuseOnVisit(): void {
+    const p = this.parts
+    p.audio.play(SOUND.denied, undefined, BUBBLE_LOCKED.deniedVolume)
+    if (this.toldLocked) return
+    this.toldLocked = true
+    p.toast.show(WILD_TEXT.lockedOnVisit, ACTION_ICONS[ACTION.fish])
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */

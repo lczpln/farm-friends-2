@@ -1,3 +1,4 @@
+import type { Biome } from '../account/biomes'
 import type { FieldOrigin } from '../farming/garden'
 import type { FarmContext } from '../farming/plots'
 import { applyTilesToGround } from '../farming/plots'
@@ -18,6 +19,8 @@ export interface FarmState {
   wilds?: WildSpots
   /** Back-left corner of the map's field zone, for fenced garden checks. */
   fieldOrigin?: FieldOrigin
+  /** A visitor's farm (#405): their own doc fishing a friend's water, of this biome. */
+  waterBiome?: Biome
 }
 
 /** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
@@ -30,6 +33,7 @@ export function farmContext(state: FarmState, now: EpochMs, random?: () => numbe
     random,
     wilds: state.wilds,
     fieldOrigin: state.fieldOrigin,
+    waterBiome: state.waterBiome,
   }
 }
 

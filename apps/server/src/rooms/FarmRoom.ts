@@ -20,6 +20,7 @@ import {
   checkPlace,
   executeFarmCommand,
   isCellCommand,
+  isVisitorCommand,
   parsePlayerCommand,
   plotViewOf,
   POSITION_SLACK_TILES,
@@ -52,6 +53,7 @@ import {
   type FarmCommand,
   type FarmState,
   type PlayerDoc,
+  type VisitorCommand,
   type PlayerId,
   type RefusedMessage,
   type TimeReply,
@@ -314,7 +316,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   private onCommand(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer?.owner || !isRecord(message) || !isSeq(message.seq)) return
+    if (!farmer || !isRecord(message) || !isSeq(message.seq)) return
     // A seat another tab replaced gets nothing more: its commands are not run and nothing is sent back to it.
     if (client.userData?.replaced) return
     const seat = client.userData!
@@ -323,11 +325,13 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     // Commands come in order, one after another: a gap means some were lost, so none after it is taken and the client
     // starts again from the doc and sends what the server never took.
     if (message.seq !== seat.lastSeq + 1) {
-      this.sendDoc(client, this.farm.doc)
+      const doc = this.docOf(client)
+      if (doc) this.sendDoc(client, doc)
       return
     }
     const command = parsePlayerCommand(message.command)
-    if (!command) {
+    // A visiting friend only fishes (#405): anything else is not theirs to do here, and is refused like a malformed one.
+    if (!command || (!farmer.owner && !isVisitorCommand(command))) {
       // Not taken, so the seq stays free; the client starts again from the doc.
       this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
       return
@@ -343,6 +347,10 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
+      return
+    }
+    if (!farmer.owner) {
+      this.runForVisitor(client, command as VisitorCommand, message.seq)
       return
     }
     if (command.type === FARM_COMMAND.growGarden) {
@@ -547,8 +555,34 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.sky.join(client)
   }
 
+  /**
+   * A visiting friend's fishing (#405), run on their own doc: their energy, XP, album and bag; the water and its fish
+   * are this farm's. The friend's doc is not touched. The answer goes to the visitor alone, as the owner's do.
+   */
+  private runForVisitor(client: FarmClient, command: VisitorCommand, seq: number): void {
+    const doc = this.docOf(client)
+    if (!doc) return
+    const visit: FarmState = { doc, ground: this.world.newGround(), waterBiome: this.farm.doc.farm.biome }
+    const { outcome, applied } = executeFarmCommand(visit, command, this.deps.now(), seq, this.deps.random)
+    if (outcome.refusal) {
+      this.refuse(client, seq, outcome.refusal)
+      return
+    }
+    this.deps.store.markPlayerDirty(doc.id)
+    client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+  }
+
+  /** The doc a seat plays on: the farm's for its owner, a visitor's own. */
+  private docOf(client: FarmClient): PlayerDoc | undefined {
+    const playerId = client.userData?.auth.playerId
+    return playerId === this.ownerId ? this.farm.doc : playerId ? this.deps.store.getPlayer(playerId) : undefined
+  }
+
+  /** A refusal carries the seat's whole doc, to start again from. */
   private refuse(client: FarmClient, seq: number, refusal: string): void {
-    const reply: RefusedMessage = { seq, refusal, doc: this.farm.doc, serverTime: this.deps.now() }
+    const doc = this.docOf(client)
+    if (!doc) return
+    const reply: RefusedMessage = { seq, refusal, doc, serverTime: this.deps.now() }
     client.send(FARM_MSG.refused, reply)
   }
 

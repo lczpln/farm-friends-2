@@ -4,7 +4,7 @@ import {
   FARM_REFUSAL,
   FIGHT_STATE,
   fishOf,
-  homeSpotOf,
+  fishingSpotOf,
   rodOfDoc,
   RhythmFight,
   RING_TARGET,
@@ -12,6 +12,7 @@ import {
   TAP_RESULT,
   tileToWorld,
   vec2,
+  type Biome,
   type CastLine,
   type CatchResult,
   type CommandOutcome,
@@ -313,10 +314,13 @@ export class FishingSpot {
     this.xpFrom = undefined
   }
 
-  /** The Nível the farm's own water opens at, or null when it is open (#404) or the farm has none. */
+  /**
+   * The Nível this farm's water opens at for the player (a friend's, visiting: #405), or null when it is open (#404) or
+   * the farm has none.
+   */
   lockedUntil(): number | null {
     const doc = this.session.store.doc
-    const spot = homeSpotOf(doc)
+    const spot = fishingSpotOf({ doc, waterBiome: this.session.biome as Biome })
     return spot ? spotLockedUntil(doc, spot) : null
   }
 
