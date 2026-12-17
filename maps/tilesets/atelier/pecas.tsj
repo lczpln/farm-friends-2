@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 352,
  "tileheight": 732,
- "tilecount": 244,
+ "tilecount": 250,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -8171,6 +8171,384 @@
   },
   {
    "id": 221,
+   "image": "pecas/rocha_pequena-cobre.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Cobre"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-cobre"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 222,
+   "image": "pecas/rocha_pequena-prata.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Prata"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-prata"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 223,
+   "image": "pecas/rocha_pequena-ouro.png",
+   "imagewidth": 32,
+   "imageheight": 30,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Pequena Ouro"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_pequena-ouro"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 16,
+      "y": 15,
+      "polygon": [
+       {
+        "x": -2.66,
+        "y": -6.98
+       },
+       {
+        "x": 14.37,
+        "y": 1.53
+       },
+       {
+        "x": 2.02,
+        "y": 7.71
+       },
+       {
+        "x": -15.01,
+        "y": -0.81
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 224,
+   "image": "pecas/rocha_grande-cobre.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Cobre"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-cobre"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 225,
+   "image": "pecas/rocha_grande-prata.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Prata"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-prata"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 226,
+   "image": "pecas/rocha_grande-ouro.png",
+   "imagewidth": 68,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "rocha"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "Grande Ouro"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "rocha_grande-ouro"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 34,
+      "y": 44,
+      "polygon": [
+       {
+        "x": -5.49,
+        "y": -19.41
+       },
+       {
+        "x": 38.48,
+        "y": 2.58
+       },
+       {
+        "x": 5.18,
+        "y": 19.23
+       },
+       {
+        "x": -38.8,
+        "y": -2.76
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 227,
    "image": "pecas/rochedo.png",
    "imagewidth": 76,
    "imageheight": 110,
@@ -8228,7 +8606,7 @@
    }
   },
   {
-   "id": 222,
+   "id": 228,
    "image": "pecas/semente-mao.png",
    "imagewidth": 6,
    "imageheight": 8,
@@ -8286,7 +8664,7 @@
    }
   },
   {
-   "id": 223,
+   "id": 229,
    "image": "pecas/toco.png",
    "imagewidth": 42,
    "imageheight": 42,
@@ -8344,7 +8722,7 @@
    }
   },
   {
-   "id": 224,
+   "id": 230,
    "image": "pecas/toco_muda.png",
    "imagewidth": 44,
    "imageheight": 132,
@@ -8407,7 +8785,7 @@
    }
   },
   {
-   "id": 225,
+   "id": 231,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -8425,7 +8803,7 @@
    ]
   },
   {
-   "id": 226,
+   "id": 232,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -8448,7 +8826,7 @@
    ]
   },
   {
-   "id": 227,
+   "id": 233,
    "image": "pecas/algodao_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -8471,7 +8849,7 @@
    ]
   },
   {
-   "id": 228,
+   "id": 234,
    "image": "pecas/tomate_jovem.png",
    "imagewidth": 18,
    "imageheight": 28,
@@ -8494,7 +8872,7 @@
    ]
   },
   {
-   "id": 229,
+   "id": 235,
    "image": "pecas/tomate_flor.png",
    "imagewidth": 34,
    "imageheight": 92,
@@ -8517,7 +8895,7 @@
    ]
   },
   {
-   "id": 230,
+   "id": 236,
    "image": "pecas/tomate_verde.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -8540,7 +8918,7 @@
    ]
   },
   {
-   "id": 231,
+   "id": 237,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -8563,7 +8941,7 @@
    ]
   },
   {
-   "id": 232,
+   "id": 238,
    "image": "pecas/tora.png",
    "imagewidth": 26,
    "imageheight": 38,
@@ -8621,7 +8999,7 @@
    }
   },
   {
-   "id": 233,
+   "id": 239,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -8679,7 +9057,7 @@
    }
   },
   {
-   "id": 234,
+   "id": 240,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -8742,7 +9120,7 @@
    }
   },
   {
-   "id": 235,
+   "id": 241,
    "image": "pecas/torre_ruina.png",
    "imagewidth": 264,
    "imageheight": 608,
@@ -8805,7 +9183,7 @@
    }
   },
   {
-   "id": 236,
+   "id": 242,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -8823,7 +9201,7 @@
    ]
   },
   {
-   "id": 237,
+   "id": 243,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -8846,7 +9224,7 @@
    ]
   },
   {
-   "id": 238,
+   "id": 244,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -8869,7 +9247,7 @@
    ]
   },
   {
-   "id": 239,
+   "id": 245,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -8892,7 +9270,7 @@
    ]
   },
   {
-   "id": 240,
+   "id": 246,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -8915,7 +9293,7 @@
    ]
   },
   {
-   "id": 241,
+   "id": 247,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -8938,7 +9316,7 @@
    ]
   },
   {
-   "id": 242,
+   "id": 248,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -8961,7 +9339,7 @@
    ]
   },
   {
-   "id": 243,
+   "id": 249,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
