@@ -65,6 +65,7 @@ import { AREA_TOOL_OF } from '../constants/workArea'
 import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
+import type { FarmChest } from './FarmChest'
 
 /** The mailbox's bubbles target (#289). */
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
@@ -114,6 +115,8 @@ export interface FarmTouchParts {
   gardenGate: () => GardenGate | undefined
   /** The owner's mailbox and its letters (#289). */
   mailbox: () => FarmMailbox | undefined
+  /** The owner's Baú beside the house (#410). */
+  chest: () => FarmChest | undefined
   /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
   thefts: () => FarmThefts | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
@@ -156,7 +159,8 @@ export class FarmTouch {
         (p.area()?.owns(o) ?? false) ||
         (p.tour()?.owns(o) ?? false) ||
         (p.gardenGate()?.owns(o) ?? false) ||
-        (p.mailbox()?.owns(o) ?? false),
+        (p.mailbox()?.owns(o) ?? false) ||
+        (p.chest()?.owns(o) ?? false),
     )
   }
 
@@ -307,6 +311,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.readLetter) {
       p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.readNext())
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
+    else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
   }
 

@@ -68,6 +68,14 @@ describe('player commands from the network', () => {
     expect(parsePlayerCommand(null)).toBeNull()
   })
 
+  it('reads the Baú commands by a stack index (#410)', () => {
+    expect(parsePlayerCommand({ type: 'guardarNoBau', index: 3 })).toEqual({ type: 'guardarNoBau', index: 3 })
+    expect(parsePlayerCommand({ type: 'pegarDoBau', index: 0 })).toEqual({ type: 'pegarDoBau', index: 0 })
+    expect(parsePlayerCommand({ type: 'pegarDoBau', index: -1 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'guardarNoBau', index: 1.5 })).toBeNull()
+    expect(parsePlayerCommand({ type: 'guardarIguais', index: 2 })).toEqual({ type: 'guardarIguais' })
+  })
+
   it('reads a move of one named piece to a position in tiles (#257)', () => {
     const position = { x: 20, y: 28.5 }
     expect(parsePlayerCommand({ type: 'mover', piece: { map: 2 }, position })).toEqual({

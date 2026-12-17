@@ -90,6 +90,24 @@
         "audio/sfx/arvore_cai.m4a"
       ]
     },
+    "bau_abrir": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bau_abrir.ogg",
+        "audio/sfx/bau_abrir.m4a"
+      ]
+    },
+    "bau_fechar": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/bau_fechar.ogg",
+        "audio/sfx/bau_fechar.m4a"
+      ]
+    },
     "bigorna_1": {
       "kind": "sfx",
       "loop": false,
