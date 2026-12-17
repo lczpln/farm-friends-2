@@ -89,6 +89,8 @@ export class BagSheet {
   /** The receipt's pieces in use, then spare ones kept for the next receipt. */
   private receipt: ReceiptText[] = []
   private readonly spareReceipt: ReceiptText[] = []
+  /** What the footer was last given. */
+  private footerContent: FooterContent | undefined
   /** The amount shown now (it rolls to a new one), or none. */
   private amountShown: number | undefined
   private amountRoll?: Phaser.Tweens.Tween
@@ -211,6 +213,7 @@ export class BagSheet {
    * `rollMs` is 0.
    */
   setFooter(content: FooterContent | undefined, rollMs: number = FOOTER_FEEL.rollMs): void {
+    this.footerContent = content
     this.footerName.setText(content?.name ?? '')
     this.writeReceipt(content?.receipt ?? [])
     this.footerAmount.clearTint()
@@ -227,6 +230,11 @@ export class BagSheet {
       })
     }
     if (this.isOpen) this.layoutFooter()
+  }
+
+  /** What the footer shows (its amount may still be rolling to it). */
+  get footer(): FooterContent | undefined {
+    return this.footerContent
   }
 
   /** The footer coin's centre on the screen, while an amount shows (where a sale's coins leave from). */

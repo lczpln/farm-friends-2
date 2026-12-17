@@ -7,7 +7,7 @@ import { BAG, BAG_LAYER, BAG_SHEET, BAG_SLOT, FEEL, FOOTER_FEEL, QUALITY_STAR_IC
 import { STALL_FEEL } from '../constants/village'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
-import { footerContent, type Deal } from './bag/footerDeal'
+import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
 import { pressFeel } from './kit/feel'
@@ -217,6 +217,11 @@ export class BagPanel {
   close(): void {
     this.cancelLongPress()
     this.sheet.hide()
+  }
+
+  /** What the footer shows while open (for scripted checks). */
+  footer(): FooterContent | undefined {
+    return this.isOpen ? this.sheet.footer : undefined
   }
 
   /** The footer coin's centre on the screen while it shows an amount (a sale's coins leave from it). */

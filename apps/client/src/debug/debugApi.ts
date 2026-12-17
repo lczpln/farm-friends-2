@@ -65,6 +65,8 @@ export interface DebugApi {
   bagButtonOnPage(): ScreenPoint
   /** The cells the open panel shows (bag, seed tab or shipping box), in order. */
   bagStacks(): { itemId: string; quality: number; qty: number; label: string }[]
+  /** The open sheet's footer (#350): the name, the receipt as one line ("10 X 2"), the amount it ends on. */
+  bagFooter(): { name: string; receipt: string; amount: number | null } | null
   /** The notice shown under the top bar, or null. */
   noticeText(): string | null
   /** The notice's paper on the game's screen (game px), or null. */
@@ -201,6 +203,12 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     pendingCommands: () => scene.debugView.pendingCommandCount,
     bagButtonOnPage: () => screenToPage(scene.debugView.bagPanel.buttonCentre()),
     bagStacks: () => scene.debugView.bagPanel.shownEntries().map((entry) => ({ ...entry })),
+    bagFooter: () => {
+      const footer = scene.debugView.bagPanel.footer()
+      if (!footer) return null
+      const receipt = footer.receipt.map((part) => part.text).join(' ')
+      return { name: footer.name, receipt, amount: footer.amount ?? null }
+    },
     bagTab: () => scene.debugView.bagPanel.shownTab,
     noticeText: () => scene.debugView.notice.shownText,
     noticeBounds: () => scene.debugView.notice.shownBounds,
