@@ -34,7 +34,8 @@ export interface DebugApi {
   tour(): { step: string | null; hand: boolean; skipOnPage: ScreenPoint | null }
   lastAction(): { target: string; action: string } | null
   /** The ground at a cell: its terrain (undefined on a border) and whether it is watered. */
-  soil(u: number, v: number): { terrain: string | null; wet: boolean }
+  /** water: SoilWater (0 dry, 1 drying, 2 wet). */
+  soil(u: number, v: number): { terrain: string | null; wet: boolean; water: number }
   /** Cells marked for work, not yet done. */
   pendingWork(): number
   /** The action held as a tool ("Na mão"), or null. */
@@ -160,7 +161,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         : null,
     soil: (u, v) => {
       const soil = scene.debugView.soilAt(u, v)
-      return { terrain: soil.terrain ?? null, wet: soil.wet }
+      return { terrain: soil.terrain ?? null, wet: soil.wet, water: soil.water }
     },
     pendingWork: () => scene.debugView.pendingWork,
     toolInHand: () => scene.debugView.toolInHand ?? null,

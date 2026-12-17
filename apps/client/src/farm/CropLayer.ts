@@ -2,6 +2,7 @@ import {
   cropById,
   grownMsAt,
   isThirsty,
+  SOIL_WATER,
   stageIndex,
   tileToWorld,
   vec2,
@@ -108,7 +109,8 @@ export class CropLayer {
       // The room sends stages, not growth: a dry plot whose crop is not at its last (ripe) stage is paused.
       const stages = cropById(plot.cropId)?.stages
       const grown = plot.stage !== stages?.[0]
-      this.place(key, plot.cropId, plot.stage, !plot.wet && plot.stage !== stages?.at(-1), grown)
+      const dry = plot.water === SOIL_WATER.dry
+      this.place(key, plot.cropId, plot.stage, dry && plot.stage !== stages?.at(-1), grown)
     })
     this.hideUnseen()
   }

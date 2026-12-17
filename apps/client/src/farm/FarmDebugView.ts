@@ -1,4 +1,4 @@
-import type { Ground, GameMap } from '@ff2/shared'
+import type { Ground, GameMap, SoilWater } from '@ff2/shared'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { ConnectionWatch } from '../net/ConnectionWatch'
 import type { Player } from '../entities/Player'
@@ -139,9 +139,9 @@ export class FarmDebugView {
   }
 
   /** The ground at a cell. */
-  soilAt(u: number, v: number): { terrain: string | undefined; wet: boolean } {
+  soilAt(u: number, v: number): { terrain: string | undefined; wet: boolean; water: SoilWater } {
     const { ground } = this.parts()
-    return { terrain: ground.terrainOf(u, v), wet: ground.isWet(u, v) }
+    return { terrain: ground.terrainOf(u, v), wet: ground.isWet(u, v), water: ground.waterAt(u, v) }
   }
 
   get fishingDebug(): {

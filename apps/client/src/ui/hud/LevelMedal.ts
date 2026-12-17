@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { FRIEND_PIP } from '../../constants/friends'
-import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, XP_RING } from '../../constants/hud'
+import { HUD_LAYER, MEDAL_NUMBER, MENU, MENU_LAYER, RESTED_RING, XP_RING } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { pressFeel, pulseFeel } from '../kit/feel'
 import { Pip } from '../kit/Pip'
@@ -12,12 +12,22 @@ import { addScreenText } from '../paperSlice'
 import { DropShadow } from './DropShadow'
 import { paintRing } from './hudMath'
 
+/** What the ring shows: the gold's end and the rested lime's end (#143), each 0..1 of the level. */
+export interface RingFill {
+  share: number
+  rested: number
+}
+
 /**
  * The Nível medal: a wood disc with the number, and a gold ring around it that fills with the XP of the level. The XP a
  * harvest gives flies into the ring; the ring then fills to the new share. A new Nível fills the ring, flashes, swaps
- * the number and starts the new level's ring from empty. The ring is painted pixel by pixel (hudMath.ringPixel) only
- * when its share changes.
+ * the number and starts the new level's ring from empty. Rested XP (#143) is a lime stretch after the gold, up to where
+ * the pool reaches; a doubled harvest's gold eats into it. The ring is painted pixel by pixel (hudMath.ringPixel) only
+ * when what it shows changes.
  */
+const FULL_RING: RingFill = { share: 1, rested: 1 }
+const EMPTY_RING: RingFill = { share: 0, rested: 0 }
+
 export class LevelMedal {
   private readonly ring: Phaser.GameObjects.Image
   private readonly disc: Phaser.GameObjects.Image
@@ -29,7 +39,7 @@ export class LevelMedal {
   private readonly pip: Pip
   private readonly canvas: Phaser.Textures.CanvasTexture
   private readonly pixels: ImageData
-  private shown = 0
+  private shown: RingFill = { share: 0, rested: 0 }
   private level: number
   private fill?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween
   /** Gone from the HUD while its stand-in celebrates a new Nível in the middle of the screen. */
@@ -38,7 +48,7 @@ export class LevelMedal {
   constructor(
     private readonly scene: Phaser.Scene,
     level: number,
-    share: number,
+    fill: RingFill,
     /** A tap on the medal (it opens the menu). */
     onPress: () => void,
   ) {
@@ -73,7 +83,7 @@ export class LevelMedal {
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress)
     this.sparks = new Sparks(scene, XP_RING.sparks, UI_DEPTH + HUD_LAYER.medalNumber, XP_RING.sparkIcon)
     this.pip = new Pip(scene, FRIEND_PIP, UI_DEPTH + HUD_LAYER.medalNumber)
-    this.paint(share)
+    this.paint(fill)
   }
 
   /** The ring's width on screen (art px). */
@@ -105,17 +115,17 @@ export class LevelMedal {
     return gameObject === this.disc || gameObject === this.ring
   }
 
-  /** The ring fills to `share` of the level; a higher `level` first closes the ring and swaps the number. */
-  show(level: number, share: number): void {
+  /** The ring fills to `fill` of the level; a higher `level` first closes the ring and swaps the number. */
+  show(level: number, fill: RingFill): void {
     this.fill?.stop()
     if (level === this.level) {
-      this.fill = this.tweenShare(this.shown, share)
+      this.fill = this.scene.tweens.add(this.fillTweenConfig(this.shown, fill))
       return
     }
     this.level = level
     this.fill = this.scene.tweens.chain({
       tweens: [
-        this.shareTweenConfig(this.shown, 1),
+        this.fillTweenConfig(this.shown, FULL_RING),
         {
           targets: { flash: 0 },
           flash: 1,
@@ -123,7 +133,7 @@ export class LevelMedal {
           onStart: () => this.levelUp(level),
           onComplete: () => this.ring.setTintMode(Phaser.TintModes.MULTIPLY).clearTint(),
         },
-        this.shareTweenConfig(0, share),
+        this.fillTweenConfig(EMPTY_RING, fill),
       ],
     })
   }
@@ -203,18 +213,26 @@ export class LevelMedal {
     return [this.ring, this.disc, this.number, this.numberShadow]
   }
 
-  private tweenShare(from: number, to: number): Phaser.Tweens.Tween {
-    return this.scene.tweens.add(this.shareTweenConfig(from, to))
+  /** The rested lime grows from where it shows to `rested` (a new rested bonus, once the map is in). */
+  growRested(rested: number): void {
+    this.fill?.stop()
+    const to = { share: this.shown.share, rested }
+    this.fill = this.scene.tweens.add(this.fillTweenConfig(this.shown, to, RESTED_RING.growMs))
   }
 
-  private shareTweenConfig(from: number, to: number): Phaser.Types.Tweens.TweenBuilderConfig {
-    const value = { share: from }
+  private fillTweenConfig(
+    from: RingFill,
+    to: RingFill,
+    duration: number = XP_RING.fillMs,
+  ): Phaser.Types.Tweens.TweenBuilderConfig {
+    const value = { ...from }
     return {
       targets: value,
-      share: to,
-      duration: XP_RING.fillMs,
+      share: to.share,
+      rested: to.rested,
+      duration,
       ease: 'Quad.easeOut',
-      onUpdate: () => this.paint(value.share),
+      onUpdate: () => this.paint(value),
       onComplete: () => this.paint(to),
     }
   }
@@ -233,9 +251,9 @@ export class LevelMedal {
     this.pip.setPosition(this.disc.x + FRIEND_PIP.offsetX, this.disc.y + FRIEND_PIP.offsetY, 1, !this.away)
   }
 
-  private paint(share: number): void {
-    this.shown = share
-    paintRing(this.pixels.data, share)
+  private paint(fill: RingFill): void {
+    this.shown = { share: fill.share, rested: Math.max(fill.share, fill.rested) }
+    paintRing(this.pixels.data, this.shown.share, this.shown.rested)
     this.canvas.context.putImageData(this.pixels, 0, 0)
     this.canvas.refresh()
   }

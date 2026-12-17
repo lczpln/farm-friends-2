@@ -6,7 +6,7 @@ import type { CropLayer } from './CropLayer'
 type PlotMap = { forEach: (each: (plot: PlotView, key: string) => void) => void }
 
 /**
- * Someone else's farm as a visitor sees it: tilled, wet and planted plots from the room's state (the owner's doc
+ * Someone else's farm as a visitor sees it: tilled, watered and planted plots from the room's state (the owner's doc
  * never leaves the server). Laid on the ground and the crop layer on each refresh.
  */
 export class VisitorPlots {
@@ -26,7 +26,7 @@ export class VisitorPlots {
       if (plot.tilled && this.ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled) {
         touched = this.ground.setCell(u, v, GROUND_TERRAIN.tilled)
       }
-      if (this.ground.isWet(u, v) !== plot.wet) touched = this.ground.setWet(u, v, plot.wet) || touched
+      if (this.ground.waterAt(u, v) !== plot.water) touched = this.ground.setWater(u, v, plot.water) || touched
       if (touched) this.groundLayer.refresh(u, v)
     })
     this.crops.syncViews(plots)

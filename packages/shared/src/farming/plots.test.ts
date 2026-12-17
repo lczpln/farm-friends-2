@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
-import { GROUND_TERRAIN } from '../ground/constants'
+import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
 import { cropById } from '../items/catalogue'
+import { CROPS } from '../items/crops'
+import { WATER_NEED, type WaterNeed } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { levelSpan } from '../progress/level'
 import { tileKey } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
-import { isThirsty, stageIndex, WATERING_LASTS_MS } from './growth'
+import { isThirsty, soilWaterOf, stageIndex, WATERING_LASTS_MS } from './growth'
 import {
   applyTilesToGround,
   buySeed,
@@ -145,6 +147,18 @@ describe('farm actions', () => {
     expect(ctx.doc.energy.max).toBe(105)
   })
 
+  it('tells how much of a harvest XP came from the rested pool (the "x2" the player sees)', () => {
+    const ctx = farm()
+    const sheet = cropById('alface')!
+    buySeed(ctx.doc, sheet.seedId, 1)
+    tillPlot(ctx, 2, 2)
+    plantSeed(ctx, 2, 2, sheet.seedId)
+    waterPlot(ctx, 2, 2)
+    ctx.doc.progress.restedXp = 1
+    expect(harvestPlot(at(ctx, sheet.growMs), 2, 2)).toMatchObject({ xp: sheet.xp + 1, restedXp: 1 })
+    expect(ctx.doc.progress.restedXp).toBe(0)
+  })
+
   it('harvests a ripe crop into the bag with XP, then sells it at its quality price', () => {
     const ctx = farm()
     const sheet = cropById('alface')!
@@ -155,7 +169,15 @@ describe('farm actions', () => {
     // A roll of 0.04 under a 20 % star chance lands in the two-star band (care 1, at the unlock level).
     const later = { ...at(ctx, sheet.growMs), random: () => 0.04 }
     const result = harvestPlot(later, 2, 2)
-    expect(result).toMatchObject({ itemId: 'alface', qty: 1, quality: 2, xp: sheet.xp, levelsGained: 0, level: 1 })
+    expect(result).toMatchObject({
+      itemId: 'alface',
+      qty: 1,
+      quality: 2,
+      xp: sheet.xp,
+      restedXp: 0,
+      levelsGained: 0,
+      level: 1,
+    })
     expect(ctx.doc.tiles[tileKey(2, 2)]!.crop).toBeNull()
     expect(ctx.doc.progress.xp).toBe(sheet.xp)
     const reis = ctx.doc.wallet.reis
@@ -188,16 +210,48 @@ describe('farm actions', () => {
     expect(tillPlot(ctx, 2, 2)).toBe(FARM_REFUSAL.noEnergy)
   })
 
-  it('lays the saved tiles back onto a fresh ground, and dries them when the water runs out', () => {
+  it('lays the saved tiles back onto a fresh ground: wet, drying from half its water, dry when it runs out', () => {
     const ctx = farm()
     tillPlot(ctx, 2, 2)
     waterPlot(ctx, 2, 2)
     const fresh = new Ground(tileset, 6, 6)
     expect(applyTilesToGround(fresh, ctx.doc, T0)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.terrainOf(2, 2)).toBe(GROUND_TERRAIN.tilled)
-    expect(fresh.isWet(2, 2)).toBe(true)
+    expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.wet)
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS / 2 - 1)).toEqual([])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS / 2 + 1)).toEqual([{ u: 2, v: 2 }])
+    expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.drying)
     expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS)).toEqual([{ u: 2, v: 2 }])
-    expect(fresh.isWet(2, 2)).toBe(false)
+    expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.dry)
+  })
+
+  it('shows drying exactly when the plot may be watered again, by the crop water need (#153)', () => {
+    // A medium crop holds water 18 h and dries from 9 h; thirsty ones 12.6 h (from 6.3 h), hardy ones 23.4 h (11.7 h).
+    const holds: Record<WaterNeed, number> = {
+      [WATER_NEED.high]: 12.6,
+      [WATER_NEED.medium]: 18,
+      [WATER_NEED.low]: 23.4,
+    }
+    for (const need of Object.values(WATER_NEED)) {
+      const sheet = CROPS.find((crop) => crop.water === need)!
+      const ctx = farm()
+      tillPlot(ctx, 2, 2)
+      ctx.doc.progress.level = sheet.unlockLevel
+      addItem(ctx.doc.inventory, sheet.seedId, 1)
+      expect(plantSeed(ctx, 2, 2, sheet.seedId)).toBeNull()
+      expect(waterPlot(ctx, 2, 2)).toBeNull()
+      const tile = ctx.doc.tiles[tileKey(2, 2)]!
+      const half = (holds[need] / 2) * HOUR_MS
+      const water = (ms: number) => soilWaterOf(tile, sheet, T0 + ms)
+      for (const ms of [0, half - MINUTE_MS, half, half + MINUTE_MS, holds[need] * HOUR_MS]) {
+        expect(water(ms) === SOIL_WATER.drying || water(ms) === SOIL_WATER.dry).toBe(
+          checkWater(at(ctx, ms), 2, 2) === null,
+        )
+      }
+      expect(water(half - MINUTE_MS)).toBe(SOIL_WATER.wet)
+      expect(water(half + MINUTE_MS)).toBe(SOIL_WATER.drying)
+      expect(water(holds[need] * HOUR_MS)).toBe(SOIL_WATER.dry)
+    }
   })
 
   it('grows off season at the farm biome speed and caps the harvest at two stars', () => {

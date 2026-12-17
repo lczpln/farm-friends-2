@@ -100,7 +100,10 @@ it was drawn by the same artist as that house.
   `maps/farm-rio.tmj` with the stream (terrain `agua`, a `zones` zone `agua` per row = fishable water, collision
   over it); the others the plain `farm.tmj`. The seat reply names the map (`farmMap`); the client loads all at boot.
   Water meets grass only (`terrainsMeet`, atelier terrain `meets`), keeping the ground atlas within 4096 px. Paint the ground with the `chao` terrain brush (maps/tilesets/atelier/chao.tsj).
-- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; state molhada). terra-arada has
+- Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama; states molhada, secando). A plot shows
+  `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
+  wet (`soilWaterOf`; visitors get it as `PlotView.water`); a neighbour plot never takes another's look; drying fades
+  in over 250 ms (`world/GroundFade`, Lucas 2026-12-17), watering cuts at once. terra-arada has
   `bed: true` (each full cell a raised bed) and wet soil its own material (`terra-arada-molhada`). The truth is the
   terrain at cell corners (`Ground` in packages/shared/src/ground); the client lays each cell by its corners and its
   place in the 4x4 period block, never the tile Tiled saved. Three terrains never meet in a cell: keep two grass
@@ -238,7 +241,8 @@ it was drawn by the same artist as that house.
   past its water are refused at once with a toast pointing to the well (`farm/workBudget.ts`), and drawing water
   squashes the well, splashes and says "Regador cheio".
 - HUD (critique 04, Lucas 2026-12-10): no text where a picture says it. Top left the Nível medal with a gold XP ring
-  (`levelShare`; the ring advances when the "+XP" lands) and the energy bar in segments of 10 (number only on a tap
+  (`levelShare`; the ring advances when the "+XP" lands; rested XP, #143, is a lime stretch after the gold that grows
+  in once the map is in when the pool rose 5 % of the level, and a doubled harvest says "+N XP x2" in lime) and the energy bar in segments of 10 (number only on a tap
   or below 20 %, then it blinks amber); top right the réis pill and the sun/moon clock (Brasília hour); bottom centre
   the tool chip (tool in a niche, the can's drops or a seed's count, green check puts the tool down). `ui/FarmHud.ts`
   + `ui/hud/`, sizes in `constants/hud.ts`; frames are atelier `hud-*` screen scenes (tools/entry-ui.ts). The Bolsa (critique 04, Bolsa): the medal's wood disc at the bottom right (hops and wears a green pip when something lands) opens a sheet that rises from its corner over a dimmed world (`ui/bag/BagSheet`): a wood frame and paper drawn per row count (`hud-bolsa-<rows>`, 3 to 6), paper folder tabs (icon always, title only when open; the open one is the tab picture without its foot, drawn over the frame and the paper's top line so tab and sheet are one paper), a wood X, 5 columns of 44 px slots with empty ones filling the rows, counts in the small outlined `contagem` digit font (art/fonts), the selected item's name and price at the paper's foot. The shipping box opens the same sheet. A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,

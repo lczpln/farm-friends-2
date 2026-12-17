@@ -231,6 +231,7 @@ export class FarmScene extends Phaser.Scene {
       () => {
         if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
         this.danilo?.allowNotes()
+        this.ui.hud.arrived()
         this.tour?.start()
       },
       () => this.ui.audio.play(SOUND.mapReady),
