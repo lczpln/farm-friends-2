@@ -1,5 +1,5 @@
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -235,6 +235,8 @@ export const FOOTER_TEXT = {
   notForSale: 'NÃO SE VENDE',
   soldOut: 'ESGOTADO',
   owned: 'JÁ É SUA',
+  /** One thing turned into another: "6 DÃO 3 BARRAS" (#173). */
+  makes: 'DÃO',
 } as const
 
 /** The footer's amount (#350): it rolls in place to a newly selected item's (ms). */
@@ -486,10 +488,19 @@ export const HANGING_SIGN = {
   leaveMs: 200,
 } as const
 
-/** Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172). */
+/** Stand-in icon for the mine's ores until #188. */
+const ORE_STAND_IN_ICON = 'minerio-de-ferro'
+
+/**
+ * Item ids whose icon has another id in the icon sheet (the bars' metals are linked variants of the copper bar, #172).
+ * The mine's ores borrow the iron ore's icon until their own art lands (#188): smelting (#173) shows them in the Bolsa.
+ */
 export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
+  [ORE_ITEM_ID.copper]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.silver]: ORE_STAND_IN_ICON,
+  [ORE_ITEM_ID.gold]: ORE_STAND_IN_ICON,
 }
 
 /**

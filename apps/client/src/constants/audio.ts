@@ -71,6 +71,12 @@ export const SOUND = {
   scytheWhoosh: 'foice_zas',
   /** The picareta on a rock: a metal clink and a crack (variants picareta_1..3). */
   pickaxe: 'picareta',
+  /**
+   * The forge's bellows as ore goes in (#173). Stand-in: the foice's whoosh until `fole` is made on Lucas's Mac.
+   */
+  bellows: 'foice_zas',
+  /** The anvil's ring after the bellows (#173). Stand-in: the picareta until `bigorna` is made on Lucas's Mac. */
+  anvil: 'picareta',
   /** A rock bursting into stones. */
   rockBreaks: 'pedra_quebra',
   /** A fallen tree's logs thudding on the grass. */

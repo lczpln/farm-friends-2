@@ -113,7 +113,10 @@ export interface SkipTourCommand {
 
 /** Danilo's note was read (or he paid in person): the farm stops showing it. */
 export interface ReadNoteCommand {
-  type: typeof FARM_COMMAND.readNote | typeof FARM_COMMAND.readThefts | typeof FARM_COMMAND.readForge
+  type:
+    | typeof FARM_COMMAND.readNote
+    | typeof FARM_COMMAND.readThefts
+    | typeof FARM_COMMAND.readForge
     | typeof FARM_COMMAND.readSmelt
 }
 

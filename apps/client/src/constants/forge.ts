@@ -1,4 +1,4 @@
-import { atDensity, BAR_ITEM_ID, type ForgeRefusal, type ForgeTool } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, ORE_ITEM_ID, type ForgeRefusal, type ForgeTool, type SmeltRefusal } from '@ff2/shared'
 import { PAPER_INK } from './ui'
 import { TIER_NAMES } from './wilds'
 
@@ -118,4 +118,49 @@ export const FORGE_FEEL = {
   /** A missing amount blinks red this many times. */
   blinks: 2,
   blinkMs: 120,
+} as const
+
+/** The Fundir tab's icon: copper ore, what goes in (#173). */
+export const SMELT_ICON = ORE_ITEM_ID.copper
+
+/** Smelting at the forge (#173): the 'Fundir' tab next to 'Forja', one slot per ore the player has. */
+export const SMELT_TEXT = {
+  tab: 'Fundir',
+  emptyTitle: 'Sem minério',
+  /** The footer: "6 DÃO 3 BARRAS" (capitals font). */
+  bars: 'BARRAS',
+  bar: 'BARRA',
+  /** A single ore: one more makes a bar. */
+  oneShort: 'FALTA UM',
+  oneShortToast: 'Precisa de 2 minérios',
+  /** Once the ore is left: before 05:00 the bars come that same morning. */
+  readyTomorrow: 'Barras prontas amanhã às 5h',
+  readyToday: 'Barras prontas hoje às 5h',
+  /** On the farm after 05:00: "Dona Cida deixou 3 barras de cobre na sua Bolsa". */
+  delivered: (qty: number, barItem: string) =>
+    `Dona Cida deixou ${qty} ${qty === 1 ? 'barra' : 'barras'} de ${BAR_METAL_NAMES[barItem] ?? ''} na sua Bolsa`,
+} as const
+
+const ORE_METAL_ORDER: readonly string[] = [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver, ORE_ITEM_ID.gold]
+
+/** Ores in the tab's order: copper, silver, gold. */
+export function oreOrder(itemId: string): number {
+  return ORE_METAL_ORDER.indexOf(itemId)
+}
+
+/** What a smelt refusal says (forge refusals keep their own words). */
+export const SMELT_REFUSAL_TEXT: Readonly<Record<SmeltRefusal, string>> = {
+  ...FORGE_REFUSAL_TEXT,
+  'nao-e-minerio': 'Isso não se funde',
+  'falta-minerio': SMELT_TEXT.oneShortToast,
+}
+
+/** The smelt's feel: ore flies from its slot into the forge's fire, the fire flares, the bellows then the anvil. */
+export const SMELT_FEEL = {
+  /** Ores that fly (FEEL.maxCoinsFlying at most). */
+  maxOresFlying: 6,
+  /** The fire's flare once the ore is in (the issue's 400 ms). */
+  flareMs: 400,
+  /** The anvil's ring comes this long after the bellows. */
+  anvilAfterMs: 220,
 } as const

@@ -49,7 +49,13 @@ function placeRefusal(place: SmeltPlace, now: EpochMs): ForgeRefusal | null {
 }
 
 /** Why `bars` bars cannot be smelted from this ore now, or null. */
-export function checkSmelt(doc: PlayerDoc, oreId: string, bars: number, now: EpochMs, place: SmeltPlace): SmeltRefusal | null {
+export function checkSmelt(
+  doc: PlayerDoc,
+  oreId: string,
+  bars: number,
+  now: EpochMs,
+  place: SmeltPlace,
+): SmeltRefusal | null {
   const refusal = placeRefusal(place, now)
   if (refusal) return refusal
   if (!isSmeltableOre(oreId)) return SMELT_REFUSAL.notOre
@@ -61,7 +67,13 @@ export function checkSmelt(doc: PlayerDoc, oreId: string, bars: number, now: Epo
  * Leaves the ore with Dona Cida (#173): it leaves the Bolsa at once and the bars come at the next 05:00 Brasília (the
  * mine's day, `deliverSmelts` in the farm's tick). Returns the refusal and changes nothing when it cannot.
  */
-export function smeltOre(doc: PlayerDoc, oreId: string, bars: number, now: EpochMs, place: SmeltPlace): SmeltRefusal | null {
+export function smeltOre(
+  doc: PlayerDoc,
+  oreId: string,
+  bars: number,
+  now: EpochMs,
+  place: SmeltPlace,
+): SmeltRefusal | null {
   const refusal = checkSmelt(doc, oreId, bars, now, place)
   if (refusal) return refusal
   removeItem(doc.inventory, oreId, bars * SMELT.oresPerBar)

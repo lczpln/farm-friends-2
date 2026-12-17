@@ -85,5 +85,4 @@ describe("smelting at Dona Cida's forge (#173)", () => {
     smeltOre(d, 'minerio-cobre', 1, brazilAt(24 + 2), AT_BOARD)
     expect(deliverSmelts(d, brazilAt(24 + 5))).toHaveLength(1)
   })
-
 })

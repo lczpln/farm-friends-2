@@ -365,6 +365,8 @@ export class VillageScene extends Phaser.Scene {
       unframe: () => this.walker?.recentre(),
       boardOnScreen: () => this.forgeBoardOnScreen(),
       frameBoard: () => this.frameForgeBoard(),
+      fireOnScreen: () => (forgeBeat ? this.worldToScreen(forgeBeat.fireAt()) : undefined),
+      melt: () => forgeBeat?.melt(),
     })
     this.donation = this.createDonationBox(pieceImages)
     this.time.addEvent({
@@ -416,6 +418,7 @@ export class VillageScene extends Phaser.Scene {
       donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
       forgeButton: () => this.forge.buttonCentre(),
       bagCell: (index) => this.bag.cellCentre(index),
+      bagTab: (index) => this.bag.tabCentre(index),
     })
   }
 
@@ -636,10 +639,12 @@ export class VillageScene extends Phaser.Scene {
   /** The board's middle on the screen, where an order's coins and bars go. */
   private forgeBoardOnScreen(): { x: number; y: number } | undefined {
     const board = this.forgeBoard
-    if (!board) return undefined
+    return board ? this.worldToScreen(board.getCenter()) : undefined
+  }
+
+  private worldToScreen(point: { x: number; y: number }): { x: number; y: number } {
     const cam = this.cameras.main
-    const middle = board.getCenter()
-    return { x: (middle.x - cam.scrollX) * cam.zoom, y: (middle.y - cam.scrollY) * cam.zoom }
+    return { x: (point.x - cam.scrollX) * cam.zoom, y: (point.y - cam.scrollY) * cam.zoom }
   }
 
   /** Glides the view so the board's top stands where Dona Cida's head does when she forges. */
