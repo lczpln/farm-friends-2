@@ -14,6 +14,7 @@ import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { ensureRingedDisc } from '../headPortrait'
 import { iconFrame } from '../icons'
 import { Pip } from '../kit/Pip'
+import { GIFT_LOOK } from '../../constants/gifts'
 import { WoodButton } from '../kit/WoodButton'
 import { addScreenText } from '../paperSlice'
 import { fitText, type FriendLine } from './friendLines'
@@ -25,6 +26,10 @@ export interface FriendLineActions {
   refuse(name: string): void
   /** Visitar on a friend's line: go to their farm (#166). */
   visit(farm: string): void
+  /** Presentear on a friend's line: pick something of the Bolsa for them (#195). */
+  gift(name: string): void
+  /** Whether a gift is left today (the button is faint when not). */
+  canGift(): boolean
   /** The line moved, sprang or folded a step: the sheet lays it out again. */
   moved(): void
 }
@@ -58,6 +63,7 @@ export class FriendLineView {
   private readonly accept: WoodButton
   private readonly refuse: WoodButton
   private readonly visit: WoodButton
+  private readonly gift: WoodButton
   /** The fold or pop's horizontal squash, and a flash over the line (an accepted friend). */
   private squash = 1
   /** The head fades in once it is painted. */
@@ -105,6 +111,10 @@ export class FriendLineView {
       const shown = this.line
       if (shown.kind === 'friend' && this.inWindow && this.sheetVisible) actions.visit(shown.farm)
     })
+    this.gift = new WoodButton(scene, FRIENDS_ICON.gift, UI_DEPTH + MENU_LAYER.close, () => {
+      const shown = this.line
+      if (shown.kind === 'friend' && this.inWindow && this.sheetVisible) actions.gift(shown.name)
+    })
     this.setLine(line)
   }
 
@@ -115,7 +125,12 @@ export class FriendLineView {
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.accept.owns(gameObject) || this.refuse.owns(gameObject) || this.visit.owns(gameObject)
+    return (
+      this.accept.owns(gameObject) ||
+      this.refuse.owns(gameObject) ||
+      this.visit.owns(gameObject) ||
+      this.gift.owns(gameObject)
+    )
   }
 
   /** The middle of the line's icon (a friend's head) on the screen: an accepted friend's hearts rise from it. */
@@ -135,6 +150,10 @@ export class FriendLineView {
 
   visitCentre(): { x: number; y: number } | null {
     return this.line.kind === 'friend' && this.inWindow ? this.visit.centre() : null
+  }
+
+  giftCentre(): { x: number; y: number } | null {
+    return this.line.kind === 'friend' && this.inWindow ? this.gift.centre() : null
   }
 
   /** Shows what the line says now (a request that became a friendship changes its right side). */
@@ -260,6 +279,7 @@ export class FriendLineView {
       for (const part of [this.backdrop, this.portrait, this.farm]) part.setVisible(false)
       this.online.setPosition(0, 0, 0, false)
       this.visit.setVisible(false)
+      this.gift.setVisible(false)
     }
     this.rule
       .setVisible(shown && line.kind === 'heading')
@@ -292,6 +312,7 @@ export class FriendLineView {
       for (const part of [this.backdrop, this.portrait, this.text, this.side, this.farm]) part.setVisible(false)
       this.online.setPosition(0, 0, 0, false)
       this.visit.setVisible(false)
+      this.gift.setVisible(false)
       return
     }
     const disc = this.backdrop.width
@@ -307,8 +328,11 @@ export class FriendLineView {
     const size = this.visit.size
     this.visit.setVisible(shown)
     this.visit.setCentre(left + width - size / 2, middle, alpha)
+    this.gift.setVisible(shown)
+    const giftAlpha = this.actions.canGift() ? alpha : alpha * GIFT_LOOK.noneLeftAlpha
+    this.gift.setCentre(left + width - size - FRIENDS_SHEET.gap - size / 2, middle, giftAlpha)
     const textLeft = left + disc + FRIENDS_SHEET.headGap
-    const textRight = left + width - size - FRIENDS_SHEET.gap
+    const textRight = left + width - 2 * size - 2 * FRIENDS_SHEET.gap
     const level = FRIENDS_TEXT.level(line.level)
     this.side.setText(level)
     this.fitTexts(line, textRight - textLeft)
@@ -371,6 +395,7 @@ export class FriendLineView {
     this.accept.destroy()
     this.refuse.destroy()
     this.visit.destroy()
+    this.gift.destroy()
   }
 
   private whenPerson(act: (name: string) => void): void {

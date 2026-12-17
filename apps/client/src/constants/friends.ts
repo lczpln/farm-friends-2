@@ -138,6 +138,8 @@ export const FRIENDS_ICON = {
   friend: 'coracao',
   /** Visitar (#166): a cream arrow, "go there" (the back button's twin, which reads on wood; critic r1). */
   visit: 'seta-direita',
+  /** Presentear (#195): a wrapped box. */
+  gift: 'presente',
 } as const
 
 /** The friends UI's words (pt-BR). */

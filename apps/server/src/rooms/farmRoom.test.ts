@@ -1504,24 +1504,24 @@ describe('friends', () => {
 
   it('moves a gift from one Bolsa to a friend at once, both screens told, five a day, friends only (#195)', async () => {
     const ana = await newFarmer('Graça', 'Sítio da Graça')
-    const bia = await newFarmer('Iara', 'Sítio da Iara')
+    const bia = await newFarmer('Jurema', 'Sítio da Jurema')
     const outsider = await newFarmer('Odete', 'Sítio da Odete')
     const gift = (cookie: string, name: string, qty: number, itemId = 'tomate', quality = 2) =>
       post(FRIEND_ROUTES.gift, cookie, { name, itemId, quality, qty }).then(async (r) => [r.status, await r.json()])
     store.getPlayer(ana.id)!.inventory = [{ itemId: 'tomate', quality: 2, qty: 9 }]
 
     // Only to a friend: a stranger or a pending request is not one.
-    expect(await gift(ana.cookie, 'Iara', 1)).toEqual([404, { error: 'nao-e-amigo' }])
-    await ask(ana.cookie, FRIEND_ROUTES.request, 'Iara')
-    expect(await gift(ana.cookie, 'Iara', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+    await ask(ana.cookie, FRIEND_ROUTES.request, 'Jurema')
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
     await ask(bia.cookie, FRIEND_ROUTES.accept, 'Graça')
-    expect(await gift(outsider.cookie, 'Iara', 1)).toEqual([404, { error: 'nao-e-amigo' }])
+    expect(await gift(outsider.cookie, 'Jurema', 1)).toEqual([404, { error: 'nao-e-amigo' }])
 
-    // Iara plays on her farm, Graça in the village: both see their Bolsa change, Iara hears who sent what.
-    const iaraFarm = await joinRoom(bia.cookie)
-    const iaraDocs = inbox<DocMessage>(iaraFarm, FARM_MSG.doc)
-    await iaraDocs.next()
-    const notices = inbox<GiftNotice>(iaraFarm, SOCIAL_MSG.giftReceived)
+    // Jurema plays on her farm, Graça in the village: both see their Bolsa change, Jurema hears who sent what.
+    const juremaFarm = await joinRoom(bia.cookie)
+    const juremaDocs = inbox<DocMessage>(juremaFarm, FARM_MSG.doc)
+    await juremaDocs.next()
+    const notices = inbox<GiftNotice>(juremaFarm, SOCIAL_MSG.giftReceived)
     store.getPlayer(ana.id)!.location = {
       mapId: MAP_ID.village,
       ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!,
@@ -1530,23 +1530,23 @@ describe('friends', () => {
     const graçaDocs = inbox<DocMessage>(graçaVillage, FARM_MSG.doc)
     await graçaDocs.next()
 
-    expect(await gift(ana.cookie, ' iara ', 5)).toEqual([200, { name: 'Iara', giftsLeft: 4 }])
+    expect(await gift(ana.cookie, ' jurema ', 5)).toEqual([200, { name: 'Jurema', giftsLeft: 4 }])
     expect(await notices.next()).toEqual({ name: 'Graça', itemId: 'tomate', quality: 2, qty: 5 })
-    expect((await iaraDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
+    expect((await juremaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 5 })
     expect((await graçaDocs.next()).doc.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 4 })
 
     // More than the stack holds, another star or nothing at all takes nothing.
-    expect(await gift(ana.cookie, 'Iara', 5)).toEqual([409, { error: 'nao-tem' }])
-    expect(await gift(ana.cookie, 'Iara', 1, 'tomate', 0)).toEqual([409, { error: 'nao-tem' }])
-    expect(await gift(ana.cookie, 'Iara', 0)).toEqual([400, { error: 'quantidade' }])
+    expect(await gift(ana.cookie, 'Jurema', 5)).toEqual([409, { error: 'nao-tem' }])
+    expect(await gift(ana.cookie, 'Jurema', 1, 'tomate', 0)).toEqual([409, { error: 'nao-tem' }])
+    expect(await gift(ana.cookie, 'Jurema', 0)).toEqual([400, { error: 'quantidade' }])
     // Five a day: four more single tomatoes, then the cap.
     for (let left = 3; left >= 0; left--)
-      expect(await gift(ana.cookie, 'Iara', 1)).toEqual([200, { name: 'Iara', giftsLeft: left }])
+      expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([200, { name: 'Jurema', giftsLeft: left }])
     store.getPlayer(ana.id)!.inventory.push({ itemId: 'tomate', quality: 2, qty: 1 })
-    expect(await gift(ana.cookie, 'Iara', 1)).toEqual([409, { error: 'limite-do-dia' }])
+    expect(await gift(ana.cookie, 'Jurema', 1)).toEqual([409, { error: 'limite-do-dia' }])
     expect(store.getPlayer(bia.id)!.inventory).toContainEqual({ itemId: 'tomate', quality: 2, qty: 9 })
 
-    await iaraFarm.leave()
+    await juremaFarm.leave()
     await graçaVillage.leave()
   })
 })
