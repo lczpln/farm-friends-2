@@ -1,3 +1,5 @@
+import { isPointInPolygon } from '../collision/polygon'
+import { ZONE_KIND } from '../constants/reach'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
@@ -6,7 +8,14 @@ import { tileKey, type EpochMs, type PlayerDoc, type WildPlace, type WildState }
 import { pieceAt } from './wildCollision'
 import { growthGroundOf, type GrowthGround } from './growthGround'
 import { isGrownWildId } from './wildIds'
-import { isWildFrame, wildSheetOf } from './wildSheets'
+import {
+  isWildFrame,
+  MAP_STUMP_TREE,
+  TREE_STUMP_REGROW_MS,
+  TREE_STUMP_SAPLING_AT_MS,
+  WILD_FRAME,
+  wildSheetOf,
+} from './wildSheets'
 
 /** A wild piece as the map places it: what stands there before the player touches it. */
 export interface WildSpot {
@@ -19,6 +28,11 @@ export interface WildSpot {
   /** The farm cell the foot stands in. */
   u: number
   v: number
+  /**
+   * The map puts it in the field zone, where the garden grows: a stump there stays a stump until pulled, so no tree
+   * grows inside the garden fence (#149, owner).
+   */
+  inField?: boolean
 }
 
 /**
@@ -68,11 +82,13 @@ const NONE: readonly WildSpot[] = []
 export function wildSpotsOf(map: GameMap): WildSpots {
   const spots: WildSpot[] = []
   const templates = new Map<string, MapPiece>()
+  const field = map.zones.find((zone) => zone.kind === ZONE_KIND.plot)?.area
   for (const piece of map.pieces) {
     if (!isWildFrame(piece.piece)) continue
     const u = Math.floor(piece.position.x)
     const v = Math.floor(piece.position.y)
-    spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v })
+    const inField = field !== undefined && isPointInPolygon(piece.position.x, piece.position.y, field)
+    spots.push({ id: piece.id, frame: piece.piece, position: piece.position, u, v, inField })
     if (!templates.has(piece.piece)) templates.set(piece.piece, piece)
   }
   return new WildSpots(spots, templates, growthGroundOf(map))
@@ -143,32 +159,49 @@ export function placeSpot(spot: WildSpot, at: WildPlace | null | undefined): Wil
 
 /** What stands on a wild spot now, and the blows already struck on it. */
 export interface WildNow {
+  /** The frame standing, as the screen shows it (a stump with its sapling near the end), or null. */
   stage: string | null
   hits: number
+  /** When what stands grows back into the spot's own piece (a stump into its tree), or null. */
+  regrowAt: EpochMs | null
 }
 
 /**
  * The spot as the doc and the time make it: the map's piece until the player cuts it, then what was left, until it
  * grows back. Nothing grows back on a tilled cell (the player chose to farm it), nor what no longer grows back in its
- * place (rocks, #147: a time set by older rules is ignored).
+ * place (rocks, #147: a time set by older rules is ignored). A stump the map starts with outside the field counts from
+ * the farm's first day, like one felled that day (#149).
  */
 export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: EpochMs): WildNow {
   const state = doc.wilds[spot.id]
-  if (!state) return { stage: spot.frame, hits: 0 }
-  if (
-    state.regrowAt !== null &&
-    now >= state.regrowAt &&
-    growsBackInPlace(spot.frame) &&
-    !isCellTilled(doc, ground, placedSpot(doc, spot))
-  ) {
-    return { stage: spot.frame, hits: 0 }
+  const stage = state ? state.stage : spot.frame
+  const regrowAt = state ? state.regrowAt : regrowAtOfMapStump(doc, spot)
+  const grownInto = regrowFrameOf(spot)
+  if (regrowAt !== null && grownInto !== null && !isCellTilled(doc, ground, placedSpot(doc, spot))) {
+    if (now >= regrowAt) return { stage: grownInto, hits: 0, regrowAt: null }
+    if (stage === WILD_FRAME.stump && now >= regrowAt - TREE_STUMP_REGROW_MS + TREE_STUMP_SAPLING_AT_MS) {
+      return { stage: WILD_FRAME.stumpSapling, hits: state?.hits ?? 0, regrowAt }
+    }
   }
-  return { stage: state.stage, hits: state.hits }
+  return { stage, hits: state?.hits ?? 0, regrowAt }
 }
 
-function growsBackInPlace(frame: string): boolean {
+/** When a stump the map starts with is a tree again, or null: not a stump, or in the field (the garden's ground). */
+function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
+  if (spot.frame !== WILD_FRAME.stump || spot.inField) return null
+  return doc.createdAt + TREE_STUMP_REGROW_MS
+}
+
+/** The doc keeps a stump as a stump: its sapling comes from the time (`wildNow`). */
+export function storedStage(stage: string | null): string | null {
+  return stage === WILD_FRAME.stumpSapling ? WILD_FRAME.stump : stage
+}
+
+/** What grows back on a spot once its time comes: its own piece (a map stump grows a tree), or null for nothing. */
+function regrowFrameOf(spot: WildSpot): string | null {
+  const frame = spot.frame === WILD_FRAME.stump ? MAP_STUMP_TREE : spot.frame
   const regrowMs = wildSheetOf(frame)?.after.regrowMs
-  return regrowMs !== undefined && regrowMs !== null
+  return regrowMs === undefined || regrowMs === null ? null : frame
 }
 
 function isCellTilled(doc: PlayerDoc, ground: Ground, spot: WildSpot): boolean {
@@ -203,4 +236,14 @@ export function wildSpotsInCell(doc: PlayerDoc, spots: WildSpots, u: number, v: 
     if (found) here.push(found)
   }
   return here
+}
+
+/**
+ * The wild things time can change: every one the doc holds, and the stumps the map starts with, which grow back
+ * untouched (#149). A visitor's view of the rest is the map's own piece.
+ */
+export function wildIdsTimeChanges(doc: PlayerDoc, spots: WildSpots): number[] {
+  const ids = new Set(Object.keys(doc.wilds).map(Number))
+  for (const spot of spots.all()) if (regrowAtOfMapStump(doc, spot) !== null) ids.add(spot.id)
+  return [...ids]
 }

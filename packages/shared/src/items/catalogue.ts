@@ -2,6 +2,7 @@ import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
 import { MATERIALS } from './materials'
+import { TREE_SEED } from './treeSeed'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
 
 const cropsById = new Map<string, CropSheet>(CROPS.map((crop) => [crop.id, crop]))
@@ -31,6 +32,13 @@ for (const material of MATERIALS) {
     sellPrice: material.sellPrice,
   })
 }
+
+items.set(TREE_SEED.id, {
+  id: TREE_SEED.id,
+  kind: ITEM_KIND.treeSeed,
+  name: TREE_SEED.name,
+  sellPrice: TREE_SEED.sellPrice,
+})
 
 for (const id of ORE_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })

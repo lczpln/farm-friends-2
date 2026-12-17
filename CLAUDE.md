@@ -118,6 +118,11 @@ it was drawn by the same artist as that house.
   `GROWN_WILD_FIRST_ID`+ (`doc.wildGrowth.nextId`, PlayerDoc v6), stage = frame, footprint from a map piece of that frame
   (`grownPiece`); read any wild thing through `wildSpotOf`. The tick carries the farmers' feet; the client pops new ones
   (`WILD_APPEAR_FEEL`).
+- Stumps and the tree seed (#149, owner 2026-12-16): a felled tree's stump is the same tree again 5 days later, its sapling
+  (`toco_muda`) showing from day 3 (`TREE_STUMP_*` in wilds/wildSheets.ts; the doc stores `toco`, `wildNow` derives the
+  sapling). The map's own stumps count from `doc.createdAt` and grow `arvore_nova`, except those in the field zone (the
+  garden's ground), which stay stumps. Felling gives no seed; pulling a stump gives `semente-arvore` (kind `treeSeed`) half
+  the time. A frame change by growth pops on screen (`FarmWilds` hook `grew`).
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the

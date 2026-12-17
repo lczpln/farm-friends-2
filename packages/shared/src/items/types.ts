@@ -10,9 +10,16 @@ export const ITEM_KIND = {
   material: 'material',
   /** What the mine gives (copper, silver, gold): smelted into bars, never sold to Danilo in the beta (mine.md). */
   ore: 'ore',
+  /** A seed that grows a tree on grass, not a crop in a plot (#149, #150). */
+  treeSeed: 'treeSeed',
 } as const
 /** Kinds the shipping box takes. */
-export const SELLABLE_KINDS: readonly ItemKind[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
+export const SELLABLE_KINDS: readonly ItemKind[] = [
+  ITEM_KIND.crop,
+  ITEM_KIND.fish,
+  ITEM_KIND.material,
+  ITEM_KIND.treeSeed,
+]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 
 /** How thirsty a crop is (crops-balance.md): a watering lasts longer for low-water crops. */
