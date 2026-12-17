@@ -17,16 +17,29 @@
  "materials": {
   "tabuas": "tabuas",
   "madeira-escura": "@madeira-escura",
-  "ferro": "ferro-fino",
+  "ferro": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03
+   }
+  },
   "fundo": "@contorno",
   "latao": {
    "material": "plain",
    "values": {
     "color": "@milho",
-    "brightness": -0.12,
+    "brightness": -0.2,
     "amplitude": 0.03
    }
-  }
+  },
+  "forro": {
+   "material": "tabuas",
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  "fechadura": "@contorno"
  },
  "polish": {
   "tones": 3,

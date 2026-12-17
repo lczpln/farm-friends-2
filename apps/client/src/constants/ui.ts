@@ -133,6 +133,8 @@ export const BAG_SHEET = {
     /** Closed tabs sit lower and a tone darker, behind the frame (critique 04 r4: 4 to 6 px). */
     closedDrop: atDensity(2.5),
     closedTint: 0xd8c8a8,
+    /** A closed tab's number (#410) hangs this far past its icon's bottom right corner. */
+    badgeOut: atDensity(2),
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
   footerInset: atDensity(2),

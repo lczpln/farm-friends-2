@@ -67,6 +67,8 @@ export interface BagView {
    * one tap after another never shrinks the sheet under the finger).
    */
   minRows?: number
+  /** A number on the tab's icon while it is closed (the Baú's two sides, #410: how many slots each uses). */
+  tabBadge?(): string
   /** What the footer teaches while nothing is selected (the forge's Fundir tab: "2 DÃO 1 BARRA", #173). */
   idleFooter?(): { name: string; deal: Deal } | undefined
 }
@@ -188,6 +190,11 @@ export class BagPanel {
   /** The open sheet's top (tabs included) and middle on the screen: a paper over it opens above, clear of it. */
   get sheetTop(): number {
     return this.sheet.top
+  }
+
+  /** The top of the open sheet's tabs on the screen: a plank that belongs to the sheet sits just above it. */
+  get tabsTop(): number {
+    return this.sheet.tabsTop
   }
 
   get sheetCentreX(): number {
@@ -334,6 +341,7 @@ export class BagPanel {
       iconId: v.tabIcon,
       title: v.title(),
       titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
+      badge: v.tabBadge?.(),
     }))
     this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
     this.nameSelected()

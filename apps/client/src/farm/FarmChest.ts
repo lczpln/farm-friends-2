@@ -80,7 +80,7 @@ export class FarmChest {
     if (showing) {
       this.plank.body
         .setVisible(true)
-        .setPosition(Math.round(bag.sheetCentreX), Math.round(bag.sheetTop - CHEST.plank.gap - CHEST.plank.h / 2))
+        .setPosition(Math.round(bag.sheetCentreX), Math.round(bag.tabsTop - CHEST.plank.gap - CHEST.plank.h / 2))
       return
     }
     this.plank.body.setVisible(false)
@@ -96,6 +96,7 @@ export class FarmChest {
       title: () => slotsTitle(CHEST.text.bag, doc.inventory.length, INVENTORY.bagSlots),
       emptyTitle: CHEST.text.bag,
       minRows: Math.ceil(INVENTORY.bagSlots / BAG.columns),
+      tabBadge: () => String(doc.inventory.length),
       entries: () => stackEntries(doc.inventory),
       dealOf: shippingDeal,
       onTap: (entry) => this.move(FARM_COMMAND.guardarNoBau, stackIndexOf(doc.inventory, entry)),
@@ -108,6 +109,7 @@ export class FarmChest {
       title: () => slotsTitle(CHEST.text.chest, doc.chest.length, INVENTORY.chestSlots),
       emptyTitle: CHEST.text.emptyChest,
       minRows: Math.ceil(INVENTORY.chestSlots / BAG.columns),
+      tabBadge: () => String(doc.chest.length),
       entries: () => stackEntries(doc.chest),
       dealOf: shippingDeal,
       onTap: (entry) => this.move(FARM_COMMAND.pegarDoBau, stackIndexOf(doc.chest, entry)),

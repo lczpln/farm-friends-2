@@ -26,6 +26,10 @@ STRAP_X = 6.0   # each strap's centre from the middle
 HASP = (3.0, 4.2, 0.6)
 LOCK = (2.2, 2.0, 0.8)
 OPEN_DEG = 105.0   # how far back the open lid swings
+DEPTH_IN = 3.0     # how deep the open hollow shows under the rim
+WALL = 0.8         # the hollow's wall boards
+LINER_T = 0.4      # the lid's inner board
+KEYHOLE = (0.8, 1.6, 0.3)
 
 
 def arch(back_z, front_z, base_y, rise):
@@ -56,9 +60,21 @@ def build_chest(open_lid=False):
     iron = material("ferro", (0.35, 0.3, 0.3))
     inside = material("fundo", (0.16, 0.08, 0.05))
     brass = material("latao", (0.8, 0.6, 0.25))
+    lining = material("forro", (0.75, 0.5, 0.3))
+    hole = material("fechadura", (0.1, 0.05, 0.03))
 
     # the body: planks inside a dark frame on every edge (the farm crate's build)
-    art_box("planks", (W - 2 * INSET, H - INSET, D - 2 * INSET), (0, (H - INSET) / 2, 0), planks)
+    # open, the planks stop DEPTH_IN under the rim and four boards make the walls of the hollow above the dark floor
+    body_h = H - DEPTH_IN if open_lid else H - INSET
+    art_box("planks", (W - 2 * INSET, body_h, D - 2 * INSET), (0, body_h / 2, 0), planks)
+    if open_lid:
+        wall_h = DEPTH_IN
+        wall_y = H - DEPTH_IN / 2
+        for sz in (-1, 1):
+            art_box(f"wall-z{sz}", (W - 2 * INSET, wall_h, WALL), (0, wall_y, sz * (D / 2 - INSET - WALL / 2)), planks)
+        for sx in (-1, 1):
+            art_box(f"wall-x{sx}", (WALL, wall_h, D - 2 * INSET), (sx * (W / 2 - INSET - WALL / 2), wall_y, 0), planks)
+        art_box("inside", (W - 2 * INSET - 2 * WALL, 0.3, D - 2 * INSET - 2 * WALL), (0, H - DEPTH_IN + 0.15, 0), inside)
     for sx in (-1, 1):
         for sz in (-1, 1):
             art_box(f"post{sx}{sz}", (FRAME, H, FRAME), (sx * (W - FRAME) / 2, H / 2, sz * (D - FRAME) / 2), frame)
@@ -89,9 +105,12 @@ def build_chest(open_lid=False):
         prism(f"strap-lid{sx}", swung(outer, hinge, turn), STRAP_W, iron, along="x", centre=(sx * STRAP_X, 0, 0))
 
     if open_lid:
-        # the dark inside, seen through the open top
-        art_box("inside", (W - 2 * FRAME, 0.4, D - 2 * FRAME), (0, H - 0.1, 0), inside)
+        # the lid's inner face, lined with a lighter board so the open lid never reads as a table top
+        liner = [(front_z - 1.0, H), (back_z + 1.0, H), (back_z + 1.0, H - LINER_T), (front_z - 1.0, H - LINER_T)]
+        prism("liner", swung(liner, hinge, turn), W - 2 * FRAME, lining, along="x")
     else:
         # the hasp hangs from the lid's front edge over the body, a small lock plate on the body under it
         art_box("hasp", HASP, (0, H - HASP[1] / 2 + 1.0, front_z + HASP[2] / 2), brass)
         art_box("lock", LOCK, (0, H - HASP[1] - LOCK[1] / 2 + 1.6, D / 2 + LOCK[2] / 2), brass)
+        # the keyhole: a dark slot through the hasp's face
+        art_box("keyhole", KEYHOLE, (0, H - HASP[1] / 2 + 0.6, front_z + HASP[2] + KEYHOLE[2] / 2 - 0.1), hole)
