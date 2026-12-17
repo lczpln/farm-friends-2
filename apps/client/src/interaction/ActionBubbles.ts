@@ -11,6 +11,8 @@ import {
   BUBBLE_RADIUS,
   BUBBLE_SCREEN_MARGIN_PX,
   MAX_SEED_BUBBLES,
+  BUBBLE_RISKY,
+  RISKY_ACTIONS,
 } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
@@ -174,7 +176,8 @@ export class ActionBubbles {
         const count = counts[action]
         const extra = extras[action]
         const empty = count === 0 || extra?.empty === true
-        return { action, iconId: ACTION_ICONS[action], count, empty, caption: extra?.caption }
+        const risky = RISKY_ACTIONS.has(action)
+        return { action, iconId: ACTION_ICONS[action], count, empty, caption: extra?.caption, risky }
       }),
     )
   }
@@ -239,6 +242,7 @@ export class ActionBubbles {
       icon.setPosition(centre.x, centre.y).setFrame(iconFrame(this.scene, option.iconId))
       bubble.homeX = centre.x
       this.setEmpty(bubble, option.empty === true)
+      if (option.risky && !option.empty) paper.setTint(BUBBLE_RISKY.paperTint)
       this.springIn([paper, icon], i)
       if (bubble.empty) icon.setAlpha(BUBBLE_EMPTY.iconAlpha)
       if (option.caption) {
