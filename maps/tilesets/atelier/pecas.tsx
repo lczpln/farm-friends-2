@@ -1807,7 +1807,7 @@
    <property name="piece" value="mina-escada"/>
    <property name="frame" value="mina-escada"/>
   </properties>
-  <image source="pecas/mina-escada.png" width="64" height="40"/>
+  <image source="pecas/mina-escada.png" width="64" height="38"/>
  </tile>
  <tile id="186">
   <properties>
@@ -1815,7 +1815,7 @@
    <property name="variant" value="Buraco"/>
    <property name="frame" value="mina-escada_buraco"/>
   </properties>
-  <image source="pecas/mina-escada_buraco.png" width="64" height="40"/>
+  <image source="pecas/mina-escada_buraco.png" width="64" height="38"/>
  </tile>
  <tile id="187">
   <properties>
