@@ -81,7 +81,7 @@ HUNG_BELL = [(0.5, 0), (12, 0), (11.6, 1.5), (9.2, 4), (7.6, 9), (7.2, 13.5), (6
 HUNG_LIP = [(11, 0), (12.8, 0), (12.8, 1.8), (11, 1.8)]
 BELL_SCALE = 0.75
 BELL_SHIFT = (5.0, -13.0)   # toward the middle of the left opening, clear of the front pier
-BELL_DROP = 30.0           # from the belfry top to the bell mouth
+BELL_DROP = 27.5           # from the belfry top to the bell mouth: it hangs clear of the floor
 
 
 # Blender axes of the light from the upper left of the screen (art -x and +z), a little from above
@@ -154,7 +154,7 @@ else:
     bell = lathe_at("bell", [(r * BELL_SCALE, y * BELL_SCALE) for r, y in HUNG_BELL], bell_at, slot("sino"))
     tone_by_light(bell, slot("sino-luz"), slot("sino-sombra"))
     lathe_at("bell-lip", [(r * BELL_SCALE, y * BELL_SCALE) for r, y in HUNG_LIP], bell_at, slot("sino-boca"))
-    art_box("bell-clapper", (3, 3, 3), (bell_x, bell_at[1] - 1, bell_z), slot("sino-boca"))
+    art_box("bell-clapper", (2.5, 3, 2.5), (bell_x, bell_at[1] - 1.5, bell_z), slot("sino-luz"))
     yoke = BELL_DROP - 3 - 19.6 * BELL_SCALE
     art_box("bell-yoke", (2, yoke, 2), (bell_x, SHAFT_H + BELFRY_H - 3 - yoke / 2, bell_z), slot("cornija"))
     art_box("bell-beam", (S - 2, 2.5, 2.5), (0, SHAFT_H + BELFRY_H - 3, 0), slot("cornija"))
