@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { ENERGY_COST } from '@ff2/shared'
 import {
   api,
+  BY_THE_MAILBOX,
+  MAILBOX_TAP,
   bubbleOf,
   cameraSettled,
   openGame,
@@ -12,6 +14,7 @@ import {
   settled,
   stillOnPage,
   tapTile,
+  tileOnPage,
   waitForWorkDone,
   walkTo,
 } from './game'
@@ -122,15 +125,14 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   page,
 }) => {
   // Tio Cedinho's letter about the coop waits: the seat's first round put it in the mailbox by the house.
-  await openGame(page, `${startingAt(16.5, 13.5)}&carta=galinheiro`)
+  await openGame(page, `${startingAt(BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])}&carta=galinheiro`)
   await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
-  // A point on the mailbox's sprite, a little above its foot.
-  await tapTile(page, 14.3, 11.8)
+  await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
   expect(await api(page, () => window.__ff2!.bubbleOptions().map((o) => o.action))).not.toContain('letters')
   const read = await bubbleOf(page, 'read-letter')
   await page.mouse.click(read.x, read.y)
-  const middle = await api(page, () => window.__ff2!.tileToPage(16.5, 13.5))
+  const middle = await tileOnPage(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])
   await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
   // Still unread while it is on show; a tap, even while it is still unfolding, folds it away, and then the balloon
   // pops and the flag drops.
@@ -140,7 +142,7 @@ test('a letter in the mailbox: the flag and balloon show it, Ler opens it, readi
   await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
   await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   // Read for good: the mailbox now offers the kept letters.
-  await tapTile(page, 14.3, 11.8)
+  await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
   await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'letters'))
 })
 

@@ -259,6 +259,14 @@ describe('upgradePlayerDoc', () => {
 
   it('upgrades a version 25 doc: the miner is on the first floor (#183)', () => {
     const v25: Record<string, unknown> = { ...playedDoc(), v: 25, mine: { day: 3, hits: { '1:2': 1 } } }
-    expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1 })
+    expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1, deepest: 1 })
+  })
+
+  it('upgrades a version 26 doc: the mine letter not read yet, the deepest floor the one they are on (#184)', () => {
+    const v26: Record<string, unknown> = { ...playedDoc(), v: 26, mine: { day: 3, hits: {}, floor: 4 } }
+    delete v26.mineOpenedAt
+    const doc = upgradePlayerDoc(v26)
+    expect(doc.mineOpenedAt).toBeNull()
+    expect(doc.mine).toEqual({ day: 3, hits: {}, floor: 4, deepest: 4 })
   })
 })

@@ -182,6 +182,23 @@ export const recordAnimations = (page: Page) =>
 export const recordedAnimations = (page: Page) =>
   page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
 
+/** Where a farm check stands to read the mail, and a point on the mailbox's sprite a little above its foot. */
+export const BY_THE_MAILBOX = [16.5, 13.5] as const
+export const MAILBOX_TAP = [14.3, 11.8] as const
+
+/** Opens the waiting letter at the mailbox ("Ler"), folds it away with a tap and waits for the server to take the read. */
+export async function readWaitingLetter(page: Page): Promise<void> {
+  await page.waitForFunction(() => window.__ff2!.mailbox().letterWaits)
+  await tapTile(page, MAILBOX_TAP[0], MAILBOX_TAP[1])
+  await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'read-letter'))
+  const read = await bubbleOf(page, 'read-letter')
+  await page.mouse.click(read.x, read.y)
+  await page.waitForFunction(() => window.__ff2!.mailbox().sheetOpen, undefined, { polling: 'raf' })
+  await tapTile(page, BY_THE_MAILBOX[0], BY_THE_MAILBOX[1])
+  await page.waitForFunction(() => !window.__ff2!.mailbox().letterWaits)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+}
+
 /** The trail's doors (shared TRAIL_MAP): the road into the village and the player's own gate home. */
 export const TRAIL_VILLAGE_DOOR = 'vila'
 export const TRAIL_HOME_DOOR = 'porteira'

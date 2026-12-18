@@ -1,6 +1,7 @@
 import {
   atDensity,
   FARM_PIECE,
+  MINE_CART_PIECE,
   TREE_SEED,
   VILLAGE_PIECE,
   WILD_SHEETS,
@@ -68,6 +69,8 @@ export const ACTION = {
   plantTree: 'plant-tree',
   /** Down the open stair of a mine floor to the next (#183). */
   descend: 'descend',
+  /** Ride the mine cart to a floor it stops at that the player reached (#184): one bubble per stop. */
+  cart: 'cart',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -101,6 +104,8 @@ export const MINE_ROCK_TARGET = 'mine-rock'
 export const MINE_PASSAGE_TARGET = 'mine-passage'
 /** The open stair where the passage rock stood (#183): "Descer". */
 export const MINE_STAIR_TARGET = 'mine-stair'
+/** The mine cart on a floor (#184): its arc lists the stops the player reached. */
+export const MINE_CART_TARGET = `piece:${MINE_CART_PIECE}`
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
 
@@ -116,6 +121,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [MINE_ROCK_TARGET]: [ACTION.mine],
   [MINE_PASSAGE_TARGET]: [ACTION.mine],
   [MINE_STAIR_TARGET]: [ACTION.descend],
+  [MINE_CART_TARGET]: [ACTION.cart],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
@@ -170,6 +176,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   steal: 'Pegar',
   'plant-tree': 'Plantar',
   descend: 'Descer',
+  cart: 'Caçamba',
 }
 
 /**
@@ -220,6 +227,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'plant-tree': TREE_SEED.id,
   // The way down shows the same map as every other way out.
   descend: 'mapa',
+  // The mine seal: a mouth with rails running out of it.
+  cart: 'cacamba',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

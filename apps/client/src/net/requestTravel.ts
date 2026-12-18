@@ -1,4 +1,13 @@
-import { MINE_MSG, MINE_STAIR_DOOR, TRAVEL_MSG, type MapId, type TravelReply, type TravelRequest } from '@ff2/shared'
+import {
+  MINE_CART_DOOR,
+  MINE_MSG,
+  MINE_STAIR_DOOR,
+  TRAVEL_MSG,
+  type MapId,
+  type MineCartRequest,
+  type TravelReply,
+  type TravelRequest,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { TRAVEL_ANSWER_TIMEOUT_MS } from '../constants/net'
 import { onRoomMessage } from './onRoomMessage'
@@ -20,6 +29,12 @@ export function requestTravelReply(room: Room, door: string): Promise<TravelRepl
 /** Asks the mine room to take the player down the floor's open stair (#183): the mine, or null when refused. */
 export async function requestDescend(room: Room): Promise<MapId | null> {
   return (await travelAnswer(room, MINE_STAIR_DOOR, () => sendIfOpen(room, MINE_MSG.descend, {})))?.mapId ?? null
+}
+
+/** Asks the mine room for a cart ride to a floor (#184): the mine, or null when refused. */
+export async function requestCartRide(room: Room, to: number): Promise<MapId | null> {
+  const ask = () => sendIfOpen(room, MINE_MSG.cart, { to } satisfies MineCartRequest)
+  return (await travelAnswer(room, MINE_CART_DOOR, ask))?.mapId ?? null
 }
 
 /** Sends the ask, then waits for the room's answer about `door` (or gives up after a while). */

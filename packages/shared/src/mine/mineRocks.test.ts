@@ -172,6 +172,11 @@ describe("each player's mine day", () => {
     expect(isMineRockBroken(doc, FLOOR, rock, nextFive)).toBe(false)
     const first = hitMineRock(doc, FLOOR, rock, HERE, nextFive, LEAST) as MineHitResult
     expect(first.hitsLeft).toBe(hitsToBreak(MINE_ORE.stone) - 1)
-    expect(doc.mine).toEqual({ day: mineDay(nextFive), floor: 1, hits: { [mineRockKey(FLOOR, rock.id)]: 1 } })
+    expect(doc.mine).toEqual({
+      day: mineDay(nextFive),
+      floor: 1,
+      deepest: 1,
+      hits: { [mineRockKey(FLOOR, rock.id)]: 1 },
+    })
   })
 })
