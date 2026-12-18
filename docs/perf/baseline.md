@@ -144,3 +144,20 @@ Notes:
 `stepWeather` over the whole 32 x 20 grid (640 cells) on one core of the cloud container, mean of 500 steps in a summer
 after a spin-up: **0.83 ms a step** (acceptance: under 5 ms). The server steps once per game hour and makes a forecast
 (8 copies x 24 h = 192 steps, about 160 ms) right after, so an hour costs under 0.2 s once an hour.
+
+## Weather on screen (#304, 2026-12-18)
+
+`pnpm perf` (22h, the route above) in the cloud container (2 cores, software GL, so every number is far below a
+phone's GPU and only the differences mean anything). main at 1e55af0d against the branch, then the branch under the
+debug storm (`pnpm perf -- --tempo=tempestade`: 480 drops, splashes, cloud light, lightning).
+
+| build | profile | visitors | avg fps | p95 ms | max ms | draw calls avg/max | heap MB |
+|---|---|---|---|---|---|---|---|
+| main 1e55af0d | desktop / phone | 0 | 44.5 / 49.8 | 25.01 / 21.67 | 28.34 / 23.34 | 19.4 / 57.7 | 40.1 / 37.8 |
+| #304, server sky (clear) | desktop / phone | 0 | 44.3 / 47.9 | 25.00 / 23.34 | 26.67 / 25.01 | 19.4 / 59.2 | 57.5 / 51.0 |
+| #304, debug storm | desktop / phone | 0 | 37.6 / 41.2 | 28.34 / 26.67 | 30.01 / 28.34 | 20.7 / 51.2 | 51.0 / 57.5 |
+| #304, debug storm | desktop / phone | 4 | 35.9 / 40.5 | 31.66 / 28.32 | 33.33 / 28.34 | 29.2 / 68.7 | 45.2 / 61.0 |
+
+A clear sky costs nothing measurable (cloud shadows and sway were there before). A storm adds about 3-4 ms a frame
+here: 480 drop sprites batch into one or two draw calls, so the cost is fill on the software renderer; drops only
+change texture when their look changes. Heap moves 10-20 MB between runs either way (GC timing).

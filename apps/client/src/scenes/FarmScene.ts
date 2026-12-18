@@ -59,6 +59,7 @@ import { playButtonSounds } from '../ui/kit/buttonSounds'
 import { ENTRY_MUSIC, SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { FARM_REFRESH_MS } from '../constants/farm'
+import { WET_SWEEP_MS } from '../constants/weather'
 import {} from '../constants/input'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -96,6 +97,8 @@ import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
 import { GroundLayer } from '../world/GroundLayer'
+import { SkyWatch } from '../world/SkyWatch'
+import { DEBUG_SKY } from '../debug/debugFlags'
 import { createPieceLayer } from '../world/PieceLayer'
 import type { GroundShadows } from '../world/GroundShadows'
 import { FarmClearing } from '../farm/FarmClearing'
@@ -127,6 +130,8 @@ export class FarmScene extends Phaser.Scene {
   /** Tia Lurdinha's seed crate by the gate (#135). */
   private seedCrateImage: Phaser.GameObjects.Image | undefined
   private room: Room | undefined
+  /** The sky over the farm, as the room tells it (#304); heard from the moment the seat is taken. */
+  private sky: SkyWatch | undefined
   private remoteFarmers: RemoteFarmers | undefined
   /** Friends taking from ripe plots (#191), on the farm room only. */
   private thefts: FarmThefts | undefined
@@ -254,6 +259,7 @@ export class FarmScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
+      this.sky = new SkyWatch(room, DEBUG_SKY)
       this.loadFarmMap(joined.farmMap ?? FARM_MAP_FILE.plain)
       const clock = new GameClock()
       const wilds = wildSpotsOf(this.map)
@@ -359,7 +365,7 @@ export class FarmScene extends Phaser.Scene {
     } else if (this.room) this.visitorPlots = new VisitorPlots(this.room, this.ground, this.groundLayer, crops)
     this.workEffects = new WorkEffects(this)
     this.stepDust = new StepDust(this.ground, this.workEffects)
-    this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows)
+    this.look = new FarmWorldLook(this, this.map, this.ground, pieceImages, shadows, this.sky!)
     if (this.room) {
       const comings = new FigureComings(this, (u, v, scale) => this.workEffects.playAtPoint(EFFECT.dust, u, v, scale))
       this.remoteFarmers = new RemoteFarmers(this, this.room, comings)
@@ -381,8 +387,10 @@ export class FarmScene extends Phaser.Scene {
         carryLights: (target, lights) => this.look.lighting.carryLights(target, lights),
       })
     }
-    session.on('cellsChanged', (cells) => {
-      for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
+    session.on('cellsChanged', (cells, byWeather) => {
+      // Rain reaching the farm darkens the plots one by one (#304); everything else is redrawn at once.
+      if (byWeather) this.groundLayer.sweep(cells, WET_SWEEP_MS)
+      else for (const cell of cells) this.groundLayer.refresh(cell.u, cell.v)
       this.plots?.refresh()
       this.clearing?.sync()
     })
@@ -570,6 +578,7 @@ export class FarmScene extends Phaser.Scene {
       walkTo: (u, v) => this.walkTo(u, v),
       otherPlayers: () => this.remoteFarmers?.names ?? [],
       lighting: () => this.look.lighting.state(),
+      weather: () => this.look.weather.state(),
     })
   }
 

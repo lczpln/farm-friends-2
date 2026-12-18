@@ -5,6 +5,9 @@ import { EFFECT, type EffectArt } from './effects'
  * frames `<loop> 0`, `<loop> 1`, ... atelier writes into the pieces atlas (style export.loopsInAtlas), so moving pieces
  * draw in one batch with the rest. Wind sway is an atelier stack (`art/anims/vento-*`, loop `pilha_<stack>`). Without its frames a piece stays still.
  */
+/** Every wind sway loop (atelier stacks `vento-*`) starts so: the weather speeds them up in wind (#304). */
+export const WIND_LOOP_PREFIX = 'pilha_vento-'
+
 export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   arvore: 'pilha_vento-arvore',
   arvore_larga: 'pilha_vento-arvore-larga',

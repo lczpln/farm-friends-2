@@ -1,0 +1,91 @@
+{
+ "id": "poca-m",
+ "label": "Poça média",
+ "note": "A puddle on a path or bare soil after rain (#304/#308), lying on the iso ground. Not played: frame 0 is the full puddle, 1 and 2 its fade as it dries (about 2 h); the game picks the frame by the puddle's age.",
+ "frames": 4,
+ "fps": 4,
+ "canvas": [
+  37,
+  21
+ ],
+ "origin": [
+  18.5,
+  10.5
+ ],
+ "burst": true,
+ "colors": [
+  "@agua-1"
+ ],
+ "layers": [
+  {
+   "count": 1,
+   "life": 4,
+   "speed": [
+    0,
+    0
+   ],
+   "origin": [
+    15.75,
+    10.5
+   ],
+   "radius": [
+    4.95,
+    4.18
+   ],
+   "shape": "ring",
+   "thick": 11,
+   "flat": 0.5,
+   "fade": 0.6,
+   "lit": false
+  },
+  {
+   "count": 1,
+   "life": 4,
+   "speed": [
+    0,
+    0
+   ],
+   "origin": [
+    23.45,
+    11.82
+   ],
+   "radius": [
+    3.465,
+    2.9259999999999997
+   ],
+   "shape": "ring",
+   "thick": 7.699999999999999,
+   "flat": 0.5,
+   "fade": 0.6,
+   "lit": false
+  },
+  {
+   "count": 1,
+   "life": 4,
+   "speed": [
+    0,
+    0
+   ],
+   "origin": [
+    17.4,
+    10.5
+   ],
+   "radius": [
+    6.050000000000001,
+    4.95
+   ],
+   "shape": "ring",
+   "thick": 1,
+   "flat": 0.5,
+   "gap": [
+    0,
+    215
+   ],
+   "fade": 0.6,
+   "lit": false,
+   "colors": [
+    "@agua-brilho"
+   ]
+  }
+ ]
+}

@@ -24,10 +24,13 @@ import {
 /** A ground point beside the field (maps/farm.tmj zone "field": cells u 17-24, v 16-23). */
 const OFF_FIELD = { x: 15.5, y: 18.5 }
 
-test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand', async ({
+test('plants from the seed arc with the energy cost over the finger, then waters with the can in hand, in a debug rain', async ({
   page,
 }) => {
-  await openGame(page, startingAt(21.5, 21.5))
+  // A debug sky (#304, `?tempo=chuva`) only draws rain: it never wets a plot, so the dry plot below stays dry.
+  await openGame(page, `${startingAt(21.5, 21.5)}&tempo=chuva`)
+  await expect.poll(() => api(page, () => window.__ff2world!.weather()?.drops ?? 0)).toBeGreaterThan(0)
+  expect(await api(page, () => window.__ff2world!.weather())).toMatchObject({ kind: 'chuva', debug: true })
   const before = await api(page, () => window.__ff2!.player())
   const plots: [number, number][] = [
     [19.5, 18.5],
@@ -66,6 +69,7 @@ test('plants from the seed arc with the energy cost over the finger, then waters
   expect(await api(page, () => window.__ff2!.player())).toMatchObject({ canCharges: 8 })
   await expect.poll(() => api(page, () => window.__ff2!.tile(19, 18))).toMatchObject({ wet: true, thirsty: false })
   expect(await api(page, () => window.__ff2!.tile(20, 18))).toMatchObject({ wet: true })
+  // The rain is drawn only: the plot nobody watered stays dry under it (owner 2026-12-16, rain only rains for real).
   expect(await api(page, () => window.__ff2!.soil(21, 18).wet)).toBe(false)
   // Work reads as work (critique 01): the farmer played each work cycle, then went back to standing.
   const played = await recordedAnimations(page)

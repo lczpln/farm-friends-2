@@ -25,6 +25,8 @@ interface Tuft {
  */
 export class GrassBends {
   private readonly tufts: Tuft[] = []
+  /** The weather's sway speed (#304, WindSway): a bent tuft goes back to its sway at it. */
+  wind = 1
 
   constructor(scene: Phaser.Scene, pieces: readonly Phaser.GameObjects.Image[]) {
     for (const piece of pieces) {
@@ -52,7 +54,7 @@ export class GrassBends {
     const key = leansRight(tuft.sprite.x, foot.x) ? tuft.bend.right : tuft.bend.left
     tuft.sprite.off(Phaser.Animations.Events.ANIMATION_COMPLETE).play({ key, timeScale: 1 })
     tuft.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () =>
-      tuft.sprite.play({ key: tuft.sway, timeScale: tuft.swaySpeed }),
+      tuft.sprite.play({ key: tuft.sway, timeScale: tuft.swaySpeed * this.wind }),
     )
   }
 }

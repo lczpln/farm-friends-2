@@ -142,6 +142,24 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_chuva-gota-vento",
+    "textureURL": "efeitos/chuva-gota-vento.png",
+    "atlasURL": "efeitos/chuva-gota-vento.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_chuva-gota",
+    "textureURL": "efeitos/chuva-gota.png",
+    "atlasURL": "efeitos/chuva-gota.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_chuva-respingo",
+    "textureURL": "efeitos/chuva-respingo.png",
+    "atlasURL": "efeitos/chuva-respingo.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_cisco",
     "textureURL": "efeitos/cisco.png",
     "atlasURL": "efeitos/cisco.json"
@@ -163,6 +181,12 @@
     "key": "efeito_folhas",
     "textureURL": "efeitos/folhas.png",
     "atlasURL": "efeitos/folhas.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_geada",
+    "textureURL": "efeitos/geada.png",
+    "atlasURL": "efeitos/geada.json"
    },
    {
     "type": "aseprite",
@@ -190,6 +214,18 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_neblina",
+    "textureURL": "efeitos/neblina.png",
+    "atlasURL": "efeitos/neblina.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_orvalho",
+    "textureURL": "efeitos/orvalho.png",
+    "atlasURL": "efeitos/orvalho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_passo-grama",
     "textureURL": "efeitos/passo-grama.png",
     "atlasURL": "efeitos/passo-grama.json"
@@ -199,6 +235,24 @@
     "key": "efeito_passo",
     "textureURL": "efeitos/passo.png",
     "atlasURL": "efeitos/passo.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_poca-g",
+    "textureURL": "efeitos/poca-g.png",
+    "atlasURL": "efeitos/poca-g.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_poca-m",
+    "textureURL": "efeitos/poca-m.png",
+    "atlasURL": "efeitos/poca-m.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_poca-p",
+    "textureURL": "efeitos/poca-p.png",
+    "atlasURL": "efeitos/poca-p.json"
    },
    {
     "type": "aseprite",

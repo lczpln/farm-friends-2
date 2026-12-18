@@ -1,0 +1,73 @@
+{
+ "id": "orvalho",
+ "label": "Orvalho",
+ "note": "Dew on a plot at dawn (#304/#308): a few tiny glints twinkling over the cell, looped. The game lays it on the plots in view at dawn and fades it out with the morning.",
+ "frames": 12,
+ "fps": 8,
+ "canvas": [
+  64,
+  32
+ ],
+ "origin": [
+  32,
+  16
+ ],
+ "seed": 5,
+ "colors": [
+  "@agua-brilho+2"
+ ],
+ "layers": [
+  {
+   "count": 6,
+   "life": 6,
+   "emit": {
+    "path": [
+     [
+      10,
+      16
+     ],
+     [
+      32,
+      5
+     ],
+     [
+      54,
+      16
+     ],
+     [
+      32,
+      27
+     ],
+     [
+      16,
+      15
+     ],
+     [
+      32,
+      9
+     ],
+     [
+      48,
+      16
+     ],
+     [
+      32,
+      23
+     ]
+    ]
+   },
+   "speed": [
+    0,
+    0
+   ],
+   "radius": [
+    0.5,
+    2.6,
+    0.5
+   ],
+   "shape": "star",
+   "fade": false,
+   "lit": false
+  }
+ ]
+}

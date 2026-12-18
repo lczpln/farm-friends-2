@@ -34,6 +34,8 @@ export class FallingLeaves {
   private greenFrames = 1
   /** Blows so far, so every few a dry leaf falls among the green ones. */
   private blows = 0
+  /** How many times as often leaves fall in the wind (#304); 1 in calm air. */
+  wind = 1
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -93,7 +95,7 @@ export class FallingLeaves {
   }
 
   private schedule(): void {
-    this.scene.time.delayedCall(between(FALLING_LEAVES.everyMs), () => {
+    this.scene.time.delayedCall(between(FALLING_LEAVES.everyMs) / this.wind, () => {
       this.drop()
       this.schedule()
     })

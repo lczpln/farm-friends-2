@@ -96,3 +96,13 @@ export function addStripAnimation(scene: Phaser.Scene, key: string, repeat = PLA
   }
   return { frames: names.length }
 }
+
+/**
+ * The frame names of an effect's strip in the sheet's order, for strips whose frames are looks rather than time (a
+ * raindrop's lengths, a puddle drying, #304). Empty when the sheet or its texture is not loaded.
+ */
+export function stripFrameNames(scene: Phaser.Scene, key: string): string[] {
+  const sheet = scene.cache.json.get(key) as { frames: Record<string, unknown> } | undefined
+  if (!sheet || !scene.textures.exists(key)) return []
+  return Object.keys(sheet.frames)
+}

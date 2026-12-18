@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { dollsDressing } from '../entities/Paperdoll'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
+import type { WeatherState } from '../world/Weather'
 import type { LightingState } from '../world/WorldLighting'
 import { DEBUG_ENABLED } from './debugFlags'
 import { textureMemory, texturePeak } from './textureMemory'
@@ -31,6 +32,8 @@ export interface WorldDebugApi {
   npcs(): { name: string; u: number; v: number }[]
   /** The world's runtime light now (hour colour, night lights). */
   lighting(): LightingState | undefined
+  /** The weather drawn now (#304): the sky's kind, drops, puddles, flashes; none where there is no sky. */
+  weather(): WeatherState | undefined
   /** Texture memory held now, in MB (decoded RGBA). */
   textureMb(): number
   /** The most texture memory held at once since the last reset (a map trip's peak), in MB. */
@@ -70,6 +73,7 @@ export interface WorldDebugSource {
   otherPlayers?: () => string[]
   npcs?: () => { name: string; u: number; v: number }[]
   lighting?: () => LightingState
+  weather?: () => WeatherState
   /** The open donation paper's button for an amount, in screen px (village, #174). */
   donationButton?: (amount: number) => ScreenPoint | undefined
   goldenBookButton?: () => ScreenPoint | undefined
@@ -124,6 +128,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     otherPlayers: () => source.otherPlayers?.() ?? [],
     npcs: () => source.npcs?.() ?? [],
     lighting: () => source.lighting?.(),
+    weather: () => source.weather?.(),
     textureMb: () => textureMemory(game).mb,
     texturePeakMb: () => peak.read(),
     resetTexturePeak: () => peak.reset(),
