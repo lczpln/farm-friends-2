@@ -13,6 +13,8 @@ export const ART_CACHE_BRANCH = 'art-cache'
 const REMOTE = 'origin'
 /** The only cache folders worth carrying; `pieces`, `glb` and `thumbs` are local speed-ups. */
 const CARRIED_FOLDERS = ['export', 'blobs']
+/** A publish may lose at most this share of the restored head's jobs; more means a partial cache (it cost ~75 min twice). */
+const MAX_SHRINK_SHARE = 0.1
 const COMMIT_MESSAGE = 'Art export cache (one commit, replaced on every publish)'
 
 function git(root: string, args: string[], env: NodeJS.ProcessEnv = {}): string {
@@ -40,6 +42,25 @@ export class StaleArtCacheError extends Error {
   }
 }
 
+/** A publish would have shrunk the cache sharply: refused so a partial export can never wipe it. */
+export class ArtCacheShrinkError extends Error {
+  constructor(
+    readonly before: number,
+    readonly after: number,
+  ) {
+    super(
+      `refusing to publish: the cache would drop from ${before} to ${after} jobs (more than ${MAX_SHRINK_SHARE * 100}% fewer). ` +
+        `Restore it (no --no-cache-restore) and export again; nothing was pushed`,
+    )
+  }
+}
+
+/** Job entries under `export/` of a commit or tree. */
+function countJobs(root: string, ref: string): number {
+  const names = git(root, ['ls-tree', '-r', '--name-only', ref, 'export'])
+  return names === '' ? 0 : names.split('\n').length
+}
+
 /**
  * Fills `<cacheDir>` from the branch (shallow, one commit). Returns the head it restored, to hand to
  * `publishArtCache`, or null when no cache was published yet.
@@ -57,8 +78,10 @@ export function restoreArtCache(root: string, cacheDir: string): string | null {
 }
 
 /**
- * Pushes the carried folders of `<cacheDir>` as a parentless commit over the branch. Built with a throwaway index and
- * work tree, so the checkout's own branch, index and files are never touched. The push is a force that holds only
+ * Pushes the carried folders of `<cacheDir>` as a parentless commit over the branch. The restore only adds files, so
+ * what is pushed is the union of the restored cache and this run's jobs; nothing is pruned (a stale job is only a few
+ * bytes, a lost one is an hour of drawing). Refuses with `ArtCacheShrinkError` when it holds sharply fewer jobs than
+ * `restoredHead`. Built with a throwaway index and work tree, so the checkout's own branch, index and files are never touched. The push is a force that holds only
  * while the branch is still at `restoredHead` (null: still absent), so one agent never overwrites another's cache;
  * otherwise it throws `StaleArtCacheError`.
  */
@@ -70,6 +93,11 @@ export function publishArtCache(root: string, cacheDir: string, restoredHead: st
     const env = { GIT_INDEX_FILE: join(scratch, 'index'), GIT_WORK_TREE: cacheDir }
     git(root, ['add', '--force', '--all', '--', ...folders], env)
     const tree = git(root, ['write-tree'], env)
+    if (restoredHead) {
+      const before = countJobs(root, restoredHead)
+      const after = countJobs(root, tree)
+      if (after < before * (1 - MAX_SHRINK_SHARE)) throw new ArtCacheShrinkError(before, after)
+    }
     const commit = git(root, ['commit-tree', tree, '-m', COMMIT_MESSAGE])
     const lease = `--force-with-lease=refs/heads/${ART_CACHE_BRANCH}:${restoredHead ?? ''}`
     try {
