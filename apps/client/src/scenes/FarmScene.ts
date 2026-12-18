@@ -191,6 +191,32 @@ export class FarmScene extends Phaser.Scene {
 
   init(data: FarmSceneData): void {
     this.entry = data
+    this.forgetLastRun()
+  }
+
+  /**
+   * Phaser restarts a scene on the same object, so whatever the last run built only for the owner (their plots, the
+   * smelt news, the work area) would outlive it and answer on a friend's farm (#439). Every field that create() sets
+   * conditionally is cleared here.
+   */
+  private forgetLastRun(): void {
+    this.session = undefined
+    this.gardenGate = undefined
+    this.seedCrateImage = undefined
+    this.room = undefined
+    this.remoteFarmers = undefined
+    this.thefts = undefined
+    this.danilo = undefined
+    this.smeltDelivery = undefined
+    this.tour = undefined
+    this.mailbox = undefined
+    this.chest = undefined
+    this.visitorPlots = undefined
+    this.connection = undefined
+    this.plots = undefined
+    this.areaControl = undefined
+    this.fishing = undefined
+    this.well = undefined
   }
 
   create(): void {
@@ -387,14 +413,8 @@ export class FarmScene extends Phaser.Scene {
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       session.close()
-      this.session = undefined
-      this.room = undefined
-      this.remoteFarmers = undefined
       this.danilo?.destroy()
-      this.danilo = undefined
-      this.visitorPlots = undefined
-      this.thefts = undefined
-      this.connection = undefined
+      this.forgetLastRun()
     })
     // A visitor's gate leads home to their own farm (#168); the owner's to the village.
     this.interactions = new Interactions(this.map, pieceImages, session.canWork ? ACTION.travel : ACTION.goHome)
@@ -492,8 +512,6 @@ export class FarmScene extends Phaser.Scene {
       })
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         mailbox.destroy()
-        this.mailbox = undefined
-        this.chest = undefined
       })
     }
     // The fence blocks the ground only once the scene holds the gate (the blockers ask it for the footprints).

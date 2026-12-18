@@ -61,7 +61,10 @@ export interface BubbleHandlers {
 export type ActionCounts = Partial<Record<ActionId, number>>
 
 /** What else an arc's action bubble may carry: a line under it, and greyed out (the garden sign, #139). */
-export type ActionExtras = Partial<Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean }>>
+/** `iconId` swaps the action's usual icon: a bare coin greyed out says nothing, the box it opens does (#439). */
+export type ActionExtras = Partial<
+  Record<ActionId, { caption?: BubbleCaption; empty?: boolean; locked?: boolean; iconId?: string }>
+>
 
 /** The chosen bubble bursts on its own copy, so the pool is free at once for the next arc (Plantar -> seeds). */
 interface Burst {
@@ -186,7 +189,15 @@ export class ActionBubbles {
         const locked = extra?.locked === true
         const empty = count === 0 || extra?.empty === true || locked
         const risky = RISKY_ACTIONS.has(action)
-        return { action, iconId: ACTION_ICONS[action], count, empty, locked, caption: extra?.caption, risky }
+        return {
+          action,
+          iconId: extra?.iconId ?? ACTION_ICONS[action],
+          count,
+          empty,
+          locked,
+          caption: extra?.caption,
+          risky,
+        }
       }),
     )
   }
