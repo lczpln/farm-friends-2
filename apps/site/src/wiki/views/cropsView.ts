@@ -1,0 +1,107 @@
+/** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
+import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
+import { el, icon } from '../dom'
+import { duration, number, percent, reis } from '../format'
+import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
+import { CROP_STAT, SECTION_TEXT, SEEDS, SORT_GROUP, SORT_LABEL, WATERING, WATER_LABEL } from '../texts'
+import { bullets, heading3, note, pair, paper, wikiSection } from './section'
+import { medal } from './timelineView'
+import { CROPS, STARTER_SEEDS, STARTING_REIS } from '@ff2/shared'
+
+const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest']
+
+function stat(label: string, value: string): HTMLElement {
+  return el('div', {}, el('small', {}, label), el('strong', {}, value))
+}
+
+function drops(water: CropCard['water']): HTMLElement {
+  const full = WATER_DROPS[water]
+  const row = el('span', { class: 'wk-gotas', role: 'img', 'aria-label': WATER_LABEL[water] })
+  for (let drop = 0; drop < MAX_WATER_DROPS; drop++) row.append(icon(drop < full ? 'gota-cheia' : 'gota-vazia'))
+  return row
+}
+
+function card(crop: CropCard, bestPerHour: number): HTMLElement {
+  const share = Math.max(0, crop.profitPerHour) / bestPerHour
+  const bar = el('span', { class: 'wk-barra' }, el('i', {}))
+  bar.style.setProperty('--w', String(share * PERCENT))
+  return el(
+    'li',
+    { class: 'wk-carta', [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: `nivel ${crop.level}`, 'data-id': crop.id },
+    el('div', { class: 'wk-alto' }, icon(crop.id, 'g'), el('b', {}, crop.name), medal(crop.level, CROP_STAT.level)),
+    el(
+      'div',
+      { class: 'wk-stats' },
+      stat(CROP_STAT.grow, duration(crop.growMs)),
+      stat(CROP_STAT.seed, reis(crop.seedPrice)),
+      stat(CROP_STAT.sell, reis(crop.sellPrice)),
+      stat(CROP_STAT.units, number(crop.units)),
+      stat(CROP_STAT.harvest, reis(crop.harvestValue)),
+      stat(CROP_STAT.xp, number(crop.xp)),
+    ),
+    el(
+      'div',
+      { class: 'wk-lucro' },
+      el('span', {}, `${CROP_STAT.profitPerHour}: ${reis(Math.round(crop.profitPerHour))}`),
+      bar,
+    ),
+    el(
+      'div',
+      { class: 'wk-clima' },
+      drops(crop.water),
+      el('span', {}, `${number(crop.climate.minC)}–${number(crop.climate.maxC)} °C`),
+      crop.climate.hatesRain ? el('span', { class: 'wk-chuva' }, icon('sol-nuvem'), CROP_STAT.rain) : null,
+    ),
+  )
+}
+
+export function cropsSection(): HTMLElement {
+  const cards = cropCards()
+  const best = Math.max(...cards.map((crop) => crop.profitPerHour))
+  const list = el('ul', { class: 'wk-culturas' })
+  const byId = new Map(cards.map((crop) => [crop.id, card(crop, best)]))
+  const show = (order: CropOrder): void => {
+    list.replaceChildren(...sortCrops(cards, order).map((crop) => byId.get(crop.id)!))
+  }
+  const buttons = ORDERS.map((order, index) => {
+    const button = el(
+      'button',
+      { class: 'wk-botao', type: 'button', 'aria-pressed': String(index === 0) },
+      SORT_LABEL[order],
+    )
+    button.addEventListener('click', () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button))
+      show(order)
+    })
+    return button
+  })
+  show(ORDERS[0]!)
+  const starterSeeds = Object.entries(STARTER_SEEDS)
+    .map(
+      ([seedId, qty]) =>
+        `${qty} sementes de ${CROPS.find((crop) => crop.seedId === seedId)?.name.toLowerCase() ?? seedId}`,
+    )
+    .join(' e ')
+  return wikiSection(
+    SECTION.crops,
+    SECTION_TEXT.culturas.title,
+    SECTION_TEXT.culturas.icon,
+    paper(
+      el('p', {}, SECTION_TEXT.culturas.intro(cards.length)),
+      el('div', { class: 'wk-ferramentas', role: 'group', 'aria-label': SORT_GROUP }, ...buttons),
+      note(SECTION_TEXT.culturas.profitNote),
+    ),
+    list,
+    pair(
+      paper(
+        heading3(WATERING.title, 'gota-cheia'),
+        el('p', {}, WATERING.intro(duration(wateringFacts.floorMs), duration(wateringFacts.maxMs))),
+        note(WATERING.note(percent(wateringFacts.rewaterBelowShare))),
+      ),
+      paper(
+        heading3(SEEDS.title, 'caixote-sementes'),
+        bullets([SEEDS.start(reis(STARTING_REIS), starterSeeds), SEEDS.crate, SEEDS.climate]),
+      ),
+    ),
+  )
+}

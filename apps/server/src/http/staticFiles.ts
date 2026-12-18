@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import fastifyStatic from '@fastify/static'
-import { GAME_PATH, HASHED_ASSETS_DIR } from '@ff2/shared'
+import { GAME_PATH, HASHED_ASSETS_DIR, WIKI_PATH } from '@ff2/shared'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { SERVER_PATHS } from '../paths'
 
@@ -32,6 +32,8 @@ export function registerFrontEnds(
   }
   if (existsSync(dirs.site)) {
     void app.register(fastifyStatic, staticOptions(dirs.site, '/', false))
+    // The wiki is a page of the site; its relative links need the trailing slash.
+    app.get(WIKI_PATH.slice(0, -1), (_request, reply) => reply.redirect(WIKI_PATH, MOVED_PERMANENTLY))
     served.push('/')
   }
   return served

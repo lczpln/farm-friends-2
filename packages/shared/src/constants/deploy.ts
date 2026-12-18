@@ -4,3 +4,5 @@
  */
 export const GAME_PATH = '/jogar/'
 export const HASHED_ASSETS_DIR = '_build'
+/** The game wiki, a second page of the landing site (apps/site), built from the game's own data. */
+export const WIKI_PATH = '/wiki/'

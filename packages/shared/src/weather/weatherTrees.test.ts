@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Biome } from '../account/biomes'
 import { WORLD_CELLS, WORLD_COLS } from '../world'
+import { hillCover } from '../forest/forestPool'
 import { setTreeCover } from './treeCover'
 import { BIOME_LIST, blockCells, simulateYear, type BiomeYear, type YearSetup } from './weatherYearRun'
 
@@ -64,6 +65,28 @@ describe('trees and rain', () => {
       const planted = scenario((state) => setTreeCover(state, campoBlock, CAMPO_FARM_COVER, { held: true }))
       const rain = (years: Record<Biome, BiomeYear>[]) => mean(years.map((year) => year.campo.rainMm))
       expect(rain(planted)).toBeGreaterThan(rain(bare))
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  it(
+    'rains between the whole hill and the bare one when the forest share is half (#319: the response only goes one way)',
+    () => {
+      const holdHill =
+        (share: number): YearSetup =>
+        (state) => {
+          for (const cell of WORLD_CELLS) {
+            if (cell.isHill) setTreeCover(state, [cell], hillCover(cell.f0, share), { held: true })
+          }
+        }
+      const whole = scenario(holdHill(1))
+      const half = scenario(holdHill(0.5))
+      const bare = scenario(holdHill(0))
+      for (const biome of BIOME_LIST) {
+        const rain = (years: Record<Biome, BiomeYear>[]) => mean(years.map((year) => year[biome].rainMm))
+        expect(rain(half)).toBeLessThanOrEqual(rain(whole))
+        expect(rain(half)).toBeGreaterThanOrEqual(rain(bare))
+      }
     },
     TEST_TIMEOUT_MS,
   )

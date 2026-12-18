@@ -1,0 +1,63 @@
+/** "Estrelas e qualidade": the price multiplier of each quality and how a harvest gets its stars. */
+import {
+  MAX_QUALITY,
+  MIN_CARE_FOR_STARS,
+  MIN_CARE_FOR_THREE_STARS,
+  QUALITY_NAMES,
+  QUALITY_PRICE_MULTIPLIERS,
+  SEASON_STAR_CAP,
+  STAR_CHANCE_BASE,
+  STAR_CHANCE_LEVEL_CAP,
+  STAR_CHANCE_PER_LEVEL,
+  THREE_STAR_SHARE,
+  TWO_STAR_SHARE,
+} from '@ff2/shared'
+import { SEARCH_ATTR, SECTION } from '../constants'
+import { el, icon } from '../dom'
+import { multiplier, percent } from '../format'
+import { QUALITY, SECTION_TEXT } from '../texts'
+import { bullets, heading3, paper, wikiSection } from './section'
+
+function qualityBox(quality: number): HTMLElement {
+  const stars = el('span', { class: 'wk-estrelinhas' })
+  for (let star = 0; star < quality; star++) stars.append(icon('estrela'))
+  return el(
+    'div',
+    { class: 'wk-estrela', [SEARCH_ATTR.item]: '' },
+    stars,
+    el('b', {}, QUALITY_NAMES[quality]),
+    el('span', { class: 'wk-x' }, multiplier(QUALITY_PRICE_MULTIPLIERS[quality] ?? 1)),
+  )
+}
+
+export function qualitySection(): HTMLElement {
+  const boxes = QUALITY_NAMES.map((_, quality) => qualityBox(quality))
+  const secondBest = MAX_QUALITY - 1
+  return wikiSection(
+    SECTION.quality,
+    SECTION_TEXT.estrelas.title,
+    SECTION_TEXT.estrelas.icon,
+    paper(
+      el('p', {}, SECTION_TEXT.estrelas.intro),
+      el('div', { class: 'wk-estrelas' }, ...boxes),
+      heading3(QUALITY.how),
+      bullets([
+        QUALITY.care(percent(MIN_CARE_FOR_STARS)),
+        QUALITY.chance(
+          percent(STAR_CHANCE_BASE),
+          percent(STAR_CHANCE_PER_LEVEL),
+          percent(STAR_CHANCE_LEVEL_CAP),
+          percent(STAR_CHANCE_BASE + STAR_CHANCE_LEVEL_CAP),
+        ),
+        QUALITY.shares(
+          MAX_QUALITY,
+          percent(THREE_STAR_SHARE),
+          secondBest,
+          percent(TWO_STAR_SHARE),
+          percent(MIN_CARE_FOR_THREE_STARS),
+        ),
+        QUALITY.season(SEASON_STAR_CAP),
+      ]),
+    ),
+  )
+}
