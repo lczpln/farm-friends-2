@@ -1,4 +1,4 @@
-import { CAN_FEEL, COIN_ICON, FEEL, FLOAT_LABEL, FOREST_LABEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
+import { CAN_FEEL, COIN_ICON, FEEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
 import type { GameAudio } from '../audio/GameAudio'
@@ -52,7 +52,6 @@ export class FarmFeel {
     feedback.on('earned', (event) => this.earned(event))
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
-    feedback.on('forestChanged', (event) => this.forestChanged(event))
     feedback.on('canEmptied', (event) => this.canEmptied(event))
     feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, CAN_FEEL.icon))
     feedback.on('canFilled', (event) => this.canFilled(event))
@@ -181,13 +180,6 @@ export class FarmFeel {
     if (event.energy <= 0) return
     this.parts.labels.rise(`-${event.energy}`, this.above(event), ENERGY_ICON)
     this.parts.hud.pulseEnergy()
-  }
-
-  /** The server counted a tree into (or out of) the forest: a leaf label rises under the tree's foot, no sound of its own. */
-  private forestChanged(event: FeedbackEvents['forestChanged']): void {
-    const text = event.change > 0 ? FOREST_LABEL.planted : FOREST_LABEL.felled
-    const foot = { x: event.screenX, y: event.screenY + FOREST_LABEL.dropPx }
-    this.parts.labels.rise(text, foot, FOREST_LABEL.icon, FLOAT_LABEL.riseMs)
   }
 
   /** The last drops: a low sputter and "Regador vazio" over the farmer. */

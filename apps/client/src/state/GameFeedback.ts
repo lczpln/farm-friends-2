@@ -14,8 +14,6 @@ export interface FeedbackEvents {
   earned: { xp: number; screenX: number; screenY: number }
   /** The server raised the player's Nível. */
   levelUp: { from: number; to: number }
-  /** The server counted a tree planted (+1) or felled (-1) on the farm into the forest that makes the rain (#319). */
-  forestChanged: { change: 1 | -1; screenX: number; screenY: number }
   /** A piece of plot work spent energy. */
   worked: { energy: number; screenX: number; screenY: number }
   /** The last water left the can (over the farmer). */

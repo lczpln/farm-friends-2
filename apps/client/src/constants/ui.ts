@@ -341,18 +341,6 @@ export const TOUCH_FEEDBACK = {
  * Small numbers that rise from where something happened and fade ("-2" energy beside its icon, "+12 XP"): how far
  * they rise, how long, and when they start fading (a share of the rise).
  */
-/**
- * The label over a tree planted or felled: the forest that makes the rain grew or shrank (#319). Cream with a dark
- * outline like every other label (critic r1), a forest icon for "tree" and no word, so it stays short on a phone.
- */
-export const FOREST_LABEL = {
-  icon: 'bioma-mata',
-  planted: '+1',
-  felled: '-1',
-  /** Under the tree's foot, on the grass: the energy and XP labels rise over it, and one on the same spot garbles them. */
-  dropPx: atDensity(6),
-} as const
-
 export const FLOAT_LABEL = {
   /** Over the HUD and the notices: a "+XP" flying to the medal crosses the toast instead of hiding behind it (#404 critic). */
   layer: TOAST_LAYER.content + 1,
