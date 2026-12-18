@@ -2017,10 +2017,11 @@ describe('mine rooms', () => {
 
 /** The clock shift that brings the server's clock to the next `hour`:00 Brasília (UTC-3). */
 function untilBrazilHour(hour: number): number {
-  // Whole-day arithmetic on Brasília's clock: building it with setUTCHours(hour + 3) overflowed into the next UTC day
-  // for hours from 21 on, so the 22:00 and 06:00 targets landed on the same Brasília day when the suite ran 00:00-03:00 UTC.
-  const local = Date.now() + BRAZIL_UTC_OFFSET_MS
+  // The clock shift that puts the game clock at the next `hour` o'clock in Brasília, counted from the game clock as it
+  // stands (the real time plus the shift so far), so a later call always moves forward whatever the real hour is.
+  // Whole-day arithmetic: building it with setUTCHours(hour + 3) overflowed into the next UTC day for hours from 21 on.
+  const local = Date.now() + clockShiftMs + BRAZIL_UTC_OFFSET_MS
   let target = Math.floor(local / DAY_MS) * DAY_MS + hour * HOUR_MS
   if (target <= local) target += DAY_MS
-  return target - local
+  return clockShiftMs + target - local
 }
