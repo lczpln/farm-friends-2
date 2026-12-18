@@ -79,12 +79,12 @@ export class RainDrops {
         continue
       }
       if (!sprite.visible) this.startAtTop(drop, view, true)
-      sprite
-        .setTexture(
-          leaning ? EFFECT.rainDropWind.key : EFFECT.rainDrop.key,
-          dropFrame(frames, bandFrame + drop.lengthStep),
-        )
-        .setFlipX(rain.lean < 0)
+      const frame = dropFrame(frames, bandFrame + drop.lengthStep)
+      // Only when the look changes: setting a texture every frame for hundreds of drops shows in a storm's frame time.
+      if (sprite.frame.name !== frame) {
+        sprite.setTexture(leaning ? EFFECT.rainDropWind.key : EFFECT.rainDrop.key, frame)
+      }
+      if (sprite.flipX !== rain.lean < 0) sprite.setFlipX(rain.lean < 0)
       const fall = (drop.speed * deltaMs) / 1000
       sprite.y += fall
       sprite.x += fall * drift
