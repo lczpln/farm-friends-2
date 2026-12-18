@@ -21,9 +21,9 @@
    "K": "@milho",
    "L": "@madeira-2",
    "M": "@madeira-1",
-   "N": "@algodao",
-   "O": "@algodao+1",
-   "P": "@algodao-2"
+   "N": "@terra-arada-1",
+   "O": "@terra-arada",
+   "P": "@terra-arada-2"
   },
   "rows": [
    "................................",
@@ -34,9 +34,9 @@
    "..............ONNP..............",
    "..........OOOONNNNOOOO..........",
    "...........ONNNNNNNNP...........",
-   "...........AONNNNNNPA...........",
-   "..........AA.ONNNNP..AA.........",
-   "..........A...ONNP....A.........",
+   "............ONNNNNNP............",
+   ".............ONNNNP.............",
+   "..............ONNP..............",
    "........BBBBBBBOPCCCCCCA........",
    "....CBBBBBCBCCCCCCCCCCDDDDD.....",
    "....EFFFFFFFFFFFFFFFFFFFFFF.....",
