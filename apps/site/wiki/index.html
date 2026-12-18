@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wiki do Farm Friends: culturas, níveis, ferramentas e mina</title>
+    <meta
+      name="description"
+      content="Wiki do jogo de fazenda Farm Friends: culturas com tempo de crescimento, preço de semente e de venda, estrelas, XP e energia por nível, horta, forja, mina e o que cada nível libera."
+    />
+    <meta name="theme-color" content="#909e4d" />
+    <link rel="icon" href="/arte/bioma-campo.png" />
+    <link rel="stylesheet" href="/src/wiki/wiki.css" />
+  </head>
+  <body>
+    <header class="tela wk-topo" id="tela">
+      <div class="cena" id="cena" aria-hidden="true"></div>
+      <div class="wk-marca">
+        <h1>
+          <a href="/" aria-label="Farm Friends: página inicial">
+            <img id="logo" class="wk-logo" src="/arte/logo.png" alt="Farm Friends" />
+          </a>
+        </h1>
+        <p class="wk-placa wk-tabua" id="titulo-wiki">
+          <span id="titulo-texto" data-fonte="plank" data-escala="titulo"></span>
+        </p>
+      </div>
+      <div class="wk-boas papel" id="convite">
+        <p id="intro"></p>
+        <label class="wk-busca" id="busca">
+          <span class="icone" data-icone="lupa" aria-hidden="true"></span>
+          <span class="sr-only" id="busca-rotulo"></span>
+          <input id="q" type="search" autocomplete="off" enterkeyhint="search" />
+          <button type="button" id="limpar">×</button>
+        </label>
+        <p class="wk-contagem" id="contagem" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <nav class="wk-indice" id="indice-nav"><ul id="indice"></ul></nav>
+
+    <main class="wk-principal" id="conteudo"></main>
+
+    <footer class="rodape">
+      <span id="rodape-texto"></span>
+      <small><a href="/" id="rodape-inicio"></a> · <a href="/jogar/" data-jogar id="rodape-jogar"></a></small>
+    </footer>
+    <a class="wk-subir" id="subir" href="#tela">↑</a>
+    <script type="module" src="/src/wiki/main.ts"></script>
+  </body>
+</html>

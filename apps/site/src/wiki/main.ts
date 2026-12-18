@@ -1,0 +1,57 @@
+/** The wiki page: builds every section from @ff2/shared, paints the headings and icons, wires the search and the hen. */
+import { GAME_URL, SELECTOR } from '../constants'
+import { placeIcons } from '../icons'
+import { sizePictures } from '../pixelScale'
+import { TitleScene } from '../titleScene'
+import { ID, SEARCH_DELAY_MS, WIDE_FROM_PX } from './constants'
+import { paintFonts } from './fonts'
+import { fillPageTexts, mountPage } from './page'
+import { applySearch } from './search'
+import { PAGE } from './texts'
+
+fillPageTexts()
+const sections = mountPage()
+const content = document.getElementById(ID.content)!
+const input = document.getElementById(ID.query) as HTMLInputElement
+const clear = document.getElementById(ID.clear)!
+const count = document.getElementById(ID.count)!
+const box = document.getElementById(ID.search)!
+const indexItems = document.querySelectorAll<HTMLElement>('[data-para]')
+
+function search(): void {
+  const { shown } = applySearch(content, input.value)
+  box.classList.toggle('tem', input.value.length > 0)
+  count.textContent = shown === undefined ? '' : shown === 0 ? PAGE.nothing : PAGE.results(shown)
+  for (const item of indexItems)
+    item.hidden = sections.find((section) => section.id === item.dataset.para)?.hidden ?? false
+}
+
+let timer = 0
+input.addEventListener('input', () => {
+  clearTimeout(timer)
+  timer = window.setTimeout(search, SEARCH_DELAY_MS)
+})
+clear.addEventListener('click', () => {
+  input.value = ''
+  search()
+  input.focus()
+})
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>(SELECTOR.playLink)) link.href = GAME_URL
+
+const title = new TitleScene()
+const relayout = (): void => {
+  sizePictures()
+  void title.layout()
+}
+let wasWide = innerWidth >= WIDE_FROM_PX
+addEventListener('resize', () => {
+  relayout()
+  const wide = innerWidth >= WIDE_FROM_PX
+  if (wide !== wasWide) void paintFonts()
+  wasWide = wide
+})
+
+relayout()
+void placeIcons()
+void paintFonts()

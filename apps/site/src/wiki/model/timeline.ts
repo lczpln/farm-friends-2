@@ -1,0 +1,94 @@
+/**
+ * What each Nível opens: one list of chips per Nível, built from the modules that own the unlock Níveis (the crop
+ * ladder, the energy bar, the garden, the forge, the mine, the fishing spots and rods). A Nível with nothing has no row.
+ */
+import {
+  AREA_TOOLS,
+  CROPS,
+  FORGE_TOOLS,
+  FORGE_UPGRADES,
+  GARDEN_STEPS,
+  COW_NIVEL,
+  GOAT_NIVEL,
+  MINE_OPEN_LEVEL,
+  RODS,
+  SPOTS,
+  WORK_AREA_SHAPES,
+  levelUnlocks,
+  maxEnergyForLevel,
+  type AreaTool,
+} from '@ff2/shared'
+import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
+import { AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from '../texts'
+
+export interface Unlock {
+  icon: string
+  label: string
+}
+
+const isAreaTool = (tool: string): tool is AreaTool => (AREA_TOOLS as readonly string[]).includes(tool)
+
+/** Seeds, energy and garden steps: the same list the level-up show reads. */
+function levelUpUnlocks(level: number): Unlock[] {
+  const out: Unlock[] = []
+  for (const unlock of levelUnlocks(level - 1, level)) {
+    if (unlock.kind === 'seed') {
+      const crop = CROPS.find((candidate) => candidate.seedId === unlock.seedId)
+      if (crop) out.push({ icon: unlock.seedId, label: UNLOCK.seed(crop.name) })
+    } else if (unlock.kind === 'energy') {
+      out.push({ icon: 'energia', label: UNLOCK.energy(unlock.amount, maxEnergyForLevel(level)) })
+    } else {
+      const step = GARDEN_STEPS.find((candidate) => candidate.level === level)
+      if (step) out.push({ icon: 'cerca', label: UNLOCK.garden(step.cols, step.rows, step.plots) })
+    }
+  }
+  return out
+}
+
+/** Forge tiers, and the work area a hoe or can tier opens with them. */
+function forgeUnlocks(level: number): Unlock[] {
+  const out: Unlock[] = []
+  for (const tool of FORGE_TOOLS) {
+    FORGE_UPGRADES[tool].forEach((step, index) => {
+      if (step.level !== level) return
+      const tier = index + 1
+      out.push({ icon: toolIcon(tool, tier), label: toolWithTier(tool, tier) })
+      const shape = WORK_AREA_SHAPES[tier]
+      if (isAreaTool(tool) && shape) {
+        out.push({ icon: toolIcon(tool, tier), label: UNLOCK.area(AREA_SHAPE[shape], AREA_TOOL_LABEL[tool]) })
+      }
+    })
+  }
+  return out
+}
+
+function worldUnlocks(level: number): Unlock[] {
+  const out: Unlock[] = []
+  if (level === MINE_OPEN_LEVEL) out.push({ icon: 'desbloqueio-mina', label: UNLOCK.mine })
+  for (const spot of SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
+  if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
+  if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
+  RODS.forEach((rod, index) => {
+    if (index > 0 && rod.nivel === level) out.push({ icon: `ferramenta-vara-${TIER_NAME[index]}`, label: rod.name })
+  })
+  return out
+}
+
+/** Everything Nível `level` opens, seeds first. */
+export function unlocksAt(level: number): Unlock[] {
+  return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level)]
+}
+
+export interface TimelineRow {
+  level: number
+  unlocks: Unlock[]
+}
+
+export function timeline(first = FIRST_LEVEL, last = LAST_LEVEL): TimelineRow[] {
+  const rows: TimelineRow[] = []
+  for (let level = first; level <= last; level++) {
+    const unlocks = unlocksAt(level)
+    if (unlocks.length > 0) rows.push({ level, unlocks })
+  }
+  return rows
+}
