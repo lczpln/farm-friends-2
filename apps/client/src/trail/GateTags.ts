@@ -1,8 +1,9 @@
-import { doorCentre, farmOfGateDoor, tileToWorld, vec2, type GameMap, type TrailGate, type Vec2 } from '@ff2/shared'
+import { TRAIL_PIECE, doorCentre, farmOfGateDoor, tileToWorld, vec2, type GameMap, type MapPiece, type TrailGate, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
-import { GateTag } from './GateTag'
+import { GateTag, type TagBox } from './GateTag'
 
 interface PlacedTag {
   tag: GateTag
@@ -11,23 +12,35 @@ interface PlacedTag {
   farm: string
 }
 
+/** A gate's mailbox stands this close to its door's middle (tiles; shared `addGate` puts it ~2.3 away). */
+const MAILBOX_NEAR_TILES = 4
+
 /**
  * The living name tags over every neighbour's gate on the trail (#337): each springs up as the farmer walks up to its
  * gate and folds as they walk on, so a long trail never reads as a wall of labels; the nearest stands a little higher.
+ * A tag points down at its gate's mailbox (critic r1), stays whole on screen and stacks clear of its neighbours.
  */
 export class GateTags {
   private readonly tags: PlacedTag[] = []
+  private readonly boxes: TagBox[] = []
 
-  constructor(scene: Phaser.Scene, map: GameMap, gates: readonly TrailGate[]) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    map: GameMap,
+    gates: readonly TrailGate[],
+  ) {
+    const mailboxes = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.mailbox)
     for (const door of map.doors) {
       const farm = farmOfGateDoor(door.name)
       const gate = farm === null ? undefined : gates.find((candidate) => candidate.farm === farm)
       if (!gate) continue
       const at = doorCentre(door)
-      const foot = tileToWorld(at.x, at.y, vec2())
-      const tag = new GateTag(scene, gate, foot.x, foot.y - GATE_TAG.liftPx, DEPTH.names)
+      const anchor = this.anchorOf(at, mailboxes)
+      const tag = new GateTag(scene, gate, anchor.x, anchor.y, DEPTH.names)
       this.tags.push({ tag, at, farm: gate.farm })
     }
+    // Nearest the camera first (lowest on screen): those behind stack above them.
+    this.tags.sort((a, b) => b.tag.anchor.y - a.tag.anchor.y)
   }
 
   /** The farms whose tags are up (scripted checks). */
@@ -35,7 +48,11 @@ export class GateTags {
     return this.tags.filter(({ tag }) => tag.isShown).map(({ farm }) => farm)
   }
 
-  update(farmer: Vec2, bubblesOpen: boolean, timeMs: number): void {
+  /**
+   * Once a frame, after the camera moved. `keepClear` is a screen point (game px) with a radius the tags must not
+   * cover, such as the home pin riding the screen's edge.
+   */
+  update(farmer: Vec2, bubblesOpen: boolean, timeMs: number, keepClear?: { x: number; y: number; radius: number }): void {
     let nearest: PlacedTag | undefined
     let nearestDistance = Infinity
     for (const placed of this.tags) {
@@ -45,9 +62,34 @@ export class GateTags {
         nearest = placed
       }
     }
+    const camera = this.scene.cameras.main
+    const margin = GATE_TAG.screenMarginPx / camera.zoom
+    this.boxes.length = 0
+    if (keepClear) {
+      const at = camera.getWorldPoint(keepClear.x, keepClear.y)
+      const r = keepClear.radius / camera.zoom
+      this.boxes.push({ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r })
+    }
     for (const placed of this.tags) {
       placed.tag.update(this.distance(placed, farmer), placed === nearest, bubblesOpen, timeMs)
+      const box = placed.tag.place(camera.worldView, margin, this.boxes)
+      if (box) this.boxes.push(box)
     }
+  }
+
+  /** The tail's tip over the top of the gate's mailbox, else over the gate's middle. */
+  private anchorOf(at: Vec2, mailboxes: readonly MapPiece[]): Vec2 {
+    const mailbox = mailboxes.find(
+      (piece) => Math.hypot(piece.position.x - at.x, piece.position.y - at.y) <= MAILBOX_NEAR_TILES,
+    )
+    if (!mailbox) {
+      const foot = tileToWorld(at.x, at.y, vec2())
+      return vec2(foot.x, foot.y - GATE_TAG.liftPx)
+    }
+    const foot = tileToWorld(mailbox.position.x, mailbox.position.y, vec2())
+    const frame = this.scene.textures.getFrame(PIECES_ATLAS_KEY, mailbox.piece)
+    const above = frame ? frame.pivotY * frame.realHeight : 0
+    return vec2(foot.x, foot.y - above - GATE_TAG.overMailboxPx)
   }
 
   private distance(placed: PlacedTag, farmer: Vec2): number {

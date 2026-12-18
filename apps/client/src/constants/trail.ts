@@ -15,8 +15,22 @@ export const GATE_TAG = {
   /** Paper around the letters, as a villager's tag (`NPC_TAG`). */
   padX: 4,
   padY: 3,
-  /** The tag's foot this far above the gate's middle on the ground (world px): clear over the gate's posts. */
+  /** The farm's name, a fibre rule, then the owner's name: the space around the rule and its height. */
+  lineGap: atDensity(1),
+  ruleHeight: atDensity(1),
+  /** The tag's tail tip stands this far over the top of its gate's mailbox (critic r1: close, tied to the gate). */
+  overMailboxPx: atDensity(7),
+  /** Without a mailbox (never on a built trail), the tag's foot this far over the gate's middle on the ground. */
   liftPx: atDensity(42),
+  /** The paper's tail pointing down at the mailbox: half its width and its height. */
+  tailHalf: atDensity(3),
+  tailHeight: atDensity(3),
+  /** A dark ring round the paper, as the rest of the paper family wears over dark crowns (critic r1). */
+  rimPx: atDensity(1),
+  /** The tag always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
+  screenMarginPx: 8,
+  /** Two tags never overlap: the later one stacks this far above the one it would touch. */
+  stackGapPx: atDensity(2),
   /** Longer farm names are cut at a word to this many letters (names go up to 24), so a tag never spans the lane. */
   maxChars: 16,
   /** Springs up within this many tiles of the farmer, folds away beyond `hideTiles`. */
@@ -33,21 +47,29 @@ export const GATE_TAG = {
   bobMs: 2400,
   /** The tag of the gate nearest the farmer stands this much higher than the others. */
   nearestLift: atDensity(2),
-  /** A suggested neighbour's paper and letters, paler than a friend's. */
-  suggestedAlpha: 0.78,
-  /** A friend's heart (atelier icon) on the tag's left end: its middle this far out of it, so it never hides a letter. */
+  /**
+   * A suggested neighbour's paper is paler: a white wash this strong over it (see-through paper would show the dark
+   * rim); its letters keep the full ink (critic r1: contrast on grass).
+   */
+  suggestedWash: 0.4,
+  /**
+   * A friend's heart (atelier icon), or a suggested neighbour's "+", on the tag's left end: its middle this far out of
+   * it, so it never hides a letter.
+   */
   heartIcon: 'coracao',
   heartOut: atDensity(5),
-  /** The green dot of a friend playing now, on the tag's top right corner; it pulses. */
-  onlineRadius: atDensity(3),
+  /**
+   * The green dot of a friend playing now, on the tag's top right corner: dark outline, a cream ring, the green core
+   * (critic r1: reads over green crowns). Only a ring around it pulses, never the dot's colour.
+   */
+  onlineRadius: atDensity(4),
   onlineColour: 0x6cc85a,
-  onlinePulse: 1.35,
-  onlinePulseMs: 1200,
-  /** The "+" of a suggested neighbour: a paper disc on the tag's right end with a cross. */
+  onlinePulseTo: 1.9,
+  onlinePulseMs: 1400,
+  /** The "+" of a suggested neighbour: a paper disc with a cross where a friend's heart is (the tag's left end). */
   plusRadius: atDensity(6),
   plusArm: atDensity(3),
   plusStroke: atDensity(1),
-  plusIn: atDensity(2),
 } as const
 
 /** The way home on the trail: the edge pin with a house pointing at the player's own gate (Lucas 2026-12-18). */

@@ -35,7 +35,7 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
-import { PAPER_PANEL_KEY } from '../constants/ui'
+import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
@@ -409,7 +409,9 @@ export class TrailScene extends Phaser.Scene {
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now)
+    const pin = this.homePin?.centre()
+    const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
+    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, keepClear)
     this.biomeSigns.update(this.player.position, this.time.now)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)

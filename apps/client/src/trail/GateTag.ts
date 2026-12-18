@@ -7,47 +7,109 @@ import { PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../constants/ui'
 import { addIcon } from '../ui/icons'
 import { shortName } from './gateTagName'
 
+const WHITE = 0xffffff
+
+/** A colour with white laid over it at this strength (the wash on a suggested tag's paper). */
+function washed(colour: number, strength: number): number {
+  const channel = (shift: number) => {
+    const value = (colour >> shift) & 0xff
+    return Math.round(value + (0xff - value) * strength) << shift
+  }
+  return channel(16) | channel(8) | channel(0)
+}
+
+/** A shown tag's box in the world (px), so its neighbours stack clear of it. */
+export interface TagBox {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
 /**
  * One neighbour's living name tag over their gate on the trail (#337, Lucas 2026-12-18): the farm's name on the game's
- * paper, a heart for a friend (and a pulsing green dot while they play), paler paper with a "+" for a suggested
- * neighbour. It springs up from its foot, bobs by whole pixels while shown and folds away.
+ * paper with a tail pointing down at the gate's mailbox, a heart for a friend (and a green dot while they play), paler
+ * paper with a "+" for a suggested neighbour. It springs up from its tail, bobs by whole pixels while shown, folds
+ * away, stays whole on screen and never overlaps another tag (`place`).
  */
 export class GateTag {
   private readonly box: Phaser.GameObjects.Container
-  private readonly footY: number
+  private readonly tail: Phaser.GameObjects.Graphics
+  private readonly anchorX: number
+  private readonly anchorY: number
+  /** The tag's reach left and right of its tail and above it (local px), heart and badges included. */
+  private readonly extentLeft: number
+  private readonly extentRight: number
+  private readonly extentUp: number
+  /** Where the tail may slide under the paper while the tag is held inside the screen. */
+  private readonly tailMin: number
+  private readonly tailMax: number
+  private restY: number
   private shown = false
-  private online: Phaser.GameObjects.Graphics | undefined
+  private readonly pulses: Phaser.GameObjects.GameObject[] = []
 
   constructor(
     private readonly scene: Phaser.Scene,
     gate: TrailGate,
-    footX: number,
-    footY: number,
+    anchorX: number,
+    anchorY: number,
     depth: number,
   ) {
-    this.footY = Math.round(footY)
+    this.anchorX = Math.round(anchorX)
+    this.anchorY = Math.round(anchorY)
+    this.restY = this.anchorY
+    const { padX, padY, rimPx, tailHeight, tailHalf } = GATE_TAG
     const text = scene.add.bitmapText(0, 0, NAME_FONT_KEY, shortName(gate.farm).toLocaleUpperCase('pt-BR'))
+    // The owner's name under the farm's, past a fibre rule (Lucas 2026-12-18: show the player and the farm).
+    const owner = scene.add.bitmapText(0, 0, NAME_FONT_KEY, shortName(gate.owner).toLocaleUpperCase('pt-BR'))
+    const { lineGap, ruleHeight } = GATE_TAG
     const c = PAPER_PANEL_CORNER
-    const width = Math.max(c * 2, text.width + GATE_TAG.padX * 2)
-    const height = Math.max(c * 2, text.height + GATE_TAG.padY * 2)
+    const width = Math.max(c * 2, Math.max(text.width, owner.width) + padX * 2)
+    const linesHeight = text.height + lineGap + ruleHeight + lineGap + owner.height
+    const height = Math.max(c * 2, linesHeight + padY * 2)
     const left = -Math.round(width / 2)
-    const paper = scene.add.nineslice(left, -height, PAPER_PANEL_KEY, undefined, width, height, c, c, c, c)
-    paper.setOrigin(0, 0)
-    text.setPosition(left + Math.round((width - text.width) / 2), -height + GATE_TAG.padY)
-    const parts: Phaser.GameObjects.GameObject[] = [paper, text]
-    const middleY = -Math.round(height / 2)
+    const top = -tailHeight - height
+    const rim = scene.add.graphics()
+    rim.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillRoundedRect(left - rimPx, top - rimPx, width + rimPx * 2, height + rimPx * 2, c + rimPx)
+    const paper = scene.add.nineslice(left, top, PAPER_PANEL_KEY, undefined, width, height, c, c, c, c).setOrigin(0, 0)
+    text.setPosition(left + Math.round((width - text.width) / 2), top + padY)
+    const ruleY = top + padY + text.height + lineGap
+    const rule = scene.add.graphics()
+    rule.fillStyle(BUBBLE_PAPER_COLOURS.fibre).fillRect(left + padX, ruleY, width - padX * 2, ruleHeight)
+    owner.setPosition(left + Math.round((width - owner.width) / 2), ruleY + ruleHeight + lineGap)
+    this.tail = this.drawTail()
+    this.drawTailPaper(BUBBLE_PAPER_COLOURS.paper)
+    this.tailMin = left + c + tailHalf
+    this.tailMax = left + width - c - tailHalf
+    const parts: Phaser.GameObjects.GameObject[] = [rim, this.tail, paper, rule, text, owner]
+    const middleY = top + Math.round(height / 2)
+    let extentLeft = -left + rimPx
+    let extentRight = left + width + rimPx
+    let extentUp = -top + rimPx
     if (gate.kind === TRAIL_GATE_KIND.friend) {
-      parts.push(addIcon(scene, left - GATE_TAG.heartOut, middleY, GATE_TAG.heartIcon))
+      const heart = addIcon(scene, left - GATE_TAG.heartOut, middleY, GATE_TAG.heartIcon)
+      parts.push(heart)
+      extentLeft = Math.max(extentLeft, -(heart.x - heart.displayWidth * heart.originX))
       if (gate.online) {
-        this.online = this.onlineDot(left + width, -height)
-        parts.push(this.online)
+        parts.push(...this.onlineDot(left + width, top))
+        extentRight = Math.max(extentRight, left + width + GATE_TAG.onlineRadius)
+        extentUp = Math.max(extentUp, -top + GATE_TAG.onlineRadius)
       }
     } else {
-      paper.setAlpha(GATE_TAG.suggestedAlpha)
-      text.setAlpha(GATE_TAG.suggestedAlpha)
-      parts.push(this.plusBadge(left + width + GATE_TAG.plusRadius - GATE_TAG.plusIn, middleY))
+      // Pale paper, full ink: the letters must read on grass (critic r1).
+      const wash = scene.add.graphics()
+      wash.fillStyle(WHITE, GATE_TAG.suggestedWash).fillRoundedRect(left + 1, top + 1, width - 2, height - 2, c - 1)
+      parts.splice(parts.indexOf(rule), 0, wash)
+      this.drawTailPaper(washed(BUBBLE_PAPER_COLOURS.paper, GATE_TAG.suggestedWash))
+      // Where a friend's heart sits: the tag's left end always says friend or not (Lucas 2026-12-18).
+      const badgeX = left - GATE_TAG.heartOut
+      parts.push(this.plusBadge(badgeX, middleY))
+      extentLeft = Math.max(extentLeft, -(badgeX - GATE_TAG.plusRadius))
     }
-    this.box = scene.add.container(Math.round(footX), this.footY, parts).setDepth(depth).setAlpha(0).setVisible(false)
+    this.extentLeft = extentLeft
+    this.extentRight = extentRight
+    this.extentUp = extentUp
+    this.box = scene.add.container(this.anchorX, this.anchorY, parts).setDepth(depth).setAlpha(0).setVisible(false)
   }
 
   /** Whether the tag is up (scripted checks). */
@@ -55,9 +117,14 @@ export class GateTag {
     return this.shown
   }
 
+  /** The tag's anchor (its tail's tip at rest) in the world, for the nearest-first stacking order. */
+  get anchor(): { x: number; y: number } {
+    return { x: this.anchorX, y: this.anchorY }
+  }
+
   /**
    * Once a frame: springs up within `showTiles` of the farmer and folds beyond `hideTiles` (or while bubbles are open,
-   * which open there); bobs, and stands higher when its gate is the nearest.
+   * which open there); bobs, and stands higher when its gate is the nearest. `place` then puts it on screen.
    */
   update(distanceTiles: number, nearest: boolean, bubblesOpen: boolean, timeMs: number): void {
     const reach = this.shown ? GATE_TAG.hideTiles : GATE_TAG.showTiles
@@ -67,13 +134,42 @@ export class GateTag {
       else this.fold()
     }
     const bob = Math.round(Math.sin((timeMs / GATE_TAG.bobMs) * Math.PI * 2) * GATE_TAG.bobPx)
-    this.box.y = this.footY - bob - (nearest ? GATE_TAG.nearestLift : 0)
+    this.restY = this.anchorY - bob - (nearest ? GATE_TAG.nearestLift : 0)
+  }
+
+  /**
+   * Holds the tag whole inside the view (`margin` world px from its edge; the tail keeps pointing at the mailbox) and
+   * lifts it clear of the tags already placed. Answers its box while shown, so the next tags stack clear of it.
+   */
+  place(view: Phaser.Geom.Rectangle, margin: number, placed: readonly TagBox[]): TagBox | null {
+    const minX = view.x + margin + this.extentLeft
+    const maxX = view.right - margin - this.extentRight
+    const x = minX > maxX ? this.anchorX : Math.round(Math.min(Math.max(this.anchorX, minX), maxX))
+    let y = Math.max(this.restY, Math.ceil(view.y + margin + this.extentUp))
+    for (let tries = 0; tries <= placed.length; tries++) {
+      const over = placed.find((other) => this.overlaps(x, y, other))
+      if (!over) break
+      y = Math.round(over.top - GATE_TAG.stackGapPx)
+    }
+    this.box.setPosition(x, y)
+    this.tail.x = Math.min(Math.max(this.anchorX - x, this.tailMin), this.tailMax)
+    if (!this.shown) return null
+    return this.boxAt(x, y)
   }
 
   destroy(): void {
     this.scene.tweens.killTweensOf(this.box)
-    if (this.online) this.scene.tweens.killTweensOf(this.online)
+    for (const pulse of this.pulses) this.scene.tweens.killTweensOf(pulse)
     this.box.destroy()
+  }
+
+  private boxAt(x: number, y: number): TagBox {
+    return { left: x - this.extentLeft, right: x + this.extentRight, top: y - this.extentUp, bottom: y }
+  }
+
+  private overlaps(x: number, y: number, other: TagBox): boolean {
+    const box = this.boxAt(x, y)
+    return box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
   }
 
   private springUp(): void {
@@ -102,24 +198,43 @@ export class GateTag {
     })
   }
 
-  /** A friend playing now: a green dot with the paper's outline, breathing. */
-  private onlineDot(x: number, y: number): Phaser.GameObjects.Graphics {
-    const r = GATE_TAG.onlineRadius
-    const dot = this.scene.add.graphics({ x, y })
-    dot.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillCircle(0, 0, r)
-    dot.fillStyle(GATE_TAG.onlineColour).fillCircle(0, 0, r - GATE_TAG.plusStroke)
-    this.scene.tweens.add({
-      targets: dot,
-      scale: GATE_TAG.onlinePulse,
-      duration: GATE_TAG.onlinePulseMs / 2,
-      ease: 'Sine.easeInOut',
-      yoyo: true,
-      repeat: -1,
-    })
-    return dot
+  /** The paper's tail: a small downward point in the paper's outline, its tip at the tag's anchor. */
+  private drawTail(): Phaser.GameObjects.Graphics {
+    const { tailHalf: half, tailHeight: h, rimPx: rim } = GATE_TAG
+    const tail = this.scene.add.graphics()
+    tail.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillTriangle(-half - rim, -h - rim, half + rim, -h - rim, 0, rim)
+    return tail
   }
 
-  /** "Not a friend yet": a paper disc with a cross, on the tag's right end. */
+  /** The tail's paper inside its outline, in the tag's paper colour. */
+  private drawTailPaper(colour: number): void {
+    const { tailHalf: half, tailHeight: h, rimPx: rim } = GATE_TAG
+    this.tail.fillStyle(colour).fillTriangle(-half, -h - rim, half, -h - rim, 0, -rim)
+  }
+
+  /** A friend playing now: a green dot ringed dark and cream; only a thin green ring breathes out of it. */
+  private onlineDot(x: number, y: number): Phaser.GameObjects.Graphics[] {
+    const r = GATE_TAG.onlineRadius
+    const rim = GATE_TAG.rimPx
+    const ring = this.scene.add.graphics({ x, y })
+    ring.lineStyle(rim, GATE_TAG.onlineColour).strokeCircle(0, 0, r - rim / 2)
+    const dot = this.scene.add.graphics({ x, y })
+    dot.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillCircle(0, 0, r)
+    dot.fillStyle(BUBBLE_PAPER_COLOURS.light).fillCircle(0, 0, r - rim)
+    dot.fillStyle(GATE_TAG.onlineColour).fillCircle(0, 0, r - rim * 2)
+    this.scene.tweens.add({
+      targets: ring,
+      scale: { from: 1, to: GATE_TAG.onlinePulseTo },
+      alpha: { from: 1, to: 0 },
+      duration: GATE_TAG.onlinePulseMs,
+      ease: 'Sine.easeOut',
+      repeat: -1,
+    })
+    this.pulses.push(ring)
+    return [ring, dot]
+  }
+
+  /** "Not a friend yet": a paper disc with a cross, on the tag's left end (where a friend's heart is). */
   private plusBadge(x: number, y: number): Phaser.GameObjects.Graphics {
     const r = GATE_TAG.plusRadius
     const arm = GATE_TAG.plusArm

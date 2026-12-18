@@ -55,6 +55,8 @@ export interface TrailPlan {
 }
 
 const { borderTiles, gateSpacingTiles, minStretchTiles, endTiles, spurTiles, laneTiles, roadTiles } = TRAIL_LAYOUT
+/** A fence stretch only this much (in runs) past a whole number of runs takes no extra run: the runs overlap instead. */
+const FENCE_SLACK_RUNS = 0.05
 
 /** The biome stretch the village road leaves from: the block at the village's latitude. */
 export function villageStretchBiome(): Biome {
@@ -175,14 +177,27 @@ function addGate(map: TiledMapBuilder, plan: TrailPlan, gate: TrailGate, u: numb
   map.addDoor(name, door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
 }
 
-/** The closed fence along the gates' line, open only at the gates (#337: the trail never shows an empty lot). */
+/**
+ * The closed fence along the gates' line, open only at the gates (#337: the trail never shows an empty lot). Each
+ * stretch between two gates (or a gate and the forest) is filled from post to post: as many runs as it takes, spread
+ * evenly so the first and last runs touch the gates' posts (Lucas 2026-12-18: no gap beside a gate). Runs overlap a
+ * little rather than leave a hole.
+ */
 function addFence(map: TiledMapBuilder, plan: TrailPlan): void {
   const runs: Placed[] = []
-  const open = plan.gates.map(({ u }) => [u, u + laneTiles] as const)
   const step = TRAIL_LAYOUT.fenceRunTiles
-  for (let u = borderTiles + step / 2; u < plan.widthTiles - borderTiles; u += step) {
-    if (open.some(([from, to]) => u > from - step / 2 && u < to + step / 2)) continue
-    runs.push([TRAIL_PIECE.fence, u, plan.gateV + 0.5])
+  const gateStarts = plan.gates.map(({ u }) => u).sort((a, b) => a - b)
+  const edges = [borderTiles, ...gateStarts.flatMap((u) => [u, u + laneTiles]), plan.widthTiles - borderTiles]
+  for (let i = 0; i + 1 < edges.length; i += 2) {
+    const from = edges[i]!
+    const to = edges[i + 1]!
+    const count = Math.ceil((to - from) / step - FENCE_SLACK_RUNS)
+    if (count <= 0) continue
+    // Run middles from half a run past `from` to half a run before `to`, evenly spaced.
+    const spacing = count === 1 ? 0 : (to - from - step) / (count - 1)
+    for (let n = 0; n < count; n++) {
+      runs.push([TRAIL_PIECE.fence, count === 1 ? (from + to) / 2 : from + step / 2 + n * spacing, plan.gateV + 0.5])
+    }
   }
   map.addPieces(runs)
 }
