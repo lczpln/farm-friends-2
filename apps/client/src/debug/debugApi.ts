@@ -109,8 +109,10 @@ export interface DebugApi {
   cameraScroll(): ScreenPoint
   /** Where the farmer's pin is on the page while the farmer is off the screen, or null. */
   farmerPinOnPage(): ScreenPoint | null
-  /** The Nível medal or the menu's Amigos row on the page (null while the menu still moves). */
-  menuPointOnPage(which: 'medal' | 'friendsRow'): ScreenPoint | null
+  /** The Nível medal, the menu's Amigos row or the HUD clock on the page (null while the menu still moves). */
+  menuPointOnPage(which: 'medal' | 'friendsRow' | 'clock'): ScreenPoint | null
+  /** The weather panel's rows as shown (#306), null while it is closed or still moving. */
+  weatherPanelText(): string[][] | null
   /** A person's button on the friends sheet (accept, refuse, a friend's Visitar), null until it stands still. */
   friendButtonOnPage(name: string, which: 'accept' | 'refuse' | 'visit' | 'gift'): ScreenPoint | null
   /** A plank of the gift paper over the Bolsa (#195), null while it is closed. */
@@ -272,6 +274,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       const point = scene.debugView.menuPoint(which)
       return point && screenToPage(point)
     },
+    weatherPanelText: () => scene.debugView.weatherPanelText(),
     friendButtonOnPage: (name, which) => {
       const point = scene.debugView.friendButton(name, which)
       return point && screenToPage(point)

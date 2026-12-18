@@ -1,8 +1,17 @@
-import { energyAt, levelShare, levelSpan, unreadPayoutReis, type PlayerDoc } from '@ff2/shared'
+import {
+  energyAt,
+  farmInstruments,
+  levelShare,
+  levelSpan,
+  unreadPayoutReis,
+  type PlayerDoc,
+  type SkyReading,
+  type WeatherGauges,
+} from '@ff2/shared'
 import type { CountTiming } from './kit/feel'
 import Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, RESTED_RING, XP_RING } from '../constants/hud'
+import { CLOCK, ENERGY_BAR, HUD_BOTTOM, HUD_MARGIN, MENU, RESTED_RING, WEATHER_PANEL, XP_RING } from '../constants/hud'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
 import { FriendsSheet } from './friends/FriendsSheet'
@@ -13,6 +22,14 @@ import { restedReach } from './hud/hudMath'
 import { LevelMedal, type RingFill } from './hud/LevelMedal'
 import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
+import { WeatherPanel } from './weather/WeatherPanel'
+import { weatherKindOf } from '../world/weatherLook'
+
+/** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
+export interface HudSky {
+  readonly reading: SkyReading | undefined
+  readonly gauges: WeatherGauges | undefined
+}
 
 /** What the HUD's menu needs from its scene. */
 export interface FarmHudOptions {
@@ -51,6 +68,12 @@ export class FarmHud {
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
+  private readonly weather: WeatherPanel
+  /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
+  private skyShown: { reading: SkyReading | undefined; gauges: WeatherGauges | undefined } = {
+    reading: undefined,
+    gauges: undefined,
+  }
   private readonly menu: GameMenu
   private readonly friends: FriendsSheet
   private readonly play: (id: string, semitones?: number) => void
@@ -105,7 +128,23 @@ export class FarmHud {
     // Réis Danilo paid count in only once he (or his note) tells the player: the coins fly in then.
     const shownReis = (doc: PlayerDoc) => doc.wallet.reis - unreadPayoutReis(doc)
     this.coins = new CoinPill(scene, shownReis(store.doc))
-    this.clock = new DayClock(scene)
+    this.clock = new DayClock(scene, () => this.toggleWeather(options))
+    this.weather = new WeatherPanel(
+      scene,
+      () => ({
+        clockX: this.clock.centre().x,
+        right: this.scene.scale.width - HUD_MARGIN,
+        top: this.bottom + WEATHER_PANEL.belowHud,
+      }),
+      () => ({
+        have: farmInstruments(this.store.doc),
+        sky: this.skyShown.reading,
+        gauges: this.skyShown.gauges,
+        now: this.store.now(),
+      }),
+      (id) => options.play(id),
+      (open) => this.clock.setRaised(open),
+    )
     store.watch(shownReis, (reis, before) => {
       this.coins.show(reis, before, this.coinTiming)
       this.coinTiming = undefined
@@ -133,27 +172,36 @@ export class FarmHud {
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     return (
       this.medal.owns(gameObject) ||
+      this.clock.owns(gameObject) ||
+      this.weather.owns(gameObject) ||
       this.energy.owns(gameObject) ||
       this.menu.owns(gameObject) ||
       this.friends.owns(gameObject)
     )
   }
 
-  /** The menu or the friends sheet in its place is open. */
+  /** The menu, the friends sheet in its place or the weather panel is open. */
   get isMenuOpen(): boolean {
-    return this.menu.isOpen || this.friends.isOpen
+    return this.menu.isOpen || this.friends.isOpen || this.weather.isOpen
   }
 
   closeMenu(): void {
     this.menu.close()
     this.friends.close()
+    this.weather.close()
+  }
+
+  /** The weather panel (scripted checks read it). */
+  get weatherPanel(): WeatherPanel {
+    return this.weather
   }
 
   /**
    * Scripted checks tap the menu's way to a friend's farm: the medal, the menu's Amigos row, then a friend's Visitar.
    * Null while the piece is not there to tap (a sheet still moving).
    */
-  menuPoint(which: 'medal' | 'friendsRow'): { x: number; y: number } | null {
+  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
+    if (which === 'clock') return this.clock.centre()
     return which === 'medal' ? this.medal.centre() : this.menu.friendsRowCentre()
   }
 
@@ -206,7 +254,18 @@ export class FarmHud {
   private toggleMenu(options: FarmHudOptions): void {
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
+    this.weather.close()
     this.menu.toggle()
+  }
+
+  /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
+  private toggleWeather(options: FarmHudOptions): void {
+    if (!this.weather.isOpen) {
+      options.onMenuOpen()
+      this.menu.close()
+      this.friends.close()
+    }
+    this.weather.toggle()
   }
 
   /** The Amigos row: the menu slides away to the left and the friends sheet slides in from the right. */
@@ -262,12 +321,18 @@ export class FarmHud {
     this.clock.setVisible(false)
   }
 
-  /** The minute of the Brasília day the world's light shows (the clock's sun or moon). */
-  updateClock(minuteOfDay: number): void {
+  /** The minute of the Brasília day the world's light shows (the clock's sun or moon), and the sky over it (#306). */
+  updateClock(minuteOfDay: number, sky?: HudSky): void {
     this.clock.update(minuteOfDay)
+    const reading = sky?.reading
+    const gauges = sky?.gauges
+    if (reading === this.skyShown.reading && gauges === this.skyShown.gauges) return
+    this.skyShown = { reading, gauges }
+    this.clock.showSky(reading ? weatherKindOf(reading) : 'limpo')
+    if (this.weather.isOpen) this.weather.refresh()
   }
 
-  /** 'sol' or 'lua' (scripted checks). */
+  /** The clock's icon id: 'sol', 'lua' or a weather icon (scripted checks). */
   get clockShown(): string {
     return this.clock.shown
   }

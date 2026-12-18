@@ -1,4 +1,4 @@
-import { FARM_MSG, type SkyMessage, type SkyReading } from '@ff2/shared'
+import { FARM_MSG, type GaugesMessage, type SkyMessage, type SkyReading, type WeatherGauges } from '@ff2/shared'
 import { DEBUG_SKIES, DEBUG_SKY_MINUTE } from '../constants/weather'
 import { onRoomMessage, type ListenableRoom } from '../net/onRoomMessage'
 
@@ -19,7 +19,13 @@ export class SkyWatch {
     onRoomMessage<SkyMessage>(room, FARM_MSG.sky, (message) => {
       this.told = message.sky
     })
+    onRoomMessage<GaugesMessage>(room, FARM_MSG.gauges, (message) => {
+      this.gauges = message.gauges
+    })
   }
+
+  /** What the farm's weather instruments read (#306): told to the owner on the farm only, undefined elsewhere. */
+  gauges: WeatherGauges | undefined
 
   /** A debug sky's own minute of the day for the morning things (fog, frost, dew), so they show at any hour. */
   readonly debugMinute: number | undefined

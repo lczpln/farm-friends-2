@@ -162,6 +162,54 @@ export const MENU_SCENE = {
 } as const
 
 /**
+ * The weather panel (#306): dropped from the HUD clock like the menu from the medal, a wood frame with paper inside and
+ * one line per weather instrument (its icon at the left, then label and value lines in the paper's face, 21 letters
+ * wide). Sizes in density-1 art px; tools/entry-ui.ts draws the scenes from them and the game lays the lines out with
+ * them.
+ */
+export const WEATHER_SHEET_ART = {
+  border: 3,
+  padding: 5,
+  icon: 16,
+  gap: 4,
+  /** A text line of the paper's face (rotulo: 12 px per letter at density 2) and the letters a line holds. */
+  line: 12,
+  letters: 21,
+  letterWidth: 6,
+  /** An instrument's lines are at least as tall as its icon, plus a little air. */
+  rowMin: 18,
+  rowGap: 4,
+  /** Text lines per instrument it has, top to bottom (thermometer, galo, barometer, rain gauge, hygrometer). */
+  rowLines: [1, 1, 1, 2, 2],
+} as const
+
+/** One instrument's height on the paper, in density-1 art px. */
+export function weatherRowHeight(lines: number): number {
+  const a = WEATHER_SHEET_ART
+  return Math.max(a.rowMin, lines * a.line + a.rowGap)
+}
+
+/**
+ * How many of the panel's instruments read two lines: a locked one shows one line (critic r2), so the paper is drawn
+ * once per count and fits what it holds.
+ */
+export const WEATHER_TWO_LINE_COUNTS = [0, 1, 2] as const
+
+/** The weather panel's paper when `twoLines` of its rows read two lines, in density-1 art px. */
+export function weatherPaperSize(twoLines: number): { w: number; h: number } {
+  const a = WEATHER_SHEET_ART
+  const rowCount = a.rowLines.length
+  const rows = (rowCount - twoLines) * weatherRowHeight(1) + twoLines * weatherRowHeight(2)
+  return {
+    w: a.padding * 2 + a.icon + a.gap + a.letters * a.letterWidth,
+    h: a.padding * 2 + rows + (rowCount - 1) * a.rowGap,
+  }
+}
+
+export const weatherFrameScene = (twoLines: number) => `hud-tempo-${twoLines}`
+export const weatherPaperScene = (twoLines: number) => `hud-tempo-papel-${twoLines}`
+
+/**
  * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row. As wide as the menu; a
  * top row with the back arrow and the title, the name field and its Pedir plank, then a list window of lines
  * (section headings and people) that scrolls by drag. Sizes in density-1 art px.
@@ -286,6 +334,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(HUD_SCENE),
   ...Object.values(MENU_SCENE),
   ...Object.values(FRIENDS_SCENE),
+  ...WEATHER_TWO_LINE_COUNTS.flatMap((count) => [weatherFrameScene(count), weatherPaperScene(count)]),
   ...Object.values(NOTICE_SCENE),
   DANILO_NOTE_SCENE,
   ...Object.values(LETTER_SCENE),
