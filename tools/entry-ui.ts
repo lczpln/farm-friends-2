@@ -27,6 +27,11 @@ import {
   MENU_SHEET_ART,
   menuPaperSize,
   menuXpBarSize,
+  WEATHER_SHEET_ART,
+  WEATHER_TWO_LINE_COUNTS,
+  weatherFrameScene,
+  weatherPaperScene,
+  weatherPaperSize,
   NOTICE_ART,
   NOTICE_SCENE,
   DANILO_NOTE_ART,
@@ -131,6 +136,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
   ...friendsSheetWidgets(),
+  ...weatherSheetWidgets(),
   ...noticeWidgets(),
   ...letterWidgets(),
   // The village (critic 2026-12-11): a plank hung on a villager's door at night, "Fechado" painted on it.
@@ -178,6 +184,29 @@ function menuSheetWidgets(): Record<string, Widget> {
     [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
     [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
   }
+}
+
+/** The weather panel under the clock (#306): a wood frame and paper per count of two-line rows. */
+function weatherSheetWidgets(): Record<string, Widget> {
+  const border = WEATHER_SHEET_ART.border * 2
+  const widgets: Record<string, Widget> = {}
+  for (const count of WEATHER_TWO_LINE_COUNTS) {
+    const paper = weatherPaperSize(count)
+    widgets[weatherFrameScene(count)] = {
+      label: `moldura de tábua do painel do tempo (${count} linhas duplas)`,
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    }
+    widgets[weatherPaperScene(count)] = {
+      label: `papel do painel do tempo (${count} linhas duplas)`,
+      material: PAPER,
+      preset: 'Etiqueta',
+      ...paper,
+    }
+  }
+  return widgets
 }
 
 /** The friends sheet (#165): its wood frame and paper, the name slot and the Pedir button. */

@@ -3,6 +3,8 @@ import {
   WEATHER_DOC_KEY,
   WEATHER_DOC_VERSION,
   WEATHER_HISTORY_HOURS,
+  WORLD_COLS,
+  cellAt,
   createWeatherState,
   forecastWeather,
   hillCover,
@@ -98,6 +100,12 @@ export class WeatherService {
   /** The sky at a farm's (or the village's) point. */
   skyAt(point: WorldPoint): SkyReading {
     return weatherAt(this.state, point)
+  }
+
+  /** The forecast's chance of rain in the next 6 hours at a point (the barometer, #306). */
+  rainChanceAt(point: WorldPoint): number | undefined {
+    const cell = cellAt(point)
+    return cell ? this.latestForecast?.rainChance[cell.y * WORLD_COLS + cell.x] : undefined
   }
 
   /** The forecast made at the last hour (undefined until the first one is made). */

@@ -2,6 +2,8 @@ import {
   WEATHER_HISTORY_HOURS,
   cellAt,
   cellHour,
+  farmInstruments,
+  readGauges,
   growthHourAt,
   WEATHER_MEAN_HOURS,
   soilHourOf,
@@ -14,8 +16,12 @@ import {
   type EpochMs,
   type PlayerDoc,
   type SoilWeather,
+  type WeatherGauges,
   type WeatherHour,
 } from '@ff2/shared'
+
+/** The last day: the only rows a farm's gauges may not hold yet (newer than its last settle). */
+const HOURS_PER_DAY = 24
 
 /** What a room needs of the world sky's history to let the weather act on its farm's soil (#302). */
 export interface SoilSource {
@@ -62,6 +68,21 @@ export class SoilFeed {
     return cell ? [cell] : []
   }
 
+  /**
+   * What the farm's weather instruments read now (#306): the rain gauge and the hygrometer from the cell's rows, the
+   * barometer from the kept forecast's chance; only the instruments standing on the farm are read.
+   */
+  gauges(doc: PlayerDoc, now: EpochMs, rainChance: number | undefined): WeatherGauges {
+    // The week before is held since `load`; only the last day's rows may be newer than the last settle.
+    if (this.source) this.remember(this.source.recentHours(this.source.hour - HOURS_PER_DAY, this.source.hour))
+    const rows = this.rows
+    return readGauges({ now, rowAt: (hour) => rows.get(hour), rainChance, biome: this.biome }, farmInstruments(doc))
+  }
+
+  private remember(rows: readonly WeatherHour[] | undefined): void {
+    for (const row of rows ?? []) for (const cell of this.cellOf(row)) this.rows.set(row.hour, cell)
+  }
+
   /** The weather the farm has not felt yet at `now`, or undefined when there is none (or no sky yet). */
   weather(doc: PlayerDoc, now: EpochMs): SoilWeather | undefined {
     const { source, cellIndex } = this
@@ -71,8 +92,7 @@ export class SoilFeed {
     if (doc.soilHour === 0) return { fromHour: last + 1, hours: [] }
     const first = Math.max(doc.soilHour, source.hour - WEATHER_HISTORY_HOURS)
     if (first > last) return undefined
-    for (const row of source.recentHours(first - 1, last) ?? [])
-      for (const cell of this.cellOf(row)) this.rows.set(row.hour, cell)
+    this.remember(source.recentHours(first - 1, last))
     const rows = this.rows
     const rowAt = (hour: number): CellHour | undefined => rows.get(hour)
     const hours: SoilHour[] = []

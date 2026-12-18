@@ -1,0 +1,17 @@
+{
+ "id": "hud-tempo-papel-1",
+ "label": "HUD: papel do painel do tempo (1 linhas duplas)",
+ "mode": "screen",
+ "size": [
+  624,
+  504
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

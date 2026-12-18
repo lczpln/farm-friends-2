@@ -45,6 +45,8 @@ export const FARM_MSG = {
   visitor: 'visitor',
   /** server -> everyone in a room: the sky at the room's point (`SkyMessage`, #300), on joining and when it changes. */
   sky: 'sky',
+  /** server -> owner: what the farm's weather instruments read (`GaugesMessage`, #306), on joining and every new hour. */
+  gauges: 'gauges',
   /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
   steal: 'steal',
   /** client -> server: the owner tapped a thief in the act (`CatchThiefRequest`, #191). */
