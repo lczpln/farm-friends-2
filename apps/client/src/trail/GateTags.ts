@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
 import { PaperTag } from '../ui/PaperTag'
+import { shortName } from './gateTagName'
 
 interface GateTag {
   tag: PaperTag
@@ -22,7 +23,7 @@ export class GateTags {
       const farm = farmOfGateDoor(door.name)
       if (farm === null) continue
       const at = doorCentre(door)
-      const tag = new PaperTag(scene, farm, DEPTH.names, GATE_TAG.padX, GATE_TAG.padY)
+      const tag = new PaperTag(scene, shortName(farm), DEPTH.names, GATE_TAG.padX, GATE_TAG.padY)
       const foot = tileToWorld(at.x, at.y, vec2())
       tag.placeFoot(foot.x, foot.y - GATE_TAG.liftPx)
       this.tags.push({ tag, at })

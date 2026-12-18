@@ -33,7 +33,7 @@ import { ACTION_KEYS } from '../constants/input'
 import { ACTION, type ActionId } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
-import { TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
+import { TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
@@ -247,7 +247,12 @@ export class TrailScene extends Phaser.Scene {
       this.reporter.corrected(at)
       this.player.placeAt(at.x, at.y)
     })
-    this.interactions = new Interactions(this.map, pieceImages, (door) => this.doorActionOf(door))
+    this.interactions = new Interactions(
+      this.map,
+      pieceImages,
+      (door) => this.doorActionOf(door),
+      TRAIL_GATE_BUBBLE_LIFT_PX,
+    )
     // The trail's woods and rocks are its walls, nobody's to cut: only its gates and road answer a tap.
     for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
     this.bubbles = new ActionBubbles(this, {

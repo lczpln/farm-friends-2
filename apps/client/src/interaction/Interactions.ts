@@ -72,6 +72,8 @@ export class Interactions {
      * trail's gates: visit a friend, befriend a suggested neighbour, #337).
      */
     private readonly doorAction: ActionId | ((door: MapDoor) => ActionId) = ACTION.travel,
+    /** How much higher a gate's bubbles open than its top (world px): the trail's open clear of the fence. */
+    private readonly gateBubbleLiftPx = 0,
   ) {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
@@ -190,7 +192,7 @@ export class Interactions {
     this.doorByImage.set(gate, door)
     this.gatesByDoor.set(door.name, [...(this.gatesByDoor.get(door.name) ?? []), gate])
     const centre = tileToWorld(doorCentre(door).x, doorCentre(door).y, vec2())
-    const top = gate.getTopCenter().y + BUBBLE_ARC_RADIUS
+    const top = gate.getTopCenter().y + BUBBLE_ARC_RADIUS - this.gateBubbleLiftPx
     const known = this.doorAnchors.get(door.name)
     this.doorAnchors.set(door.name, vec2(centre.x, known ? Math.min(known.y, top) : top))
   }
