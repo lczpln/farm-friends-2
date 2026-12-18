@@ -62,6 +62,7 @@ async function tapFriendButton(page: Page, friend: string, which: 'visit' | 'gif
 }
 
 /** The farm's gate (its door's middle, tiles), and a point on the path just inside it. */
+const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
 const FARM_GATE = [12, 35.5] as const
 const FARM_GATE_INSIDE = [12, 33.5] as const
 
@@ -77,7 +78,10 @@ test('online: the server keeps the farm, and a friend visits from the friends li
 
   // Planting runs at once on the prediction; the server's answers leave it as it was.
   const before = await api(owner, () => window.__ff2!.player())
-  await plantByDrag(owner, 'semente-rabanete', [[19.5, 18.5]])
+  await plantByDrag(owner, 'semente-rabanete', [
+    [19.5, 18.5],
+    [19.5, 22.5],
+  ])
   await waitForWorkDone(owner)
   await answered(owner)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
@@ -110,12 +114,36 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   await walkTo(visitor, 16.5, 25.5)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
-  // A visitor only walks: a plot offers nothing but walking.
+  // A visitor only walks, fishes and takes: the friend's own plot (the radish the owner planted, still dry) shows its
+  // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from
+  // the visitor's own farm, so nothing of that farm's plots may survive in it.
+  await walkTo(visitor, 16.5, 19.5)
   await cameraSettled(visitor)
-  await tapTile(visitor, 19.5, 22.5)
+  await tapTile(visitor, 19.5, 18.5)
+  await bubbleOf(visitor, 'walk')
   const options = await api(visitor, () => window.__ff2!.bubbleOptions())
-  expect(options.map((option) => option.action)).toEqual(['walk'])
-  await expect(bubbleOf(visitor, 'till')).rejects.toThrow()
+  expect(options.map((option) => [option.action, option.locked ?? false])).toEqual([
+    ['walk', false],
+    ['water', true],
+  ])
+  // A locked bubble answers softly: nothing opens, and the farmer stays.
+  const lockedWater = await bubbleOf(visitor, 'water')
+  await visitor.mouse.click(lockedWater.x, lockedWater.y)
+  expect(await api(visitor, () => window.__ff2!.isWalking())).toBe(false)
+  // The shipping box offers Vender locked, never the visitor's own box.
+  await walkTo(visitor, 11.5, 31.5)
+  await cameraSettled(visitor)
+  // The locked bubbles stay open after their soft no: a tap beside them only closes them, the next opens the box's.
+  await tapTile(visitor, SHIPPING_BOX_TAP.u, SHIPPING_BOX_TAP.v)
+  await visitor.waitForFunction(() => window.__ff2!.bubbleOptions().length === 0)
+  await tapTile(visitor, SHIPPING_BOX_TAP.u, SHIPPING_BOX_TAP.v)
+  await bubbleOf(visitor, 'walk')
+  expect(
+    (await api(visitor, () => window.__ff2!.bubbleOptions())).map((option) => [option.action, option.locked ?? false]),
+  ).toEqual([
+    ['walk', false],
+    ['ship', true],
+  ])
   // Its one bubble walks there, and the bubbles close.
   const walkHere = await bubbleOf(visitor, 'walk')
   await visitor.mouse.click(walkHere.x, walkHere.y)

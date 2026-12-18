@@ -8,6 +8,7 @@ import {
   vec2,
   type GameMap,
   type MapDoor,
+  type PlotView,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -28,6 +29,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { isWildAction, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { isLockedOnVisit, lockedLineIsFishing, visitorPlotAction } from './visitorRules'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
@@ -68,6 +70,8 @@ import type { FarmMailbox } from './FarmMailbox'
 import type { FarmChest } from './FarmChest'
 
 /** The mailbox's bubbles target (#289). */
+/** Locked bubbles whose usual icon turns into a blank disc when greyed (a coin): the thing itself instead (#439). */
+const LOCKED_ICON_ON_VISIT: Partial<Record<ActionId, string>> = { [ACTION.ship]: 'caixote' }
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
 
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
@@ -275,7 +279,7 @@ export class FarmTouch {
 
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
-    if (this.lockedOnVisit(choice.action)) this.refuseOnVisit()
+    if (this.lockedOnVisit(choice.action)) this.refuseOnVisit(choice.action)
     else if (choice.action === ACTION.growGarden) this.parts.gardenGate()?.refused()
     else {
       this.parts.audio.play(SOUND.denied)
@@ -399,18 +403,31 @@ export class FarmTouch {
   }
 
   /**
-   * A visitor walks and fishes; on a friend's ripe plot that can spare a unit they may also take one, 'Pegar' (#191).
-   * Clearing bubbles stay, shown locked (#405), so the rule is seen before any tap.
+   * A visitor walks, fishes and, on a friend's ripe plot that can spare a unit, takes one: 'Pegar' (#191). Everything
+   * else the owner would be offered stays, shown locked (#405, #439), so the rule is seen before any tap. Plots show
+   * the one bubble their room state would give the owner, never the visitor's own doc.
    */
   private visitorTarget(target: Interactable, cell: Cell): Interactable {
     const p = this.parts
-    const walk = target.actions.filter(
-      (action) => action === ACTION.walk || action === ACTION.fish || isWildAction(action),
-    )
-    const plot = target.target === `zone:${ZONE_KIND.plot}`
-    if (!plot || !p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) return { ...target, actions: walk }
-    const crop = p.crops.imageOn(cell.u, cell.v)
-    return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
+    if (target.target !== `zone:${ZONE_KIND.plot}`) return this.visitorPieceTarget(target)
+    const walk = target.actions.filter((action) => action === ACTION.walk)
+    if (p.thefts()?.canTake(cell.u, cell.v, p.store.doc, p.store.now())) {
+      const crop = p.crops.imageOn(cell.u, cell.v)
+      return { ...target, actions: [...walk, ACTION.steal], outline: { ...target.outline, images: crop ? [crop] : [] } }
+    }
+    const shown = visitorPlotAction(this.roomPlots()?.get(`${cell.u},${cell.v}`))
+    return { ...target, actions: shown ? [...walk, shown] : walk }
+  }
+
+  /** A piece's owner bubbles on a visit; the mailbox only offers "Cartas", so a friend's unread letters stay unseen. */
+  private visitorPieceTarget(target: Interactable): Interactable {
+    if (target.target !== MAILBOX_TARGET) return target
+    return { ...target, actions: target.actions.filter((action) => action !== ACTION.readLetter) }
+  }
+
+  /** The room's plots, as a visitor sees the friend's farm. */
+  private roomPlots(): { get: (key: string) => PlotView | undefined } | undefined {
+    return (this.parts.room?.state as { plots?: { get: (key: string) => PlotView | undefined } } | undefined)?.plots
   }
 
   /** 'Pegar': the visitor walks to the plot's edge, stops (the room judges reach on where they stand) and asks. */
@@ -449,22 +466,25 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
-    for (const action of target.actions) if (this.lockedOnVisit(action)) extras[action] = { locked: true }
+    for (const action of target.actions) {
+      if (this.lockedOnVisit(action)) extras[action] = { locked: true, iconId: LOCKED_ICON_ON_VISIT[action] }
+    }
     return extras
   }
 
-  /** On a friend's farm a visitor only fishes (#405): clearing (cut, chop, gather, mine) shows locked. */
+  /** On a friend's farm a visitor only walks, fishes and takes (#405, #439): every other bubble shows locked. */
   private lockedOnVisit(action: ActionId): boolean {
-    return !this.parts.session.canWork && isWildAction(action)
+    return !this.parts.session.canWork && isLockedOnVisit(action)
   }
 
   /** The soft no to a locked bubble: it shook; a quieter denied sound, and the line once per visit. */
-  private refuseOnVisit(): void {
+  private refuseOnVisit(action: ActionId): void {
     const p = this.parts
     p.audio.play(SOUND.denied, undefined, BUBBLE_LOCKED.deniedVolume)
     if (this.toldLocked) return
     this.toldLocked = true
-    p.toast.show(WILD_TEXT.lockedOnVisit, ACTION_ICONS[ACTION.fish])
+    if (lockedLineIsFishing(action)) p.toast.show(WILD_TEXT.lockedOnVisit, ACTION_ICONS[ACTION.fish])
+    else p.toast.show(WILD_TEXT.ownerOnly)
   }
 
   /** Plantar shows how many kinds of seed the bag holds, greyed out at none (#312). */

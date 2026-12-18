@@ -65,6 +65,7 @@ export class FarmSites {
 
   /** "Tirar água": the farmer walks to the well's use point, in front of it, and draws there. */
   goToWell(): void {
+    if (!this.parts.session.canWork) return
     const well = this.wellPiece()
     if (!well) return
     this.parts.walkTo(well.position.x + WELL_USE.du, well.position.y + WELL_USE.dv, () => this.drawWater())
@@ -72,6 +73,7 @@ export class FarmSites {
 
   /** At the box: the panel opens on what can go in it. */
   openShippingBox(): void {
+    if (!this.parts.session.canWork) return
     if (!this.isNear(FARM_PIECE.shippingBox)) return
     this.parts.bag.open(this.parts.bagViews.shipping)
   }
