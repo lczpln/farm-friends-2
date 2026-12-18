@@ -104,6 +104,13 @@ import {
   visitorEntry,
   THEFT_EVENT,
   type TheftNotice,
+  TRAIL_ROOM_JOIN_PATH,
+  TRAIL_GATE_KIND,
+  TRAIL_MAP,
+  isTrailSeatReply,
+  gateDoorOf,
+  gateSpawnOf,
+  type TrailSeatReply,
 } from '@ff2/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -115,6 +122,7 @@ import { registerGiftRoute } from '../http/friendRoutes'
 import { FriendService } from '../social/FriendService'
 import { GiftService } from '../social/GiftService'
 import { PlayerNotices } from '../social/PlayerNotices'
+import { TrailService } from '../social/TrailService'
 import { GameStore } from '../store/GameStore'
 import { createPostgresPersistence } from '../store/postgresPersistence'
 import { newDevFarmer, sendJson } from '../testing/devFarmer'
@@ -123,6 +131,8 @@ import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { loadFarmWorlds, type FarmWorld, type FarmWorlds } from './farmWorld'
 import { registerMineRoomRoute } from './mineRoomRoute'
+import { loadTrailMapBuilder } from './trailMaps'
+import { registerTrailRoomRoute } from './trailRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
@@ -191,6 +201,7 @@ beforeAll(async () => {
     now: () => Date.now() + clockShiftMs,
     random: () => diceRoll,
     notices,
+    buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(app, {
     auth,
@@ -209,6 +220,8 @@ beforeAll(async () => {
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
+  const trails = new TrailService({ db, store, friends, now: () => Date.now() + clockShiftMs })
+  registerTrailRoomRoute(app, { auth, accounts, store, rooms, trails })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
     await rooms.close()
@@ -2143,3 +2156,81 @@ function untilBrazilHour(hour: number): number {
   if (target <= local) target += DAY_MS
   return clockShiftMs + target - local
 }
+
+describe('trail rooms (#337)', () => {
+  it(
+    'builds the trail from the gates, checks steps, and opens its doors: home, the village, a friend’s farm, not a stranger’s',
+    async () => {
+      const lu = await newFarmer('LuTrilha', 'Sítio da Lu trilha')
+      const bia = await newFarmer('BiaTrilha', 'Sítio da Bia trilha')
+      await newFarmer('CaioTrilha', 'Sítio do Caio trilha') // a stranger, so a suggested neighbour
+      await post(FRIEND_ROUTES.request, lu.cookie, { name: 'BiaTrilha' })
+      await post(FRIEND_ROUTES.accept, bia.cookie, { name: 'LuTrilha' })
+      // Off the trail the route hands out no seat.
+      expect(await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()).toEqual({ onMap: MAP_ID.farm })
+
+      const buildTrail = await loadTrailMapBuilder()
+      /** Seats Lu on her trail standing at `at` (a blocked point puts her at her own gate). */
+      const joinTrail = async (at: { x: number; y: number }) => {
+        store.getPlayer(lu.id)!.location = { mapId: MAP_ID.trail, ...at }
+        const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()) as TrailSeatReply
+        expect(isTrailSeatReply(reply)).toBe(true)
+        const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+        return { room, map: buildTrail(reply.gates), gates: reply.gates }
+      }
+
+      const first = await joinTrail({ x: 0, y: 0 })
+      expect(first.gates.map((gate) => [gate.farm, gate.kind])).toEqual(
+        expect.arrayContaining([
+          ['Sítio da Lu trilha', TRAIL_GATE_KIND.own],
+          ['Sítio da Bia trilha', TRAIL_GATE_KIND.friend],
+        ]),
+      )
+      const home = first.map.spawns.get(TRAIL_MAP.fromFarmSpawn)!
+      await until(() => stateOf(first.room).farmers?.size === 1)
+      const [walker] = [...stateOf(first.room).farmers!.values()]
+      expect({ x: walker!.x, y: walker!.y }).toEqual(home)
+      // Steps are checked against the trail's map: the forest is no road.
+      const corrections = inbox<{ x: number; y: number }>(first.room, FARM_MSG.correct)
+      first.room.send(FARM_MSG.move, { x: home.x, y: 0.5, facing: 'up', moving: true })
+      expect(await corrections.next()).toEqual(home)
+      // The village road's door is refused from afar.
+      const far = inbox<TravelReply>(first.room, TRAVEL_MSG.traveled)
+      first.room.send(TRAVEL_MSG.travel, { door: TRAIL_MAP.villageDoor })
+      expect((await far.next()).mapId).toBeNull()
+      await first.room.leave()
+
+      /** Inside the trail, a step from a door's middle (a gate's middle is its two posts). */
+      const doorOf = (map: GameMap, name: string) => {
+        const { x, y } = doorCentre(map.doors.find((door) => door.name === name)!)
+        return { x, y: name === TRAIL_MAP.villageDoor ? y - 1 : y + 1 }
+      }
+      const travelFrom = async (door: string) => {
+        const seated = await joinTrail(doorOf(first.map, door))
+        const trip = inbox<TravelReply>(seated.room, TRAVEL_MSG.traveled)
+        seated.room.send(TRAVEL_MSG.travel, { door })
+        const reply = await trip.next()
+        await seated.room.leave()
+        return reply
+      }
+      expect(await travelFrom(TRAIL_MAP.villageDoor)).toEqual({ door: TRAIL_MAP.villageDoor, mapId: MAP_ID.village })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.village,
+        ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!,
+      })
+      expect(await travelFrom(TRAIL_MAP.homeDoor)).toEqual({ door: TRAIL_MAP.homeDoor, mapId: MAP_ID.farm })
+      // A friend's gate: the client asks for the visit next; until then Lu waits in front of the gate.
+      const biaDoor = gateDoorOf('Sítio da Bia trilha')
+      expect(await travelFrom(biaDoor)).toEqual({ door: biaDoor, mapId: MAP_ID.farm, visit: 'Sítio da Bia trilha' })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.trail,
+        ...first.map.spawns.get(gateSpawnOf('Sítio da Bia trilha'))!,
+      })
+      // A suggested neighbour's gate has a door, but only for a friend request: going in is refused (Lucas).
+      const suggested = first.gates.find((gate) => gate.kind === TRAIL_GATE_KIND.suggested)!
+      const strangerDoor = gateDoorOf(suggested.farm)
+      expect(await travelFrom(strangerDoor)).toEqual({ door: strangerDoor, mapId: null, notFriend: true })
+    },
+    TIMEOUT_MS,
+  )
+})

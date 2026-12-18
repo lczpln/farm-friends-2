@@ -36,6 +36,10 @@ export interface TravelReply {
   door: string
   /** The map the player is now on, or null when refused (not at the door). */
   mapId: MapId | null
+  /** A friend's gate on the trail (#337): the farm to visit, whose seat the client asks for next. */
+  visit?: string
+  /** A suggested neighbour's gate on the trail: not friends, so only a friend request (Lucas 2026-12-18). */
+  notFriend?: true
 }
 
 /**

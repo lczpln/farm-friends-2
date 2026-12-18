@@ -25,6 +25,8 @@ import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
 import { registerMineRoomRoute } from './rooms/mineRoomRoute'
+import { loadTrailMapBuilder } from './rooms/trailMaps'
+import { registerTrailRoomRoute } from './rooms/trailRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps } from './rooms/worldMaps'
 import { startFlushLoop } from './store/flushLoop'
@@ -89,7 +91,8 @@ export async function startGameServer(
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
-  registerTrailRoute(http, auth, new TrailService({ db, store, friends, now: clock.now }))
+  const trails = new TrailService({ db, store, friends, now: clock.now })
+  registerTrailRoute(http, auth, trails)
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {
@@ -100,6 +103,7 @@ export async function startGameServer(
     random: Math.random,
     notices,
     weather,
+    buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(http, {
     auth,
@@ -117,6 +121,7 @@ export async function startGameServer(
   if (config.devLogin) registerDevClockRoute(http, clock)
   registerVillageRoomRoute(http, { auth, accounts, store, rooms })
   registerMineRoomRoute(http, { auth, accounts, store, rooms, allowDevFloor: config.devLogin })
+  registerTrailRoomRoute(http, { auth, accounts, store, rooms, trails })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).
   if (!config.production) registerClientErrorRoute(http)
   await http.listen({ port: config.port, host: LISTEN_HOST })

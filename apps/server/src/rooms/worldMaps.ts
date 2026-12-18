@@ -20,7 +20,7 @@ export interface WorldMaps {
   mine: GameMap
   /** The map a mine floor (1 to 15) is played on: one per band (#180). */
   mineFloor: (floor: number) => GameMap
-  /** A named spawn of a map (where a door puts the player). */
+  /** A named spawn of a map (where a door puts the player); the trail's are each player's own (`TrailMaps`). */
   spawnOf: (mapId: MapId, spawn: string) => Vec2 | undefined
 }
 
@@ -34,6 +34,16 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   for (const file of MINE_MAP_FILES) floors.set(file, await readMap(SERVER_PATHS.mineMapFile(file)))
   const mineFloor = (floor: number) => floors.get(mineMapFileOfFloor(floor))!
   const mine = mineFloor(1)
-  const byId: Readonly<Record<MapId, GameMap>> = { [MAP_ID.farm]: farm, [MAP_ID.village]: village, [MAP_ID.mine]: mine }
-  return { farm, village, mine, mineFloor, spawnOf: (mapId, spawn) => byId[mapId].spawns.get(spawn) }
+  const byId: Readonly<Record<Exclude<MapId, typeof MAP_ID.trail>, GameMap>> = {
+    [MAP_ID.farm]: farm,
+    [MAP_ID.village]: village,
+    [MAP_ID.mine]: mine,
+  }
+  return {
+    farm,
+    village,
+    mine,
+    mineFloor,
+    spawnOf: (mapId, spawn) => (mapId === MAP_ID.trail ? undefined : byId[mapId].spawns.get(spawn)),
+  }
 }
