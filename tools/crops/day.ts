@@ -1,6 +1,6 @@
 /** The player's day shared by the minute-by-minute simulations (energy-sim.ts, economy-sim.ts). */
 import { ENERGY_BASE_MAX, maxEnergyForLevel } from '@ff2/shared'
-import { type CropRow, WATER_FACTOR } from './ladder'
+import { type CropRow, wetHoursOf } from './ladder'
 
 /** [start, end) minutes of the day the player is in the game. */
 export type Session = readonly [start: number, end: number]
@@ -28,9 +28,9 @@ export function isAwake(sessions: readonly Session[], tod: number): boolean {
   return sessions.some(([a, b]) => a <= tod && tod < b)
 }
 
-/** Waterings a crop needs over its growth when one watering lasts `wetHours` (times its water factor). */
+/** Waterings a crop needs over its growth when one watering lasts `wetHours` (stretched by its water need). */
 export function wateringsNeeded(crop: CropRow, wetHours: number): number {
-  return Math.max(1, Math.ceil(crop.minutes / MINUTES_PER_HOUR / (wetHours * WATER_FACTOR[crop.water])))
+  return Math.max(1, Math.ceil(crop.minutes / MINUTES_PER_HOUR / wetHoursOf(wetHours, crop.water)))
 }
 
 /** Minutes from `tod` until the first awake minute at or after a crop planted now is ready. */

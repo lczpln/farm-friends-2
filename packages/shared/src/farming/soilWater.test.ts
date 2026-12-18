@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest'
+import { defaultStarterLook } from '../account'
+import { HOUR_MS, MINUTE_MS } from '../constants/time'
+import { cropById } from '../items/catalogue'
+import { createPlayerDoc } from '../player/createPlayerDoc'
+import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
+import { weatherHourOf, weatherHourStart } from '../weather/weatherClock'
+import type { CellHour } from '../weather/weatherHistory'
+import { canRewater } from './growth'
+import { DEW_BONUS_MS, WET_FLOOR_MS, WET_MAX_MS } from './soilConstants'
+import { evaporationDemand, fillPlot, settleSoilWater, soilHourOf, type SoilHour } from './soilWater'
+
+const T0 = Date.UTC(2026, 11, 6, 15)
+/** The first weather row after T0: the hour it covers ends once the watering has been done. */
+const HOUR0 = weatherHourOf(T0) + 1
+
+function farmDoc(): PlayerDoc {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'rio', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: T0,
+  })
+  doc.soilHour = HOUR0
+  return doc
+}
+
+function wateredPlot(doc: PlayerDoc, key = '2,2', cropId?: string): void {
+  const tile = { tilled: true, wetUntil: 0, crop: null as PlayerDoc['tiles'][string]['crop'] }
+  doc.tiles[key] = tile
+  if (cropId) tile.crop = { cropId, plantedAt: T0, grownMs: 0, checkedAt: T0 }
+  fillPlot(tile, T0)
+}
+
+const hours = (count: number, hour: SoilHour): SoilWeather => ({
+  fromHour: HOUR0,
+  hours: Array.from({ length: count }, () => hour),
+})
+type SoilWeather = Parameters<typeof settleSoilWater>[1]
+const DRY_HOUR: SoilHour = { rain: false, dew: false, stretch: 0 }
+const CLOUDY_HOUR: SoilHour = { rain: false, dew: false, stretch: 0.5 }
+const RAIN_HOUR: SoilHour = { rain: true, dew: false, stretch: 0 }
+
+describe('how long a watering lasts (#302)', () => {
+  it('lasts exactly 24 h when every hour is hot and dry', () => {
+    const doc = farmDoc()
+    wateredPlot(doc)
+    settleSoilWater(doc, hours(30, DRY_HOUR))
+    expect(doc.tiles['2,2']!.wetUntil).toBe(T0 + WET_FLOOR_MS)
+  })
+
+  it('stretches with cool cloudy hours but never past 36 h after the fill', () => {
+    const doc = farmDoc()
+    wateredPlot(doc)
+    settleSoilWater(doc, hours(30, CLOUDY_HOUR))
+    expect(doc.tiles['2,2']!.wetUntil).toBe(T0 + WET_MAX_MS)
+  })
+
+  it('scales the stretch by the crop water need: thirsty x0.5, hardy x1.5', () => {
+    const doc = farmDoc()
+    wateredPlot(doc, '1,1', 'alface')
+    wateredPlot(doc, '2,2', 'rabanete')
+    wateredPlot(doc, '3,3', 'amendoim')
+    expect(cropById('alface')!.water).toBe('high')
+    expect(cropById('amendoim')!.water).toBe('low')
+    settleSoilWater(doc, hours(4, CLOUDY_HOUR))
+    const stretch = (key: string) => (doc.tiles[key]!.wetUntil - T0 - WET_FLOOR_MS) / HOUR_MS
+    expect(stretch('1,1')).toBeCloseTo(1)
+    expect(stretch('2,2')).toBeCloseTo(2)
+    expect(stretch('3,3')).toBeCloseTo(3)
+  })
+
+  it('adds the dew of a night to a wet plot, once, still under the ceiling', () => {
+    const doc = farmDoc()
+    wateredPlot(doc)
+    settleSoilWater(doc, { fromHour: HOUR0, hours: [{ ...DRY_HOUR, dew: true }, DRY_HOUR] })
+    expect(doc.tiles['2,2']!.wetUntil).toBe(T0 + WET_FLOOR_MS + DEW_BONUS_MS)
+  })
+
+  it('does not stretch a plot that was already dry', () => {
+    const doc = farmDoc()
+    wateredPlot(doc)
+    const tile = doc.tiles['2,2']!
+    tile.wetUntil = T0 - HOUR_MS
+    settleSoilWater(doc, hours(5, CLOUDY_HOUR))
+    expect(tile.wetUntil).toBe(T0 - HOUR_MS)
+  })
+
+  it('lets a plot be watered again at 11 h 59 min left and not at 12 h 01 min', () => {
+    const doc = farmDoc()
+    wateredPlot(doc)
+    const tile = doc.tiles['2,2']!
+    expect(canRewater(tile, tile.wetUntil - 12 * HOUR_MS - MINUTE_MS)).toBe(false)
+    expect(canRewater(tile, tile.wetUntil - 12 * HOUR_MS + MINUTE_MS)).toBe(true)
+  })
+})
+
+describe('rain on a farm nobody opened (#302)', () => {
+  it('wets the dry plots of a farm settled hours later, and grows the crop only from the rain on', () => {
+    const doc = farmDoc()
+    wateredPlot(doc, '2,2', 'rabanete')
+    const tile = doc.tiles['2,2']!
+    tile.wetUntil = T0 // dry from the start of the offline time
+    const settled: SoilWeather = { fromHour: HOUR0, hours: [DRY_HOUR, DRY_HOUR, RAIN_HOUR, DRY_HOUR] }
+    settleSoilWater(doc, settled)
+    const rainEnd = weatherHourStart(HOUR0 + 2)
+    expect(tile.wetUntil).toBe(rainEnd + WET_FLOOR_MS)
+    expect(tile.filledAt).toBe(rainEnd)
+    expect(tile.crop!.grownMs).toBe(0)
+    expect(tile.crop!.checkedAt).toBe(rainEnd)
+    expect(doc.soilHour).toBe(HOUR0 + 4)
+  })
+
+  it('leaves untilled ground alone', () => {
+    const doc = farmDoc()
+    doc.tiles[tileKey(4, 4)] = { tilled: false, wetUntil: 0, crop: null }
+    settleSoilWater(doc, hours(2, RAIN_HOUR))
+    expect(doc.tiles[tileKey(4, 4)]!.wetUntil).toBe(0)
+  })
+
+  it('only starts counting on a farm never settled (soilHour 0), so old farms get no old weather', () => {
+    const doc = farmDoc()
+    doc.soilHour = 0
+    wateredPlot(doc)
+    doc.tiles['2,2']!.wetUntil = 0
+    settleSoilWater(doc, hours(48, RAIN_HOUR))
+    expect(doc.tiles['2,2']!.wetUntil).toBe(0)
+    expect(doc.soilHour).toBe(HOUR0 + 48)
+  })
+})
+
+describe('what an hour does to the soil', () => {
+  const hotCampoAfternoon: CellHour = {
+    temperature: 34,
+    humidity: 0.3,
+    rainMm: 0,
+    cloud: 0.05,
+    wind: 1,
+    dew: false,
+    frost: false,
+    storm: false,
+  }
+  const coolCloudyRio: CellHour = { ...hotCampoAfternoon, temperature: 15, humidity: 0.9, cloud: 0.9, wind: 0.2 }
+
+  it('adds nothing on a hot dry campo afternoon and the most on a cool cloudy rio day', () => {
+    expect(soilHourOf(hotCampoAfternoon, undefined, 14, 'campo').stretch).toBe(0)
+    expect(soilHourOf(coolCloudyRio, undefined, 14, 'rio').stretch).toBe(0.5)
+  })
+
+  it("dries the campo's sand faster than the rio's clay in the same weather", () => {
+    expect(evaporationDemand(coolCloudyRio, 14, 'campo')).toBeGreaterThan(evaporationDemand(coolCloudyRio, 14, 'rio'))
+  })
+
+  it('counts rain from 0.5 mm and dew only on its first hour', () => {
+    expect(soilHourOf({ ...coolCloudyRio, rainMm: 0.49 }, undefined, 3, 'rio').rain).toBe(false)
+    expect(soilHourOf({ ...coolCloudyRio, rainMm: 0.5 }, undefined, 3, 'rio').rain).toBe(true)
+    const dewy = { ...coolCloudyRio, dew: true }
+    expect(soilHourOf(dewy, coolCloudyRio, 3, 'rio').dew).toBe(true)
+    expect(soilHourOf(dewy, dewy, 4, 'rio').dew).toBe(false)
+  })
+})

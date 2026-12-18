@@ -84,6 +84,7 @@ import {
 } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
 import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
+import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { answerTravel } from './travel'
@@ -117,7 +118,7 @@ export interface FarmRoomDeps {
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
   /** The world sky (#300); rooms tell their players the sky at their point. */
-  weather?: SkySource
+  weather?: SkySource & SoilSource
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -172,6 +173,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private danilo: DaniloVisit | undefined
   /** The sky at this farm's point, told to everyone on it. */
   private sky!: SkyFeed
+  /** The weather this farm's soil has not felt yet (#302). */
+  private soil!: SoilFeed
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
@@ -185,12 +188,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** He carries letters this round: they go in the mailbox when he gets there, not with the box. */
   private daniloBringsLetters = false
 
-  override onCreate(options: FarmRoomOptions): void {
+  override async onCreate(options: FarmRoomOptions): Promise<void> {
     const doc = this.deps.store.getPlayer(options.ownerId)
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
     this.farm = { doc, ground: this.world.newGround(), wilds: this.world.wilds, fieldOrigin: this.world.fieldOrigin }
+    this.soil = new SoilFeed(this.deps.weather, doc.farm.world, doc.farm.biome)
+    // A farm nobody opened for days reads the weather it missed before its first seat, so rain it got is settled first.
+    await this.soil.load(doc)
+    this.settleSoil()
+    this.soil.release()
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     this.setGardenView()
@@ -538,6 +546,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /** `run`, with all the rules said about it (what a theft took). */
   private apply(command: FarmCommand, seq?: number, sender?: FarmClient): CommandOutcome {
+    if (command.type !== FARM_COMMAND.tick) this.settleSoil()
     const { outcome, applied } = executeFarmCommand(this.farm, command, this.deps.now(), seq, this.deps.random)
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
@@ -669,7 +678,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   /** The server's tick: where every farmer stands goes with it, so nothing grows under anyone (#147). */
   private tick(): TickCommand {
     const farmers = [...this.state.farmers.values()].map((farmer) => ({ u: farmer.x, v: farmer.y }))
-    return { type: FARM_COMMAND.tick, farmers }
+    const soil = this.soil.weather(this.farm.doc, this.deps.now())
+    return { type: FARM_COMMAND.tick, farmers, ...(soil && { soil }) }
+  }
+
+  /** Lets the weather of the hours since the last settle act on the soil, before anything reads or changes its water (#302). */
+  private settleSoil(): void {
+    const soil = this.soil.weather(this.farm.doc, this.deps.now())
+    if (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) this.run({ type: FARM_COMMAND.tick, soil })
   }
 
   /** Rocks grew by themselves or a tree seed was planted: visitors see them and everyone walks round them. */
@@ -682,6 +698,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   // --- Views --------------------------------------------------------------------------------------------------------
 
   private refreshPlots(): void {
+    this.settleSoil()
     const now = this.deps.now()
     applyTilesToGround(this.farm.ground, this.farm.doc, now)
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
