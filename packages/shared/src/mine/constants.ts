@@ -83,3 +83,9 @@ export function oreOdds(floor: number): Readonly<Record<MineOre, number>> {
   const gold = floor < 9 ? 0 : 2 + (floor - 9) * 1.67
   return { copper, silver, gold, stone: 100 - copper - silver - gold }
 }
+
+/** The pickaxe a rock's ore asks for: its tier and the Nível Dona Cida's forge opens it at (0 for the starting iron). */
+export function pickaxeForOre(ore: MineOre): { tier: number; level: number } {
+  const tier = MINE_ORE_MIN_PICKAXE_TIER[ore]
+  return { tier, level: PICKAXE_TIER_LEVEL[tier] ?? 0 }
+}

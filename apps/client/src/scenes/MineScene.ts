@@ -65,6 +65,7 @@ import { GameClock } from '../state/GameClock'
 import { GameFeedback } from '../state/GameFeedback'
 import { PlayerStore } from '../state/PlayerStore'
 import { BagFullNote } from '../ui/BagFullNote'
+import { PaperNote } from '../ui/kit/PaperNote'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
@@ -381,6 +382,7 @@ export class MineScene extends Phaser.Scene {
       lighting: () => this.lighting.state(),
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
+      mineRocks: () => this.rocks?.all().map((rock) => ({ id: rock.id, ore: rock.ore, u: rock.x, v: rock.y })) ?? [],
     })
   }
 
@@ -410,6 +412,7 @@ export class MineScene extends Phaser.Scene {
       hud: this.hud,
       bag: this.bag,
       bagFullNote: new BagFullNote(this),
+      toolNote: new PaperNote(this, true),
       audio: this.audio,
       screen: () => ({ width: this.scale.width, height: this.scale.height }),
       farmer: () => space.farmerOnScreen(),

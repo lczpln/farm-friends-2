@@ -2,7 +2,7 @@ import { tileToWorld, vec2, type Vec2, type WildSpot } from '@ff2/shared'
 import Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
-import { MINE_HIT_FEEL, ORE_HOP_FEEL } from '../constants/mine'
+import { MINE_HIT_FEEL, ORE_HOP_FEEL, WEAK_PICKAXE_FEEL } from '../constants/mine'
 import type { WorkEffects } from '../farm/WorkEffects'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
@@ -43,6 +43,23 @@ export class MineRockFeel {
       const tiles = feel.chipsTowardTiles / length
       this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x + dx * tiles, spot.position.y + dy * tiles)
     })
+  }
+
+  /**
+   * A pickaxe too weak for the rock (#182): it jolts a hair away from the farmer while the pickaxe bounces back, then
+   * settles, with a few chips where the blow glanced off. No flash: nothing was broken.
+   */
+  glanced(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
+    const feel = WEAK_PICKAXE_FEEL
+    const restX = tileToWorld(spot.position.x, spot.position.y, this.foot).x
+    this.scene.tweens.killTweensOf(image)
+    const away = spot.position.x - spot.position.y >= farmer.x - farmer.y ? 1 : -1
+    image.setX(restX + away * feel.joltPx)
+    this.scene.time.delayedCall(feel.bounceMs, () => image.setX(restX))
+    const dx = farmer.x - spot.position.x
+    const dy = farmer.y - spot.position.y
+    const tiles = MINE_HIT_FEEL.chipsTowardTiles / (Math.hypot(dx, dy) || 1)
+    this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x + dx * tiles, spot.position.y + dy * tiles)
   }
 
   /**

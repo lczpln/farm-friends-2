@@ -11,6 +11,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { BagPanel } from '../ui/BagPanel'
 import { BagFullNote } from '../ui/BagFullNote'
+import { PaperNote } from '../ui/kit/PaperNote'
 import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import { EnergyCostTag } from '../ui/EnergyCostTag'
 import { FarmHud } from '../ui/FarmHud'
@@ -135,6 +136,7 @@ export class FarmUi {
       hud: this.hud,
       bag: this.bag,
       bagFullNote: new BagFullNote(scene),
+      toolNote: new PaperNote(scene, true),
       audio: this.audio,
       screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
       farmer: () => space.farmerOnScreen(),
