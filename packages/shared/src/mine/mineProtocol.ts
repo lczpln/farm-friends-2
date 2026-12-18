@@ -33,7 +33,14 @@ export const MINE_MSG = {
   passageHitApplied: 'mine-passage-hit-applied',
   /** client -> server: down the open stair to the next floor; answered with TRAVEL_MSG.traveled. */
   descend: 'mine-descend',
+  /** client -> server: ride the cart to one of its stops the player reached (#184); answered with TRAVEL_MSG.traveled. */
+  cart: 'mine-cart',
 } as const
+
+/** A cart ride: the floor to ride to. */
+export interface MineCartRequest {
+  to: number
+}
 
 /** The `door` a step down the stair is answered with (TRAVEL_MSG.traveled), so the client tells it from a map door. */
 export const MINE_STAIR_DOOR = 'escada-abaixo'

@@ -105,6 +105,47 @@ export const MINE_TEXT = {
   passageOpened: 'A passagem abriu!',
   /** Under the passage bar while several hit it. */
   hitters: (count: number): string => `${count} batendo`,
+  /** A step at the boarded mouth before Dona Cida's letter came (#184; default wording, for Lucas to check). */
+  boarded: 'A boca da mina tá tapada',
+  /** A step at the boarded mouth while her letter waits unread in the mailbox: it points there. */
+  boardedLetterWaiting: 'Tá tapada. Será que chegou carta na caixa?',
+} as const
+
+/**
+ * The cart ride (#184, issue): the cart with the farmer in it rolls out of view down the rails (`outMs`, ease in), the
+ * map loading shows, and it rolls in at the other floor (`inMs`, ease out) from `tiles` up the rails, fading in. The
+ * farmer then hops out to where the room put them, in front of the cart. Rails run along the cart's long side (+u).
+ */
+export const CART_RIDE_FEEL = {
+  outMs: 400,
+  inMs: 400,
+  tiles: 5,
+  /** The farmer sits this far behind the cart's foot (tiles, along -v), so the tub hides the legs. */
+  seatBehind: 0.15,
+  /** The hop out of the cart onto the floor. */
+  hopOut: { crouchScaleY: 0.85, crouchMs: 80, flyMs: 260, lift: atDensity(10), landScaleY: 0.9, landMs: 120 },
+  /** The rails rattle the tub: it jumps up this much (px) on every rail joint, this often (tiles rolled). */
+  rattlePx: atDensity(1),
+  rattleEveryTiles: 0.35,
+  /** Dust kicked up at the wheels every this many tiles rolled, and a bigger puff where the cart stops. */
+  dustEveryTiles: 0.8,
+  stopDustScale: 1.4,
+} as const
+
+/** The farmer walks this close to the cart's foot to ride (tiles): clear of its footprint, inside the room's reach. */
+export const CART_STAND_TILES = 1.6
+
+/** Under the cart's bubbles: the floor each one rides to. */
+export const cartStopCaption = (floor: number): string => `Andar ${floor}`
+
+/** The mine's mouth in the village (#184, art #189): boarded until the mine letter is read, then open with lit lanterns. */
+export const MINE_MOUTH_FRAME = { boarded: 'mina-boca_fechada', open: 'mina-boca' } as const
+
+/** A step at the boarded mouth: the boards rattle (a short side jolt, there and back) with the soft no. */
+export const MINE_MOUTH_FEEL = {
+  joltPx: atDensity(1),
+  joltMs: 50,
+  jolts: 2,
 } as const
 
 /** The floor's passage rock (#183): the cracked boulder and, once broken, the open stair with its rubble. */

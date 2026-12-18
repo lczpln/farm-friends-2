@@ -68,6 +68,7 @@ import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { requestTravel } from '../net/requestTravel'
+import { MineMouth } from '../village/MineMouth'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
@@ -189,6 +190,8 @@ export class VillageScene extends Phaser.Scene {
   private orderBoard!: OrderBoard
   private orderBoardFoot: Vec2 | undefined
   private toast!: Toast
+  /** A Lavra's mouth at the end of the serra lane (#184): boarded or open. */
+  private mineMouth!: MineMouth
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   private readonly scratch = vec2()
@@ -285,6 +288,7 @@ export class VillageScene extends Phaser.Scene {
     new GroundLayer(this, VILLAGE_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
     this.shadows = shadows
+    this.mineMouth = new MineMouth(this, this.map, pieceImages, this.store.doc)
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(this, pieceImages)
@@ -322,6 +326,7 @@ export class VillageScene extends Phaser.Scene {
       this.player.placeAt(at.x, at.y)
     })
     this.interactions = new Interactions(this.map, pieceImages)
+    this.mineMouth.takeTaps(this.interactions)
     this.addForgeBoard(pieceImages)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
@@ -746,7 +751,9 @@ export class VillageScene extends Phaser.Scene {
       void requestTravel(room, door.name).then((mapId) => {
         if (!this.scene.isActive()) return
         if (!mapId) {
-          this.audio.play(SOUND.denied)
+          if (this.mineMouth.isMouthDoor(door.name)) {
+            this.mineMouth.refuse(this.store.doc, this.toast, (id) => this.audio.play(id))
+          } else this.audio.play(SOUND.denied)
           return
         }
         this.leaving = true

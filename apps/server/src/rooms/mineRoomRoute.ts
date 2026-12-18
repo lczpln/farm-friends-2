@@ -5,6 +5,7 @@ import {
   isMapId,
   type JoinMineRequest,
   type OnOtherMapReply,
+  reachFloor,
 } from '@ff2/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
@@ -46,9 +47,9 @@ export function registerMineRoomRoute(app: FastifyInstance, deps: MineRoomRouteD
     }
     const profile = await deps.accounts.getProfile(playerId)
     const asked = request.body?.floor
-    // The doc keeps the floor the stair took them to (#183); a dev-login seat may name another.
+    // The doc keeps the floor the stair took them to (#183); a dev-login seat may name another, reached from then on.
     if (deps.allowDevFloor && isMineFloor(asked) && asked !== doc.mine.floor) {
-      doc.mine.floor = asked
+      reachFloor(doc, asked)
       deps.store.markPlayerDirty(playerId)
     }
     const floor = isMineFloor(doc.mine.floor) ? doc.mine.floor : FIRST_FLOOR

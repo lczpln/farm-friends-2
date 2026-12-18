@@ -31,4 +31,4 @@ export const DEPTH = {
  * Map pieces that lie flat on the ground, drawn at DEPTH.flatPieces instead of y-sorted (Lucas 2026-12-10: the twigs
  * drew over the farmer standing on them).
  */
-export const FLAT_PIECES: ReadonlySet<string> = new Set(['gravetos', 'pedrinhas_p', 'pedrinhas_m'])
+export const FLAT_PIECES: ReadonlySet<string> = new Set(['gravetos', 'pedrinhas_p', 'pedrinhas_m', 'mina-trilho'])

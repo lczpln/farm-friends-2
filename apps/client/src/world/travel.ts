@@ -8,6 +8,8 @@ import { mapCurtainNow } from '../ui/MapLoading'
 /** What a map's scene is started with after a trip through a door. */
 export interface TravelSceneData {
   arrived: true
+  /** Came by the mine cart (#184): the floor opens with the cart rolling in. */
+  byCart?: boolean
 }
 
 /** The scene that plays each map. */

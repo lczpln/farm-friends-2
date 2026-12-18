@@ -12,6 +12,7 @@ import {
   GROUND_TERRAIN,
   MAP_ID,
   MAP_SPAWN,
+  MINE_CART_PIECE,
   MINE_MAP_FILES,
   MINE_ZONE,
   type MineMapFile,
@@ -75,7 +76,7 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
       ['lenha', 13.4, 16.8],
       ['tora', 12.6, 17.4],
       ['balde', 15.9, 16.3],
-      ['mina-cacamba', 11.6, 14.6],
+      [MINE_CART_PIECE, 11.6, 14.6],
     ],
     torches: [
       ['tocha', 13.5, 12.8],
@@ -108,7 +109,7 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     gear: [
       ['caixote', 15.4, 16.6],
       ['lenha', 11.2, 15.6],
-      ['mina-cacamba', 15.6, 20.6],
+      [MINE_CART_PIECE, 15.6, 20.6],
     ],
     torches: [
       ['tocha', 12.2, 14.3],
@@ -144,7 +145,7 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
     ],
     gear: [
       ['barril', 16.4, 16.8],
-      ['mina-cacamba', 13.0, 18.2],
+      [MINE_CART_PIECE, 13.0, 18.2],
     ],
     torches: [
       ['tocha', 13.2, 14.3],
@@ -167,6 +168,8 @@ const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {
 
 /** The farmer comes up out of the hole and stands this far in front of it (towards the camera, tiles). */
 const ARRIVAL_IN_FRONT_TILES = 1.5
+/** A cart ride (#184) ends with the farmer stepping out this far in front of the cart (towards the camera, tiles). */
+const CART_ARRIVAL_IN_FRONT_TILES = 1.4
 
 /** The wall along the back edges: boulders on a jittered grid inside the wall band. */
 function wallBoulders(): Placed[] {
@@ -230,6 +233,9 @@ function writeFloor(file: MineMapFile): void {
   const arrival = [holeU + 0.5, holeV + 0.5 + ARRIVAL_IN_FRONT_TILES] as const
   map.addSpawn(DEFAULT_SPAWN, ...arrival)
   map.addSpawn(MAP_SPAWN.mineFromVillage, ...arrival)
+  const cart = layout.gear.find(([frame]) => frame === MINE_CART_PIECE)
+  if (!cart) throw new Error(`${file}: every band has the cart (#184)`)
+  map.addSpawn(MAP_SPAWN.mineFromCart, cart[1], cart[2] + CART_ARRIVAL_IN_FRONT_TILES)
   layout.rocks.forEach((rect, i) => map.addZone(`${MINE_ZONE.rocks}-${i + 1}`, MINE_ZONE.rocks, rect))
   layout.stair.forEach((rect, i) => map.addZone(`${MINE_ZONE.stair}-${i + 1}`, MINE_ZONE.stair, rect))
   map.addDoor('para-vila', holeCell, MAP_ID.village, MAP_SPAWN.villageFromMine)

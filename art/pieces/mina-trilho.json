@@ -1,0 +1,31 @@
+{
+ "id": "mina-trilho",
+ "label": "trilhos da mina",
+ "note": "Rusty rails left in the Pátio da Lavra (#184, art/models/mina-trilho.py): a three-tile stretch of the cart's track coming out of the mine mouth down the yard, sleepers askew, one missing. Ground dressing with no footprint.",
+ "footprint": false,
+ "glb": {
+  "file": "models/mina-trilho.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "dormente": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "trilho": {
+   "material": "plain",
+   "values": {
+    "color": "@tijolo-1",
+    "amplitude": 0.05
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}

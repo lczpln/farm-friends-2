@@ -37,6 +37,8 @@ export const MAP_SPAWN = {
   villageFromMine: 'da-mina',
   /** In the mine: at the foot of the way down, coming from the village. */
   mineFromVillage: 'da-vila',
+  /** In the mine: beside the cart, coming by cart from another floor (#184). */
+  mineFromCart: 'da-cacamba',
 } as const
 
 const MAP_IDS: ReadonlySet<string> = new Set(Object.values(MAP_ID))

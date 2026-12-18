@@ -189,6 +189,12 @@ export class Player {
     this.syncSprites(false)
   }
 
+  /** Lifts the farmer off the ground by `px` (world px) where he stands, his shadow left on the ground (a cart's rattle). */
+  setLift(px: number): void {
+    this.lift = px
+    this.placeSprite()
+  }
+
   /** A happy hop (a new Nível): the farmer leaves the ground and lands again, wherever he is going. */
   hop(look: { height: number; upMs: number; downMs: number }): void {
     const jump = { lift: 0 }

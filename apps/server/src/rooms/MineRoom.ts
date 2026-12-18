@@ -7,6 +7,8 @@ import {
   MAP_SPAWN,
   MINE_DOC_KEY,
   MINE_FLOOR_PLAYERS,
+  MINE_CART_DOOR,
+  MINE_CART_PIECE,
   MINE_MSG,
   MINE_REFUSAL,
   MINE_STAIR_DOOR,
@@ -14,7 +16,10 @@ import {
   PASSAGE_HITTERS_MS,
   StepBudget,
   TRAVEL_MSG,
+  checkCartRide,
   checkDescend,
+  isNearPiece,
+  reachFloor,
   drawMineRocks,
   drawPassageSpot,
   hitMineRock,
@@ -126,6 +131,7 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
     this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))
     this.onMessage(MINE_MSG.descend, (client) => this.onDescend(client))
+    this.onMessage(MINE_MSG.cart, (client, message) => this.onCart(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
@@ -297,13 +303,36 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       client.send(TRAVEL_MSG.traveled, { door: MINE_STAIR_DOOR, mapId: null } satisfies TravelReply)
       return
     }
-    const below = this.floor + 1
-    const arrival = this.deps.maps.mineFloor(below).spawns.get(MAP_SPAWN.mineFromVillage)!
-    doc.mine.floor = below
+    this.moveToFloor(client, doc, this.floor + 1, MAP_SPAWN.mineFromVillage, MINE_STAIR_DOOR)
+  }
+
+  /**
+   * A cart ride (#184): the player stands by the floor's cart and asks for one of its stops they already reached; the
+   * doc moves them there, beside that floor's cart. A refused ride answers with no map.
+   */
+  private onCart(client: MineClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || session.traveled || !isRecord(message)) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    const near = isNearPiece(this.map, { x: farmer.x, y: farmer.y }, MINE_CART_PIECE)
+    if (!near || checkCartRide(doc, this.floor, message.to)) {
+      client.send(TRAVEL_MSG.traveled, { door: MINE_CART_DOOR, mapId: null } satisfies TravelReply)
+      return
+    }
+    this.moveToFloor(client, doc, message.to as number, MAP_SPAWN.mineFromCart, MINE_CART_DOOR)
+  }
+
+  /** Moves the player's doc to another floor at that floor's spawn and lets the client go there. */
+  private moveToFloor(client: MineClient, doc: PlayerDoc, floor: number, spawn: string, door: string): void {
+    const spawns = this.deps.maps.mineFloor(floor).spawns
+    const arrival = spawns.get(spawn) ?? spawns.get(MAP_SPAWN.mineFromVillage)!
+    reachFloor(doc, floor)
     doc.location = { mapId: MAP_ID.mine, x: arrival.x, y: arrival.y }
-    session.traveled = true
-    this.deps.store.markPlayerDirty(session.auth.playerId)
-    client.send(TRAVEL_MSG.traveled, { door: MINE_STAIR_DOOR, mapId: MAP_ID.mine } satisfies TravelReply)
+    client.userData!.traveled = true
+    this.deps.store.markPlayerDirty(client.userData!.auth.playerId)
+    client.send(TRAVEL_MSG.traveled, { door, mapId: MAP_ID.mine } satisfies TravelReply)
   }
 
   /** Draws the floor's rocks for the mine day now, once per day: the same rocks in every copy of the floor. */
