@@ -39,6 +39,11 @@ DARK_SHADING = (0.99, 0.0, -0.14)  # Blender object axes before the turn: toward
 HILL = [((17, 26, 14), (-20, 13, -4), 10), ((14, 14, 12), (-31, 7, 1), -20), ((10, 8, 9), (-19, 4, 6), 25),
         ((17, 24, 14), (20, 12, -4), -10), ((14, 13, 12), (31, 6.5, 1), 15), ((9, 7, 8), (19, 3.5, 6), -30),
         ((22, 14, 14), (-7, 40, -9), 5), ((19, 13, 13), (10, 39, -8), -15)]
+# the hill the mouth is cut into (Lucas 2026-12-18: "uma entrada em uma pedra com volume lá atrás"): big blocks
+# rising behind and above the face, highest at the back, so the frame stands sunk in a rock mass, not before a wall
+BACK = [((30, 30, 22), (-24, 15, -18), 8), ((28, 34, 22), (20, 17, -18), -12), ((34, 22, 20), (-2, 46, -18), 4),
+        ((30, 40, 24), (-14, 30, -36), -6), ((30, 44, 24), (14, 32, -36), 10), ((28, 18, 18), (0, 52, -34), -3),
+        ((22, 20, 18), (-38, 10, -22), 18), ((22, 18, 18), (38, 9, -22), -16)]
 LANTERN_ARM = 4.0       # the bracket out of each post's front
 LANTERN_GLASS = (4.0, 5.0)
 BOARDS = [(6.0, 14.0), (13.0, -16.0), (21.5, 5.0)]  # nailed boards: height of their middle, tilt in degrees
@@ -121,6 +126,8 @@ def hill(stone, face):
     art_box("encosta", (fw, fh, fd), (0, fh / 2, -fd / 2 - 0.1), face)
     for i, (size, at, turn) in enumerate(HILL):
         lump(f"morro{i}", size, at, turn, rng, [stone], True)
+    for i, (size, at, turn) in enumerate(BACK):
+        lump(f"fundo{i}", size, at, turn, rng, [stone], True)
 
 
 def boards(plank):

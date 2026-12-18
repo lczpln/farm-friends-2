@@ -24,6 +24,7 @@ SLEEPERS = 13
 MISSING = (9,)          # sleepers gone from the bed
 SKEW = 8.0              # most a loose sleeper turns, degrees
 SEED = 7
+END_OVER = 0.3          # how far the rails run past the end sleepers' middle, in sleeper steps
 
 
 def rails(sleeper_wood, rust):
@@ -36,9 +37,11 @@ def rails(sleeper_wood, rust):
         z = -LENGTH / 2 + step * (i + 0.5)
         turn = random.uniform(-SKEW, SKEW) if random.random() < 0.4 else 0.0
         art_box(f"dormente-{i}", (across, height, width), (0, height / 2, z), sleeper_wood, rot=(0, turn, 0))
+    # the rails end over the first and last sleepers, so neither end of the track reads as two loose bars
     rail_w, rail_h = cart.RAIL
+    rail_length = LENGTH - step * (1 - END_OVER)
     for side in (-1, 1):
-        art_box(f"trilho-{side}", (rail_w, rail_h, LENGTH), (side * cart.GAUGE / 2, height + rail_h / 2, 0), rust)
+        art_box(f"trilho-{side}", (rail_w, rail_h, rail_length), (side * cart.GAUGE / 2, height + rail_h / 2, 0), rust)
 
 
 if __name__ == "__main__":
