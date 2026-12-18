@@ -257,7 +257,7 @@ export const FISHING = {
   fishHead: ['Peixe', 'Vara', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
-  exoticTag: 'pode guardar na piracema',
+  exoticTag: 'livre na piracema',
   rodsTitle: 'Varas',
   rodsHead: ['Vara', 'Nível'],
   spotsTitle: 'Pontos de pesca',
@@ -285,7 +285,7 @@ export const FISHING = {
 } as const
 
 export const WILDS = {
-  head: ['Coisa', 'Ferramenta', 'Batidas', 'Energia por batida', 'Rende'],
+  head: ['Coisa', 'Ferramenta', 'Batidas', 'Energia', 'Rende'],
   name: {
     weeds: 'Mato',
     twigs: 'Gravetos',

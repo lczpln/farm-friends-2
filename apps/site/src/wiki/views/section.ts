@@ -29,6 +29,8 @@ export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk
 export interface TableOptions {
   /** Each cell gets its column's name, so a phone shows the table as labelled rows. */
   stack?: boolean
+  /** On phones each row is a name line and one short line of details instead of labelled rows. */
+  compact?: boolean
   /** Columns whose figures line up on the right. */
   numeric?: 'all'
   /** Filter the rows with the search box. */
@@ -58,6 +60,6 @@ export function table(
   return el(
     'div',
     { class: 'wk-rolar' },
-    el('table', { class: options.stack ? 'wk-empilha' : undefined }, el('thead', {}, header), el('tbody', {}, ...body)),
+    el('table', { class: options.compact ? 'wk-compacta' : options.stack ? 'wk-empilha' : undefined }, el('thead', {}, header), el('tbody', {}, ...body)),
   )
 }

@@ -50,7 +50,7 @@ export function villageSection(): HTMLElement {
       heading3(VILLAGE.whoTitle, 'presente'),
       table(
         VILLAGE.whoHead,
-        [...people, [el('span', { class: 'wk-nome' }, icon('carta'), VILLAGE.daniloName), VILLAGE.danilo]],
+        [...people, [VILLAGE.daniloName, VILLAGE.danilo]],
         { stack: false },
       ),
     ),

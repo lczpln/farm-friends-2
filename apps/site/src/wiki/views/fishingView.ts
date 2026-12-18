@@ -46,7 +46,7 @@ export function fishingSection(): HTMLElement {
         FISHING.facts.big(facts.bigFishCm),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
       ]),
-      table(FISHING.fishHead, fish, { stack: true }),
+      table(FISHING.fishHead, fish, { compact: true }),
     ),
     paper(
       heading3(FISHING.spotsTitle, 'mapa'),
