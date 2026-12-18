@@ -50,7 +50,7 @@ import {
   PLOT_WOOD,
   REGROW_DAYS_BIG,
   REGROW_DAYS_SMALL,
-  REPAIRS,
+  REPAIR_STEPS,
   ROCK_RESPAWN_DAYS,
   SIDE_XP_SHARE,
   SLEEP_REGEN,
@@ -59,7 +59,6 @@ import {
   WOOD_BIG,
   WOOD_SMALL,
   cropXpPerEnergy,
-  repairCoins,
 } from './economy-rules'
 import { type CropRow, wetHoursOf } from './ladder'
 import { Progress } from './progress'
@@ -333,10 +332,9 @@ export class Player {
       this.plots.push({ crop: undefined, grown: 0, wetUntil: 0 })
     }
     // repairs go in order: only the first one not done yet
-    const next = REPAIRS.find(([name]) => !this.repairsDone.includes(name))
+    const next = REPAIR_STEPS.find((step) => !this.repairsDone.includes(step.key))
     if (!next) return
-    const [name, level, wood, stone] = next
-    const coins = repairCoins(level)
+    const { key, level, wood, stone, coins } = next
     if (this.level >= level) {
       this.buyAtFair('wood', wood - this.wood, coins)
       this.buyAtFair('stone', stone - this.stone, coins)
@@ -345,7 +343,7 @@ export class Player {
       this.wood -= wood
       this.stone -= stone
       this.money -= coins
-      this.repairsDone.push(name)
+      this.repairsDone.push(key)
     }
   }
 

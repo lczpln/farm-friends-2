@@ -275,20 +275,7 @@ export function dishXp(level: number, energy: number): number {
 
 export const FOOD_SELL_MARKUP = 1.3 // a dish sells for its ingredients x this; cooking pays for buffs, not for money
 
-// --- Tio Cedinho's big repairs: timers (design 4; coins and materials in economy-rules REPAIRS) ---
-export const REPAIR_HOURS: Readonly<Record<string, number>> = {
-  poço: 1,
-  cerca: 0,
-  celeiro: 4,
-  ponte: 8,
-  monjolo: 4,
-  forno: 6,
-  casa: 24,
-  estufa: 12,
-  engenho: 12,
-  viveiro: 6,
-  bica: 8,
-}
+// --- Tio Cedinho's big repairs: coins, materials and hours are the shared REPAIRS table (#271) ---
 export const MUTIRAO_CUT = 0.1 // each friend's hand takes 10 % off the timer, one hand per friend per day, at most half
 
 // --- Fair (Tia Lurdinha's NPC stall): 6 new items a day ---
