@@ -343,6 +343,8 @@ export const TOUCH_FEEDBACK = {
  */
 /** The leaf label over a tree planted or felled: the forest that makes the rain grew or shrank (#319, my default). */
 export const FOREST_LABEL = {
+  /** Under the tree's foot: the energy and XP labels rise over it, and a label on the same spot garbles them (proof r1). */
+  dropPx: atDensity(8),
   planted: { text: '+1 mata', tint: 0x8fd16a },
   felled: { text: '-1 mata', tint: 0xc08a58 },
 } as const
