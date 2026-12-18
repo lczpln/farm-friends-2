@@ -134,10 +134,10 @@ export const PASSAGE_BAR = {
   height: atDensity(9),
   rim: atDensity(1),
   paper: atDensity(1),
-  /** The bar's middle this far over the rock's top. */
-  overRock: atDensity(6),
-  /** The "N batendo" line this far under the bar's middle. */
-  hittersBelow: atDensity(9),
+  /** The bar's middle this far over the rock's top: clear of the hitters' name chips and the "-1" (proof r1). */
+  overRock: atDensity(22),
+  /** The "N batendo" line's foot this far over the bar's middle (under it, it sat on the rock's crack). */
+  hittersAbove: atDensity(6),
   colours: {
     ink: BUBBLE_PAPER_COLOURS.outline,
     paper: BUBBLE_PAPER_COLOURS.paper,

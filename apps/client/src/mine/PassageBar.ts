@@ -19,6 +19,8 @@ export class PassageBar {
   private readonly hitters: Phaser.GameObjects.BitmapText
   /** The share drawn now, tweened towards the count. */
   private readonly fill = { share: 0 }
+  /** The share the fill is heading for (the last count set). */
+  private target = 0
   private shown = false
 
   constructor(
@@ -26,7 +28,7 @@ export class PassageBar {
     at: { x: number; y: number },
   ) {
     this.bar = scene.add.graphics()
-    this.hitters = scene.add.bitmapText(0, PASSAGE_BAR.hittersBelow, HUD_FONT_KEY, '').setOrigin(0.5, 0)
+    this.hitters = scene.add.bitmapText(0, -PASSAGE_BAR.hittersAbove, HUD_FONT_KEY, '').setOrigin(0.5, 1)
     this.root = scene.add
       .container(Math.round(at.x), Math.round(at.y), [this.bar, this.hitters])
       .setDepth(BAR_DEPTH)
@@ -37,7 +39,8 @@ export class PassageBar {
   /** The blows so far and who is hitting now: shown while anyone hits, hidden when nobody does. */
   set(hits: number, hitters: number): void {
     const share = hits / PASSAGE_ROCK.hits
-    if (share !== this.fill.share) {
+    if (share !== this.target) {
+      this.target = share
       this.scene.tweens.killTweensOf(this.fill)
       this.scene.tweens.add({
         targets: this.fill,
