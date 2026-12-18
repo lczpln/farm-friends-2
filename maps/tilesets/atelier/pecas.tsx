@@ -1770,10 +1770,10 @@
    <property name="piece" value="mina-boca"/>
    <property name="frame" value="mina-boca"/>
   </properties>
-  <image source="pecas/mina-boca.png" width="162" height="198"/>
+  <image source="pecas/mina-boca.png" width="210" height="254"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="81" y="99">
-    <polygon points="-7.27,-40.05 80.85,4.01 8.61,40.14 -79.52,-3.93"/>
+   <object id="1" name="pegada" x="105" y="127">
+    <polygon points="-7.5,-56.44 115.91,5.27 5.46,60.49 -117.95,-1.21"/>
    </object>
   </objectgroup>
  </tile>
@@ -1783,10 +1783,10 @@
    <property name="variant" value="Fechada"/>
    <property name="frame" value="mina-boca_fechada"/>
   </properties>
-  <image source="pecas/mina-boca_fechada.png" width="162" height="198"/>
+  <image source="pecas/mina-boca_fechada.png" width="210" height="254"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="81" y="99">
-    <polygon points="-7.27,-40.05 80.85,4.01 8.61,40.14 -79.52,-3.93"/>
+   <object id="1" name="pegada" x="105" y="127">
+    <polygon points="-7.5,-56.44 115.91,5.27 5.46,60.49 -117.95,-1.21"/>
    </object>
   </objectgroup>
  </tile>
@@ -1822,7 +1822,7 @@
    <property name="piece" value="mina-trilho"/>
    <property name="frame" value="mina-trilho"/>
   </properties>
-  <image source="pecas/mina-trilho.png" width="206" height="116"/>
+  <image source="pecas/mina-trilho.png" width="208" height="110"/>
  </tile>
  <tile id="188">
   <properties>

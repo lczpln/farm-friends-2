@@ -6840,8 +6840,8 @@
   {
    "id": 182,
    "image": "pecas/mina-boca.png",
-   "imagewidth": 162,
-   "imageheight": 198,
+   "imagewidth": 210,
+   "imageheight": 254,
    "properties": [
     {
      "name": "piece",
@@ -6871,24 +6871,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 81,
-      "y": 99,
+      "x": 105,
+      "y": 127,
       "polygon": [
        {
-        "x": -7.27,
-        "y": -40.05
+        "x": -7.5,
+        "y": -56.44
        },
        {
-        "x": 80.85,
-        "y": 4.01
+        "x": 115.91,
+        "y": 5.27
        },
        {
-        "x": 8.61,
-        "y": 40.14
+        "x": 5.46,
+        "y": 60.49
        },
        {
-        "x": -79.52,
-        "y": -3.93
+        "x": -117.95,
+        "y": -1.21
        }
       ]
      }
@@ -6898,8 +6898,8 @@
   {
    "id": 183,
    "image": "pecas/mina-boca_fechada.png",
-   "imagewidth": 162,
-   "imageheight": 198,
+   "imagewidth": 210,
+   "imageheight": 254,
    "properties": [
     {
      "name": "piece",
@@ -6934,24 +6934,24 @@
       "visible": true,
       "width": 0,
       "height": 0,
-      "x": 81,
-      "y": 99,
+      "x": 105,
+      "y": 127,
       "polygon": [
        {
-        "x": -7.27,
-        "y": -40.05
+        "x": -7.5,
+        "y": -56.44
        },
        {
-        "x": 80.85,
-        "y": 4.01
+        "x": 115.91,
+        "y": 5.27
        },
        {
-        "x": 8.61,
-        "y": 40.14
+        "x": 5.46,
+        "y": 60.49
        },
        {
-        "x": -79.52,
-        "y": -3.93
+        "x": -117.95,
+        "y": -1.21
        }
       ]
      }
@@ -7060,8 +7060,8 @@
   {
    "id": 187,
    "image": "pecas/mina-trilho.png",
-   "imagewidth": 206,
-   "imageheight": 116,
+   "imagewidth": 208,
+   "imageheight": 110,
    "properties": [
     {
      "name": "piece",

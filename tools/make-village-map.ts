@@ -75,12 +75,12 @@ const MINE_YARD: CellRect = { u0: 12, v0: 0, u1: 15, v1: 3 }
 /** The trodden earth runs on under the mouth, so the yard's earth reaches the opening (critic r1). */
 const MINE_APRON: CellRect = { u0: 12, v0: -1, u1: 14, v1: -1 }
 /**
- * The mouth's foot: its footprint (2.75 x 2.25 tiles, reaching a strip of bare ground in front of the drawn opening)
+ * The mouth's foot: its footprint (the rock hill's base, reaching a strip of bare ground in front of the drawn opening)
  * stops just short of the door cell's middle, so the opening stands right over the door.
  */
-const MINE_MOUTH: Placed = ['mina-boca_fechada', 12.25, -0.75]
+const MINE_MOUTH: Placed = ['mina-boca_fechada', 11.7, -1.39]
 /** The border keeps its trees off the mouth and its rock shoulders. */
-const MINE_MOUTH_LOT: CellRect = { u0: 9, v0: -4, u1: 14, v1: -1 }
+const MINE_MOUTH_LOT: CellRect = { u0: 8, v0: -6, u1: 15, v1: -1 }
 /** Where a player coming up from the mine appears: one step down the yard in front of the mouth, facing the village. */
 const MINE_ARRIVAL_TILE = [13.5, 1.6] as const
 /** The yard's furniture: the old track out of the opening, a bench and a crate on the right, a street lamp either side of the mouth. */

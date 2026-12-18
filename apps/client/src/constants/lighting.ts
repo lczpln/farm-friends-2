@@ -268,12 +268,12 @@ const TORCH_FLAME_Y = -45
 const TORCH_GROUND_Y = 4
 /** The open mine mouth's two lanterns on its posts, art px from the `mina-boca` foot (#184), and the ground under each. */
 const MOUTH_LANTERNS: readonly (readonly [x: number, y: number, groundY: number])[] = [
-  [-32, -39, 6],
-  [23, -34, 10],
+  [-35, -20, 25],
+  [20, -15, 29],
 ]
 /** The warm far end painted inside the open mouth (mina-boca.py GLOW_STEPS), art px from the `mina-boca` foot. */
-const TUNNEL_GLOW_X = -2
-const TUNNEL_GLOW_Y = -14
+const TUNNEL_GLOW_X = -5
+const TUNNEL_GLOW_Y = 5
 /** The middle of the passage rock's crack, art px from the `pedra-passagem` foot, and the floor in front of it. */
 const PASSAGE_CRACK_X = 2
 const PASSAGE_CRACK_Y = -32
