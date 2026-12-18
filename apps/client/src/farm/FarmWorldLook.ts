@@ -9,8 +9,10 @@ import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { WaterLife } from '../world/WaterLife'
+import { Weather } from '../world/Weather'
+import type { SkyWatch } from '../world/SkyWatch'
 import { WorldLighting } from '../world/WorldLighting'
-import { litGroundOfMap } from '../world/worldBounds'
+import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 
 type Foot = { x: number; y: number }
 
@@ -23,6 +25,8 @@ export class FarmWorldLook {
   private readonly occlusion: OcclusionFade
   private readonly grass: GrassBends
   private readonly ambient: AmbientLife
+  /** The server's sky over the farm (#304). */
+  readonly weather: Weather
   private farmerGhost: FarmerGhost | undefined
 
   constructor(
@@ -31,6 +35,7 @@ export class FarmWorldLook {
     ground: Ground,
     pieceImages: Phaser.GameObjects.Image[],
     private readonly shadows: GroundShadows,
+    sky: SkyWatch,
   ) {
     const waterLife = new WaterLife(scene, ground, GROUND_TERRAIN.water)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(scene))
@@ -38,6 +43,16 @@ export class FarmWorldLook {
     this.lighting = new WorldLighting(scene, litGroundOfMap(map), DEBUG_LIGHT_MINUTE)
     this.lighting.addPieceLights(pieceImages)
     this.ambient = new AmbientLife(scene, pieceImages, waterLife.bank)
+    this.weather = new Weather({
+      scene,
+      sky,
+      bounds: worldBoundsOf(map),
+      pieces: pieceImages,
+      lighting: this.lighting,
+      grass: this.grass,
+      ambient: this.ambient,
+      ground,
+    })
   }
 
   /** The farmer joins the scene: they carry light and show through the pieces that hide them. */
@@ -55,6 +70,7 @@ export class FarmWorldLook {
     this.occlusion.update(deltaMs, farmer.x, farmer.y)
     this.farmerGhost?.update(this.occlusion.hidingFarmer)
     this.grass.update([farmer, ...feet])
+    this.weather.update(deltaMs, now, this.lighting.hour.minute)
     this.lighting.update(now)
     this.ambient.update(this.lighting.hour)
     this.shadows.update(this.lighting.hour.minute)

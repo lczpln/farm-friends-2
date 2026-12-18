@@ -1,0 +1,37 @@
+{
+ "id": "chuva-gota",
+ "label": "Gota de chuva",
+ "note": "A raindrop of the weather (#304/#308). Not played: frames 1, 2 and 3 are the short, medium and long drop (the tail grows with the way travelled from the top point, the origin). The game moves a pool of them over the screen; length by rain rate; the slanted one (flipped for wind the other way) in wind.",
+ "frames": 5,
+ "fps": 10,
+ "canvas": [
+  8,
+  20
+ ],
+ "origin": [
+  3.5,
+  2
+ ],
+ "burst": true,
+ "colors": [
+  "@agua-brilho+1"
+ ],
+ "layers": [
+  {
+   "count": 1,
+   "life": 5,
+   "velocity": [
+    0,
+    5
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "streak",
+   "stretch": 20,
+   "fade": false,
+   "lit": false
+  }
+ ]
+}

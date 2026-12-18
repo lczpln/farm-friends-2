@@ -31,6 +31,11 @@ export class AmbientLife {
     this.dust = new SunDust(scene, pieces)
   }
 
+  /** Leaves fall more often in wind (#304): this many times as often as in calm air. */
+  setWind(leafRate: number): void {
+    this.leaves.wind = leafRate
+  }
+
   /** A blow on a trunk shakes a few leaves loose from its crown. */
   shakeLoose(tree: Phaser.GameObjects.Image): void {
     this.leaves.shakeLoose(tree)

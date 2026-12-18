@@ -5,6 +5,7 @@ import { DEPTH } from '../constants/depth'
 import { GroundBanks } from './GroundBanks'
 import { GroundFade } from './GroundFade'
 import type { GroundBanksData } from './groundBankCells'
+import { wetSweepOf } from './weatherLook'
 
 /** Cells around a changed cell whose borders change with it (its corners are theirs too). */
 const NEIGHBOURHOOD = 1
@@ -26,7 +27,7 @@ export class GroundLayer {
   private readonly shownWater: Uint8Array
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     mapKey: string,
     private readonly ground: Ground,
     tilesetTextureKey: string,
@@ -65,6 +66,28 @@ export class GroundLayer {
         this.banks.refresh(u + du, v + dv)
       }
     }
+  }
+
+  /**
+   * Redraws cells the weather changed (#304): the ones that got wetter turn one by one in a random order over
+   * `spanMs` (rain reaching the farm), the rest at once. Water is the cell's own state, so a cell turning wet lays
+   * only itself: its neighbours keep the look they show.
+   */
+  sweep(cells: readonly { u: number; v: number }[], spanMs: number): void {
+    const wetter = cells.filter(
+      ({ u, v }) =>
+        this.ground.contains(u, v) && this.ground.waterAt(u, v) > this.shownWater[v * this.ground.width + u]!,
+    )
+    for (const cell of cells) if (!wetter.includes(cell)) this.refresh(cell.u, cell.v)
+    for (const { cell, delayMs } of wetSweepOf(wetter, spanMs, Math.random)) {
+      this.scene.time.delayedCall(delayMs, () => this.layWater(cell.u, cell.v))
+    }
+  }
+
+  /** Lays one cell with the water it has now (its corners and neighbours unchanged). */
+  private layWater(u: number, v: number): void {
+    this.shownWater[v * this.ground.width + u] = this.ground.waterAt(u, v)
+    this.lay(u, v)
   }
 
   private lay(u: number, v: number): void {

@@ -20,6 +20,7 @@ import {
   type LightLook,
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
+import { CLOUD_LIGHT } from '../constants/weather'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import {
@@ -81,6 +82,8 @@ export interface LightingState {
 }
 
 /** Golden ratio step: spreads flicker phases so neighbouring flames never pulse together. */
+/** Steps of the cloud dim (#304), so a sky easing in redraws the light map only now and then. */
+const CLOUD_DIM_STEPS = 32
 const PHASE_STEP = 0.618
 
 /**
@@ -125,6 +128,8 @@ export class WorldLighting {
   private readonly atmosphere: Atmosphere
   /** The pieces lit by their normal maps: the hour's sun and the lamps. */
   private readonly pieceLighting: PieceLighting
+  /** How far the hour's colour goes to the cloud grey (#304, the weather's say), 0 under a clear sky. */
+  private cloudDim = 0
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
   readonly hour: AmbientHour = { minute: 0, lights: 0 }
 
@@ -226,11 +231,27 @@ export class WorldLighting {
     }
   }
 
+  /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour. */
+  setCloud(dim: number): void {
+    this.cloudDim = dim
+  }
+
+  /** The air over the map: the weather drifts and thins its cloud shadows (#304). */
+  get air(): Atmosphere {
+    return this.atmosphere
+  }
+
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     const minute = this.fixedMinute ?? brazilMinuteOfDay(now)
-    const { colour, lights } = daylightAt(minute, this.keys, this.daylight)
-    const glow = this.glowShare === 1 ? this.daylight.glow : mixColour(0, this.daylight.glow, this.glowShare)
+    const daylight = daylightAt(minute, this.keys, this.daylight)
+    const { lights } = daylight
+    // Clouds dim the hour's colour toward a cool grey and hide the low sun's glow (#304); in steps of 1/32, so an
+    // easing sky redraws the map a few times, not every frame.
+    const dim = Math.round(this.cloudDim * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
+    const colour = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
+    const sunGlow = dim === 0 ? this.daylight.glow : mixColour(this.daylight.glow, 0, dim)
+    const glow = this.glowShare === 1 ? sunGlow : mixColour(0, sunGlow, this.glowShare)
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
     this.hour.lights = lights

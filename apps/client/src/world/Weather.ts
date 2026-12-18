@@ -1,0 +1,163 @@
+import type { Ground, SkyReading } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { CLOUD_SHADOW } from '../constants/atmosphere'
+import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, PUDDLES, RAIN_DROPS, type WeatherKind } from '../constants/weather'
+import type { AmbientLife } from './AmbientLife'
+import { FogBands } from './FogBands'
+import type { GrassBends } from './GrassBends'
+import { Lightning } from './Lightning'
+import { RainDrops } from './RainDrops'
+import type { SkyWatch } from './SkyWatch'
+import { WeatherGround } from './WeatherGround'
+import {
+  cloudDimOf,
+  dewShareAt,
+  dropCountOf,
+  fogShareAt,
+  frostShareAt,
+  leafRateOf,
+  rainBandOf,
+  swaySpeedOf,
+  weatherKindOf,
+  windKmh,
+  windOnScreen,
+} from './weatherLook'
+import { WindSway } from './WindSway'
+import type { WorldBounds } from './worldBounds'
+import type { WorldLighting } from './WorldLighting'
+
+/** A clear calm sky: what is drawn until the server says otherwise (a room with no weather says nothing). */
+const CLEAR_SKY: SkyReading = {
+  rainMm: 0,
+  cloud: 0,
+  temperature: 20,
+  humidity: 0.5,
+  windU: 0,
+  windV: 0,
+  fog: 0,
+  storm: 0,
+  dew: 0,
+  frost: 0,
+}
+/** Drops come and go this many a second, so a shower builds and thins instead of switching. */
+const DROPS_PER_SECOND = 60
+
+/** What the place's world gives the weather to move. */
+export interface WeatherParts {
+  scene: Phaser.Scene
+  sky: SkyWatch
+  bounds: WorldBounds
+  pieces: readonly Phaser.GameObjects.Image[]
+  lighting: WorldLighting
+  grass: GrassBends
+  ambient: AmbientLife
+  /** The ground the rime, puddles and dew lie on. */
+  ground: Ground
+}
+
+/** What the weather shows now (debug API, scripted checks). */
+export interface WeatherState {
+  kind: WeatherKind
+  drops: number
+  puddles: number
+  flashes: number
+  cloudDim: number
+  debug: boolean
+}
+
+/**
+ * The server's sky drawn over a place (#304, farm and village alike): clouds dim the light and drift their shadows on
+ * the wind, grass and crowns sway with it, rain falls and splashes and leaves puddles, a storm flashes, fog lies low at
+ * dawn, frost whitens the ground and dew glints on the plots. Looks only: the soil gets wet from the server's tick
+ * (GroundLayer.sweep), never from here.
+ */
+export class Weather {
+  private readonly rain: RainDrops
+  private readonly onGround: WeatherGround
+  private readonly fog: FogBands
+  private readonly lightning: Lightning
+  private readonly sway: WindSway
+  private cloudDim = 0
+  private drops = 0
+  private lastRainAt: number | undefined
+  private kind: WeatherKind = 'limpo'
+
+  constructor(private readonly parts: WeatherParts) {
+    const { scene } = parts
+    this.rain = new RainDrops(scene)
+    this.onGround = new WeatherGround(scene, parts.ground)
+    this.fog = new FogBands(scene, parts.bounds)
+    this.lightning = new Lightning(scene)
+    this.sway = new WindSway(parts.pieces)
+  }
+
+  /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows. */
+  update(deltaMs: number, now: number, minute: number): void {
+    const { sky, lighting, grass, ambient, scene } = this.parts
+    const reading = sky.reading ?? CLEAR_SKY
+    const morning = sky.debugMinute ?? minute
+    this.kind = weatherKindOf(reading)
+    const storm = this.kind === 'tempestade'
+    // The server's sky moves once a game hour: ease the light into it instead of cutting.
+    const easeStep = deltaMs / CLOUD_LIGHT.easeMs
+    const dim = cloudDimOf(reading)
+    this.cloudDim += Math.max(-easeStep, Math.min(easeStep, dim - this.cloudDim))
+    lighting.setCloud(this.cloudDim)
+
+    const kmh = windKmh(reading)
+    const wind = windOnScreen(reading)
+    const cloudSpeed = Math.max(
+      Math.hypot(CLOUD_SHADOW.velocity.x, CLOUD_SHADOW.velocity.y),
+      kmh * CLOUD_SHADOWS.pxPerKmh,
+    )
+    const toward = kmh === 0 ? calmDrift() : wind
+    const cloud = Math.min(1, reading.cloud)
+    lighting.air.setSky(
+      toward.x * cloudSpeed,
+      toward.y * cloudSpeed,
+      CLOUD_SHADOWS.clearShare + (1 - CLOUD_SHADOWS.clearShare) * cloud,
+      CLOUD_SHADOWS.clearAlpha + (CLOUD_SHADOWS.fullAlpha - CLOUD_SHADOWS.clearAlpha) * cloud,
+    )
+    const swaySpeed = swaySpeedOf(kmh, storm)
+    this.sway.setSpeed(swaySpeed)
+    grass.wind = swaySpeed
+    ambient.setWind(leafRateOf(kmh))
+
+    const target = dropCountOf(reading.rainMm)
+    const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000
+    this.drops += Math.max(-dropStep, Math.min(dropStep, target - this.drops))
+    const lean = kmh >= RAIN_DROPS.leanFromKmh && wind.x !== 0 ? Math.sign(wind.x) : 0
+    this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean })
+
+    if (reading.rainMm >= PUDDLES.formFromMm) this.lastRainAt = now
+    this.onGround.update(
+      {
+        frost: frostShareAt(reading.frost, morning),
+        dew: dewShareAt(reading.dew, morning),
+        sinceRainMs: this.lastRainAt === undefined ? undefined : now - this.lastRainAt,
+      },
+      scene.time.now,
+    )
+    const fogDrift = kmh * FOG.pxPerKmh
+    this.fog.update(fogShareAt(reading.fog, morning), wind.x * fogDrift, wind.y * fogDrift, deltaMs)
+    this.lightning.update(storm, scene.time.now)
+  }
+
+  state(): WeatherState {
+    return {
+      kind: this.kind,
+      drops: this.rain.count,
+      puddles: this.onGround.puddlesShown,
+      flashes: this.lightning.count,
+      cloudDim: this.cloudDim,
+      debug: this.parts.sky.isDebug,
+    }
+  }
+}
+
+/** In calm air the clouds keep the slow drift they always had (beauty pass step 3). */
+function calmDrift(): { x: number; y: number } {
+  const { x, y } = CLOUD_SHADOW.velocity
+  const length = Math.hypot(x, y)
+  return { x: x / length, y: y / length }
+}

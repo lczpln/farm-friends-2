@@ -1,0 +1,85 @@
+{
+ "id": "neblina",
+ "label": "Neblina",
+ "note": "A soft band of fog lying low at dawn over the river and the valleys (#304/#308), looped: the puffs swell and thin slowly. The game lays a few bands over the ground, drifts them with the wind and fades them out by mid-morning.",
+ "frames": 16,
+ "fps": 4,
+ "canvas": [
+  200,
+  64
+ ],
+ "origin": [
+  100,
+  36
+ ],
+ "seed": 11,
+ "colors": [
+  "@algodao+1"
+ ],
+ "layers": [
+  {
+   "count": 14,
+   "life": 16,
+   "emit": {
+    "line": [
+     [
+      34,
+      38
+     ],
+     [
+      166,
+      38
+     ]
+    ]
+   },
+   "velocity": [
+    0.4,
+    0
+   ],
+   "spread": [
+    0.1,
+    0.05
+   ],
+   "radius": [
+    13,
+    18,
+    13
+   ],
+   "sizeVary": 0.4,
+   "shape": "blob",
+   "wobble": 0.15,
+   "fade": 0.4,
+   "lit": false
+  },
+  {
+   "count": 8,
+   "life": 16,
+   "emit": {
+    "line": [
+     [
+      54,
+      30
+     ],
+     [
+      146,
+      30
+     ]
+    ]
+   },
+   "velocity": [
+    -0.3,
+    0
+   ],
+   "radius": [
+    10,
+    13,
+    10
+   ],
+   "sizeVary": 0.4,
+   "shape": "blob",
+   "wobble": 0.15,
+   "fade": 0.4,
+   "lit": false
+  }
+ ]
+}

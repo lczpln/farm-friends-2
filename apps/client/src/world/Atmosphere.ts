@@ -35,6 +35,16 @@ interface Cloud {
 export class Atmosphere {
   private readonly vignette: Phaser.GameObjects.Image
   private readonly clouds: Cloud[] = []
+  /** How far the clouds have drifted (world px), moved each frame by the wind (setSky). */
+  private readonly travel = { x: 0, y: 0 }
+  private lastMs: number | undefined
+  /** The weather's say (#304): drift velocity (world px/s), share of the clouds shown and their opacity scale. */
+  private readonly sky = {
+    velocityX: CLOUD_SHADOW.velocity.x as number,
+    velocityY: CLOUD_SHADOW.velocity.y as number,
+    shown: 1,
+    alphaScale: 1,
+  }
 
   /** `shadowTop`: cloud shadows are cut above this y (a screen scene's sky band ends there). */
   constructor(
@@ -56,35 +66,36 @@ export class Atmosphere {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off(Phaser.Scale.Events.RESIZE, onResize))
   }
 
+  /**
+   * The weather over the map (#304): clouds drift at (velocityX, velocityY) world px a second, `shown` is the share of
+   * them in the sky (0..1) and `alphaScale` how dark their shadows are against the calm look.
+   */
+  setSky(velocityX: number, velocityY: number, shown: number, alphaScale: number): void {
+    this.sky.velocityX = velocityX
+    this.sky.velocityY = velocityY
+    this.sky.shown = shown
+    this.sky.alphaScale = alphaScale
+  }
+
   /** Once a frame: `night` is how far the night lights are up (0 by day, 1 at full night). */
   update(night: number): void {
     this.vignette.setAlpha(VIGNETTE.dayStrength + (VIGNETTE.nightStrength - VIGNETTE.dayStrength) * night)
     const day = 1 - night
-    const seconds = this.scene.time.now / MS_PER_SECOND
+    const ms = this.scene.time.now
+    const seconds = this.lastMs === undefined ? 0 : (ms - this.lastMs) / MS_PER_SECOND
+    this.lastMs = ms
+    this.travel.x += this.sky.velocityX * seconds
+    this.travel.y += this.sky.velocityY * seconds
+    const shownCount = Math.round(this.clouds.length * this.sky.shown)
     const { x, y, width, height } = this.bounds
-    for (const cloud of this.clouds) {
-      cloud.sprite.setVisible(day > 0).setAlpha(CLOUD_SHADOW.alpha * day)
-      if (day === 0) continue
+    for (const [n, cloud] of this.clouds.entries()) {
+      const visible = day > 0 && n < shownCount
+      cloud.sprite.setVisible(visible).setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale))
+      if (!visible) continue
       // Whole pixels, so the shadow's dither never shimmers as it slides.
       cloud.sprite.setPosition(
-        Math.round(
-          driftAt(
-            cloud.startX,
-            CLOUD_SHADOW.velocity.x,
-            seconds,
-            x - cloud.sprite.width,
-            width + cloud.sprite.width * 2,
-          ),
-        ),
-        Math.round(
-          driftAt(
-            cloud.startY,
-            CLOUD_SHADOW.velocity.y,
-            seconds,
-            y - cloud.sprite.height,
-            height + cloud.sprite.height * 2,
-          ),
-        ),
+        Math.round(driftAt(cloud.startX, 1, this.travel.x, x - cloud.sprite.width, width + cloud.sprite.width * 2)),
+        Math.round(driftAt(cloud.startY, 1, this.travel.y, y - cloud.sprite.height, height + cloud.sprite.height * 2)),
       )
       this.cutAboveGround(cloud)
     }

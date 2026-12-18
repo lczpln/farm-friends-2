@@ -1,0 +1,15 @@
+{
+ "id": "chuva-respingo",
+ "label": "Respingo de chuva",
+ "note": "Where a raindrop hits the ground (#304/#308): a small flat ring and two or three droplets, once. Smaller than the can's splash (respingo).",
+ "frames": 5,
+ "fps": 16,
+ "canvas": [18, 12],
+ "origin": [9, 8],
+ "burst": true,
+ "colors": ["@agua-brilho+1", "@agua-brilho"],
+ "layers": [
+  { "count": 1, "life": 4, "speed": [0, 0], "radius": [1.5, 5], "shape": "ring", "thick": 1, "flat": 0.5, "fade": 0.5, "lit": false },
+  { "count": 3, "life": 4, "speed": [1.4, 2], "angle": [-150, -30], "gravity": 0.45, "radius": [0.7, 0.6], "shape": "dot", "fade": 0.4, "lit": false }
+ ]
+}
