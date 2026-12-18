@@ -251,8 +251,14 @@ describe('upgradePlayerDoc', () => {
     ])
   })
 
-  it('upgrades a version 24 doc: the miner is on the first floor (#183)', () => {
-    const v24: Record<string, unknown> = { ...playedDoc(), v: 24, mine: { day: 3, hits: { '1:2': 1 } } }
-    expect(upgradePlayerDoc(v24).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1 })
+  it('upgrades a version 24 doc: no suggested neighbour picked yet (#337)', () => {
+    const v24: Record<string, unknown> = { ...playedDoc(), v: 24 }
+    delete v24.trail
+    expect(upgradePlayerDoc(v24).trail).toEqual({ day: 0, ids: [] })
+  })
+
+  it('upgrades a version 25 doc: the miner is on the first floor (#183)', () => {
+    const v25: Record<string, unknown> = { ...playedDoc(), v: 25, mine: { day: 3, hits: { '1:2': 1 } } }
+    expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1 })
   })
 })
