@@ -1,43 +1,56 @@
-import { doorCentre, farmOfGateDoor, tileToWorld, vec2, type GameMap, type Vec2 } from '@ff2/shared'
+import { doorCentre, farmOfGateDoor, tileToWorld, vec2, type GameMap, type TrailGate, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { GATE_TAG } from '../constants/trail'
-import { PaperTag } from '../ui/PaperTag'
-import { shortName } from './gateTagName'
+import { GateTag } from './GateTag'
 
-interface GateTag {
-  tag: PaperTag
+interface PlacedTag {
+  tag: GateTag
   /** The gate's middle on the ground (tiles). */
   at: Vec2
+  farm: string
 }
 
 /**
- * The farm's name over every neighbour's gate on the trail (#337), on a villager's paper tag: it fades in as the farmer
- * walks up to the gate and out as they walk on, so a long trail never reads as a wall of labels.
+ * The living name tags over every neighbour's gate on the trail (#337): each springs up as the farmer walks up to its
+ * gate and folds as they walk on, so a long trail never reads as a wall of labels; the nearest stands a little higher.
  */
 export class GateTags {
-  private readonly tags: GateTag[] = []
+  private readonly tags: PlacedTag[] = []
 
-  constructor(scene: Phaser.Scene, map: GameMap) {
+  constructor(scene: Phaser.Scene, map: GameMap, gates: readonly TrailGate[]) {
     for (const door of map.doors) {
       const farm = farmOfGateDoor(door.name)
-      if (farm === null) continue
+      const gate = farm === null ? undefined : gates.find((candidate) => candidate.farm === farm)
+      if (!gate) continue
       const at = doorCentre(door)
-      const tag = new PaperTag(scene, shortName(farm), DEPTH.names, GATE_TAG.padX, GATE_TAG.padY)
       const foot = tileToWorld(at.x, at.y, vec2())
-      tag.placeFoot(foot.x, foot.y - GATE_TAG.liftPx)
-      this.tags.push({ tag, at })
+      const tag = new GateTag(scene, gate, foot.x, foot.y - GATE_TAG.liftPx, DEPTH.names)
+      this.tags.push({ tag, at, farm: gate.farm })
     }
   }
 
-  /** Fades each tag by how far the farmer stands from its gate; all fade while bubbles are open (they sit there). */
-  update(farmer: Vec2, bubblesOpen: boolean): void {
-    for (const { tag, at } of this.tags) {
-      const distance = Math.hypot(at.x - farmer.x, at.y - farmer.y)
-      const span = GATE_TAG.hideTiles - GATE_TAG.showTiles
-      const near = Math.min(1, Math.max(0, (GATE_TAG.hideTiles - distance) / span))
-      const target = bubblesOpen ? 0 : near
-      tag.fadeTowards(target, GATE_TAG.fadeStep)
+  /** The farms whose tags are up (scripted checks). */
+  get shownFarms(): string[] {
+    return this.tags.filter(({ tag }) => tag.isShown).map(({ farm }) => farm)
+  }
+
+  update(farmer: Vec2, bubblesOpen: boolean, timeMs: number): void {
+    let nearest: PlacedTag | undefined
+    let nearestDistance = Infinity
+    for (const placed of this.tags) {
+      const distance = this.distance(placed, farmer)
+      if (distance < nearestDistance) {
+        nearestDistance = distance
+        nearest = placed
+      }
     }
+    for (const placed of this.tags) {
+      placed.tag.update(this.distance(placed, farmer), placed === nearest, bubblesOpen, timeMs)
+    }
+  }
+
+  private distance(placed: PlacedTag, farmer: Vec2): number {
+    return Math.hypot(placed.at.x - farmer.x, placed.at.y - farmer.y)
   }
 }
