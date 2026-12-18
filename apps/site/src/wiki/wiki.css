@@ -763,8 +763,8 @@ tr:last-child td {
 .wk-moeda {
   --icone-k: 0.5;
   display: inline-block;
-  margin-inline: 3px 0;
-  vertical-align: -0.2em;
+  margin-inline: 4px 0;
+  vertical-align: -0.15em;
 }
 
 .wk-so-leitor {
