@@ -72,6 +72,8 @@ function street(corners: readonly Cell[], width = LANE_WIDTH): CellRect[] {
  */
 const MINE_DOOR_CELL: CellRect = { u0: 13, v0: 0, u1: 13, v1: 0 }
 const MINE_YARD: CellRect = { u0: 12, v0: 0, u1: 15, v1: 3 }
+/** The trodden earth runs on under the mouth, so the yard's earth reaches the opening (critic r1). */
+const MINE_APRON: CellRect = { u0: 12, v0: -1, u1: 14, v1: -1 }
 /**
  * The mouth's foot: its footprint (2.75 x 2.25 tiles, reaching a strip of bare ground in front of the drawn opening)
  * stops just short of the door cell's middle, so the opening stands right over the door.
@@ -132,6 +134,7 @@ const STREETS: readonly CellRect[] = [
   ]),
   // The Pátio da Lavra (#184, owner 2026-12-18): the serra lane widens into packed earth before the mine's mouth.
   MINE_YARD,
+  MINE_APRON,
 ]
 
 /**

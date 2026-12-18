@@ -124,6 +124,12 @@ export const CART_RIDE_FEEL = {
   seatBehind: 0.15,
   /** The hop out of the cart onto the floor. */
   hopOut: { crouchScaleY: 0.85, crouchMs: 80, flyMs: 260, lift: atDensity(10), landScaleY: 0.9, landMs: 120 },
+  /** The rails rattle the tub: it jumps up this much (px) on every rail joint, this often (tiles rolled). */
+  rattlePx: atDensity(1),
+  rattleEveryTiles: 0.35,
+  /** Dust kicked up at the wheels every this many tiles rolled, and a bigger puff where the cart stops. */
+  dustEveryTiles: 0.8,
+  stopDustScale: 1.4,
 } as const
 
 /** The farmer walks this close to the cart's foot to ride (tiles): clear of its footprint, inside the room's reach. */

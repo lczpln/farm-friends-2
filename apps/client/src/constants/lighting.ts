@@ -345,7 +345,8 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
   // A Lavra's open mouth (#184): a lantern on each post; the boarded mouth's (`mina-boca_fechada`) are out.
   'mina-boca': MOUTH_LANTERNS.flatMap(([x, y, groundY]): PieceLight[] => [
     { kind: 'lantern', x, y },
-    { kind: 'lanternGround', x, y: groundY },
+    // As wide as a street lamp's circle: the mouth is the yard's main light (critic r1).
+    { kind: 'lampGround', x, y: groundY },
   ]),
   // The village's street lamp: the lit lantern on top, its pool round the foot.
   poste: [
