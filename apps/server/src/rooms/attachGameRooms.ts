@@ -1,9 +1,19 @@
 import type { Server as HttpServer } from 'node:http'
 import { matchMaker } from '@colyseus/core'
 import { WebSocketTransport } from '@colyseus/ws-transport'
-import { FARM_ROOM_NAME, MINE_ROOM_NAME, ROOMS_WS_PATH, VILLAGE_ROOM_NAME, type PlayerId } from '@ff2/shared'
+import {
+  FARM_ROOM_NAME,
+  MINE_ROOM_NAME,
+  ROOMS_WS_PATH,
+  TRAIL_ROOM_NAME,
+  VILLAGE_ROOM_NAME,
+  type PlayerId,
+  type TrailGate,
+} from '@ff2/shared'
 import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions, type SeatAuth } from './FarmRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
+import type { TrailMapBuilder } from './trailMaps'
+import { trailRoomWith, type TrailRoomOptions } from './TrailRoom'
 import { villageRoomWith } from './VillageRoom'
 
 /** A seat in a room, handed to the client to connect with (Colyseus' seat reservation). */
@@ -17,6 +27,8 @@ export interface GameRooms {
   seatInVillage: (auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat on a floor of the mine (a copy with room, a new one when all are full). */
   seatInMine: (auth: SeatAuth, floor: number) => Promise<SeatReservation>
+  /** Opens the player's trail built from these gates and reserves its one seat (a new room every time, #337). */
+  seatOnTrail: (auth: SeatAuth, gates: TrailGate[]) => Promise<SeatReservation>
   /** Closes every room and connection (the store is flushed by the caller afterwards). */
   close: () => Promise<void>
 }
@@ -26,11 +38,15 @@ export interface GameRooms {
  * of Colyseus is used: seats are handed out by our HTTP routes (which know the session), so Colyseus' own HTTP
  * matchmaking routes are never bound and Fastify keeps every request.
  */
-export async function attachGameRooms(server: HttpServer, deps: FarmRoomDeps): Promise<GameRooms> {
+export async function attachGameRooms(
+  server: HttpServer,
+  deps: FarmRoomDeps & { buildTrailMap: TrailMapBuilder },
+): Promise<GameRooms> {
   await matchMaker.setup()
   matchMaker.defineRoomType(FARM_ROOM_NAME, farmRoomWith(deps)).filterBy(['ownerId'])
   matchMaker.defineRoomType(VILLAGE_ROOM_NAME, villageRoomWith(deps))
   matchMaker.defineRoomType(MINE_ROOM_NAME, mineRoomWith(deps)).filterBy(['floor'])
+  matchMaker.defineRoomType(TRAIL_ROOM_NAME, trailRoomWith(deps))
   await matchMaker.accept()
   const transport = new WebSocketTransport().attachToServer(server, {
     filter: (request) => request.url?.startsWith(`${ROOMS_WS_PATH}/`) ?? false,
@@ -59,6 +75,10 @@ export async function attachGameRooms(server: HttpServer, deps: FarmRoomDeps): P
     seatInMine: async (auth, floor) => {
       const options: MineRoomOptions = { floor }
       return matchMaker.reserveSeatFor(await openOrCreate(MINE_ROOM_NAME, `mine:${floor}`, options), {}, auth)
+    },
+    seatOnTrail: async (auth, gates) => {
+      const options: TrailRoomOptions = { gates }
+      return matchMaker.reserveSeatFor(await matchMaker.createRoom(TRAIL_ROOM_NAME, options), {}, auth)
     },
     close: async () => {
       await matchMaker.gracefullyShutdown()

@@ -17,6 +17,8 @@ const SCENE_OF_MAP: Readonly<Record<MapId, string>> = {
   farm: SCENE_KEY.farm,
   vila: SCENE_KEY.village,
   mina: SCENE_KEY.mine,
+  // No door leads to the trail until its scene lands (#337, part 3b); the farm is where a lost player goes home.
+  trilha: SCENE_KEY.farm,
 }
 
 /** The door a `door:<name>` bubble target points at. */

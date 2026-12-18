@@ -1,7 +1,7 @@
 import type { Biome } from '../account/biomes'
 
 /** The game's maps (file names in maps/ without .tmj) and the spawns their doors lead to. */
-export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina' } as const
+export const MAP_ID = { farm: 'farm', village: 'vila', mine: 'mina', trail: 'trilha' } as const
 export type MapId = (typeof MAP_ID)[keyof typeof MAP_ID]
 
 /**
