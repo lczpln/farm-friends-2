@@ -2,8 +2,14 @@ import { SOIL_WATER, cropById, type PlotView } from '@ff2/shared'
 import { ACTION, type ActionId } from '../constants/interaction'
 import { isWildAction } from '../constants/wilds'
 
-/** What a visitor may do on a friend's farm: walk, fish, take with Pegar (#191) and go home. */
-const VISITOR_ACTIONS: ReadonlySet<ActionId> = new Set([ACTION.walk, ACTION.fish, ACTION.steal, ACTION.goHome])
+/** What a visitor may do on a friend's farm: walk, fish, take with Pegar (#191), go home and read a repair's name (#272). */
+const VISITOR_ACTIONS: ReadonlySet<ActionId> = new Set([
+  ACTION.walk,
+  ACTION.fish,
+  ACTION.steal,
+  ACTION.goHome,
+  ACTION.repairInfo,
+])
 
 /** On a friend's farm every other bubble is the owner's, shown with a padlock so the rule is seen (#405, #439). */
 export function isLockedOnVisit(action: ActionId): boolean {

@@ -4,6 +4,7 @@ import { gardenFencePieces } from '../farming/gardenFence'
 import type { Ground } from '../ground/Ground'
 import type { GameMap } from '../maps/GameMap'
 import type { EpochMs, GardenSize, PlayerDoc } from '../player/PlayerDoc'
+import { isBridgeOpen } from '../repairs/repairPieces'
 import { blockFarmGround } from '../wilds/wildCollision'
 import { grownPieces, placeOfWild, standingPieceOf, wildNow, type WildSpots } from '../wilds/wildSpots'
 
@@ -42,5 +43,6 @@ export function blockLaidOutGround(
     },
     grownPieces(doc, wilds, now),
     fence,
+    isBridgeOpen(doc.repairs),
   )
 }

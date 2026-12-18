@@ -221,6 +221,8 @@ export interface FarmRoomView {
   gardenRows: number
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
+  /** The owner's RepairsView as JSON (#272): each repair piece in the owner's state. */
+  repairs: string
   /** Friends may take from the owner's ripe plots now: past their first days and under the day's cap (#191). */
   robbable: boolean
 }

@@ -68,6 +68,7 @@ import { bagSeeds } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import type { FarmChest } from './FarmChest'
+import { RepairPieces } from './RepairPieces'
 
 /** The mailbox's bubbles target (#289). */
 /** Locked bubbles whose usual icon turns into a blank disc when greyed (a coin): the thing itself instead (#439). */
@@ -121,6 +122,8 @@ export interface FarmTouchParts {
   mailbox: () => FarmMailbox | undefined
   /** The owner's Baú beside the house (#410). */
   chest: () => FarmChest | undefined
+  /** Tio Cedinho's broken pieces on the farm (#272). */
+  repairs: () => RepairPieces | undefined
   /** Thefts between friends (#191): a visitor's Pegar, the owner's catch. */
   thefts: () => FarmThefts | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
@@ -317,6 +320,10 @@ export class FarmTouch {
     } else if (choice.action === ACTION.letters) p.walkTo(choice.tile.x, choice.tile.y, () => p.mailbox()?.showList())
     else if (choice.action === ACTION.chest) p.walkTo(choice.tile.x, choice.tile.y, () => p.sites.openChest())
     else if (choice.action === ACTION.steal) this.goSteal(cellOf(choice.tile.x, choice.tile.y))
+    else if (choice.action === ACTION.repairInfo) {
+      const repair = RepairPieces.repairOfTarget(choice.target)
+      if (repair) p.repairs()?.open(repair)
+    }
   }
 
   /**
@@ -466,6 +473,11 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    const repair = RepairPieces.repairOfTarget(target.target)
+    if (repair) {
+      const bubble = this.parts.repairs()?.bubbleOf(repair)
+      if (bubble) extras[ACTION.repairInfo] = bubble
+    }
     for (const action of target.actions) {
       if (this.lockedOnVisit(action)) extras[action] = { locked: true, iconId: LOCKED_ICON_ON_VISIT[action] }
     }

@@ -17,6 +17,7 @@ import {
   GROUND_TERRAIN,
   MAP_ID,
   MAP_SPAWN,
+  BRIDGE_ZONE_KIND,
   ZONE_KIND,
   fenceCellsOfEveryStep,
   type FarmMapFile,
@@ -67,6 +68,35 @@ const STREAM_LINE: readonly (readonly [number, number, number])[] = [
   [6.5, 33, 1.3],
   [6.5, 37, 1.3],
 ]
+/**
+ * The plain farm's creek (#272, a default of the issue, not the owner's): a farm without a river still needs water under
+ * its bridge. Narrow, in the back corner beyond the house: in from the top edge, out by the left one. Not fishable.
+ */
+const CREEK_LINE: readonly (readonly [number, number, number])[] = [
+  [2.9, -1, 1],
+  [2.9, 5, 1],
+  [1.5, 9, 1],
+  [-1, 10.5, 1],
+]
+
+/**
+ * The broken pieces of Tio Cedinho's repairs (#271, #272), as tile objects at their broken look; the farm swaps each to
+ * the doc's level. Only pieces whose art exists stand here; #278 brings the estufa, bica, monjolo, forno, engenho and
+ * viveiro. The bridge's deck is water blocked until it is repaired (a `ponte` zone instead of the water's collision).
+ */
+interface Bridge {
+  /** The ponte piece's foot (tiles). */
+  foot: readonly [number, number]
+  /** The water cells its deck crosses: a walkable strip once repaired. */
+  deck: CellRect
+}
+const BRIDGE: Readonly<Record<FarmMapFile, Bridge>> = {
+  [FARM_MAP_FILE.plain]: { foot: [3, 2.5], deck: { u0: 2, v0: 2, u1: 3, v1: 2 } },
+  [FARM_MAP_FILE.river]: { foot: [6, 18.5], deck: { u0: 5, v0: 18, u1: 6, v1: 18 } },
+}
+/** The broken run of fence beside the farm gate (the dog comes once it is mended). */
+const BROKEN_FENCE: Placed = ['cerca-quebrada', 10.35, MAP_SIZE_TILES - 0.5]
+
 /** Trees on the stream's far side, so the camera sees woods beyond the water, not the map's edge (rio farms only). */
 const FAR_BANK_GREENERY: readonly Placed[] = [
   ['pinheiro', 2.5, 16.5],
@@ -329,11 +359,11 @@ function layGround(water: readonly [number, number][]): Ground {
   return ground
 }
 
-/** Whether a point lies in the stream: within the line's half width (eased between its points) of the centre line. */
-function inStream(u: number, v: number): boolean {
-  for (let i = 1; i < STREAM_LINE.length; i++) {
-    const [au, av, aw] = STREAM_LINE[i - 1]!
-    const [bu, bv, bw] = STREAM_LINE[i]!
+/** Whether a point lies in the water: within the line's half width (eased between its points) of the centre line. */
+function inWaterLine(line: typeof STREAM_LINE, u: number, v: number): boolean {
+  for (let i = 1; i < line.length; i++) {
+    const [au, av, aw] = line[i - 1]!
+    const [bu, bv, bw] = line[i]!
     const du = bu - au
     const dv = bv - av
     const t = Math.max(0, Math.min(1, ((u - au) * du + (v - av) * dv) / (du * du + dv * dv)))
@@ -343,12 +373,12 @@ function inStream(u: number, v: number): boolean {
   return false
 }
 
-/** The stream's cells on the map. Throws if it comes nearer the path or the field than the grass gap allows. */
-function streamCells(): [number, number][] {
+/** A water line's cells on the map. Throws if it comes nearer the path or the field than the grass gap allows. */
+function waterCells(line: typeof STREAM_LINE): [number, number][] {
   const cells: [number, number][] = []
   for (let v = 0; v < MAP_SIZE_TILES; v++) {
     for (let u = 0; u < MAP_SIZE_TILES; u++) {
-      if (inStream(u + 0.5, v + 0.5)) cells.push([u, v])
+      if (inWaterLine(line, u + 0.5, v + 0.5)) cells.push([u, v])
     }
   }
   const gap = STREAM_GRASS_GAP_CELLS
@@ -425,17 +455,33 @@ function bankDecor(water: readonly [number, number][], others: readonly Placed[]
   return decor
 }
 
-function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
+/** A water's runs without the bridge's deck cells (the deck is blocked only while the bridge is broken). */
+function runsBesideDeck(water: readonly [number, number][], deck: CellRect): CellRect[] {
+  return rowRuns(water.filter(([u, v]) => !inRect(deck, u, v)))
+}
+
+/**
+ * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
+ * in the list and new pieces (the repairs') go last. The plain farm's creek clears no piece (checked).
+ */
+function writeMap(file: FarmMapFile, stream: readonly [number, number][], creek: readonly [number, number][]): void {
+  const water = [...stream, ...creek]
   const ground = layGround(water)
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
-  const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
-  const standing = [...YARD, ...greenery, ...CLEARABLES].filter(clearOfWater(water))
-  const bank = bankDecor(water, standing)
-  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
-  for (const run of rowRuns(water)) {
+  const greenery = stream.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
+  const standing = [...YARD, ...greenery, ...CLEARABLES].filter(clearOfWater(stream))
+  if (!standing.every(clearOfWater(creek))) throw new Error('the creek comes too near a piece')
+  const bank = bankDecor(stream, standing)
+  const bridge = BRIDGE[file]
+  const repairs: Placed[] = [BROKEN_FENCE, ['ponte_ruina', bridge.foot[0], bridge.foot[1]]]
+  const decor = decorPieces(ground, [...standing, ...bank, ...repairs])
+  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decor, ...repairs])
+  for (const run of runsBesideDeck(stream, bridge.deck)) {
     map.addCollision(run)
     map.addZone(STREAM_NAME, ZONE_KIND.water, run)
   }
+  for (const run of runsBesideDeck(creek, bridge.deck)) map.addCollision(run)
+  map.addZone(BRIDGE_ZONE_KIND, BRIDGE_ZONE_KIND, bridge.deck)
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
@@ -443,5 +489,5 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.write(`${file}.tmj`)
 }
 
-writeMap(FARM_MAP_FILE.plain, [])
-writeMap(FARM_MAP_FILE.river, streamCells())
+writeMap(FARM_MAP_FILE.plain, [], waterCells(CREEK_LINE))
+writeMap(FARM_MAP_FILE.river, waterCells(STREAM_LINE), [])

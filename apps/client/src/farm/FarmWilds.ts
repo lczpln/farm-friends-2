@@ -92,6 +92,8 @@ export interface WildHooks {
   fell?: (spot: WildSpot, image: Phaser.GameObjects.Image, standing: string) => void
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
+  /** Whether the bridge is mended (#272): its deck is walkable ground then. */
+  bridgeOpen?: () => boolean
 }
 
 /**
@@ -420,6 +422,7 @@ export class FarmWilds {
       },
       grown,
       this.hooks.fence?.() ?? [],
+      this.hooks.bridgeOpen?.() ?? false,
     )
   }
 }
