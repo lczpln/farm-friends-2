@@ -22,12 +22,15 @@ export type ToScreen = (world: Vec2) => ScreenPoint
 /**
  * What fishing draws (PROVISIONAL, in code; see constants/fishing.ts). In the world: the line, the bobber and the
  * bite's splash rings. On the screen, where the eye already is: the "!" over the farmer on a bite, the fight's ring on
- * the bobber with the hook bar and the tap's word under it, and the landed fish popping up over the farmer. Two
- * Graphics redrawn each frame while shown; nothing is allocated per frame.
+ * the bobber with the hook bar and the tap's word under it, and the landed fish popping up over the farmer. The tap burst
+ * has its own Graphics so the last hit can finish as the fish rises.
  */
 export class FishingView {
   private readonly world: Phaser.GameObjects.Graphics
   private readonly screen: Phaser.GameObjects.Graphics
+  private readonly burst: Phaser.GameObjects.Graphics
+  private readonly burstProgress = { t: 0 }
+  private tappedBeat?: Beat
   private readonly word: PaperLabel
   private readonly mark: PaperLabel
   private readonly catchLabel: PaperLabel
@@ -44,6 +47,10 @@ export class FishingView {
     // The bobber lies on the water, under everyone standing.
     this.world = scene.add.graphics().setDepth(DEPTH.groundMarkers)
     this.screen = scene.add.graphics().setScrollFactor(0).setDepth(UI_DEPTH)
+    this.burst = scene.add
+      .graphics()
+      .setScrollFactor(0)
+      .setDepth(UI_DEPTH + 1)
     this.word = new PaperLabel(scene)
     this.mark = new PaperLabel(scene)
     this.catchLabel = new PaperLabel(scene)
@@ -118,7 +125,7 @@ export class FishingView {
     g.lineStyle(FIGHT_VIEW.targetWidth, colours.target, FIGHT_VIEW.targetAlpha)
     g.strokeCircle(cx, cy, Math.round(RING_TARGET * ringRadius))
     const ring = fight.ringAt(timeMs)
-    if (ring !== null) {
+    if (ring !== null && fight.beat !== this.tappedBeat) {
       const alpha = fight.beat.vanish && ring < VANISH_FROM_RING ? FIGHT_VIEW.vanishAlpha : 1
       g.lineStyle(FIGHT_VIEW.ringWidth, this.ringColour(fight.beat), alpha)
       g.strokeCircle(cx, cy, Math.max(1, Math.round(ring * ringRadius)))
@@ -141,14 +148,64 @@ export class FishingView {
     }
   }
 
-  /** The word for a tap ("Perfeito!", "Errou"...) under the hook bar for a moment. */
-  showTap(result: TapResult): void {
+  /** Retire the shrinking ring on contact, leaving the next beat free to start on time. */
+  showTap(result: TapResult, beat: Beat): void {
     const text = TAP_WORDS[result]
     if (!text) return
     const { cx, cy } = this.fightCentre()
-    const { bar } = FIGHT_VIEW
+    this.tappedBeat = beat
+    const { bar, burst } = FIGHT_VIEW
+    const progress = this.burstProgress
+    this.scene.tweens.killTweensOf(progress)
+    progress.t = 0
+    this.drawBurst(cx, cy, result, 0)
+    this.scene.tweens.add({
+      targets: progress,
+      t: 1,
+      duration: burst.ms,
+      onUpdate: () => this.drawBurst(cx, cy, result, progress.t),
+      onComplete: () => this.burst.clear(),
+    })
     this.word.showAt(text, cx, this.barTop(cy) + bar.height + bar.border + FIGHT_VIEW.wordGap)
     this.wordLeftMs = FIGHT_VIEW.wordMs
+  }
+
+  private drawBurst(cx: number, cy: number, result: TapResult, t: number): void {
+    const { burst, ringRadius } = FIGHT_VIEW
+    const { pixel: p, green, glint, outline, miss } = burst
+    const g = this.burst.clear()
+    const radius = Math.round(RING_TARGET * ringRadius)
+    const hit = result === 'perfect' || result === 'good'
+    const alpha = Math.min(1, (1 - t) * 2.5)
+    g.lineStyle(6 * p, hit ? outline : FIGHT_VIEW.colours.barBack, alpha).strokeCircle(cx, cy, radius)
+    g.lineStyle(4 * p, hit ? green : miss, alpha).strokeCircle(cx, cy, radius)
+    if (hit) g.lineStyle(p, burst.highlight, alpha).strokeCircle(cx, cy, radius - p)
+    if (!hit) {
+      g.fillStyle(miss, alpha)
+      for (let i = -4; i <= 4; i++) {
+        g.fillRect(cx + (i - 1) * p, cy + (i - 1) * p, 3 * p, 3 * p)
+        g.fillRect(cx + (i - 1) * p, cy - (i + 1) * p, 3 * p, 3 * p)
+      }
+      return
+    }
+
+    const perfect = result === 'perfect'
+    const count = perfect ? burst.perfectCount : burst.goodCount
+    const travel = perfect ? burst.perfectTravel : burst.goodTravel
+    const distance = burst.start + travel * (1 - (1 - t) ** 3)
+    for (let i = 0; i < count; i++) {
+      const angle = (i * 2 * Math.PI) / count
+      const x = cx + Math.round(Math.cos(angle) * distance)
+      const y = cy + Math.round(Math.sin(angle) * distance)
+      g.fillStyle(outline, alpha).fillRect(x - 2 * p, y - p, 4 * p, 3 * p)
+      g.fillStyle(green, alpha).fillRect(x - 2 * p, y - 2 * p, 4 * p, 3 * p)
+      g.fillStyle(burst.highlight, alpha).fillRect(x - p, y - 2 * p, 2 * p, p)
+      if (perfect && i % 3 === 0) {
+        g.fillStyle(glint, alpha)
+        g.fillRect(x - p, y - 3 * p, 2 * p, 6 * p)
+        g.fillRect(x - 3 * p, y - p, 6 * p, 2 * p)
+      }
+    }
   }
 
   /**
@@ -191,6 +248,7 @@ export class FishingView {
   showFight(shown: boolean): void {
     this.screen.setVisible(shown)
     if (!shown) {
+      this.tappedBeat = undefined
       this.screen.clear()
       this.word.hide()
     }
