@@ -1,0 +1,94 @@
+import {
+  WORLD_CELLS,
+  cellAt,
+  WORLD_COLS,
+  createPlayerDoc,
+  defaultStarterLook,
+  weatherHourStart,
+  type PlayerDoc,
+  type WeatherHour,
+} from '@ff2/shared'
+import { describe, expect, it } from 'vitest'
+import { SoilFeed, type SoilSource } from './soilFeed'
+
+const POINT = { x: 2.5, y: 2.5 }
+const NOW_HOUR = 1000
+const NOW = weatherHourStart(NOW_HOUR) + 600_000
+
+const cell = cellAt(POINT)!
+const CELL_INDEX = cell.y * WORLD_COLS + cell.x
+
+/** A history row where the farm's cell has the given rain (mm) and every other cell is dry. */
+function row(hour: number, rainMm: number, cloud = 0): WeatherHour {
+  const fill = (value: number) => WORLD_CELLS.map(() => value)
+  const rain = fill(0)
+  rain[CELL_INDEX] = rainMm
+  return {
+    hour,
+    temperature: fill(34),
+    humidity: fill(0.2),
+    rainMm: rain,
+    cloud: fill(cloud),
+    wind: fill(1.5),
+    dew: fill(0),
+    frost: fill(0),
+    storm: fill(0),
+  }
+}
+
+function sourceOf(rows: WeatherHour[], memoryFrom: number): SoilSource {
+  return {
+    hour: NOW_HOUR,
+    hours: async (from, to) => rows.filter((r) => r.hour >= from && r.hour <= to),
+    recentHours: (from, to) => (from < memoryFrom ? undefined : rows.filter((r) => r.hour >= from && r.hour <= to)),
+  }
+}
+
+function docAt(soilHour: number): PlayerDoc {
+  const doc = createPlayerDoc({
+    id: 'p',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: POINT },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: NOW,
+  })
+  doc.soilHour = soilHour
+  return doc
+}
+
+describe('SoilFeed (#302)', () => {
+  it('says the next row after now for a farm never settled, with no hours', () => {
+    const feed = new SoilFeed(sourceOf([], 0), POINT, 'campo')
+    expect(feed.weather(docAt(0), NOW)).toEqual({ fromHour: NOW_HOUR + 1, hours: [] })
+  })
+
+  it('gives the rows the farm has not felt, up to the current hour, as rain and stretch for its cell', () => {
+    const rows = [row(996, 0), row(997, 2), row(998, 0, 0.9), row(999, 0), row(1000, 0)]
+    const feed = new SoilFeed(sourceOf(rows, 900), POINT, 'campo')
+    const soil = feed.weather(docAt(997), NOW)!
+    expect(soil.fromHour).toBe(997)
+    expect(soil.hours.map((hour) => hour.rain)).toEqual([true, false, false, false])
+  })
+
+  it('has nothing to say once the farm is up to date', () => {
+    const feed = new SoilFeed(sourceOf([row(1000, 0)], 900), POINT, 'campo')
+    expect(feed.weather(docAt(NOW_HOUR + 1), NOW)).toBeUndefined()
+  })
+
+  it('reads a backlog older than memory from the store when the room opens, and lets it go after', async () => {
+    const rows = [row(600, 3), row(601, 0), row(999, 0), row(1000, 0)]
+    const feed = new SoilFeed(sourceOf(rows, 990), POINT, 'campo')
+    const doc = docAt(600)
+    expect(feed.weather(doc, NOW)!.hours.every((hour) => !hour.rain)).toBe(true)
+    await feed.load(doc)
+    const soil = feed.weather(doc, NOW)!
+    expect(soil.hours[0]!.rain).toBe(true)
+    expect(soil.hours.length).toBe(401)
+    feed.release()
+    expect(feed.weather(doc, NOW)!.hours[0]!.rain).toBe(false)
+  })
+
+  it('tells nothing without a weather source', () => {
+    expect(new SoilFeed(undefined, POINT, 'campo').weather(docAt(5), NOW)).toBeUndefined()
+  })
+})

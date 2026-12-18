@@ -221,4 +221,10 @@ describe('upgradePlayerDoc', () => {
     expect(doc.chest).toHaveLength(20)
     expect(doc.inventory).toHaveLength(25)
   })
+
+  it('upgrades a version 21 doc: the soil was never settled by the weather, so the first settle only starts counting (#302)', () => {
+    const v21: Record<string, unknown> = { ...playedDoc(), v: 21 }
+    delete v21.soilHour
+    expect(upgradePlayerDoc(v21).soilHour).toBe(0)
+  })
 })
