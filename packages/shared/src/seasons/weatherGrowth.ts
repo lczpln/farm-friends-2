@@ -14,8 +14,6 @@ export const WEATHER_MEAN_HOURS = WEATHER_MEAN_DAYS * 24
 export const WET_WEEK_MM = 15
 /** After a frost the cell is cold until it is back above this temperature (°C). */
 export const FROST_THAW_ABOVE_C = 3
-/** A crop whose coldest comfortable temperature is at or under this shrugs a frost off (owner's pick, #303). */
-export const FROST_HARDY_MIN_C = 13
 
 /** What a crop needs to know of the sky at one game hour: the numbers of `growthHourAt`. */
 export interface GrowthHour {
@@ -56,7 +54,7 @@ export function growthHourAt(rowAt: (hour: number) => CellHour | undefined, hour
 
 /** The speed of a crop in this weather: the climate's fit, or the slowest while a frost holds a crop that is not hardy. */
 export function weatherSpeed(climate: CropClimate, hour: GrowthHour): number {
-  if (hour.frost && climate.minC > FROST_HARDY_MIN_C) return SEASON_SLOWEST
+  if (hour.frost && !climate.frostHardy) return SEASON_SLOWEST
   return climateSpeed(climate, hour.meanC, hour.wet)
 }
 

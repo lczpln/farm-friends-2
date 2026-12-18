@@ -79,11 +79,17 @@ const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hat
   algodao: [20, 30, true],
 }
 
+/**
+ * Crops that take a frost (owner 2026-12-18: marked one by one; a proposal from general agronomy, to be checked against
+ * Embrapa). The potato is not here: its leaves burn in frost although it likes the cold. The strawberry plant is, its flowers are not modelled.
+ */
+const FROST_HARDY: ReadonlySet<string> = new Set(['rabanete', 'alface', 'couve', 'cenoura', 'morango', 'cebola'])
+
 function climateOf(id: string): CropClimate {
   const row = CLIMATE[id]
   if (!row) throw new Error(`no climate for crop ${id}`)
   const [minC, maxC, hatesRain] = row
-  return { minC, maxC, hatesRain }
+  return { minC, maxC, hatesRain, frostHardy: FROST_HARDY.has(id) }
 }
 
 /** Seed item ids are the crop id with this prefix (the atelier icons follow it). */

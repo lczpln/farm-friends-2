@@ -12,11 +12,13 @@ import { growthHourAt, weatherSpeed } from './weatherGrowth'
 /**
  * The crops' balance holds when the weather replaces the monthly table (#303): over the weather year of #301 (seed 3,
  * one spin-up year, then the measured one), on the first block cell of each biome, the mean growth speed of all the
- * crops in each month stays within 0.1 of the old table's.
+ * crops in each month stays close to the old table's (summer within 0.1; winter up to 0.3 slower, owner's pick).
  */
 const SEED = 3
 const TEST_TIMEOUT_MS = 300_000
-const MAX_MONTH_DIFFERENCE = 0.1
+/** Owner 2026-12-18: the real sky's winter is about 6 °C colder than the old table, so it may be slower by this much, but never faster by more than the old 0.1. */
+const MAX_SLOWER_THAN_TABLE = 0.3
+const MAX_FASTER_THAN_TABLE = 0.1
 const SAMPLE_EVERY_HOURS = 6
 
 function simulateRows(): Record<Biome, CellHour[]> {
@@ -40,7 +42,7 @@ function simulateRows(): Record<Biome, CellHour[]> {
 
 describe('crops by the weather in the weather year (#303)', () => {
   it(
-    'keeps each biome month within 0.1 of the old monthly table, for the mean of all crops',
+    'keeps each biome month near the old monthly table for the mean of all crops: at most 0.3 slower (winter), 0.1 faster',
     () => {
       const rows = simulateRows()
       const yearStart = DAYS_PER_YEAR * HOURS_PER_DAY
@@ -65,7 +67,8 @@ describe('crops by the weather in the weather year (#303)', () => {
           report.push(
             `${biome} ${month + 1}: weather ${(weather / samples).toFixed(3)} table ${(table / samples).toFixed(3)}`,
           )
-          expect(Math.abs(difference), report.at(-1)).toBeLessThanOrEqual(MAX_MONTH_DIFFERENCE)
+          expect(difference, report.at(-1)).toBeGreaterThanOrEqual(-MAX_SLOWER_THAN_TABLE)
+          expect(difference, report.at(-1)).toBeLessThanOrEqual(MAX_FASTER_THAN_TABLE)
         })
       }
     },

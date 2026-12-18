@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cropById } from '../items/catalogue'
 import type { CellHour } from '../weather/weatherHistory'
 import { SEASON_SLOWEST } from './climate'
-import {
-  FROST_HARDY_MIN_C,
-  FROST_THAW_ABOVE_C,
-  WEATHER_MEAN_HOURS,
-  WET_WEEK_MM,
-  growthHourAt,
-  weatherSpeed,
-} from './weatherGrowth'
+import { FROST_THAW_ABOVE_C, WEATHER_MEAN_HOURS, WET_WEEK_MM, growthHourAt, weatherSpeed } from './weatherGrowth'
 
 const hourOf = (temperature: number, extra: Partial<CellHour> = {}): CellHour => ({
   temperature,
@@ -66,8 +59,9 @@ describe('a crop in that weather', () => {
   it('is slowed by a frost night when it is tender (tomato), not when it is a cold crop (lettuce)', () => {
     const tomato = cropById('tomate')!.climate
     const lettuce = cropById('alface')!.climate
-    expect(tomato.minC).toBeGreaterThan(FROST_HARDY_MIN_C)
-    expect(lettuce.minC).toBeLessThanOrEqual(FROST_HARDY_MIN_C)
+    expect(tomato.frostHardy).toBe(false)
+    expect(lettuce.frostHardy).toBe(true)
+    expect(cropById('batata')!.climate.frostHardy).toBe(false)
     expect(weatherSpeed(tomato, frozen)).toBe(SEASON_SLOWEST)
     expect(weatherSpeed(tomato, mild)).toBe(1)
     expect(weatherSpeed(lettuce, frozen)).toBe(weatherSpeed(lettuce, mild))
