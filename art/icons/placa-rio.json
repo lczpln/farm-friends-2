@@ -1,0 +1,57 @@
+{
+ "id": "placa-rio",
+ "label": "Enfeite da placa: beira do rio",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua-brilho",
+   "B": "@agua",
+   "C": "@agua-1",
+   "D": "@agua-2",
+   "F": "@laranja",
+   "G": "@laranja-1",
+   "K": "@fruta",
+   "E": "@contorno",
+   "L": "@laranja+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............FFFFF....KK.........",
+   "..........FFFLLFFFF.KKK.........",
+   ".........FEFFFFFFFFFKK..........",
+   "........FFFFFFFFFFFKK...........",
+   ".........GGGGGGGGGGKKK..........",
+   "..........GGGGGGG...KK..........",
+   "............GGG.................",
+   "................................",
+   "......A.........................",
+   ".........................A......",
+   ".....A..........................",
+   "..........AAA............AAA....",
+   ".........ABBBAA.........ABBBAA..",
+   ".......AAB...BBA......AAB...BBA.",
+   ".AA...ABB......BAA...ABB......B.",
+   ".BBAAAB.........BBAAAB..........",
+   "...BBB.BBB........BBB.BBB.......",
+   "......BCCCBB.........BCCCBB.....",
+   "....BBC...CCB......BBC...CCB....",
+   "...BCC......CBB...BCC......CBB..",
+   ".BBC.........CCBBBC.........CCB.",
+   ".CC.CCC........CCC.CCC........C.",
+   "...CDDDCC.........CDDDCC........",
+   ".CCD...DDC......CCD...DDC.......",
+   ".DD......DCC...CDD......DCC...C.",
+   "..........DDCCCD.........DDCCCD.",
+   "............DDD............DDD..",
+   "................................"
+  ]
+ },
+ "note": "Corner ornament of the trail's biome sign (#337): three water waves, drops and an orange fish leaping; drawn for the left corner, mirrored for the right."
+}

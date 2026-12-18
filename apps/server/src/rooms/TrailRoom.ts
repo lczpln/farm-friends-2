@@ -16,6 +16,7 @@ import {
   TRAIL_GATE_KIND,
   type TrailGate,
   type Vec2,
+  BLOCK_ORDER,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import type { PlayerNotices } from '../social/PlayerNotices'
@@ -23,6 +24,7 @@ import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SEC
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { seatClosed, seatOpened } from './presence'
+import { SKY_CHECK_MS, TrailSkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
 import { applyMove, isRecord } from './walking'
@@ -36,6 +38,8 @@ export interface TrailRoomDeps {
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
   buildTrailMap: TrailMapBuilder
+  /** The world sky (#300): each biome stretch tells its own (the biome sign's second line). */
+  weather?: SkySource
 }
 
 /** What the room is created for: the gates of the one player who walks it (the seat route read them). */
@@ -70,6 +74,8 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
   private map!: GameMap
   /** Farms whose gate lets this walker in: friends when the seat was handed out (a new friend needs a new seat). */
   private friendFarms = new Set<string>()
+  /** The sky over every biome stretch (the trail always has one per biome). */
+  private skies!: TrailSkyFeed
 
   override onCreate(options: TrailRoomOptions): void {
     this.map = this.deps.buildTrailMap(options.gates)
@@ -78,6 +84,8 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.skies = new TrailSkyFeed(this.deps.weather, BLOCK_ORDER)
+    this.clock.setInterval(() => this.skies.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
   }
 
   override onJoin(client: TrailClient, _options: unknown, auth: SeatAuth): void {
@@ -109,6 +117,7 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
       }),
     )
     this.sendDoc(client, doc)
+    this.skies.join(client)
   }
 
   /** A dropped connection keeps its seat for a while: the client reconnects on its own and gets its doc again. */

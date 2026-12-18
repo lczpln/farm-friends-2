@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { BLOCK_ORDER, blockCentroid } from '../world'
+import { BLOCK_ORDER, biomeAt, blockCentroid } from '../world'
 import { BiomeSignGate } from './biomeSignGate'
 import { BIOME_SIGN_REPEAT_AFTER_MS, SUGGESTION_ACTIVE_WITHIN_MS } from './trailConstants'
 import { TRAIL_GATE_KIND, trailReplyOf } from './trailGates'
 import { rankSuggestions, sortByTrailOrder, trailBiomeOf, type TrailFarm } from './trailRules'
+import { trailSkyPoint } from './trailSky'
 
 const NOW = Date.UTC(2026, 11, 18, 12)
 const farm = (id: string, x: number, y: number, over: Partial<TrailFarm> = {}): TrailFarm => ({
@@ -94,5 +95,15 @@ describe('trail reply', () => {
     })
     const reply = trailReplyOf([gate('sul', 9), gate('norte', 5), gate('meio', 7)])
     expect(reply.gates.map((g) => g.farm)).toEqual(['norte', 'meio', 'sul'])
+  })
+})
+
+describe('trail sky points (#337)', () => {
+  it('reads each biome on the corridor, north to south in the block order, at the same east edge', () => {
+    const points = BLOCK_ORDER.map(trailSkyPoint)
+    expect(new Set(points.map((point) => point.x)).size).toBe(1)
+    const ys = points.map((point) => point.y)
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+    BLOCK_ORDER.forEach((biome, index) => expect(biomeAt({ x: points[index]!.x - 1, y: ys[index]! })).toBe(biome))
   })
 })

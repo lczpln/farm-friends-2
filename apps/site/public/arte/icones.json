@@ -1526,8 +1526,8 @@
    "fits": true
   },
   {
-   "id": "pluviometro",
-   "label": "Pluviômetro",
+   "id": "placa-campo-flores",
+   "label": "Enfeite da placa: capim alto e flores do campo",
    "index": 169,
    "x": 32,
    "y": 672,
@@ -1535,8 +1535,8 @@
    "fits": true
   },
   {
-   "id": "porta",
-   "label": "Entrar",
+   "id": "placa-campo",
+   "label": "Enfeite da placa: campo",
    "index": 170,
    "x": 64,
    "y": 672,
@@ -1544,8 +1544,8 @@
    "fits": true
   },
   {
-   "id": "poucas-nuvens-noite",
-   "label": "Poucas nuvens (noite)",
+   "id": "placa-mata",
+   "label": "Enfeite da placa: mata",
    "index": 171,
    "x": 96,
    "y": 672,
@@ -1553,8 +1553,8 @@
    "fits": true
   },
   {
-   "id": "prato-bolo-de-fuba",
-   "label": "Bolo de fubá",
+   "id": "placa-rio",
+   "label": "Enfeite da placa: beira do rio",
    "index": 172,
    "x": 128,
    "y": 672,
@@ -1562,8 +1562,8 @@
    "fits": true
   },
   {
-   "id": "prato-cafe-com-rapadura",
-   "label": "Café com rapadura",
+   "id": "placa-serra-pinheiro",
+   "label": "Enfeite da placa: pinheiro alto da serra",
    "index": 173,
    "x": 160,
    "y": 672,
@@ -1571,8 +1571,8 @@
    "fits": true
   },
   {
-   "id": "prato-caldo-de-mandioca",
-   "label": "Caldo de mandioca",
+   "id": "placa-serra",
+   "label": "Enfeite da placa: serra",
    "index": 174,
    "x": 192,
    "y": 672,
@@ -1580,8 +1580,8 @@
    "fits": true
   },
   {
-   "id": "prato-canjica",
-   "label": "Canjica",
+   "id": "pluviometro",
+   "label": "Pluviômetro",
    "index": 175,
    "x": 224,
    "y": 672,
@@ -1589,8 +1589,8 @@
    "fits": true
   },
   {
-   "id": "prato-cuscuz",
-   "label": "Cuscuz",
+   "id": "porta",
+   "label": "Entrar",
    "index": 176,
    "x": 0,
    "y": 704,
@@ -1598,8 +1598,8 @@
    "fits": true
   },
   {
-   "id": "prato-feijao-tropeiro",
-   "label": "Feijão tropeiro",
+   "id": "poucas-nuvens-noite",
+   "label": "Poucas nuvens (noite)",
    "index": 177,
    "x": 32,
    "y": 704,
@@ -1607,8 +1607,8 @@
    "fits": true
   },
   {
-   "id": "prato-galinhada",
-   "label": "Galinhada",
+   "id": "prato-bolo-de-fuba",
+   "label": "Bolo de fubá",
    "index": 178,
    "x": 64,
    "y": 704,
@@ -1616,8 +1616,8 @@
    "fits": true
   },
   {
-   "id": "prato-mesa-farta",
-   "label": "Mesa farta",
+   "id": "prato-cafe-com-rapadura",
+   "label": "Café com rapadura",
    "index": 179,
    "x": 96,
    "y": 704,
@@ -1625,8 +1625,8 @@
    "fits": true
   },
   {
-   "id": "prato-moqueca",
-   "label": "Moqueca de peixe",
+   "id": "prato-caldo-de-mandioca",
+   "label": "Caldo de mandioca",
    "index": 180,
    "x": 128,
    "y": 704,
@@ -1634,8 +1634,8 @@
    "fits": true
   },
   {
-   "id": "prato-ovo-cozido",
-   "label": "Ovo cozido",
+   "id": "prato-canjica",
+   "label": "Canjica",
    "index": 181,
    "x": 160,
    "y": 704,
@@ -1643,8 +1643,8 @@
    "fits": true
   },
   {
-   "id": "prato-pamonha",
-   "label": "Pamonha",
+   "id": "prato-cuscuz",
+   "label": "Cuscuz",
    "index": 182,
    "x": 192,
    "y": 704,
@@ -1652,8 +1652,8 @@
    "fits": true
   },
   {
-   "id": "prato-pao-de-queijo",
-   "label": "Pão de queijo",
+   "id": "prato-feijao-tropeiro",
+   "label": "Feijão tropeiro",
    "index": 183,
    "x": 224,
    "y": 704,
@@ -1661,8 +1661,8 @@
    "fits": true
   },
   {
-   "id": "prato-peixe-frito",
-   "label": "Peixe frito",
+   "id": "prato-galinhada",
+   "label": "Galinhada",
    "index": 184,
    "x": 0,
    "y": 736,
@@ -1670,8 +1670,8 @@
    "fits": true
   },
   {
-   "id": "prato-queijo-com-doce-de-laranja",
-   "label": "Queijo com doce de laranja",
+   "id": "prato-mesa-farta",
+   "label": "Mesa farta",
    "index": 185,
    "x": 32,
    "y": 736,
@@ -1679,8 +1679,8 @@
    "fits": true
   },
   {
-   "id": "prato-tutu-de-feijao",
-   "label": "Tutu de feijão",
+   "id": "prato-moqueca",
+   "label": "Moqueca de peixe",
    "index": 186,
    "x": 64,
    "y": 736,
@@ -1688,8 +1688,8 @@
    "fits": true
   },
   {
-   "id": "presente",
-   "label": "Presentear",
+   "id": "prato-ovo-cozido",
+   "label": "Ovo cozido",
    "index": 187,
    "x": 96,
    "y": 736,
@@ -1697,8 +1697,8 @@
    "fits": true
   },
   {
-   "id": "quartzo",
-   "label": "Quartzo",
+   "id": "prato-pamonha",
+   "label": "Pamonha",
    "index": 188,
    "x": 128,
    "y": 736,
@@ -1706,8 +1706,8 @@
    "fits": true
   },
   {
-   "id": "queijo-minas",
-   "label": "Queijo minas",
+   "id": "prato-pao-de-queijo",
+   "label": "Pão de queijo",
    "index": 189,
    "x": 160,
    "y": 736,
@@ -1715,8 +1715,8 @@
    "fits": true
   },
   {
-   "id": "rabanete",
-   "label": "Rabanete",
+   "id": "prato-peixe-frito",
+   "label": "Peixe frito",
    "index": 190,
    "x": 192,
    "y": 736,
@@ -1724,8 +1724,8 @@
    "fits": true
   },
   {
-   "id": "racha-1",
-   "label": "Trinca 1",
+   "id": "prato-queijo-com-doce-de-laranja",
+   "label": "Queijo com doce de laranja",
    "index": 191,
    "x": 224,
    "y": 736,
@@ -1733,8 +1733,8 @@
    "fits": true
   },
   {
-   "id": "racha-2",
-   "label": "Trinca 2",
+   "id": "prato-tutu-de-feijao",
+   "label": "Tutu de feijão",
    "index": 192,
    "x": 0,
    "y": 768,
@@ -1742,8 +1742,8 @@
    "fits": true
   },
   {
-   "id": "rapadura",
-   "label": "Rapadura",
+   "id": "presente",
+   "label": "Presentear",
    "index": 193,
    "x": 32,
    "y": 768,
@@ -1751,8 +1751,8 @@
    "fits": true
   },
   {
-   "id": "regador",
-   "label": "Regar",
+   "id": "quartzo",
+   "label": "Quartzo",
    "index": 194,
    "x": 64,
    "y": 768,
@@ -1760,8 +1760,8 @@
    "fits": true
   },
   {
-   "id": "saco",
-   "label": "Adubar",
+   "id": "queijo-minas",
+   "label": "Queijo minas",
    "index": 195,
    "x": 96,
    "y": 768,
@@ -1769,8 +1769,8 @@
    "fits": true
   },
   {
-   "id": "sede",
-   "label": "Sede",
+   "id": "rabanete",
+   "label": "Rabanete",
    "index": 196,
    "x": 128,
    "y": 768,
@@ -1778,8 +1778,8 @@
    "fits": true
   },
   {
-   "id": "semente-abobora",
-   "label": "Semente de abóbora",
+   "id": "racha-1",
+   "label": "Trinca 1",
    "index": 197,
    "x": 160,
    "y": 768,
@@ -1787,8 +1787,8 @@
    "fits": true
   },
   {
-   "id": "semente-alface",
-   "label": "Semente de alface",
+   "id": "racha-2",
+   "label": "Trinca 2",
    "index": 198,
    "x": 192,
    "y": 768,
@@ -1796,8 +1796,8 @@
    "fits": true
   },
   {
-   "id": "semente-algodao",
-   "label": "Semente de algodão",
+   "id": "rapadura",
+   "label": "Rapadura",
    "index": 199,
    "x": 224,
    "y": 768,
@@ -1805,8 +1805,8 @@
    "fits": true
   },
   {
-   "id": "semente-amendoim",
-   "label": "Semente de amendoim",
+   "id": "regador",
+   "label": "Regar",
    "index": 200,
    "x": 0,
    "y": 800,
@@ -1814,8 +1814,8 @@
    "fits": true
   },
   {
-   "id": "semente-arvore",
-   "label": "Semente de árvore",
+   "id": "saco",
+   "label": "Adubar",
    "index": 201,
    "x": 32,
    "y": 800,
@@ -1823,8 +1823,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata-doce",
-   "label": "Rama de batata-doce",
+   "id": "sede",
+   "label": "Sede",
    "index": 202,
    "x": 64,
    "y": 800,
@@ -1832,8 +1832,8 @@
    "fits": true
   },
   {
-   "id": "semente-batata",
-   "label": "Batata-semente",
+   "id": "semente-abobora",
+   "label": "Semente de abóbora",
    "index": 203,
    "x": 96,
    "y": 800,
@@ -1841,8 +1841,8 @@
    "fits": true
   },
   {
-   "id": "semente-cafe",
-   "label": "Muda de café",
+   "id": "semente-alface",
+   "label": "Semente de alface",
    "index": 204,
    "x": 128,
    "y": 800,
@@ -1850,8 +1850,8 @@
    "fits": true
   },
   {
-   "id": "semente-cana",
-   "label": "Tolete de cana",
+   "id": "semente-algodao",
+   "label": "Semente de algodão",
    "index": 205,
    "x": 160,
    "y": 800,
@@ -1859,8 +1859,8 @@
    "fits": true
   },
   {
-   "id": "semente-cebola",
-   "label": "Semente de cebola",
+   "id": "semente-amendoim",
+   "label": "Semente de amendoim",
    "index": 206,
    "x": 192,
    "y": 800,
@@ -1868,8 +1868,8 @@
    "fits": true
   },
   {
-   "id": "semente-cenoura",
-   "label": "Semente de cenoura",
+   "id": "semente-arvore",
+   "label": "Semente de árvore",
    "index": 207,
    "x": 224,
    "y": 800,
@@ -1877,8 +1877,8 @@
    "fits": true
   },
   {
-   "id": "semente-couve",
-   "label": "Semente de couve",
+   "id": "semente-batata-doce",
+   "label": "Rama de batata-doce",
    "index": 208,
    "x": 0,
    "y": 832,
@@ -1886,8 +1886,8 @@
    "fits": true
   },
   {
-   "id": "semente-feijao",
-   "label": "Semente de feijão",
+   "id": "semente-batata",
+   "label": "Batata-semente",
    "index": 209,
    "x": 32,
    "y": 832,
@@ -1895,8 +1895,8 @@
    "fits": true
   },
   {
-   "id": "semente-girassol",
-   "label": "Semente de girassol",
+   "id": "semente-cafe",
+   "label": "Muda de café",
    "index": 210,
    "x": 64,
    "y": 832,
@@ -1904,8 +1904,8 @@
    "fits": true
   },
   {
-   "id": "semente-mandioca",
-   "label": "Maniva de mandioca",
+   "id": "semente-cana",
+   "label": "Tolete de cana",
    "index": 211,
    "x": 96,
    "y": 832,
@@ -1913,8 +1913,8 @@
    "fits": true
   },
   {
-   "id": "semente-melancia",
-   "label": "Semente de melancia",
+   "id": "semente-cebola",
+   "label": "Semente de cebola",
    "index": 212,
    "x": 128,
    "y": 832,
@@ -1922,8 +1922,8 @@
    "fits": true
   },
   {
-   "id": "semente-milho-pipoca",
-   "label": "Semente de milho-pipoca",
+   "id": "semente-cenoura",
+   "label": "Semente de cenoura",
    "index": 213,
    "x": 160,
    "y": 832,
@@ -1931,8 +1931,8 @@
    "fits": true
   },
   {
-   "id": "semente-milho",
-   "label": "Semente de milho",
+   "id": "semente-couve",
+   "label": "Semente de couve",
    "index": 214,
    "x": 192,
    "y": 832,
@@ -1940,8 +1940,8 @@
    "fits": true
   },
   {
-   "id": "semente-morango",
-   "label": "Muda de morango",
+   "id": "semente-feijao",
+   "label": "Semente de feijão",
    "index": 215,
    "x": 224,
    "y": 832,
@@ -1949,8 +1949,8 @@
    "fits": true
   },
   {
-   "id": "semente-rabanete",
-   "label": "Semente de rabanete",
+   "id": "semente-girassol",
+   "label": "Semente de girassol",
    "index": 216,
    "x": 0,
    "y": 864,
@@ -1958,8 +1958,8 @@
    "fits": true
   },
   {
-   "id": "semente-tomate",
-   "label": "Semente de tomate",
+   "id": "semente-mandioca",
+   "label": "Maniva de mandioca",
    "index": 217,
    "x": 32,
    "y": 864,
@@ -1967,8 +1967,8 @@
    "fits": true
   },
   {
-   "id": "semente",
-   "label": "Sementes",
+   "id": "semente-melancia",
+   "label": "Semente de melancia",
    "index": 218,
    "x": 64,
    "y": 864,
@@ -1976,8 +1976,8 @@
    "fits": true
   },
   {
-   "id": "seta-direita",
-   "label": "Próximo",
+   "id": "semente-milho-pipoca",
+   "label": "Semente de milho-pipoca",
    "index": 219,
    "x": 96,
    "y": 864,
@@ -1985,8 +1985,8 @@
    "fits": true
   },
   {
-   "id": "seta-esquerda",
-   "label": "Anterior",
+   "id": "semente-milho",
+   "label": "Semente de milho",
    "index": 220,
    "x": 128,
    "y": 864,
@@ -1994,8 +1994,8 @@
    "fits": true
   },
   {
-   "id": "sino",
-   "label": "Efeitos",
+   "id": "semente-morango",
+   "label": "Muda de morango",
    "index": 221,
    "x": 160,
    "y": 864,
@@ -2003,8 +2003,8 @@
    "fits": true
   },
   {
-   "id": "sol-nuvem",
-   "label": "Tempo",
+   "id": "semente-rabanete",
+   "label": "Semente de rabanete",
    "index": 222,
    "x": 192,
    "y": 864,
@@ -2012,8 +2012,8 @@
    "fits": true
   },
   {
-   "id": "sol",
-   "label": "Dia",
+   "id": "semente-tomate",
+   "label": "Semente de tomate",
    "index": 223,
    "x": 224,
    "y": 864,
@@ -2021,8 +2021,8 @@
    "fits": true
   },
   {
-   "id": "som",
-   "label": "Som ligado",
+   "id": "semente",
+   "label": "Sementes",
    "index": 224,
    "x": 0,
    "y": 896,
@@ -2030,8 +2030,8 @@
    "fits": true
   },
   {
-   "id": "tabua",
-   "label": "Tábua",
+   "id": "seta-direita",
+   "label": "Próximo",
    "index": 225,
    "x": 32,
    "y": 896,
@@ -2039,8 +2039,8 @@
    "fits": true
   },
   {
-   "id": "telha",
-   "label": "Telha",
+   "id": "seta-esquerda",
+   "label": "Anterior",
    "index": 226,
    "x": 64,
    "y": 896,
@@ -2048,8 +2048,8 @@
    "fits": true
   },
   {
-   "id": "tempestade-dia",
-   "label": "Tempestade (dia)",
+   "id": "sino",
+   "label": "Efeitos",
    "index": 227,
    "x": 96,
    "y": 896,
@@ -2057,8 +2057,8 @@
    "fits": true
   },
   {
-   "id": "tempestade-noite",
-   "label": "Tempestade (noite)",
+   "id": "sol-nuvem",
+   "label": "Tempo",
    "index": 228,
    "x": 128,
    "y": 896,
@@ -2066,8 +2066,8 @@
    "fits": true
   },
   {
-   "id": "termometro",
-   "label": "Termômetro",
+   "id": "sol",
+   "label": "Dia",
    "index": 229,
    "x": 160,
    "y": 896,
@@ -2075,8 +2075,8 @@
    "fits": true
   },
   {
-   "id": "tijolo",
-   "label": "Tijolo",
+   "id": "som",
+   "label": "Som ligado",
    "index": 230,
    "x": 192,
    "y": 896,
@@ -2084,8 +2084,8 @@
    "fits": true
   },
   {
-   "id": "tomate",
-   "label": "Tomate",
+   "id": "tabua",
+   "label": "Tábua",
    "index": 231,
    "x": 224,
    "y": 896,
@@ -2093,8 +2093,8 @@
    "fits": true
   },
   {
-   "id": "tora",
-   "label": "Tora",
+   "id": "telha",
+   "label": "Telha",
    "index": 232,
    "x": 0,
    "y": 928,
@@ -2102,10 +2102,64 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "tempestade-dia",
+   "label": "Tempestade (dia)",
    "index": 233,
    "x": 32,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tempestade-noite",
+   "label": "Tempestade (noite)",
+   "index": 234,
+   "x": 64,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "termometro",
+   "label": "Termômetro",
+   "index": 235,
+   "x": 96,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tijolo",
+   "label": "Tijolo",
+   "index": 236,
+   "x": 128,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tomate",
+   "label": "Tomate",
+   "index": 237,
+   "x": 160,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "tora",
+   "label": "Tora",
+   "index": 238,
+   "x": 192,
+   "y": 928,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "vidro",
+   "label": "Vidro",
+   "index": 239,
+   "x": 224,
    "y": 928,
    "size": 32,
    "fits": true
