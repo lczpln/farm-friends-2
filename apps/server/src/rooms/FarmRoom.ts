@@ -198,7 +198,6 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     // A farm nobody opened for days reads the weather it missed before its first seat, so rain it got is settled first.
     await this.soil.load(doc)
     this.settleSoil()
-    this.soil.release()
     this.state.biome = doc.farm.biome
     this.state.farmName = doc.farm.name
     this.setGardenView()

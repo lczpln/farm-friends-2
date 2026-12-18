@@ -107,8 +107,9 @@ describe('rain on a farm nobody opened (#302)', () => {
     const rainEnd = weatherHourStart(HOUR0 + 2)
     expect(tile.wetUntil).toBe(rainEnd + WET_FLOOR_MS)
     expect(tile.filledAt).toBe(rainEnd)
-    expect(tile.crop!.grownMs).toBe(0)
-    expect(tile.crop!.checkedAt).toBe(rainEnd)
+    // Dry until the rain; the hour after it, on wet soil, the crop grows (up to ripe, a radish needs minutes).
+    expect(tile.crop!.grownMs).toBe(Math.min(cropById('rabanete')!.growMs, HOUR_MS))
+    expect(tile.crop!.checkedAt).toBe(weatherHourStart(HOUR0 + 3))
     expect(doc.soilHour).toBe(HOUR0 + 4)
   })
 
@@ -158,5 +159,45 @@ describe('what an hour does to the soil', () => {
     const dewy = { ...coolCloudyRio, dew: true }
     expect(soilHourOf(dewy, coolCloudyRio, 3, 'rio').dew).toBe(true)
     expect(soilHourOf(dewy, dewy, 4, 'rio').dew).toBe(false)
+  })
+})
+
+describe('crops grow by the weather of each hour (#303)', () => {
+  const FROZEN = { meanC: 20, wet: false, frost: true }
+  const MILD = { meanC: 20, wet: false, frost: false }
+
+  it('grows a tomato at half speed in frost hours and at full speed otherwise, on a plot kept wet', () => {
+    const doc = farmDoc()
+    wateredPlot(doc, '2,2', 'tomate')
+    const crop = doc.tiles['2,2']!.crop!
+    crop.checkedAt = weatherHourStart(HOUR0)
+    const frozen: SoilHour = { ...DRY_HOUR, grow: FROZEN }
+    const mild: SoilHour = { ...DRY_HOUR, grow: MILD }
+    // Row HOUR0 ends where the crop was last settled; the next three hours are frost, frost and mild.
+    settleSoilWater(doc, { fromHour: HOUR0, hours: [mild, frozen, frozen, mild] })
+    expect(crop.grownMs).toBeCloseTo(HOUR_MS * (0.5 + 0.5 + 1), 0)
+    expect(crop.slowMs).toBeCloseTo(HOUR_MS, 0)
+  })
+
+  it('gives a farm settled once the same growth as one settled every hour', () => {
+    const week: SoilHour[] = Array.from({ length: 168 }, (_, index) => ({
+      ...DRY_HOUR,
+      stretch: index % 5 === 0 ? 0.5 : 0,
+      rain: index % 40 === 0,
+      grow: index % 3 === 0 ? FROZEN : MILD,
+    }))
+    const once = farmDoc()
+    wateredPlot(once, '2,2', 'tomate')
+    settleSoilWater(once, { fromHour: HOUR0, hours: week })
+
+    const hourly = farmDoc()
+    wateredPlot(hourly, '2,2', 'tomate')
+    week.forEach((hour, index) => settleSoilWater(hourly, { fromHour: HOUR0 + index, hours: [hour] }))
+
+    const a = once.tiles['2,2']!
+    const b = hourly.tiles['2,2']!
+    expect(a.crop!.grownMs).toBeCloseTo(b.crop!.grownMs, 0)
+    expect(a.wetUntil).toBe(b.wetUntil)
+    expect(once.soilHour).toBe(hourly.soilHour)
   })
 })

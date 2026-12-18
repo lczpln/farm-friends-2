@@ -36,7 +36,7 @@ speed) and each crop's `climate` in `items/crops.ts`; `tools/crops/seasons.ts` r
 |---|---|
 | M2 (offline farm loop) | 1 as a **monthly climate table per biome** (section 3), 3 (stars are in M2) |
 | M4 (village) | 5 (Procura-se, off-season bonus), 7 (almanac letter, season seeds at the fair) |
-| M6 (living world) | 1 in full: the weather cell's real temperature and rain replace the table; 2 (pests and frost from weather) |
+| F4 (#303) | 1 in full: the weather cell's real temperature and rain replace the table; frost from the weather (pests stay out of the beta) |
 | Later | 4 (greenhouse is a level-25 repair; shade cloth and mulch come with soil), 6 (varieties) |
 
 ## 3. The M2 model
@@ -132,6 +132,12 @@ The limits below are kept at the values of #145 (start hard, loosen later: owner
 `pnpm exec tsx tools/crops/season-sim.ts --check` asserts that rule, at most +13 days (casual) and +6 days (mínimo) to the
 last crop (it was +4 and +6; a last crop never reached in the run fails), and at most 23 % less money (it was 15 %; the slower XP curve from Nível 20, #144, and the late crops, #145, moved it), for every biome and start month. Run it after any crop or climate change.
 
+## 5b. Growth by the real weather (#303)
+
+The server settles every farm hour by hour (`settleSoilWater`, with the soil): each hour carries the cell's weather (`SoilHour.grow`: the running 7-day mean temperature, wet = 15 mm or more of rain in those 7 days, frost). The speed is the same formula as the table with those numbers in place of the month's. A frost slows every crop outside the estufa to 0.5 until the cell is back above 3 °C, except the crops marked `frostHardy` one by one (couve, cenoura, cebola, rabanete, girassol; alface, morango and batata are not: FAO ranks them most susceptible, ESALQ says potato leaves cannot acclimate); that time counts as slow growth for the ★★ cap. Where the history has no rows, and for the part of an hour since the last settle, the biome table above still applies. The table is the fallback, and the sims in `tools/crops` still read it. The estufa (#276) keeps full speed by not using this speed.
+
+**Balance check** (`weatherGrowthYear.test.ts`, weather year of #301): summer matches the table (within 0.1), but the approved sky's winter is about 6 °C colder, so May to August crops grow up to 0.3 slower on average than the table (owner 2026-12-18: accepted). The test fails if any month is slower than that or more than 0.1 faster.
+
 **Not simulated yet:** stars (the ★★ cap), pests, the greenhouse and the off-season bonus; the real weather instead
 of monthly means.
 
@@ -140,4 +146,4 @@ of monthly means.
 - The numbers above (ranges, monthly table, 0.125/°C, floor 0.5, ★★ cap) are proposals until playtests.
 - New crops from `crops-catalogue.md` declare a range and a rain flag; cool long crops (mandioquinha, alho)
   would give the serra winter more than the long crops of the beta.
-- When M6 lands, the year-sim of the weather should reproduce the monthly table within about 1 °C per biome.
+- The weather year does not reproduce the monthly table in winter (about 6 °C colder, #303, accepted); summer is within 1 °C.

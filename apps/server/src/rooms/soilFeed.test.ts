@@ -75,7 +75,7 @@ describe('SoilFeed (#302)', () => {
     expect(feed.weather(docAt(NOW_HOUR + 1), NOW)).toBeUndefined()
   })
 
-  it('reads a backlog older than memory from the store when the room opens, and lets it go after', async () => {
+  it('reads a backlog older than memory from the store when the room opens', async () => {
     const rows = [row(600, 3), row(601, 0), row(999, 0), row(1000, 0)]
     const feed = new SoilFeed(sourceOf(rows, 990), POINT, 'campo')
     const doc = docAt(600)
@@ -84,8 +84,22 @@ describe('SoilFeed (#302)', () => {
     const soil = feed.weather(doc, NOW)!
     expect(soil.hours[0]!.rain).toBe(true)
     expect(soil.hours.length).toBe(401)
-    feed.release()
-    expect(feed.weather(doc, NOW)!.hours[0]!.rain).toBe(false)
+  })
+
+  it('gives each hour the weather the crops grew in: the 7-day mean, and a frost until it thaws (#303)', async () => {
+    const cold = (hour: number, frost: boolean): WeatherHour => {
+      const base = row(hour, 0)
+      base.temperature = base.temperature.map(() => 10)
+      base.frost = base.frost.map(() => (frost ? 1 : 0))
+      return base
+    }
+    const rows = Array.from({ length: 300 }, (_, index) => cold(800 + index, 800 + index === 999))
+    const feed = new SoilFeed(sourceOf(rows, 990), POINT, 'campo')
+    const doc = docAt(999)
+    await feed.load(doc)
+    const grown = feed.weather(doc, NOW)!.hours.map((hour) => hour.grow)
+    expect(grown[0]).toEqual({ meanC: 10, wet: false, frost: true })
+    expect(grown[1]).toEqual({ meanC: 10, wet: false, frost: false }) // 10 °C is back above 3 °C
   })
 
   it('tells nothing without a weather source', () => {
