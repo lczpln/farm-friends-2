@@ -74,8 +74,9 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 - Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
 - Client (#181): `mine/MineRocks` stands the room's rocks (crack from half the blows, gravel once this player broke
   one, the farm's RockMarks), `mine/MineMining` sends the farmer with the farm's WildWork and lands each blow as
-  `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), `mine/MineRockFeel` adds the
-  white flash, jolt and 70 ms hit-stop, and the ore lump hopping out with "+2 cobre" before it flies to the Bolsa;
+  `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), each blow looks like the
+  farm's (WildEffects.rockHit: squash, camera knock, hit-stop; Lucas 2026-12-18: the same on farm and mine),
+  `mine/MineRockFeel` adds the weak-pickaxe glance and the ore lump hopping out with "+2 cobre" before it flies to the Bolsa;
   the farm's FarmFeel shows "-2", the Bolsa and the Nível.
 - Passage rock and stair (#183, shared `mine/passage.ts`): every floor but the deepest draws one spot a mine day in its
   `escada` zones (`drawPassageSpot`, seeded by day and floor apart from the rocks' draw; stair and rock zones never

@@ -2,7 +2,8 @@ import { tileToWorld, vec2, type Vec2, type WildSpot } from '@ff2/shared'
 import Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
-import { MINE_HIT_FEEL, ORE_HOP_FEEL, WEAK_PICKAXE_FEEL } from '../constants/mine'
+import { ORE_HOP_FEEL, WEAK_PICKAXE_FEEL } from '../constants/mine'
+import { ROCK_HIT_FEEL } from '../constants/wilds'
 import type { WorkEffects } from '../farm/WorkEffects'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
@@ -11,9 +12,9 @@ import { depthOfFoot } from '../world/depth'
 const OVER = 0.5
 
 /**
- * What a pickaxe blow does to a mine rock on screen (#181 mockup). The farm's rock look does the burst and the stones
- * (WildEffects); this adds the mine's own beats: the white flash and jolt of the strike held through the hit-stop, and
- * the ore lump that hops out of the gravel before it flies to the Bolsa.
+ * What a pickaxe does to a mine rock on screen beyond the farm's rock look (WildEffects: the blow, the burst and the
+ * stones, the same on the farm and in the mine, Lucas 2026-12-18): a blow glancing off a pickaxe too weak (#182), and
+ * the ore lump that hops out of the gravel before it flies to the Bolsa (#181).
  */
 export class MineRockFeel {
   private readonly foot = vec2()
@@ -22,28 +23,6 @@ export class MineRockFeel {
     private readonly scene: Phaser.Scene,
     private readonly effects: WorkEffects,
   ) {}
-
-  /**
-   * The strike: the rock flashes white, jolts away from the farmer and holds there through the hit-stop, then springs
-   * back as the chips fly on the side the blow came from.
-   */
-  struck(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
-    const feel = MINE_HIT_FEEL
-    const restX = tileToWorld(spot.position.x, spot.position.y, this.foot).x
-    this.scene.tweens.killTweensOf(image)
-    const away = spot.position.x - spot.position.y >= farmer.x - farmer.y ? 1 : -1
-    image.setX(restX + away * feel.joltPx)
-    image.setTintMode(Phaser.TintModes.FILL).setTint(feel.flashColour)
-    this.scene.time.delayedCall(feel.flashMs, () => image.setTintMode(Phaser.TintModes.MULTIPLY).clearTint())
-    this.scene.time.delayedCall(feel.holdMs, () => {
-      image.setX(restX)
-      const dx = farmer.x - spot.position.x
-      const dy = farmer.y - spot.position.y
-      const length = Math.hypot(dx, dy) || 1
-      const tiles = feel.chipsTowardTiles / length
-      this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x + dx * tiles, spot.position.y + dy * tiles)
-    })
-  }
 
   /**
    * A pickaxe too weak for the rock (#182): it jolts a hair away from the farmer while the pickaxe bounces back, then
@@ -58,7 +37,7 @@ export class MineRockFeel {
     this.scene.time.delayedCall(feel.bounceMs, () => image.setX(restX))
     const dx = farmer.x - spot.position.x
     const dy = farmer.y - spot.position.y
-    const tiles = MINE_HIT_FEEL.chipsTowardTiles / (Math.hypot(dx, dy) || 1)
+    const tiles = ROCK_HIT_FEEL.chipsTowardTiles / (Math.hypot(dx, dy) || 1)
     this.effects.playAtPoint(EFFECT.stoneChips, spot.position.x + dx * tiles, spot.position.y + dy * tiles)
   }
 
@@ -111,7 +90,7 @@ export class MineRockFeel {
         // At the top of the hop it glints.
         if (!glinted && hop.t >= 0.5) {
           glinted = true
-          lump.setTintMode(Phaser.TintModes.FILL).setTint(MINE_HIT_FEEL.flashColour)
+          lump.setTintMode(Phaser.TintModes.FILL).setTint(feel.glintColour)
           this.scene.time.delayedCall(feel.glintMs, () => lump.setTintMode(Phaser.TintModes.MULTIPLY).clearTint())
         }
       },

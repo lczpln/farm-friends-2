@@ -49,19 +49,6 @@ export const MINE_ROCK_PIECE_FIRST_ID = 1_000_000
 export const mineFloorName = (floor: number): string => `A Lavra · Andar ${floor}`
 
 /**
- * A pickaxe blow on a mine rock (#181 mockup): the strike lands on the cycle's impact frame, the rock flashes white,
- * jolts away from the farmer and the farmer and the rock hold still for the hit-stop, then the chips fly.
- */
-export const MINE_HIT_FEEL = {
-  flashMs: 50,
-  flashColour: 0xffffff,
-  joltPx: atDensity(2),
-  /** Hit-stop: the farmer's swing and the rock hold this long before the chips fly. */
-  holdMs: 70,
-  chipsTowardTiles: 0.35,
-} as const
-
-/**
  * The ore of a broken rock (#181 mockup): one lump hops out of the gravel in an arc, swells to 1.3 and back, then flies
  * into the Bolsa while "+2 cobre" rises where it was.
  */
@@ -76,6 +63,7 @@ export const ORE_HOP_FEEL = {
   rimColour: 0xf4e4c1,
   /** At the top of the hop it glints: a white flash this long. */
   glintMs: 70,
+  glintColour: 0xffffff,
   /** The lump lands this far from the rock (tiles), on the side away from the farmer. */
   reachTiles: 0.6,
 } as const

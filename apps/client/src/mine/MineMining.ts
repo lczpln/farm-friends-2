@@ -32,7 +32,6 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
 import {
-  MINE_HIT_FEEL,
   MINE_LABELS,
   MINE_PASSAGE_PIECE_ID,
   MINE_TEXT,
@@ -41,7 +40,7 @@ import {
   PASSAGE_BREAK_FEEL,
   WEAK_PICKAXE_FEEL,
 } from '../constants/mine'
-import { needTierText, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
+import { needTierText, ROCK_BREAK_FEEL, ROCK_HIT_FEEL, toolTierIcon } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { WildEffects } from '../farm/WildEffects'
 import { WildWork, type BlowResult, type WildJob } from '../farm/WildWork'
@@ -185,7 +184,7 @@ export class MineMining {
     const at = this.onScreen(job.spot.position)
     feedback.emit('worked', { energy: MINE_ENERGY_PER_HIT, screenX: at.x, screenY: at.y })
     audio.playInRow(SOUND.pickaxe)
-    player.holdPose(MINE_HIT_FEEL.holdMs)
+    player.holdPose(ROCK_HIT_FEEL.holdMs)
     const farmer = player.position
     if (broken) {
       audio.play(SOUND.rockBreaks)
@@ -194,13 +193,13 @@ export class MineMining {
       return 'done'
     }
     const image = rocks.imageOf(rockId)
-    if (image) this.feel.struck(image, job.spot, farmer)
+    if (image) this.look.rockHit(image, job.spot, farmer)
     return 'again'
   }
 
   /**
    * A blow on the passage rock (#183): sent on the same sequence as the rocks', its energy mirrored at once; the rock
-   * jolts and flashes like any other. The room counts everyone's blows; the farmer keeps swinging until the stair opens
+   * takes the blow like any other. The room counts everyone's blows; the farmer keeps swinging until the stair opens
    * (the passage then stops the work) or a refusal says why not.
    */
   private landOnPassage(): BlowResult {
@@ -225,9 +224,9 @@ export class MineMining {
     const at = this.onScreen(spot.position)
     feedback.emit('worked', { energy: PASSAGE_ROCK.energyPerHit, screenX: at.x, screenY: at.y })
     audio.playInRow(SOUND.pickaxe)
-    player.holdPose(MINE_HIT_FEEL.holdMs)
+    player.holdPose(ROCK_HIT_FEEL.holdMs)
     const image = passage.rockImage
-    if (image) this.feel.struck(image, spot, player.position)
+    if (image) this.look.rockHit(image, spot, player.position)
     return 'again'
   }
 
