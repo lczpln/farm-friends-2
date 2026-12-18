@@ -7,10 +7,10 @@ import {
   TOGGLE_OVERLAY_KEY,
 } from '../constants/debug'
 import { DEPTH } from '../constants/depth'
-import { DEBUG_ENABLED } from './debugFlags'
+import { DEBUG_ENABLED, RECEIPT_PREVIEW } from './debugFlags'
 
 /** Whether the overlay shows: on at start with ?debug, then F2's last choice, kept across map changes. */
-let shown = new URLSearchParams(window.location.search).has(DEBUG_QUERY_FLAG)
+let shown = new URLSearchParams(window.location.search).has(DEBUG_QUERY_FLAG) && RECEIPT_PREVIEW === null
 
 /** Draws the blocked collision cells on the ground; F2 toggles it (on every map). Shown at start with ?debug. */
 export class DebugOverlay {

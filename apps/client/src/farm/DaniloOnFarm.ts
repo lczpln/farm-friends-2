@@ -11,11 +11,14 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
+import { SOUND } from '../constants/audio'
 import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
 import { DEPTH } from '../constants/depth'
 import { FORGE_TEXT } from '../constants/forge'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { toolTierIcon } from '../constants/wilds'
+import { RECEIPT_PREVIEW } from '../debug/debugFlags'
+import { receiptPreview } from '../debug/receiptPreview'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
@@ -91,8 +94,12 @@ export class DaniloOnFarm {
   }
 
   /** The farm is on screen: a waiting note may open now. */
-  allowNotes(): void {
+  allowNotes(previewBalance?: (reis: number) => void): void {
     this.notesAllowed = true
+    if (import.meta.env.DEV && RECEIPT_PREVIEW !== null) {
+      const preview = receiptPreview(RECEIPT_PREVIEW === 'curto')
+      this.showPayout(preview, () => previewBalance?.(preview.reis))
+    }
   }
 
   /** Whether he is on the farm now (the room says). */
@@ -174,10 +181,15 @@ export class DaniloOnFarm {
       this.openTheftsNote()
       return
     }
+    this.showPayout(payout, () => this.parts.readNote())
+  }
+
+  private showPayout(payout: Payout, read: () => void): void {
+    this.parts.play(SOUND.letter, 0)
     this.note.show(payout, (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
       this.parts.pay(payout.reis, coinAt)
-      this.parts.readNote()
+      read()
     })
   }
 

@@ -241,6 +241,18 @@ export class FarmHud {
     this.coinTiming = timing
   }
 
+  /** Local receipt demo only. Restore the real counter after the coins land, without writing to the store. */
+  previewPayment(reis: number): void {
+    if (!import.meta.env.DEV) return
+    const before = this.store.doc.wallet.reis - unreadPayoutReis(this.store.doc)
+    this.coins.show(before + reis, before, this.coinTiming)
+    this.coinTiming = undefined
+    this.scene.time.delayedCall(3500, () => {
+      const current = this.store.doc.wallet.reis - unreadPayoutReis(this.store.doc)
+      if (current === before) this.coins.show(before, before + reis)
+    })
+  }
+
   /** The coin's centre on the screen (where flying coins land). */
   coinCentre(): { x: number; y: number } {
     return this.coins.coinCentre()

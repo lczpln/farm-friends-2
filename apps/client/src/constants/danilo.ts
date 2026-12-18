@@ -5,25 +5,13 @@ import { FEEL, PAPER_INK } from './ui'
 /** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
 export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
 
-/**
- * Danilo's note for a player who was away at midnight (Lucas 2026-12-11; critic r1: a loose folded paper, not a framed
- * panel): tilted a little, pinned at the top, a dog-eared corner, his title in ink, what he took in pressed slots with
- * their counts like the Bolsa, the paid line with a coin, and his scrawl. Sizes in art px.
- */
+/** Danilo's pinned letters and the paper behind the midnight receipt. Sizes in art px. */
 export const DANILO_NOTE_LOOK = {
   /** The tilt (degrees): a paper left on the box, not a window. */
   tiltDegrees: -2.5,
   padding: atDensity(6),
   ink: PAPER_INK,
-  /** Items shown in the row at most; more kinds end in "+N". */
-  maxIcons: 5,
-  /** The slots: a pressed square of the Bolsa's look, their gap, and the count's corner inset. */
-  slot: atDensity(22),
-  slotGap: atDensity(3),
-  countInset: atDensity(2.5),
-  /** The row sits this far above the paper's middle, between the title and the paid line. */
-  rowLift: atDensity(5),
-  /** The paid line's coin, before the text. */
+  /** Space between parts of a line in the theft and forge letters. */
   coinGap: atDensity(3),
   /** The pin at the top middle: a red head with a light spot and its shadow on the paper. */
   pin: { radius: atDensity(3.5), head: 0xc0473a, rim: 0x30140f, spot: 0xf2b7a0, shadow: 0x000000, shadowAlpha: 0.25 },
