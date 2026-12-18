@@ -1,7 +1,7 @@
 import type { GameMap } from '../maps/GameMap'
 import { seededRandom } from '../fishing/rhythm'
 import { MINE_ORE, MINE_ORES, MINE_ROCK_SIZE, MINE_ROCKS_PER_FLOOR, oreOdds, type MineOre } from './constants'
-import { MINE_ZONE } from './mineMaps'
+import { MINE_ZONE, type MineZoneKind } from './mineMaps'
 import type { MineRock } from './mineRocks'
 
 /**
@@ -22,9 +22,14 @@ export const MINE_ROCK_SPACING = { small: 1.5, big: 2.2 } as const
 
 /** The cells of a floor map's rock zones, in reading order. */
 export function mineRockCells(map: Pick<GameMap, 'zones'>): RockCell[] {
+  return mineZoneCells(map, MINE_ZONE.rocks)
+}
+
+/** The cells of a floor map's zones of one kind (rocks or the stair), in reading order. */
+export function mineZoneCells(map: Pick<GameMap, 'zones'>, kind: MineZoneKind): RockCell[] {
   const cells = new Map<string, RockCell>()
   for (const zone of map.zones) {
-    if (zone.kind !== MINE_ZONE.rocks) continue
+    if (zone.kind !== kind) continue
     const us = zone.area.map((point) => point.x)
     const vs = zone.area.map((point) => point.y)
     for (let v = Math.floor(Math.min(...vs)); v < Math.max(...vs); v++) {

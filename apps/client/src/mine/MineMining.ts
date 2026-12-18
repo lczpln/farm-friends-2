@@ -2,12 +2,14 @@ import {
   addMineHit,
   checkMineHit,
   FARM_MSG,
+  hasEnergy,
   hitsToBreak,
   MATERIAL_ID,
   MINE_ENERGY_PER_HIT,
   MINE_MSG,
   MINE_OPEN_LEVEL,
   MINE_REFUSAL,
+  PASSAGE_ROCK,
   pickaxeForOre,
   spendEnergy,
   tileToWorld,
@@ -17,6 +19,8 @@ import {
   type DocMessage,
   type MineHitAppliedReply,
   type MineHitRequest,
+  type MinePassageHitAppliedReply,
+  type MinePassageHitRequest,
   type MineRock,
   type RefusedMessage,
   type Vec2,
@@ -30,6 +34,7 @@ import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
 import {
   MINE_HIT_FEEL,
   MINE_LABELS,
+  MINE_PASSAGE_PIECE_ID,
   MINE_TEXT,
   ORE_HOP_FEEL,
   ORE_LABEL_TINT,
@@ -48,6 +53,7 @@ import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import { shakeFeel } from '../ui/kit/feel'
 import type { Toast } from '../ui/kit/Toast'
 import { MineRockFeel } from './MineRockFeel'
+import type { MinePassage } from './MinePassage'
 import type { MineRocks } from './MineRocks'
 
 /** What mining needs from the mine scene. */
@@ -57,6 +63,8 @@ export interface MiningParts {
   store: PlayerStore
   floor: number
   rocks: MineRocks
+  /** The floor's passage rock (#183): everyone's blows together. */
+  passage: MinePassage
   player: Player
   collision: CollisionGrid
   effects: WorkEffects
@@ -82,6 +90,8 @@ export class MineMining {
   private seq = 0
   /** Each struck rock's Nível XP, summed blow by blow until it breaks (#404). */
   private readonly xp = new Map<number, XpTally>()
+  /** The passage rock's Nível XP, summed until it breaks or the farmer stops swinging at it (#183). */
+  private readonly passageXp: XpTally
   /** Rocks bursting on screen: when the burst is over (scene ms), so the ore comes out of it. */
   private readonly bursting = new Map<number, number>()
   private readonly screen = vec2()
@@ -90,6 +100,7 @@ export class MineMining {
     const { scene, player, collision, effects, room } = parts
     this.look = new WildEffects(scene, effects, () => {})
     this.feel = new MineRockFeel(scene, effects)
+    this.passageXp = new XpTally(parts.feedback)
     this.work = new WildWork(
       player,
       collision,
@@ -98,6 +109,7 @@ export class MineMining {
       true,
     )
     onRoomMessage<MineHitAppliedReply>(room, MINE_MSG.hitApplied, (reply) => this.applied(reply))
+    onRoomMessage<MinePassageHitAppliedReply>(room, MINE_MSG.passageHitApplied, (reply) => this.passageApplied(reply))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.refused(message))
   }
 
@@ -124,8 +136,22 @@ export class MineMining {
     else player.face(spot.position.x, spot.position.y)
   }
 
+  /** "Quebrar" on the floor's passage rock (#183): the farmer swings at it until it opens or they stop. */
+  orderPassage(): void {
+    const spot = this.parts.passage.rockSpot
+    if (!spot) return
+    if (!this.work.start({ spot, action: ACTION.mine, solid: false })) this.parts.audio.play(SOUND.denied)
+    else this.parts.player.face(spot.position.x, spot.position.y)
+  }
+
   stop(): void {
     this.work.clear()
+    this.flushPassageXp()
+  }
+
+  /** The passage rock broke: a farmer swinging at it stops (one breaking another rock goes on). */
+  passageOpened(): void {
+    if (this.work.current?.spot.id === MINE_PASSAGE_PIECE_ID) this.stop()
   }
 
   update(deltaMs: number, paused = false): void {
@@ -134,6 +160,7 @@ export class MineMining {
 
   /** A blow lands on the cycle's impact frame: checked by the shared rule, sent, then shown. */
   private land(job: WildJob): BlowResult {
+    if (job.spot.id === MINE_PASSAGE_PIECE_ID) return this.landOnPassage()
     const { store, rocks, floor, player, audio, room, feedback } = this.parts
     const rockId = this.rockIdOf(job.spot)
     const rock = rocks.rockOf(rockId)
@@ -167,6 +194,68 @@ export class MineMining {
     const image = rocks.imageOf(rockId)
     if (image) this.feel.struck(image, job.spot, farmer)
     return 'again'
+  }
+
+  /**
+   * A blow on the passage rock (#183): sent on the same sequence as the rocks', its energy mirrored at once; the rock
+   * jolts and flashes like any other. The room counts everyone's blows; the farmer keeps swinging until the stair opens
+   * (the passage then stops the work) or a refusal says why not.
+   */
+  private landOnPassage(): BlowResult {
+    const { store, passage, player, audio, room, feedback, toast } = this.parts
+    const spot = passage.rockSpot
+    if (!spot) return 'done'
+    const now = store.now()
+    const doc = store.doc
+    if (doc.progress.level < MINE_OPEN_LEVEL) {
+      audio.play(SOUND.denied)
+      toast.show(MINE_TEXT.locked(MINE_OPEN_LEVEL), toolTierIcon(WILD_TOOL.picareta, 0))
+      return 'done'
+    }
+    if (!hasEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, now)) {
+      feedback.emit('noEnergy', {})
+      return 'done'
+    }
+    this.seq += 1
+    room.send(MINE_MSG.passageHit, { seq: this.seq } satisfies MinePassageHitRequest)
+    spendEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, now)
+    store.changed()
+    const at = this.onScreen(spot.position)
+    feedback.emit('worked', { energy: PASSAGE_ROCK.energyPerHit, screenX: at.x, screenY: at.y })
+    audio.playInRow(SOUND.pickaxe)
+    player.holdPose(MINE_HIT_FEEL.holdMs)
+    const image = passage.rockImage
+    if (image) this.feel.struck(image, spot, player.position)
+    return 'again'
+  }
+
+  /** The room ran a passage blow: its doc is the truth; the XP rises once the rock opens or the farmer stops. */
+  private passageApplied(reply: MinePassageHitAppliedReply): void {
+    const { store } = this.parts
+    Object.assign(store.doc, reply.doc)
+    store.changed()
+    const { result } = reply
+    const levelledUp = this.passageXp.add({
+      xp: result.xp,
+      levelsGained: result.levelsGained,
+      level: reply.doc.progress.level,
+    })
+    if (result.opened || levelledUp || !this.work.isBusy) this.flushPassageXp()
+  }
+
+  /** The passage blows' XP rises over the rock (or the stair), and the tally starts over. */
+  private flushPassageXp(): void {
+    const { passage } = this.parts
+    const image = passage.rockImage
+    const spot = passage.rockSpot ?? passage.stairSpot
+    if (!spot) {
+      this.passageXp.clear()
+      return
+    }
+    const top = image
+      ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
+      : this.onScreen(spot.position)
+    this.passageXp.flush({ x: top.x, y: top.y - MINE_LABELS.xpAbove })
   }
 
   private rockIdOf(spot: WildSpot): number {

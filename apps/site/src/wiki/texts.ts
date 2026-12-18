@@ -221,7 +221,7 @@ export const MINE = {
   energy: (energy: number): string => `Cada batida da picareta gasta ${energy} de energia. Andar na mina é de graça.`,
   share: (players: number): string => `Até ${players} jogadores dividem a mesma cópia de um andar.`,
   passage: (hits: number, energy: number): string =>
-    `Pedra da passagem: ${hits} batidas no total, de todo mundo, e ${energy} de energia cada.`,
+    `Pedra da passagem: ${hits} batidas no total, de todo mundo, e ${energy} de energia cada. Quebrada, abre a escada para o andar de baixo para todos, até as pedras serem sorteadas de novo.`,
   oreHead: ['Minério', 'Pedra', 'Batidas', 'Rende', 'Picareta'],
   size: { small: 'pequena', big: 'grande' },
   oddsTitle: 'Chance de cada minério por andar',

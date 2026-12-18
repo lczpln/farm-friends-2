@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 24
+export const PLAYER_DOC_VERSION = 25
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -247,6 +247,8 @@ export interface MineDayState {
   day: number
   /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; at its hits to break it is broken. */
   hits: Record<string, number>
+  /** The floor (1 to 15) the player is on, or was last on, in the mine (version 25, #183): the passage stair takes them down. */
+  floor: number
 }
 
 export interface FarmInfo {

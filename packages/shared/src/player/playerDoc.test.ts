@@ -250,4 +250,9 @@ describe('upgradePlayerDoc', () => {
       { id: 1, what: { repair: 'ponte', level: 1 }, place: null, startedAt: 99, readyAt: 99, helpers: [] },
     ])
   })
+
+  it('upgrades a version 24 doc: the miner is on the first floor (#183)', () => {
+    const v24: Record<string, unknown> = { ...playedDoc(), v: 24, mine: { day: 3, hits: { '1:2': 1 } } }
+    expect(upgradePlayerDoc(v24).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1 })
+  })
 })

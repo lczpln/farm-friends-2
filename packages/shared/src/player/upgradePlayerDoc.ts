@@ -94,6 +94,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   22: (doc) => ({ ...doc, builds: [] }),
   /** 23 -> 24: repairs are levels (#271): a done repair is level 1, a working one is a job that ends when it did. */
   23: (doc) => upgradeRepairs(doc),
+  /** 24 -> 25: the mine keeps the player's floor (#183): everyone was on the first, the only one with a way in. */
+  24: (doc) => ({ ...doc, mine: { ...(doc.mine as object), floor: 1 } }),
 }
 
 /** The repairs of a version 23 doc as levels and jobs: only the repairs that exist today are kept. */

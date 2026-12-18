@@ -1,5 +1,8 @@
 import { atDensity, MINE_ORE, ORE_ITEM_ID, type MineOre } from '@ff2/shared'
+import { EFFECT } from './effects'
+import { BUBBLE_PAPER_COLOURS } from './interaction'
 import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
+import type { PaperBarLook } from '../ui/kit/paperBar'
 
 /**
  * A Lavra on screen (#180, docs/design/mine.md). The mine has no day and night (Lucas 2026-12-17): its light is fixed
@@ -110,6 +113,77 @@ export const WEAK_PICKAXE_FEEL = {
 /** Toasts and papers of the mine (pt-BR). */
 export const MINE_TEXT = {
   locked: (level: number): string => `A mina abre no Nível ${level}`,
+  /** Everyone on the floor, when the passage rock breaks (#183). */
+  passageOpened: 'A passagem abriu!',
+  /** Under the passage bar while several hit it. */
+  hitters: (count: number): string => `${count} batendo`,
+} as const
+
+/** The floor's passage rock (#183): the cracked boulder and, once broken, the open stair with its rubble. */
+export const MINE_PASSAGE_FRAME = 'pedra-passagem'
+export const MINE_STAIR_FRAME = 'pedra-passagem_quebrada'
+/** The passage rock's piece id: just under the day's rocks' (it is no map piece either). */
+export const MINE_PASSAGE_PIECE_ID = MINE_ROCK_PIECE_FIRST_ID - 1
+
+/**
+ * Everyone's blows on the passage rock (#183): a paper bar with a cold blue fill (the crack's light) over the rock
+ * while anyone hits it, and "3 batendo" under it when several do. Same paper as the theft bar.
+ */
+export const PASSAGE_BAR = {
+  width: atDensity(34),
+  height: atDensity(9),
+  rim: atDensity(1),
+  paper: atDensity(1),
+  /** The bar's middle this far over the rock's top. */
+  overRock: atDensity(6),
+  /** The "N batendo" line this far under the bar's middle. */
+  hittersBelow: atDensity(9),
+  colours: {
+    ink: BUBBLE_PAPER_COLOURS.outline,
+    paper: BUBBLE_PAPER_COLOURS.paper,
+    paperLight: BUBBLE_PAPER_COLOURS.light,
+    track: BUBBLE_PAPER_COLOURS.fibre,
+    fill: 0x6aa6dc,
+    fillLight: 0xc4e2fa,
+    fillDark: 0x3c6894,
+  },
+  /** It springs up and fades like the theft bar; the fill slides to each new count. */
+  appearMs: 140,
+  fadeMs: 200,
+  fillMs: 120,
+} as const satisfies PaperBarLook & Record<string, unknown>
+
+/**
+ * The passage rock breaking (#183, the `quebrar` recipe played in code): the rock strains (a quick shake in whole
+ * pixels), the crack flashes white for a frame, it shatters (stone chips and dust thrown round its foot) and its
+ * pieces drop into the hole and fade, while the camera shakes 2 px for 200 ms. Then the open stair pops up from its
+ * foot (`aparecer`: from `stairFromScale` with an overshoot) in a ring of dust.
+ */
+export const PASSAGE_BREAK_FEEL = {
+  strainMs: 160,
+  /** The strain's steps, px sideways, one per `strainStepMs`. */
+  strainSteps: [0, -1, 1, -1, 1, 0].map((px) => atDensity(px)),
+  strainStepMs: 27,
+  flashMs: 60,
+  flashColour: 0xffffff,
+  /** The rock's pieces sink this far into the hole as they fade, and shrink to this scale. */
+  fallPx: atDensity(10),
+  fallScale: 0.85,
+  fallMs: 300,
+  /** Chips and dust thrown out round the foot: this many of each, this far out (tiles). */
+  chips: 4,
+  puffs: 5,
+  spreadTiles: 0.45,
+  dust: EFFECT.dust,
+  stoneChips: EFFECT.stoneChips,
+  cameraShakeMs: 200,
+  /** The camera's shake, in screen px (Phaser takes a share of the view). */
+  cameraShakePx: 2,
+  /** The stair appears once the pieces are half gone. */
+  stairAfterMs: 150,
+  stairFromScale: 0.6,
+  stairMs: 280,
+  stairEase: 'Back.Out',
 } as const
 
 /**
