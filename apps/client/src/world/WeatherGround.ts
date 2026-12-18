@@ -27,6 +27,8 @@ interface Puddle {
   image: Phaser.GameObjects.Image
   art: EffectArt
   frames: string[]
+  u: number
+  v: number
 }
 
 /** What lies on the ground this frame (shares 0..1, and the puddles' age). */
@@ -117,6 +119,11 @@ export class WeatherGround {
     return this.puddles.filter(({ image }) => image.visible).length
   }
 
+  /** Whether a puddle shows on cell (u, v). */
+  puddleAt(u: number, v: number): boolean {
+    return this.puddles.some((puddle) => puddle.u === u && puddle.v === v && puddle.image.visible)
+  }
+
   /** Puddles stand in the same cells every rain: the ones whose own dice are lowest, of a size by another die. */
   private addPuddles(cells: { x: number; y: number; u: number; v: number }[]): void {
     const chosen = [...cells].sort((a, b) => cellDice(a.u, a.v, 2) - cellDice(b.u, b.v, 2)).slice(0, PUDDLES.max)
@@ -130,7 +137,7 @@ export class WeatherGround {
         .setDepth(PUDDLE_DEPTH)
         .setFlipX(cellDice(cell.u, cell.v, 4) < 0.5)
         .setVisible(false)
-      this.puddles.push({ image, art, frames })
+      this.puddles.push({ image, art, frames, u: cell.u, v: cell.v })
     }
   }
 

@@ -303,9 +303,12 @@ export const sceneFile = (sceneId: string) => `${SCENES_DIR}${sceneId}.png`
 /** Every scene picture the game loads at boot: the entry screens' and the HUD's. */
 /** Village props drawn as screen scenes (tools/entry-ui.ts). */
 export const VILLAGE_SCENE = { closedPlank: 'vila-fechado' } as const
+/** The trail's hanging biome sign (#337): the plank; its ornaments are icons `placa-<biome>`. */
+export const TRAIL_SCENE = { biomeSign: 'hud-placa-bioma' } as const
 
 export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(VILLAGE_SCENE),
+  ...Object.values(TRAIL_SCENE),
   ...Object.values(ENTRY_SCENE),
   ...Object.values(BIOME_SCENE),
   ...Object.values(HUD_SCENE),

@@ -5,11 +5,9 @@ import {
   bubbleOf,
   cameraSettled,
   freezeGame,
-  goThroughGate,
   openGame,
   tapTile,
   trailDoor,
-  TRAIL_HOME_DOOR,
   unfreezeGame,
   waitForWorkDone,
   walkTo,
@@ -72,7 +70,7 @@ const FARM_GATE_INSIDE = [12, 33.5] as const
 
 const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
-test('online: the server keeps the farm, and a friend visits from the friends list, both see each other walk, the friend goes home by the gate and sends a gift', async ({
+test('online: the server keeps the farm, and a friend visits from the friends list, both see each other walk, sends a gift and leaves by the gate', async ({
   newFarmer,
 }) => {
   const tag = Math.random().toString(36).slice(2, 6)
@@ -161,27 +159,7 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   const walkHere = await bubbleOf(visitor, 'walk')
   await visitor.mouse.click(walkHere.x, walkHere.y)
 
-  // Voltar on the friend's gate (#168): the visitor walks to it and goes out onto the trail, in front of the friend's
-  // gate (#337), then home through their own.
-  const left = noticeOnOwner(`Visita${tag} foi embora`)
-  await walkTo(visitor, FARM_GATE_INSIDE[0], FARM_GATE_INSIDE[1])
-  await cameraSettled(visitor)
-  await tapTile(visitor, FARM_GATE[0], FARM_GATE[1])
-  const voltar = await bubbleOf(visitor, 'go-home')
-  await visitor.mouse.click(voltar.x, voltar.y)
-  await sceneIs(visitor, 'trail')
-  await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
-  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
-  await left
-  const friendGate = await trailDoor(visitor, gateDoorOf(farmName))
-  const outside = await visitor.evaluate(() => window.__ff2world!.position())
-  // On the lane right in front of the friend's gate (its spawn `de:<farm>`), not at the far own gate.
-  expect(Math.abs(outside.u - friendGate.door[0]!)).toBeLessThan(1.5)
-  const ownGate = await trailDoor(visitor, TRAIL_HOME_DOOR)
-  await goThroughGate(visitor, ownGate.near, ownGate.door)
-  await visitor.waitForFunction(() => window.__ff2?.ready === true && !window.__ff2.visiting())
-
-  // Back home, a gift (#195): Presentear on the friend's line opens the Bolsa on their tab, a stack raises the paper,
+  // Still visiting, a gift (#195): Presentear on the friend's line opens the Bolsa on their tab, a stack raises the paper,
   // one more and the wrapped box send two; they land in the friend's Bolsa and the friend is told.
   const units = (page: Page) =>
     api(page, () => window.__ff2!.player().inventory.reduce((sum, stack) => sum + stack.qty, 0))
@@ -204,6 +182,25 @@ test('online: the server keeps the farm, and a friend visits from the friends li
     (had) => window.__ff2!.player().inventory.reduce((sum, s) => sum + s.qty, 0) === had - 2,
     visitorHad,
   )
+
+  // Voltar on the friend's gate (#168): the visitor walks to it and goes out onto the trail, in front of the friend's
+  // gate (#337). The walk home along the trail is not repeated here: gates may stand far apart, and the village spec
+  // already walks the trail through a gate.
+  const left = noticeOnOwner(`Visita${tag} foi embora`)
+  await walkTo(visitor, FARM_GATE_INSIDE[0], FARM_GATE_INSIDE[1])
+  await cameraSettled(visitor)
+  await tapTile(visitor, FARM_GATE[0], FARM_GATE[1])
+  const voltar = await bubbleOf(visitor, 'go-home')
+  await visitor.mouse.click(voltar.x, voltar.y)
+  await sceneIs(visitor, 'trail')
+  await visitor.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 0)
+  await left
+  const friendGate = await trailDoor(visitor, gateDoorOf(farmName))
+  const outside = await visitor.evaluate(() => window.__ff2world!.position())
+  // On the lane right in front of the friend's gate (its spawn `de:<farm>`), not at the far own gate.
+  expect(Math.abs(outside.u - friendGate.door[0]!)).toBeLessThan(1.5)
+
   expect(ownerErrors).toEqual([])
   expect(visitorErrors).toEqual([])
 })

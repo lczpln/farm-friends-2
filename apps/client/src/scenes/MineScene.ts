@@ -25,7 +25,7 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from '../constants/assets'
-import { SOUND } from '../constants/audio'
+import { CART_SOUND, SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
@@ -108,6 +108,7 @@ const MINE_UI_SOUNDS = [
   SOUND.notification,
   SOUND.pickaxe,
   SOUND.rockBreaks,
+  ...Object.values(CART_SOUND),
 ]
 
 /** What the room said on joining: the player's own doc, where they stand, the floor and its rocks. */
@@ -305,6 +306,7 @@ export class MineScene extends Phaser.Scene {
       pieceImages,
       this.map.pieces.map((piece) => piece.position),
       this.floor,
+      (id) => this.audio.play(id),
     )
     if (this.byCart && this.cart.image) {
       this.riding = true

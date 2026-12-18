@@ -1,0 +1,55 @@
+{
+ "id": "placa-serra-pinheiro",
+ "label": "Enfeite da placa: pinheiro alto da serra",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "note": "Corner ornament of the trail's biome sign (#337): one tall pine standing over the plank's corner, beside placa-serra; drawn for the left corner, mirrored for the right.",
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha",
+   "C": "@folha-1",
+   "T": "@madeira-escura",
+   "U": "@madeira-escura-1",
+   "S": "@pedra",
+   "Q": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "..............BBC...............",
+   "..............BBC...............",
+   "..............BBC...............",
+   "..............BBC...............",
+   "..............BBC...............",
+   ".............ABBCC..............",
+   ".............ABBCC..............",
+   "............AABBCCC.............",
+   "............AABBCCC.............",
+   ".............ABBCC..............",
+   "............AABBBCC.............",
+   "...........AABBBCCCC............",
+   "...........AAABBCCCC............",
+   "..........AAAABBBCCCC...........",
+   "...........AABBBBCCC............",
+   "...........AABBBBCCC............",
+   "..........AAABBBCCCCC...........",
+   ".........AAAAABBCCCCCC..........",
+   "........AAAAAABBBCCCCCC.........",
+   "...........AABBBBCCC............",
+   ".........AAAABBBBBCCCC..........",
+   "........AAAABBBBBBCCCCC.........",
+   ".......AAAAABBBBBBCCCCCC........",
+   "......AAAAAABBBBBBBCCCCCC.......",
+   "...............TU...............",
+   "...............TU...............",
+   "...............TU...............",
+   "...............TU...............",
+   "...............TU...............",
+   "............SSSSSQQQ............",
+   "................................"
+  ]
+ }
+}

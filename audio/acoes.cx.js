@@ -168,3 +168,45 @@ sfx("cafe", { norm: -13, fx: [reverb({ size: 0.35, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.5, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "bp", from: 1200, to: 2200, q: 1 }, vol: 0.35 }),
   espalhar(6, 0.45, 480, (r) => bolha(400 + r() * 400, { vol: 0.15 })),
   at(0.6, toc(700, { vol: 0.5 })), at(0.75, tone({ wave: "sine", freq: "G4", to: "C5", slide: 0.2, dur: 0.2, env: [0.03, 0.1, 0.5, 0.2], vol: 0.18 })))
+
+// ---- the mine (#184) ------------------------------------------------------------------------
+// The cart's ride is 5 tiles of rail in 400 ms with a joint every 0.35 tiles (client CART_RIDE_FEEL): the clacks are
+// timed on that motion. Rolling out eases in (clacks speed up, fading as it leaves); rolling in eases out (clacks
+// slow down, growing nearer), and carrinho_baque lands when it stops.
+const CART_MS = 0.4, CART_TILES = 5, CART_JOINT = 0.35
+const JOINTS = Math.floor(CART_TILES / CART_JOINT)
+const clack = (f, vol, seed) => [
+  tone({ wave: "fm", freq: f, fm: { ratio: 2.7, index: 1.6, decay: 0.015 }, dur: 0.006, env: [0.0005, 0.03, 0, 0.03], vol: vol * 0.5 }),
+  noise({ dur: 0.012, env: [0.0005, 0.02, 0, 0.02], filter: { type: "bp", cutoff: 1600, q: 1.3 }, vol, seed }),
+  tone({ wave: "sine", freq: 140, to: 100, dur: 0.01, env: [0.001, 0.04, 0, 0.02], vol: vol * 0.6 }),
+]
+sfx("carrinho_sai", { norm: -10, fx: [reverb({ size: 0.55, mix: 0.25 })] },
+  noise({ color: "brown", dur: CART_MS, env: [0.01, 0.1, 0.8, 0.15], filter: { type: "lp", from: 400, to: 1400 }, vol: 0.4, seed: 1000 }),
+  Array.from({ length: JOINTS }, (_, k) => at(CART_MS * Math.sqrt(((k + 1) * CART_JOINT) / CART_TILES), clack(900 + (k % 2) * 160, 0.9 * (1 - k / JOINTS) + 0.15, 1001 + k))))
+sfx("carrinho_chega", { norm: -10, fx: [reverb({ size: 0.55, mix: 0.25 })] },
+  noise({ color: "brown", dur: CART_MS, env: [0.12, 0.1, 0.8, 0.05], filter: { type: "lp", from: 1400, to: 400 }, vol: 0.4, seed: 1020 }),
+  Array.from({ length: JOINTS }, (_, k) => at(CART_MS * (1 - Math.sqrt(((JOINTS - k) * CART_JOINT) / CART_TILES)), clack(900 + (k % 2) * 160, 0.15 + 0.85 * (k / JOINTS), 1021 + k))))
+// The cart stops: iron tub on its stops, a heavy wooden-iron thud and a short chain rattle.
+sfx("carrinho_baque", { norm: -8, fx: [reverb({ size: 0.55, mix: 0.22 })] },
+  baque(75, { body: 0.05, decay: 0.2, crack: 0.03, cutoff: 900, color: "brown", noise: 1, vol: 1, seed: 1040 }),
+  tone({ wave: "fm", freq: 420, fm: { ratio: 2.76, index: 2.2, decay: 0.08 }, dur: 0.02, env: [0.001, 0.25, 0, 0.2], vol: 0.18 }),
+  at(0.05, espalhar(5, 0.15, 1041, (r) => tone({ wave: "fm", freq: 1500 + r() * 900, fm: { ratio: 3.1, index: 1.5, decay: 0.02 }, dur: 0.005, env: [0.0005, 0.03, 0, 0.03], vol: 0.1 + r() * 0.1 }))))
+// The boarded mouth rattled by a step (#184): nailed planks creak and knock twice in their frame (MINE_MOUTH_FEEL,
+// two jolts of 50 ms there and back), then a low groan.
+sfx("tabuas_rangem", { norm: -11, fx: [reverb({ size: 0.6, damp: 0.5, mix: 0.3 })] },
+  toc(330, { vol: 0.6 }), at(0.1, toc(300, { vol: 0.5 })),
+  at(0.02, rangido(120, 95, 0.32, { cutoff: 600, vol: 0.32 })),
+  at(0.2, rangido(85, 70, 0.3, { cutoff: 420, vol: 0.2 })))
+
+// ---- the trail (#337) ------------------------------------------------------------------------
+// The biome sign (client BIOME_SIGN, 2.9 s): it drops on two cords for 0.4 s, jolts to a stop (cords snap taut, the
+// plank knocks), swings out and back (soft cord creaks at the turns), and much later placa_sobe as it rises away.
+sfx("placa_desce", { norm: -12, fx: [reverb({ size: 0.35, mix: 0.15 })] },
+  noise({ dur: 0.36, env: [0.08, 0.2, 0.4, 0.08], filter: { type: "bp", from: 900, to: 2200, q: 1.2 }, vol: 0.18, seed: 1060 }),
+  at(0.4, toc(520, { vol: 0.6 })), at(0.4, toc(470, { vol: 0.35, pan: 0.2 })),
+  at(0.39, tone({ wave: "sine", freq: 210, to: 160, dur: 0.02, env: [0.001, 0.05, 0, 0.03], vol: 0.35 })),
+  at(0.55, rangido(260, 300, 0.12, { cutoff: 1400, vol: 0.1 })),
+  at(0.85, rangido(300, 250, 0.12, { cutoff: 1400, vol: 0.07 })))
+sfx("placa_sobe", { norm: -15 },
+  noise({ dur: 0.38, env: [0.04, 0.2, 0.5, 0.1], filter: { type: "bp", from: 1800, to: 900, q: 1.2 }, vol: 0.18, seed: 1070 }),
+  rangido(240, 290, 0.15, { cutoff: 1400, vol: 0.08 }))

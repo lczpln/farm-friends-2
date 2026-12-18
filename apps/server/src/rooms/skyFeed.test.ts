@@ -1,6 +1,6 @@
-import { FARM_MSG, type SkyReading } from '@ff2/shared'
+import { FARM_MSG, TRAIL_MSG, trailSkyPoint, type SkyReading, type WorldPoint } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { SkyFeed } from './skyFeed'
+import { SkyFeed, TrailSkyFeed } from './skyFeed'
 
 const READING: SkyReading = {
   rainMm: 1,
@@ -38,5 +38,32 @@ describe('SkyFeed', () => {
     feed.join({ send: (() => sent.push(1)) as never })
     feed.tick(() => sent.push(2))
     expect(sent).toEqual([])
+  })
+
+  it('tells a trail walker the sky over each biome stretch, read at the corridor point of that biome (#337)', () => {
+    const read: WorldPoint[] = []
+    const source = {
+      hour: 3,
+      skyAt: (point: WorldPoint) => {
+        read.push(point)
+        return { ...READING, temperature: point.y }
+      },
+    }
+    const feed = new TrailSkyFeed(source, ['serra', 'mata'])
+    const sent: unknown[] = []
+    feed.join({ send: ((type: string, message?: unknown) => sent.push([type, message])) as never })
+    expect(sent).toEqual([
+      [
+        TRAIL_MSG.skies,
+        {
+          hour: 3,
+          skies: {
+            serra: { ...READING, temperature: trailSkyPoint('serra').y },
+            mata: { ...READING, temperature: trailSkyPoint('mata').y },
+          },
+        },
+      ],
+    ])
+    expect(read).toEqual([trailSkyPoint('serra'), trailSkyPoint('mata')])
   })
 })

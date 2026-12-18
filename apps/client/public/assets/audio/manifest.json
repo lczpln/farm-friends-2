@@ -90,6 +90,15 @@
         "audio/sfx/arvore_cai.m4a"
       ]
     },
+    "arvore_estala": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/arvore_estala.ogg",
+        "audio/sfx/arvore_estala.m4a"
+      ]
+    },
     "bau_abrir": {
       "kind": "sfx",
       "loop": false,
@@ -349,6 +358,33 @@
       "urls": [
         "audio/sfx/carretilha_loop.ogg",
         "audio/sfx/carretilha_loop.m4a"
+      ]
+    },
+    "carrinho_baque": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/carrinho_baque.ogg",
+        "audio/sfx/carrinho_baque.m4a"
+      ]
+    },
+    "carrinho_chega": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/carrinho_chega.ogg",
+        "audio/sfx/carrinho_chega.m4a"
+      ]
+    },
+    "carrinho_sai": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/carrinho_sai.ogg",
+        "audio/sfx/carrinho_sai.m4a"
       ]
     },
     "carta": {
@@ -1527,6 +1563,24 @@
         "audio/sfx/pintinho.m4a"
       ]
     },
+    "placa_desce": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/placa_desce.ogg",
+        "audio/sfx/placa_desce.m4a"
+      ]
+    },
+    "placa_sobe": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/placa_sobe.ogg",
+        "audio/sfx/placa_sobe.m4a"
+      ]
+    },
     "plantar_1": {
       "kind": "sfx",
       "loop": false,
@@ -1543,6 +1597,24 @@
       "urls": [
         "audio/sfx/plantar_2.ogg",
         "audio/sfx/plantar_2.m4a"
+      ]
+    },
+    "poca_pisar_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/poca_pisar_1.ogg",
+        "audio/sfx/poca_pisar_1.m4a"
+      ]
+    },
+    "poca_pisar_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/poca_pisar_2.ogg",
+        "audio/sfx/poca_pisar_2.m4a"
       ]
     },
     "porta_abrir": {
@@ -1617,6 +1689,15 @@
         "audio/sfx/roubo_pego.m4a"
       ]
     },
+    "sapos_loop": {
+      "kind": "sfx",
+      "loop": true,
+      "bus": "ambience",
+      "urls": [
+        "audio/sfx/sapos_loop.ogg",
+        "audio/sfx/sapos_loop.m4a"
+      ]
+    },
     "serrote": {
       "kind": "sfx",
       "loop": false,
@@ -1624,6 +1705,15 @@
       "urls": [
         "audio/sfx/serrote.ogg",
         "audio/sfx/serrote.m4a"
+      ]
+    },
+    "tabuas_rangem": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/tabuas_rangem.ogg",
+        "audio/sfx/tabuas_rangem.m4a"
       ]
     },
     "tema": {
@@ -1659,6 +1749,15 @@
       "urls": [
         "audio/sfx/toras_caem.ogg",
         "audio/sfx/toras_caem.m4a"
+      ]
+    },
+    "tronco_baque": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/tronco_baque.ogg",
+        "audio/sfx/tronco_baque.m4a"
       ]
     },
     "trovao_longe": {
@@ -1984,6 +2083,10 @@
     "plantar": [
       "plantar_1",
       "plantar_2"
+    ],
+    "poca_pisar": [
+      "poca_pisar_1",
+      "poca_pisar_2"
     ]
   }
 }

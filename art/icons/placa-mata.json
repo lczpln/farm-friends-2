@@ -1,0 +1,54 @@
+{
+ "id": "placa-mata",
+ "label": "Enfeite da placa: mata",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha",
+   "C": "@folha-1",
+   "D": "@folha-2",
+   "V": "@hera-1",
+   "W": "@hera-2"
+  },
+  "rows": [
+   "................................",
+   ".................VW.............",
+   ".................VW.............",
+   "..................VW............",
+   "........AAAAAAAA..VW............",
+   "......AAAAAAADDDC..VW...........",
+   ".....AAAABDDDDCC...VW...........",
+   "....AAABDDDBBCC....VW...........",
+   "...AADDDDBCCCC.....VW...........",
+   "..ADDDBCCCCCC......VAAA.........",
+   "...CCCCCCCC......CDAAAAAAA......",
+   "..................CDDDAAAAAA....",
+   ".................VWCBDDDBAAAA...",
+   ".................VWCCCBDDDBAAA..",
+   "................VW..CCCCBDDDAA..",
+   "...............VW....CCCCCBDDDA.",
+   "...............VW......CCCCCCCDA",
+   ".........AAAADDW..........CCC...",
+   ".......AAAABDDCW................",
+   "......AAABDDBCW.................",
+   ".....AAADDDCCCW.................",
+   ".....ABDDBCCCVW.................",
+   "....ADDBCCCC.VW.................",
+   "....DDCCCC...VW......AA.........",
+   "..............VW..ADAAAAAA......",
+   "..............VW..CDDDDAAAA.....",
+   "...............VW..CCBDDDBAA....",
+   "...............VW...CCCBDDDDA...",
+   "................VW...CCCCCCDB...",
+   "................VW......CC......",
+   ".................VW.............",
+   "................................"
+  ]
+ },
+ "note": "Corner ornament of the trail's biome sign (#337): a hanging vine and four pointed leaves; drawn for the left corner, mirrored for the right."
+}

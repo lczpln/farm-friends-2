@@ -39,3 +39,38 @@ sfx("vento_forte_loop", { dur: 16, loop: true, norm: -9 },
   tone({ wave: "sine", freq: 820, dur: 16.5, env: [0.4, 0, 1, 0.4], vibrato: { rate: 0.25, depth: 2 }, tremolo: { rate: 0.1875, depth: 0.9 }, vol: 0.03, pan: -0.4 }),
   // leaves rattling in the gusts
   espalhar(160, 16, 760, (r) => noise({ dur: 0.01 + r() * 0.02, env: [0.003, 0.02, 0, 0.02], filter: { type: "hp", cutoff: 3500 + r() * 3000 }, vol: 0.05 + r() * 0.08, pan: r() * 1.6 - 0.8 })))
+
+// Frogs after rain (#309): a night chorus while it rains and up to 2 h after. A few frogs, each croaking in its own
+// slow rhythm with gaps, plus small peepers; loud enough to read as "after the rain", unlike the far canto_sapo.
+const coaxo = (f, pan, seed) => [
+  tone({ wave: "saw", freq: f, to: f * 0.92, dur: 0.14, env: [0.008, 0.04, 0.8, 0.04], tremolo: { rate: 32, depth: 0.95 }, filter: { type: "bp", cutoff: f * 5, q: 2.2 }, vol: 0.22, pan }),
+  noise({ dur: 0.12, env: [0.008, 0.04, 0.6, 0.03], filter: { type: "bp", cutoff: f * 9, q: 3 }, tremolo: { rate: 32, depth: 0.9 }, vol: 0.05, pan, seed }),
+]
+const sapoRitmo = (f, pan, every, start, len, seed) => Array.from({ length: Math.floor((len - start) / every) }, (_, i) =>
+  i % 5 === 4 ? [] : at(start + i * every + (i % 2) * 0.04, coaxo(f * (1 + ((i * 7) % 3) * 0.02), pan, seed + i)))
+const pererequinha = (r, pan) => [0, 0.11].map((t) => at(t, tone({ wave: "sine", freq: 2600 + r() * 500, to: 3100 + r() * 400, dur: 0.05, env: [0.004, 0.02, 0.6, 0.02], vol: 0.06, pan })))
+sfx("sapos_loop", { dur: 16, loop: true, norm: -14, fx: [reverb({ size: 0.7, damp: 0.6, mix: 0.3 })] },
+  sapoRitmo(118, -0.5, 0.62, 0.1, 16, 900),
+  sapoRitmo(142, 0.45, 0.83, 0.5, 16, 950),
+  sapoRitmo(96, 0.1, 1.31, 1.2, 16, 990),
+  espalhar(70, 16, 910, (r) => pererequinha(r, r() * 1.6 - 0.8)))
+
+// A storm fells a big tree (#305): the trunk splits with a sharp crack and groans as it tips (about 1.2 s), then
+// tronco_baque when it lands (played on the landing, so the two stay in step with the animation).
+sfx("arvore_estala", { norm: -6, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+  noise({ dur: 0.05, env: [0.0005, 0.04, 0, 0.03], filter: { type: "hp", cutoff: 900 }, vol: 0.9, seed: 960 }),
+  espalhar(22, 0.35, 961, (r) => noise({ dur: 0.004 + r() * 0.01, env: [0.0005, 0.02, 0, 0.02], filter: { type: "bp", cutoff: 1200 + r() * 3000, q: 1.2 }, vol: 0.25 + r() * 0.45 })),
+  at(0.02, baque(140, { body: 0.03, decay: 0.12, crack: 0.04, cutoff: 1500, vol: 0.7, seed: 962 })),
+  at(0.18, rangido(78, 52, 1.0, { cutoff: 450, vol: 0.4 })),
+  at(0.6, noise({ color: "pink", dur: 0.6, env: [0.15, 0.2, 0.7, 0.2], filter: { type: "bp", from: 1800, to: 4500, q: 0.6 }, vol: 0.4, seed: 963 })))
+sfx("tronco_baque", { norm: -5, fx: [reverb({ size: 0.6, mix: 0.2 }), limiter({ ceiling: 0.9 })] },
+  baque(55, { body: 0.12, decay: 0.4, slide: 0.22, crack: 0.09, cutoff: 550, color: "brown", noise: 1.5, vol: 1, seed: 970 }),
+  at(0.06, baque(80, { body: 0.05, decay: 0.2, crack: 0.04, cutoff: 700, color: "brown", vol: 0.5, seed: 971 })),
+  at(0.03, espalhar(10, 0.55, 972, (r) => noise({ dur: 0.01, env: [0.001, 0.03, 0, 0.02], filter: { type: "bp", cutoff: 2200 + r() * 2500, q: 1 }, vol: 0.1 + r() * 0.15 }))),
+  at(0.05, noise({ color: "pink", dur: 0.5, env: [0.02, 0.25, 0.3, 0.25], filter: { type: "bp", from: 3500, to: 1500, q: 0.6 }, vol: 0.3, seed: 973 })))
+
+// A step into a puddle (#309): a wetter, bigger splash than passo_agua, two sizes.
+;[0, 1].forEach((i) => sfx("poca_pisar_" + (i + 1), { norm: -13 },
+  noise({ color: "pink", dur: 0.1, env: [0.003, 0.1, 0.15, 0.08], filter: { type: "bp", from: 700 + i * 150, to: 3000, q: 0.7 }, vol: 0.6, seed: 980 + i }),
+  at(0.02, bolha(320 + i * 60, { up: 1.9, vol: 0.45 })), at(0.06, bolha(540 + i * 80, { up: 1.6, vol: 0.3 })),
+  at(0.09, espalhar(4, 0.12, 985 + i, (r) => bolha(900 + r() * 900, { up: 1.4, vol: 0.12 })))))
