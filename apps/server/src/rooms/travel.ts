@@ -1,6 +1,6 @@
 import {
   checkTravel,
-  farmOfFriendDoor,
+  farmOfGateDoor,
   gateSpawnOf,
   MAP_ID,
   MAP_SPAWN,
@@ -24,10 +24,14 @@ export function travelThroughDoor(
   request: unknown,
   at: Vec2,
   maps: WorldMaps,
+  isFriendFarm: (farm: string) => boolean = () => false,
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
-  const friendFarm = farmOfFriendDoor(request.door)
-  if (friendFarm !== null) return travelToFriend(doc, from, request.door, friendFarm, at, maps)
+  const gateFarm = farmOfGateDoor(request.door)
+  if (gateFarm !== null) {
+    if (!isFriendFarm(gateFarm)) return { door: request.door, mapId: null, notFriend: true }
+    return travelToFriend(doc, from, request.door, gateFarm, at, maps)
+  }
   const target = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof target === 'string') return { door: request.door, mapId: null }
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
@@ -91,11 +95,14 @@ export function answerTravel(
   at: Vec2 | undefined,
   request: unknown,
   home = false,
+  isFriendFarm?: (farm: string) => boolean,
 ): TravelReply | undefined {
   if (!session || !at || session.traveled) return undefined
   const doc = store.getPlayer(session.auth.playerId)
   if (!doc) return undefined
-  const reply = home ? travelHome(doc, from, request, at, maps) : travelThroughDoor(doc, from, request, at, maps)
+  const reply = home
+    ? travelHome(doc, from, request, at, maps)
+    : travelThroughDoor(doc, from, request, at, maps, isFriendFarm)
   if (reply?.mapId) {
     session.traveled = true
     store.markPlayerDirty(session.auth.playerId)

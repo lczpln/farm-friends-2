@@ -108,7 +108,7 @@ import {
   TRAIL_GATE_KIND,
   TRAIL_MAP,
   isTrailSeatReply,
-  friendDoorOf,
+  gateDoorOf,
   gateSpawnOf,
   type TrailSeatReply,
 } from '@ff2/shared'
@@ -2159,10 +2159,11 @@ function untilBrazilHour(hour: number): number {
 
 describe('trail rooms (#337)', () => {
   it(
-    'builds the trail from the gates, checks steps, and opens its doors: home, the village and a friend’s farm',
+    'builds the trail from the gates, checks steps, and opens its doors: home, the village, a friend’s farm, not a stranger’s',
     async () => {
       const lu = await newFarmer('LuTrilha', 'Sítio da Lu trilha')
       const bia = await newFarmer('BiaTrilha', 'Sítio da Bia trilha')
+      await newFarmer('CaioTrilha', 'Sítio do Caio trilha') // a stranger, so a suggested neighbour
       await post(FRIEND_ROUTES.request, lu.cookie, { name: 'BiaTrilha' })
       await post(FRIEND_ROUTES.accept, bia.cookie, { name: 'LuTrilha' })
       // Off the trail the route hands out no seat.
@@ -2219,12 +2220,16 @@ describe('trail rooms (#337)', () => {
       })
       expect(await travelFrom(TRAIL_MAP.homeDoor)).toEqual({ door: TRAIL_MAP.homeDoor, mapId: MAP_ID.farm })
       // A friend's gate: the client asks for the visit next; until then Lu waits in front of the gate.
-      const biaDoor = friendDoorOf('Sítio da Bia trilha')
+      const biaDoor = gateDoorOf('Sítio da Bia trilha')
       expect(await travelFrom(biaDoor)).toEqual({ door: biaDoor, mapId: MAP_ID.farm, visit: 'Sítio da Bia trilha' })
       expect(store.getPlayer(lu.id)!.location).toEqual({
         mapId: MAP_ID.trail,
         ...first.map.spawns.get(gateSpawnOf('Sítio da Bia trilha'))!,
       })
+      // A suggested neighbour's gate has a door, but only for a friend request: going in is refused (Lucas).
+      const suggested = first.gates.find((gate) => gate.kind === TRAIL_GATE_KIND.suggested)!
+      const strangerDoor = gateDoorOf(suggested.farm)
+      expect(await travelFrom(strangerDoor)).toEqual({ door: strangerDoor, mapId: null, notFriend: true })
     },
     TIMEOUT_MS,
   )

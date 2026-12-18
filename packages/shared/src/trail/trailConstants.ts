@@ -38,13 +38,16 @@ export const TRAIL_MAP = {
   homeDoor: 'porteira',
   /** The door at the village road's end, into Vila do Sino. */
   villageDoor: 'vila',
-  /** A friend's gate: `friendDoorPrefix` + the farm's name; it leads to a visit of that farm. */
-  friendDoorPrefix: 'amigo:',
+  /**
+   * A neighbour's gate, friend or suggested: `gateDoorPrefix` + the farm's name. A friend goes in to visit; a
+   * suggested neighbour's gate only offers a friend request, the server refuses going in (Lucas 2026-12-18).
+   */
+  gateDoorPrefix: 'portao:',
   /** Where a farmer stands coming out of their own gate. */
   fromFarmSpawn: 'da-fazenda',
   /** Where a farmer stands coming back from the village. */
   fromVillageSpawn: 'da-vila',
-  /** In front of a friend's gate, back from a visit: `fromGateSpawnPrefix` + the farm's name. */
+  /** In front of a neighbour's gate, back from a visit: `fromGateSpawnPrefix` + the farm's name. */
   fromGateSpawnPrefix: 'de:',
   /** A biome's stretch: a zone of this kind named by the biome (the hanging sign reads it). */
   biomeZoneKind: 'bioma',

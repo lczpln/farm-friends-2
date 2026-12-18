@@ -9,7 +9,7 @@ import type { MapTilesets } from '../maps/TiledMapBuilder'
 import { blockCentroid, BLOCK_ORDER, VILLAGE_POINT } from '../world'
 import { TRAIL_BIOME_PIECES, TRAIL_LAYOUT, TRAIL_MAP, TRAIL_PIECE } from './trailConstants'
 import { TRAIL_GATE_KIND, type TrailGate, type TrailGateKind } from './trailGates'
-import { buildTrailMap, friendDoorOf, gateSpawnOf, planTrail, villageStretchBiome } from './trailMap'
+import { buildTrailMap, gateDoorOf, gateSpawnOf, planTrail, villageStretchBiome } from './trailMap'
 
 const frames = [
   ...Object.values(TRAIL_PIECE),
@@ -71,14 +71,15 @@ describe('the trail map (#337, part 3)', () => {
       expect(stretch.u1 - stretch.u0 + 1).toBeGreaterThanOrEqual(TRAIL_LAYOUT.minStretchTiles)
   })
 
-  it('opens a door through the own and friends’ gates, none through a suggested one, and one to the village', () => {
+  it('opens a door through every gate (own, friends’, suggested) and one to the village', () => {
     const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
     const doors = Object.fromEntries(map.doors.map((door) => [door.name, door.targetMap]))
     expect(doors).toEqual({
       [TRAIL_MAP.homeDoor]: MAP_ID.farm,
-      [friendDoorOf('Bia')]: MAP_ID.farm,
-      [friendDoorOf('Caio')]: MAP_ID.farm,
-      [friendDoorOf('Rita')]: MAP_ID.farm,
+      [gateDoorOf('Bia')]: MAP_ID.farm,
+      [gateDoorOf('Caio')]: MAP_ID.farm,
+      [gateDoorOf('Duda')]: MAP_ID.farm,
+      [gateDoorOf('Rita')]: MAP_ID.farm,
       [TRAIL_MAP.villageDoor]: MAP_ID.village,
     })
     for (const spawn of [
@@ -86,6 +87,7 @@ describe('the trail map (#337, part 3)', () => {
       TRAIL_MAP.fromVillageSpawn,
       gateSpawnOf('Bia'),
       gateSpawnOf('Caio'),
+      gateSpawnOf('Duda'),
     ]) {
       const at = map.spawns.get(spawn)!
       expect(map.collision.isBlockedAt(at.x, at.y)).toBe(false)

@@ -104,11 +104,11 @@ function stopsIn(biome: Biome, gates: readonly TrailGate[], hasVillage: boolean)
 
 /** The spawn in front of a gate, back from visiting its farm. */
 export const gateSpawnOf = (farm: string): string => `${TRAIL_MAP.fromGateSpawnPrefix}${farm}`
-/** The door through a friend's gate. */
-export const friendDoorOf = (farm: string): string => `${TRAIL_MAP.friendDoorPrefix}${farm}`
-/** The farm a friend's gate door leads to, or null for any other door. */
-export function farmOfFriendDoor(door: string): string | null {
-  return door.startsWith(TRAIL_MAP.friendDoorPrefix) ? door.slice(TRAIL_MAP.friendDoorPrefix.length) : null
+/** The door through a neighbour's gate (friend or suggested). */
+export const gateDoorOf = (farm: string): string => `${TRAIL_MAP.gateDoorPrefix}${farm}`
+/** The farm a neighbour's gate door leads to, or null for any other door. */
+export function farmOfGateDoor(door: string): string | null {
+  return door.startsWith(TRAIL_MAP.gateDoorPrefix) ? door.slice(TRAIL_MAP.gateDoorPrefix.length) : null
 }
 
 /**
@@ -139,7 +139,7 @@ export function buildTrailMap(
   map.addSpawn(TRAIL_MAP.fromFarmSpawn, homeU, laneMiddle)
   map.addSpawn(TRAIL_MAP.fromVillageSpawn, plan.villageU + 1, plan.roadEndV)
   for (const { gate, u } of plan.gates) {
-    if (gate.kind === TRAIL_GATE_KIND.friend) map.addSpawn(gateSpawnOf(gate.farm), u + 1, laneMiddle)
+    if (gate.kind !== TRAIL_GATE_KIND.own) map.addSpawn(gateSpawnOf(gate.farm), u + 1, laneMiddle)
   }
   for (const { biome, u0, u1 } of plan.stretches) {
     map.addZone(biome, TRAIL_MAP.biomeZoneKind, { u0, v0: 0, u1, v1: plan.heightTiles - 1 })
@@ -149,7 +149,7 @@ export function buildTrailMap(
   return map.build()
 }
 
-/** A gate in the fence line: the double gate (a door unless it is a suggested neighbour's), its sign and mailbox. */
+/** A gate in the fence line: the double gate and its door, its sign and mailbox. */
 function addGate(map: TiledMapBuilder, plan: TrailPlan, gate: TrailGate, u: number): void {
   const { gateV } = plan
   map.addPieces([
@@ -159,10 +159,8 @@ function addGate(map: TiledMapBuilder, plan: TrailPlan, gate: TrailGate, u: numb
     [TRAIL_PIECE.mailbox, u + 2.6, gateV + 1.4],
   ])
   const door = { u0: u, v0: gateV, u1: u + 1, v1: gateV }
-  if (gate.kind === TRAIL_GATE_KIND.own) map.addDoor(TRAIL_MAP.homeDoor, door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
-  if (gate.kind === TRAIL_GATE_KIND.friend) {
-    map.addDoor(friendDoorOf(gate.farm), door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
-  }
+  const name = gate.kind === TRAIL_GATE_KIND.own ? TRAIL_MAP.homeDoor : gateDoorOf(gate.farm)
+  map.addDoor(name, door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
 }
 
 /** The closed fence along the gates' line, open only at the gates (#337: the trail never shows an empty lot). */

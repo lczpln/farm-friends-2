@@ -13,6 +13,7 @@ import {
   type Location,
   type PlayerDoc,
   type TimeReply,
+  TRAIL_GATE_KIND,
   type TrailGate,
   type Vec2,
 } from '@ff2/shared'
@@ -67,9 +68,13 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new TrailRoomState()
   private map!: GameMap
+  /** Farms whose gate lets this walker in: friends when the seat was handed out (a new friend needs a new seat). */
+  private friendFarms = new Set<string>()
 
   override onCreate(options: TrailRoomOptions): void {
     this.map = this.deps.buildTrailMap(options.gates)
+    const friends = options.gates.filter((gate) => gate.kind === TRAIL_GATE_KIND.friend)
+    this.friendFarms = new Set(friends.map((gate) => gate.farm))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -144,7 +149,16 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
 
   private onTravel(client: TrailClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
+    const reply = answerTravel(
+      this.deps.store,
+      this.deps.maps,
+      this.map,
+      client.userData,
+      farmer,
+      message,
+      false,
+      (farm) => this.friendFarms.has(farm),
+    )
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
