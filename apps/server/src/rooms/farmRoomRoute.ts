@@ -1,4 +1,6 @@
 import {
+  addItem,
+  itemInfo,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   ROD_TOOL,
@@ -129,12 +131,12 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 }
 
 /**
- * Sets the dev player's Nível (no XP into it), réis and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
+ * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273) and tool tiers (the forge's tools and the rod: #401, #420), and queues a letter about an
  * unlock (#289); false when a number is not a whole, non-negative one, a tier the forge does not have or the unlock is
  * unknown.
  */
 function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
-  const { level, reis, letter, tiers } = as
+  const { level, reis, letter, tiers, items } = as
   if (level !== undefined && !(Number.isInteger(level) && level >= 1)) return false
   if (reis !== undefined && !(Number.isInteger(reis) && reis >= 0)) return false
   if (letter !== undefined && !isUnlockId(letter)) return false
@@ -144,6 +146,9 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
     return top !== undefined && Number.isInteger(tier) && (tier as number) >= 0 && (tier as number) <= top
   }
   if (!asked.every(([tool, tier]) => isTier(tool, tier))) return false
+  const stacks = Object.entries(items ?? {})
+  if (!stacks.every(([itemId, qty]) => itemInfo(itemId) !== undefined && Number.isInteger(qty) && qty > 0)) return false
+  for (const [itemId, qty] of stacks) addItem(doc.inventory, itemId, qty)
   for (const [tool, tier] of asked) doc.tools.tiers[tool as ToolId] = tier as number
   // Queued at the epoch's start, so it is long past a midnight: the round of the seat's first tick delivers it.
   if (letter !== undefined) queueLetter(doc, VILLAGE_NPC.cedinho, letter, 0)

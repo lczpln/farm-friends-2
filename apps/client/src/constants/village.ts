@@ -109,8 +109,9 @@ export const STALL_TEXT = {
   closed: 'Banca fechada',
 } as const
 
-/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170). */
+/** What each NPC trades beside Conversar: Tia Lurdinha's stall (#134), Dona Cida's forge (#170), Tio Cedinho's carpentry (#273). */
 export const NPC_TRADES: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
   lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
   cida: [ACTION.forge],
+  cedinho: [ACTION.repairs],
 }

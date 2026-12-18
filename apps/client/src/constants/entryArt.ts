@@ -79,6 +79,25 @@ export function bagPaperSize(rows: number): { w: number; h: number } {
   const { cell, columns, padding, footer } = BAG_SHEET_ART
   return { w: columns * cell + padding * 2, h: rows * cell + padding * 2 + footer }
 }
+/**
+ * Tio Cedinho's carpentry sheet (#273): the bag sheet's wood and paper, wider, one row per repair (its icon; name over
+ * its costs; the Consertar plank or its state at the right) and the bag's footer strip. Density-1 art px.
+ */
+export const CARPENTRY_SHEET_ART = {
+  /** Wide enough for the longest costs line (465.000 réis, 100 wood, 180 stone, 12 h) beside the plank. */
+  paperWidth: 156,
+  row: 22,
+  /** Every repair at once (REPAIRS has eight). */
+  rows: 8,
+} as const
+/** The carpentry sheet's paper, in density-1 art px. */
+export function carpentryPaperSize(): { w: number; h: number } {
+  const { padding, footer } = BAG_SHEET_ART
+  const { paperWidth, row, rows } = CARPENTRY_SHEET_ART
+  return { w: paperWidth, h: rows * row + padding * 2 + footer }
+}
+export const CARPENTRY_SCENE = { frame: 'hud-carpintaria', paper: 'hud-carpintaria-papel' } as const
+
 export const bagFrameScene = (rows: number) => `hud-bolsa-${rows}`
 export const bagPaperScene = (rows: number) => `hud-bolsa-papel-${rows}`
 
@@ -271,6 +290,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(LETTER_SCENE),
   ...LETTER_SEAL_COUNTS.map(letterSealScene),
   ...BAG_ROW_COUNTS.flatMap((rows) => [bagFrameScene(rows), bagPaperScene(rows)]),
+  ...Object.values(CARPENTRY_SCENE),
 ]
 
 /**

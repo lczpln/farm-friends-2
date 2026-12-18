@@ -1,0 +1,61 @@
+{
+ "id": "forno",
+ "label": "Forno",
+ "note": "Carpentry row (#273): the forno, a domed clay wood oven with a short chimney on a stone base, its arched mouth glowing with fire.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@tijolo+2",
+   "B": "@tijolo+1",
+   "C": "@tijolo",
+   "D": "@tijolo-1",
+   "E": "@tijolo-2",
+   "F": "@contorno",
+   "G": "@laranja",
+   "H": "@milho",
+   "I": "@fruta",
+   "J": "@pedra+1",
+   "K": "@pedra",
+   "M": "@pedra-1",
+   "N": "@pedra-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "...................EEEEEE.......",
+   "...................EEEEEE.......",
+   "....................CDDD........",
+   "....................CDDD........",
+   "...........CCCCCCCCCCDDD........",
+   ".........CCCBCCCCCCCCDDD........",
+   "........CBAABBBBCCCCCCDD........",
+   ".......CAAAAAABBBCCCCCDDD.......",
+   "......CBAAAAAABBBBCCCCDDDE......",
+   ".....CCBAAAAAABBBBCCCCCDDEE.....",
+   ".....CBBBBAABBBBBBBCCCCCDDE.....",
+   "....CCCBBBBBBBBBBBCCCCCCDDEE....",
+   "....CCCBBBBBBFFFFFFCCCCCCDDE....",
+   "....CCCCBBBBFFFFFFFFCCCCCDDE....",
+   "....CCCCCBBFFFFHGFFFFCCCCDDE....",
+   "...CCCCCCCCFFFHHHHFFFCCCCDDEE...",
+   "....CCCCCCCFFGHHHHGFFCCCCDDE....",
+   "....CCCCCCCFIGHHHHGIFCCCCDDE....",
+   "....CCCCCCCFIGGGGGGIFCCCCDDE....",
+   "....CCCCCCCFIIIIIIIIFCCCDDEE....",
+   "..JJJJJJJJJJJJJJJJJJJJJJJJJJNN..",
+   "..JJKKKKMKKKKKKMKKKKKKMKKKKKNN..",
+   "..JJKKKKMKKKKKKMKKKKKKMKKKKKNN..",
+   "..MMMMMMMMMMMMMMMMMMMMMMMMMMMM..",
+   "..JJKMKKKKKKMKKKKKKMKKKKKKMKNN..",
+   "..JJKMKKKKKKMKKKKKKMKKKKKKMKNN..",
+   "..MMMMMMMMMMMMMMMMMMMMMMMMMMMM..",
+   "................................",
+   "................................"
+  ]
+ }
+}

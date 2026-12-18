@@ -36,6 +36,12 @@ export interface SheetTab {
   badge?: string
 }
 
+/** The wood frame's and the paper's screen-scene pictures. */
+export interface SheetPictures {
+  frame: string
+  paper: string
+}
+
 /** What the sheet's owner draws on the paper. */
 export interface SheetContent {
   /** Places the owner's objects with the grid's top left at (left, top), alpha for the motion's fade. */
@@ -201,14 +207,14 @@ export class BagSheet {
   }
 
   /**
-   * Shows (or redraws) the sheet with these tabs, `rows` of cells. Returns true when it was closed and now rises (the
-   * owner pops its cells in).
+   * Shows (or redraws) the sheet with these tabs on these pictures (the bag's for its row count, or another sheet's
+   * own: the carpentry, #273). Returns true when it was closed and now rises (the owner pops its content in).
    */
-  show(tabs: readonly SheetTab[], active: number, rows: number, content: SheetContent): boolean {
+  show(tabs: readonly SheetTab[], active: number, pictures: SheetPictures, content: SheetContent): boolean {
     this.shownTabs = tabs
     this.active = active
     this.content = content
-    this.sheet.setPictures(bagFrameScene(rows), bagPaperScene(rows))
+    this.sheet.setPictures(pictures.frame, pictures.paper)
     this.writeTabs()
     const button = this.corner()
     const opening = this.sheet.show({

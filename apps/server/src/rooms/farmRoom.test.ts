@@ -1329,7 +1329,7 @@ describe('farm room', () => {
     await room.leave()
   })
 
-  it('starts the owner at a Nível, with réis and tool tiers when a dev check asks, whole numbers only', async () => {
+  it('starts the owner at a Nível, with réis, tool tiers and Bolsa items when a dev check asks, whole numbers only', async () => {
     const owner = await newFarmer('Ana', 'Sítio da Ana')
     for (const startAs of [
       { level: 0 },
@@ -1339,10 +1339,12 @@ describe('farm room', () => {
       { tiers: { enxada: 4 } },
       { tiers: { foice: 1 } },
       { tiers: { vara: 4 } },
+      { items: { 'nao-existe': 1 } },
+      { items: { lenha: 0 } },
     ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
-    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 } }
+    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 }, items: { lenha: 30 } }
     const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
@@ -1350,6 +1352,7 @@ describe('farm room', () => {
     expect([doc.tools.tiers.enxada, doc.tools.tiers.regador, doc.tools.tiers.machado, doc.tools.tiers.vara]).toEqual([
       1, 3, 2, 3,
     ])
+    expect(countOf(doc.inventory, 'lenha')).toBe(30)
     const reply = (await response.json()) as FarmSeatReply
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
