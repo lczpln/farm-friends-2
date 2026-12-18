@@ -201,15 +201,18 @@ export const STORM_FALL_FEEL = {
    * no pop or jump between the falling copy and the trunk).
    */
   crownFromTop: 0.26,
-  /** The copy and the trunk cross-fade on landing. */
-  fadeMs: 120,
+  /** The copy and the trunk cross-fade on landing (critic r2: short, no lingering see-through copy). */
+  fadeMs: 80,
   shakeMs: 150,
   shakeIntensity: 0.006,
   /** The trunk knocks on the grass once it lands (world px up and back). */
   knockPx: atDensity(1),
   knockMs: 70,
-  /** Cream dust puffs along the trunk, as shares of the way from the root to the crown, and their size. */
-  dustAlong: [0.3, 0.65, 1],
+  /**
+   * Cream dust puffs on the ground along the bare trunk, as shares of the way from the root to the crown (critic r2:
+   * never over the green crown, where they barely show), and their size.
+   */
+  dustAlong: [0.1, 0.35, 0.6],
   dustScale: 1.5,
   /** Loose leaves jump from the crown (shares of the way from the root). */
   leavesAlong: [0.8, 1],
