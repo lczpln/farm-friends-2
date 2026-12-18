@@ -27,8 +27,9 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, VILLAGE_MAP_KEY } from '../constants/assets'
-import { SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
+import { BOARDED_MOUTH_SOUND, SOUND, VILLAGE_NPC_VOICE, VILLAGE_SOUNDS } from '../constants/audio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
+import { WeatherSounds } from '../audio/WeatherSounds'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, FORGE_BOARD_TARGET, ORDER_BOARD_TARGET } from '../constants/interaction'
@@ -173,6 +174,7 @@ export class VillageScene extends Phaser.Scene {
   private ambient!: AmbientLife
   private audio!: GameAudio
   private soundscape!: PlaceSoundscape
+  private weatherSounds!: WeatherSounds
   /** Set once the room let the player through the gate: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
@@ -335,8 +337,16 @@ export class VillageScene extends Phaser.Scene {
     })
     this.audio = new GameAudio(this)
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
+    this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
+    this.weather.onLightning(() => this.weatherSounds.thunder())
     const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
-    this.audio.load([...VILLAGE_UI_SOUNDS, ...voices, ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS)])
+    this.audio.load([
+      ...VILLAGE_UI_SOUNDS,
+      ...voices,
+      ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS),
+      ...WeatherSounds.soundIds(),
+      BOARDED_MOUTH_SOUND,
+    ])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -505,6 +515,7 @@ export class VillageScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
+    this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
     this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)
   }

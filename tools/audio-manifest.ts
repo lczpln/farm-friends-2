@@ -41,7 +41,7 @@ const UI_IDS = new Set([
 ])
 /** canto_*: the far calls (birds, owl, frogs, a far dog) the client scatters over the ambience beds. */
 const AMBIENCE_PREFIXES = ['amb_', 'canto_', 'chuva_', 'vento_', 'trovao_']
-const AMBIENCE_IDS = new Set(['gotas'])
+const AMBIENCE_IDS = new Set(['gotas', 'sapos_loop'])
 const VARIANT_SUFFIX = /^(.+)_(\d+)$/
 
 export function busOf(id: string, kind: AudioKind): AudioBus {

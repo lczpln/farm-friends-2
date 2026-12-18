@@ -1,6 +1,6 @@
 import { hasUnreadMineLetter, isMineOpen, MINE_DOOR, type GameMap, type MapDoor, type PlayerDoc } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { SOUND } from '../constants/audio'
+import { BOARDED_MOUTH_SOUND, SOUND } from '../constants/audio'
 import { UNLOCK_ICON } from '../constants/mailbox'
 import { MINE_MOUTH_FEEL, MINE_MOUTH_FRAME, MINE_TEXT } from '../constants/mine'
 import type { Interactions } from '../interaction/Interactions'
@@ -9,7 +9,7 @@ import { pieceNameOf } from '../world/pieceName'
 
 /**
  * A Lavra's mouth at the end of the serra lane (#184): boarded until the player read Dona Cida's letter, open after.
- * Tapping it offers its door. While boarded, a step through answers with the soft no, the boards rattle and a toast
+ * Tapping it offers its door. While boarded, a step through answers with the soft no, the boards rattle and creak and a toast
  * says why, pointing to the mailbox when her letter waits there unread, so a player who skips the mail is never stuck.
  */
 export class MineMouth {
@@ -41,6 +41,7 @@ export class MineMouth {
   /** The boarded mouth's answer: the soft no, the boards rattle, a toast that says why. */
   refuse(doc: PlayerDoc, toast: Toast, play: (id: string) => void): void {
     play(SOUND.denied)
+    play(BOARDED_MOUTH_SOUND)
     const text = hasUnreadMineLetter(doc) ? MINE_TEXT.boardedLetterWaiting : MINE_TEXT.boarded
     toast.show(text, UNLOCK_ICON.mina)
     const image = this.image

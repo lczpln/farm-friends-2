@@ -534,7 +534,13 @@ export class FarmScene extends Phaser.Scene {
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
-    this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome)
+    const house = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.house)?.position
+    this.soundscape = new FarmSoundscape(this, this.ui.audio, this.ground, session.biome, {
+      weather: this.look.weather,
+      sky: this.sky!,
+      roofTiles: () =>
+        house ? Math.hypot(this.player.position.x - house.x, this.player.position.y - house.y) : Infinity,
+    })
     this.ui.audio.load(FarmSoundscape.soundIds(session.biome))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.ui.audio.stopAll())
     playButtonSounds(this, this.ui.audio)
@@ -872,7 +878,7 @@ export class FarmScene extends Phaser.Scene {
     this.plots?.holdCan(this.painter.isHolding && this.painter.action === ACTION.water)
     const feet = [...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()]
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
-    this.soundscape.updateHour(this.look.lighting.hour.minute)
+    this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
     this.ui.hud.updateClock(this.look.lighting.hour.minute)
   }
   private daniloFeet(): { x: number; y: number }[] {
