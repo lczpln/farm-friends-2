@@ -14,6 +14,8 @@ interface Drop {
   /** World y where it hits the ground and starts again at the top of the view. */
   landY: number
   speed: number
+  /** Its own length: frames longer (+) or shorter (-) than the band's, so the rain mixes 2-3 lengths. */
+  lengthStep: number
 }
 
 /** What the rain is doing this frame. */
@@ -43,7 +45,7 @@ export class RainDrops {
     if (this.straightFrames.length === 0 || this.windFrames.length === 0) return
     for (let n = 0; n < RAIN_DROPS.max; n++) {
       const sprite = this.addImage(EFFECT.rainDrop).setDepth(RAIN_DEPTH).setAlpha(RAIN_DROPS.alpha).setVisible(false)
-      this.drops.push({ sprite, landY: 0, speed: 0 })
+      this.drops.push({ sprite, landY: 0, speed: 0, lengthStep: 0 })
     }
     if (!addStripAnimation(scene, EFFECT.rainSplash.key)) return
     for (let n = 0; n < RAIN_SPLASHES.pool; n++) {
@@ -68,7 +70,7 @@ export class RainDrops {
     const count = Math.min(rain.count, this.drops.length)
     const leaning = rain.lean !== 0
     const frames = leaning ? this.windFrames : this.straightFrames
-    const frame = frames[RAIN_DROPS.frameByBand[rain.band]] ?? frames[frames.length - 1]
+    const bandFrame = RAIN_DROPS.frameByBand[rain.band]
     const drift = rain.lean * RAIN_DROPS.leanShare
     for (const [n, drop] of this.drops.entries()) {
       const { sprite } = drop
@@ -77,7 +79,12 @@ export class RainDrops {
         continue
       }
       if (!sprite.visible) this.startAtTop(drop, view, true)
-      sprite.setTexture(leaning ? EFFECT.rainDropWind.key : EFFECT.rainDrop.key, frame).setFlipX(rain.lean < 0)
+      sprite
+        .setTexture(
+          leaning ? EFFECT.rainDropWind.key : EFFECT.rainDrop.key,
+          dropFrame(frames, bandFrame + drop.lengthStep),
+        )
+        .setFlipX(rain.lean < 0)
       const fall = (drop.speed * deltaMs) / 1000
       sprite.y += fall
       sprite.x += fall * drift
@@ -103,6 +110,7 @@ export class RainDrops {
     const x = view.x - view.width * 0.25 + Math.random() * view.width * 1.5
     const top = view.y - drop.sprite.height
     drop.landY = view.y + view.height * (0.15 + Math.random() * 0.95)
+    drop.lengthStep = RAIN_DROPS.lengthSteps[Math.floor(Math.random() * RAIN_DROPS.lengthSteps.length)] ?? 0
     drop.speed = RAIN_DROPS.fallPx * (1 + (Math.random() * 2 - 1) * RAIN_DROPS.fallVary)
     drop.sprite.setPosition(Math.round(x), Math.round(anywhere ? top + Math.random() * (drop.landY - top) : top))
     drop.sprite.setVisible(true)
@@ -115,4 +123,10 @@ export class RainDrops {
     const splash = this.splashes.find((one) => !one.visible)
     splash?.setPosition(Math.round(x), Math.round(y)).setVisible(true).play(EFFECT.rainSplash.key)
   }
+}
+
+/** A drop's frame: its length clamped to the drawn lengths (frame 0 is the bare head, the strip's last is empty). */
+function dropFrame(frames: readonly string[], length: number): string | undefined {
+  const [shortest, , longest] = RAIN_DROPS.frameByBand
+  return frames[Math.max(shortest, Math.min(longest, length))]
 }

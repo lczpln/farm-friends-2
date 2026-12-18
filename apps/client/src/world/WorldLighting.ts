@@ -247,8 +247,9 @@ export class WorldLighting {
     const daylight = daylightAt(minute, this.keys, this.daylight)
     const { lights } = daylight
     // Clouds dim the hour's colour toward a cool grey and hide the low sun's glow (#304); in steps of 1/32, so an
-    // easing sky redraws the map a few times, not every frame.
-    const dim = Math.round(this.cloudDim * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
+    // easing sky redraws the map a few times, not every frame. At night they fade out with the lamps coming up: the
+    // night is already dark, and the grey would only wash out the lanterns' pools (critic r1).
+    const dim = Math.round(this.cloudDim * (1 - lights) * CLOUD_DIM_STEPS) / CLOUD_DIM_STEPS
     const colour = dim === 0 ? daylight.colour : mixColour(daylight.colour, CLOUD_LIGHT.colour, dim)
     const sunGlow = dim === 0 ? this.daylight.glow : mixColour(this.daylight.glow, 0, dim)
     const glow = this.glowShare === 1 ? sunGlow : mixColour(0, sunGlow, this.glowShare)

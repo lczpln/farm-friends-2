@@ -11,6 +11,14 @@ import {
   type WeatherKind,
 } from '../constants/weather'
 
+/** A rectangle of the world in view (a camera's worldView). */
+export interface ViewRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /** Rain bands: 0 light, 1 medium, 2 heavy. */
 export type RainBand = 0 | 1 | 2
 
@@ -113,4 +121,22 @@ export function wetSweepOf<Cell>(
   }
   const step = order.length > 1 ? spanMs / (order.length - 1) : 0
   return order.map((cell, i) => ({ cell, delayMs: Math.round(i * step) }))
+}
+
+/** A fog band's share of its alpha at a point of the view: FOG.centreShare at the middle, all of it at the edges. */
+export function fogEdgeShare(x: number, y: number, view: ViewRect): number {
+  const halfWidth = view.width / 2
+  const halfHeight = view.height / 2
+  if (halfWidth <= 0 || halfHeight <= 0) return 1
+  const dx = (x - (view.x + halfWidth)) / halfWidth
+  const dy = (y - (view.y + halfHeight)) / halfHeight
+  const edge = Math.min(1, Math.hypot(dx, dy))
+  return FOG.centreShare + (1 - FOG.centreShare) * edge
+}
+
+/** How open the air is (0..1): no fog and no cloud over the light. Sun motes and fireflies need it (critic r1: no
+ * gold specks floating in the fog). */
+export function clearAirOf(fogShare: number, cloudDim: number): number {
+  const cloudShare = Math.min(1, cloudDim / CLOUD_LIGHT.storm)
+  return Math.max(0, (1 - fogShare) * (1 - cloudShare))
 }

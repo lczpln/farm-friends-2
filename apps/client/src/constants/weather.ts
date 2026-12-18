@@ -34,10 +34,10 @@ export const RAIN_RATE = { medium: 2, heavy: 6 } as const
  * second; in wind they lean (the slanted strip, flipped for wind to the west) and drift `leanShare` of their fall sideways.
  */
 export const RAIN_DROPS = {
-  max: 240,
+  max: 480,
   fullAtMm: 8,
   /** Below this many drops a light rain still shows some. */
-  min: 40,
+  min: 80,
   fallPx: atDensity(260),
   fallVary: 0.25,
   /** Wind (km/h) from which drops lean. */
@@ -47,6 +47,8 @@ export const RAIN_DROPS = {
   alpha: 0.8,
   /** Frames of the strip by band: light, medium, heavy. */
   frameByBand: [1, 2, 3],
+  /** Each drop is one frame shorter, the band's or one longer (critic r1: 2-3 lengths at once). */
+  lengthSteps: [-1, 0, 0, 1],
 } as const
 
 /** Splashes on the ground in view: one in `perDrops` drops that leave the screen ends in a splash (pool `pool`). */
@@ -112,19 +114,22 @@ export const LIGHTNING = {
 
 /** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */
 export const FOG = {
-  /** World px² of the map per band (about four in an upright phone's view). */
-  areaPerBand: atDensity(130) * atDensity(65),
+  /** World px² of the map per band (two or three wide bands in an upright phone's view, critic r1). */
+  areaPerBand: atDensity(200) * atDensity(110),
   /** The most bands on any map (a pool). */
   maxBands: 64,
-  alpha: 0.6,
+  alpha: 0.7,
+  /** A band over the middle of the view keeps this share of its alpha, rising to all of it at the view's edge, so the
+   * farmer and what is around them read through the fog (critic r1). */
+  centreShare: 0.35,
   /** A pale wash over the whole view under the bands: fog takes the contrast away, not only the ground. */
   hazeColour: 0xe4e6e2,
-  hazeAlpha: 0.28,
+  hazeAlpha: 0.22,
   /** Brasília minutes: full until `fullUntil`, gone at `goneAt` (mid-morning). */
   fullUntil: 7 * 60,
   goneAt: 9 * 60 + 30,
   /** Drift in world px per second per km/h of wind. */
-  pxPerKmh: atDensity(0.25),
+  pxPerKmh: atDensity(0.15),
 } as const
 
 /** Frost: rime over every ground cell on a frost morning, melting away by 9h (#304). */

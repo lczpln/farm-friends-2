@@ -50,8 +50,11 @@ export class SunDust {
     }
   }
 
+  /** How open the air is (clearAirOf): motes only glint in sunbeams. */
+  clearAir = 1
+
   update(minute: number): void {
-    const golden = goldenShare(minute, SUN_DUST.windows)
+    const golden = goldenShare(minute, SUN_DUST.windows) * this.clearAir
     const ms = this.scene.time.now
     for (const mote of this.motes) {
       if (ms - mote.bornMs >= mote.lifeMs && !(golden > 0 && this.respawn(mote, ms))) {

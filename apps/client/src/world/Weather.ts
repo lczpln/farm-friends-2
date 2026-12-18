@@ -10,6 +10,7 @@ import { RainDrops } from './RainDrops'
 import type { SkyWatch } from './SkyWatch'
 import { WeatherGround } from './WeatherGround'
 import {
+  clearAirOf,
   cloudDimOf,
   dewShareAt,
   dropCountOf,
@@ -139,7 +140,9 @@ export class Weather {
       scene.time.now,
     )
     const fogDrift = kmh * FOG.pxPerKmh
-    this.fog.update(fogShareAt(reading.fog, morning), wind.x * fogDrift, wind.y * fogDrift, deltaMs)
+    const fog = fogShareAt(reading.fog, morning)
+    this.fog.update(fog, wind.x * fogDrift, wind.y * fogDrift, deltaMs)
+    ambient.setClearAir(clearAirOf(fog, this.cloudDim))
     this.lightning.update(storm, scene.time.now)
   }
 

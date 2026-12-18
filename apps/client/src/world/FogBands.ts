@@ -3,6 +3,7 @@ import { EFFECT } from '../constants/effects'
 import { FOG } from '../constants/weather'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
 import { driftAt } from './atmosphereShapes'
+import { fogEdgeShare } from './weatherLook'
 import type { WorldBounds } from './worldBounds'
 
 /** Over everything in the world, under the drops and the light map (the night darkens it too). */
@@ -75,11 +76,11 @@ export class FogBands {
     const { x, y, width, height } = this.bounds
     for (const band of this.bands) {
       const { sprite } = band
-      sprite.setAlpha(FOG.alpha * share)
       sprite.setPosition(
         Math.round(driftAt(band.startX, 1, this.travel.x, x - sprite.width, width + sprite.width * 2)),
         Math.round(driftAt(band.startY, 1, this.travel.y, y, height)),
       )
+      sprite.setAlpha(FOG.alpha * share * fogEdgeShare(sprite.x, sprite.y, view))
     }
   }
 }

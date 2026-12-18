@@ -1,7 +1,7 @@
 import type { SkyReading } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { RAIN_DROPS, WEATHER_KIND } from '../constants/weather'
-import { dropCountOf, frostShareAt, weatherKindOf, wetSweepOf, windOnScreen } from './weatherLook'
+import { FOG, RAIN_DROPS, WEATHER_KIND } from '../constants/weather'
+import { dropCountOf, fogEdgeShare, frostShareAt, weatherKindOf, wetSweepOf, windOnScreen } from './weatherLook'
 
 const CLEAR: SkyReading = {
   rainMm: 0,
@@ -61,6 +61,13 @@ describe('the sky on screen', () => {
     expect(wind.x).toBeGreaterThan(0)
     expect(wind.y).toBeGreaterThan(0)
     expect(windOnScreen(CLEAR)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('keeps the fog thin over the middle of the view, full at its edges', () => {
+    const view = { x: 100, y: 50, width: 400, height: 800 }
+    expect(fogEdgeShare(300, 450, view)).toBeCloseTo(FOG.centreShare)
+    expect(fogEdgeShare(100, 450, view)).toBe(1)
+    expect(fogEdgeShare(300, 50 + 800 * 0.9, view)).toBeGreaterThan(fogEdgeShare(300, 50 + 800 * 0.6, view))
   })
 
   it('melts the rime by 9h', () => {

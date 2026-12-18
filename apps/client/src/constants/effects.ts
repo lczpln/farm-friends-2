@@ -50,8 +50,8 @@ export const EFFECT = {
    * The weather (#304/#308). Not played: a raindrop's frames 1-3 are its short, medium and long look, hung from its
    * top point; a puddle's frames 0-2 are it full and drying; the rime's frame 0 covers one ground cell.
    */
-  rainDrop: effect('chuva-gota', [8, 20], [3.5, 2]),
-  rainDropWind: effect('chuva-gota-vento', [12, 20], [3, 2]),
+  rainDrop: effect('chuva-gota', [10, 22], [4.5, 3]),
+  rainDropWind: effect('chuva-gota-vento', [14, 22], [4, 3]),
   rainSplash: effect('chuva-respingo', [18, 12], [9, 8]),
   puddleSmall: effect('poca-p', [25, 15], [12.5, 7.5]),
   puddleMedium: effect('poca-m', [37, 21], [18.5, 10.5]),
@@ -60,7 +60,7 @@ export const EFFECT = {
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
   /** A band of fog lying low, looped. */
-  fog: effect('neblina', [200, 64], [100, 36]),
+  fog: effect('neblina', [360, 72], [180, 40]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
 export const EFFECT_POOL = 4

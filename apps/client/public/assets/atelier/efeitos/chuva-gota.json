@@ -4,104 +4,104 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "sourceSize": {
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "duration": 100
   },
   "chuva-gota 1": {
    "frame": {
-    "x": 8,
+    "x": 10,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "sourceSize": {
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "duration": 100
   },
   "chuva-gota 2": {
    "frame": {
-    "x": 16,
+    "x": 20,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "sourceSize": {
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "duration": 100
   },
   "chuva-gota 3": {
    "frame": {
-    "x": 24,
+    "x": 30,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "sourceSize": {
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "duration": 100
   },
   "chuva-gota 4": {
    "frame": {
-    "x": 32,
+    "x": 40,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "sourceSize": {
-    "w": 8,
-    "h": 20
+    "w": 10,
+    "h": 22
    },
    "duration": 100
   }
@@ -112,8 +112,8 @@
   "image": "chuva-gota.png",
   "format": "RGBA8888",
   "size": {
-   "w": 40,
-   "h": 20
+   "w": 50,
+   "h": 22
   },
   "scale": "1",
   "frameTags": [
