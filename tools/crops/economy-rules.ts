@@ -9,6 +9,7 @@ import {
   ENERGY_COST,
   ENERGY_REGEN_ASLEEP_PER_MINUTE,
   ENERGY_REGEN_AWAKE_PER_MINUTE,
+  REPAIRS,
   SIDE_XP_SHARE,
 } from '@ff2/shared'
 import { GAME_CROPS } from './game-crops'
@@ -65,34 +66,33 @@ export const PLOT_COST_BASE = 40 // coins for the k-th extra plot: base * growth
 export const PLOT_COST_GROWTH = 1.45
 export const PLOT_WOOD = 2 // clearing also needs a little wood (fence posts)
 export const PLOTS_PER_LEVEL = 0.5 // the uncle's letter allows +1 plot every 2 levels
-export type Repair = readonly [name: string, level: number, wood: number, stone: number]
-/**
- * Repairs in unlock order. Bridge opens fishing (rio farms fish from day 1). Coins: REPAIR_DAYS_OF_INCOME days of
- * what a casual player earns per day at that level (measured with this sim, rested XP on, curve x8), so a repair
- * always feels like a goal and money never piles up while repairs remain.
- */
-export const REPAIRS: readonly Repair[] = [
-  ['poço', 2, 10, 20],
-  ['cerca', 4, 30, 0],
-  ['celeiro', 7, 60, 30],
-  ['ponte', 10, 50, 40],
-  ['monjolo', 13, 40, 60],
-  ['forno', 16, 30, 100],
-  ['casa', 20, 150, 150],
-  ['estufa', 25, 60, 50],
-  ['engenho', 30, 120, 80],
-  ['viveiro', 33, 80, 60],
-  ['bica', 36, 60, 120],
-]
+/** One step of Tio Cedinho's repairs, in unlock order: the shared table (#271) flattened, one entry per level. */
+export interface RepairStep {
+  /** The repair's id, the workshop it opens. */
+  name: string
+  /** Unique per step: the id, then "<id> 2", "<id> 3" for its upgrades. */
+  key: string
+  level: number
+  wood: number
+  stone: number
+  coins: number
+  hours: number
+}
+export const REPAIR_STEPS: readonly RepairStep[] = Object.entries(REPAIRS)
+  .flatMap(([name, levels]) =>
+    levels.map((step, index) => ({
+      name,
+      key: index === 0 ? name : `${name} ${index + 1}`,
+      level: step.nivel,
+      wood: step.wood,
+      stone: step.stone,
+      coins: step.reis,
+      hours: step.hours,
+    })),
+  )
+  .sort((x, y) => x.level - y.level)
 // The DAY table lives in the game's shared rules (the order board reads it, #194).
 export { CASUAL_INCOME_PER_DAY }
-export const REPAIR_DAYS_OF_INCOME = 1.5
-
-export function repairCoins(level: number): number {
-  const income = CASUAL_INCOME_PER_DAY.get(level)
-  if (income === undefined) throw new Error(`no measured income at level ${level}`)
-  return Math.trunc(REPAIR_DAYS_OF_INCOME * income)
-}
 
 // --- Level (docs/design/levels.md, one Nível since #404) ---
 // The farm level (Nível) is the only level and the only gate for the farm: seeds, repairs, tool tiers, energy. Every

@@ -1,3 +1,4 @@
+import { REPAIR_IDS } from '../constants/repairs'
 import { emptyBarn } from '../barn/barn'
 import { fitEnergyBar } from '../energy/energy'
 import { addFarmXp } from '../progress/level'
@@ -89,6 +90,33 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   20: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
   /** 21 -> 22: the weather acts on the soil's water (#302): never settled, so the first settle only starts counting. */
   21: (doc) => ({ ...doc, soilHour: 0 }),
+  /** 22 -> 23: Tio Cedinho's builds take real hours (#242): none under way. */
+  22: (doc) => ({ ...doc, builds: [] }),
+  /** 23 -> 24: repairs are levels (#271): a done repair is level 1, a working one is a job that ends when it did. */
+  23: (doc) => upgradeRepairs(doc),
+}
+
+/** The repairs of a version 23 doc as levels and jobs: only the repairs that exist today are kept. */
+function upgradeRepairs(doc: Record<string, unknown>): Record<string, unknown> {
+  const old = doc.repairs as Record<string, { status: string; finishesAt?: number }>
+  const repairs: Record<string, number> = {}
+  const builds = [...(doc.builds as Record<string, unknown>[])]
+  for (const [id, state] of Object.entries(old)) {
+    if (!(REPAIR_IDS as readonly string[]).includes(id)) continue
+    if (state.status === 'done') repairs[id] = 1
+    else if (builds.length === 0) {
+      const finishesAt = state.finishesAt ?? 0
+      builds.push({
+        id: 1,
+        what: { repair: id, level: 1 },
+        place: null,
+        startedAt: finishesAt,
+        readyAt: finishesAt,
+        helpers: [],
+      })
+    }
+  }
+  return { ...doc, repairs, builds }
 }
 
 /** The limits as #410 shipped them: frozen here, since a migration step never changes (later growth is #409's). */

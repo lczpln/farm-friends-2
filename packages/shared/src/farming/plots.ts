@@ -130,6 +130,14 @@ export const FARM_REFUSAL = {
   spotTaken: 'ocupado',
   /** Placement (#257): too near the gate. */
   nearGate: 'portao',
+  /** Tio Cedinho has a job running: one at a time (#242, "Uma obra de cada vez!"). */
+  workBusy: 'obra-em-andamento',
+  /** No job to help with (#242). */
+  noBuild: 'sem-obra',
+  /** Tio rests from 19:00 to 05:00: no help counts then (#242). */
+  workClosed: 'obra-fechada',
+  /** This visitor already helped this job (#242). */
+  alreadyHelped: 'ja-ajudou',
   /** Placement (#257): it would cut the walking path from the gate to a door or a thing to use. */
   cutsPath: 'caminho',
 } as const
