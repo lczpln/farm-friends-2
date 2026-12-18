@@ -119,6 +119,7 @@ export class TioCarpentry {
       Object.assign(store.doc, reply.doc)
       store.changed()
       this.sheet.refresh(store.doc)
+      this.sheet.pulseShort(reply.repair)
       audio.play(SOUND.denied)
       talk.say('cedinho', CARPENTRY_LINES.refusals[reply.refusal].replace('{n}', String(number ?? '')))
       if (reply.refusal === REPAIR_REFUSAL.away) this.close()

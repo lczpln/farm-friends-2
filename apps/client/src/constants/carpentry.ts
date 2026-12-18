@@ -6,7 +6,6 @@ export const CARPENTRY_TEXT = {
   repair: 'Consertar',
   upgrade: 'Aumentar',
   soon: 'Em breve',
-  level: (nivel: number) => `Nível ${nivel}`,
   busy: 'Tio em obra',
   /** The footer's line 1: the repair and what it opens. */
   footerName: (name: string, unlock: string) => `${name} · ${unlock}`,
@@ -17,6 +16,8 @@ export const CARPENTRY_TEXT = {
     inDays: (days: number) => `PRONTO EM ${days} DIAS ÀS`,
   },
   hourMark: 'H',
+  /** A running job's time left under an hour (receipt word font: capitals). */
+  minuteMark: 'MIN',
   doneNote: 'JÁ CONSERTADO',
   soonNote: 'EM BREVE',
   busyNote: 'UMA OBRA DE CADA VEZ',
@@ -75,21 +76,25 @@ export const CARPENTRY_LOOK = {
   iconGap: atDensity(4),
   nameTop: atDensity(2),
   /** The costs line's middle from the row's top. */
-  costsMiddle: atDensity(16),
+  costsMiddle: atDensity(18),
   costIconScale: 0.5,
   /** Between a cost's icon and its digits, and between two costs. */
   costGap: atDensity(1),
   costSpacing: atDensity(4),
   /** Wide enough for "Consertar" in the HUD font with a margin (CutPaper stretches the Pedir plank up to 2x). */
-  plank: { w: atDensity(62), h: atDensity(13) },
+  plank: { w: atDensity(62), h: atDensity(12) },
   /** The plank's (and a state word's) middle from the row's top. */
   plankMiddle: atDensity(7),
-  /** A greyed row (under its Nível, Em breve, Tio busy): its icon, name and costs this faint. */
+  /** A locked row's padlock (the weather panel's) before its Nível, at this scale. */
+  lockIcon: 'cadeado',
+  lockScale: 0.5,
+  lockGap: atDensity(1),
+  /** A greyed row (under its Nível, Em breve, Tio busy): its icon, name and costs this faint, never red. */
   greyAlpha: 0.45,
   /** What the Bolsa lacks turns this red (the order board's short ink). */
   shortInk: 0xb3412f,
-  /** The selected row's wash and the hairline between rows. */
-  selected: { colour: 0xfde3c6, alpha: 0.8 },
+  /** A touched row's wash (only while touched, fading out), and the hairline between rows. */
+  selected: { colour: 0xfde3c6, alpha: 0.8, fadeMs: 250 },
   rule: { width: atDensity(0.5), colour: 0xc9b088 },
   /** A done row's check, at the plank's place. */
   doneIcon: 'confirmar',
@@ -97,7 +102,7 @@ export const CARPENTRY_LOOK = {
   /** A running job's bar at the plank's place. */
   bar: {
     width: atDensity(48),
-    height: atDensity(8),
+    height: atDensity(10),
     rim: atDensity(1),
     paper: atDensity(1),
     colours: {
@@ -110,6 +115,14 @@ export const CARPENTRY_LOOK = {
       fillDark: 0x5c6a2c,
     },
   },
+  /** A running bar never looks empty (critic r2): at least this share shows filled. */
+  barMinShare: 0.06,
+  /** The time left sits on the bar, this far in from its left. */
+  barTextInset: atDensity(3),
+  /** The footer's left and right margin on the paper (critic r2: 12 px of air). */
+  footerInset: atDensity(6),
+  /** On a refusal the row's short costs pulse (Lucas 2026-12-18: Tio still says why in his box). */
+  shortPulse: { scale: 1.4, ms: 180, repeats: 2 },
   /** How often an open sheet redraws a running job's bar (ms). */
   barRefreshMs: 1000,
 } as const

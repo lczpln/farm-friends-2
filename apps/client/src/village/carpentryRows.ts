@@ -108,6 +108,15 @@ export function readyWhen(now: EpochMs, readyAt: EpochMs): { days: number; hour:
   return { days: brazilDay(readyAt) - brazilDay(now), hour: Math.floor(minuteOfDay / 60), minute: minuteOfDay % 60 }
 }
 
+const MINUTE_MS = 60_000
+const HOUR_MINUTES = 60
+
+/** A running job's working time left, rounded up to the minute (the bar's "1 H 20"). */
+export function timeLeft(now: EpochMs, readyAt: EpochMs): { hours: number; minutes: number } {
+  const total = Math.ceil(workingTimeBetween(Math.min(now, readyAt), readyAt) / MINUTE_MS)
+  return { hours: Math.floor(total / HOUR_MINUTES), minutes: total % HOUR_MINUTES }
+}
+
 /** How far a running job is, 0 to 1, in working time (the bar stands still while the village sleeps). */
 export function jobShare(job: Pick<Build, 'startedAt' | 'readyAt'>, now: EpochMs): number {
   const span = workingTimeBetween(job.startedAt, job.readyAt)

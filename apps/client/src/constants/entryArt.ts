@@ -86,7 +86,8 @@ export function bagPaperSize(rows: number): { w: number; h: number } {
 export const CARPENTRY_SHEET_ART = {
   /** Wide enough for the longest costs line (465.000 réis, 100 wood, 180 stone, 12 h) beside the plank. */
   paperWidth: 156,
-  row: 22,
+  /** Room for the name, the plank above the costs line, and air between rows (critic r2). */
+  row: 24,
   /** Every repair at once (REPAIRS has eight). */
   rows: 8,
 } as const

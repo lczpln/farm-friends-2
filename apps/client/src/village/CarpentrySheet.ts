@@ -21,7 +21,15 @@ import { PlankButton } from '../ui/kit/PlankButton'
 import { drawPaperBar } from '../ui/kit/paperBar'
 import { addScreenText } from '../ui/paperSlice'
 import { centreInkOn } from '../ui/textInk'
-import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, readyWhen, type CarpentryRow } from './carpentryRows'
+import {
+  CARPENTRY_ROW,
+  carpentryRows,
+  jobShare,
+  readyAtIfOrdered,
+  readyWhen,
+  timeLeft,
+  type CarpentryRow,
+} from './carpentryRows'
 
 /** A cost on a row: its icon and its digits. */
 export type CostKind = 'reis' | 'wood' | 'stone' | 'bars'
@@ -49,6 +57,10 @@ interface RowView {
   hourMark: Phaser.GameObjects.BitmapText
   plank: PlankButton
   state: Phaser.GameObjects.BitmapText
+  /** The padlock before a locked row's Nível. */
+  lock: Phaser.GameObjects.Image
+  /** A running job's time left on its bar: hours, H, minutes (or minutes, MIN). */
+  left: [Phaser.GameObjects.BitmapText, Phaser.GameObjects.BitmapText, Phaser.GameObjects.BitmapText]
   check: Phaser.GameObjects.Image
   bar: Phaser.GameObjects.Graphics
 }
@@ -68,6 +80,13 @@ function readyReceipt(now: EpochMs, readyAt: EpochMs): ReceiptPart[] {
   ]
   if (minute > 0) parts.push({ kind: 'digits', text: String(minute).padStart(2, '0') })
   return parts
+}
+
+/** A running job's working time left as receipt texts: "1 H 20", or "45 MIN" under an hour. */
+function timeLeftParts(now: EpochMs, readyAt: EpochMs): [string, string, string] {
+  const { hours, minutes } = timeLeft(now, readyAt)
+  if (hours === 0) return [String(minutes), CARPENTRY_TEXT.minuteMark, '']
+  return [String(hours), CARPENTRY_TEXT.hourMark, minutes > 0 ? String(minutes).padStart(2, '0') : '']
 }
 
 /** What a row's level costs, by kind. */
@@ -109,6 +128,10 @@ export class CarpentrySheet {
   private readonly views: RowView[] = []
   private rows: CarpentryRow[] = []
   private selected = 0
+  /** The row just touched: its wash shows and fades out (critic r2: no wash that stays). */
+  private touched = -1
+  private touchWash = 0
+  private washTween: Phaser.Tweens.Tween | undefined
   private origin = { left: 0, top: 0, alpha: 1 }
   private readonly width: number
   private ticker: Phaser.Time.TimerEvent | undefined
@@ -182,6 +205,27 @@ export class CarpentrySheet {
     return { x: icon.x + icon.displayWidth / 2, y: icon.y }
   }
 
+  /** Pulses the costs the Bolsa lacks on a repair's row (Tio refused it for them). */
+  pulseShort(repair: RepairId): void {
+    const index = this.rows.findIndex((row) => row.repair === repair)
+    const row = this.rows[index]
+    const view = this.views[index]
+    if (!row || !view || !this.isOpen) return
+    const { scale, ms, repeats } = CARPENTRY_LOOK.shortPulse
+    for (const kind of COST_KINDS) {
+      if (!row.short[kind]) continue
+      const { icon, digits } = view.costs[kind]
+      this.scene.tweens.add({
+        targets: icon,
+        scale: { from: CARPENTRY_LOOK.costIconScale, to: CARPENTRY_LOOK.costIconScale * scale },
+        duration: ms,
+        yoyo: true,
+        repeat: repeats,
+      })
+      this.scene.tweens.add({ targets: digits, alpha: { from: 1, to: 0.3 }, duration: ms, yoyo: true, repeat: repeats })
+    }
+  }
+
   /** A row's plank on the screen (scripted checks). */
   plankCentre(repair: RepairId): ScreenPoint | undefined {
     const index = this.rows.findIndex((row) => row.repair === repair)
@@ -192,13 +236,18 @@ export class CarpentrySheet {
   private show(): void {
     while (this.views.length < this.rows.length) this.views.push(this.makeView())
     const tab = { iconId: CARPENTRY_TAB_ICON, title: CARPENTRY_TEXT.tab }
-    this.sheet.show([tab], 0, CARPENTRY_SCENE, {
-      layout: (left, top, alpha) => {
-        this.origin = { left, top, alpha }
-        this.layoutRows()
+    this.sheet.show(
+      [tab],
+      0,
+      { ...CARPENTRY_SCENE, footerInset: CARPENTRY_LOOK.footerInset },
+      {
+        layout: (left, top, alpha) => {
+          this.origin = { left, top, alpha }
+          this.layoutRows()
+        },
+        onTap: (_x, y) => this.select(Math.floor(y / ROW_HEIGHT)),
       },
-      onTap: (_x, y) => this.select(Math.floor(y / ROW_HEIGHT)),
-    })
+    )
     this.writeRows()
     this.writeFooter()
     this.layoutRows()
@@ -208,8 +257,24 @@ export class CarpentrySheet {
     if (index < 0 || index >= this.rows.length || index === this.selected) return
     this.play(SOUND.tap)
     this.selected = index
+    this.touch(index)
     this.writeFooter()
     this.layoutRows()
+  }
+
+  /** Washes a touched row and fades the wash out. */
+  private touch(index: number): void {
+    this.touched = index
+    this.washTween?.stop()
+    this.washTween = this.scene.tweens.addCounter({
+      from: 1,
+      to: 0,
+      duration: CARPENTRY_LOOK.selected.fadeMs,
+      onUpdate: (tween) => {
+        this.touchWash = tween.getValue() ?? 0
+        this.layoutRows()
+      },
+    })
   }
 
   private writeFooter(): void {
@@ -228,7 +293,7 @@ export class CarpentrySheet {
       for (const kind of COST_KINDS) {
         const cost = view.costs[kind]
         cost.digits.setText(kind === 'reis' ? formatReis(amounts[kind]) : String(amounts[kind]))
-        const short = row.short[kind] && (row.state === CARPENTRY_ROW.orderable || row.state === CARPENTRY_ROW.busy)
+        const short = row.short[kind] && row.state === CARPENTRY_ROW.orderable
         if (short) cost.digits.setTintMode(Phaser.TintModes.FILL).setTint(CARPENTRY_LOOK.shortInk)
         else cost.digits.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
       }
@@ -236,7 +301,7 @@ export class CarpentrySheet {
       view.plank.setLabel(row.upgrade ? CARPENTRY_TEXT.upgrade : CARPENTRY_TEXT.repair)
       const stateWord =
         row.state === CARPENTRY_ROW.level
-          ? CARPENTRY_TEXT.level(row.cost.nivel)
+          ? String(row.cost.nivel)
           : row.state === CARPENTRY_ROW.soon
             ? CARPENTRY_TEXT.soon
             : row.state === CARPENTRY_ROW.busy
@@ -264,8 +329,8 @@ export class CarpentrySheet {
       view.wash
         .setPosition(left - look.rule.width, y)
         .setSize(this.width + look.rule.width * 2, ROW_HEIGHT)
-        .setVisible(index === this.selected)
-        .setAlpha(alpha * look.selected.alpha)
+        .setVisible(index === this.touched && this.touchWash > 0)
+        .setAlpha(alpha * look.selected.alpha * this.touchWash)
       view.rule
         .setPosition(left, y + ROW_HEIGHT - look.rule.width)
         .setSize(this.width, look.rule.width)
@@ -302,13 +367,33 @@ export class CarpentrySheet {
       view.plank.setAlpha(alpha)
       centreInkOn(view.state, right - view.state.width / 2, rightMiddle)
       view.state.setAlpha(faint)
+      const lockWidth = ICON_SIZE * look.lockScale
+      view.lock.setPosition(right - view.state.width - look.lockGap - lockWidth / 2, rightMiddle).setAlpha(faint)
       view.check.setPosition(right - (ICON_SIZE * look.doneScale) / 2, rightMiddle).setAlpha(alpha)
       if (row.state === CARPENTRY_ROW.running && row.job) {
         view.bar.setPosition(right - look.bar.width / 2, rightMiddle).setAlpha(alpha)
-        drawPaperBar(view.bar, look.bar, jobShare(row.job, now))
+        drawPaperBar(view.bar, look.bar, Math.max(look.barMinShare, jobShare(row.job, now)))
+        this.layoutTimeLeft(view, timeLeftParts(now, row.job.readyAt), right - look.bar.width, rightMiddle, alpha)
       }
     })
     if (shown && this.rows[this.selected]?.state === CARPENTRY_ROW.running) this.writeFooter()
+  }
+
+  /** The time left on a running bar, from its left. */
+  private layoutTimeLeft(
+    view: RowView,
+    texts: readonly string[],
+    barLeft: number,
+    middle: number,
+    alpha: number,
+  ): void {
+    let cursor = barLeft + CARPENTRY_LOOK.barTextInset
+    view.left.forEach((part, index) => {
+      part.setText(texts[index] ?? '')
+      centreInkOn(part, cursor + part.width / 2, middle)
+      part.setAlpha(alpha)
+      cursor += part.width + CARPENTRY_LOOK.costGap
+    })
   }
 
   private setViewVisible(view: RowView, visible: boolean, row: CarpentryRow | undefined): void {
@@ -328,6 +413,8 @@ export class CarpentrySheet {
     )
     view.check.setVisible(visible && state === CARPENTRY_ROW.done)
     view.bar.setVisible(visible && state === CARPENTRY_ROW.running)
+    for (const part of view.left) part.setVisible(visible && state === CARPENTRY_ROW.running)
+    view.lock.setVisible(visible && state === CARPENTRY_ROW.level)
   }
 
   private makeView(): RowView {
@@ -367,6 +454,14 @@ export class CarpentrySheet {
         .setScale(CARPENTRY_LOOK.doneScale)
         .setDepth(depth(BAG_LAYER.icon)),
       bar: fixed(scene.add.graphics()).setDepth(depth(BAG_LAYER.icon)),
+      lock: fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, CARPENTRY_LOOK.lockIcon)))
+        .setScale(CARPENTRY_LOOK.lockScale)
+        .setDepth(depth(BAG_LAYER.icon)),
+      left: [
+        addScreenText(scene, RECEIPT_FONT_KEY).setDepth(depth(BAG_LAYER.badge)),
+        addScreenText(scene, NAME_FONT_KEY).setDepth(depth(BAG_LAYER.badge)),
+        addScreenText(scene, RECEIPT_FONT_KEY).setDepth(depth(BAG_LAYER.badge)),
+      ],
     }
     this.setViewVisible(view, false, undefined)
     return view
@@ -377,12 +472,15 @@ export class CarpentrySheet {
     const row = this.rows[index]
     if (!row || row.state !== CARPENTRY_ROW.orderable || !this.isOpen) return
     this.selected = index
+    this.touch(index)
     this.writeFooter()
     this.layoutRows()
     this.onOrder(row.repair)
   }
 
   private hidden(): void {
+    this.washTween?.stop()
+    this.touched = -1
     this.ticker?.remove()
     this.ticker = undefined
     for (const view of this.views) this.setViewVisible(view, false, undefined)

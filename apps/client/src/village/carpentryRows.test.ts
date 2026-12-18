@@ -10,7 +10,7 @@ import {
   type PlayerDoc,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, readyWhen } from './carpentryRows'
+import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, readyWhen, timeLeft } from './carpentryRows'
 
 const at = (hour: number, day = 10) => Date.UTC(2026, 11, day, hour) - BRAZIL_UTC_OFFSET_MS
 
@@ -88,5 +88,15 @@ describe('the carpentry rows (#273)', () => {
     expect(jobShare(job, at(18))).toBe(0)
     expect(jobShare(job, at(23))).toBeCloseTo(1 / 3)
     expect(jobShare(job, at(7, 11))).toBe(1)
+  })
+
+  it('counts the time left in working hours, rounded up to the minute', () => {
+    const job = { startedAt: at(18), readyAt: at(7, 11) }
+    // 18:00 to 19:00 today and 05:00 to 07:00 tomorrow: 3 working hours.
+    expect(timeLeft(job.startedAt, job.readyAt)).toEqual({ hours: 3, minutes: 0 })
+    expect(timeLeft(at(23), job.readyAt)).toEqual({ hours: 2, minutes: 0 })
+    expect(timeLeft(at(6, 11) + 1, job.readyAt)).toEqual({ hours: 1, minutes: 0 })
+    expect(timeLeft(at(7, 11) - HOUR_MS / 3, job.readyAt)).toEqual({ hours: 0, minutes: 20 })
+    expect(timeLeft(at(8, 11), job.readyAt)).toEqual({ hours: 0, minutes: 0 })
   })
 })
