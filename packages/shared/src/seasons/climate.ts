@@ -4,7 +4,7 @@ import type { CropClimate } from '../items/types'
 /**
  * Crop seasons for M2 (docs/design/crop-seasons.md, decided by Lucas 2026-12-06): no crop is locked to a season.
  * Each biome has a mean temperature and a wet or dry character per real calendar month; a crop's growth speed comes
- * from how well the month fits its climate. From M6 the weather cell's real weather replaces this table.
+ * from how well the month fits its climate. From #303 the weather cell's real weather replaces this table (seasons/weatherGrowth.ts); the table stays the fallback where the sky has no data.
  */
 
 export interface BiomeClimate {
@@ -29,12 +29,16 @@ export const SEASON_LOSS_PER_DEGREE = 0.125
 export const SEASON_WET_FACTOR = 0.75
 export const FULL_SPEED = 1
 
-/** Growth speed (SEASON_SLOWEST..1) of a crop with this climate in a biome during a calendar month (1-12). */
+/** Growth speed (SEASON_SLOWEST..1) of a crop with this climate at a temperature (°C), in a wet spell or not. */
+export function climateSpeed(climate: CropClimate, tempC: number, wet: boolean): number {
+  const offC = Math.max(climate.minC - tempC, tempC - climate.maxC, 0)
+  let fit = FULL_SPEED - SEASON_LOSS_PER_DEGREE * offC
+  if (climate.hatesRain && wet) fit *= SEASON_WET_FACTOR
+  return Math.max(SEASON_SLOWEST, fit)
+}
+
+/** Growth speed (SEASON_SLOWEST..1) of a crop with this climate in a biome during a calendar month (1-12): the table, used where the sky has no data. */
 export function seasonSpeed(climate: CropClimate, biome: Biome, month: number): number {
   const { meanC, wetMonths } = BIOME_CLIMATE[biome]
-  const temp = meanC[month - 1]!
-  const offC = Math.max(climate.minC - temp, temp - climate.maxC, 0)
-  let fit = FULL_SPEED - SEASON_LOSS_PER_DEGREE * offC
-  if (climate.hatesRain && wetMonths.has(month)) fit *= SEASON_WET_FACTOR
-  return Math.max(SEASON_SLOWEST, fit)
+  return climateSpeed(climate, meanC[month - 1]!, wetMonths.has(month))
 }

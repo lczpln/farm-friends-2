@@ -5,6 +5,7 @@ import type { EpochMs, FarmTile, PlayerDoc } from '../player/PlayerDoc'
 import type { CellHour } from '../weather/weatherHistory'
 import { weatherHourStart } from '../weather/weatherClock'
 import { cropById } from '../items/catalogue'
+import { growthOfHour, type GrowthHour } from '../seasons/weatherGrowth'
 import { settleGrowth, type GrowthSpeed, NORMAL_GROWTH } from './growth'
 import {
   DEW_BONUS_MS,
@@ -27,6 +28,8 @@ export interface SoilHour {
   dew: boolean
   /** Hours of extra water per wet hour for a crop of medium need, 0 to STRETCH_MAX_HOURS. */
   stretch: number
+  /** The weather the crops grew in this hour (#303); missing where the history has none, and the farm's table counts. */
+  grow?: GrowthHour
 }
 
 /** The evaporation demand of a cell's hour for a biome's soil: 0 (nothing dries) up to 1 and over (everything does). */
@@ -81,29 +84,41 @@ function stretchOf(hour: SoilHour, sheet: CropSheet | undefined): number {
  * - rain fills the plot, as a watering would (growth settles first: the plot may have been dry);
  * - on a plot wet at the hour's start, a cool, cloudy, humid hour adds up to half an hour, scaled by the crop's
  *   water need, and a night's dew adds two hours; never past 36 h after its last fill.
+ * - every hour the crops grow in that hour's own weather (`SoilHour.grow`, #303), the farm's table before the first one.
  * `doc.soilHour` is the next row to settle and moves past the hours given; 0 means the farm was never settled, and
  * only starts counting (the caller gives no hours then: `fromHour` is the next row).
  */
 export function settleSoilWater(doc: PlayerDoc, soil: SoilWeather, growth: GrowthSpeed = NORMAL_GROWTH): void {
   const first = doc.soilHour === 0 ? soil.fromHour + soil.hours.length : soil.fromHour
   const hours = doc.soilHour === 0 ? [] : soil.hours
+  const growing = Object.values(doc.tiles).filter((tile) => tile.tilled)
+  // Crops grow hour by hour in the hour's own weather (#303); before the first hour they grew by the farm's table.
+  if (hours.length > 0) growUpTo(growing, weatherHourStart(first) - HOUR_MS, growth)
   for (const [index, hour] of hours.entries()) {
     // Row `h` is the weather of the hour that ended at the start of game hour `h` (what the sky's step to `h` made).
     const end = weatherHourStart(first + index)
     const start = end - HOUR_MS
-    if (!hour.rain && hour.stretch === 0 && !hour.dew) continue
-    for (const tile of Object.values(doc.tiles)) {
-      if (!tile.tilled) continue
+    const hourGrowth = hour.grow ? growthOfHour(hour.grow) : growth
+    for (const tile of growing) {
       if (hour.rain) {
-        const sheet = sheetOf(tile)
-        if (sheet) settleGrowth(tile, sheet, end, growth)
+        growUpTo([tile], end, hourGrowth)
         fillPlot(tile, end)
         continue
       }
-      if (tile.wetUntil <= start) continue
-      const gain = stretchOf(hour, sheetOf(tile)) + (hour.dew ? DEW_BONUS_MS : 0)
-      tile.wetUntil = Math.max(tile.wetUntil, Math.min(tile.wetUntil + gain, ceilingOf(tile)))
+      if (tile.wetUntil > start) {
+        const gain = stretchOf(hour, sheetOf(tile)) + (hour.dew ? DEW_BONUS_MS : 0)
+        tile.wetUntil = Math.max(tile.wetUntil, Math.min(tile.wetUntil + gain, ceilingOf(tile)))
+      }
+      growUpTo([tile], end, hourGrowth)
     }
   }
   doc.soilHour = first + hours.length
+}
+
+/** Settles the crops' growth to `at` at this speed. */
+function growUpTo(tiles: readonly FarmTile[], at: EpochMs, growth: GrowthSpeed): void {
+  for (const tile of tiles) {
+    const sheet = sheetOf(tile)
+    if (sheet) settleGrowth(tile, sheet, at, growth)
+  }
 }

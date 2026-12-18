@@ -47,6 +47,8 @@ export interface CropClimate {
   minC: number
   maxC: number
   hatesRain: boolean
+  /** Shrugs a frost night off (#303): a hardy crop is not slowed by frost. */
+  frostHardy: boolean
 }
 
 /** A crop of the ladder: what it costs, how long it grows, what it gives. Prices are base (quality 0). */
