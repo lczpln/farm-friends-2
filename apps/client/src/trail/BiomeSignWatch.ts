@@ -20,6 +20,8 @@ export class BiomeSignWatch {
     private readonly scene: Phaser.Scene,
     private readonly map: GameMap,
     private readonly skies: TrailSkies,
+    /** Whether the world shows day now (the sky's icon is the sun's or the moon's). */
+    private readonly isDay: () => boolean,
   ) {
     this.sign = new BiomeSign(scene)
   }
@@ -41,7 +43,7 @@ export class BiomeSignWatch {
     this.pending?.remove()
     this.pending = this.scene.time.delayedCall(BIOME_SIGN.delayMs, () => {
       const sky = this.skies.of(biome)
-      this.sign.show(biome, sky ? weatherLine(sky) : undefined)
+      this.sign.show(biome, sky ? weatherLine(sky, this.isDay()) : undefined)
     })
   }
 

@@ -34,15 +34,18 @@ export const BIOME_SIGN = {
   /** It starts this long after the farmer crosses into the stretch. */
   delayMs: 450,
   totalMs: 2900,
-  /** Keyframes of the motion: [share of the time, height (0 = hanging in place, -1 = above the screen), angle °]. */
+  /**
+   * Keyframes of the motion: [share of the time, height (0 = hanging in place, -1 = above the screen), swing sideways
+   * in art px at density 1]. It swings by sliding, never turning: a turned plank breaks its pixels and the text blurs
+   * (critic r1).
+   */
   keys: [
     [0, -1, 0],
     [0.14, 0.06, 0],
-    [0.2, -0.02, -5],
-    [0.28, 0.01, 3.5],
-    [0.36, 0, -2],
+    [0.2, -0.02, -3],
+    [0.28, 0.01, 2],
+    [0.36, 0, -1],
     [0.44, 0, 1],
-    [0.52, 0, -0.4],
     [0.6, 0, 0],
     [0.86, 0, 0],
     [1, -1, 0],
@@ -57,23 +60,51 @@ export const BIOME_SIGN = {
   cordWidth: atDensity(1),
   /** Each cord this far in from the plank's side. */
   cordInset: atDensity(18),
-  /** The corner ornaments' middles, from the plank's top corners (the left one; the right is its mirror). */
-  ornamentIn: atDensity(4),
-  ornamentUp: atDensity(2),
   /** The name's middle and the weather line's, from the plank's top. */
   nameY: atDensity(14),
   weatherY: atDensity(27),
+  /** Between the sky's icon and its words. */
+  weatherIconGap: atDensity(1),
   /** The shadow under the plank. */
   shadowDrop: atDensity(3),
   shadowAlpha: 0.35,
 } as const
 
-/** The corner ornament of each biome's sign (atelier icons, drawn for the left corner). */
-export const BIOME_SIGN_ORNAMENT: Readonly<Record<Biome, string>> = {
-  serra: 'placa-serra',
-  campo: 'placa-campo',
-  rio: 'placa-rio',
-  mata: 'placa-mata',
+/** One corner ornament of the biome sign: an atelier icon (drawn for the left corner) and its middle from the corner. */
+export interface SignOrnament {
+  icon: string
+  /** In from the plank's side and up from its top (its foot stands on the plank's top edge). */
+  in: number
+  up: number
+}
+
+/**
+ * The corner ornaments of each biome's sign, back to front, for the left corner (the right one is its mirror). Icons
+ * are 32 px cells, so a corner wears two to stand out over the trail behind it (critic r1): a tall one at the corner
+ * rising well over the plank, a lower one beside it.
+ */
+export const BIOME_SIGN_ORNAMENTS: Readonly<Record<Biome, readonly SignOrnament[]>> = {
+  serra: [
+    { icon: 'placa-serra', in: atDensity(19), up: atDensity(5) },
+    { icon: 'placa-serra-pinheiro', in: atDensity(6), up: atDensity(6) },
+  ],
+  campo: [
+    { icon: 'placa-campo', in: atDensity(19), up: atDensity(5) },
+    { icon: 'placa-campo-flores', in: atDensity(6), up: atDensity(6) },
+  ],
+  rio: [{ icon: 'placa-rio', in: atDensity(4), up: atDensity(2) }],
+  mata: [{ icon: 'placa-mata', in: atDensity(4), up: atDensity(2) }],
+}
+
+/** The sky's icon on the sign, by day and by night (atelier icons, the same as the weather's). */
+export const WEATHER_ICONS: Readonly<Record<WeatherKind, { day: string; night: string }>> = {
+  limpo: { day: 'sol', night: 'lua' },
+  'poucas-nuvens': { day: 'sol-nuvem', night: 'poucas-nuvens-noite' },
+  nublado: { day: 'nublado-dia', night: 'nublado-noite' },
+  chuva: { day: 'chuva-dia', night: 'chuva-noite' },
+  tempestade: { day: 'tempestade-dia', night: 'tempestade-noite' },
+  neblina: { day: 'neblina-dia', night: 'neblina-noite' },
+  geada: { day: 'geada-dia', night: 'geada-noite' },
 }
 
 /** The weather in words on the sign's second line ("Chuvisco · 21°"). */

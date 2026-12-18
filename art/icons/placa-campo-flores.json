@@ -1,0 +1,54 @@
+{
+ "id": "placa-campo-flores",
+ "label": "Enfeite da placa: capim alto e flores do campo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "note": "Corner ornament of the trail's biome sign (#337): a tall grass tuft with pink, yellow and white flowers over the plank's corner, beside placa-campo; drawn for the left corner, mirrored for the right.",
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "G": "@grama+1",
+   "H": "@grama",
+   "Y": "@milho",
+   "O": "@laranja-1",
+   "W": "@algodao+1",
+   "P": "@flor"
+  },
+  "rows": [
+   "................................",
+   "..................P.............",
+   ".................PPP............",
+   "................PPYPP...........",
+   "......P..........PPP............",
+   ".....PPP..........P.............",
+   "....PPYPP.........H.............",
+   ".....PPP..G......HH.............",
+   "......P...G......HH......Y......",
+   "......H....G.....HH.....YYY.....",
+   "......H....G..G..HH....YYOYY....",
+   "......H....W..G..HH.....YYY.....",
+   ".......H..WWW.G..HH...H..Y......",
+   ".......H.WWYWWG.H.H..H...H......",
+   "......GH..WWW.G.H.H..H...H......",
+   ".......H...W.GG.HH..H...H.......",
+   "........H..H.GG.HH..H...H.......",
+   "........HG.H.G.GHH.H....HH......",
+   "........H.GH.G.GHH.H...HH.......",
+   ".........HGH.G.GHHH...HH........",
+   ".........H.GH.GGHHH..H.H........",
+   "..........H.H.GGHH..H.H.........",
+   "..........H.H.GGHH.H.H..........",
+   "...........HHGGHHH.H.H..........",
+   "...........H.HGHH.H.H...........",
+   "............HHGHHH.H............",
+   "............HHGHHH.H............",
+   ".............HHHH.H.............",
+   "..............HHHH..............",
+   "..............HHH...............",
+   "..............GHH...............",
+   "................................"
+  ]
+ }
+}

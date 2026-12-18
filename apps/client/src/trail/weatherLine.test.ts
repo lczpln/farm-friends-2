@@ -16,8 +16,13 @@ const CLEAR: SkyReading = {
 }
 
 describe('the biome sign weather line (#337)', () => {
-  it('names the sky as the weather look reads it, with the whole temperature', () => {
-    expect(weatherLine(CLEAR)).toBe('Céu limpo · 21°')
-    expect(weatherLine({ ...CLEAR, rainMm: 3, storm: 1, temperature: -0.4 })).toBe('Tempestade · 0°')
+  it('names the sky as the weather look reads it, with its icon and the whole temperature', () => {
+    expect(weatherLine(CLEAR, true)).toEqual({ icon: 'sol', text: 'Céu limpo · 21°' })
+    expect(weatherLine({ ...CLEAR, rainMm: 3, storm: 1, temperature: -0.4 }, true).text).toBe('Tempestade · 0°')
+  })
+
+  it('shows the night icon of the same sky after dusk', () => {
+    expect(weatherLine(CLEAR, false).icon).toBe('lua')
+    expect(weatherLine({ ...CLEAR, rainMm: 3 }, false).icon).toBe('chuva-noite')
   })
 })

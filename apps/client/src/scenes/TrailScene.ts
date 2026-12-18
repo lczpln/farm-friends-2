@@ -61,6 +61,7 @@ import { waitForDoc } from '../net/roomLoad'
 import { FriendBook } from '../state/FriendBook'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
+import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateTags } from '../trail/GateTags'
 import { TrailSkies } from '../trail/TrailSkies'
@@ -248,7 +249,7 @@ export class TrailScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.gateTags = new GateTags(this, this.map)
-    this.biomeSigns = new BiomeSignWatch(this, this.map, this.skies!)
+    this.biomeSigns = new BiomeSignWatch(this, this.map, this.skies!, () => isDaytime(this.lighting.hour.minute))
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
