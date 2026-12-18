@@ -1351,7 +1351,7 @@ describe('village rooms', () => {
   const gateOf = (map: typeof world.map) => doorCentre(map.doors.find((door) => door.name === 'porteira')!)
 
   it(
-    'lets a farmer through the farm gate into one shared village and back, the server deciding each step',
+    'lets a farmer out through the farm gate onto the trail, into one shared village and back out, the server deciding each step',
     async () => {
       const lu = await newFarmer('Lu', 'Sítio da Lu')
       const bia = await newFarmer('Bia', 'Sítio da Bia')
@@ -1360,7 +1360,7 @@ describe('village rooms', () => {
       expect(refused.status).toBe(200)
       expect(await refused.json()).toEqual({ onMap: MAP_ID.farm })
 
-      // Far from the gate: refused. At the gate: the doc moves to the village.
+      // Far from the gate: refused. At the gate: the doc moves to the trail, at the spawn its room resolves (#337).
       const farm = await joinRoom(lu.cookie)
       const trips = inbox<TravelReply>(farm, TRAVEL_MSG.traveled)
       farm.send(TRAVEL_MSG.travel, { door: 'porteira' })
@@ -1370,13 +1370,20 @@ describe('village rooms', () => {
       const atGate = await joinRoom(lu.cookie)
       const trip = inbox<TravelReply>(atGate, TRAVEL_MSG.traveled)
       atGate.send(TRAVEL_MSG.travel, { door: 'porteira' })
-      expect(await trip.next()).toEqual({ door: 'porteira', mapId: MAP_ID.village })
+      expect(await trip.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
       await atGate.leave()
-      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
-      expect(store.getPlayer(lu.id)!.location).toEqual({ mapId: MAP_ID.village, ...arrival })
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.trail,
+        x: 0,
+        y: 0,
+        spawn: TRAIL_MAP.fromFarmSpawn,
+      })
       // Leaving through the gate kept the arrival, not where the farmer stood on the farm.
       const home = await post(FARM_ROOM_JOIN_PATH, lu.cookie, {})
-      expect(await home.json()).toEqual({ onMap: MAP_ID.village })
+      expect(await home.json()).toEqual({ onMap: MAP_ID.trail })
+      // The trail's village road leads on (trail rooms (#337) walks it); here Lu is already there.
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      store.getPlayer(lu.id)!.location = { mapId: MAP_ID.village, ...arrival }
 
       // Two players in the village share one copy and see each other.
       store.getPlayer(bia.id)!.location = { mapId: MAP_ID.village, ...arrival }
@@ -1394,7 +1401,7 @@ describe('village rooms', () => {
       luVillage.send(FARM_MSG.move, { x: arrival.x - 15, y: arrival.y, facing: 'left', moving: true })
       expect((await corrections.next()).x).toBeCloseTo(arrival.x, 3)
 
-      // Back through the village gate: home again, beside the farm gate.
+      // Back through the village gate: out on the trail again, at the end of the village road.
       await luVillage.leave()
       await until(() => stateOf(biaVillage).farmers.size === 1)
       store.getPlayer(lu.id)!.location = { mapId: MAP_ID.village, ...gateOf(maps.village) }
@@ -1403,13 +1410,17 @@ describe('village rooms', () => {
       const luAtGate = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const back = inbox<TravelReply>(luAtGate, TRAVEL_MSG.traveled)
       luAtGate.send(TRAVEL_MSG.travel, { door: 'porteira' })
-      expect(await back.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      expect(await back.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
       await luAtGate.leave()
       await luStale.leave()
-      const fromVillage = world.map.spawns.get(MAP_SPAWN.farmFromVillage)!
       // The stale connection closing afterwards does not pull the player back to the village.
-      expect(store.getPlayer(lu.id)!.location).toEqual({ mapId: MAP_ID.farm, ...fromVillage })
-      expect(await (await post(FARM_ROOM_JOIN_PATH, lu.cookie, {})).json()).not.toHaveProperty('onMap')
+      expect(store.getPlayer(lu.id)!.location).toEqual({
+        mapId: MAP_ID.trail,
+        x: 0,
+        y: 0,
+        spawn: TRAIL_MAP.fromVillageSpawn,
+      })
+      expect(await (await post(TRAIL_ROOM_JOIN_PATH, lu.cookie, {})).json()).not.toHaveProperty('onMap')
 
       // Leaving the village without the gate keeps where the player stood there.
       await biaVillage.leave()
@@ -1617,7 +1628,7 @@ describe('village rooms', () => {
   )
 
   it(
-    "takes a visitor home from a friend's gate to their own farm's entrance, only when they stand at it",
+    "takes a visitor out through a friend's gate back to the trail in front of it, only when they stand at it",
     async () => {
       const host = await newFarmer('Iara', 'Sítio da Iara')
       const guest = await newFarmer('Otto', 'Sítio do Otto')
@@ -1642,7 +1653,8 @@ describe('village rooms', () => {
       await walkTo(entrance.y)
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
       expect(await trips.next()).toEqual({ door: 'porteira', mapId: null })
-      // Walked back to the gate (steps at walking pace), the door takes them home, not to the village.
+      // Walked back to the gate (steps at walking pace), the door takes them back to the trail, in front of this
+      // farm's gate (#337), not to the village.
       const gate = gateOf(world.map)
       for (let y = entrance.y + 0.3; y < gate.y - 1; y += 0.3) {
         await new Promise((r) => setTimeout(r, 120))
@@ -1650,12 +1662,17 @@ describe('village rooms', () => {
       }
       await until(() => stateOf(visit).farmers.get(visit.sessionId)!.y > gate.y - 1.5)
       visit.send(TRAVEL_MSG.travel, { door: 'porteira' })
-      expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.farm })
+      expect(await trips.next()).toEqual({ door: 'porteira', mapId: MAP_ID.trail })
       await visit.leave()
-      expect(store.getPlayer(guest.id)!.location).toEqual({ mapId: MAP_ID.farm, ...entrance })
+      expect(store.getPlayer(guest.id)!.location).toEqual({
+        mapId: MAP_ID.trail,
+        x: 0,
+        y: 0,
+        spawn: gateSpawnOf('Sítio da Iara'),
+      })
       // The host's doc and the host's place are untouched.
       expect(store.getPlayer(host.id)!.location.mapId).toBe(MAP_ID.farm)
-      expect(await (await post(FARM_ROOM_JOIN_PATH, guest.cookie, {})).json()).not.toHaveProperty('onMap')
+      expect(await (await post(FARM_ROOM_JOIN_PATH, guest.cookie, {})).json()).toEqual({ onMap: MAP_ID.trail })
       await hostRoom.leave()
     },
     TIMEOUT_MS,

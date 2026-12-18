@@ -67,8 +67,11 @@ export class Interactions {
   constructor(
     private readonly map: GameMap,
     pieceImages: readonly Phaser.GameObjects.Image[],
-    /** What a door offers: going through it, or for a visitor on a friend's farm going home (#168). */
-    private readonly doorAction: ActionId = ACTION.travel,
+    /**
+     * What a door offers: going through it, for a visitor on a friend's farm going back out (#168), or per door (the
+     * trail's gates: visit a friend, befriend a suggested neighbour, #337).
+     */
+    private readonly doorAction: ActionId | ((door: MapDoor) => ActionId) = ACTION.travel,
   ) {
     map.pieces.forEach((piece, index) => {
       const door = doorAt(map, piece.position)
@@ -212,7 +215,7 @@ export class Interactions {
       target: `${DOOR_TARGET_PREFIX}${door.name}`,
       anchor,
       tile,
-      actions: withWalk([this.doorAction]),
+      actions: withWalk([typeof this.doorAction === 'function' ? this.doorAction(door) : this.doorAction]),
       outline: gates ? { images: gates } : cellOutline(tile),
     }
   }
