@@ -1,4 +1,4 @@
-import { atDensity, WILD_FRAME, type Facing, type ToolId } from '@ff2/shared'
+import { atDensity, WILD_FRAME, type Facing, type ToolId, type Vec2 } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import { EFFECT, type EffectArt } from './effects'
@@ -193,23 +193,42 @@ export const TREE_TRUNK_LANDS_MS = TREE_FALL_FEEL.leanMs + TREE_FALL_FEEL.ms
  * lying on the grass with dust and leaves along it, and the camera jolts once (Phaser shake: ms and intensity).
  */
 export const STORM_FALL_FEEL = {
-  /**
-   * Past level: the tree ends pointing down the iso axis the trunk lies along (a ground axis runs 26.6° below level on
-   * the screen), so the falling tree meets the trunk it becomes.
-   */
-  degrees: 116,
   ms: 1200,
   ease: 'Quad.easeIn',
-  /** The standing tree's copy fades out as the trunk shows. */
+  /**
+   * Where the crown's middle sits in a standing tree's picture, as a share of its height from the top (measured on
+   * `arvore`): the copy turns about its foot and shortens so this point lands on the lying trunk's crown (critic r1:
+   * no pop or jump between the falling copy and the trunk).
+   */
+  crownFromTop: 0.26,
+  /** The copy and the trunk cross-fade on landing. */
   fadeMs: 120,
   shakeMs: 150,
   shakeIntensity: 0.006,
-  /** Puffs of dust along the trunk, from the root to the crown (tiles from the root, along the fall). */
-  dustAlongTiles: [0.8, 2, 3.2],
+  /** The trunk knocks on the grass once it lands (world px up and back). */
+  knockPx: atDensity(1),
+  knockMs: 70,
+  /** Cream dust puffs along the trunk, as shares of the way from the root to the crown, and their size. */
+  dustAlong: [0.3, 0.65, 1],
+  dustScale: 1.5,
+  /** Loose leaves jump from the crown (shares of the way from the root). */
+  leavesAlong: [0.8, 1],
 } as const
 
-/** The last blow on a trunk a storm left (#305): it bursts into its logs where it lies, in chips and dust. */
-export const TRUNK_SPLIT_FEEL = { fadeMs: 260, scale: 1.04 } as const
+/**
+ * Two points of each lying trunk's picture, in art px from its pivot (measured on the #308 art): the trunk's base by the
+ * root plate, where the falling tree's foot slides to as it tips, and the middle of the crown, where its crown lands.
+ */
+export const FALLEN_TRUNK_POINTS: Readonly<Record<string, Readonly<{ base: Vec2; crown: Vec2 }>>> = {
+  'arvore-caida_desce-direita': { base: { x: -47, y: -34 }, crown: { x: 25, y: 8 } },
+  'arvore-caida_desce-esquerda': { base: { x: 48, y: -33 }, crown: { x: -27, y: 9 } },
+}
+
+/**
+ * The last blow on a trunk a storm left (#305): it shrinks and splits where it lies, in chips and dust, before the
+ * logs hop out (critic r1: never the logs under a fading trunk).
+ */
+export const TRUNK_SPLIT_FEEL = { ms: 220, ease: 'Back.easeIn', scaleX: 0.9, scaleY: 0.45 } as const
 
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const

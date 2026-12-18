@@ -1,5 +1,5 @@
-import { tileToWorld, vec2, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
-import type Phaser from 'phaser'
+import { tileToWorld, vec2, worldToTile, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
+import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
@@ -9,6 +9,7 @@ import {
   ROCK_BREAK_FEEL,
   ROCK_HIT_FEEL,
   SLASH_FEEL,
+  FALLEN_TRUNK_POINTS,
   STORM_FALL_FEEL,
   STUMP_PULL_FEEL,
   TREE_FALL_FEEL,
@@ -363,34 +364,39 @@ export class WildEffects {
    * lies (+1 right on the screen), slowly then fast, while the trunk's own image waits hidden; when it lands the trunk
    * shows, dust and leaves rise along it and the camera jolts. `landed` runs then (the thud).
    */
-  stormTreeFalls(
-    frame: string,
-    root: Vec2,
-    trunk: Phaser.GameObjects.Image,
-    side: number,
-    fall: Vec2,
-    landed: () => void,
-  ): void {
+  stormTreeFalls(frame: string, root: Vec2, trunk: Phaser.GameObjects.Image, landed: () => void): void {
     const feel = STORM_FALL_FEEL
-    const ghost = this.ghost(frame, { position: root })
+    const ghost = this.ghost(frame, { position: root }).setDepth(trunk.depth)
+    const points = FALLEN_TRUNK_POINTS[trunk.frame.name]
+    // The copy's foot slides onto the trunk's base and it turns about it to point at the trunk's crown (world px),
+    // shortening to reach exactly there, so the trunk takes over with no jump.
+    const base = points ? { x: trunk.x + points.base.x, y: trunk.y + points.base.y } : { x: ghost.x, y: ghost.y }
+    const crown = points ? { x: trunk.x + points.crown.x, y: trunk.y + points.crown.y } : base
+    const reach = { x: crown.x - base.x, y: crown.y - base.y }
+    const height = (ghost.frame.pivotY - feel.crownFromTop) * ghost.frame.realHeight
     trunk.setAlpha(0)
     this.scene.tweens.add({
       targets: ghost,
-      angle: side * feel.degrees,
+      x: base.x,
+      y: base.y,
+      angle: Phaser.Math.RadToDeg(Math.atan2(reach.x, -reach.y)),
+      scaleY: Math.hypot(reach.x, reach.y) / height,
       ease: feel.ease,
       duration: feel.ms,
       onComplete: () => {
-        trunk.setAlpha(1)
+        this.scene.tweens.add({ targets: trunk, alpha: 1, duration: feel.fadeMs })
         this.scene.tweens.add({ targets: ghost, alpha: 0, duration: feel.fadeMs, onComplete: () => ghost.destroy() })
+        this.scene.tweens.add({ targets: trunk, y: trunk.y - feel.knockPx, duration: feel.knockMs, yoyo: true })
         this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
-        for (const along of feel.dustAlongTiles) {
-          this.effects.playAtPoint(EFFECT.dust, root.x + fall.x * along, root.y + fall.y * along)
+        const along = (share: number): Vec2 => worldToTile(base.x + reach.x * share, base.y + reach.y * share, vec2())
+        for (const share of feel.dustAlong) {
+          const at = along(share)
+          this.effects.playAtPoint(EFFECT.dust, at.x, at.y, feel.dustScale)
         }
-        this.effects.playAtPoint(
-          EFFECT.leaves,
-          root.x + fall.x * feel.dustAlongTiles[2],
-          root.y + fall.y * feel.dustAlongTiles[2],
-        )
+        for (const share of feel.leavesAlong) {
+          const at = along(share)
+          this.effects.playAtPoint(EFFECT.leaves, at.x, at.y)
+        }
         landed()
       },
     })
@@ -402,9 +408,10 @@ export class WildEffects {
     const ghost = this.ghost(frame, spot)
     this.scene.tweens.add({
       targets: ghost,
-      scale: TRUNK_SPLIT_FEEL.scale,
-      alpha: 0,
-      duration: TRUNK_SPLIT_FEEL.fadeMs,
+      scaleX: TRUNK_SPLIT_FEEL.scaleX,
+      scaleY: TRUNK_SPLIT_FEEL.scaleY,
+      ease: TRUNK_SPLIT_FEEL.ease,
+      duration: TRUNK_SPLIT_FEEL.ms,
       onComplete: () => ghost.destroy(),
     })
     this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)

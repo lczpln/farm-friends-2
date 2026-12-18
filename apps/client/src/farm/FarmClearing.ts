@@ -40,6 +40,7 @@ import {
   ROCK_HIT_FEEL,
   SLASH_FEEL,
   TREE_TRUNK_LANDS_MS,
+  TRUNK_SPLIT_FEEL,
   WEEDS_LANDS_MS,
   WILD_HIT_FEEL,
   WILD_TEXT,
@@ -351,7 +352,7 @@ export class FarmClearing {
       const lying = fallenFootOf(look, { u: job.spot.position.x, v: job.spot.position.y })
       this.look.trunkSplits(before, vec2(lying.u, lying.v))
       const side = look.fall.u > 0 ? 1 : -1
-      this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now, away: side })
+      this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TRUNK_SPLIT_FEEL.ms, away: side })
     } else if (cut.standing !== null) {
       audio.playInRow(SOUND.chop)
       audio.play(SOUND.treeFalls)
@@ -376,10 +377,9 @@ export class FarmClearing {
     const look = fallenTreeLookOf(this.wilds.stageNow(spot.id) ?? '')
     if (!look) return
     const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
-    const side = look.fall.u > 0 ? 1 : -1
     this.parts.audio.play(SOUND.treeFalls)
     const restoreShadow = this.wilds.withoutShadow(spot.id)
-    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, side, vec2(look.fall.u, look.fall.v), restoreShadow)
+    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, restoreShadow)
   }
 
   /**
