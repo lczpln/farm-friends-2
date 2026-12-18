@@ -34,17 +34,17 @@ export const RAIN_RATE = { medium: 2, heavy: 6 } as const
  * second; in wind they lean (the slanted strip, flipped for wind to the west) and drift `leanShare` of their fall sideways.
  */
 export const RAIN_DROPS = {
-  max: 160,
-  fullAtMm: 10,
+  max: 240,
+  fullAtMm: 8,
   /** Below this many drops a light rain still shows some. */
-  min: 18,
+  min: 40,
   fallPx: atDensity(260),
   fallVary: 0.25,
   /** Wind (km/h) from which drops lean. */
   leanFromKmh: 12,
   leanShare: 0.5,
-  /** Drops are rain, not light: see-through over the world. */
-  alpha: 0.55,
+  /** Drops are rain, not light: a little see-through over the world. */
+  alpha: 0.8,
   /** Frames of the strip by band: light, medium, heavy. */
   frameByBand: [1, 2, 3],
 } as const
@@ -52,7 +52,10 @@ export const RAIN_DROPS = {
 /** Splashes on the ground in view: one in `perDrops` drops that leave the screen ends in a splash (pool `pool`). */
 export const RAIN_SPLASHES = { perDrops: 3, pool: 24, alpha: 0.8 } as const
 
-/** Puddles on paths and bare soil after rain: up to `max` in the map, fading over `dryMs` (#304 default 2 h). */
+/**
+ * Puddles on paths after rain: up to `max` in the map, fading over `dryMs` (#304 default 2 h). Never on plots: rain
+ * shows there as the wet tone.
+ */
 export const PUDDLES = {
   max: 14,
   /** Rain rate (mm/h) from which puddles form. */
@@ -109,8 +112,14 @@ export const LIGHTNING = {
 
 /** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */
 export const FOG = {
-  bands: 7,
-  alpha: 0.55,
+  /** World px² of the map per band (about four in an upright phone's view). */
+  areaPerBand: atDensity(130) * atDensity(65),
+  /** The most bands on any map (a pool). */
+  maxBands: 64,
+  alpha: 0.6,
+  /** A pale wash over the whole view under the bands: fog takes the contrast away, not only the ground. */
+  hazeColour: 0xe4e6e2,
+  hazeAlpha: 0.28,
   /** Brasília minutes: full until `fullUntil`, gone at `goneAt` (mid-morning). */
   fullUntil: 7 * 60,
   goneAt: 9 * 60 + 30,

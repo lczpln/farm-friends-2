@@ -67,8 +67,7 @@ export class WeatherGround {
           this.rime.create(left, top).setFlipX(cellDice(u, v, 1) < 0.5)
         }
         if (terrain === GROUND_TERRAIN.tilled) this.plots.push({ x: at.x, y: at.y })
-        if (terrain === GROUND_TERRAIN.path || terrain === GROUND_TERRAIN.tilled)
-          puddleCells.push({ x: at.x, y: at.y, u, v })
+        if (terrain === GROUND_TERRAIN.path) puddleCells.push({ x: at.x, y: at.y, u, v })
       }
     }
     this.addPuddles(puddleCells)

@@ -22,6 +22,7 @@ interface Band {
  */
 export class FogBands {
   private readonly bands: Band[] = []
+  private readonly haze: Phaser.GameObjects.Rectangle
   private readonly travel = { x: 0, y: 0 }
   private playing = false
 
@@ -29,9 +30,15 @@ export class FogBands {
     private readonly scene: Phaser.Scene,
     private readonly bounds: WorldBounds,
   ) {
+    this.haze = scene.add
+      .rectangle(0, 0, 1, 1, FOG.hazeColour)
+      .setOrigin(0, 0)
+      .setDepth(FOG_DEPTH - 1)
+      .setVisible(false)
     if (!addStripAnimation(scene, EFFECT.fog.key, LOOP_FOREVER)) return
     const { x, y, width, height } = bounds
-    for (let n = 0; n < FOG.bands; n++) {
+    const count = Math.min(FOG.maxBands, Math.max(1, Math.round((width * height) / FOG.areaPerBand)))
+    for (let n = 0; n < count; n++) {
       const sprite = scene.add
         .sprite(0, 0, EFFECT.fog.key)
         .setOrigin(...EFFECT.fog.origin)
@@ -49,6 +56,12 @@ export class FogBands {
   /** `share` 0..1 of the fog; `driftX`/`driftY` world px per second. */
   update(share: number, driftX: number, driftY: number, deltaMs: number): void {
     const on = share > 0
+    const view = this.scene.cameras.main.worldView
+    this.haze
+      .setVisible(on)
+      .setPosition(view.x, view.y)
+      .setSize(view.width, view.height)
+      .setAlpha(FOG.hazeAlpha * share)
     if (on !== this.playing) {
       this.playing = on
       for (const [n, { sprite }] of this.bands.entries()) {
