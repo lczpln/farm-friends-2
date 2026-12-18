@@ -70,7 +70,9 @@ export class GateTag {
     const left = -Math.round(width / 2)
     const top = -tailHeight - height
     const rim = scene.add.graphics()
-    rim.fillStyle(BUBBLE_PAPER_COLOURS.outline).fillRoundedRect(left - rimPx, top - rimPx, width + rimPx * 2, height + rimPx * 2, c + rimPx)
+    rim
+      .fillStyle(BUBBLE_PAPER_COLOURS.outline)
+      .fillRoundedRect(left - rimPx, top - rimPx, width + rimPx * 2, height + rimPx * 2, c + rimPx)
     const paper = scene.add.nineslice(left, top, PAPER_PANEL_KEY, undefined, width, height, c, c, c, c).setOrigin(0, 0)
     text.setPosition(left + Math.round((width - text.width) / 2), top + padY)
     const ruleY = top + padY + text.height + lineGap

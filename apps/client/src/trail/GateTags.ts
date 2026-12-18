@@ -1,4 +1,14 @@
-import { TRAIL_PIECE, doorCentre, farmOfGateDoor, tileToWorld, vec2, type GameMap, type MapPiece, type TrailGate, type Vec2 } from '@ff2/shared'
+import {
+  TRAIL_PIECE,
+  doorCentre,
+  farmOfGateDoor,
+  tileToWorld,
+  vec2,
+  type GameMap,
+  type MapPiece,
+  type TrailGate,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -52,7 +62,12 @@ export class GateTags {
    * Once a frame, after the camera moved. `keepClear` is a screen point (game px) with a radius the tags must not
    * cover, such as the home pin riding the screen's edge.
    */
-  update(farmer: Vec2, bubblesOpen: boolean, timeMs: number, keepClear?: { x: number; y: number; radius: number }): void {
+  update(
+    farmer: Vec2,
+    bubblesOpen: boolean,
+    timeMs: number,
+    keepClear?: { x: number; y: number; radius: number },
+  ): void {
     let nearest: PlacedTag | undefined
     let nearestDistance = Infinity
     for (const placed of this.tags) {

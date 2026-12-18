@@ -123,7 +123,9 @@ describe('the trail map (#337, part 3)', () => {
     for (const u of gateStarts) {
       expect(near(u - step / 2)).toBe(true)
       expect(near(u + TRAIL_LAYOUT.laneTiles + step / 2)).toBe(true)
-      expect(runs.filter((x) => x > u - step / 2 + 1e-6 && x < u + TRAIL_LAYOUT.laneTiles + step / 2 - 1e-6)).toEqual([])
+      expect(runs.filter((x) => x > u - step / 2 + 1e-6 && x < u + TRAIL_LAYOUT.laneTiles + step / 2 - 1e-6)).toEqual(
+        [],
+      )
     }
     for (let i = 0; i + 1 < runs.length; i++) {
       const gap = runs[i + 1]! - runs[i]!
