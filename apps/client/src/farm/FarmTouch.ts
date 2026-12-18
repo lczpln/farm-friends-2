@@ -70,6 +70,8 @@ import type { FarmMailbox } from './FarmMailbox'
 import type { FarmChest } from './FarmChest'
 
 /** The mailbox's bubbles target (#289). */
+/** Locked bubbles whose usual icon turns into a blank disc when greyed (a coin): the thing itself instead (#439). */
+const LOCKED_ICON_ON_VISIT: Partial<Record<ActionId, string>> = { [ACTION.ship]: 'caixote' }
 const MAILBOX_TARGET = `piece:${FARM_PIECE.mailbox}`
 
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
@@ -464,7 +466,9 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
-    for (const action of target.actions) if (this.lockedOnVisit(action)) extras[action] = { locked: true }
+    for (const action of target.actions) {
+      if (this.lockedOnVisit(action)) extras[action] = { locked: true, iconId: LOCKED_ICON_ON_VISIT[action] }
+    }
     return extras
   }
 
