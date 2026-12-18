@@ -13,7 +13,7 @@
 import { isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, floatText, grouped } from '../lib/pyFormat'
 import { ALL_DAY, CASUAL, MINUTES_PER_DAY, type Session } from './day'
-import { type Biome, type EnergyAction, REPAIRS, repairCoins } from './economy-rules'
+import { type Biome, type EnergyAction, REPAIR_STEPS } from './economy-rules'
 import { type DaySnapshot, Player, checkCasualLastCrop, checkLevelRatio, run } from './economy-sim'
 import * as cat from './items-catalogue'
 import type { CropRow } from './ladder'
@@ -51,7 +51,7 @@ export interface SpendSnapshot extends DaySnapshot {
 
 /** Workshop level by name: the repairs that open one, then the workshops of the catalogue. */
 const WORKSHOP_LEVEL = new Map<string, number>([
-  ...REPAIRS.map(([name, level]) => [name, level] as const),
+  ...REPAIR_STEPS.map((step) => [step.name, step.level] as const),
   ...cat.WORKSHOPS.map(([name, level]) => [name, level] as const),
 ])
 /** Goals in the order the player wants them: level, then price. */
@@ -193,9 +193,9 @@ export class Spender extends Player {
   }
 
   pendingRepairCoins(): number {
-    const next = REPAIRS.find(([name]) => !this.repairsDone.includes(name))
+    const next = REPAIR_STEPS.find((step) => !this.repairsDone.includes(step.key))
     if (!next) return 0
-    return this.level >= next[1] ? repairCoins(next[1]) : 0
+    return this.level >= next.level ? next.coins : 0
   }
 
   budget(): number {

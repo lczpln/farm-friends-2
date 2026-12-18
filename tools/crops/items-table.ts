@@ -1,7 +1,7 @@
 /** Prints the price tables of docs/design/economy-balance.md from items-catalogue.ts. Usage: pnpm tsx tools/crops/items-table.ts */
 import { isMain } from '../lib/cli'
 import { fixed, floatText, general, grouped, percent } from '../lib/pyFormat'
-import { REPAIRS, repairCoins } from './economy-rules'
+import { REPAIR_STEPS } from './economy-rules'
 import * as cat from './items-catalogue'
 import { nice } from './ladder'
 
@@ -177,10 +177,7 @@ export function itemTables(): string[] {
   out.push(
     ...table(
       ['Repair', 'Level', 'Réis', 'Wood', 'Stone', "Tio Cedinho's time"],
-      REPAIRS.map(([n, lv, w, s]) => {
-        const hours = cat.REPAIR_HOURS[n] ?? 0
-        return [n, lv, reis(repairCoins(lv)), w, s, hours ? `${hours} h` : 'instant']
-      }),
+      REPAIR_STEPS.map((step) => [step.key, step.level, reis(step.coins), step.wood, step.stone, `${step.hours} h`]),
     ),
   )
 

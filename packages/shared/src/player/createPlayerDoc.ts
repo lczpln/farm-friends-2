@@ -58,6 +58,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     wilds: {},
     wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID },
     repairs: {},
+    builds: [],
     steal: {
       protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,
       lastStoleFrom: {},
