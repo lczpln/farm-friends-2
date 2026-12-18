@@ -1,4 +1,14 @@
-import { checkTravel, MAP_ID, MAP_SPAWN, type GameMap, type PlayerDoc, type TravelReply, type Vec2 } from '@ff2/shared'
+import {
+  checkTravel,
+  farmOfFriendDoor,
+  gateSpawnOf,
+  MAP_ID,
+  MAP_SPAWN,
+  type GameMap,
+  type PlayerDoc,
+  type TravelReply,
+  type Vec2,
+} from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import { isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -16,10 +26,31 @@ export function travelThroughDoor(
   maps: WorldMaps,
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
+  const friendFarm = farmOfFriendDoor(request.door)
+  if (friendFarm !== null) return travelToFriend(doc, from, request.door, friendFarm, at, maps)
   const target = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof target === 'string') return { door: request.door, mapId: null }
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
   return { door: request.door, mapId: target.mapId }
+}
+
+/**
+ * A friend's gate on the trail (#337): checked like any door (they must stand at it). The farmer stays on the trail,
+ * in front of the gate, until the visit's own seat route lets them in; a visit that fails leaves them there.
+ */
+function travelToFriend(
+  doc: PlayerDoc,
+  from: GameMap,
+  door: string,
+  farm: string,
+  at: Vec2,
+  maps: WorldMaps,
+): TravelReply {
+  const target = checkTravel(from, door, at, maps.spawnOf)
+  const front = from.spawns.get(gateSpawnOf(farm))
+  if (typeof target === 'string' || !front) return { door, mapId: null }
+  doc.location = { mapId: MAP_ID.trail, x: front.x, y: front.y }
+  return { door, mapId: MAP_ID.farm, visit: farm }
 }
 
 /**
