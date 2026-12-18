@@ -56,15 +56,15 @@ describe('a crop in that weather', () => {
   const frozen = { meanC: 20, wet: false, frost: true }
   const mild = { ...frozen, frost: false }
 
-  it('is slowed by a frost night when it is tender (tomato), not when it is a cold crop (lettuce)', () => {
+  it('is slowed by a frost night when it is tender (tomato), not when it is hardy (kale)', () => {
     const tomato = cropById('tomate')!.climate
-    const lettuce = cropById('alface')!.climate
+    const kale = cropById('couve')!.climate
     expect(tomato.frostHardy).toBe(false)
-    expect(lettuce.frostHardy).toBe(true)
+    expect(kale.frostHardy).toBe(true)
     expect(cropById('batata')!.climate.frostHardy).toBe(false)
     expect(weatherSpeed(tomato, frozen)).toBe(SEASON_SLOWEST)
     expect(weatherSpeed(tomato, mild)).toBe(1)
-    expect(weatherSpeed(lettuce, frozen)).toBe(weatherSpeed(lettuce, mild))
+    expect(weatherSpeed(kale, frozen)).toBe(weatherSpeed(kale, mild))
   })
 
   it('keeps the season rules: fit by temperature, rain hurts rain-haters, never under half speed', () => {
