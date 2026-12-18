@@ -1,5 +1,5 @@
 import { atDensity, MINE_ORE, ORE_ITEM_ID, type MineOre } from '@ff2/shared'
-import type { DaylightKey } from './lighting'
+import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
 
 /**
  * A Lavra on screen (#180, docs/design/mine.md). The mine has no day and night (Lucas 2026-12-17): its light is fixed
@@ -65,21 +65,63 @@ export const MINE_HIT_FEEL = {
 export const ORE_HOP_FEEL = {
   hopPx: atDensity(12),
   hopMs: 260,
-  /** The lump is drawn smaller than the Bolsa's icon (a chunk off the rock, as the farm's stones), and swells from it. */
-  lumpScale: 0.6,
+  /** The lump is drawn a little smaller than the Bolsa's icon (a chunk off the rock), and swells from it. */
+  lumpScale: 0.8,
   swellScale: 1.3,
+  /** A cream rim round the lump (critic r1: it vanished on the dark floor): copies this far out on each side. */
+  rimPx: atDensity(1),
+  rimColour: 0xf4e4c1,
+  /** At the top of the hop it glints: a white flash this long. */
+  glintMs: 70,
   /** The lump lands this far from the rock (tiles), on the side away from the farmer. */
   reachTiles: 0.6,
 } as const
 
-/** The short name of each ore in the "+N" label. */
-export const ORE_LABEL: Readonly<Record<string, string>> = {
-  [ORE_ITEM_ID.copper]: 'cobre',
-  [ORE_ITEM_ID.silver]: 'prata',
-  [ORE_ITEM_ID.gold]: 'ouro',
+/** The "+N" beside the ore's icon is in the metal's colour (critic r1: icon, not the word). */
+export const ORE_LABEL_TINT: Readonly<Record<string, number>> = {
+  [ORE_ITEM_ID.copper]: 0xf0a06a,
+  [ORE_ITEM_ID.silver]: 0xe4ebf2,
+  [ORE_ITEM_ID.gold]: 0xffd75e,
 }
+
+/**
+ * The rock's labels are staggered (critic r1): "-2" on each blow, then the ore's "+N" over the rock's top when the
+ * lump lands, then the blows' XP last and higher.
+ */
+export const MINE_LABELS = {
+  /** The XP rises this long after the ore's label, and this much higher. */
+  xpAfterMs: 300,
+  xpAbove: atDensity(14),
+} as const
 
 /** Toasts of the mine (pt-BR). */
 export const MINE_TEXT = {
   locked: (level: number): string => `A mina abre no Nível ${level}`,
 } as const
+
+/**
+ * A glint over an ore rock's vein (#181, #188 critic): the light map darkens the nuggets with the rock, so a small
+ * star drawn over the light map blinks slowly on every standing ore rock and players find ore in the dark. Drawn in
+ * code from these rows (provisional, like the bubble's padlock): `#` the white core, `+` the arms the metal's colour.
+ */
+export const ORE_GLINT = {
+  key: 'brilho-minerio',
+  rows: ['...+...', '...+...', '..+#+..', '++###++', '..+#+..', '...+...', '...+...'],
+  core: 0xffffff,
+  /** Over the light map (it multiplies the world), under the names and bubbles. */
+  depth: LIGHT_MAP_DEPTH + 1,
+  /** Where on the rock: this share of its height up from the foot, this share of its width off the middle. */
+  heightShare: 0.45,
+  sideShare: 0.18,
+  blinkMs: 260,
+  restMs: 2200,
+  /** Each rock blinks at its own moment: up to this much later than the others. */
+  phaseMs: 1800,
+} as const
+
+/** The glint's arms take the metal's colour. */
+export const ORE_GLINT_TINT: Readonly<Record<Exclude<MineOre, 'stone'>, number>> = {
+  [MINE_ORE.copper]: 0xffa45c,
+  [MINE_ORE.silver]: 0xdff0ff,
+  [MINE_ORE.gold]: 0xffe066,
+}

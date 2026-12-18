@@ -47,7 +47,7 @@ export class MineRockFeel {
 
   /**
    * The ore of a broken rock: one lump hops out of the gravel in an arc, away from the farmer, swelling and back; then
-   * `landed` gets where it lies (world px) and its scale and the lump is gone, to fly on as the Bolsa's icon.
+   * `landed` gets where it lies (world px) and its scale; a cream rim and a glint keep it readable on the dark floor and the lump is gone, to fly on as the Bolsa's icon.
    */
   oreHops(itemId: string, spot: WildSpot, farmer: Vec2, landed: (at: Vec2, scale: number) => void): void {
     const feel = ORE_HOP_FEEL
@@ -58,11 +58,24 @@ export class MineRockFeel {
       spot.position.y + Math.sin(angle) * feel.reachTiles,
       vec2(),
     )
+    const frame = iconFrame(this.scene, itemId)
+    const depth = depthOfFoot(Math.max(from.y, to.y)) + OVER
+    // A cream rim (copies offset round it, filled cream) so the dark lump reads on the dark floor (critic r1).
+    const rim = RIM_OFFSETS.map(([dx, dy]) =>
+      this.scene.add
+        .image(from.x, from.y, ICONS_KEY, frame)
+        .setOrigin(0.5, 0.8)
+        .setTintMode(Phaser.TintModes.FILL)
+        .setTint(feel.rimColour)
+        .setDepth(depth)
+        .setData(RIM_OFFSET_KEY, [dx * feel.rimPx, dy * feel.rimPx]),
+    )
     const lump = this.scene.add
-      .image(from.x, from.y, ICONS_KEY, iconFrame(this.scene, itemId))
+      .image(from.x, from.y, ICONS_KEY, frame)
       .setOrigin(0.5, 0.8)
-      .setDepth(depthOfFoot(Math.max(from.y, to.y)) + OVER)
+      .setDepth(depth + OVER)
     const hop = { t: 0 }
+    let glinted = false
     this.scene.tweens.add({
       targets: hop,
       t: 1,
@@ -70,16 +83,35 @@ export class MineRockFeel {
       ease: 'Linear',
       onUpdate: () => {
         const arc = Math.sin(hop.t * Math.PI)
-        lump.setPosition(
-          Math.round(from.x + (to.x - from.x) * hop.t),
-          Math.round(from.y + (to.y - from.y) * hop.t - arc * feel.hopPx),
-        )
-        lump.setScale(feel.lumpScale * (1 + (feel.swellScale - 1) * arc))
+        const x = Math.round(from.x + (to.x - from.x) * hop.t)
+        const y = Math.round(from.y + (to.y - from.y) * hop.t - arc * feel.hopPx)
+        const scale = feel.lumpScale * (1 + (feel.swellScale - 1) * arc)
+        lump.setPosition(x, y).setScale(scale)
+        for (const copy of rim) {
+          const [dx, dy] = copy.getData(RIM_OFFSET_KEY) as [number, number]
+          copy.setPosition(x + dx, y + dy).setScale(scale)
+        }
+        // At the top of the hop it glints.
+        if (!glinted && hop.t >= 0.5) {
+          glinted = true
+          lump.setTintMode(Phaser.TintModes.FILL).setTint(MINE_HIT_FEEL.flashColour)
+          this.scene.time.delayedCall(feel.glintMs, () => lump.setTintMode(Phaser.TintModes.MULTIPLY).clearTint())
+        }
       },
       onComplete: () => {
         landed(vec2(lump.x, lump.y), feel.lumpScale)
         lump.destroy()
+        for (const copy of rim) copy.destroy()
       },
     })
   }
 }
+
+/** The rim's copies: one step out on each side. */
+const RIM_OFFSETS: readonly (readonly [number, number])[] = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+]
+const RIM_OFFSET_KEY = 'rimOffset'

@@ -13,6 +13,7 @@ import { MINE_ROCK_FRAME, MINE_ROCK_PIECE_FIRST_ID } from '../constants/mine'
 import { RockMarks } from '../farm/RockMarks'
 import type { GroundShadows } from '../world/GroundShadows'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import { OreGlint } from './OreGlint'
 
 /** One rock of the day on screen. */
 interface ShownRock {
@@ -20,6 +21,8 @@ interface ShownRock {
   spot: WildSpot
   piece: MapPiece
   image: Phaser.GameObjects.Image
+  /** The blink over its vein, for an ore rock (none on plain stone). */
+  glint: OreGlint | undefined
   /** What the screen shows now: the blows struck today (null until first synced). */
   hits: number | null
 }
@@ -76,6 +79,7 @@ export class MineRocks {
       const broken = hits >= toBreak
       shown.hits = hits
       shown.image.setVisible(!broken)
+      shown.glint?.setVisible(!broken)
       const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
       const { image, piece, spot } = shown
       this.shadows.replace(piece.id, broken ? null : shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
@@ -108,7 +112,7 @@ export class MineRocks {
     const piece: MapPiece = { id: MINE_ROCK_PIECE_FIRST_ID + rock.id, piece: frame, position, footprint: [] }
     const spot: WildSpot = { id: piece.id, frame, position, u: Math.floor(rock.x), v: Math.floor(rock.y) }
     const image = addPieceImage(this.scene, piece)
-    this.shown.set(rock.id, { rock, spot, piece, image, hits: null })
+    this.shown.set(rock.id, { rock, spot, piece, image, glint: OreGlint.over(this.scene, rock, image), hits: null })
     this.hooks.standing(piece, image)
   }
 
@@ -120,6 +124,7 @@ export class MineRocks {
     this.shadows.replace(shown.piece.id, null)
     this.marks.clear(shown.piece.id)
     shown.image.destroy()
+    shown.glint?.destroy()
   }
 }
 

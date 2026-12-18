@@ -27,7 +27,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
-import { MINE_HIT_FEEL, MINE_TEXT, ORE_LABEL } from '../constants/mine'
+import { MINE_HIT_FEEL, MINE_LABELS, MINE_TEXT, ORE_HOP_FEEL, ORE_LABEL_TINT } from '../constants/mine'
 import { needTierText, ROCK_BREAK_FEEL, toolTierIcon, TOO_WEAK_FEEL } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { WildEffects } from '../farm/WildEffects'
@@ -83,7 +83,13 @@ export class MineMining {
     const { scene, player, collision, effects, room } = parts
     this.look = new WildEffects(scene, effects, () => {})
     this.feel = new MineRockFeel(scene, effects)
-    this.work = new WildWork(player, collision, (job) => this.land(job))
+    this.work = new WildWork(
+      player,
+      collision,
+      (job) => this.land(job),
+      () => {},
+      true,
+    )
     onRoomMessage<MineHitAppliedReply>(room, MINE_MSG.hitApplied, (reply) => this.applied(reply))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.refused(message))
   }
@@ -195,8 +201,15 @@ export class MineMining {
     }
     this.feel.oreHops(itemId, spot, player.position, (at, scale) => {
       const screen = toScreen(at)
-      labels.rise(`+${qty} ${ORE_LABEL[itemId] ?? ''}`.trim(), screen)
-      feedback.emit('collected', { iconId: itemId, screenX: screen.x, screenY: screen.y, fromScale: scale })
+      // The ore's icon and "+N" in the metal's colour rise over the rock's top, never over the farmer (critic r1).
+      labels.rise(`+${qty}`, this.rockTop(spot), itemId, undefined, ORE_LABEL_TINT[itemId])
+      feedback.emit('collected', {
+        iconId: itemId,
+        screenX: screen.x,
+        screenY: screen.y,
+        fromScale: scale,
+        trail: true,
+      })
     })
   }
 
@@ -215,9 +228,22 @@ export class MineMining {
     }
     const levelledUp = tally.add({ ...gain, level: reply.doc.progress.level })
     if (!broken && !levelledUp) return
-    if (spot) tally.flush(this.onScreen(spot.position))
-    else tally.clear()
     if (broken) this.xp.delete(rockId)
+    if (!spot) {
+      tally.clear()
+      return
+    }
+    if (!broken) {
+      tally.flush(this.onScreen(spot.position))
+      return
+    }
+    // A broken rock: the XP rises last, after the ore's label, and higher (critic r1: the labels never pile up).
+    const { scene } = this.parts
+    const oreLandsMs = Math.max(0, (this.bursting.get(rockId) ?? 0) - scene.time.now) + ORE_HOP_FEEL.hopMs
+    scene.time.delayedCall(oreLandsMs + MINE_LABELS.xpAfterMs, () => {
+      const top = this.rockTop(spot)
+      tally.flush({ x: top.x, y: top.y - MINE_LABELS.xpAbove })
+    })
   }
 
   /** The room refused a blow: its doc is the truth again, the farmer stops, and the player is told why. */
@@ -259,6 +285,13 @@ export class MineMining {
       ? this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
       : this.onScreen(spot.position)
     this.parts.feedback.emit('bagFull', { screenX: at.x, screenY: at.y })
+  }
+
+  /** Over the top of a rock on the screen (its image stays sized while hidden as gravel). */
+  private rockTop(spot: WildSpot): Vec2 {
+    const image = this.parts.rocks.imageOf(this.rockIdOf(spot))
+    if (!image) return this.onScreen(spot.position)
+    return this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
   }
 
   private onScreen(foot: Vec2): Vec2 {
