@@ -2,9 +2,9 @@
 import {
   CROPS,
   HOUR_MS,
-  WATERING_LASTS_FACTOR,
-  WATERING_LASTS_MS,
-  wateringLastsMs,
+  REWATER_BELOW_SHARE,
+  WET_FLOOR_MS,
+  WET_MAX_MS,
   type CropClimate,
   type WaterNeed,
 } from '@ff2/shared'
@@ -20,8 +20,6 @@ export interface CropCard {
   units: number
   xp: number
   water: WaterNeed
-  /** How long one watering keeps the plot wet for this crop. */
-  wateringMs: number
   climate: CropClimate
   /** Sale value of one harvest at quality Comum. */
   harvestValue: number
@@ -47,7 +45,6 @@ export function cropCards(): CropCard[] {
       units: crop.units,
       xp: crop.xp,
       water: crop.water,
-      wateringMs: wateringLastsMs(crop),
       climate: crop.climate,
       harvestValue,
       profit,
@@ -71,11 +68,9 @@ export function sortCrops(cards: readonly CropCard[], order: CropOrder): CropCar
     .map(({ card }) => card)
 }
 
-/** The watering table: one row per water need, with how long a watering lasts on it. */
-export function wateringRows(): { water: WaterNeed; factor: number; lastsMs: number }[] {
-  return (Object.keys(WATERING_LASTS_FACTOR) as WaterNeed[]).map((water) => ({
-    water,
-    factor: WATERING_LASTS_FACTOR[water],
-    lastsMs: WATERING_LASTS_MS * WATERING_LASTS_FACTOR[water],
-  }))
-}
+/** How long a watering keeps a plot wet (#302): never less than the floor, the weather stretches it up to the max. */
+export const wateringFacts = {
+  floorMs: WET_FLOOR_MS,
+  maxMs: WET_MAX_MS,
+  rewaterBelowShare: REWATER_BELOW_SHARE,
+} as const

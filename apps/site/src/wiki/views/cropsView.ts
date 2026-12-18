@@ -1,8 +1,8 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
 import { el, icon } from '../dom'
-import { duration, number, reis } from '../format'
-import { cropCards, sortCrops, wateringRows, type CropCard, type CropOrder } from '../model/crops'
+import { duration, number, percent, reis } from '../format'
+import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
 import { CROP_STAT, SECTION_TEXT, SEEDS, SORT_GROUP, SORT_LABEL, WATERING, WATER_LABEL } from '../texts'
 import { bullets, heading3, note, pair, paper, wikiSection } from './section'
 import { medal } from './timelineView'
@@ -76,7 +76,6 @@ export function cropsSection(): HTMLElement {
     return button
   })
   show(ORDERS[0]!)
-  const watering = wateringRows().map((row) => `${WATERING.row(WATER_LABEL[row.water], duration(row.lastsMs))}`)
   const starterSeeds = Object.entries(STARTER_SEEDS)
     .map(
       ([seedId, qty]) =>
@@ -96,9 +95,8 @@ export function cropsSection(): HTMLElement {
     pair(
       paper(
         heading3(WATERING.title, 'gota-cheia'),
-        el('p', {}, WATERING.intro),
-        bullets(watering),
-        note(WATERING.note),
+        el('p', {}, WATERING.intro(duration(wateringFacts.floorMs), duration(wateringFacts.maxMs))),
+        note(WATERING.note(percent(wateringFacts.rewaterBelowShare))),
       ),
       paper(
         heading3(SEEDS.title, 'caixote-sementes'),

@@ -83,9 +83,10 @@ export const WATER_LABEL: Record<WaterNeed, string> = {
 
 export const WATERING = {
   title: 'Rega',
-  intro: 'Uma rega molha a cova por um tempo que depende da cultura:',
-  row: (need: string, lasts: string): string => `${need}: ${lasts}`,
-  note: 'O regador volta a molhar quando a água da cova passa da metade. Cada carga do regador molha uma vez.',
+  intro: (floor: string, max: string): string =>
+    `Uma rega molha a cova por pelo menos ${floor}. O tempo do lugar estica isso até ${max}, e chuva forte molha todas as covas.`,
+  note: (share: string): string =>
+    `A cova pode ser regada de novo quando restar menos de ${share} da água. Cada carga do regador molha uma vez.`,
 } as const
 
 export const SEEDS = {
