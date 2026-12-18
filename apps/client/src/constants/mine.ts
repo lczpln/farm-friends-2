@@ -151,6 +151,11 @@ export const PASSAGE_BAR = {
   appearMs: 140,
   fadeMs: 200,
   fillMs: 120,
+  /**
+   * While the rock is being hit, the other players' name chips within this many tiles of it hide (critic r1: names,
+   * the bolt and the "-1" of several miners stacked into noise); they come back when the blows stop.
+   */
+  quietNamesTiles: 1.6,
 } as const satisfies PaperBarLook & Record<string, unknown>
 
 /**
@@ -181,6 +186,10 @@ export const PASSAGE_BREAK_FEEL = {
   cameraShakePx: 2,
   /** The stair appears once the pieces are half gone. */
   stairAfterMs: 150,
+  /** The blows' "+N XP" rises this long after the break, once the bar has gone (critic r1: it sat on the bar). */
+  xpAfterMs: 460,
+  /** The crowd's name chips stay hidden this long after the break, so the show and the "+N XP" read alone. */
+  namesBackAfterMs: 1200,
   stairFromScale: 0.6,
   stairMs: 280,
   stairEase: 'Back.Out',

@@ -29,7 +29,7 @@ import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
-import { MINE_LIGHT_MINUTE, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -493,6 +493,7 @@ export class MineScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())

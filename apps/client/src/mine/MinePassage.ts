@@ -55,6 +55,10 @@ export class MinePassage {
   /** What the screen shows: the spot (null: none on this floor) and whether the stair is open. */
   private spot: WildSpot | null = null
   private open = false
+  /** Someone is hitting the rock now (the room's hitters). */
+  private beingHit = false
+  /** Scene time until which the crowd's names stay quiet after the break (its show plays first). */
+  private quietUntil = 0
 
   constructor(private readonly parts: MinePassageParts) {}
 
@@ -70,7 +74,14 @@ export class MinePassage {
     }
     if (view.open && !this.open) this.breakOpen()
     else if (!view.open && this.open) this.lay(view)
+    this.beingHit = !this.open && view.hitters > 0
     if (!this.open) this.bar?.set(view.hits, view.hitters)
+  }
+
+  /** The rock's foot (tiles) while someone hits it, else null: the crowd round it keeps its names quiet. */
+  get hitAt(): Readonly<Vec2> | null {
+    const quiet = this.beingHit || this.parts.scene.time.now < this.quietUntil
+    return quiet && this.spot ? this.spot.position : null
   }
 
   /** The rock to swing at (null when the floor has none, or the stair is open). */
@@ -149,6 +160,7 @@ export class MinePassage {
     const rock = this.image!
     const spot = this.spot!
     this.open = true
+    this.quietUntil = scene.time.now + feel.namesBackAfterMs
     hooks.gone(MINE_PASSAGE_PIECE_ID)
     hooks.opened()
     this.bar?.hide()

@@ -38,6 +38,7 @@ import {
   MINE_TEXT,
   ORE_HOP_FEEL,
   ORE_LABEL_TINT,
+  PASSAGE_BREAK_FEEL,
   WEAK_PICKAXE_FEEL,
 } from '../constants/mine'
 import { needTierText, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
@@ -151,7 +152,8 @@ export class MineMining {
 
   /** The passage rock broke: a farmer swinging at it stops (one breaking another rock goes on). */
   passageOpened(): void {
-    if (this.work.current?.spot.id === MINE_PASSAGE_PIECE_ID) this.stop()
+    if (this.work.current?.spot.id === MINE_PASSAGE_PIECE_ID) this.work.clear()
+    this.flushPassageXpAfterBreak()
   }
 
   update(deltaMs: number, paused = false): void {
@@ -240,7 +242,13 @@ export class MineMining {
       levelsGained: result.levelsGained,
       level: reply.doc.progress.level,
     })
-    if (result.opened || levelledUp || !this.work.isBusy) this.flushPassageXp()
+    if (result.opened) this.flushPassageXpAfterBreak()
+    else if (levelledUp || !this.work.isBusy) this.flushPassageXp()
+  }
+
+  /** The blows' XP rises once the break has played and its bar has gone (whichever of reply and break comes first). */
+  private flushPassageXpAfterBreak(): void {
+    this.parts.scene.time.delayedCall(PASSAGE_BREAK_FEEL.xpAfterMs, () => this.flushPassageXp())
   }
 
   /** The passage blows' XP rises over the rock (or the stair), and the tally starts over. */
