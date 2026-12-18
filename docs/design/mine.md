@@ -7,7 +7,8 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 - **15 floors** in 3 bands of 5. The cart stops at floors **1, 6 and 11**.
 - Opens at **Nível 4**, with a letter from Dona Cida.
-- **10 rocks per floor**: 7 small (stone, copper) and 3 big (silver, gold). Farm rocks stay stone only.
+- **10 rocks per floor**, each drawing its ore from the floor's odds below; its size follows the ore (stone and copper
+  small, silver and gold big), so floors 1-3 have only small rocks (Lucas 2026-12-18, #181). Farm rocks stay stone only.
 - Rocks are drawn again at **05:00 Brasília**, with the village bell.
 - A room holds up to **30 players per floor**; a second copy opens when it is full.
 - **Passage rock**: 10 hits in total from everyone, 1 energy per hit.
@@ -24,7 +25,12 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 - **2 energy per hit**; walking in the mine is free.
 - XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: a big rock (4 hits) gives
   twice a small one and the XP grows with the Nível. There is no XP table.
-- Ore does not sell at Danilo in the beta: it is only smelted into bars (#173).
+- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173). **Gold ore sells** (owner
+  2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends gold before the gold tools at
+  Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
+  best mine trip for gold (only gold rocks, 4 blows of 2 energy for 1 ore = 250 réis per energy) pays less per energy
+  than a plain harvest of the newest seed (`newestSeedReisPerEnergy`: Nível 22 tomate 457, 26 morango 547,
+  30 milho-pipoca 590, 35 cebola 613). `goldPrice.test.ts` checks it.
 
 ## Ore odds by floor f (percent of the floor's rocks)
 
@@ -52,7 +58,12 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
   `mineLightOfFloor`): always fairly dark with the torches lit, darker by band; only the first floor gets a little
   daylight round the hole. The HUD clock still shows the Brasília hour.
-- `MineRoom` (server): one room per floor copy, 30 players, rocks from `MINE_TEST_ROCKS` until #181. The room state
+- The day's rocks (#181, shared `mine/rockDraw.ts`): `drawMineRocks(floor, mineDay, mineRockCells(map))` shuffles the
+  cells of the `rochas` zones with a dice seeded by the mine day and the floor (`mineDrawSeed`), so every copy of a floor
+  and every restart draws the same rocks; each rock rolls its ore by `oreOdds` and takes the first cell keeping
+  `MINE_ROCK_SPACING` from the others (2.2 tiles next to a big rock). Rocks block no walking.
+- `MineRoom` (server): one room per floor copy, 30 players; draws the day's rocks on creating and again when the mine
+  day turns (checked every minute and on every blow). The room state
   holds only what is the same for everyone (players, each rock's ore and place). The blow is `mine-hit { seq, rockId }`
   (seq as on the farm: a repeat is ignored, a gap sends the doc): the server checks Nível, whether this player already
   broke the rock today, reach, pickaxe tier and energy (`hitMineRock`, shared), spends the hitter's energy, gives XP
@@ -61,5 +72,9 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
   05:00) and their blows per rock (`mineRockKey(floor, rockId)`). A rock at its hits to break is gravel for that
   player only; leaving, coming back or another copy of the floor gives no fresh rocks.
 - Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
-- Not in #179/#180: the daily draw of rock places and ores (#181), mining in the client (#181), the passage rock and
-  stairs (#183), the mine mouth in the village and the cart (#184).
+- Client (#181): `mine/MineRocks` stands the room's rocks (crack from half the blows, gravel once this player broke
+  one, the farm's RockMarks), `mine/MineMining` sends the farmer with the farm's WildWork and lands each blow as
+  `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), `mine/MineRockFeel` adds the
+  white flash, jolt and 70 ms hit-stop, and the ore lump hopping out with "+2 cobre" before it flies to the Bolsa;
+  the farm's FarmFeel shows "-2", the Bolsa and the Nível.
+- Not in #179/#180/#181: the passage rock and stairs (#183), the mine mouth in the village and the cart (#184).

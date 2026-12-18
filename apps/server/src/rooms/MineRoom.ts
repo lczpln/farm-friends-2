@@ -8,10 +8,12 @@ import {
   MINE_FLOOR_PLAYERS,
   MINE_MSG,
   MINE_REFUSAL,
-  MINE_TEST_ROCKS,
   StepBudget,
   TRAVEL_MSG,
+  drawMineRocks,
   hitMineRock,
+  mineDay,
+  mineRockCells,
   type CorrectMessage,
   type DocMessage,
   type GameMap,
@@ -20,11 +22,17 @@ import {
   type MineRock,
   type PlayerDoc,
   type RefusedMessage,
+  type RockCell,
   type TimeReply,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import type { PlayerNotices } from '../social/PlayerNotices'
-import { MAX_MESSAGES_PER_SECOND, RECONNECT_WINDOW_SECONDS, SEAT_RESERVATION_SECONDS } from './constants'
+import {
+  MAX_MESSAGES_PER_SECOND,
+  MINE_DRAW_CHECK_MS,
+  RECONNECT_WINDOW_SECONDS,
+  SEAT_RESERVATION_SECONDS,
+} from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MineRockState, MineRoomState } from './MineRoomState'
@@ -65,7 +73,8 @@ type MineClient = Client<{ userData: MinerSession; auth: SeatAuth }>
  * day, so leaving and coming back or another copy of the floor gives no fresh rocks). The server decides: it checks
  * every step against the floor's map and every blow against where the miner stands, their pickaxe, Nível and energy;
  * the energy, XP and ore go to the miner's own doc through the GameStore, and the answer is `mine-hit-applied` or the
- * farm's `refused` with the whole doc. Each band of five floors has its own map (#180); every floor shows the test rocks until the day's draw lands (#181).
+ * farm's `refused` with the whole doc. Each band of five floors has its own map (#180); every floor draws its rocks again each mine day
+ * (05:00 Brasília) inside the map's rock zones, seeded by the day and the floor, so every copy shows the same (#181).
  */
 export abstract class MineRoom extends Room<{ state: MineRoomState; client: MineClient }> {
   protected abstract readonly deps: MineRoomDeps
@@ -77,15 +86,18 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   /** The map of this floor's band. */
   private map!: GameMap
   private rocks = new Map<number, MineRock>()
+  /** The cells of the floor map's rock zones, where the day's rocks are drawn. */
+  private rockCells: RockCell[] = []
+  /** The mine day the rocks standing now were drawn for. */
+  private rockDay = -1
 
   override onCreate(options: MineRoomOptions): void {
     this.floor = options.floor
     this.map = this.deps.maps.mineFloor(this.floor)
     this.state.floor = this.floor
-    for (const rock of MINE_TEST_ROCKS) {
-      this.rocks.set(rock.id, rock)
-      this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
-    }
+    this.rockCells = mineRockCells(this.map)
+    this.drawRocks()
+    this.clock.setInterval(() => this.drawRocks(), MINE_DRAW_CHECK_MS)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
@@ -180,6 +192,8 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       return
     }
     session.lastSeq = message.seq
+    // A blow just after 05:00 lands on the new day's rocks, even before the minute's check drew them.
+    this.drawRocks()
     const rock = this.rocks.get(message.rockId)
     if (!rock) {
       this.refuse(client, doc, message.seq, MINE_REFUSAL.noRock)
@@ -198,6 +212,19 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       doc,
       serverTime: this.deps.now(),
     } satisfies MineHitAppliedReply)
+  }
+
+  /** Draws the floor's rocks for the mine day now, once per day: the same rocks in every copy of the floor. */
+  private drawRocks(): void {
+    const day = mineDay(this.deps.now())
+    if (day === this.rockDay) return
+    this.rockDay = day
+    this.rocks.clear()
+    this.state.rocks.clear()
+    for (const rock of drawMineRocks(this.floor, day, this.rockCells)) {
+      this.rocks.set(rock.id, rock)
+      this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
+    }
   }
 
   private onTravel(client: MineClient, message: unknown): void {

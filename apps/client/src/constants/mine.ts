@@ -1,4 +1,4 @@
-import { MINE_ORE, type MineOre } from '@ff2/shared'
+import { atDensity, MINE_ORE, ORE_ITEM_ID, type MineOre } from '@ff2/shared'
 import type { DaylightKey } from './lighting'
 
 /**
@@ -44,3 +44,42 @@ export const MINE_ROCK_PIECE_FIRST_ID = 1_000_000
 
 /** The name card shown on arriving: the mine and the floor. */
 export const mineFloorName = (floor: number): string => `A Lavra · Andar ${floor}`
+
+/**
+ * A pickaxe blow on a mine rock (#181 mockup): the strike lands on the cycle's impact frame, the rock flashes white,
+ * jolts away from the farmer and the farmer and the rock hold still for the hit-stop, then the chips fly.
+ */
+export const MINE_HIT_FEEL = {
+  flashMs: 50,
+  flashColour: 0xffffff,
+  joltPx: atDensity(2),
+  /** Hit-stop: the farmer's swing and the rock hold this long before the chips fly. */
+  holdMs: 70,
+  chipsTowardTiles: 0.35,
+} as const
+
+/**
+ * The ore of a broken rock (#181 mockup): one lump hops out of the gravel in an arc, swells to 1.3 and back, then flies
+ * into the Bolsa while "+2 cobre" rises where it was.
+ */
+export const ORE_HOP_FEEL = {
+  hopPx: atDensity(12),
+  hopMs: 260,
+  /** The lump is drawn smaller than the Bolsa's icon (a chunk off the rock, as the farm's stones), and swells from it. */
+  lumpScale: 0.6,
+  swellScale: 1.3,
+  /** The lump lands this far from the rock (tiles), on the side away from the farmer. */
+  reachTiles: 0.6,
+} as const
+
+/** The short name of each ore in the "+N" label. */
+export const ORE_LABEL: Readonly<Record<string, string>> = {
+  [ORE_ITEM_ID.copper]: 'cobre',
+  [ORE_ITEM_ID.silver]: 'prata',
+  [ORE_ITEM_ID.gold]: 'ouro',
+}
+
+/** Toasts of the mine (pt-BR). */
+export const MINE_TEXT = {
+  locked: (level: number): string => `A mina abre no Nível ${level}`,
+} as const

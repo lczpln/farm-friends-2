@@ -13,14 +13,14 @@ import {
 const floors = Array.from({ length: MINE_FLOORS }, (_, index) => index + 1)
 
 describe("A Lavra's numbers", () => {
-  it('has 15 floors in 3 bands of 5 and 10 rocks per floor, 7 small and 3 big', () => {
+  it('has 15 floors in 3 bands of 5 and 10 rocks per floor', () => {
     expect(MINE_FLOORS).toBe(15)
     expect(MINE_BANDS).toBe(3)
     expect(bandOfFloor(1)).toBe(0)
     expect(bandOfFloor(MINE_FLOORS_PER_BAND)).toBe(0)
     expect(bandOfFloor(6)).toBe(1)
     expect(bandOfFloor(15)).toBe(2)
-    expect(MINE_ROCKS_PER_FLOOR.small + MINE_ROCKS_PER_FLOOR.big).toBe(10)
+    expect(MINE_ROCKS_PER_FLOOR).toBe(10)
   })
 
   it('adds the ore odds up to 100 % on every floor, with no negative share', () => {

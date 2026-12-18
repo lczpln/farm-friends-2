@@ -89,6 +89,8 @@ export { ZONE_KIND }
 export const GARDEN_SIGN_TARGET = 'garden-sign'
 /** The board at Dona Cida's door: a `mural` told apart by standing by the forge (shared `forgeBoardOf`, #171). */
 export const FORGE_BOARD_TARGET = 'forge-board'
+/** A rock of the day in the mine (#181): "Quebrar" (the map's own outcrops are the cave's walls, never broken). */
+export const MINE_ROCK_TARGET = 'mine-rock'
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
 
@@ -101,6 +103,7 @@ export const BUBBLE_EXTRA_LIFT: Readonly<Partial<Record<string, number>>> = { [G
 export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = {
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
   'piece:poco': [ACTION.drawWater],
+  [MINE_ROCK_TARGET]: [ACTION.mine],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
