@@ -39,6 +39,13 @@ import {
   itemOfOre,
   mineDay,
   mineRockCells,
+  mineZoneCells,
+  drawPassageSpot,
+  MINE_ZONE,
+  MINE_STAIR_DOOR,
+  PASSAGE_ROCK,
+  type MinePassageHitAppliedReply,
+  type MinePassageView,
   MINE_ROCK_SIZE,
   energyAt,
   type MineHitAppliedReply,
@@ -147,6 +154,7 @@ interface RoomState {
   /** Mine rooms only (#180). */
   floor: number
   rocks?: Map<string, { ore: string; x: number; y: number }>
+  passage?: MinePassageView
 }
 
 let url = ''
@@ -2036,6 +2044,60 @@ describe('mine rooms', () => {
       await deep.leave()
       expect(maps.mineFloor(6)).not.toBe(maps.mineFloor(1))
       expect(maps.mineFloor(10)).toBe(maps.mineFloor(6))
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'sums every miner blows on the floor passage rock, opens the stair for everyone and takes them down a floor',
+    async () => {
+      const FLOOR = 2
+      const day = mineDay(Date.now() + clockShiftMs)
+      const spot = drawPassageSpot(FLOOR, day, mineZoneCells(maps.mineFloor(FLOOR), MINE_ZONE.stair))!
+      const lu = await newFarmer('LuPassa', 'Sítio da Lu passa')
+      const bia = await newFarmer('BiaPassa', 'Sítio da Bia passa')
+      enterMine(lu.id, spot)
+      enterMine(bia.id, spot)
+      const luMine = await joinRoom(lu.cookie, { floor: FLOOR }, MINE_ROOM_JOIN_PATH)
+      const biaMine = await joinRoom(bia.cookie, { floor: FLOOR }, MINE_ROOM_JOIN_PATH)
+      await until(() => stateOf(luMine).passage?.here === true && stateOf(luMine).farmers?.size === 2)
+      expect(stateOf(luMine).passage).toMatchObject({ x: spot.x, y: spot.y, hits: 0, open: false })
+      const luApplied = inbox<MinePassageHitAppliedReply>(luMine, MINE_MSG.passageHitApplied)
+      const biaApplied = inbox<MinePassageHitAppliedReply>(biaMine, MINE_MSG.passageHitApplied)
+      // The stair is shut until the rock breaks.
+      const luTrip = inbox<TravelReply>(luMine, TRAVEL_MSG.traveled)
+      luMine.send(MINE_MSG.descend, {})
+      expect(await luTrip.next()).toEqual({ door: MINE_STAIR_DOOR, mapId: null })
+      // Two miners break it in half the blows each.
+      const each = PASSAGE_ROCK.hits / 2
+      let last: MinePassageHitAppliedReply | undefined
+      for (let seq = 1; seq <= each; seq++) {
+        luMine.send(MINE_MSG.passageHit, { seq })
+        expect((await luApplied.next()).result.opened).toBe(false)
+        biaMine.send(MINE_MSG.passageHit, { seq })
+        last = await biaApplied.next()
+      }
+      expect(last!.result).toMatchObject({ hits: PASSAGE_ROCK.hits, opened: true })
+      await until(() => stateOf(luMine).passage?.open === true && stateOf(biaMine).passage?.open === true)
+      // Broken: no more blows; down the stair to the next floor, at the foot of its way in.
+      const refused = inbox<RefusedMessage>(luMine, FARM_MSG.refused)
+      luMine.send(MINE_MSG.passageHit, { seq: each + 1 })
+      expect(await refused.next()).toMatchObject({ refusal: 'passage-open' })
+      luMine.send(MINE_MSG.descend, {})
+      expect(await luTrip.next()).toEqual({ door: MINE_STAIR_DOOR, mapId: MAP_ID.mine })
+      const luDoc = store.getPlayer(lu.id)!
+      expect(luDoc.mine.floor).toBe(FLOOR + 1)
+      expect(luDoc.location).toEqual({
+        mapId: MAP_ID.mine,
+        ...maps.mineFloor(FLOOR + 1).spawns.get(MAP_SPAWN.mineFromVillage)!,
+      })
+      await luMine.leave()
+      // The seat is now on the floor below.
+      const below = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      await until(() => stateOf(below).floor === FLOOR + 1)
+      expect(stateOf(below).passage?.open).toBe(false)
+      await below.leave()
+      await biaMine.leave()
     },
     TIMEOUT_MS,
   )

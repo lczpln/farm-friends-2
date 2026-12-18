@@ -1,5 +1,6 @@
 import type { MineOre } from './constants'
 import type { MineHitResult } from './mineRocks'
+import type { PassageHitResult } from './passage'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 
 /**
@@ -26,7 +27,44 @@ export const MINE_MSG = {
   hit: 'mine-hit',
   /** server -> the hitter: the blow was applied (the doc already holds its energy, XP and ore). */
   hitApplied: 'mine-hit-applied',
+  /** client -> server: one pickaxe blow on the floor's passage rock (#183), on the same sequence as rock blows. */
+  passageHit: 'mine-passage-hit',
+  /** server -> the hitter: the passage blow was applied (the doc holds its energy and XP). */
+  passageHitApplied: 'mine-passage-hit-applied',
+  /** client -> server: down the open stair to the next floor; answered with TRAVEL_MSG.traveled. */
+  descend: 'mine-descend',
 } as const
+
+/** The `door` a step down the stair is answered with (TRAVEL_MSG.traveled), so the client tells it from a map door. */
+export const MINE_STAIR_DOOR = 'escada-abaixo'
+
+export interface MinePassageHitRequest {
+  seq: number
+}
+
+export interface MinePassageHitAppliedReply {
+  seq: number
+  result: PassageHitResult
+  doc: PlayerDoc
+  serverTime: EpochMs
+}
+
+/**
+ * The floor's passage rock in the room's state (render data): whether the floor has one (not the deepest), where it
+ * stands, everyone's blows today, whether the stair is open and how many players struck it in the last
+ * PASSAGE_HITTERS_MS (the bar's "3 batendo").
+ */
+export interface MinePassageView {
+  here: boolean
+  x: number
+  y: number
+  hits: number
+  open: boolean
+  hitters: number
+}
+
+/** A player counts as hitting the passage rock this long after their last blow. */
+export const PASSAGE_HITTERS_MS = 3000
 
 export interface MineHitRequest {
   seq: number

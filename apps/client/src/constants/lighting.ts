@@ -217,6 +217,27 @@ export const LIGHT_LOOK = {
     flicker: 0,
     flickerSpeed: 1,
   },
+  /**
+   * The cold light leaking from the passage rock's crack (#183): a small blue-white glow that breathes slowly, so the
+   * one rock that opens the way down reads in the dark among the torches' orange.
+   */
+  passageCrack: {
+    radiusX: atDensity(20),
+    radiusY: atDensity(24),
+    colour: 0xcfe6ff,
+    strength: 0.9,
+    flicker: 0.06,
+    flickerSpeed: 0.35,
+  },
+  /** ...and its faint cold spill on the floor in front of the rock. */
+  passageCrackGround: {
+    radiusX: atDensity(34),
+    radiusY: atDensity(17),
+    colour: 0xa8ccf0,
+    strength: 0.45,
+    flicker: 0.04,
+    flickerSpeed: 0.35,
+  },
   /** A forge's mouth: a strong, red, restless light. */
   forge: {
     radiusX: atDensity(36),
@@ -245,6 +266,10 @@ const LAMP_GROUND_Y = 6
 const TORCH_FLAME_X = 0
 const TORCH_FLAME_Y = -45
 const TORCH_GROUND_Y = 4
+/** The middle of the passage rock's crack, art px from the `pedra-passagem` foot, and the floor in front of it. */
+const PASSAGE_CRACK_X = 2
+const PASSAGE_CRACK_Y = -32
+const PASSAGE_GROUND_Y = 6
 
 /**
  * The lights each piece (atlas frame) carries, measured on its drawing (density 2 art px from the pivot).
@@ -303,6 +328,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'windowGround', x: 70, y: 34 },
   ],
   // A mine torch (#180): its flame over the wrapped head and its circle on the floor round the cairn.
+  // The passage rock's crack (#183); the open stair (`pedra-passagem_quebrada`) has none.
+  'pedra-passagem': [
+    { kind: 'passageCrack', x: PASSAGE_CRACK_X, y: PASSAGE_CRACK_Y },
+    { kind: 'passageCrackGround', x: 0, y: PASSAGE_GROUND_Y },
+  ],
   tocha: [
     { kind: 'torch', x: TORCH_FLAME_X, y: TORCH_FLAME_Y },
     { kind: 'torchGround', x: 0, y: TORCH_GROUND_Y },

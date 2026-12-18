@@ -256,4 +256,9 @@ describe('upgradePlayerDoc', () => {
     delete v24.trail
     expect(upgradePlayerDoc(v24).trail).toEqual({ day: 0, ids: [] })
   })
+
+  it('upgrades a version 25 doc: the miner is on the first floor (#183)', () => {
+    const v25: Record<string, unknown> = { ...playedDoc(), v: 25, mine: { day: 3, hits: { '1:2': 1 } } }
+    expect(upgradePlayerDoc(v25).mine).toEqual({ day: 3, hits: { '1:2': 1 }, floor: 1 })
+  })
 })

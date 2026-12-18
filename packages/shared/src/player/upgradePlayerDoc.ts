@@ -96,6 +96,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   23: (doc) => upgradeRepairs(doc),
   /** 24 -> 25: the trail keeps the day's suggested neighbours (#337): none picked yet. */
   24: (doc) => ({ ...doc, trail: { day: 0, ids: [] } }),
+  /** 25 -> 26: the mine keeps the player's floor (#183): everyone was on the first, the only one with a way in. */
+  25: (doc) => ({ ...doc, mine: { ...(doc.mine as object), floor: 1 } }),
 }
 
 /** The repairs of a version 23 doc as levels and jobs: only the repairs that exist today are kept. */

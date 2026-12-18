@@ -5,36 +5,51 @@ import {
   MALFORMED_COMMAND_REFUSAL,
   MAP_ID,
   MAP_SPAWN,
+  MINE_DOC_KEY,
   MINE_FLOOR_PLAYERS,
   MINE_MSG,
   MINE_REFUSAL,
+  MINE_STAIR_DOOR,
+  MINE_ZONE,
+  PASSAGE_HITTERS_MS,
   StepBudget,
   TRAVEL_MSG,
+  checkDescend,
   drawMineRocks,
+  drawPassageSpot,
   hitMineRock,
+  hitPassageRock,
+  isPassageOpen,
   mineDay,
   mineRockCells,
+  mineZoneCells,
+  passageHitsToday,
   type CorrectMessage,
   type DocMessage,
   type GameMap,
   type Location,
   type MineHitAppliedReply,
+  type MinePassageHitAppliedReply,
   type MineRock,
+  type PassageSpot,
   type PlayerDoc,
   type RefusedMessage,
   type RockCell,
   type TimeReply,
+  type TravelReply,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import {
   MAX_MESSAGES_PER_SECOND,
   MINE_DRAW_CHECK_MS,
+  PASSAGE_SYNC_MS,
   RECONNECT_WINDOW_SECONDS,
   SEAT_RESERVATION_SECONDS,
 } from './constants'
 import type { SeatAuth } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
 import { seatClosed, seatOpened } from './presence'
@@ -90,16 +105,27 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
   private rockCells: RockCell[] = []
   /** The mine day the rocks standing now were drawn for. */
   private rockDay = -1
+  /** The cells of the floor map's stair zones, where the day's passage rock is drawn (#183). */
+  private stairCells: RockCell[] = []
+  /** Where today's passage rock stands (null on the deepest floor). */
+  private passage: PassageSpot | null = null
+  /** When each player of this copy last struck the passage rock, by player id (the bar's "3 batendo"). */
+  private readonly passageHitAt = new Map<string, number>()
 
   override onCreate(options: MineRoomOptions): void {
     this.floor = options.floor
     this.map = this.deps.maps.mineFloor(this.floor)
     this.state.floor = this.floor
     this.rockCells = mineRockCells(this.map)
+    this.stairCells = mineZoneCells(this.map, MINE_ZONE.stair)
     this.drawRocks()
     this.clock.setInterval(() => this.drawRocks(), MINE_DRAW_CHECK_MS)
+    // Other copies of the floor hit the same passage rock: its blows are read from the shared mine doc.
+    this.clock.setInterval(() => this.showPassage(), PASSAGE_SYNC_MS)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
+    this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))
+    this.onMessage(MINE_MSG.descend, (client) => this.onDescend(client))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
@@ -214,6 +240,72 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
     } satisfies MineHitAppliedReply)
   }
 
+  /**
+   * One blow on the floor's passage rock (#183): on the same sequence as the rock blows. The blows go to the shared mine
+   * doc, so every copy of the floor counts them; the blow that reaches the total opens the stair for everyone.
+   */
+  private onPassageHit(client: MineClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || !isRecord(message) || !isSeq(message.seq)) return
+    if (message.seq <= session.lastSeq) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    if (message.seq !== session.lastSeq + 1) {
+      this.sendDoc(client, doc)
+      return
+    }
+    session.lastSeq = message.seq
+    this.drawRocks()
+    const now = this.deps.now()
+    const mine = mineDocOf(this.deps.store)
+    const spot = this.passage
+    const result = spot
+      ? hitPassageRock(doc, mine, this.floor, spot, { x: farmer.x, y: farmer.y }, now)
+      : MINE_REFUSAL.noRock
+    if (typeof result === 'string') {
+      this.refuse(client, doc, message.seq, result)
+      return
+    }
+    this.deps.store.markPlayerDirty(session.auth.playerId)
+    this.deps.store.markWorldDirty(MINE_DOC_KEY)
+    this.passageHitAt.set(session.auth.playerId, now)
+    this.showPassage()
+    client.send(MINE_MSG.passageHitApplied, {
+      seq: message.seq,
+      result,
+      doc,
+      serverTime: now,
+    } satisfies MinePassageHitAppliedReply)
+  }
+
+  /**
+   * Down the open stair (#183): the player stands by it, the doc moves them to the next floor at the foot of its way
+   * in, and the client loads that floor (TRAVEL_MSG.traveled). A refused step answers with no map.
+   */
+  private onDescend(client: MineClient): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const session = client.userData
+    if (!farmer || !session || session.traveled) return
+    const doc = this.deps.store.getPlayer(session.auth.playerId)
+    if (!doc) return
+    this.drawRocks()
+    const spot = this.passage
+    const refused =
+      !spot || checkDescend(mineDocOf(this.deps.store), this.floor, spot, { x: farmer.x, y: farmer.y }, this.deps.now())
+    if (refused) {
+      client.send(TRAVEL_MSG.traveled, { door: MINE_STAIR_DOOR, mapId: null } satisfies TravelReply)
+      return
+    }
+    const below = this.floor + 1
+    const arrival = this.deps.maps.mineFloor(below).spawns.get(MAP_SPAWN.mineFromVillage)!
+    doc.mine.floor = below
+    doc.location = { mapId: MAP_ID.mine, x: arrival.x, y: arrival.y }
+    session.traveled = true
+    this.deps.store.markPlayerDirty(session.auth.playerId)
+    client.send(TRAVEL_MSG.traveled, { door: MINE_STAIR_DOOR, mapId: MAP_ID.mine } satisfies TravelReply)
+  }
+
   /** Draws the floor's rocks for the mine day now, once per day: the same rocks in every copy of the floor. */
   private drawRocks(): void {
     const day = mineDay(this.deps.now())
@@ -225,6 +317,25 @@ export abstract class MineRoom extends Room<{ state: MineRoomState; client: Mine
       this.rocks.set(rock.id, rock)
       this.state.rocks.set(String(rock.id), new MineRockState({ ore: rock.ore, x: rock.x, y: rock.y }))
     }
+    this.passage = drawPassageSpot(this.floor, day, this.stairCells)
+    this.passageHitAt.clear()
+    const view = this.state.passage
+    view.here = this.passage !== null
+    view.x = this.passage?.x ?? 0
+    view.y = this.passage?.y ?? 0
+    this.showPassage()
+  }
+
+  /** The passage rock's blows today (from every copy), whether the stair is open, and who is hitting it here. */
+  private showPassage(): void {
+    const now = this.deps.now()
+    const mine = mineDocOf(this.deps.store)
+    const view = this.state.passage
+    view.hits = passageHitsToday(mine, this.floor, now)
+    view.open = isPassageOpen(mine, this.floor, now)
+    for (const [playerId, at] of this.passageHitAt)
+      if (now - at > PASSAGE_HITTERS_MS) this.passageHitAt.delete(playerId)
+    view.hitters = this.passageHitAt.size
   }
 
   private onTravel(client: MineClient, message: unknown): void {

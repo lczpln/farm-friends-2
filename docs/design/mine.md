@@ -74,7 +74,21 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 - Ores are items `minerio-cobre/prata/ouro` (kind `ore`, not sellable in the beta); stone is the farm's `pedra`.
 - Client (#181): `mine/MineRocks` stands the room's rocks (crack from half the blows, gravel once this player broke
   one, the farm's RockMarks), `mine/MineMining` sends the farmer with the farm's WildWork and lands each blow as
-  `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), `mine/MineRockFeel` adds the
-  white flash, jolt and 70 ms hit-stop, and the ore lump hopping out with "+2 cobre" before it flies to the Bolsa;
+  `mine-hit` (energy and the blow mirrored in the doc until the answer, never the ore), each blow looks like the
+  farm's (WildEffects.rockHit: squash, camera knock, hit-stop; Lucas 2026-12-18: the same on farm and mine),
+  `mine/MineRockFeel` adds the weak-pickaxe glance and the ore lump hopping out with "+2 cobre" before it flies to the Bolsa;
   the farm's FarmFeel shows "-2", the Bolsa and the Nível.
-- Not in #179/#180/#181: the passage rock and stairs (#183), the mine mouth in the village and the cart (#184).
+- Passage rock and stair (#183, shared `mine/passage.ts`): every floor but the deepest draws one spot a mine day in its
+  `escada` zones (`drawPassageSpot`, seeded by day and floor apart from the rocks' draw; stair and rock zones never
+  share a cell, so the stair never opens under an ore rock). Its blows are everyone's: the world doc `mina`
+  (`MineDoc.passages` by floor: day + hits, `mineDocOf` on the server) sums them over every copy of the floor and
+  survives a restart; `mine-passage-hit { seq }` (the rocks' seq) spends 1 energy, gives side-work XP and no ore
+  (`hitPassageRock`); PASSAGE_ROCK.hits of them open the stair for the whole floor until the 05:00 draw. The room
+  state `passage` (`here`, spot, `hits`, `open`, `hitters` struck in the last 3 s of this copy) is read again every
+  250 ms. `mine-descend` by the open stair (`checkDescend`) sets `PlayerDoc.mine.floor` (the floor the seat route
+  uses) to the next floor and the player at its `da-vila` spawn, answered as TRAVEL_MSG.traveled with door
+  `escada-abaixo`. Client `mine/MinePassage`: the `pedra-passagem` piece with its crack light (PIECE_LIGHTS
+  `passageCrack`), `mine/PassageBar` (the theft bar's paper, blue fill, "3 batendo"), the break played in code
+  (`PASSAGE_BREAK_FEEL`: strain, flash, chips and dust, pieces sinking, 2 px camera shake for 200 ms, `pedra_quebra`,
+  "A passagem abriu!"), then `pedra-passagem_quebrada` popping up with "Descer".
+- Not in #179/#180/#181/#183: the mine mouth in the village and the cart (#184).

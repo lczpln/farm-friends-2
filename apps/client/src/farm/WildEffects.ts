@@ -101,8 +101,9 @@ export class WildEffects {
   }
 
   /**
-   * A blow on a rock that still stands (Lucas 2026-12-11): it jolts squat on the bite and springs back, the camera
-   * knocks, and stone chips with a spark burst on the side the blow came from.
+   * A blow on a rock that still stands (Lucas 2026-12-11), on the farm and in the mine alike (Lucas 2026-12-18): it jolts
+   * squat on the bite and springs back, the camera knocks, and stone chips with a spark
+   * burst on the side the blow came from.
    */
   rockHit(image: Phaser.GameObjects.Image, spot: WildSpot, farmer: Vec2): void {
     const feel = ROCK_HIT_FEEL

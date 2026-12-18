@@ -17,6 +17,7 @@ import {
   type GroundTilesetData,
   type MapDoor,
   type MineRock,
+  type MinePassageView,
   type MineRockView,
   type TiledMap,
 } from '@ff2/shared'
@@ -27,8 +28,8 @@ import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from 
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION, MINE_ROCK_TARGET } from '../constants/interaction'
-import { MINE_LIGHT_MINUTE, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { ACTION, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
+import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -41,6 +42,7 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
 import { MineMining } from '../mine/MineMining'
+import { MinePassage } from '../mine/MinePassage'
 import { MineRocks } from '../mine/MineRocks'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
@@ -59,7 +61,7 @@ import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
-import { requestTravel } from '../net/requestTravel'
+import { requestDescend, requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { GameFeedback } from '../state/GameFeedback'
@@ -120,6 +122,8 @@ interface Arrival {
 interface MineStateView {
   floor?: number
   rocks?: Map<string, MineRockView>
+  /** The floor's passage rock (#183). */
+  passage?: MinePassageView
 }
 
 /** The room's rocks as the shared rules read them. */
@@ -163,6 +167,7 @@ export class MineScene extends Phaser.Scene {
   private audio!: GameAudio
   private rocks!: MineRocks
   private mining!: MineMining
+  private passage!: MinePassage
   /** Set once the room let the player up the way out: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
@@ -383,6 +388,10 @@ export class MineScene extends Phaser.Scene {
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
       mineRocks: () => this.rocks?.all().map((rock) => ({ id: rock.id, ore: rock.ore, u: rock.x, v: rock.y })) ?? [],
+      minePassage: () => {
+        const spot = this.passage?.rockSpot ?? this.passage?.stairSpot
+        return spot ? { u: spot.position.x, v: spot.position.y, open: !this.passage.rockSpot } : null
+      },
     })
   }
 
@@ -423,15 +432,31 @@ export class MineScene extends Phaser.Scene {
       gone: (pieceId) => this.interactions.removePiece(pieceId),
     })
     this.rocks.set(arrival.rocks)
+    const effects = new WorkEffects(this)
+    this.passage = new MinePassage({
+      scene: this,
+      shadows: this.shadows,
+      lighting: this.lighting,
+      effects,
+      audio: this.audio,
+      toast: this.toast,
+      hooks: {
+        standing: (piece, image, target) => this.interactions.addPiece(piece, image, target),
+        gone: (pieceId) => this.interactions.removePiece(pieceId),
+        opened: () => this.mining.passageOpened(),
+      },
+    })
+    this.passage.update((room.state as MineStateView).passage)
     this.mining = new MineMining({
       scene: this,
       room,
       store: this.store,
       floor: this.floor,
       rocks: this.rocks,
+      passage: this.passage,
       player: this.player,
       collision: this.map.collision,
-      effects: new WorkEffects(this),
+      effects,
       audio: this.audio,
       feedback,
       labels,
@@ -463,10 +488,12 @@ export class MineScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     this.mining.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
+    this.passage.update((this.room!.state as MineStateView).passage)
     this.walker!.update(deltaMs)
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
@@ -511,15 +538,39 @@ export class MineScene extends Phaser.Scene {
     this.audio.play(SOUND.tap)
     if (choice.action !== ACTION.mine) this.mining.stop()
     if (choice.action === ACTION.mine) this.mineAt(choice)
+    else if (choice.action === ACTION.descend) this.goDown()
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
 
-  /** "Quebrar" on one of the day's rocks. */
+  /** "Quebrar" on one of the day's rocks, or on the floor's passage rock. */
   private mineAt(choice: ChosenAction): void {
+    if (choice.target === MINE_PASSAGE_TARGET) {
+      this.mining.orderPassage()
+      return
+    }
     const pieceId = choice.pieceId
     const rock = pieceId === undefined ? undefined : this.rocks.rockOfPiece(pieceId)
     if (rock) this.mining.order(rock)
+  }
+
+  /** Down the open stair (#183): walk to it, the room takes the player to the floor below, which loads. */
+  private goDown(): void {
+    const room = this.room
+    const stair = this.passage.stairSpot
+    if (!stair || !room || !this.walker) return
+    this.walker.walkTo(stair.position.x, stair.position.y, () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      void requestDescend(room).then((mapId) => {
+        if (!this.scene.isActive()) return
+        if (!mapId) {
+          this.audio.play(SOUND.denied)
+          return
+        }
+        this.leaving = true
+        fadeToMap(this, mapId)
+      })
+    })
   }
 
   /** The way up: walk into the hole, the room lets the player through, the village opens. */
