@@ -24,12 +24,22 @@ export const TRAIL_LAYOUT = {
   spurTiles: 3,
   /** The corridor and the gate paths are this many cells wide (the double gate is two). */
   laneTiles: 2,
-  /** The village road, from the corridor to the door into Vila do Sino. */
+  /**
+   * The village road's open stretch from the corridor; it then runs on through the forest border to the map's edge,
+   * where its door into Vila do Sino is (as the farm gate sits on its map's edge).
+   */
   roadTiles: 6,
   /** Fence runs along the gates' line: one `cerca-curta` covers this many tiles (52 art units). */
   fenceRunTiles: 1.15,
   /** Forest trees stand on a jittered grid this many tiles apart. */
   treeSpacingTiles: 2.4,
+  /** Trees keep this far from walkable ground behind it (-u, -v sides): their crowns rise away from it. */
+  treeClearBackTiles: 1.5,
+  /**
+   * Trees keep this far from walkable ground in front of it (+u, +v sides): they draw over it, and a crown closer
+   * than this hides the farmer on the path.
+   */
+  treeClearFrontTiles: 4,
 } as const
 
 /** Names in the trail map: doors, spawns and zones the server and the client read (#337). */

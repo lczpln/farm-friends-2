@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /**
  * The Brasília hour every check plays at (debug builds read `?hora=`): plain midday, so a run never depends on the
@@ -181,3 +181,31 @@ export const recordAnimations = (page: Page) =>
   })
 export const recordedAnimations = (page: Page) =>
   page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
+
+/** The trail's doors (shared TRAIL_MAP): the road into the village and the player's own gate home. */
+export const TRAIL_VILLAGE_DOOR = 'vila'
+export const TRAIL_HOME_DOOR = 'porteira'
+
+export const sceneIs = (page: Page, key: string) =>
+  page.waitForFunction((wanted) => window.__ff2world?.scene() === wanted, key)
+
+/** A door of the trail (#337, built at run time from the player's gates): its middle and a step inside the trail. */
+export async function trailDoor(page: Page, name: string): Promise<{ near: number[]; door: number[] }> {
+  const doors = await page.evaluate(() => window.__ff2world!.trailDoors())
+  const door = doors.find((candidate) => candidate.name === name)!
+  // Gates stand on the fence line north of the lane; the village road ends south of it.
+  const inside = name === TRAIL_VILLAGE_DOOR ? -1.5 : 1.5
+  return { near: [door.u, door.v + inside], door: [door.u, door.v] }
+}
+
+/** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir". */
+export async function goThroughGate(page: Page, near: readonly number[], door: readonly number[]): Promise<void> {
+  await walkTo(page, near[0]!, near[1]!)
+  await cameraSettled(page)
+  const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [door[0]!, door[1]!])
+  await page.mouse.click(at.x, at.y)
+  const actions = await page.evaluate(() => window.__ff2world!.bubbleActions())
+  expect(actions).toEqual(['walk', 'travel'])
+  const bubble = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
+  await page.mouse.click(bubble.x, bubble.y)
+}

@@ -21,6 +21,7 @@ import {
   fenceCellsOfEveryStep,
   type FarmMapFile,
   type Ground,
+  TRAIL_MAP,
 } from '@ff2/shared'
 import {
   cellNoise,
@@ -438,7 +439,7 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.addSpawn(DEFAULT_SPAWN, SPAWN_TILE[0], SPAWN_TILE[1])
   map.addSpawn(MAP_SPAWN.farmFromVillage, FROM_VILLAGE_TILE[0], FROM_VILLAGE_TILE[1])
   map.addZone('field', 'plot', FIELD)
-  map.addDoor('porteira', GATE, MAP_ID.village, MAP_SPAWN.villageFromFarm)
+  map.addDoor('porteira', GATE, MAP_ID.trail, TRAIL_MAP.fromFarmSpawn)
   map.write(`${file}.tmj`)
 }
 
