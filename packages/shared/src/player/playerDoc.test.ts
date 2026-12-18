@@ -227,4 +227,10 @@ describe('upgradePlayerDoc', () => {
     delete v21.soilHour
     expect(upgradePlayerDoc(v21).soilHour).toBe(0)
   })
+
+  it('upgrades a version 22 doc: no build is under way (#242)', () => {
+    const v22: Record<string, unknown> = { ...playedDoc(), v: 22 }
+    delete v22.builds
+    expect(upgradePlayerDoc(v22).builds).toEqual([])
+  })
 })

@@ -89,6 +89,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   20: (doc) => ({ ...doc, ...limitOldBag(doc.inventory as ItemStack[]) }),
   /** 21 -> 22: the weather acts on the soil's water (#302): never settled, so the first settle only starts counting. */
   21: (doc) => ({ ...doc, soilHour: 0 }),
+  /** 22 -> 23: Tio Cedinho's builds take real hours (#242): none under way. */
+  22: (doc) => ({ ...doc, builds: [] }),
 }
 
 /** The limits as #410 shipped them: frozen here, since a migration step never changes (later growth is #409's). */

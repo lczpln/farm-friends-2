@@ -11,6 +11,7 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { BuildId } from '../constants/builds'
 import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
@@ -18,7 +19,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 22
+export const PLAYER_DOC_VERSION = 23
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -64,6 +65,8 @@ export interface PlayerDoc {
   wildGrowth: WildGrowth
   /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
   repairs: Record<string, RepairState>
+  /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
+  builds: Build[]
   steal: StealLedger
   story: StoryProgress
   /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 13, #289). */
@@ -408,6 +411,19 @@ export interface SoilGauges {
   water: number
   food: { folha: number; raiz: number; fruto: number }
   life: number
+}
+
+/** A build under way: ready once the server's time reaches `readyAt` (counted in working hours, #242). */
+export interface Build {
+  /** Counts up per farm; never reused while the list is not empty. */
+  id: number
+  what: BuildId
+  /** The foot (tiles) of the scaffold, when the build was placed somewhere; null before placing exists (#209). */
+  place: Vec2 | null
+  startedAt: EpochMs
+  readyAt: EpochMs
+  /** The visitors who already helped this job once. */
+  helpers: PlayerId[]
 }
 
 export type RepairState = { status: 'done'; doneAt: EpochMs } | { status: 'working'; finishesAt: EpochMs }
