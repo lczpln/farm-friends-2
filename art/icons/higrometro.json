@@ -1,0 +1,58 @@
+{
+ "id": "higrometro",
+ "label": "Higrômetro",
+ "note": "Weather panel row (#306/#308): air humidity (a wood dial with a water drop).",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira",
+   "C": "@madeira-1",
+   "D": "@madeira-escura",
+   "P": "@algodao+3",
+   "Q": "@algodao+1",
+   "W": "@agua+1",
+   "X": "@agua",
+   "Y": "@agua-1",
+   "K": "@ferro-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............AAAAAAAA............",
+   "..........AAAAAAAAAAAA..........",
+   "........AAAAAAAAAAAAAAAA........",
+   ".......AAAAADDDPPDDDAAABB.......",
+   "......AAAADDPPPPPPPPDDBBBB......",
+   ".....AAAADPPPPPPPPPPPPDBBBB.....",
+   ".....AAADPPPPPPPKPPPPPPDBBB.....",
+   "....AAADPPPPPPPPPPPPPPPPDBBB....",
+   "....AAADPPPKPPPPPPPPPPPPDBBB....",
+   "...AAADPPPKPKPPPPPPPPKPPPDBBB...",
+   "...AAADPPPPPPKPPWPPPPPPPPDBCC...",
+   "...AAADPPPPPPPKWWXPPPPPPPDCCC...",
+   "...AAAPPPPPPPPWKWXXPQQQQQQCCC...",
+   "...AAAPPPPPPPWWWKXXYQQQQQQCCC...",
+   "...AAADPPPPPPWWXXXXYQQQQQDCCC...",
+   "...AAADPKPPPPWXXXXYYQQQKQDCCC...",
+   "...AAADPPPPPPPXXXYYQQQQQQDCCC...",
+   "....BBBDPPPPPPQYYYQQQQQQDCCC....",
+   "....BBBDPPPPPPQQQQQQQQQQDCCC....",
+   ".....BBBDPPPPQQQQQQQQQQDCCC.....",
+   ".....BBBBDPPPQQQQQQQQQDCCCC.....",
+   "......BBBBDDQQQQQQQQDDCCCC......",
+   ".......BBBBCDDDQQDDDCCCCC.......",
+   "........BBCCCCCCCCCCCCCC........",
+   "..........CCCCCCCCCCCC..........",
+   "............CCCCCCCC............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

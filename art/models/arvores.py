@@ -1,7 +1,8 @@
 """Trees and bushes: a bark trunk with limbs into a crown of leaf clumps. Art units (density 1), Blender axes.
 
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
-(arvore, arvore-larga, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto).
+(arvore, arvore-larga, arvore-alta, arvore-pequena, arvore-muda, pinheiro, arbusto, arvore-caida).
+arvore-caida is the big arvore blown down by a storm: lying on the grass toward the front, its root plate standing up.
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
 """
@@ -26,6 +27,11 @@ CLUMP_FLAT = 0.82        # a clump is this much lower than wide: leaves hang, th
 LEAF_NOTCH = 0.12        # small bites in a clump's rim, part of its radius: its edge reads as leaves, not a bubble
 LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art units, 4 px at density 2)
 TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
+FALLEN = "arvore-caida"
+ROOT_PLATE = (14.0, 5.0)  # the torn-up earth around a fallen tree's foot: radius, thickness (art units)
+ROOT_PLATE_LUMPS = 0.3    # how ragged the plate is, part of its size
+ROOT_ENDS = 5             # torn root ends sticking out of the plate
+FALLEN_REST = 0.6         # a lying crown's clumps flatten no lower than this over the grass
 
 
 def tufts(big, rows):
@@ -95,8 +101,8 @@ TREES = {
 def model_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
-    if not names or names[0] not in TREES and names[0] != "pinheiro":
-        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro")
+    if not names or names[0] not in TREES and names[0] not in ("pinheiro", FALLEN):
+        raise SystemExit(f"arvores.py needs a model name: {', '.join(TREES)}, pinheiro, {FALLEN}")
     return names[0]
 
 
@@ -220,12 +226,54 @@ def tree(name, bark):
         clump(f"copa-{k + 1}", centre, radii, rng, material(slot, (0.25, 0.4, 0.2)), spec.get("flat_foot", False))
 
 
+def root_plate(rng, bark):
+    """The earth torn up with the roots: a ragged lump under the foot (slot "terra"), root ends poking out of it."""
+    radius, thick = ROOT_PLATE
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    off = Vector((rng.random() * 100, rng.random() * 100, rng.random() * 100))
+    for v in bm.verts:
+        d = v.co.normalized()
+        p = Vector((d.x * radius, d.y * radius, d.z * thick))
+        v.co = p * (1 + ROOT_PLATE_LUMPS * noise.noise(p * 0.25 + off)) + Vector((0, 0, -thick * 0.4))
+    for f in bm.faces:
+        f.smooth = True
+    mesh_object("terra", bm, material("terra", (0.45, 0.33, 0.22)))
+    for k in range(ROOT_ENDS):
+        # thick torn roots: out along the plate, then bending away from the trunk, thinning to a blunt end
+        a = 2 * math.pi * (k + rng.uniform(-0.25, 0.25)) / ROOT_ENDS
+        out = Vector((math.cos(a), math.sin(a), 0))
+        reach = radius * rng.uniform(0.55, 0.85)
+        tube(f"raiz-ponta{k}", [(2.4, tuple(out * reach * 0.8 + Vector((0, 0, -thick * 0.5)))),
+                                (2.0, tuple(out * (reach + 1.5) + Vector((0, 0, -thick * 0.9)))),
+                                (1.5, tuple(out * (reach + 3.0) + Vector((0, 0, -thick * 1.6)))),
+                                (1.1, tuple(out * (reach + 3.4) + Vector((0, 0, -thick * 2.3))))], bark, rng)
+
+
+def topple(trunk_radius):
+    """Lays the whole tree down toward the front (Blender -y), resting on its trunk; clumps flatten on the grass."""
+    from mathutils import Matrix
+    turn = Matrix.Rotation(math.radians(90), 4, "X")
+    for obj in bpy.data.objects:
+        obj.data.transform(turn @ obj.matrix_world)
+        obj.matrix_world = Matrix.Identity(4)
+        obj.data.transform(Matrix.Translation((0, 0, trunk_radius)))
+        rest = FALLEN_REST if obj.name.startswith("copa") else 0.0
+        for v in obj.data.vertices:
+            v.co.z = max(v.co.z, rest)
+        obj.data.update()
+
+
 if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers above
     reset()
     name = model_name()
     bark = material("casca", (0.3, 0.17, 0.12))
     if name == "pinheiro":
         pine(bark, random.Random(9))
+    elif name == FALLEN:
+        tree("arvore", bark)
+        root_plate(random.Random(3), bark)
+        topple(TREES["arvore"]["trunk"][0])
     else:
         tree(name, bark)
     export(f"{name}.glb")

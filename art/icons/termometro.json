@@ -1,0 +1,57 @@
+{
+ "id": "termometro",
+ "label": "Termômetro",
+ "note": "Weather panel row (#306/#308): temperature.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira",
+   "C": "@madeira-1",
+   "G": "@algodao+3",
+   "H": "@algodao+1",
+   "R": "@fruta+1",
+   "S": "@fruta",
+   "T": "@fruta-1",
+   "K": "@madeira-escura"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "..........AAAAAAAAAAAA..........",
+   "..........ABBBBBBBBBBC..........",
+   "..........ABBBGGGHBBBC..........",
+   "..........ABBBGGGHBBBC..........",
+   "..........ABKBGGGHKKBC..........",
+   "..........ABBBGGGHBBBC..........",
+   "..........ABBBGGGHBBBC..........",
+   "..........ABBBGGGHBBBC..........",
+   "..........ABKBGGGHBKBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABKBGRSHKKBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABKBGRSHBKBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBGRSHBBBC..........",
+   "..........ABBBRRRRBBBC..........",
+   "..........ABBRRRRSSBBC..........",
+   "..........ABRRRSSSSBBC..........",
+   "..........ABRRSSSSTBBC..........",
+   "..........ABRSSSSTTBBC..........",
+   "..........ABBSSTTTTBBC..........",
+   "..........ABBBTTTTBBBC..........",
+   "..........ABBBBBBBBBBC..........",
+   "..........ACCCCCCCCCCC..........",
+   "................................",
+   "................................"
+  ]
+ }
+}

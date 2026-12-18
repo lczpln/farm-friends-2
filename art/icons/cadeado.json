@@ -1,0 +1,56 @@
+{
+ "id": "cadeado",
+ "label": "Cadeado",
+ "note": "Weather panel (#306/#308): a row still locked.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@ferro+1",
+   "B": "@ferro",
+   "C": "@ferro-1",
+   "E": "@milho+1",
+   "F": "@milho",
+   "H": "@milho-1",
+   "I": "@milho-2",
+   "K": "@madeira-escura"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............AAABBB.............",
+   "...........AAAAABBBCC...........",
+   "..........AAAAAABBBCCC..........",
+   ".........AAAAA....BCCCC.........",
+   ".........AAA........CCC.........",
+   "........AAAA........CCCC........",
+   "........AAA..........CCC........",
+   "........AAA..........CCC........",
+   "........ABB..........CCC........",
+   "........ABB..........CCC........",
+   "......EEEEEEEEEEEEEEEEEEEE......",
+   "......EFFFFFFFFFFFFFFFFFFI......",
+   "......EFFFFFFFFFFFFFFFFFFI......",
+   "......EFFFFFFFFFFFFFFFFFFI......",
+   "......EFFFFFFFKKKKFFFFFFFI......",
+   "......EFFFFFFFKKKKFFFFFFFI......",
+   "......EFFFFFFFKKKKFFFFFFFI......",
+   "......EFFFFFFFFKKFFFFFFFFI......",
+   "......EFFFFFFFFKKFFFFFFFFI......",
+   "......EFFFFFFFFKKFFFFFFFFI......",
+   "......EFFFFFFFFKKFFFFFFFFI......",
+   "......EHHHHHHHHHHHHHHHHHHI......",
+   "......EHHHHHHHHHHHHHHHHHHI......",
+   "......EHHHHHHHHHHHHHHHHHHI......",
+   "......EIIIIIIIIIIIIIIIIIII......",
+   "................................",
+   "................................"
+  ]
+ }
+}

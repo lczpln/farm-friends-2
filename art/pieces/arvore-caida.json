@@ -1,0 +1,131 @@
+{
+ "id": "arvore-caida",
+ "label": "arvore caída",
+ "note": "The big arvore blown down by a storm (#308, for the weather issues): art/models/arvores.py arvore-caida, the same tree lying on the grass with its root plate of earth standing up (slot terra). Two frames, one per direction: Desce-direita and Desce-esquerda (Tiled cannot turn pieces).",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "copas em escamas de folha de 3 tons, aprovadas pelo crítico (árvores em Blender, r5); a muda usa as mesmas"
+  },
+  {
+   "axis": "detail",
+   "why": "a muda tem só três tufos pequenos e um caule fino: pouca textura de propósito, lê como muda no tamanho do jogo"
+  }
+ ],
+ "glb": {
+  "file": "models/arvore-caida.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "casca": {
+   "material": "casca",
+   "uv": "auto"
+  },
+  "tufo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     7,
+     8
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 1,
+    "dome": 2,
+    "jitter": 0.5
+   }
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     13,
+     15
+    ],
+    "shape": 1,
+    "shares": [
+     0.38,
+     0.35,
+     0.24,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 0.8,
+    "under": 1,
+    "cast": [
+     3,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
+    "dome": 2,
+    "jitter": 0.5
+   }
+  },
+  "terra": {
+   "material": "plain",
+   "values": {
+    "color": "@terra-arada+1",
+    "amplitude": 0.25
+   }
+  }
+ },
+ "polish": {
+  "holes": true
+ },
+ "density": 2,
+ "presets": {
+  "Desce-esquerda": {},
+  "Desce-direita": {
+   "glb": {
+    "rot": [
+     0,
+     90,
+     0
+    ]
+   }
+  }
+ }
+}
