@@ -20,7 +20,7 @@
  "materials": {
   "casca": {
    "material": "casca",
-   "uv": "auto"
+   "uvTurn": true
   },
   "tufo": {
    "material": "plain",
@@ -107,8 +107,15 @@
   "terra": {
    "material": "plain",
    "values": {
-    "color": "@terra-arada+1",
-    "amplitude": 0.25
+    "color": "@terra-arada-1",
+    "amplitude": 0.3
+   }
+  },
+  "pedrinha": {
+   "material": "plain",
+   "values": {
+    "color": "@pedra",
+    "amplitude": 0.1
    }
   }
  },

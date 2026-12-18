@@ -26,7 +26,7 @@ GAUGE = (2.3, 6.0)             # tube radius, height
 FUNNEL = (4.2, 2.6)            # funnel radius at the top, height: wide, so it reads from afar
 HYGRO_AT = (-22.0, 8.0)        # hygrometer post (x, z)
 HYGRO_POST = (3.0, 13.0)
-HYGRO_R = 4.4
+HYGRO_R = 5.7
 
 
 def level():
@@ -87,11 +87,11 @@ if lvl >= 2:
 
 if lvl >= 3:
     hx, hz = HYGRO_AT
-    art_box("higrometro-poste", (HYGRO_POST[0], HYGRO_POST[1], HYGRO_POST[0]), (hx, HYGRO_POST[1] / 2, hz), paint)
+    art_box("higrometro-poste", (HYGRO_POST[0], HYGRO_POST[1], HYGRO_POST[0]), (hx, HYGRO_POST[1] / 2, hz), legs)
     art_cylinder("higrometro", HYGRO_R, 1.6, (hx, HYGRO_POST[1] + HYGRO_R - 0.5, hz + 1.4), wood, rot=(90, 0, 0),
                  segments=16)
     art_cylinder("higrometro-face", HYGRO_R - 0.8, 0.3, (hx, HYGRO_POST[1] + HYGRO_R - 0.5, hz + 2.3), face,
                  rot=(90, 0, 0), segments=16)
-    art_cylinder("higrometro-gota", 1.6, 0.3, (hx, HYGRO_POST[1] + HYGRO_R - 0.5, hz + 2.5), drop, rot=(90, 0, 0),
+    art_cylinder("higrometro-gota", 2.1, 0.3, (hx, HYGRO_POST[1] + HYGRO_R - 0.5, hz + 2.5), drop, rot=(90, 0, 0),
                  segments=10)
 export(f"estacao-{lvl}.glb")

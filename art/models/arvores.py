@@ -29,7 +29,10 @@ LEAF_NOTCH_SCALE = 0.55  # their size (noise frequency per art unit: about 2 art
 TUFT = {"L": 1.0, "M": 0.7, "m": 0.6, "S": 0.45}  # tuft sizes, part of a tree's big tuft: big in the core, small at the rim
 FALLEN = "arvore-caida"
 ROOT_PLATE = (14.0, 5.0)  # the torn-up earth around a fallen tree's foot: radius, thickness (art units)
-ROOT_PLATE_LUMPS = 0.3    # how ragged the plate is, part of its size
+ROOT_PLATE_LUMPS = 0.45   # how ragged the plate is, part of its size
+ROOT_PLATE_TILT = -30     # degrees the plate leans back from the trunk end: a wall torn up, seen 3/4
+PEBBLES = 9               # stones caught in the plate's rim
+HAIR_ROOTS = 8            # thin roots hanging from the rim
 ROOT_ENDS = 5             # torn root ends sticking out of the plate
 FALLEN_REST = 0.6         # a lying crown's clumps flatten no lower than this over the grass
 
@@ -239,6 +242,19 @@ def root_plate(rng, bark):
     for f in bm.faces:
         f.smooth = True
     mesh_object("terra", bm, material("terra", (0.45, 0.33, 0.22)))
+    for k in range(PEBBLES):
+        a = 2 * math.pi * rng.random()
+        at = Vector((math.cos(a), math.sin(a), 0)) * radius * rng.uniform(0.75, 1.05) + Vector((0, 0, -thick * rng.uniform(0.1, 0.7)))
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(1.0, 1.6))
+        bmesh.ops.translate(bm, vec=at, verts=bm.verts)
+        mesh_object(f"pedrinha{k}", bm, material("pedrinha", (0.55, 0.55, 0.52)))
+    for k in range(HAIR_ROOTS):
+        a = 2 * math.pi * (k + rng.random()) / HAIR_ROOTS
+        out = Vector((math.cos(a), math.sin(a), 0))
+        tube(f"raiz-fina{k}", [(0.7, tuple(out * radius * 0.9 + Vector((0, 0, -thick * 0.3)))),
+                               (0.5, tuple(out * (radius + 2.5) + Vector((0, 0, -thick * 0.6)))),
+                               (0.3, tuple(out * (radius + 3.5) + Vector((0, 0, -thick * 1.4))))], bark, rng)
     for k in range(ROOT_ENDS):
         # thick torn roots: out along the plate, then bending away from the trunk, thinning to a blunt end
         a = 2 * math.pi * (k + rng.uniform(-0.25, 0.25)) / ROOT_ENDS
@@ -272,7 +288,12 @@ if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers ab
         pine(bark, random.Random(9))
     elif name == FALLEN:
         tree("arvore", bark)
+        before = set(bpy.data.objects)
         root_plate(random.Random(3), bark)
+        from mathutils import Matrix
+        lean = Matrix.Rotation(math.radians(ROOT_PLATE_TILT), 4, "X")
+        for obj in set(bpy.data.objects) - before:
+            obj.matrix_world = lean @ obj.matrix_world
         topple(TREES["arvore"]["trunk"][0])
     else:
         tree(name, bark)
