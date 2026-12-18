@@ -15,3 +15,6 @@ export const DEBUG_LIGHT_MINUTE = DEBUG_ENABLED ? parseLightHour(query.get(LIGHT
 
 /** Debug builds only: the sky drawn instead of the server's (`?tempo=chuva|tempestade|neblina|geada`, #304). */
 export const DEBUG_SKY = DEBUG_ENABLED ? (query.get(WEATHER_QUERY) ?? undefined) : undefined
+
+/** Local preview of Danilo's sale. No server payout or wallet changes. */
+export const RECEIPT_PREVIEW = import.meta.env.DEV ? query.get('recibo') : null
