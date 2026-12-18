@@ -8,6 +8,8 @@ import {
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_STEPS,
+  COW_NIVEL,
+  GOAT_NIVEL,
   MINE_OPEN_LEVEL,
   RODS,
   SPOTS,
@@ -64,6 +66,8 @@ function worldUnlocks(level: number): Unlock[] {
   const out: Unlock[] = []
   if (level === MINE_OPEN_LEVEL) out.push({ icon: 'desbloqueio-mina', label: UNLOCK.mine })
   for (const spot of SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
+  if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
+  if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
   RODS.forEach((rod, index) => {
     if (index > 0 && rod.nivel === level) out.push({ icon: `ferramenta-vara-${TIER_NAME[index]}`, label: rod.name })
   })

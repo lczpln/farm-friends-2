@@ -52,6 +52,30 @@ export const SECTION_TEXT = {
     title: 'Mina',
     icon: 'minerio-ouro',
   },
+  mato: {
+    title: 'Mato, pedras e árvores',
+    icon: 'tora',
+    intro: 'O que cresce solto na fazenda, a ferramenta que cada coisa pede e o que ela rende.',
+  },
+  pesca: {
+    title: 'Pesca',
+    icon: 'peixe-traira',
+    intro: 'Peixes, varas, iscas e pontos de pesca. O preço é o da venda do peixe, sem estrela.',
+  },
+  bichos: {
+    title: 'Galinheiro e celeiro',
+    icon: 'ovo',
+    intro: 'Os bichos comem toda noite. Bicho bem alimentado dá produto, e noites seguidas melhoram o produto.',
+  },
+  vila: {
+    title: 'Vila e comércio',
+    icon: 'moeda',
+    intro: 'Como o dinheiro anda: venda, encomendas, doações, amigos e as pessoas da vila.',
+  },
+  bolsa: {
+    title: 'Bolsa e baú',
+    icon: 'bolsa',
+  },
 } as const
 
 export const SORT_LABEL = { level: 'Por nível', hour: 'Lucro por hora', harvest: 'Lucro por colheita' } as const
@@ -213,7 +237,149 @@ export const UNLOCK = {
   energy: (amount: number, total: number): string => `+${amount} de energia (total ${total})`,
   garden: (cols: number, rows: number, plots: number): string => `Horta ${cols} × ${rows} (${plots} covas)`,
   mine: 'A mina abre',
+  cow: 'Vaca no celeiro',
+  goat: 'Cabra no celeiro',
   spot: (name: string): string => `Pesca: ${name}`,
   rod: (name: string): string => name,
   area: (shape: string, tool: string): string => `${tool}: ${shape.toLowerCase()}`,
+} as const
+
+export const FISHING = {
+  facts: {
+    cast: (energy: number): string => `Cada lançamento gasta ${energy} de energia. Perder o peixe não custa mais nada.`,
+    first: (energy: number): string =>
+      `A primeira vez que você pega cada espécie rende o XP de ${energy} de energia, uma vez só.`,
+    big: (cm: number): string =>
+      `Peixe de ${cm} cm ou mais é "grande". A vara melhor sorteia peixe grande com mais frequência.`,
+    piracema: (from: string, to: string): string =>
+      `Piracema, de ${from} a ${to}: os peixes nativos migradores ainda mordem, mas voltam pra água. Dão XP e entram no álbum, só não vendem.`,
+  },
+  fishHead: ['Peixe', 'Vara', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
+  size: (min: number, max: number): string => `${min} a ${max} cm`,
+  piracemaTag: 'piracema',
+  exoticTag: 'pode guardar na piracema',
+  rodsTitle: 'Varas',
+  rodsHead: ['Vara', 'Nível'],
+  spotsTitle: 'Pontos de pesca',
+  spotsHead: ['Ponto', 'Nível', 'Onde fica'],
+  baitsTitle: 'Iscas',
+  baitsHead: ['Isca', 'Atrai', 'Preço', 'Como conseguir'],
+  baitFree: 'Grátis',
+  baitPerFish: (formatted: string): string => `${formatted} por peixe`,
+  baitAll: 'Qualquer peixe',
+  baitNone: 'Nenhum em especial',
+  baitSource: {
+    minhoca: 'Aparece quando você ara. Sem isca, a mordida só demora mais.',
+    massa: 'Fubá do monjolo.',
+    fruta: 'Qualquer fruta.',
+    'isca-boa': 'Na feira da Tia Lurdinha.',
+  } as Record<string, string>,
+  spotWhere: {
+    rio: 'Só nas fazendas de rio, desde o primeiro dia.',
+    estrada: 'Público, no mapa fora da fazenda. Abre pra todos com o conserto da ponte.',
+    corredeira: 'Nas terras das fazendas de serra.',
+    lagoa: 'Nas terras das fazendas de mata, com a vara de bronze.',
+    barco: 'No cais da vila, no barco do Seu Zeca.',
+  } as Record<string, string>,
+  month: (day: number, month: number): string => `${day}/${month}`,
+} as const
+
+export const WILDS = {
+  head: ['Coisa', 'Ferramenta', 'Batidas', 'Energia por batida', 'Rende'],
+  name: {
+    weeds: 'Mato',
+    twigs: 'Gravetos',
+    smallTree: 'Árvore pequena',
+    bigTree: 'Árvore grande',
+    stump: 'Toco',
+    smallRock: 'Pedra pequena',
+    bigRock: 'Pedra grande',
+  } as Record<string, string>,
+  tool: { foice: 'Foice', machado: 'Machado', picareta: 'Picareta' } as Record<string, string>,
+  anyTier: 'qualquer',
+  tierOrBetter: (tool: string, tier: string): string => `${tool} de ${tier} ou melhor`,
+  drop: (name: string, min: number, max: number): string =>
+    min === max ? `${min} ${name}` : `${min} a ${max} ${name}`,
+  factsTitle: 'Árvores e tocos',
+  stump: (regrow: string, sapling: string): string =>
+    `Um toco vira árvore de novo depois de ${regrow}, e a muda aparece com ${sapling}.`,
+  stumpSeed: (odds: string): string =>
+    `Arrancar o toco dá uma semente de árvore em ${odds} das vezes. Derrubar a árvore não dá semente.`,
+  weedsSeed: (odds: string): string => `Cortar mato dá semente de ${odds} das vezes.`,
+  plant: (energy: number, spacing: number): string =>
+    `Semente de árvore: toque na grama livre. Gasta ${energy} de energia e precisa de ${spacing} de distância de outra árvore.`,
+  plantGrow: (sprout: string, sapling: string, full: string): string =>
+    `A semente brota com ${sprout}, vira muda com ${sapling} e é árvore com ${full}.`,
+  regrow: (twigs: string): string =>
+    `Pedras e mato cortados não voltam no mesmo lugar: novos nascem em grama livre. Gravetos voltam em ${twigs}.`,
+} as const
+
+export const ANIMALS = {
+  coopTitle: 'Galinheiro',
+  coopSizes: (sizes: string): string => `O galinheiro cresce em tamanhos de ${sizes} galinhas.`,
+  hen: (price: string): string => `Galinha: ${price}.`,
+  racao: (price: string, milho: number, capim: number): string =>
+    `Ração pronta da Tia Lurdinha: ${price}. Em casa, 1 milho rende ${milho} porções e 1 capim rende ${capim}.`,
+  silo: (portions: number): string => `O silo guarda ${portions} porções e completa os cochos toda noite.`,
+  egg: (price: string, eggs: number): string => `Ovo: ${price}, até ${eggs} por ninho.`,
+  meal: (portions: number): string => `Cada bicho come ${portions} porção por noite.`,
+  streak: (steps: string): string =>
+    `Noites seguidas bem alimentada melhoram o produto: ele sobe de qualidade nas noites ${steps}. Noite sem comer zera a conta.`,
+  barnTitle: 'Celeiro',
+  barnSizes: (sizes: string): string => `O celeiro cresce em tamanhos de ${sizes} baias.`,
+  barnHead: ['Bicho', 'Nível', 'Preço', 'Leite', 'Queijo'],
+  name: { vaca: 'Vaca', cabra: 'Cabra' } as Record<string, string>,
+  milkIcon: { vaca: 'leite', cabra: 'leite-de-cabra' } as Record<string, string>,
+  milking: (buckets: number): string => `Cada ordenha dá ${buckets} balde de leite.`,
+  cheese: (factor: string): string => `Queijo vale ${factor} o leite que o originou e sai com a mesma qualidade.`,
+} as const
+
+export const VILLAGE = {
+  sellTitle: 'Vender',
+  sell: (ratio: string): string =>
+    `Na caixa de envio o Danilo leva tudo à meia-noite e paga o preço cheio. Na barraca da vila a venda é na hora, por ${ratio} do preço.`,
+  hours: (open: number, close: number): string =>
+    `A vila fica aberta das ${open}h às ${close}h (Brasília). Fora disso os moradores estão em casa.`,
+  start: (reis: string, seeds: string): string => `Você começa com ${reis} e as sementes: ${seeds}.`,
+  seedCrate: (basic: number, kinds: number, stock: number): string =>
+    `Caixote de sementes da Tia Lurdinha: as sementes até o nível ${basic} são sempre vendidas, sem limite. Acima disso o caixote tem ${kinds} sementes do dia, ${stock} de cada, por jogador.`,
+  ordersTitle: 'Mural de encomendas',
+  orders: (min: number, max: number, hour: number): string =>
+    `O mural sorteia de ${min} a ${max} encomendas por dia e vira às ${hour}h. Pedem coisas que você já consegue fazer.`,
+  ordersPay: (factor: string, share: string): string =>
+    `Cada encomenda paga ${factor} o preço da caixa. As encomendas do dia somam no máximo ${share} do que um dia de trabalho rende no seu nível.`,
+  donateTitle: 'Doações e Livro de Ouro',
+  donate: (amounts: string): string =>
+    `A caixa da capela aceita doações de ${amounts}. Todo mundo do servidor soma na mesma meta.`,
+  goal: (name: string, reis: string): string => `${name}: ${reis}`,
+  goalName: { capela: 'Capela', torre: 'Torre do sino', coreto: 'Coreto' } as Record<string, string>,
+  goldenBook: (first: string, growth: string): string =>
+    `O Livro de Ouro registra seu nome por faixa de doação: a primeira abre em ${first} e cada faixa pede ${growth} a anterior.`,
+  friendsTitle: 'Amigos',
+  friends:
+    'Amigo se pede pelo nome do personagem, e só vale quando o outro aceita. Visitar a fazenda de um amigo só deixa pescar e pegar.',
+  theft: (take: number, units: number): string =>
+    `Pegar da plantação de amigo: segure ${take} segundos sem se mexer. Leva ${units} unidade da colheita pronta, e o dono pode te pegar no ato.`,
+  theftLimits: (thief: number, victim: number, days: number): string =>
+    `Cada um pega até ${thief} vezes por dia e sofre até ${victim}. Quem chegou agora fica protegido por ${days} dias.`,
+  gifts: (perDay: number): string => `Presentes pra amigos: até ${perDay} por dia.`,
+  whoTitle: 'Quem é quem',
+  whoHead: ['Quem', 'O que faz'],
+  daniloName: 'Danilo',
+  who: {
+    lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
+    cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
+    zeca: 'Dono do barco do cais, o mais distante ponto de pesca.',
+    cedinho: 'O tio que passa a fazenda pra você e mostra o primeiro dia.',
+  } as Record<string, string>,
+  danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',
+} as const
+
+export const BAG = {
+  bag: (slots: number, stack: number): string =>
+    `A Bolsa tem ${slots} espaços, e cada um guarda até ${stack} unidades do mesmo item e da mesma qualidade.`,
+  chest: (slots: number): string =>
+    `O Baú, ao lado da porta da casa, tem ${slots} espaços. Só mexe nele quem está perto.`,
+  full: 'Com a Bolsa cheia, colheita, corte, mineração e pesca não funcionam: guarde ou venda antes.',
+  tabs: 'O Baú abre na mesma folha da Bolsa, em outra aba, e "Guardar iguais" manda pra ele tudo que a Bolsa tem de igual.',
 } as const

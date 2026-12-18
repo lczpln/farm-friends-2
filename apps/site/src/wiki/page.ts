@@ -2,11 +2,15 @@
 import { ID, type SectionId } from './constants'
 import { el, icon } from './dom'
 import { PAGE, SECTION_TEXT } from './texts'
+import { animalsSection } from './views/animalsView'
 import { cropsSection } from './views/cropsView'
+import { fishingSection } from './views/fishingView'
 import { mineSection } from './views/mineView'
 import { qualitySection } from './views/qualityView'
 import { timelineSection } from './views/timelineView'
 import { toolsSection } from './views/toolsView'
+import { bagSection, villageSection } from './views/villageView'
+import { wildsSection } from './views/wildsView'
 import { xpSection } from './views/xpView'
 
 /** Every section builder, in the order the page shows them. */
@@ -17,6 +21,11 @@ const SECTIONS: readonly (() => HTMLElement)[] = [
   xpSection,
   toolsSection,
   mineSection,
+  wildsSection,
+  fishingSection,
+  animalsSection,
+  villageSection,
+  bagSection,
 ]
 
 export function buildSections(): HTMLElement[] {

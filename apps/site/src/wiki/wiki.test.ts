@@ -1,8 +1,19 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CROPS, FORGE_UPGRADES, GARDEN_STEPS, levelSpan, maxEnergyForLevel, totalXpToReach } from '@ff2/shared'
+import {
+  COW_NIVEL,
+  CROPS,
+  FISH,
+  FORGE_UPGRADES,
+  GOAT_NIVEL,
+  GARDEN_STEPS,
+  levelSpan,
+  maxEnergyForLevel,
+  totalXpToReach,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { LAST_LEVEL } from './constants'
+import { fishRows } from './model/fishing'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -97,6 +108,18 @@ describe('timeline', () => {
     const rows = timeline()
     expect(rows.every((row) => row.unlocks.length > 0)).toBe(true)
     expect(rows.map((row) => row.level)).toEqual([...rows.map((row) => row.level)].sort((a, b) => a - b))
+  })
+})
+
+describe('fishing and animals', () => {
+  it('lists every fish of the catalogue with its price', () => {
+    const rows = fishRows()
+    expect(rows.map((row) => row.id)).toEqual(FISH.map((fish) => fish.id))
+    for (const row of rows) expect(row.price).toBe(FISH.find((fish) => fish.id === row.id)?.price)
+  })
+  it('puts the cow and the goat on the timeline', () => {
+    expect(unlocksAt(COW_NIVEL).some((unlock) => unlock.icon === 'leite')).toBe(true)
+    expect(unlocksAt(GOAT_NIVEL).some((unlock) => unlock.icon === 'leite-de-cabra')).toBe(true)
   })
 })
 
