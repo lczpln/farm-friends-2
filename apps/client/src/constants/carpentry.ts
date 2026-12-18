@@ -120,7 +120,7 @@ export const CARPENTRY_LOOK = {
   /** The footer's left and right margin on the paper (critic r2: 12 px of air). */
   footerInset: atDensity(6),
   /** On a refusal the row's short costs pulse (Lucas 2026-12-18: Tio still says why in his box). */
-  shortPulse: { scale: 1.4, ms: 180, repeats: 2 },
+  shortPulse: { scale: 1.15, ms: 180, repeats: 2 },
   /** How often an open sheet redraws a running job's bar (ms). */
   barRefreshMs: 1000,
 } as const
