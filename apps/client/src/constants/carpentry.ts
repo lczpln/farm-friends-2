@@ -117,8 +117,6 @@ export const CARPENTRY_LOOK = {
   },
   /** A running bar never looks empty (critic r2): at least this share shows filled. */
   barMinShare: 0.06,
-  /** The time left sits on the bar, this far in from its left. */
-  barTextInset: atDensity(3),
   /** The footer's left and right margin on the paper (critic r2: 12 px of air). */
   footerInset: atDensity(6),
   /** On a refusal the row's short costs pulse (Lucas 2026-12-18: Tio still says why in his box). */

@@ -387,9 +387,12 @@ export class CarpentrySheet {
     middle: number,
     alpha: number,
   ): void {
-    let cursor = barLeft + CARPENTRY_LOOK.barTextInset
-    view.left.forEach((part, index) => {
-      part.setText(texts[index] ?? '')
+    view.left.forEach((part, index) => part.setText(texts[index] ?? ''))
+    const shown = view.left.filter((part) => part.text !== '')
+    const width = shown.reduce((sum, part) => sum + part.width, 0) + CARPENTRY_LOOK.costGap * (shown.length - 1)
+    // Centred on the bar, clear of the small fill at its start.
+    let cursor = barLeft + Math.round((CARPENTRY_LOOK.bar.width - width) / 2)
+    view.left.forEach((part) => {
       centreInkOn(part, cursor + part.width / 2, middle)
       part.setAlpha(alpha)
       cursor += part.width + CARPENTRY_LOOK.costGap
