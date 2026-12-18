@@ -39,6 +39,8 @@ export interface BubbleOption {
   caption?: BubbleCaption
   /** A risky action (Pegar, #191): its paper blushes brick red. */
   risky?: boolean
+  /** The floor a cart bubble rides to (#184). */
+  stop?: number
 }
 
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
@@ -56,4 +58,6 @@ export interface ChosenAction {
   tile: Vec2
   /** The seed picked in the planting arc. */
   seedId?: string
+  /** The floor picked in the cart's arc (#184). */
+  stop?: number
 }

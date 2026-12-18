@@ -212,9 +212,10 @@ export const FORGE = {
 } as const
 
 export const MINE = {
-  open: (level: number): string => `Abre no nível ${level}, com a carta da Dona Cida.`,
+  open: (level: number): string =>
+    `A boca fica no fim da rua da serra, na Vila do Sino. A Dona Cida manda a carta no nível ${level}; lida a carta, a boca abre.`,
   floors: (floors: number, band: number, stops: string): string =>
-    `${floors} andares em faixas de ${band}. O carrinho para nos andares ${stops}.`,
+    `${floors} andares em faixas de ${band}. A caçamba para nos andares ${stops}, só nos que você já alcançou.`,
   rocks: (rocks: number, hitsSmall: number, hitsBig: number): string =>
     `Cada andar tem ${rocks} pedras, e cada uma sorteia seu minério pela chance do andar. Pedra e cobre vêm em pedras pequenas (${hitsSmall} batidas); prata e ouro, em grandes (${hitsBig} batidas).`,
   reset: (hour: number): string => `As pedras voltam às ${hour}h, junto com o sino da vila.`,

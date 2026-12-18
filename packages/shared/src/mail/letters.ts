@@ -68,8 +68,36 @@ export function deliverLetters(doc: PlayerDoc, now: EpochMs): Letter[] {
     readAt: null,
   }))
   doc.mailbox.push(...letters)
-  if (doc.mailbox.length > MAILBOX_KEEP) doc.mailbox.splice(0, doc.mailbox.length - MAILBOX_KEEP)
+  trimMailbox(doc)
   return letters
+}
+
+/**
+ * Keeps the last MAILBOX_KEEP letters, dropping the oldest, but never a letter that still has to be read to open
+ * something: an unread letter that opens the mine (#184) stays, or the player could never open it.
+ */
+function trimMailbox(doc: PlayerDoc): void {
+  let over = doc.mailbox.length - MAILBOX_KEEP
+  if (over <= 0) return
+  doc.mailbox = doc.mailbox.filter((letter) => {
+    if (over <= 0 || isUnreadMineLetter(letter)) return true
+    over--
+    return false
+  })
+}
+
+/** Whether a letter announces this unlock. */
+export function letterOpens(letter: Letter, unlock: UnlockId): boolean {
+  return letter.unlocks.includes(unlock)
+}
+
+function isUnreadMineLetter(letter: Letter): boolean {
+  return letter.readAt === null && letterOpens(letter, UNLOCK.mina)
+}
+
+/** The letter that opens the mine waits unread in the mailbox (#184): the boarded mouth points the player to it. */
+export function hasUnreadMineLetter(doc: PlayerDoc): boolean {
+  return doc.mailbox.some(isUnreadMineLetter)
 }
 
 /** The letters not read yet, oldest first (the order they open in). */
@@ -81,11 +109,15 @@ export function hasUnreadLetters(doc: PlayerDoc): boolean {
   return doc.mailbox.some((letter) => letter.readAt === null)
 }
 
-/** Marks a letter read; reading it again changes nothing. False when the mailbox has no such letter. */
+/**
+ * Marks a letter read; reading it again changes nothing. Reading the letter that opens the mine opens it (#184, owner
+ * 2026-12-18: the letter, not the Nível alone). False when the mailbox has no such letter.
+ */
 export function readLetter(doc: PlayerDoc, id: string, now: EpochMs): boolean {
   const letter = doc.mailbox.find((kept) => kept.id === id)
   if (!letter) return false
   letter.readAt ??= now
+  if (letterOpens(letter, UNLOCK.mina)) doc.mineOpenedAt ??= now
   return true
 }
 

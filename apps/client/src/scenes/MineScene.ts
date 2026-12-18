@@ -28,8 +28,8 @@ import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from 
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
-import { ACTION, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
-import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
+import { CART_STAND_TILES, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -41,6 +41,7 @@ import { createBagView } from '../farm/bagViews'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
+import { MineCart } from '../mine/MineCart'
 import { MineMining } from '../mine/MineMining'
 import { MinePassage } from '../mine/MinePassage'
 import { MineRocks } from '../mine/MineRocks'
@@ -48,7 +49,8 @@ import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import type { ChosenAction } from '../interaction/Interactable'
+import type { ChosenAction, Interactable } from '../interaction/Interactable'
+import { standBeside } from '../village/standBeside'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { devMineRequest } from '../net/devFarmRequest'
@@ -61,7 +63,7 @@ import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
 import { PositionReporter } from '../net/PositionReporter'
 import { RemoteFarmers } from '../net/RemoteFarmers'
-import { requestDescend, requestTravel } from '../net/requestTravel'
+import { requestCartRide, requestDescend, requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import { GameFeedback } from '../state/GameFeedback'
@@ -87,7 +89,7 @@ import { OcclusionCutout } from '../world/OcclusionCutout'
 import { OcclusionFade } from '../world/OcclusionFade'
 import { createPieceLayer } from '../world/PieceLayer'
 import { pieceCoversPoint } from '../world/pieceOpacity'
-import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
+import { doorOfTarget, fadeToMap, fadeToScene, sceneOfMap, type TravelSceneData } from '../world/travel'
 import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
@@ -168,6 +170,14 @@ export class MineScene extends Phaser.Scene {
   private rocks!: MineRocks
   private mining!: MineMining
   private passage!: MinePassage
+  /** The floor's cart (#184). */
+  private cart!: MineCart
+  /** This floor opened from a cart ride: the cart rolls in once the map shows. */
+  private byCart = false
+  /** A cart ride is on screen: the farmer is in the cart, so nothing walks or reports where they stand. */
+  private riding = false
+  /** Came here by a stair or a cart: the doc's floor holds, never a dev `?mina=` floor again. */
+  private arrived = false
   /** Set once the room let the player up the way out: its closing is then expected. */
   private leaving = false
   private loading!: MapLoading
@@ -177,8 +187,11 @@ export class MineScene extends Phaser.Scene {
     super(SCENE_KEY.mine)
   }
 
-  create(): void {
+  create(data?: Partial<TravelSceneData>): void {
     this.leaving = false
+    this.riding = false
+    this.byCart = data?.byCart === true
+    this.arrived = data?.arrived === true
     this.walker = undefined
     this.loading = new MapLoading(this)
     void this.connect()
@@ -192,7 +205,7 @@ export class MineScene extends Phaser.Scene {
     let arrival: Arrival
     let clock: GameClock
     try {
-      const joined = await joinMineRoom(devMineRequest(window.location.search))
+      const joined = await joinMineRoom(this.arrived ? {} : devMineRequest(window.location.search))
       // The server says the player is not in the mine (e.g. they went up in another tab).
       if (joined.onMap) {
         this.scene.start(sceneOfMap(joined.onMap))
@@ -227,7 +240,7 @@ export class MineScene extends Phaser.Scene {
     this.room = room
     sync.seed(arrival.doc.serverTime)
     this.store = new PlayerStore(arrival.doc.doc, clock)
-    room.onLeave(() => this.onConnectionLost())
+    room.onLeave(() => this.onConnectionLost(room))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       sync.stop()
       void room.leave()
@@ -241,13 +254,18 @@ export class MineScene extends Phaser.Scene {
       () => {
         showNameCard(this, mineFloorName(this.floor))
         this.hud.arrived()
+        if (this.byCart) this.cart.rollIn(this.player, vec2(arrival.x, arrival.y), () => (this.riding = false))
       },
       () => this.audio.play(SOUND.mapReady),
     )
   }
 
-  private onConnectionLost(): void {
-    if (this.leaving || !this.scene.isActive()) return
+  /**
+   * Only the room on screen counts: a stair or cart ride restarts this same scene, and the old room's leave lands after
+   * the new floor began (it must not restart it again).
+   */
+  private onConnectionLost(room: Room): void {
+    if (room !== this.room || this.leaving || !this.scene.isActive()) return
     this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
   }
 
@@ -282,6 +300,16 @@ export class MineScene extends Phaser.Scene {
       this.store.doc.tools.tiers,
     )
     this.lighting.carry(this.player.sprite)
+    this.cart = new MineCart(
+      this,
+      pieceImages,
+      this.map.pieces.map((piece) => piece.position),
+      this.floor,
+    )
+    if (this.byCart && this.cart.image) {
+      this.riding = true
+      this.cart.waitUpTheRails(this.player)
+    }
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
@@ -489,9 +517,11 @@ export class MineScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.mining.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
     this.passage.update((this.room!.state as MineStateView).passage)
-    this.walker!.update(deltaMs)
+    if (!this.riding) {
+      this.walker!.update(deltaMs)
+      this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    }
     this.farmerPin.update(this.time.now)
-    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
@@ -523,15 +553,22 @@ export class MineScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
-    this.bubbles.show(this.interactions.at(tile, over))
+    this.showBubbles(this.interactions.at(tile, over))
+  }
+
+  /** A thing's bubbles; the cart's arc is its stops (#184). */
+  private showBubbles(target: Interactable): void {
+    if (this.riding) return
+    if (target.target === MINE_CART_TARGET) {
+      const walk = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
+      this.bubbles.showArc(target, [walk, ...this.cart.options(this.store.doc)])
+    } else this.bubbles.show(target)
     this.audio.play(SOUND.bubbles)
   }
 
   private openNearest(): void {
     const target = this.interactions.nearest(this.player.position)
-    if (!target) return
-    this.bubbles.show(target)
-    this.audio.play(SOUND.bubbles)
+    if (target) this.showBubbles(target)
   }
 
   private onAction(choice: ChosenAction): void {
@@ -539,6 +576,7 @@ export class MineScene extends Phaser.Scene {
     if (choice.action !== ACTION.mine) this.mining.stop()
     if (choice.action === ACTION.mine) this.mineAt(choice)
     else if (choice.action === ACTION.descend) this.goDown()
+    else if (choice.action === ACTION.cart && choice.stop !== undefined) this.rideCart(choice.stop)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
   }
@@ -571,6 +609,34 @@ export class MineScene extends Phaser.Scene {
         fadeToMap(this, mapId)
       })
     })
+  }
+
+  /**
+   * A cart ride (#184): walk beside the cart, the room takes the player to the stop, the cart rolls away with them in
+   * it, and that floor loads with the cart rolling in.
+   */
+  private rideCart(stop: number): void {
+    const room = this.room
+    const foot = this.cart.foot
+    if (!room || !foot || !this.walker) return
+    const stand = standBeside(foot, this.player.position, CART_STAND_TILES)
+    const ask = () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      void requestCartRide(room, stop).then((mapId) => {
+        if (!this.scene.isActive()) return
+        if (!mapId) {
+          this.audio.play(SOUND.denied)
+          return
+        }
+        this.leaving = true
+        this.riding = true
+        this.bubbles.close()
+        this.cart.rideOut(this.player, () =>
+          fadeToScene(this, SCENE_KEY.mine, { arrived: true, byCart: true } satisfies TravelSceneData),
+        )
+      })
+    }
+    if (!this.walker.walkTo(stand.x, stand.y, ask)) ask()
   }
 
   /** The way up: walk into the hole, the room lets the player through, the village opens. */

@@ -17,6 +17,7 @@ import {
 } from '../farming/plots'
 import { tillArea, waterArea, type AreaCell } from '../farming/workArea'
 import { deliverLetters, readLetter } from '../mail/letters'
+import { queueMineLetter } from '../mine/mineEntrance'
 import { storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
@@ -190,6 +191,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const paid = collectShipping(ctx.doc, ctx.now)
       deliverForgeOrders(ctx.doc, ctx.now)
       deliverSmelts(ctx.doc, ctx.now)
+      queueMineLetter(ctx.doc, ctx.now)
       const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]

@@ -207,6 +207,11 @@ export class ActionBubbles {
     this.showOptions(interactable, seeds.slice(0, MAX_SEED_BUBBLES))
   }
 
+  /** An arc of ready-made bubbles (the cart's stops, #184). */
+  showArc(interactable: Interactable, options: BubbleOption[]): void {
+    this.showOptions(interactable, options)
+  }
+
   /** Closes the bubbles: they shrink away (one that burst, `burst`, is hidden at once) and the outline goes. */
   close(burst?: number): void {
     this.open = undefined
@@ -465,6 +470,7 @@ export class ActionBubbles {
       action: option.action,
       tile: target.tile,
       seedId: option.seedId,
+      stop: option.stop,
     }
   }
 }

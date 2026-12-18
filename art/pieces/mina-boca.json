@@ -21,6 +21,30 @@
    }
   },
   "tunel": "@contorno",
+  "tunel-luz-1": {
+   "material": "plain",
+   "values": {
+    "color": "@terra-molhada",
+    "amplitude": 0
+   },
+   "outline": false
+  },
+  "tunel-luz-2": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura-2",
+    "amplitude": 0
+   },
+   "outline": false
+  },
+  "tunel-luz-3": {
+   "material": "plain",
+   "values": {
+    "color": "@laranja-3",
+    "amplitude": 0
+   },
+   "outline": false
+  },
   "madeira": {
    "material": "madeira-kit",
    "uvTurn": true,

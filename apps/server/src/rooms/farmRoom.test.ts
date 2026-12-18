@@ -7,7 +7,11 @@ import {
   parseFarmLayout,
   newHen,
   queueLetter,
+  readLetter,
   UNLOCK,
+  MINE_DOOR,
+  MINE_CART_DOOR,
+  MINE_CART_PIECE,
   FARM_MSG,
   FARM_ROOM_JOIN_PATH,
   PROTOCOL_HEADER,
@@ -2117,6 +2121,83 @@ describe('mine rooms', () => {
       expect(stateOf(below).passage?.open).toBe(false)
       await below.leave()
       await biaMine.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'keeps the mouth boarded until the mine letter is read, even at the opening Nível, then lets the farmer down (#184)',
+    async () => {
+      const lu = await newFarmer('LuBoca', 'Sítio da Lu boca')
+      const doc = store.getPlayer(lu.id)!
+      const door = maps.village.doors.find((d) => d.name === MINE_DOOR)!
+      doc.progress.level = MINE_OPEN_LEVEL
+      doc.mailbox.push({
+        id: 'carta-mina',
+        from: 'cida',
+        kind: 'unlock',
+        unlocks: [UNLOCK.mina],
+        receivedAt: Date.now(),
+        readAt: null,
+      })
+      doc.location = { mapId: MAP_ID.village, ...doorCentre(door) }
+      const village = await joinRoom(lu.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const trips = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+      // At the opening Nível with the letter unread: still boarded.
+      village.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
+      expect(await trips.next()).toEqual({ door: MINE_DOOR, mapId: null })
+      expect(doc.location.mapId).toBe(MAP_ID.village)
+      // Read: the mouth opens; reading it again changes nothing.
+      expect(readLetter(doc, 'carta-mina', Date.now())).toBe(true)
+      const openedAt = doc.mineOpenedAt
+      expect(openedAt).not.toBeNull()
+      readLetter(doc, 'carta-mina', Date.now() + HOUR_MS)
+      expect(doc.mineOpenedAt).toBe(openedAt)
+      doc.mine.floor = 9
+      village.send(TRAVEL_MSG.travel, { door: MINE_DOOR })
+      expect(await trips.next()).toEqual({ door: MINE_DOOR, mapId: MAP_ID.mine })
+      // Through the mouth the farmer starts on the first floor, at the foot of its way in.
+      expect(doc.mine.floor).toBe(1)
+      expect(doc.location).toEqual({ mapId: MAP_ID.mine, ...maps.mine.spawns.get(MAP_SPAWN.mineFromVillage)! })
+      await village.leave()
+      // Coming back up, the farmer stands in the yard right in front of the mouth.
+      const out = maps.village.spawns.get(MAP_SPAWN.villageFromMine)!
+      const mouth = doorCentre(door)
+      expect(Math.hypot(out.x - mouth.x, out.y - mouth.y)).toBeLessThan(2)
+      expect(maps.village.collision.isBlockedAt(out.x, out.y)).toBe(false)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'rides the cart only from beside it and only to the stops the player reached (#184)',
+    async () => {
+      const lu = await newFarmer('LuCarro', 'Sítio da Lu carro')
+      const besideCart = maps.mineFloor(1).spawns.get(MAP_SPAWN.mineFromCart)!
+      const doc = enterMine(lu.id, besideCart)
+      expect(doc.mine.deepest).toBe(1)
+      const mine = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const rides = inbox<TravelReply>(mine, TRAVEL_MSG.traveled)
+      // Floor 6 not reached yet; floor 3 is no stop.
+      mine.send(MINE_MSG.cart, { to: 6 })
+      expect(await rides.next()).toEqual({ door: MINE_CART_DOOR, mapId: null })
+      doc.mine.deepest = 8
+      mine.send(MINE_MSG.cart, { to: 3 })
+      expect(await rides.next()).toEqual({ door: MINE_CART_DOOR, mapId: null })
+      mine.send(MINE_MSG.cart, { to: 6 })
+      expect(await rides.next()).toEqual({ door: MINE_CART_DOOR, mapId: MAP_ID.mine })
+      expect(doc.mine).toMatchObject({ floor: 6, deepest: 8 })
+      expect(doc.location).toEqual({ mapId: MAP_ID.mine, ...maps.mineFloor(6).spawns.get(MAP_SPAWN.mineFromCart)! })
+      await mine.leave()
+      // On floor 6, away from its cart: refused.
+      const cartFoot = maps.mineFloor(6).pieces.find((piece) => piece.piece === MINE_CART_PIECE)!.position
+      doc.location = { mapId: MAP_ID.mine, ...maps.mineFloor(6).spawns.get(MAP_SPAWN.mineFromVillage)! }
+      expect(Math.hypot(doc.location.x - cartFoot.x, doc.location.y - cartFoot.y)).toBeGreaterThan(3)
+      const far = await joinRoom(lu.cookie, undefined, MINE_ROOM_JOIN_PATH)
+      const farRides = inbox<TravelReply>(far, TRAVEL_MSG.traveled)
+      far.send(MINE_MSG.cart, { to: 1 })
+      expect(await farRides.next()).toEqual({ door: MINE_CART_DOOR, mapId: null })
+      await far.leave()
     },
     TIMEOUT_MS,
   )

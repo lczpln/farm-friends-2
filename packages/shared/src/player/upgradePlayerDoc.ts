@@ -98,6 +98,15 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   24: (doc) => ({ ...doc, trail: { day: 0, ids: [] } }),
   /** 25 -> 26: the mine keeps the player's floor (#183): everyone was on the first, the only one with a way in. */
   25: (doc) => ({ ...doc, mine: { ...(doc.mine as object), floor: 1 } }),
+  /**
+   * 26 -> 27: the mine opens with Dona Cida's letter (#184): nobody has read it yet; the deepest floor reached is the
+   * floor they are on (the stair only goes down, so it is the deepest they could have reached).
+   */
+  26: (doc) => ({
+    ...doc,
+    mineOpenedAt: null,
+    mine: { ...(doc.mine as object), deepest: (doc.mine as { floor: number }).floor },
+  }),
 }
 
 /** The repairs of a version 23 doc as levels and jobs: only the repairs that exist today are kept. */

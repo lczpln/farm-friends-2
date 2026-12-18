@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 26
+export const PLAYER_DOC_VERSION = 27
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -80,6 +80,11 @@ export interface PlayerDoc {
   fishing: FishingState
   /** The mine rocks this player hit today (version 7, #179): each player breaks each rock once a day. */
   mine: MineDayState
+  /**
+   * When the player first read Dona Cida's letter that opens the mine (version 27, #184); null until then. The mouth in
+   * the village stays boarded while it is null, and it stays open once set, even after the letter leaves the mailbox.
+   */
+  mineOpenedAt: EpochMs | null
   /** Tia Lurdinha's seed crate at the gate (version 8, #135): the seeds of the day and what is left of each. */
   seedCrate: SeedCrateState
   /** Tio Cedinho's first-day tour (version 9, #137): the step on show, or `fim` once done or skipped. */
@@ -251,6 +256,8 @@ export interface MineDayState {
   hits: Record<string, number>
   /** The floor (1 to 15) the player is on, or was last on, in the mine (version 26, #183): the passage stair takes them down. */
   floor: number
+  /** The deepest floor the player ever reached (version 27, #184): the cart stops only at floors up to it. */
+  deepest: number
 }
 
 export interface FarmInfo {
