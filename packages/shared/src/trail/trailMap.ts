@@ -1,0 +1,247 @@
+import type { Biome } from '../account/biomes'
+import { Ground } from '../ground/Ground'
+import { GROUND_TERRAIN } from '../ground/constants'
+import type { GroundTileset } from '../ground/GroundTileset'
+import { MAP_ID, MAP_SPAWN } from '../maps/mapIds'
+import { DEFAULT_SPAWN } from '../maps/mapSchema'
+import type { TiledMap } from '../maps/tiled'
+import {
+  cellNoise,
+  cellsOf,
+  inRect,
+  layCells,
+  TiledMapBuilder,
+  type CellRect,
+  type MapTilesets,
+  type Placed,
+} from '../maps/TiledMapBuilder'
+import { BLOCK_ORDER } from '../world/worldConstants'
+import { biomeAt, VILLAGE_POINT } from '../world/worldMap'
+import { blockCentroid } from '../world/farmPlacement'
+import { TRAIL_BIOME_PIECES, TRAIL_GRASS_PIECE_PER_MILLE, TRAIL_LAYOUT, TRAIL_MAP, TRAIL_PIECE } from './trailConstants'
+import { TRAIL_GATE_KIND, type TrailGate } from './trailGates'
+
+/** A gate on the corridor: its farm and the first of its two cells along u. */
+export interface PlannedGate {
+  gate: TrailGate
+  u: number
+}
+
+/** A biome's stretch of the corridor, cells u0 to u1 inclusive. */
+export interface PlannedStretch {
+  biome: Biome
+  u0: number
+  u1: number
+}
+
+/**
+ * Where everything on a player's trail goes, in cells (#337, part 3). The corridor runs along u, north first; the
+ * gates stand in a fence line on its -v side, the village road leaves on its +v side. Order follows the map; spacing
+ * is even (`TRAIL_LAYOUT`), never to scale.
+ */
+export interface TrailPlan {
+  widthTiles: number
+  heightTiles: number
+  stretches: PlannedStretch[]
+  gates: PlannedGate[]
+  /** The first of the village road's two cells along u. */
+  villageU: number
+  /** The gates' row: their door cells and the fence line. */
+  gateV: number
+  /** The corridor's first row (it is `laneTiles` wide). */
+  laneV: number
+  /** The village road's last row; its door is the row after. */
+  roadEndV: number
+}
+
+const { borderTiles, gateSpacingTiles, minStretchTiles, endTiles, spurTiles, laneTiles, roadTiles } = TRAIL_LAYOUT
+
+/** The biome stretch the village road leaves from: the block at the village's latitude. */
+export function villageStretchBiome(): Biome {
+  return biomeAt({ x: blockCentroid(BLOCK_ORDER[0]!).x, y: VILLAGE_POINT.y }) ?? BLOCK_ORDER[0]!
+}
+
+type Stop = { gate: TrailGate } | { village: true }
+
+/** Lays the trail out from the player's gates (any order; they are sorted by latitude like `TrailReply`). */
+export function planTrail(gates: readonly TrailGate[]): TrailPlan {
+  const villageBiome = villageStretchBiome()
+  const stretches: PlannedStretch[] = []
+  const planned: PlannedGate[] = []
+  let villageU = 0
+  let u = borderTiles + endTiles
+  for (const biome of BLOCK_ORDER) {
+    const stops = stopsIn(biome, gates, biome === villageBiome)
+    const length = Math.max(minStretchTiles, stops.length * gateSpacingTiles)
+    let at =
+      u + Math.floor((length - stops.length * gateSpacingTiles) / 2) + Math.floor((gateSpacingTiles - laneTiles) / 2)
+    for (const stop of stops) {
+      if ('gate' in stop) planned.push({ gate: stop.gate, u: at })
+      else villageU = at
+      at += gateSpacingTiles
+    }
+    stretches.push({ biome, u0: u, u1: u + length - 1 })
+    u += length
+  }
+  // The ends of the corridor belong to the first and last stretch, out to the map's edge.
+  stretches[0]!.u0 = 0
+  const widthTiles = u + endTiles + borderTiles
+  stretches[stretches.length - 1]!.u1 = widthTiles - 1
+  const gateV = borderTiles
+  const laneV = gateV + 1 + spurTiles
+  const roadEndV = laneV + laneTiles + roadTiles - 1
+  const heightTiles = roadEndV + 2 + borderTiles
+  return { widthTiles, heightTiles, stretches, gates: planned, villageU, gateV, laneV, roadEndV }
+}
+
+/** A biome's stops north to south: its gates and, on the village's stretch, the road at the village's latitude. */
+function stopsIn(biome: Biome, gates: readonly TrailGate[], hasVillage: boolean): Stop[] {
+  const here = gates.filter((gate) => gate.biome === biome)
+  const stops: (Stop & { y: number; x: number })[] = here.map((gate) => ({ gate, y: gate.world.y, x: gate.world.x }))
+  if (hasVillage) stops.push({ village: true, y: VILLAGE_POINT.y, x: VILLAGE_POINT.x })
+  return stops.sort((a, b) => a.y - b.y || a.x - b.x)
+}
+
+/** The spawn in front of a gate, back from visiting its farm. */
+export const gateSpawnOf = (farm: string): string => `${TRAIL_MAP.fromGateSpawnPrefix}${farm}`
+/** The door through a neighbour's gate (friend or suggested). */
+export const gateDoorOf = (farm: string): string => `${TRAIL_MAP.gateDoorPrefix}${farm}`
+/** The farm a neighbour's gate door leads to, or null for any other door. */
+export function farmOfGateDoor(door: string): string | null {
+  return door.startsWith(TRAIL_MAP.gateDoorPrefix) ? door.slice(TRAIL_MAP.gateDoorPrefix.length) : null
+}
+
+/**
+ * The trail as a Tiled map, the shape every map of the game has (`loadTiledMap`): the same on the server (walking
+ * and doors) and the client (drawing). Built at run time from the player's gates, never stored.
+ */
+export function buildTrailMap(
+  gates: readonly TrailGate[],
+  tilesets: MapTilesets,
+  groundTileset: GroundTileset,
+): TiledMap {
+  const plan = planTrail(gates)
+  const ground = new Ground(groundTileset, plan.widthTiles, plan.heightTiles, GROUND_TERRAIN.grass)
+  const walk = walkableRects(plan)
+  for (const rect of walk.paths) layCells(ground, cellsOf(rect), GROUND_TERRAIN.path)
+  const map = new TiledMapBuilder(ground, tilesets, "Built at run time from the player's gates (#337).")
+
+  for (const { gate, u } of plan.gates) addGate(map, plan, gate, u)
+  addFence(map, plan)
+  map.addPieces([[TRAIL_PIECE.villageSign, plan.villageU + 3.4, plan.laneV + laneTiles + 0.6]])
+  map.addPieces(decor(plan, walk.areas))
+  for (const rect of blockedRects(plan)) map.addCollision(rect)
+
+  const own = plan.gates.find(({ gate }) => gate.kind === TRAIL_GATE_KIND.own)
+  const homeU = (own?.u ?? plan.villageU) + 1
+  const laneMiddle = plan.laneV + laneTiles / 2
+  map.addSpawn(DEFAULT_SPAWN, homeU, laneMiddle)
+  map.addSpawn(TRAIL_MAP.fromFarmSpawn, homeU, laneMiddle)
+  map.addSpawn(TRAIL_MAP.fromVillageSpawn, plan.villageU + 1, plan.roadEndV)
+  for (const { gate, u } of plan.gates) {
+    if (gate.kind !== TRAIL_GATE_KIND.own) map.addSpawn(gateSpawnOf(gate.farm), u + 1, laneMiddle)
+  }
+  for (const { biome, u0, u1 } of plan.stretches) {
+    map.addZone(biome, TRAIL_MAP.biomeZoneKind, { u0, v0: 0, u1, v1: plan.heightTiles - 1 })
+  }
+  const villageDoor = { u0: plan.villageU, v0: plan.roadEndV + 1, u1: plan.villageU + 1, v1: plan.roadEndV + 1 }
+  map.addDoor(TRAIL_MAP.villageDoor, villageDoor, MAP_ID.village, MAP_SPAWN.villageFromFarm)
+  return map.build()
+}
+
+/** A gate in the fence line: the double gate and its door, its sign and mailbox. */
+function addGate(map: TiledMapBuilder, plan: TrailPlan, gate: TrailGate, u: number): void {
+  const { gateV } = plan
+  map.addPieces([
+    [TRAIL_PIECE.gate, u + 0.5, gateV + 0.5],
+    [TRAIL_PIECE.gate, u + 1.5, gateV + 0.5],
+    [TRAIL_PIECE.farmSign, u - 1.6, gateV + 1.6],
+    [TRAIL_PIECE.mailbox, u + 2.6, gateV + 1.4],
+  ])
+  const door = { u0: u, v0: gateV, u1: u + 1, v1: gateV }
+  const name = gate.kind === TRAIL_GATE_KIND.own ? TRAIL_MAP.homeDoor : gateDoorOf(gate.farm)
+  map.addDoor(name, door, MAP_ID.farm, MAP_SPAWN.farmFromVillage)
+}
+
+/** The closed fence along the gates' line, open only at the gates (#337: the trail never shows an empty lot). */
+function addFence(map: TiledMapBuilder, plan: TrailPlan): void {
+  const runs: Placed[] = []
+  const open = plan.gates.map(({ u }) => [u, u + laneTiles] as const)
+  const step = TRAIL_LAYOUT.fenceRunTiles
+  for (let u = borderTiles + step / 2; u < plan.widthTiles - borderTiles; u += step) {
+    if (open.some(([from, to]) => u > from - step / 2 && u < to + step / 2)) continue
+    runs.push([TRAIL_PIECE.fence, u, plan.gateV + 0.5])
+  }
+  map.addPieces(runs)
+}
+
+/** The ground the farmer walks: dirt paths (corridor, gate paths, road, door cells) and the grass beside them. */
+function walkableRects(plan: TrailPlan): { paths: CellRect[]; areas: CellRect[] } {
+  const { gateV, laneV, roadEndV, villageU, widthTiles } = plan
+  const lane = { u0: borderTiles, v0: laneV, u1: widthTiles - borderTiles - 1, v1: laneV + laneTiles - 1 }
+  const road = { u0: villageU, v0: laneV + laneTiles, u1: villageU + laneTiles - 1, v1: roadEndV + 1 }
+  const spurs = plan.gates.map(({ u }) => ({ u0: u, v0: gateV, u1: u + laneTiles - 1, v1: laneV - 1 }))
+  const verge = { u0: borderTiles, v0: gateV + 1, u1: widthTiles - borderTiles - 1, v1: laneV - 1 }
+  return { paths: [lane, road, ...spurs], areas: [verge, lane, road, ...spurs] }
+}
+
+/** Everything off the walkable ground (the forest), as collision over whole cells. */
+function blockedRects(plan: TrailPlan): CellRect[] {
+  const { widthTiles, heightTiles, gateV, laneV, roadEndV, villageU } = plan
+  const lastU = widthTiles - 1
+  const lastV = heightTiles - 1
+  const insideU1 = widthTiles - borderTiles - 1
+  const roadsideV0 = laneV + laneTiles
+  const gateRow = plan.gates.map(({ u }) => u)
+  const rects: CellRect[] = [
+    { u0: 0, v0: 0, u1: lastU, v1: gateV - 1 },
+    { u0: 0, v0: gateV, u1: borderTiles - 1, v1: lastV },
+    { u0: insideU1 + 1, v0: gateV, u1: lastU, v1: lastV },
+    { u0: borderTiles, v0: roadEndV + 2, u1: insideU1, v1: lastV },
+    { u0: borderTiles, v0: roadsideV0, u1: villageU - 1, v1: roadEndV + 1 },
+    { u0: villageU + laneTiles, v0: roadsideV0, u1: insideU1, v1: roadEndV + 1 },
+  ]
+  // The fence line is ground behind the fence, except the gates' own cells.
+  let from = borderTiles
+  for (const u of [...gateRow].sort((a, b) => a - b)) {
+    if (u > from) rects.push({ u0: from, v0: gateV, u1: u - 1, v1: gateV })
+    from = u + laneTiles
+  }
+  if (from <= insideU1) rects.push({ u0: from, v0: gateV, u1: insideU1, v1: gateV })
+  return rects
+}
+
+/** The biome forest off the walkable ground and a few grass pieces on it, the same on every build. */
+function decor(plan: TrailPlan, areas: readonly CellRect[]): Placed[] {
+  const placed: Placed[] = []
+  const nearWalk = (u: number, v: number) =>
+    areas.some((rect) => u > rect.u0 - 1.5 && u < rect.u1 + 2.5 && v > rect.v0 - 1.5 && v < rect.v1 + 2.5)
+  const biomeAtU = (u: number) =>
+    plan.stretches.find((stretch) => u >= stretch.u0 && u <= stretch.u1 + 1)?.biome ?? BLOCK_ORDER[0]!
+  const step = TRAIL_LAYOUT.treeSpacingTiles
+  for (let v = step / 2; v < plan.heightTiles; v += step) {
+    for (let u = step / 2; u < plan.widthTiles; u += step) {
+      const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
+      const ju = u + ((noise % 7) - 3) / 8
+      const jv = v + (((noise >> 3) % 7) - 3) / 8
+      if (nearWalk(ju, jv)) continue
+      const forest = TRAIL_BIOME_PIECES[biomeAtU(ju)].forest
+      placed.push([forest[noise % forest.length]!, ju, jv])
+    }
+  }
+  for (const rect of areas) {
+    for (const [u, v] of cellsOf(rect)) {
+      const noise = cellNoise(u, v)
+      if (noise >= TRAIL_GRASS_PIECE_PER_MILLE || plan.gates.some((gate) => inRect(spurOf(plan, gate.u), u, v)))
+        continue
+      if (v >= plan.laneV && v < plan.laneV + laneTiles) continue
+      const grass = TRAIL_BIOME_PIECES[biomeAtU(u)].grass
+      placed.push([grass[noise % grass.length]!, u + 0.5, v + 0.5])
+    }
+  }
+  return placed
+}
+
+function spurOf(plan: TrailPlan, u: number): CellRect {
+  return { u0: u - 1, v0: plan.gateV, u1: u + laneTiles, v1: plan.laneV - 1 }
+}
