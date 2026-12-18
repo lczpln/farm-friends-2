@@ -48,6 +48,7 @@ describe('SkyFeed', () => {
         read.push(point)
         return { ...READING, temperature: point.y }
       },
+      rainChanceAt: () => undefined,
     }
     const feed = new TrailSkyFeed(source, ['serra', 'mata'])
     const sent: unknown[] = []
