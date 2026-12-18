@@ -505,7 +505,7 @@ export class VillageScene extends Phaser.Scene {
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)
-    this.hud.updateClock(this.lighting.hour.minute)
+    this.hud.updateClock(this.lighting.hour.minute, this.sky)
     this.shadows.update(this.lighting.hour.minute)
   }
 

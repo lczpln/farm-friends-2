@@ -27,6 +27,9 @@ import {
   MENU_SHEET_ART,
   menuPaperSize,
   menuXpBarSize,
+  WEATHER_SCENE,
+  WEATHER_SHEET_ART,
+  weatherPaperSize,
   NOTICE_ART,
   NOTICE_SCENE,
   DANILO_NOTE_ART,
@@ -121,6 +124,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
   ...friendsSheetWidgets(),
+  ...weatherSheetWidgets(),
   ...noticeWidgets(),
   ...letterWidgets(),
   // The village (critic 2026-12-11): a plank hung on a villager's door at night, "Fechado" painted on it.
@@ -167,6 +171,22 @@ function menuSheetWidgets(): Record<string, Widget> {
     [MENU_SCENE.volumeTrack]: { label: 'trilho do volume', material: SLOT, preset: null, ...MENU_SHEET_ART.track },
     [MENU_SCENE.xpTrack]: { label: 'trilho do XP na ficha', material: SLOT, preset: null, ...menuXpBarSize() },
     [MENU_SCENE.strap]: { label: 'alça de tábua do menu', material: WOOD, preset: 'HUD', ...MENU_SHEET_ART.strap },
+  }
+}
+
+/** The weather panel under the clock (#306): its wood frame and paper (it hangs from the menu's strap). */
+function weatherSheetWidgets(): Record<string, Widget> {
+  const paper = weatherPaperSize()
+  const border = WEATHER_SHEET_ART.border * 2
+  return {
+    [WEATHER_SCENE.frame]: {
+      label: 'moldura de tábua do painel do tempo',
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    },
+    [WEATHER_SCENE.paper]: { label: 'papel do painel do tempo', material: PAPER, preset: 'Etiqueta', ...paper },
   }
 }
 

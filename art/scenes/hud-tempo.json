@@ -1,0 +1,17 @@
+{
+ "id": "hud-tempo",
+ "label": "HUD: moldura de tábua do painel do tempo",
+ "mode": "screen",
+ "size": [
+  648,
+  568
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "painel-tabua",
+  "preset": "HUD"
+ },
+ "items": []
+}

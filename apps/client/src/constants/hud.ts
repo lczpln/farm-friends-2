@@ -1,5 +1,6 @@
-import { atDensity } from '@ff2/shared'
-import { MENU_SHEET_ART } from './entryArt'
+import { atDensity, type WeatherInstrument } from '@ff2/shared'
+import { MENU_SHEET_ART, WEATHER_SHEET_ART, weatherRowHeight } from './entryArt'
+import type { WeatherKind } from './weather'
 
 /**
  * The farm HUD (critique 04, Lucas 2026-12-10: "muito texto e pouco game"): a Nível medal with a gold XP ring and a
@@ -324,4 +325,95 @@ export const MENU_TEXT = {
   sound: 'Som',
   xp: (xp: number, span: number) => `${Math.floor(xp)}/${span}`,
   groups: { music: 'Música', ambience: 'Ambiente', effects: 'Efeitos' },
+} as const
+
+/**
+ * The weather on the HUD (#306): the clock's icon is the sky of now (atelier icons of #308, day and night), and a tap
+ * on the clock drops the weather panel from it like the menu from the medal. Icons by `WeatherKind`; a clear sky keeps
+ * the plain sun or moon.
+ */
+export const WEATHER_ICON: Readonly<Record<WeatherKind, { day: string; night: string }>> = {
+  limpo: { day: 'sol', night: 'lua' },
+  'poucas-nuvens': { day: 'sol-nuvem', night: 'poucas-nuvens-noite' },
+  nublado: { day: 'nublado-dia', night: 'nublado-noite' },
+  chuva: { day: 'chuva-dia', night: 'chuva-noite' },
+  tempestade: { day: 'tempestade-dia', night: 'tempestade-noite' },
+  neblina: { day: 'neblina-dia', night: 'neblina-noite' },
+  geada: { day: 'geada-dia', night: 'geada-noite' },
+}
+
+/** The clock's icon cross-fades to a new sky (and to day or night) over this long. */
+export const CLOCK_FADE_MS = 400
+
+/** The weather panel's sizes (WEATHER_SHEET_ART at density 1) and looks. */
+export const WEATHER_PANEL = {
+  border: atDensity(WEATHER_SHEET_ART.border),
+  padding: atDensity(WEATHER_SHEET_ART.padding),
+  icon: atDensity(WEATHER_SHEET_ART.icon),
+  gap: atDensity(WEATHER_SHEET_ART.gap),
+  line: atDensity(WEATHER_SHEET_ART.line),
+  /** Each instrument's height, top to bottom. */
+  rowHeights: WEATHER_SHEET_ART.rowLines.map((lines) => atDensity(weatherRowHeight(lines))),
+  rowGap: atDensity(WEATHER_SHEET_ART.rowGap),
+  /** Space between the clock's bottom and the panel's top (the menu's). */
+  belowHud: atDensity(4),
+  dimAlpha: 0.5,
+  /** A line whose instrument the farm does not have yet: faint (the lock and its Nível say why). */
+  lockedAlpha: 0.45,
+  /** The lock beside a locked line's Nível, at this scale of an icon. */
+  lockScale: 0.75,
+  /** The hairline between instruments (the menu's). */
+  divider: { colour: 0xc9b088, width: atDensity(0.5) },
+} as const
+
+/** The panel's draw order (added to UI_DEPTH): the menu's, so it sits over the HUD and the bag. */
+export const WEATHER_LAYER = {
+  dim: MENU_LAYER.dim,
+  strap: MENU_LAYER.strap,
+  clock: MENU_LAYER.medal,
+  clockIcon: MENU_LAYER.medalNumber,
+  frame: MENU_LAYER.frame,
+  paper: MENU_LAYER.paper,
+  content: MENU_LAYER.content,
+  close: MENU_LAYER.close,
+  closeIcon: MENU_LAYER.closeIcon,
+} as const
+
+/** Below this the wind is calm: no arrow, no number. */
+export const CALM_WIND_KMH = 1
+
+/** The panel's words (pt-BR). */
+export const WEATHER_TEXT = {
+  sky: {
+    limpo: 'Céu limpo',
+    'poucas-nuvens': 'Poucas nuvens',
+    nublado: 'Nublado',
+    chuva: 'Chuva',
+    tempestade: 'Tempestade',
+    neblina: 'Neblina',
+    geada: 'Geada',
+  } satisfies Record<WeatherKind, string>,
+  /** A locked line names its instrument. */
+  instrument: {
+    termometro: 'Termômetro',
+    galo: 'Cata-vento',
+    barometro: 'Barômetro',
+    pluviometro: 'Pluviômetro',
+    higrometro: 'Higrômetro',
+  } satisfies Record<WeatherInstrument, string>,
+  wind: 'Vento',
+  calm: 'Calmo',
+  rainChance: 'Chance de chuva',
+  rainToday: 'Chuva hoje',
+  rainWeek: 'Últimos 7 dias',
+  humidity: 'Umidade',
+  wetFor: 'Rega dura',
+  /** A reading the server has not sent (off the farm, or before the first forecast). */
+  unknown: '-',
+  locked: (nivel: number) => `Nível ${nivel}`,
+  celsius: (degrees: number) => `${degrees}°C`,
+  kmh: (kmh: number) => `${kmh} km/h`,
+  percent: (share: number) => `${share}%`,
+  mm: (mm: number) => `${mm} mm`,
+  hours: (hours: number) => `${hours} h`,
 } as const

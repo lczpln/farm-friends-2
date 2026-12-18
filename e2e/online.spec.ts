@@ -97,6 +97,15 @@ test('online: the server keeps the farm, and a friend visits from the friends li
   await owner.waitForFunction(() => window.__ff2?.ready === true)
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
+  // The weather panel (#306) drops from the HUD clock: the thermometer reads the sky in words and °C, the
+  // instruments the farm lacks are locked; a second tap on the clock puts it away.
+  await tapPoint(owner, await api(owner, () => window.__ff2!.menuPointOnPage('clock')))
+  const weather = await (await owner.waitForFunction(() => window.__ff2!.weatherPanelText())).jsonValue()
+  expect(weather?.[0]?.[0]).toMatch(/^(Céu limpo|Poucas nuvens|Nublado|Chuva|Tempestade|Neblina|Geada) (-?\d+°C|-)$/)
+  expect(weather?.[2]).toEqual(['Barômetro Nível 7'])
+  await tapPoint(owner, await api(owner, () => window.__ff2!.menuPointOnPage('clock')))
+  await owner.waitForFunction(() => !window.__ff2!.weatherPanelText())
+
   // A friend (#165) visits from the friends list (#166): the Nível medal, Amigos, Visitar on the owner's line.
   const visitor = await newFarmer(`Visita${tag}`, `Outro ${tag}`)
   await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)

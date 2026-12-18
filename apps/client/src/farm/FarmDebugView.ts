@@ -130,9 +130,15 @@ export class FarmDebugView {
     return this.parts().takenOver.buttonCentre()
   }
 
-  /** The Nível medal or the menu's Amigos row, where a tap opens the way to a friend's farm. */
-  menuPoint(which: 'medal' | 'friendsRow'): { x: number; y: number } | null {
+  /** The Nível medal or the menu's Amigos row (the way to a friend's farm), or the clock (the weather panel). */
+  menuPoint(which: 'medal' | 'friendsRow' | 'clock'): { x: number; y: number } | null {
     return this.parts().hud.menuPoint(which)
+  }
+
+  /** The weather panel's rows as shown, once it stands still; null while it is closed or moving. */
+  weatherPanelText(): string[][] | null {
+    const panel = this.parts().hud.weatherPanel
+    return panel.isSettled ? panel.text : null
   }
 
   /** A person's button on the friends sheet (accept, refuse, or a friend's Visitar), once the sheet stands still. */

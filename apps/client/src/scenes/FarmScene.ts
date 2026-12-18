@@ -873,7 +873,7 @@ export class FarmScene extends Phaser.Scene {
     const feet = [...(this.remoteFarmers?.feet() ?? []), ...this.daniloFeet()]
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.updateHour(this.look.lighting.hour.minute)
-    this.ui.hud.updateClock(this.look.lighting.hour.minute)
+    this.ui.hud.updateClock(this.look.lighting.hour.minute, this.sky)
   }
   private daniloFeet(): { x: number; y: number }[] {
     const foot = this.danilo?.foot()
