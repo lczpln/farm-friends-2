@@ -30,7 +30,7 @@ export const GATE_TAG = {
   /** The tag always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
   screenMarginPx: 8,
   /** Two tags never overlap: the later one stacks this far above the one it would touch. */
-  stackGapPx: atDensity(2),
+  stackGapPx: atDensity(3),
   /** Longer farm names are cut at a word to this many letters (names go up to 24), so a tag never spans the lane. */
   maxChars: 16,
   /** Springs up within this many tiles of the farmer, folds away beyond `hideTiles`. */
@@ -58,6 +58,8 @@ export const GATE_TAG = {
    */
   heartIcon: 'coracao',
   heartOut: atDensity(5),
+  /** ...and this far above the tag's middle, clear of the frame's corner and the fence posts behind (critic r2). */
+  heartLift: atDensity(1),
   /**
    * The green dot of a friend playing now, on the tag's top right corner: dark outline, a cream ring, the green core
    * (critic r1: reads over green crowns). Only a ring around it pulses, never the dot's colour.

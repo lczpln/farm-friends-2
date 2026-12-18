@@ -82,12 +82,12 @@ export class GateTag {
     this.tailMin = left + c + tailHalf
     this.tailMax = left + width - c - tailHalf
     const parts: Phaser.GameObjects.GameObject[] = [rim, this.tail, paper, rule, text, owner]
-    const middleY = top + Math.round(height / 2)
+    const badgeY = top + Math.round(height / 2) - GATE_TAG.heartLift
     let extentLeft = -left + rimPx
     let extentRight = left + width + rimPx
     let extentUp = -top + rimPx
     if (gate.kind === TRAIL_GATE_KIND.friend) {
-      const heart = addIcon(scene, left - GATE_TAG.heartOut, middleY, GATE_TAG.heartIcon)
+      const heart = addIcon(scene, left - GATE_TAG.heartOut, badgeY, GATE_TAG.heartIcon)
       parts.push(heart)
       extentLeft = Math.max(extentLeft, -(heart.x - heart.displayWidth * heart.originX))
       if (gate.online) {
@@ -103,7 +103,7 @@ export class GateTag {
       this.drawTailPaper(washed(BUBBLE_PAPER_COLOURS.paper, GATE_TAG.suggestedWash))
       // Where a friend's heart sits: the tag's left end always says friend or not (Lucas 2026-12-18).
       const badgeX = left - GATE_TAG.heartOut
-      parts.push(this.plusBadge(badgeX, middleY))
+      parts.push(this.plusBadge(badgeX, badgeY))
       extentLeft = Math.max(extentLeft, -(badgeX - GATE_TAG.plusRadius))
     }
     this.extentLeft = extentLeft
@@ -168,8 +168,15 @@ export class GateTag {
   }
 
   private overlaps(x: number, y: number, other: TagBox): boolean {
+    // Kept `stackGapPx` apart on every side: two tags (or a tag and the home pin) never touch (critic r2).
     const box = this.boxAt(x, y)
-    return box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
+    const gap = GATE_TAG.stackGapPx
+    return (
+      box.left < other.right + gap &&
+      box.right > other.left - gap &&
+      box.top < other.bottom + gap &&
+      box.bottom > other.top - gap
+    )
   }
 
   private springUp(): void {
