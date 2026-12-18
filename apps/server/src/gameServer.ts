@@ -1,4 +1,12 @@
-import { MAP_SPAWN, upgradeVillageDoc, upgradeWeatherDoc, VILLAGE_DOC_KEY, WEATHER_DOC_KEY } from '@ff2/shared'
+import {
+  MAP_SPAWN,
+  MINE_DOC_KEY,
+  upgradeMineDoc,
+  upgradeVillageDoc,
+  upgradeWeatherDoc,
+  VILLAGE_DOC_KEY,
+  WEATHER_DOC_KEY,
+} from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
@@ -52,7 +60,11 @@ export async function startGameServer(
   onError: (error: unknown) => void,
 ): Promise<GameServer> {
   const store = new GameStore(
-    createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc, [WEATHER_DOC_KEY]: upgradeWeatherDoc }),
+    createPostgresPersistence(db, {
+      [VILLAGE_DOC_KEY]: upgradeVillageDoc,
+      [WEATHER_DOC_KEY]: upgradeWeatherDoc,
+      [MINE_DOC_KEY]: upgradeMineDoc,
+    }),
   )
   await store.hydrate()
   await relocateFarmsAtBoot(db, store)

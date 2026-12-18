@@ -62,6 +62,8 @@ export const ACTION = {
   steal: 'steal',
   /** Plant a tree seed from the Bolsa on free grass (#150): it paints like Plantar. */
   plantTree: 'plant-tree',
+  /** Down the open stair of a mine floor to the next (#183). */
+  descend: 'descend',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -91,6 +93,10 @@ export const GARDEN_SIGN_TARGET = 'garden-sign'
 export const FORGE_BOARD_TARGET = 'forge-board'
 /** A rock of the day in the mine (#181): "Quebrar" (the map's own outcrops are the cave's walls, never broken). */
 export const MINE_ROCK_TARGET = 'mine-rock'
+/** The floor's passage rock (#183): "Quebrar", everyone's blows together. */
+export const MINE_PASSAGE_TARGET = 'mine-passage'
+/** The open stair where the passage rock stood (#183): "Descer". */
+export const MINE_STAIR_TARGET = 'mine-stair'
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
 
@@ -104,6 +110,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [`zone:${ZONE_KIND.plot}`]: [ACTION.harvest, ACTION.till, ACTION.plant, ACTION.water],
   'piece:poco': [ACTION.drawWater],
   [MINE_ROCK_TARGET]: [ACTION.mine],
+  [MINE_PASSAGE_TARGET]: [ACTION.mine],
+  [MINE_STAIR_TARGET]: [ACTION.descend],
   /** The shipping box (Lucas, 2026-12-06): harvests left here are collected and paid at midnight. */
   'piece:caixote': [ACTION.ship],
   /** Tia Lurdinha's seed crate by the gate (#135): seeds at any hour. */
@@ -155,6 +163,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   orders: 'Encomendas',
   steal: 'Pegar',
   'plant-tree': 'Plantar',
+  descend: 'Descer',
 }
 
 /**
@@ -200,6 +209,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   orders: 'carta',
   steal: 'mao-pegar',
   'plant-tree': TREE_SEED.id,
+  // The way down shows the same map as every other way out.
+  descend: 'mapa',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5
