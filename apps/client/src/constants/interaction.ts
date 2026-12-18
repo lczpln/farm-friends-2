@@ -242,7 +242,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   descend: 'mapa',
   // The mine seal: a mouth with rails running out of it.
   cart: 'cacamba',
-  // Each piece shows its own icon on the bubble (REPAIR_ICON); this is the fallback.
+  // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
   'repair-info': 'cerca',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */

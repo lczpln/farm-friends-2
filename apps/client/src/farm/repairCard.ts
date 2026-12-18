@@ -1,5 +1,6 @@
 import { REPAIRS, REPAIRS_SOON, type RepairId, type RepairsView } from '@ff2/shared'
-import { REPAIR_NAMES, REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
+import { REPAIR_NAME } from '../constants/carpentry'
+import { REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
 
 /** A repair's next level as its paper shows it: réis, wood, stone and Tio's working hours. */
 export interface RepairCost {
@@ -25,7 +26,7 @@ export type RepairReader = { owner: true; nivel: number } | { owner: false }
 
 /** The paper of a repair piece from the farm's repairs and `REPAIRS` (never a typed price). */
 export function repairCardOf(repair: RepairId, view: RepairsView, reader: RepairReader): RepairCard {
-  const name = REPAIR_NAMES[repair]
+  const name = REPAIR_NAME[repair]
   if (!reader.owner) return { name, cost: null, greyed: false, line: null }
   if (REPAIRS_SOON.has(repair)) return { name, cost: null, greyed: false, line: REPAIR_TEXT.soon }
   if (view.working === repair) return { name, cost: null, greyed: false, line: REPAIR_TEXT.working }

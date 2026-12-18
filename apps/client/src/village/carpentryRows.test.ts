@@ -34,7 +34,7 @@ describe('the carpentry rows (#273)', () => {
   it('lists every repair once, by its next level`s Nível', () => {
     const rows = carpentryRows(farm(1))
     expect(rows.map((row) => row.repair)).toEqual([
-      'cerca',
+      'casinha',
       'monjolo',
       'forno',
       'ponte',
@@ -46,21 +46,21 @@ describe('the carpentry rows (#273)', () => {
   })
 
   it('offers a repair the Nível reaches, greys the others under their Nível and the beta`s "Em breve" ones', () => {
-    const doc = farm(REPAIRS.cerca[0]!.nivel)
-    expect(rowOf(doc, 'cerca')).toMatchObject({ state: CARPENTRY_ROW.orderable, level: 1, upgrade: false })
+    const doc = farm(REPAIRS.casinha[0]!.nivel)
+    expect(rowOf(doc, 'casinha')).toMatchObject({ state: CARPENTRY_ROW.orderable, level: 1, upgrade: false })
     expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.level)
     expect(rowOf(farm(50), 'monjolo').state).toBe(CARPENTRY_ROW.soon)
   })
 
   it('marks what the player lacks', () => {
     const doc = farm(50, 100)
-    expect(rowOf(doc, 'cerca').short).toEqual({ reis: true, wood: false, stone: false, bars: false })
+    expect(rowOf(doc, 'casinha').short).toEqual({ reis: true, wood: false, stone: false, bars: false })
   })
 
   it('shows the running job on its row and greys the others: one job at a time', () => {
     const doc = farm(50)
-    expect(orderRepair(doc, REPAIR_ID.cerca, at(10), true)).toBeNull()
-    expect(rowOf(doc, 'cerca')).toMatchObject({ state: CARPENTRY_ROW.running, job: { startedAt: at(10) } })
+    expect(orderRepair(doc, REPAIR_ID.casinha, at(10), true)).toBeNull()
+    expect(rowOf(doc, 'casinha')).toMatchObject({ state: CARPENTRY_ROW.running, job: { startedAt: at(10) } })
     expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.busy)
   })
 
@@ -68,19 +68,19 @@ describe('the carpentry rows (#273)', () => {
     const doc = farm(50)
     doc.repairs.estufa = 1
     expect(rowOf(doc, 'estufa')).toMatchObject({ level: 2, upgrade: true, state: CARPENTRY_ROW.orderable })
-    doc.repairs.cerca = 1
+    doc.repairs.casinha = 1
     const rows = carpentryRows(doc)
-    expect(rows.at(-1)).toMatchObject({ repair: 'cerca', state: CARPENTRY_ROW.done, level: 1 })
+    expect(rows.at(-1)).toMatchObject({ repair: 'casinha', state: CARPENTRY_ROW.done, level: 1 })
     expect(rows.filter((row) => row.repair === 'estufa')).toHaveLength(1)
   })
 
   it('says when Tio would finish: a late order is ready the next day', () => {
     const doc = farm(50)
-    const cerca = rowOf(doc, 'cerca')
-    expect(readyWhen(at(10), readyAtIfOrdered(cerca, at(10)))).toEqual({ days: 0, hour: 12, minute: 0 })
+    const casinha = rowOf(doc, 'casinha')
+    expect(readyWhen(at(10), readyAtIfOrdered(casinha, at(10)))).toEqual({ days: 0, hour: 12, minute: 0 })
     // 2 working hours from 18:30: 30 minutes today, the rest from 05:00.
     const late = at(18) + HOUR_MS / 2
-    expect(readyWhen(late, readyAtIfOrdered(cerca, late))).toEqual({ days: 1, hour: 6, minute: 30 })
+    expect(readyWhen(late, readyAtIfOrdered(casinha, late))).toEqual({ days: 1, hour: 6, minute: 30 })
   })
 
   it('fills the job bar by working time only', () => {

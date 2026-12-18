@@ -2,7 +2,7 @@ import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId,
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { REPAIR_TARGET_PREFIX } from '../constants/interaction'
-import { REPAIR_FALLBACK_ICON, REPAIR_ICON, REPAIR_NAMES } from '../constants/repairs'
+import { REPAIR_ICON, REPAIR_NAME } from '../constants/carpentry'
 import type { BubbleCaption } from '../interaction/Interactable'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { RepairNote } from '../ui/repair/RepairNote'
@@ -68,7 +68,7 @@ export class RepairPieces {
 
   /** The piece's bubble: its own icon and its name under it. */
   bubbleOf(repair: RepairId): { caption: BubbleCaption; iconId: string } {
-    return { caption: { text: REPAIR_NAMES[repair] }, iconId: REPAIR_ICON[repair] ?? REPAIR_FALLBACK_ICON }
+    return { caption: { text: REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
   }
 
   /** Its bubble was chosen: the paper opens over the piece. */
