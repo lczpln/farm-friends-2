@@ -19,6 +19,7 @@ import {
   readLetter,
   UNLOCK,
   unreadLetters,
+  hasUnreadMineLetter,
 } from './letters'
 
 /** 2026-12-06 22:00 in Brasília. */
@@ -120,13 +121,47 @@ describe('reading', () => {
   it('keeps the last 20 letters, newest first in the list', () => {
     const d = doc()
     for (let night = 0; night < MAILBOX_KEEP + 3; night++) {
-      queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.mina, EVENING + night * DAY)
+      queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.bancada, EVENING + night * DAY)
       deliverLetters(d, AFTER_MIDNIGHT + night * DAY)
     }
     expect(d.mailbox).toHaveLength(MAILBOX_KEEP)
     const list = lettersNewestFirst(d)
     expect(list[0]!.receivedAt).toBe(AFTER_MIDNIGHT + (MAILBOX_KEEP + 2) * DAY)
     expect(list.at(-1)!.receivedAt).toBe(AFTER_MIDNIGHT + 3 * DAY)
+  })
+
+  it('never drops an unread letter that opens the mine, and drops it like any other once read (#184)', () => {
+    const d = doc()
+    queueLetter(d, 'cida', UNLOCK.mina, EVENING)
+    const [mine] = deliverLetters(d, AFTER_MIDNIGHT)
+    for (let night = 1; night <= MAILBOX_KEEP + 2; night++) {
+      queueLetter(d, 'cedinho', night % 2 ? UNLOCK.ponte : UNLOCK.bancada, EVENING + night * DAY)
+      deliverLetters(d, AFTER_MIDNIGHT + night * DAY)
+    }
+    expect(d.mailbox).toHaveLength(MAILBOX_KEEP)
+    expect(d.mailbox[0]!.id).toBe(mine!.id)
+    expect(hasUnreadMineLetter(d)).toBe(true)
+    readLetter(d, mine!.id, AFTER_MIDNIGHT + 30 * DAY)
+    queueLetter(d, 'cedinho', UNLOCK.estufa, AFTER_MIDNIGHT + 30 * DAY)
+    deliverLetters(d, AFTER_MIDNIGHT + 31 * DAY)
+    expect(d.mailbox.some((letter) => letter.id === mine!.id)).toBe(false)
+    expect(d.mineOpenedAt).toBe(AFTER_MIDNIGHT + 30 * DAY)
+  })
+
+  it('opens the mine on the first read of the letter that carries it; a second read changes nothing (#184)', () => {
+    const d = doc()
+    queueLetter(d, 'cida', UNLOCK.bancada, EVENING)
+    const [other] = deliverLetters(d, AFTER_MIDNIGHT)
+    readLetter(d, other!.id, AFTER_MIDNIGHT + HOUR)
+    expect(d.mineOpenedAt).toBeNull()
+    queueLetter(d, 'cida', UNLOCK.mina, AFTER_MIDNIGHT + HOUR)
+    const [mine] = deliverLetters(d, AFTER_MIDNIGHT + DAY)
+    expect(hasUnreadMineLetter(d)).toBe(true)
+    runFarmCommand(farm(d, AFTER_MIDNIGHT + DAY + HOUR), { type: FARM_COMMAND.readLetter, id: mine!.id })
+    expect(d.mineOpenedAt).toBe(AFTER_MIDNIGHT + DAY + HOUR)
+    expect(hasUnreadMineLetter(d)).toBe(false)
+    readLetter(d, mine!.id, AFTER_MIDNIGHT + 2 * DAY)
+    expect(d.mineOpenedAt).toBe(AFTER_MIDNIGHT + DAY + HOUR)
   })
 
   it('reads a readLetter message only with an id', () => {

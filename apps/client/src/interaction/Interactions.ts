@@ -182,7 +182,11 @@ export class Interactions {
   }
 
   /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */
-  private addGate(door: MapDoor, gate: Phaser.GameObjects.Image): void {
+  /**
+   * A piece that stands for a door: tapping it opens the door's bubbles. Pieces inside a door's area join on their own;
+   * a piece beside its door joins here (the mine's mouth over its door cell, #184).
+   */
+  addGate(door: MapDoor, gate: Phaser.GameObjects.Image): void {
     gate.setInteractive({ pixelPerfect: true })
     this.doorByImage.set(gate, door)
     this.gatesByDoor.set(door.name, [...(this.gatesByDoor.get(door.name) ?? []), gate])

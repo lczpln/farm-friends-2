@@ -12,6 +12,7 @@ import {
   GROUND_TERRAIN,
   MAP_ID,
   MAP_SPAWN,
+  MINE_DOOR,
   npcSpawn,
   strollSpawn,
   type Ground,
@@ -65,6 +66,29 @@ function street(corners: readonly Cell[], width = LANE_WIDTH): CellRect[] {
   return rects
 }
 
+/**
+ * A Lavra's way in (#184): the mouth stands cut into the slope at the end of the serra lane, facing down it, where the
+ * forest border starts; the door is the lane's last cell, right under the opening. The yard before it is 4x4 tiles.
+ */
+const MINE_DOOR_CELL: CellRect = { u0: 13, v0: 0, u1: 13, v1: 0 }
+const MINE_YARD: CellRect = { u0: 12, v0: 0, u1: 15, v1: 3 }
+/**
+ * The mouth's foot: its footprint (2.75 x 2.25 tiles, reaching a strip of bare ground in front of the drawn opening)
+ * stops just short of the door cell's middle, so the opening stands right over the door.
+ */
+const MINE_MOUTH: Placed = ['mina-boca_fechada', 12.25, -0.75]
+/** The border keeps its trees off the mouth and its rock shoulders. */
+const MINE_MOUTH_LOT: CellRect = { u0: 9, v0: -4, u1: 14, v1: -1 }
+/** Where a player coming up from the mine appears: one step down the yard in front of the mouth, facing the village. */
+const MINE_ARRIVAL_TILE = [13.5, 1.6] as const
+/** The yard's furniture: a bench and a crate on its sides, a street lamp either side of the mouth. */
+const MINE_YARD_PIECES: readonly Placed[] = [
+  ['banco', 15, 3.5],
+  ['caixote', 12.4, 1.6],
+  ['poste', 12.1, 1.0],
+  ['poste', 14.9, 0.5],
+]
+
 /** Packed earth: the streets and the two squares. Keep inside the map (the last row is the gate). */
 const STREETS: readonly CellRect[] = [
   // From the gate (bottom left edge) up to the fair square.
@@ -106,6 +130,8 @@ const STREETS: readonly CellRect[] = [
     [13, 6],
     [13, 0],
   ]),
+  // The Pátio da Lavra (#184, owner 2026-12-18): the serra lane widens into packed earth before the mine's mouth.
+  MINE_YARD,
 ]
 
 /**
@@ -127,6 +153,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   // (critic, 2026-12-10).
   [['coreto_ruina', 11.4, 9.5], { u0: 10, v0: 8, u1: 12, v1: 10 }],
   [['banco', 11.4, 11.6], { u0: 10, v0: 11, u1: 12, v1: 11 }],
+  // The board at the forge door, where night tool orders go (#171).
+  [['mural', 26, 24.8], { u0: 25, v0: 24, u1: 26, v1: 24 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
   [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
@@ -163,8 +191,6 @@ const GATE_PIECES: readonly Placed[] = [
 const ROAD_OUT: CellRect = { u0: GATE.u0, v0: MAP_SIZE_TILES, u1: GATE.u1, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
 /** Where a player coming from a farm appears, a few steps inside the gate, so the first look is the village. */
 const ARRIVAL_TILE = [29, 28.5] as const
-/** Where a player coming up from the mine appears (#179), three tiles up the street from the farms' arrival. */
-const MINE_ARRIVAL_TILE = [26, 28.5] as const
 /** The signpost inside the gate reads the way home (painted on the piece). */
 const HOME_SIGN: Placed = ['placa-fazenda', 31.4, 30.6]
 /**
@@ -303,6 +329,7 @@ function borderTrees(ground: Ground): Placed[] {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
       if (inside(at[0], at[1])) continue
+      if (inRect(shiftRect(MINE_MOUTH_LOT), at[0], at[1])) continue
       if (ground.terrainOf(Math.floor(at[0]), Math.floor(at[1])) === GROUND_TERRAIN.path) continue
       const front = at[0] > BORDER_TILES + MAP_SIZE_TILES || at[1] > BORDER_TILES + MAP_SIZE_TILES
       const low = edgeDistance(at[0], at[1]) < (front ? LOW_FRONT_EDGE_TILES : LOW_EDGE_TILES)
@@ -361,6 +388,8 @@ function writeMap(): void {
     ...buildings,
     ...DRESSING,
     ...LAMPS,
+    MINE_MOUTH,
+    ...MINE_YARD_PIECES,
     ...TREES.filter((tree) => placeable(ground, tree)),
   ].map(shiftPlaced)
   map.addPieces([...village, ...borderTrees(ground)])
@@ -375,6 +404,7 @@ function writeMap(): void {
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
+  map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
   map.write(MAP_FILE)
 }
 

@@ -266,6 +266,11 @@ const LAMP_GROUND_Y = 6
 const TORCH_FLAME_X = 0
 const TORCH_FLAME_Y = -45
 const TORCH_GROUND_Y = 4
+/** The open mine mouth's two lanterns on its posts, art px from the `mina-boca` foot (#184), and the ground under each. */
+const MOUTH_LANTERNS: readonly (readonly [x: number, y: number, groundY: number])[] = [
+  [-32, -39, 6],
+  [23, -34, 10],
+]
 /** The middle of the passage rock's crack, art px from the `pedra-passagem` foot, and the floor in front of it. */
 const PASSAGE_CRACK_X = 2
 const PASSAGE_CRACK_Y = -32
@@ -337,6 +342,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'torch', x: TORCH_FLAME_X, y: TORCH_FLAME_Y },
     { kind: 'torchGround', x: 0, y: TORCH_GROUND_Y },
   ],
+  // A Lavra's open mouth (#184): a lantern on each post; the boarded mouth's (`mina-boca_fechada`) are out.
+  'mina-boca': MOUTH_LANTERNS.flatMap(([x, y, groundY]): PieceLight[] => [
+    { kind: 'lantern', x, y },
+    { kind: 'lanternGround', x, y: groundY },
+  ]),
   // The village's street lamp: the lit lantern on top, its pool round the foot.
   poste: [
     { kind: 'lantern', x: LAMP_GLASS_X, y: LAMP_GLASS_Y },

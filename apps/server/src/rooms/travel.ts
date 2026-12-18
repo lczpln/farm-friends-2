@@ -1,4 +1,14 @@
-import { checkTravel, MAP_ID, MAP_SPAWN, type GameMap, type PlayerDoc, type TravelReply, type Vec2 } from '@ff2/shared'
+import {
+  checkTravel,
+  doorRefusal,
+  enterMineFromVillage,
+  MAP_ID,
+  MAP_SPAWN,
+  type GameMap,
+  type PlayerDoc,
+  type TravelReply,
+  type Vec2,
+} from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import { isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -6,7 +16,8 @@ import type { WorldMaps } from './worldMaps'
 /**
  * A player asks to go through a door of the map they are on. Allowed when they stand at it: their doc now says
  * they are on the other map, at the spawn the door names (the room then lets them go without saving where they
- * stood). Returns the reply to send, or undefined for a malformed request.
+ * stood). A door may have a rule of its own: the mine's mouth stays boarded until the mine letter is read (#184), and
+ * through it the player starts on the first floor. Returns the reply to send, or undefined for a malformed request.
  */
 export function travelThroughDoor(
   doc: PlayerDoc,
@@ -17,7 +28,8 @@ export function travelThroughDoor(
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const target = checkTravel(from, request.door, at, maps.spawnOf)
-  if (typeof target === 'string') return { door: request.door, mapId: null }
+  if (typeof target === 'string' || doorRefusal(doc, request.door)) return { door: request.door, mapId: null }
+  if (target.mapId === MAP_ID.mine) enterMineFromVillage(doc)
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
   return { door: request.door, mapId: target.mapId }
 }
