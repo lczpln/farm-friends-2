@@ -2,7 +2,7 @@ import { FIGHT_KIND, type Fish } from './catalogue'
 
 /**
  * The fishing fight, minigame C "Ritmo" (Lucas, 2026-12-07; docs/design/fishing-balance.md "Minigame: rhythm"): a ring
- * closes toward a circle, tap when it touches. One hook bar starts by the fish's stars, drains every second, rises on
+ * closes toward a circle, tap when it touches. One hook bar starts by the fish's stars, drains outside feints, rises on
  * a good tap and drops on a miss, a late beat or a tapped feint. Full: landed. Empty: the fish gets away.
  *
  * The fight is a pure function of the fish, a seed and the tap times, so the server replays exactly what the player
@@ -25,7 +25,9 @@ export const NIBBLE_DOUBLE_BEAT = 0.45
 export const STRIKE_ODDS = 0.3
 export const STRIKE_PAUSE_MS: readonly [min: number, max: number] = [800, 1400]
 export const STRIKE_BEAT = 0.55
-/** jump: feints, a red ring that must not be tapped. */
+/** Red rings test restraint. Jump fish specialise in them, other fish ease them in from two stars. */
+export const FEINT_ODDS_BY_STARS: readonly number[] = [0, 0, 0.05, 0.07, 0.09, 0.1]
+export const FEINT_MIN_CLOSE_MS = 750
 export const JUMP_FEINT_ODDS = 0.25
 /** vanish: the ring fades out from this ring size on, in this share of beats. */
 export const VANISH_ODDS = 0.4
@@ -190,7 +192,7 @@ export class RhythmFight {
 
   /** Drains the bar up to `timeMs`; false when it ran empty on the way (the fish got away then). */
   private drain(timeMs: number): boolean {
-    const lost = this.drainPerMs * (timeMs - this.nowMs)
+    const lost = this.beat.feint ? 0 : this.drainPerMs * (timeMs - this.nowMs)
     if (lost >= this.hook) {
       this.end(FIGHT_STATE.lost, this.nowMs + this.hook / this.drainPerMs)
       return false
@@ -220,7 +222,6 @@ export class RhythmFight {
     const { kind, stars, fight } = this.fish
     this.tapped = false
     const fair = this.hook >= FEINT_MIN_HOOK
-    const feint = fair && kind === FIGHT_KIND.jump && this.random() < JUMP_FEINT_ODDS
     let cue = false
     if (this.random() < (TEMPO_CHANGE_ODDS_BY_STARS[stars] ?? 0)) {
       const spread = TEMPO_SPREAD_PER_STAR * stars
@@ -230,7 +231,8 @@ export class RhythmFight {
     }
     let beat = fight.beatS * this.tempo
     if (kind === FIGHT_KIND.heavy) beat *= 1 + HEAVY_DRIFT * triangle(index / HEAVY_SWELL_BEATS)
-    if (kind === FIGHT_KIND.nibble && this.random() < NIBBLE_DOUBLE_ODDS) {
+    const double = kind === FIGHT_KIND.nibble && this.random() < NIBBLE_DOUBLE_ODDS
+    if (double) {
       beat *= NIBBLE_DOUBLE_BEAT
       cue = true
     }
@@ -240,8 +242,21 @@ export class RhythmFight {
       beat *= STRIKE_BEAT
       cue = true
     }
-    const vanish = kind === FIGHT_KIND.vanish && !feint && this.random() < VANISH_ODDS
-    return { index, startMs, gapMs, closeMs: Math.round(beat * MS_PER_S), feint, vanish, cue }
+    const vanish = kind === FIGHT_KIND.vanish && this.random() < VANISH_ODDS
+    const closeMs = Math.round(beat * MS_PER_S)
+    const odds = kind === FIGHT_KIND.jump ? JUMP_FEINT_ODDS : (FEINT_ODDS_BY_STARS[stars] ?? 0)
+    // Give every red ring a normal lead-in and keep it clear of the fish's other tricks.
+    const feint =
+      fair &&
+      index > 0 &&
+      !this.beat.feint &&
+      !double &&
+      !gapMs &&
+      !vanish &&
+      closeMs >= FEINT_MIN_CLOSE_MS &&
+      odds > 0 &&
+      this.random() < odds
+    return { index, startMs, gapMs, closeMs, feint, vanish, cue }
   }
 }
 

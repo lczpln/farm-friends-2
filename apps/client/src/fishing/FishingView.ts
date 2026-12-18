@@ -127,8 +127,9 @@ export class FishingView {
     const ring = fight.ringAt(timeMs)
     if (ring !== null && fight.beat !== this.tappedBeat) {
       const alpha = fight.beat.vanish && ring < VANISH_FROM_RING ? FIGHT_VIEW.vanishAlpha : 1
-      g.lineStyle(FIGHT_VIEW.ringWidth, this.ringColour(fight.beat), alpha)
-      g.strokeCircle(cx, cy, Math.max(1, Math.round(ring * ringRadius)))
+      const radius = Math.max(1, Math.round(ring * ringRadius))
+      if (fight.beat.feint) this.drawFeint(cx, cy, radius)
+      else g.lineStyle(FIGHT_VIEW.ringWidth, colours.ring, alpha).strokeCircle(cx, cy, radius)
     }
 
     const left = cx - bar.width / 2
@@ -295,8 +296,14 @@ export class FishingView {
     }
   }
 
-  private ringColour(beat: Beat): number {
-    if (beat.feint) return FIGHT_VIEW.colours.feint
-    return FIGHT_VIEW.colours.ring
+  /** A cream dash stays readable even when the red ring crosses dark water or grass. */
+  private drawFeint(cx: number, cy: number, radius: number): void {
+    const { colours, ringWidth, targetWidth } = FIGHT_VIEW
+    const g = this.screen
+    g.lineStyle(ringWidth + 2 * targetWidth, colours.barBack).strokeCircle(cx, cy, radius)
+    g.lineStyle(ringWidth, colours.feint).strokeCircle(cx, cy, radius)
+    g.fillStyle(colours.barBack).fillCircle(cx, cy, 4 * ringWidth)
+    g.fillStyle(colours.feint).fillCircle(cx, cy, 4 * ringWidth - targetWidth)
+    g.fillStyle(colours.ring).fillRect(cx - 2 * ringWidth, cy - targetWidth, 4 * ringWidth, ringWidth)
   }
 }

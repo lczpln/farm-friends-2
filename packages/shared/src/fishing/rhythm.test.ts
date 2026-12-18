@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FISH, type Fish } from './catalogue'
 import {
   FEINT_MIN_HOOK,
+  FEINT_MIN_CLOSE_MS,
   FIGHT_STATE,
   HOOK_MISS,
   HOOK_START_BY_STARS,
@@ -82,17 +83,64 @@ describe('rhythm fight', () => {
     expect(fight.tap(at + 5)).toBe(TAP_RESULT.ignored)
   })
 
-  it('never feints while the hook bar is under half (no unwinnable beat when low)', () => {
-    const fish = fishOf('dourado')
-    for (const seed of SEEDS) {
+  it.each(FISH)('keeps $id feints readable and separate from special beats', (fish) => {
+    let seen = 0
+    for (let seed = 0; seed < 200; seed++) {
       const fight = new RhythmFight(fish, seed)
+      let previousRed = false
       while (fight.state === FIGHT_STATE.fighting) {
-        const startHook = fight.hook
-        const { startMs, gapMs, closeMs, feint } = fight.beat
-        if (feint) expect(startHook).toBeGreaterThanOrEqual(FEINT_MIN_HOOK)
+        const { startMs, gapMs, closeMs, feint, vanish } = fight.beat
+        if (feint) {
+          seen++
+          expect(startMs).toBeGreaterThan(0)
+          expect(previousRed || vanish).toBe(false)
+          expect(gapMs).toBe(0)
+          expect(closeMs).toBeGreaterThanOrEqual(FEINT_MIN_CLOSE_MS)
+          expect(fight.hook).toBeGreaterThanOrEqual(FEINT_MIN_HOOK)
+          const before = fight.hook
+          fight.advanceTo(startMs + 100)
+          expect(fight.hook).toBe(before)
+          fight.advanceTo(startMs + closeMs)
+          expect(fight.hook).toBe(before)
+          expect(fight.clean).toBe(true)
+        } else {
+          fight.tap(startMs + gapMs + Math.round(closeMs * (1 - RING_TARGET)))
+          fight.advanceTo(startMs + gapMs + closeMs)
+        }
+        previousRed = feint
+      }
+    }
+    expect(seen > 0).toBe(fish.stars >= 2)
+  })
+
+  it('keeps low bars free of feints, even after the opening beat', () => {
+    for (const fish of FISH) {
+      const fight = new RhythmFight(fish, 42)
+      for (let i = 0; i < 40; i++) {
+        expect(fight.beat.feint).toBe(false)
+        fight.hook = FEINT_MIN_HOOK
+        const { startMs, gapMs, closeMs } = fight.beat
         fight.advanceTo(startMs + gapMs + closeMs)
       }
     }
+  })
+
+  it('charges a tapped feint once and resumes drain on the next ring', () => {
+    const fight = new RhythmFight(fishOf('dourado'), 1)
+    for (let i = 0; i < 100 && !fight.beat.feint; i++) {
+      fight.hook = 0.9
+      fight.advanceTo(fight.beat.startMs + fight.beat.closeMs)
+    }
+    expect(fight.beat.feint).toBe(true)
+    const before = fight.hook
+    const { startMs, closeMs } = fight.beat
+    expect(fight.tap(startMs + 100)).toBe(TAP_RESULT.feint)
+    expect(fight.tap(startMs + 200)).toBe(TAP_RESULT.ignored)
+    fight.advanceTo(startMs + closeMs)
+    expect(fight.hook).toBeCloseTo(before - HOOK_MISS)
+    fight.advanceTo(startMs + closeMs + 50)
+    expect(fight.hook).toBeLessThan(before - HOOK_MISS)
+    expect(fight.clean).toBe(false)
   })
 
   it('makes jump fish feint and strike fish pause when the bar is high', () => {
