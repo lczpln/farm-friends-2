@@ -169,7 +169,8 @@ export const PASSAGE_BREAK_FEEL = {
   /** The strain's steps, px sideways, one per `strainStepMs`. */
   strainSteps: [0, -1, 1, -1, 1, 0].map((px) => atDensity(px)),
   strainStepMs: 27,
-  flashMs: 60,
+  /** Two frames at 20 fps (critic r2: the break must read stronger than a blow's 50 ms). */
+  flashMs: 100,
   flashColour: 0xffffff,
   /** The rock's pieces sink this far into the hole as they fade, and shrink to this scale. */
   fallPx: atDensity(10),
