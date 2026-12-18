@@ -111,11 +111,11 @@ function takenCells(farm: PlacementFarm, map: GameMap, layout: FarmLayout, movin
   return taken
 }
 
-/** Whether a cell lies within GATE_CLEAR_TILES (Chebyshev) of the gate to the village. */
+/** Whether a cell lies within GATE_CLEAR_TILES (Chebyshev) of the farm gate, out to the trail (#337). */
 function isNearGate(map: GameMap, cell: Cell): boolean {
   return map.doors.some(
     (door) =>
-      door.targetMap === MAP_ID.village &&
+      door.targetMap === MAP_ID.trail &&
       cellsUnder(door.area).some(
         (gate) => Math.max(Math.abs(gate.u - cell.u), Math.abs(gate.v - cell.v)) <= GATE_CLEAR_TILES,
       ),

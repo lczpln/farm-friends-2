@@ -57,6 +57,8 @@ export interface WorldDebugApi {
   mineRocks(): { id: number; ore: string; u: number; v: number }[]
   /** The floor's passage rock: its foot and whether the stair is open (mine, #183); null on the deepest floor. */
   minePassage(): { u: number; v: number; open: boolean } | null
+  /** The trail's doors by name, with their middles (trail, #337). */
+  trailDoors(): { name: string; u: number; v: number }[]
 }
 
 declare global {
@@ -89,6 +91,8 @@ export interface WorldDebugSource {
   mineRocks?: () => { id: number; ore: string; u: number; v: number }[]
   /** The floor's passage rock (mine, #183). */
   minePassage?: () => { u: number; v: number; open: boolean } | null
+  /** The trail's doors (trail, #337). */
+  trailDoors?: () => { name: string; u: number; v: number }[]
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -155,6 +159,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     mineRocks: () => source.mineRocks?.() ?? [],
     minePassage: () => source.minePassage?.() ?? null,
+    trailDoors: () => source.trailDoors?.() ?? [],
     forgeButtonOnPage: () => {
       const at = source.forgeButton?.()
       return at ? screenToPage(game, at) : null

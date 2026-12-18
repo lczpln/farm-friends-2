@@ -312,13 +312,15 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   }
 
   /**
-   * The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. The owner
-   * goes to the village; a visitor goes home to their own farm (#168).
+   * The gate: anyone standing at it may go (their own doc says where they arrive); then they leave the room. Both go
+   * out to the trail (#337): the owner at their own gate, a visitor in front of this farm's gate.
    */
   private onTravel(client: FarmClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const home = farmer !== undefined && !farmer.owner
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, home)
+    const visiting = farmer !== undefined && !farmer.owner ? this.state.farmName : undefined
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
+      visiting,
+    })
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 

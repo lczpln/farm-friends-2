@@ -3,6 +3,9 @@ import {
   FARM_ROOM_JOIN_PATH,
   isFarmSeatReply,
   isOnOtherMapReply,
+  isTrailSeatReply,
+  TRAIL_ROOM_JOIN_PATH,
+  type TrailGate,
   PROTOCOL_HEADER,
   PROTOCOL_VERSION,
   ROOMS_WS_PATH,
@@ -24,7 +27,8 @@ export class JoinRoomError extends Error {
 
 /** A seat taken, or the server saying the player is on another map (the game opens that map instead). */
 export type JoinedRoom =
-  { room: Room; onMap?: undefined; farmMap?: FarmMapFile } | { room?: undefined; onMap: MapId; farmMap?: undefined }
+  | { room: Room; onMap?: undefined; farmMap?: FarmMapFile; gates?: TrailGate[] }
+  | { room?: undefined; onMap: MapId; farmMap?: undefined; gates?: undefined }
 
 /**
  * Takes a seat in a room: the game server's route reads the session cookie and picks the room, then the room's
@@ -40,14 +44,17 @@ async function joinRoomAt(path: string, request: object): Promise<JoinedRoom> {
   if (!response.ok) throw new JoinRoomError(response.status)
   const answer: unknown = await response.json()
   if (isOnOtherMapReply(answer)) return { onMap: answer.onMap }
-  // A farm seat comes with the map the farm is played on; the village's is the seat alone.
+  // A farm seat comes with the map the farm is played on, a trail seat with the gates its map is built from (#337);
+  // the village's is the seat alone.
   const farmMap = isFarmSeatReply(answer) ? answer.farmMap : undefined
-  const seat = (isFarmSeatReply(answer) ? answer.seat : answer) as SeatReservation
+  const gates = isTrailSeatReply(answer) ? answer.gates : undefined
+  const wrapped = isFarmSeatReply(answer) || isTrailSeatReply(answer)
+  const seat = (wrapped ? answer.seat : answer) as SeatReservation
   const room = await new Client(`${window.location.origin}${ROOMS_WS_PATH}`).consumeSeatReservation(seat)
   // A dropped connection reconnects on its own to the same seat (Colyseus); the farm session sends again what the
   // server missed, so nothing is queued meanwhile.
   room.reconnection.maxEnqueuedMessages = QUEUED_WHILE_DROPPED
-  return { room, farmMap }
+  return { room, farmMap, gates }
 }
 
 /** One's own farm room, or in dev builds a farm by name. */
@@ -58,6 +65,11 @@ export function joinFarmRoom(request: JoinFarmRequest = {}): Promise<JoinedRoom>
 /** A copy of a mine floor with room: the first floor, or in dev builds the one asked for (`?mina=`). */
 export function joinMineRoom(request: JoinMineRequest = {}): Promise<JoinedRoom> {
   return joinRoomAt(MINE_ROOM_JOIN_PATH, request)
+}
+
+/** The player's own trail (#337): a room of their own, with the gates its map is built from. */
+export function joinTrailRoom(): Promise<JoinedRoom> {
+  return joinRoomAt(TRAIL_ROOM_JOIN_PATH, {})
 }
 
 /** A copy of Vila do Sino with room. */

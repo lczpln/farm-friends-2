@@ -1,0 +1,487 @@
+import {
+  buildTrailMap,
+  doorCentre,
+  FARM_MSG,
+  farmOfGateDoor,
+  GroundTileset,
+  loadTiledMap,
+  readGround,
+  TRAIL_GATE_KIND,
+  TRAIL_MAP,
+  vec2,
+  wildSheetOf,
+  worldToTile,
+  type CharacterLook,
+  type CorrectMessage,
+  type DocMessage,
+  type GameMap,
+  type Ground,
+  type GroundTilesetData,
+  type MapDoor,
+  type MapTilesets,
+  type TilesetFile,
+  type TrailGate,
+} from '@ff2/shared'
+import type { Room } from '@colyseus/sdk'
+import Phaser from 'phaser'
+import { GameAudio } from '../audio/GameAudio'
+import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, TRAIL_MAP_KEY, TRAIL_TILESETS } from '../constants/assets'
+import { SOUND } from '../constants/audio'
+import { FARM_REFRESH_MS } from '../constants/farm'
+import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
+import { ACTION_KEYS } from '../constants/input'
+import { ACTION, type ActionId } from '../constants/interaction'
+import { RECONNECT_AFTER_MS } from '../constants/net'
+import { SCENE_KEY } from '../constants/scenes'
+import { TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
+import { PAPER_PANEL_KEY } from '../constants/ui'
+import { DebugOverlay } from '../debug/DebugOverlay'
+import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { reportClientError } from '../debug/errorReporter'
+import { exposeWorldDebugApi } from '../debug/worldDebugApi'
+import { Player } from '../entities/Player'
+import { createBagView } from '../farm/bagViews'
+import { CameraPan } from '../input/CameraPan'
+import { KeyboardDirection } from '../input/KeyboardDirection'
+import { listenForTaps } from '../input/TapToWalk'
+import { ActionBubbles } from '../interaction/ActionBubbles'
+import type { ChosenAction } from '../interaction/Interactable'
+import { Interactions } from '../interaction/Interactions'
+import { ClockSync } from '../net/ClockSync'
+import { listenForFriends } from '../net/FriendNotices'
+import { joinTrailRoom } from '../net/joinRoom'
+import { onRoomMessage } from '../net/onRoomMessage'
+import { reloadIfOutdated } from '../net/outdatedClient'
+import { ownFarmer } from '../net/ownFarmer'
+import { ownFarmerName } from '../net/ownFarmerName'
+import { parseLook } from '../net/parseLook'
+import { PositionReporter } from '../net/PositionReporter'
+import { requestTravelReply } from '../net/requestTravel'
+import { waitForDoc } from '../net/roomLoad'
+import { FriendBook } from '../state/FriendBook'
+import { GameClock } from '../state/GameClock'
+import { PlayerStore } from '../state/PlayerStore'
+import { GateTags } from '../trail/GateTags'
+import { BagPanel } from '../ui/BagPanel'
+import { FarmHud } from '../ui/FarmHud'
+import { FarmerPin } from '../ui/FarmerPin'
+import { friendRefusalText } from '../ui/friends/friendRefusal'
+import { GiftFlow } from '../ui/friends/GiftFlow'
+import { Toast } from '../ui/kit/Toast'
+import { MapLoading } from '../ui/MapLoading'
+import { showNameCard } from '../ui/NameCard'
+import { createPaperPanelTexture } from '../ui/paperPanelTexture'
+import { FarmerGhost } from '../world/FarmerGhost'
+import { GroundLayer } from '../world/GroundLayer'
+import type { GroundShadows } from '../world/GroundShadows'
+import { OcclusionCutout } from '../world/OcclusionCutout'
+import { OcclusionFade } from '../world/OcclusionFade'
+import { createPieceLayer } from '../world/PieceLayer'
+import { pieceCoversPoint } from '../world/pieceOpacity'
+import { doorOfTarget, fadeToMap, sceneOfMap } from '../world/travel'
+import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { WorldLighting } from '../world/WorldLighting'
+import { WorldWalker } from '../world/WorldWalker'
+import { startFarmVisit } from './farmVisit'
+
+/** What the room said on joining: the player's own doc, where they stand, and the gates the trail is built from. */
+interface Arrival {
+  doc: DocMessage
+  x: number
+  y: number
+  look: CharacterLook
+  gates: TrailGate[]
+}
+
+/**
+ * The trail (#337): the corridor out of every farm gate, built at run time from the player's own gates (theirs,
+ * their friends', the day's suggested neighbours), the same map the server walks them on. Their own gate leads home,
+ * a friend's lets them in to visit, a suggested neighbour's only asks to be friends (Lucas 2026-12-18), and the road
+ * at the village's latitude leads into Vila do Sino. A room of their own: nobody else walks it.
+ */
+export class TrailScene extends Phaser.Scene {
+  private map!: GameMap
+  private gates: TrailGate[] = []
+  private room: Room | undefined
+  private store!: PlayerStore
+  private player!: Player
+  private walker: WorldWalker | undefined
+  private reporter!: PositionReporter
+  private interactions!: Interactions
+  private bubbles!: ActionBubbles
+  private pan!: CameraPan
+  private hud!: FarmHud
+  private farmerPin!: FarmerPin
+  private bag!: BagPanel
+  private gifts!: GiftFlow
+  private toast!: Toast
+  private occlusion!: OcclusionFade
+  private farmerGhost!: FarmerGhost
+  private lighting!: WorldLighting
+  private shadows!: GroundShadows
+  private audio!: GameAudio
+  private gateTags!: GateTags
+  /** Set once the room let the player through a door: its closing is then expected. */
+  private leaving = false
+  /** A friend request on its way from a gate: a second tap waits for it. */
+  private asking = false
+  private loading!: MapLoading
+
+  constructor() {
+    super(SCENE_KEY.trail)
+  }
+
+  create(): void {
+    this.leaving = false
+    this.asking = false
+    this.walker = undefined
+    this.loading = new MapLoading(this)
+    void this.connect()
+  }
+
+  /** Joins the player's trail room, then lays the map built from its gates behind the loading hen. */
+  private async connect(): Promise<void> {
+    const loading = this.loading
+    let room: Room | undefined
+    let sync: ClockSync | undefined
+    let arrival: Arrival
+    let clock: GameClock
+    try {
+      const joined = await joinTrailRoom()
+      // The server says the player is not on the trail (e.g. they went home in another tab).
+      if (joined.onMap) {
+        this.scene.start(sceneOfMap(joined.onMap))
+        return
+      }
+      loading.reached('joined')
+      room = joined.room
+      clock = new GameClock()
+      sync = new ClockSync(room, clock)
+      const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
+      arrival = { doc: first, x: me.x, y: me.y, look: parseLook(me.look), gates: joined.gates ?? [] }
+    } catch (error) {
+      sync?.stop()
+      void room?.leave()
+      if (reloadIfOutdated(error, this, loading)) return
+      console.error('[trail] could not join the trail room', error)
+      loading.offline()
+      this.time.delayedCall(RECONNECT_AFTER_MS, () => {
+        loading.retrying()
+        void this.connect()
+      })
+      return
+    }
+    if (!this.scene.isActive()) {
+      sync.stop()
+      void room.leave()
+      return
+    }
+    loading.reached('doc')
+    this.room = room
+    sync.seed(arrival.doc.serverTime)
+    this.store = new PlayerStore(arrival.doc.doc, clock)
+    room.onLeave(() => this.onConnectionLost())
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      sync.stop()
+      void room.leave()
+      this.room = undefined
+    })
+    this.build(arrival)
+    loading.built()
+    await this.player.ready.catch((error: unknown) => console.error('[trail] the farmer could not be dressed', error))
+    if (!this.scene.isActive()) return
+    loading.finish(
+      () => {
+        showNameCard(this, TRAIL_NAME)
+        this.hud.arrived()
+      },
+      () => this.audio.play(SOUND.mapReady),
+    )
+  }
+
+  private onConnectionLost(): void {
+    if (this.leaving || !this.scene.isActive()) return
+    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
+  }
+
+  /** The trail's map from the room's gates, with the same builder and tilesets as the server's (shared). */
+  private layTrail(gates: readonly TrailGate[]): Ground {
+    const tilesets: MapTilesets = {
+      ground: this.cache.json.get(TRAIL_TILESETS.ground.key) as TilesetFile,
+      pieces: this.cache.json.get(TRAIL_TILESETS.pieces.key) as TilesetFile,
+    }
+    const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
+    const tiled = buildTrailMap(gates, tilesets, tileset)
+    // The ground layer reads its map from the tilemap cache: the built map goes there, replacing the last trail's.
+    if (this.cache.tilemap.exists(TRAIL_MAP_KEY)) this.cache.tilemap.remove(TRAIL_MAP_KEY)
+    this.cache.tilemap.add(TRAIL_MAP_KEY, { format: Phaser.Tilemaps.Formats.TILED_JSON, data: tiled })
+    const problems: string[] = []
+    const ground = readGround(tiled, tileset, problems)
+    if (problems.length > 0) throw new Error(`trail ground:\n- ${problems.join('\n- ')}`)
+    this.map = loadTiledMap(tiled)
+    this.gates = [...gates]
+    return ground
+  }
+
+  private build(arrival: Arrival): void {
+    const room = this.room!
+    const ground = this.layTrail(arrival.gates)
+    new GroundLayer(this, TRAIL_MAP_KEY, ground, GROUND_TILESET_TEXTURE_KEY)
+    const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
+    this.shadows = shadows
+    this.lighting = new WorldLighting(this, litGroundOfMap(this.map), DEBUG_LIGHT_MINUTE)
+    this.lighting.addPieceLights(pieceImages)
+    this.player = new Player(
+      this,
+      vec2(arrival.x, arrival.y),
+      this.map.collision,
+      arrival.look,
+      this.store.doc.tools.tiers,
+    )
+    this.lighting.carry(this.player.sprite)
+    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
+    this.farmerGhost = new FarmerGhost(this, this.player.sprite)
+    this.gateTags = new GateTags(this, this.map)
+    this.reporter = new PositionReporter(room)
+    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
+      this.reporter.corrected(at)
+      this.player.placeAt(at.x, at.y)
+    })
+    this.interactions = new Interactions(
+      this.map,
+      pieceImages,
+      (door) => this.doorActionOf(door),
+      TRAIL_GATE_BUBBLE_LIFT_PX,
+    )
+    // The trail's woods and rocks are its walls, nobody's to cut: only its gates and road answer a tap.
+    for (const piece of this.map.pieces) if (wildSheetOf(piece.piece)) this.interactions.removePiece(piece.id)
+    this.bubbles = new ActionBubbles(this, {
+      onChoose: (choice) => this.onAction(choice),
+      topInset: () => this.hud.bottom,
+    })
+    this.audio = new GameAudio(this)
+    this.audio.load([...TRAIL_UI_SOUNDS])
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
+    this.gifts = new GiftFlow({
+      scene: this,
+      bag: () => this.bag,
+      doc: () => this.store.doc,
+      now: () => this.store.now(),
+      toast: () => this.toast,
+      play: (id) => this.audio.play(id),
+    })
+    this.hud = new FarmHud(this, this.store, {
+      playerName: () => ownFarmerName(this.room),
+      play: (id, semitones) => this.audio.play(id, semitones),
+      onMenuOpen: () => {
+        this.bag.close()
+        this.bubbles.close()
+      },
+      visit: (farm) => startFarmVisit(this, farm),
+      gift: (name) => this.gifts.start(name),
+      canGift: () => this.gifts.canGift(),
+    })
+    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.toast = new Toast(this)
+    listenForFriends(
+      this,
+      room,
+      (text, icon) => this.hud.notify(this.toast, text, icon),
+      (id) => this.audio.play(id),
+      () => this.bag.pulseButton(),
+    )
+    // A gift (#195) or a reconnect: the room sends the doc again.
+    onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => {
+      Object.assign(this.store.doc, message.doc)
+      this.store.changed()
+    })
+    this.time.addEvent({
+      delay: FARM_REFRESH_MS,
+      loop: true,
+      callback: () => this.hud.updateEnergy(this.store.now()),
+    })
+
+    const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
+    this.walker.snapCamera()
+    const walker = this.walker
+    this.farmerPin = new FarmerPin(
+      this,
+      this.player.sprite,
+      () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+      () => {
+        this.audio.play(SOUND.tap)
+        walker.recentre()
+      },
+    )
+    this.pan = new CameraPan(
+      this,
+      (over) => !this.startsOnUi(over),
+      () => {
+        this.walker?.stopFollowing()
+        this.bubbles.close()
+      },
+      (dx, dy) => this.walker?.panBy(dx, dy),
+    )
+    const onResize = (size: Phaser.Structs.Size) => this.cameras.main.setSize(size.width, size.height)
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize))
+    if (this.input.keyboard) {
+      for (const name of ACTION_KEYS) this.input.keyboard.addKey(name).on('down', () => this.openNearest())
+    }
+    listenForTaps(this, (worldX, worldY, over) => this.onTap(worldX, worldY, over))
+
+    new DebugOverlay(this, this.map)
+    exposeWorldDebugApi(this.game, this, {
+      player: this.player,
+      bubbles: this.bubbles,
+      walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
+      otherPlayers: () => [],
+      lighting: () => this.lighting.state(),
+      bagCell: (index) => this.bag.cellCentre(index),
+      bagTab: (index) => this.bag.tabCentre(index),
+      trailDoors: () =>
+        this.map.doors.map((door) => {
+          const centre = doorCentre(door)
+          return { name: door.name, u: centre.x, v: centre.y }
+        }),
+    })
+  }
+
+  /** What a gate offers: home, the village, a friend's farm to visit, or only a friend request (a suggestion). */
+  private doorActionOf(door: MapDoor): ActionId {
+    const gate = this.gateOfDoor(door.name)
+    if (!gate) return ACTION.travel
+    return gate.kind === TRAIL_GATE_KIND.suggested ? ACTION.befriend : ACTION.visit
+  }
+
+  private gateOfDoor(doorName: string): TrailGate | undefined {
+    const farm = farmOfGateDoor(doorName)
+    return farm === null ? undefined : this.gates.find((gate) => gate.farm === farm)
+  }
+
+  override update(_time: number, deltaMs: number): void {
+    if (!this.room || !this.walker) return
+    try {
+      this.step(deltaMs)
+    } catch (error) {
+      reportClientError(error)
+    }
+  }
+
+  private step(deltaMs: number): void {
+    this.walker!.update(deltaMs)
+    this.farmerPin.update(this.time.now)
+    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
+    this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.gateTags.update(this.player.position, this.bubbles.isOpen)
+    this.lighting.update(this.store.now())
+    this.hud.updateClock(this.lighting.hour.minute)
+    this.shadows.update(this.lighting.hour.minute)
+  }
+
+  private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
+    return over.some(
+      (o) =>
+        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.gifts.owns(o) || this.farmerPin.owns(o),
+    )
+  }
+
+  /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
+  private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.bag.isOpen) {
+      this.bag.close()
+      return
+    }
+    if (this.hud.isMenuOpen) {
+      this.hud.closeMenu()
+      return
+    }
+    if (this.bubbles.isOpen) {
+      this.bubbles.close()
+      return
+    }
+    const tile = worldToTile(worldX, worldY, vec2())
+    this.bubbles.show(this.interactions.at(tile, over))
+    this.audio.play(SOUND.bubbles)
+  }
+
+  private openNearest(): void {
+    const target = this.interactions.nearest(this.player.position)
+    if (!target) return
+    this.bubbles.show(target)
+    this.audio.play(SOUND.bubbles)
+  }
+
+  private onAction(choice: ChosenAction): void {
+    this.audio.play(SOUND.tap)
+    const door = doorOfTarget(this.map, choice.target)
+    if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
+    else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
+    else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
+  }
+
+  /** Walks to the door; the room lets the player through (home, the village, or a friend's farm to visit). */
+  private goThrough(door: MapDoor): void {
+    const room = this.room
+    if (!room || !this.walker) return
+    this.walkToDoor(door, () => {
+      void requestTravelReply(room, door.name).then((reply) => {
+        if (!this.scene.isActive()) return
+        if (!reply?.mapId) {
+          this.audio.play(SOUND.denied)
+          return
+        }
+        this.leaving = true
+        if (reply.visit !== undefined) startFarmVisit(this, reply.visit)
+        else fadeToMap(this, reply.mapId)
+      })
+    })
+  }
+
+  /**
+   * A suggested neighbour's gate (Lucas 2026-12-18): walk up to it and ask its owner to be friends, the same request
+   * as the friends sheet's Pedir; going in waits for their yes.
+   */
+  private befriendAt(door: MapDoor): void {
+    const gate = this.gateOfDoor(door.name)
+    if (!gate || this.asking) return
+    this.walkToDoor(door, () => void this.askFriendship(gate.owner))
+  }
+
+  private async askFriendship(owner: string): Promise<void> {
+    this.asking = true
+    try {
+      const reply = await FriendBook.of(this.game).request(owner)
+      if (!this.scene.isActive()) return
+      this.audio.play(SOUND.confirm)
+      const text =
+        reply.outcome === 'amigos'
+          ? FRIENDS_TEXT.alreadyFriends(reply.name)
+          : reply.outcome === 'aceito'
+            ? FRIENDS_TEXT.nowFriends(reply.name)
+            : FRIENDS_TEXT.sentTo(reply.name)
+      const icon = reply.outcome === 'enviado' ? FRIENDS_ICON.request : FRIENDS_ICON.friend
+      this.hud.notify(this.toast, text, icon)
+    } catch (error) {
+      if (!this.scene.isActive()) return
+      this.audio.play(SOUND.denied)
+      this.hud.notify(this.toast, friendRefusalText(error), FRIENDS_ICON.friends)
+    } finally {
+      this.asking = false
+    }
+  }
+
+  /** Walks to a step inside the trail from the door's middle (a gate's middle is its two posts), then `then`. */
+  private walkToDoor(door: MapDoor, then: () => void): void {
+    const centre = doorCentre(door)
+    const inside = door.name === TRAIL_MAP.villageDoor ? -1 : 1
+    this.walker?.walkTo(centre.x, centre.y + inside, () => {
+      this.reporter.report(this.player.position, this.player.facing, false)
+      then()
+    })
+  }
+}

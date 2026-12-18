@@ -149,16 +149,9 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
 
   private onTravel(client: TrailClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(
-      this.deps.store,
-      this.deps.maps,
-      this.map,
-      client.userData,
-      farmer,
-      message,
-      false,
-      (farm) => this.friendFarms.has(farm),
-    )
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
+      isFriendFarm: (farm) => this.friendFarms.has(farm),
+    })
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }
 
@@ -172,14 +165,16 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
   }
 
   /**
-   * Where the doc left them on the trail, when this trail still has free ground there (gates come and go as friends
-   * do); else in front of their own gate.
+   * Where a door put them (the spawn it named, #337), else where the doc left them on the trail when this trail still
+   * has free ground there (gates come and go as friends do); else in front of their own gate.
    */
   private arrivalOf(location: Location): Vec2 {
+    const home = this.map.spawns.get(TRAIL_MAP.fromFarmSpawn)!
+    if (location.mapId !== MAP_ID.trail) return home
+    if (location.spawn !== undefined) return this.map.spawns.get(location.spawn) ?? home
     const { x, y } = location
     const free = !this.map.collision.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)
-    if (location.mapId === MAP_ID.trail && free) return { x, y }
-    return this.map.spawns.get(TRAIL_MAP.fromFarmSpawn)!
+    return free ? { x, y } : home
   }
 }
 

@@ -33,6 +33,7 @@ import {
   type GroundPolygon,
   type GroundTilesetData,
   type TiledMap,
+  isTrailSpawnName,
 } from '@ff2/shared'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -75,6 +76,13 @@ for (const [id, map] of maps) {
     if (!atlasFrames.has(piece.piece)) problems.push(`${id}: piece "${piece.piece}" is not in the atelier atlas`)
   }
   for (const door of map.doors) {
+    // The trail is built at run time from the player's gates (#337): only its spawn names are fixed.
+    if (door.targetMap === MAP_ID.trail) {
+      if (!isTrailSpawnName(door.targetSpawn)) {
+        problems.push(`${id}: door "${door.name}" leads to unknown trail spawn "${door.targetSpawn}"`)
+      }
+      continue
+    }
     // A door into the mine leads to every band's map (the floor picks one): each must have the spawn.
     const files = door.targetMap === MAP_ID.mine ? MINE_MAP_FILES : [door.targetMap]
     for (const file of files) {

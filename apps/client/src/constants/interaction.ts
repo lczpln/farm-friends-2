@@ -42,10 +42,14 @@ export const ACTION = {
   forgeOrder: 'forge-order',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
-  /** Go through a door to another map (the farm gate leads to the village and back). */
+  /** Go through a door to another map (the farm gate and the village's lead out to the trail, #337). */
   travel: 'travel',
-  /** A visitor at a friend's gate goes home to their own farm (#168). */
+  /** A visitor at a friend's gate goes back out to the trail (#168, #337). */
   goHome: 'go-home',
+  /** A friend's gate on the trail: go in to visit their farm (#337). */
+  visit: 'visit',
+  /** A suggested neighbour's gate on the trail: only ask to be friends (Lucas 2026-12-18, #337). */
+  befriend: 'befriend',
   /** Pay the garden sign by the gate: the fence grows a step (#139). */
   growGarden: 'grow-garden',
   /** Open the newest unread letter in the mailbox (#289). */
@@ -155,6 +159,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'go-home': 'Voltar',
+  visit: 'Visitar',
+  befriend: 'Adicionar',
   'grow-garden': 'Aumentar',
   'read-letter': 'Ler',
   letters: 'Cartas',
@@ -201,6 +207,9 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
+  // The friends list's own Visitar arrow and friends icon (#166, #165).
+  visit: 'seta-direita',
+  befriend: 'amigos',
   'grow-garden': 'cerca',
   'read-letter': 'carta',
   letters: 'carta',
