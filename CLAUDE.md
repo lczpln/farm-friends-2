@@ -86,7 +86,7 @@ it was drawn by the same artist as that house.
   `maps/` at build, `scenes/AssetVersionPlugin` rewrites each url): a cache can never mix an old atlas png with a new json.
 - Export cache (Lucas 2026-12-16): atelier's `art/.cache/export` + `blobs` live on the orphan branch `art-cache`, never on
   main, no LFS. `pnpm art:export` restores it first (shallow fetch), so a fresh container draws only what changed. After an
-  export of art that is on main, `pnpm art:export --publish-cache` prunes and force-pushes it as one commit (tools/lib/artCache.ts).
+  export of art that is on main, `pnpm art:export --publish-cache` force-pushes it as one commit: the union of the restored cache and this run, never pruned, and refused (`ArtCacheShrinkError`) if it holds >10% fewer jobs than the restored head (tools/lib/artCache.ts).
   Skip the restore with `--no-cache-restore`. Add to `.gitignore` nothing: `art/.cache/` stays ignored.
   One art export at a time (the coordinator hands out the slot). The publish is a force-with-lease on the head the restore
   fetched: if another agent published meanwhile it restores their cache and exports again, never overwriting it.

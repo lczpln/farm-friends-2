@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { StaleArtCacheError, publishArtCache, restoreArtCache } from './artCache'
+import { ArtCacheShrinkError, StaleArtCacheError, publishArtCache, restoreArtCache } from './artCache'
 
 const run = (cwd: string, ...args: string[]): void => void execFileSync('git', args, { cwd, stdio: 'ignore' })
 
@@ -39,5 +39,29 @@ describe('art export cache branch', () => {
     expect(existsSync(join(second.cache, 'export', 'one.job'))).toBe(true)
     expect(existsSync(join(second.cache, 'pieces', 'one'))).toBe(false)
     publishArtCache(second.root, second.cache, head)
+  })
+
+  it('keeps the restored jobs when a run adds one, and refuses a publish that lost most of them', () => {
+    const remote = mkdtempSync(join(tmpdir(), 'art-cache-remote-'))
+    run(remote, 'init', '--bare')
+    const full = checkout(remote, 'full')
+    for (let i = 0; i < 20; i++) writeFileSync(join(full.cache, 'export', `job${i}`), String(i))
+    publishArtCache(full.root, full.cache, null)
+
+    // A run that touched one new job after a restore publishes the union, not just its own job.
+    const next = checkout(remote, 'next')
+    const head = restoreArtCache(next.root, next.cache)
+    writeFileSync(join(next.cache, 'export', 'new.job'), 'new')
+    publishArtCache(next.root, next.cache, head)
+    const check = checkout(remote, 'check')
+    restoreArtCache(check.root, check.cache)
+    for (const name of ['full.job', 'job19', 'new.job'])
+      expect(existsSync(join(check.cache, 'export', name))).toBe(true)
+
+    // A cache that lost most of its jobs (a prune, a partial restore) is refused.
+    const latest = restoreArtCache(next.root, next.cache)
+    for (const name of readdirSync(join(next.cache, 'export'))) rmSync(join(next.cache, 'export', name))
+    writeFileSync(join(next.cache, 'export', 'only.job'), 'x')
+    expect(() => publishArtCache(next.root, next.cache, latest)).toThrow(ArtCacheShrinkError)
   })
 })
