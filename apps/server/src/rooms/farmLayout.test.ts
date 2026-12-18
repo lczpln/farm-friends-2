@@ -55,7 +55,7 @@ function groundOf(farm: ReturnType<typeof farmOn>): CollisionGrid {
 }
 
 /** A free grass spot in front of the house, clear of the gate, the garden and the wild things on both maps. */
-const OPEN_SPOT: Vec2 = { x: 20, y: 28.5 }
+const OPEN_SPOT: Vec2 = { x: 23, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
   it('moves the well: its new foot is kept, the ground blocks there and frees its old spot', () => {

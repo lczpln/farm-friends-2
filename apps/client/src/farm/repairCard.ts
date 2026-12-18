@@ -1,5 +1,5 @@
 import { REPAIRS, REPAIRS_SOON, type RepairId, type RepairsView } from '@ff2/shared'
-import { REPAIR_NAMES, REPAIR_TEXT } from '../constants/repairs'
+import { REPAIR_NAMES, REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
 
 /** A repair's next level as its paper shows it: réis, wood, stone and Tio's working hours. */
 export interface RepairCost {
@@ -16,7 +16,7 @@ export interface RepairCard {
   cost: RepairCost | null
   /** The cost is out of the player's Nível: shown faint. */
   greyed: boolean
-  /** The line under the cost (Tio's, "Nível 13", "Em breve"); null on a friend's farm, where only the name shows. */
+  /** The line under the cost (what the level brings, then Tio's or "Nível 13"; or "Em breve"); null on a friend's farm, where only the name shows. */
   line: string | null
 }
 
@@ -32,6 +32,8 @@ export function repairCardOf(repair: RepairId, view: RepairsView, reader: Repair
   const next = REPAIRS[repair][view.levels[repair] ?? 0]
   if (!next) return { name, cost: null, greyed: false, line: REPAIR_TEXT.done }
   const cost = { reis: next.reis, wood: next.wood, stone: next.stone, hours: next.hours }
-  if (reader.nivel < next.nivel) return { name, cost, greyed: true, line: REPAIR_TEXT.nivel(next.nivel) }
-  return { name, cost, greyed: false, line: REPAIR_TEXT.tio }
+  const brings = REPAIR_UNLOCK_TEXT[next.unlocks]
+  const withBrings = (line: string) => (brings ? `${brings} ${line}` : line)
+  if (reader.nivel < next.nivel) return { name, cost, greyed: true, line: withBrings(REPAIR_TEXT.nivel(next.nivel)) }
+  return { name, cost, greyed: false, line: withBrings(REPAIR_TEXT.tio) }
 }

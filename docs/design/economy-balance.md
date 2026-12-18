@@ -72,7 +72,7 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 | Utility animal | Level | Where | Réis | Upkeep / day | What for |
 |---|---|---|---|---|---|
-| Cachorro | 4 | Casinha (com a cerca) | 0 | 7 | filhote do cachorro do Tio Cedinho; guarda contra ladrão |
+| Cachorro | 4 | Casinha (conserto do Tio) | 0 | 7 | filhote do cachorro do Tio Cedinho; guarda contra ladrão |
 | Gato | 8 | Celeiro | 450 | 11 | afasta ratos do celeiro |
 | Cavalo | 15 | Estábulo | 33.500 | 337 | anda 1,6× mais rápido; viagens a amigos longe |
 
@@ -137,7 +137,7 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 | Repair | Level | Réis | Wood | Stone | Mané's time |
 |---|---|---|---|---|---|
-| cerca (dog) | 8 | 3.500 | 30 | 0 | 2 h |
+| casinha do cachorro (dog) | 8 | 3.500 | 30 | 0 | 2 h |
 | ponte | 18 | 44.000 | 50 | 40 | 8 h |
 | monjolo | 13 | 18.000 | 40 | 60 | 4 h |
 | forno | 16 | 30.000 | 30 | 100 | 6 h |
@@ -278,7 +278,7 @@ waiting awake. Energy costs stay as decided (2/1/2). See section 3 for what it c
 With good care one young per species per week fills the shelter for free, so buying animals is the start, not a
 treadmill. Bought feed takes 30 % of the produce; pasture and home-made hay cost only work (design 6h). Bees need no
 feed and boost nearby fruit trees and sunflowers. Neglect only stops production (decided). Payback 6–17 days.
-The dog is a free pup from Tio Cedinho (cerca repair); its training (alert 1–5, petiscos) is a sink that also protects
+The dog is a free pup from Tio Cedinho (doghouse repair; Lucas 2026-12-18: the first repair is the doghouse itself, no fence); its training (alert 1–5, petiscos) is a sink that also protects
 against theft. The horse is the dearest utility (2 DAY with stable), worth it for players with far friends.
 
 **Fruit trees.** A sapling pays back in 3–5 weeks (fruit only in season, about half the year) and then produces for

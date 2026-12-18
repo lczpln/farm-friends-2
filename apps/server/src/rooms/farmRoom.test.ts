@@ -1113,7 +1113,7 @@ describe('farm room', () => {
       const visitor = await newFarmer('Vizinha', 'Sítio da Vizinha')
       const doc = store.getPlayer(owner.id)!
       const well = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.well)!
-      const spot = { x: 20, y: 28.5 }
+      const spot = { x: 23, y: 32.5 }
       doc.location = { mapId: 'farm', ...spot }
       const refusals: string[] = []
       let room = await joinRoom(owner.cookie)

@@ -234,7 +234,7 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v22).builds).toEqual([])
   })
 
-  it('upgrades a version 23 doc: a done repair is level 1 and a working one is a job (#271)', () => {
+  it('upgrades a version 23 doc: a done repair is level 1 (the fence is the doghouse now) and a working one is a job (#271)', () => {
     const v23: Record<string, unknown> = {
       ...playedDoc(),
       v: 23,
@@ -245,7 +245,7 @@ describe('upgradePlayerDoc', () => {
       },
     }
     const doc = upgradePlayerDoc(v23)
-    expect(doc.repairs).toEqual({ cerca: 1 })
+    expect(doc.repairs).toEqual({ casinha: 1 })
     expect(doc.builds).toEqual([
       { id: 1, what: { repair: 'ponte', level: 1 }, place: null, startedAt: 99, readyAt: 99, helpers: [] },
     ])

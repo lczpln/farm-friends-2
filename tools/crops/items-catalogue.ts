@@ -132,7 +132,7 @@ export const OFFSPRING_EVERY_DAYS = 7 // with good care, one young per species p
 type UtilityAnimal = readonly [name: string, level: number, shelter: string, days: number, upkeep: number, what: string]
 /** [name, level, shelter, DAY all-in, upkeep DAY per day, what it does] */
 export const UTILITY_ANIMALS: readonly UtilityAnimal[] = [
-  ['Cachorro', 4, 'Casinha (com a cerca)', 0.0, 0.01, 'filhote do cachorro do Tio Cedinho; guarda contra ladrão'],
+  ['Cachorro', 4, 'Casinha (conserto do Tio)', 0.0, 0.01, 'filhote do cachorro do Tio Cedinho; guarda contra ladrão'],
   ['Gato', 8, 'Celeiro', 0.2, 0.005, 'afasta ratos do celeiro'],
   ['Cavalo', 15, 'Estábulo', 2.0, 0.02, 'anda 1,6× mais rápido; viagens a amigos longe'],
 ]

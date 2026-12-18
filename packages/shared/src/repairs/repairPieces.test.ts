@@ -16,7 +16,7 @@ import {
 
 describe('repair pieces', () => {
   it('names the repair of each look and the look of each level', () => {
-    expect(repairOfFrame('cerca-quebrada')).toBe(REPAIR_ID.cerca)
+    expect(repairOfFrame('casinha-cachorro_quebrada')).toBe(REPAIR_ID.casinha)
     expect(repairOfFrame('ponte_restaurada')).toBe(REPAIR_ID.ponte)
     expect(repairOfFrame('casa-pedra')).toBeUndefined()
     expect(repairFrame(REPAIR_ID.ponte, 0)).toBe('ponte_ruina')
@@ -31,11 +31,11 @@ describe('repair pieces', () => {
       spawn: { mapId: 'farm', x: 1, y: 1 },
       now: 0,
     })
-    doc.repairs = { cerca: 1 }
+    doc.repairs = { casinha: 1 }
     doc.builds = [
       { id: 1, what: { repair: REPAIR_ID.ponte, level: 1 }, place: null, startedAt: 0, readyAt: 100, helpers: [] },
     ]
-    expect(repairsView(doc, 50)).toEqual({ levels: { cerca: 1 }, working: REPAIR_ID.ponte })
+    expect(repairsView(doc, 50)).toEqual({ levels: { casinha: 1 }, working: REPAIR_ID.ponte })
     expect(repairsView(doc, 100).working).toBeNull()
     expect(parseRepairsView(JSON.stringify(repairsView(doc, 50)))).toEqual(repairsView(doc, 50))
     expect(parseRepairsView('not json')).toEqual({ levels: {}, working: null })

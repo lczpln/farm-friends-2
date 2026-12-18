@@ -1,7 +1,7 @@
 {
  "id": "casinha-cachorro",
  "label": "casinha do cachorro",
- "note": "The guard dog doghouse (#193, art/models/casinha-cachorro.py): a plank house with a tiled gable roof, an arched door facing the eye and a water bowl. It appears beside the farmhouse when the fence repair is done (#192).",
+ "note": "The guard dog doghouse (#193, art/models/casinha-cachorro.py): a plank house with a tiled gable roof, an arched door facing the eye and a water bowl. It appears beside the farmhouse when Tio Cedinho repairs it (#192); preset Quebrada is the repair target on the map (#272, Lucas 2026-12-18): the first repair is the doghouse itself.",
  "glb": {
   "file": "models/casinha-cachorro.glb",
   "unit": 2,
@@ -45,6 +45,12 @@
     "color": "@agua",
     "amplitude": 0
    }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
   }
  },
  "polish": {
@@ -57,5 +63,13 @@
    "axis": "tones",
    "why": "casinha pequena em 3 tons por material (polish tones 3), plana de propósito como os adereços pequenos (caixote, barril, caçamba)"
   }
- ]
+ ],
+ "presets": {
+  "Inteira": {},
+  "Quebrada": {
+   "glb": {
+    "file": "models/casinha-cachorro-quebrada.glb"
+   }
+  }
+ }
 }

@@ -36,29 +36,32 @@ function farm(overrides: { level?: number; reis?: number; wood?: number; stone?:
 describe('ordering a repair', () => {
   it('takes exactly the table`s réis, wood and stone and starts one job of its hours', () => {
     const doc = farm({ reis: 10_000, wood: 40, stone: 5 })
-    const row = REPAIRS[REPAIR_ID.cerca][0]!
-    expect(orderRepair(doc, REPAIR_ID.cerca, at(10), true)).toBeNull()
+    const row = REPAIRS[REPAIR_ID.casinha][0]!
+    expect(orderRepair(doc, REPAIR_ID.casinha, at(10), true)).toBeNull()
     expect(doc.wallet.reis).toBe(10_000 - row.reis)
     expect(countOf(doc.inventory, MATERIAL_ID.lenha)).toBe(40 - row.wood)
     expect(countOf(doc.inventory, MATERIAL_ID.pedra)).toBe(5 - row.stone)
     expect(doc.builds).toHaveLength(1)
-    expect(doc.builds[0]).toMatchObject({ what: { repair: 'cerca', level: 1 }, readyAt: at(10) + row.hours * HOUR_MS })
+    expect(doc.builds[0]).toMatchObject({
+      what: { repair: 'casinha', level: 1 },
+      readyAt: at(10) + row.hours * HOUR_MS,
+    })
   })
 
   it('refuses each way it can fail, changing nothing', () => {
     const rich = farm()
-    expect(checkOrderRepair(rich, REPAIR_ID.cerca, false)).toBe(REPAIR_REFUSAL.away)
+    expect(checkOrderRepair(rich, REPAIR_ID.casinha, false)).toBe(REPAIR_REFUSAL.away)
     for (const soon of REPAIRS_SOON) expect(checkOrderRepair(rich, soon, true)).toBe(REPAIR_REFUSAL.soon)
-    expect(checkOrderRepair(farm({ level: 7 }), REPAIR_ID.cerca, true)).toBe(REPAIR_REFUSAL.level)
-    expect(checkOrderRepair(farm({ reis: 3_499 }), REPAIR_ID.cerca, true)).toBe(REPAIR_REFUSAL.coins)
-    expect(checkOrderRepair(farm({ wood: 29 }), REPAIR_ID.cerca, true)).toBe(REPAIR_REFUSAL.wood)
+    expect(checkOrderRepair(farm({ level: 7 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.level)
+    expect(checkOrderRepair(farm({ reis: 3_499 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.coins)
+    expect(checkOrderRepair(farm({ wood: 29 }), REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.wood)
     expect(checkOrderRepair(farm({ stone: 39 }), REPAIR_ID.ponte, true)).toBe(REPAIR_REFUSAL.stone)
     const busy = farm()
     startBuild(busy, BUILD_ID.silo, null, at(10))
-    expect(checkOrderRepair(busy, REPAIR_ID.cerca, true)).toBe(REPAIR_REFUSAL.busy)
+    expect(checkOrderRepair(busy, REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.busy)
     const poor = farm({ wood: 5 })
     const before = { reis: poor.wallet.reis, wood: countOf(poor.inventory, MATERIAL_ID.lenha) }
-    expect(orderRepair(poor, REPAIR_ID.cerca, at(10), true)).toBe(REPAIR_REFUSAL.wood)
+    expect(orderRepair(poor, REPAIR_ID.casinha, at(10), true)).toBe(REPAIR_REFUSAL.wood)
     expect({ reis: poor.wallet.reis, wood: countOf(poor.inventory, MATERIAL_ID.lenha) }).toEqual(before)
     expect(poor.builds).toEqual([])
   })
@@ -80,8 +83,8 @@ describe('ordering a repair', () => {
 
   it('refuses a repair already at its top level', () => {
     const doc = farm()
-    doc.repairs[REPAIR_ID.cerca] = 1
-    expect(checkOrderRepair(doc, REPAIR_ID.cerca, true)).toBe(REPAIR_REFUSAL.done)
+    doc.repairs[REPAIR_ID.casinha] = 1
+    expect(checkOrderRepair(doc, REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.done)
     doc.repairs[REPAIR_ID.bica] = 3
     expect(checkOrderRepair(doc, REPAIR_ID.bica, true)).toBe(REPAIR_REFUSAL.done)
   })

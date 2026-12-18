@@ -8,7 +8,7 @@ import { repairLevelOf } from './repairs'
  * interiors, so its upgrades keep the 3x3 frame). The "Em breve" repairs (`REPAIRS_SOON`) have only their broken look.
  */
 export const REPAIR_FRAMES: Readonly<Partial<Record<RepairId, readonly string[]>>> = {
-  [REPAIR_ID.cerca]: ['cerca-quebrada', 'cerca-curta'],
+  [REPAIR_ID.casinha]: ['casinha-cachorro_quebrada', 'casinha-cachorro'],
   [REPAIR_ID.ponte]: ['ponte_ruina', 'ponte_restaurada'],
   [REPAIR_ID.estufa]: ['estufa_quebrada', 'estufa_restaurada'],
   [REPAIR_ID.bica]: ['bica_quebrada', 'bica_nivel1', 'bica_nivel2', 'bica_nivel3'],

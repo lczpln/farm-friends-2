@@ -1,19 +1,19 @@
 import { REPAIR_ID, REPAIRS, type RepairsView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { REPAIR_TEXT } from '../constants/repairs'
+import { REPAIR_TEXT, REPAIR_UNLOCK_TEXT } from '../constants/repairs'
 import { repairCardOf } from './repairCard'
 
 const NONE: RepairsView = { levels: {}, working: null }
 
 describe('repairCardOf', () => {
-  it('shows the next level of the table with the Tio line when the Nível reaches it', () => {
-    const cerca = REPAIRS.cerca[0]!
-    const card = repairCardOf(REPAIR_ID.cerca, NONE, { owner: true, nivel: cerca.nivel })
+  it('shows the next level of the table, what it brings and the Tio line when the Nível reaches it', () => {
+    const casinha = REPAIRS.casinha[0]!
+    const card = repairCardOf(REPAIR_ID.casinha, NONE, { owner: true, nivel: casinha.nivel })
     expect(card).toEqual({
-      name: 'Cerca',
-      cost: { reis: cerca.reis, wood: cerca.wood, stone: cerca.stone, hours: cerca.hours },
+      name: 'Casinha do cachorro',
+      cost: { reis: casinha.reis, wood: casinha.wood, stone: casinha.stone, hours: casinha.hours },
       greyed: false,
-      line: REPAIR_TEXT.tio,
+      line: `${REPAIR_UNLOCK_TEXT[casinha.unlocks]} ${REPAIR_TEXT.tio}`,
     })
   })
 
@@ -22,7 +22,7 @@ describe('repairCardOf', () => {
     const card = repairCardOf(REPAIR_ID.ponte, NONE, { owner: true, nivel: ponte.nivel - 1 })
     expect(card.greyed).toBe(true)
     expect(card.cost?.reis).toBe(ponte.reis)
-    expect(card.line).toBe(REPAIR_TEXT.nivel(ponte.nivel))
+    expect(card.line).toBe(`${REPAIR_UNLOCK_TEXT[ponte.unlocks]} ${REPAIR_TEXT.nivel(ponte.nivel)}`)
   })
 
   it('shows only the name and "Em breve" for a repair of the beta', () => {
@@ -43,13 +43,13 @@ describe('repairCardOf', () => {
   })
 
   it('says Tio is at it while its job runs', () => {
-    const card = repairCardOf(REPAIR_ID.cerca, { levels: {}, working: REPAIR_ID.cerca }, { owner: true, nivel: 99 })
+    const card = repairCardOf(REPAIR_ID.casinha, { levels: {}, working: REPAIR_ID.casinha }, { owner: true, nivel: 99 })
     expect(card).toMatchObject({ cost: null, line: REPAIR_TEXT.working })
   })
 
   it('shows a visitor the name only', () => {
-    expect(repairCardOf(REPAIR_ID.cerca, NONE, { owner: false })).toEqual({
-      name: 'Cerca',
+    expect(repairCardOf(REPAIR_ID.casinha, NONE, { owner: false })).toEqual({
+      name: 'Casinha do cachorro',
       cost: null,
       greyed: false,
       line: null,
