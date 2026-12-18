@@ -1,0 +1,122 @@
+/*
+ * Shared by the landing site and the wiki: tokens, reset, paper, icon sheet cells and the footer. Pictures are atelier
+ * exports at density 2 (1 image px = 1 art px), drawn at a whole number of screen px per image px (pixelScale.ts).
+ */
+:root {
+  color-scheme: light;
+  --grama: #909e4d;
+  --grama-escura: #6f7d36;
+  --ceu: #819ca7;
+  --papel-claro: #ffe2c7;
+  --contorno: #30140f;
+  --tabua-escura: #723018;
+  --vantagem: #3f6b1f;
+  --desafio: #8a2c17;
+  --nota: #351913;
+  --sombra: rgba(48, 20, 15, 0.35);
+  --k: 1;
+  --icone-k: 1;
+  --icon-cell: 32;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --icone-k: 2;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--grama);
+  color: var(--contorno);
+  font:
+    600 17px/1.5 Nunito,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Paper ---------- */
+.papel {
+  border: 12px solid transparent;
+  border-image: url('/arte/hud-aviso-papel.png') 12 fill / 12px round;
+  filter: drop-shadow(0 3px 0 var(--sombra));
+}
+
+.icone {
+  flex: none;
+  width: calc(var(--icon-cell) * var(--icone-k) * 1px);
+  height: calc(var(--icon-cell) * var(--icone-k) * 1px);
+  background: url('/arte/icones.png') no-repeat;
+  background-size: calc(var(--icon-sheet-w, 0) * var(--icone-k) * 1px)
+    calc(var(--icon-sheet-h, 0) * var(--icone-k) * 1px);
+  background-position: calc(var(--icon-x, 0) * -1 * var(--icone-k) * 1px)
+    calc(var(--icon-y, 0) * -1 * var(--icone-k) * 1px);
+  image-rendering: pixelated;
+}
+
+.rodape {
+  padding: 16px;
+  background: var(--tabua-escura);
+  color: var(--papel-claro);
+  text-align: center;
+  font-size: 14px;
+}
+
+.rodape small {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

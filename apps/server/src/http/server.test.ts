@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import {
   defaultStarterLook,
   GAME_PATH,
+  WIKI_PATH,
   HASHED_ASSETS_DIR,
   isBiome,
   isInBlock,
@@ -209,12 +210,14 @@ describe('HTTP server', () => {
     expect([farmTaken.status, await farmTaken.json()]).toEqual([409, { error: 'nome-em-uso' }])
     expect((await farm(second, 'Sítio Bonito')).status).toBe(201)
   })
-  it('serves the site at / and the game at /jogar/, caching only hashed build files for long', async () => {
+  it('serves the site at /, the wiki at /wiki/ and the game at /jogar/, caching only hashed build files for long', async () => {
     const root = await mkdtemp(join(tmpdir(), 'ff2-front-'))
     const site = join(root, 'site')
     const game = join(root, 'game')
     for (const dir of [site, game]) await mkdir(join(dir, HASHED_ASSETS_DIR), { recursive: true })
+    await mkdir(join(site, 'wiki'), { recursive: true })
     await writeFile(join(site, 'index.html'), 'site')
+    await writeFile(join(site, 'wiki', 'index.html'), 'wiki')
     await writeFile(join(game, 'index.html'), 'game')
     await writeFile(join(game, HASHED_ASSETS_DIR, 'main-AbC123xy.js'), 'code')
     await mkdir(join(game, 'assets'), { recursive: true })
@@ -224,6 +227,9 @@ describe('HTTP server', () => {
     const home = await request(server, 'GET', '/')
     expect([await home.text(), home.headers.get('cache-control')]).toEqual(['site', 'no-cache'])
     expect(await (await request(server, 'GET', GAME_PATH)).text()).toBe('game')
+    expect(await (await request(server, 'GET', WIKI_PATH)).text()).toBe('wiki')
+    const bareWiki = await fetch(`${server.url}${WIKI_PATH.slice(0, -1)}`, { redirect: 'manual' })
+    expect([bareWiki.status, bareWiki.headers.get('location')]).toEqual([301, WIKI_PATH])
     const bundle = await request(server, 'GET', `${GAME_PATH}${HASHED_ASSETS_DIR}/main-AbC123xy.js`)
     expect(bundle.headers.get('cache-control')).toContain('immutable')
     const art = await request(server, 'GET', `${GAME_PATH}assets/pecas.png`)

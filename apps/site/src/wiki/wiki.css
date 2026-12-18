@@ -1,0 +1,781 @@
+/*
+ * The wiki page: the home page's look (wood planks, paper, the game's icons and bitmap font) with tables and cards for
+ * the game's numbers. Motion steps (steps()) like the game, whole-pixel moves only; prefers-reduced-motion turns it off
+ * (base.css). Every wiki class starts with wk-.
+ */
+@import '../base.css';
+@import '../scene.css';
+
+:root {
+  --papel: #f4cda5;
+  --tabua: #bb6d39;
+  --suave: #6b3a22;
+  --icone-k: 1;
+}
+
+.wk-tabua {
+  border: 12px solid transparent;
+  border-image: url('/arte/ui-cartao.png') 12 fill / 12px round;
+  color: var(--papel-claro);
+  filter: drop-shadow(0 3px 0 rgba(48, 20, 15, 0.4));
+}
+
+.wk-nome,
+.wk-chip,
+.wk-alto,
+.wk-clima,
+.wk-lucro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sem-quebra {
+  white-space: nowrap;
+}
+
+/* ---------- Header ---------- */
+.wk-topo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--ceu) 0 18%, var(--grama) 18%);
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  height: auto;
+  min-height: min(82svh, 680px);
+  padding: calc(env(safe-area-inset-top) + 16px) 12px 20px;
+}
+
+.wk-topo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  background: linear-gradient(transparent, rgba(48, 20, 15, 0.25));
+  pointer-events: none;
+}
+
+.wk-marca {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.wk-marca a {
+  pointer-events: auto;
+}
+
+.wk-logo {
+  animation: cair 900ms steps(9) both;
+}
+
+@keyframes cair {
+  0% {
+    transform: translateY(-140%);
+  }
+  60% {
+    transform: translateY(6%);
+  }
+  80% {
+    transform: translateY(-3%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.wk-placa {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 2px 10px 4px;
+  animation: aparecer 400ms steps(4) 700ms both;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.wk-boas {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 640px);
+  padding: 0 6px 4px;
+  animation: subir 500ms steps(5) 900ms both;
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.wk-boas p {
+  margin: 0.3em 0 0.6em;
+}
+
+.wk-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+}
+
+.wk-busca input {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  outline: none;
+}
+
+.wk-busca:focus-within {
+  outline: 3px dashed var(--tabua-escura);
+  outline-offset: 3px;
+}
+
+.wk-busca button {
+  display: none;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wk-busca.tem button {
+  display: block;
+}
+
+.wk-boas .wk-contagem {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--suave);
+}
+
+/* ---------- Index ---------- */
+.wk-indice {
+  position: relative;
+  z-index: 5;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--tabua-escura);
+  border-block: 3px solid var(--contorno);
+}
+
+.wk-indice ul {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+}
+
+.wk-indice li[hidden] {
+  display: none;
+}
+
+.wk-indice a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px 6px 6px;
+  background: var(--papel);
+  border: 2px solid var(--contorno);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wk-indice a:hover .icone,
+.wk-carta:hover .icone,
+.wk-chip:hover .icone {
+  animation: pular 500ms steps(2) infinite;
+}
+
+@keyframes pular {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.wk-indice a:focus-visible,
+.wk-botao:focus-visible {
+  outline: 3px dashed var(--papel-claro);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .wk-indice {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* ---------- Sections ---------- */
+.wk-principal {
+  display: grid;
+  gap: 40px;
+  padding: 34px 14px 48px;
+  background: var(--grama);
+}
+
+.wk-secao {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  scroll-margin-top: 70px;
+}
+
+.wk-secao[hidden],
+.wk-marco[hidden] {
+  display: none;
+}
+
+.wk-cabeca {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px 0 6px;
+  min-height: 50px;
+}
+
+.wk-titulo {
+  display: block;
+}
+
+.wk-titulo canvas {
+  display: block;
+}
+
+.wk-papel {
+  padding: 2px 8px 8px;
+}
+
+.wk-papel h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.4em 0 0.3em;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.wk-papel p {
+  margin: 0.4em 0;
+}
+
+.wk-pontos {
+  margin: 0.3em 0;
+  padding-left: 1.2em;
+}
+
+.wk-pontos li {
+  margin: 0.2em 0;
+}
+
+.wk-nota {
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.wk-dois {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+
+/* ---------- Buttons ---------- */
+.wk-ferramentas,
+.wk-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.wk-botao {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--papel);
+  border: 2px solid var(--contorno);
+  box-shadow: 0 3px 0 rgba(48, 20, 15, 0.35);
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wk-botao[aria-pressed='true'] {
+  background: var(--tabua);
+  color: var(--papel-claro);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.wk-botao:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ---------- Medal ---------- */
+.wk-medalha {
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 44px;
+  height: 44px;
+  background: url('/arte/hud-medalha.png') 0 0 / 44px 44px;
+  image-rendering: pixelated;
+  color: var(--papel-claro);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 var(--contorno);
+}
+
+.wk-medalha small {
+  margin-bottom: -2px;
+  font-size: 9px;
+  opacity: 0.9;
+}
+
+/* ---------- Timeline ---------- */
+.wk-marcos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk-marco {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.wk-marco.fora-da-faixa {
+  display: none;
+}
+
+.buscando .wk-marco.fora-da-faixa {
+  display: grid;
+}
+
+.wk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.wk-chip {
+  padding: 2px 8px 2px 2px;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Crop cards ---------- */
+.wk-culturas {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk-carta {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+  box-shadow: 0 3px 0 rgba(48, 20, 15, 0.35);
+  transition: transform 90ms steps(2);
+}
+
+.wk-carta:hover {
+  transform: translateY(-3px);
+}
+
+.wk-alto b {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.wk-alto .wk-medalha {
+  margin-left: auto;
+}
+
+.wk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wk-stats div {
+  display: grid;
+  padding: 3px 5px;
+  background: var(--papel);
+  border: 1px solid rgba(48, 20, 15, 0.35);
+}
+
+.wk-stats small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--suave);
+}
+
+.wk-stats strong {
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.wk-lucro {
+  font-size: 14px;
+}
+
+.wk-barra {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  background: var(--papel);
+  border: 2px solid var(--contorno);
+}
+
+.wk-barra i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--w, 0) * 1%);
+  background: var(--vantagem);
+}
+
+.wk-clima {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.wk-gotas,
+.wk-chuva,
+.wk-estrelinhas {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- Quality ---------- */
+.wk-estrelas {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+
+.wk-estrela {
+  display: grid;
+  justify-items: center;
+  min-height: 64px;
+  padding: 6px 8px;
+  text-align: center;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+}
+
+.wk-estrela b {
+  font-size: 17px;
+}
+
+.wk-x {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--vantagem);
+}
+
+/* ---------- Tables ---------- */
+.wk-rolar {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th {
+  padding: 6px 8px;
+  border-bottom: 2px solid var(--contorno);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: left;
+  color: var(--tabua-escura);
+  white-space: nowrap;
+}
+
+td {
+  padding: 6px 8px;
+  border-bottom: 1px dashed rgba(48, 20, 15, 0.3);
+  vertical-align: middle;
+}
+
+td.n,
+th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.wk-xp {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+/* ---------- Footer, top button ---------- */
+.rodape small {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.wk-subir {
+  position: fixed;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: url('/arte/hud-medalha.png') 0 0 / 48px 48px;
+  image-rendering: pixelated;
+  color: var(--papel-claro);
+  font-size: 20px;
+  font-weight: 900;
+  text-decoration: none;
+  text-shadow: 0 2px 0 var(--contorno);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --icone-k: 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .wk-subir {
+    display: none;
+  }
+}
+
+/* A phone shows each table row as a labelled block, so nothing scrolls sideways. */
+@media (max-width: 600px) {
+  table {
+    font-size: 14px;
+  }
+
+  .wk-compacta thead {
+    display: none;
+  }
+
+  .wk-compacta tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-block: 8px;
+    border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
+  }
+
+  .wk-compacta tr::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .wk-compacta td {
+    order: 3;
+    padding: 1px 12px 1px 0;
+    border: 0;
+  }
+
+  .wk-compacta td:first-child {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 50%;
+    padding-right: 8px;
+  }
+
+  .wk-compacta td:last-child {
+    order: 1;
+    margin-left: auto;
+    max-width: 55%;
+    text-align: end;
+    padding-right: 0;
+    font-size: 14px;
+  }
+
+  .wk-compacta td:nth-child(5) {
+    flex-basis: 100%;
+    order: 4;
+  }
+
+  .wk-empilha thead {
+    display: none;
+  }
+
+  .wk-empilha tr {
+    display: grid;
+    padding-block: 8px;
+    border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
+  }
+
+  .wk-empilha td {
+    display: flow-root;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 2px 0 2px 7.5em;
+    border: 0;
+    text-align: start;
+  }
+
+  .wk-empilha td::before {
+    content: attr(data-l);
+    float: inline-start;
+    width: 7em;
+    margin-inline-start: -7.5em;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--tabua-escura);
+  }
+
+  .wk-empilha td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .wk-empilha td:first-child::before {
+    display: none;
+  }
+
+  .wk-empilha td:empty {
+    display: none;
+  }
+}
+
+.wk-busca input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The metal of a forge tier, before its cost. */
+.wk-ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid var(--contorno);
+  background: var(--metal, var(--papel));
+}
+
+.wk-ponto-1 {
+  --metal: #b0652f;
+}
+
+.wk-ponto-2 {
+  --metal: #c3ccd6;
+}
+
+.wk-ponto-3 {
+  --metal: #e0b030;
+}
+
+/* The section chips run past the edge: a fade says there is more to scroll. */
+.wk-indice::after {
+  content: '';
+  position: sticky;
+  right: 0;
+  display: block;
+  float: right;
+  width: 28px;
+  height: 100%;
+  margin-top: -100%;
+  background: linear-gradient(90deg, transparent, var(--tabua-escura));
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .wk-indice::after {
+    display: none;
+  }
+}
+
+/* The Reis coin after a price: sits on the text line, a little apart from the figure. */
+.wk-preco {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.wk-moeda {
+  --icone-k: 0.5;
+}
+
+.wk-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

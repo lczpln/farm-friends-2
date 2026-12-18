@@ -1,0 +1,78 @@
+/** Weeds, rocks and trees, read from the wild sheets and the tree rules. */
+import {
+  BIG_ROCK_PICKAXE_TIER,
+  BIG_TREE_AXE_TIER,
+  MATERIALS,
+  STUMP_TREE_SEED_ODDS,
+  TREE_PLANT_ENERGY,
+  TREE_PLANT_SPACING,
+  TREE_SEED_GROW_MS,
+  TREE_SEED_SAPLING_AT_MS,
+  TREE_SEED_SPROUT_AT_MS,
+  TREE_STUMP_REGROW_MS,
+  TREE_STUMP_SAPLING_AT_MS,
+  TWIGS_REGROW_MS,
+  WEEDS_SEED_ODDS,
+  WILD_FRAME,
+  wildSheetOf,
+  type WildTool,
+} from '@ff2/shared'
+
+/** One map frame of each kind the wiki lists, in the order shown. */
+export const WILD_KINDS = [
+  { key: 'weeds', frame: WILD_FRAME.weeds, icon: 'capim' },
+  { key: 'twigs', frame: WILD_FRAME.twigs, icon: 'lenha' },
+  { key: 'smallTree', frame: WILD_FRAME.smallTree, icon: 'tora' },
+  { key: 'bigTree', frame: 'arvore', icon: 'tora' },
+  { key: 'stump', frame: WILD_FRAME.stump, icon: 'tora' },
+  { key: 'smallRock', frame: WILD_FRAME.smallRock, icon: 'pedra' },
+  { key: 'bigRock', frame: WILD_FRAME.bigRock, icon: 'pedra' },
+] as const
+export type WildKey = (typeof WILD_KINDS)[number]['key']
+
+export interface WildRow {
+  key: WildKey
+  icon: string
+  tool: WildTool | null
+  minTier: number
+  hits: number
+  energyPerHit: number
+  dropName: string
+  dropMin: number
+  dropMax: number
+}
+
+export function wildRows(): WildRow[] {
+  return WILD_KINDS.flatMap(({ key, frame, icon }) => {
+    const sheet = wildSheetOf(frame)
+    if (!sheet) return []
+    return [
+      {
+        key,
+        icon,
+        tool: sheet.tool,
+        minTier: sheet.minTier,
+        hits: sheet.hits,
+        energyPerHit: sheet.energyPerHit,
+        dropName: MATERIALS.find((material) => material.id === sheet.drops.itemId)?.name ?? sheet.drops.itemId,
+        dropMin: sheet.drops.min,
+        dropMax: sheet.drops.max,
+      },
+    ]
+  })
+}
+
+export const wildFacts = {
+  bigTreeTier: BIG_TREE_AXE_TIER,
+  bigRockTier: BIG_ROCK_PICKAXE_TIER,
+  stumpRegrowMs: TREE_STUMP_REGROW_MS,
+  stumpSaplingAtMs: TREE_STUMP_SAPLING_AT_MS,
+  seedGrowMs: TREE_SEED_GROW_MS,
+  seedSproutAtMs: TREE_SEED_SPROUT_AT_MS,
+  seedSaplingAtMs: TREE_SEED_SAPLING_AT_MS,
+  plantEnergy: TREE_PLANT_ENERGY,
+  plantSpacing: TREE_PLANT_SPACING,
+  stumpSeedOdds: STUMP_TREE_SEED_ODDS,
+  weedsSeedOdds: WEEDS_SEED_ODDS,
+  twigsRegrowMs: TWIGS_REGROW_MS,
+} as const

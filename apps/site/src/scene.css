@@ -1,0 +1,33 @@
+/* The title scene's layers and the hen, shared by the landing page and the wiki header (titleScene.ts, hen.ts). */
+.cena {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+
+.cena > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.ceu {
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  animation: nuvens var(--ceu-dur, 140s) linear infinite;
+}
+
+@keyframes nuvens {
+  to {
+    background-position-x: calc(-1px * var(--ceu-w));
+  }
+}
+
+.galinha {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.balao {
+  pointer-events: none;
+}
