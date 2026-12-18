@@ -12,7 +12,8 @@ const LOCK_ICON = 'cadeado'
 
 /**
  * One instrument on the weather panel: its icon at the left, then its lines, each a label with its value at the
- * paper's right edge. An instrument the farm does not have yet is faint, with a padlock before its Nível.
+ * paper's right edge. An instrument the farm does not have yet shows its icon faint and its name, with a padlock
+ * before the Nível that opens it.
  */
 export class WeatherRow {
   private readonly icon: Phaser.GameObjects.Image
@@ -59,23 +60,26 @@ export class WeatherRow {
   }
 
   /** Lays the row out from its top left to the paper's inner right edge, at the sheet's fade. */
-  setTopLeft(left: number, top: number, right: number, height: number, alpha: number): void {
-    const faded = alpha * (this.line?.locked ? WEATHER_PANEL.lockedAlpha : 1)
-    this.icon.setPosition(left, top + Math.round((height - WEATHER_PANEL.icon) / 2)).setAlpha(faded)
+  setTopLeft(left: number, top: number, right: number, alpha: number): void {
+    const locked = this.line?.locked === true
+    const { iconAlpha, labelAlpha } = WEATHER_PANEL.locked
+    // Every row starts the same way: the first line at the top, the icon centred on it (critic r1).
+    const firstMiddle = top + Math.round(Math.max(WEATHER_PANEL.icon, WEATHER_PANEL.line) / 2)
+    this.icon
+      .setPosition(left, firstMiddle - Math.round(WEATHER_PANEL.icon / 2))
+      .setAlpha(alpha * (locked ? iconAlpha : 1))
     const textLeft = left + WEATHER_PANEL.icon + WEATHER_PANEL.gap
-    const shown = this.labels.filter((label) => label.text.length > 0).length
-    // The lines sit in the middle of the row's height.
-    let lineTop = top + Math.round((height - shown * WEATHER_PANEL.line) / 2)
+    let lineMiddle = firstMiddle
     this.labels.forEach((label, index) => {
       const value = this.values[index]
       if (!value) return
-      const textTop = lineTop + Math.round((WEATHER_PANEL.line - label.height) / 2)
-      label.setPosition(textLeft, textTop).setAlpha(faded)
-      value.setPosition(right - value.width, textTop).setAlpha(faded)
-      if (index === 0) this.lock.setPosition(value.x - WEATHER_PANEL.gap, lineTop + WEATHER_PANEL.line / 2)
-      lineTop += WEATHER_PANEL.line
+      const textTop = lineMiddle - Math.round(label.height / 2)
+      label.setPosition(textLeft, textTop).setAlpha(alpha * (locked ? labelAlpha : 1))
+      value.setPosition(right - value.width, textTop).setAlpha(alpha)
+      if (index === 0) this.lock.setPosition(value.x - WEATHER_PANEL.gap, lineMiddle)
+      lineMiddle += WEATHER_PANEL.line
     })
-    this.lock.setAlpha(faded)
+    this.lock.setAlpha(alpha)
   }
 
   private parts(): Phaser.GameObjects.Components.Visible[] {

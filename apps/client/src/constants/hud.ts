@@ -355,11 +355,16 @@ export const WEATHER_PANEL = {
   /** Each instrument's height, top to bottom. */
   rowHeights: WEATHER_SHEET_ART.rowLines.map((lines) => atDensity(weatherRowHeight(lines))),
   rowGap: atDensity(WEATHER_SHEET_ART.rowGap),
-  /** Space between the clock's bottom and the panel's top (the menu's). */
-  belowHud: atDensity(4),
+  /** Space between the clock's bottom and the panel's top. */
+  belowHud: atDensity(6),
+  /** The strap hangs left of the clock's middle, clear of the sheet's X at the frame's corner (critic r1). */
+  strapLeftOfClock: atDensity(7),
   dimAlpha: 0.5,
-  /** A line whose instrument the farm does not have yet: faint (the lock and its Nível say why). */
-  lockedAlpha: 0.45,
+  /**
+   * A line whose instrument the farm does not have yet (critic r1): its icon faint, its name a little lighter, the
+   * padlock and the Nível that opens it in full ink (the useful part).
+   */
+  locked: { iconAlpha: 0.5, labelAlpha: 0.75 },
   /** The lock beside a locked line's Nível, at this scale of an icon. */
   lockScale: 0.75,
   /** The hairline between instruments (the menu's). */
@@ -370,8 +375,6 @@ export const WEATHER_PANEL = {
 export const WEATHER_LAYER = {
   dim: MENU_LAYER.dim,
   strap: MENU_LAYER.strap,
-  clock: MENU_LAYER.medal,
-  clockIcon: MENU_LAYER.medalNumber,
   frame: MENU_LAYER.frame,
   paper: MENU_LAYER.paper,
   content: MENU_LAYER.content,
@@ -407,7 +410,8 @@ export const WEATHER_TEXT = {
   rainToday: 'Chuva hoje',
   rainWeek: 'Últimos 7 dias',
   humidity: 'Umidade',
-  wetFor: 'Rega dura',
+  /** How long a plot watered now stays wet: "Solo seco em 28 h" (critic r1: plainer than "Rega dura"). */
+  wetFor: 'Solo seco em',
   /** A reading the server has not sent (off the farm, or before the first forecast). */
   unknown: '-',
   locked: (nivel: number) => `Nível ${nivel}`,

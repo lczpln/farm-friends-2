@@ -53,7 +53,7 @@ describe('weatherLines', () => {
       ],
       [
         { label: 'Umidade', value: '72%' },
-        { label: 'Rega dura', value: '30 h' },
+        { label: 'Solo seco em', value: '30 h' },
       ],
     ])
   })

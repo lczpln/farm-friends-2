@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { CLOCK_FADE_MS, HUD_LAYER, WEATHER_ICON, WEATHER_LAYER } from '../../constants/hud'
+import { CLOCK_FADE_MS, HUD_LAYER, WEATHER_ICON } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import type { WeatherKind } from '../../constants/weather'
 import { iconFrame } from '../icons'
@@ -52,7 +52,7 @@ export class DayClock {
     return this.disc.y + this.disc.height
   }
 
-  /** The disc's middle on the screen (the weather panel hangs from it; scripted checks tap it). */
+  /** The disc's middle on the screen (the weather panel hangs under it; scripted checks tap it). */
   centre(): { x: number; y: number } {
     return { x: this.disc.x + this.disc.width / 2, y: this.disc.y + this.disc.height / 2 }
   }
@@ -84,15 +84,6 @@ export class DayClock {
     if (kind === this.kind) return
     this.kind = kind
     if (this.day !== undefined) this.showIcon(true)
-  }
-
-  /** While the weather panel is open the clock stands over its dim, as the medal does over the menu's. */
-  setRaised(raised: boolean): void {
-    const base = raised ? WEATHER_LAYER.clock : HUD_LAYER.base
-    const icon = raised ? WEATHER_LAYER.clockIcon : HUD_LAYER.icon
-    this.disc.setDepth(UI_DEPTH + base)
-    this.icon.setDepth(UI_DEPTH + icon)
-    this.incoming.setDepth(UI_DEPTH + icon)
   }
 
   /** Hides or shows the disc with its shadow and icon (the mine has no day and night, #180). */

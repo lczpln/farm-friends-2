@@ -8,7 +8,7 @@ import { WoodSheet } from '../kit/WoodSheet'
 import { WeatherRow } from './WeatherRow'
 import { weatherLines, type WeatherPanelInput } from './weatherLines'
 
-/** Where the panel hangs: under the clock's middle (its strap), its right edge at the HUD's. */
+/** Where the panel hangs: its strap under the clock, its right edge at the HUD's. */
 export interface WeatherPanelAnchor {
   clockX: number
   right: number
@@ -33,8 +33,6 @@ export class WeatherPanel {
     private readonly place: () => WeatherPanelAnchor,
     private readonly read: () => WeatherPanelInput,
     private readonly play: (id: string) => void,
-    /** The panel opens or starts to close (the HUD raises its clock over the dim while it is open). */
-    private readonly onOpenChange: (open: boolean) => void,
   ) {
     this.sheet = new WoodSheet(scene, {
       layers: WEATHER_LAYER,
@@ -44,10 +42,7 @@ export class WeatherPanel {
       from: 'above',
       dimAlpha: WEATHER_PANEL.dimAlpha,
       layout: (x, y, alpha) => this.layout(x, y, alpha),
-      onClose: () => {
-        this.play(SOUND.close)
-        this.onOpenChange(false)
-      },
+      onClose: () => this.play(SOUND.close),
       onHidden: () => this.setContentVisible(false),
     })
     this.strap = scene.add
@@ -96,7 +91,6 @@ export class WeatherPanel {
     this.refresh()
     this.setContentVisible(true)
     this.anchor = this.place()
-    this.onOpenChange(true)
     const width = this.sheet.frame.width
     this.sheet.show({ x: this.anchor.right - width, y: this.anchor.top })
     this.play(SOUND.open)
@@ -130,7 +124,6 @@ export class WeatherPanel {
     this.strap.setPosition(this.anchor.clockX, y + WEATHER_PANEL.border).setAlpha(alpha)
     let top = y + WEATHER_PANEL.border + WEATHER_PANEL.padding
     this.rows.forEach((row, index) => {
-      const height = WEATHER_PANEL.rowHeights[index] ?? 0
       if (index > 0) {
         const divider = this.dividers[index - 1]
         divider
@@ -139,8 +132,8 @@ export class WeatherPanel {
           .setAlpha(alpha)
         top += WEATHER_PANEL.rowGap
       }
-      row.setTopLeft(left, top, right, height, alpha)
-      top += height
+      row.setTopLeft(left, top, right, alpha)
+      top += WEATHER_PANEL.rowHeights[index] ?? 0
     })
   }
 }
