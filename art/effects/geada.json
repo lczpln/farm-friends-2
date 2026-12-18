@@ -19,7 +19,7 @@
  ],
  "layers": [
   {
-   "count": 30,
+   "count": 11,
    "life": 2,
    "emit": {
     "path": [
@@ -107,7 +107,7 @@
    ]
   },
   {
-   "count": 5,
+   "count": 2,
    "life": 2,
    "emit": {
     "path": [

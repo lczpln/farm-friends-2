@@ -24,7 +24,6 @@ import {
   windOnScreen,
 } from './weatherLook'
 import { WindSway } from './WindSway'
-import type { WorldBounds } from './worldBounds'
 import type { WorldLighting } from './WorldLighting'
 
 /** A clear calm sky: what is drawn until the server says otherwise (a room with no weather says nothing). */
@@ -47,7 +46,6 @@ const DROPS_PER_SECOND = 60
 export interface WeatherParts {
   scene: Phaser.Scene
   sky: SkyWatch
-  bounds: WorldBounds
   pieces: readonly Phaser.GameObjects.Image[]
   lighting: WorldLighting
   grass: GrassBends
@@ -87,7 +85,7 @@ export class Weather {
     const { scene } = parts
     this.rain = new RainDrops(scene)
     this.onGround = new WeatherGround(scene, parts.ground)
-    this.fog = new FogBands(scene, parts.bounds)
+    this.fog = new FogBands(scene)
     this.lightning = new Lightning(scene)
     this.sway = new WindSway(parts.pieces)
   }

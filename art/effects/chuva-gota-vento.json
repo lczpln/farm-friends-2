@@ -5,11 +5,11 @@
  "frames": 5,
  "fps": 10,
  "canvas": [
-  14,
-  22
+  22,
+  34
  ],
  "origin": [
-  4,
+  5,
   3
  ],
  "burst": true,
@@ -21,12 +21,12 @@
    "count": 1,
    "life": 5,
    "velocity": [
-    2.5,
-    5
+    4,
+    8
    ],
    "radius": [
-    0.6,
-    0.6
+    1.5,
+    1.5
    ],
    "shape": "streak",
    "stretch": 20,
@@ -36,20 +36,20 @@
     "@agua-3"
    ],
    "origin": [
-    5,
-    3
+    6,
+    4
    ]
   },
   {
    "count": 1,
    "life": 5,
    "velocity": [
-    2.5,
-    5
+    4,
+    8
    ],
    "radius": [
-    0.6,
-    0.6
+    1.5,
+    1.5
    ],
    "shape": "streak",
    "stretch": 20,

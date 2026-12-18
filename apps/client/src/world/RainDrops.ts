@@ -88,7 +88,8 @@ export class RainDrops {
       const fall = (drop.speed * deltaMs) / 1000
       sprite.y += fall
       sprite.x += fall * drift
-      if (sprite.y < drop.landY && view.contains(sprite.x, sprite.y)) continue
+      // A drop starts above the view, so only one that has left it below or to a side (the camera moved) starts again.
+      if (sprite.y < drop.landY && !leftView(sprite, view)) continue
       if (sprite.y >= drop.landY) this.land(sprite.x, drop.landY)
       this.startAtTop(drop, view, false)
     }
@@ -129,4 +130,10 @@ export class RainDrops {
 function dropFrame(frames: readonly string[], length: number): string | undefined {
   const [shortest, , longest] = RAIN_DROPS.frameByBand
   return frames[Math.max(shortest, Math.min(longest, length))]
+}
+
+/** Gone past the view's bottom or sides; above its top is where every drop starts. */
+function leftView(sprite: Phaser.GameObjects.Image, view: Phaser.Geom.Rectangle): boolean {
+  const margin = view.width * 0.25
+  return sprite.y > view.bottom || sprite.x < view.x - margin * 2 || sprite.x > view.right + margin * 2
 }

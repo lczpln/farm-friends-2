@@ -4,104 +4,104 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "sourceSize": {
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "duration": 100
   },
   "chuva-gota 1": {
    "frame": {
-    "x": 10,
+    "x": 12,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "sourceSize": {
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "duration": 100
   },
   "chuva-gota 2": {
    "frame": {
-    "x": 20,
+    "x": 24,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "sourceSize": {
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "duration": 100
   },
   "chuva-gota 3": {
    "frame": {
-    "x": 30,
+    "x": 36,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "sourceSize": {
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "duration": 100
   },
   "chuva-gota 4": {
    "frame": {
-    "x": 40,
+    "x": 48,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "sourceSize": {
-    "w": 10,
-    "h": 22
+    "w": 12,
+    "h": 34
    },
    "duration": 100
   }
@@ -112,8 +112,8 @@
   "image": "chuva-gota.png",
   "format": "RGBA8888",
   "size": {
-   "w": 50,
-   "h": 22
+   "w": 60,
+   "h": 34
   },
   "scale": "1",
   "frameTags": [

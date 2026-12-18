@@ -50,9 +50,9 @@ export const EFFECT = {
    * The weather (#304/#308). Not played: a raindrop's frames 1-3 are its short, medium and long look, hung from its
    * top point; a puddle's frames 0-2 are it full and drying; the rime's frame 0 covers one ground cell.
    */
-  rainDrop: effect('chuva-gota', [10, 22], [4.5, 3]),
-  rainDropWind: effect('chuva-gota-vento', [14, 22], [4, 3]),
-  rainSplash: effect('chuva-respingo', [18, 12], [9, 8]),
+  rainDrop: effect('chuva-gota', [12, 34], [5, 3]),
+  rainDropWind: effect('chuva-gota-vento', [22, 34], [5, 3]),
+  rainSplash: effect('chuva-respingo', [28, 18], [14, 12]),
   puddleSmall: effect('poca-p', [25, 15], [12.5, 7.5]),
   puddleMedium: effect('poca-m', [37, 21], [18.5, 10.5]),
   puddleLarge: effect('poca-g', [52, 28], [26, 14]),

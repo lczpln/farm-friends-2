@@ -305,7 +305,6 @@ export class VillageScene extends Phaser.Scene {
     this.weather = new Weather({
       scene: this,
       sky: this.sky!,
-      bounds: worldBoundsOf(this.map),
       pieces: pieceImages,
       lighting: this.lighting,
       grass: this.grass,

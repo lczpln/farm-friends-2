@@ -114,10 +114,8 @@ export const LIGHTNING = {
 
 /** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */
 export const FOG = {
-  /** World px² of the map per band (two or three wide bands in an upright phone's view, critic r1). */
-  areaPerBand: atDensity(200) * atDensity(110),
-  /** The most bands on any map (a pool). */
-  maxBands: 64,
+  /** Wide bands over the view at once (critic r1: two or three, wide and slow). */
+  bandsInView: 3,
   alpha: 0.7,
   /** A band over the middle of the view keeps this share of its alpha, rising to all of it at the view's edge, so the
    * farmer and what is around them read through the fog (critic r1). */

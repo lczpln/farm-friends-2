@@ -12,7 +12,7 @@ import { WaterLife } from '../world/WaterLife'
 import { Weather } from '../world/Weather'
 import type { SkyWatch } from '../world/SkyWatch'
 import { WorldLighting } from '../world/WorldLighting'
-import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
+import { litGroundOfMap } from '../world/worldBounds'
 
 type Foot = { x: number; y: number }
 
@@ -46,7 +46,6 @@ export class FarmWorldLook {
     this.weather = new Weather({
       scene,
       sky,
-      bounds: worldBoundsOf(map),
       pieces: pieceImages,
       lighting: this.lighting,
       grass: this.grass,
