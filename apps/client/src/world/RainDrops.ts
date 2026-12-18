@@ -11,8 +11,6 @@ const SPLASH_DEPTH = 1.7
 
 interface Drop {
   sprite: Phaser.GameObjects.Image
-  /** World y where it hits the ground and starts again at the top of the view. */
-  landY: number
   speed: number
   /** Its own length: frames longer (+) or shorter (-) than the band's, so the rain mixes 2-3 lengths. */
   lengthStep: number
@@ -45,7 +43,7 @@ export class RainDrops {
     if (this.straightFrames.length === 0 || this.windFrames.length === 0) return
     for (let n = 0; n < RAIN_DROPS.max; n++) {
       const sprite = this.addImage(EFFECT.rainDrop).setDepth(RAIN_DEPTH).setAlpha(RAIN_DROPS.alpha).setVisible(false)
-      this.drops.push({ sprite, landY: 0, speed: 0, lengthStep: 0 })
+      this.drops.push({ sprite, speed: 0, lengthStep: 0 })
     }
     if (!addStripAnimation(scene, EFFECT.rainSplash.key)) return
     for (let n = 0; n < RAIN_SPLASHES.pool; n++) {
@@ -78,7 +76,7 @@ export class RainDrops {
         sprite.setVisible(false)
         continue
       }
-      if (!sprite.visible) this.startAtTop(drop, view, true)
+      if (!sprite.visible) this.startAtTop(drop, view, drift, true)
       const frame = dropFrame(frames, bandFrame + drop.lengthStep)
       // Only when the look changes: setting a texture every frame for hundreds of drops shows in a storm's frame time.
       if (sprite.frame.name !== frame) {
@@ -89,9 +87,9 @@ export class RainDrops {
       sprite.y += fall
       sprite.x += fall * drift
       // A drop starts above the view, so only one that has left it below or to a side (the camera moved) starts again.
-      if (sprite.y < drop.landY && !leftView(sprite, view)) continue
-      if (sprite.y >= drop.landY) this.land(sprite.x, drop.landY)
-      this.startAtTop(drop, view, false)
+      if (!leftView(sprite, view, drift)) continue
+      if (sprite.y > view.bottom) this.land(view)
+      this.startAtTop(drop, view, drift, false)
     }
     this.shown = count
   }
@@ -106,22 +104,28 @@ export class RainDrops {
     return this.scene.add.image(0, 0, art.key, this.straightFrames[1]).setOrigin(...art.origin)
   }
 
-  /** Sends a drop from the top of the view (`anywhere`: at any height, when the rain first comes) toward its ground. */
-  private startAtTop(drop: Drop, view: Phaser.Geom.Rectangle, anywhere: boolean): void {
-    const x = view.x - view.width * 0.25 + Math.random() * view.width * 1.5
+  /**
+   * Sends a drop from above the view (`anywhere`: at any height, when the rain first comes). Drops fall through the
+   * whole view, so it is evenly full top to bottom; in wind they start that much upwind, so no corner stays dry.
+   */
+  private startAtTop(drop: Drop, view: Phaser.Geom.Rectangle, drift: number, anywhere: boolean): void {
+    const { left, width } = startSpan(view, drift)
     const top = view.y - drop.sprite.height
-    drop.landY = view.y + view.height * (0.15 + Math.random() * 0.95)
     drop.lengthStep = RAIN_DROPS.lengthSteps[Math.floor(Math.random() * RAIN_DROPS.lengthSteps.length)] ?? 0
     drop.speed = RAIN_DROPS.fallPx * (1 + (Math.random() * 2 - 1) * RAIN_DROPS.fallVary)
-    drop.sprite.setPosition(Math.round(x), Math.round(anywhere ? top + Math.random() * (drop.landY - top) : top))
-    drop.sprite.setVisible(true)
+    const y = anywhere ? top + Math.random() * (view.bottom - top) : top
+    // A drop born lower has drifted less: start it where its fall line crosses that height.
+    const x = left + Math.random() * width + (y - top) * drift
+    drop.sprite.setPosition(Math.round(x), Math.round(y)).setVisible(true)
   }
 
-  /** Every few drops that land leave a splash where they hit, if one of the pool is free. */
-  private land(x: number, y: number): void {
+  /** Every few drops that fall through leave a splash somewhere on the ground in view, if one of the pool is free. */
+  private land(view: Phaser.Geom.Rectangle): void {
     this.landed += 1
     if (this.landed % RAIN_SPLASHES.perDrops !== 0) return
     const splash = this.splashes.find((one) => !one.visible)
+    const x = view.x + Math.random() * view.width
+    const y = view.y + Math.random() * view.height
     splash?.setPosition(Math.round(x), Math.round(y)).setVisible(true).play(EFFECT.rainSplash.key)
   }
 }
@@ -132,8 +136,16 @@ function dropFrame(frames: readonly string[], length: number): string | undefine
   return frames[Math.max(shortest, Math.min(longest, length))]
 }
 
-/** Gone past the view's bottom or sides; above its top is where every drop starts. */
-function leftView(sprite: Phaser.GameObjects.Image, view: Phaser.Geom.Rectangle): boolean {
-  const margin = view.width * 0.25
-  return sprite.y > view.bottom || sprite.x < view.x - margin * 2 || sprite.x > view.right + margin * 2
+/** Where drops start along the top: the view widened upwind by the way a drop drifts while it falls through it. */
+function startSpan(view: Phaser.Geom.Rectangle, drift: number): { left: number; width: number } {
+  const sideways = drift * (view.height + RAIN_DROPS.startAbovePx)
+  const left = view.x - RAIN_DROPS.sidePadPx - Math.max(0, sideways)
+  const right = view.right + RAIN_DROPS.sidePadPx - Math.min(0, sideways)
+  return { left, width: right - left }
+}
+
+/** Gone past the view's bottom, or off the span drops start from (the camera moved); above its top every drop starts. */
+function leftView(sprite: Phaser.GameObjects.Image, view: Phaser.Geom.Rectangle, drift: number): boolean {
+  const { left, width } = startSpan(view, drift)
+  return sprite.y > view.bottom + sprite.height || sprite.x < left - width * 0.5 || sprite.x > left + width * 1.5
 }

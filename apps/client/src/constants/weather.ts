@@ -40,6 +40,9 @@ export const RAIN_DROPS = {
   min: 80,
   fallPx: atDensity(260),
   fallVary: 0.25,
+  /** Drops start this far past the view's sides (world px), and the wind's drift is reckoned over this much more fall. */
+  sidePadPx: atDensity(16),
+  startAbovePx: atDensity(16),
   /** Wind (km/h) from which drops lean. */
   leanFromKmh: 12,
   leanShare: 0.5,
