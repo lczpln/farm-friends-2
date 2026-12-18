@@ -165,6 +165,11 @@ export class Player {
     this.doll.hold(this.sprite.scene, ms)
   }
 
+  /** The tool bounces off what it hit: the swing steps back from art frame `from` to `to` over `ms` and holds (#182). */
+  bounceBack(from: number, to: number, ms: number): void {
+    this.doll.rewind(this.sprite.scene, from, to, ms)
+  }
+
   /** A point of the frame on show (a held tool's anchor, like the can's spout), in world px. */
   pointOf(name: string): DollPoint | undefined {
     return this.doll.pointOf(name)
