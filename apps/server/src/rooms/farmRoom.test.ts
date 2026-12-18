@@ -42,6 +42,7 @@ import {
   type TravelReply,
   canTill,
   cropById,
+  BRAZIL_UTC_OFFSET_MS,
   DAY_MS,
   FARM_MAP_FILE,
   FARM_CLOSE,
@@ -2016,9 +2017,10 @@ describe('mine rooms', () => {
 
 /** The clock shift that brings the server's clock to the next `hour`:00 Brasília (UTC-3). */
 function untilBrazilHour(hour: number): number {
-  const now = Date.now()
-  const target = new Date(now)
-  target.setUTCHours(hour + 3, 0, 0, 0)
-  while (target.getTime() <= now) target.setTime(target.getTime() + DAY_MS)
-  return target.getTime() - now
+  // Whole-day arithmetic on Brasília's clock: building it with setUTCHours(hour + 3) overflowed into the next UTC day
+  // for hours from 21 on, so the 22:00 and 06:00 targets landed on the same Brasília day when the suite ran 00:00-03:00 UTC.
+  const local = Date.now() + BRAZIL_UTC_OFFSET_MS
+  let target = Math.floor(local / DAY_MS) * DAY_MS + hour * HOUR_MS
+  if (target <= local) target += DAY_MS
+  return target - local
 }
