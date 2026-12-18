@@ -24,6 +24,7 @@ import { createPostgresPersistence } from './store/postgresPersistence'
 import { FriendService } from './social/FriendService'
 import { GiftService } from './social/GiftService'
 import { PlayerNotices } from './social/PlayerNotices'
+import { ForestFeed } from './weather/forestFeed'
 import { WeatherService } from './weather/WeatherService'
 import { createPostgresWeatherHistory } from './weather/weatherHistoryStore'
 
@@ -55,7 +56,15 @@ export async function startGameServer(
   await relocateFarmsAtBoot(db, store)
   const flushLoop = startFlushLoop(store, config.flushIntervalMs, onError)
   const clock = new ServerClock()
-  const weather = new WeatherService({ store, history: createPostgresWeatherHistory(db), now: clock.now, onError })
+  const worlds = await loadFarmWorlds()
+  const forest = new ForestFeed({ store, worlds, now: clock.now })
+  const weather = new WeatherService({
+    store,
+    history: createPostgresWeatherHistory(db),
+    now: clock.now,
+    onError,
+    forestShare: () => forest.share(),
+  })
   await weather.start()
   const weatherTimer = setInterval(() => weather.tick(), WEATHER_TICK_MS)
   weatherTimer.unref()
@@ -67,7 +76,6 @@ export async function startGameServer(
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
-  const worlds = await loadFarmWorlds()
   const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {
     store,

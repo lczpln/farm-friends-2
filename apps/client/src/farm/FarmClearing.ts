@@ -202,6 +202,7 @@ export class FarmClearing {
     const spot = this.struck.get(cut.pieceId) ?? this.placedSpot(cut.pieceId)
     this.struck.delete(cut.pieceId)
     if (!spot) return
+    if (isTreeFrame(cut.stage)) this.tellForestShrank(spot)
     if (wildSheetOf(cut.stage)?.tool === WILD_TOOL.picareta) {
       this.rockBreaks(spot, cut.drops)
       return
@@ -222,6 +223,12 @@ export class FarmClearing {
         if (drop.itemId.startsWith('semente-')) this.parts.toast.show(WILD_TEXT.seedFound, drop.itemId)
       }
     })
+  }
+
+  /** A felled tree leaves the forest that makes the rain (#319): its leaf label rises from the foot. */
+  private tellForestShrank(spot: WildSpot): void {
+    const at = this.onScreen(spot.position)
+    this.parts.feedback.emit('forestChanged', { change: -1, screenX: at.x, screenY: at.y })
   }
 
   /** A blow's Nível XP adds up on its piece; it rises from the piece when it falls, or at once on a new Nível (#404). */

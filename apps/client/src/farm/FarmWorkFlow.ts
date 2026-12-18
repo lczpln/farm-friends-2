@@ -256,6 +256,10 @@ export class FarmWorkFlow {
   answered(command: FarmCommand, outcome: CommandOutcome): void {
     const { clearing, feedback, space } = this.parts
     clearing.answered(command, outcome)
+    if (command.type === FARM_COMMAND.plantTree && outcome.planted !== undefined) {
+      const planted = space.cellOnScreen(command.u, command.v)
+      feedback.emit('forestChanged', { change: 1, screenX: planted.x, screenY: planted.y })
+    }
     const harvest = outcome.harvest
     if (command.type !== FARM_COMMAND.harvest || !harvest) return
     const at = space.cellOnScreen(command.u, command.v)

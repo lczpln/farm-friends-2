@@ -341,6 +341,12 @@ export const TOUCH_FEEDBACK = {
  * Small numbers that rise from where something happened and fade ("-2" energy beside its icon, "+12 XP"): how far
  * they rise, how long, and when they start fading (a share of the rise).
  */
+/** The leaf label over a tree planted or felled: the forest that makes the rain grew or shrank (#319, my default). */
+export const FOREST_LABEL = {
+  planted: { text: '+1 mata', tint: 0x8fd16a },
+  felled: { text: '-1 mata', tint: 0xc08a58 },
+} as const
+
 export const FLOAT_LABEL = {
   /** Over the HUD and the notices: a "+XP" flying to the medal crosses the toast instead of hiding behind it (#404 critic). */
   layer: TOAST_LAYER.content + 1,

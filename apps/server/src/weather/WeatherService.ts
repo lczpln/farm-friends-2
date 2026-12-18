@@ -5,8 +5,10 @@ import {
   WEATHER_HISTORY_HOURS,
   createWeatherState,
   forecastWeather,
+  hillCover,
   recordWeatherHour,
   saturation,
+  setTreeCover,
   stepWeather,
   weatherAt,
   weatherCalendarOf,
@@ -38,6 +40,8 @@ export interface WeatherServiceOptions {
   onError?: (error: unknown) => void
   /** Seed of a brand new sky. */
   seed?: number
+  /** The share (0 to 1) of the full forest standing, held as the Morro de todos' tree cover each hour (#319). */
+  forestShare?: () => number
 }
 
 /**
@@ -138,7 +142,9 @@ export class WeatherService {
     const hourNow = weatherHourOf(this.options.now())
     if (doc.hour >= hourNow) return
     let state = doc.state
+    const share = this.options.forestShare?.()
     for (let hour = doc.hour + 1; hour <= hourNow; hour++) {
+      if (share !== undefined) this.holdHillCover(state, share)
       state = stepWeather(state, 1, this.world, weatherCalendarOf(hour), WEATHER_CONSTANTS)
       this.remember(recordWeatherHour(state, hour, saturation))
     }
@@ -146,6 +152,13 @@ export class WeatherService {
     doc.hour = hourNow
     this.options.store.markWorldDirty(WEATHER_DOC_KEY)
     this.latestForecast = forecastWeather(state, hourNow, this.world, WEATHER_CONSTANTS)
+  }
+
+  /** The Morro's trees reach the sky only as its cells' held tree cover: the model's own terms do the rest. */
+  private holdHillCover(state: WeatherState, share: number): void {
+    for (const cell of this.world) {
+      if (cell.isHill) setTreeCover(state, [cell], hillCover(cell.f0, share), { held: true })
+    }
   }
 
   private remember(row: WeatherHour): void {
