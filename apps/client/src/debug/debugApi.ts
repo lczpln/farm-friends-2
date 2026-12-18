@@ -51,7 +51,7 @@ export interface DebugApi {
   /** The area outlined on the ground: "u,v" cells, a skipped one ending in "-" (#401). */
   areaOutlined(): string
   /** What each open bubble does (action, and the seed and count on the planting arc). */
-  bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string }[]
+  bubbleOptions(): { action: string; seedId?: string; count?: number; caption?: string; locked?: boolean }[]
   /** The player doc's numbers (the prediction of the server's doc). */
   player(): {
     energy: number
@@ -200,9 +200,13 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     },
     areaOutlined: () => scene.debugView.areaOutlined,
     bubbleOptions: () =>
-      bubbles
-        .shownOptions()
-        .map(({ action, seedId, count, caption }) => ({ action, seedId, count, caption: caption?.text })),
+      bubbles.shownOptions().map(({ action, seedId, count, caption, locked }) => ({
+        action,
+        seedId,
+        count,
+        caption: caption?.text,
+        locked,
+      })),
     player: () => {
       const store = scene.debugView.playerStore
       const doc = store.doc
