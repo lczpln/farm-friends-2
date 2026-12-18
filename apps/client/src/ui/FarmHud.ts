@@ -132,6 +132,7 @@ export class FarmHud {
     this.weather = new WeatherPanel(
       scene,
       () => ({
+        clockX: this.clock.centre().x,
         right: this.scene.scale.width - HUD_MARGIN,
         top: this.bottom + WEATHER_PANEL.belowHud,
       }),
@@ -142,6 +143,7 @@ export class FarmHud {
         now: this.store.now(),
       }),
       (id) => options.play(id),
+      (open) => this.clock.setRaised(open),
     )
     store.watch(shownReis, (reis, before) => {
       this.coins.show(reis, before, this.coinTiming)

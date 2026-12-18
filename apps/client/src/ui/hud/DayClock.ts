@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
-import { CLOCK_FADE_MS, HUD_LAYER, WEATHER_ICON } from '../../constants/hud'
+import { CLOCK_FADE_MS, HUD_LAYER, WEATHER_ICON, WEATHER_LAYER } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import type { WeatherKind } from '../../constants/weather'
 import { iconFrame } from '../icons'
@@ -84,6 +84,14 @@ export class DayClock {
     if (kind === this.kind) return
     this.kind = kind
     if (this.day !== undefined) this.showIcon(true)
+  }
+
+  /** Rises over the weather panel's dim while it is open (the panel hangs from it), or settles back into the HUD. */
+  setRaised(raised: boolean): void {
+    this.disc.setDepth(UI_DEPTH + (raised ? WEATHER_LAYER.clock : HUD_LAYER.base))
+    this.shadow.setLayer(raised ? WEATHER_LAYER.clockShadow : HUD_LAYER.shadow)
+    for (const icon of [this.icon, this.incoming])
+      icon.setDepth(UI_DEPTH + (raised ? WEATHER_LAYER.clockIcon : HUD_LAYER.icon))
   }
 
   /** Hides or shows the disc with its shadow and icon (the mine has no day and night, #180). */

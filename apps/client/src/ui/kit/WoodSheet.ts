@@ -26,6 +26,8 @@ export interface WoodSheetOptions {
   from: SheetSide
   /** False for a sheet the player cannot dismiss (no X, the dim does not close it); default true. */
   closable?: boolean
+  /** The top corner the X sits on (default right; a sheet hung from the HUD's right edge keeps its strap clear). */
+  closeCorner?: 'left' | 'right'
   /** How dark the world under it gets (default WOOD_SHEET.dim.alpha). */
   dimAlpha?: number
   /** Lays the owner's own objects out at the motion's place and fade (the frame's top left). */
@@ -204,7 +206,8 @@ export class WoodSheet {
     this.dim.setAlpha(a)
     this.frame.setPosition(x, y).setAlpha(a)
     this.paper.setPosition(x + border, y + border).setAlpha(a)
-    this.close.setPosition(x + this.frame.width - border, y + border).setAlpha(a)
+    const closeX = this.options.closeCorner === 'left' ? x + border : x + this.frame.width - border
+    this.close.setPosition(closeX, y + border).setAlpha(a)
     this.closeIcon.setPosition(this.close.x, this.close.y).setAlpha(a)
     this.options.layout(x, y, a)
   }

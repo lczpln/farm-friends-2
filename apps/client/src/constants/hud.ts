@@ -355,7 +355,10 @@ export const WEATHER_PANEL = {
   /** An instrument's height by the lines it reads. */
   rowHeight: (lines: number) => atDensity(weatherRowHeight(lines)),
   rowGap: atDensity(WEATHER_SHEET_ART.rowGap),
-  /** Space between the clock's bottom and the panel's top (no strap: the clock stays under the dim, critic r2). */
+  /**
+   * Space between the clock's bottom and the panel's top. The panel hangs from the clock's middle by the menu's strap
+   * and the clock rises over the dim, as the menu hangs from the medal (Lucas 2026-12-18); the X sits on the far corner.
+   */
   belowHud: atDensity(4),
   dimAlpha: 0.5,
   /**
@@ -372,6 +375,10 @@ export const WEATHER_PANEL = {
 /** The panel's draw order (added to UI_DEPTH): the menu's, so it sits over the HUD and the bag. */
 export const WEATHER_LAYER = {
   dim: MENU_LAYER.dim,
+  strap: MENU_LAYER.strap,
+  clockShadow: MENU_LAYER.medalShadow,
+  clock: MENU_LAYER.medal,
+  clockIcon: MENU_LAYER.medalNumber,
   frame: MENU_LAYER.frame,
   paper: MENU_LAYER.paper,
   content: MENU_LAYER.content,
