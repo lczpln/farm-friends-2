@@ -31,6 +31,9 @@ import {
   type GoldenBookReply,
   type ForgeResultReply,
   type SmeltResultReply,
+  type RepairResultReply,
+  REPAIRS,
+  REPAIR_REFUSAL,
   npcSpawn,
   forgeBoardOf,
   orderBoardOf,
@@ -224,7 +227,13 @@ beforeAll(async () => {
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
-  const trails = new TrailService({ db, store, friends, now: () => Date.now() + clockShiftMs })
+  const trails = new TrailService({
+    db,
+    store,
+    friends,
+    now: () => Date.now() + clockShiftMs,
+    isOnline: (id) => notices.isConnected(id),
+  })
   registerTrailRoomRoute(app, { auth, accounts, store, rooms, trails })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
@@ -1326,7 +1335,7 @@ describe('farm room', () => {
     await room.leave()
   })
 
-  it('starts the owner at a Nível, with réis and tool tiers when a dev check asks, whole numbers only', async () => {
+  it('starts the owner at a Nível, with réis, tool tiers and Bolsa items when a dev check asks, whole numbers only', async () => {
     const owner = await newFarmer('Ana', 'Sítio da Ana')
     for (const startAs of [
       { level: 0 },
@@ -1336,10 +1345,12 @@ describe('farm room', () => {
       { tiers: { enxada: 4 } },
       { tiers: { foice: 1 } },
       { tiers: { vara: 4 } },
+      { items: { 'nao-existe': 1 } },
+      { items: { lenha: 0 } },
     ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
-    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 } }
+    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 }, items: { lenha: 30 } }
     const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
@@ -1347,6 +1358,7 @@ describe('farm room', () => {
     expect([doc.tools.tiers.enxada, doc.tools.tiers.regador, doc.tools.tiers.machado, doc.tools.tiers.vara]).toEqual([
       1, 3, 2, 3,
     ])
+    expect(countOf(doc.inventory, 'lenha')).toBe(30)
     const reply = (await response.json()) as FarmSeatReply
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
@@ -1627,6 +1639,68 @@ describe('village rooms', () => {
         smelted: [{ itemId: 'barra-prata', quality: 0, qty: 2 }],
       })
       expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
+      await farm.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'takes a repair order only beside Tio Cedinho at the carpentry by day, one job at a time, and the farm finishes it (#446, #273)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const nephew = await newFarmer('Sobrinha', 'Sítio da Sobrinha')
+      const doc = store.getPlayer(nephew.id)!
+      const cerca = REPAIRS.cerca[0]!
+      doc.progress.level = cerca.nivel
+      doc.wallet.reis = cerca.reis + 100
+      addItem(doc.inventory, 'lenha', cerca.wood + 5, 0)
+      const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+      doc.location = { mapId: MAP_ID.village, ...arrival }
+
+      // Far from him: refused and nothing taken, even when the client says it stands at the carpentry.
+      const far = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<RepairResultReply>(far, VILLAGE_MSG.repairResult)
+      far.send(VILLAGE_MSG.orderRepair, { repair: 'cerca', atCarpentry: true })
+      expect((await farAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
+      expect(doc.wallet.reis).toBe(cerca.reis + 100)
+      await far.leave()
+
+      // Beside him: the table's réis and wood go at once, one job starts, and he says a line.
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const near = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const answers = inbox<RepairResultReply>(near, VILLAGE_MSG.repairResult)
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'not-a-repair' })
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'cerca' })
+      const taken = await answers.next()
+      expect(taken.refusal).toBeUndefined()
+      expect(taken.line).toEqual(expect.any(Number))
+      expect(doc.wallet.reis).toBe(100)
+      expect(countOf(doc.inventory, 'lenha')).toBe(5)
+      expect(doc.builds).toEqual([expect.objectContaining({ what: { repair: 'cerca', level: 1 } })])
+      // One job at a time.
+      doc.progress.level = REPAIRS.ponte[0]!.nivel
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
+      expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.busy)
+      await near.leave()
+
+      // At night he is home: refused beside his post too.
+      clockShiftMs = untilBrazilHour(21)
+      const night = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const nightAnswers = inbox<RepairResultReply>(night, VILLAGE_MSG.repairResult)
+      night.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
+      expect((await nightAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
+      await night.leave()
+
+      // Ordered at 10:00, the cerca (2 working hours) is done by the evening: the farm's tick sets its level.
+      doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
+      const farm = await joinRoom(nephew.cookie)
+      const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+      await applied.next() // the joining tick
+      expect(doc.repairs.cerca).toBe(1)
+      expect(doc.builds).toEqual([])
       await farm.leave()
       clockShiftMs = before
     },

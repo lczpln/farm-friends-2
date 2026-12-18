@@ -20,6 +20,8 @@ import {
   bagFrameScene,
   bagPaperScene,
   bagPaperSize,
+  CARPENTRY_SCENE,
+  carpentryPaperSize,
   FRIENDS_SCENE,
   FRIENDS_SHEET_ART,
   friendsSheetSizes,
@@ -134,6 +136,7 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
     inner: { inset: 3, values: { color: '@madeira+1', borderDepth: 2, edgeDark: 1 } },
   },
   ...bagSheetWidgets(),
+  ...carpentrySheetWidgets(),
   ...menuSheetWidgets(),
   ...friendsSheetWidgets(),
   ...weatherSheetWidgets(),
@@ -165,6 +168,22 @@ function bagSheetWidgets(): Record<string, Widget> {
     }
   }
   return widgets
+}
+
+/** Tio Cedinho's carpentry sheet (#273): the bag sheet's wood and paper at its own size. */
+function carpentrySheetWidgets(): Record<string, Widget> {
+  const paper = carpentryPaperSize()
+  const border = BAG_SHEET_ART.border * 2
+  return {
+    [CARPENTRY_SCENE.frame]: {
+      label: 'moldura de tábua da carpintaria',
+      material: WOOD,
+      preset: 'HUD',
+      w: paper.w + border,
+      h: paper.h + border,
+    },
+    [CARPENTRY_SCENE.paper]: { label: 'papel da carpintaria', material: PAPER, preset: 'Etiqueta', ...paper },
+  }
 }
 
 /** The menu under the Nível medal: its wood frame and strap, its paper, the XP and volume slots. */

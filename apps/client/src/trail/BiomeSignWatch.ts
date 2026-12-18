@@ -22,8 +22,9 @@ export class BiomeSignWatch {
     private readonly skies: TrailSkies,
     /** Whether the world shows day now (the sky's icon is the sun's or the moon's). */
     private readonly isDay: () => boolean,
+    play: (sound: string) => void,
   ) {
-    this.sign = new BiomeSign(scene)
+    this.sign = new BiomeSign(scene, play)
   }
 
   /** The biome of the sign hanging now (debug API). */

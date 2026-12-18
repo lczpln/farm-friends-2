@@ -4,6 +4,7 @@ import { atDensity } from '@ff2/shared'
 import { BUTTON_FONT_KEY, HUD_FONT_KEY } from '../constants/entry'
 import { TRAIL_SCENE } from '../constants/entryArt'
 import { HUD_BOTTOM } from '../constants/hud'
+import { BIOME_SIGN_SOUND } from '../constants/audio'
 import { BIOME_SIGN, BIOME_SIGN_ORNAMENTS } from '../constants/trail'
 import { BUBBLE_PAPER_COLOURS } from '../constants/interaction'
 import { UI_DEPTH } from '../constants/ui'
@@ -26,7 +27,10 @@ const prefersReducedMotion = (): boolean =>
 export class BiomeSign {
   private current: { container: Phaser.GameObjects.Container; tween: Phaser.Tweens.Tween } | undefined
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly play: (sound: string) => void,
+  ) {}
 
   /** Whether a sign is hanging now (for the debug API). */
   get shown(): Biome | undefined {
@@ -40,10 +44,15 @@ export class BiomeSign {
     const reduced = prefersReducedMotion()
     const restX = container.x
     const progress = { share: 0 }
+    let risen = false
     const place = () => {
       const pose = biomeSignPose(progress.share, reduced)
       container.setPosition(restX + Math.round(atDensity(pose.swing)), Math.round(pose.height * hidden))
       container.setAlpha(pose.alpha)
+      if (!risen && progress.share >= BIOME_SIGN.risesAt) {
+        risen = true
+        this.play(BIOME_SIGN_SOUND.rises)
+      }
     }
     place()
     const tween = this.scene.tweens.add({
@@ -57,6 +66,7 @@ export class BiomeSign {
       },
     })
     this.current = { container, tween }
+    this.play(BIOME_SIGN_SOUND.drops)
   }
 
   destroy(): void {
@@ -71,6 +81,7 @@ export class BiomeSign {
     if (!old) return
     this.current = undefined
     old.tween.remove()
+    this.play(BIOME_SIGN_SOUND.rises)
     this.scene.tweens.add({
       targets: old.container,
       y: -old.container.getBounds().height,

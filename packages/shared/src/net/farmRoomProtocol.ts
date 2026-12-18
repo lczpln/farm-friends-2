@@ -126,9 +126,16 @@ export interface JoinFarmRequest {
    * Dev-login builds only (Lucas, 2026-12-15): start the owner at this Nível (with no XP into it) and/or this many
    * réis, to test what a Nível or a purse unlocks without playing for days; `letter` (#289) has Tio Cedinho write
    * about that unlock as if before the last midnight, so the joining round puts it in the mailbox; `tiers` gives the
-   * forge's tools and the rod that tier (#401 work areas, #420 the metal in hand), as the forge or Ana's shop would.
+   * forge's tools and the rod that tier (#401 work areas, #420 the metal in hand), as the forge or Ana's shop would;
+   * `items` puts these in the Bolsa (the carpentry's wood and stone, #273).
    */
-  startAs?: { level?: number; reis?: number; letter?: string; tiers?: Partial<Record<ToolId, number>> }
+  startAs?: {
+    level?: number
+    reis?: number
+    letter?: string
+    tiers?: Partial<Record<ToolId, number>>
+    items?: Record<string, number>
+  }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
   /**

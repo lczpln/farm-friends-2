@@ -22,6 +22,8 @@ export interface TrailServiceDeps {
   store: GameStore
   friends: FriendService
   now: () => EpochMs
+  /** Whether a player is playing now (`PlayerNotices.isConnected`): a friend's gate shows it. */
+  isOnline: (playerId: PlayerId) => boolean
 }
 
 /**
@@ -53,7 +55,11 @@ export class TrailService {
     for (const id of friendIds) this.add(shown, id, TRAIL_GATE_KIND.friend)
     for (const id of suggested) this.add(shown, id, TRAIL_GATE_KIND.suggested)
     const names = await this.characterNames(shown.map(({ doc }) => doc.id))
-    return trailReplyOf(shown.map(({ doc, kind }) => gateOf(doc, kind, names.get(doc.id) ?? '')))
+    return trailReplyOf(
+      shown.map(({ doc, kind }) =>
+        gateOf(doc, kind, names.get(doc.id) ?? '', kind === TRAIL_GATE_KIND.friend && this.deps.isOnline(doc.id)),
+      ),
+    )
   }
 
   private add(shown: { doc: PlayerDoc; kind: TrailGateKind }[], id: PlayerId, kind: TrailGateKind): void {
@@ -86,7 +92,7 @@ export class TrailService {
 }
 
 /** A farm's gate: its biome always read from its point, the doc's own only for a point outside every block. */
-function gateOf(doc: PlayerDoc, kind: TrailGateKind, owner: string): TrailGate {
+function gateOf(doc: PlayerDoc, kind: TrailGateKind, owner: string, online: boolean): TrailGate {
   const { name, world, biome } = doc.farm
-  return { kind, owner, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world } }
+  return { kind, owner, farm: name, biome: trailBiomeOf({ world }) ?? biome, world: { ...world }, online }
 }

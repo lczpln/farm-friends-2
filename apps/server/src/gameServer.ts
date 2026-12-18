@@ -91,7 +91,13 @@ export async function startGameServer(
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
-  const trails = new TrailService({ db, store, friends, now: clock.now })
+  const trails = new TrailService({
+    db,
+    store,
+    friends,
+    now: clock.now,
+    isOnline: (id) => notices.isConnected(id),
+  })
   registerTrailRoute(http, auth, trails)
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const maps = await loadWorldMaps(worlds.plain.map)

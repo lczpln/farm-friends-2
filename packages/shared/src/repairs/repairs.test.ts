@@ -8,7 +8,7 @@ import { addItem, countOf } from '../inventory/inventory'
 import { MATERIAL_ID } from '../items/materials'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
-import { checkOrderRepair, orderRepair, repairLevelOf, REPAIR_REFUSAL } from './repairs'
+import { checkOrderRepair, orderRepair, repairLevelOf, repairRefusalNumber, REPAIR_REFUSAL } from './repairs'
 
 const at = (hour: number, day = 10) => Date.UTC(2026, 11, day, hour) - BRAZIL_UTC_OFFSET_MS
 
@@ -87,5 +87,17 @@ describe('ordering a repair', () => {
     expect(checkOrderRepair(doc, REPAIR_ID.casinha, true)).toBe(REPAIR_REFUSAL.done)
     doc.repairs[REPAIR_ID.bica] = 3
     expect(checkOrderRepair(doc, REPAIR_ID.bica, true)).toBe(REPAIR_REFUSAL.done)
+  })
+})
+
+describe("the number in Tio's refusal line (#273)", () => {
+  it('says how much wood or stone is missing, or the Nível the repair waits for', () => {
+    const ponte = REPAIRS[REPAIR_ID.ponte][0]!
+    const short = farm({ level: ponte.nivel, wood: ponte.wood - 7, stone: ponte.stone - 3 })
+    expect(repairRefusalNumber(short, REPAIR_ID.ponte, REPAIR_REFUSAL.wood)).toBe(7)
+    expect(repairRefusalNumber(short, REPAIR_ID.ponte, REPAIR_REFUSAL.stone)).toBe(3)
+    const young = farm({ level: 1 })
+    expect(repairRefusalNumber(young, REPAIR_ID.ponte, REPAIR_REFUSAL.level)).toBe(ponte.nivel)
+    expect(repairRefusalNumber(young, REPAIR_ID.ponte, REPAIR_REFUSAL.busy)).toBeUndefined()
   })
 })

@@ -1,0 +1,102 @@
+import {
+  BRAZIL_UTC_OFFSET_MS,
+  HOUR_MS,
+  REPAIR_ID,
+  REPAIRS,
+  addItem,
+  createPlayerDoc,
+  defaultStarterLook,
+  orderRepair,
+  type PlayerDoc,
+} from '@ff2/shared'
+import { describe, expect, it } from 'vitest'
+import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, readyWhen, timeLeft } from './carpentryRows'
+
+const at = (hour: number, day = 10) => Date.UTC(2026, 11, day, hour) - BRAZIL_UTC_OFFSET_MS
+
+function farm(level: number, reis = 1_000_000): PlayerDoc {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: at(10),
+  })
+  doc.progress.level = level
+  doc.wallet.reis = reis
+  for (const id of ['lenha', 'pedra']) for (let i = 0; i < 3; i++) addItem(doc.inventory, id, 99)
+  return doc
+}
+
+const rowOf = (doc: PlayerDoc, repair: string) => carpentryRows(doc).find((row) => row.repair === repair)!
+
+describe('the carpentry rows (#273)', () => {
+  it('lists every repair once, by its next level`s Nível', () => {
+    const rows = carpentryRows(farm(1))
+    expect(rows.map((row) => row.repair)).toEqual([
+      'cerca',
+      'monjolo',
+      'forno',
+      'ponte',
+      'estufa',
+      'engenho',
+      'viveiro',
+      'bica',
+    ])
+  })
+
+  it('offers a repair the Nível reaches, greys the others under their Nível and the beta`s "Em breve" ones', () => {
+    const doc = farm(REPAIRS.cerca[0]!.nivel)
+    expect(rowOf(doc, 'cerca')).toMatchObject({ state: CARPENTRY_ROW.orderable, level: 1, upgrade: false })
+    expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.level)
+    expect(rowOf(farm(50), 'monjolo').state).toBe(CARPENTRY_ROW.soon)
+  })
+
+  it('marks what the player lacks', () => {
+    const doc = farm(50, 100)
+    expect(rowOf(doc, 'cerca').short).toEqual({ reis: true, wood: false, stone: false, bars: false })
+  })
+
+  it('shows the running job on its row and greys the others: one job at a time', () => {
+    const doc = farm(50)
+    expect(orderRepair(doc, REPAIR_ID.cerca, at(10), true)).toBeNull()
+    expect(rowOf(doc, 'cerca')).toMatchObject({ state: CARPENTRY_ROW.running, job: { startedAt: at(10) } })
+    expect(rowOf(doc, 'ponte').state).toBe(CARPENTRY_ROW.busy)
+  })
+
+  it('shows an upgrade only after the level under it, as Aumentar; a repair at its top sinks to the end, done', () => {
+    const doc = farm(50)
+    doc.repairs.estufa = 1
+    expect(rowOf(doc, 'estufa')).toMatchObject({ level: 2, upgrade: true, state: CARPENTRY_ROW.orderable })
+    doc.repairs.cerca = 1
+    const rows = carpentryRows(doc)
+    expect(rows.at(-1)).toMatchObject({ repair: 'cerca', state: CARPENTRY_ROW.done, level: 1 })
+    expect(rows.filter((row) => row.repair === 'estufa')).toHaveLength(1)
+  })
+
+  it('says when Tio would finish: a late order is ready the next day', () => {
+    const doc = farm(50)
+    const cerca = rowOf(doc, 'cerca')
+    expect(readyWhen(at(10), readyAtIfOrdered(cerca, at(10)))).toEqual({ days: 0, hour: 12, minute: 0 })
+    // 2 working hours from 18:30: 30 minutes today, the rest from 05:00.
+    const late = at(18) + HOUR_MS / 2
+    expect(readyWhen(late, readyAtIfOrdered(cerca, late))).toEqual({ days: 1, hour: 6, minute: 30 })
+  })
+
+  it('fills the job bar by working time only', () => {
+    const job = { startedAt: at(18), readyAt: at(7, 11) }
+    expect(jobShare(job, at(18))).toBe(0)
+    expect(jobShare(job, at(23))).toBeCloseTo(1 / 3)
+    expect(jobShare(job, at(7, 11))).toBe(1)
+  })
+
+  it('counts the time left in working hours, rounded up to the minute', () => {
+    const job = { startedAt: at(18), readyAt: at(7, 11) }
+    // 18:00 to 19:00 today and 05:00 to 07:00 tomorrow: 3 working hours.
+    expect(timeLeft(job.startedAt, job.readyAt)).toEqual({ hours: 3, minutes: 0 })
+    expect(timeLeft(at(23), job.readyAt)).toEqual({ hours: 2, minutes: 0 })
+    expect(timeLeft(at(6, 11) + 1, job.readyAt)).toEqual({ hours: 1, minutes: 0 })
+    expect(timeLeft(at(7, 11) - HOUR_MS / 3, job.readyAt)).toEqual({ hours: 0, minutes: 20 })
+    expect(timeLeft(at(8, 11), job.readyAt)).toEqual({ hours: 0, minutes: 0 })
+  })
+})

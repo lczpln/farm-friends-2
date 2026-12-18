@@ -3,6 +3,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { loadTiledMap } from '../maps/loadTiledMap'
+import { doorCentre } from '../maps/doors'
 import { trailBiomeAt } from './trailSky'
 import { MAP_ID } from '../maps/mapIds'
 import { MAP_PROPERTY } from '../maps/mapSchema'
@@ -32,7 +33,7 @@ const groundTileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND
 
 const gate = (kind: TrailGateKind, farm: string, biome: TrailGate['biome'], south = 0): TrailGate => {
   const centre = blockCentroid(biome)
-  return { kind, owner: farm, farm, biome, world: { x: centre.x, y: centre.y + south } }
+  return { kind, owner: farm, farm, biome, world: { x: centre.x, y: centre.y + south }, online: false }
 }
 
 describe('the trail map (#337, part 3)', () => {
@@ -94,6 +95,43 @@ describe('the trail map (#337, part 3)', () => {
       expect(map.collision.isBlockedAt(at.x, at.y)).toBe(false)
     }
     expect(map.zones.map((zone) => zone.name)).toEqual(BLOCK_ORDER)
+  })
+
+  it('puts the FAZENDA sign at the player’s own gate only (Lucas: a neighbour is named by its tag)', () => {
+    const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+    const signs = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.farmSign)
+    const mailboxes = map.pieces.filter((piece) => piece.piece === TRAIL_PIECE.mailbox)
+    expect(signs).toHaveLength(1)
+    expect(mailboxes).toHaveLength(gates.length)
+    const home = doorCentre(map.doors.find((door) => door.name === TRAIL_MAP.homeDoor)!)
+    expect(Math.abs(signs[0]!.position.x - home.x)).toBeLessThan(3)
+  })
+
+  it('closes the fence right up to every gate, without holes (Lucas: no gap beside a gate)', () => {
+    const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+    const step = TRAIL_LAYOUT.fenceRunTiles
+    const runs = map.pieces
+      .filter((piece) => piece.piece === TRAIL_PIECE.fence)
+      .map((piece) => piece.position.x)
+      .sort((a, b) => a - b)
+    const gateStarts = map.pieces
+      .filter((piece) => piece.piece === TRAIL_PIECE.gate)
+      .map((piece) => piece.position.x - 0.5)
+      .filter((u, index, all) => !all.includes(u - 1))
+    expect(gateStarts).toHaveLength(gates.length)
+    const near = (u: number) => runs.some((x) => Math.abs(x - u) < 1e-6)
+    for (const u of gateStarts) {
+      expect(near(u - step / 2)).toBe(true)
+      expect(near(u + TRAIL_LAYOUT.laneTiles + step / 2)).toBe(true)
+      expect(runs.filter((x) => x > u - step / 2 + 1e-6 && x < u + TRAIL_LAYOUT.laneTiles + step / 2 - 1e-6)).toEqual(
+        [],
+      )
+    }
+    for (let i = 0; i + 1 < runs.length; i++) {
+      const gap = runs[i + 1]! - runs[i]!
+      const acrossGate = gateStarts.some((u) => runs[i]! < u && runs[i + 1]! > u)
+      if (!acrossGate) expect(gap).toBeLessThanOrEqual(step + 1e-6)
+    }
   })
 
   it('builds the same map from the same gates in any order (server and client agree)', () => {

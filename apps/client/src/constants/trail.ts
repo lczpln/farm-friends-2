@@ -1,25 +1,88 @@
 import { atDensity, type Biome } from '@ff2/shared'
 import type { WeatherKind } from './weather'
-import { SOUND } from './audio'
+import { BIOME_SIGN_SOUND, SOUND } from './audio'
 
 /** The trail's name on the card shown when it opens (#337). */
 export const TRAIL_NAME = 'Trilha'
 
-/** The farm name over each neighbour's gate on the trail (a villager's paper tag, `PaperTag`). */
+/**
+ * The farm name over each neighbour's gate on the trail, a living paper tag (Lucas 2026-12-18, "papel vivo"): it springs
+ * up as the farmer comes near and folds away as they leave; a friend's wears a heart (and a green dot while they play),
+ * a suggested neighbour's is paler with a "+" (only a friend request there). Only the player's own gate has the
+ * FAZENDA sign, so the tags never name it.
+ */
 export const GATE_TAG = {
   /** Paper around the letters, as a villager's tag (`NPC_TAG`). */
   padX: 4,
   padY: 3,
-  /** The tag's foot this far above the gate's middle on the ground (world px): clear over the gate's posts and the
-   * FAZENDA sign beside it (critic r1). */
+  /** The farm's name, a fibre rule, then the owner's name: the space around the rule and its height. */
+  lineGap: atDensity(1),
+  ruleHeight: atDensity(1),
+  /** The tag's tail tip stands this far over the top of its gate's mailbox (critic r1: close, tied to the gate). */
+  overMailboxPx: atDensity(7),
+  /** Without a mailbox (never on a built trail), the tag's foot this far over the gate's middle on the ground. */
   liftPx: atDensity(42),
+  /** The paper's tail pointing down at the mailbox: half its width and its height. */
+  tailHalf: atDensity(3),
+  tailHeight: atDensity(3),
+  /** A dark ring round the paper, as the rest of the paper family wears over dark crowns (critic r1). */
+  rimPx: atDensity(1),
+  /** The tag always stays whole on screen: this far inside the screen's edge (screen px, critic r1: never cut). */
+  screenMarginPx: 8,
+  /** Two tags never overlap: the later one stacks this far above the one it would touch. */
+  stackGapPx: atDensity(3),
   /** Longer farm names are cut at a word to this many letters (names go up to 24), so a tag never spans the lane. */
   maxChars: 16,
-  /** Fully shown within this many tiles of the farmer, gone beyond `hideTiles`. */
+  /** Springs up within this many tiles of the farmer, folds away beyond `hideTiles`. */
   showTiles: 6,
   hideTiles: 9,
-  /** Alpha change per frame while fading. */
-  fadeStep: 0.08,
+  /** Springing up: from this scale with an overshoot; folding away: down to `foldScale` as it fades. */
+  springMs: 280,
+  springFrom: 0.5,
+  springEase: 'Back.easeOut',
+  foldMs: 160,
+  foldScale: 0.7,
+  /** While shown it bobs this far up and back, once per `bobMs` (whole pixels). */
+  bobPx: atDensity(1),
+  bobMs: 2400,
+  /** The tag of the gate nearest the farmer stands this much higher than the others. */
+  nearestLift: atDensity(2),
+  /**
+   * A suggested neighbour's paper is paler: a white wash this strong over it (see-through paper would show the dark
+   * rim); its letters keep the full ink (critic r1: contrast on grass).
+   */
+  suggestedWash: 0.4,
+  /**
+   * A friend's heart (atelier icon), or a suggested neighbour's "+", on the tag's left end: its middle this far out of
+   * it, so it never hides a letter.
+   */
+  heartIcon: 'coracao',
+  heartOut: atDensity(5),
+  /** ...and this far above the tag's middle, clear of the frame's corner and the fence posts behind (critic r2). */
+  heartLift: atDensity(1),
+  /**
+   * The green dot of a friend playing now, on the tag's top right corner: dark outline, a cream ring, the green core
+   * (critic r1: reads over green crowns). Only a ring around it pulses, never the dot's colour.
+   */
+  onlineRadius: atDensity(4),
+  onlineColour: 0x6cc85a,
+  onlinePulseTo: 1.9,
+  onlinePulseMs: 1400,
+  /** The "+" of a suggested neighbour: a paper disc with a cross where a friend's heart is (the tag's left end). */
+  plusRadius: atDensity(6),
+  plusArm: atDensity(3),
+  plusStroke: atDensity(1),
+} as const
+
+/** The way home on the trail: the edge pin with a house pointing at the player's own gate (Lucas 2026-12-18). */
+export const HOME_PIN = {
+  icon: 'casa',
+  /**
+   * The gate, its posts and its FAZENDA sign (1.6 tiles down-left of the gate, about 50 art px to its left) around the
+   * gate's middle on the ground (world px): the pin shows once none of it does.
+   */
+  halfWidth: atDensity(56),
+  height: atDensity(40),
 } as const
 
 /** Door bubbles over a trail gate open this much higher than over a piece, clear of the fence (critic r1). */
@@ -53,6 +116,8 @@ export const BIOME_SIGN = {
   /** With reduced motion it only fades: in by `fadeIn`, out from `fadeOut` (shares of the time). */
   fadeIn: 0.14,
   fadeOut: 0.86,
+  /** It starts rising (and its rise sound plays) at this share of the time: the keys' last hold ends here. */
+  risesAt: 0.86,
   /** Going up at once when the next biome's sign drops. */
   hurryMs: 200,
   /** The plank hangs this far under the HUD's bottom; the cords run up to the screen's top. */
@@ -128,5 +193,7 @@ export const TRAIL_UI_SOUNDS = [
   SOUND.mapReady,
   SOUND.confirm,
   SOUND.itemIn,
+  BIOME_SIGN_SOUND.drops,
+  BIOME_SIGN_SOUND.rises,
   SOUND.notification,
 ] as const

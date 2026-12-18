@@ -21,6 +21,9 @@ import {
   type MapDoor,
   type TiledMap,
   type Vec2,
+  isRepairId,
+  MAP_SPAWN,
+  findPath,
   type VillageNpcId,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -99,6 +102,8 @@ import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { DonationBox } from '../village/DonationBox'
 import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
+import { TioCarpentry } from '../village/TioCarpentry'
+import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
@@ -184,6 +189,8 @@ export class VillageScene extends Phaser.Scene {
   private stall!: LurdinhaStall
   private donation!: DonationBox
   private forge!: CidaForge
+  /** Tio Cedinho's carpentry (#273). */
+  private carpentry!: TioCarpentry
   /** The board at the forge door (#171), where night orders go. */
   private forgeBoard: Phaser.GameObjects.Image | undefined
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
@@ -428,6 +435,21 @@ export class VillageScene extends Phaser.Scene {
         () => smeltsWaiting(this.store.doc)[0]?.itemId,
       )
     }
+    this.carpentry = new TioCarpentry({
+      scene: this,
+      room,
+      store: this.store,
+      bag: this.bag,
+      audio: this.audio,
+      flying: new FlyingIcons(this),
+      talk: this.talk,
+      coinsOnScreen: () => this.hud.coinCentre(),
+      frameTio: () => this.frameNpc('cedinho', CARPENTRY_FEEL.tioFromTop),
+      unframe: () => this.walker?.recentre(),
+      pathOut: () => this.pathOutOfVillage('cedinho'),
+      sendTioAway: (path) =>
+        this.npcs.sendAway('cedinho', path, CARPENTRY_FEEL.leaveTilesPerSecond, CARPENTRY_FEEL.fadeMs, () => undefined),
+    })
     this.donation = this.createDonationBox(pieceImages)
     this.orderBoard = this.createOrderBoard(pieceImages)
     this.time.addEvent({
@@ -481,6 +503,13 @@ export class VillageScene extends Phaser.Scene {
       goldenBookButton: () => this.donation.bookButtonCentre(),
       orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
       forgeButton: () => this.forge.buttonCentre(),
+      repairButton: (repair) => (isRepairId(repair) ? this.carpentry.plankCentre(repair) : undefined),
+      reis: () => this.store.doc.wallet.reis,
+      npcLine: () => {
+        const npc = this.talk.speaking
+        const line = this.talk.saying
+        return npc && line ? { npc, line } : undefined
+      },
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
     })
@@ -528,6 +557,7 @@ export class VillageScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
         this.forge.owns(o) ||
+        this.carpentry.owns(o) ||
         this.farmerPin.owns(o) ||
         this.talk.owns(o) ||
         this.donation.owns(o) ||
@@ -593,6 +623,13 @@ export class VillageScene extends Phaser.Scene {
     this.walker.lookAt(head.x, head.y + (0.5 - fromTop) * (camera.height / camera.zoom))
   }
 
+  /** An NPC's walk out of the village, towards the farm gate (tiles), from where they stand. */
+  private pathOutOfVillage(npc: VillageNpcId): Vec2[] {
+    const from = this.npcs.positionOf(npc)
+    const gate = this.map.spawns.get(MAP_SPAWN.villageFromFarm)
+    return from && gate ? findPath(this.map.collision, from, gate) : []
+  }
+
   /** Screen coordinates of an NPC's head (for flying trade icons and coins). */
   private npcHeadOnScreen(npc: VillageNpcId): { x: number; y: number } | undefined {
     const figure = this.npcs.figureOf(npc)
@@ -654,6 +691,7 @@ export class VillageScene extends Phaser.Scene {
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
       else if (action === ACTION.forge) this.forge.open()
+      else if (action === ACTION.repairs) this.carpentry.open()
     }
     if (away <= NPC_TALK_STAND_TILES || !this.walker.walkTo(stand.x, stand.y, arrive)) arrive()
   }

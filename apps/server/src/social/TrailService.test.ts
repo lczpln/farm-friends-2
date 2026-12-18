@@ -13,6 +13,7 @@ let store: GameStore
 let friends: FriendService
 let now = FIXED_NOW
 let trail: TrailService
+let online = new Set<string>()
 
 beforeAll(async () => {
   testDb = await createTestDatabase()
@@ -27,7 +28,8 @@ beforeEach(async () => {
   now = FIXED_NOW
   store = new GameStore(createPostgresPersistence(testDb.db))
   friends = new FriendService(testDb.db, new PlayerNotices())
-  trail = new TrailService({ db: testDb.db, store, friends, now: () => now })
+  online = new Set<string>()
+  trail = new TrailService({ db: testDb.db, store, friends, now: () => now, isOnline: (id) => online.has(id) })
 })
 
 /** A player whose farm stands `south` km below the Campo block's centre, seen playing now. */
@@ -63,6 +65,24 @@ describe('the trail route (#337, part 2)', () => {
       ['longe', TRAIL_GATE_KIND.suggested],
     ])
     expect(reply?.gates.every((gate) => gate.biome === 'campo')).toBe(true)
+  })
+
+  it('tells which friends are playing now, never a suggested neighbour', async () => {
+    await farmer('me', 0)
+    await farmer('amiga', -0.5)
+    await farmer('quieta', -0.4)
+    await farmer('perto', 0.3)
+    await befriend('me', 'amiga')
+    await befriend('me', 'quieta')
+    online = new Set(['me', 'amiga', 'perto'])
+
+    const reply = await trail.trailOf('me')
+    expect(reply?.gates.map((gate) => [gate.owner, gate.online])).toEqual([
+      ['amiga', true],
+      ['quieta', false],
+      ['me', false],
+      ['perto', false],
+    ])
   })
 
   it('keeps the suggestions for the day and turns one into a friend gate at once', async () => {

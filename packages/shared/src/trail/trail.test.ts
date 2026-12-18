@@ -92,6 +92,7 @@ describe('trail reply', () => {
       farm: farmName,
       biome: 'campo' as const,
       world: { x: 1, y },
+      online: false,
     })
     const reply = trailReplyOf([gate('sul', 9), gate('norte', 5), gate('meio', 7)])
     expect(reply.gates.map((g) => g.farm)).toEqual(['norte', 'meio', 'sul'])

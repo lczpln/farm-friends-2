@@ -42,6 +42,8 @@ export const ACTION = {
   forge: 'forge',
   /** Order a tool's next tier on the board at the forge door, any hour; Danilo brings it at midnight (#171). */
   forgeOrder: 'forge-order',
+  /** Order a repair from Tio Cedinho at the carpentry by day (#273). */
+  repairs: 'repairs',
   /** Buy seeds at Tia Lurdinha's crate by the farm gate, any hour (#135). */
   crateBuy: 'crate-buy',
   /** Go through a door to another map (the farm gate and the village's lead out to the trail, #337). */
@@ -169,6 +171,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'stall-seeds': 'Sementes',
   forge: 'Ferramentas',
   'forge-order': 'Encomendar',
+  repairs: 'Consertos',
   'crate-buy': 'Comprar',
   travel: 'Ir',
   'go-home': 'Voltar',
@@ -219,6 +222,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   forge: 'barra-cobre',
   // The forge's own bar, so the board reads as hers beside the village mural's and the mailbox's papers (critic).
   'forge-order': 'barra-cobre',
+  // A plank of the carpentry's own wood (#273).
+  repairs: 'tabua',
   'crate-buy': 'semente',
   travel: 'mapa',
   'go-home': 'casa',
