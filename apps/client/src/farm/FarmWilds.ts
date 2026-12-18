@@ -1,6 +1,10 @@
 import {
   blockFarmGround,
+  cellsOfPiece,
   GROUND_TERRAIN,
+  isFallenTree,
+  isStormFelledTree,
+  isWildFrame,
   grownPiece,
   grownSpot,
   grownSpots,
@@ -8,6 +12,7 @@ import {
   pieceAt,
   placeOfWild,
   placeSpot,
+  standingPieceOf,
   tileToWorld,
   vec2,
   wildNow,
@@ -80,6 +85,11 @@ export interface WildHooks {
    * the tree, twigs fall again. Not what a blow left (a felled tree's stump).
    */
   grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
+  /**
+   * A storm blew a big tree down while the farm is on screen (#305): `image` now shows the trunk lying at `spot`,
+   * `standing` is the tree it was.
+   */
+  fell?: (spot: WildSpot, image: Phaser.GameObjects.Image, standing: string) => void
   /** The garden fence's footprints now (#139): drawn from the doc, they block the ground too. */
   fence?: () => readonly GroundPolygon[]
 }
@@ -100,6 +110,8 @@ export class FarmWilds {
   private readonly grownShown = new Map<number, WildSpot>()
   /** Things that grow before the first sync were there when the farm opened: no pop for them. */
   private synced = false
+  /** The map's ground dressing (tufts, flowers, pebbles), hidden while a storm's trunk lies over it (#305). */
+  private readonly dressing: { piece: MapPiece; image: Phaser.GameObjects.Image }[] = []
 
   constructor(
     private readonly map: GameMap,
@@ -115,6 +127,10 @@ export class FarmWilds {
       const image = pieceImages[index]
       if (image) this.images.set(spot.id, image)
     }
+    map.pieces.forEach((piece, index) => {
+      const image = pieceImages[index]
+      if (image && piece.footprint.length === 0 && !isWildFrame(piece.piece)) this.dressing.push({ piece, image })
+    })
     this.rockMarks = new RockMarks(scene)
     this.sync()
   }
@@ -179,10 +195,12 @@ export class FarmWilds {
   /** Brings every wild piece's image up to what stands now. Cheap: compares one string per piece. */
   sync(): void {
     let cleared = this.syncGrown()
+    let trunks = !this.synced
     for (const mapSpot of this.session.wilds.all()) {
       const at = this.source.placeOf(mapSpot)
       const spot = placeSpot(mapSpot, at)
       const stage = this.source.stageOf(spot)
+      const previous = this.shown.get(spot.id)
       const hits = this.source.hitsOf?.(spot) ?? 0
       const tilled = this.session.ground.terrainOf(spot.u, spot.v) === GROUND_TERRAIN.tilled
       const placeKey = at ? `${at.u},${at.v}` : ''
@@ -211,12 +229,34 @@ export class FarmWilds {
       // Clear ground on either side of the change moves a footprint.
       if (stage === null || this.shown.get(spot.id) === null) cleared = true
       const grew = this.synced && !moved && this.shown.has(spot.id) && grewFrom(this.shown.get(spot.id)!, stage)
+      const fell = this.synced && previous && isStormFelledTree(previous) && isFallenTree(stage)
+      if (isFallenTree(stage) !== isFallenTree(previous ?? null)) {
+        trunks = true
+        cleared = true
+      }
       this.shown.set(spot.id, stage)
       this.show(spot, stage)
       if (grew && image && stage !== null) this.hooks.grew?.(spot, image, stage)
+      if (fell && image && previous) this.hooks.fell?.(spot, image, previous)
     }
     if (cleared) this.reblock()
+    if (trunks) this.hideDressingUnderTrunks()
     this.synced = true
+  }
+
+  /** The tufts and flowers under a storm's trunk hide while it lies there, and show again once it is chopped (#305). */
+  private hideDressingUnderTrunks(): void {
+    const covered = new Set<string>()
+    for (const piece of this.map.pieces) {
+      const stage = this.shown.get(piece.id)
+      if (!stage || !isFallenTree(stage)) continue
+      const mapSpot = this.session.wilds.get(piece.id)
+      const lying = standingPieceOf(this.session.wilds, piece, mapSpot ? this.source.placeOf(mapSpot) : null, stage)
+      for (const cell of cellsOfPiece(lying)) covered.add(`${cell.u},${cell.v}`)
+    }
+    for (const { piece, image } of this.dressing) {
+      image.setVisible(!covered.has(`${Math.floor(piece.position.x)},${Math.floor(piece.position.y)}`))
+    }
   }
 
   /**
@@ -342,6 +382,20 @@ export class FarmWilds {
     this.shadows.replace(spot.id, piece ? shadowStampOf(atlas, stage, piece, foot.x, foot.y) : null)
   }
 
+  /**
+   * Takes a piece's ground shadow away while something else shows it (a storm's trunk still falling, #305). Returns
+   * what puts it back as it stands then.
+   */
+  withoutShadow(pieceId: number): () => void {
+    this.shadows.replace(pieceId, null)
+    return () => {
+      const mapSpot = this.session.wilds.get(pieceId)
+      if (!mapSpot) return
+      const spot = placeSpot(mapSpot, this.source.placeOf(mapSpot))
+      this.show(spot, this.source.stageOf(spot))
+    }
+  }
+
   /** The ground blocks again from scratch (the garden fence moved). */
   reblockGround(): void {
     this.reblock()
@@ -358,9 +412,11 @@ export class FarmWilds {
       this.map.collision,
       this.map,
       (piece) => {
-        if (this.shown.get(piece.id) === null) return { cleared: true }
+        const stage = this.shown.get(piece.id)
+        if (stage === null) return { cleared: true }
         const mapSpot = this.session.wilds.get(piece.id)
-        return { cleared: false, at: mapSpot ? this.source.placeOf(mapSpot) : null }
+        const at = mapSpot ? this.source.placeOf(mapSpot) : null
+        return { cleared: false, at, piece: standingPieceOf(this.session.wilds, piece, at, stage ?? null) }
       },
       grown,
       this.hooks.fence?.() ?? [],

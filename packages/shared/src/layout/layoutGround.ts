@@ -5,7 +5,7 @@ import type { Ground } from '../ground/Ground'
 import type { GameMap } from '../maps/GameMap'
 import type { EpochMs, GardenSize, PlayerDoc } from '../player/PlayerDoc'
 import { blockFarmGround } from '../wilds/wildCollision'
-import { grownPieces, placeOfWild, wildNow, type WildSpots } from '../wilds/wildSpots'
+import { grownPieces, placeOfWild, standingPieceOf, wildNow, type WildSpots } from '../wilds/wildSpots'
 
 /** What blocking a farm's ground needs from it. */
 export interface FarmGroundSource {
@@ -35,8 +35,10 @@ export function blockLaidOutGround(
     (piece) => {
       const spot = wilds.get(piece.id)
       if (!spot) return { cleared: false, at: null }
-      if (wildNow(doc, ground, spot, now).stage === null) return { cleared: true }
-      return { cleared: false, at: placeOfWild(doc, piece.id) }
+      const stage = wildNow(doc, ground, spot, now).stage
+      if (stage === null) return { cleared: true }
+      const at = placeOfWild(doc, piece.id)
+      return { cleared: false, at, piece: standingPieceOf(wilds, piece, at, stage) }
     },
     grownPieces(doc, wilds, now),
     fence,

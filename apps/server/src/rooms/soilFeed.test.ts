@@ -70,6 +70,24 @@ describe('SoilFeed (#302)', () => {
     expect(soil.hours.map((hour) => hour.rain)).toEqual([true, false, false, false])
   })
 
+  it('tells the hour a storm over the farm ended, with the wind of its last hour (#305)', () => {
+    const stormy = (hour: number): WeatherHour => {
+      const base = row(hour, 12)
+      const windU = base.wind.map(() => 0)
+      windU[CELL_INDEX] = 4
+      return { ...base, storm: base.storm.map((_, i) => (i === CELL_INDEX ? 1 : 0)), windU, windV: windU.map(() => 0) }
+    }
+    const rows = [row(995, 0), stormy(996), stormy(997), row(998, 0), row(999, 0), row(1000, 0)]
+    const feed = new SoilFeed(sourceOf(rows, 900), POINT, 'campo')
+    const soil = feed.weather(docAt(997), NOW)!
+    expect(soil.hours.map((hour) => hour.stormPassed)).toEqual([
+      undefined,
+      { windU: 4, windV: 0 },
+      undefined,
+      undefined,
+    ])
+  })
+
   it('has nothing to say once the farm is up to date', () => {
     const feed = new SoilFeed(sourceOf([row(1000, 0)], 900), POINT, 'campo')
     expect(feed.weather(docAt(NOW_HOUR + 1), NOW)).toBeUndefined()

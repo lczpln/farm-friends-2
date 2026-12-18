@@ -3,6 +3,7 @@ import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { tileKey, type EpochMs, type PlayerDoc, type WildPlace, type WildState } from '../player/PlayerDoc'
+import { fallenRootOf, fallenTreeLookOf, isFallenTree } from './fallenTrees'
 import { pieceAt } from './wildCollision'
 import { growthGroundOf, type GrowthGround } from './growthGround'
 import { isGrownWildId } from './wildIds'
@@ -70,9 +71,15 @@ export class WildSpots {
     return this.byId.values()
   }
 
-  /** A map piece of this frame (its footprint around its foot), the shape a thing growing as this frame takes. */
+  /**
+   * A map piece of this frame (its footprint around its foot), the shape a thing growing as this frame takes. A frame
+   * no map piece has (a tree lying blown down, #305) takes its footprint from the map's pieces tileset, foot at 0, 0.
+   */
   templateOf(frame: string): MapPiece | undefined {
-    return this.templates.get(frame)
+    const template = this.templates.get(frame)
+    if (template) return template
+    const footprint = this.map?.footprints?.get(frame)
+    return footprint && { id: 0, piece: frame, position: { x: 0, y: 0 }, footprint }
   }
 }
 
@@ -122,6 +129,25 @@ export function wildSpotOf(doc: PlayerDoc, spots: WildSpots, id: number, now: Ep
   return (isGrownWildId(id) && state && grownSpot(id, state, now)) || undefined
 }
 
+/**
+ * Where the farmer works a wild thing from: its foot, or the root of a tree lying blown down (#305), whose foot is in
+ * the middle of its long footprint, out of any axe's reach.
+ */
+export function wildWorkFootOf(
+  doc: PlayerDoc,
+  ground: Ground,
+  spots: WildSpots,
+  id: number,
+  now: EpochMs,
+): Vec2 | undefined {
+  const spot = wildSpotOf(doc, spots, id, now)
+  if (!spot) return undefined
+  const look = fallenTreeLookOf(wildNow(doc, ground, spot, now).stage ?? '')
+  if (!look) return spot.position
+  const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
+  return { x: root.u, y: root.v }
+}
+
 /** A grown thing as a piece on the map: its frame's footprint around its foot (for collision and room to grow). */
 export function grownPiece(spots: WildSpots, spot: WildSpot): MapPiece | undefined {
   const template = spots.templateOf(spot.frame)
@@ -137,6 +163,22 @@ export function grownPieces(doc: PlayerDoc, spots: WildSpots, now: EpochMs): Map
     if (piece) pieces.push(piece)
   }
   return pieces
+}
+
+/**
+ * A map piece as it stands now: at its place in the doc, and with the footprint of what stands there when that is not
+ * the map's piece but has a shape of its own (a tree lying blown down covers far more ground, #305).
+ */
+export function standingPieceOf(
+  spots: WildSpots,
+  piece: MapPiece,
+  at: WildPlace | null,
+  stage: string | null,
+): MapPiece {
+  const placed = pieceAt(piece, at)
+  if (stage === null || !isFallenTree(stage)) return placed
+  const template = spots.templateOf(stage)
+  return template ? pieceAt({ ...template, id: piece.id }, { u: placed.position.x, v: placed.position.y }) : placed
 }
 
 /** Where a wild thing stands in the doc (null: the map's own spot). */

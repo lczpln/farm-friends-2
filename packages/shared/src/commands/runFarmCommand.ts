@@ -26,6 +26,7 @@ import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach, touchPlayer } from '../progress/level'
+import { settleStorms, stormsPassed } from '../wilds/storm'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { plantTree } from '../wilds/treePlanting'
@@ -56,8 +57,10 @@ export interface CommandOutcome {
   planted?: number
   /** The builds that finished on the tick (#242): the farm's celebration plays for each. */
   built?: BuildWhat[]
-  /** The doc keys of wild things that grew by themselves on the tick (#147). */
+  /** The doc keys of wild things that grew by themselves on the tick (#147), or that a storm dropped (#305). */
   grown?: number[]
+  /** The map trees a storm blew down on the tick (#305). */
+  fell?: number[]
   /** What a friend took from the plot (#191). */
   stolen?: StolenUnit
   /** The plots a till or water with an area worked (#401), centre first. */
@@ -119,7 +122,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.buySeed:
       return outcome(buyFromCrate(ctx.doc, command.seedId, command.qty, ctx.now, ctx.random ?? Math.random))
     case FARM_COMMAND.cast: {
-      const result = castLine(ctx)
+      const result = castLine(ctx, command.rain === true)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cast: result }
     }
     case FARM_COMMAND.reel: {
@@ -176,10 +179,12 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
+      const storms = command.soil ? stormsPassed(ctx, command.soil) : []
       if (command.soil) {
         settleSoilWater(ctx.doc, command.soil, ctx.growth)
         applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       }
+      const storm = settleStorms(ctx, storms, command.farmers ?? [])
       touchPlayer(ctx.doc.progress, ctx.now)
       settleAnimals(ctx.doc, ctx.now)
       const built = settleBuilds(ctx.doc, ctx.now).map((build) => build.what)
@@ -189,12 +194,14 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       queueMineLetter(ctx.doc, ctx.now)
       const letters = command.holdLetters ? 0 : deliverLetters(ctx.doc, ctx.now).length
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
-      const grown = growWilds(ctx, command.farmers ?? [])
-      if (paid === 0 && grown.length === 0 && letters === 0 && built.length === 0) return ALLOWED
+      const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
+      const { fell } = storm
+      if (paid === 0 && grown.length === 0 && letters === 0 && built.length === 0 && fell.length === 0) return ALLOWED
       return {
         refusal: null,
         ...(paid > 0 && { paid }),
         ...(grown.length > 0 && { grown }),
+        ...(fell.length > 0 && { fell }),
         ...(letters > 0 && { letters }),
         ...(built.length > 0 && { built }),
       }

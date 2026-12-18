@@ -1,7 +1,7 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { number, reis } from '../format'
+import { number, percent, reis } from '../format'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SECTION_TEXT, TIER_NAME } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -45,6 +45,7 @@ export function fishingSection(): HTMLElement {
         FISHING.facts.first(facts.firstCatchEnergy),
         FISHING.facts.big(facts.bigFishCm),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
+        FISHING.rain(percent(1 - facts.rainBiteShare)),
       ]),
       table(FISHING.fishHead, fish, { compact: true }),
     ),

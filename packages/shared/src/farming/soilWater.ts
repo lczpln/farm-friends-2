@@ -30,6 +30,14 @@ export interface SoilHour {
   stretch: number
   /** The weather the crops grew in this hour (#303); missing where the history has none, and the farm's table counts. */
   grow?: GrowthHour
+  /** A storm over the farm ended as this hour began (#305): the wind it blew with, cells per hour east and south. */
+  stormPassed?: StormWind
+}
+
+/** The wind of a storm's last hour, toward east (u) and south (v) in cells per hour. */
+export interface StormWind {
+  windU: number
+  windV: number
 }
 
 /** The evaporation demand of a cell's hour for a biome's soil: 0 (nothing dries) up to 1 and over (everything does). */
@@ -43,13 +51,14 @@ export function evaporationDemand(cell: CellHour, hourOfDay: number, biome: Biom
   return (air + dry * EVAPORATION.dryWeight) * EVAPORATION.scale * SOIL_DRYING[biome]
 }
 
-/** What a cell's hour does to the soil of a biome; `before` is the hour before it (dew counts once a night). */
+/** What a cell's hour does to the soil of a biome; `before` is the hour before it (dew counts once a night, a storm ends once, #305). */
 export function soilHourOf(cell: CellHour, before: CellHour | undefined, hourOfDay: number, biome: Biome): SoilHour {
   const stretch = Math.min(STRETCH_MAX_HOURS, Math.max(0, 1 - evaporationDemand(cell, hourOfDay, biome)))
   return {
     rain: cell.rainMm >= RAIN_WETS_FROM_MM,
     dew: cell.dew && !before?.dew,
     stretch: Math.round(stretch * 100) / 100,
+    ...(before?.storm && !cell.storm && { stormPassed: { windU: before.windU, windV: before.windV } }),
   }
 }
 

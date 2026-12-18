@@ -2,6 +2,12 @@ import { atDensity } from '@ff2/shared'
 /** Ground shadows: atelier's pack.json suggests this alpha for its flat `_sombra` masks. */
 export const SHADOW_ALPHA = 0.35
 export const SHADOW_COLOUR = 0x2b1b0c
+/**
+ * A piece lying on the grass (a storm's trunk, #305) has almost no drawn shadow, all of it under the picture (critic r1:
+ * it floated): it casts its own silhouette in the shadow colour, dropped this far away from the painted upper-left
+ * light, and stands this tall for the low sun's sweep.
+ */
+export const LYING_SHADOW = { drop: { x: atDensity(3), y: atDensity(2) }, height: atDensity(6) } as const
 /** The character's own round shadow, in art px. */
 export const FOOT_SHADOW_WIDTH = atDensity(12)
 export const FOOT_SHADOW_HEIGHT = atDensity(5)

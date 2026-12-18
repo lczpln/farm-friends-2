@@ -20,6 +20,7 @@ import {
   catchXp,
   CAST_FLIGHT_MS,
   castLine,
+  RAIN_BITE_WAIT_SHARE,
   ESCAPE,
   LINE_LASTS_MS,
   reelIn,
@@ -77,6 +78,15 @@ describe('casting', () => {
     expect(line.fishId).toBe('lambari')
     expect(line.spot).toBe('rio')
     expect(ctx.doc.fishing.cast).toEqual(line)
+  })
+
+  it('gets a bite sooner while it rains over the water (#305)', () => {
+    const dry = castLine(farm())
+    const wet = castLine(farm(), true)
+    if (typeof dry === 'string' || typeof wet === 'string') throw new Error('cast refused')
+    const wait = (line: typeof dry) => line.biteAt - T0 - CAST_FLIGHT_MS
+    expect(wait(wet)).toBe(Math.round(wait(dry) * RAIN_BITE_WAIT_SHARE))
+    expect(wait(wet)).toBeLessThan(wait(dry))
   })
 
   it('fishes the biome home spot: campo has no water, serra and mata wait for their Nível (#404)', () => {

@@ -3,8 +3,11 @@ import type { GroundPolygon } from '../collision/polygon'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import type { WildPlace } from '../player/PlayerDoc'
 
-/** Where a wild piece stands now: gone (cleared away), or at the map's own spot (`at` null) or a place the doc chose. */
-export type WildStanding = { cleared: true } | { cleared: false; at: WildPlace | null }
+/**
+ * Where a wild piece stands now: gone (cleared away), or at the map's own spot (`at` null) or a place the doc chose;
+ * `piece` when what stands there has a footprint of its own (a tree blown down, #305, standingPieceOf).
+ */
+export type WildStanding = { cleared: true } | { cleared: false; at: WildPlace | null; piece?: MapPiece }
 
 /**
  * A farm's own collision is the map's minus the footprints of wild pieces the player cleared away (a pulled stump),
@@ -30,6 +33,10 @@ export function blockFarmGround(
     if (piece.footprint.length === 0) continue
     const state = standing(piece)
     if (state.cleared) continue
+    if (state.piece) {
+      grid.blockPolygon(state.piece.footprint)
+      continue
+    }
     if (!state.at) {
       grid.blockPolygon(piece.footprint)
       continue

@@ -4,6 +4,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { MapPiece } from '../maps/GameMap'
 import type { PlayerDoc, WildPlace } from '../player/PlayerDoc'
+import { isFallenTree } from './fallenTrees'
 import { pieceAt } from './wildCollision'
 import { isLayoutEmpty, withLayout } from '../layout/layout'
 import { cellOf, cellsOfPiece, growthGroundOf, type Cell, type GrowthGround } from './growthGround'
@@ -84,7 +85,11 @@ export function poissonCount(mean: number, roll: number): number {
 
 /** A wild thing standing now, as the draw sees it: where it stands, what it is and the cells it takes. */
 export interface Standing {
+  /** Its `wilds` key. */
+  id: number
+  /** The frame of its spot (the map's piece, or what grew); `stage` is what stands there now. */
   frame: string
+  stage: string
   foot: Cell
   cells: Cell[]
   /** Its picture, when it is tall enough to hide what grows behind it (a tree's crown). */
@@ -117,16 +122,20 @@ export function growWilds(ctx: FarmContext, farmers: readonly WildPlace[]): numb
   return grown
 }
 
-/** The free grass of a farm now and what stands on it (growing, #147, and planting a tree seed, #150). */
+/**
+ * The free grass of a farm now and what stands on it (growing, #147, planting a tree seed, #150, and what a storm
+ * leaves, #305). `except`: a wild thing whose ground counts as free (the tree a storm is about to blow down).
+ */
 export function freeGrassNow(
   ctx: FarmContext,
   wilds: WildSpots,
   growth: GrowthGround,
   farmers: readonly WildPlace[],
+  except?: number,
 ): { grass: FreeGrass; standing: Standing[] } {
   const grass = new FreeGrass(growthGroundFor(ctx.doc, wilds) ?? growth, ctx.ground, farmers)
   const standing = standingWilds(ctx, wilds)
-  for (const thing of standing) grass.takeAll(thing.cells)
+  for (const thing of standing) if (thing.id !== except) grass.takeAll(thing.cells)
   return { grass, standing }
 }
 
@@ -179,7 +188,7 @@ function growOne(
   const at = { u: best.foot.u + CELL_MIDDLE, v: best.foot.v + CELL_MIDDLE }
   doc.wilds[id] = { stage: frame, hits: 0, regrowAt: null, at }
   grass.takeAll(best.cells)
-  standing.push({ frame, foot: best.foot, cells: best.cells, cover: null })
+  standing.push({ id, frame, stage: frame, foot: best.foot, cells: best.cells, cover: null })
   return id
 }
 
@@ -201,20 +210,21 @@ function standingWilds(ctx: FarmContext, wilds: WildSpots): Standing[] {
   const standing: Standing[] = []
   for (const mapSpot of wilds.all()) {
     const spot = placedSpot(doc, mapSpot)
-    if (wildNow(doc, ground, spot, now).stage === null) continue
-    const template = wilds.templateOf(mapSpot.frame)
+    const stage = wildNow(doc, ground, spot, now).stage
+    if (stage === null) continue
+    const template = wilds.templateOf(isFallenTree(stage) ? stage! : mapSpot.frame)
     const piece = template && pieceAt({ ...template, id: spot.id }, { u: spot.position.x, v: spot.position.y })
-    standing.push(standingOf(spot, piece, wildNow(doc, ground, spot, now).stage))
+    standing.push(standingOf(spot, piece, stage))
   }
   for (const spot of grownSpots(doc, now)) standing.push(standingOf(spot, grownPiece(wilds, spot), spot.frame))
   return standing
 }
 
 /** A wild thing standing with `stage` showing (a felled tree's stump hides nothing). */
-function standingOf(spot: WildSpot, piece: MapPiece | undefined, stage: string | null): Standing {
+function standingOf(spot: WildSpot, piece: MapPiece | undefined, stage: string): Standing {
   const foot = cellOf(spot.position.x, spot.position.y)
-  const cover = stage === null ? null : coverOf(stage, spot.position.x, spot.position.y)
-  return { frame: spot.frame, foot, cells: piece ? cellsOfPiece(piece) : [foot], cover }
+  const cover = coverOf(stage, spot.position.x, spot.position.y)
+  return { id: spot.id, frame: spot.frame, stage, foot, cells: piece ? cellsOfPiece(piece) : [foot], cover }
 }
 
 /** A spot where a thing may grow: its foot's cell and every cell it would take. */

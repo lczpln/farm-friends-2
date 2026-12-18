@@ -2,7 +2,9 @@
 import {
   BIG_ROCK_PICKAXE_TIER,
   BIG_TREE_AXE_TIER,
+  FALLEN_TREES,
   MATERIALS,
+  STORM_DROPS,
   STUMP_TREE_SEED_ODDS,
   TREE_PLANT_ENERGY,
   TREE_PLANT_SPACING,
@@ -25,6 +27,7 @@ export const WILD_KINDS = [
   { key: 'smallTree', frame: WILD_FRAME.smallTree, icon: 'tora' },
   { key: 'bigTree', frame: 'arvore', icon: 'tora' },
   { key: 'stump', frame: WILD_FRAME.stump, icon: 'tora' },
+  { key: 'fallenTree', frame: FALLEN_TREES[0]!.frame, icon: 'tora' },
   { key: 'smallRock', frame: WILD_FRAME.smallRock, icon: 'pedra' },
   { key: 'bigRock', frame: WILD_FRAME.bigRock, icon: 'pedra' },
 ] as const
@@ -75,4 +78,7 @@ export const wildFacts = {
   stumpSeedOdds: STUMP_TREE_SEED_ODDS,
   weedsSeedOdds: WEEDS_SEED_ODDS,
   twigsRegrowMs: TWIGS_REGROW_MS,
+  stormTwigsMin: STORM_DROPS.twigsMin,
+  stormTwigsMax: STORM_DROPS.twigsMax,
+  stormTreeOdds: STORM_DROPS.treeFallOdds,
 } as const
