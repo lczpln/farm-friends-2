@@ -53,6 +53,21 @@ export const FIGHT_VIEW = {
     bar: 0xf0b429,
     barLow: 0xe53b2c,
   },
+  /** A short burst at the target. Cream glints like the garden gate's mark a perfect tap. */
+  burst: {
+    ms: 260,
+    pixel: atDensity(1),
+    start: atDensity(19),
+    goodTravel: atDensity(5),
+    perfectTravel: atDensity(10),
+    goodCount: 6,
+    perfectCount: 12,
+    outline: 0x244529,
+    green: 0x84df51,
+    highlight: 0xd5f98a,
+    glint: 0xfff2b0,
+    miss: 0xff7960,
+  },
   targetAlpha: 0.5,
   /** A fading ring (vanish) shows at this opacity once past VANISH_FROM_RING. */
   vanishAlpha: 0,

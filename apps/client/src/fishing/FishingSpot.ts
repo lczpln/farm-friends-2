@@ -169,7 +169,7 @@ export class FishingSpot {
         const result = this.fight!.tap(t)
         if (result === TAP_RESULT.ignored) return
         this.taps.push(t)
-        this.view.showTap(result)
+        this.view.showTap(result, this.fight!.beat)
         const scored = result === TAP_RESULT.perfect || result === TAP_RESULT.good
         this.hooks.play(scored ? SOUND.tap : SOUND.denied)
         this.afterFightStep()
