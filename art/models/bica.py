@@ -71,11 +71,10 @@ else:
                 art_box(f"forquilha{r}{side}", (1.4, CHANNEL_Y + 2, 1.4), (x - 3 + side * 1.2, (CHANNEL_Y + 2) / 2, -2),
                         stick, rot=(0, 0, side * 10))
         art_box(f"boca{r}", (3, 0.6, 2), (x + 2, CHANNEL_Y + BAMBOO_R + 0.2, -2), node)
-        # the trickle: a short broken stream, loose drops, a small splash
-        art_box(f"fio{r}", (1.6, 4.5, 1.6), (x + 3.6, CHANNEL_Y - 2.6, -2), water, rot=(0, 0, 6))
-        for j, (dy, dx) in enumerate(((CHANNEL_Y - 7.5, 0.4), (2.5, -0.3))):
-            art_box(f"gota{r}{j}", (1.6, 1.8, 1.6), (x + 4 + dx, dy, -2), water)
-        for j, (dx, dz) in enumerate(((-1.6, 0.6), (1.8, -0.4), (0.4, 1.6))):
-            art_box(f"respingo{r}{j}", (1.6, 0.6, 1.6), (x + 4 + dx, 0.3, -2 + dz), water)
+        # a thin trickle from the first and the last opening only, ending in a flat shallow puddle
+        if r in (0, ROWS - 1):
+            art_box(f"fio{r}", (0.7, CHANNEL_Y - 1, 0.7), (x + 3.6, (CHANNEL_Y - 1) / 2, -2), water)
+            art_box(f"gota{r}", (0.6, 0.8, 0.6), (x + 4.6, CHANNEL_Y * 0.4, -2), water)
+            art_cylinder(f"poca{r}", 2.6, 0.2, (x + 3.6, 0.1, -1.4), water, segments=10)
 
 export(f"bica-{STATE}.glb")

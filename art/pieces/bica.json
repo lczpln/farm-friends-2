@@ -49,9 +49,10 @@
   },
   "agua": {
    "material": "plain",
+   "outline": false,
    "values": {
-    "color": "@agua+3",
-    "amplitude": 0.04
+    "color": "@agua+4",
+    "amplitude": 0.03
    }
   },
   "musgo": {

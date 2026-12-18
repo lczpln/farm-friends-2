@@ -28,8 +28,9 @@ GLASS = 0.6        # pane thickness
 DOOR = (12.0, 17.0)
 # Quebrada: bays (wall, index) with no glass, and bays with a cracked pane; walls: s back, n front, w left, e right,
 # rw/re the roof slopes.
-MISSING = {("e", 2), ("re", 1), ("n", 0)}
+MISSING = {("re", 1), ("re", 2), ("n", 0)}
 CRACKED = {("n", 3), ("e", 0), ("re", 3)}
+JAGGED = {("e", 2)}   # a pane broken in place: its lower part left, with a toothed top edge
 SHINE = (1.4, 0.3)   # the diagonal shine strip on each pane: width, thickness
 
 reset()
@@ -78,6 +79,19 @@ def zigzag(name, wall, at):
         art_box(f"trinca-{name}{j}", size, on_face(wall, at, along, up, GLASS), crack, rot=face_rot(wall, deg))
 
 
+def jagged(name, wall, size, at, mat):
+    """The lower third of a pane still in its frame, its top a row of glass teeth."""
+    x, y, z = at
+    h = size[1] / 3
+    low = (size[0], h, size[2])
+    art_box(f"vidro-{name}", low, (x, KNEE + h / 2, z), mat)
+    width = bay - POST
+    for j, (along, tall, deg) in enumerate(((-width * 0.3, 5, 20), (-width * 0.05, 3, -25), (width * 0.25, 6, 15))):
+        tooth = (2.6, tall, size[2]) if wall in ("s", "n") else (size[0], tall, 2.6)
+        art_box(f"dente-{name}{j}", tooth, on_face(wall, (x, KNEE + h + tall / 2 - 1, z), along, 0, 0), mat,
+                rot=face_rot(wall, deg))
+
+
 # floor and knee wall
 art_box("chao", (SIDE - 2, 0.6, SIDE - 2), (0, 0.3, 0), earth)
 for name, size, at in (("mureta-s", (SIDE + 3, KNEE, 3), (0, KNEE / 2, -half)),
@@ -109,7 +123,9 @@ for k in range(BAYS):
         if wall == "n" and k in (door_bay - 1, door_bay):
             continue  # the door's two bays are built below
         mat = pane_mat(wall, k)
-        if mat:
+        if BROKEN and (wall, k) in JAGGED:
+            jagged(f"{wall}{k}", wall, size, at, mat)
+        elif mat:
             art_box(f"vidro-{wall}{k}", size, at, mat)
             wall_shine(f"{wall}{k}", wall, at)
             if BROKEN and (wall, k) in CRACKED:
