@@ -219,8 +219,8 @@ tempered steel), still over the 15 % floor (`--check` asserts it).
 Decided (Lucas, 2026-12-07): the fight is the **rhythm** variant (C), replacing Aim. A ring shrinks toward a circle;
 tap when it touches. Prototype: `docs/design/prototypes/pesca.html` (opens on Ritmo, Normal).
 
-**One hook bar** (Lucas, 2026-12-07; no escape bar): it starts at a value set by the fish's stars, drains every
-second, rises on a good tap and drops on a miss, a late tap (the ring passed) or a tapped feint. Full: the fish is
+**One hook bar** (Lucas, 2026-12-07; no escape bar): it starts at a value set by the fish's stars, drains outside
+feints, rises on a good tap and drops on a miss, a late tap (the ring passed) or a tapped feint. Full: the fish is
 landed. Empty: the fish gets away. So missing a lot also loses faster.
 
 | Stars | Starts at | Drains per second | Fair player lands (target) |
@@ -235,12 +235,17 @@ A perfect tap adds what fills the rest of the bar in the fish's number of hits (
 beat's drain; a good tap adds 60 % of that; a miss takes 10 %.
 
 **No unwinnable beat when the bar is low** (Lucas, 2026-12-07): a feint (red ring) or a strike's pause comes only
-while the bar is at 50 % or more. Under 50 % every beat can be scored. At 50 % the worst case (a tapped feint plus one
-beat's drain) leaves about 35 %, so a feint never ends a fight on its own.
+while the bar is at 50 % or more. Under 50 % every beat can be scored.
+
+**Feints** freeze the drain for the whole beat. Let the red ring with the cream dash pass to keep the bar
+and the perfect catch intact. Tapping it costs 10 percentage points once and breaks the perfect catch.
+The first beat, the beat after a feint, fast doubles, paused strikes, fading rings and rings shorter than 750 ms
+are always free of feints. On eligible beats the odds from one to five stars are 0%, 5%, 7%, 9% and 10%.
+The dourado keeps its 25% chance. Rod upgrades widen the tap window without changing the pattern.
 
 "Fair player" is a model, not a measurement: a 40+ player who misses 9 % of beats at ★ up to 25 % at ★★★★★ (30 % on
 the arraia's fading ring), lands half the rest perfect, and taps one feint in five. Under it a lambari takes about
-8 s, a traíra 16 s, a pirarucu 25 s and a dourado (feints) 32 s. Tune with real play; the landing rates feed the
+8 s, a traíra 16 s, a pirarucu 21 s and a dourado 18 s. Tune with real play; the landing rates feed the
 catalogue's `LAND_RATE_BY_STARS`, which stays as decided until play tests say otherwise.
 
 **Stars make the beat less predictable:** at each beat the tempo may change suddenly, more often and by more for
