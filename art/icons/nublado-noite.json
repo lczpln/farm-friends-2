@@ -1,0 +1,52 @@
+{
+ "id": "nublado-noite",
+ "label": "Nublado (noite)",
+ "note": "Weather icon (#306/#308): cloudy, one big grey cloud of three lobes, no sun or moon.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "g": "@ardosia+2",
+   "i": "@ardosia+1",
+   "j": "@ardosia",
+   "k": "@ardosia-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............gggggg.............",
+   "...........ggggggggii...........",
+   "..........gggggggiiiii..........",
+   ".........gggggggiiiiiii.........",
+   ".........ggggggiiiiiiii.........",
+   "........gggggiiiiiiiiiij........",
+   "........ggggiiiiiiiiijjjggg.....",
+   "........gggiiiiiiiiijjggggiii...",
+   ".....gggjjiiiiiiiiijjggggiiiii..",
+   "....gggggjjiiiiiijjjggggiiiiii..",
+   "...ggggiiiijiiiijjjgggiiiiiiiij.",
+   "..ggggiiiiijjiijjjjggiiiiiiiijj.",
+   "..gggiiiiiijjjjjjjggiiiiiiijjjj.",
+   "..giiiiiiijjjjjjjjiiiiiiiijjjjj.",
+   "..iiiiiijjjjjjjjjjiiiiiiijjjjjj.",
+   "..iiiiijjjjjjjjjjjjiiiijjjjjjj..",
+   "...kkkkkkkkk.......kkkkkkkkkkk..",
+   "....kkkkkkk.........kkkkkkkkk...",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}
