@@ -56,7 +56,7 @@ export const BIOME_SIGN = {
   /** Going up at once when the next biome's sign drops. */
   hurryMs: 200,
   /** The plank hangs this far under the HUD's bottom; the cords run up to the screen's top. */
-  gapUnderHud: atDensity(4),
+  gapUnderHud: atDensity(10),
   cordWidth: atDensity(1),
   /** Each cord this far in from the plank's side. */
   cordInset: atDensity(18),
