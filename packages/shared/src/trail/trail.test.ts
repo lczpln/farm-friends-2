@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BLOCK_ORDER, blockCentroid } from '../world'
 import { BiomeSignGate } from './biomeSignGate'
 import { BIOME_SIGN_REPEAT_AFTER_MS, SUGGESTION_ACTIVE_WITHIN_MS } from './trailConstants'
+import { TRAIL_GATE_KIND, trailReplyOf } from './trailGates'
 import { rankSuggestions, sortByTrailOrder, trailBiomeOf, type TrailFarm } from './trailRules'
 
 const NOW = Date.UTC(2026, 11, 18, 12)
@@ -79,5 +80,19 @@ describe('biome sign gate', () => {
     gate.enter('campo', 0)
     gate.enter('rio', 10_000)
     expect(gate.enter('campo', 10_000 + BIOME_SIGN_REPEAT_AFTER_MS)).toBe(true)
+  })
+})
+
+describe('trail reply', () => {
+  it('lists every gate north to south', () => {
+    const gate = (farmName: string, y: number) => ({
+      kind: TRAIL_GATE_KIND.friend,
+      owner: farmName,
+      farm: farmName,
+      biome: 'campo' as const,
+      world: { x: 1, y },
+    })
+    const reply = trailReplyOf([gate('sul', 9), gate('norte', 5), gate('meio', 7)])
+    expect(reply.gates.map((g) => g.farm)).toEqual(['norte', 'meio', 'sul'])
   })
 })
