@@ -7,11 +7,12 @@ import {
   MINE_ENERGY_PER_HIT,
   MINE_MSG,
   MINE_OPEN_LEVEL,
-  MINE_ORE_MIN_PICKAXE_TIER,
   MINE_REFUSAL,
+  pickaxeForOre,
   spendEnergy,
   tileToWorld,
   vec2,
+  VILLAGE_NPCS,
   WILD_TOOL,
   type CollisionGrid,
   type DocMessage,
@@ -27,8 +28,15 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
-import { MINE_HIT_FEEL, MINE_LABELS, MINE_TEXT, ORE_HOP_FEEL, ORE_LABEL_TINT } from '../constants/mine'
-import { needTierText, ROCK_BREAK_FEEL, toolTierIcon, TOO_WEAK_FEEL } from '../constants/wilds'
+import {
+  MINE_HIT_FEEL,
+  MINE_LABELS,
+  MINE_TEXT,
+  ORE_HOP_FEEL,
+  ORE_LABEL_TINT,
+  WEAK_PICKAXE_FEEL,
+} from '../constants/mine'
+import { ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { WildEffects } from '../farm/WildEffects'
 import { WildWork, type BlowResult, type WildJob } from '../farm/WildWork'
@@ -258,21 +266,36 @@ export class MineMining {
 
   /** Why the blow cannot land, shown on the rock: the tool bounces off, the bar is empty, the Bolsa is full. */
   private refuse(refusal: string, rock: MineRock, spot: WildSpot): void {
-    const { audio, player, toast, feedback } = this.parts
-    if (refusal === MINE_REFUSAL.toolTooWeak) {
-      audio.play(SOUND.pickaxe)
-      player.holdPose(TOO_WEAK_FEEL.holdMs)
-      const image = this.parts.rocks.imageOf(rock.id)
-      if (image) this.look.rockHit(image, spot, player.position)
-      const tier = MINE_ORE_MIN_PICKAXE_TIER[rock.ore]
-      audio.play(SOUND.denied)
-      toast.show(needTierText(tier), toolTierIcon(WILD_TOOL.picareta, tier))
-    } else if (refusal === MINE_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
+    const { audio, toast, feedback } = this.parts
+    if (refusal === MINE_REFUSAL.toolTooWeak) this.glancedOff(rock, spot)
+    else if (refusal === MINE_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
     else if (refusal === MINE_REFUSAL.bagFull) this.bagFull(rock.id)
     else if (refusal === MINE_REFUSAL.locked) {
       audio.play(SOUND.denied)
       toast.show(MINE_TEXT.locked(MINE_OPEN_LEVEL), toolTierIcon(WILD_TOOL.picareta, 0))
     }
+  }
+
+  /**
+   * The pickaxe is too weak for the rock (#182): it clangs and bounces back, the rock jolts, no energy is spent, and the
+   * paper over the rock names the pickaxe it asks for, its Nível and Dona Cida, who forges it.
+   */
+  private glancedOff(rock: MineRock, spot: WildSpot): void {
+    const { audio, player, rocks, feedback } = this.parts
+    const feel = WEAK_PICKAXE_FEEL
+    audio.play(SOUND.pickaxe)
+    player.bounceBack(feel.bounceFromFrame, feel.bounceToFrame, feel.bounceMs)
+    const image = rocks.imageOf(rock.id)
+    if (image) this.feel.glanced(image, spot, player.position)
+    const needed = pickaxeForOre(rock.ore)
+    const at = this.rockTop(spot)
+    feedback.emit('toolMissing', {
+      text: MINE_TEXT.missingPickaxe(needed.level, VILLAGE_NPCS.cida.name),
+      iconId: toolTierIcon(WILD_TOOL.picareta, needed.tier),
+      screenX: at.x,
+      screenY: at.y,
+      holdMs: feel.noteHoldMs,
+    })
   }
 
   /** A full Bolsa: the rock shakes and the paper over it says why (#410). */

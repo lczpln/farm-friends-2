@@ -156,6 +156,26 @@ export class Paperdoll {
   }
 
   /**
+   * Steps the cycle on show back from art frame `from` to `to` over `ms` and holds there until the next cycle (a tool
+   * that bounces off what it hit, #182). Nothing happens when no cycle plays.
+   */
+  rewind(scene: Phaser.Scene, from: number, to: number, ms: number): void {
+    const anims = this.sprite.anims
+    const frames = anims.currentAnim?.frames
+    if (!anims.isPlaying || !frames) return
+    const animation = anims.currentAnim
+    anims.pause()
+    const steps = Math.max(1, from - to)
+    for (let step = 0; step <= steps; step++) {
+      const frame = frames[from - step]
+      if (!frame) continue
+      scene.time.delayedCall((ms * step) / steps, () => {
+        if (this.sprite.active && anims.isPaused && anims.currentAnim === animation) anims.setCurrentFrame(frame)
+      })
+    }
+  }
+
+  /**
    * Lets the looping cycle on show end its round, then plays `cycle` (a gesture settles into rest instead of
    * snapping out of it mid-move).
    */

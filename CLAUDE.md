@@ -145,7 +145,10 @@ it was drawn by the same artist as that house.
 - Mine rocks (#181): every mine day each floor draws 10 rocks in its `rochas` zones (shared `drawMineRocks`, seeded by
   day and floor, ore by `oreOdds`, size follows the ore; Lucas 2026-12-18); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Gold ore sells (`GOLD_ORE_SELL_PRICE`, kept under the
-  newest seed's réis per energy at Nível 22-35, `goldPrice.test.ts`); copper and silver ore don't.
+  newest seed's réis per energy at Nível 22-35, `goldPrice.test.ts`); copper and silver ore don't. A pickaxe too weak for
+  the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold prata Nível 22) spends nothing: the pickaxe bounces back
+  (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
+  'Nível N · Dona Cida' with the pickaxe's icon over the rock, shrinking away.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day

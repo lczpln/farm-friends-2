@@ -94,9 +94,24 @@ export const MINE_LABELS = {
   xpAbove: atDensity(14),
 } as const
 
-/** Toasts of the mine (pt-BR). */
+/**
+ * A pickaxe too weak for the rock (#182): the swing plays to the bite, then the pickaxe bounces back up (the cycle's
+ * frames 3 to 1 over `bounceMs`) while the rock jolts `joltPx` and back, with the denied sound. A paper over the rock
+ * names the pickaxe it asks for (its icon, its Nível and who forges it), held `noteHoldMs`, then shrinking away.
+ */
+export const WEAK_PICKAXE_FEEL = {
+  bounceFromFrame: 3,
+  bounceToFrame: 1,
+  bounceMs: 120,
+  joltPx: atDensity(1),
+  noteHoldMs: 1800,
+} as const
+
+/** Toasts and papers of the mine (pt-BR). */
 export const MINE_TEXT = {
   locked: (level: number): string => `A mina abre no Nível ${level}`,
+  /** The paper over a rock the pickaxe can't break: the Nível the right one opens at and who forges it (#182). */
+  missingPickaxe: (level: number, smith: string): string => `Nível ${level} · ${smith}`,
 } as const
 
 /**

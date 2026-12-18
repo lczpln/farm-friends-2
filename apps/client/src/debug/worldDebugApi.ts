@@ -50,6 +50,8 @@ export interface WorldDebugApi {
   bagCellOnPage(index: number): ScreenPoint | null
   /** Where a folder tab of the open Bolsa sheet is on the page (village, the Forja's Fundir tab #173); null when closed. */
   bagTabOnPage(index: number): ScreenPoint | null
+  /** The mine floor's rocks standing now, by ore and foot (mine, #182). */
+  mineRocks(): { id: number; ore: string; u: number; v: number }[]
 }
 
 declare global {
@@ -77,6 +79,8 @@ export interface WorldDebugSource {
   bagCell?: (index: number) => ScreenPoint | null
   /** A folder tab of the open Bolsa sheet, in screen px. */
   bagTab?: (index: number) => ScreenPoint | null
+  /** The mine floor's rocks standing now (mine). */
+  mineRocks?: () => { id: number; ore: string; u: number; v: number }[]
 }
 
 /** World px on the page (CSS px), for a scene's main camera. */
@@ -140,6 +144,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
       const at = source.bagTab?.(index)
       return at ? screenToPage(game, at) : null
     },
+    mineRocks: () => source.mineRocks?.() ?? [],
     forgeButtonOnPage: () => {
       const at = source.forgeButton?.()
       return at ? screenToPage(game, at) : null

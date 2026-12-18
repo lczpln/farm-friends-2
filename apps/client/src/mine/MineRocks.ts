@@ -89,6 +89,11 @@ export class MineRocks {
     }
   }
 
+  /** The rocks of the floor (broken ones too). */
+  all(): MineRock[] {
+    return [...this.shown.values()].map((shown) => shown.rock)
+  }
+
   rockOf(rockId: number): MineRock | undefined {
     return this.shown.get(rockId)?.rock
   }

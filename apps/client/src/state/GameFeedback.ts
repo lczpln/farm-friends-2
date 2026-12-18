@@ -26,6 +26,8 @@ export interface FeedbackEvents {
   noEnergy: { cell?: { u: number; v: number } }
   /** Something did not fit in the Bolsa (#410), touched at this screen point: nothing happened. */
   bagFull: { screenX: number; screenY: number }
+  /** The tool in hand is too weak for what was touched at this screen point (#182): paper with the tool it asks for. */
+  toolMissing: { text: string; iconId: string; screenX: number; screenY: number; holdMs: number }
   /** The box was paid: coins fly from `from` (screen px; the shipping box when left out), `afterMs` from now. */
   paid: { reis: number; from?: { x: number; y: number }; afterMs?: number }
 }

@@ -8,6 +8,7 @@ import {
   MINE_ORE,
   MINE_ROCKS_PER_FLOOR,
   oreOdds,
+  pickaxeForOre,
 } from './constants'
 
 const floors = Array.from({ length: MINE_FLOORS }, (_, index) => index + 1)
@@ -57,5 +58,12 @@ describe("A Lavra's numbers", () => {
     expect(bandHas(0, MINE_ORE.gold)).toBe(false)
     expect(bandHas(0, MINE_ORE.silver)).toBe(true)
     for (const band of [1, 2]) for (const ore of MINE_ORES) expect(bandHas(band, ore)).toBe(true)
+  })
+
+  it('asks for the iron pickaxe on stone and copper, bronze (Nível 10) on silver and prata (Nível 22) on gold (#182)', () => {
+    expect(pickaxeForOre(MINE_ORE.stone)).toEqual({ tier: 0, level: 0 })
+    expect(pickaxeForOre(MINE_ORE.copper)).toEqual({ tier: 0, level: 0 })
+    expect(pickaxeForOre(MINE_ORE.silver)).toEqual({ tier: 1, level: 10 })
+    expect(pickaxeForOre(MINE_ORE.gold)).toEqual({ tier: 2, level: 22 })
   })
 })
