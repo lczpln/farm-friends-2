@@ -24,6 +24,8 @@ export interface TrailGate {
   biome: Biome
   /** The farm's point on the world map: its latitude places the gate (and the village road, at the village's). */
   world: WorldPoint
+  /** A friend playing right now (as of the trail's seat); always false for the player's own and suggested gates. */
+  online: boolean
 }
 
 /** The answer to `TRAIL_ROUTE`: every gate north to south, the west one first on a tie. */
