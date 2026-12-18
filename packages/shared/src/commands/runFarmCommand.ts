@@ -23,7 +23,7 @@ import { milkAnimal } from '../barn/barn'
 import { movePiece } from '../layout/moveRules'
 import { storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
-import type { CastLine, LevelProgress } from '../player/PlayerDoc'
+import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach, touchPlayer } from '../progress/level'
 import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
@@ -31,7 +31,6 @@ import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { readTheftNote, robPlot, type StolenUnit } from '../social/theft'
 import { settleBuilds } from '../builds/builds'
-import type { BuildId } from '../constants/builds'
 import { deliverForgeOrders, readForgeNote } from '../village/forge'
 import { deliverSmelts, readSmelted } from '../village/smelt'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
@@ -55,7 +54,7 @@ export interface CommandOutcome {
   /** The doc key of the tree seed just planted (#150). */
   planted?: number
   /** The builds that finished on the tick (#242): the farm's celebration plays for each. */
-  built?: BuildId[]
+  built?: BuildWhat[]
   /** The doc keys of wild things that grew by themselves on the tick (#147). */
   grown?: number[]
   /** What a friend took from the plot (#191). */

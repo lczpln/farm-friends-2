@@ -12,6 +12,7 @@
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
 import type { BuildId } from '../constants/builds'
+import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
@@ -19,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 23
+export const PLAYER_DOC_VERSION = 24
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -63,8 +64,8 @@ export interface PlayerDoc {
   wilds: Record<string, WildState>
   /** Rocks and weeds that grow by themselves on free grass (version 6, #147): the hours drawn so far. */
   wildGrowth: WildGrowth
-  /** Repairs of the uncle's farm, keyed by repair id (list proposed in design 4). */
-  repairs: Record<string, RepairState>
+  /** The level reached of each repair of the uncle's farm (version 24, #271); absent = still broken. */
+  repairs: Partial<Record<RepairId, number>>
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
   steal: StealLedger
@@ -413,11 +414,14 @@ export interface SoilGauges {
   life: number
 }
 
+/** What a job builds: one of Tio's buildings, or one level of a repair (#271). */
+export type BuildWhat = BuildId | { repair: RepairId; level: number }
+
 /** A build under way: ready once the server's time reaches `readyAt` (counted in working hours, #242). */
 export interface Build {
   /** Counts up per farm; never reused while the list is not empty. */
   id: number
-  what: BuildId
+  what: BuildWhat
   /** The foot (tiles) of the scaffold, when the build was placed somewhere; null before placing exists (#209). */
   place: Vec2 | null
   startedAt: EpochMs
@@ -425,8 +429,6 @@ export interface Build {
   /** The visitors who already helped this job once. */
   helpers: PlayerId[]
 }
-
-export type RepairState = { status: 'done'; doneAt: EpochMs } | { status: 'working'; finishesAt: EpochMs }
 
 /** Stealing limits (design 6, decided shape; numbers still open). Day = Brazil calendar day index. */
 export interface StealLedger {

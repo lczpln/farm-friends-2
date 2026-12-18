@@ -135,19 +135,18 @@ Code: `tools/crops/items-catalogue.ts` (all constants and price formulas), `pnpm
 
 ### Tio Cedinho's repairs
 
-| Repair | Level | Réis | Wood | Stone | Tio Cedinho's time |
+| Repair | Level | Réis | Wood | Stone | Mané's time |
 |---|---|---|---|---|---|
-| poço | 2 | 300 | 10 | 20 | 1 h |
-| cerca | 4 | 1.050 | 30 | 0 | instant |
-| celeiro | 7 | 2.400 | 60 | 30 | 4 h |
-| ponte | 10 | 6.750 | 50 | 40 | 8 h |
+| cerca (dog) | 8 | 3.500 | 30 | 0 | 2 h |
+| ponte | 18 | 44.000 | 50 | 40 | 8 h |
 | monjolo | 13 | 18.000 | 40 | 60 | 4 h |
 | forno | 16 | 30.000 | 30 | 100 | 6 h |
-| casa | 20 | 64.500 | 150 | 150 | 24 h |
-| estufa | 25 | 150.000 | 60 | 50 | 12 h |
-| engenho | 30 | 180.000 | 120 | 80 | 12 h |
-| viveiro | 33 | 255.000 | 80 | 60 | 6 h |
-| bica | 36 | 300.000 | 60 | 120 | 8 h |
+| estufa | 25 / 28 / 34 | 150.000 / 170.000 / 270.000 | 60 / 70 / 90 | 50 / 60 / 80 | 12 / 14 / 14 h |
+| engenho | 29 | 180.000 | 120 | 80 | 12 h |
+| viveiro | 33 | 250.000 | 80 | 60 | 6 h |
+| bica | 36 / 40 / 45 | 300.000 / 365.000 / 465.000 | 60 / 80 / 100 | 120 / 150 / 180 | 8 / 10 / 12 h |
+
+The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table and tools/crops read it. The old poço, celeiro and casa rows are gone (not in the decided list).
 
 ### Food (all known from the start; a dish opens at its reference Nível, #404)
 

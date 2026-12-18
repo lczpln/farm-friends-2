@@ -1,7 +1,8 @@
-import { BUILD_HOURS, BUILD_ID, JOB_HELP_MINUTES, type BuildId } from '../constants/builds'
+import { BUILD_HOURS, BUILD_ID, JOB_HELP_MINUTES } from '../constants/builds'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
-import type { Build, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
+import { REPAIRS } from '../constants/repairs'
+import type { Build, BuildWhat, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { addWorkingTime, isWorkTime, workingTimeBetween } from './workClock'
 
 /** A farm with no build under way. */
@@ -14,22 +15,32 @@ export function hasJobRunning(doc: PlayerDoc): boolean {
   return doc.builds.length > 0
 }
 
+/** The working hours a job takes: a building's, or the repair level's (#271). */
+export function buildHours(what: BuildWhat): number {
+  return typeof what === 'string' ? BUILD_HOURS[what] : REPAIRS[what.repair][what.level - 1]!.hours
+}
+
 /** Starts a build at `now`; the caller has checked and taken its price. Refused while another job runs. */
-export function startBuild(doc: PlayerDoc, what: BuildId, place: Build['place'], now: EpochMs): FarmRefusal | null {
+export function startBuild(doc: PlayerDoc, what: BuildWhat, place: Build['place'], now: EpochMs): FarmRefusal | null {
   if (hasJobRunning(doc)) return FARM_REFUSAL.workBusy
   doc.builds.push({
     id: doc.builds.reduce((top, build) => Math.max(top, build.id), 0) + 1,
     what,
     place,
     startedAt: now,
-    readyAt: addWorkingTime(now, BUILD_HOURS[what] * HOUR_MS),
+    readyAt: addWorkingTime(now, buildHours(what) * HOUR_MS),
     helpers: [],
   })
   return null
 }
 
 /** What a finished build changes on the farm. Builds with no state of their own yet (the workbench, #244) change nothing. */
-function applyBuild(doc: PlayerDoc, what: BuildId): void {
+function applyBuild(doc: PlayerDoc, what: BuildWhat): void {
+  if (typeof what !== 'string') {
+    // The unlock of a repair level is switched on by the system it opens (#275, #276, #277, #192) from this level.
+    doc.repairs[what.repair] = Math.max(doc.repairs[what.repair] ?? 0, what.level)
+    return
+  }
   switch (what) {
     case BUILD_ID.coop4:
       doc.coop.size = 4
