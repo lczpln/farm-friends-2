@@ -148,7 +148,7 @@ it was drawn by the same artist as that house.
   newest seed's réis per energy at Nível 22-35, `goldPrice.test.ts`); copper and silver ore don't. A pickaxe too weak for
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold prata Nível 22) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
-  'Nível N · Dona Cida' with the pickaxe's icon over the rock, shrinking away.
+  'Precisa de bronze|prata' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day

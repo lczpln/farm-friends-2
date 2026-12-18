@@ -12,7 +12,6 @@ import {
   spendEnergy,
   tileToWorld,
   vec2,
-  VILLAGE_NPCS,
   WILD_TOOL,
   type CollisionGrid,
   type DocMessage,
@@ -36,7 +35,7 @@ import {
   ORE_LABEL_TINT,
   WEAK_PICKAXE_FEEL,
 } from '../constants/mine'
-import { ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
+import { needTierText, ROCK_BREAK_FEEL, toolTierIcon } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { WildEffects } from '../farm/WildEffects'
 import { WildWork, type BlowResult, type WildJob } from '../farm/WildWork'
@@ -278,7 +277,7 @@ export class MineMining {
 
   /**
    * The pickaxe is too weak for the rock (#182): it clangs and bounces back, the rock jolts, no energy is spent, and the
-   * paper over the rock names the pickaxe it asks for, its Nível and Dona Cida, who forges it.
+   * paper over the rock says which pickaxe it asks for, as the trees do ("Precisa de bronze").
    */
   private glancedOff(rock: MineRock, spot: WildSpot): void {
     const { audio, player, rocks, feedback } = this.parts
@@ -290,7 +289,7 @@ export class MineMining {
     const needed = pickaxeForOre(rock.ore)
     const at = this.rockTop(spot)
     feedback.emit('toolMissing', {
-      text: MINE_TEXT.missingPickaxe(needed.level, VILLAGE_NPCS.cida.name),
+      text: needTierText(needed.tier),
       iconId: toolTierIcon(WILD_TOOL.picareta, needed.tier),
       screenX: at.x,
       screenY: at.y,
