@@ -65,7 +65,7 @@ Proposal for each:
 ## 3. First-pass game table
 
 **Rules it assumes** (from the design doc): growth runs on real time, only while the plot is wet; a dry plot
-pauses (never dies); one full watering lasts about 6–36 h by weather and soil. Biome fit and season fit only speed
+pauses (never dies); one full watering lasts 24 h at least and the weather only stretches it, up to 36 h (#302); rain waters every plot. Biome fit and season fit only speed
 growth up or slow it down (e.g. ±15–25 %), they never lock a crop.
 
 **How the numbers were made** (`tools/crops/ladder.ts` holds the constants; `pnpm exec tsx tools/crops/table.ts` prints
@@ -77,8 +77,8 @@ the table):
 - **Seed cost** ≈ 60 % of the harvest's profit, so a failed or stolen harvest hurts, but not too much.
 - **XP** = 2 × minutes^0.8: XP per hour **falls** with slower crops (90 → 30 per hour): fast crops level you up,
   slow crops pay. The level curve is the old game's (total XP for level L = L³ + 4L) times 8, with rested XP (sections 4 and 6).
-- **Waterings** = full waterings needed, from the best case (one watering lasts 36 h) to the worst (6 h);
-  high-water crops dry ×0.7 faster, low-water ones ×1.3 slower.
+- **Waterings** = full waterings needed, from the best case (one watering lasts 36 h) to the worst (24 h, the floor of #302);
+  the crop's water need only scales the weather's stretch: thirsty crops keep ×0.5 of it, hardy ones ×1.5.
 
 Prices are base price at quality ★ (stars multiply later). Currency "réis" (provisional name, design 6f).
 
@@ -95,8 +95,8 @@ Prices are base price at quality ★ (stars multiply later). Currency "réis" (p
 | Milho | 1.5 h | 13 | 220 | 300 | 2 | 380 | 253 | 73 | 49 | 1 |
 | Abóbora | 2 h | 15 | 330 | 880 | 1 | 550 | 275 | 92 | 46 | 1 |
 | Batata | 3 h | 18 | 560 | 370 | 4 | 920 | 307 | 127 | 42 | 1 |
-| Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 343 | 160 | 40 | 1 |
-| Morango | 4.25 h | 24 | 1000 | 440 | 6 | 1640 | 386 | 160 | 38 | 1–2 |
+| Tomate | 4 h | 21 | 830 | 440 | 5 | 1370 | 342 | 160 | 40 | 1 |
+| Morango | 4.25 h | 24 | 1000 | 440 | 6 | 1640 | 386 | 160 | 38 | 1 |
 | Batata-doce | 4.5 h | 27 | 1060 | 690 | 4 | 1700 | 378 | 160 | 36 | 1 |
 | Milho-pipoca | 5 h | 30 | 1080 | 570 | 5 | 1770 | 354 | 160 | 32 | 1 |
 | Cebola | 5.25 h | 33 | 1100 | 490 | 6 | 1840 | 350 | 160 | 30 | 1 |
@@ -115,8 +115,8 @@ test is: with real schedules, does each player still move up the ladder, and doe
 `pnpm exec tsx tools/crops/sim.ts` runs 90 days for three player types, with the game's own crops, Nível curve
 and rested XP (@ff2/shared). Each check-in the player harvests, sells, waters
 every plot and replants each empty plot with the crop that pays most per hour until the check-in where they can
-harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (6–36 h × the crop's
-water factor), so plots dry and pause between visits. Plots: 4 at start, +1 every 2 levels, up to 20.
+harvest it. Growth runs only while wet; the weather draws how long a watering lasts each day (24–36 h, the stretch scaled by the crop's
+water need, #302), so a plot waters once a day and only a skipped day pauses it. Plots: 4 at start, +1 every 2 levels, up to 20.
 
 | Player | Check-ins | Last crop unlocked (level 36) after |
 |---|---|---|
@@ -176,7 +176,7 @@ big tree 8, rock 4, ore 6, a fishing cast 2 (a lost fish costs nothing, decided)
 
 **Gain per action.** Gold comes only from selling the harvest, and XP only from harvesting (crop XP), so every action
 stays simple. Per energy, slow crops pay far more, in both réis and XP: if energy ever binds, it pushes players up the
-ladder, never down. (Proposed costs, typical weather with one watering lasting 18 h.)
+ladder, never down. (Proposed costs, typical weather with one watering lasting 24 h, the floor of #302.)
 
 | Crop | Energy per cycle | Réis per energy | XP per energy |
 |---|---|---|---|

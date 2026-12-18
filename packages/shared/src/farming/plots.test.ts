@@ -9,12 +9,13 @@ import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
 import { CROPS } from '../items/crops'
-import { WATER_NEED, type WaterNeed } from '../items/types'
+import { WATER_NEED } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { levelSpan } from '../progress/level'
 import { tileKey } from '../player/PlayerDoc'
 import { seasonGrowth } from '../seasons/seasonGrowth'
-import { isThirsty, soilWaterOf, stageIndex, WATERING_LASTS_MS } from './growth'
+import { isThirsty, soilWaterOf, stageIndex } from './growth'
+import { WET_FLOOR_MS } from './soilConstants'
 import {
   applyTilesToGround,
   buySeed,
@@ -98,7 +99,7 @@ describe('farm actions', () => {
     waterPlot(ctx, 2, 2)
     expect(isThirsty(tile, sheet, T0 + MINUTE_MS)).toBe(false)
     // Ripe while wet, then the water runs out: it waits for the harvest, not for water.
-    expect(isThirsty(tile, sheet, T0 + WATERING_LASTS_MS + HOUR_MS)).toBe(false)
+    expect(isThirsty(tile, sheet, T0 + WET_FLOOR_MS + HOUR_MS)).toBe(false)
   })
 
   it('stops growing when the water runs out and picks up again on the next watering', () => {
@@ -131,9 +132,9 @@ describe('farm actions', () => {
     expect(ctx.doc.tools.canCharges).toBe(9)
     expect(ctx.doc.energy.current).toBe(97)
     expect(checkWater(at(ctx, HOUR_MS), 2, 2)).toBe(FARM_REFUSAL.stillWet)
-    expect(checkWater(at(ctx, WATERING_LASTS_MS * 0.6), 2, 2)).toBeNull()
+    expect(checkWater(at(ctx, WET_FLOOR_MS * 0.6), 2, 2)).toBeNull()
     ctx.doc.tools.canCharges = 0
-    expect(checkWater(at(ctx, WATERING_LASTS_MS), 2, 2)).toBe(FARM_REFUSAL.canEmpty)
+    expect(checkWater(at(ctx, WET_FLOOR_MS), 2, 2)).toBe(FARM_REFUSAL.canEmpty)
   })
 
   it('says a plot takes water once tilled and drying, even with an empty can', () => {
@@ -144,7 +145,7 @@ describe('farm actions', () => {
     waterPlot(ctx, 2, 2)
     expect(takesWater(at(ctx, HOUR_MS), 2, 2)).toBe(false)
     ctx.doc.tools.canCharges = 0
-    expect(takesWater(at(ctx, WATERING_LASTS_MS * 0.6), 2, 2)).toBe(true)
+    expect(takesWater(at(ctx, WET_FLOOR_MS * 0.6), 2, 2)).toBe(true)
   })
 
   it('grows the energy bar when a harvest lifts the farm to Nível 5', () => {
@@ -209,11 +210,11 @@ describe('farm actions', () => {
     const tile = ctx.doc.tiles[tileKey(2, 2)]!
     // Wet for half the growing time, then dry as long again before the next watering.
     tile.wetUntil = ctx.now + sheet.growMs / 2
-    const rewater = at(ctx, sheet.growMs * 1.5 + WATERING_LASTS_MS)
+    const rewater = at(ctx, sheet.growMs * 1.5 + WET_FLOOR_MS)
     ctx.doc.tools.canCharges = 1
     expect(waterPlot(rewater, 2, 2)).toBeNull()
-    expect(tile.crop!.dryMs).toBe(sheet.growMs + WATERING_LASTS_MS)
-    const ripe = { ...at(ctx, sheet.growMs * 2.5 + WATERING_LASTS_MS), random: () => 0 }
+    expect(tile.crop!.dryMs).toBe(sheet.growMs + WET_FLOOR_MS)
+    const ripe = { ...at(ctx, sheet.growMs * 2.5 + WET_FLOOR_MS), random: () => 0 }
     expect(harvestPlot(ripe, 2, 2)).toMatchObject({ quality: 0 })
   })
 
@@ -247,20 +248,16 @@ describe('farm actions', () => {
     expect(applyTilesToGround(fresh, ctx.doc, T0)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.terrainOf(2, 2)).toBe(GROUND_TERRAIN.tilled)
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.wet)
-    expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS / 2 - 1)).toEqual([])
-    expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS / 2 + 1)).toEqual([{ u: 2, v: 2 }])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS / 2 - 1)).toEqual([])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS / 2 + 1)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.drying)
-    expect(applyTilesToGround(fresh, ctx.doc, T0 + WATERING_LASTS_MS)).toEqual([{ u: 2, v: 2 }])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.dry)
   })
 
-  it('shows drying exactly when the plot may be watered again, by the crop water need (#153)', () => {
-    // A medium crop holds water 18 h and dries from 9 h; thirsty ones 12.6 h (from 6.3 h), hardy ones 23.4 h (11.7 h).
-    const holds: Record<WaterNeed, number> = {
-      [WATER_NEED.high]: 12.6,
-      [WATER_NEED.medium]: 18,
-      [WATER_NEED.low]: 23.4,
-    }
+  it('shows drying exactly when the plot may be watered again, whatever the crop (#153, #302)', () => {
+    // Every plot holds 24 h and dries from 12 h left: the crop's water need no longer shortens it.
+    const half = WET_FLOOR_MS / 2
     for (const need of Object.values(WATER_NEED)) {
       const sheet = CROPS.find((crop) => crop.water === need)!
       const ctx = farm()
@@ -270,16 +267,16 @@ describe('farm actions', () => {
       expect(plantSeed(ctx, 2, 2, sheet.seedId)).toBeNull()
       expect(waterPlot(ctx, 2, 2)).toBeNull()
       const tile = ctx.doc.tiles[tileKey(2, 2)]!
-      const half = (holds[need] / 2) * HOUR_MS
-      const water = (ms: number) => soilWaterOf(tile, sheet, T0 + ms)
-      for (const ms of [0, half - MINUTE_MS, half, half + MINUTE_MS, holds[need] * HOUR_MS]) {
+      expect(tile.wetUntil).toBe(T0 + WET_FLOOR_MS)
+      const water = (ms: number) => soilWaterOf(tile, T0 + ms)
+      for (const ms of [0, half - MINUTE_MS, half, half + MINUTE_MS, WET_FLOOR_MS]) {
         expect(water(ms) === SOIL_WATER.drying || water(ms) === SOIL_WATER.dry).toBe(
           checkWater(at(ctx, ms), 2, 2) === null,
         )
       }
       expect(water(half - MINUTE_MS)).toBe(SOIL_WATER.wet)
       expect(water(half + MINUTE_MS)).toBe(SOIL_WATER.drying)
-      expect(water(holds[need] * HOUR_MS)).toBe(SOIL_WATER.dry)
+      expect(water(WET_FLOOR_MS)).toBe(SOIL_WATER.dry)
     }
   })
 

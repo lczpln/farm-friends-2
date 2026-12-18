@@ -4,6 +4,7 @@ import type { AnimalTarget } from '../animals/animals'
 import { PLACED_PIECE_FIRST_ID, type PieceRef } from '../layout/layout'
 import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
 import type { AreaAxis, WorkArea } from '../farming/workArea'
+import type { SoilWeather } from '../farming/soilWater'
 
 /**
  * Farm commands: every change a player makes to their own doc, as plain JSON messages. The client runs a command at
@@ -197,6 +198,8 @@ export interface TickCommand {
    * (#289). Absent = delivered with the round, as for a player away.
    */
   holdLetters?: boolean
+  /** The weather of the hours since the farm was last settled, as the server read it for the farm's cell (#302). */
+  soil?: SoilWeather
 }
 
 /** A friend took a unit from the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */

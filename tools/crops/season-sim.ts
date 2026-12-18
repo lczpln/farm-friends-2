@@ -11,7 +11,7 @@ import { Counter } from '../lib/counter'
 import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, signedFixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
-import { type CropRow, WATER_FACTOR } from './ladder'
+import { type CropRow, wetHoursOf } from './ladder'
 import { Progress } from './progress'
 import { type Biome, BIOMES, speed } from './seasons'
 import { CROPS, MINUTES_PER_DAY, type Plot, START_MONEY, addPlots, checkIns, markLevels, weather } from './sim'
@@ -107,7 +107,7 @@ export function run(
     }
     const day = Math.floor(now / MINUTES_PER_DAY)
     for (const p of plots) {
-      if (p.crop) p.wetUntil = now + wet[day]! * MINUTES_PER_HOUR * WATER_FACTOR[p.crop.water]
+      if (p.crop) p.wetUntil = now + wetHoursOf(wet[day]!, p.crop.water) * MINUTES_PER_HOUR
     }
   })
   return { levelDay, money, picks }

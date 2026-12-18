@@ -18,7 +18,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 21
+export const PLAYER_DOC_VERSION = 22
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -87,6 +87,8 @@ export interface PlayerDoc {
    * moved from the coop); 0 until a built coop or barn is first seen.
    */
   mealDay: number
+  /** The next weather history row (a game hour, `weatherHourOf`) the plots' water has not felt yet (version 22, #302); 0 = never settled. */
+  soilHour: number
   /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */
   layout: FarmLayout
   /** Réis this player gave at the chapel's donation box, all time (version 13, #174); the Livro de Ouro reads it. */
@@ -378,6 +380,8 @@ export interface FarmTile {
   tilled: boolean
   /** The tile stays wet until this time (watering or rain); 0 when dry. */
   wetUntil: EpochMs
+  /** When the plot was last filled by a watering or rain, so the weather never stretches it past 36 h of that (version 22, #302); missing = 24 h before `wetUntil`. */
+  filledAt?: EpochMs
   crop: CropState | null
   /** Provisional: soil gauges (design 6b), numbers still open. */
   soil?: SoilGauges
