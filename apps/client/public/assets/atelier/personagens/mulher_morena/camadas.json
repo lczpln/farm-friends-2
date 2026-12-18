@@ -364,6 +364,82 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "deitar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    90,
+    110,
+    110,
+    110,
+    100,
+    100,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "acordar",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    90,
+    110,
+    120,
+    120,
+    140,
+    120,
+    100,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "bater",
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "durations": [
+    80,
+    110,
+    90,
+    110,
+    90,
+    120
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {

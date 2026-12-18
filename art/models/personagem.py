@@ -613,8 +613,16 @@ def legs_for(drop):
 
 
 def pose(arm, frame, v):
-    """One frame from named values: spine/head lean, each arm and forearm, hips drop (legs bend to keep the feet)."""
+    """One frame from named values: spine/head lean, each arm and forearm, hips drop (legs bend to keep the feet).
+
+    Lying down and getting up (#214) also turn the whole body: `roll` tips it onto its side about the hips (degrees
+    about the body's front-back axis), `tilt` leans it back about the hips, and `free` (0..1) hands the legs over from
+    the feet-on-the-floor solve to their own `thigh.*`/`shin.*` values (sitting on the mat, legs swung up).
+    """
     thigh, knee = legs_for(v.get("drop", 0))
+    keep = 1 - v.get("free", 0)
+    thigh, knee = thigh * keep, knee * keep
+    key_world(arm, "hips", (v.get("tilt", 0), v.get("roll", 0), 0), frame)
     key_world(arm, "spine", (v.get("spine", 0), 0, v.get("twist", 0)), frame)
     key_world(arm, "head", (v.get("head", 0), 0, 0), frame)
     for side in ("l", "r"):
@@ -628,6 +636,16 @@ def pose(arm, frame, v):
 
 def cycle(arm, name, frames, keys):
     action(arm, name, frames, lambda t, frame: pose(arm, frame, lerp_keys(keys, t)))
+
+
+# Lying on the mat (#214): seated on the floor with the legs out in front (hips down to the mat), then rolled onto
+# the side, the legs a little drawn up, the arms resting before the chest
+LIE_DROP = HIP_Z - 0.16
+LIE_ROLL = 88
+LYING_SIT = {"free": 1, "lift": -LIE_DROP, "thigh.l": -88, "thigh.r": -88, "shin.l": 10, "shin.r": 10, "spine": 6,
+             "arm.r": 25, "arm.l": 25, "fore.r": -20, "fore.l": -20}
+LYING = {"free": 1, "lift": -(HIP_Z - 0.28), "roll": LIE_ROLL, "tilt": 0, "thigh.l": -22, "thigh.r": -30, "shin.l": 30,
+         "shin.r": 36, "spine": 8, "head": 6, "arm.r": -70, "fore.r": -70, "arm.l": -80, "fore.l": -60}
 
 
 # The walk: each foot is planted for half the cycle and slides back under the body at an even pace (the stance), so the
@@ -820,6 +838,41 @@ CYCLES = {
                   (1, {"arm.l": -20, "fore.l": -40, "arm.r": -8, "fore.r": -20})]),
     # concordar: played once by the one listening when a line ends: a nod that bobs the whole body a little (it must
     # read from behind too, where the face is hidden), both hands opening low at the sides, back to rest
+    # bater (#214): facing a door, the right fist raised to head height and two knocks (the forearm snaps forward on
+    # frames 2 and 4, events "toc"), quick and friendly, then back to rest
+    # (the sheet shows frame k at t = (k - 1) / frames, frames 0 and 1 both at t = 0: keys below sit on those times)
+    "bater": (6, [(0, {"arm.r": -82, "fore.r": -100, "armz.r": 8, "spine": 2, "head": -4}),
+                  (0.167, {"arm.r": -94, "fore.r": -42, "armz.r": 8, "spine": -4}),
+                  (0.333, {"arm.r": -82, "fore.r": -100, "armz.r": 8, "spine": 2}),
+                  (0.5, {"arm.r": -94, "fore.r": -42, "armz.r": 8, "spine": -4}),
+                  (0.667, {"arm.r": -50, "fore.r": -70, "armz.r": 6}),
+                  (1, {})]),
+    # deitar (#214, #210): crouches, sits on the mat's edge, leans back onto an elbow and rolls onto the side, reaches
+    # down and pulls the blanket up (event "coberta" on frame 6); the last frame is the lying pose, held while asleep.
+    # The client plays it facing along the mat (#218), where the body lies along a screen diagonal.
+    "deitar": (8, [(0, {}),
+                   (0.125, {"drop": 0.3, "spine": 22, "arm.r": -30, "arm.l": -30}),
+                   (0.25, LYING_SIT),
+                   (0.375, {**LYING_SIT, "roll": 30, "tilt": -30, "thigh.l": -60, "thigh.r": -60, "shin.l": 20,
+                            "shin.r": 20, "arm.l": 30, "armz.l": -45, "fore.l": -60}),
+                   (0.5, {**LYING, "roll": 75, "arm.l": -20, "fore.l": -60, "arm.r": -20, "fore.r": -10}),
+                   (0.625, {**LYING, "arm.r": -110, "fore.r": -60}),
+                   (0.75, LYING),
+                   (1, LYING)]),
+    # acordar (#214, #210): from the lying pose the blanket is thrown back (event "descoberta" on frame 1), the farmer
+    # sits up, stretches both arms up and out with the chest open and the chin up, yawning (frames 3 to 5, event
+    # "bocejo" on frame 3), then steps down beside the mat and stands at rest
+    "acordar": (8, [(0, LYING),
+                    (0.125, {**LYING_SIT, "roll": 40, "tilt": -20, "arm.r": -160, "fore.r": -20, "spine": -4}),
+                    (0.25, {**LYING_SIT, "spine": -14, "head": -22, "arm.r": -140, "arm.l": -140, "fore.r": -25,
+                            "fore.l": -25}),
+                    (0.375, {**LYING_SIT, "spine": -18, "head": -28, "arm.r": -168, "arm.l": -168, "fore.r": -15,
+                             "fore.l": -15}),
+                    (0.5, {**LYING_SIT, "spine": -18, "head": -28, "arm.r": -168, "arm.l": -168, "fore.r": -15,
+                           "fore.l": -15}),
+                    (0.625, {"drop": 0.3, "spine": 20, "arm.r": -30, "arm.l": -30}),
+                    (0.75, {}),
+                    (1, {})]),
     "concordar": (6, [(0, {}), (0.3, {"head": 38, "spine": 12, "drop": 0.1, "arm.r": -25, "arm.l": -25, "army.r": 25,
                                       "army.l": -25, "fore.r": -35, "fore.l": -35}),
                       (0.55, {"head": -6, "lift": 0.02, "arm.r": -15, "arm.l": -15, "army.r": 15, "army.l": -15}),
