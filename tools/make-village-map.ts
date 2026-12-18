@@ -83,10 +83,12 @@ const MINE_MOUTH: Placed = ['mina-boca_fechada', 12.25, -0.75]
 const MINE_MOUTH_LOT: CellRect = { u0: 9, v0: -4, u1: 14, v1: -1 }
 /** Where a player coming up from the mine appears: one step down the yard in front of the mouth, facing the village. */
 const MINE_ARRIVAL_TILE = [13.5, 1.6] as const
-/** The yard's furniture: a bench and a crate on its sides, a street lamp either side of the mouth. */
+/** The yard's furniture: the old track out of the opening, a bench and a crate on the right, a street lamp either side of the mouth. */
 const MINE_YARD_PIECES: readonly Placed[] = [
+  // The cart's old track, out of the mouth down the yard (no footprint: ground dressing, critic r1).
+  ['mina-trilho', 12.3, 1.6],
   ['banco', 15, 3.5],
-  ['caixote', 12.4, 1.6],
+  ['caixote', 14.6, 1.9],
   ['poste', 12.1, 1.0],
   ['poste', 14.9, 0.5],
 ]

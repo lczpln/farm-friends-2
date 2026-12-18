@@ -271,6 +271,9 @@ const MOUTH_LANTERNS: readonly (readonly [x: number, y: number, groundY: number]
   [-32, -39, 6],
   [23, -34, 10],
 ]
+/** The warm far end painted inside the open mouth (mina-boca.py GLOW_STEPS), art px from the `mina-boca` foot. */
+const TUNNEL_GLOW_X = -2
+const TUNNEL_GLOW_Y = -14
 /** The middle of the passage rock's crack, art px from the `pedra-passagem` foot, and the floor in front of it. */
 const PASSAGE_CRACK_X = 2
 const PASSAGE_CRACK_Y = -32
@@ -343,11 +346,15 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'torchGround', x: 0, y: TORCH_GROUND_Y },
   ],
   // A Lavra's open mouth (#184): a lantern on each post; the boarded mouth's (`mina-boca_fechada`) are out.
-  'mina-boca': MOUTH_LANTERNS.flatMap(([x, y, groundY]): PieceLight[] => [
-    { kind: 'lantern', x, y },
-    // As wide as a street lamp's circle: the mouth is the yard's main light (critic r1).
-    { kind: 'lampGround', x, y: groundY },
-  ]),
+  'mina-boca': [
+    ...MOUTH_LANTERNS.flatMap(([x, y, groundY]): PieceLight[] => [
+      { kind: 'lantern', x, y },
+      // As wide as a street lamp's circle: the mouth is the yard's main light (critic r1).
+      { kind: 'lampGround', x, y: groundY },
+    ]),
+    // The lamplight painted far down the open tunnel, kept warm through the night tint.
+    { kind: 'window', x: TUNNEL_GLOW_X, y: TUNNEL_GLOW_Y },
+  ],
   // The village's street lamp: the lit lantern on top, its pool round the foot.
   poste: [
     { kind: 'lantern', x: LAMP_GLASS_X, y: LAMP_GLASS_Y },

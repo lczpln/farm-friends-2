@@ -43,6 +43,9 @@ LANTERN_ARM = 4.0       # the bracket out of each post's front
 LANTERN_GLASS = (4.0, 5.0)
 BOARDS = [(6.0, 14.0), (13.0, -16.0), (21.5, 5.0)]  # nailed boards: height of their middle, tilt in degrees
 BOARD = (OPENING_W + 6, 3.2, 1.2)
+# the far glow of the open tunnel (#184 critic): arches stepping in from the dark, each smaller and warmer, standing on
+# the floor deep inside (width and height shares of the opening); slots tunel-luz-1..3, coloured in the piece file
+GLOW_STEPS = [(0.74, 0.62), (0.5, 0.4), (0.28, 0.22)]
 
 
 def chosen():
@@ -70,6 +73,21 @@ def tunnel_dark(mat):
     obj.data.use_auto_smooth = True
     obj.data.normals_split_custom_set([DARK_SHADING] * len(obj.data.loops))
     return obj
+
+
+def tunnel_glow():
+    """Lamplight far down the open tunnel: stepped arches over the dark, the smallest and warmest lowest and deepest."""
+    for i, (w_share, h_share) in enumerate(GLOW_STEPS, start=1):
+        w, h = OPENING_W * w_share, OPENING_H * h_share
+        bm = bmesh.new()
+        verts = [bm.verts.new((x, -0.05 - 0.05 * i, y)) for x, y in arch_outline(w, h, ARCH * w_share)]
+        face = bm.faces.new(verts)
+        face.normal_update()
+        if face.normal.y > 0:
+            face.normal_flip()
+        obj = mesh_object(f"tunel-luz-{i}", bm, material(f"tunel-luz-{i}", (0.3 + 0.1 * i, 0.15, 0.08)))
+        obj.data.use_auto_smooth = True
+        obj.data.normals_split_custom_set([DARK_SHADING] * len(obj.data.loops))
 
 
 def frame(wood):
@@ -125,8 +143,10 @@ if __name__ == "__main__":
     wood = material("madeira", (0.5, 0.27, 0.19))
     hill(stone, material("encosta", (0.45, 0.4, 0.37)))
     tunnel_dark(material("tunel", (0.12, 0.08, 0.07)))
-    frame(wood)
     closed = name == "mina-boca-fechada"
+    if not closed:
+        tunnel_glow()
+    frame(wood)
     # a closed mine keeps its lanterns out (their own slot, so the game's lamp list can skip them)
     glass = material("vidro-apagado", (0.3, 0.25, 0.2)) if closed else material("vidro", (0.9, 0.75, 0.4))
     lanterns(wood, material("ferro", (0.35, 0.3, 0.3)), glass)

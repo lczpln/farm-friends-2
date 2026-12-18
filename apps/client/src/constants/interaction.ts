@@ -219,7 +219,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   // The way down shows the same map as every other way out.
   descend: 'mapa',
   // The mine seal: a mouth with rails running out of it.
-  cart: 'desbloqueio-mina',
+  cart: 'cacamba',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

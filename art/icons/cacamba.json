@@ -1,0 +1,62 @@
+{
+ "id": "cacamba",
+ "label": "Caçamba",
+ "note": "The mine cart bubble (#184): the iron-banded wooden tub of `mina-cacamba` on its two wheels, ore over the rim, on a stretch of rails over sleepers. Rides between the mine floors the player reached.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@contorno",
+   "B": "@ferro",
+   "C": "@ferro+1",
+   "D": "@ferro+2",
+   "E": "@madeira",
+   "F": "@madeira+1",
+   "G": "@madeira-1",
+   "H": "@madeira-2",
+   "I": "@madeira-escura",
+   "J": "@milho",
+   "K": "@milho+1",
+   "M": "@pedra",
+   "N": "@pedra+1",
+   "O": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........N....J....M...........",
+   ".........NMM..JK...MOO..........",
+   "....HHHHHHHHHHHHHHHHHHHHHHHH....",
+   "...CCCDCCCCCDCCCCCDCCCCCDCCCC...",
+   "...FFEEEEBEEEEEEEEEEEEBEEEEGG...",
+   "....FFEEEBEEEEEEEEEEEEBEEEGG....",
+   "....FFEEEBEEEEEEEEEEEEBEEEGG....",
+   "....GGGGGBGGGGGGGGGGGGBGGGHH....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   "......GGGBGGGGGGGGGGGGBGHH......",
+   "......FFEBEEEEEEEEEEEEBEGG......",
+   "......FFEBEEEEEEEEEEEEBEGG......",
+   ".......FFBEEEEEEEEEEEEBGG.......",
+   ".......BBAAABBBBBBBBAAABB.......",
+   "........ABBBA......ABBBA........",
+   ".......ABBDBBA....ABBDBBA.......",
+   ".......ABDDDBA....ABDDDBA.......",
+   ".......ABBDBBA....ABBDBBA.......",
+   "........ABBBA......ABBBA........",
+   "DDDDDDDDDAAADDDDDDDDAAADDDDDDDDD",
+   "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "..IIII..IIII..IIII..IIII..IIII..",
+   "..IIII..IIII..IIII..IIII..IIII..",
+   "................................",
+   "................................"
+  ]
+ }
+}
