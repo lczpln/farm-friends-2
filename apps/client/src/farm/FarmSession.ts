@@ -13,8 +13,11 @@ import type { PlayerStore } from '../state/PlayerStore'
 
 /** What a session tells the scene, apart from doc changes (the store's listeners hear those). */
 export interface FarmSessionEvents {
-  /** Ground cells to redraw (a server answer rebuilt the prediction). */
-  cellsChanged: (cells: readonly GroundCell[]) => void
+  /**
+   * Ground cells to redraw (a server answer rebuilt the prediction). `byWeather`: the server's hourly tick changed
+   * them (rain wetting the plots, #304), so they turn one by one instead of at once.
+   */
+  cellsChanged: (cells: readonly GroundCell[], byWeather: boolean) => void
   /** The shipping box paid at midnight. */
   paid: (reis: number) => void
   /** The server put the farmer back where it last allowed them. */

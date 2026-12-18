@@ -1,5 +1,6 @@
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../constants/debug'
 import { LIGHT_HOUR_QUERY } from '../constants/lighting'
+import { WEATHER_QUERY } from '../constants/weather'
 import { parseLightHour } from '../world/daylight'
 
 const query = new URLSearchParams(window.location.search)
@@ -11,3 +12,6 @@ export const PERF_ENABLED = query.has(PERF_QUERY_FLAG)
 
 /** Debug builds only: the Brasília minute of the day the world's light shows instead of the clock's (`?hora=21:30`). */
 export const DEBUG_LIGHT_MINUTE = DEBUG_ENABLED ? parseLightHour(query.get(LIGHT_HOUR_QUERY)) : undefined
+
+/** Debug builds only: the sky drawn instead of the server's (`?tempo=chuva|tempestade|neblina|geada`, #304). */
+export const DEBUG_SKY = DEBUG_ENABLED ? (query.get(WEATHER_QUERY) ?? undefined) : undefined

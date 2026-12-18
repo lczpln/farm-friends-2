@@ -1,4 +1,5 @@
 import {
+  FARM_COMMAND,
   FARM_MSG,
   PredictedFarm,
   type AppliedMessage,
@@ -108,7 +109,7 @@ export class PredictedPlay {
   private onApplied(message: AppliedMessage): void {
     const confirmation = this.predicted.confirm(message)
     this.store.changed()
-    this.cellsChanged(confirmation.changedCells)
+    this.cellsChanged(confirmation.changedCells, message.command.type === FARM_COMMAND.tick)
     if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
     if (confirmation.ownCommand) this.events.emit('answered', message.command, confirmation.outcome)
   }
@@ -121,7 +122,7 @@ export class PredictedPlay {
     this.events.emit('refused', message.refusal)
   }
 
-  private cellsChanged(cells: readonly GroundCell[]): void {
-    if (this.world.drawsGround && cells.length > 0) this.events.emit('cellsChanged', cells)
+  private cellsChanged(cells: readonly GroundCell[], byWeather = false): void {
+    if (this.world.drawsGround && cells.length > 0) this.events.emit('cellsChanged', cells, byWeather)
   }
 }

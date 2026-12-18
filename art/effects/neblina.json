@@ -1,0 +1,126 @@
+{
+ "id": "neblina",
+ "label": "Neblina",
+ "note": "A wide, flat, soft band of fog lying low at dawn (#304/#308), looped: the puffs swell and thin slowly. Critic r2: 3-4x wider than tall, grey-blue like the sky, a dithered two-step edge (a thin outer layer round a denser core). The game lays three over the view, thinner over its middle, at about a third of their opacity.",
+ "frames": 16,
+ "fps": 4,
+ "canvas": [
+  400,
+  64
+ ],
+ "origin": [
+  200,
+  40
+ ],
+ "seed": 11,
+ "colors": [
+  "@agua-brilho+2"
+ ],
+ "layers": [
+  {
+   "life": 16,
+   "velocity": [
+    0.3,
+    0
+   ],
+   "spread": [
+    0.1,
+    0.03
+   ],
+   "sizeVary": 0.35,
+   "shape": "blob",
+   "wobble": 0.1,
+   "fade": 0.9,
+   "lit": false,
+   "count": 34,
+   "emit": {
+    "line": [
+     [
+      40,
+      38
+     ],
+     [
+      360,
+      38
+     ]
+    ]
+   },
+   "radius": [
+    13,
+    17,
+    13
+   ],
+   "colors": [
+    "@agua-brilho+3"
+   ]
+  },
+  {
+   "life": 16,
+   "velocity": [
+    -0.25,
+    0
+   ],
+   "spread": [
+    0.1,
+    0.03
+   ],
+   "sizeVary": 0.35,
+   "shape": "blob",
+   "wobble": 0.1,
+   "fade": 0.4,
+   "lit": false,
+   "count": 40,
+   "emit": {
+    "line": [
+     [
+      50,
+      40
+     ],
+     [
+      350,
+      40
+     ]
+    ]
+   },
+   "radius": [
+    9,
+    13,
+    9
+   ]
+  },
+  {
+   "life": 16,
+   "velocity": [
+    0.2,
+    0
+   ],
+   "spread": [
+    0.1,
+    0.03
+   ],
+   "sizeVary": 0.35,
+   "shape": "blob",
+   "wobble": 0.1,
+   "fade": 0.4,
+   "lit": false,
+   "count": 20,
+   "emit": {
+    "line": [
+     [
+      90,
+      31
+     ],
+     [
+      310,
+      31
+     ]
+    ]
+   },
+   "radius": [
+    9,
+    13,
+    9
+   ]
+  }
+ ]
+}

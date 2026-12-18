@@ -31,6 +31,17 @@ export class AmbientLife {
     this.dust = new SunDust(scene, pieces)
   }
 
+  /** Leaves fall more often in wind (#304): this many times as often as in calm air. */
+  setWind(leafRate: number): void {
+    this.leaves.wind = leafRate
+  }
+
+  /** How open the air is (clearAirOf, #304): sun motes and fireflies dim under fog and cloud. */
+  setClearAir(share: number): void {
+    this.dust.clearAir = share
+    this.fireflies.clearAir = share
+  }
+
   /** A blow on a trunk shakes a few leaves loose from its crown. */
   shakeLoose(tree: Phaser.GameObjects.Image): void {
     this.leaves.shakeLoose(tree)

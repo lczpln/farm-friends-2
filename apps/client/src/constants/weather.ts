@@ -1,0 +1,177 @@
+import { atDensity, type SkyReading } from '@ff2/shared'
+
+/**
+ * The weather on screen (#304): what the server's sky (#300, `FARM_MSG.sky`) looks like over the farm and the village.
+ * Looks only: nothing here wets a plot or reaches the server. Art from atelier (#308): art/effects chuva-gota,
+ * chuva-respingo, poca-*, geada, orvalho, neblina.
+ */
+
+/** Debug builds only: `?tempo=chuva|tempestade|neblina|geada` draws that sky on the client and nothing else. */
+export const WEATHER_QUERY = 'tempo'
+
+/** The sky in words, as the HUD (#306) and the debug option name it. */
+export type WeatherKind = 'limpo' | 'poucas-nuvens' | 'nublado' | 'chuva' | 'tempestade' | 'neblina' | 'geada'
+
+/** How a reading is named: the first that holds wins, in this order (storm, rain, frost, fog, cloud). */
+export const WEATHER_KIND = {
+  /** A storm share over this, raining, is a storm. */
+  stormShare: 0.5,
+  /** mm/h from which it rains on screen (the soil takes rain from 0.5 mm, RAIN_WETS_FROM_MM). */
+  rainFromMm: 0.2,
+  frostShare: 0.5,
+  fogShare: 0.5,
+  /** Loaded cloud share from which the sky is cloudy, and from which a few clouds show. */
+  cloudyFrom: 0.6,
+  fewCloudsFrom: 0.25,
+} as const
+
+/** Rain rate bands (mm/h): light under `medium`, heavy from `heavy`; drops grow longer and more with the rate. */
+export const RAIN_RATE = { medium: 2, heavy: 6 } as const
+
+/**
+ * Raindrops over the screen: a pool of sprites falling in screen space, their count by the rain rate up to `max` at
+ * `fullAtMm`, each one frame of the chuva-gota strip (1 short, 2 medium, 3 long). They fall `fallPx` screen px a
+ * second; in wind they lean (the slanted strip, flipped for wind to the west) and drift `leanShare` of their fall sideways.
+ */
+export const RAIN_DROPS = {
+  max: 480,
+  fullAtMm: 8,
+  /** Below this many drops a light rain still shows some. */
+  min: 80,
+  fallPx: atDensity(260),
+  fallVary: 0.25,
+  /** Drops start this far past the view's sides (world px), and the wind's drift is reckoned over this much more fall. */
+  sidePadPx: atDensity(16),
+  startAbovePx: atDensity(16),
+  /** Wind (km/h) from which drops lean. */
+  leanFromKmh: 12,
+  leanShare: 0.5,
+  /** Drops are rain, not light: a little see-through over the world. */
+  alpha: 0.8,
+  /** Frames of the strip by band: light, medium, heavy. */
+  frameByBand: [1, 2, 3],
+  /** Each drop is one frame shorter, the band's or one longer (critic r1: 2-3 lengths at once). */
+  lengthSteps: [-1, 0, 0, 1],
+} as const
+
+/** Splashes on the ground in view: one in `perDrops` drops that leave the screen ends in a splash (pool `pool`). */
+export const RAIN_SPLASHES = { perDrops: 3, pool: 24, alpha: 0.8 } as const
+
+/**
+ * Puddles on paths after rain: up to `max` in the map, fading over `dryMs` (#304 default 2 h). Never on plots: rain
+ * shows there as the wet tone.
+ */
+export const PUDDLES = {
+  max: 14,
+  /** Rain rate (mm/h) from which puddles form. */
+  formFromMm: RAIN_RATE.medium,
+  dryMs: 2 * 60 * 60 * 1000,
+} as const
+
+/** Rain reaching the farm darkens the plots one by one in a random sweep over this long (#304). */
+export const WET_SWEEP_MS = 3000
+
+/**
+ * The light under clouds: the hour's colour is multiplied by this grey as the sky loads (cloud share 0..1), more in
+ * rain, most in a storm. Cool, never black (critic step 3: shade stays alive).
+ */
+export const CLOUD_LIGHT = {
+  colour: 0x8a92a6,
+  /** Share of the way to the grey at full cloud, in rain and in a storm. */
+  cloud: 0.35,
+  rain: 0.55,
+  storm: 0.75,
+  /** A new sky eases in over this long (the server's sky moves once a game hour). */
+  easeMs: 8000,
+} as const
+
+/** Cloud shadows over the ground: how many of the drifting clouds show and how dark, by the cloud share. */
+export const CLOUD_SHADOWS = {
+  /** Share of the clouds shown under a clear sky (a few always drift by day, beauty pass step 3). */
+  clearShare: 0.4,
+  /** Their opacity scale under a clear sky and under a full one. */
+  clearAlpha: 0.8,
+  fullAlpha: 1.4,
+  /** Drift in world px per second per km/h of wind; at least the calm drift of CLOUD_SHADOW.velocity. */
+  pxPerKmh: atDensity(0.9),
+} as const
+
+/** Grass, crowns and leaves move more in wind: sway speed and leaves by wind (km/h), from calm to `fullKmh`. */
+export const WIND_SWAY = {
+  calmKmh: 6,
+  fullKmh: 40,
+  /** Sway animation speed at full wind (1 = the drawn loop), and in a storm's gusts. */
+  fullSpeed: 2.2,
+  stormSpeed: 3,
+  /** Leaves fall this many times as often at full wind. */
+  fullLeaves: 4,
+} as const
+
+/** A storm's lightning: a white flash over the whole screen in two quick pulses, every so often. */
+export const LIGHTNING = {
+  /** Added over the view: more blue than red, so the flash reads cold over any hour's warm light (critic r2). */
+  colour: 0x98b0ff,
+  pulseMs: 80,
+  gapMs: 70,
+  alpha: 0.55,
+  everyMs: { min: 7000, max: 22_000 },
+} as const
+
+/** Fog at dawn: bands of the neblina strip lying low over the ground, gone by mid-morning. */
+export const FOG = {
+  /** Wide bands over the view at once (critic r1: two or three, wide and slow). */
+  bandsInView: 3,
+  alpha: 0.4,
+  /** A band over the middle of the view keeps this share of its alpha, rising to all of it at the view's edge, so the
+   * farmer and what is around them read through the fog (critic r1). */
+  centreShare: 0.35,
+  /** A pale wash over the whole view under the bands: fog takes the contrast away, not only the ground. */
+  hazeColour: 0xe4e6e2,
+  hazeAlpha: 0.22,
+  /** Brasília minutes: full until `fullUntil`, gone at `goneAt` (mid-morning). */
+  fullUntil: 7 * 60,
+  goneAt: 9 * 60 + 30,
+  /** Drift in world px per second per km/h of wind. */
+  pxPerKmh: atDensity(0.15),
+} as const
+
+/** Frost: rime over every ground cell on a frost morning, melting away by 9h (#304). */
+export const FROST = {
+  alpha: 0.75,
+  /** Rime lies in patches on the grass only (critic r2): a smooth noise over cells this wide... */
+  patchCells: 6,
+  /** ...frosts a grass cell whose frostiness (noise, plus the shade by a standing piece) is at least this. */
+  patchFrom: 0.6,
+  /** Shade at the foot of a tree or fence (within this many cells of a piece's foot) adds this frostiness. */
+  shadeCells: 1,
+  /** Pieces (by name start) whose shade keeps the rime: trees, bushes, fences, buildings. */
+  shadeOf: ['arvore', 'pinheiro', 'arbusto', 'cerca', 'casa', 'celeiro'],
+  shadeBonus: 0.5,
+  /** Share of the melt one cell takes to fade once its turn comes: the thin, sunny patches go first, the shade last. */
+  meltSpan: 0.3,
+  meltFrom: 7 * 60,
+  meltUntil: 9 * 60,
+} as const
+
+/** Dew: a faint glint on the plots at dawn (pool of glints over the plots in view). */
+export const DEW = {
+  pool: 16,
+  alpha: 0.8,
+  from: 4 * 60 + 30,
+  fullFrom: 5 * 60 + 30,
+  until: 8 * 60,
+} as const
+
+/** The debug skies of `?tempo=` (debug builds only): drawn on the client, never sent anywhere. */
+export const DEBUG_SKIES: Record<string, Omit<SkyReading, 'temperature' | 'humidity'>> = {
+  chuva: { rainMm: 3, cloud: 0.9, windU: 1.5, windV: 0.5, fog: 0, storm: 0, dew: 0, frost: 0 },
+  tempestade: { rainMm: 14, cloud: 1, windU: 7, windV: 2, fog: 0, storm: 1, dew: 0, frost: 0 },
+  neblina: { rainMm: 0, cloud: 0.3, windU: 0.3, windV: 0, fog: 1, storm: 0, dew: 1, frost: 0 },
+  geada: { rainMm: 0, cloud: 0.05, windU: 0.2, windV: 0, fog: 0, storm: 0, dew: 0, frost: 1 },
+}
+
+/** The minute of the day a `?tempo=` sky shows when no `?hora=` is given: fog and frost at dawn, rain at midday. */
+export const DEBUG_SKY_MINUTE: Record<string, number> = { neblina: 6 * 60 + 30, geada: 7 * 60 }
+
+/** Texture keys of the weather drawn in code. */
+export const WEATHER_TEXTURE = { flash: 'tempo-clarao' } as const
