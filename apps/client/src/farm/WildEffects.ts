@@ -9,8 +9,10 @@ import {
   ROCK_BREAK_FEEL,
   ROCK_HIT_FEEL,
   SLASH_FEEL,
+  STORM_FALL_FEEL,
   STUMP_PULL_FEEL,
   TREE_FALL_FEEL,
+  TRUNK_SPLIT_FEEL,
   TWIGS_PICK_FEEL,
   WEEDS_CUT_FEEL,
   TREE_GROW_FEEL,
@@ -356,6 +358,59 @@ export class WildEffects {
     return away
   }
 
+  /**
+   * A storm blew a big tree down on screen (#305): a copy of the standing tree tips over at its root the way the trunk
+   * lies (+1 right on the screen), slowly then fast, while the trunk's own image waits hidden; when it lands the trunk
+   * shows, dust and leaves rise along it and the camera jolts. `landed` runs then (the thud).
+   */
+  stormTreeFalls(
+    frame: string,
+    root: Vec2,
+    trunk: Phaser.GameObjects.Image,
+    side: number,
+    fall: Vec2,
+    landed: () => void,
+  ): void {
+    const feel = STORM_FALL_FEEL
+    const ghost = this.ghost(frame, { position: root })
+    trunk.setAlpha(0)
+    this.scene.tweens.add({
+      targets: ghost,
+      angle: side * feel.degrees,
+      ease: feel.ease,
+      duration: feel.ms,
+      onComplete: () => {
+        trunk.setAlpha(1)
+        this.scene.tweens.add({ targets: ghost, alpha: 0, duration: feel.fadeMs, onComplete: () => ghost.destroy() })
+        this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
+        for (const along of feel.dustAlongTiles) {
+          this.effects.playAtPoint(EFFECT.dust, root.x + fall.x * along, root.y + fall.y * along)
+        }
+        this.effects.playAtPoint(
+          EFFECT.leaves,
+          root.x + fall.x * feel.dustAlongTiles[2],
+          root.y + fall.y * feel.dustAlongTiles[2],
+        )
+        landed()
+      },
+    })
+  }
+
+  /** The last blow on a storm's trunk lying with its foot at `foot` (#305): a copy of it swells a little and fades in chips and dust. */
+  trunkSplits(frame: string, foot: Vec2): void {
+    const spot = { position: foot }
+    const ghost = this.ghost(frame, spot)
+    this.scene.tweens.add({
+      targets: ghost,
+      scale: TRUNK_SPLIT_FEEL.scale,
+      alpha: 0,
+      duration: TRUNK_SPLIT_FEEL.fadeMs,
+      onComplete: () => ghost.destroy(),
+    })
+    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+  }
+
   /** The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. */
   stumpPulled(frame: string, spot: WildSpot, farmer: Vec2): void {
     const away = this.awayFrom(spot, farmer)
@@ -435,7 +490,7 @@ export class WildEffects {
   }
 
   /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */
-  private ghost(frame: string, spot: WildSpot): Phaser.GameObjects.Image {
+  private ghost(frame: string, spot: Pick<WildSpot, 'position'>): Phaser.GameObjects.Image {
     tileToWorld(spot.position.x, spot.position.y, this.foot)
     return this.scene.add
       .image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY, frame)

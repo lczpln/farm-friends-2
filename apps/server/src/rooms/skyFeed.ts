@@ -1,4 +1,4 @@
-import { FARM_MSG, type SkyMessage, type SkyReading, type WorldPoint } from '@ff2/shared'
+import { FARM_MSG, RAIN_WETS_FROM_MM, type SkyMessage, type SkyReading, type WorldPoint } from '@ff2/shared'
 import type { Client } from '@colyseus/core'
 
 /** How often a room checks whether the sky has moved on to a new game hour. */
@@ -28,6 +28,11 @@ export class SkyFeed {
   private message(): SkyMessage | undefined {
     if (!this.source) return undefined
     return { hour: this.source.hour, sky: this.source.skyAt(this.point) }
+  }
+
+  /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
+  isRaining(): boolean {
+    return (this.source?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
   }
 
   /** Sends the current sky to a player who just joined. */

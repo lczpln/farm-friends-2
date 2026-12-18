@@ -8,6 +8,7 @@ import {
   FIRST_CATCH_ENERGY,
   FISH,
   PIRACEMA_END,
+  RAIN_BITE_WAIT_SHARE,
   PIRACEMA_FISH,
   PIRACEMA_START,
   RODS,
@@ -72,4 +73,5 @@ export const fishingFacts = {
   firstCatchEnergy: FIRST_CATCH_ENERGY,
   piracemaStart: PIRACEMA_START,
   piracemaEnd: PIRACEMA_END,
+  rainBiteShare: RAIN_BITE_WAIT_SHARE,
 } as const

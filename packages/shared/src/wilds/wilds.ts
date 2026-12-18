@@ -6,6 +6,8 @@ import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 import { addFarmXp } from '../progress/level'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
+import type { WildPlace } from '../player/PlayerDoc'
+import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
 import { isGrownWildId } from './wildIds'
 import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
@@ -106,10 +108,30 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
     stage: after.stage,
     hits: 0,
     regrowAt: after.regrowMs === null ? null : ctx.now + after.regrowMs,
-    at: placeOfWild(ctx.doc, spot.id),
+    at: placeAfter(ctx, spot.id, stage),
   }
   return { pieceId, stage, felled: true, hitsLeft: 0, standing: after.stage, drops, xp, levelsGained }
 }
+
+/**
+ * Where what a blow leaves stands: where the thing stood, except for a tree lying blown down (#305), whose stump stands
+ * at its root, back on the map's own spot when the tree stood there.
+ */
+function placeAfter(ctx: FarmContext, id: number, stage: string): WildPlace | null {
+  const at = placeOfWild(ctx.doc, id)
+  const look = fallenTreeLookOf(stage)
+  if (!look || !at) return at
+  const root = fallenRootOf(look, at)
+  const mapSpot = ctx.wilds?.get(id)
+  const onMapSpot =
+    mapSpot &&
+    Math.abs(mapSpot.position.x - root.u) < SAME_PLACE_TILES &&
+    Math.abs(mapSpot.position.y - root.v) < SAME_PLACE_TILES
+  return onMapSpot ? null : root
+}
+
+/** Two places this close (tiles) are the same: a root worked back from a lying tree's foot carries rounding. */
+const SAME_PLACE_TILES = 1e-6
 
 function rollDrops(ctx: FarmContext, drops: WildDrops): WildDrop[] {
   const random = ctx.random ?? Math.random

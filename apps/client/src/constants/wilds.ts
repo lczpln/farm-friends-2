@@ -188,6 +188,29 @@ export const LOGS_TUMBLE_FEEL = {
  */
 export const TREE_TRUNK_LANDS_MS = TREE_FALL_FEEL.leanMs + TREE_FALL_FEEL.ms
 
+/**
+ * A storm blows a big tree down while the owner is on the farm (#305): it tips slowly, easing in, lands as the trunk
+ * lying on the grass with dust and leaves along it, and the camera jolts once (Phaser shake: ms and intensity).
+ */
+export const STORM_FALL_FEEL = {
+  /**
+   * Past level: the tree ends pointing down the iso axis the trunk lies along (a ground axis runs 26.6° below level on
+   * the screen), so the falling tree meets the trunk it becomes.
+   */
+  degrees: 116,
+  ms: 1200,
+  ease: 'Quad.easeIn',
+  /** The standing tree's copy fades out as the trunk shows. */
+  fadeMs: 120,
+  shakeMs: 150,
+  shakeIntensity: 0.006,
+  /** Puffs of dust along the trunk, from the root to the crown (tiles from the root, along the fall). */
+  dustAlongTiles: [0.8, 2, 3.2],
+} as const
+
+/** The last blow on a trunk a storm left (#305): it bursts into its logs where it lies, in chips and dust. */
+export const TRUNK_SPLIT_FEEL = { fadeMs: 260, scale: 1.04 } as const
+
 /** A pulled stump is wrenched up out of the ground, tilting away from the farmer, and gone (toco_arrancar's thud at 0.45 s). */
 export const STUMP_PULL_FEEL = { liftPx: atDensity(6), tiltDegrees: 18, ease: 'Back.easeIn', ms: 450 } as const
 
