@@ -12,7 +12,8 @@ function fakePlayer() {
     position: vec2(5, 5),
     isWalkingPath: false,
     face: () => {},
-    walkPath: () => {},
+    walkPath: (path: { x: number; y: number }[]) =>
+      log.push(`walk ${path.at(-1)!.x.toFixed(2)},${path.at(-1)!.y.toFixed(2)}`),
     stopPath: () => {},
     startWork: (cycle: string) => log.push(`start ${cycle}`),
     endWork: () => log.push('end'),
@@ -58,5 +59,33 @@ describe('WildWork', () => {
     expect(landed).toBe(1)
     expect(work.isBusy).toBe(false)
     expect(log).toEqual(['start cortar', 'end', 'start cortar', 'end'])
+  })
+
+  it('stands beside a rock rather than in front of it when asked, so the farmer never hides it', () => {
+    const rock: WildSpot = { id: 2, frame: 'rocha_pequena', position: vec2(5, 5), u: 5, v: 5 }
+    // In front of the rock (nearer the camera) and in reach: the plain rule swings from there.
+    const front = vec2(5.5, 5.5)
+    const plain = fakePlayer()
+    Object.assign(plain.player.position, front)
+    new WildWork(plain.player, new CollisionGrid(10, 10), () => 'done').start({
+      spot: rock,
+      action: ACTION.mine,
+      solid: false,
+    })
+    expect(plain.log).toEqual([`start ${WILD_SWING[ACTION.mine].cycle}`])
+
+    const beside = fakePlayer()
+    Object.assign(beside.player.position, front)
+    const work = new WildWork(
+      beside.player,
+      new CollisionGrid(10, 10),
+      () => 'done',
+      () => {},
+      true,
+    )
+    work.start({ spot: rock, action: ACTION.mine, solid: false })
+    const [walk] = beside.log
+    const [u, v] = walk!.replace('walk ', '').split(',').map(Number) as [number, number]
+    expect(u + v - (rock.position.x + rock.position.y)).toBeLessThanOrEqual(0.3)
   })
 })

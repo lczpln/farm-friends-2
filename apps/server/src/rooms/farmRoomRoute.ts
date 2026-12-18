@@ -74,6 +74,13 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
 
     const visit = typeof request.body?.visit === 'string' ? request.body.visit : ''
+    // Dev starts (Nível, purse, tools) apply before the mine start, so `?mina&nivel=22` mines as Nível 22 (#181).
+    const startAs = request.body?.startAs
+    if (!visit && startAs && deps.allowDevStart) {
+      if (!startAsPlayer(doc, startAs)) {
+        return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
+      }
+    }
     if (!visit && request.body?.startInMine === true && deps.allowDevStart) {
       const arrival = deps.mineArrival
       doc.location = { mapId: MAP_ID.mine, x: arrival.x, y: arrival.y }
@@ -87,12 +94,6 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     const startAt = request.body?.startAt
     if (!visit && startAt && deps.allowDevStart) {
       if (!placeAt(doc, startAt, deps.worlds)) {
-        return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
-      }
-    }
-    const startAs = request.body?.startAs
-    if (!visit && startAs && deps.allowDevStart) {
-      if (!startAsPlayer(doc, startAs)) {
         return reply.status(HTTP_STATUS.badRequest).send({ error: FARM_ROOM_ERROR.startBlocked })
       }
     }

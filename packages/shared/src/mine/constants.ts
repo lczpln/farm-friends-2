@@ -23,8 +23,11 @@ export function bandOfFloor(floor: number): number {
 /** The cart stops at these floors. */
 export const MINE_CART_STOPS: readonly number[] = [1, 6, 11]
 
-/** Rocks per floor: 10, of them 7 small (stone, copper) and 3 big (silver, gold). */
-export const MINE_ROCKS_PER_FLOOR = { small: 7, big: 3 } as const
+/**
+ * Rocks per floor. Each draws its ore from the floor's odds and its size follows the ore (Lucas 2026-12-18, #181):
+ * the shallow floors have only small rocks, the deepest about 4 big ones in 10.
+ */
+export const MINE_ROCKS_PER_FLOOR = 10
 
 /** Hits to break a rock: small rocks 2, big rocks 4. */
 export const MINE_HITS = { small: 2, big: 4 } as const
@@ -79,4 +82,10 @@ export function oreOdds(floor: number): Readonly<Record<MineOre, number>> {
   const silver = floor < 4 ? 0 : floor <= 5 ? 3 * (floor - 3) : 6 + (floor - 5) * 1.9
   const gold = floor < 9 ? 0 : 2 + (floor - 9) * 1.67
   return { copper, silver, gold, stone: 100 - copper - silver - gold }
+}
+
+/** The pickaxe a rock's ore asks for: its tier and the Nível Dona Cida's forge opens it at (0 for the starting iron). */
+export function pickaxeForOre(ore: MineOre): { tier: number; level: number } {
+  const tier = MINE_ORE_MIN_PICKAXE_TIER[ore]
+  return { tier, level: PICKAXE_TIER_LEVEL[tier] ?? 0 }
 }

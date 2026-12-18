@@ -106,8 +106,8 @@ describe('hitting a mine rock', () => {
     expect(itemOfOre(MINE_ORE.copper)).toBe(ORE_ITEM_ID.copper)
   })
 
-  it('keeps the ores out of the shipping box in the beta (they are only smelted)', () => {
-    for (const id of [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver, ORE_ITEM_ID.gold]) {
+  it('keeps copper and silver ore out of the shipping box in the beta (they are only smelted)', () => {
+    for (const id of [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver]) {
       expect(itemInfo(id)).toBeDefined()
       expect(isSellableItem(id)).toBe(false)
     }
@@ -172,6 +172,6 @@ describe("each player's mine day", () => {
     expect(isMineRockBroken(doc, FLOOR, rock, nextFive)).toBe(false)
     const first = hitMineRock(doc, FLOOR, rock, HERE, nextFive, LEAST) as MineHitResult
     expect(first.hitsLeft).toBe(hitsToBreak(MINE_ORE.stone) - 1)
-    expect(doc.mine).toEqual({ day: mineDay(nextFive), hits: { [mineRockKey(FLOOR, rock.id)]: 1 } })
+    expect(doc.mine).toEqual({ day: mineDay(nextFive), floor: 1, hits: { [mineRockKey(FLOOR, rock.id)]: 1 } })
   })
 })

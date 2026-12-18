@@ -5,6 +5,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
 import type { BagFullNote } from '../ui/BagFullNote'
+import type { PaperNote } from '../ui/kit/PaperNote'
 import type { FarmHud } from '../ui/FarmHud'
 import type { StarReveal } from '../ui/StarReveal'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
@@ -37,6 +38,8 @@ export class FarmFeel {
       hud: FarmHud
       bag: BagPanel
       bagFullNote: BagFullNote
+      /** The paper naming the tool a thing asks for (#182). */
+      toolNote: PaperNote
       audio: GameAudio
       screen: () => ScreenSize
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
@@ -61,6 +64,7 @@ export class FarmFeel {
     })
     feedback.on('paid', (event) => this.paid(event))
     feedback.on('bagFull', (event) => this.bagFull(event))
+    feedback.on('toolMissing', (event) => this.toolMissing(event))
   }
 
   /** Nothing went in: the paper says why over what was touched, the Bolsa hops with its red pip. */
@@ -69,6 +73,12 @@ export class FarmFeel {
     audio.play(SOUND.denied)
     bagFullNote.show(this.above(event))
     bag.refuseFull()
+  }
+
+  /** A tool too weak: the paper over what was touched names the one it asks for, then shrinks away (#182). */
+  private toolMissing(event: FeedbackEvents['toolMissing']): void {
+    this.parts.audio.play(SOUND.denied)
+    this.parts.toolNote.show(event.text, event.iconId, this.above(event), event.holdMs)
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {
@@ -103,7 +113,7 @@ export class FarmFeel {
         bag.pulseButton()
         audio.play(SOUND.itemIn)
       },
-      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1 },
+      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1, trail: event.trail },
     )
   }
 

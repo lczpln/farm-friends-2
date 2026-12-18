@@ -1,4 +1,12 @@
-import { MAP_SPAWN, upgradeVillageDoc, upgradeWeatherDoc, VILLAGE_DOC_KEY, WEATHER_DOC_KEY } from '@ff2/shared'
+import {
+  MAP_SPAWN,
+  MINE_DOC_KEY,
+  upgradeMineDoc,
+  upgradeVillageDoc,
+  upgradeWeatherDoc,
+  VILLAGE_DOC_KEY,
+  WEATHER_DOC_KEY,
+} from '@ff2/shared'
 import { registerDevClockRoute } from './clock/devClockRoute'
 import { ServerClock } from './clock/ServerClock'
 import { AccountService } from './account/AccountService'
@@ -12,6 +20,7 @@ import { loadFarmSpawn } from './farmSpawn'
 import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
 import { registerGiftRoute } from './http/friendRoutes'
+import { registerTrailRoute } from './http/trailRoute'
 import { attachGameRooms } from './rooms/attachGameRooms'
 import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
@@ -22,6 +31,7 @@ import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
 import { FriendService } from './social/FriendService'
+import { TrailService } from './social/TrailService'
 import { GiftService } from './social/GiftService'
 import { PlayerNotices } from './social/PlayerNotices'
 import { ForestFeed } from './weather/forestFeed'
@@ -50,7 +60,11 @@ export async function startGameServer(
   onError: (error: unknown) => void,
 ): Promise<GameServer> {
   const store = new GameStore(
-    createPostgresPersistence(db, { [VILLAGE_DOC_KEY]: upgradeVillageDoc, [WEATHER_DOC_KEY]: upgradeWeatherDoc }),
+    createPostgresPersistence(db, {
+      [VILLAGE_DOC_KEY]: upgradeVillageDoc,
+      [WEATHER_DOC_KEY]: upgradeWeatherDoc,
+      [MINE_DOC_KEY]: upgradeMineDoc,
+    }),
   )
   await store.hydrate()
   await relocateFarmsAtBoot(db, store)
@@ -75,6 +89,7 @@ export async function startGameServer(
   const friends = new FriendService(db, notices)
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
+  registerTrailRoute(http, auth, new TrailService({ db, store, friends, now: clock.now }))
   // Colyseus rooms share the HTTP server (same port); seats are handed out by HTTP routes that know the session.
   const maps = await loadWorldMaps(worlds.plain.map)
   const rooms = await attachGameRooms(http.server, {

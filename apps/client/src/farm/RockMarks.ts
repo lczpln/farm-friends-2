@@ -24,11 +24,20 @@ export class RockMarks {
 
   /**
    * Brings one rock's marks up to what stands now: the rock with `hits` blows struck on it, or null once broken.
-   * Gravel shows only while broken on an untilled cell so it never hides tilled soil or watering.
+   * Gravel shows only while broken on an untilled cell so it never hides tilled soil or watering. `hitsToBreak` is the
+   * rock's own count when it is no wild thing of the farm (a mine rock, #181).
    */
-  update(spot: WildSpot, stage: string | null, hits: number, rock: Phaser.GameObjects.Image, tilled = false): void {
+  update(
+    spot: WildSpot,
+    stage: string | null,
+    hits: number,
+    rock: Phaser.GameObjects.Image,
+    tilled = false,
+    hitsToBreak?: number,
+  ): void {
     this.showRubble(spot, stage === null && !tilled)
-    this.showCrack(spot, stage, hits, rock)
+    const toBreak = stage === null ? undefined : (hitsToBreak ?? wildSheetOf(stage)?.hits)
+    this.showCrack(spot, toBreak, hits, rock)
   }
 
   /** A rock that grew by itself is gone (#147): its marks go with it. */
@@ -39,15 +48,14 @@ export class RockMarks {
     this.rubble.delete(id)
   }
 
-  private showCrack(spot: WildSpot, stage: string | null, hits: number, rock: Phaser.GameObjects.Image): void {
-    const sheet = stage === null ? undefined : wildSheetOf(stage)
+  private showCrack(spot: WildSpot, toBreak: number | undefined, hits: number, rock: Phaser.GameObjects.Image): void {
     const crack = this.cracks.get(spot.id)
-    if (!sheet || hits <= 0) {
+    if (toBreak === undefined || hits <= 0) {
       crack?.setVisible(false)
       return
     }
     // Half the blows or more struck: the crack branches (racha-2), before that one line down the face (racha-1).
-    const iconId = hits * 2 >= sheet.hits ? ROCK_MARKS.crackIcons[1] : ROCK_MARKS.crackIcons[0]
+    const iconId = hits * 2 >= toBreak ? ROCK_MARKS.crackIcons[1] : ROCK_MARKS.crackIcons[0]
     const image = crack ?? this.scene.add.image(0, 0, ICONS_KEY)
     this.cracks.set(spot.id, image)
     const centre = rock.getCenter()

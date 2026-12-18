@@ -47,6 +47,9 @@ export class RemoteFigure {
   private readonly tile = vec2()
   private facing: Facing = 'down'
   private destroyed = false
+  /** The chip is on (an arriving player's shows once they stand there) and not quieted by the scene. */
+  private named = true
+  private quiet = false
 
   constructor(scene: Phaser.Scene, view: FigureView, now: number) {
     this.doll = new Paperdoll(scene, parseLook(view.look), REMOTE_FIGURE_CYCLES)
@@ -141,6 +144,19 @@ export class RemoteFigure {
 
   /** Shows or hides the name chip (an arriving player's shows once they stand there). */
   showName(visible = true): void {
+    this.named = visible
+    this.applyName()
+  }
+
+  /** Hides the chip for a while without forgetting whether it shows (a crowd round one rock, #183). */
+  quietName(quiet: boolean): void {
+    if (quiet === this.quiet) return
+    this.quiet = quiet
+    this.applyName()
+  }
+
+  private applyName(): void {
+    const visible = this.named && !this.quiet
     this.name.setVisible(visible)
     this.chip.setVisible(visible)
   }
@@ -209,6 +225,14 @@ export class RemoteFarmers {
   /** Where the other players' name chips are (world px): place labels hide under them. */
   nameBounds(): Phaser.Geom.Rectangle[] {
     return [...this.farmers.values()].map((farmer) => farmer.nameBounds())
+  }
+
+  /** Quiets the name chips of the players standing within `tiles` of `at` (tiles); null brings every chip back. */
+  quietNamesNear(at: Readonly<Vec2> | null, tiles: number): void {
+    for (const farmer of this.farmers.values()) {
+      const near = at !== null && Math.hypot(farmer.ground.x - at.x, farmer.ground.y - at.y) <= tiles
+      farmer.quietName(near)
+    }
   }
 
   /** Where one other player stands (world px), by their seat; undefined when not drawn. */

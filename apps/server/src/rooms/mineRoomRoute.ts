@@ -25,7 +25,7 @@ export interface MineRoomRouteDeps {
   allowDevFloor: boolean
 }
 
-/** The floor every miner is on until the stairs exist (#183): the first. */
+/** A doc with no floor it can be on starts on the first. */
 const FIRST_FLOOR = 1
 
 /**
@@ -46,7 +46,12 @@ export function registerMineRoomRoute(app: FastifyInstance, deps: MineRoomRouteD
     }
     const profile = await deps.accounts.getProfile(playerId)
     const asked = request.body?.floor
-    const floor = deps.allowDevFloor && isMineFloor(asked) ? asked : FIRST_FLOOR
+    // The doc keeps the floor the stair took them to (#183); a dev-login seat may name another.
+    if (deps.allowDevFloor && isMineFloor(asked) && asked !== doc.mine.floor) {
+      doc.mine.floor = asked
+      deps.store.markPlayerDirty(playerId)
+    }
+    const floor = isMineFloor(doc.mine.floor) ? doc.mine.floor : FIRST_FLOOR
     return deps.rooms.seatInMine({ playerId, name: profile.characterName ?? '' }, floor)
   })
 }

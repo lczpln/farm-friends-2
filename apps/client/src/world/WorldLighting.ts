@@ -186,11 +186,25 @@ export class WorldLighting {
     }
   }
 
-  addLight(x: number, y: number, kind: LightKind): void {
+  /** Adds a light; the returned handle takes it away again (`removeLight`). */
+  addLight(x: number, y: number, kind: LightKind): object {
     const look = LIGHT_LOOK[kind]
     const bloom = this.addBloom(x, y, kind)
-    this.lights.push({ x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom })
+    const light = { x, y, look, kind, phase: (this.lights.length * PHASE_STEP) % 1, bloom }
+    this.lights.push(light)
     if (look.flicker > 0) this.hasFlames = true
+    return light
+  }
+
+  /** Puts out a light `addLight` made (a lit piece that changed, such as the passage rock breaking, #183). */
+  removeLight(handle: object): void {
+    const index = this.lights.findIndex((light) => light === handle)
+    if (index < 0) return
+    const [light] = this.lights.splice(index, 1)
+    light!.bloom?.destroy()
+    this.hasFlames = this.lights.some((other) => other.look.flicker > 0)
+    // The map is redrawn on the next update.
+    this.last.colour = NaN
   }
 
   /** A kind's additive halo over the light map, hidden until the night's lights show it; none for other kinds. */

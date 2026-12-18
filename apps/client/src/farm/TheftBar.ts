@@ -4,6 +4,7 @@ import { ICONS_KEY } from '../constants/entry'
 import { BUBBLE_FEEL } from '../constants/interaction'
 import { THEFT_BAR, THEFT_FEEL } from '../constants/theft'
 import { iconFrame } from '../ui/icons'
+import { drawPaperBar } from '../ui/kit/paperBar'
 
 /** Draw order: over the other players' names, under the bubbles (paper, so the night's tint stays off it). */
 const BAR_DEPTH = DEPTH.names + 1
@@ -143,45 +144,13 @@ export class TheftBar {
     this.root.setScale(1).setAlpha(1)
   }
 
-  /**
-   * Both halves, split at the bar's middle, each drawn about the middle so it tips from there: ink rim with cut
-   * corners, paper with a light top row, a sunk track, and the gold fill up to `share`.
-   */
+  /** Both halves, split at the bar's middle, each drawn about the middle so it tips from there, filled to `share`. */
   private draw(share: number): void {
-    const { width, height, rim, paper, colours } = THEFT_BAR
-    const x0 = -width / 2
-    const y0 = -height / 2
-    const trackX = x0 + rim + paper
-    const trackY = y0 + rim + paper
-    const trackW = width - 2 * (rim + paper)
-    const trackH = height - 2 * (rim + paper)
-    const filled = Math.round(trackW * share)
     const warn =
       share >= THEFT_BAR.warnFrom && share < 1 && Math.floor(this.scene.time.now / THEFT_BAR.warnBlinkMs) % 2 === 0
-    const rimColour = warn ? colours.warn : colours.ink
-    this.halves.forEach((g, index) => {
-      g.clear()
-      // Each half draws the whole bar clipped to its side, so the two meet without a seam.
-      const from = index === 0 ? x0 : 0
-      const to = index === 0 ? 0 : -x0
-      const span = (a: number, b: number) => [Math.max(a, from), Math.min(b, to)] as const
-      const rect = (colour: number, a: number, top: number, b: number, h: number) => {
-        const [l, r] = span(a, b)
-        if (r > l) g.fillStyle(colour).fillRect(l, top, r - l, h)
-      }
-      // Ink rim, its corners cut by one px.
-      rect(rimColour, x0 + rim, y0, x0 + width - rim, height)
-      rect(rimColour, x0, y0 + rim, x0 + width, height - 2 * rim)
-      // Paper.
-      rect(colours.paper, x0 + rim, y0 + rim, x0 + width - rim, height - 2 * rim)
-      rect(colours.paperLight, x0 + rim, y0 + rim, x0 + width - rim, paper)
-      // Track and fill.
-      rect(colours.track, trackX, trackY, trackX + trackW, trackH)
-      if (filled > 0) {
-        rect(colours.fill, trackX, trackY, trackX + filled, trackH)
-        rect(colours.fillLight, trackX, trackY, trackX + filled, rim)
-        rect(colours.fillDark, trackX, trackY + trackH - rim, trackX + filled, rim)
-      }
-    })
+    const rimColour = warn ? THEFT_BAR.colours.warn : THEFT_BAR.colours.ink
+    const [left, right] = this.halves
+    drawPaperBar(left, THEFT_BAR, share, rimColour, -Infinity, 0)
+    drawPaperBar(right, THEFT_BAR, share, rimColour, 0, Infinity)
   }
 }

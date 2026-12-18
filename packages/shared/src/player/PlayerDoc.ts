@@ -20,7 +20,7 @@ import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 24
+export const PLAYER_DOC_VERSION = 26
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -68,6 +68,8 @@ export interface PlayerDoc {
   repairs: Partial<Record<RepairId, number>>
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
+  /** The day's suggested neighbours on the trail (version 25, #337): the same all Brasília day. */
+  trail: TrailSuggestions
   steal: StealLedger
   story: StoryProgress
   /** Letters from NPCs in the farm mailbox, oldest first, the last MAILBOX_KEEP (version 13, #289). */
@@ -247,6 +249,8 @@ export interface MineDayState {
   day: number
   /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; at its hits to break it is broken. */
   hits: Record<string, number>
+  /** The floor (1 to 15) the player is on, or was last on, in the mine (version 26, #183): the passage stair takes them down. */
+  floor: number
 }
 
 export interface FarmInfo {
@@ -266,6 +270,14 @@ export interface FarmInfo {
 export interface GardenSize {
   cols: number
   rows: number
+}
+
+/** Suggested neighbours shown on the trail on one Brasília day (#337 edge case 7, `settleDaySuggestions`). */
+export interface TrailSuggestions {
+  /** The Brasília day (`brazilDay`) of the picks; 0 before the first. */
+  day: number
+  /** The picked farms' owners, best first, at most `SUGGESTIONS_MAX`. */
+  ids: PlayerId[]
 }
 
 /** A point on the world map (shared `world/`), in km from the grid's north-west corner (x east, y south). */

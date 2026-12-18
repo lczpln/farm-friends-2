@@ -691,7 +691,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private grew(ids: readonly number[]): void {
     const now = this.deps.now()
     for (const id of ids) this.setWild(id, now)
-    this.refreshCollision()
+    // The first settle runs in onCreate before the collision exists; it is built from the doc right after.
+    if (this.collision) this.refreshCollision()
   }
 
   // --- Views --------------------------------------------------------------------------------------------------------

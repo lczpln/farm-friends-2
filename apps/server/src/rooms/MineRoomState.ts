@@ -15,6 +15,23 @@ export const MineRockState = schema(
 )
 export type MineRockState = SchemaType<typeof MineRockState>
 
+/**
+ * The floor's passage rock (#183), the same for every copy of the floor: where it stands (`here` false on the deepest
+ * floor), everyone's blows today, whether the stair is open, and how many in this copy struck it just now.
+ */
+export const MinePassageState = schema(
+  {
+    here: t.boolean(),
+    x: t.float32(),
+    y: t.float32(),
+    hits: t.uint8(),
+    open: t.boolean(),
+    hitters: t.uint8(),
+  },
+  'MinePassage',
+)
+export type MinePassageState = SchemaType<typeof MinePassageState>
+
 /** A mine floor copy's render state: the players on it (same fields as on a farm) and its rocks. */
 export const MineRoomState = schema(
   {
@@ -24,6 +41,7 @@ export const MineRoomState = schema(
     farmers: t.map(FarmerState),
     /** By rock id. */
     rocks: t.map(MineRockState),
+    passage: MinePassageState,
   },
   'MineRoom',
 )

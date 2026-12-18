@@ -59,6 +59,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     wildGrowth: { drawnHour: null, nextId: GROWN_WILD_FIRST_ID },
     repairs: {},
     builds: [],
+    trail: { day: 0, ids: [] },
     steal: {
       protectedUntil: now + NEWBIE_STEAL_PROTECTION_DAYS * DAY_MS,
       lastStoleFrom: {},
@@ -69,7 +70,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     mailbox: [],
     pendingLetters: [],
-    mine: { day: 0, hits: {} },
+    mine: { day: 0, hits: {}, floor: 1 },
     seedCrate: { day: 0, stock: {} },
     fishing: { cast: null, album: {} },
     tour: { step: TOUR_FIRST_STEP },

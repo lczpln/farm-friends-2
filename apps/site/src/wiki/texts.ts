@@ -207,21 +207,21 @@ export const FORGE = {
   cell: (level: number, reis: string, bars: number, barName: string): string =>
     `Nível ${level} · ${reis} · ${bars} × ${barName}`,
   barsTitle: 'Barras',
-  smelt: (ores: number, bars: readonly string[]): string =>
-    `Dona Cida funde ${ores} minérios do mesmo metal em uma barra (${bars.join(', ').toLowerCase()}), pronta quando o dia da mina vira. Minério e barra não se vendem.`,
+  smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
+    `Dona Cida funde ${ores} minérios do mesmo metal em uma barra (${bars.join(', ').toLowerCase()}), pronta quando o dia da mina vira. Barras e minério de cobre e de prata não se vendem; o minério de ouro vale ${goldPrice}.`,
 } as const
 
 export const MINE = {
   open: (level: number): string => `Abre no nível ${level}, com a carta da Dona Cida.`,
   floors: (floors: number, band: number, stops: string): string =>
     `${floors} andares em faixas de ${band}. O carrinho para nos andares ${stops}.`,
-  rocks: (small: number, big: number, hitsSmall: number, hitsBig: number): string =>
-    `Cada andar tem ${small + big} pedras: ${small} pequenas (${hitsSmall} batidas) e ${big} grandes (${hitsBig} batidas).`,
+  rocks: (rocks: number, hitsSmall: number, hitsBig: number): string =>
+    `Cada andar tem ${rocks} pedras, e cada uma sorteia seu minério pela chance do andar. Pedra e cobre vêm em pedras pequenas (${hitsSmall} batidas); prata e ouro, em grandes (${hitsBig} batidas).`,
   reset: (hour: number): string => `As pedras voltam às ${hour}h, junto com o sino da vila.`,
   energy: (energy: number): string => `Cada batida da picareta gasta ${energy} de energia. Andar na mina é de graça.`,
   share: (players: number): string => `Até ${players} jogadores dividem a mesma cópia de um andar.`,
   passage: (hits: number, energy: number): string =>
-    `Pedra da passagem: ${hits} batidas no total, de todo mundo, e ${energy} de energia cada.`,
+    `Pedra da passagem: ${hits} batidas no total, de todo mundo, e ${energy} de energia cada. Quebrada, abre a escada para o andar de baixo para todos, até as pedras serem sorteadas de novo.`,
   oreHead: ['Minério', 'Pedra', 'Batidas', 'Rende', 'Picareta'],
   size: { small: 'pequena', big: 'grande' },
   oddsTitle: 'Chance de cada minério por andar',

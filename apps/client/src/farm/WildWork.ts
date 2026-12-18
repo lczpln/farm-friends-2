@@ -35,6 +35,11 @@ export class WildWork {
     private readonly land: (job: WildJob) => BlowResult,
     /** The swing's whoosh moment (WILD_SWING whooshMs), before the blow lands. */
     private readonly whoosh: (action: WildAction) => void = () => {},
+    /**
+     * Stand beside the piece rather than in front of it (a mine rock, #181 critic): in front, the farmer hides the
+     * piece being struck.
+     */
+    private readonly standBeside = false,
   ) {}
 
   get isBusy(): boolean {
@@ -124,14 +129,17 @@ export class WildWork {
       job.action === ACTION.mine ? WILD_STAND_TILES.rock : job.solid ? WILD_STAND_TILES.trunk : WILD_STAND_TILES.weeds
     const foot = job.spot.position
     const here = this.player.position
-    if (Math.hypot(here.x - foot.x, here.y - foot.y) <= reach + STAND_SLACK_TILES) return []
+    const near = Math.hypot(here.x - foot.x, here.y - foot.y) <= reach + STAND_SLACK_TILES
+    if (near && !(this.standBeside && inFront(here, foot))) return []
     const stands: Vec2[] = []
     for (let i = 0; i < WILD_STAND_DIRECTIONS; i++) {
       const angle = (i / WILD_STAND_DIRECTIONS) * Math.PI * 2
       const at = vec2(foot.x + Math.cos(angle) * reach, foot.y + Math.sin(angle) * reach)
       if (!this.collision.isBlockedAt(at.x, at.y)) stands.push(at)
     }
-    stands.sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y))
+    const cost = (at: Vec2) =>
+      Math.hypot(at.x - here.x, at.y - here.y) + (this.standBeside && inFront(at, foot) ? IN_FRONT_PENALTY_TILES : 0)
+    stands.sort((a, b) => cost(a) - cost(b))
     for (const stand of stands) {
       const path = findPath(this.collision, here, stand)
       if (path.length > 0) return path
@@ -142,3 +150,12 @@ export class WildWork {
 
 /** Already this close to a stand point's ring counts as standing there (no shuffle of a few pixels). */
 const STAND_SLACK_TILES = 0.25
+/** A stand point in front of the piece counts this much farther (tiles): one beside or behind wins when reachable. */
+const IN_FRONT_PENALTY_TILES = 100
+/** How far nearer the camera than the piece's foot (u + v, tiles) a stand point is "in front" of it. */
+const IN_FRONT_TILES = 0.3
+
+/** Whether a point stands in front of a foot on the screen (nearer the camera: drawn over it). */
+function inFront(at: Vec2, foot: Vec2): boolean {
+  return at.x + at.y - (foot.x + foot.y) > IN_FRONT_TILES
+}
