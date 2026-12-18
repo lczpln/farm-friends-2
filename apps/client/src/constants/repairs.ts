@@ -41,7 +41,7 @@ export const REPAIR_TEXT = {
  * why mending it brings the dog). Unlocks without a line here say nothing more.
  */
 export const REPAIR_UNLOCK_TEXT: Readonly<Partial<Record<RepairUnlock, string>>> = {
-  [REPAIR_UNLOCK.dog]: 'O Tio traz um filhote para guardar a fazenda.',
+  [REPAIR_UNLOCK.dog]: 'Vem um filhote para guardar a fazenda.',
   [REPAIR_UNLOCK.riverRoad]: 'Abre a passagem para o Rio da estrada.',
   [REPAIR_UNLOCK.estufa3]: 'Uma estufa de 3x3 para plantar.',
   [REPAIR_UNLOCK.estufa4]: 'A estufa cresce para 4x4.',
