@@ -12,11 +12,13 @@ const DRY_HOT: CellHour = {
   rainMm: 0,
   cloud: 0,
   wind: 3,
+  windU: 3,
+  windV: 0,
   dew: false,
   frost: false,
   storm: false,
 }
-const COOL_DAMP: CellHour = { ...DRY_HOT, temperature: 12, humidity: 0.95, cloud: 1, wind: 0 }
+const COOL_DAMP: CellHour = { ...DRY_HOT, temperature: 12, humidity: 0.95, cloud: 1, wind: 0, windU: 0 }
 
 /** 15:30 in Brasília: game hour `NOW_HOUR` began at 15:00. */
 const NOW_HOUR = weatherHourOf(Date.UTC(2026, 11, 18, 18, 30))
