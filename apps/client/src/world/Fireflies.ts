@@ -62,8 +62,11 @@ export class Fireflies {
   }
 
   /** `lights`: how far the night lights are up (0..1). */
+  /** How open the air is (clearAirOf): fireflies stay in under fog and rain clouds. */
+  clearAir = 1
+
   update(lights: number): void {
-    const night = lights >= FIREFLIES.fromLights ? lights : 0
+    const night = lights >= FIREFLIES.fromLights ? lights * this.clearAir : 0
     const ms = this.scene.time.now
     for (const fly of this.flies) {
       fly.heart.setVisible(night > 0)

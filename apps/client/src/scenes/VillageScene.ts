@@ -105,7 +105,9 @@ import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
 import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
-import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
+import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
+import { SkyWatch } from '../world/SkyWatch'
+import { Weather } from '../world/Weather'
 import { startFarmVisit } from './farmVisit'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
@@ -163,6 +165,9 @@ export class VillageScene extends Phaser.Scene {
   private grass!: GrassBends
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
+  /** The sky over the village's own cell (#304), heard from the moment the seat is taken. */
+  private sky: SkyWatch | undefined
+  private weather!: Weather
   private shadows!: GroundShadows
   private ambient!: AmbientLife
   private audio!: GameAudio
@@ -223,6 +228,7 @@ export class VillageScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
+      this.sky = new SkyWatch(room, DEBUG_SKY)
       clock = new GameClock()
       sync = new ClockSync(room, clock)
       const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
@@ -296,6 +302,15 @@ export class VillageScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.grass = new GrassBends(this, pieceImages)
+    this.weather = new Weather({
+      scene: this,
+      sky: this.sky!,
+      pieces: pieceImages,
+      lighting: this.lighting,
+      grass: this.grass,
+      ambient: this.ambient,
+      ground,
+    })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
     this.npcs = new VillageNpcFigures(this, room)
@@ -446,6 +461,7 @@ export class VillageScene extends Phaser.Scene {
       otherPlayers: () => this.remote.names,
       npcs: () => this.npcs.drawn(),
       lighting: () => this.lighting.state(),
+      weather: () => this.weather.state(),
       donationButton: (amount) => (isDonationAmount(amount) ? this.donation.buttonCentre(amount) : undefined),
       goldenBookButton: () => this.donation.bookButtonCentre(),
       orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
@@ -480,6 +496,7 @@ export class VillageScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
+    this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute)
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)
     this.soundscape.updateHour(this.lighting.hour.minute)

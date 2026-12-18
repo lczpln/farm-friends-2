@@ -18,6 +18,11 @@ export interface SkyReading {
   windV: number
   /** Fog 0 to 1. */
   fog: number
+  /** A storm (condensation rain) over the point, 0 to 1. */
+  storm: number
+  /** Dew and frost this hour, 0 to 1. */
+  dew: number
+  frost: number
 }
 
 function cellAtGrid(state: WeatherState, x: number, y: number): WeatherCell {
@@ -47,7 +52,18 @@ export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
     [cellAtGrid(state, x0, y0 + 1), (1 - fx) * fy],
     [cellAtGrid(state, x0 + 1, y0 + 1), fx * fy],
   ]
-  const reading: SkyReading = { rainMm: 0, cloud: 0, temperature: 0, humidity: 0, windU: 0, windV: 0, fog: 0 }
+  const reading: SkyReading = {
+    rainMm: 0,
+    cloud: 0,
+    temperature: 0,
+    humidity: 0,
+    windU: 0,
+    windV: 0,
+    fog: 0,
+    storm: 0,
+    dew: 0,
+    frost: 0,
+  }
   for (const [cell, weight] of corners) {
     reading.rainMm += cell.rainMm * weight
     reading.cloud += cell.cc * weight
@@ -56,6 +72,9 @@ export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
     reading.windU += cell.u * weight
     reading.windV += cell.v * weight
     reading.fog += (cell.fog ? 1 : 0) * weight
+    reading.storm += (cell.storm ? 1 : 0) * weight
+    reading.dew += (cell.dew ? 1 : 0) * weight
+    reading.frost += (cell.frost ? 1 : 0) * weight
   }
   return reading
 }

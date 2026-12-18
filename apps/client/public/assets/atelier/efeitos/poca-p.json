@@ -1,0 +1,108 @@
+{
+ "frames": {
+  "poca-p 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 15
+   },
+   "duration": 250
+  },
+  "poca-p 1": {
+   "frame": {
+    "x": 25,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 15
+   },
+   "duration": 250
+  },
+  "poca-p 2": {
+   "frame": {
+    "x": 50,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 15
+   },
+   "duration": 250
+  },
+  "poca-p 3": {
+   "frame": {
+    "x": 75,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 15
+   },
+   "duration": 250
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "poca-p.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 100,
+   "h": 15
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "poca-p",
+    "from": 0,
+    "to": 3,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}
