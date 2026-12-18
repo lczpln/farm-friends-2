@@ -17,7 +17,7 @@ export interface WeatherPanelAnchor {
 
 /**
  * The weather panel a tap on the HUD clock drops (#306, owner 2026-12-16): a wood sheet hung from the clock by the
- * menu's wood strap, as the menu hangs from the medal (Lucas 2026-12-18; the X on the far corner, clear of it), with one row per weather instrument (ui/weather/weatherLines). Instruments the farm
+ * menu's wood strap, as the menu hangs from the medal (Lucas 2026-12-18; the X stays on the right corner like every sheet), with one row per weather instrument (ui/weather/weatherLines). Instruments the farm
  * does not have yet are faint one-line rows with a padlock and the Nível that opens them, so the panel shows what is
  * coming; the sheet is drawn per count of two-line rows, so it always fits them.
  */
@@ -44,7 +44,6 @@ export class WeatherPanel {
       paperKey: weatherPaperScene(0),
       border: WEATHER_PANEL.border,
       from: 'above',
-      closeCorner: 'left',
       dimAlpha: WEATHER_PANEL.dimAlpha,
       layout: (x, y, alpha) => this.layout(x, y, alpha),
       onClose: () => {

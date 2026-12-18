@@ -357,7 +357,7 @@ export const WEATHER_PANEL = {
   rowGap: atDensity(WEATHER_SHEET_ART.rowGap),
   /**
    * Space between the clock's bottom and the panel's top. The panel hangs from the clock's middle by the menu's strap
-   * and the clock rises over the dim, as the menu hangs from the medal (Lucas 2026-12-18); the X sits on the far corner.
+   * and the clock rises over the dim, as the menu hangs from the medal (Lucas 2026-12-18); the X stays on the right.
    */
   belowHud: atDensity(4),
   dimAlpha: 0.5,
