@@ -106,7 +106,17 @@ export const MINE_TEXT = {
  */
 export const ORE_GLINT = {
   key: 'brilho-minerio',
-  rows: ['...+...', '...+...', '..+#+..', '++###++', '..+#+..', '...+...', '...+...'],
+  rows: [
+    '....+....',
+    '....+....',
+    '...+#+...',
+    '..+###+..',
+    '++#####++',
+    '..+###+..',
+    '...+#+...',
+    '....+....',
+    '....+....',
+  ],
   core: 0xffffff,
   /** Over the light map (it multiplies the world), under the names and bubbles. */
   depth: LIGHT_MAP_DEPTH + 1,
@@ -114,9 +124,9 @@ export const ORE_GLINT = {
   heightShare: 0.45,
   sideShare: 0.18,
   blinkMs: 260,
-  restMs: 2200,
+  restMs: 1700,
   /** Each rock blinks at its own moment: up to this much later than the others. */
-  phaseMs: 1800,
+  phaseMs: 1400,
 } as const
 
 /** The glint's arms take the metal's colour. */
