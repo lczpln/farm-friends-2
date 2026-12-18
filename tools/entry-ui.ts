@@ -118,6 +118,16 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
   // The bag sheet (critique 04, Bolsa): wood is what is touched or frames, paper is what is read.
   'hud-aba': { label: 'aba de papel da bolsa', material: PAPER, preset: 'Etiqueta', w: 40, h: 26 },
   'hud-fechar': { label: 'botão redondo de fechar a bolsa', material: WOOD, preset: 'Bolha', w: 16, h: 16 },
+  // The trail's biome sign (#337): one plank for every biome, a lighter inner panel as its trim; ropes and corner
+  // ornaments are icons laid over it in the game.
+  'hud-placa-bioma': {
+    label: 'placa de madeira do bioma na trilha',
+    material: WOOD,
+    preset: 'HUD',
+    w: 128,
+    h: 36,
+    inner: { inset: 3, values: { color: '@madeira+1', borderDepth: 2, edgeDark: 1 } },
+  },
   ...bagSheetWidgets(),
   ...menuSheetWidgets(),
   ...friendsSheetWidgets(),

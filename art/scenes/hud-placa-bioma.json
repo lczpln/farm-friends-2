@@ -1,0 +1,44 @@
+{
+ "id": "hud-placa-bioma",
+ "label": "HUD: placa de madeira do bioma na trilha",
+ "mode": "screen",
+ "size": [
+  512,
+  144
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": [
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    512,
+    144
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "values": {
+    "color": "@madeira+1",
+    "borderDepth": 2,
+    "edgeDark": 1
+   },
+   "at": [
+    12,
+    12
+   ],
+   "size": [
+    488,
+    120
+   ]
+  }
+ ],
+ "items": []
+}

@@ -61,7 +61,9 @@ import { waitForDoc } from '../net/roomLoad'
 import { FriendBook } from '../state/FriendBook'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
+import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateTags } from '../trail/GateTags'
+import { TrailSkies } from '../trail/TrailSkies'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
 import { FarmerPin } from '../ui/FarmerPin'
@@ -121,6 +123,9 @@ export class TrailScene extends Phaser.Scene {
   private shadows!: GroundShadows
   private audio!: GameAudio
   private gateTags!: GateTags
+  /** The sky over each biome stretch, listened to from the moment the room is joined (it tells it on joining). */
+  private skies: TrailSkies | undefined
+  private biomeSigns!: BiomeSignWatch
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
   /** A friend request on its way from a gate: a second tap waits for it. */
@@ -155,6 +160,7 @@ export class TrailScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
+      this.skies = new TrailSkies(room)
       clock = new GameClock()
       sync = new ClockSync(room, clock)
       const [me, first] = await Promise.all([ownFarmer(room), waitForDoc(room)])
@@ -242,6 +248,7 @@ export class TrailScene extends Phaser.Scene {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.gateTags = new GateTags(this, this.map)
+    this.biomeSigns = new BiomeSignWatch(this, this.map, this.skies!)
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
@@ -346,6 +353,7 @@ export class TrailScene extends Phaser.Scene {
           const centre = doorCentre(door)
           return { name: door.name, u: centre.x, v: centre.y }
         }),
+      biomeSign: () => this.biomeSigns.shown,
     })
   }
 
@@ -377,6 +385,7 @@ export class TrailScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.gateTags.update(this.player.position, this.bubbles.isOpen)
+    this.biomeSigns.update(this.player.position, this.time.now)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)
     this.shadows.update(this.lighting.hour.minute)

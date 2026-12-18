@@ -1,0 +1,52 @@
+import { BiomeSignGate, trailBiomeAt, type Biome, type GameMap, type Vec2 } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { BIOME_SIGN } from '../constants/trail'
+import { BiomeSign } from './BiomeSign'
+import type { TrailSkies } from './TrailSkies'
+import { weatherLine } from './weatherLine'
+
+/**
+ * Drops the biome sign as the farmer walks into a biome's stretch (#337): `BiomeSignGate` decides (no repeats at a
+ * border), the sign drops `BIOME_SIGN.delayMs` after the crossing with the sky over that stretch. The stretch the
+ * farmer arrives in shows none: the place's name card says where they are.
+ */
+export class BiomeSignWatch {
+  private readonly gate = new BiomeSignGate()
+  private readonly sign: BiomeSign
+  private pending: Phaser.Time.TimerEvent | undefined
+  private arrived = false
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly map: GameMap,
+    private readonly skies: TrailSkies,
+  ) {
+    this.sign = new BiomeSign(scene)
+  }
+
+  /** The biome of the sign hanging now (debug API). */
+  get shown(): Biome | undefined {
+    return this.sign.shown
+  }
+
+  update(farmer: Vec2, now: number): void {
+    const biome = trailBiomeAt(this.map, farmer)
+    if (!biome) return
+    const show = this.gate.enter(biome, now)
+    if (!this.arrived) {
+      this.arrived = true
+      return
+    }
+    if (!show) return
+    this.pending?.remove()
+    this.pending = this.scene.time.delayedCall(BIOME_SIGN.delayMs, () => {
+      const sky = this.skies.of(biome)
+      this.sign.show(biome, sky ? weatherLine(sky) : undefined)
+    })
+  }
+
+  destroy(): void {
+    this.pending?.remove()
+    this.sign.destroy()
+  }
+}

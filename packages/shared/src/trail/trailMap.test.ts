@@ -3,6 +3,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { loadTiledMap } from '../maps/loadTiledMap'
+import { trailBiomeAt } from './trailSky'
 import { MAP_ID } from '../maps/mapIds'
 import { MAP_PROPERTY } from '../maps/mapSchema'
 import type { MapTilesets } from '../maps/TiledMapBuilder'
@@ -99,5 +100,15 @@ describe('the trail map (#337, part 3)', () => {
     const one = buildTrailMap(gates, tilesets, groundTileset)
     const other = buildTrailMap([...gates].reverse(), tilesets, groundTileset)
     expect(JSON.stringify(other)).toBe(JSON.stringify(one))
+  })
+
+  it('tells which biome stretch a point of the lane stands in (the biome sign, part 4)', () => {
+    const map = loadTiledMap(buildTrailMap(gates, tilesets, groundTileset))
+    const plan = planTrail(gates)
+    const laneMiddle = plan.laneV + TRAIL_LAYOUT.laneTiles / 2
+    for (const stretch of plan.stretches) {
+      expect(trailBiomeAt(map, { x: (stretch.u0 + stretch.u1 + 1) / 2, y: laneMiddle })).toBe(stretch.biome)
+    }
+    expect(trailBiomeAt(map, { x: -5, y: laneMiddle })).toBeUndefined()
   })
 })
