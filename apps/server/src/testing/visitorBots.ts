@@ -76,6 +76,7 @@ class VisitorBot {
   ) {
     room.onMessage(FARM_MSG.doc, () => undefined)
     room.onMessage(FARM_MSG.time, () => undefined)
+    room.onMessage(FARM_MSG.sky, () => undefined)
     room.onMessage(FARM_MSG.correct, (to: CorrectMessage) => {
       this.at.x = to.x
       this.at.y = to.y
