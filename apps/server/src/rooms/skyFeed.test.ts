@@ -17,7 +17,7 @@ const READING: SkyReading = {
 
 describe('SkyFeed', () => {
   it('tells a joining player the sky at the room point and everyone only when the game hour changes', () => {
-    const source = { hour: 10, skyAt: () => READING }
+    const source = { hour: 10, skyAt: () => READING, rainChanceAt: () => undefined }
     const feed = new SkyFeed(source, { x: 1, y: 2 })
     const sent: unknown[] = []
     feed.join({ send: ((type: string, message?: unknown) => sent.push([type, message])) as never })
@@ -48,6 +48,7 @@ describe('SkyFeed', () => {
         read.push(point)
         return { ...READING, temperature: point.y }
       },
+      rainChanceAt: () => undefined,
     }
     const feed = new TrailSkyFeed(source, ['serra', 'mata'])
     const sent: unknown[] = []

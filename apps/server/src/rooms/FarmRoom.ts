@@ -51,6 +51,7 @@ import {
   type VisitorNotice,
   type DaniloSaidMessage,
   type DocMessage,
+  type GaugesMessage,
   type FarmCommand,
   type FarmState,
   type PlayerDoc,
@@ -216,7 +217,14 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
-    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.clock.setInterval(
+      () =>
+        this.sky.tick((type, message) => {
+          this.broadcast(type, message)
+          this.sendGauges(this.ownerClient())
+        }),
+      SKY_CHECK_MS,
+    )
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
     this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
@@ -572,6 +580,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
     client.send(FARM_MSG.doc, message)
     this.sky.join(client)
+    if (owner) this.sendGauges(client)
+  }
+
+  /** What the farm's weather instruments read, to its owner (#306): only the readings of the instruments standing on it. */
+  private sendGauges(client: FarmClient | undefined): void {
+    const weather = this.deps.weather
+    if (!client || !weather) return
+    const rainChance = weather.rainChanceAt(this.farm.doc.farm.world)
+    const gauges = this.soil.gauges(this.farm.doc, this.deps.now(), rainChance)
+    client.send(FARM_MSG.gauges, { gauges } satisfies GaugesMessage)
   }
 
   /**
