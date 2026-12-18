@@ -26,6 +26,10 @@ import {
   isNearForgeBoard,
   orderTool,
   upgradeTool,
+  isRepairId,
+  orderRepair,
+  CARPENTRY_LINES,
+  type RepairResultReply,
   type ForgeRequestKind,
   type ForgeResultReply,
   donate,
@@ -134,6 +138,7 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
+    this.onMessage(VILLAGE_MSG.orderRepair, (client, message) => this.onOrderRepair(client, message))
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -404,6 +409,27 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
       serverTime: now,
       refusal: refusal ?? undefined,
     } satisfies SmeltResultReply)
+  }
+
+  /**
+   * Tio Cedinho's carpentry (#273, #446): a repair's next level is ordered only by day, beside him at his post (the
+   * server decides the place, never the client). It pays now and starts his job; the farm's tick finishes it.
+   */
+  private onOrderRepair(client: VillageClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !isRecord(message) || !isRepairId(message.repair)) return
+    const { repair } = message
+    const now = this.deps.now()
+    const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
+    const refusal = orderRepair(doc, repair, now, atCarpentry)
+    const reply: RepairResultReply = { repair, doc, serverTime: now }
+    if (refusal) reply.refusal = refusal
+    else {
+      this.deps.store.markPlayerDirty(doc.id)
+      reply.line = Math.floor(this.deps.random() * CARPENTRY_LINES.taken.length)
+    }
+    client.send(VILLAGE_MSG.repairResult, reply)
   }
 
   private onTravel(client: VillageClient, message: unknown): void {

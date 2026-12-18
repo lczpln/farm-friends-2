@@ -1,3 +1,4 @@
+import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import type { VillageNpcId } from './villageNpcs'
 
 /**
@@ -65,4 +66,31 @@ export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', reado
     'Que capricho! Com {item} assim sai coisa boa, uai.',
     'Ô, chegou na hora! Leva o seu e passa pra um café depois.',
   ],
+}
+
+/**
+ * Tio Cedinho at the carpentry (#273): a line when he takes a repair job (the room draws one), and one per refusal of
+ * `orderRepair` (#271). `{sobrinho}` as above; `{n}` is the number the refusal is about (what is missing, the Nível).
+ * Written for the owner's review: "Uma obra de cada vez!" is his (#242), the rest are defaults.
+ */
+export const CARPENTRY_LINES: {
+  readonly taken: readonly string[]
+  readonly refusals: Readonly<Record<RepairRefusal, string>>
+} = {
+  taken: [
+    'Sabia que você ia precisar de ajuda, {sobrinho}.',
+    'Dei o sítio pra descansar e olha eu aqui de novo, uai.',
+    'Aposentado que nada. Cadê o martelo?',
+  ],
+  refusals: {
+    [REPAIR_REFUSAL.busy]: 'Uma obra de cada vez!',
+    [REPAIR_REFUSAL.coins]: 'Falta dinheiro, {sobrinho}.',
+    [REPAIR_REFUSAL.wood]: 'Falta material: {n} de madeira.',
+    [REPAIR_REFUSAL.stone]: 'Falta material: {n} de pedra.',
+    [REPAIR_REFUSAL.bars]: 'Falta material: {n} barras de cobre.',
+    [REPAIR_REFUSAL.level]: 'Ainda não, {sobrinho}. Volta no Nível {n}.',
+    [REPAIR_REFUSAL.soon]: 'Isso aí fica pra mais tarde, {sobrinho}.',
+    [REPAIR_REFUSAL.done]: 'Isso aí já tá novinho, uai.',
+    [REPAIR_REFUSAL.away]: 'Chega mais perto, {sobrinho}, que o tio não escuta bem.',
+  },
 }

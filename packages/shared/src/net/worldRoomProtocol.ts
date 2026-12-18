@@ -1,11 +1,13 @@
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
+import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
 import type { MapId } from '../maps/mapIds'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
 import type { ForgeRefusal } from '../village/forge'
+import type { RepairRefusal } from '../repairs/repairs'
 import type { SmeltPlace, SmeltRefusal } from '../village/smelt'
 
 /**
@@ -90,6 +92,10 @@ export const VILLAGE_MSG = {
   forgeSmelt: 'forge-smelt',
   /** server -> client: the doc after the ore was left, or why not. */
   smeltResult: 'smelt-result',
+  /** client -> server: order a repair's next level from Tio Cedinho at the carpentry, by day beside him (#273, #446). */
+  orderRepair: 'order-repair',
+  /** server -> client: the doc after the order (paid, his job started) and his line, or why not. */
+  repairResult: 'repair-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -200,6 +206,19 @@ export interface SmeltResultReply extends SmeltRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: SmeltRefusal
+}
+
+export interface OrderRepairRequest {
+  repair: RepairId
+}
+
+export interface RepairResultReply {
+  repair: RepairId
+  doc: PlayerDoc
+  serverTime: number
+  /** Taken: the index of Tio's line for a job taken (CARPENTRY_LINES.taken), drawn with the server's dice. */
+  line?: number
+  refusal?: RepairRefusal
 }
 
 /** An NPC in the village room's state: drawn like a player (same fields), plus whether they are out of doors. */
