@@ -49,7 +49,7 @@ def slope(x):
 reset()
 planks = slot("tabuas")
 beams = slot("vigas")
-gaps = {5, 6, 11} if RUIN else set()
+gaps = {5, 9, 10, 11} if RUIN else set()  # a three-plank hole mid-span reads at phone size
 count = int(SPAN / PLANK)
 for k in range(count):
     if k in gaps:
@@ -90,6 +90,10 @@ for side in (-1, 1):
 if RUIN:
     # Moss on the planks, weeds at the ends and one pushing up through a gap
     gap_x = -SPAN / 2 + 5.5 * PLANK
+    # one plank dropped into the hole, one lying on the bank below
+    hole_x = -SPAN / 2 + 10.5 * PLANK
+    art_box("plank-hanging", (PLANK - 0.6, 1.8, WIDTH * 0.8), (hole_x, deck_y(hole_x) - 3, -2), planks, rot=(0, 8, 35))
+    art_box("plank-fallen", (PLANK - 0.6, 1.8, WIDTH * 0.9), (SPAN / 2 + 6, 0.9, WIDTH / 2 + 4), planks, rot=(0, 60, 0))
     moss("moss", ((-SPAN / 2 + 8, deck_y(-SPAN / 2 + 8) + 0.6, -4, 6, 10), (SPAN / 2 - 14, deck_y(SPAN / 2 - 14) + 0.6, 5, 5, 8)))
     weeds("weeds", ((-SPAN / 2 - 3, WIDTH / 2 + 2, 6), (SPAN / 2 + 3, -WIDTH / 2 - 1, 6), (gap_x, 2, 7),
                     (SPAN / 2 + 2, WIDTH / 2 + 3, 4)))

@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abandono import weeds  # noqa: E402
 from common import art_box, art_cylinder, art_tube, export, material, reset  # noqa: E402
-from conserto import loose_boards, state_arg  # noqa: E402
+from conserto import state_arg  # noqa: E402
 
 STATES = ("quebrado", "consertado")
 STATE = state_arg("monjolo.py", STATES)
@@ -56,14 +56,12 @@ sag = -7 if BROKEN else 0
 art_box("telhado", (rw + 4, 2.0, rd + 4), (mx, rh + 2.6 + sag / 2, 0), roof, rot=tilt)
 
 if BROKEN:
-    # the beam fallen beside the mortar, split in two; the pestle lying across it
+    # the beam fallen beside the mortar; the pestle lying across it
     art_box("viga-a", (BEAM[0] * 0.55, BEAM[1], BEAM[2]), (-2, BEAM[1] / 2, 10), wood, rot=(0, -8, 0))
-    art_box("viga-b", (BEAM[0] * 0.4, BEAM[1] * 0.8, BEAM[2]), (22, BEAM[1] * 0.4, 7), wood, rot=(0, 24, 4))
     art_box("mao", (3, 14, 3), (-8, 1.5, 14), dark, rot=(0, 70, 88))
     # the trough tipped on its side, the spout fallen and dry
     art_box("cocho", (10, 6, 7), (30, 3.5, -2), wood, rot=(0, 15, 70))
     art_tube("bica", ((40, 1.2, -16), (30, 1.2, -12)), 1.2, bamboo, segments=8)
-    loose_boards("tabua", ((-26, 14, 10, 30), (-6, -16, 9, -50)), wood)
     weeds("mato", ((mx - 8, 8, 6), (mx + 9, -9, 5), (px + 5, 6, 5), (30, 8, 6), (36, -10, 5)))
 else:
     # the beam on its axle, tipped toward the trough, the pestle hanging over the mortar

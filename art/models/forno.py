@@ -28,6 +28,8 @@ reset()
 stone = material("pedra", (0.55, 0.5, 0.45))
 clay = material("barro", (0.7, 0.45, 0.3))
 brick = material("tijolo", (0.6, 0.3, 0.22))
+rim = material("borda", (0.8, 0.55, 0.4))
+scar = material("falha", (0.85, 0.7, 0.55))
 soot = material("fuligem", (0.15, 0.12, 0.1))
 wood = material("lenha", (0.5, 0.33, 0.2))
 
@@ -47,6 +49,9 @@ profile[-1] = (max(profile[-1][0], 0.01), profile[-1][1])
 lathe_at("cupula", profile, (0, top, -2), clay, segments=20)
 if BROKEN:
     hole_y = top + profile[-1][1]
+    # bricks gone from the dome's skin: light clay scars on the side toward the eye and the right
+    for k, (x, y, z, a) in enumerate(((7, top + 9, 8, 40), (-8, top + 6, 8, -35), (10, top + 4, 3, 75))):
+        art_box(f"falha{k}", (4.5, 2.4, 1.0), (x, y, z), scar, rot=(0, a, 0))
     art_cylinder("buraco", profile[-1][0] - 0.8, 0.6, (0, hole_y + 0.1, -2), soot, segments=16)
 
 # the arched mouth toward the eye: a dark opening framed by a brick lip
@@ -54,8 +59,8 @@ mouth_z = DOME_R - 2.6
 art_box("boca", (MOUTH[0], MOUTH[1], 4), (0, top + MOUTH[1] / 2, mouth_z), soot)
 art_cylinder("boca-arco", MOUTH[0] / 2, 4, (0, top + MOUTH[1], mouth_z), soot, rot=(90, 0, 0), segments=12)
 for k, x in enumerate((-MOUTH[0] / 2 - 1.4, MOUTH[0] / 2 + 1.4)):
-    art_box(f"umbral{k}", (2.6, MOUTH[1] + 1, 3), (x, top + (MOUTH[1] + 1) / 2, mouth_z + 1), brick)
-art_box("verga", (MOUTH[0] + 5.4, 2.4, 3), (0, top + MOUTH[1] + MOUTH[0] / 2 + 0.6, mouth_z + 0.6), brick)
+    art_box(f"umbral{k}", (2.6, MOUTH[1] + 1, 3), (x, top + (MOUTH[1] + 1) / 2, mouth_z + 1), rim)
+art_box("verga", (MOUTH[0] + 5.4, 2.4, 3), (0, top + MOUTH[1] + MOUTH[0] / 2 + 0.6, mouth_z + 0.6), rim)
 art_box("soleira", (MOUTH[0] + 4, 1.4, 5), (0, top + 0.7, mouth_z + 2.5), brick)
 
 # the chimney at the back: standing, or toppled onto the plinth when broken

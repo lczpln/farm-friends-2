@@ -27,7 +27,7 @@
   "telhado": {
    "material": "tabuas-kit",
    "values": {
-    "color": "@madeira-escura"
+    "color": "@madeira+1"
    }
   },
   "bambu": {

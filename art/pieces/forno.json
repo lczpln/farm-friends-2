@@ -42,6 +42,19 @@
    "values": {
     "brightness": 0.1
    }
+  },
+  "borda": {
+   "material": "tijolo-chamine",
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  "falha": {
+   "material": "plain",
+   "values": {
+    "color": "@terra+3",
+    "amplitude": 0.05
+   }
   }
  },
  "polish": {

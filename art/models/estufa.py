@@ -28,14 +28,18 @@ GLASS = 0.6        # pane thickness
 DOOR = (12.0, 17.0)
 # Quebrada: bays (wall, index) with no glass, and bays with a cracked pane; walls: s back, n front, w left, e right,
 # rw/re the roof slopes.
-MISSING = {("n", 0), ("e", 1), ("e", 2), ("re", 1), ("re", 3), ("rw", 2), ("w", 3)}
-CRACKED = {("n", 3), ("e", 3), ("re", 0), ("rw", 0), ("s", 1)}
+MISSING = {("e", 2), ("re", 1), ("n", 0)}
+CRACKED = {("n", 3), ("e", 0), ("re", 3)}
+SHINE = (1.4, 0.3)   # the diagonal shine strip on each pane: width, thickness
 
 reset()
 stone = material("pedra", (0.55, 0.5, 0.45))
 frame = material("madeira", (0.5, 0.33, 0.2))
-glass = material("vidro", (0.7, 0.8, 0.82))
+# the broken house's glass is a tone darker (dirty); every pane keeps a diagonal shine
+glass = material("vidro-sujo" if BROKEN else "vidro", (0.7, 0.8, 0.82))
 cracked = material("vidro-rachado", (0.55, 0.62, 0.62))
+shine = material("brilho", (0.9, 0.95, 0.95))
+crack = material("trinca", (0.3, 0.3, 0.3))
 earth = material("terra", (0.45, 0.33, 0.22))
 half = SIDE / 2
 bay = SIDE / BAYS
@@ -45,6 +49,33 @@ def pane_mat(wall, k):
     if BROKEN and (wall, k) in MISSING:
         return None
     return cracked if BROKEN and (wall, k) in CRACKED else glass
+
+
+def on_face(wall, at, along, up, out):
+    """A point on a wall pane: `along` the wall, `up`, and `out` of its face toward the outside."""
+    x, y, z = at
+    sign = -1 if wall in ("s", "w") else 1
+    if wall in ("s", "n"):
+        return (x + along, y + up, z + sign * out)
+    return (x + sign * out, y + up, z + along)
+
+
+def face_rot(wall, deg):
+    """Turn a strip lying flat on a wall pane by `deg` within the pane's plane."""
+    return (0, 0, deg) if wall in ("s", "n") else (deg, 0, 0)
+
+
+def wall_shine(name, wall, at):
+    w, t = SHINE
+    size = (w, (WALL - KNEE) * 0.8, t) if wall in ("s", "n") else (t, (WALL - KNEE) * 0.8, w)
+    art_box(f"brilho-{name}", size, on_face(wall, at, -2, 0, GLASS), shine, rot=face_rot(wall, 35))
+
+
+def zigzag(name, wall, at):
+    """A zigzag crack down a pane: three short strips at alternating angles."""
+    for j, (along, up, deg) in enumerate(((2, 5, 30), (0.5, 1, -35), (2.5, -3, 30))):
+        size = (0.5, 5, 0.3) if wall in ("s", "n") else (0.3, 5, 0.5)
+        art_box(f"trinca-{name}{j}", size, on_face(wall, at, along, up, GLASS), crack, rot=face_rot(wall, deg))
 
 
 # floor and knee wall
@@ -80,6 +111,9 @@ for k in range(BAYS):
         mat = pane_mat(wall, k)
         if mat:
             art_box(f"vidro-{wall}{k}", size, at, mat)
+            wall_shine(f"{wall}{k}", wall, at)
+            if BROKEN and (wall, k) in CRACKED:
+                zigzag(f"{wall}{k}", wall, at)
     art_box(f"travessa-n{k}", (bay, 1.4, 1.4), (mid, KNEE + pane_h * 0.55, half + 0.4), frame)
 
 # the door bays: a framed glass door in the middle and glass over it
@@ -120,6 +154,8 @@ for side, wall in ((-1, "rw"), (1, "re")):
         mat = pane_mat(wall, k)
         if mat:
             art_box(f"telhado-{wall}{k}", (slope, GLASS, bay - POST), (cx, cy, mid), mat, rot=(0, 0, -side * angle))
+            art_box(f"brilho-{wall}{k}", (slope * 0.7, SHINE[1], SHINE[0]), (cx, cy + GLASS, mid - bay * 0.2), shine,
+                    rot=(0, 0, -side * angle))
     for k in range(BAYS + 1):
         t = -half + k * bay
         art_box(f"caibro-{wall}{k}", (slope, POST, POST), (cx, cy - 0.6, t), frame, rot=(0, 0, -side * angle))

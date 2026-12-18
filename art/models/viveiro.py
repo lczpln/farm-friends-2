@@ -67,9 +67,10 @@ for b, z in enumerate(BENCH_Z):
             continue
         top = bh + 0.8
         lathe_at(f"vaso{b}-{p}", POT, (x, top, z), clay, segments=10)
-        green = leaf if not BROKEN else dry
-        if not BROKEN or p % 2:
-            art_cone(f"muda{b}-{p}", 2.6 if not BROKEN else 1.2, 0.3, 5, (x, top + 6.4, z), green, segments=6)
+        alive = not BROKEN or p in (1, 4)  # two seedlings still green on the standing bench
+        if alive or p % 2:
+            art_cone(f"muda{b}-{p}", 2.6 if alive else 1.2, 0.3, 5, (x, top + 6.4, z), leaf if alive else dry,
+                     segments=6)
 if BROKEN:
     loose_boards("tabua", ((14, 18, 10, -30),), wood)
     weeds("mato", ((-fx / 2 - 2, fz / 2 - 2, 6), (fx / 2 + 1, fz / 2 + 2, 5), (fx / 2, -fz / 2 + 4, 5),

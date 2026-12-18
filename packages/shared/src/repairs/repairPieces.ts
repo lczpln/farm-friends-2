@@ -4,12 +4,18 @@ import { repairLevelOf } from './repairs'
 
 /**
  * The broken pieces standing on the farm (#272): each repair's frames by level, index 0 the broken look and index n the
- * look once level n is done (the estufa and the bica grow a frame per upgrade). Only repairs whose art exists are
- * listed; the others (estufa, bica, monjolo, forno, engenho, viveiro) join when #278 exports their pieces.
+ * look once level n is done (the bica grows a frame per upgrade; the estufa's 4x4 and 5x5 looks come with #278's
+ * interiors, so its upgrades keep the 3x3 frame). The "Em breve" repairs (`REPAIRS_SOON`) have only their broken look.
  */
 export const REPAIR_FRAMES: Readonly<Partial<Record<RepairId, readonly string[]>>> = {
   [REPAIR_ID.cerca]: ['cerca-quebrada', 'cerca-curta'],
   [REPAIR_ID.ponte]: ['ponte_ruina', 'ponte_restaurada'],
+  [REPAIR_ID.estufa]: ['estufa_quebrada', 'estufa_restaurada'],
+  [REPAIR_ID.bica]: ['bica_quebrada', 'bica_nivel1', 'bica_nivel2', 'bica_nivel3'],
+  [REPAIR_ID.monjolo]: ['monjolo_quebrada'],
+  [REPAIR_ID.forno]: ['forno_quebrada'],
+  [REPAIR_ID.engenho]: ['engenho_quebrada'],
+  [REPAIR_ID.viveiro]: ['viveiro_quebrada'],
 }
 
 /** The zone kind over the bridge's deck: water the farmer may cross only once the bridge is repaired (#275). */

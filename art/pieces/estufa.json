@@ -21,22 +21,22 @@
    "material": "pedra-base"
   },
   "madeira": {
-   "material": "madeira-kit",
+   "material": "@madeira-escura",
    "values": {
-    "color": "@madeira-escura+1"
+    "brightness": -0.1
    }
   },
   "vidro": {
    "material": "plain",
    "values": {
-    "color": "@agua-brilho+1",
+    "color": "@agua+4",
     "amplitude": 0.03
    }
   },
   "vidro-rachado": {
    "material": "plain",
    "values": {
-    "color": "@agua-brilho-2",
+    "color": "@agua+2",
     "amplitude": 0.06
    }
   },
@@ -47,6 +47,27 @@
    "material": "@hera",
    "values": {
     "brightness": 0.1
+   }
+  },
+  "vidro-sujo": {
+   "material": "plain",
+   "values": {
+    "color": "@agua+3",
+    "amplitude": 0.05
+   }
+  },
+  "brilho": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho+3",
+    "amplitude": 0
+   }
+  },
+  "trinca": {
+   "material": "plain",
+   "values": {
+    "color": "@contorno+2",
+    "amplitude": 0
    }
   }
  },
