@@ -29,11 +29,11 @@ function distanceKm(a: WorldPoint, b: WorldPoint): number {
 }
 
 /**
- * The day's suggested neighbours (#337 edge cases 1-4, 8, 9): none once the player has enough friends; else the
- * closest eligible farms (not the player, not a friend, not blocked, taking visits, played within a week), those in
- * the player's own biome first, then by straight-line distance, a tie to whoever played last. At most two.
+ * Every farm that may be suggested, best first (#337 edge cases 1-4, 8): none once the player has enough friends; else
+ * the eligible farms (not the player, not a friend, not blocked, taking visits, played within a week), those in the
+ * player's own biome first, then by straight-line distance, a tie to whoever played last.
  */
-export function rankSuggestions(
+export function eligibleSuggestions(
   own: { id: string; world: WorldPoint },
   friendIds: ReadonlySet<string>,
   candidates: readonly TrailFarm[],
@@ -57,5 +57,14 @@ export function rankSuggestions(
         distanceKm(own.world, a.world) - distanceKm(own.world, b.world) ||
         b.lastPlayedAt - a.lastPlayedAt,
     )
-    .slice(0, SUGGESTIONS_MAX)
+}
+
+/** The best suggested neighbours right now: the first of `eligibleSuggestions`, at most two (#337 edge case 9). */
+export function rankSuggestions(
+  own: { id: string; world: WorldPoint },
+  friendIds: ReadonlySet<string>,
+  candidates: readonly TrailFarm[],
+  now: EpochMs,
+): TrailFarm[] {
+  return eligibleSuggestions(own, friendIds, candidates, now).slice(0, SUGGESTIONS_MAX)
 }

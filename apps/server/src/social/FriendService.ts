@@ -124,6 +124,20 @@ export class FriendService {
     return (await this.link(orderedPair(one, other)))?.status === 'accepted'
   }
 
+  /** The ids of the player's friends (accepted requests only). */
+  async friendIdsOf(playerId: string): Promise<Set<string>> {
+    const rows = await this.db
+      .select({ playerA: friendships.playerA, playerB: friendships.playerB })
+      .from(friendships)
+      .where(
+        and(
+          eq(friendships.status, 'accepted'),
+          or(eq(friendships.playerA, playerId), eq(friendships.playerB, playerId)),
+        ),
+      )
+    return new Set(rows.map((row) => (row.playerA === playerId ? row.playerB : row.playerA)))
+  }
+
   /** The named player, when they are this player's friend (#195: gifts go only to friends). */
   async friendNamed(playerId: string, rawName: unknown): Promise<Named | null> {
     const other = await this.playerNamed(rawName)
