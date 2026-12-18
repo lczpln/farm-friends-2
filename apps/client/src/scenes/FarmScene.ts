@@ -310,7 +310,7 @@ export class FarmScene extends Phaser.Scene {
         else if (this.entry.arrived) showNameCard(this, this.store.doc.farm.name)
         if (visit) this.comeInThroughGate()
         this.mapIn = true
-        this.danilo?.allowNotes()
+        this.danilo?.allowNotes((reis) => this.ui.hud.previewPayment(reis))
         this.ui.hud.arrived()
         this.tour?.start()
       },
