@@ -1,0 +1,52 @@
+{
+ "id": "nublado-dia",
+ "label": "Nublado (dia)",
+ "note": "Weather icon (#306/#308): cloudy, one big grey cloud of three lobes, no sun or moon.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "@ardosia+3",
+   "f": "@ardosia+3",
+   "g": "@ardosia+2",
+   "i": "@ardosia+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".............hhhhhh.............",
+   "...........hhhhhhhhff...........",
+   "..........hhhhhhhfffff..........",
+   ".........hhhhhhhfffffff.........",
+   ".........hhhhhhffffffff.........",
+   "........hhhhhffffffffffg........",
+   "........hhhhfffffffffggghhh.....",
+   "........hhhfffffffffgghhhhfff...",
+   ".....hhhggfffffffffgghhhhfffff..",
+   "....hhhhhggffffffggghhhhffffff..",
+   "...hhhhffffgffffggghhhffffffffg.",
+   "..hhhhfffffggffgggghhffffffffgg.",
+   "..hhhffffffggggggghhfffffffgggg.",
+   "..hfffffffggggggggffffffffggggg.",
+   "..ffffffggggggggggfffffffgggggg.",
+   "..fffffggggggggggggffffggggggg..",
+   "...iiiiiiiii.......iiiiiiiiiii..",
+   "....iiiiiii.........iiiiiiiii...",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

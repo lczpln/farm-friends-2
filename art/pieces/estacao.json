@@ -1,0 +1,113 @@
+{
+ "id": "estacao",
+ "label": "estação do tempo",
+ "note": "Tio Cedinho's weather station beside the house (#307/#308), models/estacao.py: level 1 the louvred shelter with a barometer, 2 adds the rain gauge, 3 the hygrometer. One preset per level (Nivel 1 is the plain frame). The build site uses the shared scaffold of #239.",
+ "glb": {
+  "file": "models/estacao-1.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "pintado": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao+1",
+    "amplitude": 0.06
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "latao": {
+   "material": "plain",
+   "values": {
+    "color": "@milho",
+    "amplitude": 0.05
+   }
+  },
+  "mostrador": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao+3",
+    "amplitude": 0
+   }
+  },
+  "ponteiro": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta-1",
+    "amplitude": 0
+   }
+  },
+  "metal": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro+2",
+    "amplitude": 0.04
+   }
+  },
+  "vidro": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao+2",
+    "amplitude": 0
+   }
+  },
+  "gota": {
+   "material": "plain",
+   "values": {
+    "color": "@agua+1",
+    "amplitude": 0.03
+   }
+  },
+  "frio": {
+   "material": "plain",
+   "values": {
+    "color": "@agua",
+    "amplitude": 0
+   }
+  },
+  "calmo": {
+   "material": "plain",
+   "values": {
+    "color": "@folha+1",
+    "amplitude": 0
+   }
+  },
+  "agulha": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura-1",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "presets": {
+  "Nivel 2": {
+   "glb": {
+    "file": "models/estacao-2.glb"
+   }
+  },
+  "Nivel 3": {
+   "glb": {
+    "file": "models/estacao-3.glb"
+   }
+  }
+ }
+}

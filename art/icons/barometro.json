@@ -1,0 +1,59 @@
+{
+ "id": "barometro",
+ "label": "Barômetro",
+ "note": "Weather panel row (#306/#308): air pressure.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@milho",
+   "C": "@milho-1",
+   "D": "@milho-2",
+   "P": "@algodao+3",
+   "Q": "@algodao+1",
+   "K": "@ferro-2",
+   "N": "@fruta-1",
+   "U": "@agua",
+   "V": "@folha",
+   "W": "@fruta"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............AAAAAAAA............",
+   "..........AAAAAAAAAAAA..........",
+   "........AAAAAAAAAAAAAAAA........",
+   ".......AAAAADDDPPDDDAAABB.......",
+   "......AAAADDPPPPPPPPDDBBBB......",
+   ".....AAAADPPPPPPPPPPPPDBBBB.....",
+   ".....AAADPPPVVVVVVVVPPPDBBB.....",
+   "....AAADPPVVVVVVVVVVVVPPDBBB....",
+   "....AAADPPUVVPPPPPPVNWPPDBBB....",
+   "...AAADPPUUPKPPPPPPNPWWPPDBBB...",
+   "...AAADPUUUPPPPPPPPNPWWWPDBCC...",
+   "...AAADPUUPPPPPPPPNPPPWWPDCCC...",
+   "...AAAPPUUPPPPPPPNPPQQWWQQCCC...",
+   "...AAAPPUUPPPPPKKNQQQQWWQQCCC...",
+   "...AAADPUUPPPPPKKQQQQQWWQDCCC...",
+   "...AAADPUUPPPPPKQQQQQQWWQDCCC...",
+   "...AAADPUUPPPPKQQQQQQQWWQDCCC...",
+   "....BBBDUUKPPKQQQQQQQKWWDCCC....",
+   "....BBBDPUPPPPQQQQQQQQWQDCCC....",
+   ".....BBBDPPPPQQQQQQQQQQDCCC.....",
+   ".....BBBBDPPPQQQQQQQQQDCCCC.....",
+   "......BBBBDDQQQQQQQQDDCCCC......",
+   ".......BBBBCDDDQQDDDCCCCC.......",
+   "........BBCCCCCCCCCCCCCC........",
+   "..........CCCCCCCCCCCC..........",
+   "............CCCCCCCC............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

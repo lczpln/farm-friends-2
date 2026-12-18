@@ -1,0 +1,45 @@
+{
+ "id": "termometro",
+ "label": "termômetro",
+ "note": "The thermometer on the farm house front wall (#307/#308), models/termometro.py: a wood board, a glass tube, a red column and bulb. The map hangs it on the wall.",
+ "glb": {
+  "file": "models/termometro.glb",
+  "unit": 2,
+  "textureMode": "material"
+ },
+ "materials": {
+  "madeira": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "vidro": {
+   "material": "plain",
+   "values": {
+    "color": "@algodao+3",
+    "amplitude": 0
+   }
+  },
+  "mercurio": {
+   "material": "plain",
+   "values": {
+    "color": "@fruta+1",
+    "amplitude": 0.05
+   }
+  },
+  "marca": {
+   "material": "plain",
+   "values": {
+    "color": "@madeira-escura",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2
+}
