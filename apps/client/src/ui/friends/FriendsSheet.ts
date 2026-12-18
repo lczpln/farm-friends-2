@@ -1,6 +1,5 @@
 import { CHARACTER_NAME_MAX_LENGTH, type FriendList } from '@ff2/shared'
 import Phaser from 'phaser'
-import { AccountError } from '../../account/AccountGateway'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
@@ -18,6 +17,7 @@ import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { TextField } from '../TextField'
 import { friendLines, maxScroll, personKey } from './friendLines'
+import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
 
@@ -466,13 +466,4 @@ export class FriendsSheet {
       line.place(left, width, lineTop, alpha, inWindow, shown)
     }
   }
-}
-
-/** The words for a refusal the server (or the network) gave. */
-function refusalText(error: unknown): string {
-  if (!(error instanceof AccountError)) return FRIENDS_TEXT.offline
-  const code = error.code
-  return code in FRIENDS_TEXT.refusal
-    ? FRIENDS_TEXT.refusal[code as keyof typeof FRIENDS_TEXT.refusal]
-    : FRIENDS_TEXT.offline
 }

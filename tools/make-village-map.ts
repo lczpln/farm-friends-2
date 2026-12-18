@@ -17,6 +17,7 @@ import {
   strollSpawn,
   type Ground,
   type VillageNpcId,
+  TRAIL_MAP,
 } from '@ff2/shared'
 import {
   cellNoise,
@@ -408,7 +409,7 @@ function writeMap(): void {
   }
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
-  map.addDoor('porteira', shiftRect(GATE), MAP_ID.farm, MAP_SPAWN.farmFromVillage)
+  map.addDoor('porteira', shiftRect(GATE), MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
   map.addDoor(MINE_DOOR, shiftRect(MINE_DOOR_CELL), MAP_ID.mine, MAP_SPAWN.mineFromVillage)
   map.write(MAP_FILE)
 }

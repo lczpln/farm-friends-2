@@ -298,6 +298,11 @@ export interface Location {
   /** Ground position in tile units. */
   x: number
   y: number
+  /**
+   * A named spawn still to resolve: maps built at run time (the trail, #337) have no fixed spawn points, so a door
+   * into one names the spawn and the map's room turns it into x, y when the farmer arrives.
+   */
+  spawn?: string
 }
 
 export interface LevelProgress {

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import {
+  isTrailSpawnName,
   loadTiledMap,
   MAP_ID,
   MINE_MAP_FILES,
@@ -20,7 +21,10 @@ export interface WorldMaps {
   mine: GameMap
   /** The map a mine floor (1 to 15) is played on: one per band (#180). */
   mineFloor: (floor: number) => GameMap
-  /** A named spawn of a map (where a door puts the player); the trail's are each player's own (`TrailMaps`). */
+  /**
+   * A named spawn of a map (where a door puts the player). The trail is each player's own, built at run time: its
+   * known spawn names answer the origin, and the trip keeps the name for the trail room (`Location.spawn`).
+   */
   spawnOf: (mapId: MapId, spawn: string) => Vec2 | undefined
 }
 
@@ -44,6 +48,9 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     village,
     mine,
     mineFloor,
-    spawnOf: (mapId, spawn) => (mapId === MAP_ID.trail ? undefined : byId[mapId].spawns.get(spawn)),
+    spawnOf: (mapId, spawn) => {
+      if (mapId !== MAP_ID.trail) return byId[mapId].spawns.get(spawn)
+      return isTrailSpawnName(spawn) ? { x: 0, y: 0 } : undefined
+    },
   }
 }

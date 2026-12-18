@@ -1,20 +1,22 @@
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
-  cameraSettled,
   E2E_HOUR,
+  goThroughGate,
   openGame,
   readWaitingLetter,
+  sceneIs,
   startingAt,
-  stillOnPage,
-  walkTo,
+  trailDoor,
+  TRAIL_HOME_DOOR,
+  TRAIL_VILLAGE_DOOR,
 } from './game'
 import { test } from './online'
 
 /** The farm gate (maps/farm.tmj door "porteira") and the village gate (maps/vila.tmj, inside its forest border). */
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 const VILLAGE_GATE = { near: [39, 40], door: [39, 42.5] } as const
-const VILLAGE_TEST_TIMEOUT_MS = 240_000
+const VILLAGE_TEST_TIMEOUT_MS = 300_000
 /**
  * Most texture memory (decoded, MB) a trip to the village may hold at once: dressing every NPC together once held
  * 1.1 GB and an iPhone's tab died (Lucas 2026-12-12); one look at a time, NPCs with only their cycles, it stays well below this.
@@ -22,27 +24,11 @@ const VILLAGE_TEST_TIMEOUT_MS = 240_000
 const VILLAGE_TRIP_PEAK_MB = 600
 /** What coming home may hold beyond leaving it: the village's NPC dolls are freed with the village. */
 const HOME_AGAIN_SLACK_MB = 10
-/** How many frames a point must stay put on the page to count as settled (the bubbles pop in frame by frame). */
 
-const sceneIs = (page: Page, key: string) =>
-  page.waitForFunction((wanted) => window.__ff2world?.scene() === wanted, key)
-
-/** Walks beside a gate (on whichever map plays), taps its door and chooses "Ir". */
-async function goThroughGate(page: Page, near: readonly number[], door: readonly number[]): Promise<void> {
-  await walkTo(page, near[0]!, near[1]!)
-  await cameraSettled(page)
-  const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [door[0]!, door[1]!])
-  await page.mouse.click(at.x, at.y)
-  const actions = await page.evaluate(() => window.__ff2world!.bubbleActions())
-  expect(actions).toEqual(['walk', 'travel'])
-  const bubble = await stillOnPage(page, () => page.evaluate(() => window.__ff2world!.bubblesOnPage()[1]!))
-  await page.mouse.click(bubble.x, bubble.y)
-}
-
-test('online: the farm gate leads to one shared village, the game reopens there, and the gate leads home', async ({
+test('online: the farm gate leads out to the trail, its road to one shared village, the game reopens there, and back home', async ({
   newFarmer,
 }) => {
-  // Three trips, a reload and four walks: about 30 s locally, and CI runners are about 4.5x slower (the whole suite
+  // Five trips, a reload and six walks (the trail between farm and village, #337): about 30 s locally, and CI runners are about 4.5x slower (the whole suite
   // takes 3 min locally, 14 min on CI), past test.slow()'s 90 s.
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = Math.random().toString(36).slice(2, 6)
@@ -56,6 +42,10 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   const farmTextures = await lu.evaluate(() => window.__ff2world!.textureMb())
   await lu.evaluate(() => window.__ff2world!.resetTexturePeak())
   await goThroughGate(lu, FARM_GATE.near, FARM_GATE.door)
+  await sceneIs(lu, 'trail')
+  await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  const road = await trailDoor(lu, TRAIL_VILLAGE_DOOR)
+  await goThroughGate(lu, road.near, road.door)
   await sceneIs(lu, 'village')
   await lu.waitForFunction(() => window.__ff2world!.dollsDressing() === 0)
   expect(await lu.evaluate(() => window.__ff2world!.texturePeakMb())).toBeLessThan(VILLAGE_TRIP_PEAK_MB)
@@ -63,6 +53,10 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
   await goThroughGate(bia, FARM_GATE.near, FARM_GATE.door)
+  await sceneIs(bia, 'trail')
+  await bia.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  const biaRoad = await trailDoor(bia, TRAIL_VILLAGE_DOOR)
+  await goThroughGate(bia, biaRoad.near, biaRoad.door)
   await sceneIs(bia, 'village')
 
   // Both in the same copy of the village, each seeing the other (other checks may be walking there too).
@@ -78,8 +72,12 @@ test('online: the farm gate leads to one shared village, the game reopens there,
   await lu.reload()
   await sceneIs(lu, 'village')
 
-  // Home through the village gate, beside the farm gate.
+  // Out through the village gate onto the trail, at the end of the village road, then home through the own gate.
   await goThroughGate(lu, VILLAGE_GATE.near, VILLAGE_GATE.door)
+  await sceneIs(lu, 'trail')
+  await lu.waitForFunction(() => window.__ff2world!.trailDoors().length > 0)
+  const homeGate = await trailDoor(lu, TRAIL_HOME_DOOR)
+  await goThroughGate(lu, homeGate.near, homeGate.door)
   await sceneIs(lu, 'farm')
   await lu.waitForFunction(() => window.__ff2?.ready === true)
   expect(await lu.evaluate(() => window.__ff2world!.textureMb())).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)

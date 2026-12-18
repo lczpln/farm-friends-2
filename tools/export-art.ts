@@ -3,7 +3,8 @@
  * pieces and ground tilesets into maps/ (where map makers place pieces and paint the ground).
  * usage: pnpm art:export [--mlab ../asset-atelier/mlab.mjs] [--no-cache-restore] [--publish-cache]
  * The export cache lives on the orphan branch `art-cache` (tools/lib/artCache.ts): restored before the export, and
- * with --publish-cache pruned and pushed back after it (do that only after an export of the art on main).
+ * with --publish-cache pushed back after it as the union of the restored cache and this run (never pruned; refused if it would shrink
+ * sharply). Do it only after an export of the art on main.
  * Pull asset-atelier's main before running it (CLAUDE.md): the engine is never vendored here.
  */
 import { execFileSync } from 'node:child_process'
@@ -176,7 +177,6 @@ function exportWithCache(): void {
     console.log(`exporting ${ART_DIR} with ${mlab}`)
     execFileSync('node', [mlab, 'export', ART_DIR], { stdio: 'inherit' })
     if (!publish) return
-    execFileSync('node', [mlab, 'cache', ART_DIR, '--prune'], { stdio: 'inherit' })
     try {
       console.log(
         `published the export cache as ${publishArtCache(ROOT, ART_CACHE_DIR, restoredHead)} on ${ART_CACHE_BRANCH}`,

@@ -5,7 +5,6 @@ import {
   farmOfGateDoor,
   gateSpawnOf,
   MAP_ID,
-  MAP_SPAWN,
   type GameMap,
   type PlayerDoc,
   type TravelReply,
@@ -39,6 +38,7 @@ export function travelThroughDoor(
   if (typeof target === 'string' || doorRefusal(doc, request.door)) return { door: request.door, mapId: null }
   if (target.mapId === MAP_ID.mine) enterMineFromVillage(doc)
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
+  if (target.mapId === MAP_ID.trail) doc.location.spawn = target.door.targetSpawn
   return { door: request.door, mapId: target.mapId }
 }
 
@@ -62,22 +62,22 @@ function travelToFriend(
 }
 
 /**
- * A visitor at a friend's gate goes home (#168): the same door, checked the same way (they must stand at it), but it
- * leads to their own farm's entrance, where a farmer back from the village comes in. Undefined for a malformed request.
+ * A visitor at a friend's gate goes out (#168): the same door, checked the same way (they must stand at it), but it
+ * leads back to the trail in front of that friend's gate (#337), where they came in. Undefined for a malformed request.
  */
-export function travelHome(
+export function travelOutOfVisit(
   doc: PlayerDoc,
   from: GameMap,
   request: unknown,
   at: Vec2,
   maps: WorldMaps,
+  visitedFarm: string,
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
   const gate = checkTravel(from, request.door, at, maps.spawnOf)
-  const home = maps.spawnOf(MAP_ID.farm, MAP_SPAWN.farmFromVillage)
-  if (typeof gate === 'string' || !home) return { door: request.door, mapId: null }
-  doc.location = { mapId: MAP_ID.farm, x: home.x, y: home.y }
-  return { door: request.door, mapId: MAP_ID.farm }
+  if (typeof gate === 'string') return { door: request.door, mapId: null }
+  doc.location = { mapId: MAP_ID.trail, x: 0, y: 0, spawn: gateSpawnOf(visitedFarm) }
+  return { door: request.door, mapId: MAP_ID.trail }
 }
 
 /** What a room keeps per connection for doors. */
@@ -86,10 +86,17 @@ export interface TravelerSession {
   traveled: boolean
 }
 
+/** How a room's doors treat this traveller. */
+export interface TravelOptions {
+  /** A visitor on this friend's farm: its gate takes them back to the trail in front of it. */
+  visiting?: string
+  /** The trail: whether a neighbour's gate lets them in (friends only, Lucas 2026-12-18). */
+  isFriendFarm?: (farm: string) => boolean
+}
+
 /**
  * A room's answer to a travel request from one of its players: moves their doc when allowed and marks the
- * connection as gone through (its leaving must not save where it stood). `home`: the door takes them to their own
- * farm instead (a visitor leaving a friend's farm). Undefined: nothing to answer.
+ * connection as gone through (its leaving must not save where it stood). Undefined: nothing to answer.
  */
 export function answerTravel(
   store: GameStore,
@@ -98,15 +105,15 @@ export function answerTravel(
   session: TravelerSession | undefined,
   at: Vec2 | undefined,
   request: unknown,
-  home = false,
-  isFriendFarm?: (farm: string) => boolean,
+  options: TravelOptions = {},
 ): TravelReply | undefined {
   if (!session || !at || session.traveled) return undefined
   const doc = store.getPlayer(session.auth.playerId)
   if (!doc) return undefined
-  const reply = home
-    ? travelHome(doc, from, request, at, maps)
-    : travelThroughDoor(doc, from, request, at, maps, isFriendFarm)
+  const reply =
+    options.visiting === undefined
+      ? travelThroughDoor(doc, from, request, at, maps, options.isFriendFarm)
+      : travelOutOfVisit(doc, from, request, at, maps, options.visiting)
   if (reply?.mapId) {
     session.traveled = true
     store.markPlayerDirty(session.auth.playerId)

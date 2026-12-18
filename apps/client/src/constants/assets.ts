@@ -23,6 +23,16 @@ export const VILLAGE_MAP_URL = 'vila.tmj'
 /** A Lavra's floor maps, one per band (@ff2/shared MINE_MAP_FILES), all loaded at boot: the room says the floor. */
 export const mineMapKey = (file: string): string => `mine-map:${file}`
 export const mineMapUrl = (file: string): string => `${file}.tmj`
+/**
+ * The trail's map is built at run time from the player's gates (#337): it needs atelier's two Tiled tilesets (under
+ * maps/), as the map files embed them.
+ */
+export const TRAIL_TILESETS = {
+  ground: { key: 'trail-tileset:chao', url: 'tilesets/atelier/chao.tsj' },
+  pieces: { key: 'trail-tileset:pecas', url: 'tilesets/atelier/pecas.tsj' },
+} as const
+/** The cache key the built trail map is put under for the ground layer (one trail at a time). */
+export const TRAIL_MAP_KEY = 'trilha'
 /** Atelier's iso ground tileset (pack keys): its image and its tile table (corners, period, states). */
 export const GROUND_TILESET_TEXTURE_KEY = 'tiles_chao'
 export const GROUND_TILESET_INFO_KEY = 'tiles_chao_info'
