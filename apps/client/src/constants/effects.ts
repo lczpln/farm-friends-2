@@ -60,7 +60,7 @@ export const EFFECT = {
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
   /** A band of fog lying low, looped. */
-  fog: effect('neblina', [360, 72], [180, 40]),
+  fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
 export const EFFECT_POOL = 4

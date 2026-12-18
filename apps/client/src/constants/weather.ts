@@ -106,6 +106,8 @@ export const WIND_SWAY = {
 
 /** A storm's lightning: a white flash over the whole screen in two quick pulses, every so often. */
 export const LIGHTNING = {
+  /** Added over the view: more blue than red, so the flash reads cold over any hour's warm light (critic r2). */
+  colour: 0x98b0ff,
   pulseMs: 80,
   gapMs: 70,
   alpha: 0.55,
@@ -116,7 +118,7 @@ export const LIGHTNING = {
 export const FOG = {
   /** Wide bands over the view at once (critic r1: two or three, wide and slow). */
   bandsInView: 3,
-  alpha: 0.7,
+  alpha: 0.4,
   /** A band over the middle of the view keeps this share of its alpha, rising to all of it at the view's edge, so the
    * farmer and what is around them read through the fog (critic r1). */
   centreShare: 0.35,
@@ -133,6 +135,17 @@ export const FOG = {
 /** Frost: rime over every ground cell on a frost morning, melting away by 9h (#304). */
 export const FROST = {
   alpha: 0.75,
+  /** Rime lies in patches on the grass only (critic r2): a smooth noise over cells this wide... */
+  patchCells: 6,
+  /** ...frosts a grass cell whose frostiness (noise, plus the shade by a standing piece) is at least this. */
+  patchFrom: 0.6,
+  /** Shade at the foot of a tree or fence (within this many cells of a piece's foot) adds this frostiness. */
+  shadeCells: 1,
+  /** Pieces (by name start) whose shade keeps the rime: trees, bushes, fences, buildings. */
+  shadeOf: ['arvore', 'pinheiro', 'arbusto', 'cerca', 'casa', 'celeiro'],
+  shadeBonus: 0.5,
+  /** Share of the melt one cell takes to fade once its turn comes: the thin, sunny patches go first, the shade last. */
+  meltSpan: 0.3,
   meltFrom: 7 * 60,
   meltUntil: 9 * 60,
 } as const

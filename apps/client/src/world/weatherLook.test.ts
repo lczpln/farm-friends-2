@@ -1,7 +1,15 @@
 import type { SkyReading } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { FOG, RAIN_DROPS, WEATHER_KIND } from '../constants/weather'
-import { dropCountOf, fogEdgeShare, frostShareAt, weatherKindOf, wetSweepOf, windOnScreen } from './weatherLook'
+import { FOG, FROST, RAIN_DROPS, WEATHER_KIND } from '../constants/weather'
+import {
+  dropCountOf,
+  fogEdgeShare,
+  frostShareAt,
+  rimeShareOf,
+  weatherKindOf,
+  wetSweepOf,
+  windOnScreen,
+} from './weatherLook'
 
 const CLEAR: SkyReading = {
   rainMm: 0,
@@ -68,6 +76,15 @@ describe('the sky on screen', () => {
     expect(fogEdgeShare(300, 450, view)).toBeCloseTo(FOG.centreShare)
     expect(fogEdgeShare(100, 450, view)).toBe(1)
     expect(fogEdgeShare(300, 50 + 800 * 0.9, view)).toBeGreaterThan(fogEdgeShare(300, 50 + 800 * 0.6, view))
+  })
+
+  it('lays rime in patches and melts the thin ones before the shade', () => {
+    expect(rimeShareOf(FROST.patchFrom - 0.01, 1)).toBe(0)
+    expect(rimeShareOf(FROST.patchFrom, 1)).toBe(1)
+    expect(rimeShareOf(1.2, 1)).toBe(1)
+    // Half melted: the thinnest patch is gone, the shade still full.
+    expect(rimeShareOf(FROST.patchFrom + 0.05, 0.5)).toBe(0)
+    expect(rimeShareOf(1.2, 0.5)).toBe(1)
   })
 
   it('melts the rime by 9h', () => {

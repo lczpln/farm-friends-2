@@ -4,335 +4,335 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 1": {
    "frame": {
-    "x": 360,
+    "x": 400,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 2": {
    "frame": {
-    "x": 720,
+    "x": 800,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 3": {
    "frame": {
-    "x": 1080,
+    "x": 1200,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 4": {
    "frame": {
-    "x": 1440,
+    "x": 1600,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 5": {
    "frame": {
-    "x": 1800,
+    "x": 2000,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 6": {
    "frame": {
-    "x": 2160,
+    "x": 2400,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 7": {
    "frame": {
-    "x": 2520,
+    "x": 2800,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 8": {
    "frame": {
-    "x": 2880,
+    "x": 3200,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 9": {
    "frame": {
-    "x": 3240,
+    "x": 3600,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 10": {
    "frame": {
-    "x": 3600,
+    "x": 4000,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 11": {
    "frame": {
-    "x": 3960,
+    "x": 4400,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 12": {
    "frame": {
-    "x": 4320,
+    "x": 4800,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 13": {
    "frame": {
-    "x": 4680,
+    "x": 5200,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 14": {
    "frame": {
-    "x": 5040,
+    "x": 5600,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   },
   "neblina 15": {
    "frame": {
-    "x": 5400,
+    "x": 6000,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "sourceSize": {
-    "w": 360,
-    "h": 72
+    "w": 400,
+    "h": 64
    },
    "duration": 250
   }
@@ -343,8 +343,8 @@
   "image": "neblina.png",
   "format": "RGBA8888",
   "size": {
-   "w": 5760,
-   "h": 72
+   "w": 6400,
+   "h": 64
   },
   "scale": "1",
   "frameTags": [

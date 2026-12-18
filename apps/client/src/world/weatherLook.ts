@@ -134,9 +134,43 @@ export function fogEdgeShare(x: number, y: number, view: ViewRect): number {
   return FOG.centreShare + (1 - FOG.centreShare) * edge
 }
 
-/** How open the air is (0..1): no fog and no cloud over the light. Sun motes and fireflies need it (critic r1: no
- * gold specks floating in the fog). */
-export function clearAirOf(fogShare: number, cloudDim: number): number {
+/** How open the air is (0..1): no fog or frost (`haze`) and no cloud over the light. Sun motes and fireflies need it
+ * (critic r1/r2: no gold specks in the fog or over the rime). */
+export function clearAirOf(haze: number, cloudDim: number): number {
   const cloudShare = Math.min(1, cloudDim / CLOUD_LIGHT.storm)
-  return Math.max(0, (1 - fogShare) * (1 - cloudShare))
+  return Math.max(0, (1 - haze) * (1 - cloudShare))
 }
+
+/** A cell's own stable die (0..1) from its place; `salt` gives another die for the same cell. */
+export function cellDice(u: number, v: number, salt: number): number {
+  const h = Math.sin(u * 127.1 + v * 311.7 + salt * 74.7) * 43758.5453
+  return h - Math.floor(h)
+}
+
+/** Smooth value noise (0..1) over cells, in patches FROST.patchCells wide, the same every frost. */
+export function frostPatchAt(u: number, v: number): number {
+  const x = u / FROST.patchCells
+  const y = v / FROST.patchCells
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const sx = smoothStep(x - x0)
+  const sy = smoothStep(y - y0)
+  const top = lerp(cellDice(x0, y0, PATCH_SALT), cellDice(x0 + 1, y0, PATCH_SALT), sx)
+  const bottom = lerp(cellDice(x0, y0 + 1, PATCH_SALT), cellDice(x0 + 1, y0 + 1, PATCH_SALT), sx)
+  return lerp(top, bottom, sy)
+}
+
+/**
+ * A rime cell's opacity share at a frost share (frostShareAt): cells under FROST.patchFrom never frost; the rest are
+ * full while the frost is, and melt in turn, the least frosty first, each over FROST.meltSpan of the melt.
+ */
+export function rimeShareOf(frostiness: number, frost: number): number {
+  if (frostiness < FROST.patchFrom || frost <= 0) return 0
+  const lasting = Math.min(1, (frostiness - FROST.patchFrom) / (1 - FROST.patchFrom))
+  const goneAt = (1 - lasting) * (1 - FROST.meltSpan)
+  return Math.max(0, Math.min(1, (frost - goneAt) / FROST.meltSpan))
+}
+
+const PATCH_SALT = 9
+const smoothStep = (t: number): number => t * t * (3 - 2 * t)
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t

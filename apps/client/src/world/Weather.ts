@@ -1,11 +1,12 @@
-import type { Ground, SkyReading } from '@ff2/shared'
+import { vec2, worldToTile, type Ground, type SkyReading } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CLOUD_SHADOW } from '../constants/atmosphere'
-import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, PUDDLES, RAIN_DROPS, type WeatherKind } from '../constants/weather'
+import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, FROST, PUDDLES, RAIN_DROPS, type WeatherKind } from '../constants/weather'
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
 import type { GrassBends } from './GrassBends'
 import { Lightning } from './Lightning'
+import { pieceNameOf } from './pieceName'
 import { RainDrops } from './RainDrops'
 import type { SkyWatch } from './SkyWatch'
 import { WeatherGround } from './WeatherGround'
@@ -84,7 +85,7 @@ export class Weather {
   constructor(private readonly parts: WeatherParts) {
     const { scene } = parts
     this.rain = new RainDrops(scene)
-    this.onGround = new WeatherGround(scene, parts.ground)
+    this.onGround = new WeatherGround(scene, parts.ground, shadeCellsOf(parts.pieces))
     this.fog = new FogBands(scene)
     this.lightning = new Lightning(scene)
     this.sway = new WindSway(parts.pieces)
@@ -129,9 +130,10 @@ export class Weather {
     this.rain.update(deltaMs, { count: Math.round(this.drops), band: rainBandOf(reading.rainMm), lean })
 
     if (reading.rainMm >= PUDDLES.formFromMm) this.lastRainAt = now
+    const frost = frostShareAt(reading.frost, morning)
     this.onGround.update(
       {
-        frost: frostShareAt(reading.frost, morning),
+        frost,
         dew: dewShareAt(reading.dew, morning),
         sinceRainMs: this.lastRainAt === undefined ? undefined : now - this.lastRainAt,
       },
@@ -140,7 +142,8 @@ export class Weather {
     const fogDrift = kmh * FOG.pxPerKmh
     const fog = fogShareAt(reading.fog, morning)
     this.fog.update(fog, wind.x * fogDrift, wind.y * fogDrift, deltaMs)
-    ambient.setClearAir(clearAirOf(fog, this.cloudDim))
+    // A frost morning's cold air dims the golden motes too (critic r2: no warm specks over the rime).
+    ambient.setClearAir(clearAirOf(Math.max(fog, frost), this.cloudDim))
     this.lightning.update(storm, scene.time.now)
   }
 
@@ -161,4 +164,21 @@ function calmDrift(): { x: number; y: number } {
   const { x, y } = CLOUD_SHADOW.velocity
   const length = Math.hypot(x, y)
   return { x: x / length, y: y / length }
+}
+
+/** The cells within FROST.shadeCells of the foot of a piece that casts shade (FROST.shadeOf) (key `u,v`): its shade keeps the rime longest. */
+function shadeCellsOf(pieces: readonly Phaser.GameObjects.Image[]): Set<string> {
+  const cells = new Set<string>()
+  const at = vec2()
+  for (const piece of pieces) {
+    const name = pieceNameOf(piece)
+    if (!FROST.shadeOf.some((prefix) => name.startsWith(prefix))) continue
+    worldToTile(piece.x, piece.y, at)
+    const u = Math.floor(at.x)
+    const v = Math.floor(at.y)
+    for (let dv = -FROST.shadeCells; dv <= FROST.shadeCells; dv++) {
+      for (let du = -FROST.shadeCells; du <= FROST.shadeCells; du++) cells.add(`${u + du},${v + dv}`)
+    }
+  }
+  return cells
 }

@@ -7,7 +7,7 @@ import { between } from './ambientRandom'
 const OVER_LIGHT_MAP = 2
 
 /**
- * A storm's lightning (#304): now and then a white flash over the whole view in two quick pulses. The thunder that
+ * A storm's lightning (#304): now and then a cold flash over the whole view in two quick pulses. The thunder that
  * follows comes with the weather sounds (#309); `onFlash` tells whoever plays it.
  */
 export class Lightning {
@@ -20,7 +20,7 @@ export class Lightning {
     private readonly onFlash: () => void = () => undefined,
   ) {
     this.flash = scene.add
-      .rectangle(0, 0, 1, 1, 0xffffff)
+      .rectangle(0, 0, 1, 1, LIGHTNING.colour)
       .setOrigin(0, 0)
       .setDepth(LIGHT_MAP_DEPTH + OVER_LIGHT_MAP)
       .setBlendMode(Phaser.BlendModes.ADD)

@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { EFFECT, type EffectArt } from '../constants/effects'
 import { DEW, FROST, PUDDLES } from '../constants/weather'
 import { addStripAnimation, LOOP_FOREVER, stripFrameNames } from '../entities/asepriteSheet'
+import { cellDice, frostPatchAt, rimeShareOf } from './weatherLook'
 
 /** On the ground tiles and their fades, under the shadows: rime, then puddles over it. */
 const RIME_DEPTH = 0.7
@@ -14,10 +15,12 @@ const CELL_CENTRE = 0.5
 /** How often the dew glints move to plots in view (ms). */
 const DEW_SHUFFLE_MS = 4000
 const PUDDLE_ARTS: readonly EffectArt[] = [EFFECT.puddleSmall, EFFECT.puddleMedium, EFFECT.puddleLarge]
-/** A cell's own stable dice (a puddle forms in the same places every rain), from its place. */
-const cellDice = (u: number, v: number, salt: number): number => {
-  const h = Math.sin(u * 127.1 + v * 311.7 + salt * 74.7) * 43758.5453
-  return h - Math.floor(h)
+/** The rime's opacity moves in steps of this share, so a melting morning touches the bobs a few dozen times. */
+const RIME_STEPS = 32
+
+interface RimeCell {
+  bob: Phaser.GameObjects.Bob
+  frostiness: number
 }
 
 interface Puddle {
@@ -35,7 +38,8 @@ export interface GroundWeatherNow {
 }
 
 /**
- * What the weather leaves on the ground (#304): white rime on every ground cell on a frost morning, puddles on paths
+ * What the weather leaves on the ground (#304): rime in patches on the grass on a frost morning (thickest in the shade
+ * at the foot of trees and fences, melting there last), puddles on paths
  * and bare soil after rain fading over two hours, dew glinting on the plots at dawn. Built once (a blitter for the
  * rime, a few pooled images and sprites); a frame only sets opacities and frames.
  */
@@ -43,12 +47,16 @@ export class WeatherGround {
   private readonly rime: Phaser.GameObjects.Blitter | undefined
   private readonly puddles: Puddle[] = []
   private readonly dew: Phaser.GameObjects.Sprite[] = []
+  private readonly rimeCells: RimeCell[] = []
+  private rimeShown = Number.NaN
   private readonly plots: { x: number; y: number }[] = []
   private lastDewShuffle = Number.NEGATIVE_INFINITY
 
+  /** `shade`: the cells (key `u,v`) at the foot of standing pieces, where rime lies thickest. */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly ground: Ground,
+    shade: ReadonlySet<string>,
   ) {
     const at = vec2()
     const rimeFrame = stripFrameNames(scene, EFFECT.rime.key)[0]
@@ -61,10 +69,12 @@ export class WeatherGround {
         const terrain = ground.terrainOf(u, v)
         if (terrain === GROUND_TERRAIN.water) continue
         tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, at)
-        if (this.rime && rimeSize) {
+        const frostiness = frostPatchAt(u, v) + (shade.has(`${u},${v}`) ? FROST.shadeBonus : 0)
+        if (this.rime && rimeSize && terrain === GROUND_TERRAIN.grass && frostiness >= FROST.patchFrom) {
           const left = Math.round(at.x - EFFECT.rime.origin[0] * rimeSize.width)
           const top = Math.round(at.y - EFFECT.rime.origin[1] * rimeSize.height)
-          this.rime.create(left, top).setFlipX(cellDice(u, v, 1) < 0.5)
+          const bob = this.rime.create(left, top).setFlipX(cellDice(u, v, 1) < 0.5)
+          this.rimeCells.push({ bob, frostiness })
         }
         if (terrain === GROUND_TERRAIN.tilled) this.plots.push({ x: at.x, y: at.y })
         if (terrain === GROUND_TERRAIN.path) puddleCells.push({ x: at.x, y: at.y, u, v })
@@ -85,9 +95,21 @@ export class WeatherGround {
   }
 
   update(now: GroundWeatherNow, timeMs: number): void {
-    this.rime?.setVisible(now.frost > 0).setAlpha(FROST.alpha * now.frost)
+    this.updateRime(now.frost)
     this.updatePuddles(now.sinceRainMs)
     this.updateDew(now.dew, timeMs)
+  }
+
+  /** Each patch at its own point of the melt; only when the frost moved a step. */
+  private updateRime(frost: number): void {
+    const stepped = Math.round(frost * RIME_STEPS) / RIME_STEPS
+    if (!this.rime || stepped === this.rimeShown) return
+    this.rimeShown = stepped
+    this.rime.setVisible(stepped > 0).setAlpha(FROST.alpha)
+    for (const { bob, frostiness } of this.rimeCells) {
+      const share = rimeShareOf(frostiness, stepped)
+      bob.setVisible(share > 0).setAlpha(share)
+    }
   }
 
   /** Shown puddles (scripted checks). */
