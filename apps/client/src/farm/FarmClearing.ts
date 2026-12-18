@@ -29,6 +29,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import { WEATHER_SOUND } from '../constants/weather'
 import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import {
@@ -370,16 +371,19 @@ export class FarmClearing {
 
   /**
    * A storm blew a big tree down while the farm is on screen (#305): it tips over at its root the way the trunk lies
-   * (down-right on the screen for +u, down-left for +v) and lands with the camera's jolt. The sound is the axe's tree
-   * fall until the storm's own crack and thud (#309).
+   * (down-right on the screen for +u, down-left for +v) and lands with the camera's jolt: the wood cracks as it
+   * starts to tip and the trunk thuds on the grass (#309).
    */
   private stormFelled(spot: WildSpot, image: Phaser.GameObjects.Image, standing: string): void {
     const look = fallenTreeLookOf(this.wilds.stageNow(spot.id) ?? '')
     if (!look) return
     const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
-    this.parts.audio.play(SOUND.treeFalls)
+    this.parts.audio.play(WEATHER_SOUND.treeCracks)
     const restoreShadow = this.wilds.withoutShadow(spot.id)
-    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, restoreShadow)
+    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, () => {
+      this.parts.audio.play(WEATHER_SOUND.trunkLands)
+      restoreShadow()
+    })
   }
 
   /**

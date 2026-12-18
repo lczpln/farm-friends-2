@@ -3,12 +3,6 @@ import { NAME_FONT_KEY } from '../constants/entry'
 import { PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../constants/ui'
 
 /**
- * A label the name font can draw: it holds bare capitals only (atelier "case": "upper", no accents), so a small or
- * accented letter would be skipped ("Sítio" read "STIO"); accents are dropped instead.
- */
-const inNameFont = (label: string): string => label.normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('pt-BR')
-
-/**
  * A small paper tag standing in the world (a villager's name, "Fechado" on a door): dark small capitals on the
  * game's paper, placed by the middle of its foot on whole pixels, faded in and out by `alpha`.
  */
@@ -25,7 +19,8 @@ export class PaperTag {
     private readonly padY: number,
   ) {
     this.text = scene.add
-      .bitmapText(0, 0, NAME_FONT_KEY, inNameFont(label))
+      // The name font holds capitals only (accented ones too, no digits yet: #456); a small letter would be skipped.
+      .bitmapText(0, 0, NAME_FONT_KEY, label.toLocaleUpperCase('pt-BR'))
       .setOrigin(0, 0)
       .setDepth(depth + 1)
     const c = PAPER_PANEL_CORNER

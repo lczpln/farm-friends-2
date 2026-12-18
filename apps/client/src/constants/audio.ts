@@ -94,8 +94,17 @@ export const SOUND = {
   /** A garden fence board lands one cell out (#139): a short knock on wood (audio/acoes.cx.js). */
   fenceKnock: 'cerca_toc',
   stepGrass: 'passo_grama',
+  /** A step into a puddle after rain (#309). */
+  stepPuddle: 'poca_pisar',
   stepEarth: 'passo_terra',
 } as const
+
+/** The mine cart (#184): rails clacking as it rolls out (speeding up) and in (slowing down), and its stop. */
+export const CART_SOUND = { leaves: 'carrinho_sai', arrives: 'carrinho_chega', stops: 'carrinho_baque' } as const
+/** The boarded mine mouth rattled by a refused step (#184): its planks creak and knock. */
+export const BOARDED_MOUTH_SOUND = 'tabuas_rangem'
+/** The trail's biome sign (#337): it drops on its cords and knocks to a stop; later it rises away. */
+export const BIOME_SIGN_SOUND = { drops: 'placa_desce', rises: 'placa_sobe' } as const
 
 /** The title theme: from the title through the entry screens, faded out when the farm comes in (GameAudio.playAcrossScenes). */
 export const ENTRY_MUSIC = 'tema'

@@ -7,6 +7,12 @@ import { audioSource, pickSound, soundsFor, type SoundManifest } from './soundMa
 
 const CENTS_PER_SEMITONE = 100
 
+/** A loop whose level the caller drives (the weather's rain and wind): 0..1 of its bus volume. */
+export interface LevelLoop {
+  setLevel(share: number): void
+  stop(): void
+}
+
 /**
  * How far each loop is through its fade (0 silent, 1 at its volume). Kept for the whole game, so a music carried into
  * the next scene finishes its fade there, and a change in the menu keeps every fade where it is.
@@ -24,6 +30,10 @@ export class GameAudio {
   private ambience: Phaser.Sound.BaseSound | undefined
   /** Loops fading out: a scene that ends mid-fade drops its tween, so `stopAll` destroys these too. */
   private readonly fadingOut = new Set<Phaser.Sound.BaseSound>()
+  /** Loops a caller drives by level (LevelLoop): `stopAll` ends them with the scene. */
+  private readonly levelLoops = new Set<Phaser.Sound.BaseSound>()
+  /** The share of its volume the place's ambience keeps (it ducks under heavy rain). */
+  private ambienceShare = 1
   private wantedMusic: string | undefined
   private wantedAmbience: string | undefined
   private readonly streak = new SoundStreak()
@@ -85,6 +95,36 @@ export class GameAudio {
     return () => sound.destroy()
   }
 
+  /**
+   * A loop at a level the caller sets (0..1 of its bus volume, starting silent), for sounds mixed by a state (the
+   * weather). Undefined while its file has not arrived: ask again later.
+   */
+  levelLoop(id: string): LevelLoop | undefined {
+    const key = this.manifest && pickSound(this.manifest, id)
+    if (!key || !this.scene.cache.audio.exists(key)) return undefined
+    const sound = this.scene.sound.add(key, { loop: true, volume: 0 })
+    fades.set(sound, 0)
+    this.levelLoops.add(sound)
+    sound.play()
+    return {
+      setLevel: (share) => {
+        fades.set(sound, share)
+        this.setLoopVolume(sound)
+      },
+      stop: () => {
+        this.levelLoops.delete(sound)
+        sound.destroy()
+      },
+    }
+  }
+
+  /** The place's ambience plays at this share of its volume (heavy rain covers it). */
+  duckAmbience(share: number): void {
+    if (share === this.ambienceShare) return
+    this.ambienceShare = share
+    if (this.ambience) this.setLoopVolume(this.ambience)
+  }
+
   /** Plays a sound of a row of actions: one step higher each time it comes back soon (SoundStreak). */
   playInRow(id: string): void {
     this.play(id, this.streak.next(id, this.scene.time.now))
@@ -137,6 +177,8 @@ export class GameAudio {
   stopAll(): void {
     for (const fading of this.fadingOut) fading.destroy()
     this.fadingOut.clear()
+    for (const loop of this.levelLoops) loop.destroy()
+    this.levelLoops.clear()
     this.music?.destroy()
     this.ambience?.destroy()
     this.music = this.ambience = undefined
@@ -186,7 +228,8 @@ export class GameAudio {
   }
 
   private setLoopVolume(sound: Phaser.Sound.BaseSound): void {
-    ;(sound as Phaser.Sound.WebAudioSound).setVolume((fades.get(sound) ?? 1) * this.busVolume(sound.key))
+    const duck = sound === this.ambience ? this.ambienceShare : 1
+    ;(sound as Phaser.Sound.WebAudioSound).setVolume((fades.get(sound) ?? 1) * duck * this.busVolume(sound.key))
   }
 
   /** The volume a sound plays at: its bus's level in the mix (AUDIO_BUS_VOLUME) times the player's setting for it. */

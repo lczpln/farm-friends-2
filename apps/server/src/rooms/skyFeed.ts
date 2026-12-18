@@ -1,4 +1,14 @@
-import { FARM_MSG, RAIN_WETS_FROM_MM, type SkyMessage, type SkyReading, type WorldPoint } from '@ff2/shared'
+import {
+  FARM_MSG,
+  RAIN_WETS_FROM_MM,
+  TRAIL_MSG,
+  trailSkyPoint,
+  type Biome,
+  type SkyMessage,
+  type SkyReading,
+  type TrailSkiesMessage,
+  type WorldPoint,
+} from '@ff2/shared'
 import type { Client } from '@colyseus/core'
 
 /** How often a room checks whether the sky has moved on to a new game hour. */
@@ -12,40 +22,54 @@ export interface SkySource {
 }
 
 /**
- * Tells a room's players the sky at the room's point: once on joining and again whenever the sky moves on to a new
- * game hour. Rooms without a weather source (tests) tell nothing.
+ * Tells a room's players a reading of the sky: once on joining and again whenever the sky moves on to a new game
+ * hour. Rooms without a weather source (tests) tell nothing.
  */
-export class SkyFeed {
+class HourlySkyFeed<Message> {
   private lastHour: number
 
   constructor(
     private readonly source: SkySource | undefined,
-    private readonly point: WorldPoint,
+    private readonly type: string,
+    private readonly read: (source: SkySource) => Message,
   ) {
     this.lastHour = source?.hour ?? Number.NEGATIVE_INFINITY
   }
 
-  private message(): SkyMessage | undefined {
-    if (!this.source) return undefined
-    return { hour: this.source.hour, sky: this.source.skyAt(this.point) }
+  /** Sends the current sky to a player who just joined. */
+  join(client: Pick<Client, 'send'>): void {
+    if (this.source) client.send(this.type, this.read(this.source))
+  }
+
+  /** Called every so often by the room: broadcasts only when a new game hour has begun. */
+  tick(broadcast: (type: string, message: Message) => void): void {
+    if (!this.source || this.source.hour === this.lastHour) return
+    this.lastHour = this.source.hour
+    broadcast(this.type, this.read(this.source))
+  }
+}
+
+/** The sky at the room's point (a farm, the village). */
+export class SkyFeed extends HourlySkyFeed<SkyMessage> {
+  constructor(
+    private readonly sky: SkySource | undefined,
+    private readonly point: WorldPoint,
+  ) {
+    super(sky, FARM_MSG.sky, (source) => ({ hour: source.hour, sky: source.skyAt(point) }))
   }
 
   /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
   isRaining(): boolean {
-    return (this.source?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
+    return (this.sky?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
   }
+}
 
-  /** Sends the current sky to a player who just joined. */
-  join(client: Pick<Client, 'send'>): void {
-    const message = this.message()
-    if (message) client.send(FARM_MSG.sky, message)
-  }
-
-  /** Called every so often by the room: broadcasts only when a new game hour has begun. */
-  tick(broadcast: (type: string, message: SkyMessage) => void): void {
-    if (!this.source || this.source.hour === this.lastHour) return
-    this.lastHour = this.source.hour
-    const message = this.message()
-    if (message) broadcast(FARM_MSG.sky, message)
+/** The sky over each biome stretch of a trail (#337), read at the corridor's point for that stretch. */
+export class TrailSkyFeed extends HourlySkyFeed<TrailSkiesMessage> {
+  constructor(source: SkySource | undefined, biomes: readonly Biome[]) {
+    super(source, TRAIL_MSG.skies, (sky) => ({
+      hour: sky.hour,
+      skies: Object.fromEntries(biomes.map((biome) => [biome, sky.skyAt(trailSkyPoint(biome))])),
+    }))
   }
 }

@@ -81,13 +81,14 @@ export class Weather {
   private drops = 0
   private lastRainAt: number | undefined
   private kind: WeatherKind = 'limpo'
+  private flashHeard: () => void = () => undefined
 
   constructor(private readonly parts: WeatherParts) {
     const { scene } = parts
     this.rain = new RainDrops(scene)
     this.onGround = new WeatherGround(scene, parts.ground, shadeCellsOf(parts.pieces))
     this.fog = new FogBands(scene)
-    this.lightning = new Lightning(scene)
+    this.lightning = new Lightning(scene, () => this.flashHeard())
     this.sway = new WindSway(parts.pieces)
   }
 
@@ -145,6 +146,16 @@ export class Weather {
     // A frost morning's cold air dims the golden motes too (critic r2: no warm specks over the rime).
     ambient.setClearAir(clearAirOf(Math.max(fog, frost), this.cloudDim))
     this.lightning.update(storm, scene.time.now)
+  }
+
+  /** `heard` runs on every lightning flash (its thunder, #309). */
+  onLightning(heard: () => void): void {
+    this.flashHeard = heard
+  }
+
+  /** Whether a puddle shows on cell (u, v) now (a step there splashes, #309). */
+  puddleAt(u: number, v: number): boolean {
+    return this.onGround.puddleAt(u, v)
   }
 
   state(): WeatherState {

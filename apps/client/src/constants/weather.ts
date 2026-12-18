@@ -175,3 +175,54 @@ export const DEBUG_SKY_MINUTE: Record<string, number> = { neblina: 6 * 60 + 30, 
 
 /** Texture keys of the weather drawn in code. */
 export const WEATHER_TEXTURE = { flash: 'tempo-clarao' } as const
+
+/** The weather's sound loops (#309, audio/clima.cx.js), mixed by `weatherMix`. */
+export const WEATHER_LOOP = {
+  lightRain: 'chuva_fraca_loop',
+  heavyRain: 'chuva_forte_loop',
+  roofRain: 'chuva_telhado_loop',
+  lightWind: 'vento_fraco_loop',
+  strongWind: 'vento_forte_loop',
+  frogs: 'sapos_loop',
+} as const
+export type WeatherLoopId = (typeof WEATHER_LOOP)[keyof typeof WEATHER_LOOP]
+
+/** The weather's one-shots (#309, #305): thunder after a flash, a storm-felled tree's crack and its trunk's thud. */
+export const WEATHER_SOUND = {
+  thunderNear: 'trovao_perto',
+  thunderFar: 'trovao_longe',
+  treeCracks: 'arvore_estala',
+  trunkLands: 'tronco_baque',
+} as const
+
+/**
+ * How the weather sounds (#309): loops follow the rain rate (mm/h) and the wind (km/h), each easing to its level over
+ * `fadeMs`; the rain on the roof only near the farmhouse; frogs at night while it rains and up to `frogsAfterRainMs`
+ * after; the place's ambience ducks under heavy rain; thunder comes a random while after a flash, near when soon.
+ */
+export const WEATHER_AUDIO = {
+  fadeMs: 3000,
+  /** Light rain rises from the rain on screen to full at `lightFullMm`; heavy rain takes over from medium to heavy. */
+  lightFullMm: 1,
+  heavyFromMm: RAIN_RATE.medium,
+  heavyFullMm: RAIN_RATE.heavy,
+  /** Under heavy rain the light loop keeps this share (the heavy one carries it). */
+  lightUnderHeavy: 0.3,
+  /** Light wind from calm air to `lightWindFullKmh`; strong wind from `strongWindFromKmh` to `strongWindFullKmh`. */
+  lightWindFromKmh: WIND_SWAY.calmKmh,
+  lightWindFullKmh: 15,
+  strongWindFromKmh: 20,
+  strongWindFullKmh: WIND_SWAY.fullKmh,
+  /** Rain on the roof (the farmhouse's foot, tiles): full within `roofFullTiles`, gone at `roofGoneTiles` (#309 default 6). */
+  roofFullTiles: 3,
+  roofGoneTiles: 6,
+  /** #309 default: frogs sing until 2 h after the last rain, at night only. */
+  frogsAfterRainMs: 2 * 60 * 60 * 1000,
+  /** The place's ambience at full heavy rain keeps this share of its volume. */
+  ambienceUnderHeavyRain: 0.4,
+  /** Thunder comes this long after a flash; sooner than `nearUnderMs` it is near (crack and all), later it is far and softer. */
+  thunderDelayMs: { min: 300, max: 5000 },
+  nearUnderMs: 1500,
+  /** Far thunder's volume share at the longest delay. */
+  farthestThunderGain: 0.5,
+} as const

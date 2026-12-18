@@ -1,5 +1,6 @@
 import { cartStops, MINE_CART_PIECE, MINE_CART_STOPS, tileToWorld, vec2, type PlayerDoc, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { CART_SOUND } from '../constants/audio'
 import { ACTION, ACTION_ICONS } from '../constants/interaction'
 import { EFFECT } from '../constants/effects'
 import { CART_RIDE_FEEL, cartStopCaption } from '../constants/mine'
@@ -14,7 +15,7 @@ const CART_SEAT_UNDER = 0.5
 /**
  * The mine cart on a floor (#184): its bubbles are the stops the player reached (a stop not reached yet shows greyed),
  * and the ride is a show: the cart with the farmer in it rolls out of view down the rails, and on the other floor
- * it rolls in and the farmer hops out. The room decides the ride; this only shows it.
+ * it rolls in and the farmer hops out, the rails clacking under it and a thud where it stops. The room decides the ride; this only shows it.
  */
 export class MineCart {
   readonly image: Phaser.GameObjects.Image | undefined
@@ -30,6 +31,7 @@ export class MineCart {
     pieceImages: readonly Phaser.GameObjects.Image[],
     feet: readonly Vec2[],
     private readonly floor: number,
+    private readonly play: (id: string) => void,
   ) {
     this.effects = new WorkEffects(scene)
     const index = pieceImages.findIndex((image) => pieceNameOf(image) === MINE_CART_PIECE)
@@ -67,6 +69,7 @@ export class MineCart {
       return
     }
     this.seat(player)
+    this.play(CART_SOUND.leaves)
     const ride = { t: 0 }
     this.lastDust = 0
     this.scene.tweens.add({
@@ -94,6 +97,7 @@ export class MineCart {
     }
     const ride = { t: 1 }
     this.lastDust = CART_RIDE_FEEL.tiles
+    this.play(CART_SOUND.arrives)
     this.scene.tweens.add({
       targets: ride,
       t: 0,
@@ -102,6 +106,7 @@ export class MineCart {
       onUpdate: () => this.roll(player, ride.t),
       onComplete: () => {
         this.roll(player, 0)
+        this.play(CART_SOUND.stops)
         this.effects.playAtPoint(EFFECT.dust, this.foot!.x, this.foot!.y, CART_RIDE_FEEL.stopDustScale)
         player.setRaised(undefined)
         player.leapTo(landing.x, landing.y, CART_RIDE_FEEL.hopOut, done)

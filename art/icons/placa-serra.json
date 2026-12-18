@@ -1,0 +1,56 @@
+{
+ "id": "placa-serra",
+ "label": "Enfeite da placa: serra",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha",
+   "C": "@folha-1",
+   "T": "@madeira-escura",
+   "U": "@madeira-escura-1",
+   "R": "@pedra+1",
+   "S": "@pedra",
+   "Q": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "...........B....................",
+   "..........ABC...................",
+   ".........AABCC..................",
+   ".........AABCC..................",
+   ".........AABCC..................",
+   "........AABBBCC.................",
+   ".......AAABBBCCC................",
+   ".......AAAABCCCC................",
+   "........AABBBCC......B..........",
+   "........AABBBCC.....ABC.........",
+   ".......AAABBBCCC...AABCC........",
+   ".......AAABBBCCC...AABCC........",
+   "......AAAABBBBCCC..AABCC........",
+   "......AAAABBBBCCC.AAABCCC.......",
+   ".....AAAAABBBCCCCC.AABCC........",
+   ".......AAABBBCCC..AABBBCC.......",
+   ".......AAABBBCCC.AAABBBCCC......",
+   "......AAAABBBBCCCAAABBBCCC......",
+   ".....AAAABBBBBCCAAAAABCCCCC.....",
+   "....AAAAABBBBBCCCCAABBBCC.......",
+   "...AAAAAABBBBBBCCCAABBBCC.......",
+   "...AAAAAABBBBBBCCAAABBBCCC......",
+   "..AAAAAABBBBCCCCAAAABBBRCCC.....",
+   "...........TU...AAARRRRRRSSS....",
+   "...........TU..AAARRRRSSSSSSS...",
+   "...........TU...RRRSSSSSSSSQQQ..",
+   "..............RRSSSSSSSSSQQQQ...",
+   ".............RSSSSQQSSQQQQQQ....",
+   "..............SSQQQ....Q........",
+   "................Q...............",
+   "................................"
+  ]
+ },
+ "note": "Corner ornament of the trail's biome sign (#337): a tall pine, a smaller one and rocks at their feet; drawn for the left corner, mirrored for the right."
+}
