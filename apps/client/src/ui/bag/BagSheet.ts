@@ -36,6 +36,14 @@ export interface SheetTab {
   badge?: string
 }
 
+/** The wood frame's and the paper's screen-scene pictures. */
+export interface SheetPictures {
+  frame: string
+  paper: string
+  /** The footer's margin on the paper (screen px); the Bolsa's own when left out. */
+  footerInset?: number
+}
+
 /** What the sheet's owner draws on the paper. */
 export interface SheetContent {
   /** Places the owner's objects with the grid's top left at (left, top), alpha for the motion's fade. */
@@ -102,6 +110,8 @@ export class BagSheet {
   private amountRoll?: Phaser.Tweens.Tween
   /** The motion's fade as last laid out (the rolling amount is placed again at it). */
   private footerAlpha = 1
+  /** The footer's margin on the paper for the pictures shown. */
+  private footerInset: number = BAG_SHEET.footerInset
   private readonly emptyIcon: Phaser.GameObjects.Image
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private empty?: { iconId: string; text: string }
@@ -201,14 +211,15 @@ export class BagSheet {
   }
 
   /**
-   * Shows (or redraws) the sheet with these tabs, `rows` of cells. Returns true when it was closed and now rises (the
-   * owner pops its cells in).
+   * Shows (or redraws) the sheet with these tabs on these pictures (the bag's for its row count, or another sheet's
+   * own: the carpentry, #273). Returns true when it was closed and now rises (the owner pops its content in).
    */
-  show(tabs: readonly SheetTab[], active: number, rows: number, content: SheetContent): boolean {
+  show(tabs: readonly SheetTab[], active: number, pictures: SheetPictures, content: SheetContent): boolean {
     this.shownTabs = tabs
     this.active = active
     this.content = content
-    this.sheet.setPictures(bagFrameScene(rows), bagPaperScene(rows))
+    this.sheet.setPictures(pictures.frame, pictures.paper)
+    this.footerInset = pictures.footerInset ?? BAG_SHEET.footerInset
     this.writeTabs()
     const button = this.corner()
     const opening = this.sheet.show({
@@ -340,7 +351,8 @@ export class BagSheet {
 
   /** The hairline, the name on line 1, and line 2: the receipt from the left, the amount and its coin at the right. */
   private layoutFooter(): void {
-    const { footerInset, footerNameBaseline, footerDealBaseline, receiptGap, receiptAlpha } = BAG_SHEET
+    const { footerNameBaseline, footerDealBaseline, receiptGap, receiptAlpha } = BAG_SHEET
+    const { footerInset } = this
     const a = this.footerAlpha
     const footTop = this.footerTop()
     const left = this.paper.x + footerInset

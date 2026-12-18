@@ -28,6 +28,8 @@ type Play = (id: string, semitones?: number) => void
 export class NpcTalk {
   private box: DialogBox | undefined
   private speaker: VillageNpcId | undefined
+  /** The line the open box says, for scripted checks. */
+  private line: string | undefined
   /** The last box shown, kept after it closes: the tap that closed it still reaches the scene after the box. */
   private lastBox: DialogBox | undefined
 
@@ -47,6 +49,11 @@ export class NpcTalk {
   /** Who is talking now, if anyone. */
   get speaking(): VillageNpcId | undefined {
     return this.speaker
+  }
+
+  /** The line the open box says, if any. */
+  get saying(): string | undefined {
+    return this.line
   }
 
   get isOpen(): boolean {
@@ -85,10 +92,13 @@ export class NpcTalk {
     this.say(reply.npc, line)
   }
 
-  /** An NPC says a line in their speech box (`{sobrinho}` fits the player); one box at a time. */
-  say(npc: VillageNpcId, line: string): void {
+  /**
+   * An NPC says a line in their speech box (`{sobrinho}` fits the player); one box at a time. `onDone` runs once the
+   * player closes it (Tio Cedinho sets off to the farm after taking a job, #273).
+   */
+  say(npc: VillageNpcId, line: string, onDone?: () => void): void {
     if (this.box) return
-    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]))
+    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), false, onDone)
   }
 
   /** A note an NPC left (they sleep): the same box, headed as their note, typed out without a voice. */
@@ -97,7 +107,7 @@ export class NpcTalk {
     this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), true)
   }
 
-  private show(npc: VillageNpcId, line: string, written = false): void {
+  private show(npc: VillageNpcId, line: string, written = false, onDone?: () => void): void {
     const { name } = VILLAGE_NPCS[npc]
     const speaker = written ? NPC_NOTE_FROM(name) : name
     const voice = written ? null : VILLAGE_NPC_VOICE[npc]
@@ -105,10 +115,13 @@ export class NpcTalk {
     this.box = box
     this.lastBox = box
     this.speaker = npc
+    this.line = line
     box.say([line], () => {
       box.container.destroy()
       this.box = undefined
       this.speaker = undefined
+      this.line = undefined
+      onDone?.()
     })
   }
 }

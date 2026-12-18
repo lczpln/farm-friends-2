@@ -1,4 +1,4 @@
-import { REPAIRS, REPAIRS_SOON, type RepairId, type RepairLevel } from '../constants/repairs'
+import { REPAIR_IDS, REPAIRS, REPAIRS_SOON, type RepairId, type RepairLevel } from '../constants/repairs'
 import { HOUR_MS } from '../constants/time'
 import { addWorkingTime } from '../builds/workClock'
 import { hasJobRunning } from '../builds/builds'
@@ -24,6 +24,10 @@ export const REPAIR_REFUSAL = {
   bars: 'faltam-barras',
 } as const
 export type RepairRefusal = (typeof REPAIR_REFUSAL)[keyof typeof REPAIR_REFUSAL]
+
+export function isRepairId(value: unknown): value is RepairId {
+  return typeof value === 'string' && (REPAIR_IDS as readonly string[]).includes(value)
+}
 
 /** The level a farm has reached for a repair (0 = still broken). */
 export function repairLevelOf(doc: PlayerDoc, repair: RepairId): number {
@@ -77,4 +81,25 @@ export function orderRepair(
     helpers: [],
   })
   return null
+}
+
+/**
+ * The number a refusal is about, for Tio's line (#273): how much wood, stone or how many bars are missing, or the
+ * Nível the repair waits for; undefined for the others.
+ */
+export function repairRefusalNumber(doc: PlayerDoc, repair: RepairId, refusal: RepairRefusal): number | undefined {
+  const next = nextRepairLevel(doc, repair)
+  if (!next) return undefined
+  switch (refusal) {
+    case REPAIR_REFUSAL.level:
+      return next.nivel
+    case REPAIR_REFUSAL.wood:
+      return next.wood - countOf(doc.inventory, MATERIAL_ID.lenha)
+    case REPAIR_REFUSAL.stone:
+      return next.stone - countOf(doc.inventory, MATERIAL_ID.pedra)
+    case REPAIR_REFUSAL.bars:
+      return (next.copperBars ?? 0) - countOf(doc.inventory, BAR_ITEM_ID.copper)
+    default:
+      return undefined
+  }
 }

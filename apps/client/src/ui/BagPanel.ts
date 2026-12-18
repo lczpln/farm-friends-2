@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { itemInfo } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
-import { BAG_SHEET_ART, bagFrameScene } from '../constants/entryArt'
+import { BAG_SHEET_ART, bagFrameScene, bagPaperScene } from '../constants/entryArt'
 import {
   BAG,
   BAG_LAYER,
@@ -154,6 +154,11 @@ export class BagPanel {
 
   get isOpen(): boolean {
     return this.sheet.isOpen
+  }
+
+  /** The Bolsa button's right edge and top: another sheet (the carpentry, #273) rises from there too. */
+  get buttonCorner(): { right: number; top: number } {
+    return this.button.corner
   }
 
   /** Whether a game object belongs to the bag (taps on it are not taps on the ground). */
@@ -345,18 +350,23 @@ export class BagPanel {
     }))
     this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
     this.nameSelected()
-    return this.sheet.show(tabs, this.viewIndex, rows, {
-      layout: (left, top, alpha) => {
-        this.grid = { left, top, alpha }
-        for (let i = 0; i < this.slots; i++) this.placeCell(i)
+    return this.sheet.show(
+      tabs,
+      this.viewIndex,
+      { frame: bagFrameScene(rows), paper: bagPaperScene(rows) },
+      {
+        layout: (left, top, alpha) => {
+          this.grid = { left, top, alpha }
+          for (let i = 0; i < this.slots; i++) this.placeCell(i)
+        },
+        onTap: (x, y) => this.onGridTap(x, y),
+        onPointerDown: (x, y) => this.onGridPointerDown(x, y),
+        onPointerCancel: () => {
+          this.cancelLongPress()
+          this.longPressFired = false
+        },
       },
-      onTap: (x, y) => this.onGridTap(x, y),
-      onPointerDown: (x, y) => this.onGridPointerDown(x, y),
-      onPointerCancel: () => {
-        this.cancelLongPress()
-        this.longPressFired = false
-      },
-    })
+    )
   }
 
   /**

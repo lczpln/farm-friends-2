@@ -1,0 +1,60 @@
+{
+ "id": "monjolo",
+ "label": "Monjolo",
+ "note": "Carpentry row (#273): the monjolo, a water-driven wooden pestle: water pours into the trough on the beam's low right end, the pestle on its raised left end stands in a log mortar, an A-frame pivot.",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira",
+   "C": "@madeira-1",
+   "D": "@madeira-2",
+   "E": "@madeira-escura",
+   "F": "@madeira-escura-1",
+   "G": "@agua",
+   "H": "@agua-brilho",
+   "I": "@agua-1",
+   "J": "@pedra",
+   "K": "@pedra-1",
+   "M": "@terra-arada"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".....................CCCCCCCCCC.",
+   ".....................EEEEEEEEEE.",
+   "..........................HG....",
+   "..........................HG....",
+   "....AA....................HG....",
+   "....BBAA..................HG....",
+   "....CCBBAA................HG....",
+   "....DDABCBAA..............HG....",
+   "......ABCCBBAA..FFF.......HG....",
+   "......ABCDCCBBAAFKF.......HG....",
+   "......ABC.DDCCBBFFF.......HG....",
+   "......ABC...DDCCCBBAA.....HG....",
+   "......ABC.....DDDCCBBBHHHHGGGGD.",
+   "......ABC......EEDDCCBGGGGGGGGD.",
+   "......ABC......EE.FDDBCCCCCCCCD.",
+   "......ABC......EE.FF.BCCCCCCCCD.",
+   ".....BCCCC....EE...FFBCCCCCCCCD.",
+   ".....BCCCC....EE...FFFFFFFFFFFF.",
+   ".....BCCCC....EE...FF...........",
+   ".....BCCCC....EE...FF...........",
+   ".EEEECCCCCEEE.EE...FF...........",
+   ".AMMMMMMMMMMDEEEEEEEEE..........",
+   ".AAABBBBBBCCDEE.....FF..........",
+   ".AAABBBBBBCCDEE.....FF..........",
+   ".BBBCCCCCCCCCEE.....FF..........",
+   ".AAABBBBBBCCDE.......FF.........",
+   ".AAABBBBBBCCDEJJ....JJF.........",
+   ".AAABBBBBBCCDKKKKKKKKKKK........",
+   "................................",
+   "................................"
+  ]
+ }
+}

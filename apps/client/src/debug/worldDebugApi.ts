@@ -49,6 +49,12 @@ export interface WorldDebugApi {
   orderDeliverButtonOnPage(index: number): ScreenPoint | null
   /** Where the open forge paper's Forjar plank is on the page (village, #170); null when it cannot be pressed. */
   forgeButtonOnPage(): ScreenPoint | null
+  /** Where a carpentry row's Consertar plank is on the page (village, #273); null when closed or not orderable. */
+  repairButtonOnPage(repair: string): ScreenPoint | null
+  /** Who speaks in the open speech box and what (village); null when none is open. */
+  npcLine(): { npc: string; line: string } | null
+  /** The player's réis as the client holds them (null where the map has no store). */
+  reis(): number | null
   /** Where a cell of the open Bolsa sheet is on the page (village); null when closed. */
   bagCellOnPage(index: number): ScreenPoint | null
   /** Where a folder tab of the open Bolsa sheet is on the page (village, the Forja's Fundir tab #173); null when closed. */
@@ -85,6 +91,12 @@ export interface WorldDebugSource {
   orderDeliverButton?: (index: number) => ScreenPoint | undefined
   /** The forge paper's Forjar plank, in screen px (village, #170). */
   forgeButton?: () => ScreenPoint | undefined
+  /** A carpentry row's Consertar plank, in screen px (village, #273). */
+  repairButton?: (repair: string) => ScreenPoint | undefined
+  /** The open speech box (village). */
+  npcLine?: () => { npc: string; line: string } | undefined
+  /** The player's réis. */
+  reis?: () => number
   /** A cell of the open Bolsa sheet, in screen px. */
   bagCell?: (index: number) => ScreenPoint | null
   /** A folder tab of the open Bolsa sheet, in screen px. */
@@ -167,6 +179,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     biomeSign: () => source.biomeSign?.() ?? null,
     forgeButtonOnPage: () => {
       const at = source.forgeButton?.()
+      return at ? screenToPage(game, at) : null
+    },
+    npcLine: () => source.npcLine?.() ?? null,
+    reis: () => source.reis?.() ?? null,
+    repairButtonOnPage: (repair) => {
+      const at = source.repairButton?.(repair)
       return at ? screenToPage(game, at) : null
     },
   }

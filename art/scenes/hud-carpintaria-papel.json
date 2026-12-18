@@ -1,0 +1,17 @@
+{
+ "id": "hud-carpintaria-papel",
+ "label": "HUD: papel da carpintaria",
+ "mode": "screen",
+ "size": [
+  624,
+  896
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

@@ -1,4 +1,11 @@
-import { isVillageNpcId, VILLAGE_NPCS, type NpcView, type Vec2, type VillageNpcId } from '@ff2/shared'
+import {
+  facingOfTileDelta,
+  isVillageNpcId,
+  VILLAGE_NPCS,
+  type NpcView,
+  type Vec2,
+  type VillageNpcId,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { DEPTH } from '../constants/depth'
@@ -16,6 +23,16 @@ export interface NpcTagContext {
   bubblesOpen: boolean
   /** World y above which a tag would sit under the HUD. */
   hudBottomWorldY: number
+}
+
+/** An NPC walking away from this player's village along a path of their own (tiles), then gone. */
+interface Leaving {
+  path: Vec2[]
+  at: Vec2
+  tilesPerSecond: number
+  fadeMs: number
+  onGone: () => void
+  fading: boolean
 }
 
 interface Villager {
@@ -37,6 +54,9 @@ const headAboveFootOf = (id: VillageNpcId): number => {
 export class VillageNpcFigures {
   private readonly villagers = new Map<VillageNpcId, Villager>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
+  /** NPCs this player saw leave (Tio Cedinho off to their farm, #273): walked here, then never drawn again. */
+  private readonly leaving = new Map<VillageNpcId, Leaving>()
+  private readonly gone = new Set<VillageNpcId>()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -47,6 +67,12 @@ export class VillageNpcFigures {
     this.views().forEach((view, id) => {
       if (!isVillageNpcId(id)) return
       let villager = this.villagers.get(id)
+      if (this.gone.has(id)) return
+      const leaving = this.leaving.get(id)
+      if (leaving && villager) {
+        this.walkAway(id, villager, leaving, deltaMs, now)
+        return
+      }
       if (!view.outside) {
         if (villager) this.remove(id, villager)
         return
@@ -58,6 +84,63 @@ export class VillageNpcFigures {
     })
   }
 
+  /**
+   * Only for this player: the NPC walks along `path` (tiles) from where they stand, fades and stays away for the rest
+   * of the visit (the room still has them at their post for everyone else, Lucas 2026-12-18). `onGone` runs once they
+   * have faded.
+   */
+  sendAway(id: VillageNpcId, path: readonly Vec2[], tilesPerSecond: number, fadeMs: number, onGone: () => void): void {
+    const from = this.positionOf(id)
+    if (!from || !this.villagers.has(id)) return
+    this.leaving.set(id, { path: [...path], at: { ...from }, tilesPerSecond, fadeMs, onGone, fading: false })
+  }
+
+  /** Whether an NPC left this player's village (#273). */
+  isAway(id: VillageNpcId): boolean {
+    return this.leaving.has(id) || this.gone.has(id)
+  }
+
+  /** One step of a leaving NPC: along their path, then a fade. */
+  private walkAway(id: VillageNpcId, villager: Villager, leaving: Leaving, deltaMs: number, now: number): void {
+    villager.tag.fadeTowards(0, 1)
+    const next = leaving.path[0]
+    if (!next) {
+      if (leaving.fading) return
+      leaving.fading = true
+      villager.figure.draw(now, false)
+      this.scene.tweens.add({
+        targets: villager.figure.sprite,
+        alpha: 0,
+        duration: leaving.fadeMs,
+        onComplete: () => {
+          this.remove(id, villager)
+          this.leaving.delete(id)
+          this.gone.add(id)
+          leaving.onGone()
+        },
+      })
+      return
+    }
+    const dx = next.x - leaving.at.x
+    const dy = next.y - leaving.at.y
+    const distance = Math.hypot(dx, dy)
+    const step = (leaving.tilesPerSecond * deltaMs) / 1000
+    if (distance <= step) {
+      leaving.at = { ...next }
+      leaving.path.shift()
+    } else {
+      leaving.at = { x: leaving.at.x + (dx / distance) * step, y: leaving.at.y + (dy / distance) * step }
+    }
+    const view = this.views().get(id)
+    if (!view) return
+    // The room's view stays the room's: the figure is fed a copy at this player's own place.
+    villager.figure.take(
+      { ...view, x: leaving.at.x, y: leaving.at.y, facing: facingOfTileDelta(dx, dy, VILLAGE_NPCS[id].postFacing) },
+      now,
+    )
+    villager.figure.draw(now, true)
+  }
+
   /** The NPC drawn by one of these tapped objects. */
   npcAmong(over: readonly Phaser.GameObjects.GameObject[]): VillageNpcId | undefined {
     for (const gameObject of over) {
@@ -67,15 +150,15 @@ export class VillageNpcFigures {
     return undefined
   }
 
-  /** Whether an NPC is out of doors now (the room says). */
+  /** Whether an NPC is out of doors now (the room says) and has not left this player's village. */
   isOutside(id: VillageNpcId): boolean {
-    return this.views().get(id)?.outside ?? false
+    return !this.isAway(id) && (this.views().get(id)?.outside ?? false)
   }
 
   /** Where an NPC stands as the room has them (tiles), if out. */
   positionOf(id: VillageNpcId): { x: number; y: number } | undefined {
     const view = this.views().get(id)
-    return view?.outside ? { x: view.x, y: view.y } : undefined
+    return view?.outside && !this.gone.has(id) ? { x: view.x, y: view.y } : undefined
   }
 
   figureOf(id: VillageNpcId): RemoteFigure | undefined {
