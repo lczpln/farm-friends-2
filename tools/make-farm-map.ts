@@ -96,6 +96,19 @@ const BRIDGE: Readonly<Record<FarmMapFile, Bridge>> = {
 }
 /** The broken run of fence beside the farm gate (the dog comes once it is mended). */
 const BROKEN_FENCE: Placed = ['cerca-quebrada', 10.35, MAP_SIZE_TILES - 0.5]
+/**
+ * The other repair targets in their broken look (#272, art #278), on free grass away from the garden and the path:
+ * the bica along the garden's back edge (its channel grows along u), the estufa south of the field road, the rest
+ * round the yard and east, clear of the rio farm's stream too.
+ */
+const BROKEN_PIECES: readonly Placed[] = [
+  ['bica_quebrada', 17, 14.4],
+  ['estufa_quebrada', 19.5, 30],
+  ['forno_quebrada', 30, 8.4],
+  ['monjolo_quebrada', 13.5, 5],
+  ['engenho_quebrada', 24.8, 12.6],
+  ['viveiro_quebrada', 30.6, 33],
+]
 
 /** Trees on the stream's far side, so the camera sees woods beyond the water, not the map's edge (rio farms only). */
 const FAR_BANK_GREENERY: readonly Placed[] = [
@@ -473,7 +486,7 @@ function writeMap(file: FarmMapFile, stream: readonly [number, number][], creek:
   if (!standing.every(clearOfWater(creek))) throw new Error('the creek comes too near a piece')
   const bank = bankDecor(stream, standing)
   const bridge = BRIDGE[file]
-  const repairs: Placed[] = [BROKEN_FENCE, ['ponte_ruina', bridge.foot[0], bridge.foot[1]]]
+  const repairs: Placed[] = [BROKEN_FENCE, ['ponte_ruina', bridge.foot[0], bridge.foot[1]], ...BROKEN_PIECES]
   const decor = decorPieces(ground, [...standing, ...bank, ...repairs])
   map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decor, ...repairs])
   for (const run of runsBesideDeck(stream, bridge.deck)) {

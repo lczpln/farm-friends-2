@@ -29,14 +29,14 @@
   "vidro": {
    "material": "plain",
    "values": {
-    "color": "@agua+4",
+    "color": "@ardosia+1",
     "amplitude": 0.03
    }
   },
   "vidro-rachado": {
    "material": "plain",
    "values": {
-    "color": "@agua+2",
+    "color": "@ardosia-1",
     "amplitude": 0.06
    }
   },
@@ -52,14 +52,14 @@
   "vidro-sujo": {
    "material": "plain",
    "values": {
-    "color": "@agua+3",
+    "color": "@ardosia",
     "amplitude": 0.05
    }
   },
   "brilho": {
    "material": "plain",
    "values": {
-    "color": "@agua-brilho+3",
+    "color": "@agua-brilho+1",
     "amplitude": 0
    }
   },
