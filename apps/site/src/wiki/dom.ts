@@ -25,3 +25,34 @@ export function icon(id: string, modifier = ''): HTMLSpanElement {
 
 /** A text node wrapped for numbers and units that must not break across lines. */
 export const nowrap = (text: string): HTMLSpanElement => el('span', { class: 'sem-quebra' }, text)
+
+const REIS_AMOUNT = /(\d[\d.]*) réis/g
+
+/** The Reis coin icon (the game's) after every price written "N réis"; the word stays for screen readers and search. */
+export function coinify(root: ParentNode): void {
+  const walker = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT)
+  const texts: Text[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (REIS_AMOUNT.test((node as Text).data)) texts.push(node as Text)
+    REIS_AMOUNT.lastIndex = 0
+  }
+  for (const text of texts) {
+    const parts: Child[] = []
+    let last = 0
+    for (const match of text.data.matchAll(REIS_AMOUNT)) {
+      parts.push(text.data.slice(last, match.index))
+      parts.push(
+        el(
+          'span',
+          { class: 'sem-quebra' },
+          match[1],
+          icon('moeda', 'wk-moeda'),
+          el('span', { class: 'wk-so-leitor' }, ' réis'),
+        ),
+      )
+      last = match.index + match[0].length
+    }
+    parts.push(text.data.slice(last))
+    text.replaceWith(...parts.filter((part): part is Node | string => Boolean(part)))
+  }
+}

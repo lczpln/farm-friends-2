@@ -1,6 +1,6 @@
 /** The wiki's sections in page order, and the index chips that jump to them. */
 import { ID, type SectionId } from './constants'
-import { el, icon } from './dom'
+import { coinify, el, icon } from './dom'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
 import { cropsSection } from './views/cropsView'
@@ -45,6 +45,7 @@ export function mountPage(): HTMLElement[] {
   const content = document.getElementById(ID.content)!
   const sections = buildSections()
   content.replaceChildren(...sections)
+  coinify(content)
   document.getElementById(ID.index)!.replaceChildren(...indexChips(sections))
   return sections
 }
