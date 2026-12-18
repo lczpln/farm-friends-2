@@ -44,7 +44,7 @@ export function coinify(root: ParentNode): void {
       parts.push(
         el(
           'span',
-          { class: 'sem-quebra' },
+          { class: 'wk-preco' },
           match[1],
           icon('moeda', 'wk-moeda'),
           el('span', { class: 'wk-so-leitor' }, ' réis'),
