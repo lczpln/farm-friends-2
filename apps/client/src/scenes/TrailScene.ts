@@ -8,6 +8,7 @@ import {
   readGround,
   TRAIL_GATE_KIND,
   TRAIL_MAP,
+  tileToWorld,
   vec2,
   wildSheetOf,
   worldToTile,
@@ -34,7 +35,7 @@ import { ACTION, type ActionId } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
-import { PAPER_PANEL_KEY } from '../constants/ui'
+import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
@@ -64,6 +65,7 @@ import { PlayerStore } from '../state/PlayerStore'
 import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateTags } from '../trail/GateTags'
+import { HomePin } from '../trail/HomePin'
 import { TrailSkies } from '../trail/TrailSkies'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
@@ -115,6 +117,7 @@ export class TrailScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
+  private homePin: HomePin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -248,8 +251,14 @@ export class TrailScene extends Phaser.Scene {
     this.lighting.carry(this.player.sprite)
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
-    this.gateTags = new GateTags(this, this.map)
-    this.biomeSigns = new BiomeSignWatch(this, this.map, this.skies!, () => isDaytime(this.lighting.hour.minute))
+    this.gateTags = new GateTags(this, this.map, this.gates)
+    this.biomeSigns = new BiomeSignWatch(
+      this,
+      this.map,
+      this.skies!,
+      () => isDaytime(this.lighting.hour.minute),
+      (id) => this.audio.play(id),
+    )
     this.reporter = new PositionReporter(room)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
@@ -323,6 +332,20 @@ export class TrailScene extends Phaser.Scene {
         walker.recentre()
       },
     )
+    const home = this.map.doors.find((door) => door.name === TRAIL_MAP.homeDoor)
+    if (home) {
+      const gate = doorCentre(home)
+      const foot = tileToWorld(gate.x, gate.y, vec2())
+      this.homePin = new HomePin(
+        this,
+        foot,
+        () => ({ top: this.hud.bottom, bottom: this.bag.buttonTop }),
+        () => {
+          this.audio.play(SOUND.tap)
+          walker.lookAt(foot.x, foot.y)
+        },
+      )
+    }
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -382,10 +405,13 @@ export class TrailScene extends Phaser.Scene {
   private step(deltaMs: number): void {
     this.walker!.update(deltaMs)
     this.farmerPin.update(this.time.now)
+    this.homePin?.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.gateTags.update(this.player.position, this.bubbles.isOpen)
+    const pin = this.homePin?.centre()
+    const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
+    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, keepClear)
     this.biomeSigns.update(this.player.position, this.time.now)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)
@@ -395,7 +421,12 @@ export class TrailScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.gifts.owns(o) || this.farmerPin.owns(o),
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.gifts.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.homePin?.owns(o) === true,
     )
   }
 

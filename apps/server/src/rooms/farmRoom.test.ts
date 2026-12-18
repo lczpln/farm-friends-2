@@ -224,7 +224,13 @@ beforeAll(async () => {
   })
   registerVillageRoomRoute(app, { auth, accounts, store, rooms })
   registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
-  const trails = new TrailService({ db, store, friends, now: () => Date.now() + clockShiftMs })
+  const trails = new TrailService({
+    db,
+    store,
+    friends,
+    now: () => Date.now() + clockShiftMs,
+    isOnline: (id) => notices.isConnected(id),
+  })
   registerTrailRoomRoute(app, { auth, accounts, store, rooms, trails })
   url = await app.listen({ port: 0, host: '127.0.0.1' })
   stop = async () => {
