@@ -60,6 +60,11 @@ export function table(
   return el(
     'div',
     { class: 'wk-rolar' },
-    el('table', { class: options.compact ? 'wk-compacta' : options.stack ? 'wk-empilha' : undefined }, el('thead', {}, header), el('tbody', {}, ...body)),
+    el(
+      'table',
+      { class: options.compact ? 'wk-compacta' : options.stack ? 'wk-empilha' : undefined },
+      el('thead', {}, header),
+      el('tbody', {}, ...body),
+    ),
   )
 }
