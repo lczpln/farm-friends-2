@@ -185,9 +185,9 @@ export class FarmFeel {
 
   /** The server counted a tree into (or out of) the forest: a leaf label rises under the tree's foot, no sound of its own. */
   private forestChanged(event: FeedbackEvents['forestChanged']): void {
-    const label = event.change > 0 ? FOREST_LABEL.planted : FOREST_LABEL.felled
+    const text = event.change > 0 ? FOREST_LABEL.planted : FOREST_LABEL.felled
     const foot = { x: event.screenX, y: event.screenY + FOREST_LABEL.dropPx }
-    this.parts.labels.rise(label.text, foot, undefined, FLOAT_LABEL.riseMs, label.tint)
+    this.parts.labels.rise(text, foot, FOREST_LABEL.icon, FLOAT_LABEL.riseMs)
   }
 
   /** The last drops: a low sputter and "Regador vazio" over the farmer. */
