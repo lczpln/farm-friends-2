@@ -1,10 +1,10 @@
 {
- "id": "hud-tempo-papel",
- "label": "HUD: papel do painel do tempo",
+ "id": "hud-tempo-papel-0",
+ "label": "HUD: papel do painel do tempo (0 linhas duplas)",
  "mode": "screen",
  "size": [
   624,
-  544
+  464
  ],
  "layers": [
   "fundo"

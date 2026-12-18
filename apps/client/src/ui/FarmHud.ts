@@ -132,7 +132,6 @@ export class FarmHud {
     this.weather = new WeatherPanel(
       scene,
       () => ({
-        clockX: this.clock.centre().x - WEATHER_PANEL.strapLeftOfClock,
         right: this.scene.scale.width - HUD_MARGIN,
         top: this.bottom + WEATHER_PANEL.belowHud,
       }),

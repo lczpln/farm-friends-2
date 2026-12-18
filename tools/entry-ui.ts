@@ -27,8 +27,10 @@ import {
   MENU_SHEET_ART,
   menuPaperSize,
   menuXpBarSize,
-  WEATHER_SCENE,
   WEATHER_SHEET_ART,
+  WEATHER_TWO_LINE_COUNTS,
+  weatherFrameScene,
+  weatherPaperScene,
   weatherPaperSize,
   NOTICE_ART,
   NOTICE_SCENE,
@@ -174,20 +176,27 @@ function menuSheetWidgets(): Record<string, Widget> {
   }
 }
 
-/** The weather panel under the clock (#306): its wood frame and paper (it hangs from the menu's strap). */
+/** The weather panel under the clock (#306): a wood frame and paper per count of two-line rows. */
 function weatherSheetWidgets(): Record<string, Widget> {
-  const paper = weatherPaperSize()
   const border = WEATHER_SHEET_ART.border * 2
-  return {
-    [WEATHER_SCENE.frame]: {
-      label: 'moldura de tábua do painel do tempo',
+  const widgets: Record<string, Widget> = {}
+  for (const count of WEATHER_TWO_LINE_COUNTS) {
+    const paper = weatherPaperSize(count)
+    widgets[weatherFrameScene(count)] = {
+      label: `moldura de tábua do painel do tempo (${count} linhas duplas)`,
       material: WOOD,
       preset: 'HUD',
       w: paper.w + border,
       h: paper.h + border,
-    },
-    [WEATHER_SCENE.paper]: { label: 'papel do painel do tempo', material: PAPER, preset: 'Etiqueta', ...paper },
+    }
+    widgets[weatherPaperScene(count)] = {
+      label: `papel do painel do tempo (${count} linhas duplas)`,
+      material: PAPER,
+      preset: 'Etiqueta',
+      ...paper,
+    }
   }
+  return widgets
 }
 
 /** The friends sheet (#165): its wood frame and paper, the name slot and the Pedir button. */

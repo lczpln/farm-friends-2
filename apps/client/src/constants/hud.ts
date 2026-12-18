@@ -352,13 +352,11 @@ export const WEATHER_PANEL = {
   icon: atDensity(WEATHER_SHEET_ART.icon),
   gap: atDensity(WEATHER_SHEET_ART.gap),
   line: atDensity(WEATHER_SHEET_ART.line),
-  /** Each instrument's height, top to bottom. */
-  rowHeights: WEATHER_SHEET_ART.rowLines.map((lines) => atDensity(weatherRowHeight(lines))),
+  /** An instrument's height by the lines it reads. */
+  rowHeight: (lines: number) => atDensity(weatherRowHeight(lines)),
   rowGap: atDensity(WEATHER_SHEET_ART.rowGap),
-  /** Space between the clock's bottom and the panel's top. */
-  belowHud: atDensity(6),
-  /** The strap hangs left of the clock's middle, clear of the sheet's X at the frame's corner (critic r1). */
-  strapLeftOfClock: atDensity(7),
+  /** Space between the clock's bottom and the panel's top (no strap: the clock stays under the dim, critic r2). */
+  belowHud: atDensity(4),
   dimAlpha: 0.5,
   /**
    * A line whose instrument the farm does not have yet (critic r1): its icon faint, its name a little lighter, the
@@ -374,7 +372,6 @@ export const WEATHER_PANEL = {
 /** The panel's draw order (added to UI_DEPTH): the menu's, so it sits over the HUD and the bag. */
 export const WEATHER_LAYER = {
   dim: MENU_LAYER.dim,
-  strap: MENU_LAYER.strap,
   frame: MENU_LAYER.frame,
   paper: MENU_LAYER.paper,
   content: MENU_LAYER.content,

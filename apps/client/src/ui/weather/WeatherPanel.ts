@@ -1,32 +1,31 @@
 import type Phaser from 'phaser'
 import { WEATHER_INSTRUMENTS } from '@ff2/shared'
 import { SOUND } from '../../constants/audio'
-import { MENU_SCENE, WEATHER_SCENE, WEATHER_SHEET_ART } from '../../constants/entryArt'
+import { WEATHER_SHEET_ART, weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
 import { WEATHER_LAYER, WEATHER_PANEL } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { WoodSheet } from '../kit/WoodSheet'
 import { WeatherRow } from './WeatherRow'
 import { weatherLines, type WeatherPanelInput } from './weatherLines'
 
-/** Where the panel hangs: its strap under the clock, its right edge at the HUD's. */
+/** Where the panel hangs: under the clock, its right edge at the HUD's. */
 export interface WeatherPanelAnchor {
-  clockX: number
   right: number
   top: number
 }
 
 /**
- * The weather panel a tap on the HUD clock drops (#306, owner 2026-12-16): a wood sheet hung from the clock by a wood
- * strap, as the menu hangs from the medal, with one row per weather instrument (ui/weather/weatherLines). Instruments
- * the farm does not have yet are faint rows with a padlock and the Nível that opens them, so the panel shows what is
- * coming.
+ * The weather panel a tap on the HUD clock drops (#306, owner 2026-12-16): a wood sheet that drops under the clock as
+ * the menu drops from the medal, with one row per weather instrument (ui/weather/weatherLines). Instruments the farm
+ * does not have yet are faint one-line rows with a padlock and the Nível that opens them, so the panel shows what is
+ * coming; the sheet is drawn per count of two-line rows, so it always fits them.
  */
 export class WeatherPanel {
   private readonly sheet: WoodSheet
-  private readonly strap: Phaser.GameObjects.Image
   private readonly rows: WeatherRow[]
   private readonly dividers: Phaser.GameObjects.Rectangle[]
-  private anchor: WeatherPanelAnchor = { clockX: 0, right: 0, top: 0 }
+  /** Each row's lines as shown now. */
+  private lineCounts: number[] = []
 
   constructor(
     scene: Phaser.Scene,
@@ -36,8 +35,8 @@ export class WeatherPanel {
   ) {
     this.sheet = new WoodSheet(scene, {
       layers: WEATHER_LAYER,
-      frameKey: WEATHER_SCENE.frame,
-      paperKey: WEATHER_SCENE.paper,
+      frameKey: weatherFrameScene(0),
+      paperKey: weatherPaperScene(0),
       border: WEATHER_PANEL.border,
       from: 'above',
       dimAlpha: WEATHER_PANEL.dimAlpha,
@@ -45,11 +44,6 @@ export class WeatherPanel {
       onClose: () => this.play(SOUND.close),
       onHidden: () => this.setContentVisible(false),
     })
-    this.strap = scene.add
-      .image(0, 0, MENU_SCENE.strap)
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + WEATHER_LAYER.strap)
     this.rows = WEATHER_INSTRUMENTS.map(
       (instrument, index) => new WeatherRow(scene, instrument, WEATHER_SHEET_ART.rowLines[index] ?? 1),
     )
@@ -90,9 +84,8 @@ export class WeatherPanel {
     if (this.isOpen) return
     this.refresh()
     this.setContentVisible(true)
-    this.anchor = this.place()
-    const width = this.sheet.frame.width
-    this.sheet.show({ x: this.anchor.right - width, y: this.anchor.top })
+    const anchor = this.place()
+    this.sheet.show({ x: anchor.right - this.sheet.frame.width, y: anchor.top })
     this.play(SOUND.open)
   }
 
@@ -104,6 +97,9 @@ export class WeatherPanel {
   refresh(): void {
     const lines = weatherLines(this.read())
     lines.forEach((line, index) => this.rows[index]?.show(line))
+    this.lineCounts = lines.map((line) => line.texts.length)
+    const twoLines = this.lineCounts.filter((count) => count > 1).length
+    this.sheet.setPictures(weatherFrameScene(twoLines), weatherPaperScene(twoLines))
     if (this.isOpen) {
       for (const row of this.rows) row.setVisible(true)
       this.sheet.layout()
@@ -111,7 +107,6 @@ export class WeatherPanel {
   }
 
   private setContentVisible(visible: boolean): void {
-    this.strap.setVisible(visible)
     for (const row of this.rows) row.setVisible(visible)
     for (const divider of this.dividers) divider.setVisible(visible)
   }
@@ -120,8 +115,6 @@ export class WeatherPanel {
   private layout(x: number, y: number, alpha: number): void {
     const left = x + WEATHER_PANEL.border + WEATHER_PANEL.padding
     const right = x + this.sheet.frame.width - WEATHER_PANEL.border - WEATHER_PANEL.padding
-    // The strap runs from under the clock into the frame's top, so the sheet hangs from it.
-    this.strap.setPosition(this.anchor.clockX, y + WEATHER_PANEL.border).setAlpha(alpha)
     let top = y + WEATHER_PANEL.border + WEATHER_PANEL.padding
     this.rows.forEach((row, index) => {
       if (index > 0) {
@@ -133,7 +126,7 @@ export class WeatherPanel {
         top += WEATHER_PANEL.rowGap
       }
       row.setTopLeft(left, top, right, alpha)
-      top += WEATHER_PANEL.rowHeights[index] ?? 0
+      top += WEATHER_PANEL.rowHeight(this.lineCounts[index] ?? 1)
     })
   }
 }

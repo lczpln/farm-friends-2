@@ -159,7 +159,7 @@ export const WEATHER_SHEET_ART = {
   /** An instrument's lines are at least as tall as its icon, plus a little air. */
   rowMin: 18,
   rowGap: 4,
-  /** Text lines per instrument, top to bottom (thermometer, galo, barometer, rain gauge, hygrometer). */
+  /** Text lines per instrument it has, top to bottom (thermometer, galo, barometer, rain gauge, hygrometer). */
   rowLines: [1, 1, 1, 2, 2],
 } as const
 
@@ -169,20 +169,25 @@ export function weatherRowHeight(lines: number): number {
   return Math.max(a.rowMin, lines * a.line + a.rowGap)
 }
 
-/** The weather panel's paper, in density-1 art px. */
-export function weatherPaperSize(): { w: number; h: number } {
+/**
+ * How many of the panel's instruments read two lines: a locked one shows one line (critic r2), so the paper is drawn
+ * once per count and fits what it holds.
+ */
+export const WEATHER_TWO_LINE_COUNTS = [0, 1, 2] as const
+
+/** The weather panel's paper when `twoLines` of its rows read two lines, in density-1 art px. */
+export function weatherPaperSize(twoLines: number): { w: number; h: number } {
   const a = WEATHER_SHEET_ART
-  const rows = a.rowLines.reduce((sum, lines) => sum + weatherRowHeight(lines), 0)
+  const rowCount = a.rowLines.length
+  const rows = (rowCount - twoLines) * weatherRowHeight(1) + twoLines * weatherRowHeight(2)
   return {
     w: a.padding * 2 + a.icon + a.gap + a.letters * a.letterWidth,
-    h: a.padding * 2 + rows + (a.rowLines.length - 1) * a.rowGap,
+    h: a.padding * 2 + rows + (rowCount - 1) * a.rowGap,
   }
 }
 
-export const WEATHER_SCENE = {
-  frame: 'hud-tempo',
-  paper: 'hud-tempo-papel',
-} as const
+export const weatherFrameScene = (twoLines: number) => `hud-tempo-${twoLines}`
+export const weatherPaperScene = (twoLines: number) => `hud-tempo-papel-${twoLines}`
 
 /**
  * The friends sheet (#165, Lucas 2026-12-16): the Nível menu slides to it from its Amigos row. As wide as the menu; a
@@ -306,7 +311,7 @@ export const SCREEN_SCENE_IDS: readonly string[] = [
   ...Object.values(HUD_SCENE),
   ...Object.values(MENU_SCENE),
   ...Object.values(FRIENDS_SCENE),
-  ...Object.values(WEATHER_SCENE),
+  ...WEATHER_TWO_LINE_COUNTS.flatMap((count) => [weatherFrameScene(count), weatherPaperScene(count)]),
   ...Object.values(NOTICE_SCENE),
   DANILO_NOTE_SCENE,
   ...Object.values(LETTER_SCENE),
