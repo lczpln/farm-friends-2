@@ -67,6 +67,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `bau_abrir` / `bau_fechar` | The Baú chest by the house door: heavy lid creak; lid thud on a hollow box (#410) | v1 |
 | `porteira` | Farm gate (enter a friend's farm) | v1 |
 | `cerca_toc` | A garden fence board lands a cell out when the sign is paid (#139) | v1 |
+| `placa_desce` | The trail's biome sign drops on its cords (#337): cord swish, a knock where it stops at 0.4 s, soft cord creaks as it swings | v1, wired with #337 part 4 |
+| `placa_sobe` | The biome sign rises away | v1, wired with #337 part 4 |
 | `cavalo_trote_loop` | Riding (horse, decided) | later |
 | `deitar` | Going to bed / hammock | v1 |
 
@@ -99,6 +101,10 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `galhos` | Pick up twigs | v1 |
 | `picareta_1..3` | Pickaxe on rock | v1 |
 | `pedra_quebra` | Rock breaks | v1 |
+| `carrinho_sai` | The mine cart rolls out (#184): rail clacks speeding up over 400 ms (5 tiles, a joint every 0.35), fading as it leaves | v1 |
+| `carrinho_chega` | The cart rolls in: clacks slowing over 400 ms, growing nearer | v1 |
+| `carrinho_baque` | The cart stops: an iron tub thud and a chain rattle | v1 |
+| `tabuas_rangem` | A step at the boarded mine mouth (#184): the planks knock twice and creak, with `ui_negado` | v1 |
 | `martelo_1..2` | Repair, carpentry | v1 |
 | `serrote` | Workbench | v1 |
 | `bigorna_1..2` | Forge (care action: strike on time); also Dona Cida's tool upgrade beats (#170) and ore going in to smelt (#173), stand-in `picareta` until made on Lucas's Mac | v1 |
@@ -145,14 +151,20 @@ short). The client plays them at random near the animal, never in sync.
 
 ## Weather (`audio/clima.cx.js`)
 
-Driven by the weather model per cell (section 6a): volume follows rain rate and wind speed, so these are loops
-plus one-shots.
+Driven by the server's sky over the place (#309, client `audio/WeatherSounds`, levels from `audio/weatherMix`,
+tuning `WEATHER_AUDIO`): each loop eases to its level over 3 s; the place's ambience ducks to 40 % under full heavy
+rain. Farm and village alike (the roof only on the farm).
 
-| Id | Status |
-|---|---|
-| `chuva_fraca_loop` (garoa), `chuva_forte_loop`, `chuva_telhado_loop` (indoors / under the porch) | v1 |
-| `trovao_perto`, `trovao_longe` (play with a delay after the flash: farther = later, softer) | v1 |
-| `vento_fraco_loop`, `vento_forte_loop` (gusts; cold front) | v1 |
+| Id | When | Status |
+|---|---|---|
+| `chuva_fraca_loop` (garoa), `chuva_forte_loop` | Light rain from 0.2 mm/h (full at 1); heavy rain takes over from 2 to 6 mm/h | v1 |
+| `chuva_telhado_loop` | Rain on the farmhouse roof: full within 3 tiles of its foot, gone at 6 | v1 |
+| `trovao_perto`, `trovao_longe` | After each lightning flash (`Weather.onLightning`), 0.3 to 5 s later: near under 1.5 s, else far and softer the later it comes | v1 |
+| `vento_fraco_loop`, `vento_forte_loop` | Light wind from 6 km/h (full at 15); strong wind takes over from 20 to 40 km/h | v1 |
+| `sapos_loop` | Frogs at night while it rains and up to 2 h after (ambience bus) | v1 |
+| `poca_pisar_1..2` | A step on a puddle after rain (farm footsteps) | v1 |
+| `arvore_estala` | A storm fells a big wild tree (#305): the crack and the groan as it tips (~1.2 s) | v1, wired with #305 |
+| `tronco_baque` | The storm-felled trunk lands (on the tip's landing) | v1, wired with #305 |
 | `gotas` (drips after rain) | v1 |
 | `geada` (frost morning sparkle), `granizo` | later |
 
