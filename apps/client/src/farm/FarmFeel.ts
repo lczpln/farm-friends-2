@@ -103,7 +103,7 @@ export class FarmFeel {
         bag.pulseButton()
         audio.play(SOUND.itemIn)
       },
-      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1 },
+      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1, trail: event.trail },
     )
   }
 

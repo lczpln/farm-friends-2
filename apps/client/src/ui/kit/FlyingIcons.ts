@@ -21,7 +21,12 @@ export interface FlightLook {
   startScale?: number
   /** Waits this long before the first one leaves (ms); 0 when left out. */
   delayMs?: number
+  /** Leaves a short trail of fading dots for the eye to follow (a small thing off the floor, #181 critic). */
+  trail?: boolean
 }
+
+/** A flight's trail: this many dots, one each share of the way, smaller and fading. */
+const FLIGHT_TRAIL = { dots: 3, everyShare: 0.22, scale: 0.45, alpha: 0.7, fadeMs: 180 } as const
 
 export const DEFAULT_FLIGHT: FlightLook = { ms: FEEL.flyMs, arc: FEEL.flyArc, endScale: 1 }
 
@@ -59,6 +64,7 @@ export class FlyingIcons {
         .setAlpha(0)
         .setScale(look.startScale ?? 1)
       const flight = { t: 0 }
+      let dots = 0
       this.scene.tweens.add({
         targets: flight,
         t: 1,
@@ -72,6 +78,10 @@ export class FlyingIcons {
           const lift = Math.sin(flight.t * Math.PI) * look.arc
           icon.setScale(Phaser.Math.Linear(look.startScale ?? 1, look.endScale, flight.t))
           icon.setPosition(Math.round(x), Math.round(Phaser.Math.Linear(from.y, end.y, flight.t) - lift))
+          if (look.trail && dots < FLIGHT_TRAIL.dots && flight.t >= (dots + 1) * FLIGHT_TRAIL.everyShare) {
+            dots += 1
+            this.trailDot(frame, icon)
+          }
         },
         onComplete: () => {
           icon.setVisible(false)
@@ -80,6 +90,17 @@ export class FlyingIcons {
         },
       })
     }
+  }
+
+  /** A small copy of the flying icon left where it is, fading out. */
+  private trailDot(frame: string | number, icon: Phaser.GameObjects.Image): void {
+    const dot = this.scene.add
+      .image(icon.x, icon.y, ICONS_KEY, frame)
+      .setScrollFactor(0)
+      .setDepth(this.depth - 1)
+      .setScale(icon.scaleX * FLIGHT_TRAIL.scale)
+      .setAlpha(FLIGHT_TRAIL.alpha)
+    this.scene.tweens.add({ targets: dot, alpha: 0, duration: FLIGHT_TRAIL.fadeMs, onComplete: () => dot.destroy() })
   }
 
   private take(): Phaser.GameObjects.Image {

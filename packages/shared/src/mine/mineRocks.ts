@@ -119,7 +119,7 @@ export function hitMineRock(
   const levelsGained = addFarmXp(doc.progress, xp)
   fitEnergyBar(doc.energy, doc.progress.level, now)
 
-  const hits = countMineHit(doc.mine, floor, rock.id, now)
+  const hits = addMineHit(doc.mine, floor, rock.id, now)
   const hitsLeft = hitsToBreak(rock.ore) - hits
   if (hitsLeft > 0) return { rockId: rock.id, ore: rock.ore, broken: false, hitsLeft, drops: [], xp, levelsGained }
   const { min, max } = MINE_YIELD[rock.ore]
@@ -130,8 +130,11 @@ export function hitMineRock(
   return { rockId: rock.id, ore: rock.ore, broken: true, hitsLeft: 0, drops: [{ itemId, qty }], xp, levelsGained }
 }
 
-/** Adds one blow on a rock to the player's day (a new mine day starts empty); returns the blows so far today. */
-function countMineHit(state: MineDayState, floor: number, rockId: number, now: number): number {
+/**
+ * Adds one blow on a rock to the player's day (a new mine day starts empty); returns the blows so far today. The client
+ * mirrors its own blow with it until the server's answer brings the doc.
+ */
+export function addMineHit(state: MineDayState, floor: number, rockId: number, now: number): number {
   const today = mineDay(now)
   if (state.day !== today) {
     state.day = today

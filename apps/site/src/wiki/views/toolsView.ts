@@ -3,6 +3,7 @@ import {
   BAR_ITEM_NAMES,
   SMELT,
   BAR_OF_ORE,
+  GOLD_ORE_SELL_PRICE,
   VILLAGE_CLOSE_MINUTE,
   VILLAGE_OPEN_MINUTE,
   MINUTE_MS,
@@ -57,7 +58,7 @@ export function toolsSection(): HTMLElement {
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
       heading3(FORGE.barsTitle, 'barra-cobre'),
-      el('p', {}, FORGE.smelt(SMELT.oresPerBar, smelt)),
+      el('p', {}, FORGE.smelt(SMELT.oresPerBar, smelt, reis(GOLD_ORE_SELL_PRICE))),
     ),
   )
 }

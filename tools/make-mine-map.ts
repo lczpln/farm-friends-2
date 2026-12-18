@@ -56,10 +56,7 @@ interface MineFloorLayout {
   stair: readonly CellRect[]
 }
 
-/**
- * The cells the placeholder rocks of the mine room stand on until #181 draws the day's rocks (MINE_TEST_ROCKS, tiles
- * 8 to 11 across, 7 to 11 down): every band keeps them inside a rock zone.
- */
+/** The middle rock zone every band shares (the day's rocks are drawn in all rock zones, #181). */
 const TEST_ROCK_AREA: CellRect = { u0: 7, v0: 6, u1: 12, v1: 12 }
 
 const LAYOUTS: Readonly<Record<MineMapFile, MineFloorLayout>> = {

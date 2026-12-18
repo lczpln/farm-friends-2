@@ -1,6 +1,6 @@
 import { FISH, fishItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
-import { ORE_ITEM_IDS, ORE_ITEM_NAMES } from '../mine/ores'
+import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
 import { TREE_SEED } from './treeSeed'
 import { BAR_ITEM_IDS, BAR_ITEM_NAMES } from './bars'
@@ -46,7 +46,7 @@ items.set(TREE_SEED.id, {
 })
 
 for (const id of ORE_ITEM_IDS) {
-  items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: 0 })
+  items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: ORE_SELL_PRICE[id] ?? 0 })
 }
 for (const id of BAR_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: 0 })
@@ -89,7 +89,9 @@ export function itemInfo(id: string): ItemInfo | undefined {
 /** Whether the shipping box takes this item. */
 export function isSellableItem(id: string): boolean {
   const info = items.get(id)
-  return info !== undefined && SELLABLE_KINDS.includes(info.kind)
+  if (info === undefined) return false
+  // Ores sell only when they have a price (gold in the beta, #181); the rest go to bars.
+  return SELLABLE_KINDS.includes(info.kind) || (info.kind === ITEM_KIND.ore && info.sellPrice > 0)
 }
 
 /** Seeds a player of this level can buy and plant, in ladder order. */

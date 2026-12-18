@@ -37,7 +37,7 @@ export function mineSection(): HTMLElement {
       bullets([
         MINE.open(facts.openLevel),
         MINE.floors(facts.floors, facts.floorsPerBand, facts.cartStops.join(', ')),
-        MINE.rocks(facts.rocks.small, facts.rocks.big, facts.hits.small, facts.hits.big),
+        MINE.rocks(facts.rocks, facts.hits.small, facts.hits.big),
         MINE.reset(facts.rerollHour),
         MINE.energy(facts.energyPerHit),
         MINE.passage(facts.passage.hits, facts.passage.energyPerHit),
