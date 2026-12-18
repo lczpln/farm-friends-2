@@ -19,7 +19,7 @@ export const UNLOCK = {
   silo: 'silo',
   bancada: 'bancada',
   celeiro: 'celeiro',
-  cerca: 'cerca',
+  casinha: 'casinha',
 } as const
 export type UnlockId = (typeof UNLOCK)[keyof typeof UNLOCK]
 export const UNLOCK_IDS: readonly UnlockId[] = Object.values(UNLOCK)

@@ -98,7 +98,7 @@ export const UNLOCK_ICON: Readonly<Record<UnlockId, string>> = {
   [UNLOCK.silo]: 'desbloqueio-silo',
   [UNLOCK.bancada]: 'desbloqueio-bancada',
   [UNLOCK.celeiro]: 'desbloqueio-celeiro',
-  [UNLOCK.cerca]: 'cerca',
+  [UNLOCK.casinha]: 'casa',
 }
 
 /**
@@ -130,5 +130,5 @@ export const UNLOCK_NEWS: Readonly<Record<UnlockId, string>> = {
   [UNLOCK.silo]: 'já dá pra construir o silo',
   [UNLOCK.bancada]: 'já dá pra fazer a bancada',
   [UNLOCK.celeiro]: 'já dá pra construir o celeiro',
-  [UNLOCK.cerca]: 'já dá pra consertar a cerca',
+  [UNLOCK.casinha]: 'já dá pra consertar a casinha do cachorro',
 }

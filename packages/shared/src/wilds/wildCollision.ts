@@ -2,6 +2,7 @@ import type { CollisionGrid } from '../collision/CollisionGrid'
 import type { GroundPolygon } from '../collision/polygon'
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import type { WildPlace } from '../player/PlayerDoc'
+import { BRIDGE_ZONE_KIND } from '../repairs/repairPieces'
 
 /**
  * Where a wild piece stands now: gone (cleared away), or at the map's own spot (`at` null) or a place the doc chose;
@@ -15,7 +16,8 @@ export type WildStanding = { cleared: true } | { cleared: false; at: WildPlace |
  * keeps the tree's footprint and weeds block nothing, so only clearing and moving change it.
  *
  * Things that grew by themselves (#147) block their footprints too (`grown`, from grownPieces), and so does the garden
- * fence at the doc's size (`fence`, from gardenFencePieces, #139).
+ * fence at the doc's size (`fence`, from gardenFencePieces, #139). The bridge's deck (zones of `BRIDGE_ZONE_KIND`) is
+ * water the farmer crosses only once the bridge is repaired (#272): blocked unless `bridgeOpen`.
  *
  * Blocks `grid` again from the map: call on loading a farm and after a cut leaves clear ground, a piece moves or
  * something grows (the server from the doc, a visitor's screen from the room).
@@ -26,9 +28,11 @@ export function blockFarmGround(
   standing: (piece: MapPiece) => WildStanding,
   grown: readonly MapPiece[] = [],
   fence: readonly GroundPolygon[] = [],
+  bridgeOpen = false,
 ): void {
   grid.clear()
   for (const area of map.blockers) grid.blockPolygon(area)
+  if (!bridgeOpen) for (const zone of map.zones) if (zone.kind === BRIDGE_ZONE_KIND) grid.blockPolygon(zone.area)
   for (const piece of map.pieces) {
     if (piece.footprint.length === 0) continue
     const state = standing(piece)

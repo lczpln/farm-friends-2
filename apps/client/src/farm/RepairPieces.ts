@@ -1,0 +1,98 @@
+import { repairFrame, repairOfFrame, type GameMap, type MapPiece, type RepairId, type RepairsView } from '@ff2/shared'
+import type Phaser from 'phaser'
+import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { REPAIR_TARGET_PREFIX } from '../constants/interaction'
+import { REPAIR_ICON, REPAIR_NAME } from '../constants/carpentry'
+import type { BubbleCaption } from '../interaction/Interactable'
+import type { ScreenPoint } from '../ui/kit/FlyingIcons'
+import type { RepairNote } from '../ui/repair/RepairNote'
+import type { GroundShadows } from '../world/GroundShadows'
+import { shadowStampOf } from '../world/PieceLayer'
+import { pieceNameOf } from '../world/pieceName'
+import { repairCardOf, type RepairReader } from './repairCard'
+
+/** What the repair pieces need from the farm scene. */
+export interface RepairPiecesParts {
+  map: GameMap
+  pieceImages: readonly Phaser.GameObjects.Image[]
+  shadows: GroundShadows
+  /** The farm's repairs now: the owner's doc, or the room's view for a visitor. */
+  view: () => RepairsView
+  /** A piece joins the things one taps under its repair's own target. */
+  tappable: (piece: MapPiece, image: Phaser.GameObjects.Image, target: string) => void
+  /** The ground blocks again (a mended bridge opens its deck). */
+  reblock: () => void
+  /** Who looks: the owner with their Nível, or a visitor. */
+  reader: () => RepairReader
+  note: RepairNote
+  toScreen: (world: { x: number; y: number }) => ScreenPoint
+}
+
+/** One repair piece on the map: its image and the repair it belongs to. */
+interface RepairPiece {
+  repair: RepairId
+  piece: MapPiece
+  image: Phaser.GameObjects.Image
+}
+
+/**
+ * Tio Cedinho's repairs standing on the farm (#272): each broken piece the map carries is drawn at the level the farm
+ * reached (broken, or mended once his job is done; the swap's show is #274) and takes taps under `repair:<id>`, whose
+ * bubble opens the piece's paper. The owner's doc and a visitor's room view both feed it.
+ */
+export class RepairPieces {
+  private readonly pieces: RepairPiece[] = []
+  private shownLevels: string | null = null
+
+  constructor(private readonly parts: RepairPiecesParts) {
+    parts.map.pieces.forEach((piece, index) => {
+      const image = parts.pieceImages[index]
+      const repair = image ? repairOfFrame(pieceNameOf(image)) : undefined
+      if (!image || !repair) return
+      this.pieces.push({ repair, piece, image })
+      parts.tappable(piece, image, `${REPAIR_TARGET_PREFIX}${repair}`)
+    })
+    this.sync()
+  }
+
+  /** The repair a tap target names, or undefined. */
+  static repairOfTarget(target: string): RepairId | undefined {
+    if (!target.startsWith(REPAIR_TARGET_PREFIX)) return undefined
+    return target.slice(REPAIR_TARGET_PREFIX.length) as RepairId
+  }
+
+  /** The image of a repair's piece (the paper opens over it). */
+  imageOf(repair: RepairId): Phaser.GameObjects.Image | undefined {
+    return this.pieces.find((candidate) => candidate.repair === repair)?.image
+  }
+
+  /** The piece's bubble: its own icon and its name under it. */
+  bubbleOf(repair: RepairId): { caption: BubbleCaption; iconId: string } {
+    return { caption: { text: REPAIR_NAME[repair] }, iconId: REPAIR_ICON[repair] }
+  }
+
+  /** Its bubble was chosen: the paper opens over the piece. */
+  open(repair: RepairId): void {
+    const image = this.imageOf(repair)
+    if (!image) return
+    const top = this.parts.toScreen({ x: image.x, y: image.y - image.displayHeight * image.originY })
+    this.parts.note.show(repairCardOf(repair, this.parts.view(), this.parts.reader()), top)
+  }
+
+  /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
+  sync(): void {
+    const levels = this.parts.view().levels
+    const key = JSON.stringify(levels)
+    if (key === this.shownLevels) return
+    const first = this.shownLevels === null
+    this.shownLevels = key
+    const atlas = this.parts.pieceImages[0]?.scene.textures.get(PIECES_ATLAS_KEY)
+    for (const { repair, piece, image } of this.pieces) {
+      const frame = repairFrame(repair, levels[repair] ?? 0)
+      if (!frame || frame === pieceNameOf(image)) continue
+      image.setFrame(frame).setName(frame)
+      if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
+    }
+    if (!first) this.parts.reblock()
+  }
+}

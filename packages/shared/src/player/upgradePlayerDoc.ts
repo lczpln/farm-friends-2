@@ -109,12 +109,19 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   }),
 }
 
+/**
+ * Repairs renamed since version 23: the fence repair is the doghouse now (Lucas 2026-12-18, #272). No later doc can hold
+ * the old id: nothing ordered a repair before the carpentry (#273) shipped with the new one.
+ */
+const RENAMED_REPAIRS: Readonly<Record<string, string>> = { cerca: 'casinha' }
+
 /** The repairs of a version 23 doc as levels and jobs: only the repairs that exist today are kept. */
 function upgradeRepairs(doc: Record<string, unknown>): Record<string, unknown> {
   const old = doc.repairs as Record<string, { status: string; finishesAt?: number }>
   const repairs: Record<string, number> = {}
   const builds = [...(doc.builds as Record<string, unknown>[])]
-  for (const [id, state] of Object.entries(old)) {
+  for (const [oldId, state] of Object.entries(old)) {
+    const id = RENAMED_REPAIRS[oldId] ?? oldId
     if (!(REPAIR_IDS as readonly string[]).includes(id)) continue
     if (state.status === 'done') repairs[id] = 1
     else if (builds.length === 0) {

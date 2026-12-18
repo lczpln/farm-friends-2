@@ -1,0 +1,78 @@
+{
+ "id": "estufa",
+ "label": "estufa (consertar)",
+ "note": "Repair target (#278, #272): the farm's glass house, about 3x3 tiles (Blender, art/models/estufa.py). Quebrada (panes missing and cracked, the ridge sagging, the door hanging, weeds) and Restaurada (every pane whole); interiors, crop silhouettes and the larger levels come with #278.",
+ "glb": {
+  "file": "models/estufa-restaurada.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Restaurada": {},
+  "Quebrada": {
+   "glb": {
+    "file": "models/estufa-quebrada.glb"
+   }
+  }
+ },
+ "materials": {
+  "pedra": {
+   "material": "pedra-base"
+  },
+  "madeira": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "vidro": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia+1",
+    "amplitude": 0.03
+   }
+  },
+  "vidro-rachado": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia-1",
+    "amplitude": 0.06
+   }
+  },
+  "terra": {
+   "material": "terra"
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "vidro-sujo": {
+   "material": "plain",
+   "values": {
+    "color": "@ardosia",
+    "amplitude": 0.05
+   }
+  },
+  "brilho": {
+   "material": "plain",
+   "values": {
+    "color": "@agua-brilho+1",
+    "amplitude": 0
+   }
+  },
+  "trinca": {
+   "material": "plain",
+   "values": {
+    "color": "@contorno+2",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

@@ -1,0 +1,59 @@
+{
+ "id": "engenho",
+ "label": "engenho (consertar)",
+ "note": "Repair target (#278, #272): the farm's small sugar mill (Blender, art/models/engenho.py). Quebrada only in the beta: the frame leaning, one roller fallen out, the sweep arm down, the copper pan tipped off a cold brick stove, dry cane, weeds; the repaired look comes with #269.",
+ "glb": {
+  "file": "models/engenho-quebrado.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Quebrada": {}
+ },
+ "materials": {
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "ferro": {
+   "material": "@ferro"
+  },
+  "tijolo": {
+   "material": "tijolo-chamine"
+  },
+  "cobre": {
+   "material": "plain",
+   "values": {
+    "color": "@laranja-1",
+    "amplitude": 0.04
+   }
+  },
+  "cana": {
+   "material": "plain",
+   "values": {
+    "color": "@grama+1",
+    "amplitude": 0.06
+   }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

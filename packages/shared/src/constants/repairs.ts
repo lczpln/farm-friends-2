@@ -5,7 +5,7 @@
  */
 
 export const REPAIR_ID = {
-  cerca: 'cerca',
+  casinha: 'casinha',
   ponte: 'ponte',
   monjolo: 'monjolo',
   forno: 'forno',
@@ -56,7 +56,7 @@ const level = (
 
 /** Level 1 is the repair; the estufa and the bica have levels 2 and 3 (upgrades). */
 export const REPAIRS: Readonly<Record<RepairId, readonly RepairLevel[]>> = {
-  cerca: [level(8, 3_500, 30, 0, 2, REPAIR_UNLOCK.dog)],
+  casinha: [level(8, 3_500, 30, 0, 2, REPAIR_UNLOCK.dog)],
   ponte: [level(18, 44_000, 50, 40, 8, REPAIR_UNLOCK.riverRoad)],
   monjolo: [level(13, 18_000, 40, 60, 4, REPAIR_UNLOCK.soon)],
   forno: [level(16, 30_000, 30, 100, 6, REPAIR_UNLOCK.soon)],

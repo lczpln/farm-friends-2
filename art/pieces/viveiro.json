@@ -1,0 +1,67 @@
+{
+ "id": "viveiro",
+ "label": "viveiro (consertar)",
+ "note": "Repair target (#278, #272): the farm's tree nursery, seedling benches under a shade cloth (Blender, art/models/viveiro.py). Quebrada only in the beta: the cloth torn, a post snapped, one bench down with its pots tipped, the seedlings dry; the repaired look comes with #269.",
+ "glb": {
+  "file": "models/viveiro-quebrado.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Quebrada": {}
+ },
+ "materials": {
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "sombrite": {
+   "material": "plain",
+   "values": {
+    "color": "@pinho-1",
+    "amplitude": 0.08
+   }
+  },
+  "vaso": {
+   "material": "plain",
+   "values": {
+    "color": "@laranja-1",
+    "amplitude": 0.05
+   }
+  },
+  "muda": {
+   "material": "plain",
+   "values": {
+    "color": "@grama+1",
+    "amplitude": 0.05
+   }
+  },
+  "seco": {
+   "material": "plain",
+   "values": {
+    "color": "@palha-2",
+    "amplitude": 0.05
+   }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

@@ -67,6 +67,23 @@ const STREAM_LINE: readonly (readonly [number, number, number])[] = [
   [6.5, 33, 1.3],
   [6.5, 37, 1.3],
 ]
+/**
+ * The repair targets of Tio Cedinho's carpentry (#271, #272, art #278) in their broken look, on free grass away from the
+ * garden and the path; the farm swaps each to the doc's level. The fallen doghouse beside the farmhouse (the first
+ * repair, Lucas 2026-12-18: mending it brings the dog), the bica along the garden's back edge (its channel grows along
+ * u), the estufa south of the field road, the rest round the yard and east, clear of the rio farm's stream too. The
+ * bridge is not on the map yet (Lucas 2026-12-18): #275 places it with the Rio da estrada it leads to.
+ */
+const BROKEN_PIECES: readonly Placed[] = [
+  ['casinha-cachorro_quebrada', 8.6, 14.8],
+  ['bica_quebrada', 17, 14.4],
+  ['estufa_quebrada', 19.5, 30],
+  ['forno_quebrada', 30, 8.4],
+  ['monjolo_quebrada', 13.5, 5],
+  ['engenho_quebrada', 24.8, 12.6],
+  ['viveiro_quebrada', 30.6, 33],
+]
+
 /** Trees on the stream's far side, so the camera sees woods beyond the water, not the map's edge (rio farms only). */
 const FAR_BANK_GREENERY: readonly Placed[] = [
   ['pinheiro', 2.5, 16.5],
@@ -425,13 +442,18 @@ function bankDecor(water: readonly [number, number][], others: readonly Placed[]
   return decor
 }
 
+/**
+ * Writes one farm map. Piece ids are kept: the doc keys wild things by them, so a piece standing today keeps its place
+ * in the list and new pieces (the repairs') go last.
+ */
 function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   const ground = layGround(water)
   const map = new TiledMapWriter(ground, `farm (${file}) written by tools/make-farm-map.ts`)
   const greenery = water.length ? [...GREENERY, ...FAR_BANK_GREENERY] : GREENERY
   const standing = [...YARD, ...greenery, ...CLEARABLES].filter(clearOfWater(water))
   const bank = bankDecor(water, standing)
-  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decorPieces(ground, [...standing, ...bank])])
+  const decor = decorPieces(ground, [...standing, ...bank, ...BROKEN_PIECES])
+  map.addPieces([...standing, ...GATE_PIECES, ...bank, ...decor, ...BROKEN_PIECES])
   for (const run of rowRuns(water)) {
     map.addCollision(run)
     map.addZone(STREAM_NAME, ZONE_KIND.water, run)

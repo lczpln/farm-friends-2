@@ -44,9 +44,9 @@ const RIPEN_OFFSET_MS = HOUR_MS
 const FARM_GATE = { near: [12, 33], door: [12, 35.5] } as const
 /** A morning hour, when Tio Cedinho stands at his carpentry (the village opens 05-19 Brasília). */
 const CARPENTRY_HOUR = 10
-/** The cerca's first level (#271); the player starts with a little more réis than it costs. */
-const CERCA = REPAIRS.cerca[0]!
-const CARPENTRY_REIS = CERCA.reis + 500
+/** The doghouse's first level (#271); the player starts with a little more réis than it costs. */
+const CASINHA = REPAIRS.casinha[0]!
+const CARPENTRY_REIS = CASINHA.reis + 500
 /** Tap a figure on its body, above the foot (CSS px). */
 const ABOVE_FOOT_PX = 24
 /** The village trip and Tio's walk: like the village spec, well past test.slow() on CI. */
@@ -202,7 +202,7 @@ test("dev: Tio Cedinho's tour walks a new farmer from sowing to the first sale, 
   }
 })
 
-test("dev: Tio Cedinho takes the cerca's repair at his carpentry: the réis and wood leave and he says so (#273)", async ({
+test("dev: Tio Cedinho takes the doghouse's repair at his carpentry: the réis and wood leave and he says so (#273)", async ({
   newFarmer,
 }) => {
   test.setTimeout(CARPENTRY_TEST_TIMEOUT_MS)
@@ -212,7 +212,7 @@ test("dev: Tio Cedinho takes the cerca's repair at his carpentry: the réis and 
     expect(await setClockOffset(owner, offsetToBrazilHour(CARPENTRY_HOUR))).toBe(200)
     const errors = await openGame(
       owner,
-      `${startingAt(FARM_GATE.near[0], FARM_GATE.near[1])}&nivel=${CERCA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CERCA.wood}`,
+      `${startingAt(FARM_GATE.near[0], FARM_GATE.near[1])}&nivel=${CASINHA.nivel}&reis=${CARPENTRY_REIS}&bolsa=lenha:${CASINHA.wood}`,
     )
     await goThroughGate(owner, FARM_GATE.near, FARM_GATE.door)
     await sceneIs(owner, 'trail')
@@ -222,7 +222,7 @@ test("dev: Tio Cedinho takes the cerca's repair at his carpentry: the réis and 
     await sceneIs(owner, 'village')
     await owner.waitForFunction(() => window.__ff2world!.npcs().some((npc) => npc.name === 'Tio Cedinho'))
 
-    // Beside Tio, a tap on him offers Consertos; the carpentry sheet opens on the cerca.
+    // Beside Tio, a tap on him offers Consertos; the carpentry sheet opens on the doghouse.
     const tio = (await owner.evaluate(() => window.__ff2world!.npcs())).find((npc) => npc.name === 'Tio Cedinho')!
     await walkTo(owner, tio.u + 1, tio.v + 1)
     await cameraSettled(owner)
@@ -232,12 +232,14 @@ test("dev: Tio Cedinho takes the cerca's repair at his carpentry: the réis and 
     const index = (await owner.evaluate(() => window.__ff2world!.bubbleActions())).indexOf('repairs')
     const repairs = await stillOnPage(owner, () => owner.evaluate((i) => window.__ff2world!.bubblesOnPage()[i]!, index))
     await owner.mouse.click(repairs.x, repairs.y)
-    await owner.waitForFunction(() => window.__ff2world!.repairButtonOnPage('cerca') !== null)
-    const plank = await stillOnPage(owner, () => owner.evaluate(() => window.__ff2world!.repairButtonOnPage('cerca')!))
+    await owner.waitForFunction(() => window.__ff2world!.repairButtonOnPage('casinha') !== null)
+    const plank = await stillOnPage(owner, () =>
+      owner.evaluate(() => window.__ff2world!.repairButtonOnPage('casinha')!),
+    )
     await owner.mouse.click(plank.x, plank.y)
 
     // The server takes the job: the price and the wood leave, one build runs, and Tio says one of his lines.
-    await owner.waitForFunction((reis) => window.__ff2world!.reis() === reis, CARPENTRY_REIS - CERCA.reis)
+    await owner.waitForFunction((reis) => window.__ff2world!.reis() === reis, CARPENTRY_REIS - CASINHA.reis)
     const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
     const line = (await spoken.jsonValue())!
     expect(line.npc).toBe('cedinho')

@@ -1122,7 +1122,7 @@ describe('farm room', () => {
       const visitor = await newFarmer('Vizinha', 'Sítio da Vizinha')
       const doc = store.getPlayer(owner.id)!
       const well = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.well)!
-      const spot = { x: 20, y: 28.5 }
+      const spot = { x: 23, y: 32.5 }
       doc.location = { mapId: 'farm', ...spot }
       const refusals: string[] = []
       let room = await joinRoom(owner.cookie)
@@ -1652,10 +1652,10 @@ describe('village rooms', () => {
       clockShiftMs = untilBrazilHour(10)
       const nephew = await newFarmer('Sobrinha', 'Sítio da Sobrinha')
       const doc = store.getPlayer(nephew.id)!
-      const cerca = REPAIRS.cerca[0]!
-      doc.progress.level = cerca.nivel
-      doc.wallet.reis = cerca.reis + 100
-      addItem(doc.inventory, 'lenha', cerca.wood + 5, 0)
+      const casinha = REPAIRS.casinha[0]!
+      doc.progress.level = casinha.nivel
+      doc.wallet.reis = casinha.reis + 100
+      addItem(doc.inventory, 'lenha', casinha.wood + 5, 0)
       const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
       const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
       doc.location = { mapId: MAP_ID.village, ...arrival }
@@ -1663,9 +1663,9 @@ describe('village rooms', () => {
       // Far from him: refused and nothing taken, even when the client says it stands at the carpentry.
       const far = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const farAnswers = inbox<RepairResultReply>(far, VILLAGE_MSG.repairResult)
-      far.send(VILLAGE_MSG.orderRepair, { repair: 'cerca', atCarpentry: true })
+      far.send(VILLAGE_MSG.orderRepair, { repair: 'casinha', atCarpentry: true })
       expect((await farAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
-      expect(doc.wallet.reis).toBe(cerca.reis + 100)
+      expect(doc.wallet.reis).toBe(casinha.reis + 100)
       await far.leave()
 
       // Beside him: the table's réis and wood go at once, one job starts, and he says a line.
@@ -1673,13 +1673,13 @@ describe('village rooms', () => {
       const near = await joinRoom(nephew.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       const answers = inbox<RepairResultReply>(near, VILLAGE_MSG.repairResult)
       near.send(VILLAGE_MSG.orderRepair, { repair: 'not-a-repair' })
-      near.send(VILLAGE_MSG.orderRepair, { repair: 'cerca' })
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'casinha' })
       const taken = await answers.next()
       expect(taken.refusal).toBeUndefined()
       expect(taken.line).toEqual(expect.any(Number))
       expect(doc.wallet.reis).toBe(100)
       expect(countOf(doc.inventory, 'lenha')).toBe(5)
-      expect(doc.builds).toEqual([expect.objectContaining({ what: { repair: 'cerca', level: 1 } })])
+      expect(doc.builds).toEqual([expect.objectContaining({ what: { repair: 'casinha', level: 1 } })])
       // One job at a time.
       doc.progress.level = REPAIRS.ponte[0]!.nivel
       near.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
@@ -1694,12 +1694,12 @@ describe('village rooms', () => {
       expect((await nightAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
       await night.leave()
 
-      // Ordered at 10:00, the cerca (2 working hours) is done by the evening: the farm's tick sets its level.
+      // Ordered at 10:00, the doghouse (2 working hours) is done by the evening: the farm's tick sets its level.
       doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
       const farm = await joinRoom(nephew.cookie)
       const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
       await applied.next() // the joining tick
-      expect(doc.repairs.cerca).toBe(1)
+      expect(doc.repairs.casinha).toBe(1)
       expect(doc.builds).toEqual([])
       await farm.leave()
       clockShiftMs = before

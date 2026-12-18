@@ -23,6 +23,10 @@ import {
   type GroundTilesetData,
   type TiledMap,
   type Vec2,
+  isBridgeOpen,
+  parseRepairsView,
+  repairsView,
+  type RepairsView,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -30,6 +34,8 @@ import { FarmDebugView } from '../farm/FarmDebugView'
 import { FarmWorldLook } from '../farm/FarmWorldLook'
 import { FarmMailbox } from '../farm/FarmMailbox'
 import { FarmChest } from '../farm/FarmChest'
+import { RepairPieces } from '../farm/RepairPieces'
+import { RepairNote } from '../ui/repair/RepairNote'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { FarmUi } from '../farm/FarmUi'
 import { FarmSites } from '../farm/FarmSites'
@@ -145,6 +151,7 @@ export class FarmScene extends Phaser.Scene {
   private mailbox: FarmMailbox | undefined
   /** The owner's Baú beside the house (#410). */
   private chest: FarmChest | undefined
+  private repairPieces: RepairPieces | undefined
   private visitorPlots: VisitorPlots | undefined
   private connection: ConnectionWatch | undefined
   /** The owner's plots (a visitor's farm is drawn by visitorPlots). */
@@ -455,6 +462,7 @@ export class FarmScene extends Phaser.Scene {
     })
     this.clearing = new FarmClearing({
       fence: () => this.gardenGate?.footprints() ?? [],
+      bridgeOpen: () => isBridgeOpen(this.repairsNow().levels),
       scene: this,
       session,
       map: this.map,
@@ -474,6 +482,17 @@ export class FarmScene extends Phaser.Scene {
       refused: (refusal) => this.workFlow.refused(refusal),
     })
     this.gardenGate = this.makeGardenGate(session, shadows)
+    this.repairPieces = new RepairPieces({
+      map: this.map,
+      pieceImages,
+      shadows,
+      view: () => this.repairsNow(),
+      tappable: (piece, image, target) => this.interactions.addPiece(piece, image, target),
+      reblock: () => this.clearing.reblockGround(),
+      reader: () => (session.canWork ? { owner: true, nivel: this.store.doc.progress.level } : { owner: false }),
+      note: new RepairNote(this),
+      toScreen: (world) => this.space.toScreen(world),
+    })
     this.thefts = this.room
       ? new FarmThefts({
           scene: this,
@@ -680,9 +699,16 @@ export class FarmScene extends Phaser.Scene {
       area: () => this.areaControl,
       mailbox: () => this.mailbox,
       chest: () => this.chest,
+      repairs: () => this.repairPieces,
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
     })
+  }
+
+  /** The farm's repairs (#272): the owner's from the doc, a visitor's from the room. */
+  private repairsNow(): RepairsView {
+    if (this.session?.canWork) return repairsView(this.store.doc, this.store.now())
+    return parseRepairsView((this.room?.state as Partial<FarmRoomView> | undefined)?.repairs)
   }
 
   /** The garden's fence and its gate's sign (#139): the owner's from the doc, a visitor's from the room. */
@@ -780,6 +806,7 @@ export class FarmScene extends Phaser.Scene {
       // The can's water and the seeds left change as the farmer works.
       this.touch.refreshToolChip()
       this.tour?.refresh()
+      this.repairPieces?.sync()
     })
   }
 
@@ -792,6 +819,8 @@ export class FarmScene extends Phaser.Scene {
     this.clearing.sync()
     this.ui.hud.updateEnergy(now)
     this.tour?.refresh(now)
+    // A visitor sees a repair Tio finished on the owner's farm (the room's view).
+    this.repairPieces?.sync()
   }
 
   /** The world cannot be played now: the connection is down or the farm is open elsewhere. */

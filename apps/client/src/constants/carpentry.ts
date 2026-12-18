@@ -24,9 +24,9 @@ export const CARPENTRY_TEXT = {
   levelNote: 'NÍVEL',
 } as const
 
-/** Each repair's name on its row. */
+/** Each repair's name as the player reads it: its carpentry row, its piece's bubble and paper on the farm (#272). */
 export const REPAIR_NAME: Readonly<Record<RepairId, string>> = {
-  cerca: 'Cerca',
+  casinha: 'Casinha do cachorro',
   ponte: 'Ponte',
   monjolo: 'Monjolo',
   forno: 'Forno',
@@ -50,11 +50,11 @@ export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
 }
 
 /**
- * Each repair's icon on its row (Lucas 2026-12-18: the four "Em breve" ones drawn for #273; the others are the
- * letters' unlock icons until #278's art).
+ * Each repair's icon on its row and on its piece's bubble (Lucas 2026-12-18: the four "Em breve" ones drawn for #273;
+ * the others are the letters' unlock icons until #278's art; the doghouse wears the house until its own).
  */
 export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {
-  cerca: 'cerca',
+  casinha: 'casa',
   ponte: 'desbloqueio-ponte',
   monjolo: 'monjolo',
   forno: 'forno',

@@ -63,6 +63,8 @@ import type { WorkEffects } from './WorkEffects'
 export interface ClearingParts {
   /** The garden fence's footprints now (#139), which block the ground with the wild things. */
   fence: () => readonly GroundPolygon[]
+  /** Whether the bridge is mended (#272), so its deck blocks nothing. */
+  bridgeOpen: () => boolean
   scene: Phaser.Scene
   session: FarmSession
   map: GameMap
@@ -129,6 +131,7 @@ export class FarmClearing {
       },
       fell: (spot, image, standing) => this.stormFelled(spot, image, standing),
       fence: parts.fence,
+      bridgeOpen: parts.bridgeOpen,
     })
     this.work = new WildWork(
       player,
@@ -197,7 +200,7 @@ export class FarmClearing {
     this.wilds.sync()
   }
 
-  /** The garden fence moved: the ground blocks again. */
+  /** The garden fence moved or a repair was finished: the ground blocks again. */
   reblockGround(): void {
     this.wilds.reblockGround()
   }

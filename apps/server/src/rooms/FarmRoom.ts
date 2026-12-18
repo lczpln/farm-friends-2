@@ -74,6 +74,7 @@ import {
   type StealRequest,
   type CatchThiefRequest,
   type StolenUnit,
+  repairsView,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
@@ -190,6 +191,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
   private daniloStops: Partial<Record<DaniloStop['kind'], DaniloStop>> = {}
   /** He carries letters this round: they go in the mailbox when he gets there, not with the box. */
   private daniloBringsLetters = false
+  /** The repair levels last shown (JSON), to know when a finished repair must open or change the ground. */
+  private repairLevels: string | undefined
 
   override async onCreate(options: FarmRoomOptions): Promise<void> {
     const doc = this.deps.store.getPlayer(options.ownerId)
@@ -205,6 +208,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     this.state.farmName = doc.farm.name
     this.setGardenView()
     this.setAnimalsView()
+    this.setRepairsView()
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     this.collision = new CollisionGrid(this.world.map.widthTiles, this.world.map.heightTiles)
     this.map = withLayout(this.world.map, doc.layout, this.collision)
@@ -482,6 +486,16 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     })
   }
 
+  /** The repairs as visitors draw them (#272); returns whether the levels changed. */
+  private setRepairsView(): boolean {
+    const view = repairsView(this.farm.doc, this.deps.now())
+    this.state.repairs = JSON.stringify(view)
+    const levels = JSON.stringify(view.levels)
+    const changed = this.repairLevels !== undefined && this.repairLevels !== levels
+    this.repairLevels = levels
+    return changed
+  }
+
   private setGardenView(): void {
     const { cols, rows } = this.garden()
     this.state.gardenCols = cols
@@ -568,6 +582,8 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
+    // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
+    if (this.setRepairsView()) this.refreshCollision()
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     return outcome

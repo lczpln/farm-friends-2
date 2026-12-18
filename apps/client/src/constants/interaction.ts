@@ -2,6 +2,7 @@ import {
   atDensity,
   FARM_PIECE,
   MINE_CART_PIECE,
+  REPAIR_IDS,
   TREE_SEED,
   VILLAGE_PIECE,
   WILD_SHEETS,
@@ -73,6 +74,8 @@ export const ACTION = {
   descend: 'descend',
   /** Ride the mine cart to a floor it stops at that the player reached (#184): one bubble per stop. */
   cart: 'cart',
+  /** A broken piece of the farm (#272): its paper says what it is, what mending it costs and who mends it. */
+  repairInfo: 'repair-info',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -108,6 +111,8 @@ export const MINE_PASSAGE_TARGET = 'mine-passage'
 export const MINE_STAIR_TARGET = 'mine-stair'
 /** The mine cart on a floor (#184): its arc lists the stops the player reached. */
 export const MINE_CART_TARGET = `piece:${MINE_CART_PIECE}`
+/** A broken repair piece on the farm (#272): `repair:<repair id>`, one target per repair. */
+export const REPAIR_TARGET_PREFIX = 'repair:'
 /** The village's own mural, where the day's orders hang (shared `orderBoardOf`, #194). */
 export const ORDER_BOARD_TARGET = 'order-board'
 
@@ -137,6 +142,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   /** The board at the forge door (#171): orders at any hour. */
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
+  /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
+  ...Object.fromEntries(REPAIR_IDS.map((repair) => [`${REPAIR_TARGET_PREFIX}${repair}`, [ACTION.repairInfo]])),
   /** The farm's water (M6, a stream on rio farms): the biome's home fishing spot. */
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
@@ -180,6 +187,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'plant-tree': 'Plantar',
   descend: 'Descer',
   cart: 'Caçamba',
+  'repair-info': 'Ver',
 }
 
 /**
@@ -234,6 +242,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   descend: 'mapa',
   // The mine seal: a mouth with rails running out of it.
   cart: 'cacamba',
+  // Each piece shows its own icon on the bubble (carpentry's REPAIR_ICON); this one is never seen there.
+  'repair-info': 'cerca',
 }
 /** The seed arc shows at most this many seeds (the newest the bag holds). */
 export const MAX_SEED_BUBBLES = 5

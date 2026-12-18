@@ -182,8 +182,8 @@ export const recordAnimations = (page: Page) =>
 export const recordedAnimations = (page: Page) =>
   page.evaluate(() => [...(window as unknown as { __animations: Set<string> }).__animations])
 
-/** Where a farm check stands to read the mail, and a point on the mailbox's sprite a little above its foot. */
-export const BY_THE_MAILBOX = [16.5, 13.5] as const
+/** Where a farm check stands to read the mail (clear of the broken bica, #272), and a point on the mailbox's sprite a little above its foot. */
+export const BY_THE_MAILBOX = [15.5, 13.5] as const
 export const MAILBOX_TAP = [14.3, 11.8] as const
 
 /** Opens the waiting letter at the mailbox ("Ler"), folds it away with a tap and waits for the server to take the read. */
