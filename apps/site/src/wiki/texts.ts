@@ -255,6 +255,7 @@ export const FISHING = {
     piracema: (from: string, to: string): string =>
       `Piracema, de ${from} a ${to}: os peixes nativos migradores ainda mordem, mas voltam pra água. Dão XP e entram no álbum, só não vendem.`,
   },
+  rain: (faster: string): string => `Na chuva o peixe morde mais cedo: a espera cai ${faster}.`,
   fishHead: ['Peixe', 'Vara', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
@@ -293,6 +294,7 @@ export const WILDS = {
     smallTree: 'Árvore pequena',
     bigTree: 'Árvore grande',
     stump: 'Toco',
+    fallenTree: 'Tronco caído',
     smallRock: 'Pedra pequena',
     bigRock: 'Pedra grande',
   } as Record<string, string>,
@@ -311,6 +313,8 @@ export const WILDS = {
     `Semente de árvore: toque na grama livre. Gasta ${energy} de energia e precisa de ${spacing} de distância de outra árvore.`,
   plantGrow: (sprout: string, sapling: string, full: string): string =>
     `A semente brota com ${sprout}, vira muda com ${sapling} e é árvore com ${full}.`,
+  storm: (min: number, max: number, odds: string): string =>
+    `Depois de uma tempestade caem de ${min} a ${max} gravetos, mais embaixo das árvores. Em ${odds} das tempestades o vento derruba uma árvore grande do mapa, na direção do vento: o tronco caído vira toco ao ser cortado.`,
   regrow: (twigs: string): string =>
     `Pedras e mato cortados não voltam no mesmo lugar: novos nascem em grama livre. Gravetos voltam em ${twigs}.`,
 } as const

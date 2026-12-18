@@ -2,6 +2,7 @@ import { DAY_MS } from '../constants/time'
 import { MATERIAL_ID, type MaterialId } from '../items/materials'
 import { TREE_SEED } from '../items/treeSeed'
 import type { ToolId } from '../player/PlayerDoc'
+import { FALLEN_TREES, isFallenTree } from './fallenTrees'
 
 /**
  * Wild things on the farm the player cuts (Lucas 2026-12-10, thread "Cortar lenha e mato na fazenda"): tall weeds with
@@ -147,6 +148,19 @@ const STUMP: WildSheet = {
   after: { stage: null, regrowMs: null },
 }
 
+/**
+ * A big tree a storm blew down (#305): any axe chops it, 5 blows of 1 energy, twice the wood of a felled big tree,
+ * and the stump stays at its root (it grows back, pulling it may give the tree seed).
+ */
+const FALLEN_TREE: WildSheet = {
+  tool: WILD_TOOL.machado,
+  minTier: 0,
+  hits: 5,
+  energyPerHit: 1,
+  drops: { itemId: MATERIAL_ID.lenha, min: 16, max: 24, seedOdds: 0, extra: null },
+  after: { stage: WILD_FRAME.stump, regrowMs: TREE_STUMP_REGROW_MS },
+}
+
 /** Twigs are picked up by hand: a little wood before the axe pays (Lucas 2026-12-10). */
 const TWIGS: WildSheet = {
   tool: null,
@@ -199,15 +213,27 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.smallRock, SMALL_ROCK],
   [WILD_FRAME.bigRock, BIG_ROCK],
   ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),
+  ...FALLEN_TREES.map((look) => [look.frame, FALLEN_TREE] as const),
 ])
+
+/**
+ * The big trees a storm can blow down (#305): the `arvore` variants, whose lying picture the art has (#308). The pine
+ * stands: a broadleaf trunk would not read as it.
+ */
+const STORM_FELLED_TREES: ReadonlySet<string> = new Set(BIG_TREE_FRAMES.filter((frame) => frame !== 'pinheiro'))
+
+/** Whether a storm can blow down a tree standing as this frame. */
+export function isStormFelledTree(frame: string): boolean {
+  return STORM_FELLED_TREES.has(frame)
+}
 
 export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
 }
 
-/** Whether a frame is a standing tree (felling it leaves a stump). */
+/** Whether a frame is a standing tree (felling it leaves a stump); a tree lying blown down is not (#305). */
 export function isTreeFrame(frame: string): boolean {
-  return WILD_SHEETS.get(frame)?.after.stage === WILD_FRAME.stump
+  return WILD_SHEETS.get(frame)?.after.stage === WILD_FRAME.stump && !isFallenTree(frame)
 }
 
 /** Whether a map frame is something the player can cut (now or with a better tool). */

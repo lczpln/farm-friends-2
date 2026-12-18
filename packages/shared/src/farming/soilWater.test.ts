@@ -138,6 +138,8 @@ describe('what an hour does to the soil', () => {
     rainMm: 0,
     cloud: 0.05,
     wind: 1,
+    windU: 1,
+    windV: 0,
     dew: false,
     frost: false,
     storm: false,

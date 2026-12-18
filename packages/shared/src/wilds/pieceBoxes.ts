@@ -32,6 +32,8 @@ export const GROWING_BOXES: Readonly<Record<string, PieceBox>> = {
   rocha_pequena: { left: 14, right: 16, up: 15, down: 7 },
   rocha_grande: { left: 34, right: 24, up: 44, down: 17 },
   mato: { left: 23, right: 22, up: 42, down: 1 },
+  /** Twigs a storm drops (#305). */
+  gravetos: { left: 14, right: 14, up: 19, down: 1 },
 }
 
 /** A tall piece standing on the farm: its foot (tiles) and its picture. */

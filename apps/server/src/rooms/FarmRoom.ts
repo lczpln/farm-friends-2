@@ -33,6 +33,7 @@ import {
   wildNow,
   isGrownWildId,
   wildSpotOf,
+  wildWorkFootOf,
   fenceHop,
   checkBuyGardenStep,
   farmContext,
@@ -55,6 +56,7 @@ import {
   type FarmState,
   type PlayerDoc,
   type VisitorCommand,
+  type WildPlace,
   type PlayerId,
   type RefusedMessage,
   type TimeReply,
@@ -347,9 +349,9 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
       if (doc) this.sendDoc(client, doc)
       return
     }
-    const command = parsePlayerCommand(message.command)
+    const parsed = parsePlayerCommand(message.command)
     // A visiting friend only fishes (#405): anything else is not theirs to do here, and is refused like a malformed one.
-    if (!command || (!farmer.owner && !isVisitorCommand(command))) {
+    if (!parsed || (!farmer.owner && !isVisitorCommand(parsed))) {
       // Not taken, so the seq stays free; the client starts again from the doc.
       this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
       return
@@ -358,15 +360,17 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     const placeRefusal = checkPlace(
       this.map,
       farmer,
-      command,
+      parsed,
       POSITION_SLACK_TILES,
-      (pieceId) => wildSpotOf(this.farm.doc, this.world.wilds, pieceId, this.deps.now())?.position,
+      (pieceId) => wildWorkFootOf(this.farm.doc, this.farm.ground, this.world.wilds, pieceId, this.deps.now()),
       this.signFoot(),
     )
     if (placeRefusal) {
       this.refuse(client, message.seq, placeRefusal)
       return
     }
+    // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
+    const command = parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.isRaining() } : parsed
     if (!farmer.owner) {
       this.runForVisitor(client, command as VisitorCommand, message.seq)
       return
@@ -560,6 +564,7 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
     if (outcome.refusal) return outcome
     this.deps.store.markPlayerDirty(this.ownerId)
     if (outcome.grown) this.grew(outcome.grown)
+    if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
     if (command.type === FARM_COMMAND.mover) this.relayout()
     this.setAnimalsView()
@@ -696,15 +701,22 @@ export abstract class FarmRoom extends Room<{ state: FarmRoomState; client: Farm
 
   /** The server's tick: where every farmer stands goes with it, so nothing grows under anyone (#147). */
   private tick(): TickCommand {
-    const farmers = [...this.state.farmers.values()].map((farmer) => ({ u: farmer.x, v: farmer.y }))
     const soil = this.soil.weather(this.farm.doc, this.deps.now())
-    return { type: FARM_COMMAND.tick, farmers, ...(soil && { soil }) }
+    return { type: FARM_COMMAND.tick, farmers: this.farmersNow(), ...(soil && { soil }) }
+  }
+
+  /** Where every farmer on the farm stands (tiles). */
+  private farmersNow(): WildPlace[] {
+    return [...this.state.farmers.values()].map((farmer) => ({ u: farmer.x, v: farmer.y }))
   }
 
   /** Lets the weather of the hours since the last settle act on the soil, before anything reads or changes its water (#302). */
   private settleSoil(): void {
     const soil = this.soil.weather(this.farm.doc, this.deps.now())
-    if (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) this.run({ type: FARM_COMMAND.tick, soil })
+    if (soil && (soil.hours.length > 0 || this.farm.doc.soilHour === 0)) {
+      // The farmers go with it: a storm that passed drops nothing on them (#305).
+      this.run({ type: FARM_COMMAND.tick, farmers: this.farmersNow(), soil })
+    }
   }
 
   /** Rocks grew by themselves or a tree seed was planted: visitors see them and everyone walks round them. */

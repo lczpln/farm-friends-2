@@ -14,6 +14,9 @@ export interface CellHour {
   cloud: number
   /** Wind speed, cells per hour. */
   wind: number
+  /** Wind toward east and south, cells per hour (#305: where a storm throws a tree); 0 in rows older than them. */
+  windU: number
+  windV: number
   dew: boolean
   frost: boolean
   storm: boolean
@@ -29,6 +32,9 @@ export interface WeatherHour {
   rainMm: number[]
   cloud: number[]
   wind: number[]
+  /** Wind toward east and south (#305); missing in rows written before them. */
+  windU?: number[]
+  windV?: number[]
   /** 1 where it happened. */
   dew: number[]
   frost: number[]
@@ -49,6 +55,8 @@ export function recordWeatherHour(state: WeatherState, hour: number, saturate: (
     rainMm: [],
     cloud: [],
     wind: [],
+    windU: [],
+    windV: [],
     dew: [],
     frost: [],
     storm: [],
@@ -59,6 +67,8 @@ export function recordWeatherHour(state: WeatherState, hour: number, saturate: (
     row.rainMm.push(round(cell.rainMm, 3))
     row.cloud.push(round(cell.cc, 3))
     row.wind.push(round(Math.hypot(cell.u, cell.v), 3))
+    row.windU!.push(round(cell.u, 3))
+    row.windV!.push(round(cell.v, 3))
     row.dew.push(cell.dew ? 1 : 0)
     row.frost.push(cell.frost ? 1 : 0)
     row.storm.push(cell.storm ? 1 : 0)
@@ -75,6 +85,8 @@ export function cellHour(row: WeatherHour, cellIndex: number): CellHour | undefi
     rainMm: row.rainMm[cellIndex] ?? 0,
     cloud: row.cloud[cellIndex] ?? 0,
     wind: row.wind[cellIndex] ?? 0,
+    windU: row.windU?.[cellIndex] ?? 0,
+    windV: row.windV?.[cellIndex] ?? 0,
     dew: row.dew[cellIndex] === 1,
     frost: row.frost[cellIndex] === 1,
     storm: row.storm[cellIndex] === 1,

@@ -1,5 +1,5 @@
-import { tileToWorld, vec2, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
-import type Phaser from 'phaser'
+import { tileToWorld, vec2, worldToTile, type Facing, type Vec2, type WildSpot } from '@ff2/shared'
+import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { EFFECT } from '../constants/effects'
 import { ICONS_KEY } from '../constants/entry'
@@ -9,8 +9,11 @@ import {
   ROCK_BREAK_FEEL,
   ROCK_HIT_FEEL,
   SLASH_FEEL,
+  FALLEN_TRUNK_POINTS,
+  STORM_FALL_FEEL,
   STUMP_PULL_FEEL,
   TREE_FALL_FEEL,
+  TRUNK_SPLIT_FEEL,
   TWIGS_PICK_FEEL,
   WEEDS_CUT_FEEL,
   TREE_GROW_FEEL,
@@ -356,6 +359,65 @@ export class WildEffects {
     return away
   }
 
+  /**
+   * A storm blew a big tree down on screen (#305): a copy of the standing tree tips over at its root the way the trunk
+   * lies (+1 right on the screen), slowly then fast, while the trunk's own image waits hidden; when it lands the trunk
+   * shows, dust and leaves rise along it and the camera jolts. `landed` runs then (the thud).
+   */
+  stormTreeFalls(frame: string, root: Vec2, trunk: Phaser.GameObjects.Image, landed: () => void): void {
+    const feel = STORM_FALL_FEEL
+    const ghost = this.ghost(frame, { position: root }).setDepth(trunk.depth)
+    const points = FALLEN_TRUNK_POINTS[trunk.frame.name]
+    // The copy's foot slides onto the trunk's base and it turns about it to point at the trunk's crown (world px),
+    // shortening to reach exactly there, so the trunk takes over with no jump.
+    const base = points ? { x: trunk.x + points.base.x, y: trunk.y + points.base.y } : { x: ghost.x, y: ghost.y }
+    const crown = points ? { x: trunk.x + points.crown.x, y: trunk.y + points.crown.y } : base
+    const reach = { x: crown.x - base.x, y: crown.y - base.y }
+    const height = (ghost.frame.pivotY - feel.crownFromTop) * ghost.frame.realHeight
+    trunk.setAlpha(0)
+    this.scene.tweens.add({
+      targets: ghost,
+      x: base.x,
+      y: base.y,
+      angle: Phaser.Math.RadToDeg(Math.atan2(reach.x, -reach.y)),
+      scaleY: Math.hypot(reach.x, reach.y) / height,
+      ease: feel.ease,
+      duration: feel.ms,
+      onComplete: () => {
+        this.scene.tweens.add({ targets: trunk, alpha: 1, duration: feel.fadeMs })
+        this.scene.tweens.add({ targets: ghost, alpha: 0, duration: feel.fadeMs, onComplete: () => ghost.destroy() })
+        this.scene.tweens.add({ targets: trunk, y: trunk.y - feel.knockPx, duration: feel.knockMs, yoyo: true })
+        this.scene.cameras.main.shake(feel.shakeMs, feel.shakeIntensity)
+        const along = (share: number): Vec2 => worldToTile(base.x + reach.x * share, base.y + reach.y * share, vec2())
+        for (const share of feel.dustAlong) {
+          const at = along(share)
+          this.effects.playAtPoint(EFFECT.dust, at.x, at.y, feel.dustScale)
+        }
+        for (const share of feel.leavesAlong) {
+          const at = along(share)
+          this.effects.playAtPoint(EFFECT.leaves, at.x, at.y)
+        }
+        landed()
+      },
+    })
+  }
+
+  /** The last blow on a storm's trunk lying with its foot at `foot` (#305): a copy of it swells a little and fades in chips and dust. */
+  trunkSplits(frame: string, foot: Vec2): void {
+    const spot = { position: foot }
+    const ghost = this.ghost(frame, spot)
+    this.scene.tweens.add({
+      targets: ghost,
+      scaleX: TRUNK_SPLIT_FEEL.scaleX,
+      scaleY: TRUNK_SPLIT_FEEL.scaleY,
+      ease: TRUNK_SPLIT_FEEL.ease,
+      duration: TRUNK_SPLIT_FEEL.ms,
+      onComplete: () => ghost.destroy(),
+    })
+    this.effects.playAtPoint(EFFECT.chips, spot.position.x, spot.position.y)
+    this.effects.playAtPoint(EFFECT.dust, spot.position.x, spot.position.y)
+  }
+
   /** The last blow on a stump: it is wrenched up out of the ground, tilting, and gone in a puff of earth. */
   stumpPulled(frame: string, spot: WildSpot, farmer: Vec2): void {
     const away = this.awayFrom(spot, farmer)
@@ -435,7 +497,7 @@ export class WildEffects {
   }
 
   /** A copy of what stood on the spot, on top of the piece's own image (which already shows what stands now). */
-  private ghost(frame: string, spot: WildSpot): Phaser.GameObjects.Image {
+  private ghost(frame: string, spot: Pick<WildSpot, 'position'>): Phaser.GameObjects.Image {
     tileToWorld(spot.position.x, spot.position.y, this.foot)
     return this.scene.add
       .image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY, frame)

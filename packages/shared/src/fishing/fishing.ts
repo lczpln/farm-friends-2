@@ -31,6 +31,8 @@ import { MAX_FIGHT_MS, replayFight } from './rhythm'
 /** The line flies this long before it lands, then the fish takes BITE_WAIT_MS to bite. */
 export const CAST_FLIGHT_MS = 500
 export const BITE_WAIT_MS: readonly [min: number, max: number] = [1500, 4500]
+/** While it rains over the water the fish bite a little more (#305): the wait for a bite is this share of the dry one. */
+export const RAIN_BITE_WAIT_SHARE = 0.8
 /** After the bite the player has this long to hook the fish with a tap (prototype, Normal), the same at every Nível. */
 export const BITE_WINDOW_MS = 650
 /**
@@ -115,9 +117,10 @@ export function checkCast(ctx: FarmContext): FarmRefusal | null {
 
 /**
  * Casts the line: spends the energy, gives the casting XP (the farm's side-work share) and rolls the
- * bite. A line already in the water is pulled out (nothing caught, nothing refunded).
+ * bite, sooner in the `rain` (the server reads the sky over the water). A line already in the water is pulled out
+ * (nothing caught, nothing refunded).
  */
-export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
+export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal {
   const refusal = checkCast(ctx)
   if (refusal) return refusal
   const { doc, now } = ctx
@@ -127,7 +130,8 @@ export function castLine(ctx: FarmContext): CastLine | FarmRefusal {
   addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
   fitEnergyBar(doc.energy, doc.progress.level, now)
 
-  const biteAt = now + CAST_FLIGHT_MS + Math.round(BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0]))
+  const wait = (BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0])) * (rain ? RAIN_BITE_WAIT_SHARE : 1)
+  const biteAt = now + CAST_FLIGHT_MS + Math.round(wait)
   const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt))
   const fish = pickFish(pool, random())!
   const line: CastLine = {

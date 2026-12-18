@@ -1,5 +1,6 @@
 import {
   FARM_MSG,
+  RAIN_WETS_FROM_MM,
   TRAIL_MSG,
   trailSkyPoint,
   type Biome,
@@ -52,8 +53,16 @@ class HourlySkyFeed<Message> {
 
 /** The sky at the room's point (a farm, the village). */
 export class SkyFeed extends HourlySkyFeed<SkyMessage> {
-  constructor(source: SkySource | undefined, point: WorldPoint) {
-    super(source, FARM_MSG.sky, (sky) => ({ hour: sky.hour, sky: sky.skyAt(point) }))
+  constructor(
+    private readonly sky: SkySource | undefined,
+    private readonly point: WorldPoint,
+  ) {
+    super(sky, FARM_MSG.sky, (source) => ({ hour: source.hour, sky: source.skyAt(point) }))
+  }
+
+  /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
+  isRaining(): boolean {
+    return (this.sky?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
   }
 }
 

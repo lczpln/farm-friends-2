@@ -101,6 +101,11 @@ export interface BuySeedCommand {
 /** Casts the line into the farm's water (the server rolls the bite). */
 export interface CastCommand {
   type: typeof FARM_COMMAND.cast
+  /**
+   * It rains over the water (#305): the fish bite sooner. Set by the server from its sky as it runs the cast; never
+   * taken from a player's message (parsing drops it).
+   */
+  rain?: boolean
 }
 
 /** Ends the fight: when the player hooked (ms after the bite) and every tap (ms after the hook, in order). */
