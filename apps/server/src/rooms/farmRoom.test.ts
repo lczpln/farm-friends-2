@@ -867,8 +867,10 @@ describe('farm room', () => {
       await inbox<DocMessage>(room, FARM_MSG.doc).next()
       await applied.next() // the joining tick
       try {
-        room.send(FARM_MSG.command, { seq: 1, command: { type: 'cast' } })
+        // The rain over the water is the server's to say (#305): a player's word for it is dropped.
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: true } })
         const cast = await applied.next()
+        expect(cast.command).toEqual({ type: 'cast', rain: false })
         expect(cast.rolls.length).toBe(4)
         const line = doc.fishing.cast!
         const fish = fishOf(line.fishId)!

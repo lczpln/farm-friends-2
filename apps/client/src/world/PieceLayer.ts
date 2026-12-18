@@ -1,7 +1,8 @@
-import { tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
+import { isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
+import { LYING_SHADOW, SHADOW_COLOUR } from '../constants/shadow'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfPiece } from './depth'
 import { GroundShadows, type ShadowStamp } from './GroundShadows'
@@ -55,11 +56,18 @@ export function shadowStampOf(
   x: number,
   y: number,
 ): ShadowStamp | null {
+  if (isFallenTree(frameName) && atlas.has(frameName)) return lyingShadowOf(atlas.get(frameName), frameName, x, y)
   const shadowFrame = `${frameName}${SHADOW_FRAME_SUFFIX}`
   if (!atlas.has(shadowFrame)) return null
   const frame = atlas.get(shadowFrame)
   const height = castHeight(piece, y - frame.pivotY * frame.realHeight, y)
   return { frame: shadowFrame, x, y, pivotX: frame.pivotX, pivotY: frame.pivotY, height }
+}
+
+/** A lying piece's shadow: its own silhouette in the shadow colour, dropped off the light (LYING_SHADOW). */
+function lyingShadowOf(frame: Phaser.Textures.Frame, frameName: string, x: number, y: number): ShadowStamp {
+  const { drop, height } = LYING_SHADOW
+  return { frame: frameName, x, y, pivotX: frame.pivotX, pivotY: frame.pivotY, height, tint: SHADOW_COLOUR, drop }
 }
 
 /** How tall a piece stands over the ground behind it (world px): from its sprite's top to its footprint's back. */

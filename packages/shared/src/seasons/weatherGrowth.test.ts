@@ -10,6 +10,8 @@ const hourOf = (temperature: number, extra: Partial<CellHour> = {}): CellHour =>
   rainMm: 0,
   cloud: 0,
   wind: 1,
+  windU: 1,
+  windV: 0,
   dew: false,
   frost: false,
   storm: false,

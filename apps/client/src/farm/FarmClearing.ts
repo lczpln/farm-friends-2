@@ -8,6 +8,10 @@ import {
   WILD_TOOL,
   tileToWorld,
   vec2,
+  fallenFootOf,
+  fallenRootOf,
+  fallenTreeLookOf,
+  isFallenTree,
   isTreeFrame,
   wildSheetOf,
   type CommandOutcome,
@@ -20,10 +24,12 @@ import {
   type WildDrop,
   type WildSheet,
   wildSpotOf,
+  wildWorkFootOf,
   type WildSpot,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import { WEATHER_SOUND } from '../constants/weather'
 import { ACTION, BAG_FULL_SHAKE } from '../constants/interaction'
 import { shakeFeel } from '../ui/kit/feel'
 import {
@@ -35,6 +41,7 @@ import {
   ROCK_HIT_FEEL,
   SLASH_FEEL,
   TREE_TRUNK_LANDS_MS,
+  TRUNK_SPLIT_FEEL,
   WEEDS_LANDS_MS,
   WILD_HIT_FEEL,
   WILD_TEXT,
@@ -120,6 +127,7 @@ export class FarmClearing {
         if (isTreeFrame(frame)) this.look.treeGrew(image, spot.position)
         else this.look.appear(image, spot.position, frame)
       },
+      fell: (spot, image, standing) => this.stormFelled(spot, image, standing),
       fence: parts.fence,
     })
     this.work = new WildWork(
@@ -138,8 +146,12 @@ export class FarmClearing {
 
   /** "Roçar" or "Cortar" on a piece: the farmer goes and clears it. */
   order(pieceId: number, action: WildAction): void {
-    const spot = this.placedSpot(pieceId)
-    if (!spot) return
+    const placed = this.placedSpot(pieceId)
+    if (!placed) return
+    // A storm's trunk is worked from its root (#305): its foot lies in the middle of the trunk.
+    const { session } = this.parts
+    const foot = wildWorkFootOf(session.store.doc, session.ground, session.wilds, pieceId, session.store.now())
+    const spot = foot ? { ...placed, position: foot } : placed
     if (this.bagRefuses(pieceId)) return
     if (!this.work.start({ spot, action, solid: this.wilds.isSolid(pieceId) })) {
       this.parts.audio.play(SOUND.denied)
@@ -334,6 +346,14 @@ export class FarmClearing {
       player.holdPose(WILD_HIT_FEEL.holdMs)
       const image = this.wilds.imageOf(job.spot.id)
       if (image) this.look.trunkHit(image, job.spot, farmer)
+    } else if (isFallenTree(before)) {
+      audio.playInRow(SOUND.chop)
+      player.holdPose(WILD_HIT_FEEL.holdMs)
+      const look = fallenTreeLookOf(before)!
+      const lying = fallenFootOf(look, { u: job.spot.position.x, v: job.spot.position.y })
+      this.look.trunkSplits(before, vec2(lying.u, lying.v))
+      const side = look.fall.u > 0 ? 1 : -1
+      this.fallingTrees.set(job.spot.id, { landsAt: this.parts.scene.time.now + TRUNK_SPLIT_FEEL.ms, away: side })
     } else if (cut.standing !== null) {
       audio.playInRow(SOUND.chop)
       audio.play(SOUND.treeFalls)
@@ -347,6 +367,23 @@ export class FarmClearing {
       this.look.stumpPulled(before, job.spot, farmer)
     }
     return cut.felled ? 'done' : 'again'
+  }
+
+  /**
+   * A storm blew a big tree down while the farm is on screen (#305): it tips over at its root the way the trunk lies
+   * (down-right on the screen for +u, down-left for +v) and lands with the camera's jolt: the wood cracks as it
+   * starts to tip and the trunk thuds on the grass (#309).
+   */
+  private stormFelled(spot: WildSpot, image: Phaser.GameObjects.Image, standing: string): void {
+    const look = fallenTreeLookOf(this.wilds.stageNow(spot.id) ?? '')
+    if (!look) return
+    const root = fallenRootOf(look, { u: spot.position.x, v: spot.position.y })
+    this.parts.audio.play(WEATHER_SOUND.treeCracks)
+    const restoreShadow = this.wilds.withoutShadow(spot.id)
+    this.look.stormTreeFalls(standing, vec2(root.u, root.v), image, () => {
+      this.parts.audio.play(WEATHER_SOUND.trunkLands)
+      restoreShadow()
+    })
   }
 
   /**

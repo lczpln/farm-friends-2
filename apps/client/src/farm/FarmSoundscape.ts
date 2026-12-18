@@ -4,6 +4,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { farmSounds, SOUND } from '../constants/audio'
+import { WEATHER_SOUND } from '../constants/weather'
 import type { SkyWatch } from '../world/SkyWatch'
 import type { Weather } from '../world/Weather'
 
@@ -55,6 +56,13 @@ export class FarmSoundscape {
 
   /** Every id the farm may play, for the background loader. */
   static soundIds(biome: string): string[] {
-    return [...Object.values(SOUND), ...PlaceSoundscape.soundIds(farmSounds(biome)), ...WeatherSounds.soundIds()]
+    return [
+      ...Object.values(SOUND),
+      ...PlaceSoundscape.soundIds(farmSounds(biome)),
+      ...WeatherSounds.soundIds(),
+      // A storm blows a tree down on the farm only (#305).
+      WEATHER_SOUND.treeCracks,
+      WEATHER_SOUND.trunkLands,
+    ]
   }
 }
