@@ -1,0 +1,51 @@
+{
+ "id": "monjolo",
+ "label": "monjolo (consertar)",
+ "note": "Repair target (#278, #272): the farm's water-driven pestle (Blender, art/models/monjolo.py). Quebrada only in the beta: the beam fallen and split, the trough tipped, the roof sagging on a broken post, the bamboo spout dry; the repaired look comes with #269.",
+ "glb": {
+  "file": "models/monjolo-quebrado.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Quebrada": {}
+ },
+ "materials": {
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-escura": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  "telhado": {
+   "material": "tabuas-kit",
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "bambu": {
+   "material": "plain",
+   "values": {
+    "color": "@palha-1",
+    "amplitude": 0.05
+   }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

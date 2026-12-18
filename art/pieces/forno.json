@@ -1,0 +1,51 @@
+{
+ "id": "forno",
+ "label": "forno de barro (consertar)",
+ "note": "Repair target (#278, #272): the farm's clay wood oven on a stone plinth (Blender, art/models/forno.py). Quebrado only in the beta: the dome caved in at the crown, the chimney toppled, clay and bricks fallen, weeds; the repaired look comes with #269.",
+ "glb": {
+  "file": "models/forno-quebrado.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Quebrada": {}
+ },
+ "materials": {
+  "pedra": {
+   "material": "pedra-base"
+  },
+  "barro": {
+   "material": "plain",
+   "values": {
+    "color": "@tijolo+2",
+    "amplitude": 0.06
+   }
+  },
+  "tijolo": {
+   "material": "tijolo-chamine"
+  },
+  "fuligem": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.6
+   }
+  },
+  "lenha": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

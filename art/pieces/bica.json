@@ -1,0 +1,81 @@
+{
+ "id": "bica",
+ "label": "bica (consertar)",
+ "note": "Repair target (#278, #272): the garden's bamboo water spout on a stone spring basin (Blender, art/models/bica.py). Quebrada (stones fallen, bamboo split and dry) and Nivel1/2/3 (the channel 2, 4, 6 rows long along x, a thread of water at each row); the running-water loop comes with #278.",
+ "glb": {
+  "file": "models/bica-nivel1.glb",
+  "unit": 2,
+  "center": false,
+  "textureMode": "material"
+ },
+ "presets": {
+  "Nivel1": {},
+  "Quebrada": {
+   "glb": {
+    "file": "models/bica-quebrada.glb"
+   }
+  },
+  "Nivel2": {
+   "glb": {
+    "file": "models/bica-nivel2.glb"
+   }
+  },
+  "Nivel3": {
+   "glb": {
+    "file": "models/bica-nivel3.glb"
+   }
+  }
+ },
+ "materials": {
+  "pedra": {
+   "material": "pedra-base"
+  },
+  "bambu": {
+   "material": "plain",
+   "values": {
+    "color": "@palha",
+    "amplitude": 0.05
+   }
+  },
+  "bambu-seco": {
+   "material": "plain",
+   "values": {
+    "color": "@palha-2",
+    "amplitude": 0.06
+   }
+  },
+  "forquilha": {
+   "material": "@madeira-escura"
+  },
+  "agua": {
+   "material": "plain",
+   "values": {
+    "color": "@agua+3",
+    "amplitude": 0.04
+   }
+  },
+  "musgo": {
+   "material": "@hera",
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  "mato": {
+   "material": "@hera",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  "no": {
+   "material": "plain",
+   "values": {
+    "color": "@palha-2",
+    "amplitude": 0.04
+   }
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}
