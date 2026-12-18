@@ -7,14 +7,15 @@ import type { AreaTool, ForgeTool, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
-  intro: 'Tudo o que tem no beta: quanto tempo cada coisa leva, quanto custa, quanto vende e em que nível libera.',
+  intro:
+    'O guia do sítio: quanto tempo cada coisa leva, quanto custa, quanto vende e em que nível se abre. Tudo vem direto das regras do jogo.',
   searchLabel: 'Buscar na wiki',
   searchPlaceholder: 'Buscar: milho, mina, nível 22...',
   clear: 'Limpar busca',
   nothing: 'Nada encontrado. Tente outra palavra.',
   results: (count: number): string => (count === 1 ? '1 resultado' : `${count} resultados`),
   indexLabel: 'Seções',
-  footer: 'Farm Friends. Wiki do beta, feita direto das regras do jogo.',
+  footer: 'Farm Friends. Wiki feita direto das regras do jogo.',
   play: 'Jogar',
   top: 'Voltar ao topo',
   home: 'Página inicial',
@@ -30,7 +31,7 @@ export const SECTION_TEXT = {
     title: 'Culturas',
     icon: 'milho',
     intro: (count: number): string =>
-      `As ${count} culturas do beta. Preço de venda é o do Danilo, que leva a caixa de envio à meia-noite, para a qualidade Comum. Uma semente planta uma cova, e a cova dá as unidades do cartão.`,
+      `As ${count} culturas do jogo. Preço de venda é o do Danilo, que leva a caixa de envio à meia-noite, para a qualidade Comum. Uma semente planta uma cova, e a cova dá as unidades do cartão.`,
     profitNote:
       'Lucro por colheita = venda × unidades − semente. Lucro por hora divide isso pelo tempo de crescer, numa cova só, sem estrela.',
   },

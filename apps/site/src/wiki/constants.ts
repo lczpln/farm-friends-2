@@ -4,7 +4,7 @@
  * outside this file).
  */
 
-/** The Níveis the timeline and the XP table show (the first beta's reach). */
+/** The Níveis the timeline and the XP table show (the range the pages cover). */
 export const FIRST_LEVEL = 1
 export const LAST_LEVEL = 60
 /** Níveis shown together by the timeline's range buttons, and the first range shown. */
