@@ -34,7 +34,7 @@ import { ACTION_KEYS } from '../constants/input'
 import { ACTION, type ActionId } from '../constants/interaction'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
-import { TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
+import { GATE_CLOSED, TRAIL_GATE_BUBBLE_LIFT_PX, TRAIL_NAME, TRAIL_UI_SOUNDS } from '../constants/trail'
 import { FARMER_PIN, PAPER_PANEL_KEY } from '../constants/ui'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_LIGHT_MINUTE } from '../debug/debugFlags'
@@ -46,7 +46,7 @@ import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
-import type { ChosenAction } from '../interaction/Interactable'
+import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { listenForFriends } from '../net/FriendNotices'
@@ -66,6 +66,7 @@ import { isDaytime } from '../ui/hud/hudMath'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
 import { GateTags } from '../trail/GateTags'
 import { HomePin } from '../trail/HomePin'
+import { TrailGateWatch } from '../trail/TrailGateWatch'
 import { TrailSkies } from '../trail/TrailSkies'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
@@ -127,6 +128,8 @@ export class TrailScene extends Phaser.Scene {
   private shadows!: GroundShadows
   private audio!: GameAudio
   private gateTags!: GateTags
+  private gateWatch!: TrailGateWatch
+  private openGate?: TrailGate
   /** The sky over each biome stretch, listened to from the moment the room is joined (it tells it on joining). */
   private skies: TrailSkies | undefined
   private biomeSigns!: BiomeSignWatch
@@ -300,6 +303,16 @@ export class TrailScene extends Phaser.Scene {
     })
     this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
     this.toast = new Toast(this)
+    this.openGate = undefined
+    this.gateWatch = new TrailGateWatch(this.gates, (gate, closed, actionChanged) => {
+      this.gateTags.replace(gate, closed)
+      if (actionChanged && this.openGate === gate && this.bubbles.isOpen) this.bubbles.close()
+    })
+    const stopWatching = FriendBook.of(this.game).watch(this.gateWatch.friendsChanged)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopWatching()
+      this.gateWatch.destroy()
+    })
     listenForFriends(
       this,
       room,
@@ -410,7 +423,7 @@ export class TrailScene extends Phaser.Scene {
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     const pin = this.homePin?.centre()
     const keepClear = pin && { ...pin, radius: FARMER_PIN.hitRadius }
-    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, keepClear)
+    this.gateTags.update(this.player.position, this.bubbles.isOpen, this.time.now, this.gateWatch.approach, keepClear)
     this.biomeSigns.update(this.player.position, this.time.now)
     this.lighting.update(this.store.now())
     this.hud.updateClock(this.lighting.hour.minute)
@@ -445,22 +458,39 @@ export class TrailScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, vec2())
-    this.bubbles.show(this.interactions.at(tile, over))
+    this.showActions(this.interactions.at(tile, over))
     this.audio.play(SOUND.bubbles)
   }
 
   private openNearest(): void {
     const target = this.interactions.nearest(this.player.position)
     if (!target) return
-    this.bubbles.show(target)
+    this.showActions(target)
     this.audio.play(SOUND.bubbles)
+  }
+
+  private showActions(target: Interactable): void {
+    const door = doorOfTarget(this.map, target.target)
+    this.openGate = door && this.gateOfDoor(door.name)
+    if (this.openGate && this.gateWatch.isClosed(this.openGate)) {
+      this.closedGate(this.openGate)
+      this.bubbles.show({ ...target, actions: [ACTION.walk] })
+    } else this.bubbles.show(target)
+  }
+
+  private closedGate(gate: TrailGate): void {
+    this.hud.notify(this.toast, GATE_CLOSED.notice(gate.owner), FRIENDS_ICON.friends)
   }
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
     const door = doorOfTarget(this.map, choice.target)
-    if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
+    if (choice.action === ACTION.walk) {
+      const gate = door && this.gateOfDoor(door.name)
+      this.walker?.walkTo(choice.tile.x, choice.tile.y, () => {
+        if (gate && this.gateWatch.isClosed(gate)) this.closedGate(gate)
+      })
+    } else if (choice.action === ACTION.befriend && door) this.befriendAt(door)
     else if ((choice.action === ACTION.travel || choice.action === ACTION.visit) && door) this.goThrough(door)
   }
 
@@ -469,9 +499,16 @@ export class TrailScene extends Phaser.Scene {
     const room = this.room
     if (!room || !this.walker) return
     this.walkToDoor(door, () => {
+      const gate = this.gateOfDoor(door.name)
+      if (gate && this.gateWatch.isClosed(gate)) return this.closedGate(gate)
       void requestTravelReply(room, door.name).then((reply) => {
-        if (!this.scene.isActive()) return
+        if (this.room !== room || !this.scene.isActive()) return
         if (!reply?.mapId) {
+          if (gate && reply?.notFriend) {
+            void this.gateWatch.refresh().then(() => {
+              if (this.room === room && this.gateWatch.isClosed(gate)) this.closedGate(gate)
+            })
+          }
           this.audio.play(SOUND.denied)
           return
         }
@@ -489,12 +526,25 @@ export class TrailScene extends Phaser.Scene {
   private befriendAt(door: MapDoor): void {
     const gate = this.gateOfDoor(door.name)
     if (!gate || this.asking) return
-    this.walkToDoor(door, () => void this.askFriendship(gate.owner))
+    this.walkToDoor(door, () => void this.askFriendship(gate))
   }
 
-  private async askFriendship(owner: string): Promise<void> {
+  private async askFriendship(gate: TrailGate): Promise<void> {
+    const { owner } = gate
+    const watch = this.gateWatch
     this.asking = true
     try {
+      const current = await watch.refresh()
+      if (watch !== this.gateWatch || !this.scene.isActive()) return
+      if (watch.isClosed(gate)) return this.closedGate(gate)
+      if (gate.kind === TRAIL_GATE_KIND.friend) {
+        this.hud.notify(this.toast, FRIENDS_TEXT.alreadyFriends(owner), FRIENDS_ICON.friend)
+        return
+      }
+      if (!current) {
+        this.hud.notify(this.toast, FRIENDS_TEXT.offline, FRIENDS_ICON.friends)
+        return
+      }
       const reply = await FriendBook.of(this.game).request(owner)
       if (!this.scene.isActive()) return
       this.audio.play(SOUND.confirm)

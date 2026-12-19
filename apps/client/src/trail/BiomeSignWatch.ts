@@ -14,7 +14,7 @@ export class BiomeSignWatch {
   private readonly gate = new BiomeSignGate()
   private readonly sign: BiomeSign
   private pending: Phaser.Time.TimerEvent | undefined
-  private arrived = false
+  private current: Biome | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -34,15 +34,19 @@ export class BiomeSignWatch {
 
   update(farmer: Vec2, now: number): void {
     const biome = trailBiomeAt(this.map, farmer)
-    if (!biome) return
-    const show = this.gate.enter(biome, now)
-    if (!this.arrived) {
-      this.arrived = true
+    if (!biome || biome === this.current) return
+    const arriving = !this.current
+    this.current = biome
+    if (arriving) {
+      this.gate.enter(biome, now)
       return
     }
-    if (!show) return
     this.pending?.remove()
+    this.sign.hurryAway()
     this.pending = this.scene.time.delayedCall(BIOME_SIGN.delayMs, () => {
+      this.pending = undefined
+      // Commit only a crossing that lasted through the delay, measured from the actual boundary.
+      if (!this.gate.enter(biome, now)) return
       const sky = this.skies.of(biome)
       this.sign.show(biome, sky ? weatherLine(sky, this.isDay()) : undefined)
     })

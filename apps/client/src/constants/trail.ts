@@ -5,6 +5,16 @@ import { BIOME_SIGN_SOUND, SOUND } from './audio'
 /** The trail's name on the card shown when it opens (#337). */
 export const TRAIL_NAME = 'Trilha'
 
+/** Re-entering a gate's reach cannot trigger repeated trail reads while a farmer paces beside it. */
+export const GATE_CHECK_GAP_MS = 10_000
+export const GATE_CLOSED = {
+  /** Multiplied by the warm paper texture to give a neutral grey. */
+  paper: 0xa5c5f2,
+  tail: 0xa2a2a2,
+  tag: (owner: string) => `${owner} saiu`,
+  notice: (owner: string) => `A porteira de ${owner} está fechada.`,
+} as const
+
 /**
  * The farm name over each neighbour's gate on the trail, a living paper tag (Lucas 2026-12-18, "papel vivo"): it springs
  * up as the farmer comes near and folds away as they leave; a friend's wears a heart (and a green dot while they play),

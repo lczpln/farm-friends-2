@@ -53,6 +53,15 @@ export class GateTags {
     this.tags.sort((a, b) => b.tag.anchor.y - a.tag.anchor.y)
   }
 
+  /** Reuse the original anchor. The new paper springs up on the next frame if still in reach. */
+  replace(gate: TrailGate, closed: boolean): void {
+    const placed = this.tags.find((entry) => entry.farm === gate.farm)
+    if (!placed) return
+    const { x, y } = placed.tag.anchor
+    placed.tag.destroy()
+    placed.tag = new GateTag(this.scene, gate, x, y, DEPTH.names, closed)
+  }
+
   /** The farms whose tags are up (scripted checks). */
   get shownFarms(): string[] {
     return this.tags.filter(({ tag }) => tag.isShown).map(({ farm }) => farm)
@@ -66,6 +75,7 @@ export class GateTags {
     farmer: Vec2,
     bubblesOpen: boolean,
     timeMs: number,
+    approach: () => void,
     keepClear?: { x: number; y: number; radius: number },
   ): void {
     let nearest: PlacedTag | undefined
@@ -86,7 +96,9 @@ export class GateTags {
       this.boxes.push({ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r })
     }
     for (const placed of this.tags) {
+      const wasShown = placed.tag.isShown
       placed.tag.update(this.distance(placed, farmer), placed === nearest, bubblesOpen, timeMs)
+      if (!wasShown && placed.tag.isShown) approach()
       const box = placed.tag.place(camera.worldView, margin, this.boxes)
       if (box) this.boxes.push(box)
     }

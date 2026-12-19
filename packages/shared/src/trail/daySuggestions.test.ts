@@ -51,6 +51,15 @@ describe("the day's suggested neighbours (#337)", () => {
     expect(settleDaySuggestions(state, me, new Set(['b']), [closedC, farm('d', 4)], NOW + 2)).toEqual(['d'])
   })
 
+  it('replaces a deleted farm on the next load without changing the active walk (edge cases 6, 9)', () => {
+    const state = fresh()
+    const first = settleDaySuggestions(state, me, new Set(), [farm('a', 1), farm('b', 2)], NOW)
+    const next = settleDaySuggestions(state, me, new Set(), [farm('b', 2), farm('c', 1), farm('d', 3)], NOW + 1)
+    expect(first).toEqual(['a', 'b'])
+    expect(next).toEqual(['b', 'c'])
+    expect(state.ids).toEqual(next)
+  })
+
   it('has none once the player has three friends (edge case 8)', () => {
     const state = fresh()
     settleDaySuggestions(state, me, new Set(), [farm('a', 1)], NOW)

@@ -13,7 +13,8 @@ import {
   type Location,
   type PlayerDoc,
   type TimeReply,
-  TRAIL_GATE_KIND,
+  checkTravel,
+  farmOfGateDoor,
   type TrailGate,
   type Vec2,
   BLOCK_ORDER,
@@ -29,10 +30,12 @@ import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
 import { applyMove, isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
+import { TrailGateAccess } from './TrailGateAccess'
 import { TrailRoomState } from './TrailRoomState'
 
 export interface TrailRoomDeps {
   store: GameStore
+  friends: { areFriends(one: string, other: string): Promise<boolean> }
   maps: WorldMaps
   now: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
@@ -72,15 +75,14 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
   override state = new TrailRoomState()
   private map!: GameMap
-  /** Farms whose gate lets this walker in: friends when the seat was handed out (a new friend needs a new seat). */
-  private friendFarms = new Set<string>()
+  private access!: TrailGateAccess
+  private checkingGate = false
   /** The sky over every biome stretch (the trail always has one per biome). */
   private skies!: TrailSkyFeed
 
   override onCreate(options: TrailRoomOptions): void {
     this.map = this.deps.buildTrailMap(options.gates)
-    const friends = options.gates.filter((gate) => gate.kind === TRAIL_GATE_KIND.friend)
-    this.friendFarms = new Set(friends.map((gate) => gate.farm))
+    this.access = new TrailGateAccess(this.deps.store, this.deps.friends, options.gates)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -173,10 +175,29 @@ export abstract class TrailRoom extends Room<{ state: TrailRoomState; client: Tr
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
-  private onTravel(client: TrailClient, message: unknown): void {
+  private async onTravel(client: TrailClient, message: unknown): Promise<void> {
     const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
-      isFriendFarm: (farm) => this.friendFarms.has(farm),
+    const session = client.userData
+    if (!farmer || !session || session.traveled || !isRecord(message) || typeof message.door !== 'string') return
+    const farm = farmOfGateDoor(message.door)
+    let allowed = false
+    // No database work on a distant tap. answerTravel checks position again after the lookup.
+    if (farm !== null) {
+      if (typeof checkTravel(this.map, message.door, farmer, this.deps.maps.spawnOf) === 'string') {
+        client.send(TRAVEL_MSG.traveled, { door: message.door, mapId: null })
+        return
+      }
+      if (this.checkingGate) return
+      this.checkingGate = true
+      try {
+        allowed = await this.access.canVisit(session.auth.playerId, farm)
+      } finally {
+        this.checkingGate = false
+      }
+      if (!this.clients.includes(client) || session.traveled) return
+    }
+    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, session, farmer, message, {
+      isFriendFarm: (name) => name === farm && allowed,
     })
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }

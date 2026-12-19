@@ -25,7 +25,7 @@ const prefersReducedMotion = (): boolean =>
  * slides by whole pixels, never turns, so its pixels and text stay sharp.
  */
 export class BiomeSign {
-  private current: { container: Phaser.GameObjects.Container; tween: Phaser.Tweens.Tween } | undefined
+  private current: { container: Phaser.GameObjects.Container; tween: Phaser.Tweens.Tween; rising: boolean } | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -38,19 +38,17 @@ export class BiomeSign {
   }
 
   show(biome: Biome, weather: WeatherLine | undefined): void {
-    this.hurryAway()
     const container = this.build(biome, weather)
     const hidden = container.getBounds().height + BIOME_SIGN.shadowDrop
     const reduced = prefersReducedMotion()
     const restX = container.x
     const progress = { share: 0 }
-    let risen = false
     const place = () => {
       const pose = biomeSignPose(progress.share, reduced)
       container.setPosition(restX + Math.round(atDensity(pose.swing)), Math.round(pose.height * hidden))
       container.setAlpha(pose.alpha)
-      if (!risen && progress.share >= BIOME_SIGN.risesAt) {
-        risen = true
+      if (this.current && !this.current.rising && progress.share >= BIOME_SIGN.risesAt) {
+        this.current.rising = true
         this.play(BIOME_SIGN_SOUND.rises)
       }
     }
@@ -65,7 +63,7 @@ export class BiomeSign {
         if (this.current?.container === container) this.current = undefined
       },
     })
-    this.current = { container, tween }
+    this.current = { container, tween, rising: false }
     this.play(BIOME_SIGN_SOUND.drops)
   }
 
@@ -76,15 +74,15 @@ export class BiomeSign {
   }
 
   /** The sign still hanging goes straight up and away. */
-  private hurryAway(): void {
+  hurryAway(): void {
     const old = this.current
     if (!old) return
     this.current = undefined
     old.tween.remove()
-    this.play(BIOME_SIGN_SOUND.rises)
+    if (!old.rising) this.play(BIOME_SIGN_SOUND.rises)
     this.scene.tweens.add({
       targets: old.container,
-      y: -old.container.getBounds().height,
+      ...(prefersReducedMotion() ? { alpha: 0 } : { y: -old.container.getBounds().height }),
       duration: BIOME_SIGN.hurryMs,
       ease: Phaser.Math.Easing.Quadratic.In,
       onComplete: () => old.container.destroy(),
