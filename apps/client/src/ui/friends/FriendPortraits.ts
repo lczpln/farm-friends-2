@@ -16,11 +16,14 @@ export class FriendPortraits {
   private queue: Promise<unknown> = Promise.resolve()
   private readonly asked = new Map<string, Promise<string | undefined>>()
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly radius: number = FRIEND_PORTRAIT.radius,
+  ) {}
 
   /** The texture key of the look's head once painted; undefined when it could not be (the list keeps its backdrop). */
   portraitOf(look: CharacterLook): Promise<string | undefined> {
-    const key = `${FRIEND_PORTRAIT.keyPrefix}${JSON.stringify(look)}`
+    const key = `${FRIEND_PORTRAIT.keyPrefix}${this.radius}:${JSON.stringify(look)}`
     if (this.scene.textures.exists(key)) return Promise.resolve(key)
     let painted = this.asked.get(key)
     if (!painted) {
@@ -48,7 +51,7 @@ export class FriendPortraits {
         {
           key,
           frame: FRIEND_PORTRAIT.frame,
-          radius: FRIEND_PORTRAIT.radius,
+          radius: this.radius,
           focusBelowHead: FRIEND_PORTRAIT.focusBelowHead,
           headAboveFoot: FRIEND_PORTRAIT.headAboveFoot,
         },

@@ -170,6 +170,7 @@ export class FarmTouch {
         (p.danilo()?.owns(o) ?? false) ||
         (p.area()?.owns(o) ?? false) ||
         (p.tour()?.owns(o) ?? false) ||
+        (p.fishing?.lesson?.owns(o) ?? false) ||
         (p.gardenGate()?.owns(o) ?? false) ||
         (p.mailbox()?.owns(o) ?? false) ||
         (p.chest()?.owns(o) ?? false),

@@ -13,13 +13,14 @@ import { CAST_ENERGY, CATCH_BONUS_BY_STARS, FIRST_CATCH_ENERGY, FISH, fishOf, PU
 import { bitePool } from './bitePool'
 import { sideWorkXp } from '../progress/sideWork'
 import { totalXpToReach } from '../progress/level'
-import type { PlayerDoc } from '../player/PlayerDoc'
+import { cloneDoc, type PlayerDoc } from '../player/PlayerDoc'
 import {
   BITE_WAIT_MS,
   BITE_WINDOW_MS,
   catchXp,
   CAST_FLIGHT_MS,
   castLine,
+  needsFishingLesson,
   RAIN_BITE_WAIT_SHARE,
   ESCAPE,
   LINE_LASTS_MS,
@@ -67,6 +68,33 @@ function reelPerfect(ctx: FarmContext, line: CastLine, hookMs = 200): CatchResul
   if (typeof result === 'string') throw new Error(result)
   return result
 }
+
+describe('Ana’s first cast lesson', () => {
+  it.each([true, false])('stays learnt after rejoining, landed = %s', (landed) => {
+    const ctx = farm()
+    expect(needsFishingLesson(ctx.doc)).toBe(true)
+    const line = cast(ctx)
+    if (landed) expect(reelPerfect(ctx, line).landed).toBe(true)
+    else expect(reelIn({ ...ctx, now: line.biteAt - 100 }, { hookMs: -100, taps: [] })).toMatchObject({ landed: false })
+    expect(needsFishingLesson(cloneDoc(ctx.doc))).toBe(false)
+    const seen = [...ctx.doc.story.seen]
+    cast(ctx)
+    expect(ctx.doc.story.seen).toEqual(seen)
+    expect(needsFishingLesson(farm().doc)).toBe(true)
+  })
+
+  it('ignores refusal, counts a visit and recognises older albums', () => {
+    const ctx = farm('campo')
+    expect(castLine(ctx)).toBe(FARM_REFUSAL.noWater)
+    expect(needsFishingLesson(ctx.doc)).toBe(true)
+    cast({ ...ctx, waterBiome: 'rio' })
+    expect(needsFishingLesson(ctx.doc)).toBe(false)
+    const experienced = farm()
+    reelPerfect(experienced, cast(experienced))
+    experienced.doc.story.seen = []
+    expect(needsFishingLesson(experienced.doc)).toBe(false)
+  })
+})
 
 describe('casting', () => {
   it('spends the cast energy, gives casting XP to the Nível and rolls the bite into the doc', () => {
