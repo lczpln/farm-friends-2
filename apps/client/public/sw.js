@@ -67,7 +67,7 @@ async function offlinePage() {
     body{margin:0;background:#000}
     main{position:relative;width:min(100%,56.25vh);height:100vh;margin:auto;background:linear-gradient(#588bcc,#ffc989)}
     .sunrise,.sign,.notice{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated}
-    .sunrise{width:100%;height:100%;object-fit:cover;object-position:50% 69.23%}
+    .sunrise{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
     .sign{width:90%;top:max(7%,env(safe-area-inset-top))}
     .notice{top:49%;transform:translate(-50%,-50%)}
     ${notice.css}

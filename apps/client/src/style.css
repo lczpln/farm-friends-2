@@ -74,7 +74,7 @@ body {
   width: min(100%, 56.25cqh);
   height: 100%;
   object-fit: cover;
-  object-position: 50% 69.23%;
+  object-position: 50% 25%;
   background: #588bcc;
 }
 #splash img:last-child {

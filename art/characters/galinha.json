@@ -25,7 +25,15 @@
     "values": {
      "color": "@algodao",
      "amplitude": 0.08,
-     "brightness": -0.24
+     "brightness": -0.23
+    }
+   },
+   "pena-asa": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.04,
+     "brightness": 0.1
     }
    },
    "rabo": {
@@ -77,13 +85,13 @@
   "stamps": {
    "olho-e": {
     "rows": [
-     "e"
-    ],
-    "sideRows": [
-     "e"
+     "le",
+     "ee",
+     "ee"
     ],
     "legend": {
-     "e": "@contorno"
+     "e": "@contorno",
+     "l": "@algodao"
     },
     "replace": "neighbor",
     "on": [
@@ -92,13 +100,13 @@
    },
    "olho-d": {
     "rows": [
-     "e"
-    ],
-    "sideRows": [
-     "e"
+     "le",
+     "ee",
+     "ee"
     ],
     "legend": {
-     "e": "@contorno"
+     "e": "@contorno",
+     "l": "@algodao"
     },
     "replace": "neighbor",
     "on": [

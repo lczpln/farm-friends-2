@@ -113,7 +113,7 @@ export const DEFAULT_PICTURE_MAX_SCALE = 4
 
 /** The hen. */
 export const HEN = {
-  width: 49,
+  width: 51,
   height: 42,
   walkSpeed: 18,
   runSpeed: 70,

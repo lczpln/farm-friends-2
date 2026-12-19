@@ -3,18 +3,44 @@
  "label": "Farm Friends",
  "mode": "screen",
  "size": [
-  476,
-  264
+  648,
+  272
  ],
  "layers": [
   "painel"
+ ],
+ "background": [
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    82,
+    6
+   ],
+   "size": [
+    484,
+    140
+   ]
+  },
+  {
+   "material": "painel-tabua",
+   "preset": "HUD",
+   "at": [
+    6,
+    122
+   ],
+   "size": [
+    636,
+    130
+   ]
+  }
  ],
  "items": [
   {
    "character": "pwa-placa",
    "at": [
-    238,
-    132
+    324,
+    136
    ],
    "cycle": "idle",
    "facing": "down",
