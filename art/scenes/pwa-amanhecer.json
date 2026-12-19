@@ -947,8 +947,8 @@
   {
    "piece": "caixote",
    "at": [
-    166,
-    1024
+    286,
+    1076
    ],
    "anchor": "foot",
    "layer": "painel"
