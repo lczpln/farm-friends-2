@@ -3,6 +3,7 @@ import {
   doorCentre,
   FARM_MSG,
   VILLAGE_NPCS,
+  npcSpawn,
   VILLAGE_PIECE,
   GroundTileset,
   isDonationAmount,
@@ -349,7 +350,7 @@ export class VillageScene extends Phaser.Scene {
     })
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room)
-    this.npcs = new VillageNpcFigures(this, room)
+    this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')))
     this.closedHomes = new ClosedHomes(this, this.map)
     this.markHomes(pieceImages)
     this.reporter = new PositionReporter(room)

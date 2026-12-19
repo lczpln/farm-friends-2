@@ -1,0 +1,295 @@
+{
+ "id": "ana-polir",
+ "label": "Ana polindo as medalhas",
+ "note": "Ana's one-piece village gesture. Her sleeve is drawn over the pinned medals. The shared body and its wardrobe never bake this cycle.",
+ "glb": {
+  "bands": {
+   "camisa": 3,
+   "calca": 3,
+   "calca-perna-l": 3,
+   "calca-perna-r": 3,
+   "botas": 3,
+   "botas-l": 3,
+   "botas-r": 3,
+   "roupa-cima": 3,
+   "roupa-baixo": 3,
+   "calca-vinco": 3,
+   "pele-braco": 3,
+   "manga-ana": 3,
+   "braco-ana": 3
+  },
+  "file": "models/ana-polir.glb",
+  "height": 46,
+  "materials": {
+   "pele": "@pele",
+   "pele-braco": "@pele",
+   "cabeca": "@pele",
+   "roupa-cima": "@capacho",
+   "roupa-baixo": "@capacho",
+   "olho-e": {
+    "material": "@pele",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@pele",
+    "outline": false
+   }
+  }
+ },
+ "directions": 8,
+ "cycles": {
+  "polir": {
+   "clip": "polir",
+   "frames": 13,
+   "loop": false,
+   "durations": [
+    65,
+    65,
+    70,
+    90,
+    105,
+    90,
+    105,
+    90,
+    105,
+    80,
+    70,
+    65,
+    65
+   ]
+  }
+ },
+ "wear": [
+  "botas",
+  "calca@caqui",
+  "camisa@creme",
+  "colete-pesca",
+  "manga-ana",
+  "cabelo-ondas",
+  "oculos-gatinho"
+ ],
+ "finish": {
+  "clean": true
+ },
+ "drawn": [
+  {
+   "height": 46,
+   "legend": {
+    "Y": "pele",
+    "O": "pele-3",
+    "z": "pele+1",
+    "y": "pele",
+    "x": "pele-1",
+    "w": "pele-2",
+    "p": "@contorno",
+    "g": "@algodao",
+    "b": "pele-2",
+    "r": "@fruta",
+    "n": "pele-1",
+    "m": "@tijolo",
+    "k": "pele-3"
+   },
+   "on": [
+    "cabeca",
+    "retrato-olho-e",
+    "retrato-olho-d",
+    "bochecha-e",
+    "bochecha-d",
+    "retrato-boca",
+    "olho-e",
+    "olho-d",
+    "pele"
+   ],
+   "over": "YO",
+   "views": {
+    "down": {
+     "rows": [
+      "......yzyyy......",
+      "....zzzzzyyyy....",
+      "...zzzzzzyyyyy...",
+      "..zzzzzzzyyyyyy..",
+      "..zzzzzzyyyyyyy..",
+      ".zzzzzzyyyyyyyyx.",
+      ".yzzzyyyyyyyyyyx.",
+      "yyyyyyyyyyyyyyxxx",
+      "yyypgpyyyygppyxxx",
+      ".yyyppyyyyppyxxw.",
+      "..yyyyyyyyyyxxx..",
+      "..yyryyyyyxxrxw..",
+      "...yyyyyxxxxxw...",
+      "....xxxxxxxww....",
+      "......xxxww......",
+      "......wwwww......"
+     ],
+     "anchor": [
+      8,
+      7
+     ]
+    },
+    "up": {
+     "rows": [
+      "......yzyyy......",
+      "....zzzzzyyyy....",
+      "...zzzzzzyyyyy...",
+      "..zzzzzzzyyyyyy..",
+      "..zzzzzzyyyyyyy..",
+      ".zzzzzzyyyyyyyyx.",
+      ".yzzzyyyyyyyyyyx.",
+      ".yyyyyyyyyyyyyxx.",
+      "yyyyyyyyyyyyyyxxx",
+      "yyyyyyyyyyyyyxxxx",
+      ".xyyyyyyyyyyxxxx.",
+      "..yyyyyyyyxxxxw..",
+      "...yyyyyxxxxxw...",
+      "....xxxxxxxww....",
+      "......xxxww......"
+     ],
+     "anchor": [
+      8,
+      7
+     ]
+    },
+    "left": {
+     "rows": [
+      "......zyy......",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      ".zzzzzyyyyyyyy.",
+      "yzzzzyyyyyyyyxx",
+      "yypyyyyyyyyyyxx",
+      "yypyyyyyyyyyxxx",
+      ".yyyyyyyyyyxxx.",
+      ".yryyyyyyyxxxw.",
+      ".yyyyyyyxwxxxw.",
+      "..yyyyyxxxxww..",
+      "...xxxxxxxww...",
+      "......xxw......"
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    },
+    "right": {
+     "rows": [
+      "......zyy......",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      ".zzzzzyyyyyyyy.",
+      "yzzzzyyyyyyyyxx",
+      "yyyyyyyyyyyypxx",
+      "yyyyyyyyyyyypxx",
+      ".yyyyyyyyyyxxx.",
+      ".yyyyyyyyyxxrw.",
+      ".yyyyxwyyxxxxw.",
+      "..yyyyyxxxxww..",
+      "...xxxxxxxww...",
+      "......xxw......"
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    },
+    "down-left": {
+     "rows": [
+      ".....zzyy......",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      "yzzzzzyyyyyyyyx",
+      "yzzzzyyyyyyyyyx",
+      "yyyyyyyyyyyyyxw",
+      "ygppgppyyyyyyyy",
+      "yppyppyyyyyyxyx",
+      ".yyyyyyyyyyxxyw",
+      ".yyyyyryyxxxxw.",
+      "..yyyyyyxxxxw..",
+      "...xxxxxxxww...",
+      "...wwwxxww.....",
+      "......ww......."
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    },
+    "down-right": {
+     "rows": [
+      "......zyyy.....",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      "yzzzzzyyyyyyyyx",
+      "yzzzyyyyyyyyyyx",
+      "yyyyyyyyyyyyyxx",
+      "yyyyyyypgpygppx",
+      "yyyyyyyyppyppxw",
+      "yyyyyyyyyyxxxx.",
+      ".yyyyyyyrxxxxw.",
+      "..yyyyyxxxxxw..",
+      "...xxxxxxwww...",
+      ".....xxwwwww...",
+      ".......ww......"
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    },
+    "up-left": {
+     "rows": [
+      "......zyyy.....",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      "yzzzzzyyyyyyyyx",
+      "yzzzyyyyyyyyyyx",
+      "yyyyyyyyyyyyyxx",
+      "yyyyyyyyyyyyxxx",
+      "yyyyyyyyyyyxxxw",
+      ".yyyyyyyyyxxxx.",
+      ".yyyyyyyyxxxxw.",
+      "..yyyyyxxxxxw..",
+      "...xxxxxxxww...",
+      ".....xxww......"
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    },
+    "up-right": {
+     "rows": [
+      ".....zzyy......",
+      "...zzzzzyyyy...",
+      "..zzzzzzyyyyy..",
+      ".zzzzzzzyyyyyy.",
+      ".zzzzzzyyyyyyy.",
+      "yzzzzzyyyyyyyyx",
+      "yzzzzyyyyyyyyyx",
+      "yyyyyyyyyyyyyxx",
+      "yyyyyyyyyyyyyxx",
+      "yyyyyyyyyyyyxxw",
+      ".yyyyyyyyyyywx.",
+      ".yyyyyyyyxxxxw.",
+      "..yyyyyyxxxxw..",
+      "...xxxxxxxww...",
+      "......xxww....."
+     ],
+     "anchor": [
+      7,
+      7
+     ]
+    }
+   }
+  }
+ ]
+}

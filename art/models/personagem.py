@@ -978,5 +978,6 @@ def build(name, b):
     export_rigged(os.path.join(out_dir(), f"{name}.glb"))
 
 
-for body_name, build_values in BUILDS.items():
-    build(body_name, build_values)
+if __name__ == "__main__":
+    for body_name, build_values in BUILDS.items():
+        build(body_name, build_values)

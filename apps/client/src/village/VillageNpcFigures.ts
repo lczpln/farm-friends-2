@@ -12,6 +12,7 @@ import { ANA_SHOP } from '../constants/anaShop'
 import { DEPTH } from '../constants/depth'
 import { NPC_HAT_CROWN, NPC_HEAD_ABOVE_FOOT, NPC_TAG } from '../constants/village'
 import { RemoteFigure } from '../net/RemoteFarmers'
+import { AnaPolish } from './AnaPolish'
 import { PaperTag } from '../ui/PaperTag'
 
 /** What the scene tells the figures each frame, for their name tags. */
@@ -53,7 +54,7 @@ const headAboveFootOf = (id: VillageNpcId): number => {
  * with a small paper name tag shown near the farmer. The room moves them; the client only draws and taps them.
  */
 export class VillageNpcFigures {
-  private nextGlint = 0
+  private polish?: AnaPolish
   private readonly villagers = new Map<VillageNpcId, Villager>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   /** NPCs this player saw leave (Tio Cedinho off to their farm, #273): walked here, then never drawn again. */
@@ -63,6 +64,7 @@ export class VillageNpcFigures {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
+    private readonly anaPost: Vec2 | undefined,
   ) {}
 
   update(deltaMs: number, context: NpcTagContext, now = performance.now()): void {
@@ -83,9 +85,8 @@ export class VillageNpcFigures {
       else villager.figure.take(view, now)
       villager.figure.draw(now, view.moving)
       this.placeTag(id, villager, view, deltaMs, context)
-      if (id === 'ana' && now >= this.nextGlint) {
-        if (this.nextGlint) this.glint(villager.figure.sprite, view)
-        this.nextGlint = now + ANA_SHOP.medals.idleMs
+      if (id === 'ana' && this.polish?.update(view, context.talking === id || context.bubblesOpen, now)) {
+        this.glint(villager.figure.sprite, view)
       }
     })
   }
@@ -94,6 +95,7 @@ export class VillageNpcFigures {
   cheerAna(): void {
     const sprite = this.villagers.get('ana')?.figure.sprite
     if (!sprite?.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    this.polish?.cheer(performance.now())
     const { hopScale, hopMs } = ANA_SHOP.medals
     const { scaleX, scaleY } = sprite
     this.scene.tweens.add({
@@ -109,7 +111,6 @@ export class VillageNpcFigures {
         if (view) this.glint(sprite, view)
       },
     })
-    this.nextGlint = performance.now() + ANA_SHOP.medals.idleMs
   }
 
   private glint(sprite: Phaser.GameObjects.Sprite, view: NpcView): void {
@@ -234,6 +235,7 @@ export class VillageNpcFigures {
   private add(id: VillageNpcId, view: NpcView, now: number): Villager {
     const figure = new RemoteFigure(this.scene, view, now)
     figure.hideName()
+    if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     // Tappable once dressed (a hit area taken from the empty texture before that would be a dot). The whole frame,
     // not pixel-perfect: the baked look is a GPU texture, whose pixels the input cannot read.
     void figure.ready.then(() => {
@@ -260,6 +262,7 @@ export class VillageNpcFigures {
   }
 
   private remove(id: VillageNpcId, villager: Villager): void {
+    if (id === 'ana') this.polish = undefined
     this.bySprite.delete(villager.figure.sprite)
     villager.figure.destroy()
     villager.tag.destroy()
