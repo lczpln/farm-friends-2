@@ -109,10 +109,10 @@ export const STALL_TEXT = {
   closed: 'Banca fechada',
 } as const
 
-/** Extra actions offered beside Conversar. */
+/** Actions besides walking. Leave space between Ana's two captions. */
 export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
-  ana: [ACTION.tip],
-  lurdinha: [ACTION.stallSell, ACTION.stallSeeds],
-  cida: [ACTION.forge],
-  cedinho: [ACTION.repairs],
+  ana: [ACTION.tip, ACTION.talk, ACTION.fishingShop],
+  lurdinha: [ACTION.talk, ACTION.stallSell, ACTION.stallSeeds],
+  cida: [ACTION.talk, ACTION.forge],
+  cedinho: [ACTION.talk, ACTION.repairs],
 }

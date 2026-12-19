@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 import {
   FARM_COMMAND,
+  fishingGearEquipped,
+  isRodItem,
   FARM_REFUSAL,
   INVENTORY,
   countOf,
@@ -15,6 +17,7 @@ import { SHOP_TEXT } from '../constants/shop'
 import { BAG, BAG_TAB_ICON } from '../constants/ui'
 import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
 import type { Toast } from '../ui/kit/Toast'
+import { ANA_SHOP } from '../constants/anaShop'
 import { stackName, shippingDeal, stackEntries } from './bagViews'
 import type { FarmSession } from './FarmSession'
 
@@ -78,6 +81,13 @@ export class FarmChest {
     const from = store ? BAG_TAB_ICON.bag : CHEST.tabIcon
     const to = store ? CHEST.tabIcon : BAG_TAB_ICON.bag
     const title = store ? CHEST.text.bag : CHEST.text.chest
+    // A starter rod may be put away, but never while in hand.
+    const equipped = (entry: BagEntry) =>
+      store && fishingGearEquipped(doc, entry.itemId)
+        ? isRodItem(entry.itemId)
+          ? ANA_SHOP.hand
+          : ANA_SHOP.hooked
+        : undefined
     const max = (e: BagEntry) =>
       Math.min(e.qty, roomFor(dest(), store ? INVENTORY.chestSlots : INVENTORY.bagSlots, e.itemId, e.quality))
     return {
@@ -88,10 +98,12 @@ export class FarmChest {
       emptyTitle: store ? CHEST.text.bag : CHEST.text.emptyChest,
       minRows: Math.ceil((store ? INVENTORY.bagSlots : INVENTORY.chestSlots) / BAG.columns),
       quick: { label: CHEST.text.storeMatching, run: () => this.storeMatching() },
-      entries: () => stackEntries(source()),
+      entries: () => stackEntries(source()).map((entry) => (equipped(entry) ? { ...entry, dimmed: true } : entry)),
       nameOf: stackName,
       dealOf: shippingDeal,
       detailsOf: (entry, qty) => {
+        const lock = equipped(entry)
+        if (lock) return [[lock]]
         const n = Math.min(max(entry), qty)
         const held = countOf(dest(), entry.itemId, entry.quality)
         return [
@@ -100,6 +112,8 @@ export class FarmChest {
         ]
       },
       actionOf: (entry) => {
+        const lock = equipped(entry)
+        if (lock) return { label: lock, disabled: true, locked: true }
         const limit = max(entry)
         if (!limit) return { label: store ? CHEST.text.chestFull : CHEST.text.bagFull, disabled: true }
         return {

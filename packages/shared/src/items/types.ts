@@ -4,6 +4,8 @@
  */
 export const ITEM_KIND = {
   seed: 'seed',
+  rod: 'rod',
+  bait: 'bait',
   crop: 'crop',
   fish: 'fish',
   /** What clearing the farm gives (lenha, capim): sold cheap, kept for repairs and crafts later. */

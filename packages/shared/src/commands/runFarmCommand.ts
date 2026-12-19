@@ -1,3 +1,4 @@
+import { equipFishingGear } from '../fishing/gear'
 import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
@@ -124,6 +125,13 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(unshipItem(ctx.doc, command.itemId, command.qty, command.quality, ctx.now))
     case FARM_COMMAND.buySeed:
       return outcome(buyFromCrate(ctx.doc, command.seedId, command.qty, ctx.now, ctx.random ?? Math.random))
+    case FARM_COMMAND.equipFishingGear: {
+      const refusal = equipFishingGear(ctx.doc, command.itemId, ctx.now)
+      if (!refusal) return ALLOWED
+      if (refusal === 'level') return outcome(FARM_REFUSAL.locked)
+      if (refusal === 'casting') return outcome(FARM_REFUSAL.tooSoon)
+      return outcome(refusal === 'full' ? FARM_REFUSAL.bagFull : FARM_REFUSAL.notEnoughItems)
+    }
     case FARM_COMMAND.cast: {
       const result = castLine(ctx, command.rain === true)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cast: result }

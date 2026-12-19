@@ -1,5 +1,12 @@
 import {
   addItem,
+  countOf,
+  fitsInBag,
+  INVENTORY,
+  isRodItem,
+  ownsRod,
+  rodItemId,
+  roomFor,
   itemInfo,
   FORGE_TOOLS,
   FORGE_UPGRADES,
@@ -155,9 +162,26 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
     return top !== undefined && Number.isInteger(tier) && (tier as number) >= 0 && (tier as number) <= top
   }
   if (!asked.every(([tool, tier]) => isTier(tool, tier))) return false
-  const stacks = Object.entries(items ?? {})
-  if (!stacks.every(([itemId, qty]) => itemInfo(itemId) !== undefined && Number.isInteger(qty) && qty > 0)) return false
-  for (const [itemId, qty] of stacks) addItem(doc.inventory, itemId, qty)
+  // A tier override equips the actual rod. Replaying a debug URL must never clone one or pull it from storage.
+  const stacks = new Map(Object.entries(items ?? {}))
+  const tier = tiers?.[ROD_TOOL]
+  if (tier !== undefined) {
+    const rod = rodItemId(RODS[tier]!)
+    if (!stacks.has(rod)) stacks.set(rod, 1)
+  }
+  const grants = []
+  for (const [itemId, qty] of stacks) {
+    if (!itemInfo(itemId) || !Number.isSafeInteger(qty) || qty < 1) return false
+    if (isRodItem(itemId)) {
+      if (qty !== 1) return false
+      if (countOf(doc.inventory, itemId)) continue
+      if (ownsRod(doc, itemId)) return false
+    }
+    if (qty > roomFor(doc.inventory, INVENTORY.bagSlots, itemId)) return false
+    grants.push({ itemId, qty })
+  }
+  if (!fitsInBag(doc, grants)) return false
+  for (const { itemId, qty } of grants) addItem(doc.inventory, itemId, qty)
   for (const [tool, tier] of asked) doc.tools.tiers[tool as ToolId] = tier as number
   // Queued at the epoch's start, so it is long past a midnight: the round of the seat's first tick delivers it.
   if (letter !== undefined) {

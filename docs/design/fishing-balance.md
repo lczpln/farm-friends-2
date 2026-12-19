@@ -16,14 +16,17 @@ asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never 
 - **Each rod tier is worth buying:** it opens fish that pay more, and the top tier draws big fish twice as often.
 - **Harder fish escape more and pay more**, so a rare catch feels like a prize. Commons stay cheap: they are for the
   kitchen (peixe frito, moqueca), repairs and the fair's requests.
-- **Quality is size.** A bigger fish of its species is a better quality; bait and a perfect catch push the size up.
+- **Quality is size.** Size sets the base quality. A perfect catch adds one step. Bait has no effect on either.
 - **A home spot filters the pool.** The public river has a bit of everything; a farm's own spot has only its group,
   so its prize fish bite at least twice as often there.
-- **Bait chooses fish, it does not multiply profit.**
+- **Bait changes wait time or species weights.** Its return depends on the rod and spot.
 - **The Nível opens rods and spots** (`levels.md`, #404: no pesca craft). Fishing gives Nível XP as side work, and
   the garden gives at least 2.35× its XP per energy.
 
 ## Rods
+
+Ana sells bronze for 4,000 réis and silver for 30,000 réis. The bamboo rod is free. The gold rod and boat
+remain in the model for #329, outside the beta shop. The current minimum-rod rules stay in place until #399.
 
 | Rod | Nível | Ring | Extra |
 |---|---|---|---|
@@ -78,16 +81,19 @@ the escapes (ouro: a ★★★★★ fish escapes 34 % instead of 50 %).
 The old game's four qualities and price multipliers: Comum ×1, Bom ×1.25, Ótimo ×1.75, Perfeito ×2.5. Each landed fish
 draws a size in its species' range; the size sets the quality. With no help the odds are the crops' 60/25/12/3 %.
 
-- **Bait:** massa de fubá and isca de fruta a little (+10 %), isca boa more (+30 %).
 - **Perfect catch** (no miss, no tap on a feint in the rhythm fight): one quality higher. A fair player lands about 30 % this way.
 
 Odds per landed fish, perfect catches counted:
 
 | Isca | Comum | Bom | Ótimo | Perfeito | Preço médio |
 |---|---|---|---|---|---|
+| Sem isca | 42% | 36% | 16% | 7% | ×1.31 |
 | Minhoca | 42% | 36% | 16% | 7% | ×1.31 |
-| Massa de fubá | 40% | 36% | 17% | 7% | ×1.33 |
-| Isca boa | 36% | 36% | 19% | 8% | ×1.36 |
+| Massa de fubá | 42% | 36% | 16% | 7% | ×1.31 |
+| Isca viva | 42% | 36% | 16% | 7% | ×1.31 |
+| Isca boa | 42% | 36% | 16% | 7% | ×1.31 |
+| Isca de tucunaré | 42% | 36% | 16% | 7% | ×1.31 |
+| Isca de fruta | 42% | 36% | 16% | 7% | ×1.31 |
 
 At Nível 24 the silver rod now competes with morango (#406). Lucas set pacu to 1,800 réis and tucunaré to 4,300
 on 2026-12-18. With today's minimum rods, neither bites on bamboo or bronze. Recheck the income at each tier
@@ -138,29 +144,38 @@ cascudo for the kitchen and repairs.
 
 ## Bait
 
-Bait is never required: without it bites only come slower. Bait is spent only on a landed fish (losing a fish costs
-nothing).
+Fishing without bait is the baseline. Landing a fish uses one active bait. An escape uses none.
+If the rod, spot and time allow none of the species that a lure targets, the lure stays in the bag. Ana gives a free
+can of ten worms once, on the first conversation with space in the Bolsa, and sells one to ten units per order.
+The shop reads `FISHING_SHOP` and the bite pool reads `BAITS` in shared `fishing/catalogue.ts`.
 
-| Bait | Source | Draws | Size |
+| Bait | Nível | Réis per unit | Effect |
 |---|---|---|---|
-| Minhoca | found when tilling | normal wait | — |
-| Massa de fubá | fubá from the monjolo | tilápia, piau, pacu ×1.5 | +10 % |
-| Isca de fruta | any fruit | pacu ×1.6, piau ×1.5 | +10 % |
-| Isca boa | Tia Lurdinha's fair, 60 réis | every ★★★+ fish ×1.5 | +30 % |
+| Minhoca | 1 | 1 | 20% shorter wait |
+| Massa de fubá | 5 | 2 | tilápia, piau, pacu ×1.5 |
+| Isca viva | 10 | 3 | traíra, dourado ×2 |
+| Isca boa | 18 | 25 | pacu, tucunaré, traíra, dourado ×1.5 |
+| Isca de tucunaré | 18 | 40 | tucunaré ×2.5 |
+| Isca de fruta | — | outside the shop | pacu ×1.6, piau ×1.5 |
 
-Réis per energy at each rod's best open spot, and the change against minhoca (bait price taken off):
+The table compares each bait with fishing unbaited at the same rod's best open spot, after deducting bait cost
+per landed fish. Values are réis per energy. Shorter waits save time without changing the number of casts per
+energy. Each rod uses the spots available at its unlock level, including hypothetical comparisons with baits
+sold at higher levels.
 
 | Isca | Vara de bambu: melhor lugar | Vara de bronze: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
 |---|---|---|---|---|
-| Minhoca | 9 (+0%) | 17 (+0%) | 167 (+0%) | 398 (+0%) |
-| Massa de fubá | 9 (+0%) | 16 (-6%) | 173 (+4%) | 311 (-22%) |
-| Isca de fruta | 9 (+1%) | 17 (+1%) | 202 (+21%) | 311 (-22%) |
-| Isca boa (60 réis) | -18 (-307%) | -6 (-138%) | 201 (+21%) | 495 (+24%) |
+| Sem isca | 9 (+0.0%) | 17 (+0.0%) | 167 (+0.0%) | 398 (+0.0%) |
+| Minhoca (1 réis) | 8 (-5.2%) | 16 (-2.7%) | 166 (-0.3%) | 398 (-0.1%) |
+| Massa de fubá (2 réis) | 8 (-11.8%) | 15 (-12.5%) | 169 (+1.6%) | 305 (-23.4%) |
+| Isca viva (3 réis) | 9 (+0.0%) | 20 (+20.8%) | 148 (-10.9%) | 345 (-13.3%) |
+| Isca boa (25 réis) | 9 (+0.0%) | 9 (-49.7%) | 208 (+24.6%) | 359 (-9.7%) |
+| Isca de tucunaré (40 réis) | 9 (+0.0%) | 17 (+0.0%) | 263 (+58.0%) | 398 (+0.0%) |
+| Isca de fruta | 9 (-0.5%) | 17 (+0.0%) | 199 (+19.5%) | 306 (-23.1%) |
 
-The isca boa loses money with bamboo and bronze. In the silver rod model, fruta and isca boa raise the lagoon's
-income by about 21 % to roughly 37 % of farming. The 15–35 % target is measured without bait. Check the bait
-gains again when Ana sells the new baits (#328).
-A bait that draws commons can cost money at the boat (massa and fruta draw piau there).
+On the lagoon the live bait raises bronze income by 20.8%. With silver the isca boa raises income by 24.6%
+and the specialized tucunaré lure by 58.0%. The 15–35% farming-share target uses unbaited casts.
+The post-beta boat has a different pool, where the narrower isca boa selection costs 9.7% in net income.
 
 ## Prizes: rare fish are rare and worth it
 

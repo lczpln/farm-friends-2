@@ -1,3 +1,6 @@
+import { FARM_COMMAND, isRodItem } from '@ff2/shared'
+import { SOUND } from '../constants/audio'
+import { ANA_SHOP } from '../constants/anaShop'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
@@ -23,7 +26,7 @@ import { Veil } from '../ui/kit/Veil'
 import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
-import { createFarmBagViews, type FarmBagViews } from './bagViews'
+import { createFarmBagViews, equipMessage, type FarmBagViews } from './bagViews'
 import { FarmFeel } from './FarmFeel'
 import type { FarmSession } from './FarmSession'
 import type { ScreenSpace } from './ScreenSpace'
@@ -40,6 +43,7 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** Plantar takes the selected seed into the hand. */
   holdSeed: (id: string) => void
+  holdRod: () => void
   /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
   areaTap: () => void
   areaHold: (centreX: number, chipTop: number) => void
@@ -96,6 +100,17 @@ export class FarmUi {
       (id) => this.audio.play(id),
       (id) => parts.holdSeed(id),
       () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
+      (itemId) => {
+        const { refusal } = session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
+        if (refusal) {
+          this.audio.play(SOUND.denied)
+          this.toast.show(ANA_SHOP.unavailable)
+          return
+        }
+        this.audio.play(SOUND.toolTaken)
+        if (isRodItem(itemId)) parts.holdRod()
+        this.toast.showAbove(this.bag.isOpen ? this.bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
+      },
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id))
     this.toast = new Toast(scene)

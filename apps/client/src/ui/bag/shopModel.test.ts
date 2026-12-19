@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BagEntry, BagView } from '../BagPanel'
-import { holdDelay, quantityFor, shopDetails, shopPages } from './shopModel'
+import { levelLock, holdDelay, quantityFor, shopDetails, shopPages } from './shopModel'
 
 const entry: BagEntry = { itemId: 'melancia', quality: 0, qty: 5, label: '5' }
 const view: BagView = {
@@ -36,6 +36,19 @@ describe('fixed shop grid and receipt', () => {
     expect(quantityFor({ ...action, startMax: false })).toBe(1)
     expect(holdDelay(1)).toBeLessThan(holdDelay(0))
     expect(holdDelay(12)).toBeLessThan(holdDelay(1))
+  })
+  it('conceals custom material rows and prices, leaving ordinary repair locks untouched', () => {
+    const details = [
+      ['3/5', { icon: 'barra-cobre' }],
+      ['400', { icon: 'moeda' }],
+    ]
+    const recipe = { ...view, detailsOf: () => details }
+    const hidden = { ...entry, ...levelLock(true, 'Enfrenta pedra dura') }
+    expect(shopDetails(recipe, hidden, 1, view.dealOf(entry))).toEqual([['Enfrenta pedra dura']])
+    expect(shopDetails(recipe, { ...entry, locked: true }, 1, view.dealOf(entry))).toEqual(details)
+    expect(
+      shopDetails(recipe, { ...entry, ...levelLock(false, 'Enfrenta pedra dura') }, 1, view.dealOf(entry)),
+    ).toEqual(details)
   })
   it('pairs both prices with coins while leaving a transfer entirely non-monetary', () => {
     const price = view.dealOf(entry)

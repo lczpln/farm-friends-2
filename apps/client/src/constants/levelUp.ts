@@ -48,6 +48,19 @@ export const LEVEL_UP = {
   unlockEveryMs: 220,
   unlockPopMs: 340,
   unlockIconScale: 2,
+  /** Let the whole row settle before lifting its locks, one at a time. */
+  reveal: {
+    waitMs: 200,
+    staggerMs: 145,
+    liftMs: 190,
+    lift: atDensity(10),
+    lockScale: 0.9,
+    rim: XP_RING_COLOURS.goldLight,
+    sparkScale: 0.77,
+    sparkMs: 380,
+    tagMs: 130,
+    reducedHoldMs: 2100,
+  },
   /** Half the icon as shown: a 32 px icon at twice its size. */
   unlockIconHalf: atDensity(16),
   unlockGap: atDensity(72),

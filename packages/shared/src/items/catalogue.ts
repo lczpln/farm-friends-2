@@ -1,4 +1,4 @@
-import { FISH, fishItemId } from '../fishing/catalogue'
+import { FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
@@ -27,6 +27,15 @@ for (const crop of CROPS) {
 for (const fish of FISH) {
   const id = fishItemId(fish)
   items.set(id, { id, kind: ITEM_KIND.fish, name: fish.name, sellPrice: fish.price })
+}
+
+for (const { itemId: id, kind, name, price } of FISHING_SHOP)
+  items.set(id, { id, kind, name, sellPrice: kind === 'rod' ? price / 2 : 0 })
+
+// A legacy equipped rod remains identifiable even when Ana does not sell it.
+for (const rod of RODS) {
+  const id = rodItemId(rod)
+  if (!items.has(id)) items.set(id, { id, kind: ITEM_KIND.rod, name: rod.name, sellPrice: 0 })
 }
 
 for (const material of MATERIALS) {
@@ -91,7 +100,11 @@ export function isSellableItem(id: string): boolean {
   const info = items.get(id)
   if (info === undefined) return false
   // Ores sell only when they have a price (gold in the beta, #181); the rest go to bars.
-  return SELLABLE_KINDS.includes(info.kind) || (info.kind === ITEM_KIND.ore && info.sellPrice > 0)
+  return (
+    (info.kind === ITEM_KIND.rod && info.sellPrice > 0) ||
+    SELLABLE_KINDS.includes(info.kind) ||
+    (info.kind === ITEM_KIND.ore && info.sellPrice > 0)
+  )
 }
 
 /** Seeds a player of this level can buy and plant, in ladder order. */

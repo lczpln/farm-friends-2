@@ -13,6 +13,7 @@ import { buyDecoration, checkBuyDecoration, DECORATION_REFUSAL } from './purchas
 
 const JUNE = Date.parse('2026-06-01T10:00:00-03:00')
 const CHRISTMAS = Date.parse('2026-12-25T10:00:00-03:00')
+const BAMBOO = { itemId: 'ferramenta-vara', quality: 0, qty: 1 }
 const DAISIES = 'canteiro-de-margaridas'
 
 function farm(level = 60, reis = 1_000_000) {
@@ -43,7 +44,7 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     expect(checkBuyDecoration(doc, DAISIES, JUNE, true)).toBeNull()
     expect(buyDecoration(doc, DAISIES, JUNE, true)).toBeNull()
     expect(doc.wallet.reis).toBe(0)
-    expect(doc.inventory).toEqual([{ itemId: DAISIES, qty: 1, quality: 0 }])
+    expect(doc.inventory).toEqual([BAMBOO, { itemId: DAISIES, qty: 1, quality: 0 }])
   })
 
   it('charges a whole batch and never splits a purchase at the slot or wallet limit', () => {
@@ -56,7 +57,7 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     }
     expect(buyDecoration(doc, DAISIES, JUNE, true, 3)).toBeNull()
     expect(doc.wallet.reis).toBe(20)
-    expect(doc.inventory).toEqual([{ itemId: DAISIES, quality: 0, qty: 99 }])
+    expect(doc.inventory).toEqual([BAMBOO, { itemId: DAISIES, quality: 0, qty: 99 }])
   })
 
   it('keeps the purchased piece when a sale or gift is attempted', () => {
@@ -80,7 +81,7 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
       const doc = farm(level, reis)
       expect(buyDecoration(doc, id, JUNE, atPost)).toBe(reason)
       expect(doc.wallet.reis).toBe(reis)
-      expect(doc.inventory).toEqual([])
+      expect(doc.inventory).toEqual([BAMBOO])
     },
   )
 
@@ -108,13 +109,13 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
   it('allows only one slot per decoration id even with spare slots, including chest transfers', () => {
     const doc = farm(2, 100)
     addItem(doc.inventory, DAISIES, 2)
-    expect(putInChest(doc, 0)).toBe(2)
+    expect(putInChest(doc, 1)).toBe(2)
     addItem(doc.inventory, DAISIES, 98)
     expect(takeFromChest(doc, 0)).toBe(1)
     expect(takeFromChest(doc, 0)).toBe(0)
     expect(buyDecoration(doc, DAISIES, JUNE, true)).toBe(DECORATION_REFUSAL.bagFull)
     expect(doc.wallet.reis).toBe(100)
-    expect(doc.inventory).toEqual([{ itemId: DAISIES, qty: 99, quality: 0 }])
+    expect(doc.inventory).toEqual([BAMBOO, { itemId: DAISIES, qty: 99, quality: 0 }])
     expect(countOf(doc.chest, DAISIES)).toBe(1)
     expect(fitsInBag(doc, [{ itemId: 'milho', qty: 100 }])).toBe(true)
   })

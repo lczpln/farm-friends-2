@@ -458,6 +458,7 @@ export class FarmScene extends Phaser.Scene {
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdSeed: (id) => this.touch.holdSeed(id),
+      holdRod: () => this.touch.takeRod(),
       restart: () => this.scene.restart(this.entry),
       garden: () => this.gardenGate,
     })

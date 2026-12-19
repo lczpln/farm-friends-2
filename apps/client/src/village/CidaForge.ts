@@ -14,6 +14,8 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import { TOOL_HINT } from '../constants/shop'
+import { levelLock } from '../ui/bag/shopModel'
 import { SOUND } from '../constants/audio'
 import { FORGE_FEEL, FORGE_ICON, FORGE_REFUSAL_TEXT, FORGE_TEXT } from '../constants/forge'
 import { COIN_ICON, FEEL } from '../constants/ui'
@@ -187,7 +189,13 @@ export class CidaForge {
     const tier = nextForgeTier(doc, tool)
     const itemId = toolTierIcon(tool, this.shownTier(tool))
     this.toolOfIcon.set(itemId, tool)
-    return { itemId, quality: 0, qty: 0, label: '', locked: !!tier && doc.progress.level < tier.level }
+    return {
+      itemId,
+      quality: 0,
+      qty: 0,
+      label: '',
+      ...levelLock(!!tier && doc.progress.level < tier.level && !openForgeOrder(doc, tool), TOOL_HINT[tool]),
+    }
   }
 
   private forge(tool: ForgeTool, centre: ScreenPoint): void {

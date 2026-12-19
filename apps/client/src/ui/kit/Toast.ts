@@ -49,6 +49,16 @@ export class Toast {
     this.top = Math.round(top)
   }
 
+  /** Optional shop feedback must leave the tabs and close button reachable on short screens. */
+  showAbove(bottom: number, message: string, iconId?: string): void {
+    if (this.top + FEEL.toastHeight > bottom) return
+    const previous = this.text.text
+    this.wrap(iconId)
+    const height = this.text.setText(message).height + FEEL.toastPadding * 2
+    this.text.setText(previous)
+    if (this.top + height <= bottom) this.show(message, iconId)
+  }
+
   /** Shows a notice that fades by itself after `durationMs`. */
   show(message: string, iconId?: string, durationMs: number = FEEL.toastMs): void {
     this.present(message, iconId)
@@ -83,12 +93,16 @@ export class Toast {
     })
   }
 
+  private wrap(iconId?: string) {
+    const iconWidth = iconId ? PAPER_LABEL.iconSize + PAPER_LABEL.iconGap : 0
+    this.text.setMaxWidth(this.scene.scale.width - FEEL.toastPadding * 4 - iconWidth)
+    return iconWidth
+  }
+
   private present(message: string, iconId?: string, widest: string = message): void {
     const { toastPadding: padding } = FEEL
     const top = this.top
-    const iconWidth = iconId ? PAPER_LABEL.iconSize + PAPER_LABEL.iconGap : 0
-    // A long notice wraps inside the screen's column, a margin of one padding each side.
-    this.text.setMaxWidth(this.scene.scale.width - padding * 4 - iconWidth)
+    const iconWidth = this.wrap(iconId)
     const textWidth = this.text.setText(widest).width
     this.text.setText(message)
     if (iconId) this.icon.setFrame(iconFrame(this.scene, iconId))

@@ -32,6 +32,7 @@ describe('createPlayerDoc', () => {
   it('starts at the current version with full energy, level 1 and no crafts (#404)', () => {
     const doc = newDoc()
     expect(doc.v).toBe(PLAYER_DOC_VERSION)
+    expect(doc.inventory).toEqual([{ itemId: 'ferramenta-vara', quality: 0, qty: 1 }])
     expect(doc.energy).toEqual({ current: START_ENERGY_MAX, max: START_ENERGY_MAX, updatedAt: NOW, sleep: null })
     expect(doc.progress.level).toBe(1)
     expect(doc).not.toHaveProperty('crafts')
@@ -55,6 +56,35 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it.each([
+    [0, 'ferramenta-vara'],
+    [1, 'ferramenta-vara-bronze'],
+    [2, 'ferramenta-vara-prata'],
+    [3, 'ferramenta-vara-ouro'],
+  ] as const)('materialises tier %i without displacing a full bag or chest, even across reloads', (tier, itemId) => {
+    const old = newDoc()
+    old.tools.tiers.vara = tier
+    const inventory = Array.from({ length: 20 }, (_, i) => ({ itemId: 'item-' + i, quality: 0, qty: 1 }))
+    const chest = Array.from({ length: 20 }, (_, i) => ({ itemId: 'stored-' + i, quality: 0, qty: 1 }))
+    const raw = { ...old, v: 28, inventory, chest }
+    const before = JSON.stringify(raw)
+    const upgraded = upgradePlayerDoc(raw)
+    const rods = [...new Set(['ferramenta-vara', itemId])].map((id) => ({ itemId: id, quality: 0, qty: 1 }))
+    expect(JSON.stringify(raw)).toBe(before)
+    expect(upgraded.inventory).toEqual([...inventory, ...rods])
+    expect(upgraded.chest).toEqual(chest)
+    expect(upgradePlayerDoc(JSON.parse(JSON.stringify(upgraded)))).toEqual(upgraded)
+    expect(upgradePlayerDoc({ ...upgraded, v: 28 })).toEqual(upgraded)
+  })
+
+  it('leaves existing rods in place on upgrade', () => {
+    const old = newDoc()
+    old.tools.tiers.vara = 1
+    old.chest = old.inventory
+    old.inventory = [{ itemId: 'ferramenta-vara-bronze', quality: 0, qty: 1 }]
+    expect(upgradePlayerDoc({ ...old, v: 28 })).toEqual(old)
+  })
+
   it('upgrades a version 1 doc: no line in the water and an empty album', () => {
     const v1: Record<string, unknown> = { ...playedDoc(), v: 1 }
     delete v1.fishing
@@ -207,10 +237,10 @@ describe('upgradePlayerDoc', () => {
     ]
     const doc = upgradePlayerDoc({ ...v20, inventory })
     expect(doc.inventory.map((stack) => stack.qty).slice(0, 3)).toEqual([99, 99, 52])
-    expect(doc.inventory).toHaveLength(20)
+    expect(doc.inventory).toHaveLength(21)
     expect(doc.chest).toHaveLength(2)
     const units = [...doc.inventory, ...doc.chest].reduce((sum, stack) => sum + stack.qty, 0)
-    expect(units).toBe(250 + 19)
+    expect(units).toBe(250 + 19 + 1)
   })
 
   it('upgrades a version 20 doc whose Bolsa overflows a full Baú: the rest stays in the Bolsa, nothing lost', () => {
@@ -219,7 +249,7 @@ describe('upgradePlayerDoc', () => {
     const inventory = Array.from({ length: 45 }, (_, i) => ({ itemId: 'lenha', quality: i, qty: 1 }))
     const doc = upgradePlayerDoc({ ...v20, inventory })
     expect(doc.chest).toHaveLength(20)
-    expect(doc.inventory).toHaveLength(25)
+    expect(doc.inventory).toHaveLength(26)
   })
 
   it('upgrades a version 21 doc: the soil was never settled by the weather, so the first settle only starts counting (#302)', () => {

@@ -1,3 +1,4 @@
+import type { FishingGearRefusal } from '../fishing/gear'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
 import type { DecorationId, DecorationRefusal } from '../decoration'
@@ -65,6 +66,9 @@ export const VILLAGE_MSG = {
   said: 'npc-said',
   /** client -> server: sell stacks on the spot at Tia Lurdinha's stall (50% of Danilo's price). */
   stallSell: 'stall-sell',
+  buyFishingGear: 'buy-fishing-gear',
+  equipFishingGear: 'equip-fishing-gear',
+  fishingGearResult: 'fishing-gear-result',
   /** client -> server: buy seeds at Tia Lurdinha's stall by day. */
   stallBuy: 'stall-buy',
   /** server -> client: updated doc after a stall sale or purchase, plus any refusal. */
@@ -110,6 +114,8 @@ export interface NpcTalkRequest {
 }
 
 export interface NpcSaidReply extends NpcTalkRequest {
+  primeiraLata?: boolean
+  doc?: PlayerDoc
   /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
   line: number | 'asleep' | 'far'
 }
@@ -121,6 +127,19 @@ export interface StallSellRequest {
 export interface StallBuyRequest {
   seedId: string
   qty: number
+}
+
+export interface EquipFishingGearRequest {
+  itemId: string
+}
+export interface BuyFishingGearRequest extends EquipFishingGearRequest {
+  qty: number
+}
+export interface FishingGearReply extends BuyFishingGearRequest {
+  action: 'buy' | 'equip'
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: FishingGearRefusal
 }
 
 export interface StallResultReply {

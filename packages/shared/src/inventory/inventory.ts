@@ -70,6 +70,7 @@ export function removeItem(inventory: ItemStack[], itemId: string, qty: number, 
 
 /** Units of an item at one quality that still fit: the room in its partial slots plus the free slots. */
 export function roomFor(inventory: readonly ItemStack[], slots: number, itemId: string, quality = 0): number {
+  if (inventory.length > slots) return 0
   // One slot per decoration id (#280), including transfers between Bolsa and Baú.
   if (isDecorationId(itemId)) {
     const stack = inventory.find((entry) => entry.itemId === itemId)
@@ -84,8 +85,7 @@ export function roomFor(inventory: readonly ItemStack[], slots: number, itemId: 
 }
 
 /**
- * Whether every unit of `add` fits once `remove` has left (fits or nothing, #410). Topping up partial slots always
- * fits, even in a list over its limit (an old save); a new slot needs one free under `slots`.
+ * Whether every unit of `add` fits once `remove` has left (fits or nothing, #410). An over-limit save must free space first.
  */
 export function fitsIn(
   inventory: readonly ItemStack[],
@@ -95,12 +95,12 @@ export function fitsIn(
 ): boolean {
   const trial = inventory.map((stack) => ({ ...stack }))
   for (const item of remove) removeItem(trial, item.itemId, item.qty, item.quality ?? 0)
-  const before = trial.length
+  if (trial.length > slots && add.length) return false
   for (const item of add) {
     if (isDecorationId(item.itemId) && item.qty > roomFor(trial, slots, item.itemId, item.quality)) return false
     addItem(trial, item.itemId, item.qty, item.quality ?? 0)
   }
-  return trial.length === before || trial.length <= slots
+  return !add.length || trial.length <= slots
 }
 
 /**

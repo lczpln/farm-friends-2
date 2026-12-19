@@ -1,4 +1,6 @@
 import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type StallResultReply } from '@ff2/shared'
+import { AnaShop } from '../village/AnaShop'
+import { unlockLook } from '../ui/levelUp/UnlockBadge'
 import { FarmChest, type FarmChestParts } from './FarmChest'
 import { SeedCrate, type SeedCrateParts } from './SeedCrate'
 import { SessionEvents } from './FarmSession'
@@ -15,7 +17,7 @@ import {
   type PlayerCommand,
 } from '@ff2/shared'
 import { describe, it, expect, vi } from 'vitest'
-import { createBagView, createFarmBagViews } from './bagViews'
+import { createBagView, createFarmBagViews, outgoingEntries, gearLock } from './bagViews'
 import { buyAction } from './shopActions'
 import type { FarmSession } from './FarmSession'
 import { decorationView } from '../village/DecorationGrid'
@@ -114,8 +116,12 @@ describe('the shared shop receipt', () => {
     expect(view.entries().some((e) => e.itemId === 'fogueira')).toBe(true)
     const get = () => view.entries().find((e) => e.itemId === 'canteiro-de-margaridas')!
     expect(get().locked).toBe(true)
+    expect(get().mystery).toBeTruthy()
+    expect(view.tabIcon).not.toBe(get().itemId)
     expect(view.actionOf?.(get())).toMatchObject({ label: 'Libera no nível 2', disabled: true })
     doc.progress.level = 2
+    expect(get().mystery).toBeUndefined()
+    expect(view.tabIcon).toBe(get().itemId)
     addItem(doc.inventory, get().itemId, 96)
     const action = view.actionOf?.(get())
     expect(action?.max).toBe(3)
@@ -127,6 +133,8 @@ describe('the shared shop receipt', () => {
     const order = vi.fn()
     const view = repairView(doc, () => at(6), order)
     const [dog, workshop] = view.entries()
+    expect(dog?.mystery).toBeUndefined()
+    expect(workshop?.mystery).toBeUndefined()
     expect(view.actionOf?.(dog!)).toMatchObject({ locked: true, disabled: true })
     expect(view.actionOf?.(workshop!)).toMatchObject({ label: 'Em breve', disabled: true })
     doc.progress.level = 8
@@ -144,6 +152,126 @@ vi.mock('phaser', () => ({ default: { Scenes: { Events: { UPDATE: 'update', SHUT
 vi.mock('./shopFeedback', () => ({ shopFeedback: vi.fn() }))
 
 describe('the shop adapters', () => {
+  it('uses the catalogue names and exact inventory icons for Ana’s new level badges', () => {
+    for (const [baitId, name] of [
+      ['isca-viva', 'Isca viva'],
+      ['isca-tucunare', 'Isca de tucunaré'],
+    ] as const) {
+      expect(unlockLook({ kind: 'bait', baitId })).toMatchObject({ iconId: baitId, name })
+    }
+  })
+  it('sells one rod at a time, marks owned rods and limits the bait picker to ten or what fits', () => {
+    const doc = player()
+    doc.progress.level = 12
+    doc.wallet.reis = 5000
+    let views!: readonly BagView[]
+    const parts = {
+      scene: { events: { on: vi.fn(), once: vi.fn() } },
+      room: { onMessage: vi.fn() },
+      store: { doc },
+      frame: vi.fn(),
+      bag: {
+        open: (tabs: BagView[]) => {
+          views = tabs
+        },
+      },
+    } as unknown as ConstructorParameters<typeof AnaShop>[0]
+    new AnaShop(parts).open()
+    const rods = views[0]!,
+      baits = views[1]!
+    expect(rods.title()).toBe('Varas')
+    expect(rods.entries().map((e) => e.itemId)).toEqual([
+      'ferramenta-vara',
+      'ferramenta-vara-bronze',
+      'ferramenta-vara-prata',
+    ])
+    expect(rods.entries()[2]?.mystery).toBeTruthy()
+    expect(baits.entries().find((e) => e.itemId === 'isca-tucunare')?.mystery).toBeTruthy()
+    const bronze = rods.entries()[1]!
+    expect(bronze.mystery).toBeUndefined()
+    expect(rods.dealOf(bronze)).toEqual({ kind: 'price', qty: 1, unit: 4000 })
+    expect(rods.actionOf?.(bronze)?.max).toBeUndefined()
+    expect(rods.actionOf?.(bronze)?.run).toBeDefined()
+    expect(rods.actionOf?.(rods.entries()[2]!)).toMatchObject({ locked: true, disabled: true })
+    addItem(doc.inventory, bronze.itemId, 1)
+    expect(rods.actionOf?.(bronze)).toMatchObject({ disabled: true, label: 'Já tem' })
+    expect(baits.title()).toBe('Iscas')
+    const live = baits.entries().find((e) => e.itemId === 'isca-viva')!
+    expect(baits.actionOf?.(live)?.max).toBe(10)
+    doc.wallet.reis = 7
+    expect(baits.actionOf?.(live)?.max).toBe(2)
+  })
+  it('locks underlevel gifts and protects the selected gear in outgoing views', () => {
+    const doc = player(),
+      equip = vi.fn()
+    const rod = 'ferramenta-vara-bronze',
+      bait = 'isca-viva'
+    const bamboo = 'ferramenta-vara'
+    addItem(doc.inventory, bamboo, 1)
+    addItem(doc.inventory, rod, 1)
+    addItem(doc.inventory, bait, 4)
+    const view = createBagView(doc, undefined, equip)
+    const action = (id: string) => view.actionOf?.(view.entries().find((e) => e.itemId === id)!)
+    expect(view.entries().some((e) => e.mystery)).toBe(false)
+    for (const id of [rod, bait]) expect(action(id)).toMatchObject({ locked: true, disabled: true })
+    doc.progress.level = 12
+    for (const id of [rod, bait]) {
+      action(id)?.run?.(1, cell)
+      expect(equip).toHaveBeenCalledWith(id)
+    }
+    doc.tools.tiers.vara = 1
+    doc.fishing.bait = bait
+    expect(action(rod)).toMatchObject({ label: 'Vara na mão', disabled: true })
+    expect(action(bait)).toMatchObject({ label: 'Tirar do anzol' })
+    const session = { store: { doc }, canWork: true } as unknown as FarmSession
+    const ship = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn()).shipping[0]!
+    expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod])
+    for (const e of ship.entries()) {
+      expect(e.dimmed).toBe(true)
+      expect(ship.actionOf?.(e)).toMatchObject({ disabled: true })
+    }
+    const chest = new FarmChest({
+      scene: { events: { on: vi.fn(), once: vi.fn() } },
+      session,
+    } as unknown as FarmChestParts).views[0]
+    const starter = chest.entries().find((e) => e.itemId === bamboo)!
+    expect(chest.actionOf?.(starter)).toMatchObject({ label: 'Guardar', max: 1 })
+    for (const entry of chest.entries().filter((e) => e.itemId !== bamboo))
+      expect(chest.actionOf?.(entry)).toMatchObject({ disabled: true })
+    expect(outgoingEntries(doc).find((e) => e.itemId === bamboo)?.dimmed).toBe(true)
+    expect(gearLock(doc, bamboo)).toBeTruthy()
+    doc.tools.tiers.vara = 0
+    expect(chest.actionOf?.(starter)).toMatchObject({ disabled: true, label: 'Vara na mão' })
+    expect(ship.entries()[0]?.itemId).toBe(rod)
+    expect(ship.actionOf?.(ship.entries()[0]!)?.run).toBeDefined()
+    expect(ship.actionOf?.(ship.entries()[1]!)).toMatchObject({ disabled: true })
+  })
+  it('counts bamboo in the twenty slots and only displays it where it is physically stored', () => {
+    const doc = player()
+    const bamboo = 'ferramenta-vara'
+    doc.tools.tiers.vara = 1
+    addItem(doc.inventory, bamboo, 1)
+    addItem(doc.inventory, 'ferramenta-vara-bronze', 1)
+    addItem(doc.inventory, 'lenha', (INVENTORY.bagSlots - 2) * INVENTORY.stackMax)
+    const bag = createBagView(doc)
+    expect(bag.entries()).toHaveLength(INVENTORY.bagSlots)
+    expect(buyAction(doc, 'semente-milho', 1, 1, vi.fn())).toMatchObject({ disabled: true, label: 'Bolsa cheia' })
+    const run = vi.fn(() => ({ refusal: null }))
+    const [put, take] = new FarmChest({
+      scene: { events: { on: vi.fn(), once: vi.fn() } },
+      session: { store: { doc }, run },
+      bag: { refresh: vi.fn() },
+      play: vi.fn(),
+    } as unknown as FarmChestParts).views
+    const starter = put.entries().find((entry) => entry.itemId === bamboo)!
+    put.actionOf?.(starter)?.run?.(1, cell)
+    expect(run).toHaveBeenCalledWith({ type: FARM_COMMAND.guardarNoBau, index: 0, qty: 1 })
+    doc.chest.push(doc.inventory.shift()!)
+    expect(bag.entries()).toHaveLength(INVENTORY.bagSlots - 1)
+    expect(bag.entries().some((entry) => entry.itemId === bamboo)).toBe(false)
+    expect(take.entries().map((entry) => entry.itemId)).toEqual([bamboo])
+    expect(buyAction(doc, 'semente-milho', 1, 1, vi.fn()).run).toBeDefined()
+  })
   it('moves the selected chest stack in both directions, even when the grid is sorted differently', () => {
     const doc = player()
     addItem(doc.inventory, 'fogueira', 8)

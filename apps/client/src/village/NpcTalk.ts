@@ -18,6 +18,7 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
 import { openSpeechBox } from '../ui/speechBox'
 import type { Toast } from '../ui/kit/Toast'
+import { ANA_SHOP } from '../constants/anaShop'
 import { npcLine } from './npcLine'
 
 type Play = (id: string, semitones?: number) => void
@@ -43,6 +44,7 @@ export class NpcTalk {
     private readonly body: () => CharacterBody,
     /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
     private readonly boxBottom: () => number,
+    private readonly firstCan: (doc: NonNullable<NpcSaidReply['doc']>) => void,
   ) {
     onRoomMessage<NpcSaidReply>(room, VILLAGE_MSG.said, (reply) => this.onSaid(reply))
   }
@@ -86,6 +88,11 @@ export class NpcTalk {
     }
     if (reply.line === 'far') {
       this.play(SOUND.denied)
+      return
+    }
+    if (reply.primeiraLata && reply.doc) {
+      this.firstCan(reply.doc)
+      this.say('ana', ANA_SHOP.first)
       return
     }
     const line = (reply.tip ? ANA_TIPS : NPC_LINES[reply.npc])[reply.line]

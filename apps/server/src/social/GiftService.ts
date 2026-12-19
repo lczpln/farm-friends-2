@@ -1,6 +1,7 @@
 import {
   GIFT_REFUSAL,
   giftsLeft,
+  ownsRod,
   sendGift,
   SOCIAL_MSG,
   type EpochMs,
@@ -36,6 +37,7 @@ export class GiftService {
 
     // Nothing awaits between the check and the move: the docs cannot change in between.
     const at = now()
+    if (ownsRod(receiver, gift.itemId)) return { ok: false, refusal: GIFT_REFUSAL.notInBag }
     const refusal = sendGift(sender, gift, at)
     if (refusal) return { ok: false, refusal }
     const live = notices.isConnected(friend.id)

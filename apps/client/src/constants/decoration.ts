@@ -1,6 +1,6 @@
 import type { Decoration, DecorationId } from '@ff2/shared'
 
-export const DECORATION_TAB = { iconId: 'canteiro-de-margaridas', title: 'Decoração' } as const
+export const DECORATION_TAB = { hiddenIcon: 'casa', iconId: 'canteiro-de-margaridas', title: 'Decoração' } as const
 export const DECORATION_TEXT = {
   season: 'Fora de época',
   fair: 'Só na feira',

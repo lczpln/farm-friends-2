@@ -31,6 +31,8 @@ import {
   type GoldenBookReply,
   type ForgeResultReply,
   type SmeltResultReply,
+  type FishingGearReply,
+  type NpcSaidReply,
   type DecorationResultReply,
   DECORATION_REFUSAL,
   type RepairResultReply,
@@ -1401,12 +1403,20 @@ describe('farm room', () => {
       { tiers: { enxada: 4 } },
       { tiers: { foice: 1 } },
       { tiers: { vara: 4 } },
+      { items: { 'ferramenta-vara': 2 } },
+      { items: { 'ferramenta-vara-bronze': 2 } },
+      { items: { lenha: 20 * 99 } },
       { items: { 'nao-existe': 1 } },
       { items: { lenha: 0 } },
     ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
-    const startAs = { level: 5, reis: 500, tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 }, items: { lenha: 30 } }
+    const startAs = {
+      level: 5,
+      reis: 500,
+      tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 },
+      items: { lenha: 30, 'ferramenta-vara': 1 },
+    }
     const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
     const doc = store.getPlayer(owner.id)!
@@ -1415,6 +1425,8 @@ describe('farm room', () => {
       1, 3, 2, 3,
     ])
     expect(countOf(doc.inventory, 'lenha')).toBe(30)
+    expect(countOf(doc.inventory, 'ferramenta-vara')).toBe(1)
+    expect(countOf(doc.inventory, 'ferramenta-vara-ouro')).toBe(1)
     const reply = (await response.json()) as FarmSeatReply
     const room = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
     await room.leave()
@@ -1697,6 +1709,66 @@ describe('village rooms', () => {
       expect(countOf(doc.inventory, 'barra-prata')).toBe(2)
       await farm.leave()
       clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'sells gear beside Ana by day, equips owned rods and gives one can across visits (#328)',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      try {
+        const owner = await newFarmer('Caniço', 'Sítio do Caniço')
+        const doc = store.getPlayer(owner.id)!
+        doc.progress.level = 12
+        doc.wallet.reis = 9000
+        const itemId = 'ferramenta-vara-bronze'
+        const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
+        doc.location = { mapId: MAP_ID.village, ...arrival }
+        const far = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const distant = inbox<FishingGearReply>(far, VILLAGE_MSG.fishingGearResult)
+        far.send(VILLAGE_MSG.buyFishingGear, { itemId, qty: 1, atPost: true })
+        expect((await distant.next()).refusal).toBe('away')
+        await far.leave()
+        const post = maps.village.spawns.get(npcSpawn('ana', 'posto'))!
+        doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+        const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const answers = inbox<FishingGearReply>(room, VILLAGE_MSG.fishingGearResult)
+        const speech = inbox<NpcSaidReply>(room, VILLAGE_MSG.said)
+        room.send(VILLAGE_MSG.talk, { npc: 'ana', tip: true })
+        expect((await speech.next()).primeiraLata).toBeUndefined()
+        room.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        expect((await speech.next()).primeiraLata).toBe(true)
+        expect(countOf(doc.inventory, 'isca-minhoca')).toBe(10)
+        room.send(VILLAGE_MSG.buyFishingGear, { itemId, qty: 1, price: 0 })
+        expect((await answers.next()).doc.wallet.reis).toBe(5000)
+        room.send(VILLAGE_MSG.buyFishingGear, { itemId, qty: 1 })
+        expect((await answers.next()).refusal).toBe('owned')
+        room.send(VILLAGE_MSG.equipFishingGear, { itemId })
+        expect((await answers.next()).doc.tools.tiers.vara).toBe(1)
+        room.send(VILLAGE_MSG.buyFishingGear, { itemId: 'isca-viva', qty: 5 })
+        expect((await answers.next()).doc.wallet.reis).toBe(4985)
+        await room.leave()
+        const again = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const second = inbox<NpcSaidReply>(again, VILLAGE_MSG.said)
+        again.send(VILLAGE_MSG.talk, { npc: 'ana' })
+        const line = await second.next()
+        expect(line.primeiraLata).toBeUndefined()
+        expect(line.line).toBe(0)
+        expect(countOf(doc.inventory, 'isca-minhoca')).toBe(10)
+        expect(countOf(doc.inventory, itemId)).toBe(1)
+        expect(doc.tools.tiers.vara).toBe(1)
+        await again.leave()
+        clockShiftMs = untilBrazilHour(21)
+        const night = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+        const late = inbox<FishingGearReply>(night, VILLAGE_MSG.fishingGearResult)
+        night.send(VILLAGE_MSG.buyFishingGear, { itemId: 'isca-viva', qty: 1, atPost: true })
+        expect((await late.next()).refusal).toBe('away')
+        await night.leave()
+      } finally {
+        clockShiftMs = before
+      }
     },
     TIMEOUT_MS,
   )
@@ -2105,6 +2177,33 @@ describe('friends', () => {
     })
     expect(secondNotice.count).toBe(0)
     await again.leave()
+  })
+
+  it('refuses duplicate rod gifts across inventory, chest, shipping and unopened mail (#328)', async () => {
+    const sender = await newFarmer('Remo', 'Sítio do Remo')
+    const friend = await newFarmer('Pesca', 'Sítio da Pesca')
+    await ask(sender.cookie, FRIEND_ROUTES.request, 'Pesca')
+    await ask(friend.cookie, FRIEND_ROUTES.accept, 'Remo')
+    const from = store.getPlayer(sender.id)!,
+      to = store.getPlayer(friend.id)!
+    const rod = { itemId: 'ferramenta-vara-bronze', quality: 0, qty: 1 }
+    const send = () => post(FRIEND_ROUTES.gift, sender.cookie, { name: 'Pesca', ...rod })
+    from.inventory = [{ ...rod }]
+    from.tools.tiers.vara = 1
+    expect((await send()).status).toBe(409)
+    from.tools.tiers.vara = 0
+    for (const list of [to.inventory, to.chest, to.shipping.items]) {
+      list.push({ ...rod })
+      expect((await send()).status).toBe(409)
+      expect(from.inventory).toEqual([rod])
+      list.pop()
+    }
+    expect((await send()).status).toBe(200)
+    expect(from.inventory).toEqual([])
+    from.inventory = [{ ...rod }]
+    expect((await send()).status).toBe(409)
+    expect(from.inventory).toEqual([rod])
+    expect(to.gifts.waiting).toHaveLength(1)
   })
 
   it('moves a gift from one Bolsa to a mailbox at once, both screens told, five a day, friends only (#195)', async () => {

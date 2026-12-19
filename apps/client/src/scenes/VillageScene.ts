@@ -1,4 +1,5 @@
 import {
+  equippedRodId,
   doorCentre,
   FARM_MSG,
   VILLAGE_NPCS,
@@ -108,6 +109,8 @@ import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
+import { ANA_SHOP } from '../constants/anaShop'
+import { AnaShop } from '../village/AnaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
@@ -196,6 +199,7 @@ export class VillageScene extends Phaser.Scene {
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private stall!: LurdinhaStall
+  private fishingShop!: AnaShop
   private donation!: DonationBox
   private forge!: CidaForge
   /** Tio Cedinho's carpentry (#273). */
@@ -385,7 +389,11 @@ export class VillageScene extends Phaser.Scene {
       gift: (name) => this.gifts.start(name),
       canGift: () => this.gifts.canGift(),
     })
-    this.bag = new BagPanel(this, [createBagView(this.store.doc)], (id) => this.audio.play(id))
+    this.bag = new BagPanel(
+      this,
+      [createBagView(this.store.doc, undefined, (id) => this.fishingShop.equip(id))],
+      (id) => this.audio.play(id),
+    )
     this.toast = new Toast(this)
     listenForFriends(
       this,
@@ -405,8 +413,9 @@ export class VillageScene extends Phaser.Scene {
       (id, semitones) => this.audio.play(id, semitones),
       () => this.store.doc.look.body,
       () => this.bag.buttonTop - NPC_TALK_OVER_BAG,
+      (doc) => this.fishingShop.firstCan(doc, this.npcHeadOnScreen('ana')),
     )
-    this.stall = new LurdinhaStall({
+    const shop = {
       scene: this,
       room,
       store: this.store,
@@ -414,6 +423,12 @@ export class VillageScene extends Phaser.Scene {
       hud: this.hud,
       toast: this.toast,
       audio: this.audio,
+    }
+    this.stall = new LurdinhaStall(shop)
+    this.fishingShop = new AnaShop({
+      ...shop,
+      frame: () => this.frameNpc('ana', ANA_SHOP.fromTop),
+      unframe: () => this.walker?.recentre(),
     })
     const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
     const forgeBeat = forgePiece ? new ForgeBeat(this, forgePiece) : undefined
@@ -518,6 +533,7 @@ export class VillageScene extends Phaser.Scene {
       orderDeliverButton: (index) => this.orderBoard.deliverCentre(index),
       forgeButton: () => this.forge.buttonCentre(),
       decoration: (target) => this.carpentry.decorationPoint(target),
+      fishingGear: () => ({ rod: equippedRodId(this.store.doc), bait: this.store.doc.fishing.bait }),
       bagItem: (index) => this.bag.shownEntries()[index]?.itemId,
       bagButton: () => this.bag.buttonCentre(),
       repairButton: (repair) => (isRepairId(repair) ? this.carpentry.plankCentre(repair) : undefined),
@@ -611,7 +627,14 @@ export class VillageScene extends Phaser.Scene {
     const tile = worldToTile(worldX, worldY, this.scratch)
     const npc = this.npcs.npcAmong(over)
     if (npc) {
-      this.bubbles.show(this.npcTarget(npc, tile), {}, { [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } } })
+      this.bubbles.show(
+        this.npcTarget(npc, tile),
+        {},
+        {
+          [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } },
+          [ACTION.fishingShop]: { caption: { text: ACTION_LABELS[ACTION.fishingShop] } },
+        },
+      )
       this.audio.play(SOUND.bubbles)
       return
     }
@@ -623,7 +646,7 @@ export class VillageScene extends Phaser.Scene {
   /** An NPC's bubbles: walk there, talk and any actions specific to that villager. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
-    const actions = [ACTION.walk, ACTION.talk, ...(NPC_ACTIONS[npc] ?? [])]
+    const actions = [ACTION.walk, ...(NPC_ACTIONS[npc] ?? [ACTION.talk])]
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
@@ -708,6 +731,7 @@ export class VillageScene extends Phaser.Scene {
       this.reporter.report(this.player.position, this.player.facing, false)
       if (action === ACTION.talk) this.talk.ask({ npc })
       else if (action === ACTION.tip) this.talk.ask({ npc, tip: true })
+      else if (action === ACTION.fishingShop) this.fishingShop.open()
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
       else if (action === ACTION.forge) this.forge.open()
