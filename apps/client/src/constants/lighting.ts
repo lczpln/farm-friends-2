@@ -317,7 +317,7 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'groundPool', x: -62, y: 23 },
     { kind: 'windowGround', x: 26, y: 30 },
   ],
-  'casa-zeca': [
+  'casa-ana': [
     { kind: 'window', x: -71, y: -46 },
     { kind: 'window', x: -37, y: -19 },
     { kind: 'window', x: -8, y: -5 },

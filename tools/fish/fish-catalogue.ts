@@ -68,7 +68,7 @@ export { BAITS, CAST_ENERGY, FISH, NO_BAIT, RODS, SPOTS }
 export const QUALITIES = ['Comum', 'Bom', 'Ótimo', 'Perfeito'] as const
 export const QUALITY_PRICE = [1.0, 1.25, 1.75, 2.5] as const
 
-// --- Records and the weekly contest (Concurso do Seu Zeca) ---
+// --- Records and the weekly contest (Concurso da Ana) ---
 // The album keeps each player's biggest fish of each species; the village board shows the server's record. Each
 // Monday a species is drawn among those that bite at the public river (nobody is left out by biome); the biggest
 // catch by Sunday wins. Prizes: trophy decoration + title for the top 3, a keepsake for everyone who enters.

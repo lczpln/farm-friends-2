@@ -24,7 +24,7 @@ PostgreSQL (Drizzle), Better Auth and Socket.IO for realtime.
 | XP / level | Per-crop XP, levels unlock seeds, forest (lv 20), fishing (lv 30). |
 | Social | Follow friends, visit their farm, **steal** ripe crops (thief 60 %, owner 40 %), dog guard (50 % block chance while fed), reputation titles from steal stats, notifications and web push. |
 | Shop | Buy seeds/fertilizers/treats/upgrades, sell crops and fish (batch). |
-| NPCs | Seu Zeca (fishing: boats, group expeditions up to 4 players, 5 locations), Tio Cedinho (delivery missions, axe, carpentry), Tia Lurdinha. Regional dialogue lines (`shared/constants/scenes.ts`). |
+| NPCs | Ana (fishing champion and cousin, group boat after the beta), Tio Cedinho (delivery missions, axe, carpentry), Tia Lurdinha. Regional dialogue lines (`shared/constants/scenes.ts`). |
 | Forest | 6 trees per player, respawn 30 min, 1-4 wood. |
 | Fishing | Expeditions with a join window (5 min), group bonus +25 % per player, fishing XP and titles, fishing leaderboard. |
 | Meta | Daily check-in, achievements (bronze/silver/gold), weekly leaderboard seasons, global chat, changelog, seasonal themes (Christmas, Carnival). |
@@ -181,7 +181,7 @@ Materials first: reuse the project's (tabuas, telha, pedra-base, aduelas, *-kit)
 10. Sound: SFX for walk, tools, harvest, UI bubbles and coins; farm music loop; ambience (birds, wind, rain).
 
 **M4-M6**
-11. Town: shop building, market stall, sign, bench, lamp post; NPCs Seu Zeca, Tio Cedinho, Tia Lurdinha as
+11. Town: shop building, market stall, sign, bench, lamp post; NPCs Ana, Tio Cedinho, Tia Lurdinha as
    variants of one rig.
 12. Forest: tree cuttable (full, stump, regrowing), log pile, axe.
 13. River: water tiles (animated), dock, 3 boats, 7 fish icons.

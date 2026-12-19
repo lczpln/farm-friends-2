@@ -6,18 +6,21 @@ include("acoes.cx.js")
 include("social.cx.js")
 include("ambiente.cx.js")
 const FALAS = { tio: "Deixa comigo, amanhã tá pronto.", tia: "Tomate bão hoje, pago o dobro!",
-  zeca: "Esse rio já foi cheio de peixe...", ferreiro: "Ferro bom custa caro.", feirante: "Semente rara, só hoje!" }
+  ana: "Três vezes. Três!", ferreiro: "Ferro bom custa caro.", feirante: "Semente rara, só hoje!" }
+const vozDaFala = (npc) => npc === "ana" ? "tia" : npc
+const tomDaFala = (npc) => npc === "ana" ? 3 : 0
+const ritmoDaFala = (npc) => VOZES[vozDaFala(npc)].dur * 0.85 / 2 ** (tomDaFala(npc) / 12)
 for (const [npc, linha] of Object.entries(FALAS)) {
   const r = rng(npc.length * 7), letras = [...linha].filter((c) => c !== " ")
   sfx("demo_" + npc, { norm: -10 },
-    letras.filter((_, i) => i % 2 === 0).map((_, i) => at(i * VOZES[npc].dur * 0.85, play(`fala_${npc}_${1 + Math.floor(r() * 9)}`, { pitch: Math.round(r() * 2 - 1) }))))
+    letras.filter((_, i) => i % 2 === 0).map((_, i) => at(i * ritmoDaFala(npc), play(`fala_${vozDaFala(npc)}_${1 + Math.floor(r() * 9)}`, { pitch: tomDaFala(npc) + Math.round(r() * 2 - 1) }))))
 }
 
 // A whole conversation in the village: balloons open, each NPC speaks in turn, commas pause, questions rise.
 const linha = (npc, texto, seed) => {
   // Word-level prosody, as in voiced-gibberish games: each word gets its own pitch (small random step), the line
   // declines toward its end, a question rises on its last word; syllables overlap inside a word, a gap between words.
-  const o = VOZES[npc], r = rng(seed), passo = o.dur * 0.85, itens = [], palavras = texto.split(" ")
+  const r = rng(seed), passo = ritmoDaFala(npc), itens = [], palavras = texto.split(" ")
   let t = 0
   palavras.forEach((p, w) => {
     const fim = w === palavras.length - 1, pergunta = fim && p.endsWith("?")
@@ -26,7 +29,7 @@ const linha = (npc, texto, seed) => {
     for (let i = 0; i < n; i++) {
       const sobe = pergunta ? (i / Math.max(1, n - 1)) * 3 : 0
       const cai = fim && !pergunta ? -(i / n) * 1.5 : 0
-      itens.push(at(t, play(`fala_${npc}_${1 + Math.floor(r() * 9)}`, { pitch: tomPalavra + sobe + cai })))
+      itens.push(at(t, play(`fala_${vozDaFala(npc)}_${1 + Math.floor(r() * 9)}`, { pitch: tomDaFala(npc) + tomPalavra + sobe + cai })))
       t += passo
     }
     t += /[,.!?…]$/.test(p) ? 0.2 : 0.06
@@ -39,8 +42,8 @@ const CONVERSA = [
   ["tio", "Vim sim. E o sobrinho, já passou aqui hoje?"],
   ["tia", "Passou cedinho, levou semente de milho e foi embora correndo, uai!"],
   ["tio", "Tô indo lá consertar o poço dele amanhã."],
-  ["zeca", "Hum. Aquele rio ainda não tem peixe que preste..."],
-  ["tio", "Calma, Zeca. A terra cuida de quem cuida dela."],
+  ["ana", "Sabia que eu ganhei o Torneio do Rio Grande? Três vezes. Três!"],
+  ["tio", "Eu sei, sobrinha. Já contei as medalhas, uai!"],
 ]
 {
   let t = 0.6

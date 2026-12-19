@@ -800,6 +800,18 @@
  </tile>
  <tile id="82">
   <properties>
+   <property name="piece" value="casa-ana"/>
+   <property name="frame" value="casa-ana"/>
+  </properties>
+  <image source="pecas/casa-ana.png" width="252" height="318"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="126" y="159">
+    <polygon points="-7.07,-44.1 123.37,21.12 16.39,74.61 -114.05,9.39"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="83">
+  <properties>
    <property name="piece" value="casa-cedinho"/>
    <property name="frame" value="casa-cedinho"/>
   </properties>
@@ -810,7 +822,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="83">
+ <tile id="84">
   <properties>
    <property name="piece" value="casa-pedra"/>
    <property name="frame" value="casa-pedra"/>
@@ -819,18 +831,6 @@
   <objectgroup draworder="index">
    <object id="1" name="pegada" x="159" y="210">
     <polygon points="3.49,-62.67 118.13,-5.35 -48.08,77.76 -162.72,20.44"/>
-   </object>
-  </objectgroup>
- </tile>
- <tile id="84">
-  <properties>
-   <property name="piece" value="casa-zeca"/>
-   <property name="frame" value="casa-zeca"/>
-  </properties>
-  <image source="pecas/casa-zeca.png" width="252" height="318"/>
-  <objectgroup draworder="index">
-   <object id="1" name="pegada" x="126" y="159">
-    <polygon points="-7.07,-44.1 123.37,21.12 16.39,74.61 -114.05,9.39"/>
    </object>
   </objectgroup>
  </tile>

@@ -305,7 +305,7 @@ export const FISHING = {
     estrada: 'Público, no mapa fora da fazenda. Abre pra todos com o conserto da ponte.',
     corredeira: 'Nas terras das fazendas de serra.',
     lagoa: 'Nas terras das fazendas de mata, com a vara de bronze.',
-    barco: 'No cais da vila, no barco do Seu Zeca.',
+    barco: 'No cais da vila, no barco da Ana.',
   } as Record<string, string>,
   month: (day: number, month: number): string => `${day}/${month}`,
 } as const
@@ -398,7 +398,7 @@ export const VILLAGE = {
   who: {
     lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
-    zeca: 'Dono do barco do cais, o mais distante ponto de pesca.',
+    ana: 'Sua prima e campeã de pesca. Aprendeu a pescar no rio da vila e quer ver os peixes voltarem.',
     cedinho: 'Apresenta a fazenda no primeiro dia e recebe pedidos de conserto na carpintaria.',
   } as Record<string, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',

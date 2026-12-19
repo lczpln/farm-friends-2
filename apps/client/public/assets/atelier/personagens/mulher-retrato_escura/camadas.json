@@ -137,6 +137,19 @@
    ]
   },
   {
+   "item": "colete-pesca",
+   "slot": "apron",
+   "layer": 3,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher-retrato/colete-pesca.png",
+     "atlasScreen": "personagens/mulher-retrato/colete-pesca@2x.png",
+     "sheet": "personagens/mulher-retrato_escura/colete-pesca.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-chanel",
    "slot": "hair",
    "layer": 4,
@@ -316,6 +329,19 @@
    ]
   },
   {
+   "item": "cabelo-ondas",
+   "slot": "hair",
+   "layer": 4,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher-retrato_escura/cabelo-ondas.png",
+     "atlasScreen": "personagens/mulher-retrato_escura/cabelo-ondas@2x.png",
+     "sheet": "personagens/mulher-retrato/cabelo-ondas.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-raspado",
    "slot": "hair",
    "layer": 4,
@@ -436,6 +462,19 @@
      "atlas": "personagens/mulher-retrato_escura/barba_cinza.png",
      "atlasScreen": "personagens/mulher-retrato_escura/barba_cinza@2x.png",
      "sheet": "personagens/mulher-retrato/barba_cinza.json"
+    }
+   ]
+  },
+  {
+   "item": "oculos-gatinho",
+   "slot": "eyes",
+   "layer": 8,
+   "variants": [
+    {
+     "variant": null,
+     "atlas": "personagens/mulher-retrato/oculos-gatinho.png",
+     "atlasScreen": "personagens/mulher-retrato/oculos-gatinho@2x.png",
+     "sheet": "personagens/mulher-retrato_escura/oculos-gatinho.json"
     }
    ]
   }

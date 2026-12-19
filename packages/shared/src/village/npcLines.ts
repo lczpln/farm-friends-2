@@ -2,8 +2,7 @@ import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import type { VillageNpcId } from './villageNpcs'
 
 /**
- * What each NPC says when a player talks to them in M4 (pt-BR; Tio Cedinho in Minas speech). The room picks the
- * line, the client shows it (`{sobrinho}` becomes sobrinho or sobrinha, as on the farm-creation talk). Their real business (the fair, the forge, repairs) comes in later stages.
+ * The room picks each villager's line. The client fills in `{sobrinho}` and `{primo}` for the player's character.
  */
 export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
   lurdinha: [
@@ -18,11 +17,14 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Cuidado com as faíscas, viu?',
     'Bronze, prata, ouro... um dia eu forjo tudo isso pra você.',
   ],
-  zeca: [
-    'Hum. O rio já foi cheio de peixe, sabe...',
-    'Na minha época a gente pescava traíra do tamanho de um braço.',
-    'O rio sabe de muita coisa. É só saber escutar.',
-    'Hum... bom dia.',
+  ana: [
+    'Sabia que eu ganhei o Torneio do Rio Grande? Três vezes. Três!',
+    'Essa medalha aqui? Um pintado deste tamanho. Ninguém acreditou.',
+    'Quer aprender a pescar, {primo}? Comigo até quem nunca viu um anzol fisga peixe.',
+    'Segredo de campeã: paciência na linha, pulso firme na fisgada.',
+    'Lambari é aquecimento. Com uma vara boa, aí sim a gente conversa.',
+    'Eu aprendi a pescar nesse rio. Ainda vai dar peixe de medalha de novo, pode escrever.',
+    'Tio Cedinho diz que eu puxei a ele na teimosia. Eu digo que puxei na pontaria.',
   ],
   cedinho: [
     'Ô, {sobrinho}! Chegou bem? Tá cuidando direitinho da terra?',

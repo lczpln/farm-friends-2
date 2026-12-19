@@ -57,7 +57,7 @@ const MUSIC_FX = (mix = 0.2) => [reverb({ size: 0.55, damp: 0.5, mix }), limiter
     track("pad", J([...prog, ...prog].map((c) => chord(c, 3) + " - - - - - - -")), { vol: 0.8 }))
 }
 
-// ---- pesca: at the river with Seu Zeca. E major, flowing cavaquinho ---------------------
+// ---- pesca: at the river with Ana. E major, flowing cavaquinho ---------------------
 {
   const prog = ["E", "A", "E", "B", "E", "A", "B", "E"]
   const mel = ["G#5 - B5 - E6 - B5 -", "C#6 - B5 A5 - - E5 -", "G#5 - F#5 E5 F#5 - G#5 -", "F#5 - - - D#5 - - .",

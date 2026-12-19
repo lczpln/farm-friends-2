@@ -83,18 +83,18 @@ describe('village NPCs', () => {
   })
 
   it('walk around the fair square once at their stroll minute and come back', () => {
-    const start = VILLAGE_NPCS.zeca.strollMinute
+    const start = VILLAGE_NPCS.ana.strollMinute
     const before = brasilia(Math.floor(start / 60), (start % 60) - 1)
     const npcs = village(before)
     let now = run(npcs, before, MINUTE_MS + 200)
-    const zeca = npcs.stateOf('zeca')
-    expect(zeca.moving).toBe(true)
+    const ana = npcs.stateOf('ana')
+    expect(ana.moving).toBe(true)
     now = run(npcs, now, 2 * MINUTE_MS)
-    expect(zeca.moving).toBe(false)
-    expect(distance(zeca, spot('zeca', 'posto'))).toBeLessThan(0.1)
+    expect(ana.moving).toBe(false)
+    expect(distance(ana, spot('ana', 'posto'))).toBeLessThan(0.1)
     // Only once a day: the rest of the minute does not start another walk.
     run(npcs, now, 10_000)
-    expect(zeca.moving).toBe(false)
+    expect(ana.moving).toBe(false)
   })
 
   it('stop and turn to a player who comes close while walking', () => {

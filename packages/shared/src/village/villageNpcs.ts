@@ -10,7 +10,7 @@ import { HOUR_MS, MINUTE_MS } from '../constants/time'
 export const VILLAGE_NPC = {
   lurdinha: 'lurdinha',
   cida: 'cida',
-  zeca: 'zeca',
+  ana: 'ana',
   cedinho: 'cedinho',
 } as const
 export type VillageNpcId = (typeof VILLAGE_NPC)[keyof typeof VILLAGE_NPC]
@@ -82,19 +82,18 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
     },
     strollMinute: 9 * 60 + 40,
   },
-  zeca: {
+  ana: {
     postFacing: 'down',
-    name: 'Seu Zeca',
+    name: 'Ana',
     look: {
-      body: 'homem',
-      tone: 'escura',
+      body: 'mulher',
       wearing: [
         { item: 'botas' },
-        { item: 'calca', variant: 'marrom' },
-        { item: 'camisa', variant: 'verde' },
-        { item: 'cabelo-raspado', variant: 'branco' },
-        { item: 'barba', variant: 'cinza' },
-        { item: 'chapeu-pescador' },
+        { item: 'calca', variant: 'caqui' },
+        { item: 'camisa', variant: 'creme' },
+        { item: 'colete-pesca' },
+        { item: 'cabelo-ondas' },
+        { item: 'oculos-gatinho' },
       ],
     },
     strollMinute: 14 * 60 + 20,

@@ -2,6 +2,8 @@
 
 const ROOM = () => reverb({ size: 0.3, damp: 0.5, mix: 0.12 })
 
+// Ana greets a cousin with a quick rising chirp. Her speech reuses Tia's syllables at +3 semitones.
+sfx("ui_ana", { norm: -12 }, bolha(990, { up: 1.5, slide: 0.04, dur: 0.055, vol: 0.5 }))
 sfx("ui_toque", { norm: -12 }, toc(1100))
 sfx("ui_bolha", { norm: -12, fx: [ROOM()] },
   bolha(520, { up: 1.6, slide: 0.05, dur: 0.05, vol: 0.5 }),
@@ -98,7 +100,6 @@ const silaba = (g, o, k) => {
 const VOZES = {
   tio: { f: 80, dur: 0.085 },         // Tio Cedinho: lower, unhurried
   tia: { f: 128, dur: 0.07 },         // Tia Lurdinha: higher, quick
-  zeca: { f: 72, dur: 0.09 },         // Seu Zeca: low, slow
   ferreiro: { f: 67, dur: 0.085 },    // blacksmith: deepest
   feirante: { f: 112, dur: 0.065 },   // fair vendor: fast
 }

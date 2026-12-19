@@ -3104,6 +3104,64 @@
   },
   {
    "id": 82,
+   "image": "pecas/casa-ana.png",
+   "imagewidth": 252,
+   "imageheight": 318,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "casa-ana"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "casa-ana"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 126,
+      "y": 159,
+      "polygon": [
+       {
+        "x": -7.07,
+        "y": -44.1
+       },
+       {
+        "x": 123.37,
+        "y": 21.12
+       },
+       {
+        "x": 16.39,
+        "y": 74.61
+       },
+       {
+        "x": -114.05,
+        "y": 9.39
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 83,
    "image": "pecas/casa-cedinho.png",
    "imagewidth": 260,
    "imageheight": 338,
@@ -3161,7 +3219,7 @@
    }
   },
   {
-   "id": 83,
+   "id": 84,
    "image": "pecas/casa-pedra.png",
    "imagewidth": 318,
    "imageheight": 420,
@@ -3212,64 +3270,6 @@
        {
         "x": -162.72,
         "y": 20.44
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": 84,
-   "image": "pecas/casa-zeca.png",
-   "imagewidth": 252,
-   "imageheight": 318,
-   "properties": [
-    {
-     "name": "piece",
-     "type": "string",
-     "value": "casa-zeca"
-    },
-    {
-     "name": "frame",
-     "type": "string",
-     "value": "casa-zeca"
-    }
-   ],
-   "objectgroup": {
-    "draworder": "index",
-    "name": "",
-    "opacity": 1,
-    "type": "objectgroup",
-    "visible": true,
-    "x": 0,
-    "y": 0,
-    "objects": [
-     {
-      "id": 1,
-      "name": "pegada",
-      "type": "",
-      "rotation": 0,
-      "visible": true,
-      "width": 0,
-      "height": 0,
-      "x": 126,
-      "y": 159,
-      "polygon": [
-       {
-        "x": -7.07,
-        "y": -44.1
-       },
-       {
-        "x": 123.37,
-        "y": 21.12
-       },
-       {
-        "x": 16.39,
-        "y": 74.61
-       },
-       {
-        "x": -114.05,
-        "y": 9.39
        }
       ]
      }

@@ -48,6 +48,7 @@ export class DialogBox {
     speak?: (semitones: number) => void,
     /** Fit the paper's height to the tallest page (at least DIALOG_FIT_MIN_LINES lines) instead of the full sheet. */
     private readonly fitsText = false,
+    private readonly speechSpeed = 1,
   ) {
     this.voice = speak && new DialogVoice(speak)
     this.bottom = bottom
@@ -177,7 +178,7 @@ export class DialogBox {
   }
 
   private shownCharacters(): number {
-    return Math.floor((this.scene.time.now - this.lineStartedAt) / TIMING.typewriterCharMs)
+    return Math.floor(((this.scene.time.now - this.lineStartedAt) * this.speechSpeed) / TIMING.typewriterCharMs)
   }
 
   private lineFinished(): boolean {
