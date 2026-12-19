@@ -96,7 +96,9 @@ export class RemoteFigure {
     tileToWorld(x, y, this.world)
     this.doll.play(moving ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     const sprite = this.doll.sprite
-    sprite.setPosition(this.world.x, this.world.y).setDepth(depthOfFoot(this.world.y))
+    sprite.setPosition(this.world.x, this.world.y)
+    const depth = depthOfFoot(this.world.y)
+    if (sprite.depth !== depth) sprite.setDepth(depth)
     this.shadow.follow()
     placeWhole(this.name, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT)
     placeWhole(this.chip, this.world.x, this.world.y - FARMER_HEAD_ABOVE_FOOT + NAME_CHIP.padY)

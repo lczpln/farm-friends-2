@@ -283,9 +283,10 @@ export class Player {
   }
 
   private placeSprite(): void {
-    this.sprite
-      .setPosition(this.world.x, this.world.y - Math.round(this.lift))
-      .setDepth(this.raisedDepth ?? depthOfFoot(this.world.y))
+    this.sprite.setPosition(this.world.x, this.world.y - Math.round(this.lift))
+    const depth = this.raisedDepth ?? depthOfFoot(this.world.y)
+    // Phaser queues a scene sort even when setDepth writes the same value.
+    if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
     this.shadow.follow(this.world.y)
   }
 }
