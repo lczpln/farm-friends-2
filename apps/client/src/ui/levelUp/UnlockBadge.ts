@@ -28,6 +28,9 @@ export function unlockLook(unlock: LevelUnlock): { iconId: string; name: string;
     const id = unlock.baitId
     return { iconId: id.startsWith('isca-') ? id : `isca-${id}`, name: baitOf(id).name, home: 'bag' }
   }
+  if (unlock.kind === 'decoration') {
+    return { iconId: unlock.pieceIds.at(-1)!, name: LEVEL_UP.decorationLabel, home: 'place' }
+  }
   if (unlock.kind === 'spot') {
     // A familiar catch until the float icon lands (#406).
     const iconId = unlock.spotId === 'corredeira' ? 'peixe-cascudo' : 'peixe-tilapia'
@@ -45,7 +48,8 @@ export class UnlockBadge {
   readonly container: Phaser.GameObjects.Container
   private readonly icon: Phaser.GameObjects.Image
   private readonly name: Phaser.GameObjects.BitmapText
-  private ripple?: Phaser.GameObjects.Sprite
+  private placeEffect?: Phaser.GameObjects.Sprite
+  private sawdust = false
   private readonly tag: CutPaper
   home: UnlockHome = 'bag'
 
@@ -63,6 +67,7 @@ export class UnlockBadge {
   show(unlock: LevelUnlock): void {
     const look = unlockLook(unlock)
     this.home = look.home
+    this.sawdust = unlock.kind === 'decoration'
     this.icon.setFrame(iconFrame(this.scene, look.iconId))
     this.name.setText(look.name)
     const { tagPaddingX: padX, tagPaddingY: padY } = LEVEL_UP
@@ -80,21 +85,30 @@ export class UnlockBadge {
     return Math.max(this.icon.displayWidth, this.name.width + LEVEL_UP.tagPaddingX * 2)
   }
 
+  /** From the icon centre down to the bottom of the parchment. */
+  get belowCentre(): number {
+    return this.name.y + this.name.height + LEVEL_UP.tagPaddingY
+  }
+
   /** The name and its tag go first when the badge flies home: only the icon lands. */
   dropName(ms: number): void {
     this.scene.tweens.add({ targets: [this.name, ...this.tag.parts], alpha: 0, duration: ms })
   }
 
   fadeInPlace(): void {
-    const { key, origin } = EFFECT.fishRing
-    if (!this.ripple && addStripAnimation(this.scene, key)) {
-      this.ripple = this.scene.add
-        .sprite(0, LEVEL_UP.rippleY, key)
+    const { key, origin } = this.sawdust ? EFFECT.chips : EFFECT.fishRing
+    if (addStripAnimation(this.scene, key)) {
+      if (!this.placeEffect) {
+        this.placeEffect = this.scene.add.sprite(0, LEVEL_UP.rippleY, key)
+        this.container.addAt(this.placeEffect, 0)
+      }
+      this.placeEffect
+        .setVisible(true)
+        .setY(this.sawdust ? 0 : LEVEL_UP.rippleY)
         .setOrigin(...origin)
-        .setScale(LEVEL_UP.rippleScale)
-      this.container.addAt(this.ripple, 0)
+        .setScale(this.sawdust ? LEVEL_UP.sawdustScale : LEVEL_UP.rippleScale)
+        .play({ key, timeScale: this.sawdust ? 1 : LEVEL_UP.rippleSpeed, repeat: 0 })
     }
-    this.ripple?.setVisible(true).play({ key, timeScale: LEVEL_UP.rippleSpeed, repeat: 0 })
     this.scene.tweens.add({
       targets: this.container,
       delay: LEVEL_UP.placeHoldMs,
@@ -105,7 +119,7 @@ export class UnlockBadge {
   }
 
   hide(): void {
-    this.ripple?.stop().setVisible(false)
+    this.placeEffect?.stop().setVisible(false)
     this.scene.tweens.killTweensOf([this.container, this.name, ...this.tag.parts])
     this.container.setVisible(false)
   }

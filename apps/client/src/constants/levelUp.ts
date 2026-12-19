@@ -12,6 +12,8 @@ export const LEVEL_UP = {
   title: (level: number) => `Nível ${level}!`,
   energyLabel: (amount: number) => `+${amount} energia`,
   energyIcon: 'energia',
+  decorationLabel: 'Nova decoração no Tio',
+  sawdustScale: 3,
   /** A fence step opened (#140): the gate's fence icon; the tag flies to the sign's bubble, or shrinks where it is. */
   plotLabel: 'Horta maior',
   plotIcon: GARDEN_GATE.icon,

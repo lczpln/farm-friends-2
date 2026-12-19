@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { unlockRows } from './unlockRows'
+import { fitUnlockStack, unlockRows } from './unlockRows'
 
 const GAP = 144
 const SPACING = 12
@@ -18,9 +18,19 @@ describe('unlock rows', () => {
   })
 
   it('starts a new row when the next tag does not fit the width', () => {
-    // Nível 5 on a 405 px phone: seed, bait, fishing spot, energy and garden.
-    const rows = unlockRows([102, 162, 130, 126, 136], 405 - 64, GAP, SPACING)
-    expect(rows.map((p) => p.row)).toEqual([0, 0, 1, 1, 2])
-    expect(rows[4]!.x).toBe(0)
+    // Nível 5 on a 405 px phone: seed, bait, fishing spot, decoration, energy and garden.
+    const rows = unlockRows([102, 162, 130, 250, 126, 136], 405 - 64, GAP, SPACING)
+    expect(rows.map((p) => p.row)).toEqual([0, 0, 1, 2, 3, 3])
+    expect(rows[3]!.x).toBe(0)
+  })
+
+  it('fits four rows even on a short phone without lowering the medal into the title', () => {
+    const reserved = 166
+    const rows = 390
+    expect(fitUnlockStack(720, 202, 66, reserved, rows)).toEqual({ y: 164, scale: 1 })
+    expect(fitUnlockStack(720, 202, 66, reserved, 90)).toEqual({ y: 202, scale: 1 })
+    const { y, scale } = fitUnlockStack(548, 153, 66, reserved, rows)
+    expect(y).toBe(66)
+    expect(y + reserved + rows * scale).toBeLessThanOrEqual(548)
   })
 })
