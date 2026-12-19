@@ -274,7 +274,10 @@ export const ENTRY_TEXT = {
   signingIn: 'Entrando...',
   signInFailed: 'Não deu para entrar. Tente de novo.',
   /** The game is online only: without the server there is nothing to play. */
-  offline: 'Sem conexão.\nToque para tentar de novo.',
+  offline: 'Sem conexão',
+  offlineHint: 'Conecte-se para jogar.',
+  retryConnection: 'Tentar de novo',
+  retryingConnection: 'Tentando de novo...',
   /** Shown while trying again, followed by dots that come and go (CONNECTION_NOTICE). */
   connecting: 'Conectando',
   offlineSignIn: 'Sem conexão. Tente de novo.',

@@ -8,6 +8,8 @@ import { atDensity, type Biome } from '@ff2/shared'
  */
 export const ENTRY_SCENE = {
   logo: 'logo',
+  sunrise: 'pwa-amanhecer',
+  titleSign: 'pwa-placa',
   titleBackdrop: 'titulo-sitio',
   abandonedFarm: 'sitio-abandonado',
   button: 'ui-botao',

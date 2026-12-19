@@ -30,6 +30,7 @@ import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_PASSAGE_TARGET, MINE_ROCK_TARGET } from '../constants/interaction'
 import { CART_STAND_TILES, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -57,7 +58,7 @@ import { devMineRequest } from '../net/devFarmRequest'
 import { listenForFriends } from '../net/FriendNotices'
 import { joinMineRoom } from '../net/joinRoom'
 import { onRoomMessage } from '../net/onRoomMessage'
-import { reloadIfOutdated } from '../net/outdatedClient'
+import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { ownFarmer } from '../net/ownFarmer'
 import { ownFarmerName } from '../net/ownFarmerName'
 import { parseLook } from '../net/parseLook'
@@ -148,6 +149,7 @@ function rocksOfState(state: MineStateView): MineRock[] {
 export class MineScene extends Phaser.Scene {
   private map!: GameMap
   private floor = 1
+  private connection?: ConnectionWatch
   private room: Room | undefined
   private store!: PlayerStore
   private player!: Player
@@ -187,13 +189,14 @@ export class MineScene extends Phaser.Scene {
     super(SCENE_KEY.mine)
   }
 
-  create(data?: Partial<TravelSceneData>): void {
+  create(data?: Partial<TravelSceneData> & { splash?: boolean }): void {
+    this.connection = undefined
     this.leaving = false
     this.riding = false
     this.byCart = data?.byCart === true
     this.arrived = data?.arrived === true
     this.walker = undefined
-    this.loading = new MapLoading(this)
+    this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
 
@@ -208,7 +211,7 @@ export class MineScene extends Phaser.Scene {
       const joined = await joinMineRoom(this.arrived ? {} : devMineRequest(window.location.search))
       // The server says the player is not in the mine (e.g. they went up in another tab).
       if (joined.onMap) {
-        this.scene.start(sceneOfMap(joined.onMap))
+        this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
         return
       }
       loading.reached('joined')
@@ -222,7 +225,7 @@ export class MineScene extends Phaser.Scene {
     } catch (error) {
       sync?.stop()
       void room?.leave()
-      if (reloadIfOutdated(error, this, loading)) return
+      if (reloadIfJoinRequiresEntry(error, this, loading)) return
       console.error('[mine] could not join the mine room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
@@ -231,7 +234,7 @@ export class MineScene extends Phaser.Scene {
       })
       return
     }
-    if (!this.scene.isActive()) {
+    if (loading !== this.loading || !this.scene.isActive()) {
       sync.stop()
       void room.leave()
       return
@@ -240,16 +243,16 @@ export class MineScene extends Phaser.Scene {
     this.room = room
     sync.seed(arrival.doc.serverTime)
     this.store = new PlayerStore(arrival.doc.doc, clock)
-    room.onLeave(() => this.onConnectionLost(room))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       sync.stop()
       void room.leave()
       this.room = undefined
     })
     this.build(arrival)
-    loading.built()
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    loading.built(this.connection)
     await this.player.ready.catch((error: unknown) => console.error('[mine] the farmer could not be dressed', error))
-    if (!this.scene.isActive()) return
+    if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
         showNameCard(this, mineFloorName(this.floor))
@@ -258,15 +261,6 @@ export class MineScene extends Phaser.Scene {
       },
       () => this.audio.play(SOUND.mapReady),
     )
-  }
-
-  /**
-   * Only the room on screen counts: a stair or cart ride restarts this same scene, and the old room's leave lands after
-   * the new floor began (it must not restart it again).
-   */
-  private onConnectionLost(room: Room): void {
-    if (room !== this.room || this.leaving || !this.scene.isActive()) return
-    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
   }
 
   /** The floor's map, read from its band's Tiled file (the day's rocks are MineRocks', not the map's). */
@@ -507,7 +501,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.room || !this.walker) return
+    if (!this.room || !this.walker || this.connection?.blocksPlay) return
     try {
       this.step(deltaMs)
     } catch (error) {

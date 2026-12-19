@@ -1,0 +1,24 @@
+{
+ "id": "pwa-retrato",
+ "label": "Galinha e pintinho",
+ "mode": "screen",
+ "size": [
+  256,
+  256
+ ],
+ "layers": [
+  "painel"
+ ],
+ "items": [
+  {
+   "character": "pwa-icone",
+   "at": [
+    128,
+    128
+   ],
+   "cycle": "idle",
+   "facing": "down",
+   "layer": "painel"
+  }
+ ]
+}

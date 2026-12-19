@@ -319,8 +319,8 @@ export const TAKE_OVER = {
 export const TOAST_LAYER = { paper: 54, content: 55 } as const
 export const TAKE_OVER_LAYER = { dim: 60, frame: 61, paper: 62, content: 63, close: 64, closeIcon: 65 } as const
 
-/** Connection notices on the toast: dots that count while reconnecting, and how long "Conectado" stays. */
-export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3, backMs: 1000 } as const
+/** Dots on the held reconnection notice. */
+export const CONNECTION_FEEL = { dotEveryMs: 400, maxDots: 3 } as const
 
 /**
  * Where the answer to a touch appears (audit 01, 3.3): never under the thumb. The point a feedback starts from is the

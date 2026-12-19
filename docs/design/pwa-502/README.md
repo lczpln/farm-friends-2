@@ -1,0 +1,48 @@
+# Installed game and first launch
+
+The JPGs in this directory are visual references only. The editable art lives in the game's Atelier project. The sources for the [hen and chick](../../../apps/client/public/pwa/hen-512.png), [sunrise](../../../apps/client/public/assets/atelier/cenas/pwa-amanhecer.png) and [sign](../../../apps/client/public/assets/atelier/cenas/pwa-placa.png) use the project's palette, drawn poses and screen scenes. The renderer places the game's tree, pine, stone house, barrel and well over a sunrise sky and a hand-drawn foreground. The painted poses belong only to their scenes, so the Phaser pack excludes the duplicate character sheets.
+
+- Edit the palettes and rows in `art/characters/pwa-*.json` and compositions in `art/scenes/pwa-*.json`. The wide icon crop leaves extra foliage for masks. The close crop supplies the regular icons.
+- The backdrop adds 108 art pixels of sky and 48 of grass around a 270 × 480 composition. HTML and Phaser distribute the crop in this ratio so the sun remains round. The logo is independent of the scene. The hen on the loading bar runs in Phaser.
+- Use the current `main` of `lczpln/asset-atelier` in the sibling folder. This pass used `396f1bbd`. From the game root run the following commands. Export restores the shared art cache before rendering and uses nearest-neighbour sizing for the four platform icons.
+
+```sh
+node ../asset-atelier/mlab.mjs check art
+for scene in pwa-icone pwa-retrato pwa-amanhecer pwa-placa; do
+  node ../asset-atelier/mlab.mjs critique art "scene:$scene"
+done
+pnpm art:export
+node ../asset-atelier/mlab.mjs verify art
+pnpm check:maps
+```
+
+The character checker expects a moving body. It flags the disconnected clouds and square icon silhouette on these static paintings. Scene critique identifies four isolated pixels in the tree and grass. Export verification checks exact reproduction separately.
+
+## Download and recovery
+
+A production build at `/jogar/` registers a worker for that scope. Only versioned resources under `assets/` and `maps/` enter Cache Storage. The progress label counts files successfully stored, including previously completed files. The bar reserves its first tenth for Phaser's initial load. If storage or registration fails the player may retry or continue online. Missing required startup files need a reload. Standalone launch without a connection offers a retry page and uses cached artwork when available. Gameplay still requires the server.
+
+The browser recovery panels use the same Atelier wood, paper and bitmap fonts as the in-game session takeover panel. The Vite plugin in `apps/client/vite/entryNotice.ts` composes the labels from existing glyphs at build time. It embeds the retry controls in the HTML and installed worker. The worker carries a copy of the title sign, so even an empty asset cache leaves a readable recovery screen. Test the built output because the source worker contains a placeholder. First-ever offline visitors still need one online visit to install the worker.
+
+A newer release reuses unchanged URLs. A different response digest during a deployment stops the sync before the cache write. Cleanup runs after successful sync when the release fingerprint still matches the server and no other game tab is open. Otherwise it waits for a later launch. Cold launch always requests fresh HTML.
+
+### Returning from the background
+
+On visibility restoration the map pauses input and checks the live seat with a ping. Time spent away alone never expires a seat. A slow reply shows the framed reconnecting notice after 400 ms. After four seconds without a reply the client closes the silent transport and lets Colyseus attempt the same seat. A successful reconnect resumes play after an acknowledgement. A refusal starts the sunrise screen immediately and keeps it through any failed joins. The button for a farm opened elsewhere remains a separate, explicit way to take back the seat. Travel between maps retains its original curtain.
+
+## Local QA
+
+Run `pnpm --filter @ff2/client build:deploy` followed by `pnpm --filter @ff2/client exec vite preview --mode deploy --host localhost`. Use a clean browser context for each first launch. Tests use localhost, without signing in.
+
+- Chromium and WebKit mobile viewports cached 2,033 files (about 278 MiB before transport compression). All 220 versioned asset requests on reload were served by the worker. The cache contained no API or account requests.
+- Chromium interruption after 369 completed writes resumed successfully. Simulated registration denial and quota errors both offered retry. A missing required font triggered the startup retry. WebKit used an interrupted local origin to test network loss.
+- With all Cache Storage entries deleted and the worker still installed, Chromium and WebKit showed the offline sign and working retry control. Both repopulated all 2,033 files after reconnection.
+- During an offline run, artwork and maps returned 200. Cached audio supported a bounded range, an open range and a suffix with 206, and returned 416 for an invalid offset. The API remained unavailable. Reloading offline showed the retry page. Restoring the connection reopened the game.
+- An older release fingerprint and a concurrent tab each prevented cleanup. With one current tab the next sync recovered a deliberately evicted track and removed two simulated obsolete entries. Only the missing track was rewritten.
+- Check square, rounded and circular icons at 32 and 48 pixels. Compare HTML and Phaser at 320 × 568, 375 × 812 and 390 × 844 and in a desktop portrait column.
+
+For in-game recovery use the local Playwright server and disposable dev players. Run the connection cases in `e2e/online.spec.ts`, the title retry in `e2e/entry.spec.ts` and the gate trip in `e2e/village.spec.ts` after asset packing completes. The long-absence check used a frozen Chromium page, simulated visibility events and a server-side socket cut for 63 seconds. On wake the server refused the old seat. The client stayed blocked until a single new join completed.
+
+## Still required on devices
+
+Keep issue #502 open. Install over HTTPS on physical Android and iOS devices and inspect the system launch screen, mask, status bar, home indicator, standalone re-entry and screen rotation. Test carrier data, actual storage pressure and OS eviction, background suspension and an upgrade across two deployed releases with a second tab open. Check reconnection to an authenticated game server. Local emulation does not establish those results.

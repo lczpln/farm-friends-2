@@ -58,7 +58,7 @@ import type { FarmSession } from '../farm/FarmSession'
 import { VisitorPlots } from '../farm/VisitorPlots'
 import { ConnectionWatch } from '../net/ConnectionWatch'
 import { joinFarmRoom } from '../net/joinRoom'
-import { reloadIfOutdated } from '../net/outdatedClient'
+import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { OwnerFarmSession, VisitorFarmSession } from '../net/OnlineFarmSession'
 import { RemoteFarmers } from '../net/RemoteFarmers'
 import { SmeltDelivery } from '../farm/SmeltDelivery'
@@ -236,7 +236,7 @@ export class FarmScene extends Phaser.Scene {
     this.feedback = new GameFeedback()
     this.frozen = false
     this.mapIn = false
-    this.loading = new MapLoading(this)
+    this.loading = new MapLoading(this, this.entry.splash)
     void this.connect()
   }
 
@@ -266,7 +266,7 @@ export class FarmScene extends Phaser.Scene {
       const joined = await joinFarmRoom(request)
       // The server says the player is in the village (they left the game there): open it.
       if (joined.onMap) {
-        this.scene.start(sceneOfMap(joined.onMap))
+        this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
         return
       }
       loading.reached('joined')
@@ -279,7 +279,7 @@ export class FarmScene extends Phaser.Scene {
         ? await VisitorFarmSession.start(room, clock, this.ground, wilds)
         : await OwnerFarmSession.start(room, clock, this.ground, wilds, fieldZoneOrigin(this.map))
     } catch (error) {
-      if (reloadIfOutdated(error, this, loading)) return
+      if (reloadIfJoinRequiresEntry(error, this, loading)) return
       console.error('[farm] could not join the farm room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
@@ -288,7 +288,7 @@ export class FarmScene extends Phaser.Scene {
       })
       return
     }
-    if (!this.scene.isActive()) {
+    if (loading !== this.loading || !this.scene.isActive()) {
       session.close()
       return
     }
@@ -307,9 +307,9 @@ export class FarmScene extends Phaser.Scene {
       { toast: this.ui.toast, veil: this.ui.veil, takenOver: this.ui.takenOver },
       () => this.onConnectionLost(),
     )
-    loading.built()
+    loading.built(this.connection)
     await this.player.ready.catch((error: unknown) => console.error('[farm] the farmer could not be dressed', error))
-    if (!this.scene.isActive()) return
+    if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
         // A visitor reads whose farm this is on the same card as one's own farm's name, gone after a moment (#168 critic).
@@ -357,7 +357,7 @@ export class FarmScene extends Phaser.Scene {
   /** The seat is gone for good (the server restarted, a long outage): load the farm again. */
   private onConnectionLost(): void {
     if (!this.scene.isActive()) return
-    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart(this.entry))
+    this.scene.restart({ ...this.entry, arrived: false, splash: true })
   }
 
   /** Builds the farm once its session is ready. */
@@ -470,7 +470,7 @@ export class FarmScene extends Phaser.Scene {
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdSeed: (id) => this.touch.holdSeed(id),
       holdRod: () => this.touch.takeRod(),
-      restart: () => this.scene.restart(this.entry),
+      restart: () => this.onConnectionLost(),
       garden: () => this.gardenGate,
     })
     this.clearing = new FarmClearing({

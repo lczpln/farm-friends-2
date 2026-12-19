@@ -1,0 +1,24 @@
+{
+ "id": "pwa-placa",
+ "label": "Farm Friends",
+ "mode": "screen",
+ "size": [
+  476,
+  264
+ ],
+ "layers": [
+  "painel"
+ ],
+ "items": [
+  {
+   "character": "pwa-placa",
+   "at": [
+    238,
+    132
+   ],
+   "cycle": "idle",
+   "facing": "down",
+   "layer": "painel"
+  }
+ ]
+}

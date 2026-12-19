@@ -33,7 +33,7 @@ import { createLockBadgeTexture } from '../interaction/lockBadgeTexture'
 
 /**
  * Entry-screen textures that are never drawn once the player enters the farm (backdrops, biome cards, entry-only
- * panels/buttons). Keeps `button`, `dialogBox`, `loadingBarFrame` and `loadingBarStraw`, which are reused in-game.
+ * panels/buttons). The sunrise and sign remain for connection recovery. Keeps `button`, `dialogBox`, `loadingBarFrame` and `loadingBarStraw`, which are reused in-game.
  */
 const ENTRY_ONLY_SCENE_IDS: readonly string[] = [
   ENTRY_SCENE.logo,

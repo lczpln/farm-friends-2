@@ -10,6 +10,9 @@ import type { WeatherKind } from './weather'
  * density 1 (atDensity), except where a size comes from an atelier picture.
  */
 
+/** Scene event after the map loader leaves and HUD notices can be read. */
+export const HUD_ARRIVED = 'hud-arrived'
+
 /** Space between the HUD and the screen's edges. */
 export const HUD_MARGIN = atDensity(4)
 

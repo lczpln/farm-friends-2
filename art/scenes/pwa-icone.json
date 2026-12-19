@@ -1,0 +1,24 @@
+{
+ "id": "pwa-icone",
+ "label": "Aconchego",
+ "mode": "screen",
+ "size": [
+  320,
+  320
+ ],
+ "layers": [
+  "painel"
+ ],
+ "items": [
+  {
+   "character": "pwa-icone",
+   "at": [
+    160,
+    160
+   ],
+   "cycle": "idle",
+   "facing": "down",
+   "layer": "painel"
+  }
+ ]
+}

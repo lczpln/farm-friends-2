@@ -46,6 +46,7 @@ import {
   FORGE_BOARD_TARGET,
   ORDER_BOARD_TARGET,
 } from '../constants/interaction'
+import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
@@ -73,7 +74,7 @@ import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
 import { joinVillageRoom } from '../net/joinRoom'
-import { reloadIfOutdated } from '../net/outdatedClient'
+import { reloadIfJoinRequiresEntry } from '../net/outdatedClient'
 import { listenForFriends } from '../net/FriendNotices'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { ownFarmerName } from '../net/ownFarmerName'
@@ -168,6 +169,7 @@ interface Arrival {
  */
 export class VillageScene extends Phaser.Scene {
   private map!: GameMap
+  private connection?: ConnectionWatch
   private room: Room | undefined
   private sync: ClockSync | undefined
   private store!: PlayerStore
@@ -233,7 +235,8 @@ export class VillageScene extends Phaser.Scene {
     super(SCENE_KEY.village)
   }
 
-  create(): void {
+  create(data?: { splash?: boolean }): void {
+    this.connection = undefined
     this.leaving = false
     // Phaser restarts a scene on the same object: the last visit's buildings are gone.
     this.homes.clear()
@@ -244,7 +247,7 @@ export class VillageScene extends Phaser.Scene {
     const problems: string[] = []
     const ground = readGround(tiled, tileset, problems)
     if (problems.length > 0) throw new Error(`village ground:\n- ${problems.join('\n- ')}`)
-    this.loading = new MapLoading(this)
+    this.loading = new MapLoading(this, data?.splash)
     void this.connect(ground)
   }
 
@@ -259,7 +262,7 @@ export class VillageScene extends Phaser.Scene {
       const joined = await joinVillageRoom()
       // The server says the player is not in the village (e.g. they went home through the gate in another tab).
       if (joined.onMap) {
-        this.scene.start(sceneOfMap(joined.onMap))
+        this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
         return
       }
       loading.reached('joined')
@@ -272,7 +275,7 @@ export class VillageScene extends Phaser.Scene {
     } catch (error) {
       sync?.stop()
       void room?.leave()
-      if (reloadIfOutdated(error, this, loading)) return
+      if (reloadIfJoinRequiresEntry(error, this, loading)) return
       console.error('[village] could not join the village room', error)
       loading.offline()
       this.time.delayedCall(RECONNECT_AFTER_MS, () => {
@@ -281,7 +284,7 @@ export class VillageScene extends Phaser.Scene {
       })
       return
     }
-    if (!this.scene.isActive()) {
+    if (loading !== this.loading || !this.scene.isActive()) {
       sync.stop()
       void room.leave()
       return
@@ -291,7 +294,6 @@ export class VillageScene extends Phaser.Scene {
     this.sync = sync
     sync.seed(arrival.doc.serverTime)
     this.store = new PlayerStore(arrival.doc.doc, clock)
-    room.onLeave(() => this.onConnectionLost())
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       sync.stop()
       void room.leave()
@@ -299,9 +301,10 @@ export class VillageScene extends Phaser.Scene {
       this.sync = undefined
     })
     this.build(ground, arrival)
-    loading.built()
+    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    loading.built(this.connection)
     await this.player.ready.catch((error: unknown) => console.error('[village] the farmer could not be dressed', error))
-    if (!this.scene.isActive()) return
+    if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
         showNameCard(this, VILLAGE_NAME)
@@ -309,11 +312,6 @@ export class VillageScene extends Phaser.Scene {
       },
       () => this.audio.play(SOUND.mapReady),
     )
-  }
-
-  private onConnectionLost(): void {
-    if (this.leaving || !this.scene.isActive()) return
-    this.time.delayedCall(RECONNECT_AFTER_MS, () => this.scene.restart())
   }
 
   private build(ground: Ground, arrival: Arrival): void {
@@ -572,7 +570,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    if (!this.room || !this.walker) return
+    if (!this.room || !this.walker || this.connection?.blocksPlay) return
     try {
       this.step(deltaMs)
     } catch (error) {

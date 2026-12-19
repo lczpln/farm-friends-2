@@ -1,6 +1,7 @@
 import { SOCIAL_MSG, type FriendNotice, type GiftNotice, type GiftsWaitingNotice } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import { HUD_ARRIVED } from '../constants/hud'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { GIFT_ICON, GIFT_TEXT } from '../constants/gifts'
 import { FriendBook } from '../state/FriendBook'
@@ -29,7 +30,10 @@ export function listenForFriends(
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendRequest, ({ name }) => tell(FRIENDS_TEXT.wantsFriend(name)))
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendAccepted, ({ name }) => tell(FRIENDS_TEXT.acceptedYou(name)))
   const gifts = giftNotices.get(room)
-  if (gifts) {
+  if (!gifts) return
+  // Building the HUD can precede the farmer's textures by seconds. Keep the queue
+  // active until the map is visible so neither the toast nor its sound runs under the loader.
+  const arrive = () => {
     gifts.show = (text) => {
       notify(text, GIFT_ICON.gift)
       play(SOUND.notification)
@@ -37,6 +41,11 @@ export function listenForFriends(
     for (const text of gifts.queue) gifts.show(text)
     gifts.queue.length = 0
   }
+  scene.events.once(HUD_ARRIVED, arrive)
+  scene.events.once('shutdown', () => {
+    scene.events.off(HUD_ARRIVED, arrive)
+    giftNotices.delete(room)
+  })
 }
 
 // The server can send the notice before the first doc, while the map and its HUD are still loading.

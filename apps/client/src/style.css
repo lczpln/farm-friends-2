@@ -52,3 +52,33 @@ body {
   font: bold 20px/1.4 sans-serif;
   text-align: center;
 }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  image-rendering: pixelated;
+}
+
+/* Keep this composition in step with TitleScene, including the game's portrait column. */
+#splash img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#splash img:first-child {
+  width: min(100%, 56.25vh);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 69.23%;
+  background: #588bcc;
+}
+#splash img:last-child {
+  width: min(90%, 50.625vh);
+  top: max(7%, env(safe-area-inset-top));
+}
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

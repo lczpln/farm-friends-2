@@ -15,7 +15,13 @@ export function isOutdatedClient(error: unknown): boolean {
  * If `error` says this page is out of date, shows "Atualizando..." on the loading sign and reloads after a moment
  * (a phone that kept the old JS open across a deploy). Returns true when it did, so the caller stops there.
  */
-export function reloadIfOutdated(error: unknown, scene: Phaser.Scene, loading: MapLoading): boolean {
+export function reloadIfJoinRequiresEntry(error: unknown, scene: Phaser.Scene, loading: MapLoading): boolean {
+  // An expired login cannot recover by retrying the same join. Entry rechecks the cookie
+  // and restores the login assets released on the farm.
+  if (error instanceof JoinRoomError && error.status === 401) {
+    window.location.reload()
+    return true
+  }
   if (!isOutdatedClient(error)) return false
   loading.updating()
   scene.time.delayedCall(UPDATING.reloadAfterMs, () => window.location.reload())

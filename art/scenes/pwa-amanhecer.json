@@ -1,0 +1,126 @@
+{
+ "id": "pwa-amanhecer",
+ "label": "Amanhecer",
+ "mode": "screen",
+ "size": [
+  540,
+  1272
+ ],
+ "layers": [
+  "painel"
+ ],
+ "items": [
+  {
+   "character": "pwa-amanhecer",
+   "at": [
+    270,
+    1272
+   ],
+   "cycle": "idle",
+   "facing": "down",
+   "layer": "painel",
+   "anchor": "bottom"
+  },
+  {
+   "piece": "arvore",
+   "at": [
+    30,
+    754
+   ],
+   "scale": 0.41,
+   "anchor": "bottom",
+   "layer": "painel"
+  },
+  {
+   "piece": "pinheiro",
+   "at": [
+    512,
+    722
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "layer": "painel"
+  },
+  {
+   "piece": "casa-pedra",
+   "at": [
+    380,
+    802
+   ],
+   "scale": 0.425,
+   "anchor": "bottom",
+   "layer": "painel"
+  },
+  {
+   "piece": "barril",
+   "at": [
+    254,
+    776
+   ],
+   "scale": 0.32,
+   "anchor": "bottom",
+   "layer": "painel"
+  },
+  {
+   "piece": "poco",
+   "at": [
+    480,
+    850
+   ],
+   "scale": 0.425,
+   "anchor": "bottom",
+   "layer": "painel"
+  }
+ ],
+ "background": [
+  {
+   "size": [
+    540,
+    736
+   ],
+   "sky": {
+    "colors": [
+     "#407abd",
+     "#4580c6",
+     "#4882cc",
+     "#5189cc",
+     "#5287ca",
+     "#5489cb",
+     "#578acb",
+     "#588bcc",
+     "#5d91d3",
+     "#6197d9",
+     "#679de0",
+     "#6fa6e3",
+     "#77ace9",
+     "#80b3ee",
+     "#89baf0",
+     "#96bff1",
+     "#a8c0eb",
+     "#bac0df",
+     "#c8bdd6",
+     "#d6bdcc",
+     "#eabdc2",
+     "#f9b7a5",
+     "#ffc19b",
+     "#ffcf8d",
+     "#ffda82",
+     "#ffdf88",
+     "#ffe390"
+    ],
+    "dither": "organic",
+    "body": {
+     "at": [
+      150,
+      638
+     ],
+     "radius": 25,
+     "color": "#fffde5",
+     "glow": "#ffdf64",
+     "glowRadius": 160,
+     "glowStrength": 1
+    }
+   }
+  }
+ ]
+}

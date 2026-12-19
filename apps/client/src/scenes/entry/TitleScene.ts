@@ -1,3 +1,4 @@
+import { cacheEnabled, downloadGame, missingStartupFiles } from '../gameDownload'
 import Phaser from 'phaser'
 import { accountGateway } from '../../account/gateway'
 import { ENTRY_MUSIC, SOUND } from '../../constants/audio'
@@ -9,12 +10,15 @@ import { enterAsDevPlayer } from '../../account/devEntry'
 import { DEV_LOGIN_ENABLED } from '../../constants/account'
 import { CONNECTION_NOTICE, ENTRY_DEPTH, ENTRY_TEXT, HUD_FONT_KEY, LAYOUT, TIMING } from '../../constants/entry'
 import { ConnectionNotice } from '../../ui/ConnectionNotice'
-import { ENTRY_SCENE } from '../../constants/entryArt'
+import { ATELIER_PACK_JSON_KEY } from '../../constants/assets'
+import { entrySplash, safeInset } from '../../ui/entrySplash'
 import { SCENE_KEY } from '../../constants/scenes'
-import { addText } from '../../ui/entryText'
+import { addText, retext } from '../../ui/entryText'
 import { LoadingScreen } from '../../ui/LoadingScreen'
 import { prepareGameAssets, queueGameAssets } from '../gameAssets'
-import { ENTRY_SKIPPED, addBackdrop, addLogo, goToStep, relayoutOnResize } from './entryScreen'
+import { ENTRY_SKIPPED, goToStep, relayoutOnResize } from './entryScreen'
+
+const INITIAL_SHARE = 0.1
 
 /**
  * The first screen: the farm under the logo while the game loads behind a straw loading bar, a hen walking after the
@@ -43,8 +47,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   preload(): void {
-    addBackdrop(this, ENTRY_SCENE.titleBackdrop)
-    addLogo(this)
+    entrySplash(this, ENTRY_DEPTH.backdrop)
+    // Keep HTML over the canvas until Phaser has actually painted the same composition.
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => document.getElementById('splash')?.remove())
     const loading = new LoadingScreen(this, {
       centreX: this.scale.width / 2,
       centreY: this.promptY(),
@@ -55,13 +60,29 @@ export class TitleScene extends Phaser.Scene {
     // ahead and then fall back once the pack adds its files: the bar starts with the pack.
     let packQueued = false
     this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
-      if (packQueued) loading.reach(progress)
+      if (packQueued) loading.reach(cacheEnabled ? progress * INITIAL_SHARE : progress)
     })
     queueGameAssets(this.load, () => (packQueued = true))
   }
 
   create(): void {
+    if (missingStartupFiles(this.load.totalFailed > 0 || !this.cache.json.exists(ATELIER_PACK_JSON_KEY))) return
     prepareGameAssets(this)
+    if (!cacheEnabled) return this.readyToPlay()
+    const x = this.scale.width / 2
+    const y = this.loading!.barFoot().y
+    const status = addText(this, x, y, HUD_FONT_KEY, '').setDepth(ENTRY_DEPTH.widgets).setScale(this.textScale())
+    void downloadGame((share) => {
+      this.loading?.reach(INITIAL_SHARE + share * (1 - INITIAL_SHARE))
+      const text = share === 1 ? '' : `Baixando arquivos ${Math.floor(share * 100)}%`
+      if (status.text !== text) retext(status, text, x, y)
+    }).then(() => {
+      status.destroy()
+      this.readyToPlay()
+    })
+  }
+
+  private readyToPlay(): void {
     if (ENTRY_SKIPPED) {
       this.leaveLoader(() => undefined)
       void this.continueToGame()
@@ -80,7 +101,7 @@ export class TitleScene extends Phaser.Scene {
   private showPrompt(): void {
     if (this.leaving || this.notice) return
     this.prompt = addText(this, this.scale.width / 2, this.promptY(), HUD_FONT_KEY, ENTRY_TEXT.tapToStart, 0.5, 0.5)
-    this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign()
+    this.prompt.setDepth(ENTRY_DEPTH.widgets).setCenterAlign().setScale(this.textScale())
     const prompt = this.prompt
     this.blink = this.time.addEvent({
       delay: TIMING.promptBlinkMs,
@@ -132,7 +153,7 @@ export class TitleScene extends Phaser.Scene {
     this.blink?.remove()
     this.prompt?.setVisible(false)
     const again = this.notice !== undefined
-    this.notice ??= new ConnectionNotice(this, this.scale.width / 2, this.promptY(), ENTRY_DEPTH.widgets)
+    this.notice ??= new ConnectionNotice(this, this.scale.width / 2, this.scale.height * 0.48, ENTRY_DEPTH.widgets)
     this.notice.showOffline(again)
     this.input.removeAllListeners(Phaser.Input.Events.POINTER_UP)
     this.input.keyboard?.removeAllListeners(Phaser.Input.Keyboard.Events.ANY_KEY_UP)
@@ -140,7 +161,13 @@ export class TitleScene extends Phaser.Scene {
     this.retry = this.time.delayedCall(CONNECTION_NOTICE.retryEveryMs, () => void this.continueToGame())
   }
 
+  /** Narrow high-DPI windows sometimes use a half-size game canvas in CSS pixels. */
+  private textScale(): number {
+    return Math.min(1.5, Math.max(1, 0.8 / this.scale.zoom))
+  }
+
   private promptY(): number {
-    return this.scale.height - LAYOUT.titlePromptFromBottom
+    const { height } = this.scale
+    return height - Math.max(height * 0.065, safeInset(this, 'bottom') + LAYOUT.titlePromptFromBottom * 0.6)
   }
 }

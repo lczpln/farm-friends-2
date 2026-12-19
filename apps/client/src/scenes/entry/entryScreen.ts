@@ -13,6 +13,7 @@ export const ENTRY_SKIPPED = (query.has(DEBUG_QUERY_FLAG) || query.has(PERF_QUER
 
 /** What the farm scene is started with. */
 export interface FarmSceneData {
+  splash?: boolean
   look?: CharacterLook
   /** The farm made on the creation screen; a new save starts from it. */
   farm?: FarmSummary
@@ -27,15 +28,21 @@ export interface FarmSceneData {
 export type StepProfile = Pick<PlayerProfile, 'character' | 'farm'>
 
 export function goToStep(scene: Phaser.Scene, step: EntryStep, profile: StepProfile | null): void {
-  fadeOutThen(scene, () => {
+  const enter = () => {
     if (step === 'login') scene.scene.start(SCENE_KEY.login)
     else if (step === 'character') scene.scene.start(SCENE_KEY.character, {})
     else if (step === 'farm-creation') scene.scene.start(SCENE_KEY.farmCreation, { look: profile?.character })
     else {
-      const data: FarmSceneData = { look: profile?.character ?? undefined, farm: profile?.farm ?? undefined }
+      const data: FarmSceneData = {
+        splash: true,
+        look: profile?.character ?? undefined,
+        farm: profile?.farm ?? undefined,
+      }
       scene.scene.start(SCENE_KEY.farm, data)
     }
-  })
+  }
+  if (scene.scene.key === SCENE_KEY.title && step === 'farm') enter()
+  else fadeOutThen(scene, enter)
 }
 
 export function fadeOutThen(scene: Phaser.Scene, then: () => void): void {

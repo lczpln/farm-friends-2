@@ -1,4 +1,4 @@
-import { gateDoorOf } from '@ff2/shared'
+import { FARM_ROOM_JOIN_PATH, gateDoorOf } from '@ff2/shared'
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
@@ -295,6 +295,47 @@ test('online: a dropped connection comes back on the same seat, without loading 
   // Colyseus logs a dropped socket as an error; nothing else may.
   expect(errors.filter((error) => !error.includes('WebSocket'))).toEqual([])
   expect(otherErrors).toEqual([])
+})
+
+test('online: a refused reconnect cannot expose the old farm before a single fresh join', async ({ newFarmer }) => {
+  const tag = unique()
+  const owner = await newFarmer('Queda' + tag, 'Sitio ' + tag)
+  let first: WebSocketRoute | undefined
+  let reconnect: WebSocketRoute | undefined
+  let joins = 0
+  owner.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === FARM_ROOM_JOIN_PATH) joins++
+  })
+  await owner.routeWebSocket(/\/rooms\//, (socket) => {
+    if (!first) first = socket
+    else if (!reconnect) {
+      reconnect = socket
+      return
+    }
+    socket.connectToServer()
+  })
+  await openGame(owner)
+  await owner.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
+  await first!.close({ code: MAY_TRY_RECONNECT })
+  await stateIs(owner, 'reconnecting')
+  await expect.poll(() => Boolean(reconnect)).toBe(true)
+  // Sample every frame, even during the interval between losing the seat and shutting down the scene.
+  const staleFrame = owner.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const oldFarm = window.__ff2!
+        const sample = () => {
+          if (window.__ff2 !== oldFarm) resolve(false)
+          else if (oldFarm.connectionState() === 'up') resolve(true)
+          else requestAnimationFrame(sample)
+        }
+        sample()
+      }),
+  )
+  await reconnect!.close({ code: 4005 })
+  expect(await staleFrame).toBe(false)
+  await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
+  expect(joins).toBe(2)
 })
 
 test('online: a visitor (dev) sees their own numbers in the HUD, not a blank farm', async ({ newFarmer }) => {
