@@ -1,0 +1,165 @@
+{
+ "id": "casinha-de-joao-de-barro",
+ "label": "Casinha de joão-de-barro",
+ "accept": [
+  {
+   "axis": "steps",
+   "why": "A cúpula irregular do ninho de barro se distingue da viga reta e da entrada arredondada."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "voo",
+     "label": "Distância do ninho",
+     "type": "range",
+     "min": 0,
+     "max": 25,
+     "step": 1,
+     "default": 10
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "poste",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [8, 45, 8], "at": [0, 22.5, 0]},
+     {"solid": "box", "size": [14, 6, 14], "at": [0, 3, 0]},
+     {"solid": "box", "size": [3, 8, 6], "at": [6, 4, 0], "repeat": {"count": 2, "ring": true, "snap": true}}
+    ]
+   }
+  },
+  {
+   "id": "apoio",
+   "material": "tabuas",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [44, 5, 40], "at": [0, 43, 4]},
+     {"solid": "tube", "r": 2.5, "points": [[0, 27, 0], [0, 41, 19]]}
+    ]
+   }
+  },
+  {
+   "id": "ninho",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "lathe",
+      "profile": [[0, 45], [18, 45], [20, 51], [20, 60], [18, 67], [13, 73], [6, 76], [0, 77]]
+     }
+    ]
+   }
+  },
+  {
+   "id": "entrada",
+   "material": "@terra-molhada",
+   "shape": {"scale": "$art", "union": [{"solid": "ellipsoid", "size": [17, 18, 9], "at": [8, 56, 17]}]}
+  },
+  {
+   "id": "reboco",
+   "material": "@tijolo",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "r": 2.5,
+      "points": [[-1, 47, 21], [-1, 58, 21], [1, 64, 20], [7, 67, 18], [14, 64, 15], [17, 57, 13], [17, 47, 14]]
+     }
+    ]
+   }
+  },
+  {
+   "id": "peito",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["8 - $voo", 54, "14 + min(13, $voo * 2)"],
+      "rot": [0, 19, 0],
+      "union": [{"solid": "ellipsoid", "size": [12, 11, 10], "at": [0, 0, 0]}]
+     }
+    ]
+   },
+   "if": "$voo > 0"
+  },
+  {
+   "id": "cabeca",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["8 - $voo", 54, "14 + min(13, $voo * 2)"],
+      "rot": [0, 19, 0],
+      "union": [
+       {"solid": "ellipsoid", "size": [10, 10, 9], "at": [4, 5, 0]},
+       {"solid": "ellipsoid", "size": [10, 4, 4], "at": [-7, 2, 0], "rot": [0, 0, -22]}
+      ]
+     }
+    ]
+   },
+   "if": "$voo > 0"
+  },
+  {
+   "id": "asa",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["8 - $voo", 54, "14 + min(13, $voo * 2)"],
+      "rot": [0, 19, 0],
+      "union": [{"solid": "ellipsoid", "size": [10, 6, 4], "at": [-2, 2, 3], "rot": [0, 0, -15]}]
+     }
+    ]
+   },
+   "if": "$voo > 0"
+  },
+  {
+   "id": "bico",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["8 - $voo", 54, "14 + min(13, $voo * 2)"],
+      "rot": [0, 19, 0],
+      "union": [{"solid": "ellipsoid", "size": [7, 4, 4], "at": [10, 5, 0]}]
+     }
+    ]
+   },
+   "if": "$voo > 0"
+  },
+  {
+   "id": "olho",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["8 - $voo", 54, "14 + min(13, $voo * 2)"],
+      "rot": [0, 19, 0],
+      "union": [{"solid": "ellipsoid", "size": [2.7, 2.7, 2.7], "at": [5, 6, 4]}]
+     }
+    ]
+   },
+   "if": "$voo > 0"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "id": "lampiao",
+ "label": "Lampião",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "O vidro claro entre duas grades de ferro precisa de faixas largas de luz a 32 px."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "base",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "lathe", "profile": [[0, 0], [13, 0], [14, 4], [11, 8], [8, 10], [0, 10]]}]
+   }
+  },
+  {
+   "id": "aro",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 13, "h": 2, "at": [0, 6, 0]},
+     {"solid": "cylinder", "r": 9, "h": 2, "at": [0, 31, 0]}
+    ]
+   }
+  },
+  {
+   "id": "vidro",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "lathe", "profile": [[0, 9], [8, 9], [10, 15], [9, 24], [7, 30], [0, 30]]}]
+   }
+  },
+  {
+   "id": "grade",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "r": 1.25,
+      "points": [[0, 6, 11], [0, 16, 13], [0, 29, 10]],
+      "repeat": {"ring": true, "count": 4, "turn": 0}
+     },
+     {"solid": "tube", "r": 2, "points": [[-12, 6, 0], [-15, 13, 0], [-15, 27, 0], [-8, 34, 0]]},
+     {"solid": "tube", "r": 2, "points": [[12, 6, 0], [15, 13, 0], [15, 27, 0], [8, 34, 0]]}
+    ]
+   }
+  },
+  {
+   "id": "chapeu",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "lathe", "profile": [[0, 28], [13, 28], [13, 30], [6, 36], [6, 40], [0, 40]]}]
+   }
+  },
+  {
+   "id": "alca",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "r": 1.4,
+      "points": [[-8, 32, 0], [-12, 45, 0], [-7, 52, 0], [7, 52, 0], [12, 45, 0], [8, 32, 0]]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chama",
+   "material": "@milho",
+   "values": {"brightness": 0.18},
+   "shape": {"scale": "$art", "union": [{"solid": "ellipsoid", "size": [6, 10, 6], "at": [7, 16, 7]}]}
+  }
+ ]
+}

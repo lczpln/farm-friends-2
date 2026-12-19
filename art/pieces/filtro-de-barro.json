@@ -1,0 +1,82 @@
+{
+ "id": "filtro-de-barro",
+ "label": "Filtro de barro",
+ "accept": [{"axis": "tones", "why": "O barro fosco tem faixas largas de luz para destacar a torneira e a tampa."}],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "base",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 15, "h": 4, "at": [0, 2, 0]},
+     {"solid": "cylinder", "r": 11, "h": 9, "at": [0, 8, 0]}
+    ]
+   }
+  },
+  {
+   "id": "talha",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "lathe",
+      "profile": [[0, 10], [12, 10], [15, 14], [15, 31], [14, 33], [15, 35], [15, 51], [12, 54], [0, 54]]
+     }
+    ]
+   }
+  },
+  {
+   "id": "frisos",
+   "material": "@tijolo",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 16, "h": 2, "at": [0, 14, 0]},
+     {"solid": "cylinder", "r": 16, "h": 2, "at": [0, 30, 0]},
+     {"solid": "cylinder", "r": 16, "h": 2, "at": [0, 35, 0]},
+     {"solid": "cylinder", "r": 16, "h": 2, "at": [0, 51, 0]}
+    ]
+   }
+  },
+  {
+   "id": "tampa",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "lathe", "profile": [[0, 53], [16, 53], [16, 55], [5, 59], [0, 59]]},
+     {"solid": "cylinder", "r": 4, "h": 4, "at": [0, 60, 0]}
+    ]
+   }
+  },
+  {
+   "id": "torneira",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "tube", "r": 2.1, "points": [[6, 20, 13], [10, 20, 21], [10, 15, 21]]}]
+   }
+  },
+  {
+   "id": "registro",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [7, 3, 3], "at": [9, 24, 19]},
+     {"solid": "cylinder", "r": 1.5, "h": 4, "at": [9, 22, 19]}
+    ]
+   }
+  },
+  {
+   "id": "selo",
+   "material": "@janela",
+   "shape": {"scale": "$art", "union": [{"solid": "ellipsoid", "size": [9, 7, 3], "at": [8, 43, 13]}]}
+  }
+ ]
+}

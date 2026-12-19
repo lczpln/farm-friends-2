@@ -1,0 +1,7 @@
+{
+ "id": "pilha-de-lenha",
+ "label": "Pilha de lenha",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "pilha-de-lenha", "fit": true}
+}

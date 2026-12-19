@@ -1,0 +1,7 @@
+{
+ "id": "varal-de-roupas",
+ "label": "Varal de roupas",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "varal-de-roupas", "fit": true}
+}

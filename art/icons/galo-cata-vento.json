@@ -1,0 +1,7 @@
+{
+ "id": "galo-cata-vento",
+ "label": "Galo cata-vento",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "galo-cata-vento", "fit": true}
+}

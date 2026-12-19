@@ -1,0 +1,67 @@
+{
+ "id": "sino-de-vento",
+ "label": "Sino de vento",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Cada tubo do sino tem apenas quatro pixels de largura, com uma face clara e uma escura."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "parts": [
+  {
+   "id": "suporte",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [6, 62, 6], "at": [-13, 31, 0]},
+     {"solid": "box", "size": [35, 5, 5], "at": [1, 59, 0]},
+     {"solid": "tube", "r": 2, "points": [[-13, 45, 0], [0, 59, 0]]}
+    ]
+   }
+  },
+  {
+   "id": "cordao",
+   "material": "@palha",
+   "shape": {"scale": "$art", "union": [{"solid": "tube", "r": 1.5, "points": [[8, 20, 0], [8, 59, 0]]}]}
+  },
+  {
+   "id": "coroa",
+   "material": "@tijolo",
+   "shape": {
+    "scale": "$art",
+    "union": [{"solid": "lathe", "profile": [[0, 44], [13, 44], [12, 47], [4, 52], [0, 52]], "at": [8, 0, 0]}]
+   }
+  },
+  {
+   "id": "tubos",
+   "material": "@agua-brilho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 1.8, "h": 16, "at": [1.7000000000000002, 36, 6.3]},
+     {"solid": "cylinder", "r": 1.8, "h": 21, "at": [5.9, 33.5, 2.0999999999999996]},
+     {"solid": "cylinder", "r": 1.8, "h": 18, "at": [10.1, 35, -2.0999999999999996]},
+     {"solid": "cylinder", "r": 1.8, "h": 23, "at": [14.3, 32.5, -6.3]}
+    ]
+   }
+  },
+  {
+   "id": "badalo",
+   "material": "@milho",
+   "shape": {"scale": "$art", "union": [{"solid": "ellipsoid", "size": [6, 6, 6], "at": [8, 21, 0]}]}
+  },
+  {
+   "id": "fita",
+   "material": "@rabanete",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [6, 12, 2], "at": [8, 13, 0], "rot": [0, 0, -12]}]}
+  },
+  {
+   "id": "pedra",
+   "material": "pedra-base",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [13, 7, 13], "at": [-13, 3.5, 0]}]}
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "id": "lampiao",
+ "label": "Lampião",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "lampiao", "fit": true}
+}

@@ -1,0 +1,54 @@
+{
+ "id": "placa-com-nome",
+ "label": "Placa com nome",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A face lisa de madeira receberá o nome no jogo, sem veios contrastantes atrás das letras."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "note": "O jogo escreve o nome no centro da face de tábuas. A área útil tem 70 por 23 px de arte no plano da placa.",
+ "parts": [
+  {
+   "id": "postes",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [6, 49, 6], "at": [-33, 24.5, -3]},
+     {"solid": "box", "size": [6, 49, 6], "at": [33, 24.5, -3]}
+    ]
+   }
+  },
+  {
+   "id": "moldura",
+   "material": "@telhado",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [84, 30, 5], "at": [0, 34, 1]}]}
+  },
+  {
+   "id": "placa",
+   "material": "tabuas",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [82, 26, 4], "at": [0, 34, 4]}]}
+  },
+  {
+   "id": "cravos",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [3, 3, 2], "at": [-38, 28, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 2], "at": [-38, 40, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 2], "at": [38, 28, 6]},
+     {"solid": "ellipsoid", "size": [3, 3, 2], "at": [38, 40, 6]}
+    ]
+   }
+  },
+  {
+   "id": "cobertura",
+   "material": "@madeira",
+   "shape": {"scale": "$art", "union": [{"solid": "box", "size": [87, 3, 8], "at": [0, 49, 2]}]}
+  }
+ ]
+}

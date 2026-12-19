@@ -1,0 +1,7 @@
+{
+ "id": "balaio-de-frutas",
+ "label": "Balaio de frutas",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "balaio-de-frutas", "fit": true}
+}

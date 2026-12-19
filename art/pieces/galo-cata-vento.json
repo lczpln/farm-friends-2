@@ -1,0 +1,175 @@
+{
+ "id": "galo-cata-vento",
+ "label": "Galo cata-vento",
+ "accept": [
+  {"axis": "tones", "why": "A crista e o bico ocupam poucos pixels quando o galo vira de perfil."},
+  {
+   "axis": "steps",
+   "why": "O perfil das três penas e da crista tem recortes de um e dois pixels para conservar o desenho do galo durante o giro."
+  }
+ ],
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "giro",
+     "label": "Direção do vento",
+     "type": "range",
+     "min": 0,
+     "max": 360,
+     "step": 1,
+     "default": 30
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "pe",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [6, 48, 6], "at": [0, 24, 0]},
+     {"solid": "box", "size": [14, 5, 14], "at": [0, 2.5, 0]}
+    ]
+   }
+  },
+  {
+   "id": "eixo",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "cylinder", "r": 2, "h": 27, "at": [0, 53, 0]},
+     {"solid": "ellipsoid", "size": [8, 8, 8], "at": [0, 44, 0]}
+    ]
+   }
+  },
+  {
+   "id": "flecha",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {"solid": "box", "size": [52, 3, 3], "at": [0, 51, 0]},
+       {"solid": "box", "size": [8, 9, 2], "at": [-22, 51, 0]},
+       {"solid": "box", "size": [10, 3, 3], "at": [23, 54, 0], "rot": [0, 0, -40]},
+       {"solid": "box", "size": [10, 3, 3], "at": [23, 48, 0], "rot": [0, 0, 40]},
+       {"solid": "box", "size": [3, 9, 3], "at": [8, 56, 0]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "@tijolo",
+   "values": {"brightness": 0.18},
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {"solid": "ellipsoid", "size": [23, 17, 12], "at": [0, 67, 0]},
+       {"solid": "ellipsoid", "size": [11, 21, 10], "at": [8, 73, 0], "rot": [0, 0, -20]},
+       {"solid": "ellipsoid", "size": [12, 12, 10], "at": [11, 81, 0]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "asas",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {"solid": "ellipsoid", "size": [16, 9, 4], "at": [-2, 68, -5], "rot": [0, 0, -15]},
+       {"solid": "ellipsoid", "size": [16, 9, 4], "at": [-2, 68, 5], "rot": [0, 0, -15]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cauda",
+   "material": "@ardosia",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {"solid": "tube", "r": 3, "points": [[-8, 67, 0], [-15, 76, 0], [-22, 75, 0], [-26, 68, 0]]},
+       {"solid": "tube", "r": 3, "points": [[-8, 66, 0], [-17, 70, 0], [-23, 64, 0]]},
+       {"solid": "tube", "r": 2, "points": [[-9, 65, 0], [-16, 64, 0], [-19, 60, 0]]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "crista",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {"solid": "ellipsoid", "size": [5, 8, 6], "at": [6, 87, 0]},
+       {"solid": "ellipsoid", "size": [5, 7, 6], "at": [11, 87, 0]},
+       {"solid": "ellipsoid", "size": [5, 6, 6], "at": [15, 87, 0]},
+       {"solid": "ellipsoid", "size": [5, 7, 6], "at": [14, 75, 0]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bico",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [{"rot": [0, "$giro", 0], "union": [{"solid": "ellipsoid", "size": [9, 4, 5], "at": [17, 81, 0]}]}]
+   }
+  },
+  {
+   "id": "olhos",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "rot": [0, "$giro", 0],
+      "union": [
+       {
+        "at": [12, 83, 0],
+        "union": [
+         {
+          "solid": "ellipsoid",
+          "size": [3, 3, 3],
+          "at": [0, 0, 4.5],
+          "repeat": {"count": 2, "ring": true, "snap": true}
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

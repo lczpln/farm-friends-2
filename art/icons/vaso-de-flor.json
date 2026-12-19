@@ -1,0 +1,7 @@
+{
+ "id": "vaso-de-flor",
+ "label": "Vaso de flor",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "vaso-de-flor", "fit": true}
+}

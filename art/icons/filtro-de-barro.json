@@ -1,0 +1,7 @@
+{
+ "id": "filtro-de-barro",
+ "label": "Filtro de barro",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "filtro-de-barro", "fit": true}
+}

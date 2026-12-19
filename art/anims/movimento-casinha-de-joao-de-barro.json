@@ -1,0 +1,15 @@
+{
+ "id": "movimento-casinha-de-joao-de-barro",
+ "label": "Casinha de joão-de-barro",
+ "of": "casinha-de-joao-de-barro",
+ "frames": 9,
+ "fps": 8,
+ "durations": [4100, 150, 100, 100, 140, 3000, 110, 120, 110],
+ "animate": [
+  {
+   "op": "set",
+   "param": "voo",
+   "value": {"frames": [[0, 0], [1, 4], [2, 7], [3, 9], [4, 12], [5, 9], [6, 8], [7, 5], [8, 2]]}
+  }
+ ]
+}
