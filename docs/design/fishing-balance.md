@@ -40,7 +40,7 @@ asserts the rules below and runs as `tools/fish/fish-catalogue.test.ts`). Never 
 | Rio da estrada | 18 | everyone: the public river on the map outside the farm, reached after the bridge repair (Nível 18, #275). Mixes the river's fish with the corredeira's and the lagoa's, all from the day it opens |
 | Corredeira | 5 | serra farms, on their own land |
 | Lagoa | 12 | mata farms, on their own land, with the vara de bronze |
-| Barco do Seu Zeca | 30 | after the beta (#329): everyone, from the village dock; group boat for 2–4 players. The pirarucu needs two at once |
+| Barco da Ana | 30 | after the beta (#329): everyone, from the village dock; group boat for 2–4 players. The pirarucu needs two at once |
 
 A player can also fish at a friend's farm with the owner's ok: Nível XP as at home, and the fish belongs
 to whoever caught it (it is not stealing). Campo farms have no water of their own and fish at the public river, from Nível 18.
@@ -106,7 +106,7 @@ Gold retains the post-beta model's reference until the boat returns.
 | Rio da estrada (18) | 6 / 8 | 7 / 10 | 77 / 57 | 79 / 59 |
 | Corredeira (5) | 7 / 7 | 10 / 9 | 10 / 9 | 13 / 10 |
 | Lagoa (12) | 7 / 6 | 11 / 17 | 167 / 153 | 171 / 157 |
-| Barco do Seu Zeca (30) | 8 / 10 | 18 / 13 | 151 / 133 | 398 / 339 |
+| Barco da Ana (30) | 8 / 10 | 18 / 13 | 151 / 133 | 398 / 339 |
 | Lavoura no Nível da vara | 3 | 73 | 547 | 1370 |
 
 The rule, at the best spot open at the rod's Nível (a friend's or the public one counts):
@@ -116,7 +116,7 @@ The rule, at the best spot open at the rod's Nível (a friend's or the public on
 | Vara de bambu | 1 | Rio do quintal (noite) | 8.8 | 294% | 37% |
 | Vara de bronze | 12 | Lagoa (noite) | 16.9 | 23% | 38% |
 | Vara de prata | 24 | Lagoa | 166.5 | 30% | 37% |
-| Vara de ouro | 30 | Barco do Seu Zeca | 398.2 | 29% | 42% |
+| Vara de ouro | 30 | Barco da Ana | 398.2 | 29% | 42% |
 
 The home river stays a small steady income (better at night: bagre, mandi). A rio casual has about 1.7× the coins on
 days 1–3 at the same level (PR 8's sim with these fish still passes its checks).
@@ -191,7 +191,7 @@ On average 37–42 % of the garden's XP per energy (rule table); the garden stay
 
 - **Album:** keeps each player's biggest fish of each species (size in cm and its quality). The village board shows
   the server's record per species.
-- **Concurso do Seu Zeca:** each Monday a species is drawn among those that bite at the public river, so no biome is
+- **Concurso da Ana:** each Monday a species is drawn among those that bite at the public river, so no biome is
   left out (never the boat's fish). The biggest catch by Sunday wins. Prizes are a trophy decoration and a title for
   the top 3 and a keepsake for everyone who enters; little money.
 

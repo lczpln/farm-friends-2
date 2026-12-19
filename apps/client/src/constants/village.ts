@@ -15,7 +15,7 @@ export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   venda: 'lurdinha',
   forja: 'cida',
   carpintaria: 'cedinho',
-  'casa-zeca': 'zeca',
+  'casa-ana': 'ana',
   'casa-cedinho': 'cedinho',
 }
 /** The speech box sits over the whole HUD and the Bolsa (whose layers reach UI_DEPTH + 31): a tap on it moves on. */

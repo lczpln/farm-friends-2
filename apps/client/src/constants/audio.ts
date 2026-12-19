@@ -21,6 +21,7 @@ export const AUDIO_FADE_MS = 2000
 /** Sound ids the farm plays (a variant family names all its `_n` sounds). */
 export const SOUND = {
   bubbles: 'ui_bolha',
+  anaGreeting: 'ui_ana',
   tap: 'ui_toque',
   /** Clothes changed on the character screen: a soft swish of cloth. */
   cloth: 'ui_tecido',
@@ -114,15 +115,17 @@ export const NPC_VOICE = {
   uncle: 'fala_tio',
 } as const
 
+const ANA_PITCH = 3
+const SEMITONES_PER_OCTAVE = 12
+
 /**
  * The village's people's voices, by VillageNpcId: a syllable family and a pitch step (semitones) on top of the line's
- * own. Dona Cida speaks with Tia Lurdinha's syllables two semitones lower, a woman's voice (Lucas 2026-12-07) without
- * a new export (chirp cannot build here).
+ * own. Dona Cida and Ana share Tia Lurdinha's syllables. Ana's faster text keeps up with the shorter sounds.
  */
-export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number }>> = {
+export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number; speed?: number }>> = {
   lurdinha: { id: 'fala_tia', semitones: 0 },
   cida: { id: 'fala_tia', semitones: -2 },
-  zeca: { id: 'fala_zeca', semitones: 0 },
+  ana: { id: 'fala_tia', semitones: ANA_PITCH, speed: 2 ** (ANA_PITCH / SEMITONES_PER_OCTAVE) },
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
 }
 

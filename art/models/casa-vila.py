@@ -1,6 +1,6 @@
 """The village houses (Vila do Sino): one model for both, each with its own size and things around it.
 
-- "zeca": Seu Zeca's brick house, ridge across the front (eave side to the street), a closed-up look: a short
+- "ana": Ana's brick house, ridge across the front (eave side to the street), a closed-up look: a short
   porch with one chair, a woodpile, a tall fence post by the door.
 - "cedinho": Tio Cedinho's low, wide stone cottage, gable to the street, a deck under a pergola (a fern hanging)
   with his rocking chair and the coffee table where the daily coffee happens, a flower bed.
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import art_box, at, cylinder, export, gable_roof, lathe_at, material, reset  # noqa: E402
 
 HOUSES = {
-    "zeca": {"W": 74, "D": 58, "H": 46, "BASE": 8, "RISE": 26, "RIDGE": "x", "PORCH_D": 12, "DECK": 6,
+    "ana": {"W": 74, "D": 58, "H": 46, "BASE": 8, "RISE": 26, "RIDGE": "x", "PORCH_D": 12, "DECK": 6,
              "CHIM": (24, -12, 86)},
     "cedinho": {"W": 78, "D": 52, "H": 36, "BASE": 10, "RISE": 26, "RIDGE": "z", "PORCH_D": 24, "DECK": 7,
                 "CHIM": (-20, -10, 78)},

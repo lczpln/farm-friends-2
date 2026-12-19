@@ -449,7 +449,7 @@ def villager_wear(arm, b):
         bind(capsule(f"avental.alca.{sx}", corner, (sx * 0.17, -0.19, NECK_Z - 0.03), 0.045, 0.04, "avental-cordao", 8), arm, "spine")
         bind(ellipsoid(f"avental.laco.{sx}", (0.09, 0.04, 0.06), (sx * 0.08, waist[2] + 0.04, APRON_WAIST), "avental-cordao", 8, 6), arm, "spine")
         bind(capsule(f"avental.laco.ponta.{sx}", (sx * 0.03, waist[2] + 0.03, APRON_WAIST - 0.02), (sx * 0.08, waist[2] + 0.05, APRON_WAIST - 0.22), 0.03, 0.025, "avental-cordao", 8), arm, "spine")
-    # chapeu-pescador: a bucket hat, a soft rounded crown and a short brim sloping down all round (Seu Zeca)
+    # chapeu-pescador: a bucket hat, a soft rounded crown and a short brim sloping down all round
     pz = HEAD_Z + PESCADOR_BRIM_Z
     crown = ellipsoid("pescador.copa", (HEAD_R * 0.8, HEAD_R * 0.8, HEAD_R * 0.62), (0, 0.06, pz), "pescador", 18, 12)
     on_head(tip_back(keep_above(crown, pz - 0.02)), arm)

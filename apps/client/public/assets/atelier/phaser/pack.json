@@ -2823,6 +2823,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato__colete-pesca",
+    "textureURL": "personagens/mulher-retrato/colete-pesca.png",
+    "atlasURL": "personagens/mulher-retrato/colete-pesca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato__cabelo-chanel",
     "textureURL": "personagens/mulher-retrato/cabelo-chanel.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-chanel.json"
@@ -2967,6 +2973,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato__cabelo-ondas",
+    "textureURL": "personagens/mulher-retrato/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-ondas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato__cabelo-raspado",
     "textureURL": "personagens/mulher-retrato/cabelo-raspado.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-raspado.json"
@@ -3063,6 +3075,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato__oculos-gatinho",
+    "textureURL": "personagens/mulher-retrato/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher-retrato/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_morena__corpo",
     "textureURL": "personagens/mulher-retrato_morena/corpo.png",
     "atlasURL": "personagens/mulher-retrato/corpo.json"
@@ -3131,6 +3149,12 @@
     "key": "personagem_mulher-retrato_morena__camisa_branca",
     "textureURL": "personagens/mulher-retrato_morena/camisa_branca.png",
     "atlasURL": "personagens/mulher-retrato/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__colete-pesca",
+    "textureURL": "personagens/mulher-retrato/colete-pesca.png",
+    "atlasURL": "personagens/mulher-retrato_escura/colete-pesca.json"
    },
    {
     "type": "aseprite",
@@ -3278,6 +3302,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__cabelo-ondas",
+    "textureURL": "personagens/mulher-retrato_morena/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-ondas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_morena__cabelo-raspado",
     "textureURL": "personagens/mulher-retrato_morena/cabelo-raspado.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-raspado.json"
@@ -3374,6 +3404,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_morena__oculos-gatinho",
+    "textureURL": "personagens/mulher-retrato/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher-retrato_escura/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_escura__corpo",
     "textureURL": "personagens/mulher-retrato_escura/corpo.png",
     "atlasURL": "personagens/mulher-retrato/corpo.json"
@@ -3442,6 +3478,12 @@
     "key": "personagem_mulher-retrato_escura__camisa_branca",
     "textureURL": "personagens/mulher-retrato_escura/camisa_branca.png",
     "atlasURL": "personagens/mulher-retrato/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__colete-pesca",
+    "textureURL": "personagens/mulher-retrato/colete-pesca.png",
+    "atlasURL": "personagens/mulher-retrato_escura/colete-pesca.json"
    },
    {
     "type": "aseprite",
@@ -3589,6 +3631,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__cabelo-ondas",
+    "textureURL": "personagens/mulher-retrato_escura/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher-retrato/cabelo-ondas.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher-retrato_escura__cabelo-raspado",
     "textureURL": "personagens/mulher-retrato_escura/cabelo-raspado.png",
     "atlasURL": "personagens/mulher-retrato/cabelo-raspado.json"
@@ -3685,6 +3733,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher-retrato_escura__oculos-gatinho",
+    "textureURL": "personagens/mulher-retrato/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher-retrato_escura/oculos-gatinho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher__corpo",
     "textureURL": "personagens/mulher/corpo.png",
     "atlasURL": "personagens/mulher/corpo.json"
@@ -3753,6 +3807,12 @@
     "key": "personagem_mulher__camisa_branca",
     "textureURL": "personagens/mulher/camisa_branca.png",
     "atlasURL": "personagens/mulher/camisa_branca.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__colete-pesca",
+    "textureURL": "personagens/mulher/colete-pesca.png",
+    "atlasURL": "personagens/mulher/colete-pesca.json"
    },
    {
     "type": "aseprite",
@@ -3897,6 +3957,12 @@
     "key": "personagem_mulher__cabelo-moicano_branco",
     "textureURL": "personagens/mulher/cabelo-moicano_branco.png",
     "atlasURL": "personagens/mulher/cabelo-moicano_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__cabelo-ondas",
+    "textureURL": "personagens/mulher/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher/cabelo-ondas.json"
    },
    {
     "type": "aseprite",
@@ -4071,6 +4137,12 @@
     "key": "personagem_mulher__oculos",
     "textureURL": "personagens/mulher/oculos.png",
     "atlasURL": "personagens/mulher/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher__oculos-gatinho",
+    "textureURL": "personagens/mulher/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher/oculos-gatinho.json"
    },
    {
     "type": "aseprite",
@@ -4271,6 +4343,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_morena__colete-pesca",
+    "textureURL": "personagens/mulher/colete-pesca.png",
+    "atlasURL": "personagens/mulher_escura/colete-pesca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_morena__cabelo-chanel",
     "textureURL": "personagens/mulher_morena/cabelo-chanel.png",
     "atlasURL": "personagens/mulher/cabelo-chanel.json"
@@ -4412,6 +4490,12 @@
     "key": "personagem_mulher_morena__cabelo-moicano_branco",
     "textureURL": "personagens/mulher_morena/cabelo-moicano_branco.png",
     "atlasURL": "personagens/mulher/cabelo-moicano_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__cabelo-ondas",
+    "textureURL": "personagens/mulher_morena/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher/cabelo-ondas.json"
    },
    {
     "type": "aseprite",
@@ -4586,6 +4670,12 @@
     "key": "personagem_mulher_morena__oculos",
     "textureURL": "personagens/mulher/oculos.png",
     "atlasURL": "personagens/mulher_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_morena__oculos-gatinho",
+    "textureURL": "personagens/mulher/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher_escura/oculos-gatinho.json"
    },
    {
     "type": "aseprite",
@@ -4786,6 +4876,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_mulher_escura__colete-pesca",
+    "textureURL": "personagens/mulher/colete-pesca.png",
+    "atlasURL": "personagens/mulher_escura/colete-pesca.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_mulher_escura__cabelo-chanel",
     "textureURL": "personagens/mulher_escura/cabelo-chanel.png",
     "atlasURL": "personagens/mulher/cabelo-chanel.json"
@@ -4927,6 +5023,12 @@
     "key": "personagem_mulher_escura__cabelo-moicano_branco",
     "textureURL": "personagens/mulher_escura/cabelo-moicano_branco.png",
     "atlasURL": "personagens/mulher/cabelo-moicano_branco.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__cabelo-ondas",
+    "textureURL": "personagens/mulher_escura/cabelo-ondas.png",
+    "atlasURL": "personagens/mulher/cabelo-ondas.json"
    },
    {
     "type": "aseprite",
@@ -5101,6 +5203,12 @@
     "key": "personagem_mulher_escura__oculos",
     "textureURL": "personagens/mulher/oculos.png",
     "atlasURL": "personagens/mulher_escura/oculos.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_mulher_escura__oculos-gatinho",
+    "textureURL": "personagens/mulher/oculos-gatinho.png",
+    "atlasURL": "personagens/mulher_escura/oculos-gatinho.json"
    },
    {
     "type": "aseprite",

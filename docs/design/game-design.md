@@ -63,7 +63,7 @@ crops, fish) and coins.
 | Well | Watering near the plots |
 | Fence + doghouse | The dog arrives (guards against theft) |
 | Barn (paiol) | Bigger inventory |
-| River bridge | Fishing with Seu Zeca |
+| River bridge | Fishing with Ana |
 | Monjolo + wood oven | Processing (fubá, flour, roasted coffee, sweets), worth more at the fair |
 | Greenhouse | Planting against the weather |
 | House rooms | Comfort bonuses (energy, storage), notebook pages |
@@ -396,7 +396,7 @@ Prices of everything beyond crops (proposal): `economy-balance.md`.
 
 **The mystery and its answer.** Years ago, to feed the forge and the serra mine, Tio Cedinho and others cut the
 forest on the hill for charcoal. What our weather model simulates followed: less rain, erosion silting the river,
-the fish gone, the mine collapsed, bad harvests, people leaving. Seu Zeca never forgave the uncle for the river.
+the fish gone, the mine collapsed, bad harvests, people leaving. The bad years divided the village. No one singles out the uncle for blame.
 With no harvest and a divided village, the Festa da Colheita ended. The uncle carries that guilt; that is why he
 hands his land to his nephews and nieces. No villain, only people who got it wrong. Theme: **"a terra cuida de
 quem cuida dela"**. The mechanics tell the story: replanting really brings the rain back in the simulation.
@@ -404,13 +404,16 @@ quem cuida dela"**. The mechanics tell the story: replanting really brings the r
 **Chapters (the acts, with the story on top):**
 1. **Chegada:** clear the land, fix the well. First notebook page: "the well dried the year we cut the hill".
 2. **Pôr de pé:** fence, barn, the dog (a pup of Tio Cedinho's dog); pages about the old village and the festival.
-3. **O rio:** the bridge; grumpy Seu Zeca tells his side: the silted river.
+3. **O rio:** Ana, Tio Cedinho's niece and the player's cousin, learned to fish in this river as a child.
+   She stayed in the village and traveled to tournaments when the river silted up and the fish disappeared.
+   She jokes about her medals and wants the fish back. She holds no grudge against her uncle.
+   Repairing the bridge opens the public river and her fishing lesson.
 4. **Engenho e mina:** workshops and the collapsed mine; the notebook reveals the uncle's guilt. The player's
    choice: charcoal the old way (fast, deforests) or managed (slower, replants). Both work, with real
    consequences in the weather.
 5. **A vila (collective, per map region):** players of a region replant the hill and rebuild the bandstand. When
-   the region's rain returns (measured by the weather model) and the work is done, the Festa da Colheita returns
-   and Tio Cedinho and Seu Zeca make peace.
+   the region's rain returns (measured by the weather model) and the work is done, the Festa da Colheita returns.
+   Ana opens its first fishing contest on the restored river and wins her first medal at home.
 
 The story is the same for everyone; choices change the path, not the ending.
 
@@ -420,9 +423,9 @@ and hints), short regional NPC lines (no long cutscenes), the uncle's orders as 
 **What unlocks what (decided): unlocks come with level, delivered in person.** Reaching a level makes an NPC
 send a letter (farm mailbox) or walk to your farm for a short dialogue, and in it you learn or unlock something
 (a genre mechanic; our own NPCs, letters and lines). The level opens the door; the physical step still happens in
-the world: e.g. at level N Seu Zeca visits about the broken bridge, and repairing it opens fishing. Levels also
+the world: e.g. at level N Ana visits about the broken bridge. Repairing it opens the public river. Levels also
 unlock seeds, tool tiers and max energy; chapters unlock places and NPCs. Crop XP as in the old game.
-**Each NPC delivers its own system (decided; no mayor, Tio Cedinho is the informal one):** (Tio Cedinho: story, general unlocks, workshops and big repairs; Seu Zeca: river and fishing; Tia
+**Each NPC delivers its own system (decided; no mayor, Tio Cedinho is the informal one):** (Tio Cedinho: story, general unlocks, workshops and big repairs; Ana: river, fishing and fishing shop; Tia
 Lurdinha: shop, fair, recipes; the blacksmith: tools).
 
 **Open ends for future seasons (decided: the story must leave room to continue).** The story is built in
@@ -430,7 +433,7 @@ seasons; chapter 5 closes the first one and leaves hooks, for example:
 - the notebook's last page is torn out: someone kept it;
 - the uncle mentions a sibling who left for the city/coast long ago and never wrote back;
 - the collapsed deep gallery of the mine shows something old behind the rubble;
-- Seu Zeca says the river is still weak: its spring (nascente) is beyond the serra, in a region no one visits;
+- Ana says the river is still weak: its spring (nascente) is beyond the serra, in a region no one visits;
 - a stranger arrives at the Festa with a letter from another village that also stopped its festival.
 After chapter 5 the Festa becomes a yearly event on the real calendar (June), with new collective works (chapel,
 school) and seasonal festivals between story seasons.
@@ -461,18 +464,17 @@ predictably; see `fishing-balance.md` section "Minigame: rhythm". The Aim descri
 
 Our own mechanic, not a copy: a horizontal track with direct finger control, no vertical bar with gravity.
 
-*Proposed,* to keep it fair for 40+ players: losing a fish costs no bait or energy; rod upgrades (from Tio Cedinho) widen
-the ring; bait comes from the farm (worms when tilling, corn, fubá from the monjolo); the river biome fishes in its
-own yard; the group boat with Seu Zeca puts several players fishing side by side, and the biggest fish need two at
-once.
+*Proposed,* to keep it fair for 40+ players: losing a fish costs no bait or energy; better rods from Ana widen
+the ring. Her fishing shop also sells bait. The river biome fishes in its own yard.
+After the beta (#329), Ana's group boat puts several players fishing side by side. The biggest fish need two at once.
 
 ## 9. NPCs
 
 | NPC | Role |
 |---|---|
-| Tio Cedinho | The uncle and carpenter: story, notebook, daily orders, axe, big repairs, rod upgrades |
+| Tio Cedinho | The uncle and carpenter: story, notebook, daily orders, axe, big repairs |
 | Tia Lurdinha | The village shop (venda) and the daily fair stall at its door; "Procura-se" requests |
-| Seu Zeca | River and boats: fishing, group boat |
+| Ana | The player's cousin and fishing champion. She teaches fishing, runs the fishing shop and takes groups out by boat after the beta (#329). |
 | Dona Cida | The blacksmith: took over her father's forge; crafts tools to order (village.md section 7) |
 | Danilo | Collects the shipping box at midnight and delivers letters |
 

@@ -45,10 +45,10 @@ export const SPOTS: readonly Spot[] = [
   { id: 'lagoa', name: 'Lagoa', level: 12, where: "mata farms' own land, with the vara de bronze" },
   {
     id: 'barco',
-    name: 'Barco do Seu Zeca',
+    name: 'Barco da Ana',
     byLetter: true,
     level: 30,
-    where: "village dock, everyone; group boat 2-4 players; Seu Zeca's letter",
+    where: "village dock, everyone; group boat 2-4 players; Ana's letter",
   },
 ]
 export const spotOf = (id: SpotId): Spot => SPOTS.find((s) => s.id === id)!

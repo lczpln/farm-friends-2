@@ -19,11 +19,11 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
   forge on the right, both inside the portrait column.
 - **Middle: the fair square (largo)**, visible on the arrival screen. Tia Lurdinha's venda with the fair stall at
   its door, the mural, a bench and a fountain, about 1 tile apart, off the walking line, room for about 10 players.
-- **Climbing:** Seu Zeca's house beside the street.
+- **Climbing:** Ana's house beside the street.
 - **Top: the chapel square.** The chapel (ruin) with a tall bell tower, the bandstand (coreto, ruin) and Tio
   Cedinho's house.
 - **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left), serra (top right).
-- **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Seu Zeca 7 s, Tio Cedinho 11 s, chapel 12 s.
+- **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Ana 7 s, Tio Cedinho 11 s, chapel 12 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho
   meets you at the gate with one line. The village is called **Vila do Sino** (Lucas, 2026-12-07), after the chapel bell.
@@ -66,7 +66,7 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door | Sells fixed basics and the daily fair; "Procura-se" requests |
 | Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
-| Seu Zeca | His house (climbing) | Talks only, hints about the river; fishing comes in M6 |
+| Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She recalls her fishing medals and wants the river restored |
 | Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Story, daily coffee, orders, and big repairs with a real-time timer |
 | Danilo | Not in the village | Collects the shipping box at midnight and delivers letters on the same round |
 

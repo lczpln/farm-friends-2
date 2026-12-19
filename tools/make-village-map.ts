@@ -148,7 +148,7 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
   [['forja', 28.55, 22.23], { u0: 27, v0: 21, u1: 31, v1: 23 }],
   [['carpintaria', 21.77, 28.51], { u0: 20, v0: 27, u1: 24, v1: 30 }],
-  [['casa-zeca', 13, 17.27], { u0: 11, v0: 16, u1: 15, v1: 19 }],
+  [['casa-ana', 13, 17.27], { u0: 11, v0: 16, u1: 15, v1: 19 }],
   [['casa-cedinho', 2.81, 7.14], { u0: 1, v0: 6, u1: 4, v1: 9 }],
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
   [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
@@ -175,7 +175,7 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
   {
     lurdinha: { casa: [20.6, 16.7], posto: [20.3, 17.7] },
     cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
-    zeca: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
+    ana: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
     cedinho: { casa: [3.3, 10.3], posto: [21.4, 31.8] },
   }
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */

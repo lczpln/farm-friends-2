@@ -8,6 +8,7 @@ import { DialogBox } from './DialogBox'
 export interface SpeechVoice {
   id: string
   semitones: number
+  speed?: number
 }
 
 type Play = (id: string, semitones?: number) => void
@@ -28,7 +29,7 @@ export function openSpeechBox(
   fitsText = false,
 ): DialogBox {
   const speak = voice ? (semitones: number) => play(voice.id, semitones + voice.semitones) : undefined
-  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speak, fitsText)
+  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speak, fitsText, voice?.speed)
   // Fixed on the screen; each child too, since the input tests a child's own scroll factor.
   box.container.setScrollFactor(0).setDepth(UI_DEPTH + NPC_TALK_DEPTH_OVER_UI)
   for (const child of box.container.list) (child as Phaser.GameObjects.Image).setScrollFactor(0)

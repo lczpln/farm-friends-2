@@ -11,13 +11,13 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
-import { NEPHEW_WORD } from '../constants/entry'
 import { NPC_CLOSED_NOTE, NPC_NOTE_FROM } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
 import { openSpeechBox } from '../ui/speechBox'
 import type { Toast } from '../ui/kit/Toast'
+import { npcLine } from './npcLine'
 
 type Play = (id: string, semitones?: number) => void
 
@@ -38,7 +38,7 @@ export class NpcTalk {
     private readonly room: Room,
     private readonly toast: Toast,
     private readonly play: Play,
-    /** The player's body: Tio Cedinho calls them sobrinho or sobrinha. */
+    /** The player's body determines how their uncle and cousin address them. */
     private readonly body: () => CharacterBody,
     /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
     private readonly boxBottom: () => number,
@@ -93,21 +93,23 @@ export class NpcTalk {
   }
 
   /**
-   * An NPC says a line in their speech box (`{sobrinho}` fits the player); one box at a time. `onDone` runs once the
+   * An NPC says a line in their speech box (`{sobrinho}` and `{primo}` fit the player); one box at a time. `onDone` runs once the
    * player closes it (Tio Cedinho sets off to the farm after taking a job, #273).
    */
   say(npc: VillageNpcId, line: string, onDone?: () => void): void {
     if (this.box) return
-    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), false, onDone)
+    this.show(npc, line, false, onDone)
   }
 
   /** A note an NPC left (they sleep): the same box, headed as their note, typed out without a voice. */
   note(npc: VillageNpcId, line: string): void {
     if (this.box) return
-    this.show(npc, line.replace('{sobrinho}', NEPHEW_WORD[this.body()]), true)
+    this.show(npc, line, true)
   }
 
-  private show(npc: VillageNpcId, line: string, written = false, onDone?: () => void): void {
+  private show(npc: VillageNpcId, template: string, written = false, onDone?: () => void): void {
+    const line = npcLine(template, this.body())
+    if (npc === 'ana' && !written) this.play(SOUND.anaGreeting)
     const { name } = VILLAGE_NPCS[npc]
     const speaker = written ? NPC_NOTE_FROM(name) : name
     const voice = written ? null : VILLAGE_NPC_VOICE[npc]

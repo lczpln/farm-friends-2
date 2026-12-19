@@ -119,6 +119,7 @@ import { Weather } from '../world/Weather'
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
 const VILLAGE_UI_SOUNDS = [
+  SOUND.anaGreeting,
   SOUND.bubbles,
   SOUND.tap,
   SOUND.denied,

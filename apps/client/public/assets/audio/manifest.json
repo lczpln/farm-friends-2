@@ -881,87 +881,6 @@
         "audio/sfx/fala_tio_9.m4a"
       ]
     },
-    "fala_zeca_1": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_1.ogg",
-        "audio/sfx/fala_zeca_1.m4a"
-      ]
-    },
-    "fala_zeca_2": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_2.ogg",
-        "audio/sfx/fala_zeca_2.m4a"
-      ]
-    },
-    "fala_zeca_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_3.ogg",
-        "audio/sfx/fala_zeca_3.m4a"
-      ]
-    },
-    "fala_zeca_4": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_4.ogg",
-        "audio/sfx/fala_zeca_4.m4a"
-      ]
-    },
-    "fala_zeca_5": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_5.ogg",
-        "audio/sfx/fala_zeca_5.m4a"
-      ]
-    },
-    "fala_zeca_6": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_6.ogg",
-        "audio/sfx/fala_zeca_6.m4a"
-      ]
-    },
-    "fala_zeca_7": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_7.ogg",
-        "audio/sfx/fala_zeca_7.m4a"
-      ]
-    },
-    "fala_zeca_8": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_8.ogg",
-        "audio/sfx/fala_zeca_8.m4a"
-      ]
-    },
-    "fala_zeca_9": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "ui",
-      "urls": [
-        "audio/sfx/fala_zeca_9.ogg",
-        "audio/sfx/fala_zeca_9.m4a"
-      ]
-    },
     "fazenda_dia": {
       "kind": "music",
       "loop": true,
@@ -1796,6 +1715,15 @@
         "audio/sfx/ui_abrir.m4a"
       ]
     },
+    "ui_ana": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "ui",
+      "urls": [
+        "audio/sfx/ui_ana.ogg",
+        "audio/sfx/ui_ana.m4a"
+      ]
+    },
     "ui_bolha": {
       "kind": "sfx",
       "loop": false,
@@ -2017,17 +1945,6 @@
       "fala_tio_7",
       "fala_tio_8",
       "fala_tio_9"
-    ],
-    "fala_zeca": [
-      "fala_zeca_1",
-      "fala_zeca_2",
-      "fala_zeca_3",
-      "fala_zeca_4",
-      "fala_zeca_5",
-      "fala_zeca_6",
-      "fala_zeca_7",
-      "fala_zeca_8",
-      "fala_zeca_9"
     ],
     "foice": [
       "foice_1",
