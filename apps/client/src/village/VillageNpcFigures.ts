@@ -166,8 +166,8 @@ export class VillageNpcFigures {
   }
 
   /** Where the NPCs stand (world px): grass bends under them too. */
-  feet(): { x: number; y: number }[] {
-    return [...this.villagers.values()].map((villager) => villager.figure.foot)
+  appendFeet(feet: Vec2[]): void {
+    for (const villager of this.villagers.values()) feet.push(villager.figure.foot)
   }
 
   /** Who is drawn and where the room has them (scripted checks). */

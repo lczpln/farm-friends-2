@@ -12,8 +12,10 @@ describe('the small life in the air', () => {
   })
 
   it('keeps a firefly within its wander from its spot', () => {
+    const offset = { x: 0, y: 0 }
     for (let ms = 0; ms < 9000; ms += 250) {
-      const { x, y } = fireflyOffset(ms, 0.3, { x: 20, y: 10 }, 9000)
+      expect(fireflyOffset(ms, 0.3, { x: 20, y: 10 }, 9000, offset)).toBe(offset)
+      const { x, y } = offset
       expect(Math.abs(x)).toBeLessThanOrEqual(20)
       expect(Math.abs(y)).toBeLessThanOrEqual(10)
     }

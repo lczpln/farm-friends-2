@@ -111,7 +111,7 @@ import { FORGE_BOARD_STAND_TILES, FORGE_FEEL, FORGE_PIECE } from '../constants/f
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { standBeside } from '../village/standBeside'
 import { NpcTalk } from '../village/NpcTalk'
-import { VillageNpcFigures } from '../village/VillageNpcFigures'
+import { type NpcTagContext, VillageNpcFigures } from '../village/VillageNpcFigures'
 import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_LIGHT_MINUTE, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
@@ -170,6 +170,7 @@ export class VillageScene extends Phaser.Scene {
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
+  private readonly grassFeet: Vec2[] = []
   private farmerGhost!: FarmerGhost
   private lighting!: WorldLighting
   /** The sky over the village's own cell (#304), heard from the moment the seat is taken. */
@@ -184,6 +185,13 @@ export class VillageScene extends Phaser.Scene {
   private leaving = false
   private loading!: MapLoading
   private npcs!: VillageNpcFigures
+  private readonly tagContext: NpcTagContext = {
+    player: vec2(),
+    talking: undefined,
+    bubblesOpen: false,
+    hudBottomWorldY: 0,
+  }
+  private readonly isOutside = (npc: VillageNpcId) => this.npcs.isOutside(npc)
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private stall!: LurdinhaStall
@@ -530,17 +538,21 @@ export class VillageScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
-    this.npcs.update(deltaMs, {
-      player: this.player.position,
-      talking: this.talk.speaking,
-      bubblesOpen: this.bubbles.isOpen,
-      hudBottomWorldY: this.cameras.main.worldView.y + this.hud.bottom,
-    })
-    this.closedHomes.update((npc) => this.npcs.isOutside(npc))
+    this.tagContext.player = this.player.position
+    this.tagContext.talking = this.talk.speaking
+    this.tagContext.bubblesOpen = this.bubbles.isOpen
+    this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom
+    this.npcs.update(deltaMs, this.tagContext)
+    this.closedHomes.update(this.isOutside)
     this.donation.update()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
-    this.grass.update([this.player.sprite, ...this.remote.feet(), ...this.npcs.feet()])
+    const feet = this.grassFeet
+    feet.length = 1
+    feet[0] = this.player.sprite
+    this.remote.appendFeet(feet)
+    this.npcs.appendFeet(feet)
+    this.grass.update(feet)
     this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute)
     this.lighting.update(this.store.now())
     this.ambient.update(this.lighting.hour)

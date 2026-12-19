@@ -243,8 +243,8 @@ export class RemoteFarmers {
   }
 
   /** Where the other players stand (world px): grass bends under their feet too. */
-  feet(): { x: number; y: number }[] {
-    return [...this.farmers.values()].map((farmer) => farmer.foot)
+  appendFeet(feet: Vec2[]): void {
+    for (const farmer of this.farmers.values()) feet.push(farmer.foot)
   }
 
   /** The names of the players drawn (scripted checks). */

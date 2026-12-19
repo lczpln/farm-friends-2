@@ -30,6 +30,7 @@ type Spot = { x: number; y: number }
  */
 export class Fireflies {
   private readonly flies: Firefly[] = []
+  private readonly offset: Spot = { x: 0, y: 0 }
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -68,11 +69,12 @@ export class Fireflies {
   update(lights: number): void {
     const night = lights >= FIREFLIES.fromLights ? lights * this.clearAir : 0
     const ms = this.scene.time.now
-    for (const fly of this.flies) {
+    for (let i = 0; i < this.flies.length; i++) {
+      const fly = this.flies[i]!
       fly.heart.setVisible(night > 0)
       fly.halo.setVisible(night > 0)
       if (night === 0) continue
-      const offset = fireflyOffset(ms, fly.phase, FIREFLIES.wander, FIREFLIES.wanderMs)
+      const offset = fireflyOffset(ms, fly.phase, FIREFLIES.wander, FIREFLIES.wanderMs, this.offset)
       const alpha = night * fireflyGlow(ms, fly.phase, fly.blinkMs, FIREFLIES.litShare, FIREFLIES.fadeMs)
       // Whole pixels, so the halo's dither never shimmers.
       const x = Math.round(fly.x + offset.x)

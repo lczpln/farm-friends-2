@@ -68,7 +68,7 @@ export class FarmWorldLook {
   update(deltaMs: number, farmer: Phaser.GameObjects.Sprite, feet: readonly Foot[], now: number): void {
     this.occlusion.update(deltaMs, farmer.x, farmer.y)
     this.farmerGhost?.update(this.occlusion.hidingFarmer)
-    this.grass.update([farmer, ...feet])
+    this.grass.update(feet)
     this.weather.update(deltaMs, now, this.lighting.hour.minute)
     this.lighting.update(now)
     this.ambient.update(this.lighting.hour)
