@@ -1,6 +1,42 @@
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import type { VillageNpcId } from './villageNpcs'
 
+/** One prize, one pintado. Each retelling makes the same fish longer. */
+const ANA_TALE = [
+  ['premio', 'Ganhei o prêmio de pesca, {primo}! Um pintado de um metro!'],
+  ['gatos', 'Meus gatos? Pancho, Pantufa e Pandora. Só pescam no meu balde.'],
+  ['fita', 'O pintado do prêmio? Um metro e meio. Medi com a fita do tio!'],
+  ['pancho', 'O Pancho mia quando a boia afunda. Pra que sininho?'],
+  ['dois', 'Dois metros tinha aquele pintado! O tio Cedinho até largou o café.'],
+  ['pantufa', 'Fui pegar a peneira pra pescar. A Pantufa tava dormindo nela.'],
+  ['tres', 'Três metros! Dizem que o peixe cresce cada vez que eu conto.'],
+  ['pandora', 'A Pandora viu a pesagem. Vai lá perguntar se ela desmente!'],
+  ['quatro', 'Quatro metros de pintado! E a vila acha que inventei o prêmio.'],
+] as const
+
+/** Once the story is told, stay off measurements. */
+const ANA_CHAT = [
+  ['anzol', 'Quer aprender a pescar, {primo}? Eu levo a vara. Você distrai os gatos.'],
+  ['fila', 'É só eu pegar a vara que o Pancho já entra na fila do almoço.'],
+  ['rio', 'Aprendi a pescar nesse rio. Ainda quero ver ele cheio de peixe.'],
+  ['novelo', 'A Pantufa enrolou minha linha toda. E olha que nem era novelo!'],
+  ['fisgada', 'Espera a boia sumir, {primo}. Aí, sim, dá a fisgada!'],
+  ['lambari', 'Pesquei um lambari. A Pandora jura que foi ela. Puxou a quem, hein?'],
+] as const
+
+const ANA_LINES = [...ANA_TALE, ...ANA_CHAT]
+const ANA_MARK = 'ana:pintado:'
+
+/** One stable story marker per player survives village changes and reconnects. Only everyday chat loops. */
+export function nextAnaLine(seen: string[]): number {
+  const marker = seen.findIndex((id) => id.startsWith(ANA_MARK))
+  const last = seen[marker]?.slice(ANA_MARK.length)
+  const next = ANA_LINES.findIndex(([id]) => id === last) + 1
+  const index = next === ANA_LINES.length ? ANA_TALE.length : next
+  seen[marker < 0 ? seen.length : marker] = ANA_MARK + ANA_LINES[index]![0]
+  return index
+}
+
 /**
  * The room picks each villager's line. The client fills in `{sobrinho}` and `{primo}` for the player's character.
  */
@@ -17,15 +53,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Cuidado com as faíscas, viu?',
     'Bronze, prata, ouro... um dia eu forjo tudo isso pra você.',
   ],
-  ana: [
-    'Sabia que eu ganhei o Torneio do Rio Grande? Três vezes. Três!',
-    'Essa medalha aqui? Um pintado deste tamanho. Ninguém acreditou.',
-    'Quer aprender a pescar, {primo}? Comigo até quem nunca viu um anzol fisga peixe.',
-    'Segredo de campeã: paciência na linha, pulso firme na fisgada.',
-    'Lambari é aquecimento. Com uma vara boa, aí sim a gente conversa.',
-    'Eu aprendi a pescar nesse rio. Ainda vai dar peixe de medalha de novo, pode escrever.',
-    'Tio Cedinho diz que eu puxei a ele na teimosia. Eu digo que puxei na pontaria.',
-  ],
+  ana: ANA_LINES.map(([, text]) => text),
   cedinho: [
     'Ô, {sobrinho}! Chegou bem? Tá cuidando direitinho da terra?',
     'Essa vila já foi animada demais da conta. Um dia volta a ser.',

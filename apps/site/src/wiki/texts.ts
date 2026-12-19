@@ -399,7 +399,7 @@ export const VILLAGE = {
   who: {
     lurdinha: 'Vende as sementes no caixote, a ração e a isca boa, e pede colheitas no mural.',
     cida: 'A ferreira da vila: forja as ferramentas, funde os minérios e abre a mina.',
-    ana: 'Sua prima e campeã de pesca. Aprendeu a pescar no rio da vila e quer ver os peixes voltarem.',
+    ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Diz que ganhou um prêmio de pesca. A cada história, o peixe cresce.',
     cedinho: 'Apresenta a fazenda no primeiro dia e recebe pedidos de conserto na carpintaria.',
   } as Record<string, string>,
   danilo: 'O entregador: leva a caixa de envio e traz as cartas à meia-noite.',

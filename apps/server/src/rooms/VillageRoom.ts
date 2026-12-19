@@ -219,7 +219,10 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
   private onTalk(client: VillageClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || !isRecord(message) || !isVillageNpcId(message.npc)) return
-    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now())
+    const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
+    if (!doc) return
+    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), doc.story.seen)
+    if (message.npc === 'ana' && typeof line === 'number') this.deps.store.markPlayerDirty(doc.id)
     client.send(VILLAGE_MSG.said, { npc: message.npc, line } satisfies NpcSaidReply)
   }
 

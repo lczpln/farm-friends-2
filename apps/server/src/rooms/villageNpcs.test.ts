@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import {
   MINUTE_MS,
   NPC_TALK_HOLD_MS,
+  NPC_LINES,
   VILLAGE_NPCS,
   VILLAGE_NPC_IDS,
   loadTiledMap,
@@ -114,11 +115,44 @@ describe('village NPCs', () => {
     const npcs = village(now)
     const cedinho = npcs.stateOf('cedinho')
     const beside = { x: cedinho.x - 1, y: cedinho.y }
-    expect(npcs.talk('cedinho', beside, now, () => 0.99)).toBe(6)
+    expect(npcs.talk('cedinho', beside, now, [], () => 0.99)).toBe(6)
     expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
-    expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now)).toBe('far')
-    expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22))).toBe('asleep')
+    expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now, [])).toBe('far')
+    expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22), [])).toBe('asleep')
     expect(NPC_TALK_HOLD_MS).toBeGreaterThan(0)
+  })
+
+  it('only advances Ana’s story for the listener, after successful talks, across village copies', () => {
+    const day = brasilia(10)
+    const npcs = village(day)
+    const beside = spot('ana', 'posto')
+    const seen = ['intro']
+    expect(npcs.talk('ana', { x: 0, y: 0 }, day, seen)).toBe('far')
+    expect(village(brasilia(22)).talk('ana', beside, brasilia(22), seen)).toBe('asleep')
+    expect(seen).toEqual(['intro'])
+    expect(npcs.talk('ana', beside, day, seen)).toBe(0)
+    expect(npcs.talk('ana', beside, day, [])).toBe(0)
+    const restored = [...seen]
+    const other = village(day)
+    expect(other.talk('ana', beside, day, restored)).toBe(1)
+    const indexes = [0, 1]
+    for (let turn = 2; turn < NPC_LINES.ana.length * 3; turn++) {
+      const line = other.talk('ana', beside, day, restored)
+      if (typeof line !== 'number') throw new Error(line)
+      expect(line).not.toBe(indexes.at(-1))
+      indexes.push(line)
+    }
+    const lines = indexes.map((i) => NPC_LINES.ana[i]!)
+    expect(new Set(lines.slice(0, NPC_LINES.ana.length)).size).toBe(NPC_LINES.ana.length)
+    expect(
+      lines
+        .filter((line) => line.includes('metro'))
+        .map((line) =>
+          line.match(/(um metro e meio|um metro|dois metros|três metros|quatro metros)/i)?.[0].toLowerCase(),
+        ),
+    ).toEqual(['um metro', 'um metro e meio', 'dois metros', 'três metros', 'quatro metros'])
+    expect(restored).toHaveLength(2)
+    expect(restored[0]).toBe('intro')
   })
 
   it('reports Tia Lurdinha at her post only by day, at her post, and within reach', () => {
