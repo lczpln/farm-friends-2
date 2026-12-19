@@ -221,9 +221,11 @@ export abstract class VillageRoom extends Room<{ state: VillageRoomState; client
     if (!farmer || !isRecord(message) || !isVillageNpcId(message.npc)) return
     const doc = this.deps.store.getPlayer(client.userData!.auth.playerId)
     if (!doc) return
-    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), doc.story.seen)
+    const tip = message.tip ?? false
+    if (typeof tip !== 'boolean' || (tip && message.npc !== 'ana')) return
+    const line = this.npcs.talk(message.npc, { x: farmer.x, y: farmer.y }, this.deps.now(), doc.story.seen, tip)
     if (message.npc === 'ana' && typeof line === 'number') this.deps.store.markPlayerDirty(doc.id)
-    client.send(VILLAGE_MSG.said, { npc: message.npc, line } satisfies NpcSaidReply)
+    client.send(VILLAGE_MSG.said, { npc: message.npc, line, tip } satisfies NpcSaidReply)
   }
 
   private onStallSell(client: VillageClient, message: unknown): void {

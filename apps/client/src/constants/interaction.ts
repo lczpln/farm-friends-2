@@ -34,6 +34,7 @@ export const ACTION = {
   /** Pick up dry twigs by hand. */
   gather: 'gather',
   talk: 'talk',
+  tip: 'tip',
   /** Sell harvests on the spot at Tia Lurdinha's stall. */
   stallSell: 'stall-sell',
   /** Buy seeds at Tia Lurdinha's stall by day. */
@@ -168,6 +169,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   mine: 'Quebrar',
   gather: 'Catar',
   talk: 'Conversar',
+  tip: 'Dica',
   'stall-sell': 'Vender',
   'stall-seeds': 'Sementes',
   forge: 'Ferramentas',
@@ -219,6 +221,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   mine: 'ferramenta-picareta',
   gather: 'lenha',
   talk: 'conversar',
+  tip: 'ferramenta-vara',
   'stall-sell': 'moeda',
   'stall-seeds': 'semente',
   forge: 'barra-cobre',

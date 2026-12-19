@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import {
+  ANA_TIPS,
   MINUTE_MS,
   NPC_TALK_HOLD_MS,
   NPC_LINES,
@@ -115,11 +116,34 @@ describe('village NPCs', () => {
     const npcs = village(now)
     const cedinho = npcs.stateOf('cedinho')
     const beside = { x: cedinho.x - 1, y: cedinho.y }
-    expect(npcs.talk('cedinho', beside, now, [], () => 0.99)).toBe(6)
+    expect(npcs.talk('cedinho', beside, now, [], false, () => 0.99)).toBe(6)
     expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
     expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now, [])).toBe('far')
     expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22), [])).toBe('asleep')
     expect(NPC_TALK_HOLD_MS).toBeGreaterThan(0)
+  })
+
+  it('cycles through eight distinct tips per player without advancing Ana’s story or skipping refused tips', () => {
+    const day = brasilia(10)
+    const npcs = village(day)
+    const beside = spot('ana', 'posto')
+    const seen = ['intro']
+    expect(ANA_TIPS).toHaveLength(8)
+    expect(new Set(ANA_TIPS).size).toBe(8)
+    expect(npcs.talk('ana', { x: 0, y: 0 }, day, seen, true)).toBe('far')
+    expect(village(brasilia(22)).talk('ana', beside, brasilia(22), seen, true)).toBe('asleep')
+    expect(seen).toEqual(['intro'])
+    expect(npcs.talk('ana', beside, day, seen, true)).toBe(0)
+    expect(npcs.talk('ana', beside, day, seen)).toBe(0)
+    expect(npcs.talk('ana', beside, day, [], true)).toBe(0)
+    const restored = [...seen]
+    const other = village(day)
+    for (let i = 1; i <= ANA_TIPS.length * 2; i++) {
+      expect(other.talk('ana', beside, day, restored, true)).toBe(i % ANA_TIPS.length)
+    }
+    expect(other.talk('ana', beside, day, restored)).toBe(1)
+    expect(restored).toHaveLength(3)
+    expect(restored[0]).toBe('intro')
   })
 
   it('only advances Ana’s story for the listener, after successful talks, across village copies', () => {

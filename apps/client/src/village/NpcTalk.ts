@@ -1,4 +1,5 @@
 import {
+  ANA_TIPS,
   NPC_LINES,
   VILLAGE_MSG,
   VILLAGE_NPCS,
@@ -66,9 +67,9 @@ export class NpcTalk {
   }
 
   /** Asks the room to talk to an NPC (the farmer is beside them). */
-  ask(npc: VillageNpcId): void {
+  ask(request: NpcTalkRequest): void {
     if (this.box) return
-    sendIfOpen(this.room, VILLAGE_MSG.talk, { npc } satisfies NpcTalkRequest)
+    sendIfOpen(this.room, VILLAGE_MSG.talk, request)
   }
 
   /** A closed door or a sleeping NPC answers, never nothing (docs/design/village.md section 3): when they open. */
@@ -87,7 +88,7 @@ export class NpcTalk {
       this.play(SOUND.denied)
       return
     }
-    const line = NPC_LINES[reply.npc][reply.line]
+    const line = (reply.tip ? ANA_TIPS : NPC_LINES[reply.npc])[reply.line]
     if (line === undefined || this.box) return
     this.say(reply.npc, line)
   }
