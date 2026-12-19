@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
 import type { Plugin } from 'vite'
-import { RgbaImage } from '../../../tools/lib/image'
 import type { AtelierFontData } from '../src/ui/atelierFont'
 
 /** The TakenOverPanel art and type, usable before Phaser and even when Cache Storage is unavailable.
@@ -14,20 +13,18 @@ export function entryNotice(publicDir: string) {
   function font(name: string) {
     const file = join(art, 'fontes', name)
     const info: AtelierFontData = JSON.parse(readFileSync(file + '.json', 'utf8'))
-    const atlas = RgbaImage.read(file + '.png')
+    const atlas = PNG.sync.read(readFileSync(file + '.png'))
     return (text: string, width = 344) => {
       const glyphs = [...text].map((letter) => info.chars[letter]!)
-      const line = new RgbaImage(glyphs.reduce((n, g) => n + g.xadvance, 0) + 2, info.lineHeight)
+      const line = new PNG({ width: glyphs.reduce((n, g) => n + g.xadvance, 0) + 2, height: info.lineHeight })
       let pen = 1
       for (const g of glyphs) {
-        line.paste(atlas.crop(g.x, g.y, g.x + g.w, g.y + g.h), pen + g.xoffset, info.base + g.yoffset)
+        PNG.bitblt(atlas, line, g.x, g.y, g.w, g.h, pen + g.xoffset, info.base + g.yoffset)
         pen += g.xadvance
       }
       // The panel title uses the button face tinted with the parchment's dark ink.
       if (name === 'botao') for (let i = 0; i < line.data.length; i += 4) line.data.set([48, 20, 15], i)
-      const png = new PNG({ width: line.width, height: line.height })
-      png.data = Buffer.from(line.data)
-      return `<img width="${line.width}" height="${line.height}" style="width:${((100 * line.width) / width).toFixed(3)}%" alt="${text}" src="data:image/png;base64,${PNG.sync.write(png).toString('base64')}">`
+      return `<img width="${line.width}" height="${line.height}" style="width:${((100 * line.width) / width).toFixed(3)}%" alt="${text}" src="data:image/png;base64,${PNG.sync.write(line).toString('base64')}">`
     }
   }
   const heading = font('botao'),
