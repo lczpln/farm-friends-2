@@ -1,9 +1,9 @@
-import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
+import { hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, hasFreeBagSlot } from '../inventory/bag'
 import { sideWorkXp } from '../progress/sideWork'
-import { addFarmXp } from '../progress/level'
+import { awardXp } from '../progress/awardXp'
 import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { isBrazilNight } from '../time/brazilTime'
 import { bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeBonus, sizeCm, sizeQuality, sizeShare } from './bitePool'
@@ -127,8 +127,7 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
   const random = ctx.random ?? Math.random
   const spot = fishingSpotOf(ctx)!
   spendEnergy(doc.energy, CAST_ENERGY, now)
-  addFarmXp(doc.progress, sideWorkXp(doc.progress.level, CAST_ENERGY))
-  fitEnergyBar(doc.energy, doc.progress.level, now)
+  awardXp(doc, sideWorkXp(doc.progress.level, CAST_ENERGY), now)
 
   const wait = (BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0])) * (rain ? RAIN_BITE_WAIT_SHARE : 1)
   const biteAt = now + CAST_FLIGHT_MS + Math.round(wait)
@@ -198,8 +197,7 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
       ? { caught: (known?.caught ?? 0) + 1, bestCm: cm, bestQuality: quality }
       : { ...known, caught: known.caught + 1 }
   const xp = catchXp(doc.progress.level, fish.stars, firstCatch)
-  const levelsGained = addFarmXp(doc.progress, xp)
-  fitEnergyBar(doc.energy, doc.progress.level, ctx.now)
+  const levelsGained = awardXp(doc, xp, ctx.now)
   return {
     fishId: fish.id,
     landed: true,

@@ -1,7 +1,7 @@
 import { createDocUpgrader } from '../docs/upgradeDoc'
-import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
+import { hasEnergy, spendEnergy } from '../energy/energy'
 import type { PlayerDoc } from '../player/PlayerDoc'
-import { addFarmXp } from '../progress/level'
+import { awardXp } from '../progress/awardXp'
 import { sideWorkXp } from '../progress/sideWork'
 import { seededRandom } from '../fishing/rhythm'
 import { MINE_FLOORS, MINE_OPEN_LEVEL, PASSAGE_ROCK } from './constants'
@@ -139,8 +139,7 @@ export function hitPassageRock(
   if (refusal) return refusal
   spendEnergy(doc.energy, PASSAGE_ROCK.energyPerHit, now)
   const xp = sideWorkXp(doc.progress.level, PASSAGE_ROCK.energyPerHit)
-  const levelsGained = addFarmXp(doc.progress, xp)
-  fitEnergyBar(doc.energy, doc.progress.level, now)
+  const levelsGained = awardXp(doc, xp, now)
   const hits = passageHitsToday(mine, floor, now) + 1
   mine.passages[String(floor)] = { day: mineDay(now), hits }
   const hitsLeft = Math.max(0, PASSAGE_ROCK.hits - hits)

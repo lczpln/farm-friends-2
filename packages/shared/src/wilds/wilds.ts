@@ -1,10 +1,10 @@
-import { fitEnergyBar, hasEnergy, spendEnergy } from '../energy/energy'
+import { hasEnergy, spendEnergy } from '../energy/energy'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { addItem, type ItemUnits } from '../inventory/inventory'
 import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
-import { addFarmXp } from '../progress/level'
+import { awardXp } from '../progress/awardXp'
 import { wildSheetOf, type WildDrops, type WildSheet } from './wildSheets'
 import type { WildPlace } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
@@ -81,8 +81,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   const sheet = wildSheetOf(stage)!
   spendEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)
   const xp = sideWorkXp(ctx.doc.progress.level, sheet.energyPerHit)
-  const levelsGained = addFarmXp(ctx.doc.progress, xp)
-  fitEnergyBar(ctx.doc.energy, ctx.doc.progress.level, ctx.now)
+  const levelsGained = awardXp(ctx.doc, xp, ctx.now)
 
   const hits = before.hits + 1
   if (hits < sheet.hits) {

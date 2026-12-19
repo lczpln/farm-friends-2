@@ -1,0 +1,38 @@
+import { REPAIRS, REPAIRS_SOON, type RepairId } from '../constants/repairs'
+import { MINE_OPEN_LEVEL } from '../mine/constants'
+import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
+import { VILLAGE_NPC, type VillageNpcId } from '../village/villageNpcs'
+import { queueLetter, TOOL_LETTERS, UNLOCK, type UnlockId } from './letters'
+
+interface UnlockLetter {
+  level: number
+  from: VillageNpcId
+  unlock: UnlockId
+}
+
+/** A distinct seal id per step lets Danilo group several improvements on the same midnight round. */
+function repairs(id: RepairId, ...steps: UnlockId[]): UnlockLetter[] {
+  if (REPAIRS_SOON.has(id)) return []
+  return REPAIRS[id].map(({ nivel }, index) => {
+    const unlock = steps[index]
+    if (!unlock) throw new Error(`Missing letter for ${id} step ${index + 1}`)
+    return { level: nivel, from: VILLAGE_NPC.cedinho, unlock }
+  })
+}
+
+/** Only orders actually available in the village. The station, animals and machines await their shops. */
+export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
+  { level: MINE_OPEN_LEVEL, from: VILLAGE_NPC.cida, unlock: UNLOCK.mina },
+  ...TOOL_LETTERS.map(({ level, unlock }) => ({ level, from: VILLAGE_NPC.cida, unlock })),
+  ...repairs('casinha', UNLOCK.casinha),
+  ...repairs('ponte', UNLOCK.ponte),
+  ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),
+  ...repairs('bica', UNLOCK.bica, UNLOCK.bica4, UNLOCK.bicaAll),
+].sort((a, b) => a.level - b.level)
+
+/** Only newly crossed levels. The mine keeps its special retroactive farm tick in queueMineLetter (#184). */
+export function queueUnlockLetters(doc: PlayerDoc, before: number, now: EpochMs): void {
+  for (const { level, unlock, from } of UNLOCK_LETTERS) {
+    if (level > before && level <= doc.progress.level && unlock !== UNLOCK.mina) queueLetter(doc, from, unlock, now)
+  }
+}

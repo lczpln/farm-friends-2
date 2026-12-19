@@ -1,3 +1,4 @@
+import { FORGE_TOOLS, FORGE_UPGRADES } from '../constants/tools'
 import type { EpochMs, Letter, PlayerDoc } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
 import type { VillageNpcId } from '../village/villageNpcs'
@@ -14,15 +15,29 @@ export const UNLOCK = {
   mina: 'mina',
   ponte: 'ponte',
   estufa: 'estufa',
+  estufa4: 'estufa-4',
+  estufa5: 'estufa-5',
   bica: 'bica',
+  bica4: 'bica-4',
+  bicaAll: 'bica-tudo',
   galinheiro: 'galinheiro',
   silo: 'silo',
   bancada: 'bancada',
   celeiro: 'celeiro',
   casinha: 'casinha',
 } as const
-export type UnlockId = (typeof UNLOCK)[keyof typeof UNLOCK]
-export const UNLOCK_IDS: readonly UnlockId[] = Object.values(UNLOCK)
+export type BuildingUnlock = (typeof UNLOCK)[keyof typeof UNLOCK]
+
+export const TOOL_LETTERS = FORGE_TOOLS.flatMap((tool) =>
+  FORGE_UPGRADES[tool].map(({ level }, index) => ({
+    level,
+    tool,
+    tier: index + 1,
+    unlock: `${tool}-${index + 1}` as const,
+  })),
+)
+export type UnlockId = BuildingUnlock | (typeof TOOL_LETTERS)[number]['unlock']
+export const UNLOCK_IDS: readonly UnlockId[] = [...Object.values(UNLOCK), ...TOOL_LETTERS.map(({ unlock }) => unlock)]
 
 export function isUnlockId(value: unknown): value is UnlockId {
   return typeof value === 'string' && (UNLOCK_IDS as readonly string[]).includes(value)

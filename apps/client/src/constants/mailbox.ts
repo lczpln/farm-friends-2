@@ -1,4 +1,6 @@
-import { atDensity, UNLOCK, type UnlockId } from '@ff2/shared'
+import { atDensity, UNLOCK, TOOL_LETTERS, type BuildingUnlock, type UnlockId } from '@ff2/shared'
+import { FORGE_TEXT } from './forge'
+import { toolTierIcon } from './wilds'
 import { PAPER_INK } from './ui'
 
 /**
@@ -59,6 +61,8 @@ export const LETTER_LOOK = {
   headAt: { x: atDensity(26), y: atDensity(22) },
   /** The seal's middle from the paper's bottom right corner; icons stand in it this far apart. */
   sealFromCorner: { x: atDensity(30), y: atDensity(24) },
+  /** Leave room for the signature and keep a list of tool tiers clear of the seal. */
+  newsPerPage: 2,
   sealIconStep: atDensity(18),
   /** The signature's right edge is left of the seal by this much. */
   signatureGap: atDensity(4),
@@ -89,11 +93,15 @@ export const LETTER_LOOK = {
 } as const
 
 /** The seal icon of each unlock (#291 draws `desbloqueio-<id>`; the fence uses the existing `cerca` icon). */
-export const UNLOCK_ICON: Readonly<Record<UnlockId, string>> = {
+export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'desbloqueio-mina',
   [UNLOCK.ponte]: 'desbloqueio-ponte',
   [UNLOCK.estufa]: 'desbloqueio-estufa',
+  [UNLOCK.estufa4]: 'desbloqueio-estufa',
+  [UNLOCK.estufa5]: 'desbloqueio-estufa',
   [UNLOCK.bica]: 'desbloqueio-bica',
+  [UNLOCK.bica4]: 'desbloqueio-bica',
+  [UNLOCK.bicaAll]: 'desbloqueio-bica',
   [UNLOCK.galinheiro]: 'desbloqueio-galinheiro',
   [UNLOCK.silo]: 'desbloqueio-silo',
   [UNLOCK.bancada]: 'desbloqueio-bancada',
@@ -101,34 +109,44 @@ export const UNLOCK_ICON: Readonly<Record<UnlockId, string>> = {
   [UNLOCK.casinha]: 'casa',
 }
 
-/**
- * What a letter says (pt-BR). Provisional until #290 writes each NPC's own words for each unlock: a greeting, one
- * piece of news per unlock joined in one sentence, and a sign-off; the NPC's name signs it.
- */
 export const LETTER_TEXT = {
   greeting: 'Oi, {nome}!',
-  /** When the player's name is not known yet. */
   greetingNoName: 'Oi!',
+  uncle: 'Ô, {sobrinho}!',
+  mine: 'A boca da mina lá na serra tá destrancada pra você. Leva a picareta.',
+  forge: 'Aprendi a fazer {lista}.',
+  visitForge: 'Passa na forja de dia que eu te mostro.',
+  repair: 'Lembrei d{coisa}. Já dou jeito nela!',
+  build: 'Já dá pra mexer com {lista}.',
+  visitShop: 'Passa na carpintaria!',
   news: 'Tenho novidade: {lista}.',
-  signOff: 'Passa lá na vila que eu te conto tudo!',
-  /** The list's last join ("a, b e c"). */
   and: ' e ',
-  /** "Cartas" sheet title, and the line of a letter with nothing on its seal. */
   listTitle: 'Cartas',
   plainLine: 'Uma carta pra você.',
-  /** "Cartas" with nothing kept yet. */
   empty: 'Nenhuma carta ainda.',
 } as const
 
-/** One piece of news per unlock, for `LETTER_TEXT.news` (provisional, #290). */
-export const UNLOCK_NEWS: Readonly<Record<UnlockId, string>> = {
-  [UNLOCK.mina]: 'a Lavra abriu',
-  [UNLOCK.ponte]: 'já dá pra consertar a ponte',
-  [UNLOCK.estufa]: 'já dá pra consertar a estufa',
-  [UNLOCK.bica]: 'já dá pra consertar a bica',
-  [UNLOCK.galinheiro]: 'já dá pra construir o galinheiro',
-  [UNLOCK.silo]: 'já dá pra construir o silo',
-  [UNLOCK.bancada]: 'já dá pra fazer a bancada',
-  [UNLOCK.celeiro]: 'já dá pra construir o celeiro',
-  [UNLOCK.casinha]: 'já dá pra consertar a casinha do cachorro',
+const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
+  [UNLOCK.mina]: 'a entrada da mina',
+  [UNLOCK.ponte]: 'a ponte',
+  [UNLOCK.estufa]: 'a estufa',
+  [UNLOCK.estufa4]: 'a estufa de 4 por 4',
+  [UNLOCK.estufa5]: 'a estufa de 5 por 5',
+  [UNLOCK.bica]: 'a bica',
+  [UNLOCK.bica4]: 'a bica de 4 fileiras',
+  [UNLOCK.bicaAll]: 'a bica pra horta toda',
+  [UNLOCK.galinheiro]: 'o galinheiro',
+  [UNLOCK.silo]: 'o silo',
+  [UNLOCK.bancada]: 'a bancada',
+  [UNLOCK.celeiro]: 'o celeiro',
+  [UNLOCK.casinha]: 'a casinha do cachorro',
+}
+
+/** A tool uses the same name and tier icon as in the forge. */
+export function unlockDetail(id: UnlockId): { name: string; icon: string } {
+  const tool = TOOL_LETTERS.find(({ unlock }) => unlock === id)
+  if (tool)
+    return { name: FORGE_TEXT.toolAt(tool.tool, tool.tier).toLowerCase(), icon: toolTierIcon(tool.tool, tool.tier) }
+  const building = id as BuildingUnlock
+  return { name: UNLOCK_NEWS[building], icon: UNLOCK_ICON[building] }
 }

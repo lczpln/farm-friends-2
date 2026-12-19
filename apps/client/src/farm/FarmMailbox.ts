@@ -29,7 +29,12 @@ export class FarmMailbox {
   constructor(private readonly parts: FarmMailboxParts) {
     const { scene, store, image } = parts
     this.signs = image ? new MailboxSigns(scene, image) : undefined
-    this.sheet = new LetterSheet(scene, { playerName: parts.playerName, play: parts.play, openSound: SOUND.letter })
+    this.sheet = new LetterSheet(scene, {
+      body: () => store.doc.look.body,
+      playerName: parts.playerName,
+      play: parts.play,
+      openSound: SOUND.letter,
+    })
     const show = (unread: boolean, animate: boolean) => {
       this.signs?.set(unread, animate)
     }

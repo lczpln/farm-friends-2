@@ -1,16 +1,17 @@
-import type { Letter } from '@ff2/shared'
+import type { CharacterBody, Letter } from '@ff2/shared'
 import Phaser from 'phaser'
 import { BUTTON_FONT_KEY, ICONS_KEY, TIMING } from '../../constants/entry'
 import { LETTER_SCENE, letterSealScene, LETTER_ART } from '../../constants/entryArt'
 import { SOUND } from '../../constants/audio'
-import { LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, UNLOCK_ICON } from '../../constants/mailbox'
+import { LETTER_DEPTH, LETTER_LOOK, LETTER_TEXT, unlockDetail } from '../../constants/mailbox'
 import { CONTINUE_MARK, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
-import { cutToWidth, letterDate, letterNews, letterWords, senderName } from './letterText'
+import { cutToWidth, letterDate, letterNews, letterPages, letterWords, senderName } from './letterText'
 import { npcHead } from './npcHead'
 
 /** What the sheet needs from the game. */
 export interface LetterSheetParts {
+  body: () => CharacterBody
   /** The player's character name for the greeting, when known. */
   playerName: () => string | undefined
   play: (id: string) => void
@@ -21,8 +22,8 @@ export interface LetterSheetParts {
 /**
  * A letter from an NPC, or the list of kept letters, on the letter paper (#289, art #291). A letter rises and unfolds
  * from a flat strip: the sender's head in the round frame at the top left (cut from their look), the text in the
- * label ink, their name as a signature, and the seal at the bottom right with one icon per unlock. A tap anywhere folds
- * it away. "Cartas" lays the kept letters on the same paper, newest first, a row each (head, line, date); a tap on a
+ * label ink, their name as a signature, and the seal at the bottom right with one icon per unlock. A tap anywhere turns
+ * the page or folds the last one away. "Cartas" lays the kept letters on the same paper, newest first, a row each (head, line, date); a tap on a
  * row opens that letter.
  */
 export class LetterSheet {
@@ -39,6 +40,7 @@ export class LetterSheet {
   private blink: Phaser.Time.TimerEvent | undefined
   /** What is drawn on the paper now (cleared for every letter or list page). */
   private readonly content: Phaser.GameObjects.Container
+  private remaining: Letter[] = []
   private open = false
   private onClosed: (() => void) | undefined
   /** Bumped on every fill, so a head that loads late never lands on another letter. */
@@ -54,7 +56,9 @@ export class LetterSheet {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + LETTER_DEPTH.dim)
       .setVisible(false)
-    this.dim.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
+    this.dim
+      .setInteractive()
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => (this.listing ? this.close() : this.onPaperTap()))
     this.paper = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 0)
     this.paperFoot = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 1)
     this.paperHit = scene.add.zone(0, 0, this.paper.width, this.paper.height)
@@ -78,7 +82,8 @@ export class LetterSheet {
   /** Opens one letter; `onClosed` runs when it is folded away. */
   showLetter(letter: Letter, onClosed: () => void): void {
     this.listing = undefined
-    this.fillLetter(letter)
+    this.remaining = letterPages(letter)
+    this.fillLetter(this.remaining.shift()!)
     this.unfold(onClosed)
   }
 
@@ -93,6 +98,7 @@ export class LetterSheet {
   close(): void {
     if (!this.open) return
     this.open = false
+    this.remaining = []
     this.blink?.remove()
     this.blink = undefined
     const { motion } = LETTER_LOOK
@@ -120,7 +126,10 @@ export class LetterSheet {
 
   private onPaperTap(): void {
     // On the list, rows and arrows take their own taps; the paper around them does nothing.
-    if (!this.listing) this.close()
+    if (this.listing) return
+    const next = this.remaining.shift()
+    if (next) this.fillLetter(next)
+    else this.close()
   }
 
   private unfold(onClosed: (() => void) | undefined): void {
@@ -190,12 +199,13 @@ export class LetterSheet {
     const headY = top + look.headAt.y
     this.addHead(letter.from, headX, headY, look.headRadius, fill)
     const frame = this.scene.add.image(headX, headY, LETTER_SCENE.headFrame)
-    const words = letterWords(letter, this.parts.playerName())
+    const words = letterWords(letter, this.parts.playerName(), this.parts.body())
     const [greeting = '', ...body] = words.lines
     // The greeting beside the head; the body under it, down to the seal's row, its lines clear of the fold.
     const hello = this.scene.add
       .bitmapText(headX + Math.round(frame.width / 2) + look.gap, headY, LABEL_FONT_KEY, greeting)
       .setOrigin(0, 0.5)
+    fitWidth(hello, left + width - look.padding - hello.x)
     const seal = this.addSeal(letter, left + width - look.sealFromCorner.x, top + height - look.sealFromCorner.y)
     const bodyTop = headY + Math.round(frame.height / 2) + look.gap
     const bodyBottom = seal.y - seal.height / 2 - look.gap
@@ -204,6 +214,8 @@ export class LetterSheet {
       .bitmapText(seal.x - seal.width / 2 - look.signatureGap, seal.y, LABEL_FONT_KEY, words.signature)
       .setOrigin(1, 0.5)
     const mark = this.scene.add.bitmapText(left + look.padding, seal.y, LABEL_FONT_KEY, CONTINUE_MARK).setOrigin(0, 0.5)
+    const room = signature.x - mark.x - mark.width - look.gap
+    if (signature.width > room) signature.setScale(room / signature.width)
     this.blink = this.scene.time.addEvent({
       delay: TIMING.promptBlinkMs,
       loop: true,
@@ -265,13 +277,15 @@ export class LetterSheet {
   /** The seal at (x, y) with one icon per unlock, side by side (none when the letter unlocks nothing). */
   private addSeal(letter: Letter, x: number, y: number): Phaser.GameObjects.Image {
     const icons = letter.unlocks.slice(0, LETTER_ART.maxSealIcons)
+    const step = LETTER_LOOK.sealIconStep
+    // Keep the right edge of a wider seal inside the paper.
+    if (icons.length > 1) x -= ((icons.length - 1) * step) / 2
     const seal = this.scene.add.image(x, y, letterSealScene(Math.max(1, icons.length)))
     this.content.add(seal)
-    const step = LETTER_LOOK.sealIconStep
     const first = x - ((icons.length - 1) * step) / 2
     icons.forEach((unlock, i) => {
       const iconX = Math.round(first + i * step)
-      this.content.add(this.scene.add.image(iconX, y, ICONS_KEY, iconFrame(this.scene, UNLOCK_ICON[unlock])))
+      this.content.add(this.scene.add.image(iconX, y, ICONS_KEY, iconFrame(this.scene, unlockDetail(unlock).icon)))
     })
     return seal
   }
